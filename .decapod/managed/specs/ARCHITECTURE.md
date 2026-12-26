@@ -1,3 +1,10 @@
+## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
+
+> memoria -> decapod` Lockstep Architecture (`cicd_01marb4dgcjf7754`)
+
+- **Diamond-safe `memoria-core`-driven dependency resolution (`assets/tools/cascade-upgrade-deps.py`, `assets/tools/test_cascade_upgrade_deps.py`)**: Replaces independent `dactyl-db`/`memoria-core` max-version resolution with a strict lockstep graph (`dactyl -> memoria -> decapod`) where `DecapodLabs/memoria` (`memoria-core`) is the canonical driver, `dactyl-db` is derived solely from `memoria-core`'s crates.io normal `=X.Y.Z` dependency metadata and independently verified against `crates.io` (non-yanked) and `DecapodLabs/dactyl` GitHub Releases (`v{D}`), and `--apply` atomically synchronizes `Cargo.toml`, `Cargo.lock`, `tests/release_dependency_policy.rs`, optional `MODULE.bazel.lock` (`--update-bazel-lock`), and the bounded `<!-- decapod-upstream-pins:start/end -->` living-spec block in `.decapod/managed/specs/INTERFACES.md` with full rollback on error.
+- **Governed two-step v2 workflow admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/readiness_profile/tests.rs`, `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`)**: Keeps `.github/workflows/` unchanged on `v0.204.0` (avoiding `CONTROLLER_CONTRACT_UNSUPPORTED` against the released `v0.204.0` controller while preventing premature activation of v1 workflows) and updates the staged v2 fixtures and compiled `EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST` (`402ef104...`, per-target App token minting) and `CASCADE_UPGRADE_WORKFLOW_DIGEST` (`4c1d9b62...`, `fix(deps):`, Bazelisk `v1.26.0`, pinned `decapod` governance/specs/digest reconciliation, GraphQL `createCommitOnBranch` signed commit) so `v0.204.1` admits immediate byte-for-byte Step-2 activation without altering any PR obligations or exclusions.
+
 ## Canonical `[repo].backend = "local"` Memoria Sidecar Convergence & Legacy Detection Architecture (#2725, #2722)
 
 - **Converged logical vs. physical backend model (`src/decapod/cli.rs::BackendType`, `src/decapod/core/state_backend.rs::StateBackendKind`, `src/decapod/core/state_runtime.rs`)**:
@@ -3118,7 +3125,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3c8af88ac55926db998cce65889931b53096aaac0dc37dc7e9745d2eb218c015`
+- Repository signal fingerprint: `5aa3c7021a5757676fe31e274d533206133724dd817284e32a1e7f85ff62cb6f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

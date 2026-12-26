@@ -1288,6 +1288,11 @@
       "id": "plugin-artifact-verification",
       "summary": "Distinguish artifact coverage from manifest lint. Require separate listed release and account decisions. Retain negative fixtures and independently inspectable evidence.",
       "input_digest": "sha256:0c9f071b188bbe29e94d0eb9c432e6a5b5dd42748c3b83ccd702b2b908d66a8b"
+    },
+    {
+      "id": "reconcile-master-b79eb28c7",
+      "summary": "Merge origin/master (b79eb28c7) cleanly into #2764 candidate, refresh managed specs and manifest, rebind canonical spec reviews, and preserve prior plugin verification checkpoint.",
+      "input_digest": "sha256:2f5304fbc701d11ac11d50d3ce311c8c9de5ed087c54dbde0d8b1570503e8608"
     }
   ],
   "intents": {
@@ -1365,6 +1370,40 @@
         "task_id": "fend_01mat3169s6z7ed6"
       },
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Reconciled merge with origin/master and preserved #2764 marketplace detached verifier architecture alongside accepted master architecture.",
+          "reviewed_code_fingerprint": "5aa3c7021a5757676fe31e274d533206133724dd817284e32a1e7f85ff62cb6f",
+          "reviewed_diff_fingerprint": "64958e8a8e36c6ca2993be850f390340f8997b370f7ee8f745cb27c6853115fe",
+          "spec_material_hash": "bf3101bed588dcdd748a23c34bb66ca125c7f50b0d1518cda2f41bf6575ad189"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Reconciled merge with origin/master and preserved #2764 extension_sdk::marketplace::verify and ext verify artifact integrity interface contracts.",
+          "reviewed_code_fingerprint": "5aa3c7021a5757676fe31e274d533206133724dd817284e32a1e7f85ff62cb6f",
+          "reviewed_diff_fingerprint": "64958e8a8e36c6ca2993be850f390340f8997b370f7ee8f745cb27c6853115fe",
+          "spec_material_hash": "7bb3628c05b8d885aed09f4964d433ee5bc33f095fdd03201bc5e9e74425c937"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Preserved origin/master OPERATIONS.md unchanged after merge; #2764 changes detached plugin conformance and admission verification without altering operational lifecycle.",
+          "reviewed_code_fingerprint": "5aa3c7021a5757676fe31e274d533206133724dd817284e32a1e7f85ff62cb6f",
+          "reviewed_diff_fingerprint": "64958e8a8e36c6ca2993be850f390340f8997b370f7ee8f745cb27c6853115fe",
+          "spec_material_hash": "cf7d1cd8efa1d11424909fcc99aa22097b79135a5b508b51e8b83bac6b48fe5d"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reconciled merge with origin/master and preserved #2764 dual-pin marketplace verification and fail-closed unprovisioned trust root security contract.",
+          "reviewed_code_fingerprint": "5aa3c7021a5757676fe31e274d533206133724dd817284e32a1e7f85ff62cb6f",
+          "reviewed_diff_fingerprint": "64958e8a8e36c6ca2993be850f390340f8997b370f7ee8f745cb27c6853115fe",
+          "spec_material_hash": "0f8800f9db9ac29cf740a09f70f1fa8236c9f3ca43c772faeeb5cd12c26a0c31"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Make plugin conformance evidence precise",
@@ -1373,7 +1412,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798319457Z"
+      "updated_at": "1798328971Z"
     },
     "trajectory": {
       "active_boundaries": [
