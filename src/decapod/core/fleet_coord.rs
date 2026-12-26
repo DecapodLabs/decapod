@@ -200,7 +200,7 @@ pub struct DependencyBlocker {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DependencyReadiness {
-    #[serde(default)]
+    /// Missing wire state cannot stand in for an observed empty dependency set.
     pub state: DependencyReadinessState,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub dependencies: Vec<DependencyNodeView>,
@@ -219,6 +219,26 @@ impl DependencyReadiness {
 
     pub fn is_ready(&self) -> bool {
         self.state == DependencyReadinessState::Ready
+            && self.blockers.is_empty()
+            && self.cycle.is_empty()
+            && self
+                .dependencies
+                .iter()
+                .all(|node| node.blocker_reason().is_none())
+    }
+}
+
+impl DependencyNodeView {
+    fn blocker_reason(&self) -> Option<&'static str> {
+        if self.task_id.trim().is_empty() || self.status == "missing" {
+            Some("dependency_missing")
+        } else if self.status != "done" {
+            Some("dependency_not_complete")
+        } else if !verification_passed(self.validation_status.as_deref()) {
+            Some("dependency_proof_not_passed")
+        } else {
+            None
+        }
     }
 }
 
@@ -243,26 +263,27 @@ pub fn evaluate_dependency_readiness(
     mut dependencies: Vec<DependencyNodeView>,
     edges: &[(String, String)],
 ) -> DependencyReadiness {
-    dependencies.sort_by(|left, right| left.task_id.cmp(&right.task_id));
-    dependencies.dedup_by(|left, right| left.task_id == right.task_id);
+    // A same-ID observation can disagree with another writer. Retain both
+    // dispositions so a passing row cannot erase a blocker by arriving first.
+    for node in &mut dependencies {
+        node.proof_refs.sort();
+        node.proof_refs.dedup();
+    }
+    dependencies.sort_by(|a, b| {
+        a.task_id
+            .cmp(&b.task_id)
+            .then_with(|| a.status.cmp(&b.status))
+            .then_with(|| a.validation_status.cmp(&b.validation_status))
+            .then_with(|| a.proof_refs.cmp(&b.proof_refs))
+    });
+    dependencies.dedup();
 
     let cycle = find_reachable_dependency_cycle(task_id, edges);
     let mut blockers = Vec::new();
     let mut proof_refs = Vec::new();
-    for dependency in &mut dependencies {
-        dependency.proof_refs.sort();
-        dependency.proof_refs.dedup();
+    for dependency in &dependencies {
         proof_refs.extend(dependency.proof_refs.iter().cloned());
-        let (reason, blocked) = if dependency.status == "missing" {
-            ("dependency_missing", true)
-        } else if dependency.status != "done" {
-            ("dependency_not_complete", true)
-        } else if !verification_passed(dependency.validation_status.as_deref()) {
-            ("dependency_proof_not_passed", true)
-        } else {
-            ("", false)
-        };
-        if blocked {
+        if let Some(reason) = dependency.blocker_reason() {
             blockers.push(DependencyBlocker {
                 task_id: dependency.task_id.clone(),
                 reason: reason.to_string(),
