@@ -504,6 +504,7 @@ pub fn inspect(
             "Agent: interpret the human intent and inspect the project, then configure its actual build, test and CI tools and supported complete required profile. Validation executes their configured prerequisites and proof; an empty command list is not successful proof. Preserve separately scoped release requirements and stop for unresolved intent or decisions.");
     }
     let release_workflow_pair = inventory.validate_release_workflow_pair();
+    let cascade_workflows = inventory.validate_cascade_workflows();
     match proof.required_profile.as_ref() {
         None => report.task("MISSING_REQUIRED_PROFILE", "Select and review a complete required profile", vec![".decapod/config.toml".into()],
             "Agent: reconcile existing build, test, CI and intended proof coverage, preserving separately scoped release requirements, then declare proof.required_profile.id and reviewed_sources_digest. Review complete coverage before updating a digest; checkpoint and run decapod validate to execute configured proof."),
@@ -529,9 +530,14 @@ pub fn inspect(
                 report.task("STALE_SOURCE_INVENTORY", "Reconcile changed proof sources", inventory.files.keys().cloned().collect(),
                     "Review added, removed and changed workflows, local actions, helpers, build and release contracts. Update the required-profile adapter and its explicitly reviewed source digest only after coverage is reconciled.");
             }
-            let mismatched: Vec<_> = readiness_profile::reviewed_workflow_digests().iter()
+            let mut mismatched: Vec<_> = readiness_profile::reviewed_workflow_digests().iter()
                 .filter(|(path, expected)| inventory.files.get(*path).is_some_and(|actual| !readiness_profile::is_reviewed_workflow_digest(path, expected, Some(actual))))
                 .map(|(path, _)| (*path).to_string()).collect();
+            if let Err(readiness_profile::PlanningFailure::ControllerContractUnsupported(path)) =
+                &cascade_workflows
+            {
+                mismatched.push(path.clone());
+            }
             if !mismatched.is_empty() {
                 report.task("MISMATCHED_CI_CONTRACT", "Reconcile workflows with the compiled required profile", mismatched,
                     "The authored workflow differs from the finite adapter's reviewed definition. Preserve it and review the jobs, conditions and matrices; update the adapter and its reviewed definition only after full coverage is established. Re-pinning the inventory alone is insufficient.");
@@ -553,9 +559,15 @@ pub fn inspect(
         .filter(|path| {
             let reviewed_images = path.as_str() == readiness_profile::RELEASE_IMAGES_WORKFLOW_PATH
                 && release_workflow_pair.is_ok();
+            let reviewed_cascade = matches!(
+                path.as_str(),
+                readiness_profile::EMIT_RELEASE_CASCADE_WORKFLOW_PATH
+                    | readiness_profile::CASCADE_UPGRADE_WORKFLOW_PATH
+            ) && cascade_workflows.is_ok();
             is_workflow(path)
                 && !readiness_profile::catalog_source_paths().contains(&path.as_str())
                 && !reviewed_images
+                && !reviewed_cascade
         })
         .cloned()
         .collect();

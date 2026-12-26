@@ -5,6 +5,22 @@ Guarantees that every `decapod` binary — including inside self-contained Darkm
 - **Embedded `memoria-core` version & capability reporting (`src/decapod/core/memoria_cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Extends `decapod system version` with `--format {text,json}` (preserving backwards-compatible `Decapod version: <ver>\n` output in text mode while reporting `Embedded Memoria core: <ver>`, and emitting `version`, `memoria_core_version`, `memoria_core`, and `memoria` metadata in JSON mode with zero `.decapod/` writes) and adds `memoria_core_version`, `memoria` (`EmbeddedMemoriaInfo`), capability `memoria.embedded`, and subsystem `memoria` to `decapod capabilities --format json`.
 - **First-class `decapod memoria` CLI entrypoint (`src/decapod/cli.rs`, `src/decapod/core/memoria_cli.rs`, `tests/memoria_cli_integration.rs`)**: Adds `decapod memoria {version|discover|schema|init|status|remember|recall|search|exec}` operating directly on repository-owned `.decapod/memoria/` (`RepoMemoriaStore`) or external Git-native Memoria stores (`--store <PATH>` / `MEMORIA_STORE` via `memoria_core::engine::MemoriaEngine`) without requiring a standalone `memoria` binary on `PATH`, while providing fail-closed, checkout-isolated transparent handoff (`decapod memoria exec -- <ARGS...>`) to a verified standalone `memoria` binary when installed.
 
+## Cross-Repo Release Cascade Step-1 Controller Admission & Downstream Dependency Auto-Updater (`data_01maqan6xdej0s4c`)
+
+Prepares Decapod's governed two-step rollout into the cross-repository DecapodLabs release cascade as both an upstream publisher and a downstream consumer without modifying `.github/workflows/*.yml` or `release.yml`'s cargo-dist generated blocks in Step 1:
+
+- **Step-1 reviewed finite readiness-profile admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`, `src/decapod/core/readiness_profile/tests.rs`)**: Admits the two planned non-PR workflows (`.github/workflows/emit-release-cascade.yml` and `.github/workflows/cascade-upgrade.yml`) strictly at their exact reviewed SHA-256 digests (`EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST`, `CASCADE_UPGRADE_WORKFLOW_DIGEST`) without changing any PR obligations or exclusions, and pins the exact staged workflow payloads under `tests/fixtures/emit-release-cascade.yml` and `tests/fixtures/cascade-upgrade.yml`. Once released in a controller cut, Step 2 can activate those exact workflows under `.github/workflows/` cleanly under `decapod.pr-readiness.v1`.
+- **Zero-trust downstream dependency auto-updater (`assets/tools/cascade-upgrade-deps.py`, `assets/tools/test_cascade_upgrade_deps.py`)**: Independently queries `crates.io` and GitHub Releases for the latest stable non-draft, non-prerelease `dactyl-db` (`DecapodLabs/dactyl`) and `memoria-core` (`DecapodLabs/memoria`, also verifying `memoria-ai` parity), refuses downgrades (exit `4`) and incomplete/skewed upstreams (exit `3`), and with `--apply` deterministically updates `Cargo.toml`, refreshes `Cargo.lock` via `cargo update -p dactyl-db -p memoria-core`, and synchronizes the exact `Cargo.lock` SHA-256 checksums and versions in `tests/release_dependency_policy.rs`.
+- **Staged Step-2 cascade workflow contracts (`tests/fixtures/emit-release-cascade.yml`, `tests/fixtures/cascade-upgrade.yml`)**: Verified offline by `assets/tools/test_cascade_upgrade_deps.py` and `readiness_profile::tests` for YAML validity, zero `pull_request` triggers, `env:`-only expression binding (no shell injection), non-failing `skipped_unconfigured` emitter behavior (`DecapodLabs/{pincher,darkmatter,homebrew-tap}`), and gated idempotent PR updates on `cascade/deps-upgrade`. Reconciles `.decapod/config.toml` `reviewed_sources_digest` for the added `assets/tools/` Python tooling while leaving `.github/workflows/*` identical to `origin/master`.
+
+## Darkmatter Pro Purchase-First CLI Enrollment URLs, Onboarding Route & Public Docs Hygiene
+
+Aligns Decapod's CLI-to-Darkmatter browser handoff URLs, user-facing diagnostics, and customer documentation with the canonical Darkmatter Pro onboarding destination while preserving Decapod's strict separation of concerns: free offline local (`backend = "local"`) and sidecar (`backend = "state"`) defaults remain untouched, server-owned pricing stays strictly outside the Rust CLI with zero hardcoded USD price tables, and MFA step-up URLs (`?step=mfa`) stay isolated from enrollment checkout parameters:
+
+- **Canonical purchase-first CLI enrollment URLs (`src/decapod/core/cloud_client.rs`, `src/decapod/lib.rs`)**: Updates `CLOUD_PRICING_URL`, `CLOUD_SIGNUP_URL`, `pricing_enrollment_url`, and `signup_enrollment_url` to emit `https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli` (appending RFC 3986 encoded `&repo=<owner>%2F<repo>` for validated `<owner>/<repo>` slugs) and routes interactive `decapod init` / `cloud login` signup fallback links in `src/decapod/lib.rs` through `signup_enrollment_url` so query separators are never duplicated.
+- **Elimination of dead zero-setup onboarding route (`src/decapod/core/cloud_zero_setup_onboarding.rs`)**: Replaces the retired `https://decapodlabs.ai/auth/github?repo=...&op=...` URLs in both unauthenticated fresh-clone and expired-session branches with the canonical Darkmatter Pro URL (`pricing_enrollment_url` + RFC 3986 encoded `&op=<operation_id>`), verified by unit and integration tests (`tests/cloud_zero_setup_onboarding_1896.rs`) asserting absence of `/auth/github`.
+- **Diagnostic label & public documentation hygiene (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_project.rs`, `docs/cloud-repository-billing.md`)**: Replaces stale `"Darkmatter Admin"` labels in user-facing CLI diagnostics with `"Darkmatter Settings"` / `"Darkmatter Pro"` while preserving non-admin purchase CTA suppression in `cloud_project::enrich_diagnostic`, confirms `README.md:31` already links to `https://decapodlabs.ai/`, and replaces internal backend codename prose in `docs/cloud-repository-billing.md` with `"the Darkmatter Pro cloud control plane"` without disturbing `docs/docs.json` navigation parity.
+
 ## Standard CLI Version Discovery, Local Container Candidate Recovery & Homebrew Quickstart Ordering (#2702, #2706)
 
 Resolves GitHub issues `#2702` and `#2706` alongside the Homebrew-before-Cargo quickstart ordering fix without modifying `.github/workflows/*.yml` or `.decapod/config.toml`:
@@ -2017,7 +2033,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 852 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (42), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (386), `tests/` (391)
+- Tracked significant codebase files: 854 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (386), `tests/` (391)
 - Core modules: 234 | Workflows: 10 | Integration targets: 264
 <!-- decapod:codebase-contract:end -->
 
@@ -2025,8 +2041,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `46d9e8b78323c7d98ac5abb99d58595ad2dd21714566e60b45c9a6de6b566fb5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
+- Repository signal fingerprint: `745818007b474ff38cf8b9b9556ef49defb79dd541025ec46c649b554539252d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

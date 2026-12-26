@@ -1416,6 +1416,21 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-040-merge-6d6193074",
+      "summary": "Merge origin/master 6d6193074 (v0.203.5: #2728, #2732/#2587, #2734 release cascade), bump embedded memoria-core pin from =0.3.0 to =0.4.0 (crates.io sha256 40990eeb4fa3b1b19d7eedc99edbd662700749cdad8c49d8527a30c1cef46dd0), sync Cargo.lock & MODULE.bazel.lock, refresh v0.203.5 projections, and reconcile reviewed_sources_digest.",
+      "input_digest": "sha256:db6b2e529102ce4737aaea1ce57b3693d952e6e02a0ca464fa68c31c82f9d1d6",
+      "proof_refs": [
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "tests/cli_version_2702.rs",
+        "tests/memoria_cli_integration.rs",
+        "tests/release_dependency_policy.rs"
+      ]
     }
   ],
   "intents": {

@@ -1,3 +1,11 @@
+## Operating Cross-Repo Release Cascade & Dependency Auto-Updates (`data_01maqan6xdej0s4c`)
+
+- **Two-step governed workflow rollout (Step 1 vs. Step 2)**:
+  - **Step 1 (this PR)**: Ships `assets/tools/cascade-upgrade-deps.py`, its unit test suite `assets/tools/test_cascade_upgrade_deps.py`, exact-digest controller admission in `src/decapod/core/readiness_profile.rs` and `src/decapod/core/init_reconciliation/mod.rs`, and the exact Step-2 workflow fixtures at `tests/fixtures/emit-release-cascade.yml` and `tests/fixtures/cascade-upgrade.yml` without modifying `.github/workflows/*` so the active `v0.203.3` controller validates cleanly under `decapod.pr-readiness.v1`.
+  - **Step 2 (follow-up after next controller release)**: Promotes `tests/fixtures/emit-release-cascade.yml` and `tests/fixtures/cascade-upgrade.yml` byte-for-byte into `.github/workflows/` and reconciles `.decapod/config.toml` `reviewed_sources_digest` + `tests/source_ci_profile_policy.rs` once a Decapod release carrying `validate_cascade_workflows()` is cut.
+- **Local & automated dependency convergence (`assets/tools/cascade-upgrade-deps.py`)**: Operators can check upstream `dactyl-db` and `memoria-core` readiness locally via `python3 assets/tools/cascade-upgrade-deps.py --dry-run --json` and run offline tests via `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`. Whenever `dactyl-db` or `memoria-core` advances on both GitHub Releases and `crates.io` (with `memoria-ai` parity), `--apply` updates `Cargo.toml`, refreshes `Cargo.lock`, and synchronizes exact `Cargo.lock` SHA-256 checksums in `tests/release_dependency_policy.rs`.
+- **Planned Step-2 runtime automation (`tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`)**: Once activated in Step 2, `emit-release-cascade.yml` will notify `DecapodLabs/{pincher,darkmatter,homebrew-tap}` on GitHub Release publication (or manual `workflow_dispatch`, emitting `skipped_unconfigured` when cross-repo App credentials are absent), and `cascade-upgrade.yml` will reconcile `dactyl-db` and `memoria-core` on `upstream-release-published` dispatch, every 2 hours (`cron: '23 */2 * * *'`), or manual `workflow_dispatch` (`dry_run`), opening/updating PR branch `cascade/deps-upgrade`.
+
 ## Agent-First Repository Onboarding (`#2710`)
 
 - **Human setup step**: Install once via `brew install DecapodLabs/tap/decapod` (or Cargo/Nix secondary options), open a coding agent in the repository, and paste `use decapod in this repo`.
@@ -31,7 +39,7 @@ For v0.201.0, verify the merged Cargo version and tag target before native publi
 - **Post-migration cutover operation**: After `decapod state migrate` switches `[repo].backend = "state"`, the frozen pre-migration `.decapod/data/decapod.db` is never opened or written by ordinary CLI, RPC, workspace, container, or validation runs (remaining byte-for-byte identical for instant non-destructive `decapod state rollback` if ever needed).
 - **Multi-agent bare/remote sidecar collaboration**: Set `[state] remote_url = "<remote-url>"` in `.decapod/config.toml` across clones sharing a remote `<repo>.decapod` repository. Reads (`todo list/get`, `data knowledge search/show`, `todo presence`, `policy list`) automatically perform best-effort remote fetches across `frontier/*`, `leases/*`, `resources/*`, `policy/*`, `governance/*`, `presence/*`, and `writers/*`, while claims race cleanly over atomic multi-ref CAS with exactly one winner and zero `decapod.db` contention.
 - **Container execution without SQLite backups**: In `state` mode, container workspaces (`workspace::container_workspace_launch_command` and `plugins/container.rs::build_docker_spec`) bind-mount `<parent>/<repo>.decapod` directly and never require `[governance.db_maintenance]` `db.backup` authority or a `decapod.db` snapshot copy.
-- **Registry-pinned release packaging (`#2675`)**: `Cargo.toml` pins `memoria-core = "=0.3.0"` from crates.io with matching `Cargo.lock` registry checksum and synced `MODULE.bazel.lock`, keeping `cargo package --locked --no-verify`, Nix `buildRustPackage` (`flake.nix` `cargoLock.lockFile` without Git `outputHashes`), and GHCR release workflows green without Git-only dependency blockers. `.config/build/bazelrc` mirrors `.cargo/config.toml`'s `[profile.dev]` `-Copt-level=1` setting so Bazel-compiled `decapod` CI binaries stay well below the 128 MiB custody artifact member bound (`~76 MiB` vs `134,217,728` B) while preserving dev assertions.
+- **Registry-pinned release packaging (`#2675`)**: `Cargo.toml` pins `memoria-core = "=0.4.0"` from crates.io with matching `Cargo.lock` registry checksum and synced `MODULE.bazel.lock`, keeping `cargo package --locked --no-verify`, Nix `buildRustPackage` (`flake.nix` `cargoLock.lockFile` without Git `outputHashes`), and GHCR release workflows green without Git-only dependency blockers. `.config/build/bazelrc` mirrors `.cargo/config.toml`'s `[profile.dev]` `-Copt-level=1` setting so Bazel-compiled `decapod` CI binaries stay well below the 128 MiB custody artifact member bound (`~76 MiB` vs `134,217,728` B) while preserving dev assertions.
 
 ## Local container validation without database backup (#2592, #2641)
 
@@ -806,8 +814,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `46d9e8b78323c7d98ac5abb99d58595ad2dd21714566e60b45c9a6de6b566fb5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
+- Repository signal fingerprint: `745818007b474ff38cf8b9b9556ef49defb79dd541025ec46c649b554539252d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

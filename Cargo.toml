@@ -1,7 +1,7 @@
 [package]
 name = "decapod"
 default-run = "decapod"
-version = "0.203.2"
+version = "0.203.5"
 edition = "2024"
 rust-version = "1.96.1"
 build = "assets/build/compress_constitution.rs"
@@ -92,7 +92,7 @@ flate2 = "1.0"
 [dependencies]
 flate2 = "1.0"
 dactyl-db = { version = "=0.29.0", features = ["sqlite", "neon"] }
-memoria-core = "=0.3.0"
+memoria-core = "=0.4.0"
 fs2 = "0.4"
 tempfile = "3.10"
 fancy-regex = "0.13"

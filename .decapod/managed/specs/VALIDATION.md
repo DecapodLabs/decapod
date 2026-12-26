@@ -53,7 +53,7 @@ Qualify v0.201.0 against the accepted master that includes #2685. Verify both Ca
   - `state_multi_agent_concurrent_bare_remote_cas_and_knowledge_sync`: runs two independent clones wired via `[state].remote_url` to a shared bare `<repo>.decapod` remote; verifies Agent B reads Agent A's task and knowledge via remote fetch, races both agents behind a barrier on `todo claim` asserting exactly one atomic CAS winner and zero `decapod.db` in either clone, and verifies the loser observes the winner's `todo done` completion via remote governance archive.
   - `state_sqlite_only_commands_fail_closed_without_creating_decapod_db`: verifies `todo rebuild` and `todo journal verify` fail cleanly with `STATE_SQLITE_COMMAND_UNSUPPORTED` without creating `decapod.db`.
 - **Publishable dependency & packaging gate (`tests/release_dependency_policy.rs`, `#2675`)**:
-  - `memoria_core_release_uses_registry_version_and_matching_lockfile`: asserts `memoria-core` is pinned to `"=0.3.0"` with zero `git`/`rev`/`branch`/`tag`/`path` overrides and matches the exact crates.io source and 64-hex SHA-256 checksum in `Cargo.lock`.
+  - `memoria_core_release_uses_registry_version_and_matching_lockfile`: asserts `memoria-core` is pinned to `"=0.4.0"` with zero `git`/`rev`/`branch`/`tag`/`path` overrides and matches the exact crates.io source and 64-hex SHA-256 checksum in `Cargo.lock`.
   - `publishable_dependencies_have_no_git_or_path_overrides`: fails closed if any `[dependencies]` or `[build-dependencies]` entry uses Git/path overrides or lacks a registry version, or if any external locked package in `Cargo.lock` lacks a `registry+` source and 64-hex checksum (preventing Cargo publish, Nix `buildRustPackage`, and GHCR release breakage before merge).
 - **Non-regression coverage**: Preserves 100% pass rate across existing `local` and `darkmatter` suites (`ecdysis_v1_sidecar_empirical_eval`, `todo`, `backend`, `effective_grant`, `peer_collaboration_2681`, `workspace`, and all CI conformance targets).
 
@@ -3340,8 +3340,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `46d9e8b78323c7d98ac5abb99d58595ad2dd21714566e60b45c9a6de6b566fb5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (42 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
+- Repository signal fingerprint: `745818007b474ff38cf8b9b9556ef49defb79dd541025ec46c649b554539252d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
