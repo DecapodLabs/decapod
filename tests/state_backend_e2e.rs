@@ -2654,8 +2654,32 @@ fn sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases() {
         "empty remote fetch must NEVER wipe local active leases"
     );
 
-    // 3. Seed the remote with manifest + frontier + lease, then delete ONLY the lease on remote:
-    //    seeded remote pruning MUST remove the deleted remote lease while keeping frontier intact.
+    // 2b. Partial remote containing ONLY `meta/manifest` (no `frontier/active` yet) must ALSO
+    //     never prune local frontier or active leases (#2772).
+    let push_manifest_only = Command::new("git")
+        .args([
+            "push",
+            &empty_remote.to_string_lossy(),
+            "refs/decapod/meta/manifest:refs/decapod/meta/manifest",
+        ])
+        .current_dir(&local_sidecar)
+        .status()
+        .unwrap();
+    assert!(push_manifest_only.success());
+    remote_sidecar.fetch_control_refs().unwrap();
+    assert_eq!(
+        remote_sidecar.list_active().unwrap().len(),
+        1,
+        "manifest-only partial remote must NEVER wipe local frontier/active"
+    );
+    assert_eq!(
+        remote_sidecar.list_active_leases().unwrap().len(),
+        1,
+        "manifest-only partial remote must NEVER prune local active leases"
+    );
+
+    // 3. Seed the remote with manifest + frontier + lease, then advance local frontier ahead of
+    //    the stale remote commit: fetch_control_refs() must NEVER rewind local frontier (#2772).
     let push = Command::new("git")
         .args([
             "push",
@@ -2669,6 +2693,24 @@ fn sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases() {
         .unwrap();
     assert!(push.success());
 
+    let mut second_task = remote_sidecar.list_active().unwrap()[0].clone();
+    second_task.id = "bugs_01localaheadtask".to_string();
+    second_task.title = "Strictly ahead local task must never be rewound".to_string();
+    second_task.assigned_to = None;
+    second_task.lease_generation = 0;
+    second_task.lease_expires_at = None;
+    second_task.lease_authority = None;
+    second_task.intent_anchor = "intent:todo:bugs_01localaheadtask".to_string();
+    let _ = sidecar.add_task(second_task).unwrap();
+    remote_sidecar.fetch_control_refs().unwrap();
+    assert_eq!(
+        remote_sidecar.list_active().unwrap().len(),
+        2,
+        "stale remote holding ancestor commit must NEVER rewind strictly-ahead local frontier"
+    );
+
+    // 4. Delete ONLY the lease on the seeded remote: seeded remote pruning MUST remove the
+    //    deleted remote lease while keeping the strictly-ahead frontier intact.
     let del = Command::new("git")
         .args([
             "update-ref",
@@ -2683,7 +2725,7 @@ fn sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases() {
     remote_sidecar.fetch_control_refs().unwrap();
     assert_eq!(
         remote_sidecar.list_active().unwrap().len(),
-        1,
+        2,
         "frontier must remain intact after seeded remote lease prune"
     );
     assert!(

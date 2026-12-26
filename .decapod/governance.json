@@ -1288,6 +1288,11 @@
       "id": "cp-sidecar-stability-2736",
       "summary": "Stage safe remote-tracking fetch_control_refs, O(1) fleet_health_state snapshot, #2736 [state] config, tests, and Living Specs",
       "input_digest": "sha256:9ee21e092696e5824f96ee9d2617679f344e8f7bd999079280218dab0543a97a"
+    },
+    {
+      "id": "cp-sidecar-nonrewind-spec-fix",
+      "summary": "Remove maintainer-only token from ARCHITECTURE.md and add partial-remote & non-rewind frontier ancestry guard (#2772)",
+      "input_digest": "sha256:bbea7e69cdf4b9a1b569fbf72108c532e84c3b659a546bdaf0909e7eb61b96ca"
     }
   ],
   "intents": {

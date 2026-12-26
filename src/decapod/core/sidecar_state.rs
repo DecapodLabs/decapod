@@ -528,11 +528,12 @@ impl SidecarStateRepo {
 
         let remote_refs = self.list_refs_with_oids(&tracking_root)?;
         let tracking_prefix = format!("{tracking_root}/");
-        let remote_manifest = format!("{tracking_root}/meta/manifest");
         let remote_frontier = format!("{tracking_root}/frontier/active");
-        let remote_has_control_root = remote_refs
+        // Require the remote to actually advertise `frontier/active` (not merely an empty
+        // repo or a manifest-only partial push) before pruning local ephemeral lock refs.
+        let remote_has_seeded_frontier = remote_refs
             .iter()
-            .any(|(ref_name, _)| ref_name == &remote_manifest || ref_name == &remote_frontier);
+            .any(|(ref_name, _)| ref_name == &remote_frontier);
 
         let mut remote_local_targets: HashSet<String> = HashSet::with_capacity(remote_refs.len());
         let mut update_script = String::new();
@@ -542,6 +543,13 @@ impl SidecarStateRepo {
             };
             let local_ref = format!("refs/decapod/{suffix}");
             remote_local_targets.insert(local_ref.clone());
+            // Never rewind a strictly-ahead local frontier back to a stale remote ancestor (#2772).
+            if local_ref == REF_FRONTIER_ACTIVE
+                && let Some(local_oid) = self.resolve_ref_fast(&local_ref)?
+                && (local_oid == *oid || is_commit_ancestor(&self.repo_root, oid, &local_oid))
+            {
+                continue;
+            }
             update_script.push_str("update ");
             update_script.push_str(&local_ref);
             update_script.push(' ');
@@ -549,10 +557,10 @@ impl SidecarStateRepo {
             update_script.push('\n');
         }
 
-        // Only prune ephemeral lock refs (`leases/*`, `resources/*`) when the remote is
-        // demonstrably seeded with `meta/manifest` or `frontier/active`. Never prune durable
-        // monotonic namespaces (`frontier/*`, `governance/*`, `policy/*`, `presence/*`, `meta/*`).
-        if remote_has_control_root {
+        // Only prune ephemeral lock refs (`leases/*`, `resources/*`) when the remote has a
+        // seeded `frontier/active` ref. Never prune durable monotonic namespaces
+        // (`frontier/*`, `governance/*`, `policy/*`, `presence/*`, `meta/*`).
+        if remote_has_seeded_frontier {
             for ephemeral_prefix in [REF_LEASES_PREFIX, REF_RESOURCES_PREFIX] {
                 for (local_ref, _) in self.list_refs_with_oids(ephemeral_prefix)? {
                     if !remote_local_targets.contains(&local_ref) {
@@ -4079,6 +4087,15 @@ fn read_remote_url_fast(repo_root: &Path, remote: &str) -> Option<String> {
         }
     }
     None
+}
+
+fn is_commit_ancestor(repo_root: &Path, ancestor: &str, descendant: &str) -> bool {
+    std::process::Command::new("git")
+        .arg("-C")
+        .arg(repo_root)
+        .args(["merge-base", "--is-ancestor", ancestor, descendant])
+        .status()
+        .is_ok_and(|status| status.success())
 }
 
 fn is_network_remote_url(url: &str) -> bool {
