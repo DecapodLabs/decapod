@@ -99,6 +99,8 @@ fn setup_governed_repo(dir: &Path, with_proof_cmd: bool) {
         &[
             "init",
             "--force",
+            "--backend",
+            "sqlite",
             "--no-ci",
             "--no-container-workspaces",
             "--isolation-mode",

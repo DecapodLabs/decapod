@@ -323,7 +323,7 @@ fn run_container(
         && !crate::core::cloud_workspace::is_cloud_project(&repo)
         && crate::cli::DecapodProjectConfig::load(&repo).is_ok_and(|cfg| {
             let backend = cfg.repo.effective_backend();
-            backend.is_local() || backend.is_state()
+            backend.is_offline_local()
         });
     if candidate.is_some()
         && (!local_only || branch.is_none() || task_id.is_none() || !local_policy)

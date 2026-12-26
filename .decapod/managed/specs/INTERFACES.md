@@ -1,3 +1,17 @@
+## Canonical `[repo].backend = "local"` (Memoria Sidecar), Legacy SQLite & ETL Cutover Contracts (#2725, #2722)
+
+- **Configuration & CLI selectors (`src/decapod/cli.rs`, `docs/agent/config-schema.md`, `src/decapod/core/docs_cli.rs`, `src/decapod/core/rpc.rs`)**:
+  - `[repo].backend = "local"` (default; compatible aliases `"state"`, `"sidecar"`) normalizes to `BackendType::Local`, serializes as `"local"`, and pairs with `[state].backend = "sidecar"` on fresh `decapod init` and post-migration configs (`decapod capabilities --format json` exposes `local` as default alongside `sqlite` and `cloud` plus `backend.local`, `backend.state`, `backend.sqlite`, `backend.cloud`).
+  - `[repo].backend = "sqlite"` (`decapod init --backend sqlite`) selects explicit legacy SQLite opt-in (`.decapod/data/decapod.db`) and is the rollback target of `decapod state rollback`.
+  - `[repo].backend = "darkmatter"` (alias `"cloud"`) preserves canonical `"darkmatter"` serialization and hosted Dactyl routing unchanged.
+- **Runtime resolution & status surface (`src/decapod/core/state_runtime.rs`, `src/decapod/lib.rs::run_state_command`)**:
+  - Exports `effective_state_backend_for_project`, `has_legacy_unmigrated_sqlite_db`, `is_sqlite_project`, `is_sqlite_store_root`, and `resolved_backend_status_label`, surfacing `"resolved_backend"` (`"local (memoria sidecar)"` | `"local (legacy sqlite — run decapod state migrate)"` | `"sqlite"` | `"cloud"`) and `"physical_state_backend"` in `decapod state status --format json` and text output alongside sibling `<project>.decapod` path/remote/counts and Plane 4 witness count.
+- **Migration, verification & rollback CLI (`src/decapod/core/state_migrate.rs`, `tests/state_backend_e2e.rs`)**:
+  - `decapod state migrate --dry-run [--format json]` reports exact table counts, broker read-bloat reclamation, target `<parent>/<project>.decapod` path, and private `<org>/<project>.decapod` remote provisioning commands with zero disk mutations.
+  - `decapod state migrate [--format json]` writes verified `.decapod/data/decapod.db.pre-v1-backup`, exports all SQLite tables + `.decapod/memoria/` + Plane 4 `witnesses.db`, verifies parity, persists `.decapod/data/migration_receipt.json`, sets `[repo].backend = "local"` + `[state].backend = "sidecar"`, and retires active `.decapod/data/decapod.db`.
+  - `decapod state verify [--format json]` independently re-verifies `<parent>/<project>.decapod` and isolated Plane 4 witnesses against `migration_receipt.json` and frozen backup SHA-256.
+  - `decapod state rollback [--format json]` non-destructively restores `[repo].backend = "sqlite"` + `[state].backend = "sqlite"` and byte-identical `.decapod/data/decapod.db` while preserving `<parent>/<project>.decapod`.
+
 ## Cross-Repo Release Cascade Step-1 Admission & Dependency Auto-Updater Contracts (`data_01maqan6xdej0s4c`)
 
 - **Readiness profile admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`)**:
@@ -3887,7 +3901,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5`
+- Repository signal fingerprint: `fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

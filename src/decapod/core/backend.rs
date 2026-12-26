@@ -62,7 +62,43 @@ impl BackendSelection {
             BackendType::Local => {
                 if remote_uri.is_some() {
                     return Err(DecapodError::Config(
-                        "local backend must not receive a remote datastore route".to_string(),
+                        "local backend must not receive a remote datastore route; configure [state].remote_url instead"
+                            .to_string(),
+                    ));
+                }
+                if crate::core::state_runtime::has_legacy_unmigrated_sqlite_db(&self.project_root)
+                    || DecapodProjectConfig::load(&self.project_root).is_ok_and(|c| {
+                        c.state.backend
+                            == Some(crate::core::state_backend::StateBackendKind::Sqlite)
+                    })
+                {
+                    return Ok(BackendRoute::Local {
+                        path: self.project_root.join(LOCAL_DATASTORE_RELATIVE_PATH),
+                    });
+                }
+                let mut state_cfg = DecapodProjectConfig::load(&self.project_root)
+                    .map(|c| c.state)
+                    .unwrap_or_default();
+                if state_cfg.backend.is_none() {
+                    state_cfg.backend = Some(crate::core::state_backend::StateBackendKind::Sidecar);
+                }
+                let target = crate::core::state_migrate::resolve_project_state_target(
+                    &self.project_root,
+                    &state_cfg,
+                )?;
+                Ok(BackendRoute::State {
+                    state_repo_path: target.local_state_dir,
+                    witnesses_db_path: self
+                        .project_root
+                        .join(".decapod")
+                        .join("data")
+                        .join(crate::core::witness_store::WITNESS_DB_NAME),
+                })
+            }
+            BackendType::Sqlite => {
+                if remote_uri.is_some() {
+                    return Err(DecapodError::Config(
+                        "sqlite backend must not receive a remote datastore route".to_string(),
                     ));
                 }
                 Ok(BackendRoute::Local {
@@ -82,29 +118,6 @@ impl BackendSelection {
                     )
                 })?)?;
                 BackendRoute::cloud(repository, uri)
-            }
-            BackendType::State => {
-                if remote_uri.is_some() {
-                    return Err(DecapodError::Config(
-                        "state backend must not receive a cloud datastore URI; configure [state].remote_url instead"
-                            .to_string(),
-                    ));
-                }
-                let state_cfg = DecapodProjectConfig::load(&self.project_root)
-                    .map(|c| c.state)
-                    .unwrap_or_default();
-                let target = crate::core::state_migrate::resolve_project_state_target(
-                    &self.project_root,
-                    &state_cfg,
-                )?;
-                Ok(BackendRoute::State {
-                    state_repo_path: target.local_state_dir,
-                    witnesses_db_path: self
-                        .project_root
-                        .join(".decapod")
-                        .join("data")
-                        .join(crate::core::witness_store::WITNESS_DB_NAME),
-                })
             }
         }
     }

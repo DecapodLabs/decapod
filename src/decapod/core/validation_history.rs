@@ -1104,7 +1104,7 @@ fn history_is_cloud(store: &Store, root: &Path) -> Result<bool, DecapodError> {
             "workspace and canonical store disagree about backend routing",
         ));
     }
-    Ok(selected.is_cloud() || selected.is_state())
+    Ok(selected.is_cloud() || crate::core::state_runtime::is_state_project(&store_project))
 }
 fn require_local(store: &Store, root: &Path) -> Result<(), DecapodError> {
     if history_is_cloud(store, root)? {

@@ -34,15 +34,93 @@ use crate::core::state_backend::{
     StateBackendKind, StateRepoConfig,
 };
 use crate::core::witness_store::{HostWitnessStore, WitnessMigrationReport, WitnessStore};
+use fs2::FileExt;
 use memoria_core::git_transport::{GitBatchReader, commit_files_to_writer_ref, resolve_ref_opt};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs::{self, File};
+use std::fs::{self, File, OpenOptions};
 use std::io::{BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 
 pub const MIGRATION_RECEIPT_SCHEMA: &str = "decapod.state-migration-receipt.v1";
+pub const MIGRATION_LOCK_FILE: &str = "state-migrate.lock";
+pub const MIGRATION_CHECKPOINT_FILE: &str = "migration_checkpoint.json";
+pub const MIGRATION_RECEIPT_FILE: &str = "migration_receipt.json";
+
+/// Exclusive OS-level single-writer lock held for the full duration of
+/// `decapod state migrate` and `decapod state rollback` to prevent concurrent
+/// cutover or two-writer split-brain corruption.
+pub struct MigrationWriterLock {
+    file: File,
+    path: PathBuf,
+}
+
+impl MigrationWriterLock {
+    /// Attempt non-blocking exclusive lock acquisition on `<data_dir>/state-migrate.lock`.
+    pub fn try_acquire(data_dir: &Path) -> Result<Self, DecapodError> {
+        fs::create_dir_all(data_dir).map_err(DecapodError::IoError)?;
+        let path = data_dir.join(MIGRATION_LOCK_FILE);
+        let file = OpenOptions::new()
+            .create(true)
+            .read(true)
+            .write(true)
+            .truncate(false)
+            .open(&path)
+            .map_err(DecapodError::IoError)?;
+        file.try_lock_exclusive().map_err(|err| {
+            DecapodError::ValidationError(format!(
+                "MIGRATION_IN_PROGRESS: another state migration or rollback holds exclusive cutover lock at {} ({err}); wait for it to finish before retrying",
+                path.display()
+            ))
+        })?;
+        Ok(Self { file, path })
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+}
+
+impl Drop for MigrationWriterLock {
+    fn drop(&mut self) {
+        let _ = self.file.unlock();
+    }
+}
+
+/// Return `true` when `<data_dir>` has either an active exclusive migration lock held
+/// by another writer or an unfinished cold-interrupted `migration_checkpoint.json`.
+pub fn is_migration_in_progress(data_dir: &Path) -> bool {
+    if data_dir.join(MIGRATION_CHECKPOINT_FILE).is_file() {
+        return true;
+    }
+    let lock_path = data_dir.join(MIGRATION_LOCK_FILE);
+    if !lock_path.is_file() {
+        return false;
+    }
+    let Ok(file) = OpenOptions::new().read(true).write(true).open(&lock_path) else {
+        return false;
+    };
+    match file.try_lock_exclusive() {
+        Ok(()) => {
+            let _ = file.unlock();
+            false
+        }
+        Err(_) => true,
+    }
+}
+
+/// Fail-closed guard invoked by SQLite and Sidecar runtime mutators to prevent
+/// two-writer split-brain during an active or cold-interrupted state migration.
+pub fn assert_no_active_migration_for_mutation(data_dir: &Path) -> Result<(), DecapodError> {
+    if is_migration_in_progress(data_dir) {
+        return Err(DecapodError::ValidationError(format!(
+            "MIGRATION_IN_PROGRESS: state migration is active or was interrupted before completion under {}; refusing concurrent mutation to prevent two-writer split-brain. Resume with `decapod state migrate` or abort cleanly with `decapod state rollback`.",
+            data_dir.display()
+        )));
+    }
+    Ok(())
+}
 pub const MIGRATION_CHECKPOINT_SCHEMA: &str = "decapod.state-migration-checkpoint.v1";
 pub const REF_MIGRATION_EXPORT_PREFIX: &str = "refs/decapod/migration/sqlite-export";
 const STREAM_CHUNK_ROWS: usize = 2048;
@@ -298,17 +376,62 @@ pub fn migrate_sqlite_to_sidecar(
 ) -> Result<MigrationReceipt, DecapodError> {
     let target = state_cfg.resolve_target(project_root, project_origin_url)?;
     let data_dir = project_root.join(".decapod").join("data");
+    let _migration_lock = MigrationWriterLock::try_acquire(&data_dir)?;
+    let checkpoint_path = data_dir.join(MIGRATION_CHECKPOINT_FILE);
+    let receipt_path = data_dir.join(MIGRATION_RECEIPT_FILE);
     let db_path = data_dir.join(schemas::LOCAL_DB_NAME);
+
+    // Crash recovery boundary: if a previous run died after writing verified
+    // `migration_receipt.json` but before finishing config swap / SQLite retirement /
+    // removing `migration_checkpoint.json`, complete the atomic cutover idempotently.
+    if checkpoint_path.exists() && receipt_path.exists() {
+        let receipt = load_migration_receipt(project_root)?;
+        if receipt.verified_parity {
+            let verify = verify_migration(project_root, &receipt)?;
+            if !verify.verified_ok {
+                return Err(DecapodError::ValidationError(format!(
+                    "MIGRATION_PARITY_FAILED: interrupted post-receipt verification failed: row_mismatches={:?}, sha_mismatches={:?}",
+                    verify.row_count_mismatches, verify.sha256_mismatches
+                )));
+            }
+            set_project_config_backend(
+                project_root,
+                crate::cli::BackendType::Local,
+                Some(StateBackendKind::Sidecar),
+            )?;
+            let backup_sha_final = sha256_file_streaming(&receipt.backup_db_path)?;
+            if backup_sha_final != receipt.backup_db_sha256 {
+                return Err(DecapodError::ValidationError(format!(
+                    "MIGRATION_BACKUP_VERIFY_FAILED: expected backup sha256 {}, got {backup_sha_final}",
+                    receipt.backup_db_sha256
+                )));
+            }
+            retire_active_sqlite_db(&db_path)?;
+            let _ = fs::remove_file(&checkpoint_path);
+            return Ok(receipt);
+        }
+    }
+
     if !db_path.exists() {
         return Err(DecapodError::NotFound(format!(
             "legacy SQLite datastore not found at {}",
             db_path.display()
         )));
     }
+    // Before taking a fresh pre-v1 snapshot, flush any active SQLite WAL frames into the
+    // main database file so both `source_db_sha256` and `decapod.db.pre-v1-backup` capture
+    // 100% of committed rows and subsequent read-only reads never mutate `decapod.db` bytes.
+    if !checkpoint_path.exists() {
+        let wal_path = PathBuf::from(format!("{}-wal", db_path.as_os_str().to_string_lossy()));
+        if wal_path.exists()
+            && let Ok(flush_conn) = Connection::open(&db_path)
+        {
+            let _ = flush_conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);");
+        }
+    }
     let source_db_bytes = fs::metadata(&db_path).map_err(DecapodError::IoError)?.len();
     let source_db_sha256 = sha256_file_streaming(&db_path)?;
 
-    let checkpoint_path = data_dir.join("migration_checkpoint.json");
     let backup_path = data_dir.join("decapod.db.pre-v1-backup");
 
     // 1. Load existing crash-recovery checkpoint or create frozen untouched pre-v1 backup.
@@ -358,7 +481,11 @@ pub fn migrate_sqlite_to_sidecar(
 
     // 3. Stream every SQLite table discovered in `sqlite_master` into `<repo>.decapod`
     //    with canonical chunked JSONL + SHA-256 digest and per-table crash checkpointing.
-    let conn = Connection::open(&db_path).map_err(DecapodError::StorageError)?;
+    //    Open strictly ReadOnly so reading tables across restarts never mutates `decapod.db` bytes.
+    let conn = crate::core::db::db_connect_readonly_bounded(
+        &db_path.to_string_lossy(),
+        std::time::Duration::from_secs(30),
+    )?;
     let table_names = list_sqlite_tables(&conn)?;
 
     let mut newly_processed = 0usize;
@@ -412,6 +539,8 @@ pub fn migrate_sqlite_to_sidecar(
     let witness_migration = witness_store.migrate_from_legacy_db(&db_path)?;
     checkpoint.witnesses_migrated = true;
     write_json_atomic(&checkpoint_path, &checkpoint)?;
+    // Close SQLite connection cleanly before post-verification retirement.
+    drop(conn);
 
     let table_parity: Vec<TableParityRecord> =
         checkpoint.completed_tables.values().cloned().collect();
@@ -428,7 +557,7 @@ pub fn migrate_sqlite_to_sidecar(
         schema_version: MIGRATION_RECEIPT_SCHEMA.to_string(),
         migrated_at_secs: now_unix_secs(),
         project_root: target.project_root.clone(),
-        source_db_path: db_path,
+        source_db_path: db_path.clone(),
         source_db_bytes,
         source_db_sha256,
         backup_db_path: checkpoint.backup_db_path.clone(),
@@ -450,7 +579,16 @@ pub fn migrate_sqlite_to_sidecar(
         remote_provisioning_steps: target.manual_remote_provisioning_steps(),
     };
 
-    // 8. Run independent read-back verification before declaring parity verified.
+    // 8. Re-verify source SQLite bytes remained unchanged across the entire streaming
+    //    cutover (guards against external out-of-band writers bypassing DbBroker) and run
+    //    independent read-back verification before declaring parity verified.
+    let source_sha_pre_cutover = sha256_file_streaming(&db_path)?;
+    if source_sha_pre_cutover != receipt.source_db_sha256 {
+        return Err(DecapodError::ValidationError(format!(
+            "MIGRATION_SOURCE_DRIFT: decapod.db changed during migration (expected {}, got {source_sha_pre_cutover}); aborting cutover before config switch to prevent data loss",
+            receipt.source_db_sha256
+        )));
+    }
     let verify = verify_migration(project_root, &receipt)?;
     if !verify.verified_ok {
         return Err(DecapodError::ValidationError(format!(
@@ -460,12 +598,29 @@ pub fn migrate_sqlite_to_sidecar(
     }
     receipt.verified_parity = true;
 
-    let receipt_path = data_dir.join("migration_receipt.json");
     write_json_atomic(&receipt_path, &receipt)?;
-    let _ = fs::remove_file(&checkpoint_path);
 
-    // Switch `[repo].backend` in `.decapod/config.toml` to `"state"` when config exists.
-    set_project_config_repo_backend(project_root, crate::cli::BackendType::State)?;
+    // 9. Switch `.decapod/config.toml` to canonical `[repo].backend = "local"` + `[state].backend = "sidecar"`.
+    set_project_config_backend(
+        project_root,
+        crate::cli::BackendType::Local,
+        Some(StateBackendKind::Sidecar),
+    )?;
+
+    // 10. Re-verify the frozen pre-v1 backup SHA-256 and retire active `.decapod/data/decapod.db`
+    //     (plus any SQLite WAL/SHM sidecars) so subsequent runs can never fall back to SQLite,
+    //     while keeping the verified backup intact for `decapod state rollback`.
+    //     Remove `migration_checkpoint.json` LAST so concurrent writers stay fenced until the
+    //     entire atomic cutover completes.
+    let backup_sha_final = sha256_file_streaming(&receipt.backup_db_path)?;
+    if backup_sha_final != receipt.backup_db_sha256 {
+        return Err(DecapodError::ValidationError(format!(
+            "MIGRATION_BACKUP_VERIFY_FAILED: expected backup sha256 {}, got {backup_sha_final}",
+            receipt.backup_db_sha256
+        )));
+    }
+    retire_active_sqlite_db(&db_path)?;
+    let _ = fs::remove_file(&checkpoint_path);
 
     Ok(receipt)
 }
@@ -567,7 +722,11 @@ pub fn verify_migration(
         "knowledge_plane_count".to_string(),
         knowledge_hits.len() >= expected_knowledge_total,
     );
-    let witness_store = HostWitnessStore::open(&project_root.join(".decapod").join("data"))?;
+    let witness_db = project_root
+        .join(".decapod")
+        .join("data")
+        .join(crate::core::witness_store::WITNESS_DB_NAME);
+    let witness_store = HostWitnessStore::open_isolated(&witness_db)?;
     let witness_count = witness_store.count()?;
     live_query_checks.insert(
         "plane4_witness_isolation".to_string(),
@@ -603,48 +762,82 @@ pub fn verify_migration(
 ///   post-migration sidecar tasks or writer refs so nothing is silently lost.
 pub fn rollback_migration(project_root: &Path) -> Result<MigrationRollbackReport, DecapodError> {
     let data_dir = project_root.join(".decapod").join("data");
-    let receipt_path = data_dir.join("migration_receipt.json");
-    if !receipt_path.exists() {
+    let _migration_lock = MigrationWriterLock::try_acquire(&data_dir)?;
+    let receipt_path = data_dir.join(MIGRATION_RECEIPT_FILE);
+    let checkpoint_path = data_dir.join(MIGRATION_CHECKPOINT_FILE);
+
+    let (backup_db_path, backup_db_sha256, live_db, target_state_repo) = if receipt_path.exists() {
+        let raw = fs::read(&receipt_path).map_err(DecapodError::IoError)?;
+        let receipt: MigrationReceipt = serde_json::from_slice(&raw).map_err(|e| {
+            DecapodError::ValidationError(format!("corrupt migration_receipt.json: {e}"))
+        })?;
+        (
+            receipt.backup_db_path,
+            receipt.backup_db_sha256,
+            receipt.source_db_path,
+            receipt.target_state_repo,
+        )
+    } else if checkpoint_path.exists() {
+        // Support safe non-destructive abort/rollback of a cold-interrupted migration.
+        let raw = fs::read(&checkpoint_path).map_err(DecapodError::IoError)?;
+        let checkpoint: MigrationCheckpoint = serde_json::from_slice(&raw).map_err(|e| {
+            DecapodError::ValidationError(format!("corrupt migration_checkpoint.json: {e}"))
+        })?;
+        let state_cfg = crate::cli::DecapodProjectConfig::load(project_root)
+            .map(|c| c.state)
+            .unwrap_or_default();
+        let target_repo = resolve_project_state_target(project_root, &state_cfg)
+            .map(|t| t.local_state_dir)
+            .unwrap_or_else(|_| project_root.with_extension("decapod"));
+        (
+            checkpoint.backup_db_path,
+            checkpoint.backup_db_sha256,
+            data_dir.join(schemas::LOCAL_DB_NAME),
+            target_repo,
+        )
+    } else {
         return Err(DecapodError::NotFound(format!(
             "migration_receipt.json not found at {}; nothing to roll back",
             receipt_path.display()
         )));
-    }
-    let raw = fs::read(&receipt_path).map_err(DecapodError::IoError)?;
-    let receipt: MigrationReceipt = serde_json::from_slice(&raw).map_err(|e| {
-        DecapodError::ValidationError(format!("corrupt migration_receipt.json: {e}"))
-    })?;
+    };
 
-    if !receipt.backup_db_path.exists() {
+    if !backup_db_path.exists() {
         return Err(DecapodError::NotFound(format!(
             "frozen pre-v1 backup missing at {}",
-            receipt.backup_db_path.display()
+            backup_db_path.display()
         )));
     }
-    let backup_sha = sha256_file_streaming(&receipt.backup_db_path)?;
-    if backup_sha != receipt.backup_db_sha256 {
+    let backup_sha = sha256_file_streaming(&backup_db_path)?;
+    if backup_sha != backup_db_sha256 {
         return Err(DecapodError::ValidationError(format!(
             "ROLLBACK_BACKUP_CORRUPT: expected backup sha256 {}, got {backup_sha}",
-            receipt.backup_db_sha256
+            backup_db_sha256
         )));
     }
 
     // Restore decapod.db atomically via temp file + rename if missing or modified.
-    let live_db = &receipt.source_db_path;
-    let needs_restore = !live_db.exists() || sha256_file_streaming(live_db)? != backup_sha;
+    let needs_restore = !live_db.exists() || sha256_file_streaming(&live_db)? != backup_sha;
     if needs_restore {
         let tmp_restore = data_dir.join("decapod.db.rollback.tmp");
-        copy_file_streaming(&receipt.backup_db_path, &tmp_restore)?;
-        fs::rename(&tmp_restore, live_db).map_err(DecapodError::IoError)?;
+        copy_file_streaming(&backup_db_path, &tmp_restore)?;
+        fs::rename(&tmp_restore, &live_db).map_err(DecapodError::IoError)?;
     }
-    let restored_sha = sha256_file_streaming(live_db)?;
+    let restored_sha = sha256_file_streaming(&live_db)?;
 
-    // Restore `[repo].backend` in `.decapod/config.toml` back to `"local"` when config exists.
-    set_project_config_repo_backend(project_root, crate::cli::BackendType::Local)?;
+    // Restore `[repo].backend = "sqlite"` and `[state].backend = "sqlite"` in `.decapod/config.toml` when config exists.
+    set_project_config_backend(
+        project_root,
+        crate::cli::BackendType::Sqlite,
+        Some(StateBackendKind::Sqlite),
+    )?;
+    if checkpoint_path.exists() {
+        let _ = fs::remove_file(&checkpoint_path);
+    }
 
     // Inspect preserved sidecar repo non-destructively.
     let (active_tasks, writer_refs) = if let Ok(sidecar) =
-        SidecarStateRepo::open(&receipt.target_state_repo).map(SidecarStateRepo::local_only)
+        SidecarStateRepo::open(&target_state_repo).map(SidecarStateRepo::local_only)
     {
         let status = sidecar.status()?;
         (status.active_tasks, status.writer_refs)
@@ -655,20 +848,37 @@ pub fn rollback_migration(project_root: &Path) -> Result<MigrationRollbackReport
     Ok(MigrationRollbackReport {
         schema_version: MIGRATION_RECEIPT_SCHEMA.to_string(),
         rolled_back_to_backend: StateBackendKind::Sqlite,
-        restored_db_path: live_db.clone(),
+        restored_db_path: live_db,
         restored_db_sha256: restored_sha.clone(),
-        matches_pre_migration_backup: restored_sha == receipt.backup_db_sha256,
-        preserved_sidecar_repo: receipt.target_state_repo,
+        matches_pre_migration_backup: restored_sha == backup_db_sha256,
+        preserved_sidecar_repo: target_state_repo,
         post_migration_sidecar_active_tasks: active_tasks,
         post_migration_sidecar_writer_refs: writer_refs,
     })
 }
 
-/// Atomically update `[repo].backend` inside `.decapod/config.toml` when present,
-/// preserving every other project configuration field intact.
-fn set_project_config_repo_backend(
+/// Remove retired active `.decapod/data/decapod.db` and its SQLite WAL/SHM sidecars
+/// once the verified pre-v1 backup (`decapod.db.pre-v1-backup`) is confirmed intact.
+fn retire_active_sqlite_db(db_path: &Path) -> Result<(), DecapodError> {
+    if db_path.exists() {
+        fs::remove_file(db_path).map_err(DecapodError::IoError)?;
+    }
+    let raw = db_path.as_os_str().to_string_lossy();
+    for suffix in ["-wal", "-shm"] {
+        let sidecar_file = PathBuf::from(format!("{raw}{suffix}"));
+        if sidecar_file.exists() {
+            let _ = fs::remove_file(&sidecar_file);
+        }
+    }
+    Ok(())
+}
+
+/// Atomically update `[repo].backend` and `[state].backend` inside `.decapod/config.toml`
+/// when present, preserving every other project configuration field intact.
+fn set_project_config_backend(
     project_root: &Path,
     backend: crate::cli::BackendType,
+    state_backend: Option<StateBackendKind>,
 ) -> Result<(), DecapodError> {
     let config_path = project_root.join(".decapod").join("config.toml");
     if !config_path.exists() {
@@ -676,6 +886,7 @@ fn set_project_config_repo_backend(
     }
     let mut cfg = crate::cli::DecapodProjectConfig::load(project_root)?;
     cfg.repo.set_backend(backend);
+    cfg.state.backend = state_backend;
     let rendered = toml::to_string_pretty(&cfg)
         .map_err(|e| DecapodError::ValidationError(format!("serialize config.toml: {e}")))?;
     let tmp = config_path.with_extension("toml.tmp");
@@ -1382,6 +1593,12 @@ fn seed_live_knowledge_from_sqlite(
     if !has_table {
         return Ok(0);
     }
+    let existing_ids: BTreeSet<String> = sidecar
+        .query_advisory("", 100_000)
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|entry| entry.entry_id)
+        .collect();
     let now = now_unix_secs();
     let mut count = 0usize;
     let mut last_id = String::new();
@@ -1462,26 +1679,28 @@ fn seed_live_knowledge_from_sqlite(
                 .filter(|s| !s.is_empty())
                 .map(str::to_string)
                 .collect();
-            let input = AdvisoryKnowledgeInput {
-                writer_id: "sqlite-migration".to_string(),
-                title,
-                body: content,
-                source: provenance,
-                tags,
-                edges: Vec::new(),
-                event_time_secs: now,
-            };
-            let meta = AdvisoryKnowledgeMetadata {
-                id: Some(id),
-                scope,
-                merge_key,
-                supersedes_id,
-                status,
-                ttl_policy,
-                expires_ts,
-                claim_id,
-            };
-            let _ = sidecar.capture_advisory_with_metadata(&input, &meta, false)?;
+            if !existing_ids.contains(&id) {
+                let input = AdvisoryKnowledgeInput {
+                    writer_id: "sqlite-migration".to_string(),
+                    title,
+                    body: content,
+                    source: provenance,
+                    tags,
+                    edges: Vec::new(),
+                    event_time_secs: now,
+                };
+                let meta = AdvisoryKnowledgeMetadata {
+                    id: Some(id),
+                    scope,
+                    merge_key,
+                    supersedes_id,
+                    status,
+                    ttl_policy,
+                    expires_ts,
+                    claim_id,
+                };
+                let _ = sidecar.capture_advisory_with_metadata(&input, &meta, false)?;
+            }
             count += 1;
         }
         if page_n < KEYSET_DOMAIN_PAGE_ROWS {
@@ -1523,6 +1742,12 @@ fn seed_legacy_repo_memoria_entries(
         .collect();
     paths.sort();
 
+    let existing_sources: BTreeSet<String> = sidecar
+        .query_advisory("", 100_000)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|entry| entry.source)
+        .collect();
     let now = now_unix_secs();
     let mut migrated = 0usize;
     for path in paths {
@@ -1541,16 +1766,19 @@ fn seed_legacy_repo_memoria_entries(
         }
         let id = val["id"].as_str().unwrap_or("legacy");
         let prov = val["provenance"].as_str().unwrap_or("repo-memoria");
-        let input = AdvisoryKnowledgeInput {
-            writer_id: "repo-memoria-migration".to_string(),
-            title,
-            body,
-            source: format!("legacy-repo-memoria:{id}:{prov}"),
-            tags: vec!["migrated-from-repo-memoria".to_string()],
-            edges: Vec::new(),
-            event_time_secs: now,
-        };
-        let _ = sidecar.capture_advisory(&input)?;
+        let source = format!("legacy-repo-memoria:{id}:{prov}");
+        if !existing_sources.contains(&source) {
+            let input = AdvisoryKnowledgeInput {
+                writer_id: "repo-memoria-migration".to_string(),
+                title,
+                body,
+                source,
+                tags: vec!["migrated-from-repo-memoria".to_string()],
+                edges: Vec::new(),
+                event_time_secs: now,
+            };
+            let _ = sidecar.capture_advisory(&input)?;
+        }
         migrated += 1;
     }
     Ok(migrated)

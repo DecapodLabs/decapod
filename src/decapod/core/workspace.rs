@@ -3120,7 +3120,7 @@ fn resolve_explicit_local_git_delivery_remote(
     let local_profile_eligible = |config: &crate::cli::DecapodProjectConfig| {
         matches!(
             config.repo.effective_backend(),
-            crate::cli::BackendType::Local | crate::cli::BackendType::State
+            crate::cli::BackendType::Local | crate::cli::BackendType::Sqlite
         ) && !config.proof.uses_remote_preflight()
             && config
                 .proof
@@ -3542,7 +3542,7 @@ fn canonical_local_readiness_repository(
     let local_profile = |config: &crate::cli::DecapodProjectConfig| {
         matches!(
             config.repo.backend,
-            Some(crate::cli::BackendType::Local | crate::cli::BackendType::State)
+            Some(crate::cli::BackendType::Local | crate::cli::BackendType::Sqlite)
         ) && !config.proof.uses_remote_preflight()
             && config
                 .proof
@@ -3670,7 +3670,7 @@ pub(crate) fn resolve_readiness_repository(
     let repo_local_profile_eligible = loaded_config.as_ref().is_some_and(|config| {
         matches!(
             config.repo.effective_backend(),
-            crate::cli::BackendType::Local | crate::cli::BackendType::State
+            crate::cli::BackendType::Local | crate::cli::BackendType::Sqlite
         ) && !config.proof.uses_remote_preflight()
             && config
                 .proof
