@@ -1286,6 +1286,11 @@
       "id": "inspect190",
       "summary": "Read-only project inspection and lease observations for #2725 with disposable repository coverage.",
       "input_digest": "sha256:0546f0f42faf10adb51d6ffa2a0facbe395b7744727a964a22c18686fbe2cb77"
+    },
+    {
+      "id": "inspect190-release",
+      "summary": "Refresh required Decapod 0.204.0 release projection through project-check.",
+      "input_digest": "sha256:43c75d64bca7d63e88704ef9e54e9a1337fe4057074b2606671e68b36a4eb5a4"
     }
   ],
   "intents": {
