@@ -187,11 +187,25 @@ off prevents later uses but does not remove existing secondary owners. This is
 not an audited grant of verified trust or proof of human approval.
 
 
-## Repository Backends: Decapod Local, State (`<repo>.decapod`), and Darkmatter
+## Repository Backends: Decapod Local (`<repo>.decapod` Memoria Sidecar), Darkmatter, and Legacy SQLite
 
-- **Decapod Local (`repo.backend = "local"`, default):** Local-first SQLite and Git governance runtime stored under `.decapod/data/decapod.db`. Works offline with no account or external endpoint required.
-- **Decapod State (`repo.backend = "state"`, alias `"sidecar"`):** Git-native sibling state, knowledge, and orchestration repository (`<parent>/<repo>.decapod` ↔ `<org>/<repo>.decapod`) powered by `memoria-core` plus host-local Plane 4 `witnesses.db` (Terraform state/ops model; `decapod init --backend state`, `decapod state {explain|status|init|migrate|verify|rollback}`). Preserves `local` and `darkmatter` backends untouched.
-- **Darkmatter (`repo.backend = "darkmatter"`):** Optional hosted repository-bound backend via Dactyl (`decapod init --backend darkmatter`, `decapod cloud login|status|projects|project`). Cloud mode never falls back to local SQLite.
+### Canonical Configuration Matrix (`#2725`, `#2722`, `#2534`, `#2652`)
+
+This matrix is the single authoritative contract superseding earlier stage-specific notes in `#1110` and `#2652`, while preserving `#2534` / `DecapodLabs/dactyl#207` hosted spelling compatibility:
+
+| `[repo].backend` (input) | Emitted `[repo].backend` | Emitted `[state].backend` | Existing pre-migration `.decapod/data/decapod.db`? | Active Runtime Storage | Silent upload / authority change? |
+| --- | --- | --- | --- | --- | --- |
+| *(omitted)* or `"local"` | `"local"` | `"sidecar"` (on fresh `init`) | **No** (or migrated) | **Memoria sidecar** (`<parent>/<repo>.decapod` + Plane 4 host-local `witnesses.db`); zero `decapod.db` created | None |
+| *(omitted)* or `"local"` | `"local"` | *(omitted)* | **Yes** (no `migration_receipt.json`, no `<repo>.decapod`, no `[state].backend = "sidecar"`) | **Legacy SQLite compatibility mode** (`.decapod/data/decapod.db`) until explicit `decapod state migrate` | None |
+| `"state"` or `"sidecar"` *(compatible aliases)* | `"local"` | `"sidecar"` | Any (explicit sidecar selection) | **Memoria sidecar** (`<parent>/<repo>.decapod` + Plane 4 `witnesses.db`) | None |
+| `"sqlite"` | `"sqlite"` | `"sqlite"` | Explicit legacy opt-in / verified rollback | **Legacy SQLite** (`.decapod/data/decapod.db`); refused as a candidate downgrade from accepted sidecar (`BACKEND_POLICY_DOWNGRADE`) | None |
+| `"darkmatter"` or `"cloud"` *(compatible alias)* | `"darkmatter"` | *(cloud)* | Never opened or created | **Darkmatter hosted** via Dactyl (`decapod cloud login\|status\|projects\|project`); zero local SQLite fallback | None |
+| Any unknown value | *(rejected)* | *(rejected)* | N/A | **Fail-closed:** CLI exits code `2`; config parse fails with `INVALID_CONFIG_SCHEMA` | None |
+
+- **Decapod Local (`repo.backend = "local"`, default; compatible aliases `"state"`, `"sidecar"`):** Free, offline Git-native sibling state, knowledge, and orchestration repository (`<parent>/<repo>.decapod` ↔ `<org>/<repo>.decapod`) powered by `memoria-core` plus host-local Plane 4 `witnesses.db`, creating zero `.decapod/data/decapod.db` files on fresh installs or migrated repos (`decapod init`, `decapod state {explain|status|init|migrate|verify|rollback}`). Existing unmigrated repositories carrying a pre-migration `.decapod/data/decapod.db` remain safely readable in legacy SQLite compatibility mode until explicit `decapod state migrate`.
+- **Single-writer cutover & cold-interruption safety (`decapod state migrate` / `verify` / `rollback`):** `decapod state migrate` acquires an exclusive OS lock (`.decapod/data/state-migrate.lock`), writes a SHA-256-verified frozen pre-v1 backup (`.decapod/data/decapod.db.pre-v1-backup`) and crash-resumable `migration_checkpoint.json`, fences concurrent SQLite and Sidecar mutations fail-closed with `MIGRATION_IN_PROGRESS` so two active writers can never split-brain, re-verifies `decapod.db` SHA-256 and read-back parity before atomically switching `.decapod/config.toml` to `[repo].backend = "local"` + `[state].backend = "sidecar"` and retiring active `decapod.db`, and removes `migration_checkpoint.json` only after cutover completes. Interrupted migrations resume cleanly on restart (`decapod state migrate`) or abort non-destructively (`decapod state rollback`).
+- **Darkmatter (`repo.backend = "darkmatter"`, alias `"cloud"`):** Optional Pro hosted repository-bound backend via Dactyl (`decapod init --backend darkmatter`, `decapod cloud login|status|projects|project`). Preserves canonical emitted `"darkmatter"` spelling while accepting both `"darkmatter"` and `"cloud"` on input. Cloud mode never falls back to local SQLite and never silently uploads local state.
+- **Legacy SQLite (`repo.backend = "sqlite"`):** Explicit opt-in local SQLite datastore (`.decapod/data/decapod.db`) for pre-migration compatibility and verified `decapod state rollback` (`decapod init --backend sqlite`).
 - **Explicit cloud adapter environment:** Explicit adapter/test callers configure `DECAPOD_CLOUD_API_URL`, `DECAPOD_CLOUD_DATASTORE`, and `DECAPOD_CLOUD_PROVIDER` (`DECAPOD_PROPODUS_API_URL` remains a deprecated backwards-compatible alias that emits a structured deprecation warning; no obsolete preview URL default is assumed when unconfigured).
 
 ## Required proof and execution provider

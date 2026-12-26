@@ -44,7 +44,7 @@ fn setup_repo() -> (TempDir, PathBuf, String) {
         .expect("git init");
     assert!(init.status.success(), "git init failed");
 
-    let out = run_decapod(&dir, &["init", "--force"], &[]);
+    let out = run_decapod(&dir, &["init", "--force", "--backend", "sqlite"], &[]);
     assert!(
         out.status.success(),
         "decapod init failed: {}",

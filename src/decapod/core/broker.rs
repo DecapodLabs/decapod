@@ -8,7 +8,6 @@ use crate::core::db::Connection;
 use crate::core::error;
 use crate::core::events;
 use crate::core::pool;
-use crate::core::store::find_decapod_project_root;
 use crate::core::time;
 use crate::plugins::policy;
 use serde::{Deserialize, Serialize};
@@ -325,17 +324,25 @@ impl DbBroker {
     }
 
     pub fn effective_backend(&self) -> crate::cli::BackendType {
-        let project_root =
-            find_decapod_project_root(&self.root).unwrap_or_else(|_| self.root.clone());
+        let project_root = crate::core::state_runtime::project_root_from_store_root(&self.root);
         crate::core::state_runtime::effective_backend_for_project(&project_root)
     }
 
+    pub fn effective_state_backend(&self) -> crate::core::state_backend::StateBackendKind {
+        let project_root = crate::core::state_runtime::project_root_from_store_root(&self.root);
+        crate::core::state_runtime::effective_state_backend_for_project(&project_root)
+    }
+
     pub fn is_cloud(&self) -> bool {
-        self.effective_backend().is_cloud()
+        self.effective_state_backend() == crate::core::state_backend::StateBackendKind::Cloud
     }
 
     pub fn is_state(&self) -> bool {
-        self.effective_backend().is_state()
+        self.effective_state_backend() == crate::core::state_backend::StateBackendKind::Sidecar
+    }
+
+    pub fn is_sqlite(&self) -> bool {
+        self.effective_state_backend() == crate::core::state_backend::StateBackendKind::Sqlite
     }
 
     /// Execute a write through the queue (synchronous for now) and return its
@@ -392,6 +399,7 @@ impl DbBroker {
         };
 
         if !is_read {
+            crate::core::state_migrate::assert_no_active_migration_for_mutation(&self.root)?;
             policy::enforce_broker_mutation_policy_for_target(
                 &self.root,
                 actor,

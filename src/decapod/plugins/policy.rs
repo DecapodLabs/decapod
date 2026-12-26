@@ -408,9 +408,11 @@ pub fn run_policy_cli_as(
                 command: RiskmapSubcommand::Verify
             }
     );
-    if !observing && !is_state {
-        crate::core::todo::initialize_todo_db(&store.root)?;
-        initialize_policy_db(&store.root)?;
+    if !observing {
+        if !is_state {
+            crate::core::todo::initialize_todo_db(&store.root)?;
+            initialize_policy_db(&store.root)?;
+        }
         // --actor records the approving decision, never the executing identity.
         // In particular its default 'operator' must not promote a basic caller.
         enforce_broker_mutation_policy(&store.root, caller, "policy.control")?;

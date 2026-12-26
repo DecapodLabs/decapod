@@ -467,17 +467,32 @@ fn darkmatter_backend_aliases_resolve_to_one_hosted_target() {
 #[test]
 fn state_backend_selector_coexists_with_local_and_darkmatter() {
     use clap::ValueEnum;
-    for name in ["state", "sidecar"] {
+    for name in ["local", "state", "sidecar"] {
         let cfg = super::DecapodProjectConfig::parse(&format!("[repo]\nbackend = \"{name}\"\n"))
-            .expect("state backend selector");
-        assert_eq!(cfg.repo.effective_backend(), BackendType::State);
+            .expect("local/state backend selector");
+        assert_eq!(cfg.repo.effective_backend(), BackendType::Local);
+        assert!(cfg.repo.effective_backend().is_local());
         assert!(cfg.repo.effective_backend().is_state());
         assert!(!cfg.repo.effective_backend().is_cloud());
-        assert!(!cfg.repo.effective_backend().is_local());
-        assert_eq!(BackendType::from_str(name, false), Ok(BackendType::State));
+        assert!(!cfg.repo.effective_backend().is_sqlite());
+        assert_eq!(BackendType::from_str(name, false), Ok(BackendType::Local));
         let serialized = toml::to_string(&cfg.repo).unwrap();
-        assert!(serialized.contains("backend = \"state\""));
+        assert!(serialized.contains("backend = \"local\""));
     }
+
+    let sqlite_cfg = super::DecapodProjectConfig::parse("[repo]\nbackend = \"sqlite\"\n")
+        .expect("explicit sqlite backend selector");
+    assert_eq!(sqlite_cfg.repo.effective_backend(), BackendType::Sqlite);
+    assert!(sqlite_cfg.repo.effective_backend().is_sqlite());
+    assert!(!sqlite_cfg.repo.effective_backend().is_cloud());
+    assert!(!sqlite_cfg.repo.effective_backend().is_local());
+    assert!(sqlite_cfg.repo.effective_backend().is_offline_local());
+    assert_eq!(
+        BackendType::from_str("sqlite", false),
+        Ok(BackendType::Sqlite)
+    );
+    let serialized_sqlite = toml::to_string(&sqlite_cfg.repo).unwrap();
+    assert!(serialized_sqlite.contains("backend = \"sqlite\""));
 }
 
 #[test]

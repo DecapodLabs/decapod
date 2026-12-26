@@ -1,19 +1,22 @@
-//! Central runtime routing helpers for `[repo] backend = "state"` (`<repo>.decapod`
-//! Git-native sidecar state repo + Plane 4 host-local `witnesses.db`).
+//! Central runtime routing helpers for canonical `[repo] backend = "local"` (`<repo>.decapod`
+//! Git-native Memoria sidecar state repo + Plane 4 host-local `witnesses.db`), legacy SQLite
+//! compatibility detection, and hosted Darkmatter (`cloud`).
 //!
-//! Resolves 3-way backend detection (`local` | `darkmatter` | `state`), opens or
-//! lazily initializes `<parent>/<repo>.decapod` via `state_migrate::resolve_project_state_target`,
-//! attaches `[state].remote_url` when explicitly configured, and ensures Plane 4
-//! `HostWitnessStore` runs strictly isolated without touching `decapod.db`.
+//! Resolves 3-way physical backend detection (`Sidecar` | `Sqlite` | `Cloud`), preserves
+//! zero-data-loss compatibility for existing unmigrated `.decapod/data/decapod.db` repos
+//! until `decapod state migrate`, opens or lazily initializes `<parent>/<repo>.decapod` via
+//! `state_migrate::resolve_project_state_target`, attaches `[state].remote_url` when explicitly
+//! configured, and ensures Plane 4 `HostWitnessStore` runs strictly isolated without touching
+//! `decapod.db`.
 
 #![forbid(unsafe_code)]
 
 use crate::cli::{BackendType, DecapodProjectConfig};
 use crate::core::error::DecapodError;
+use crate::core::schemas;
 use crate::core::sidecar_state::SidecarStateRepo;
 use crate::core::state_backend::{ResolvedStateRepoTarget, StateBackendKind, StateRepoConfig};
 use crate::core::state_migrate::resolve_project_state_target;
-use crate::core::store::find_decapod_project_root;
 use crate::core::witness_store::{HostWitnessStore, WITNESS_DB_NAME};
 use std::path::{Path, PathBuf};
 
@@ -30,50 +33,307 @@ pub fn project_root_from_store_root(store_root: &Path) -> PathBuf {
     {
         return project.to_path_buf();
     }
-    if store_root.join(".decapod").join("config.toml").is_file() {
+    if store_root.join(".decapod").is_dir() || store_root.join(".git").exists() {
         return store_root.to_path_buf();
     }
-    find_decapod_project_root(store_root).unwrap_or_else(|_| store_root.to_path_buf())
+    find_bounded_decapod_project_root(store_root).unwrap_or_else(|| store_root.to_path_buf())
 }
 
-/// Resolve the effective 3-way logical backend (`Local`, `Cloud`, or `State`)
+/// Walk upward from `start` to locate an enclosing `.decapod/config.toml` without ever
+/// crossing a `.git` repository boundary or matching an unrelated ancestor `.decapod/`
+/// directory that lacks `config.toml`.
+fn find_bounded_decapod_project_root(start: &Path) -> Option<PathBuf> {
+    let mut cur = start.to_path_buf();
+    loop {
+        if cur.join(".decapod").join("config.toml").is_file() {
+            return Some(cur);
+        }
+        // Never escape past a Git repository boundary into an unrelated ancestor directory.
+        if cur.join(".git").exists() {
+            return Some(cur);
+        }
+        if !cur.pop() {
+            return None;
+        }
+    }
+}
+
+fn canonical_project_and_main_roots(project_root: &Path) -> (PathBuf, PathBuf) {
+    let project = project_root.to_path_buf();
+    let main_root =
+        crate::core::workspace::get_main_repo_root(&project).unwrap_or_else(|_| project.clone());
+    (project, main_root)
+}
+
+fn has_file_in_project_or_main(project: &Path, main_root: &Path, rel: &str) -> bool {
+    project.join(rel).is_file() || (main_root != project && main_root.join(rel).is_file())
+}
+
+fn sidecar_repo_initialized_for_project(project: &Path, state_cfg: &StateRepoConfig) -> bool {
+    resolve_project_state_target(project, state_cfg)
+        .ok()
+        .is_some_and(|target| {
+            memoria_core::git_transport::is_git_repository(&target.local_state_dir)
+        })
+}
+
+fn is_linked_candidate_worktree(project: &Path, main_root: &Path) -> bool {
+    let canon_project = project
+        .canonicalize()
+        .unwrap_or_else(|_| project.to_path_buf());
+    let canon_main = main_root
+        .canonicalize()
+        .unwrap_or_else(|_| main_root.to_path_buf());
+    canon_project != canon_main
+        || crate::core::workspace::is_canonical_decapod_workspace_path(&canon_project)
+}
+
+/// Return `true` when `project_root` is an existing unmigrated repository carrying a
+/// pre-migration `.decapod/data/decapod.db` on disk with NO `[state] backend = "sidecar"`,
+/// NO `migration_receipt.json`, and NO initialized `<parent>/<project>.decapod`.
+pub fn has_legacy_unmigrated_sqlite_db(project_root: &Path) -> bool {
+    let (project, main_root) = canonical_project_and_main_roots(project_root);
+    let local_cfg = DecapodProjectConfig::load(&project).ok();
+    let accepted_cfg = crate::core::db_maintenance::resolve_accepted_project_config(&project)
+        .ok()
+        .map(|(_main, cfg, _)| cfg);
+
+    if local_cfg
+        .as_ref()
+        .is_some_and(|c| c.state.backend == Some(StateBackendKind::Sidecar))
+        || accepted_cfg
+            .as_ref()
+            .is_some_and(|c| c.state.backend == Some(StateBackendKind::Sidecar))
+    {
+        return false;
+    }
+
+    let receipt_rel = ".decapod/data/migration_receipt.json";
+    if has_file_in_project_or_main(&project, &main_root, receipt_rel) {
+        return false;
+    }
+
+    let db_rel = format!(".decapod/data/{}", schemas::LOCAL_DB_NAME);
+    let checkpoint_rel = ".decapod/data/migration_checkpoint.json";
+    // Cold-interrupted migration guard: a partially seeded `<parent>/<project>.decapod`
+    // created before crash/completion MUST NEVER flip the repository into active sidecar
+    // mode ahead of verified `migration_receipt.json` + atomic config cutover.
+    if has_file_in_project_or_main(&project, &main_root, checkpoint_rel)
+        && has_file_in_project_or_main(&project, &main_root, &db_rel)
+    {
+        return true;
+    }
+
+    let state_cfg = local_cfg
+        .as_ref()
+        .or(accepted_cfg.as_ref())
+        .map(|c| c.state.clone())
+        .unwrap_or_default();
+    if sidecar_repo_initialized_for_project(&project, &state_cfg) {
+        return false;
+    }
+
+    has_file_in_project_or_main(&project, &main_root, &db_rel)
+}
+
+/// Resolve the effective 3-way logical backend (`Local`, `Cloud`, or `Sqlite`)
 /// for a project root.
 ///
-/// Enforces fail-closed non-downgrade when the accepted base branch selects
-/// `Cloud` or `State`, while honoring fresh `init` or in-progress cutover
-/// (`state migrate` / cloud cutover) declared in `project_root/.decapod/config.toml`.
+/// Enforces fail-closed non-downgrade when the accepted base branch selects `Cloud`,
+/// or when an isolated candidate worktree tries to downgrade an accepted sidecar base
+/// to `Sqlite`.
 pub fn effective_backend_for_project(project_root: &Path) -> BackendType {
-    let accepted = crate::core::db_maintenance::resolve_accepted_project_config(project_root)
+    let (project, main_root) = canonical_project_and_main_roots(project_root);
+    let accepted_cfg = crate::core::db_maintenance::resolve_accepted_project_config(&project)
         .ok()
-        .map(|(_main, cfg, _)| cfg.repo.effective_backend());
+        .map(|(_main, cfg, _)| cfg);
+    let local_cfg = DecapodProjectConfig::load(&project).ok();
 
-    if matches!(accepted, Some(BackendType::Cloud)) {
+    if accepted_cfg
+        .as_ref()
+        .is_some_and(|c| c.repo.effective_backend().is_cloud())
+    {
         return BackendType::Cloud;
     }
-    if matches!(accepted, Some(BackendType::State)) {
-        return BackendType::State;
+
+    if let Some(cfg) = local_cfg.as_ref() {
+        let local_backend = cfg.repo.effective_backend();
+        if local_backend.is_cloud() {
+            return BackendType::Cloud;
+        }
+        if local_backend.is_sqlite() {
+            let accepted_sidecar = accepted_cfg
+                .as_ref()
+                .is_some_and(|c| c.state.backend == Some(StateBackendKind::Sidecar));
+            if accepted_sidecar && is_linked_candidate_worktree(&project, &main_root) {
+                return BackendType::Local;
+            }
+            return BackendType::Sqlite;
+        }
+        return BackendType::Local;
     }
-    if let Ok(cfg) = DecapodProjectConfig::load(project_root) {
-        return cfg.repo.effective_backend();
-    }
-    accepted.unwrap_or(BackendType::Local)
+
+    accepted_cfg
+        .map(|c| c.repo.effective_backend())
+        .unwrap_or(BackendType::Local)
 }
 
-/// Return `true` when `path` belongs to a repository whose effective backend is `State`.
+/// Resolve the active physical runtime backend (`Sidecar`, `Sqlite`, or `Cloud`) for
+/// `project_root`, implementing zero-data-loss legacy SQLite detection for existing
+/// unmigrated `[repo].backend = "local"` repositories:
+///
+/// - Hosted `darkmatter`/`cloud` (local or accepted base) -> `StateBackendKind::Cloud`.
+/// - Explicit `[repo].backend = "sqlite"` or `[state].backend = "sqlite"` -> `StateBackendKind::Sqlite`
+///   (unless an isolated candidate worktree attempts to downgrade an accepted `Sidecar` base).
+/// - Explicit `[state].backend = "sidecar"` -> `StateBackendKind::Sidecar`.
+/// - Canonical `[repo].backend = "local"` (or omitted):
+///   - If `migration_receipt.json` exists OR `<parent>/<project>.decapod` is initialized -> `Sidecar`.
+///   - Else if an existing pre-migration `.decapod/data/decapod.db` exists on disk -> `Sqlite`
+///     (safe legacy compatibility mode until `decapod state migrate`).
+///   - Else if `.decapod/config.toml` exists -> `Sidecar` (zero `decapod.db` created).
+///   - Else (uninitialized bare scratch/unit-test directory) -> `Sqlite`.
+pub fn effective_state_backend_for_project(project_root: &Path) -> StateBackendKind {
+    let (project, main_root) = canonical_project_and_main_roots(project_root);
+    let accepted_cfg = crate::core::db_maintenance::resolve_accepted_project_config(&project)
+        .ok()
+        .map(|(_main, cfg, _)| cfg);
+    let local_cfg = DecapodProjectConfig::load(&project).ok();
+
+    // 1. Hosted Cloud (fail-closed non-downgrade from accepted base).
+    if accepted_cfg
+        .as_ref()
+        .is_some_and(|c| c.repo.effective_backend().is_cloud())
+        || local_cfg
+            .as_ref()
+            .is_some_and(|c| c.repo.effective_backend().is_cloud())
+    {
+        return StateBackendKind::Cloud;
+    }
+
+    let accepted_explicit_sidecar = accepted_cfg
+        .as_ref()
+        .is_some_and(|c| c.state.backend == Some(StateBackendKind::Sidecar));
+    let in_candidate_worktree = is_linked_candidate_worktree(&project, &main_root);
+
+    // 2. Explicit SQLite opt-in or rollback (`[repo].backend = "sqlite"` or `[state].backend = "sqlite"`).
+    if let Some(cfg) = local_cfg.as_ref() {
+        if cfg.repo.backend == Some(BackendType::Sqlite)
+            || cfg.state.backend == Some(StateBackendKind::Sqlite)
+        {
+            if accepted_explicit_sidecar && in_candidate_worktree {
+                return StateBackendKind::Sidecar;
+            }
+            return StateBackendKind::Sqlite;
+        }
+    } else if let Some(cfg) = accepted_cfg.as_ref()
+        && (cfg.repo.backend == Some(BackendType::Sqlite)
+            || cfg.state.backend == Some(StateBackendKind::Sqlite))
+    {
+        return StateBackendKind::Sqlite;
+    }
+
+    // 3. Explicit `[state].backend = "sidecar"` (checkout or accepted base).
+    if local_cfg
+        .as_ref()
+        .is_some_and(|c| c.state.backend == Some(StateBackendKind::Sidecar))
+        || accepted_explicit_sidecar
+    {
+        return StateBackendKind::Sidecar;
+    }
+
+    // 4. Migrated receipt or initialized sibling `<parent>/<project>.decapod`.
+    let db_rel = format!(".decapod/data/{}", schemas::LOCAL_DB_NAME);
+    let has_receipt =
+        has_file_in_project_or_main(&project, &main_root, ".decapod/data/migration_receipt.json");
+    if has_receipt {
+        return StateBackendKind::Sidecar;
+    }
+    let has_interrupted_checkpoint = has_file_in_project_or_main(
+        &project,
+        &main_root,
+        ".decapod/data/migration_checkpoint.json",
+    );
+    if has_interrupted_checkpoint && has_file_in_project_or_main(&project, &main_root, &db_rel) {
+        // Keep legacy detection stable until `decapod state migrate` resumes or
+        // `decapod state rollback` cleans up; mutators remain fenced by `MIGRATION_IN_PROGRESS`.
+        return StateBackendKind::Sqlite;
+    }
+    let state_cfg = local_cfg
+        .as_ref()
+        .or(accepted_cfg.as_ref())
+        .map(|c| c.state.clone())
+        .unwrap_or_default();
+    if sidecar_repo_initialized_for_project(&project, &state_cfg) {
+        return StateBackendKind::Sidecar;
+    }
+
+    // 5. Existing pre-migration `.decapod/data/decapod.db` stays safely readable in
+    //    legacy SQLite compatibility mode until `decapod state migrate`.
+    if has_file_in_project_or_main(&project, &main_root, &db_rel) {
+        return StateBackendKind::Sqlite;
+    }
+
+    // 6. Initialized repo with `[repo].backend = "local"` (or omitted) and no legacy
+    //    `decapod.db` runs in active Memoria sidecar mode with zero `decapod.db` created.
+    if local_cfg.is_some() || accepted_cfg.is_some() {
+        return StateBackendKind::Sidecar;
+    }
+
+    // 7. Uninitialized bare directory (e.g., low-level storage tests without config.toml).
+    StateBackendKind::Sqlite
+}
+
+/// Human-readable active resolved backend status label for `decapod state status`.
+pub fn resolved_backend_status_label(project_root: &Path) -> &'static str {
+    let (project, main_root) = canonical_project_and_main_roots(project_root);
+    if crate::core::state_migrate::is_migration_in_progress(&project.join(".decapod").join("data"))
+        || (main_root != project
+            && crate::core::state_migrate::is_migration_in_progress(
+                &main_root.join(".decapod").join("data"),
+            ))
+    {
+        return "local (migration interrupted — resume with decapod state migrate or decapod state rollback)";
+    }
+    let logical = effective_backend_for_project(project_root);
+    let physical = effective_state_backend_for_project(project_root);
+    match (logical, physical) {
+        (BackendType::Cloud, _) | (_, StateBackendKind::Cloud) => "cloud",
+        (BackendType::Sqlite, _) => "sqlite",
+        (BackendType::Local, StateBackendKind::Sidecar) => "local (memoria sidecar)",
+        (BackendType::Local, StateBackendKind::Sqlite) => {
+            "local (legacy sqlite — run decapod state migrate)"
+        }
+    }
+}
+
+/// Return `true` when `path` belongs to a repository whose active physical runtime is
+/// Memoria sidecar (`StateBackendKind::Sidecar`).
 pub fn is_state_project(path: &Path) -> bool {
-    let project_root = if path.join(".decapod").join("config.toml").is_file() {
-        path.to_path_buf()
-    } else {
-        find_decapod_project_root(path).unwrap_or_else(|_| path.to_path_buf())
-    };
-    effective_backend_for_project(&project_root).is_state()
+    let project_root =
+        find_bounded_decapod_project_root(path).unwrap_or_else(|| path.to_path_buf());
+    effective_state_backend_for_project(&project_root) == StateBackendKind::Sidecar
 }
 
 /// Return `true` when `store_root` (e.g. `<repo>/.decapod/data`) belongs to a
-/// repository whose effective backend is `State`.
+/// repository whose active physical runtime is Memoria sidecar (`StateBackendKind::Sidecar`).
 pub fn is_state_store_root(store_root: &Path) -> bool {
     let project_root = project_root_from_store_root(store_root);
-    effective_backend_for_project(&project_root).is_state()
+    effective_state_backend_for_project(&project_root) == StateBackendKind::Sidecar
+}
+
+/// Return `true` when `path` belongs to a repository whose active physical runtime is
+/// legacy SQLite (`StateBackendKind::Sqlite`).
+pub fn is_sqlite_project(path: &Path) -> bool {
+    let project_root =
+        find_bounded_decapod_project_root(path).unwrap_or_else(|| path.to_path_buf());
+    effective_state_backend_for_project(&project_root) == StateBackendKind::Sqlite
+}
+
+/// Return `true` when `store_root` (e.g. `<repo>/.decapod/data`) belongs to a
+/// repository whose active physical runtime is legacy SQLite (`StateBackendKind::Sqlite`).
+pub fn is_sqlite_store_root(store_root: &Path) -> bool {
+    let project_root = project_root_from_store_root(store_root);
+    effective_state_backend_for_project(&project_root) == StateBackendKind::Sqlite
 }
 
 /// Load effective `[state]` configuration for `project_root`, preferring the
@@ -89,7 +349,7 @@ pub fn resolve_state_config_for_project(project_root: &Path) -> StateRepoConfig 
         .map(|c| c.state)
         .unwrap_or_default();
     if cfg.backend.is_none() {
-        cfg.backend = Some(StateBackendKind::Sidecar);
+        cfg.backend = Some(effective_state_backend_for_project(project_root));
     }
     cfg
 }
@@ -98,26 +358,29 @@ pub fn resolve_state_config_for_project(project_root: &Path) -> StateRepoConfig 
 pub fn resolve_target_for_project(
     project_root: &Path,
 ) -> Result<ResolvedStateRepoTarget, DecapodError> {
-    let project = if project_root.join(".decapod").join("config.toml").is_file() {
-        project_root.to_path_buf()
-    } else {
-        find_decapod_project_root(project_root).unwrap_or_else(|_| project_root.to_path_buf())
-    };
+    let project = find_bounded_decapod_project_root(project_root)
+        .unwrap_or_else(|| project_root.to_path_buf());
     let state_cfg = resolve_state_config_for_project(&project);
     resolve_project_state_target(&project, &state_cfg)
 }
 
-/// Open (or lazily initialize on an initialized `state` repo) the sibling
+/// Open (or lazily initialize on an initialized Memoria sidecar repo) the sibling
 /// `<parent>/<repo>.decapod` `SidecarStateRepo` for `project_root`.
 ///
 /// When `[state].remote_url` is explicitly configured in `.decapod/config.toml`,
 /// attaches it as `origin` and performs a best-effort initial fetch when lazily initialized.
 pub fn open_sidecar_for_project(project_root: &Path) -> Result<SidecarStateRepo, DecapodError> {
-    let project = if project_root.join(".decapod").join("config.toml").is_file() {
-        project_root.to_path_buf()
-    } else {
-        find_decapod_project_root(project_root).unwrap_or_else(|_| project_root.to_path_buf())
-    };
+    let project = find_bounded_decapod_project_root(project_root)
+        .unwrap_or_else(|| project_root.to_path_buf());
+    let (_, main_root) = canonical_project_and_main_roots(&project);
+    crate::core::state_migrate::assert_no_active_migration_for_mutation(
+        &project.join(".decapod").join("data"),
+    )?;
+    if main_root != project {
+        crate::core::state_migrate::assert_no_active_migration_for_mutation(
+            &main_root.join(".decapod").join("data"),
+        )?;
+    }
     let state_cfg = resolve_state_config_for_project(&project);
     let target = resolve_project_state_target(&project, &state_cfg)?;
     let explicit_remote = state_cfg
@@ -164,7 +427,7 @@ pub fn open_sidecar_for_store(store_root: &Path) -> Result<SidecarStateRepo, Dec
 }
 
 /// Open the Plane 4 host-local `HostWitnessStore` for `store_root`, enforcing
-/// strict isolation (`open_isolated`, zero `decapod.db` fallback) in `State` mode.
+/// strict isolation (`open_isolated`, zero `decapod.db` fallback) in Memoria sidecar mode.
 pub fn open_witness_store_for_store(store_root: &Path) -> Result<HostWitnessStore, DecapodError> {
     if is_state_store_root(store_root) {
         HostWitnessStore::open_isolated(&store_root.join(WITNESS_DB_NAME))
