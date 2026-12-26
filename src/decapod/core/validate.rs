@@ -5058,7 +5058,7 @@ fn validate_knowledge_promotions_if_present(
 
     if is_cloud_backend || crate::core::cloud_workspace::is_cloud_project(repo_root) {
         skip(
-            "Hosted cloud backend active; skipping local knowledge promotion ledger gate",
+            "Cloud backend active; skipping local knowledge promotion ledger gate",
             ctx,
         );
         return Ok(());
@@ -5088,7 +5088,7 @@ fn validate_knowledge_promotions_if_present(
                 crate::core::sidecar_state::SidecarStateRepo::open(&target.local_state_dir)
             else {
                 skip(
-                    "Sidecar state repo unreadable; skipping knowledge promotion ledger gate",
+                    "State sidecar unavailable; skipping knowledge promotion ledger gate",
                     ctx,
                 );
                 return Ok(());
@@ -5100,13 +5100,14 @@ fn validate_knowledge_promotions_if_present(
                         .filter_map(|rec| {
                             let payload: serde_json::Value =
                                 serde_json::from_str(&rec.payload_json).ok()?;
-                            if payload.get("target_class").is_some()
-                                || payload.get("source_entry_id").is_some()
+                            if rec.op == "knowledge.promoted"
                                 || rec.op.contains("promotion")
+                                || payload.get("target_class").is_some()
+                                || payload.get("source_entry_id").is_some()
                             {
                                 Some((
                                     rec.event_id,
-                                    rec.recorded_at_secs.to_string(),
+                                    format!("{}Z", rec.recorded_at_secs),
                                     rec.actor,
                                     payload,
                                 ))
@@ -5119,7 +5120,7 @@ fn validate_knowledge_promotions_if_present(
                 }
                 Err(_) => {
                     skip(
-                        "Sidecar knowledge control records unreadable; skipping promotion ledger gate",
+                        "State sidecar knowledge events unreadable; skipping promotion ledger gate",
                         ctx,
                     );
                     return Ok(());
@@ -5162,9 +5163,7 @@ fn validate_knowledge_promotions_if_present(
 
     if promotion_rows.is_empty() {
         skip(
-            &format!(
-                "No knowledge promotion events in {source_label}; skipping promotion ledger gate"
-            ),
+            "No knowledge promotion events present; skipping promotion ledger gate",
             ctx,
         );
         return Ok(());
@@ -5253,25 +5252,25 @@ fn validate_knowledge_promotions_if_present(
             }
         }
 
-        // NC8: Separate authorization invariant (`approved_by != actor`).
-        let effective_actor = row
-            .get("actor")
-            .and_then(|x| x.as_str())
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .unwrap_or(event_actor.trim());
-        let effective_approver = row
+        // NC8: Separate authorization invariant (`approved_by != actor`, #2587).
+        let approved_by_val = row
             .get("approved_by")
             .and_then(|x| x.as_str())
-            .map(str::trim)
-            .unwrap_or("");
-        if !effective_actor.is_empty()
-            && !effective_approver.is_empty()
-            && effective_approver.eq_ignore_ascii_case(effective_actor)
+            .unwrap_or("")
+            .trim();
+        let actor_val = row
+            .get("actor")
+            .and_then(|x| x.as_str())
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or(event_actor.as_str())
+            .trim();
+        if !approved_by_val.is_empty()
+            && !actor_val.is_empty()
+            && approved_by_val.eq_ignore_ascii_case(actor_val)
         {
             fail(
                 &format!(
-                    "PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED: Knowledge promotion event '{event_id}' self-approved by actor '{effective_actor}'"
+                    "Knowledge promotion event '{event_id}' violates PROMOTION_SEPARATE_AUTHORIZATION_REQUIRED: approved_by ('{approved_by_val}') must differ from actor ('{actor_val}')"
                 ),
                 ctx,
             );
@@ -5280,7 +5279,7 @@ fn validate_knowledge_promotions_if_present(
 
     pass(
         &format!(
-            "Knowledge promotion ledger schema check passed ({} event(s) in {source_label})",
+            "Knowledge promotion ledger schema & separation-of-authority check passed ({} event(s) in {source_label})",
             promotion_rows.len()
         ),
         ctx,
@@ -5888,6 +5887,45 @@ fn validate_recursive_pass(pass: &RecursiveImprovementPass) -> Result<(), String
     Ok(())
 }
 
+fn collect_repo_changed_paths_against_base(repo_root: &Path) -> std::collections::BTreeSet<String> {
+    let mut changed = std::collections::BTreeSet::new();
+    let base_branch = workspace::resolve_base_branch(repo_root, None);
+    if let Some(base_ref) = workspace::base_ref_for_branch(repo_root, &base_branch) {
+        let range = format!("{base_ref}...HEAD");
+        if let Ok(out) = std::process::Command::new("git")
+            .args(["diff", "--name-only", "-z", &range])
+            .current_dir(repo_root)
+            .output()
+            && out.status.success()
+        {
+            for entry in out.stdout.split(|b| *b == 0).filter(|r| !r.is_empty()) {
+                if let Ok(p) = std::str::from_utf8(entry) {
+                    let clean = p.trim().trim_start_matches("./");
+                    if !clean.is_empty() {
+                        changed.insert(clean.to_string());
+                    }
+                }
+            }
+        }
+    }
+    if let Ok(out) = std::process::Command::new("git")
+        .args(["diff", "--name-only", "-z", "HEAD"])
+        .current_dir(repo_root)
+        .output()
+        && out.status.success()
+    {
+        for entry in out.stdout.split(|b| *b == 0).filter(|r| !r.is_empty()) {
+            if let Ok(p) = std::str::from_utf8(entry) {
+                let clean = p.trim().trim_start_matches("./");
+                if !clean.is_empty() {
+                    changed.insert(clean.to_string());
+                }
+            }
+        }
+    }
+    changed
+}
+
 fn validate_recursive_improvement_passes_if_present(
     ctx: &ValidationContext,
     repo_root: &Path,
@@ -5896,16 +5934,69 @@ fn validate_recursive_improvement_passes_if_present(
     let Some(document) = crate::core::governance_document::load(repo_root)? else {
         return Ok(());
     };
+    if document.recursive_passes.is_empty() {
+        pass("Validated 0 normalized recursive pass records", ctx);
+        return Ok(());
+    }
+    let actual_changed = collect_repo_changed_paths_against_base(repo_root);
+    let actual_changed_vec: Vec<String> = actual_changed.iter().cloned().collect();
+    let accepted_proof_cfg = crate::core::proof::load_proof_config(repo_root).ok();
+    let accepted_cmds = accepted_proof_cfg
+        .as_ref()
+        .map(|c| c.proof.as_slice())
+        .unwrap_or(&[]);
+    let actual_reflexive = crate::core::reflexive_assurance::classify_reflexive_surfaces(
+        &actual_changed,
+        accepted_cmds,
+        None,
+    );
+
     for (id, value) in &document.recursive_passes {
         let parsed: RecursiveImprovementPass =
             serde_json::from_value(value.clone()).map_err(|e| {
                 error::DecapodError::ValidationError(format!("Invalid recursive pass {id}: {e}"))
             })?;
         validate_recursive_pass(&parsed).map_err(error::DecapodError::ValidationError)?;
+
+        // Cross-check self-declared recursive pass fields against actual git diff (#2587).
+        if let Some((path, rule)) =
+            forbidden_path_touched(&parsed.forbidden_changes, &actual_changed_vec)
+        {
+            return Err(error::DecapodError::ValidationError(format!(
+                "REFLEXIVE_FORBIDDEN_PATH_MODIFIED: recursive pass '{id}' actual git diff touched forbidden path '{path}' matching '{rule}'"
+            )));
+        }
+        if !actual_reflexive.is_empty() {
+            let declared: std::collections::BTreeSet<String> = parsed
+                .touched_paths
+                .iter()
+                .map(|p| p.trim().trim_start_matches("./").to_string())
+                .collect();
+            for surface in &actual_reflexive {
+                if !declared.contains(&surface.path) {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "REFLEXIVE_UNDECLARED_SURFACE_TOUCHED: recursive pass '{id}' omitted modified reflexive surface '{}' ({:?}) from touched_paths",
+                        surface.path, surface.class
+                    )));
+                }
+            }
+            if !parsed.requires_user_approval
+                || !parsed.user_approval_ref.as_deref().is_some_and(non_empty)
+            {
+                let paths = actual_reflexive
+                    .iter()
+                    .map(|s| s.path.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                return Err(error::DecapodError::ValidationError(format!(
+                    "REFLEXIVE_SURFACE_REQUIRES_APPROVAL: recursive pass '{id}' modified reflexive surface(s) [{paths}] without requires_user_approval=true and a non-empty user_approval_ref"
+                )));
+            }
+        }
     }
     pass(
         &format!(
-            "Validated {} normalized recursive pass records",
+            "Validated {} normalized recursive pass records against git diff & reflexive surface classification",
             document.recursive_passes.len()
         ),
         ctx,

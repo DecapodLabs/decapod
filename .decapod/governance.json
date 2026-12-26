@@ -894,6 +894,75 @@
         "source_governance_blob": "2e0f047dc9c3c3721233dab55767bafc657e0731",
         "source_tree": "0905330dbe36bb00d073cc04784cf591162d0bd9"
       },
+      "history-recovery:5dfdfa2cbff2b9317629d2d4244a0aee492ea401": {
+        "actor": "antigravity-reflexive-2587-clean",
+        "assessment": {
+          "base_commit": "ce777293ec145ea568ac7f2d43eae0edee99679b",
+          "disposition": "unproven_history",
+          "findings": [
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "e0300792faf2bf5c5ff0460be8dad82a1b087525",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit e0300792faf2bf5c5ff0460be8dad82a1b087525 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:7b038a367a271b74a4d59295871d7aa7a8f835a3360e1df19e2d18159e10c25a",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "781b57e007fb381bbc181d0e4ea582afa9b03e2c"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "6f91c2002d87e45dcf9cef9e9908a70966241a7c",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 6f91c2002d87e45dcf9cef9e9908a70966241a7c needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:7b038a367a271b74a4d59295871d7aa7a8f835a3360e1df19e2d18159e10c25a",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "781b57e007fb381bbc181d0e4ea582afa9b03e2c"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "810f8c49305f83fbf98855af26a2838c48545b50",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 810f8c49305f83fbf98855af26a2838c48545b50 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:9403afa7da05082f94abe67897b790f9d7332959b1b51c3f8ac1f20f3411a846",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "963db1db68f9364eada7d4c11e02d4834032cb5e"
+            }
+          ],
+          "head_commit": "5dfdfa2cbff2b9317629d2d4244a0aee492ea401",
+          "history_proven": false,
+          "inspection_complete": true,
+          "publication_ready": false,
+          "schema": "decapod.checkpoint-history.v1",
+          "scope": "checkpoint_history",
+          "verified_commits": [
+            "b0728b4096515ce1057ad8844cef379138ac0d04",
+            "4f7582dce64aa1bc0ec68cc17af6bb8d7bb07ffa",
+            "89a75ed85504398b681778a907be207a995bc68e",
+            "02a6e49fb26f394117044f1767f81c6c83cf29a9",
+            "5dfdfa2cbff2b9317629d2d4244a0aee492ea401"
+          ]
+        },
+        "authority": "current_task_custody_only",
+        "destination_base": "6f91c2002d87e45dcf9cef9e9908a70966241a7c",
+        "destination_change": "change_01MAQSGE8R0GF068QRZ60EYANX",
+        "exception_authorized": false,
+        "exception_identity_assurance": "none",
+        "historical_proof": "not_proven",
+        "history_proven": false,
+        "policy_permits_exceptional_admission": false,
+        "reason": "Prior branch merge commit 810f8c49305f83fbf98855af26a2838c48545b50 lacked a merge-time governance checkpoint; reauthoring reviewed #2587 fixes and Clippy cleanup cleanly atop accepted origin/master 6f91c2002d87e45dcf9cef9e9908a70966241a7c.",
+        "recovery": "reauthor_and_obtain_fresh_proof",
+        "schema": "decapod.history-recovery.v1",
+        "source_commit": "5dfdfa2cbff2b9317629d2d4244a0aee492ea401",
+        "source_governance_blob": "95343d8cdea35d2d4b0928b80ce158b0f89e3f8c",
+        "source_tree": "bc966578736dba3aef95bb05ddda50a54a666eaa"
+      },
       "history-recovery:97f56f7c946281b1cc6d3a310920de04ba0d0c27": {
         "actor": "codex-issue-iteration",
         "assessment": {
@@ -1311,6 +1380,17 @@
         "tests/state_backend_e2e.rs",
         "tests/unit/core/backend_tests.rs"
       ]
+    },
+    {
+      "id": "cp-merge-master-5a21b4f8c",
+      "summary": "Merge origin/master (5a21b4f8c / PR #2732 #2587) preserving physical-sidecar NC8 promotion validation, refreshed specs, and bound canonical spec reviews",
+      "input_digest": "sha256:7b4ccd2285960191c25012a6e020f637d66f9e3e5acc2f9ddec8ebe81a8a23f1",
+      "proof_refs": [
+        "tests/doc_alignment.rs",
+        "tests/init_config_behavior.rs",
+        "tests/state_backend_e2e.rs",
+        "tests/unit/core/backend_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1354,33 +1434,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented 3-way BackendType/StateBackendKind routing (Local->Sidecar, Sqlite, Cloud/darkmatter), bounded project-root detection, single-writer MigrationWriterLock cutover, and sidecar runtime parity fixes across broker, authoring, trace, workunit, and todo_state.",
-          "reviewed_code_fingerprint": "12096d9df20f10af0ab6ef49fe6ab2400aa0e56511fc85ba1c55ce8e42205eac",
-          "reviewed_diff_fingerprint": "4591f4144b7c5b1fc539d12d52fd8eb23d373aa76a7348610b79e5b069a6b113",
-          "spec_material_hash": "0edcccda5de8cc990a71afedd1c730bf89ed82ebdc92cb092d91965f332505dc"
+          "reason": "Documented 3-way BackendType/StateBackendKind routing (Local->Sidecar, Sqlite, Cloud/darkmatter), bounded project-root detection, single-writer MigrationWriterLock cutover, and sidecar runtime parity fixes across broker, authoring, trace, workunit, and todo_state; reconciled with origin/master 5a21b4f8c (#2587).",
+          "reviewed_code_fingerprint": "7a2f8837f650362639902193bbea8cad3a85547be3fb111773fd3648c1ebd4b9",
+          "reviewed_diff_fingerprint": "b946dd9cb4653c53e69cfc2a0716f38c0ae656d577b179426b33eae380ed02e3",
+          "spec_material_hash": "639b7ae655d9b292ac33eb3bc9f8c485dfc87e4fdf34d03340421485966da669"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated CLI and config interfaces for canonical [repo].backend = local (aliases state/sidecar), explicit sqlite opt-in, preserved emitted hosted darkmatter spelling (alias cloud), and decapod state status/migrate/verify/rollback contracts.",
-          "reviewed_code_fingerprint": "12096d9df20f10af0ab6ef49fe6ab2400aa0e56511fc85ba1c55ce8e42205eac",
-          "reviewed_diff_fingerprint": "4591f4144b7c5b1fc539d12d52fd8eb23d373aa76a7348610b79e5b069a6b113",
-          "spec_material_hash": "1e910f9ac7ee740d2ec34f7f236015e3df26bf8393403665944ef21d0d1b2542"
+          "reason": "Updated CLI and config interfaces for canonical [repo].backend = local (aliases state/sidecar), explicit sqlite opt-in, preserved emitted hosted darkmatter spelling (alias cloud), and decapod state status/migrate/verify/rollback contracts; reconciled with origin/master 5a21b4f8c (#2587).",
+          "reviewed_code_fingerprint": "7a2f8837f650362639902193bbea8cad3a85547be3fb111773fd3648c1ebd4b9",
+          "reviewed_diff_fingerprint": "b946dd9cb4653c53e69cfc2a0716f38c0ae656d577b179426b33eae380ed02e3",
+          "spec_material_hash": "860327e78ed373ff678ec1d53acb245f72301b47a014c7282e7ec9ff9e5b784d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented fresh local Memoria sidecar setup, repo-by-repo lift-and-shift ETL cutover (dry-run, migrate, verify, private remote attachment), cold-interruption recovery, and non-destructive rollback procedures.",
-          "reviewed_code_fingerprint": "12096d9df20f10af0ab6ef49fe6ab2400aa0e56511fc85ba1c55ce8e42205eac",
-          "reviewed_diff_fingerprint": "4591f4144b7c5b1fc539d12d52fd8eb23d373aa76a7348610b79e5b069a6b113",
+          "reason": "Documented fresh local Memoria sidecar setup, repo-by-repo lift-and-shift ETL cutover (dry-run, migrate, verify, private remote attachment), cold-interruption recovery, and non-destructive rollback procedures; reconciled with origin/master 5a21b4f8c (#2587).",
+          "reviewed_code_fingerprint": "7a2f8837f650362639902193bbea8cad3a85547be3fb111773fd3648c1ebd4b9",
+          "reviewed_diff_fingerprint": "b946dd9cb4653c53e69cfc2a0716f38c0ae656d577b179426b33eae380ed02e3",
           "spec_material_hash": "051bf6bec47e967e5861058a7b954dbc900a877b7307c0822b21bf6a0c6f8c67"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed sidecar-to-sqlite non-downgrade, single-writer state-migrate.lock + MIGRATION_IN_PROGRESS dual-writer fence, SHA-256 verified backup before active decapod.db retirement, physical-sidecar NC8 knowledge promotion enforcement, and sidecar authoring bind serialization.",
-          "reviewed_code_fingerprint": "12096d9df20f10af0ab6ef49fe6ab2400aa0e56511fc85ba1c55ce8e42205eac",
-          "reviewed_diff_fingerprint": "4591f4144b7c5b1fc539d12d52fd8eb23d373aa76a7348610b79e5b069a6b113",
+          "reason": "Documented fail-closed sidecar-to-sqlite non-downgrade, single-writer state-migrate.lock + MIGRATION_IN_PROGRESS dual-writer fence, SHA-256 verified backup before active decapod.db retirement, physical-sidecar NC8 knowledge promotion enforcement, and sidecar authoring bind serialization; reconciled with origin/master 5a21b4f8c (#2587).",
+          "reviewed_code_fingerprint": "7a2f8837f650362639902193bbea8cad3a85547be3fb111773fd3648c1ebd4b9",
+          "reviewed_diff_fingerprint": "b946dd9cb4653c53e69cfc2a0716f38c0ae656d577b179426b33eae380ed02e3",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
@@ -1392,7 +1472,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798250554Z"
+      "updated_at": "1798250815Z"
     },
     "trajectory": {
       "active_boundaries": [
