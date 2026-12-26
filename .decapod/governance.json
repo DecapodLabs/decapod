@@ -1488,6 +1488,19 @@
         "MODULE.bazel.lock",
         "tests/release_dependency_policy.rs"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-050-merge-v02040",
+      "summary": "Merge origin/master ca18cbc71 (v0.204.0), refresh v0.204.0 manifest/Dockerfile/specs, and reconcile reviewed_sources_digest to sha256:f8f4d4fd9880fef456f661dc916bec071e8a80cd05b27c5bc7576173d70cae1e for memoria-core = \"=0.5.0\".",
+      "input_digest": "sha256:67ba2b9fafc9a5033d88b62411413d4b3035e0fd050f263f029dededb931df89",
+      "proof_refs": [
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock"
+      ]
     }
   ],
   "intents": {
