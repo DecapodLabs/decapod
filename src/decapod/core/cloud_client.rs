@@ -2292,15 +2292,19 @@ fn local_status(
 }
 
 #[cfg(feature = "supabase-cloud")]
-pub fn status_live(
+fn live_read_session<'a>(
     project_root: &Path,
     identity: &RepositoryIdentity,
-) -> Result<serde_json::Value, DecapodError> {
-    use dactyl_db::{AccountOperation, CloudConnector, CloudResponseMetadata};
-
-    let origin = selected_origin()?;
-    let store = SessionStore::for_project(&origin, &identity.canonical_name, project_root)?;
-    let guard = store.lock(LOCK_TIMEOUT)?;
+    origin: &str,
+    guard: &'a SessionGuard,
+) -> Result<
+    (
+        &'a Session,
+        dactyl_db::CloudConnector,
+        dactyl_db::CloudResponseMetadata,
+    ),
+    DecapodError,
+> {
     let state = guard.state();
     let session = state
         .session
@@ -2316,14 +2320,84 @@ pub fn status_live(
                 "Run `decapod cloud login` to establish a session, then repeat live status.",
             )
         })?;
-    let (connector, discover_meta) = CloudConnector::discover_with_metadata(&origin)
+    let (connector, discover_meta) = dactyl_db::CloudConnector::discover_with_metadata(origin)
         .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
     let connector = attach_account_request_proof_signer_for_guard(
         attach_read_retry_budget(connector),
         project_root,
-        &guard,
+        guard,
         identity,
     )?;
+    Ok((session, connector, discover_meta))
+}
+
+/// Explicit read only. Never initiate sign-in, switch authority or use a local ref.
+#[cfg(feature = "supabase-cloud")]
+pub fn knowledge_ref(
+    project_root: &Path,
+    identity: &RepositoryIdentity,
+    reference: &str,
+) -> Result<serde_json::Value, DecapodError> {
+    use memoria_core::{
+        dactyl_transport::DactylCloudTransport,
+        git_object_store::{normalize_git_ref_name, validate_git_oid},
+        storage_backend::{CloudObjectStoreBackend, MemoriaStorageBackend},
+    };
+    let name = normalize_git_ref_name(reference)
+        .map_err(|_| DecapodError::ValidationError("Invalid knowledge ref".into()))?;
+    let origin = selected_origin()?;
+    let store = SessionStore::for_project(&origin, &identity.canonical_name, project_root)?;
+    let guard = store.lock(LOCK_TIMEOUT)?;
+    let (session, connector, _) = live_read_session(project_root, identity, &origin, &guard)?;
+    let selected =
+        crate::core::cloud_project::route(&connector, &guard, &session.access_token, identity)?;
+    let unavailable = |_| {
+        diagnostic(
+            CloudAuthStatus::ProviderUnavailable,
+            "The authorized knowledge ref could not be verified.",
+            "Check repository access and the current session before retrying.",
+        )
+    };
+    let transport = DactylCloudTransport::new(connector, &selected.canonical_name)
+        .map_err(unavailable)?
+        .with_bearer_token(&session.access_token);
+    let remote = CloudObjectStoreBackend::new(transport)
+        .get_ref(&name)
+        .map_err(unavailable)?
+        .ok_or_else(|| DecapodError::ValidationError("Remote knowledge ref is absent".into()))?;
+    validate_git_oid(&remote.target_oid).map_err(unavailable)?;
+    Ok(serde_json::json!({
+        "project": selected.canonical_name,
+        "ref": name,
+        "oid": remote.target_oid,
+        "generation": remote.generation,
+    }))
+}
+
+#[cfg(not(feature = "supabase-cloud"))]
+pub fn knowledge_ref(
+    _root: &Path,
+    _identity: &RepositoryIdentity,
+    _reference: &str,
+) -> Result<serde_json::Value, DecapodError> {
+    Err(DecapodError::ValidationError(
+        "Knowledge ref lookup requires supabase-cloud".into(),
+    ))
+}
+
+#[cfg(feature = "supabase-cloud")]
+pub fn status_live(
+    project_root: &Path,
+    identity: &RepositoryIdentity,
+) -> Result<serde_json::Value, DecapodError> {
+    use dactyl_db::{AccountOperation, CloudResponseMetadata};
+
+    let origin = selected_origin()?;
+    let store = SessionStore::for_project(&origin, &identity.canonical_name, project_root)?;
+    let guard = store.lock(LOCK_TIMEOUT)?;
+    let state = guard.state();
+    let (session, connector, discover_meta) =
+        live_read_session(project_root, identity, &origin, &guard)?;
     let mut warnings = crate::core::propodus::warnings_from_cloud_metadata(&discover_meta);
     let selected =
         crate::core::cloud_project::route(&connector, &guard, &session.access_token, identity)?;

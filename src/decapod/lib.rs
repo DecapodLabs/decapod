@@ -874,6 +874,21 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
                 }
             }
         }
+        CloudCommand::KnowledgeRef { reference } => {
+            let root = find_decapod_project_root(&std::env::current_dir()?)?;
+            let identity = core::repo_identity::resolve_repository_identity(&root)?;
+            let value = core::cloud_client::knowledge_ref(&root, &identity, &reference)
+                .inspect_err(|error| {
+                    if let error::DecapodError::CloudAuth(diagnostic) = error {
+                        print_cloud_auth_json_if_needed(diagnostic, Some(&format));
+                    }
+                })?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&value).map_err(std::io::Error::other)?
+            );
+            Ok(())
+        }
         CloudCommand::Status { live } => {
             let project_root = find_decapod_project_root(&std::env::current_dir()?)?;
             let identity = core::repo_identity::resolve_repository_identity(&project_root)?;

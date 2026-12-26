@@ -1,3 +1,5 @@
+Run the release dependency policy tests against the locked registry versions and the release cascade fixture tests. Check normalized package features, compile the packaged executable, check refusal on an isolated repository without credentials and independently qualify authorized managed reads before activation.
+
 ## One-Command Homebrew Onboarding (`#2710`), Product Field Guide & `decapod onboarding` Verification
 
 - **Unit & compiled-binary CLI contracts (`src/decapod/core/onboarding.rs`, `tests/cli_contracts.rs::onboarding_cli_product_field_guide_and_readme_contract_2710`)**: Verifies `--help`, `capabilities --format json` (`onboarding.inspect`), and `docs list` discoverability; proves clean uninitialized Git repos return `state = "uninitialized_bootstrap"` with exact verified non-interactive bootstrap steps, zero `.decapod/` creation, and zero outbound proxy hits; proves existing governed repos return `state = "initialized_resume"` with `should_reinitialize = false` and zero `decapod init` steps; proves custom `AGENTS.md`/`CLAUDE.md` files are flagged for preservation; proves `docs/agent/product-field-guide.md` is readable offline via `decapod docs show product-field-guide --source embedded`, strictly excluded from `decapod constitution list`, cites verifiable public evidence (`omnigent-ai/omnigent/discussions/19237`, `DecapodLabs/decapod#2693`, `DecapodLabs/memoria#212`, `https://decapodlabs.ai/docs/decapod/`), and contains zero forbidden sales/strategy claims; and confirms `README.md` before the fold presents `brew install DecapodLabs/tap/decapod` + `use decapod in this repo` + `[Documentation](https://decapodlabs.ai/docs/decapod/)` with zero manual `decapod init`.
@@ -3340,7 +3342,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039`
+- Repository signal fingerprint: `6f7e087db19fe7dbde1506c7c92436abca0327d57223271a2f5e822919307112`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

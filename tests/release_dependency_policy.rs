@@ -8,7 +8,7 @@ fn manifest() -> toml::Value {
 fn dactyl_release_uses_registry_version_and_matching_lockfile() {
     let manifest = manifest();
     let dependency = &manifest["dependencies"]["dactyl-db"];
-    assert_eq!(dependency["version"].as_str(), Some("=0.29.0"));
+    assert_eq!(dependency["version"].as_str(), Some("=0.30.0"));
     for source in ["git", "rev", "branch", "tag", "path"] {
         assert!(
             dependency.get(source).is_none(),
@@ -24,14 +24,14 @@ fn dactyl_release_uses_registry_version_and_matching_lockfile() {
         .filter(|package| package["name"].as_str() == Some("dactyl-db"))
         .collect();
     assert_eq!(dactyl.len(), 1, "one canonical Dactyl dependency");
-    assert_eq!(dactyl[0]["version"].as_str(), Some("0.29.0"));
+    assert_eq!(dactyl[0]["version"].as_str(), Some("0.30.0"));
     assert_eq!(
         dactyl[0]["source"].as_str(),
         Some("registry+https://github.com/rust-lang/crates.io-index")
     );
     assert_eq!(
         dactyl[0]["checksum"].as_str(),
-        Some("212dd32b6f43ba9c496a2350a271950cfccb329b6d4a5372a8f13f88acb3c460")
+        Some("279ff4e4dab75eaba2327ef9c682431a77f3828ae55930b068db59601a289969")
     );
 }
 
@@ -42,7 +42,7 @@ fn memoria_core_release_uses_registry_version_and_matching_lockfile() {
     let version = dependency
         .as_str()
         .or_else(|| dependency.get("version").and_then(|v| v.as_str()));
-    assert_eq!(version, Some("=0.2.0"));
+    assert_eq!(version, Some("=0.5.0"));
     if let Some(table) = dependency.as_table() {
         for source in ["git", "rev", "branch", "tag", "path"] {
             assert!(
@@ -60,14 +60,14 @@ fn memoria_core_release_uses_registry_version_and_matching_lockfile() {
         .filter(|package| package["name"].as_str() == Some("memoria-core"))
         .collect();
     assert_eq!(memoria.len(), 1, "one canonical memoria-core dependency");
-    assert_eq!(memoria[0]["version"].as_str(), Some("0.2.0"));
+    assert_eq!(memoria[0]["version"].as_str(), Some("0.5.0"));
     assert_eq!(
         memoria[0]["source"].as_str(),
         Some("registry+https://github.com/rust-lang/crates.io-index")
     );
     assert_eq!(
         memoria[0]["checksum"].as_str(),
-        Some("76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c")
+        Some("565eceeea127f3a4bed627824a236915c1e5465f92b3a32830a621ba619626a2")
     );
 }
 
@@ -192,6 +192,12 @@ fn locked_quinn_udp_and_rustix_preserve_patched_floors_including_inactive_entrie
 #[test]
 fn dactyl_release_preserves_sqlite_neon_and_default_supabase_features() {
     let manifest = manifest();
+    let handlers = manifest["dependencies"]["memoria-core"]["features"]
+        .as_array()
+        .unwrap();
+    for handler in ["data-handler-sqlite", "data-handler-neon"] {
+        assert!(handlers.iter().any(|v| v.as_str() == Some(handler)));
+    }
     let features = manifest["dependencies"]["dactyl-db"]["features"]
         .as_array()
         .expect("Dactyl features");
@@ -210,7 +216,7 @@ fn dactyl_release_preserves_sqlite_neon_and_default_supabase_features() {
             .as_array()
             .expect("Supabase feature forwarding")
             .iter()
-            .any(|value| value.as_str() == Some("dactyl-db/supabase"))
+            .any(|value| value.as_str() == Some("memoria-core/data-handler-supabase"))
     );
 }
 
@@ -377,8 +383,8 @@ fn converged_fixture(version: &str) -> serde_json::Value {
             "max_version": version,
             "versions": [{"vers": version, "yanked": false}],
             "dependencies": [
-                {"name": "memoria-core", "version": "0.2.0", "git_or_path": false, "published": true},
-                {"name": "dactyl-db", "version": "0.29.0", "git_or_path": false, "published": true}
+                {"name": "memoria-core", "version": "0.5.0", "git_or_path": false, "published": true},
+                {"name": "dactyl-db", "version": "0.30.0", "git_or_path": false, "published": true}
             ]
         },
         "github_releases": {
@@ -502,4 +508,56 @@ fn convergence_gate_rejects_stale_shadowed_local_binary_and_incompatible_control
     let codes = finding_codes(&report);
     assert!(codes.contains(&"STALE_SHADOWED_BINARY".to_string()));
     assert!(codes.contains(&"INCOMPATIBLE_CONTROLLER_CONTRACT".to_string()));
+}
+
+#[cfg(feature = "supabase-cloud")]
+#[test]
+fn packaged_knowledge_ref_refuses_invalid_refs_and_missing_credentials() {
+    use std::{fs, process::Command};
+
+    let dir = tempfile::tempdir().unwrap();
+    let repo = dir.path().join("repository");
+    let home = dir.path().join("home");
+    fs::create_dir_all(repo.join(".decapod/data")).unwrap();
+    fs::create_dir(&home).unwrap();
+    let execute = |bin: &str, args: &[&str]| {
+        Command::new(bin)
+            .args(args)
+            .current_dir(&repo)
+            .env_clear()
+            .env("PATH", std::env::var_os("PATH").unwrap())
+            .env("HOME", &home)
+            .env("XDG_DATA_HOME", &home)
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .output()
+            .unwrap()
+    };
+    assert!(execute("git", &["init", "-q"]).status.success());
+    assert!(
+        execute(
+            "git",
+            &[
+                "remote",
+                "add",
+                "origin",
+                "https://github.com/DecapodLabs/decapod.git"
+            ]
+        )
+        .status
+        .success()
+    );
+
+    for (reference, expected) in [
+        ("heads/../../test", "Invalid knowledge ref"),
+        ("main", "auth_required"),
+    ] {
+        let result = execute(
+            env!("CARGO_BIN_EXE_decapod"),
+            &["cloud", "knowledge-ref", reference, "--format", "json"],
+        );
+        assert!(!result.status.success());
+        let output = String::from_utf8([result.stdout, result.stderr].concat()).unwrap();
+        assert!(output.contains(expected), "{output}");
+        assert!(!output.contains("\"oid\""));
+    }
 }

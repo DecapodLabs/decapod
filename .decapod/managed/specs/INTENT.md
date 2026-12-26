@@ -1,3 +1,5 @@
+A packaged Decapod client must resolve a remote knowledge ref explicitly under the current repository and session. Preserve the existing local backend and all release gates while the cloud write path is qualified separately.
+
 ## Canonical `[repo].backend = "local"` Convergence on `<project>.decapod` Memoria Sidecar & Lift-and-Shift ETL Cutover (#2725, #2722)
 
 Converges Decapod's default free offline repository backend (`[repo].backend = "local"`) directly onto the Git-native `<parent>/<project>.decapod` Memoria sidecar powered by `memoria-core` + host-local Plane 4 `witnesses.db`, while preserving zero-data-loss legacy SQLite detection, explicit `"sqlite"` opt-in/rollback, and compatible `"state"` / `"sidecar"` / `"cloud"` / `"darkmatter"` aliases without modifying `Cargo.toml`, `Cargo.lock`, or `.github/workflows/*.yml`:
@@ -2043,7 +2045,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdd5f420bddece1791184c93073c076df103bf540f77ea1029285a1bfe66b039`
+- Repository signal fingerprint: `6f7e087db19fe7dbde1506c7c92436abca0327d57223271a2f5e822919307112`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

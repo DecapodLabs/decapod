@@ -46,6 +46,11 @@ def _load_module():
 cascade = _load_module()
 
 
+def _next_patch(pin: str) -> str:
+    major, minor, patch = cascade.parse_semver(pin)
+    return f"{major}.{minor}.{patch + 1}"
+
+
 def _make_fixture(
     *,
     dactyl_ver: str = "0.29.0",
@@ -227,8 +232,9 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
             before_lock = cargo_lock.read_bytes()
             before_policy = policy_test.read_bytes()
 
-            dactyl_new = "0.30.0"
-            memoria_new = "0.3.0"
+            pins = cascade.read_cargo_toml_pins(cargo_toml)
+            dactyl_new = _next_patch(pins["dactyl-db"])
+            memoria_new = _next_patch(pins["memoria-core"])
             dactyl_chk = "a" * 64
             memoria_chk = "b" * 64
 
@@ -298,7 +304,7 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
 
             toml_text = cargo_toml.read_text(encoding="utf-8")
             self.assertIn(f'dactyl-db = {{ version = "={dactyl_new}", features = ["sqlite", "neon"] }}', toml_text)
-            self.assertIn(f'memoria-core = "={memoria_new}"', toml_text)
+            self.assertIn(f'memoria-core = {{ version = "={memoria_new}", features = ["data-handler-sqlite", "data-handler-neon"] }}', toml_text)
 
             policy_pins = cascade.read_policy_test_pins(policy_test)
             self.assertEqual(
@@ -344,7 +350,7 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
             orig_pins = cascade.read_cargo_toml_pins(cargo_toml)
             orig_lock = cascade.read_cargo_lock_packages(cargo_lock)
 
-            dactyl_new = "0.30.0"
+            dactyl_new = _next_patch(orig_pins["dactyl-db"])
             dactyl_new_chk = "c" * 64
             fixture_path = tmp_dir / "dactyl_only.json"
             fixture_path.write_text(
