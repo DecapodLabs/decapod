@@ -1476,6 +1476,18 @@
       "proof_refs": [
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-050-digest-edbfeff8f",
+      "summary": "Reconcile proof.required_profile.reviewed_sources_digest to sha256:c22ec789cd530c85b16c177c030dd296e9ffc385de70cae770974031e1617558 for memoria-core = \"=0.5.0\" (crates.io sha256 565eceeea127f3a4bed627824a236915c1e5465f92b3a32830a621ba619626a2) and re-bind 4 canonical spec reviews.",
+      "input_digest": "sha256:1a0f58f75e481342731e3390a5fdd33f616c117cdc1f244f939e655810b13de7",
+      "proof_refs": [
+        ".decapod/config.toml",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "tests/release_dependency_policy.rs"
+      ]
     }
   ],
   "intents": {
@@ -1521,33 +1533,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound ARCHITECTURE.md to committed origin/master merge edbfeff8f (PR #2742) preserving both embedded memoria-core 0.4.0 / decapod memoria CLI and #2725 local Memoria sidecar convergence.",
+          "reason": "Re-bound ARCHITECTURE.md after reconciling reviewed_sources_digest for memoria-core = \"=0.5.0\" (crates.io sha256 565eceeea127f3a4bed627824a236915c1e5465f92b3a32830a621ba619626a2).",
           "reviewed_code_fingerprint": "ef67c1d4cfb211cd945f924ea6af080de63d37bf2bb79aa49af5f83e5163ae23",
-          "reviewed_diff_fingerprint": "ad84d360e2a4e9795fed2ebcd38f60daab58ac89bd7826214fe2f49d92ff46e0",
+          "reviewed_diff_fingerprint": "c76ad0de49763a6df1586d7aeb2c5ea7dfcfe469825f06a331b71c2598b9bc3f",
           "spec_material_hash": "e47355c585fc6f8c745ba36cd1349066304f6fd33b06b1ad5c395a10620a24bd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound INTERFACES.md to committed origin/master merge edbfeff8f (PR #2742) preserving decapod memoria CLI, system version/capabilities, and #2725 local/sidecar/ETL CLI contracts.",
+          "reason": "Re-bound INTERFACES.md after reconciling reviewed_sources_digest for memoria-core = \"=0.5.0\" post-#2742.",
           "reviewed_code_fingerprint": "ef67c1d4cfb211cd945f924ea6af080de63d37bf2bb79aa49af5f83e5163ae23",
-          "reviewed_diff_fingerprint": "ad84d360e2a4e9795fed2ebcd38f60daab58ac89bd7826214fe2f49d92ff46e0",
+          "reviewed_diff_fingerprint": "c76ad0de49763a6df1586d7aeb2c5ea7dfcfe469825f06a331b71c2598b9bc3f",
           "spec_material_hash": "09a52248e27508b56899cac6ef3cd0125fdd9ea0f8b49ac489a13a0e54478774"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound OPERATIONS.md to committed origin/master merge edbfeff8f (PR #2742) preserving #2725 cutover operations alongside memoria-core = \"=0.4.0\" registry-pinned packaging.",
+          "reason": "Re-bound OPERATIONS.md after reconciling reviewed_sources_digest for memoria-core = \"=0.5.0\" Cargo/Bazel lockfiles.",
           "reviewed_code_fingerprint": "ef67c1d4cfb211cd945f924ea6af080de63d37bf2bb79aa49af5f83e5163ae23",
-          "reviewed_diff_fingerprint": "ad84d360e2a4e9795fed2ebcd38f60daab58ac89bd7826214fe2f49d92ff46e0",
+          "reviewed_diff_fingerprint": "c76ad0de49763a6df1586d7aeb2c5ea7dfcfe469825f06a331b71c2598b9bc3f",
           "spec_material_hash": "9e10b61b925598176c5cdc3dddcda234e65e94211c7a3999eac9d75153b3f1a8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md after merging origin/master edbfeff8f (PR #2742); this PR adds no material SECURITY.md changes beyond inherited #2742 invariants, and checkout-isolated exec / nested-.git boundaries remain unchanged.",
+          "reason": "Reviewed SECURITY.md after reconciling reviewed_sources_digest for memoria-core 0.5.0; no material SECURITY.md changes relative to origin/master edbfeff8f.",
           "reviewed_code_fingerprint": "ef67c1d4cfb211cd945f924ea6af080de63d37bf2bb79aa49af5f83e5163ae23",
-          "reviewed_diff_fingerprint": "ad84d360e2a4e9795fed2ebcd38f60daab58ac89bd7826214fe2f49d92ff46e0",
+          "reviewed_diff_fingerprint": "c76ad0de49763a6df1586d7aeb2c5ea7dfcfe469825f06a331b71c2598b9bc3f",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
@@ -1559,7 +1571,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798310359Z"
+      "updated_at": "1798311007Z"
     },
     "trajectory": {
       "active_boundaries": [
