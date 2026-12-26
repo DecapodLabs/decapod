@@ -6,6 +6,10 @@ Prepares Decapod's governed two-step rollout into the cross-repository DecapodLa
 - **Zero-trust downstream dependency auto-updater (`assets/tools/cascade-upgrade-deps.py`, `assets/tools/test_cascade_upgrade_deps.py`)**: Independently queries `crates.io` and GitHub Releases for the latest stable non-draft, non-prerelease `dactyl-db` (`DecapodLabs/dactyl`) and `memoria-core` (`DecapodLabs/memoria`, also verifying `memoria-ai` parity), refuses downgrades (exit `4`) and incomplete/skewed upstreams (exit `3`), and with `--apply` deterministically updates `Cargo.toml`, refreshes `Cargo.lock` via `cargo update -p dactyl-db -p memoria-core`, and synchronizes the exact `Cargo.lock` SHA-256 checksums and versions in `tests/release_dependency_policy.rs`.
 - **Staged Step-2 cascade workflow contracts (`tests/fixtures/emit-release-cascade.yml`, `tests/fixtures/cascade-upgrade.yml`)**: Verified offline by `assets/tools/test_cascade_upgrade_deps.py` and `readiness_profile::tests` for YAML validity, zero `pull_request` triggers, `env:`-only expression binding (no shell injection), non-failing `skipped_unconfigured` emitter behavior (`DecapodLabs/{pincher,darkmatter,homebrew-tap}`), and gated idempotent PR updates on `cascade/deps-upgrade`. Reconciles `.decapod/config.toml` `reviewed_sources_digest` for the added `assets/tools/` Python tooling while leaving `.github/workflows/*` identical to `origin/master`.
 
+## Sidecar prerequisite observations (#2479)
+
+A reader investigating an active task must see the prerequisites that belonged to that observation. Disappearance between reads cannot turn blocked work into ready work.
+
 ## Darkmatter Pro Purchase-First CLI Enrollment URLs, Onboarding Route & Public Docs Hygiene
 
 Aligns Decapod's CLI-to-Darkmatter browser handoff URLs, user-facing diagnostics, and customer documentation with the canonical Darkmatter Pro onboarding destination while preserving Decapod's strict separation of concerns: free offline local (`backend = "local"`) and sidecar (`backend = "state"`) defaults remain untouched, server-owned pricing stays strictly outside the Rust CLI with zero hardcoded USD price tables, and MFA step-up URLs (`?step=mfa`) stay isolated from enrollment checkout parameters:
@@ -2034,7 +2038,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5`
+- Repository signal fingerprint: `dd8090e2da12bfb8413cbc71d49285cd67cb5a30ba1ea56e84d2b852464ef104`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

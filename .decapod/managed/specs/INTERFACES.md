@@ -11,6 +11,10 @@
   - `emit-release-cascade.yml`: `release: types: [published]` + `workflow_dispatch` (`tag: string`); mints `CASCADE_APP_*` -> `GH_APP_*` scoped to `pincher,darkmatter,homebrew-tap` (`continue-on-error: true`); emits `repository_dispatch` (`event_type: "upstream-release-published"`, `decapodlabs.release_cascade.v1`) to `DecapodLabs/{pincher,darkmatter,homebrew-tap}` with non-failing `skipped_unconfigured` fallback.
   - `cascade-upgrade.yml`: `repository_dispatch: types: [upstream-release-published]`, `schedule` (`cron: '23 */2 * * *'`), and `workflow_dispatch` (`dry_run: boolean`); runs `assets/tools/cascade-upgrade-deps.py`, gates behind `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`, `cargo test --locked --test release_dependency_policy`, and `cargo check --locked --all-features --tests`, and opens/updates PR branch `cascade/deps-upgrade` against `master` (`CASCADE_APP_*` -> `GH_APP_*` -> `github.token`).
 
+## Sidecar prerequisite observations (#2479)
+
+A sidecar work claim reads active task data and dependency readiness from one frontier. A missing active subject returns a lookup error from the readiness helper. An observed task with no dependencies remains ready. A configured remote refresh failure aborts the work claim read. Explicit local-only readers work offline.
+
 ## Darkmatter Pro CLI Enrollment, Zero-Setup Onboarding & Diagnostic Contracts
 
 - **Purchase-first enrollment constants & builders (`src/decapod/core/cloud_client.rs`)**:
@@ -3887,7 +3891,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5`
+- Repository signal fingerprint: `dd8090e2da12bfb8413cbc71d49285cd67cb5a30ba1ea56e84d2b852464ef104`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

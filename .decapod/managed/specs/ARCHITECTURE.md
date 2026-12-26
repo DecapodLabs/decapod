@@ -4,6 +4,10 @@
 - **Cryptographically pinned Step-2 workflow fixtures (`tests/fixtures/emit-release-cascade.yml`, `tests/fixtures/cascade-upgrade.yml`)**: Stores the exact Step-2 non-PR workflow payloads outside `.github/workflows/` so `readiness_profile::tests::reviewed_cascade_workflows_admitted_only_at_exact_digests_without_changing_pr_obligations` and `assets/tools/test_cascade_upgrade_deps.py` verify byte-for-byte SHA-256 parity, YAML syntax, zero `pull_request` triggers, `github.repository == 'DecapodLabs/decapod'` guards, and `env:`-only expression binding without modifying `.github/workflows/release.yml` or breaking `v0.203.3` validation.
 - **Zero-trust stdlib Python upgrader with atomic rollback (`assets/tools/cascade-upgrade-deps.py`, `assets/tools/test_cascade_upgrade_deps.py`)**: Uses Python 3.9+ stdlib only (`LiveUpstreamResolver` + offline `FixtureUpstreamResolver`), ignores external dispatch payloads, verifies GitHub Releases + `crates.io` parity for `dactyl-db` (`DecapodLabs/dactyl`) and `memoria-core` + `memoria-ai` (`DecapodLabs/memoria`), enforces monotonic semver (`EXIT_DOWNGRADE_REFUSED = 4`) and completeness (`EXIT_WAITING_ON_UPSTREAM = 3`), and on `--apply` atomically updates `Cargo.toml` (`[dependencies]` exact `=X.Y.Z` pins preserving `dactyl-db` features `["sqlite", "neon"]`), runs `cargo update -p dactyl-db -p memoria-core`, verifies exact single-entry `crates.io` registry `Cargo.lock` 64-hex SHA-256 checksums, and rewrites the scoped test assertions inside `tests/release_dependency_policy.rs::{dactyl_release_uses_registry_version_and_matching_lockfile, memoria_core_release_uses_registry_version_and_matching_lockfile}` with full rollback on error.
 
+## Sidecar prerequisite observations (#2479)
+
+Refresh the configured control refs once per work claim. Resolve the active task and its prerequisite nodes and edges in the same loaded frontier. Overlay the live lease using the existing lease reader. Lease refs, comments and completion receipts remain separate records and this observation grants no execution authority.
+
 ## Darkmatter Pro CLI Funnel & Onboarding Boundary Architecture
 
 - **Single-source enrollment URL construction (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_zero_setup_onboarding.rs`, `src/decapod/lib.rs`)**:
@@ -3103,7 +3107,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d1092c45a6d871dd1cdb537a0ec0d57e2257a58d4dfc3800d2576c731d736c5`
+- Repository signal fingerprint: `dd8090e2da12bfb8413cbc71d49285cd67cb5a30ba1ea56e84d2b852464ef104`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
