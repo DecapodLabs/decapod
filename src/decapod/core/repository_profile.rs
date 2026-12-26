@@ -1491,7 +1491,9 @@ struct TransitionDecisionRequest<'a> {
 }
 
 /// Relative file paths an accepted command invokes (program or arguments) that
-/// do not exist as regular blobs at the accepted base (#2594).
+/// do not exist as regular blobs or trees at the accepted base (#2594, #2587).
+/// Glob/wildcard patterns (for example `-p test_*.py`) are matcher arguments,
+/// never literal repository paths, and are ignored.
 fn missing_legacy_runner_entries(
     checkout_root: &Path,
     accepted_base_sha: &str,
@@ -1504,6 +1506,7 @@ fn missing_legacy_runner_entries(
             && !token.starts_with('/')
             && !token.contains('=')
             && !token.contains("://")
+            && !token.contains(['*', '?', '[', ']'])
             && (token.contains('/')
                 || [".py", ".sh", ".js", ".mjs", ".cjs", ".ts", ".rb", ".pl"]
                     .iter()
@@ -1519,12 +1522,26 @@ fn missing_legacy_runner_entries(
                 continue;
             }
             let path = token.trim().trim_start_matches("./");
-            if git_blob_entry_at_rev(checkout_root, accepted_base_sha, path).is_none() {
+            if !git_entry_exists_at_rev(checkout_root, accepted_base_sha, path) {
                 missing.insert((command.name.clone(), path.to_string()));
             }
         }
     }
     missing.into_iter().collect()
+}
+
+pub(crate) fn intact_accepted_commands(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    accepted_commands: &[ProofDef],
+) -> Vec<ProofDef> {
+    let missing =
+        missing_legacy_runner_commands(checkout_root, accepted_base_sha, accepted_commands);
+    accepted_commands
+        .iter()
+        .filter(|cmd| !missing.contains(&cmd.name))
+        .cloned()
+        .collect()
 }
 
 fn inherited_missing_verifier_paths(
@@ -1878,11 +1895,15 @@ pub(crate) fn verify_accepted_transition_mode(
     )?;
 
     // Layer B: Accepted command verifier closure & dual-root mode determination.
-    // When an independent decision admitted a verifier replacement or an
-    // accepted command's legacy runner was already absent at the base, Pass 1
-    // cannot execute the nonexistent/replaced base command; run the full
-    // candidate contract directly.
-    if externally_approved || !missing_legacy.is_empty() {
+    // Scope `missing_legacy` strictly per command (#2587): an unrelated command
+    // whose legacy runner was absent at the base MUST NEVER disable Layer B
+    // dual-root protection for intact accepted commands.
+    let intact_commands: Vec<ProofDef> = accepted_commands
+        .iter()
+        .filter(|cmd| !missing_legacy.contains(&cmd.name))
+        .cloned()
+        .collect();
+    if externally_approved || intact_commands.is_empty() {
         return Ok(TransitionExecutionMode::BaseVerifierIntact);
     }
     let (base_verifier_paths, overlay_package_json_scripts) = compute_dual_root_verifier_changes(
@@ -1891,9 +1912,67 @@ pub(crate) fn verify_accepted_transition_mode(
         candidate_head_sha,
         &base_tree,
         &head_tree,
-        accepted_commands,
+        &intact_commands,
         accepted_contract,
     );
+    // Reject unapproved rollbacks or deletions of previously accepted verifier files (#2587).
+    if let Some(rollback_reason) = detect_accepted_verifier_rollbacks(
+        checkout_root,
+        accepted_base_sha,
+        candidate_head_sha,
+        &base_verifier_paths,
+    ) {
+        let accepted_commands_digest = match accepted_contract {
+            Some(accepted) => accepted.reviewed_commands_digest.clone(),
+            None => legacy_accepted_commands_digest(accepted_commands)?,
+        };
+        let transition_id = repo_policy_transition_id(
+            accepted_base_sha,
+            candidate_head_sha,
+            &accepted_decl.reviewed_sources_digest,
+            &candidate_decl.reviewed_sources_digest,
+            &accepted_commands_digest,
+            &candidate.reviewed_commands_digest,
+        )?;
+        if !independent_transition_approval(
+            checkout_root,
+            accepted_base_sha,
+            candidate_head_sha,
+            &transition_id,
+            &approval,
+        ) {
+            let request = TransitionDecisionRequest {
+                schema: TRANSITION_DECISION_REQUEST_SCHEMA,
+                scope: POLICY_TRANSITION_SCOPE,
+                transition_id: &transition_id,
+                accepted_base_sha,
+                candidate_head_sha,
+                accepted_sources_digest: &accepted_decl.reviewed_sources_digest,
+                candidate_sources_digest: &candidate_decl.reviewed_sources_digest,
+                accepted_commands_digest: &accepted_commands_digest,
+                candidate_commands_digest: &candidate.reviewed_commands_digest,
+                reason: rollback_reason.clone(),
+                inherited_missing_verifier_paths: inherited_missing_verifier_paths(
+                    checkout_root,
+                    accepted_base_sha,
+                    accepted_commands,
+                ),
+                required_authority: "independent maintainer decision: Ed25519 receipt signed by a key trusted at the accepted base (.decapod/repository-policy-signers.json, or the machine-local maintainer-signers.json outside CI), or a live Decapod Cloud / GitHub maintainer decision; candidate content can never approve itself",
+                pre_pr_carriers: &[
+                    "decapod govern policy consume --transition-id <transition_id> --receipt <signed-receipt.json>",
+                    "decapod govern policy request --transition-id <transition_id> (Decapod Cloud repositories)",
+                    "DECAPOD_REPO_TRANSITION_APPROVAL=<signed-receipt-json> decapod validate",
+                ],
+                resume: "After the decision is consumed, rerun `decapod validate` on the unchanged candidate; any change to base, head, sources or commands produces a new transition_id and requires a new decision.",
+            };
+            let json =
+                serde_json::to_string(&request).map_err(|_| PlanningFailure::Serialization)?;
+            return Err(PlanningFailure::InvalidPlan(format!(
+                "{rollback_reason} POLICY_TRANSITION_DECISION_REQUIRED: {json}"
+            )));
+        }
+        return Ok(TransitionExecutionMode::BaseVerifierIntact);
+    }
     if base_verifier_paths.is_empty() && !overlay_package_json_scripts {
         Ok(TransitionExecutionMode::BaseVerifierIntact)
     } else {
@@ -2999,6 +3078,281 @@ fn git_blob_entry_at_rev(checkout_root: &Path, rev: &str, path: &str) -> Option<
     Some((mode.to_owned(), oid.to_owned()))
 }
 
+fn git_entry_exists_at_rev(checkout_root: &Path, rev: &str, path: &str) -> bool {
+    let Ok(raw) =
+        transition_approval::git_object(checkout_root, &["ls-tree", "-z", rev, "--", path])
+    else {
+        return false;
+    };
+    let Some(record) = raw.split(|b| *b == 0).find(|r| !r.is_empty()) else {
+        return false;
+    };
+    let Ok(text) = std::str::from_utf8(record) else {
+        return false;
+    };
+    let Some((header, entry_path)) = text.split_once('\t') else {
+        return false;
+    };
+    if entry_path != path {
+        return false;
+    }
+    let mut parts = header.split_whitespace();
+    let Some(mode) = parts.next() else {
+        return false;
+    };
+    let Some(obj_type) = parts.next() else {
+        return false;
+    };
+    (obj_type == "blob" && is_regular_git_mode(mode)) || (obj_type == "tree" && mode == "040000")
+}
+
+fn git_tree_exists_at_rev(checkout_root: &Path, rev: &str, path: &str) -> bool {
+    let Ok(raw) =
+        transition_approval::git_object(checkout_root, &["ls-tree", "-z", rev, "--", path])
+    else {
+        return false;
+    };
+    let Some(record) = raw.split(|b| *b == 0).find(|r| !r.is_empty()) else {
+        return false;
+    };
+    let Ok(text) = std::str::from_utf8(record) else {
+        return false;
+    };
+    let Some((header, entry_path)) = text.split_once('\t') else {
+        return false;
+    };
+    if entry_path != path {
+        return false;
+    }
+    let mut parts = header.split_whitespace();
+    let Some(mode) = parts.next() else {
+        return false;
+    };
+    let Some(obj_type) = parts.next() else {
+        return false;
+    };
+    obj_type == "tree" && mode == "040000"
+}
+
+fn git_diff_changed_paths(
+    checkout_root: &Path,
+    base_rev: &str,
+    head_rev: &str,
+    pathspec: Option<&str>,
+) -> Vec<String> {
+    let mut args = vec!["diff", "--name-only", "-z", base_rev, head_rev];
+    if let Some(dir) = pathspec {
+        args.push("--");
+        args.push(dir);
+    }
+    let Ok(raw) = transition_approval::git_object(checkout_root, &args) else {
+        return Vec::new();
+    };
+    raw.split(|b| *b == 0)
+        .filter(|r| !r.is_empty())
+        .filter_map(|r| std::str::from_utf8(r).ok())
+        .filter(|p| is_valid_inventory_path(p))
+        .map(str::to_owned)
+        .collect()
+}
+
+fn is_generic_test_suite_command(cmd: &ProofDef) -> bool {
+    let prog = cmd
+        .command
+        .rsplit('/')
+        .next()
+        .unwrap_or(cmd.command.as_str())
+        .to_ascii_lowercase();
+    let args_lower: Vec<String> = cmd.args.iter().map(|a| a.to_ascii_lowercase()).collect();
+    if matches!(
+        prog.as_str(),
+        "pytest" | "jest" | "vitest" | "mocha" | "ctest"
+    ) {
+        return true;
+    }
+    if matches!(prog.as_str(), "cargo" | "go" | "swift")
+        && args_lower
+            .iter()
+            .any(|a| matches!(a.as_str(), "test" | "nextest"))
+    {
+        return true;
+    }
+    if (prog == "python" || prog == "python3" || prog.starts_with("python3."))
+        && args_lower
+            .iter()
+            .any(|a| matches!(a.as_str(), "unittest" | "pytest"))
+    {
+        return true;
+    }
+    if prog == "node" && args_lower.iter().any(|a| a == "--test") {
+        return true;
+    }
+    false
+}
+
+fn is_test_suite_file_path(path: &str) -> bool {
+    if path.starts_with(".decapod/") {
+        return false;
+    }
+    let lower = path.to_ascii_lowercase();
+    if lower.starts_with("tests/")
+        || lower.starts_with("test/")
+        || lower.contains("/tests/")
+        || lower.contains("/__tests__/")
+    {
+        return true;
+    }
+    let file = lower.rsplit('/').next().unwrap_or(lower.as_str());
+    file.ends_with("_test.go")
+        || (file.starts_with("test_") && file.ends_with(".py"))
+        || file.ends_with("_test.py")
+        || file.ends_with("_test.rs")
+        || file.ends_with("tests.swift")
+        || file.ends_with("test.swift")
+        || file.ends_with(".test.js")
+        || file.ends_with(".test.ts")
+        || file.ends_with(".test.jsx")
+        || file.ends_with(".test.tsx")
+        || file.ends_with(".test.mjs")
+        || file.ends_with(".test.cjs")
+        || file.ends_with(".spec.js")
+        || file.ends_with(".spec.ts")
+        || file.ends_with(".spec.jsx")
+        || file.ends_with(".spec.tsx")
+        || file.ends_with(".spec.mjs")
+        || file.ends_with(".spec.cjs")
+}
+
+/// Detect edits or deletions to accepted base test-suite files executed by
+/// generic suite runners (`unittest`, `pytest`, `cargo test`, `go test`,
+/// `swift test`, `jest`, `vitest`, `mocha`, `node --test`) or explicit test
+/// directories passed to accepted commands (#2587).
+fn collect_suite_runner_changed_test_paths(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    candidate_head_sha: &str,
+    accepted_commands: &[ProofDef],
+    accepted_contract: Option<&RepositoryContract>,
+) -> BTreeSet<String> {
+    let mut changed = BTreeSet::new();
+    let is_exempt = |path: &str| {
+        accepted_contract
+            .is_some_and(|c| path_matches_accepted_non_verification(path, accepted_commands, c))
+    };
+
+    // 1. Explicit test/verifier directory arguments passed to accepted commands.
+    for cmd in accepted_commands {
+        let is_suite = is_generic_test_suite_command(cmd);
+        for token in candidate_command_path_tokens(std::slice::from_ref(cmd), accepted_contract) {
+            if token == "." || token == "src" || token.starts_with(".decapod") {
+                continue;
+            }
+            if !git_tree_exists_at_rev(checkout_root, accepted_base_sha, &token) {
+                continue;
+            }
+            let lower = token.to_ascii_lowercase();
+            let dir_is_verifier = is_suite
+                || lower == "tests"
+                || lower == "test"
+                || lower.starts_with("tests/")
+                || lower.starts_with("test/")
+                || lower.starts_with("scripts/")
+                || lower == "scripts"
+                || lower.starts_with("tools/");
+            if !dir_is_verifier {
+                continue;
+            }
+            for path in git_diff_changed_paths(
+                checkout_root,
+                accepted_base_sha,
+                candidate_head_sha,
+                Some(&token),
+            ) {
+                if is_exempt(&path) {
+                    continue;
+                }
+                if git_blob_entry_at_rev(checkout_root, accepted_base_sha, &path).is_some() {
+                    changed.insert(path);
+                }
+            }
+        }
+    }
+
+    // 2. Implicit test files covered by generic test suite runners.
+    if accepted_commands.iter().any(is_generic_test_suite_command) {
+        for path in
+            git_diff_changed_paths(checkout_root, accepted_base_sha, candidate_head_sha, None)
+        {
+            if is_exempt(&path) || !is_test_suite_file_path(&path) {
+                continue;
+            }
+            if git_blob_entry_at_rev(checkout_root, accepted_base_sha, &path).is_some() {
+                changed.insert(path);
+            }
+        }
+    }
+
+    changed
+}
+
+/// Detect unapproved historical rollbacks or deletions of previously accepted
+/// verifier files (`R1 -> R0`) so a two-step verifier downgrade cannot silently
+/// strip accepted invariants when candidate source still passes both revisions (#2587).
+fn detect_accepted_verifier_rollbacks(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    candidate_head_sha: &str,
+    changed_verifier_paths: &BTreeSet<String>,
+) -> Option<String> {
+    for path in changed_verifier_paths {
+        let Some((_, base_oid)) = git_blob_entry_at_rev(checkout_root, accepted_base_sha, path)
+        else {
+            continue;
+        };
+        let Some((_, head_oid)) = git_blob_entry_at_rev(checkout_root, candidate_head_sha, path)
+        else {
+            return Some(format!(
+                "ACCEPTED_VERIFIER_DELETED: candidate deleted accepted verifier '{path}' without independent maintainer approval"
+            ));
+        };
+        if head_oid == base_oid {
+            continue;
+        }
+        let Ok(raw_log) = transition_approval::git_object(
+            checkout_root,
+            &[
+                "log",
+                "--format=%H",
+                "--max-count=64",
+                accepted_base_sha,
+                "--",
+                path,
+            ],
+        ) else {
+            continue;
+        };
+        let Ok(log_text) = std::str::from_utf8(&raw_log) else {
+            continue;
+        };
+        let mut saw_earlier_distinct_blob = false;
+        for rev in log_text.lines().map(str::trim).filter(|l| !l.is_empty()) {
+            let Some((_, rev_oid)) = git_blob_entry_at_rev(checkout_root, rev, path) else {
+                continue;
+            };
+            if rev_oid == base_oid && !saw_earlier_distinct_blob {
+                continue;
+            }
+            saw_earlier_distinct_blob = true;
+            if rev_oid == head_oid {
+                return Some(format!(
+                    "ACCEPTED_VERIFIER_ROLLBACK: candidate reverts accepted verifier '{path}' to previously superseded revision '{rev}'; independent maintainer approval required"
+                ));
+            }
+        }
+    }
+    None
+}
+
 fn candidate_command_path_tokens(
     accepted_commands: &[ProofDef],
     accepted_contract: Option<&RepositoryContract>,
@@ -3206,6 +3560,17 @@ fn compute_dual_root_verifier_changes(
             }
         }
     }
+
+    // Also detect edits or deletions to accepted base test-suite files under
+    // generic suite runners (`unittest`, `pytest`, `cargo test`, `go test`, etc.)
+    // or explicit test directories passed to accepted commands (#2587).
+    changed_verifier_paths.extend(collect_suite_runner_changed_test_paths(
+        checkout_root,
+        accepted_base_sha,
+        candidate_head_sha,
+        accepted_commands,
+        accepted_contract,
+    ));
 
     // Check whether any `package.json` script invoked by `accepted_commands` changed.
     let mut overlay_package_json_scripts = false;
