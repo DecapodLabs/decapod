@@ -432,12 +432,12 @@ pub(crate) struct InitGroupCli {
     /// Both providers execute the full required proof suite; omission preserves existing settings.
     #[clap(long, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
     pub validation_buildkite_preflights: Option<bool>,
-    /// Storage backend: 'local' (Decapod Local SQLite, default), 'state' (Git-native `<repo>.decapod` sibling state repo, alias 'sidecar'), or 'darkmatter' (hosted account required, legacy alias 'cloud').
+    /// Storage backend: 'local' (Decapod Local Git-native `<repo>.decapod` Memoria sidecar, default; aliases 'state', 'sidecar'), 'darkmatter' (Pro hosted account required, alias 'cloud'), or 'sqlite' (explicit legacy SQLite `.decapod/data/decapod.db` opt-in).
     ///
-    /// Decapod Local stores governed state locally in `.decapod/data/decapod.db` with no account required.
-    /// Decapod State stores multi-agent state, knowledge, and orchestration in a sibling `<parent>/<repo>.decapod` Git repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`.
+    /// Decapod Local stores multi-agent state, knowledge, and orchestration in a sibling `<parent>/<repo>.decapod` Git repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`, creating zero `.decapod/data/decapod.db` files and requiring no account.
     /// Darkmatter records non-secret hosted intent in `.decapod/config.toml`;
     /// init starts or resumes managed sign-in through Dactyl and reports readiness only after service confirmation.
+    /// Legacy SQLite (`--backend sqlite`) stores governed state locally in `.decapod/data/decapod.db` for pre-migration compatibility and verified `decapod state rollback`.
     #[clap(long, value_enum, default_value_t = BackendType::Local)]
     pub backend: BackendType,
     /// Explicitly restart an interrupted cloud sign-in or refresh without
@@ -629,12 +629,12 @@ pub(crate) struct InitWithCli {
     /// Both providers execute the full required proof suite; omission preserves existing settings.
     #[clap(long, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
     pub validation_buildkite_preflights: Option<bool>,
-    /// Storage backend: 'local' (Decapod Local SQLite, default), 'state' (Git-native `<repo>.decapod` sibling state repo, alias 'sidecar'), or 'darkmatter' (hosted account required, legacy alias 'cloud').
+    /// Storage backend: 'local' (Decapod Local Git-native `<repo>.decapod` Memoria sidecar, default; aliases 'state', 'sidecar'), 'darkmatter' (Pro hosted account required, alias 'cloud'), or 'sqlite' (explicit legacy SQLite `.decapod/data/decapod.db` opt-in).
     ///
-    /// Decapod Local stores governed state locally in `.decapod/data/decapod.db` with no account required.
-    /// Decapod State stores multi-agent state, knowledge, and orchestration in a sibling `<parent>/<repo>.decapod` Git repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`.
+    /// Decapod Local stores multi-agent state, knowledge, and orchestration in a sibling `<parent>/<repo>.decapod` Git repository powered by `memoria-core` plus host-local Plane 4 `witnesses.db`, creating zero `.decapod/data/decapod.db` files and requiring no account.
     /// Darkmatter records non-secret hosted intent in `.decapod/config.toml`;
     /// init starts or resumes managed sign-in through Dactyl and reports readiness only after service confirmation.
+    /// Legacy SQLite (`--backend sqlite`) stores governed state locally in `.decapod/data/decapod.db` for pre-migration compatibility and verified `decapod state rollback`.
     #[clap(long, value_enum, default_value_t = BackendType::Local)]
     pub backend: BackendType,
     /// Explicitly restart an interrupted cloud sign-in or refresh without
@@ -1044,16 +1044,23 @@ fn default_true() -> bool {
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Default, PartialEq, Eq, clap::ValueEnum)]
 #[serde(rename_all = "lowercase")]
 pub enum BackendType {
+    /// Canonical Decapod Local backend: Git-native `<parent>/<repo>.decapod` sibling
+    /// state, knowledge & orchestration repository powered by `memoria-core` + Plane 4
+    /// host-local `witnesses.db` (zero `.decapod/data/decapod.db` on fresh installs or
+    /// migrated repos). Accepts `"state"` and `"sidecar"` as compatible aliases.
     #[default]
+    #[serde(rename = "local", alias = "state", alias = "sidecar")]
+    #[value(name = "local", alias = "state", alias = "sidecar")]
     Local,
+    /// Hosted repository-bound team backend (Darkmatter / Dactyl).
     #[serde(rename = "darkmatter", alias = "cloud")]
     #[value(name = "darkmatter", alias = "cloud")]
     Cloud,
-    /// Git-native `<repo>.decapod` sibling state, knowledge & orchestration plane
-    /// powered by `memoria-core` + Plane 4 host-local `witnesses.db` (Terraform state/ops).
-    #[serde(rename = "state", alias = "sidecar")]
-    #[value(name = "state", alias = "sidecar")]
-    State,
+    /// Explicit opt-in legacy local SQLite datastore (`.decapod/data/decapod.db`) for
+    /// one-way ETL migration source, `decapod state rollback`, and legacy SQLite compatibility.
+    #[serde(rename = "sqlite")]
+    #[value(name = "sqlite")]
+    Sqlite,
 }
 
 impl BackendType {
@@ -1062,18 +1069,26 @@ impl BackendType {
     }
 
     pub fn is_state(self) -> bool {
-        matches!(self, Self::State)
+        matches!(self, Self::Local)
     }
 
     pub fn is_local(self) -> bool {
         matches!(self, Self::Local)
     }
 
+    pub fn is_sqlite(self) -> bool {
+        matches!(self, Self::Sqlite)
+    }
+
+    pub fn is_offline_local(self) -> bool {
+        !self.is_cloud()
+    }
+
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Local => "local",
             Self::Cloud => "darkmatter",
-            Self::State => "state",
+            Self::Sqlite => "sqlite",
         }
     }
 }

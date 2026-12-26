@@ -1442,6 +1442,21 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-040-merge-edbfeff8f",
+      "summary": "Merge origin/master edbfeff8f (PR #2742: [repo].backend=\"local\" Memoria sidecar convergence + ETL cutover) preserving 100% of #2742 and 100% of #2729 (embedded decapod memoria CLI + memoria-core = \"=0.4.0\"), reconciled governance.json via reconcile-merge, and refreshed v0.203.5 projections.",
+      "input_digest": "sha256:a8668c87c72db43974daa1fdb42f019e2384d4270e9150f53cc433229433ea43",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "tests/cli_version_2702.rs",
+        "tests/memoria_cli_integration.rs",
+        "tests/release_dependency_policy.rs",
+        "tests/state_backend_e2e.rs"
+      ]
     }
   ],
   "intents": {

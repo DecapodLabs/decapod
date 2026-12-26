@@ -73,7 +73,7 @@ fn governed_docs_proof(local_target: bool, workunit_currentness: bool) {
             "init",
             "--force",
             "--backend",
-            "local",
+            "sqlite",
             "--no-container-workspaces",
         ],
     );

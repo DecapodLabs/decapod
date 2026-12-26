@@ -88,6 +88,8 @@ fn init_scratch_repo(name: &str) -> (TempDir, PathBuf) {
         &[
             "init",
             "--force",
+            "--backend",
+            "sqlite",
             "--dir",
             dir.to_str().unwrap(),
             "--no-container-workspaces",

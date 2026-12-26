@@ -1964,12 +1964,12 @@ pub fn build_capabilities_report_with_cloud_authority(
         "backend": match policy.backend {
             BackendType::Local => "local",
             BackendType::Cloud => "cloud",
-            BackendType::State => "state",
+            BackendType::Sqlite => "sqlite",
         },
         "repo_identity": policy.repo_identity,
         "database": if policy.backend.is_cloud() {
             "cloud:propodus"
-        } else if policy.backend.is_state() {
+        } else if crate::core::state_runtime::is_state_project(&policy.main_root) {
             "state:<repo>.decapod"
         } else {
             crate::core::schemas::LOCAL_DB_NAME
@@ -3351,7 +3351,8 @@ pub fn check_direct_local_operator_context(
         return None;
     }
     let policy = resolve_canonical_policy(invocation_dir).ok()?;
-    if policy.backend != BackendType::Local {
+    if policy.backend.is_cloud() || crate::core::state_runtime::is_state_project(&policy.main_root)
+    {
         return None;
     }
     if policy.unmerged_branch_violation.is_some()
@@ -3763,7 +3764,7 @@ fn backend_label(backend: BackendType) -> &'static str {
     match backend {
         BackendType::Local => "local",
         BackendType::Cloud => "cloud",
-        BackendType::State => "state",
+        BackendType::Sqlite => "sqlite",
     }
 }
 

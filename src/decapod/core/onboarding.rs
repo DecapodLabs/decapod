@@ -203,7 +203,7 @@ pub fn inspect_onboarding(target_dir: &Path) -> Result<OnboardingReport, Decapod
         next_steps,
         boundaries: vec![
             "Read-only local inspection only: zero filesystem mutations, zero network probes, and zero automatic enrollment or sign-in.".to_string(),
-            "Decapod Local (backend = \"local\") is free, unlimited, offline, and account-independent, including single-machine multi-agent work.".to_string(),
+            "Decapod Local (backend = \"local\", aliases \"state\"/\"sidecar\") is free, unlimited, offline, and account-independent — powered by a sibling <repo>.decapod Memoria sidecar with zero local decapod.db writes (legacy SQLite opt-in remains available via --backend sqlite).".to_string(),
             "Existing project instruction files and repository authority must be preserved.".to_string(),
             "Onboarding inspection never grants validation proof, workspace custody, or publication authority.".to_string(),
         ],
@@ -326,7 +326,7 @@ fn detect_active_backend_readonly(repo_root: &Path) -> String {
     match DecapodProjectConfig::load(repo_root) {
         Ok(cfg) => match cfg.repo.effective_backend() {
             BackendType::Local => "local".to_string(),
-            BackendType::State => "state".to_string(),
+            BackendType::Sqlite => "sqlite".to_string(),
             BackendType::Cloud => "darkmatter".to_string(),
         },
         Err(_) => "local".to_string(),

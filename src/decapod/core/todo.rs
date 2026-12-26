@@ -3142,6 +3142,14 @@ pub fn check_trust_level(
     agent_id: &str,
     required_level: &str,
 ) -> Result<bool, error::DecapodError> {
+    if crate::core::state_runtime::is_state_store_root(root) {
+        let current_level = if matches!(agent_id, "decapod" | "cli" | "operator") {
+            "core"
+        } else {
+            "basic"
+        };
+        return Ok(trust_level_to_int(current_level) >= trust_level_to_int(required_level));
+    }
     let broker = DbBroker::new(root);
     let db_path = todo_db_path(root);
 
@@ -6952,7 +6960,7 @@ pub fn handoff_task_as(
         }
         Err(error::DecapodError::ValidationError(reason)) => {
             let mut recovery = handoff_recovery_diagnostic(id, to, from, acting_agent, &reason);
-            if DbBroker::new(&store.root).effective_backend().is_local()
+            if DbBroker::new(&store.root).is_sqlite()
                 && let Ok(Some((owner, generation))) = handoff_snapshot(&store.root, id)
             {
                 let target = handoff_approval_target(id, &owner, to, generation);
@@ -11198,7 +11206,7 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
     ) && crate::core::state_runtime::is_state_project(workspace_root)
     {
         return Err(error::DecapodError::ValidationError(
-            "STATE_SQLITE_COMMAND_UNSUPPORTED: `todo rebuild`, `todo journal`, and `todo transfer` operate only on local SQLite (`[repo] backend = \"local\"`); `[repo] backend = \"state\"` stores canonical tasks in the Git-native `<repo>.decapod` sidecar (inspect with `decapod state status`)".into(),
+            "STATE_SQLITE_COMMAND_UNSUPPORTED: `todo rebuild`, `todo journal`, and `todo transfer` operate only on legacy SQLite (`[repo] backend = \"sqlite\"`); `[repo] backend = \"local\"` stores canonical tasks in the Git-native `<repo>.decapod` Memoria sidecar (inspect with `decapod state status`)".into(),
         ));
     }
     if let TodoCommand::Transfer { command } = &cli.command {

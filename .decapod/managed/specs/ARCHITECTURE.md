@@ -1,7 +1,7 @@
 ## Embedded `decapod memoria` CLI & Version/Capability Discovery Architecture
 
 - **Acyclic crate layering (`Cargo.toml`, `src/decapod/core/memoria_cli.rs`)**:
-  - `decapod` depends exclusively on the published pure-Rust `memoria-core` library (`memoria-core = "=0.4.0"`, which has zero Cargo or runtime dependency on `decapod`). `memoria-ai` (`DecapodLabs/memoria`) remains a sibling CLI consumer that delegates governance to `decapod` via process invocation without any Cargo dependency on `decapod`, preserving a strictly acyclic dependency graph.
+  - `decapod` depends exclusively on the published pure-Rust `memoria-core` library (`memoria-core = "=0.5.0"`, which has zero Cargo or runtime dependency on `decapod`). `memoria-ai` (`DecapodLabs/memoria`) remains a sibling CLI consumer that delegates governance to `decapod` via process invocation without any Cargo dependency on `decapod`, preserving a strictly acyclic dependency graph.
 - **Side-effect-free version & capability advertisement (`src/decapod/core/memoria_cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
   - `memoria_cli::{embedded_memoria_core_version, static_embedded_memoria_info, runtime_embedded_memoria_info, probe_standalone_memoria_bin, build_system_version_json}` derive compiled engine metadata directly from `memoria_core::engine::core_info()` and probe `DECAPOD_MEMORIA_BIN` / `MEMORIA_BIN` / `PATH` without spawning child processes or touching `.decapod/`.
   - `static_capabilities()` keeps `CapabilitiesReport` deterministic (`standalone_cli_available: false`), while `generate_capabilities()` layers live host availability onto `CapabilitiesReport.memoria`.
@@ -9,6 +9,21 @@
   - Non-initializing discovery commands (`version`, `discover`, `schema`) bypass repository and session initialization so they succeed anywhere (including inside Darkmatter bundles with an empty `PATH`).
   - Default store operations (`init`, `status`, `remember`, `recall`, `search`) target repository-owned `.decapod/memoria/` via `RepoMemoriaStore` (activating fresh generation-0 stores atomically via `activate_fresh_repo_memoria`), while `--store <PATH>` / `MEMORIA_STORE` operates directly on external Git-native Memoria repositories via `MemoriaEngine::{open, status, capture, rank, search}` with mandatory v2 14-field `ValidatedClassification`, UTF-8-safe 240-byte datagram preview + SHA-256-verified `AuxiliaryRecord::with_long_body` overflow, disjoint pending-ref capture followed by atomic `git update-ref <branch> <commit> <base>` CAS advancement, and `MEMORIA_NESTED_GIT_FORBIDDEN` refusal for paths inside `.decapod/`.
   - `decapod memoria exec -- <ARGS...>` routes through `MemoriaCliAdapter::resolve_and_verify` inside Git repositories (strictly rejecting checkout-supplied binaries with `MEMORIA_CLI_UNTRUSTED_BINARY` and verifying `memoria discover` v2 / 256-byte wire contract) or `verify_standalone_bin_outside_repo` outside repositories.
+
+## Canonical `[repo].backend = "local"` Memoria Sidecar Convergence & Legacy Detection Architecture (#2725, #2722)
+
+- **Converged logical vs. physical backend model (`src/decapod/cli.rs::BackendType`, `src/decapod/core/state_backend.rs::StateBackendKind`, `src/decapod/core/state_runtime.rs`)**:
+  - `BackendType` exposes three canonical variants: `Local` (`"local"`, serde/clap aliases `"state"`, `"sidecar"`), `Cloud` (`"darkmatter"`, alias `"cloud"`), and `Sqlite` (`"sqlite"`). `StateBackendKind::from_repo_backend` maps `Local -> Sidecar`, `Sqlite -> Sqlite`, and `Cloud -> Cloud`.
+  - `state_runtime::effective_state_backend_for_project` separates logical config from physical runtime dispatch via bounded project-root resolution (`find_bounded_decapod_project_root`, never crossing `.git` boundaries or matching unrelated ancestor `.decapod/` directories):
+    1. Accepted or local `Cloud` fails closed to `StateBackendKind::Cloud`.
+    2. Explicit `[repo].backend = "sqlite"` or `[state].backend = "sqlite"` resolves to `StateBackendKind::Sqlite` (while blocking candidate-worktree downgrades from accepted `Sidecar` bases).
+    3. Explicit `[state].backend = "sidecar"`, `.decapod/data/migration_receipt.json`, or an initialized `<parent>/<project>.decapod` Git repository resolves to `StateBackendKind::Sidecar`.
+    4. Existing pre-migration `.decapod/data/decapod.db` on project or main root without sidecar signals stays safely in `StateBackendKind::Sqlite` compatibility mode until `decapod state migrate`.
+    5. Initialized repositories with `.decapod/config.toml` and no legacy `decapod.db` resolve to `StateBackendKind::Sidecar` with zero `decapod.db` creation; uninitialized bare directories default to `Sqlite` for low-level storage fixtures.
+  - `DbBroker::{effective_state_backend, is_cloud, is_state, is_sqlite}` and `BackendSelection::route` delegate directly to this single source of truth; SQLite-initialization guards across `lib.rs`, `assurance.rs`, `todo.rs`, `db_maintenance.rs`, and `validate.rs` gate strictly on `is_sqlite` rather than `BackendType::Local`.
+- **Lift-and-shift ETL retirement & parity architecture (`src/decapod/core/state_migrate.rs`, `src/decapod/core/workunit.rs`, `src/decapod/core/trace.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/governance_document/scope_reconciliation.rs`, `src/decapod/plan_governance.rs`, `src/decapod/plugins/policy.rs`)**:
+  - `migrate_sqlite_to_sidecar` drops the SQLite connection before post-verification retirement, verifies parity with `HostWitnessStore::open_isolated`, writes `[repo].backend = "local"` + `[state].backend = "sidecar"` atomically via `set_project_config_backend`, re-verifies `.decapod/data/decapod.db.pre-v1-backup` SHA-256, and removes retired `.decapod/data/decapod.db` (`-wal`/`-shm`) via `retire_active_sqlite_db`. `rollback_migration` verifies backup SHA-256, restores `decapod.db`, and writes `[repo].backend = "sqlite"` + `[state].backend = "sqlite"`.
+  - Harvested sidecar parity paths persist traces to locked `.decapod/data/state-traces.jsonl`, store `workunit` journals in Plane 2 `ControlPlane` (`AuditDatasetLog` stream `events::WORKUNIT`), resolve plan-execution todo readiness via `todo::get_task`, skip `todo_db_path().exists()` in `reconcile_scope_projections`, and enforce `enforce_broker_mutation_policy[_for_target]` in `todo_state::archive_task_state` and `plugins/policy.rs::run_policy_cli_as`.
 
 ## Cross-Repo Release Cascade Step-1 Admission, Downstream Auto-Updater & Workflow Fixtures (`data_01maqan6xdej0s4c`)
 
@@ -145,7 +160,7 @@
   - All 7 public functions in `authoring.rs` route to `SidecarStateRepo` + Plane 4 `HostWitnessStore` (`WitnessKind::AuthoringBinding`). `knowledge.rs` dispatches `resolve_context`, `add_scoped_knowledge_inner`, `search_knowledge`, `get_knowledge`, `knowledge_history`, and `record_promotion_event` (recording `ControlPlane` audit records under stream `"knowledge"` with `approved_by != actor`).
   - Eliminates hidden `decapod.db` writes across `lib.rs` (CLI startup splits `local_sqlite_startup` vs `local_data_dir_startup`, guarding `group_broker`, `initialize_all_dbs`, `initialize_knowledge_db`, `initialize_todo_db`, and `validation_worker_lock_preflight`), `trace.rs`, `workspace_lifecycle.rs` & `workspace_ledger.rs` & `workspace_storage.rs` & `workspace_gc.rs` & `validation_runtime/rust_worker.rs` (host-local JSON ownership receipts & resource ledger), `workspace.rs` (workbranch governance seeding without `decapod.db`, zero backup snapshot blocker in state mode, container launch mounting `-v <repo>.decapod:<repo>.decapod`), `plugins/container.rs` + `policy_view.rs`, `effective_grant.rs`, `plan_governance.rs`, `validation_history.rs`, `assurance.rs`, `storage_compaction.rs`, `task_transfer.rs`, `legacy_todo_recovery.rs`, `action_admission.rs` (atomic Plane 4 `witnesses.db` + host-local flock without touching `decapod.db`), and `plugins/policy.rs`.
 - **Publishable `crates.io` dependency hygiene (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`, `flake.nix`, `#2675`)**:
-  - Replaces the Git-only `memoria-core` dependency in `Cargo.toml` with the published crates.io release `memoria-core = "=0.4.0"` (locked with crates.io SHA-256 checksum `40990eeb4fa3b1b19d7eedc99edbd662700749cdad8c49d8527a30c1cef46dd0` and synced `MODULE.bazel.lock`), restoring clean `cargo package`, `flake.nix` (`cargoLock.lockFile` without Git `outputHashes`), and GHCR release builds across all platforms.
+  - Replaces the Git-only `memoria-core` dependency in `Cargo.toml` with the published crates.io release `memoria-core = "=0.5.0"` (locked with crates.io SHA-256 checksum `565eceeea127f3a4bed627824a236915c1e5465f92b3a32830a621ba619626a2` and synced `MODULE.bazel.lock`), restoring clean `cargo package`, `flake.nix` (`cargoLock.lockFile` without Git `outputHashes`), and GHCR release builds across all platforms.
 
 ## Local container validation without database backup (#2592, #2641)
 
@@ -3115,7 +3130,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `745818007b474ff38cf8b9b9556ef49defb79dd541025ec46c649b554539252d`
+- Repository signal fingerprint: `ef67c1d4cfb211cd945f924ea6af080de63d37bf2bb79aa49af5f83e5163ae23`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

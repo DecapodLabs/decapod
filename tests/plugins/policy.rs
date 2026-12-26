@@ -11,7 +11,7 @@ fn write_project_config(root: &std::path::Path, approval_categories: &str) {
     fs::write(
         root.join(".decapod/config.toml"),
         format!(
-            "schema_version = \"1.0.0\"\n\n[init]\nspecs = true\nci = true\ndiagram_style = \"mermaid\"\nentrypoints = []\n\n[repo]\nproduct_name = \"policy-test\"\n\n[governance]\napproval_categories = {approval_categories}\n"
+            "schema_version = \"1.0.0\"\n\n[init]\nspecs = true\nci = true\ndiagram_style = \"mermaid\"\nentrypoints = []\n\n[repo]\nbackend = \"sqlite\"\nproduct_name = \"policy-test\"\n\n[governance]\napproval_categories = {approval_categories}\n"
         ),
     )
     .unwrap();

@@ -1579,12 +1579,15 @@ fn session_task_continuity() {
     h.check(
         "continuity.ownership_intact",
         "cli:todo.get",
-        "item.status still open, item.owner unchanged after replacement attempts",
+        "item.status still open/in_progress, item.owner unchanged after replacement attempts",
         format!(
             "item.status={} item.owner={}",
             get_json["item"]["status"], get_json["item"]["owner"]
         ),
-        get_json["item"]["status"] == "open" && get_json["item"]["owner"] == "primary",
+        matches!(
+            get_json["item"]["status"].as_str(),
+            Some("open" | "in_progress")
+        ) && get_json["item"]["owner"] == "primary",
         None,
         vec![],
     );
