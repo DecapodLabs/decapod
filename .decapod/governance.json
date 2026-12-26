@@ -1512,6 +1512,18 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-050-merge-b79eb28c7",
+      "summary": "Merge origin/master b79eb28c7 (PR #2741: Step-2 cross-repo release cascade) preserving memoria-core = \"=0.5.0\" (crates.io sha256 565eceeea127f3a4bed627824a236915c1e5465f92b3a32830a621ba619626a2), embedded decapod memoria CLI, v0.204.0 projections, and reconciled reviewed_sources_digest sha256:780faaf407614125ac48b5b6402860f9afa22e387d7a1bb00dfb271c3b181c8f.",
+      "input_digest": "sha256:c9c898b3d0fdda236390bc53833f7cd75f09a4f59cc924bc4ea7fe75e7884fb5",
+      "proof_refs": [
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock"
+      ]
     }
   ],
   "intents": {
