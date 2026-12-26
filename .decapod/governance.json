@@ -1294,6 +1294,14 @@
       "proof_refs": [
         "tests/unit/core/fleet_coord_tests.rs"
       ]
+    },
+    {
+      "id": "nested-2479-release",
+      "summary": "Regenerate release projections with the matching Decapod 0.203.5 controller",
+      "input_digest": "sha256:ef03fe7b6f8be8225d5895495863bc3780d73398b26a1b7212c538892f39db04",
+      "proof_refs": [
+        "tests/unit/core/fleet_coord_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1385,6 +1393,33 @@
             "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "resolved_ids": [],
             "submission_id": "nested-2479-current-reviewed",
+            "touched_paths": [
+              "src/decapod/core/fleet_coord.rs",
+              "tests/unit/core/fleet_coord_tests.rs"
+            ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:05e3ac3952a90068ec947fbf76db886532abc5c046e1f99136dd46425ae850ef",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:4ac92644f594e5f217ff43b8cc3402a90444c22fac5cb3990fc823e3f2f488e1",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 0,
+              "round": 3,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:17c4f14749134f49b6ee8eb36657296f30c4aac255b752e8b05d840e478612c9"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "nested-2479-current-projection",
             "touched_paths": [
               "src/decapod/core/fleet_coord.rs",
               "tests/unit/core/fleet_coord_tests.rs"
