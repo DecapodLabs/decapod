@@ -1466,6 +1466,15 @@
         "src/decapod/core/db.rs",
         "tests/core/core.rs"
       ]
+    },
+    {
+      "id": "cp-restore-validation-spec-2712",
+      "summary": "Restore complete origin/master VALIDATION.md sections alongside #2712 section and re-bind spec reviews",
+      "input_digest": "sha256:2977f9e568b5ed4ca612cd6b31372e9a569abcd0c3c47327d94a2b6e17dbf5f4",
+      "proof_refs": [
+        "src/decapod/core/db.rs",
+        "tests/core/core.rs"
+      ]
     }
   ],
   "intents": {
@@ -1551,7 +1560,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798308959Z"
+      "updated_at": "1798309685Z"
     },
     "trajectory": {
       "active_boundaries": [
