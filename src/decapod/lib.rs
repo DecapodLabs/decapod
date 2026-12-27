@@ -3542,6 +3542,8 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
         external_configs: Vec::new(),
         agent: Default::default(),
         state: Default::default(),
+        capabilities: Default::default(),
+        machines: Default::default(),
     }
 }
 
@@ -4571,6 +4573,12 @@ pub fn run() -> Result<(), error::DecapodError> {
         }
         Command::Ext(ext_cli) => {
             return run_ext_command(ext_cli);
+        }
+        Command::Marketplace(marketplace_cli) => {
+            return run_marketplace_command(marketplace_cli);
+        }
+        Command::Machines(machines_cli) => {
+            return run_machines_command(machines_cli);
         }
         Command::Crypto(crypto_cli) => {
             return run_crypto_command(crypto_cli);
@@ -5946,6 +5954,8 @@ fn is_cloud_file_only_command(
         | Command::Config(_)
         | Command::Secret(_)
         | Command::Ext(_)
+        | Command::Marketplace(_)
+        | Command::Machines(_)
         | Command::Crypto(_)
         | Command::Compliance(_)
         | Command::Group(_)
@@ -6043,6 +6053,23 @@ fn is_cloud_file_only_command(
                     | "secret.ref.inspect"
                     | "secret.ref.drift"
                     | "ext.verify"
+                    | "ext.lint"
+                    | "ext.admit"
+                    | "marketplace.search"
+                    | "marketplace.inspect"
+                    | "marketplace.login"
+                    | "marketplace.library"
+                    | "marketplace.restore"
+                    | "marketplace.install"
+                    | "marketplace.update"
+                    | "marketplace.pin"
+                    | "marketplace.status"
+                    | "marketplace.rollback"
+                    | "marketplace.remove"
+                    | "marketplace.logout"
+                    | "machines.status"
+                    | "machines.list"
+                    | "machines.retire"
                     | "crypto.cbom"
                     | "compliance.check"
                     | "compliance.verify_pack"
@@ -6226,6 +6253,8 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Config(_)
         | Command::Secret(_)
         | Command::Ext(_)
+        | Command::Marketplace(_)
+        | Command::Machines(_)
         | Command::Crypto(_)
         | Command::Compliance(_)
         | Command::Group(_)
@@ -6285,6 +6314,8 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
             | Command::Config(_)
             | Command::Secret(_)
             | Command::Ext(_)
+            | Command::Marketplace(_)
+            | Command::Machines(_)
             | Command::Crypto(_)
             | Command::Compliance(_)
             | Command::Group(_)
@@ -6329,6 +6360,8 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
             | Command::Config(_)
             | Command::Secret(_)
             | Command::Ext(_)
+            | Command::Marketplace(_)
+            | Command::Machines(_)
             | Command::Crypto(_)
             | Command::Compliance(_)
             | Command::Group(_)
@@ -6486,6 +6519,23 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "secret.ref.inspect"
             | "secret.ref.drift"
             | "ext.verify"
+            | "ext.lint"
+            | "ext.admit"
+            | "marketplace.search"
+            | "marketplace.inspect"
+            | "marketplace.login"
+            | "marketplace.library"
+            | "marketplace.restore"
+            | "marketplace.install"
+            | "marketplace.update"
+            | "marketplace.pin"
+            | "marketplace.status"
+            | "marketplace.rollback"
+            | "marketplace.remove"
+            | "marketplace.logout"
+            | "machines.status"
+            | "machines.list"
+            | "machines.retire"
             | "crypto.cbom"
             | "compliance.check"
             | "compliance.verify_pack"
@@ -6660,6 +6710,23 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "secret.ref.inspect"
             | "secret.ref.drift"
             | "ext.verify"
+            | "ext.lint"
+            | "ext.admit"
+            | "marketplace.search"
+            | "marketplace.inspect"
+            | "marketplace.login"
+            | "marketplace.library"
+            | "marketplace.restore"
+            | "marketplace.install"
+            | "marketplace.update"
+            | "marketplace.pin"
+            | "marketplace.status"
+            | "marketplace.rollback"
+            | "marketplace.remove"
+            | "marketplace.logout"
+            | "machines.status"
+            | "machines.list"
+            | "machines.retire"
             | "crypto.cbom"
             | "compliance.check"
             | "compliance.verify_pack"
@@ -6793,6 +6860,8 @@ fn requires_session_token(command: &Command) -> bool {
         | Command::Config(_)
         | Command::Secret(_)
         | Command::Ext(_)
+        | Command::Marketplace(_)
+        | Command::Machines(_)
         | Command::Crypto(_)
         | Command::Compliance(_)
         | Command::Group(_)
@@ -13225,6 +13294,23 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "secret.ref.inspect"
             | "secret.ref.drift"
             | "ext.verify"
+            | "ext.lint"
+            | "ext.admit"
+            | "marketplace.search"
+            | "marketplace.inspect"
+            | "marketplace.login"
+            | "marketplace.library"
+            | "marketplace.restore"
+            | "marketplace.install"
+            | "marketplace.update"
+            | "marketplace.pin"
+            | "marketplace.status"
+            | "marketplace.rollback"
+            | "marketplace.remove"
+            | "marketplace.logout"
+            | "machines.status"
+            | "machines.list"
+            | "machines.retire"
             | "crypto.cbom"
             | "compliance.check"
             | "compliance.verify_pack"
@@ -17061,6 +17147,90 @@ fn run_secret_command(cli: SecretCli) -> Result<(), error::DecapodError> {
 
 fn run_ext_command(cli: ExtCli) -> Result<(), error::DecapodError> {
     match cli.command {
+        ExtCommand::Init {
+            dir,
+            name,
+            carrier,
+            license,
+            format,
+        } => {
+            let carrier_choice = match carrier.as_str() {
+                "stdio" => core::plugin_sdk::PluginCarrierChoice::Stdio,
+                "wasm" => core::plugin_sdk::PluginCarrierChoice::Wasm,
+                other => {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "EXT_INIT_UNSUPPORTED_CARRIER: `{other}`"
+                    )));
+                }
+            };
+            let license_model = match license.as_str() {
+                "open" => core::plugin_sdk::PluginLicenseModel::OpenSource,
+                "closed" => core::plugin_sdk::PluginLicenseModel::ClosedSourceBinary,
+                other => {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "EXT_INIT_UNSUPPORTED_LICENSE: `{other}`"
+                    )));
+                }
+            };
+            let report =
+                core::plugin_sdk::init_plugin_scaffold(&dir, &name, carrier_choice, license_model)
+                    .map_err(error::DecapodError::ValidationError)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Scaffolded plugin {} (carrier={}, grants_readiness={}) in {}",
+                    report.extension_id, report.carrier, report.grants_readiness, report.output_dir
+                );
+                for f in &report.created_files {
+                    println!("  - {f}");
+                }
+            }
+            Ok(())
+        }
+        ExtCommand::Lint { manifest, format } => {
+            let raw = fs::read_to_string(&manifest).map_err(error::DecapodError::IoError)?;
+            let parsed: core::extension_sdk::ExtensionManifest = serde_json::from_str(&raw)
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("EXT_MANIFEST_PARSE_ERROR: {e}"))
+                })?;
+            let report = core::plugin_sdk::lint_extension_manifest(&parsed);
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Extension Author Lint: {}@{} (stage=author_lint, passed={}, authorizes_runtime={}, grants_readiness={})",
+                    report.extension_id,
+                    report.version,
+                    report.passed,
+                    report.authorizes_runtime,
+                    report.grants_readiness
+                );
+                for c in &report.checks {
+                    println!(
+                        "- [{}] {}: {}",
+                        if c.passed { "PASS" } else { "FAIL" },
+                        c.check_id,
+                        c.detail
+                    );
+                }
+            }
+            if !report.passed {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "EXT_LINT_FAILED: extension `{}` failed author-lint checks",
+                    report.extension_id
+                )));
+            }
+            Ok(())
+        }
         ExtCommand::Verify {
             manifest,
             artifact,
@@ -17085,8 +17255,12 @@ fn run_ext_command(cli: ExtCli) -> Result<(), error::DecapodError> {
                 );
             } else {
                 println!(
-                    "Extension Verify: {}@{} (passed={}, grants_readiness={})",
-                    report.extension_id, report.version, report.passed, report.grants_readiness
+                    "Extension Verify: {}@{} (stage=conformance, passed={}, authorizes_runtime={}, grants_readiness={})",
+                    report.extension_id,
+                    report.version,
+                    report.passed,
+                    report.authorizes_runtime,
+                    report.grants_readiness
                 );
                 for c in &report.checks {
                     println!(
@@ -17101,6 +17275,176 @@ fn run_ext_command(cli: ExtCli) -> Result<(), error::DecapodError> {
                 return Err(error::DecapodError::ValidationError(format!(
                     "EXT_VERIFY_FAILED: extension `{}` failed adversarial conformance checks",
                     report.extension_id
+                )));
+            }
+            Ok(())
+        }
+        ExtCommand::Simulate {
+            manifest,
+            executable,
+            fixture,
+            format,
+        } => {
+            let report = core::plugin_sdk::simulate_extension(&manifest, &executable, &fixture)
+                .map_err(error::DecapodError::ValidationError)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Extension Offline Simulator: {} (carrier={}, method={}, passed={}, admitted={}, grants_readiness={}, elapsed={}ms)",
+                    report.extension_id,
+                    report.carrier,
+                    report.request_method,
+                    report.passed,
+                    report.admitted,
+                    report.grants_readiness,
+                    report.elapsed_ms
+                );
+                if let Some(ref err) = report.error {
+                    println!("  error: {err}");
+                }
+            }
+            if !report.passed {
+                return Err(error::DecapodError::ValidationError(
+                    report
+                        .error
+                        .unwrap_or_else(|| "EXT_SIMULATE_FAILED".to_string()),
+                ));
+            }
+            Ok(())
+        }
+        ExtCommand::Package {
+            manifest,
+            artifact,
+            target,
+            out,
+            arch,
+            abi,
+            min_runtime,
+            api_range,
+            license,
+            format,
+        } => {
+            let license_model = match license.as_str() {
+                "open" => core::plugin_sdk::PluginLicenseModel::OpenSource,
+                "closed" => core::plugin_sdk::PluginLicenseModel::ClosedSourceBinary,
+                other => {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "EXT_PACKAGE_UNSUPPORTED_LICENSE: `{other}`"
+                    )));
+                }
+            };
+            let pkg = core::plugin_sdk::package_extension_release(
+                &manifest,
+                &artifact,
+                &out,
+                &core::plugin_sdk::PackageReleaseOptions {
+                    target,
+                    arch,
+                    abi,
+                    min_runtime,
+                    api_range,
+                    license_model,
+                },
+            )
+            .map_err(error::DecapodError::ValidationError)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&pkg)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Packaged release {} (platform_signed={}, grants_readiness={}, out={})",
+                    pkg.release_id,
+                    pkg.platform_signed,
+                    pkg.grants_readiness,
+                    out.display()
+                );
+            }
+            Ok(())
+        }
+        ExtCommand::Admit {
+            manifest,
+            artifact,
+            target,
+            operation,
+            listing,
+            listing_revision,
+            publisher_id,
+            host_api,
+            policy_epoch,
+            proof,
+            policy,
+            format,
+        } => {
+            let raw = fs::read_to_string(&manifest).map_err(error::DecapodError::IoError)?;
+            let parsed: core::extension_sdk::ExtensionManifest = serde_json::from_str(&raw)
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("EXT_MANIFEST_PARSE_ERROR: {e}"))
+                })?;
+            let artifact_bytes = fs::read(&artifact).map_err(error::DecapodError::IoError)?;
+            let proof_env: Option<core::extension_sdk::marketplace::ProofEnvelope> = match proof {
+                Some(p) => {
+                    let s = fs::read_to_string(&p).map_err(error::DecapodError::IoError)?;
+                    Some(serde_json::from_str(&s).map_err(|e| {
+                        error::DecapodError::ValidationError(format!("EXT_PROOF_PARSE_ERROR: {e}"))
+                    })?)
+                }
+                None => None,
+            };
+            let policy_val: core::extension_sdk::marketplace::AdmissionPolicy = match policy {
+                Some(p) => {
+                    let s = fs::read_to_string(&p).map_err(error::DecapodError::IoError)?;
+                    serde_json::from_str(&s).map_err(|e| {
+                        error::DecapodError::ValidationError(format!("EXT_POLICY_PARSE_ERROR: {e}"))
+                    })?
+                }
+                None => core::extension_sdk::marketplace::AdmissionPolicy::default(),
+            };
+            let op = match operation.as_str() {
+                "install" => core::extension_sdk::marketplace::Operation::Install,
+                _ => core::extension_sdk::marketplace::Operation::Run,
+            };
+            let decision = evaluate_ext_admit_request(
+                &parsed,
+                &artifact_bytes,
+                &target,
+                op,
+                listing.as_deref(),
+                listing_revision,
+                &publisher_id,
+                &host_api,
+                policy_epoch,
+                proof_env.as_ref(),
+                &policy_val,
+            );
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&decision)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Extension Runtime Admission: {} (admitted={}, reason={}, carrier={}, target={}, grants_readiness={})",
+                    decision.release_id,
+                    decision.admitted,
+                    decision.reason_code,
+                    decision.carrier,
+                    decision.target,
+                    decision.grants_readiness
+                );
+            }
+            if !decision.admitted {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "EXT_ADMIT_DENIED:{}:{}",
+                    decision.reason_code, decision.detail
                 )));
             }
             Ok(())
@@ -17127,6 +17471,415 @@ fn run_ext_command(cli: ExtCli) -> Result<(), error::DecapodError> {
                         p.grants_readiness
                     );
                 }
+            }
+            Ok(())
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn evaluate_ext_admit_request(
+    manifest: &core::extension_sdk::ExtensionManifest,
+    artifact_bytes: &[u8],
+    target: &str,
+    operation: core::extension_sdk::marketplace::Operation,
+    active_listing: Option<&str>,
+    listing_revision: u64,
+    publisher_id: &str,
+    host_api: &str,
+    policy_epoch: u64,
+    proof_env: Option<&core::extension_sdk::marketplace::ProofEnvelope>,
+    policy: &core::extension_sdk::marketplace::AdmissionPolicy,
+) -> core::extension_sdk::MarketplaceAdmissionDecision {
+    let manifest_digest = manifest.manifest_digest_sha256().unwrap_or_default();
+    let deps: [u8; 32] = proof_env
+        .and_then(|e| e.dependencies_sha256_hex.as_deref())
+        .and_then(|h| core::crypto_agility::decode_hex(h).ok())
+        .and_then(|v| v.try_into().ok())
+        .unwrap_or([0u8; 32]);
+    let device_sha: [u8; 32] = proof_env
+        .and_then(|e| e.device_key_sha256_hex.as_deref())
+        .and_then(|h| core::crypto_agility::decode_hex(h).ok())
+        .and_then(|v| v.try_into().ok())
+        .unwrap_or([0u8; 32]);
+    let challenge: [u8; 32] = proof_env
+        .and_then(|e| e.challenge_hex.as_deref())
+        .and_then(|h| core::crypto_agility::decode_hex(h).ok())
+        .and_then(|v| v.try_into().ok())
+        .unwrap_or([0u8; 32]);
+    let proof = proof_env.and_then(|e| e.to_proof().ok()).unwrap_or(
+        core::extension_sdk::marketplace::Proof {
+            release_signature: [0u8; 64],
+            grant_signature: [0u8; 64],
+            issued_at: 0,
+            expires_at: 0,
+        },
+    );
+    let req = core::extension_sdk::marketplace::Request {
+        listing_revision,
+        publisher_id,
+        host_api,
+        dependencies_sha256: deps,
+        active_listing,
+        selected_manifest_sha256: &manifest_digest,
+        target,
+        policy_epoch,
+        policy_expires_at: proof_env.map(|e| e.policy_expires_at).unwrap_or(0),
+        now: proof_env.map(|e| e.now).unwrap_or(0),
+        github_user_id: proof_env.map(|e| e.github_user_id).unwrap_or(0),
+        device_key_sha256: device_sha,
+        challenge,
+        operation,
+    };
+    core::extension_sdk::marketplace::admit(&req, manifest, artifact_bytes, &proof, policy)
+}
+
+fn build_marketplace_client_for_cwd(
+    project_root: Option<&Path>,
+) -> Result<core::marketplace::MarketplaceClient, error::DecapodError> {
+    let sidecar_root = project_root.and_then(|root| {
+        core::state_runtime::resolve_target_for_project(root)
+            .ok()
+            .map(|t| t.local_state_dir)
+    });
+    let cfg = core::marketplace::MarketplaceConfig::from_env(project_root, sidecar_root.as_deref())
+        .map_err(error::DecapodError::ValidationError)?;
+    core::marketplace::MarketplaceClient::new(cfg).map_err(error::DecapodError::ValidationError)
+}
+
+fn print_marketplace_output<T: serde::Serialize>(
+    value: &T,
+    format: &str,
+    text_summary: &str,
+) -> Result<(), error::DecapodError> {
+    if format == "json" {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(value)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+        );
+    } else {
+        println!("{text_summary}");
+    }
+    Ok(())
+}
+
+fn run_marketplace_command(cli: MarketplaceCli) -> Result<(), error::DecapodError> {
+    let repo_root = core::workspace::discover_repo_root(None).ok();
+    let client = build_marketplace_client_for_cwd(repo_root.as_deref())?;
+    match cli.command {
+        MarketplaceCommand::Search {
+            query,
+            carrier,
+            limit,
+            format,
+        } => {
+            let res = client
+                .search(query.as_deref(), carrier.as_deref(), limit)
+                .map_err(error::DecapodError::ValidationError)?;
+            print_marketplace_output(
+                &res,
+                &format,
+                &format!(
+                    "Marketplace search: {} listing(s) (policy_epoch={})",
+                    res.listings.len(),
+                    res.policy_epoch
+                ),
+            )
+        }
+        MarketplaceCommand::Inspect {
+            listing_id,
+            version,
+            format,
+        } => {
+            let res = client
+                .inspect(&listing_id, version.as_deref())
+                .map_err(error::DecapodError::ValidationError)?;
+            print_marketplace_output(
+                &res,
+                &format,
+                &format!(
+                    "Marketplace listing: {}@{} (rev={}, targets={})",
+                    res.listing_id,
+                    res.version,
+                    res.listing_revision,
+                    res.targets.len()
+                ),
+            )
+        }
+        MarketplaceCommand::Login {
+            device_code,
+            format,
+        } => {
+            if let Some(code) = device_code {
+                let sess = client
+                    .login_exchange(&code)
+                    .map_err(error::DecapodError::ValidationError)?;
+                let redacted = serde_json::json!({
+                    "authenticated": true,
+                    "github_user_id": sess.github_user_id,
+                    "github_login": sess.github_login,
+                    "device_key_sha256_hex": sess.device_key_sha256_hex,
+                    "expires_at": sess.expires_at,
+                });
+                print_marketplace_output(
+                    &redacted,
+                    &format,
+                    &format!(
+                        "Marketplace login complete: {} (uid={})",
+                        sess.github_login, sess.github_user_id
+                    ),
+                )
+            } else {
+                let start = client
+                    .login_start()
+                    .map_err(error::DecapodError::ValidationError)?;
+                print_marketplace_output(
+                    &start,
+                    &format,
+                    &format!(
+                        "Visit {} and enter user code {}, then run `decapod marketplace login --device-code {}`",
+                        start.verification_url, start.user_code, start.device_code
+                    ),
+                )
+            }
+        }
+        MarketplaceCommand::Library { format } => {
+            let lib = client
+                .library()
+                .map_err(error::DecapodError::ValidationError)?;
+            print_marketplace_output(
+                &lib,
+                &format,
+                &format!(
+                    "Marketplace library (uid={}): {} entry(ies)",
+                    lib.github_user_id,
+                    lib.entries.len()
+                ),
+            )
+        }
+        MarketplaceCommand::Restore {
+            listing_id,
+            target,
+            format,
+        } => {
+            let restored = client
+                .restore(listing_id.as_deref(), target.as_deref())
+                .map_err(error::DecapodError::ValidationError)?;
+            print_marketplace_output(
+                &restored,
+                &format,
+                &format!("Restored {} plugin(s) from library", restored.len()),
+            )
+        }
+        MarketplaceCommand::Install {
+            listing_id,
+            version,
+            target,
+            format,
+        } => {
+            let res = client
+                .install(&listing_id, version.as_deref(), target.as_deref())
+                .map_err(error::DecapodError::ValidationError)?;
+            print_marketplace_output(
+                &res,
+                &format,
+                &format!(
+                    "Installed {}@{} ({}) receipt={}",
+                    res.listing_id, res.version, res.target, res.receipt_id
+                ),
+            )
+        }
+        MarketplaceCommand::Update {
+            listing_id,
+            target,
+            format,
+        } => {
+            let updated = client
+                .update(listing_id.as_deref(), target.as_deref())
+                .map_err(error::DecapodError::ValidationError)?;
+            print_marketplace_output(
+                &updated,
+                &format,
+                &format!("Updated {} plugin(s)", updated.len()),
+            )
+        }
+        MarketplaceCommand::Pin {
+            listing_id,
+            version,
+            unpin,
+            format,
+        } => {
+            let state = client
+                .pin(&listing_id, version.as_deref(), unpin)
+                .map_err(error::DecapodError::ValidationError)?;
+            print_marketplace_output(
+                &state,
+                &format,
+                &format!("Plugin {} pin={:?}", state.listing_id, state.pinned_version),
+            )
+        }
+        MarketplaceCommand::Status { format } => {
+            let status = client.status();
+            print_marketplace_output(
+                &status,
+                &format,
+                &format!(
+                    "Marketplace store={} installed={} receipts={} trust_roots_provisioned={}",
+                    status.store_root,
+                    status.installed_plugins.len(),
+                    status.receipts_count,
+                    status.trust_roots_provisioned
+                ),
+            )
+        }
+        MarketplaceCommand::Rollback { listing_id, format } => {
+            let state = client
+                .rollback(&listing_id)
+                .map_err(error::DecapodError::ValidationError)?;
+            print_marketplace_output(
+                &state,
+                &format,
+                &format!(
+                    "Rolled back {} to active_version={}",
+                    state.listing_id, state.active_version
+                ),
+            )
+        }
+        MarketplaceCommand::Remove { listing_id, format } => {
+            let removed = client
+                .remove(&listing_id)
+                .map_err(error::DecapodError::ValidationError)?;
+            let out = serde_json::json!({
+                "listing_id": listing_id,
+                "removed": removed,
+                "offline_receipts_preserved": true,
+            });
+            print_marketplace_output(
+                &out,
+                &format,
+                &format!("Removed {listing_id}: {removed} (offline receipts preserved)"),
+            )
+        }
+        MarketplaceCommand::Logout { format } => {
+            let cleared = client
+                .logout()
+                .map_err(error::DecapodError::ValidationError)?;
+            let out = serde_json::json!({ "logged_out": true, "session_cleared": cleared });
+            print_marketplace_output(&out, &format, "Marketplace session cleared")
+        }
+    }
+}
+
+fn run_machines_command(cli: MachinesCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        MachinesCommand::Status { dir, format } => {
+            let target_dir = match dir {
+                Some(p) => p,
+                None => std::env::current_dir().map_err(error::DecapodError::IoError)?,
+            };
+            let root = find_decapod_project_root(&target_dir).unwrap_or(target_dir);
+            let sidecar = core::state_runtime::open_sidecar_for_project(&root)?;
+            let cfg = DecapodProjectConfig::load(&root).ok();
+            let site_path = cfg
+                .as_ref()
+                .and_then(|c| c.machines.site_license_path.as_deref())
+                .map(PathBuf::from);
+            let report = core::machine_lease::inspect_machines_status(
+                &sidecar,
+                &root,
+                None,
+                None,
+                site_path.as_deref(),
+            )
+            .map_err(error::DecapodError::ValidationError)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Machines Status ({}): repo={} host={}",
+                    report.schema, report.repo_slug, report.git_host
+                );
+                println!(
+                    "  current_machine_id: {} ({})",
+                    report.current_machine_id, report.identity_source
+                );
+                println!(
+                    "  active_machines: {} | retired_machines: {} | lease_status: {} | site_license: {}",
+                    report.active_machines,
+                    report.retired_machines,
+                    report.lease_status,
+                    report.site_license_status
+                );
+            }
+            Ok(())
+        }
+        MachinesCommand::List {
+            dir,
+            include_retired,
+            format,
+        } => {
+            let target_dir = match dir {
+                Some(p) => p,
+                None => std::env::current_dir().map_err(error::DecapodError::IoError)?,
+            };
+            let root = find_decapod_project_root(&target_dir).unwrap_or(target_dir);
+            let sidecar = core::state_runtime::open_sidecar_for_project(&root)?;
+            let mut machines = sidecar.list_machines()?;
+            if !include_retired {
+                machines.retain(|m| m.status == core::sidecar_state::MachineStatus::Active);
+            }
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&serde_json::json!({
+                        "schema": core::sidecar_state::MACHINE_DESCRIPTOR_SCHEMA,
+                        "machines": machines,
+                    }))
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                for m in &machines {
+                    println!(
+                        "- {} [{:?}] os_arch={} client={} last_seen={}",
+                        m.machine_id, m.status, m.os_arch, m.client_version, m.last_seen_secs
+                    );
+                }
+            }
+            Ok(())
+        }
+        MachinesCommand::Retire {
+            machine_id,
+            dir,
+            format,
+        } => {
+            let target_dir = match dir {
+                Some(p) => p,
+                None => std::env::current_dir().map_err(error::DecapodError::IoError)?,
+            };
+            let root = find_decapod_project_root(&target_dir).unwrap_or(target_dir);
+            let sidecar = core::state_runtime::open_sidecar_for_project(&root)?;
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0);
+            let actor = current_agent_id();
+            let retired = sidecar.retire_machine(&machine_id, &actor, now)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&retired)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Retired machine {} (retired_by={:?}, retired_at={:?})",
+                    retired.machine_id, retired.retired_by, retired.retired_at_secs
+                );
             }
             Ok(())
         }
@@ -24094,9 +24847,361 @@ mod rpc_handlers {
             serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
                 error::DecapodError::ValidationError(format!("Invalid ext.verify params: {e}"))
             })?;
-        let report = crate::core::extension_sdk::verify_extension_manifest(&params.manifest, None);
+        let artifact_bytes = if let Some(ref hex) = params.artifact_hex {
+            Some(crate::core::crypto_agility::decode_hex(hex).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid artifact_hex: {e}"))
+            })?)
+        } else if let Some(ref path_str) = params.artifact_path {
+            Some(std::fs::read(path_str).map_err(error::DecapodError::IoError)?)
+        } else {
+            None
+        };
+        let report = crate::core::extension_sdk::verify_extension_manifest(
+            &params.manifest,
+            artifact_bytes.as_deref(),
+        );
         let payload = serde_json::to_value(&report)
             .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_ext_lint(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::ExtLintParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid ext.lint params: {e}"))
+            })?;
+        let report = crate::core::plugin_sdk::lint_extension_manifest(&params.manifest);
+        let payload = serde_json::to_value(&report)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_ext_admit(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::ExtAdmitParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid ext.admit params: {e}"))
+            })?;
+        let artifact_bytes = if let Some(ref hex) = params.artifact_hex {
+            crate::core::crypto_agility::decode_hex(hex).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid artifact_hex: {e}"))
+            })?
+        } else if let Some(ref path_str) = params.artifact_path {
+            std::fs::read(path_str).map_err(error::DecapodError::IoError)?
+        } else {
+            Vec::new()
+        };
+        let policy = params.policy.unwrap_or_default();
+        let decision = crate::evaluate_ext_admit_request(
+            &params.manifest,
+            &artifact_bytes,
+            &params.target,
+            params.operation,
+            params.active_listing.as_deref(),
+            params.listing_revision,
+            &params.publisher_id,
+            &params.host_api,
+            params.policy_epoch,
+            params.proof.as_ref(),
+            &policy,
+        );
+        let payload = serde_json::to_value(&decision)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_marketplace_rpc(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let client = crate::build_marketplace_client_for_cwd(Some(ctx.project_root))?;
+        let payload: serde_json::Value = match ctx.request.op.as_str() {
+            "marketplace.search" => {
+                let p: crate::core::rpc::MarketplaceSearchParams = if ctx.request.params.is_null() {
+                    Default::default()
+                } else {
+                    serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid marketplace.search params: {e}"
+                        ))
+                    })?
+                };
+                let res = client
+                    .search(p.query.as_deref(), p.carrier.as_deref(), p.limit)
+                    .map_err(error::DecapodError::ValidationError)?;
+                serde_json::to_value(&res)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+            }
+            "marketplace.inspect" => {
+                let p: crate::core::rpc::MarketplaceInspectParams =
+                    serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid marketplace.inspect params: {e}"
+                        ))
+                    })?;
+                let res = client
+                    .inspect(&p.listing_id, p.version.as_deref())
+                    .map_err(error::DecapodError::ValidationError)?;
+                serde_json::to_value(&res)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+            }
+            "marketplace.login" => {
+                let p: crate::core::rpc::MarketplaceLoginParams = if ctx.request.params.is_null() {
+                    Default::default()
+                } else {
+                    serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid marketplace.login params: {e}"
+                        ))
+                    })?
+                };
+                if let Some(code) = p.device_code {
+                    let sess = client
+                        .login_exchange(&code)
+                        .map_err(error::DecapodError::ValidationError)?;
+                    serde_json::json!({
+                        "authenticated": true,
+                        "github_user_id": sess.github_user_id,
+                        "github_login": sess.github_login,
+                        "device_key_sha256_hex": sess.device_key_sha256_hex,
+                        "expires_at": sess.expires_at,
+                    })
+                } else {
+                    let start = client
+                        .login_start()
+                        .map_err(error::DecapodError::ValidationError)?;
+                    serde_json::to_value(&start)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                }
+            }
+            "marketplace.library" => {
+                let lib = client
+                    .library()
+                    .map_err(error::DecapodError::ValidationError)?;
+                serde_json::to_value(&lib)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+            }
+            "marketplace.restore" => {
+                let p: crate::core::rpc::MarketplaceInstallParams = if ctx.request.params.is_null()
+                {
+                    Default::default()
+                } else {
+                    serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid marketplace.restore params: {e}"
+                        ))
+                    })?
+                };
+                let res = client
+                    .restore(p.listing_id.as_deref(), p.target.as_deref())
+                    .map_err(error::DecapodError::ValidationError)?;
+                serde_json::to_value(&res)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+            }
+            "marketplace.install" => {
+                let p: crate::core::rpc::MarketplaceInstallParams =
+                    serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid marketplace.install params: {e}"
+                        ))
+                    })?;
+                let listing_id = p.listing_id.ok_or_else(|| {
+                    error::DecapodError::ValidationError(
+                        "marketplace.install requires listing_id".to_string(),
+                    )
+                })?;
+                let res = client
+                    .install(&listing_id, p.version.as_deref(), p.target.as_deref())
+                    .map_err(error::DecapodError::ValidationError)?;
+                serde_json::to_value(&res)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+            }
+            "marketplace.update" => {
+                let p: crate::core::rpc::MarketplaceInstallParams = if ctx.request.params.is_null()
+                {
+                    Default::default()
+                } else {
+                    serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid marketplace.update params: {e}"
+                        ))
+                    })?
+                };
+                let res = client
+                    .update(p.listing_id.as_deref(), p.target.as_deref())
+                    .map_err(error::DecapodError::ValidationError)?;
+                serde_json::to_value(&res)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+            }
+            "marketplace.pin" => {
+                let p: crate::core::rpc::MarketplacePinParams =
+                    serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid marketplace.pin params: {e}"
+                        ))
+                    })?;
+                let res = client
+                    .pin(&p.listing_id, p.version.as_deref(), p.unpin)
+                    .map_err(error::DecapodError::ValidationError)?;
+                serde_json::to_value(&res)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+            }
+            "marketplace.status" => {
+                let st = client.status();
+                serde_json::to_value(&st)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+            }
+            "marketplace.rollback" => {
+                let p: crate::core::rpc::MarketplaceListingParams =
+                    serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid marketplace.rollback params: {e}"
+                        ))
+                    })?;
+                let res = client
+                    .rollback(&p.listing_id)
+                    .map_err(error::DecapodError::ValidationError)?;
+                serde_json::to_value(&res)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+            }
+            "marketplace.remove" => {
+                let p: crate::core::rpc::MarketplaceListingParams =
+                    serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid marketplace.remove params: {e}"
+                        ))
+                    })?;
+                let removed = client
+                    .remove(&p.listing_id)
+                    .map_err(error::DecapodError::ValidationError)?;
+                serde_json::json!({
+                    "listing_id": p.listing_id,
+                    "removed": removed,
+                    "offline_receipts_preserved": true,
+                })
+            }
+            "marketplace.logout" => {
+                let cleared = client
+                    .logout()
+                    .map_err(error::DecapodError::ValidationError)?;
+                serde_json::json!({ "logged_out": true, "session_cleared": cleared })
+            }
+            other => {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "Unsupported marketplace op: {other}"
+                )));
+            }
+        };
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_machines_rpc(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let payload: serde_json::Value = match ctx.request.op.as_str() {
+            "machines.status" => {
+                let p: crate::core::rpc::MachinesQueryParams = if ctx.request.params.is_null() {
+                    Default::default()
+                } else {
+                    serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid machines.status params: {e}"
+                        ))
+                    })?
+                };
+                let root = p
+                    .dir
+                    .map(PathBuf::from)
+                    .unwrap_or_else(|| ctx.project_root.to_path_buf());
+                let sidecar = crate::core::state_runtime::open_sidecar_for_project(&root)?;
+                let report = crate::core::machine_lease::inspect_machines_status(
+                    &sidecar, &root, None, None, None,
+                )
+                .map_err(error::DecapodError::ValidationError)?;
+                serde_json::to_value(&report)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+            }
+            "machines.list" => {
+                let p: crate::core::rpc::MachinesQueryParams = if ctx.request.params.is_null() {
+                    Default::default()
+                } else {
+                    serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid machines.list params: {e}"
+                        ))
+                    })?
+                };
+                let root = p
+                    .dir
+                    .map(PathBuf::from)
+                    .unwrap_or_else(|| ctx.project_root.to_path_buf());
+                let sidecar = crate::core::state_runtime::open_sidecar_for_project(&root)?;
+                let mut machines = sidecar.list_machines()?;
+                if !p.include_retired {
+                    machines
+                        .retain(|m| m.status == crate::core::sidecar_state::MachineStatus::Active);
+                }
+                serde_json::json!({
+                    "schema": crate::core::sidecar_state::MACHINE_DESCRIPTOR_SCHEMA,
+                    "machines": machines,
+                })
+            }
+            "machines.retire" => {
+                let p: crate::core::rpc::MachinesRetireParams =
+                    serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "Invalid machines.retire params: {e}"
+                        ))
+                    })?;
+                let root = p
+                    .dir
+                    .map(PathBuf::from)
+                    .unwrap_or_else(|| ctx.project_root.to_path_buf());
+                let sidecar = crate::core::state_runtime::open_sidecar_for_project(&root)?;
+                let now = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_secs())
+                    .unwrap_or(0);
+                let retired = sidecar.retire_machine(&p.machine_id, &ctx.agent_id, now)?;
+                serde_json::to_value(&retired)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+            }
+            other => {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "Unsupported machines op: {other}"
+                )));
+            }
+        };
         Ok(success_response(
             ctx.request.id.clone(),
             ctx.request.op.clone(),
@@ -28690,6 +29795,23 @@ fn dispatch_rpc_request_internal(
         "secret.ref.inspect" => rpc_handlers::handle_secret_ref_inspect(&rpc_ctx),
         "secret.ref.drift" => rpc_handlers::handle_secret_ref_drift(&rpc_ctx),
         "ext.verify" => rpc_handlers::handle_ext_verify(&rpc_ctx),
+        "ext.lint" => rpc_handlers::handle_ext_lint(&rpc_ctx),
+        "ext.admit" => rpc_handlers::handle_ext_admit(&rpc_ctx),
+        "marketplace.search"
+        | "marketplace.inspect"
+        | "marketplace.login"
+        | "marketplace.library"
+        | "marketplace.restore"
+        | "marketplace.install"
+        | "marketplace.update"
+        | "marketplace.pin"
+        | "marketplace.status"
+        | "marketplace.rollback"
+        | "marketplace.remove"
+        | "marketplace.logout" => rpc_handlers::handle_marketplace_rpc(&rpc_ctx),
+        "machines.status" | "machines.list" | "machines.retire" => {
+            rpc_handlers::handle_machines_rpc(&rpc_ctx)
+        }
         "crypto.cbom" => rpc_handlers::handle_crypto_cbom(&rpc_ctx),
         "compliance.check" => rpc_handlers::handle_compliance_check(&rpc_ctx),
         "compliance.verify_pack" => rpc_handlers::handle_compliance_verify_pack(&rpc_ctx),
@@ -29233,7 +30355,51 @@ fn maybe_bind_capsule_to_workunit_state_ref(
 
 /// Run capabilities command
 fn run_capabilities_command(cli: CapabilitiesCli) -> Result<(), error::DecapodError> {
-    use crate::core::rpc::generate_capabilities;
+    use crate::core::rpc::generate_capabilities_with_optional;
+
+    if let Some(CapabilitiesCommand::Dismiss {
+        capability_id,
+        format,
+    }) = cli.command
+    {
+        let repo_root = core::workspace::discover_repo_root(None).ok();
+        let store = core::marketplace::resolve_marketplace_home(repo_root.as_deref(), None)
+            .map_err(error::DecapodError::ValidationError)?;
+        let ids = core::optional_capabilities::dismiss_user_capability(&store, &capability_id)
+            .map_err(error::DecapodError::ValidationError)?;
+        let out = serde_json::json!({
+            "dismissed": capability_id,
+            "dismissed_ids": ids,
+        });
+        if format == "json" {
+            println!("{}", serde_json::to_string_pretty(&out).unwrap());
+        } else {
+            println!("Dismissed optional capability hint: {capability_id}");
+        }
+        return Ok(());
+    }
+
+    if let Some(CapabilitiesCommand::Undismiss {
+        capability_id,
+        format,
+    }) = cli.command
+    {
+        let repo_root = core::workspace::discover_repo_root(None).ok();
+        let store = core::marketplace::resolve_marketplace_home(repo_root.as_deref(), None)
+            .map_err(error::DecapodError::ValidationError)?;
+        let ids = core::optional_capabilities::undismiss_user_capability(&store, &capability_id)
+            .map_err(error::DecapodError::ValidationError)?;
+        let out = serde_json::json!({
+            "undismissed": capability_id,
+            "dismissed_ids": ids,
+        });
+        if format == "json" {
+            println!("{}", serde_json::to_string_pretty(&out).unwrap());
+        } else {
+            println!("Restored optional capability hint: {capability_id}");
+        }
+        return Ok(());
+    }
 
     if let Some(CapabilitiesCommand::Contracts {
         fixture,
@@ -29360,7 +30526,7 @@ fn run_capabilities_command(cli: CapabilitiesCli) -> Result<(), error::DecapodEr
         return Ok(());
     }
 
-    let report = generate_capabilities();
+    let report = generate_capabilities_with_optional(cli.include_optional);
 
     match cli.format.as_str() {
         "json" => {
