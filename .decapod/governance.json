@@ -1325,6 +1325,11 @@
       "id": "chk_2767_manifest_sync_2",
       "summary": "Commit refreshed .decapod/managed/.manifest.json from decapod validate",
       "input_digest": "sha256:61fec96b977c82f96049c7397184956ec1d61ccc3199e823606777bd83c7a175"
+    },
+    {
+      "id": "chk_2767_post_merge_053",
+      "summary": "Verify #2767/#2766 against origin/master (memoria-core 0.5.3) and refresh specs",
+      "input_digest": "sha256:58c64ac4bfbf3f929c9308cdd8f69f371179c9625285a6887bf8dde2929fdd2b"
     }
   ],
   "intents": {
