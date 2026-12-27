@@ -1,3 +1,17 @@
+## Cloud Crate-Graph Inversion & Unified Memoria Cloud Interfaces (`#2725` Part 2)
+
+- **Dependency & re-export boundary (`Cargo.toml`, `src/decapod/lib.rs`, `assets/tools/cascade-upgrade-deps.py`, `tests/release_dependency_policy.rs`)**:
+  - `Cargo.toml` forbids a direct `[dependencies]` entry for `dactyl-db` (verified by `tests/release_dependency_policy.rs::dactyl_release_uses_registry_version_and_matching_lockfile`) and requires `memoria-core = { version = "=0.5.0", features = ["cloud-dactyl", "data-handler-sqlite", "data-handler-neon"] }` plus `supabase-cloud = ["memoria-core/data-handler-supabase"]`.
+  - `decapod` exports `pub use memoria_core::data_handler;` and `pub use memoria_core::data_handler as dactyl_db;` at the crate root; downstream/test callers reference `memoria_core::data_handler::*`.
+  - `assets/tools/cascade-upgrade-deps.py` (`v2`) updates `memoria-core` directly in `Cargo.toml` (`DIRECT_CARGO_TOML_DEPS = ("memoria-core",)`), runs `cargo update -p memoria-core`, and keeps both `memoria-core` and transitive `dactyl-db` lockfile SHA-256 pin assertions synchronized in `tests/release_dependency_policy.rs` and the bounded upstream pin block below.
+- **Memoria Cloud driver & wire contract (`src/decapod/core/memoria_cloud.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_runtime.rs`)**:
+  - Exports `MEMORIA_OBJECT_STORE_SCHEMA_VERSION` (`"memoria.object-store.v1"`), `validate_cloud_origin_uri` (rejecting empty, non-`http(s)`, whitespace-containing, and credential-bearing `user:pass@host` URIs), `resolve_darkmatter_identity`, `DecapodCloudRpcTransport` (`#[cfg(feature = "supabase-cloud")]`), `InMemoryCloudWireTransport`, `MemoriaCloudDriver::{new, with_error_slot, open_for_project, resolve_ref, list_refs_with_oids, read_blob, stage_unattached_commit, execute_multi_ref_cas, commit_files_to_ref, query_indexed_records, append_ledger, stream_ledger, seal_chunked_archive, read_reassembled_archive}`, `build_glacier_lookup_row`, and test-registry registration helpers (`register_test_backend`, `unregister_test_backend`).
+  - Exports `SidecarStateRepo::{open_cloud_memoria, is_cloud_memoria, requires_git_gates, cloud_driver}`, `state_runtime::{is_memoria_backed_project, is_memoria_backed_store_root, open_memoria_state_for_project, open_memoria_state_for_store}`, `DbBroker::is_memoria_backed`, and `cloud_client::record_rejected_credential_for_identity`.
+  - `container_signer` admits `cloud-memoria-write`, `cloud-memoria-read`, `propodus_memoria_write_v1`, and `propodus_memoria_read_v1` over the signed DPoP proof channel.
+- **Verification & negative-control contracts (`tests/darkmatter_memoria_cloud.rs`, `tests/common/cloud_managed_scenarios.rs`, `tests/cloud_cli_boundary.rs`, `tests/cloud_dpop_e2e_1878.rs`)**:
+  - `tests/darkmatter_memoria_cloud.rs` verifies `"darkmatter"` and `"cloud"` alias normalization (canonical emitted `"darkmatter"`), zero `.git` / `decapod.db` / `<repo>.decapod` artifacts, fail-closed invalid/credential-bearing URI and unauthenticated checks, and loopback Propodus Migration 137 (`propodus_memoria_write_v1`/`propodus_memoria_read_v1`, `payload_b64`, 2.5 MiB archive 1 MiB batch cap + reassembly, cross-repo isolation, SHA-256 corruption rejection, and 401 fail-closed without secret leakage).
+  - `tests/common/cloud_managed_scenarios.rs` routes `/rest/v1/rpc/propodus_memoria_{read,write}_v1` through per-scope `memoria_core::storage_backend::InMemoryBackend` stores (`handle_wire_read`/`handle_wire_write`).
+
 ## Embedded `decapod memoria` CLI & Version/Capabilities Contracts (`src/decapod/core/memoria_cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/cli.rs`)
 
 - **`decapod system version [--format {text,json}]`**:
@@ -33,13 +47,13 @@
 <!-- decapod-upstream-pins:start -->
 ### Upstream Cascade Dependency Pins (`dactyl -> memoria -> decapod`)
 
-- **Canonical Upstream Driver:** `DecapodLabs/memoria` (`memoria-core = "=0.2.0"`, verified against `memoria-ai` crates.io parity and `DecapodLabs/memoria` GitHub Releases)
-- **Declared Transitive Substrate Pin:** `dactyl-db = "=0.29.0"` (resolved from `memoria-core` crates.io dependency metadata and independently verified against `crates.io` and `DecapodLabs/dactyl` GitHub Releases)
+- **Canonical Upstream Driver:** `DecapodLabs/memoria` (`memoria-core = "=0.5.0"`, verified against `memoria-ai` crates.io parity and `DecapodLabs/memoria` GitHub Releases)
+- **Declared Transitive Substrate Pin:** `dactyl-db = "=0.30.0"` (transitive via `memoria-core` with zero direct `Cargo.toml` edge, resolved from `memoria-core` crates.io dependency metadata and independently verified against `crates.io` and `DecapodLabs/dactyl` GitHub Releases)
 
-| Crate | Upstream Repository | Exact `Cargo.toml` Pin | Verified `Cargo.lock` SHA-256 (`crates.io`) |
+| Crate | Upstream Repository | Exact Pin | Verified `Cargo.lock` SHA-256 (`crates.io`) |
 | --- | --- | --- | --- |
-| `memoria-core` | `DecapodLabs/memoria` | `=0.2.0` | `76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c` |
-| `dactyl-db` | `DecapodLabs/dactyl` | `=0.29.0` | `212dd32b6f43ba9c496a2350a271950cfccb329b6d4a5372a8f13f88acb3c460` |
+| `memoria-core` | `DecapodLabs/memoria` | `=0.5.0` (direct `Cargo.toml`) | `565eceeea127f3a4bed627824a236915c1e5465f92b3a32830a621ba619626a2` |
+| `dactyl-db` | `DecapodLabs/dactyl` | `=0.30.0` (transitive via `memoria-core`) | `279ff4e4dab75eaba2327ef9c682431a77f3828ae55930b068db59601a289969` |
 <!-- decapod-upstream-pins:end -->
 
 ## Canonical `[repo].backend = "local"` (Memoria Sidecar), Legacy SQLite & ETL Cutover Contracts (#2725, #2722)
@@ -3945,8 +3959,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b097b6eabe4a6c775cff7f273a3872814e39804b7aab5c74c753c1cffbb7fef2`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
+- Repository signal fingerprint: `821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

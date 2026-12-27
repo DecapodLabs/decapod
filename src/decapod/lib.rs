@@ -14,6 +14,10 @@ pub(crate) mod cli;
 pub use cli::CloudRuntimeConfig;
 pub mod constitution;
 pub mod core;
+/// Re-exported datastore `<data handler>` layer strictly via `memoria-core`
+/// (`decapod -> memoria-core -> dactyl-db` inverted crate graph, #2725).
+pub use memoria_core::data_handler;
+pub use memoria_core::data_handler as dactyl_db;
 mod onboarding;
 pub(crate) mod plan_governance;
 pub use plan_governance::{
@@ -5452,32 +5456,32 @@ pub fn run() -> Result<(), error::DecapodError> {
                     .unwrap_or_default()
             };
             let cloud_todo_command = is_cloud_todo_command(&cli.command, &workspace_root)?;
-            if configured_backend.is_cloud()
-                && let Command::Data(DataCli {
-                    command: DataCommand::Knowledge(knowledge_cli),
-                }) = &cli.command
-                && core::cloud_context::supported(&knowledge_cli.command)
-            {
-                return core::cloud_context::run_command(&workspace_root, &knowledge_cli.command);
-            }
+            let cloud_memoria_command = configured_backend.is_cloud()
+                && matches!(
+                    &cli.command,
+                    Command::Data(DataCli {
+                        command: DataCommand::Knowledge(_),
+                    })
+                );
             if configured_backend.is_cloud()
                 && !cloud_todo_command
+                && !cloud_memoria_command
                 && !is_cloud_file_only_command(&cli.command, predecoded_rpc_request.as_ref())
             {
                 return Err(core::cloud_backend::unavailable_error());
             }
-            let local_sqlite_startup =
-                core::state_runtime::is_sqlite_project(&workspace_root) && !cloud_todo_command;
-            let local_data_dir_startup = !configured_backend.is_cloud() && !cloud_todo_command;
+            let local_sqlite_startup = core::state_runtime::is_sqlite_project(&workspace_root)
+                && !cloud_todo_command
+                && !cloud_memoria_command;
+            let local_data_dir_startup =
+                !configured_backend.is_cloud() && !cloud_todo_command && !cloud_memoria_command;
             if local_sqlite_startup {
                 core::dactyl::ensure_local_sqlite_runtime()?;
             }
-            // Cloud todo operations use the Dactyl-managed session bearer for
-            // authentication, then route physical storage through Dactyl and
-            // deliberately bypass the local SQLite-backed agent session. This
-            // keeps the cloud path free of local database locks while leaving
-            // every local command on its existing governance/session path.
-            if requires_session_token(&cli.command) && !cloud_todo_command {
+            // Cloud/Darkmatter todo & Memoria knowledge operations authenticate through
+            // Darkmatter control-plane sessions and never open `.decapod/data/decapod.db`.
+            if requires_session_token(&cli.command) && !cloud_todo_command && !cloud_memoria_command
+            {
                 ensure_session_valid()?;
             }
             if local_data_dir_startup {
@@ -6000,141 +6004,161 @@ fn is_cloud_file_only_command(
                 | GovernCommand::Artifacts(_)
                 | GovernCommand::ProjectCheck { .. }
         ),
-        Command::Rpc(rpc_cli) => matches!(
-            rpc_cli
+        Command::Rpc(rpc_cli) => {
+            let op = rpc_cli
                 .op
                 .as_deref()
-                .or_else(|| predecoded_rpc.map(|req| req.op.as_str())),
-            Some(
-                "agent.init"
-                    | "session.acquire"
-                    | "session.renew"
-                    | "workspace.status"
-                    | "workspace.ensure"
-                    | "workspace.attach"
-                    | "workspace.detach"
-                    | "workspace.publish"
-                    | "todo.add"
-                    | "intent.intake"
-                    | "todo.claim"
-                    | "workspace.gc"
-                    | "workspace.storage"
-                    | "workspace.reconcile"
-                    | "todo.done"
-                    | "todo.list"
-                    | "validate.run"
-                    | "specs.refresh"
-                    | "intent.reconcile"
-                    | "context.resolve"
-                    | "context.scope"
-                    | "context.capsule.query"
-                    | "context.evidence.query"
-                    | "context.bindings"
-                    | "constitution.get"
-                    | "schema.get"
-                    | "state.resolve"
-                    | "state.diff"
-                    | "policy.grant.explain"
-                    | "recovery.plan"
-                    | "counterexample.evaluate"
-                    | "action.admit"
-                    | "action.execute_confined"
-                    | "action.reconcile"
-                    | "action.matrix"
-                    | "action.status"
-                    | "action.audit"
-                    | "secret.ref.list"
-                    | "secret.ref.inspect"
-                    | "secret.ref.drift"
-                    | "ext.verify"
-                    | "crypto.cbom"
-                    | "compliance.check"
-                    | "compliance.verify_pack"
-                    | "verify.lane.capabilities"
-                    | "verify.lane.run"
-                    | "verify.lane.inspect"
-                    | "verify.lane.replay"
-                    | "verify.lane.formal"
-                    | "inquisition.simulate"
-                    | "maintenance.evaluate"
-                    | "attest.verify_upstream"
-                    | "standards.resolve"
-                    | "mentor.obligations"
-                    | "assurance.evaluate"
-                    | "interop.manifest"
-                    | "interop.negotiate"
-                    | "interop.project"
-                    | "interop.capability_contracts"
-                    | "interop.cloud_parity"
-                    | "interop.envelope.verify"
-                    | "interop.drift.check"
-                    | "interop.registry.query"
-                    | "interop.skills.select"
-                    | "interop.rules.evaluate"
-                    | "interop.rules.taxonomy"
-                    | "interop.overlap.classify"
-                    | "constitution.overlay.status"
-                    | "health.inspect"
-                    | "health.list"
-                    | "observe.specs"
-                    | "observe.timeline"
-                    | "observe.workspace"
-                    | "observe.validation_plan"
-                    | "observe.pr_manifest"
-                    | "observe.context_provenance"
-                    | "observe.telemetry"
-                    | "observe.supervisory"
-                    | "observe.evidence_ref"
-                    | "observe.discover"
-                    | "observe.causal_graph"
-                    | "inquisition.impact"
-                    | "inquisition.coverage"
-                    | "inquisition.root_cause"
-                    | "inquisition.delivery_chain"
-                    | "inquisition.handoff"
-                    | "observe.group.convergence"
-                    | "observe.group.blast_radius"
-                    | "observe.group.lineage"
-                    | "group.verify_receipt"
-                    | "observe.supply_chain"
-                    | "supply_chain.verify"
-                    | "supply_chain.bind_runtime"
-                    | "fleet.capsule_drift"
-                    | "fleet.handoff.verify"
-                    | "fleet.postmortem.propose"
-                    | "delivery.policy.evaluate"
-                    | "delivery.executor.dispatch"
-                    | "delivery.readback.reconcile"
-                    | "delivery.receipt.verify"
-                    | "observe.resource_accounting"
-                    | "observe.scorecard"
-                    | "verify.envelope.evaluate"
-                    | "data_gov.evaluate"
-                    | "identity.authz.evaluate"
-                    | "cloud.orgs"
-                    | "cloud.members"
-                    | "cloud.invites"
-                    | "cloud.identity"
-                    | "cloud.billing"
-                    | "cloud.enroll"
-                    | "cloud.admins"
-                    | "cloud.recovery"
-                    | "cloud.policies"
-                    | "cloud.upgrades"
-                    | "cloud.projection.publish"
-                    | "cloud.projection.status"
-                    | "cloud.projection.recover"
-                    | "cloud.projection.readback"
-                    | "auth.status"
-                    | "auth.whoami"
-                    | "config.effective"
-                    | "config.external"
-                    | "config.preservation"
-                    | "upgrade.plan"
-                    | "upgrade.verify"
-                    | "upgrade.apply"
+                .or_else(|| predecoded_rpc.map(|req| req.op.as_str()));
+            if matches!(op, Some("store.upsert" | "store.query")) {
+                let entity = predecoded_rpc
+                    .and_then(|req| req.params.get("entity").and_then(|v| v.as_str()))
+                    .map(str::to_owned)
+                    .or_else(|| {
+                        rpc_cli
+                            .params
+                            .as_deref()
+                            .and_then(|raw| serde_json::from_str::<serde_json::Value>(raw).ok())
+                            .and_then(|val| {
+                                val.get("entity")
+                                    .and_then(|v| v.as_str())
+                                    .map(str::to_owned)
+                            })
+                    });
+                return matches!(entity.as_deref(), Some("knowledge"));
+            }
+            matches!(
+                op,
+                Some(
+                    "agent.init"
+                        | "session.acquire"
+                        | "session.renew"
+                        | "workspace.status"
+                        | "workspace.ensure"
+                        | "workspace.attach"
+                        | "workspace.detach"
+                        | "workspace.publish"
+                        | "todo.add"
+                        | "intent.intake"
+                        | "todo.claim"
+                        | "workspace.gc"
+                        | "workspace.storage"
+                        | "workspace.reconcile"
+                        | "todo.done"
+                        | "todo.list"
+                        | "validate.run"
+                        | "specs.refresh"
+                        | "intent.reconcile"
+                        | "context.resolve"
+                        | "context.scope"
+                        | "context.capsule.query"
+                        | "context.evidence.query"
+                        | "context.bindings"
+                        | "constitution.get"
+                        | "schema.get"
+                        | "state.resolve"
+                        | "state.diff"
+                        | "policy.grant.explain"
+                        | "recovery.plan"
+                        | "counterexample.evaluate"
+                        | "action.admit"
+                        | "action.execute_confined"
+                        | "action.reconcile"
+                        | "action.matrix"
+                        | "action.status"
+                        | "action.audit"
+                        | "secret.ref.list"
+                        | "secret.ref.inspect"
+                        | "secret.ref.drift"
+                        | "ext.verify"
+                        | "crypto.cbom"
+                        | "compliance.check"
+                        | "compliance.verify_pack"
+                        | "verify.lane.capabilities"
+                        | "verify.lane.run"
+                        | "verify.lane.inspect"
+                        | "verify.lane.replay"
+                        | "verify.lane.formal"
+                        | "inquisition.simulate"
+                        | "maintenance.evaluate"
+                        | "attest.verify_upstream"
+                        | "standards.resolve"
+                        | "mentor.obligations"
+                        | "assurance.evaluate"
+                        | "interop.manifest"
+                        | "interop.negotiate"
+                        | "interop.project"
+                        | "interop.capability_contracts"
+                        | "interop.cloud_parity"
+                        | "interop.envelope.verify"
+                        | "interop.drift.check"
+                        | "interop.registry.query"
+                        | "interop.skills.select"
+                        | "interop.rules.evaluate"
+                        | "interop.rules.taxonomy"
+                        | "interop.overlap.classify"
+                        | "constitution.overlay.status"
+                        | "health.inspect"
+                        | "health.list"
+                        | "observe.specs"
+                        | "observe.timeline"
+                        | "observe.workspace"
+                        | "observe.validation_plan"
+                        | "observe.pr_manifest"
+                        | "observe.context_provenance"
+                        | "observe.telemetry"
+                        | "observe.supervisory"
+                        | "observe.evidence_ref"
+                        | "observe.discover"
+                        | "observe.causal_graph"
+                        | "inquisition.impact"
+                        | "inquisition.coverage"
+                        | "inquisition.root_cause"
+                        | "inquisition.delivery_chain"
+                        | "inquisition.handoff"
+                        | "observe.group.convergence"
+                        | "observe.group.blast_radius"
+                        | "observe.group.lineage"
+                        | "group.verify_receipt"
+                        | "observe.supply_chain"
+                        | "supply_chain.verify"
+                        | "supply_chain.bind_runtime"
+                        | "fleet.capsule_drift"
+                        | "fleet.handoff.verify"
+                        | "fleet.postmortem.propose"
+                        | "delivery.policy.evaluate"
+                        | "delivery.executor.dispatch"
+                        | "delivery.readback.reconcile"
+                        | "delivery.receipt.verify"
+                        | "observe.resource_accounting"
+                        | "observe.scorecard"
+                        | "verify.envelope.evaluate"
+                        | "data_gov.evaluate"
+                        | "identity.authz.evaluate"
+                        | "cloud.orgs"
+                        | "cloud.members"
+                        | "cloud.invites"
+                        | "cloud.identity"
+                        | "cloud.billing"
+                        | "cloud.enroll"
+                        | "cloud.admins"
+                        | "cloud.recovery"
+                        | "cloud.policies"
+                        | "cloud.upgrades"
+                        | "cloud.projection.publish"
+                        | "cloud.projection.status"
+                        | "cloud.projection.recover"
+                        | "cloud.projection.readback"
+                        | "auth.status"
+                        | "auth.whoami"
+                        | "config.effective"
+                        | "config.external"
+                        | "config.preservation"
+                        | "upgrade.plan"
+                        | "upgrade.verify"
+                        | "upgrade.apply"
+                )
             )
-        ),
+        }
         _ => false,
     }
 }
@@ -16430,7 +16454,7 @@ fn verify_database_integrity(store_root: &Path) -> Result<(), error::DecapodErro
 
     let bridge = match core::dactyl::DactylBridge::open_canonical(
         store_root,
-        dactyl_db::AccessMode::ReadOnly,
+        memoria_core::data_handler::AccessMode::ReadOnly,
     ) {
         Ok(bridge) => bridge,
         Err(error) => return report_database_failure("verify", error),
@@ -16464,7 +16488,7 @@ fn backup_database_with_dactyl(
 ) -> Result<(), error::DecapodError> {
     let bridge = match core::dactyl::DactylBridge::open_canonical(
         store_root,
-        dactyl_db::AccessMode::ReadOnly,
+        memoria_core::data_handler::AccessMode::ReadOnly,
     ) {
         Ok(bridge) => bridge,
         Err(error) => return report_database_failure("backup", error),
@@ -16496,7 +16520,7 @@ fn recover_database_with_dactyl(
 ) -> Result<(), error::DecapodError> {
     let mut bridge = match core::dactyl::DactylBridge::open_canonical(
         store_root,
-        dactyl_db::AccessMode::ReadWrite,
+        memoria_core::data_handler::AccessMode::ReadWrite,
     ) {
         Ok(bridge) => bridge,
         Err(error) => return report_database_failure("recovery", error),
@@ -16573,7 +16597,7 @@ fn database_diagnostic_status(error: &error::DecapodError) -> &'static str {
     };
 
     match dactyl_error {
-        dactyl_db::DactylError::Adapter { kind, code, .. } => {
+        memoria_core::data_handler::DactylError::Adapter { kind, code, .. } => {
             if code.as_deref() == Some("recovery_rollback_failed") {
                 return "recovery_rollback_failed";
             }
@@ -16583,7 +16607,7 @@ fn database_diagnostic_status(error: &error::DecapodError) -> &'static str {
             if code.as_deref() == Some("recovery_reopen_failed") {
                 return "recovery_failed";
             }
-            if matches!(kind, dactyl_db::AdapterErrorKind::Storage)
+            if matches!(kind, memoria_core::data_handler::AdapterErrorKind::Storage)
                 && code
                     .as_deref()
                     .is_some_and(|code| code.starts_with("recovery_"))
@@ -16591,33 +16615,33 @@ fn database_diagnostic_status(error: &error::DecapodError) -> &'static str {
                 return "recovery_failed";
             }
             match kind {
-                dactyl_db::AdapterErrorKind::Corrupt => "corrupt",
-                dactyl_db::AdapterErrorKind::Busy
-                | dactyl_db::AdapterErrorKind::Locked
-                | dactyl_db::AdapterErrorKind::Timeout => "locked",
-                dactyl_db::AdapterErrorKind::Conflict
+                memoria_core::data_handler::AdapterErrorKind::Corrupt => "corrupt",
+                memoria_core::data_handler::AdapterErrorKind::Busy
+                | memoria_core::data_handler::AdapterErrorKind::Locked
+                | memoria_core::data_handler::AdapterErrorKind::Timeout => "locked",
+                memoria_core::data_handler::AdapterErrorKind::Conflict
                     if code.as_deref() == Some("open_connections") =>
                 {
                     "locked"
                 }
-                dactyl_db::AdapterErrorKind::Conflict => "conflict",
-                dactyl_db::AdapterErrorKind::Capability | dactyl_db::AdapterErrorKind::ReadOnly => {
-                    "unsupported"
-                }
-                dactyl_db::AdapterErrorKind::Unavailable
-                | dactyl_db::AdapterErrorKind::Storage
-                | dactyl_db::AdapterErrorKind::Transport => "unavailable",
+                memoria_core::data_handler::AdapterErrorKind::Conflict => "conflict",
+                memoria_core::data_handler::AdapterErrorKind::Capability
+                | memoria_core::data_handler::AdapterErrorKind::ReadOnly => "unsupported",
+                memoria_core::data_handler::AdapterErrorKind::Unavailable
+                | memoria_core::data_handler::AdapterErrorKind::Storage
+                | memoria_core::data_handler::AdapterErrorKind::Transport => "unavailable",
                 _ => "unavailable",
             }
         }
-        dactyl_db::DactylError::UnsupportedOperation(_) | dactyl_db::DactylError::Config(_) => {
-            "unsupported"
-        }
+        memoria_core::data_handler::DactylError::UnsupportedOperation(_)
+        | memoria_core::data_handler::DactylError::Config(_) => "unsupported",
         _ => "unavailable",
     }
 }
 
-fn dactyl_error_from_decapod(error: &error::DecapodError) -> Option<&dactyl_db::DactylError> {
+fn dactyl_error_from_decapod(
+    error: &error::DecapodError,
+) -> Option<&memoria_core::data_handler::DactylError> {
     match error {
         error::DecapodError::DactylError(error) => Some(error),
         error::DecapodError::StorageError(db::Error::Dactyl(error)) => Some(error),
@@ -27599,18 +27623,18 @@ fn classify_decapod_error_for_rpc(
             if matches!(
                 dactyl_err.adapter_kind(),
                 Some(
-                    dactyl_db::AdapterErrorKind::Authentication
-                        | dactyl_db::AdapterErrorKind::Authorization
-                        | dactyl_db::AdapterErrorKind::Quota
-                        | dactyl_db::AdapterErrorKind::RateLimited
-                        | dactyl_db::AdapterErrorKind::Unavailable
-                        | dactyl_db::AdapterErrorKind::Timeout
-                        | dactyl_db::AdapterErrorKind::Transport
-                        | dactyl_db::AdapterErrorKind::Conflict
-                        | dactyl_db::AdapterErrorKind::VersionConflict
-                        | dactyl_db::AdapterErrorKind::IdempotencyConflict
-                        | dactyl_db::AdapterErrorKind::IdempotencyInProgress
-                        | dactyl_db::AdapterErrorKind::TransactionAborted
+                    memoria_core::data_handler::AdapterErrorKind::Authentication
+                        | memoria_core::data_handler::AdapterErrorKind::Authorization
+                        | memoria_core::data_handler::AdapterErrorKind::Quota
+                        | memoria_core::data_handler::AdapterErrorKind::RateLimited
+                        | memoria_core::data_handler::AdapterErrorKind::Unavailable
+                        | memoria_core::data_handler::AdapterErrorKind::Timeout
+                        | memoria_core::data_handler::AdapterErrorKind::Transport
+                        | memoria_core::data_handler::AdapterErrorKind::Conflict
+                        | memoria_core::data_handler::AdapterErrorKind::VersionConflict
+                        | memoria_core::data_handler::AdapterErrorKind::IdempotencyConflict
+                        | memoria_core::data_handler::AdapterErrorKind::IdempotencyInProgress
+                        | memoria_core::data_handler::AdapterErrorKind::TransactionAborted
                 )
             ) || dactyl_err
                 .adapter_code()
@@ -27629,9 +27653,9 @@ fn classify_decapod_error_for_rpc(
                         | "store.query"
                         | "cloud.orgs"
                 ) {
-                dactyl_db::OperationKind::Read
+                memoria_core::data_handler::OperationKind::Read
             } else {
-                dactyl_db::OperationKind::Write
+                memoria_core::data_handler::OperationKind::Write
             };
             match core::cloud_client::transport_error_ref_for_operation(dactyl_err, None, op_kind) {
                 error::DecapodError::CloudAuth(diag) => {

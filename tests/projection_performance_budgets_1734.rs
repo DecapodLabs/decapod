@@ -353,7 +353,7 @@ fn concurrent_wal_writers_and_readonly_projection_readers_no_disruption() {
             w_handles.push(scope.spawn(move || {
                 let conn = Connection::open_with_options(
                     &db_path,
-                    dactyl_db::AccessMode::ReadWrite,
+                    memoria_core::data_handler::AccessMode::ReadWrite,
                     Duration::from_secs(5),
                 )
                 .unwrap();
@@ -904,7 +904,7 @@ fn projection_performance_baseline_benchmark_1734() {
                 w_handles.push(scope.spawn(move || {
                     let c = Connection::open_with_options(
                         &path,
-                        dactyl_db::AccessMode::ReadWrite,
+                        memoria_core::data_handler::AccessMode::ReadWrite,
                         Duration::from_secs(5),
                     )
                     .unwrap();

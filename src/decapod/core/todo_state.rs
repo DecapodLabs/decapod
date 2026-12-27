@@ -15,6 +15,10 @@ use sha2::{Digest, Sha256};
 pub(super) fn state_runtime_for_project(
     project_root: &Path,
 ) -> Result<Option<SidecarStateRepo>, error::DecapodError> {
+    // Cloud/Darkmatter CLI invocations are routed upstream in `run_todo_cli_in_workspace`
+    // (or `cloud_runtime_for_project` in `run_todo_cli_with_cloud_factory_in_workspace`),
+    // so this helper exclusively handles local Memoria sidecar repositories and respects
+    // invoking-workspace local overrides in mixed worktrees.
     if !crate::core::state_runtime::is_state_project(project_root) {
         return Ok(None);
     }
@@ -24,12 +28,12 @@ pub(super) fn state_runtime_for_project(
 }
 
 pub(super) fn state_runtime(root: &Path) -> Result<Option<SidecarStateRepo>, error::DecapodError> {
-    if !crate::core::state_runtime::is_state_store_root(root) {
+    if !crate::core::state_runtime::is_memoria_backed_store_root(root) {
         return Ok(None);
     }
-    Ok(Some(crate::core::state_runtime::open_sidecar_for_store(
-        root,
-    )?))
+    Ok(Some(
+        crate::core::state_runtime::open_memoria_state_for_store(root)?,
+    ))
 }
 
 fn format_epoch_z(secs: u64) -> String {
