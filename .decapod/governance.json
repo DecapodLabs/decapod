@@ -1347,6 +1347,11 @@
       "id": "reconcile-master-b166fd1d2",
       "summary": "Merge origin/master (b166fd1d2 / PR #2792, v0.204.2), refresh v0.204.2 managed manifest and specs, and rebind canonical spec reviews.",
       "input_digest": "sha256:cbce6df88b5c327f5f83cda4ee1528e62faf0c890a7e9cf003809c5e5acf9dd6"
+    },
+    {
+      "id": "cp-rebind-specs-post-merge-8bd3b40b2",
+      "summary": "Bind all 4 canonical spec reviews to committed #2792 merge 8bd3b40b2 diff fingerprint against origin/master b166fd1d2.",
+      "input_digest": "sha256:0665abc67355cf83d8e048ed48ab9587d601881eb56e234f5c6444465c0eab4b"
     }
   ],
   "intents": {
@@ -1428,33 +1433,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Synced origin/master (b166fd1d2 / PR #2792, v0.204.2) and preserved #2764 marketplace detached verifier architecture alongside accepted master architecture.",
+          "reason": "Bind canonical spec review to committed #2792 merge (8bd3b40b2) and current diff fingerprint against origin/master (b166fd1d2).",
           "reviewed_code_fingerprint": "ba0fb91df58ef726ecc6de0505c62288de8edda41d51e8ce55254967643688fd",
-          "reviewed_diff_fingerprint": "43557213d6abca76c6b7f855536e390cf1bbe3ebc6c0a90ef72fd92fc7094284",
+          "reviewed_diff_fingerprint": "2ff1651f266c9007109a1fd53213bdd8f6fb43b81863a82db9433a928748e24d",
           "spec_material_hash": "1b7d4c859638ed2cc6cdf54030c77fc767b320c668aff79decc9d4458d2af726"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Synced origin/master (b166fd1d2 / PR #2792, v0.204.2) and preserved #2764 extension_sdk::marketplace::verify and ext verify artifact integrity interface contracts.",
+          "reason": "Bind canonical spec review to committed #2792 merge (8bd3b40b2) and current diff fingerprint against origin/master (b166fd1d2).",
           "reviewed_code_fingerprint": "ba0fb91df58ef726ecc6de0505c62288de8edda41d51e8ce55254967643688fd",
-          "reviewed_diff_fingerprint": "43557213d6abca76c6b7f855536e390cf1bbe3ebc6c0a90ef72fd92fc7094284",
+          "reviewed_diff_fingerprint": "2ff1651f266c9007109a1fd53213bdd8f6fb43b81863a82db9433a928748e24d",
           "spec_material_hash": "fa4627b8528b47af467d3b5456c2bf207ba4b7559d673f7c695e60b4c9b13b99"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved origin/master OPERATIONS.md unchanged after #2792 sync; #2764 changes detached plugin conformance and admission verification without altering operational lifecycle.",
+          "reason": "Bind canonical spec review to committed #2792 merge (8bd3b40b2); OPERATIONS.md remains unchanged for #2764.",
           "reviewed_code_fingerprint": "ba0fb91df58ef726ecc6de0505c62288de8edda41d51e8ce55254967643688fd",
-          "reviewed_diff_fingerprint": "43557213d6abca76c6b7f855536e390cf1bbe3ebc6c0a90ef72fd92fc7094284",
+          "reviewed_diff_fingerprint": "2ff1651f266c9007109a1fd53213bdd8f6fb43b81863a82db9433a928748e24d",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Synced origin/master (b166fd1d2 / PR #2792, v0.204.2) and preserved #2764 dual-pin marketplace verification and fail-closed unprovisioned trust root security contract.",
+          "reason": "Bind canonical spec review to committed #2792 merge (8bd3b40b2) and current diff fingerprint against origin/master (b166fd1d2).",
           "reviewed_code_fingerprint": "ba0fb91df58ef726ecc6de0505c62288de8edda41d51e8ce55254967643688fd",
-          "reviewed_diff_fingerprint": "43557213d6abca76c6b7f855536e390cf1bbe3ebc6c0a90ef72fd92fc7094284",
+          "reviewed_diff_fingerprint": "2ff1651f266c9007109a1fd53213bdd8f6fb43b81863a82db9433a928748e24d",
           "spec_material_hash": "5fa4ba6821b941b92b0cc63fd4290c94f7403d69d320e947740776042ce77568"
         }
       ],
@@ -1466,7 +1471,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798382347Z"
+      "updated_at": "1798384312Z"
     },
     "trajectory": {
       "active_boundaries": [
