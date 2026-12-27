@@ -1280,6 +1280,18 @@
     "base_commit": "dad61577dbad74f2020531f17de347e576af3270",
     "target_base": "origin/master"
   },
+  "claims": {
+    "pr-review-policy-2783": {
+      "statement": "A verified PR workflow allows an agent to merge after exact validation and satisfied forge gates unless accepted repository policy requires human review. A candidate cannot remove that requirement to grant itself permission.",
+      "falsifier": "The default green PR requires human action, mandatory review can be removed by the candidate, an unknown forge result permits merge, or stale evidence advances the PR.",
+      "status": "open",
+      "proof_refs": [
+        "tests/professional_defaults_1981_1983.rs",
+        "tests/professional_outcome_delivery_1981_1983.rs",
+        "tests/unit/plan_governance_tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "secu_01matrgf1cdf3e7x",
@@ -1288,6 +1300,14 @@
       "proof_refs": [
         "tests/professional_defaults_1981_1983.rs",
         "tests/unit/plan_governance_tests.rs"
+      ]
+    },
+    {
+      "id": "secu_01matrgf1cdf3e7x-2",
+      "summary": "Record the current falsifiable PR delivery claim and the failed pre-build evidence for job 160949593929 before revalidation.",
+      "input_digest": "sha256:e2ebeccaf741655cbf866ecd0a71674bcb9aa9d387c8b8cce5936a418827896e",
+      "proof_refs": [
+        "tests/professional_defaults_1981_1983.rs"
       ]
     }
   ],
@@ -1377,8 +1397,12 @@
         "Current claimed task and isolated work branch",
         "Preserve required checks, author identity, protected targets, direct merge authority and explicit user restrictions."
       ],
-      "artifact_hash": "sha256:b15bff50bd9b2bca069c8285a6ca2a70165e72231b77a67327d49baa8d59aca3",
+      "artifact_hash": "sha256:335f953853d7b297c71ea9cb6b41722714bb5286b1ec89b7590815e0d81e8c50",
       "checks": [
+        {
+          "name": "execution_claim",
+          "status": "partial"
+        },
         {
           "name": "format",
           "status": "passed"
@@ -1386,6 +1410,10 @@
         {
           "name": "orientation",
           "status": "passed"
+        },
+        {
+          "name": "provider_prebuild",
+          "status": "failed"
         },
         {
           "name": "required_validation",
@@ -1428,10 +1456,17 @@
             "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MATS36542HA3CSCNDQWD0TB6",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATS36542HA3CSCNDQWD0TB6": {
@@ -1506,17 +1541,37 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod validate",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/pre_build_validate.rs",
+                  "The signed candidate passed checkpoint verification. GitHub Actions job 160949593929 rejected a missing active claim before compilation. Recorded the falsifiable claim as open pending exact validation on the successor."
+                ],
+                "proof_refs": [
+                  "provider_prebuild",
+                  "execution_claim"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "decapod govern artifacts claim",
         "decapod govern plan check-execute",
         "decapod govern plan review-spec",
         "decapod infer orientation",
         "decapod rpc --op context.resolve",
         "decapod rpc --op specs.refresh",
+        "decapod validate",
         "git diff --check",
         "git diff --stat",
         "rustfmt --edition 2024 --check"
@@ -1524,7 +1579,8 @@
       "destination": "pull request",
       "evidence": [
         "Delivery policy, configuration round trips and regression controls are staged for exact-candidate validation. Validation remains outstanding until the signed candidate is checked.",
-        "Issue #2783. PR workflow selection currently marks every PR as requiring review. Approval rules of the forge stay independent."
+        "Issue #2783. PR workflow selection currently marks every PR as requiring review. Approval rules of the forge stay independent.",
+        "The signed candidate passed checkpoint verification. GitHub Actions job 160949593929 rejected a missing active claim before compilation. Recorded the falsifiable claim as open pending exact validation on the successor."
       ],
       "inspected_files": [
         ".decapod/config.toml",
@@ -1532,6 +1588,7 @@
         "src/decapod/core/db_maintenance.rs",
         "src/decapod/core/effective_grant.rs",
         "src/decapod/core/enterprise_auth.rs",
+        "src/decapod/core/pre_build_validate.rs",
         "src/decapod/core/professional_defaults.rs",
         "src/decapod/core/validate.rs",
         "src/decapod/plan_governance.rs",
