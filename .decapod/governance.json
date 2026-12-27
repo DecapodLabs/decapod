@@ -1336,6 +1336,15 @@
         "assets/tools/test_cascade_upgrade_deps.py",
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "cp-refresh-v02042-projections",
+      "summary": "chore(governance): refresh Decapod v0.204.2 managed projections (.manifest.json, Dockerfile.decapod)",
+      "input_digest": "sha256:ff10942d7222d93d8d1cbf92c6fe05b3acf8f3eae3e64346aa4fe528b7184f5a",
+      "proof_refs": [
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
@@ -1379,33 +1388,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound ARCHITECTURE.md post-merge (#2787 v0.204.2): Step-2 v2 live cascade activation and #2786 sidecar architecture remain aligned.",
+          "reason": "Rebound ARCHITECTURE.md after v0.204.2 projection refresh (.manifest.json + Dockerfile.decapod).",
           "reviewed_code_fingerprint": "450badb487b4d495c71929b1fdb1d10b4b9c5a72a6085962d9758c2502ccbb58",
-          "reviewed_diff_fingerprint": "7ed5e49d05f75a9e00518d7eb540eee947cd5df6a5325c2f01d0efd4a741d5aa",
+          "reviewed_diff_fingerprint": "9b28753d087c40c6e9edc2b0627409a0db2c12cbaac02a6720bf1acb1470c0c7",
           "spec_material_hash": "c523fcd1b762bec5324d37f089bcc3f8dcb20b2493084e832d1181412bc0c60c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound INTERFACES.md post-merge (#2787 v0.204.2): Step-2 v2 live cascade contracts and Cargo.lock upstream pins match merged tree.",
+          "reason": "Rebound INTERFACES.md after v0.204.2 projection refresh (.manifest.json + Dockerfile.decapod).",
           "reviewed_code_fingerprint": "450badb487b4d495c71929b1fdb1d10b4b9c5a72a6085962d9758c2502ccbb58",
-          "reviewed_diff_fingerprint": "7ed5e49d05f75a9e00518d7eb540eee947cd5df6a5325c2f01d0efd4a741d5aa",
+          "reviewed_diff_fingerprint": "9b28753d087c40c6e9edc2b0627409a0db2c12cbaac02a6720bf1acb1470c0c7",
           "spec_material_hash": "b99fb15b139eb6e88ace1533f8dd08a41ea9eff6fed56df11e66ed740f8d6483"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound OPERATIONS.md post-merge (#2787 v0.204.2): Step-2 v2 live cascade operations and #2786 sidecar operations remain aligned.",
+          "reason": "Rebound OPERATIONS.md after v0.204.2 projection refresh (.manifest.json + Dockerfile.decapod).",
           "reviewed_code_fingerprint": "450badb487b4d495c71929b1fdb1d10b4b9c5a72a6085962d9758c2502ccbb58",
-          "reviewed_diff_fingerprint": "7ed5e49d05f75a9e00518d7eb540eee947cd5df6a5325c2f01d0efd4a741d5aa",
+          "reviewed_diff_fingerprint": "9b28753d087c40c6e9edc2b0627409a0db2c12cbaac02a6720bf1acb1470c0c7",
           "spec_material_hash": "0bc9e204b48c1039003cfb9cd2078a36cdf5685d2541168432e69601e7e5c431"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound SECURITY.md post-merge (#2787 v0.204.2): Step-2 v2 cascade workflows remain digest-verified non-PR workflows.",
+          "reason": "Rebound SECURITY.md unchanged after v0.204.2 projection refresh.",
           "reviewed_code_fingerprint": "450badb487b4d495c71929b1fdb1d10b4b9c5a72a6085962d9758c2502ccbb58",
-          "reviewed_diff_fingerprint": "7ed5e49d05f75a9e00518d7eb540eee947cd5df6a5325c2f01d0efd4a741d5aa",
+          "reviewed_diff_fingerprint": "9b28753d087c40c6e9edc2b0627409a0db2c12cbaac02a6720bf1acb1470c0c7",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
@@ -1417,13 +1426,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798351577Z"
+      "updated_at": "1798354911Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7cfc84411548a8523837cb6184f861bb48fbaae41a29e5747546a61e8cc3a27b",
+      "artifact_hash": "sha256:20cd99336b773d82f12b2dd26cdd06de728604f34bbcbbbd7c72123055ec545d",
       "checks": [
         {
           "name": "cascade_upgrade_deps_unittest_11_of_11",
@@ -1473,10 +1482,17 @@
             "intent_id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MATFBKT2PT5AMY3WN837ABMK",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATFBKT2PT5AMY3WN837ABMK": {
@@ -1557,6 +1573,26 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/governance.json",
+                  "Refreshed .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod with official SHA-256 verified decapod v0.204.2 release binary after #2787 (v0.204.2) merge."
+                ],
+                "proof_refs": [
+                  "cascade_upgrade_deps_unittest_11_of_11"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1567,11 +1603,14 @@
       "evidence": [
         "Activated .github/workflows/emit-release-cascade.yml (sha256:402ef104...) and .github/workflows/cascade-upgrade.yml (sha256:4c1d9b62...) byte-for-byte from v0.204.1 fixtures, updated tests/source_ci_profile_policy.rs (12 workflows, zero pull_request triggers) and assets/tools/test_cascade_upgrade_deps.py (11/11 passing), reconciled reviewed_sources_digest (sha256:d4cef3c3...), and refreshed v0.204.1 specs.",
         "Merged origin/master (#2786 / 309e07356) preserving #2786 sidecar sync/config/spec changes alongside Step-2 v2 live cascade workflows, reconciled .decapod/governance.json via reconcile-merge, and refreshed v0.204.1 projections.",
-        "Merged origin/master (#2787 / 642fe469d release v0.204.2) and reconciled .decapod/config.toml reviewed_sources_digest to sha256:07e76764096ce49cc0227aba712ab5b97c4413d76d40d0d2d7af6709e3b6eb67."
+        "Merged origin/master (#2787 / 642fe469d release v0.204.2) and reconciled .decapod/config.toml reviewed_sources_digest to sha256:07e76764096ce49cc0227aba712ab5b97c4413d76d40d0d2d7af6709e3b6eb67.",
+        "Refreshed .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod with official SHA-256 verified decapod v0.204.2 release binary after #2787 (v0.204.2) merge."
       ],
       "inspected_files": [
         ".decapod/config.toml",
         ".decapod/governance.json",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/OPERATIONS.md",
         "CHANGELOG.md",
@@ -1586,6 +1625,8 @@
       "modified_files": [
         ".decapod/config.toml",
         ".decapod/governance.json",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
