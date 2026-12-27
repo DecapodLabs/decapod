@@ -1325,6 +1325,11 @@
       "id": "chk_decapod2779_8ffea344c_reviews",
       "summary": "Bind canonical spec reviews to committed merge 8ffea344c (#2779)",
       "input_digest": "sha256:ce87228a090be2e0f9108ab364359828fbea295cb5e7d8dcb95daf80677cd3ec"
+    },
+    {
+      "id": "chk_decapod2779_02050_proj",
+      "summary": "Refresh 0.205.0 managed projections (.manifest.json, Dockerfile.decapod, specs) (#2779)",
+      "input_digest": "sha256:6e8ea137b4423ebd70f6db301aca4c807be9c6ecf66f63923745f13f4bebf461"
     }
   ],
   "intents": {
