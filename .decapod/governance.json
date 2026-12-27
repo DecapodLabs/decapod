@@ -1399,6 +1399,11 @@
       "id": "chk_wave2b_reconcile_digest_8ffea344c",
       "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after origin/master 8ffea344c (v0.205.0) merge",
       "input_digest": "sha256:7528ca9f6554dced2a47970e2e13d91cfa6f49624b1c0e300113c3172b08eb89"
+    },
+    {
+      "id": "chk_wave2b_reconcile_reviews_8ffea344c",
+      "summary": "Rebind canonical spec reviews after reviewed_sources_digest reconciliation",
+      "input_digest": "sha256:285f3f3a54b24b36c7895a9c436053226864c305289642fac175c8f90a0d3fac"
     }
   ],
   "intents": {
@@ -1442,33 +1447,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Architecture unchanged relative to Wave 2B slim kernel and Constitution provider design (#2766, #2767).",
+          "reason": "Rebound after reconciling reviewed_sources_digest for v0.205.0 merge.",
           "reviewed_code_fingerprint": "a77485fbaeb7d5719bc82f854716e8725ef81b6cfecc48252fab03bec187e6d0",
-          "reviewed_diff_fingerprint": "41bec25055d6bf222581c56ed90e76026d9176f32f4e12d73efe708362b46d7a",
+          "reviewed_diff_fingerprint": "f033a3cf896b7243ded209451505f8988268c7b3906dd983dd6bc771bc6ab265",
           "spec_material_hash": "6ff7f165095df5bc4b8f0319c81ff91f4b713c2005cce865365ff8d7c7128998"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound canonical spec review to committed origin/master 8ffea344c merge (v0.205.0, memoria-core 0.5.3, dactyl-db 0.30.2) and entrypoint_validation_contracts prompt/timeout fix (#2766, #2767).",
+          "reason": "Rebound after reconciling reviewed_sources_digest for v0.205.0 merge.",
           "reviewed_code_fingerprint": "a77485fbaeb7d5719bc82f854716e8725ef81b6cfecc48252fab03bec187e6d0",
-          "reviewed_diff_fingerprint": "41bec25055d6bf222581c56ed90e76026d9176f32f4e12d73efe708362b46d7a",
+          "reviewed_diff_fingerprint": "f033a3cf896b7243ded209451505f8988268c7b3906dd983dd6bc771bc6ab265",
           "spec_material_hash": "e49a1aa884d1ee7005cec65160ccb53a31a4a3c5e73ef3fac55ae8ce01634249"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operations unchanged relative to committed merge 355a1bd7b.",
+          "reason": "Rebound after reconciling reviewed_sources_digest for v0.205.0 merge.",
           "reviewed_code_fingerprint": "a77485fbaeb7d5719bc82f854716e8725ef81b6cfecc48252fab03bec187e6d0",
-          "reviewed_diff_fingerprint": "41bec25055d6bf222581c56ed90e76026d9176f32f4e12d73efe708362b46d7a",
+          "reviewed_diff_fingerprint": "f033a3cf896b7243ded209451505f8988268c7b3906dd983dd6bc771bc6ab265",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security invariants unchanged; GIT_TERMINAL_PROMPT=0 hardens non-interactive git fetch.",
+          "reason": "Rebound after reconciling reviewed_sources_digest for v0.205.0 merge.",
           "reviewed_code_fingerprint": "a77485fbaeb7d5719bc82f854716e8725ef81b6cfecc48252fab03bec187e6d0",
-          "reviewed_diff_fingerprint": "41bec25055d6bf222581c56ed90e76026d9176f32f4e12d73efe708362b46d7a",
+          "reviewed_diff_fingerprint": "f033a3cf896b7243ded209451505f8988268c7b3906dd983dd6bc771bc6ab265",
           "spec_material_hash": "eb4d8cc95767372f0cde05dd0e35bd20e44c554d16954cbcec2e7866e7f9f825"
         }
       ],
@@ -1480,7 +1485,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798408976Z"
+      "updated_at": "1798409075Z"
     },
     "trajectory": {
       "active_boundaries": [
