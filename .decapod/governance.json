@@ -1310,6 +1310,11 @@
       "id": "chk_decapod2778_b13b7243c_merge",
       "summary": "Merged origin/master b13b7243c and fixed clippy::manual_is_multiple_of in peer_collaboration.rs (#2778)",
       "input_digest": "sha256:dee3f64fd842b25738cb9d27f804f078514203a1af426aba94976ce0201087d9"
+    },
+    {
+      "id": "chk_decapod2778_b13b7243c_reviews",
+      "summary": "Bind canonical spec reviews to committed merge b13b7243c (#2778)",
+      "input_digest": "sha256:c759ae322f3c2f22cf6df121269b5f2247475ca89ccfbe48789af8441889f1a3"
     }
   ],
   "intents": {
@@ -1353,25 +1358,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Architecture unchanged relative to origin/master 541712643.",
-          "reviewed_code_fingerprint": "ea35e547878d5273e4c98c31aaeb7176faab39faf5cfa0afc41cebbad50d4e1a",
-          "reviewed_diff_fingerprint": "8930e142fd5cb55fdcee3c004d7552ecb77495f087924a390b7d56de8798e447",
+          "reason": "Architecture unchanged relative to origin/master b13b7243c.",
+          "reviewed_code_fingerprint": "6133eea07758f72d53cf37b0f5e54061a6b15981633c5382c0b2d096f0ab8b59",
+          "reviewed_diff_fingerprint": "e030ecdb2797da3d7211600158bd05810c77e0623c4d63b9c6883ecafc6bf159",
           "spec_material_hash": "001655ae0f53ded721f6c6861b4797b429d8c12275ac378f175db56767e5f27d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master 541712643 and refreshed specs for #2778.",
-          "reviewed_code_fingerprint": "ea35e547878d5273e4c98c31aaeb7176faab39faf5cfa0afc41cebbad50d4e1a",
-          "reviewed_diff_fingerprint": "8930e142fd5cb55fdcee3c004d7552ecb77495f087924a390b7d56de8798e447",
-          "spec_material_hash": "e64b79b803b4521aea70bdb28adb044a3f0d76146df090ecccfb8a12e477f1b1"
+          "reason": "Bound canonical spec review to committed origin/master b13b7243c merge and clippy fix (#2778).",
+          "reviewed_code_fingerprint": "6133eea07758f72d53cf37b0f5e54061a6b15981633c5382c0b2d096f0ab8b59",
+          "reviewed_diff_fingerprint": "e030ecdb2797da3d7211600158bd05810c77e0623c4d63b9c6883ecafc6bf159",
+          "spec_material_hash": "c0e3304e3da672448ad961203f5a21ad030f0eae592b8802470da06e821fd242"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Operations unchanged relative to origin/master b13b7243c.",
+          "reviewed_code_fingerprint": "6133eea07758f72d53cf37b0f5e54061a6b15981633c5382c0b2d096f0ab8b59",
+          "reviewed_diff_fingerprint": "e030ecdb2797da3d7211600158bd05810c77e0623c4d63b9c6883ecafc6bf159",
+          "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security invariants unchanged relative to origin/master 541712643.",
-          "reviewed_code_fingerprint": "ea35e547878d5273e4c98c31aaeb7176faab39faf5cfa0afc41cebbad50d4e1a",
-          "reviewed_diff_fingerprint": "8930e142fd5cb55fdcee3c004d7552ecb77495f087924a390b7d56de8798e447",
+          "reason": "Security invariants unchanged relative to origin/master b13b7243c.",
+          "reviewed_code_fingerprint": "6133eea07758f72d53cf37b0f5e54061a6b15981633c5382c0b2d096f0ab8b59",
+          "reviewed_diff_fingerprint": "e030ecdb2797da3d7211600158bd05810c77e0623c4d63b9c6883ecafc6bf159",
           "spec_material_hash": "67b046bc8e2f348a318f278ac4d8db9da51f81b94577e21b60eaa61242ca2aea"
         }
       ],
@@ -1383,7 +1396,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798388620Z"
+      "updated_at": "1798404644Z"
     },
     "trajectory": {
       "active_boundaries": [
