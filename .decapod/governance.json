@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ca18cbc71ce3a3d661e2c97fd468888c105ca38c",
+    "accepted_commit": "309e0735611679de6da7c5b7f975a90819108699",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -149,6 +149,16 @@
           "tests/source_ci_profile_policy.rs"
         ],
         "statement": "Activating tests/fixtures/ci_musl_timeout_2487.patch in .github/workflows/ci.yml raises musl-publication timeout-minutes from 20 to 40 (sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6) and reconciles reviewed_sources_digest without altering any required checks, matrices, triggers, or custody uploads under Decapod v0.196.0.",
+        "status": "open"
+      },
+      "claim:claim-sidecar-fetch-prune-safety": {
+        "falsifier": "sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases fails or loses local tasks/leases on empty remote fetch",
+        "statement": "SidecarStateRepo::fetch_control_refs stages remote control refs under refs/remotes/<remote>/decapod/* and never prunes durable namespaces or wipes local frontier/leases against an empty remote",
+        "status": "open"
+      },
+      "claim:claim-sidecar-fleet-o1-fetch": {
+        "falsifier": "sidecar_fleet_health_uses_single_frontier_snapshot_with_dependencies fails or fleet_health_state invokes load_frontier_state per claim",
+        "statement": "fleet_health_state evaluates all active claims from one load_active_frontier_snapshot with in-memory dependency_readiness_from_frontier and 2s network read-fetch coalescing, plus #2736 [state] config",
         "status": "open"
       },
       "claim:claim-step2-wave1-workflows": {
@@ -1267,93 +1277,20 @@
     }
   },
   "change": {
-    "id": "change_01MAT658S8S4885KSF53P1ABW9",
-    "base_commit": "ca18cbc71ce3a3d661e2c97fd468888c105ca38c",
+    "id": "change_arch_2773_local_sidecar",
+    "base_commit": "309e0735611679de6da7c5b7f975a90819108699",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "claim-sidecar-fetch-prune-safety": {
-      "statement": "SidecarStateRepo::fetch_control_refs stages remote control refs under refs/remotes/<remote>/decapod/* and never prunes durable namespaces or wipes local frontier/leases against an empty remote",
-      "falsifier": "sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases fails or loses local tasks/leases on empty remote fetch",
-      "status": "open"
-    },
-    "claim-sidecar-fleet-o1-fetch": {
-      "statement": "fleet_health_state evaluates all active claims from one load_active_frontier_snapshot with in-memory dependency_readiness_from_frontier and 2s network read-fetch coalescing, plus #2736 [state] config",
-      "falsifier": "sidecar_fleet_health_uses_single_frontier_snapshot_with_dependencies fails or fleet_health_state invokes load_frontier_state per claim",
-      "status": "open"
-    }
   },
   "checkpoints": [
     {
-      "id": "cp-sidecar-stability-2736",
-      "summary": "Stage safe remote-tracking fetch_control_refs, O(1) fleet_health_state snapshot, #2736 [state] config, tests, and Living Specs",
-      "input_digest": "sha256:9ee21e092696e5824f96ee9d2617679f344e8f7bd999079280218dab0543a97a"
-    },
-    {
-      "id": "cp-sidecar-nonrewind-spec-fix",
-      "summary": "Remove maintainer-only token from ARCHITECTURE.md and add partial-remote & non-rewind frontier ancestry guard (#2772)",
-      "input_digest": "sha256:bbea7e69cdf4b9a1b569fbf72108c532e84c3b659a546bdaf0909e7eb61b96ca"
-    },
-    {
-      "id": "cp-merge-master-2741",
-      "summary": "Merge origin/master (#2741) and refresh specs for #2736/#2772",
-      "input_digest": "sha256:21fe8a732df5d3b02da77443702072310c75c4fe792f20517755c2fcb3d5006c",
+      "id": "cp_arch_2773_1095_1096_1093",
+      "summary": "Merged origin/master (#2786/#2736), cherry-picked #1095/#1096 security hardening, verified 5/5 arch_2773_local_sidecar_qualification tests passing, refreshed specs/manifest, approved plan, and bound canonical spec reviews.",
+      "input_digest": "sha256:8d7804e87e31d39f8d8f59bf36b4714fe8981bf5242b9ff39f4b3d3e8f991325",
       "proof_refs": [
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "cp-merge-master-2777",
-      "summary": "Merge origin/master (#2777 v0.204.1) and refresh specs for #2736/#2772",
-      "input_digest": "sha256:96fc7ae741e9837ede0490036532692a2770ea54c2fba1f7d013a695a5d23dae",
-      "proof_refs": [
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "cp-projections-v02041",
-      "summary": "Refresh v0.204.1 manifest and Dockerfile projections for #2736/#2772",
-      "input_digest": "sha256:ef2128565524b346f37a1c492a6ca924d824d9928cce9e0bd1dc9e439e3b5359",
-      "proof_refs": [
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "cp-spec-reviews-2736",
-      "summary": "Record canonical spec reviews for #2736/#2772 sidecar stability and cutover",
-      "input_digest": "sha256:98103e5529f14757b9d72c8b61343cd64dd43c4574917f4cf9f25b0bc533fc08",
-      "proof_refs": [
-        "tests/state_backend_e2e.rs"
+        "cargo test --test arch_2773_local_sidecar_qualification (5 passed, 0 failed)"
       ]
     }
   ],
-  "intents": {
-    "intent:change_01MAT658S8S4885KSF53P1ABW9": {
-      "acceptance_criteria": [],
-      "assumptions": [],
-      "boundaries": [
-        "Current claimed task and isolated work branch"
-      ],
-      "constraints": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
-      ],
-      "created_sequence": 1,
-      "id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
-      "instruction_origin": {
-        "source_ref": "caller:unverified"
-      },
-      "out_of_scope": [],
-      "proof_requirements": [],
-      "raw_intent": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
-      "refined_intent": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
-      "status": "refined",
-      "updated_sequence": 3
-    }
-  },
   "sections": {
     "plan": {
       "constraints": {
@@ -1362,158 +1299,56 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
+      "intent": "Eliminate .decapod/data on fresh local sidecar repos, cap .local/<=3 files, harden staged multi-machine sync (#2772/#2775), add #2770 dry-run/finalize & #1093 offline plugin release provenance verifier, and integrate #1095 confined-launch delegation ceiling + OCI cleanup guard and #1096 fail-closed observation opt-out.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "cargo test --test arch_2773_local_sidecar_qualification"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with remote-tracking staged fetch_control_refs, non-rewind frontier ancestry guard, 2s network read-fetch coalescing, single-snapshot fleet evaluation, and explicit [state] sidecar declaration (#2736, #2772).",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
-          "spec_material_hash": "e059893f14e8f6f8c7eee7c370cfe4679dff02112abb43480e1aab1c370a4cb4"
+          "reason": "Updated ARCHITECTURE.md with #2773/#2648 zero-.decapod/data consolidation and bounded .local/ footprint, #2772/#2775 staged multi-machine sync, #2770 read-only migration/finalize, #1093 offline plugin release provenance verification, and merged #2736 single-snapshot fleet evaluation.",
+          "reviewed_code_fingerprint": "f4fde04c0fd4857dbf618ae9b1dc981c74c0bda17fa493237f2a1c3cfbf0f1f9",
+          "reviewed_diff_fingerprint": "9daa2a6c0261001ca41d1b4b381190e14095879c2ac7782a3cd9157139ecf69b",
+          "spec_material_hash": "826b87a6073422af43f152bd10d97d060cabc5473b5466c48195ca0b3009cec0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI, RPC, or external wire contract changed; sidecar_state::load_active_frontier_snapshot and todo_state::dependency_readiness_from_frontier are internal helpers preserving existing CLI/RPC schemas.",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
+          "reason": "Existing CLI, RPC, and wire schemas remain backward-compatible; additive state finalize and internal verifier/security surfaces preserve all published interface contracts.",
+          "reviewed_code_fingerprint": "f4fde04c0fd4857dbf618ae9b1dc981c74c0bda17fa493237f2a1c3cfbf0f1f9",
+          "reviewed_diff_fingerprint": "9daa2a6c0261001ca41d1b4b381190e14095879c2ac7782a3cd9157139ecf69b",
           "spec_material_hash": "0747ebf8f3f2a61beb0880e4d04682363b7591f0f8b00f176a20149ac81b7369"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md with DecapodLabs/decapod -> DecapodLabs/decapod.decapod sidecar cutover procedures and remote sync safety / bounded read latency guarantees (#2736, #2772).",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
+          "reason": "Operational sidecar cutover and remote sync procedures remain consistent with #2736 and #2773; only generated codebase attestation refreshed.",
+          "reviewed_code_fingerprint": "f4fde04c0fd4857dbf618ae9b1dc981c74c0bda17fa493237f2a1c3cfbf0f1f9",
+          "reviewed_diff_fingerprint": "9daa2a6c0261001ca41d1b4b381190e14095879c2ac7782a3cd9157139ecf69b",
           "spec_material_hash": "f55e74ce571553966988566a5b81748d0e4903e4b24aa640af2cd0d8248b1d79"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No auth, session, or trust-boundary policy weakened; staged fetch_control_refs strictly hardens remote sync against data loss and rewind while pinning private_only = true in .decapod/config.toml.",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
-          "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
+          "reason": "Updated SECURITY.md with #2772/#2775 fail-closed staged sync & offline Ed25519 lease verification, #2770/#2773 migration backup integrity & irreversible finalization boundary, #1093 offline plugin release provenance verification, #1095 confined-launch delegation ceiling & OciContainerCleanupGuard, and #1096 fail-closed observation opt-out & disk-queue purge.",
+          "reviewed_code_fingerprint": "f4fde04c0fd4857dbf618ae9b1dc981c74c0bda17fa493237f2a1c3cfbf0f1f9",
+          "reviewed_diff_fingerprint": "9daa2a6c0261001ca41d1b4b381190e14095879c2ac7782a3cd9157139ecf69b",
+          "spec_material_hash": "9d1584cad63ae20c79ffb810221b1e86149def660b70a9578c5cb165007efc97"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
+      "title": "Local sidecar consolidation (#2773), offline plugin provenance (#1093), and confined launch / observation security hardening (#1095/#1096)",
       "todo_ids": [
-        "bugs_01mat5tg8fjwd0kh"
+        "code_01mattkn4vxhjjxw"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798341113Z"
-    },
-    "trajectory": {
-      "active_boundaries": [
-        "Current claimed task and isolated work branch"
-      ],
-      "artifact_hash": "sha256:942c95969e9cbdb075bf567f405b18d9abba8855669a4d3591b3915b2b46c124",
-      "checks": [],
-      "current_phase": "intent",
-      "custody": {
-        "events": [
-          {
-            "event_id": "event:2",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
-            "kind": "created",
-            "sequence": 2
-          },
-          {
-            "event_id": "event:3",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
-            "kind": "refined",
-            "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MAT65927CSSJQQ54JYMXJZBR",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
-          }
-        ],
-        "knowledge_candidates": [],
-        "next_sequence": 4,
-        "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MAT65927CSSJQQ54JYMXJZBR": {
-            "evidence_only": true,
-            "id": "branch_01MAT65927CSSJQQ54JYMXJZBR",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  ".decapod/config.toml",
-                  "tests/state_backend_e2e.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  ".decapod/config.toml",
-                  "tests/state_backend_e2e.rs",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/OPERATIONS.md"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/state_backend_e2e.rs"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
-      },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        ".decapod/config.toml",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
-      ],
-      "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
-      "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
-      ],
-      "repo_scope": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
-      ],
-      "run_id": "branch_01MAT65927CSSJQQ54JYMXJZBR",
-      "schema_version": "1.1.0",
-      "shortcut_risk_signals": [],
-      "task_id": "bugs_01mat5tg8fjwd0kh",
-      "tool_calls": [],
-      "unresolved_assumptions": []
+      "updated_at": "1798351022Z"
     }
   },
   "legacy_digests": {

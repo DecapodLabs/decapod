@@ -1,4 +1,7 @@
-## Local Sidecar Sync Integrity, Finalized Rollback Fence, Offline Lease & Plugin Release Provenance Boundaries (#2773, #2770, #2772, #2775, #1093)
+## Local Sidecar Sync Integrity, Finalized Rollback Fence, Offline Lease, Plugin Provenance, Delegation Ceiling & Observation Opt-Out Boundaries (#2773, #2770, #2772, #2775, #1093, #1095, #1096)
+
+- **Fail-closed confined-launch delegation ceiling re-enforcement & OCI cleanup guard (`src/decapod/core/action_admission.rs`, `tests/action_admission_2031.rs`, `#1095`)**: Re-enforces live `delegation_ceiling` on confined action launch in addition to admission so delegated child tasks cannot outlive narrowed/revoked ceilings, and wraps OCI container execution in `OciContainerCleanupGuard` to guarantee container teardown on error or unwind.
+- **Fail-closed observation opt-out & disk-queue purge (`src/decapod/core/cloud_observation.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/trust_egress.rs`, `tests/cloud_observation_2405.rs`, `#1096`)**: Enforces fail-closed cloud observation opt-out and purges any persisted local observation disk queues when observation is disabled so no telemetry leaks across egress boundaries.
 
 - **Fail-closed staged sidecar sync & cross-machine taint monotonicity (`src/decapod/core/sidecar_state.rs::sync_control_refs`, `mirror_task_flow_taint`, `#2772`, `#2775`)**: Remote fetches stage under `refs/remotes/<remote>/decapod/*` before atomic local ref promotion; divergent durable refs fail closed with `SIDECAR_REF_DIVERGED` without silent overwrite, empty or stale remotes cannot rewind local `frontier/active` or erase unpublished local leases, and `mirror_task_flow_taint` enforces monotonic union-merge on `refs/decapod/taints/*` so cross-machine handoffs cannot strip provenance taint labels.
 - **Offline Ed25519 lease verification (`src/decapod/core/state_backend.rs::verify_offline_ed25519_lease`, `#2775`)**: Verifies domain-separated (`decapod.cached-offline-lease.v1\n`) canonical JSON payloads locally via `ring::signature::ED25519` against raw 32-byte or 44-byte RFC 8410 SPKI DER public keys, rejecting tampered payloads, expired windows, mismatched `task_id`/`agent_id`, and wrong keys fail-closed with zero network calls.
@@ -2092,8 +2095,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `528b0491ee5ea598fadd505dce65ab92396cf6546f9dc57e9dfae7f6bf2e311f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `f4fde04c0fd4857dbf618ae9b1dc981c74c0bda17fa493237f2a1c3cfbf0f1f9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
