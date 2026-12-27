@@ -1329,6 +1329,11 @@
       "id": "chk_decapod_clean_warn",
       "summary": "Remove unused std::fs import in tests/workunit_cli.rs",
       "input_digest": "sha256:0a4b05e5051f1c78a3fd2cb73b978278336d477813548927fc95ab079876780b"
+    },
+    {
+      "id": "chk_decapod_final_reviews",
+      "summary": "Bind canonical spec reviews to final clean commit",
+      "input_digest": "sha256:e02460d0df43c169d0cd07095b434d5821c0403e8d9e02d3c91a374428716c77"
     }
   ],
   "intents": {
@@ -1374,32 +1379,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Updated ARCHITECTURE.md with #2773 local sidecar host store, non-rewind sync, read-only cutover, and state finalize.",
-          "reviewed_code_fingerprint": "5b5acf4c973d17dfec69aaeb787584de51b5e44e9770ee15c68637142e3149cf",
-          "reviewed_diff_fingerprint": "bbd86ae3fc44744cde07f419691f5d90b2ef93230bacd3d740ea3d4071a83325",
+          "reviewed_code_fingerprint": "a3478d2e616c9a73c895ab94e36a69b70143fafd6a7f4d3467a4c5c36a556b42",
+          "reviewed_diff_fingerprint": "8cb0df322ac2df207517c092a436e99a58835ebdbefa734644f7312c78c32b85",
           "spec_material_hash": "826b87a6073422af43f152bd10d97d060cabc5473b5466c48195ca0b3009cec0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Core RPC and CLI wire contracts preserved; decapod state finalize added alongside existing state subcommands.",
-          "reviewed_code_fingerprint": "5b5acf4c973d17dfec69aaeb787584de51b5e44e9770ee15c68637142e3149cf",
-          "reviewed_diff_fingerprint": "bbd86ae3fc44744cde07f419691f5d90b2ef93230bacd3d740ea3d4071a83325",
+          "reviewed_code_fingerprint": "a3478d2e616c9a73c895ab94e36a69b70143fafd6a7f4d3467a4c5c36a556b42",
+          "reviewed_diff_fingerprint": "8cb0df322ac2df207517c092a436e99a58835ebdbefa734644f7312c78c32b85",
           "spec_material_hash": "b99fb15b139eb6e88ace1533f8dd08a41ea9eff6fed56df11e66ed740f8d6483"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Operational procedures preserved; state finalize documents retirement flow in ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "5b5acf4c973d17dfec69aaeb787584de51b5e44e9770ee15c68637142e3149cf",
-          "reviewed_diff_fingerprint": "bbd86ae3fc44744cde07f419691f5d90b2ef93230bacd3d740ea3d4071a83325",
+          "reviewed_code_fingerprint": "a3478d2e616c9a73c895ab94e36a69b70143fafd6a7f4d3467a4c5c36a556b42",
+          "reviewed_diff_fingerprint": "8cb0df322ac2df207517c092a436e99a58835ebdbefa734644f7312c78c32b85",
           "spec_material_hash": "0bc9e204b48c1039003cfb9cd2078a36cdf5685d2541168432e69601e7e5c431"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Updated SECURITY.md with offline plugin provenance verification, confined delegation ceiling re-enforcement, and fail-closed observation opt-out.",
-          "reviewed_code_fingerprint": "5b5acf4c973d17dfec69aaeb787584de51b5e44e9770ee15c68637142e3149cf",
-          "reviewed_diff_fingerprint": "bbd86ae3fc44744cde07f419691f5d90b2ef93230bacd3d740ea3d4071a83325",
+          "reviewed_code_fingerprint": "a3478d2e616c9a73c895ab94e36a69b70143fafd6a7f4d3467a4c5c36a556b42",
+          "reviewed_diff_fingerprint": "8cb0df322ac2df207517c092a436e99a58835ebdbefa734644f7312c78c32b85",
           "spec_material_hash": "9d1584cad63ae20c79ffb810221b1e86149def660b70a9578c5cb165007efc97"
         }
       ],
@@ -1411,7 +1416,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798360726Z"
+      "updated_at": "1798361146Z"
     },
     "trajectory": {
       "active_boundaries": [
