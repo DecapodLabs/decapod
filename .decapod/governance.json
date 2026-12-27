@@ -1297,6 +1297,11 @@
       "proof_refs": [
         "cargo test --test arch_2773_local_sidecar_qualification (5 passed, 0 failed)"
       ]
+    },
+    {
+      "id": "chk_decapod_02042",
+      "summary": "Refresh projections under decapod 0.204.2 before full validate",
+      "input_digest": "sha256:b2b1da1e9a8076c52e2eeef2fc76d91b97bdf9c2ae0e8fc9c9604e35dca2dbbd"
     }
   ],
   "intents": {
