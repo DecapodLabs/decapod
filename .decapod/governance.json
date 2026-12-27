@@ -1558,6 +1558,19 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "chk-wave2a-refresh-v02050-projections",
+      "summary": "Refresh Decapod v0.205.0 managed projections (.manifest.json, Dockerfile.decapod, specs) and bind canonical spec reviews.",
+      "input_digest": "sha256:42d1651391aa51ab5414908b4c57fb248c2a93eef02c522b1cdd53672dd1f79d",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1601,33 +1614,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound after merging origin/master (#2789 release v0.205.0) and reconciling reviewed_sources_digest alongside Wave 2A and #2782 architecture.",
+          "reason": "Rebound after refreshing v0.205.0 managed projections (.manifest.json, Dockerfile.decapod) alongside Wave 2A and #2782 architecture.",
           "reviewed_code_fingerprint": "2c7f3363899296d38c690385c9eecaf1a6b89e4947bdfa28074ea209db982468",
-          "reviewed_diff_fingerprint": "f6f92316cb93fb2ddc7da8f9027ba027d8e6dce50ab6792ab74dd4f17f909954",
+          "reviewed_diff_fingerprint": "3c96f160f0cd6eacf35ab7192d0c31542aab1e8ea6fffde30612075ee59d15a4",
           "spec_material_hash": "aeeaf81c1f54792e821e9c5565c4ba164658ed8b5cb173ee424a4a18fe0bab3e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound after merging origin/master (#2789 release v0.205.0) and reconciling reviewed_sources_digest alongside Wave 2A CLI/RPC/schema interfaces.",
+          "reason": "Rebound after refreshing v0.205.0 managed projections alongside Wave 2A CLI/RPC/schema interfaces.",
           "reviewed_code_fingerprint": "2c7f3363899296d38c690385c9eecaf1a6b89e4947bdfa28074ea209db982468",
-          "reviewed_diff_fingerprint": "f6f92316cb93fb2ddc7da8f9027ba027d8e6dce50ab6792ab74dd4f17f909954",
+          "reviewed_diff_fingerprint": "3c96f160f0cd6eacf35ab7192d0c31542aab1e8ea6fffde30612075ee59d15a4",
           "spec_material_hash": "95bc9d0ad40f967682626e5cf42c63023ae453f77bed8caec539d79bc6133d3c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Wave 2A operational behaviors are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; origin/master #2789 release v0.205.0 requires no OPERATIONS.md prose change.",
+          "reason": "Wave 2A operational behaviors are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; v0.205.0 projection refresh requires no OPERATIONS.md prose change.",
           "reviewed_code_fingerprint": "2c7f3363899296d38c690385c9eecaf1a6b89e4947bdfa28074ea209db982468",
-          "reviewed_diff_fingerprint": "f6f92316cb93fb2ddc7da8f9027ba027d8e6dce50ab6792ab74dd4f17f909954",
+          "reviewed_diff_fingerprint": "3c96f160f0cd6eacf35ab7192d0c31542aab1e8ea6fffde30612075ee59d15a4",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound after merging origin/master (#2789 release v0.205.0) and reconciling reviewed_sources_digest alongside Wave 2A admission and egress boundaries.",
+          "reason": "Rebound after refreshing v0.205.0 managed projections alongside Wave 2A admission and egress boundaries.",
           "reviewed_code_fingerprint": "2c7f3363899296d38c690385c9eecaf1a6b89e4947bdfa28074ea209db982468",
-          "reviewed_diff_fingerprint": "f6f92316cb93fb2ddc7da8f9027ba027d8e6dce50ab6792ab74dd4f17f909954",
+          "reviewed_diff_fingerprint": "3c96f160f0cd6eacf35ab7192d0c31542aab1e8ea6fffde30612075ee59d15a4",
           "spec_material_hash": "3540587702a3e84f0b077ea4adbb4f8883e20fb65dcf292f1e4f9c6a5f09efda"
         }
       ],
@@ -1639,7 +1652,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798406452Z"
+      "updated_at": "1798408911Z"
     },
     "trajectory": {
       "active_boundaries": [
