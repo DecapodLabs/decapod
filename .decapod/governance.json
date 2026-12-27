@@ -1305,6 +1305,11 @@
       "id": "chk_decapod2779_541712643",
       "summary": "Merged origin/master 541712643 into #2779 with refreshed specs and reviews",
       "input_digest": "sha256:8906986c6bc2c24a13db51c6e4da985c6dd1c15e2dbe06acc334cee5dc08aa1b"
+    },
+    {
+      "id": "chk_decapod2779_b13b7243c_merge",
+      "summary": "Merged origin/master b13b7243c into #2779 harness staleness branch",
+      "input_digest": "sha256:3a86a545e9935cc891abf0ee5ebf53225284e66248fe2499830cc165a5f57cd3"
     }
   ],
   "intents": {
