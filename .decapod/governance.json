@@ -1350,6 +1350,11 @@
       "id": "chk_2767_sync_v02050",
       "summary": "Reconcile origin/master v0.205.0 merge and reviewed_sources_digest",
       "input_digest": "sha256:74eb19acad569a161c48b7f2a67a1b28094b45bd9dc357b10102bd419ee149a8"
+    },
+    {
+      "id": "chk_2767_v02050_projections",
+      "summary": "Commit Decapod 0.205.0 refreshed .manifest.json and Dockerfile.decapod projections",
+      "input_digest": "sha256:0c70913f5db2f9b044d513df28da809f581d925adc694bec5fa9434cfe98afc7"
     }
   ],
   "intents": {
