@@ -1522,6 +1522,18 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "chk-wave2a-fix-native-proof-hash-budget",
+      "summary": "Increase SuiteLimits::max_hashed_bytes from 512 MiB to 2 GiB in capture_diagnostic_materializes_and_verifies_measured_path so Linux debug test binaries with optional features do not exhaust the hashing budget during toolchain recapture; refresh specs and rebind canonical spec reviews.",
+      "input_digest": "sha256:e2ce67e345ef34244e09c4778bfe01a5f7047e7cd3d5b166787eeb1cca972ad1",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/native_proof.rs"
+      ]
     }
   ],
   "intents": {
@@ -1565,33 +1577,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound to committed origin/master merge 8fb55996682f68f8cbc2ea625df1ba06c948c47a (#2793/#2776) alongside Wave 2A and #2782 architecture.",
-          "reviewed_code_fingerprint": "79cb512903eff67a6a9a82efd55c6335af20b02c5f5266e4ffff8e427c9ea601",
-          "reviewed_diff_fingerprint": "14fc0898b2cf8dde3e087d4438272b061f87071f9c52b8a239d8929c5bea0798",
+          "reason": "Rebound after increasing SuiteLimits::max_hashed_bytes in native_proof measured-PATH test for Linux debug test binaries alongside Wave 2A and #2782 architecture.",
+          "reviewed_code_fingerprint": "798f257f45e28b8dfd672ad5828d712a82015edba5e130f93e5cad1552308de0",
+          "reviewed_diff_fingerprint": "34050fc2f73d233f9420d0f782d02e6334cb15f4207cbd9cdd4e3c86e0d03aeb",
           "spec_material_hash": "aeeaf81c1f54792e821e9c5565c4ba164658ed8b5cb173ee424a4a18fe0bab3e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound to committed origin/master merge 8fb55996682f68f8cbc2ea625df1ba06c948c47a (#2793/#2776) alongside Wave 2A CLI/RPC/schema interfaces.",
-          "reviewed_code_fingerprint": "79cb512903eff67a6a9a82efd55c6335af20b02c5f5266e4ffff8e427c9ea601",
-          "reviewed_diff_fingerprint": "14fc0898b2cf8dde3e087d4438272b061f87071f9c52b8a239d8929c5bea0798",
+          "reason": "Rebound after increasing SuiteLimits::max_hashed_bytes in native_proof measured-PATH test alongside Wave 2A CLI/RPC/schema interfaces.",
+          "reviewed_code_fingerprint": "798f257f45e28b8dfd672ad5828d712a82015edba5e130f93e5cad1552308de0",
+          "reviewed_diff_fingerprint": "34050fc2f73d233f9420d0f782d02e6334cb15f4207cbd9cdd4e3c86e0d03aeb",
           "spec_material_hash": "7861acbee7db4f78f0acc1eb6304e5f349d9d3d1c6b2a589a5bc04cd1acde514"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Wave 2A operational behaviors are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; OPERATIONS.md prose requires no change relative to origin/master.",
-          "reviewed_code_fingerprint": "79cb512903eff67a6a9a82efd55c6335af20b02c5f5266e4ffff8e427c9ea601",
-          "reviewed_diff_fingerprint": "14fc0898b2cf8dde3e087d4438272b061f87071f9c52b8a239d8929c5bea0798",
+          "reason": "Wave 2A operational behaviors are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; test-only budget adjustment in native_proof requires no OPERATIONS.md prose change.",
+          "reviewed_code_fingerprint": "798f257f45e28b8dfd672ad5828d712a82015edba5e130f93e5cad1552308de0",
+          "reviewed_diff_fingerprint": "34050fc2f73d233f9420d0f782d02e6334cb15f4207cbd9cdd4e3c86e0d03aeb",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound to committed origin/master merge 8fb55996682f68f8cbc2ea625df1ba06c948c47a (#2793/#2776) alongside Wave 2A admission and egress boundaries.",
-          "reviewed_code_fingerprint": "79cb512903eff67a6a9a82efd55c6335af20b02c5f5266e4ffff8e427c9ea601",
-          "reviewed_diff_fingerprint": "14fc0898b2cf8dde3e087d4438272b061f87071f9c52b8a239d8929c5bea0798",
+          "reason": "Rebound after increasing SuiteLimits::max_hashed_bytes in native_proof measured-PATH test alongside Wave 2A admission and egress boundaries.",
+          "reviewed_code_fingerprint": "798f257f45e28b8dfd672ad5828d712a82015edba5e130f93e5cad1552308de0",
+          "reviewed_diff_fingerprint": "34050fc2f73d233f9420d0f782d02e6334cb15f4207cbd9cdd4e3c86e0d03aeb",
           "spec_material_hash": "3540587702a3e84f0b077ea4adbb4f8883e20fb65dcf292f1e4f9c6a5f09efda"
         }
       ],
@@ -1603,7 +1615,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798387356Z"
+      "updated_at": "1798405923Z"
     },
     "trajectory": {
       "active_boundaries": [
