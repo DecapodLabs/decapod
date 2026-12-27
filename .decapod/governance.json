@@ -1315,6 +1315,11 @@
       "id": "chk_decapod2778_b13b7243c_reviews",
       "summary": "Bind canonical spec reviews to committed merge b13b7243c (#2778)",
       "input_digest": "sha256:c759ae322f3c2f22cf6df121269b5f2247475ca89ccfbe48789af8441889f1a3"
+    },
+    {
+      "id": "chk_decapod2778_8ffea344c_merge",
+      "summary": "Merged origin/master 8ffea344c (v0.205.0) into #2778",
+      "input_digest": "sha256:9ee58651ea284391cf153305bd56189f6463c50ad07535cd8aaf255d44241d0b"
     }
   ],
   "intents": {
