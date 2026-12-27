@@ -1170,6 +1170,8 @@ fn execute_commands(
     // One allowance for the whole check, rather than one fresh allowance per
     // command. BoundedCommand's ceiling is per stream, so retain that distinction.
     let stream_limit = invocation.output_limit.min(remaining_output / 2);
+    prepare_measured_path(invocation, scratch)?;
+    verify_measured_path(invocation, scratch)?;
     for (index, step) in std::iter::once(&first)
         .chain(&invocation.following)
         .enumerate()
@@ -1203,8 +1205,11 @@ fn execute_commands(
             // Both callers measure immediately before entry. Recheck between
             // commands without adding another closure pass to existing single
             // commands and consuming their historical hashing allowance.
-            if index > 0 && measured_toolchain(invocation, budget)? != expected_toolchain {
-                return Err(invalid("sequence tool changed after preflight"));
+            if index > 0 {
+                if measured_toolchain(invocation, budget)? != expected_toolchain {
+                    return Err(invalid("sequence tool changed after preflight"));
+                }
+                verify_measured_path(invocation, scratch)?;
             }
             // Hashing and preparation consume the original deadline too.
             let timeout = budget
@@ -1273,6 +1278,9 @@ fn execute_commands(
                 break;
             }
         };
+        let path_error = verify_measured_path(invocation, scratch)
+            .err()
+            .map(|cause| cause.to_string());
         steps.push(StepDiagnostic {
             index,
             duration_ms: next.duration.as_millis(),
@@ -1280,9 +1288,14 @@ fn execute_commands(
             exit_code: next.output.status.code(),
             stdout_digest: format!("sha256:{:x}", Sha256::digest(&next.output.stdout)),
             stderr_digest: format!("sha256:{:x}", Sha256::digest(&next.output.stderr)),
-            error: None,
+            error: path_error.clone(),
         });
-        let succeeded = next.termination == Termination::Exited && next.output.status.success();
+        let succeeded = next.termination == Termination::Exited
+            && next.output.status.success()
+            && path_error.is_none();
+        if let Some(message) = path_error {
+            execution_error.get_or_insert(message);
+        }
         if let Some(previous) = &mut captured {
             previous.output.status = next.output.status;
             previous.output.stdout.extend(next.output.stdout);
@@ -1585,8 +1598,6 @@ pub(crate) fn run_native_controlled(
             // The repository host reserves HOME for this owned directory;
             // ambient HOME is not inherited. This is not an OS sandbox.
             fs::create_dir(scratch.path().join("home"))?;
-            prepare_measured_path(invocation, scratch.path())?;
-            verify_measured_path(invocation, scratch.path())?;
         }
         let execution_id = format!(
             "native:{}:{}",
@@ -1607,11 +1618,7 @@ pub(crate) fn run_native_controlled(
             remaining_output,
             &actual_tool_digest,
             &mut process_check,
-        )
-        .and_then(|capture| {
-            verify_measured_path(invocation, scratch.path())?;
-            Ok(capture)
-        });
+        );
         let (captured, steps, execution_error) = match captured {
             Ok(capture) => capture,
             Err(error) => {
@@ -1662,7 +1669,7 @@ pub(crate) fn run_native_controlled(
             }
         }
         if let Err(cause) = scratch.close() {
-            error = Some(format!("owned scratch cleanup failed: {cause}"));
+            error.get_or_insert_with(|| format!("owned scratch cleanup failed: {cause}"));
             conclusion = Conclusion::Failure;
         }
         let mut output_hash = Sha256::new();
@@ -2094,5 +2101,150 @@ mod tests {
                 native_expected_tool().unwrap()
             )
         );
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn capture_diagnostic_materializes_and_verifies_measured_path() {
+        use std::os::unix::fs::symlink;
+
+        let program = ["/usr/bin/python3", "/usr/local/bin/python3"]
+            .into_iter()
+            .find_map(|path| Path::new(path).canonicalize().ok())
+            .expect("native diagnostic regression requires installed Python 3");
+        let git_program = Path::new("/usr/bin/git").canonicalize().unwrap();
+        let helper = program
+            .file_name()
+            .and_then(|name| name.to_str())
+            .expect("reviewed executable must have UTF-8 basename")
+            .to_owned();
+
+        let shared_bin = tempfile::tempdir().unwrap();
+        symlink(&program, shared_bin.path().join(&helper)).unwrap();
+        symlink("/bin/sh", shared_bin.path().join("unrelated")).unwrap();
+
+        let source_dir = tempfile::tempdir().unwrap();
+        let source_root = source_dir.path().canonicalize().unwrap();
+        let canonical_tmp = std::env::temp_dir().canonicalize().unwrap();
+        let snapshot_storage = tempfile::tempdir_in(&canonical_tmp).unwrap();
+        fs::create_dir_all(snapshot_storage.path().join("tree/.git")).unwrap();
+        let snapshot =
+            OwnedExecutionSnapshot::prepared(snapshot_storage, Path::new("tree")).unwrap();
+
+        let inputs = IdentityInputs {
+            root: source_root,
+            git_program,
+            repository: "fixture/measured-path".into(),
+            base_branch: "main".into(),
+            accepted_base_ref: "refs/remotes/origin/main".into(),
+            declared_untracked: BTreeSet::new(),
+            configuration: BTreeSet::new(),
+            workflows: BTreeSet::new(),
+            candidate_inputs: BTreeSet::new(),
+        };
+        let make_invocation = |script: String| Invocation {
+            platform: NativePlatform::current().unwrap(),
+            program: program.clone(),
+            toolchain_files: BTreeMap::new(),
+            arguments: vec![
+                Value::Literal("-I".into()),
+                Value::Literal("-S".into()),
+                Value::Literal("-B".into()),
+                Value::Literal("-c".into()),
+                Value::Literal(script),
+            ],
+            directory: PathBuf::from("."),
+            environment: BTreeMap::from([
+                ("HOME".into(), Value::ScratchPath("home".into())),
+                (
+                    "PATH".into(),
+                    Value::MeasuredPath {
+                        directories: shared_bin
+                            .path()
+                            .canonicalize()
+                            .unwrap()
+                            .to_string_lossy()
+                            .into_owned(),
+                        links: BTreeMap::from([(helper.clone(), program.clone())]),
+                    },
+                ),
+            ]),
+            purpose: ExecutionPurpose::SourceCheck,
+            capabilities: ReviewedCapabilities::RepositoryDeclaredLocalCheck,
+            timeout_ms: 10_000,
+            output_limit: 1024 * 1024,
+            artifacts: BTreeSet::new(),
+            following: Vec::new(),
+        };
+        let limits = SuiteLimits {
+            timeout: Duration::from_secs(30),
+            max_checks: 16,
+            max_hashed_bytes: 512 * 1024 * 1024,
+            max_output_bytes: 1024 * 1024,
+            git_output_limit: 1024 * 1024,
+        };
+        let cancel = Cancellation::default();
+
+        let run_case = |script: String| {
+            let scratch = tempfile::tempdir().unwrap();
+            fs::create_dir(scratch.path().join("home")).unwrap();
+            let invocation = make_invocation(script);
+            capture_diagnostic(&invocation, &inputs, &snapshot, &scratch, limits, &cancel).unwrap()
+        };
+
+        // 1. Approved measured helper is present by its real basename; unrelated sibling stays absent.
+        let ok = run_case(format!(
+            r#"
+import os, shutil, subprocess
+assert os.listdir(os.environ["PATH"]) == [{helper:?}]
+assert shutil.which("unrelated") is None
+assert subprocess.check_output([{helper:?}, "-I", "-S", "-B", "-c", "print(42)"]).strip() == b"42"
+"#
+        ));
+        assert_eq!(ok.capture.termination, Termination::Exited);
+        assert!(
+            ok.capture.output.status.success(),
+            "{:?}",
+            ok.capture.output
+        );
+        assert!(ok.error.is_none(), "{:?}", ok.error);
+        assert_eq!(ok.steps.len(), 1);
+        assert!(ok.steps[0].error.is_none());
+
+        // 2. Removing the approved link and exiting 0 still yields a failed diagnostic.
+        let removed = run_case(format!(
+            r#"
+import os
+os.unlink(os.path.join(os.environ["PATH"], {helper:?}))
+"#
+        ));
+        assert_eq!(removed.capture.termination, Termination::Exited);
+        assert_eq!(removed.capture.output.status.code(), Some(0));
+        assert_eq!(removed.error.as_deref(), Some("measured PATH link missing"));
+        assert_eq!(
+            removed.steps[0].error.as_deref(),
+            Some("measured PATH link missing")
+        );
+
+        // 3. Retargeting the approved link and exiting 0 yields a failed diagnostic.
+        let retargeted = run_case(format!(
+            r#"
+import os
+link = os.path.join(os.environ["PATH"], {helper:?})
+os.unlink(link)
+os.symlink("/bin/sh", link)
+"#
+        ));
+        assert_eq!(retargeted.capture.termination, Termination::Exited);
+        assert_eq!(retargeted.capture.output.status.code(), Some(0));
+        assert_eq!(
+            retargeted.error.as_deref(),
+            Some("measured PATH link changed")
+        );
+        assert_eq!(
+            retargeted.steps[0].error.as_deref(),
+            Some("measured PATH link changed")
+        );
+        assert!(shared_bin.path().join(&helper).exists());
     }
 }
