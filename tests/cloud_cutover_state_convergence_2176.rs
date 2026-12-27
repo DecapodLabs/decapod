@@ -546,7 +546,9 @@ fn fail_closed_distinguishes_unauthorized_unsupported_history_and_unavailable_ba
 
     // 6. Unsupported event stream in historical SQLite -> UnsupportedHistory (never silently dropped).
     {
-        let rw = DactylBridge::open_local(&db_path, dactyl_db::AccessMode::ReadWrite).unwrap();
+        let rw =
+            DactylBridge::open_local(&db_path, memoria_core::data_handler::AccessMode::ReadWrite)
+                .unwrap();
         rw.write(
             "INSERT INTO events (event_id, ts, seq, stream, subject_kind, subject_id, event_type, payload, actor) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
             &[

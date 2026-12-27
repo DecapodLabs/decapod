@@ -2,8 +2,8 @@
 //! No mutation of canonical event payloads or proof IDs is permitted.
 use crate::core::db::ToSql;
 use crate::core::error::DecapodError;
-use dactyl_db::Parameter;
 use flate2::{Compression, read::ZlibDecoder, write::ZlibEncoder};
+use memoria_core::data_handler::Parameter;
 use sha2::{Digest, Sha256};
 use std::io::{Read, Write};
 

@@ -136,6 +136,21 @@
         "statement": "rust_test(name = \"core_tests\") in .config/build/decapod.BUILD.bzl declares crate_root = \"tests/core/core.rs\", timeout = \"long\", and runtime migration fixture data so //:core_tests analyzes, builds, and passes in Bazel and unblocks Tests (core 2/3) on PR #2489",
         "status": "open"
       },
+      "claim:claim-embedded-product-field-guide": {
+        "falsifier": "product-field-guide.md fails embedding, fails contract_conformance index parity, appears in decapod constitution list, or contains invented pricing/endorsements or coercive/hidden sales prompts.",
+        "statement": "docs/agent/product-field-guide.md is embedded in the compiled binary under docs/agent/, listed in all canonical agent doc indexes, discoverable via decapod docs and decapod onboarding, strictly excluded from decapod constitution list, and contains only truthful, reviewable engineering and product guidance with zero confidential strategy or imperative sales prompts.",
+        "status": "open"
+      },
+      "claim:claim-homebrew-first-docs": {
+        "falsifier": "README before the fold omits brew install DecapodLabs/tap/decapod or 'use decapod in this repo' or instructs manual human decapod init/cloud login; any doc_alignment or contract_conformance test fails; or Cargo/Nix alternatives or technical CLI references are broken.",
+        "statement": "README.md and human-facing docs/book/src/** present one-command Homebrew install (brew install DecapodLabs/tap/decapod) followed by agent-first onboarding ('use decapod in this repo') and https://decapodlabs.ai/docs/decapod/, removing manual decapod init, setup wizard, and cloud login choreography from human onboarding while preserving Cargo/Nix alternatives, technical CLI references, and doc_alignment invariants.",
+        "status": "open"
+      },
+      "claim:claim-living-specs-aligned": {
+        "falsifier": "decapod validate fails spec review, FINGERPRINT_ONLY_SPECS, docs-drift, or CI checks on the candidate commit.",
+        "statement": "Authored living specs (INTENT.md, ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, VALIDATION.md) materially reflect #2710 one-command Homebrew + agent-first onboarding, the embedded product field guide, and decapod onboarding CLI, and pass specs.refresh, canonical review-spec, and decapod validate on the exact candidate commit.",
+        "status": "open"
+      },
       "claim:claim-merge-train-28prs": {
         "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
         "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
@@ -149,6 +164,11 @@
           "tests/source_ci_profile_policy.rs"
         ],
         "statement": "Activating tests/fixtures/ci_musl_timeout_2487.patch in .github/workflows/ci.yml raises musl-publication timeout-minutes from 20 to 40 (sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6) and reconciles reviewed_sources_digest without altering any required checks, matrices, triggers, or custody uploads under Decapod v0.196.0.",
+        "status": "open"
+      },
+      "claim:claim-onboarding-cli": {
+        "falsifier": "decapod onboarding mutates any file, opens network connections, advises reinitializing an already-governed repo, misses custom AGENTS.md/CLAUDE.md preservation notices, emits fictional flags, or is missing from --help, capabilities, or generated command-contracts.md.",
+        "statement": "decapod onboarding [--dir <PATH>] [--format text|json] executes strictly read-only with zero mutations and zero network calls, accurately classifying uninitialized_bootstrap vs initialized_resume, detecting existing instruction files to preserve, reporting active backend and installed version, and emitting only real verified CLI commands discoverable from --help, capabilities, and docs.",
         "status": "open"
       },
       "claim:claim-step2-wave1-workflows": {
@@ -1313,6 +1333,15 @@
         "docs/architecture/kernel-slimming-baseline.md",
         "tests/slim_kernel_constitution_provider.rs"
       ]
+    },
+    {
+      "id": "cp-wave2b-merge-b166fd1d2",
+      "summary": "Merge origin/master b166fd1d2 (v0.204.2) and refresh Wave 2B projections, lockfile, and spec reviews",
+      "input_digest": "sha256:3f3099039540cd210fd485430b5c37c49f6585bd4255214a2e91a9cdd5959253",
+      "proof_refs": [
+        "docs/architecture/kernel-slimming-baseline.md",
+        "tests/slim_kernel_constitution_provider.rs"
+      ]
     }
   ],
   "intents": {
@@ -1356,34 +1385,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented build payload split, 28-module kernel boundary, decide_compat/extracted_plugins, and constitution_provider.rs runtime",
-          "reviewed_code_fingerprint": "5a093ddf0674f6eb89c0ace99fc448e7e542260e40f3cbb77774b173ea0f099a",
-          "reviewed_diff_fingerprint": "a0b27bb3b3b5c6073e031f2bc780c3a034e911571f2e0f0b95db760fdf5e50af",
-          "spec_material_hash": "9a2100b6bad9110f7c2a38ade1cf35dc2549bf4dc6fda969ab4cd95af33b4884"
+          "reason": "Merged origin/master (#2792, #2729, #2784, #2736) with Wave 2B slim local kernel (#2766) and Constitution provider (#2767) architecture",
+          "reviewed_code_fingerprint": "9f40be8bb4830784b0f03463e8d33c66917b9d87ad357b0e1c484b90e97edb71",
+          "reviewed_diff_fingerprint": "75771c754826b514e0c112ec192c3118dfd47e8f108ebae4700a357f06a63300",
+          "spec_material_hash": "decab233933cf47dd7a6cbbd618ebd43987d7890b31c21daf686e751a23204da"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented Cargo feature gates, [constitution] config pin, provider RPC methods, and typed migration diagnostics",
-          "reviewed_code_fingerprint": "5a093ddf0674f6eb89c0ace99fc448e7e542260e40f3cbb77774b173ea0f099a",
-          "reviewed_diff_fingerprint": "a0b27bb3b3b5c6073e031f2bc780c3a034e911571f2e0f0b95db760fdf5e50af",
-          "spec_material_hash": "20599c57ad15aeed3b476505710fed27a2dd09862eb4fac7d0fffe83a185084f"
+          "reason": "Merged origin/master interfaces with Wave 2B Cargo features, [constitution] config pin, provider RPCs, and migration diagnostics",
+          "reviewed_code_fingerprint": "9f40be8bb4830784b0f03463e8d33c66917b9d87ad357b0e1c484b90e97edb71",
+          "reviewed_diff_fingerprint": "75771c754826b514e0c112ec192c3118dfd47e8f108ebae4700a357f06a63300",
+          "spec_material_hash": "860d41d86ab49ad9d86112225eb5b1023ba5b215c67af3d9bead14bf02f3a981"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operator workflows remain governed by existing CLI/sidecar procedures; slim kernel baseline and rollback procedure are documented in docs/architecture/kernel-slimming-baseline.md",
-          "reviewed_code_fingerprint": "5a093ddf0674f6eb89c0ace99fc448e7e542260e40f3cbb77774b173ea0f099a",
-          "reviewed_diff_fingerprint": "a0b27bb3b3b5c6073e031f2bc780c3a034e911571f2e0f0b95db760fdf5e50af",
-          "spec_material_hash": "cf7d1cd8efa1d11424909fcc99aa22097b79135a5b508b51e8b83bac6b48fe5d"
+          "reason": "Preserved merged origin/master operator procedures unchanged; Wave 2B baseline and rollback are documented in docs/architecture/kernel-slimming-baseline.md",
+          "reviewed_code_fingerprint": "9f40be8bb4830784b0f03463e8d33c66917b9d87ad357b0e1c484b90e97edb71",
+          "reviewed_diff_fingerprint": "75771c754826b514e0c112ec192c3118dfd47e8f108ebae4700a357f06a63300",
+          "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented Ed25519 compiled-binary admission, loose-file refusal, scrubbed env execution, data-only checks, and non-substitution",
-          "reviewed_code_fingerprint": "5a093ddf0674f6eb89c0ace99fc448e7e542260e40f3cbb77774b173ea0f099a",
-          "reviewed_diff_fingerprint": "a0b27bb3b3b5c6073e031f2bc780c3a034e911571f2e0f0b95db760fdf5e50af",
-          "spec_material_hash": "fbb88a5dad69c9b655c787b7410f4d8a79dc9221d0bc4dd2c4bed67329e1b4f6"
+          "reason": "Merged origin/master security boundaries with Wave 2B Ed25519 provider admission, loose-file refusal, scrubbed env, and non-substitution",
+          "reviewed_code_fingerprint": "9f40be8bb4830784b0f03463e8d33c66917b9d87ad357b0e1c484b90e97edb71",
+          "reviewed_diff_fingerprint": "75771c754826b514e0c112ec192c3118dfd47e8f108ebae4700a357f06a63300",
+          "spec_material_hash": "e10dc2f50fc55d69ab3b1865c8a123313bb6c7604b2dbc799eb7180a4796c44a"
         }
       ],
       "state": "APPROVED",
@@ -1394,13 +1423,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798352263Z"
+      "updated_at": "1798382811Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:dc28c67c050b9aa4e6bec4fc4ff82a37c3de7d5d397b30eaa557b343d0e9b140",
+      "artifact_hash": "sha256:057dd662287a84d04280420683ea9b38faedccb913853c0cae8354264686f92d",
       "checks": [
         {
           "name": "bazel_lockfile_query",
@@ -1428,6 +1457,30 @@
         },
         {
           "name": "legacy_features_check",
+          "status": "passed"
+        },
+        {
+          "name": "post_merge_bazel_lockfile",
+          "status": "passed"
+        },
+        {
+          "name": "post_merge_doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "post_merge_entrypoint_correctness",
+          "status": "passed"
+        },
+        {
+          "name": "post_merge_legacy_features_check",
+          "status": "passed"
+        },
+        {
+          "name": "post_merge_release_dependency_policy",
+          "status": "passed"
+        },
+        {
+          "name": "post_merge_slim_kernel_constitution_provider",
           "status": "passed"
         },
         {
@@ -1464,10 +1517,17 @@
             "intent_id": "intent:change_01MATFE8ZK99C1CKZQEF4CNS4C",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MATFE9ADMMSAFGM86ATDDSPX",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MATFE8ZK99C1CKZQEF4CNS4C",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATFE9ADMMSAFGM86ATDDSPX": {
@@ -1509,6 +1569,26 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verify",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Merged origin/master b166fd1d2 (v0.204.2, #2792/#2729/#2784/#2736) cleanly; refreshed MODULE.bazel.lock, entrypoints, Dockerfile pin, and specs; verified slim_kernel_constitution_provider (3/3), doc_alignment (6/6), release_dependency_policy (13/13), entrypoint_correctness (3/3), and cargo check --tests --features legacy-bundled-plugins,bundled-constitution."
+                ],
+                "proof_refs": [
+                  "post_merge_slim_kernel_constitution_provider",
+                  "post_merge_doc_alignment",
+                  "post_merge_release_dependency_policy",
+                  "post_merge_entrypoint_correctness",
+                  "post_merge_legacy_features_check",
+                  "post_merge_bazel_lockfile"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1517,6 +1597,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Merged origin/master b166fd1d2 (v0.204.2, #2792/#2729/#2784/#2736) cleanly; refreshed MODULE.bazel.lock, entrypoints, Dockerfile pin, and specs; verified slim_kernel_constitution_provider (3/3), doc_alignment (6/6), release_dependency_policy (13/13), entrypoint_correctness (3/3), and cargo check --tests --features legacy-bundled-plugins,bundled-constitution.",
         "target/release/decapod reduced 48,700,272 B -> 44,153,072 B (-4.34 MiB, -9.34%); constitution_compressed.rs reduced 4,743,542 B -> 577,317 B (-87.83%); tiktoken-rs removed (244 -> 239 crates, 0 binary symbols); all Wave 2B and policy suites plus legacy-bundled-plugins/bundled-constitution feature check passed."
       ],
       "inspected_files": [

@@ -45,10 +45,12 @@ async fn resource_scoped_task_race_has_single_winner_renew_and_deterministic_rel
     let tmp = TempDir::new().expect("tempdir");
     let db_path = tmp.path().join("dactyl-resource.db");
     let db_str = db_path.to_string_lossy().to_string();
-    let conn =
-        dactyl_db::Connection::open(dactyl_db::DatastoreRoute::sqlite(db_str)).expect("open");
+    let conn = memoria_core::data_handler::Connection::open(
+        memoria_core::data_handler::DatastoreRoute::sqlite(db_str),
+    )
+    .expect("open");
     conn.atomic(&[
-        dactyl_db::Operation::write(
+        memoria_core::data_handler::Operation::write(
             "CREATE TABLE tasks (
                 repo_id TEXT NOT NULL,
                 id TEXT PRIMARY KEY,
@@ -76,7 +78,7 @@ async fn resource_scoped_task_race_has_single_winner_renew_and_deterministic_rel
             )",
             vec![],
         ),
-        dactyl_db::Operation::write(
+        memoria_core::data_handler::Operation::write(
             "CREATE TABLE events (
                 event_id TEXT PRIMARY KEY,
                 ts TEXT NOT NULL,
@@ -434,8 +436,9 @@ fn local_owner_repair_db_recover_enforces_tier_policy_and_executes_when_opted_in
 
     // Seed a valid canonical local SQLite database.
     {
-        let db = DactylBridge::open_canonical(&data, dactyl_db::AccessMode::ReadWrite)
-            .expect("open local canonical db");
+        let db =
+            DactylBridge::open_canonical(&data, memoria_core::data_handler::AccessMode::ReadWrite)
+                .expect("open local canonical db");
         db.write(
             "CREATE TABLE IF NOT EXISTS owner_repair_probe (id INTEGER PRIMARY KEY, val TEXT)",
             &[],
@@ -522,7 +525,7 @@ fn local_owner_repair_db_recover_enforces_tier_policy_and_executes_when_opted_in
     }
 
     // Verify table data remains intact after owner-repair check/execution.
-    let db = DactylBridge::open_canonical(&data, dactyl_db::AccessMode::ReadOnly)
+    let db = DactylBridge::open_canonical(&data, memoria_core::data_handler::AccessMode::ReadOnly)
         .expect("reopen recovered db");
     let rows = db
         .read("SELECT val FROM owner_repair_probe WHERE id = 1", &[])
@@ -657,7 +660,7 @@ fn dactyl_018_dpop_signer_and_control_request_wire_contract() {
     let key = DeviceKeyMaterial::generate(DeviceKeyStorageBackend::PrivateFile0600).expect("key");
     let expected_jkt = key.jkt.clone();
     let signer = Arc::new(DeviceDpopSigner::new(key));
-    let connector = dactyl_db::CloudConnector::discover(&origin)
+    let connector = memoria_core::data_handler::CloudConnector::discover(&origin)
         .expect("discover canonical decapod-onboarding config")
         .with_proof_signer(signer);
     let bearer = "synthetic-dpop-access-token";
@@ -904,7 +907,7 @@ fn cloud_delegated_grants_037_rpc_wire_contract() {
 
     let key = DeviceKeyMaterial::generate(DeviceKeyStorageBackend::PrivateFile0600).expect("key");
     let signer = Arc::new(DeviceDpopSigner::new(key));
-    let connector = dactyl_db::CloudConnector::discover(&origin)
+    let connector = memoria_core::data_handler::CloudConnector::discover(&origin)
         .expect("discover")
         .with_proof_signer(signer);
     let bearer = "synthetic-dpop-access-token";

@@ -1069,40 +1069,77 @@ fn validate_repo_store_dogfood(
     if DbBroker::new(&store.root).is_cloud()
         || crate::core::cloud_workspace::is_cloud_project(working_root)
     {
-        info("Store: cloud (hosted custody verification)", ctx);
+        info(
+            "Store: darkmatter/cloud (Memoria Cloud object store + hosted custody)",
+            ctx,
+        );
         let main_root = crate::core::workspace::get_main_repo_root(working_root)
             .unwrap_or_else(|_| working_root.to_path_buf());
-        match crate::core::workspace::git_toplevel(working_root) {
-            Ok(Some(toplevel))
-                if crate::core::workspace::is_canonical_decapod_workspace_path(&toplevel) =>
-            {
-                if std::env::var("DECAPOD_VALIDATE_SKIP_GIT_GATES").is_ok() {
-                    skip(
-                        "Cloud hosted custody live check skipped via DECAPOD_VALIDATE_SKIP_GIT_GATES",
+        if let Ok(Some(toplevel)) = crate::core::workspace::git_toplevel(working_root)
+            && crate::core::workspace::is_canonical_decapod_workspace_path(&toplevel)
+        {
+            if std::env::var("DECAPOD_VALIDATE_SKIP_GIT_GATES").is_ok() {
+                skip(
+                    "Cloud hosted custody live check skipped via DECAPOD_VALIDATE_SKIP_GIT_GATES",
+                    ctx,
+                );
+            } else {
+                match crate::core::cloud_workspace::check_cloud_authoring(
+                    &main_root,
+                    &toplevel,
+                    &ctx.actor_id,
+                    true,
+                ) {
+                    Ok(()) => pass(
+                        "Cloud hosted custody verified (no local SQLite fallback)",
                         ctx,
-                    );
-                } else {
-                    match crate::core::cloud_workspace::check_cloud_authoring(
-                        &main_root,
-                        &toplevel,
-                        &ctx.actor_id,
-                        true,
-                    ) {
-                        Ok(()) => pass(
-                            "Cloud hosted custody verified (no local SQLite fallback)",
-                            ctx,
-                        ),
-                        Err(err) => {
-                            fail(&format!("Cloud hosted custody invalid: {err}"), ctx);
-                        }
+                    ),
+                    Err(err) => {
+                        fail(&format!("Cloud hosted custody invalid: {err}"), ctx);
                     }
                 }
             }
-            _ => {
-                pass(
-                    "Cloud backend configured; no local decapod.db required",
+        }
+        match crate::core::state_runtime::open_memoria_state_for_project(working_root) {
+            Ok(sidecar) => {
+                match sidecar.read_manifest() {
+                    Ok(manifest) => pass(
+                        &format!(
+                            "Memoria Cloud manifest verified ({} -> {}, schema={})",
+                            manifest.project_repo_name,
+                            manifest.state_repo_name,
+                            manifest.schema_version
+                        ),
+                        ctx,
+                    ),
+                    Err(err) => fail(&format!("Memoria Cloud manifest unreadable: {err}"), ctx),
+                }
+                match sidecar.load_frontier_state() {
+                    Ok(frontier) => pass(
+                        &format!(
+                            "Memoria Cloud hot frontier verified ({} active task(s), {} completed tracked; zero Git gates)",
+                            frontier.tasks.len(),
+                            frontier.completed_ids.len()
+                        ),
+                        ctx,
+                    ),
+                    Err(err) => fail(&format!("Memoria Cloud frontier unreadable: {err}"), ctx),
+                }
+            }
+            Err(_) if std::env::var("DECAPOD_VALIDATE_SKIP_GIT_GATES").is_ok() => {
+                skip(
+                    "Memoria Cloud live check skipped via DECAPOD_VALIDATE_SKIP_GIT_GATES",
                     ctx,
                 );
+            }
+            Err(error::DecapodError::CloudAuth(_)) => {
+                pass(
+                    "Darkmatter Memoria Cloud backend configured; no local decapod.db or Git Memoria sidecar required",
+                    ctx,
+                );
+            }
+            Err(err) => {
+                fail(&format!("Memoria Cloud backend unavailable: {err}"), ctx);
             }
         }
         return Ok(());

@@ -12,7 +12,6 @@
 #[path = "common/cloud_managed.rs"]
 mod managed;
 
-use dactyl_db::{Connection, DatastoreRoute, Operation, OperationKind, Parameter};
 use decapod::core::backend::{BackendRoute, CloudDatastore, StorageContext};
 use decapod::core::cloud_parity_matrix::{
     ParitySupportClass, build_parity_matrix, cross_check_parity_matrix,
@@ -29,6 +28,7 @@ use decapod::core::dactyl_todo::DactylTodoStore;
 use decapod::core::repo_identity::RepositoryIdentity;
 use decapod::core::storage::{Task, TodoStore};
 use decapod::core::todo::{ClaimMode, TodoCommand, add_task, claim_task, get_task, list_tasks};
+use memoria_core::data_handler::{Connection, DatastoreRoute, Operation, OperationKind, Parameter};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -1157,7 +1157,7 @@ fn map_repo_scoped_op(authorized_repo: &str, op: &Operation) -> Result<Operation
     ))
 }
 
-fn rows_to_rpc_json(rows: dactyl_db::Rows) -> Value {
+fn rows_to_rpc_json(rows: memoria_core::data_handler::Rows) -> Value {
     let columns = rows
         .as_slice()
         .first()

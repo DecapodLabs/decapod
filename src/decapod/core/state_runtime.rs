@@ -321,6 +321,27 @@ pub fn is_state_store_root(store_root: &Path) -> bool {
     effective_state_backend_for_project(&project_root) == StateBackendKind::Sidecar
 }
 
+/// Return `true` when `path` uses Memoria as its primary state/knowledge engine
+/// (either local Memoria sidecar OR hosted Darkmatter/Cloud Memoria).
+pub fn is_memoria_backed_project(path: &Path) -> bool {
+    let project_root =
+        find_bounded_decapod_project_root(path).unwrap_or_else(|| path.to_path_buf());
+    matches!(
+        effective_state_backend_for_project(&project_root),
+        StateBackendKind::Sidecar | StateBackendKind::Cloud
+    )
+}
+
+/// Return `true` when `store_root` uses Memoria as its primary state/knowledge engine
+/// (either local Memoria sidecar OR hosted Darkmatter/Cloud Memoria).
+pub fn is_memoria_backed_store_root(store_root: &Path) -> bool {
+    let project_root = project_root_from_store_root(store_root);
+    matches!(
+        effective_state_backend_for_project(&project_root),
+        StateBackendKind::Sidecar | StateBackendKind::Cloud
+    )
+}
+
 /// Return `true` when `path` belongs to a repository whose active physical runtime is
 /// legacy SQLite (`StateBackendKind::Sqlite`).
 pub fn is_sqlite_project(path: &Path) -> bool {
@@ -364,14 +385,35 @@ pub fn resolve_target_for_project(
     resolve_project_state_target(&project, &state_cfg)
 }
 
-/// Open (or lazily initialize on an initialized Memoria sidecar repo) the sibling
-/// `<parent>/<repo>.decapod` `SidecarStateRepo` for `project_root`.
-///
-/// When `[state].remote_url` is explicitly configured in `.decapod/config.toml`,
-/// attaches it as `origin` and performs a best-effort initial fetch when lazily initialized.
-pub fn open_sidecar_for_project(project_root: &Path) -> Result<SidecarStateRepo, DecapodError> {
+/// Open the active Memoria state engine for `project_root`:
+/// - For `[repo].backend = "darkmatter"` / `"cloud"` (`StateBackendKind::Cloud`), opens the
+///   unified Memoria Cloud backend (`memoria-core` `CloudObjectStoreBackend` +
+///   `DactylCloudTransport` -> `dactyl-db` -> Propodus Migration 136/137) with zero Git
+///   storage gates and zero local SQLite.
+/// - For local Memoria sidecar (`StateBackendKind::Sidecar`), opens or lazily initializes
+///   the sibling `<parent>/<repo>.decapod` sidecar repository.
+pub fn open_memoria_state_for_project(
+    project_root: &Path,
+) -> Result<SidecarStateRepo, DecapodError> {
     let project = find_bounded_decapod_project_root(project_root)
         .unwrap_or_else(|| project_root.to_path_buf());
+
+    if effective_state_backend_for_project(&project) == StateBackendKind::Cloud {
+        let driver = crate::core::memoria_cloud::MemoriaCloudDriver::open_for_project(&project)?;
+        let project_repo_name = DecapodProjectConfig::load(&project)
+            .ok()
+            .and_then(|c| c.repo.product_name)
+            .filter(|n| !n.trim().is_empty())
+            .or_else(|| {
+                project
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .map(str::to_string)
+            })
+            .unwrap_or_else(|| driver.project_id().to_string());
+        return SidecarStateRepo::open_cloud_memoria(driver, &project_repo_name);
+    }
+
     let (_, main_root) = canonical_project_and_main_roots(&project);
     crate::core::state_migrate::assert_no_active_migration_for_mutation(
         &project.join(".decapod").join("data"),
@@ -419,17 +461,27 @@ pub fn open_sidecar_for_project(project_root: &Path) -> Result<SidecarStateRepo,
     Ok(repo)
 }
 
-/// Open (or lazily initialize) the sibling `<parent>/<repo>.decapod` `SidecarStateRepo`
-/// given a store/data root (`<repo>/.decapod/data`).
-pub fn open_sidecar_for_store(store_root: &Path) -> Result<SidecarStateRepo, DecapodError> {
+/// Open the active Memoria state engine given a store/data root (`<repo>/.decapod/data`).
+pub fn open_memoria_state_for_store(store_root: &Path) -> Result<SidecarStateRepo, DecapodError> {
     let project_root = project_root_from_store_root(store_root);
-    open_sidecar_for_project(&project_root)
+    open_memoria_state_for_project(&project_root)
+}
+
+/// Open (or lazily initialize) the active Memoria state repository (`<parent>/<repo>.decapod`
+/// sidecar for local mode, or Memoria Cloud for Darkmatter/Cloud mode) for `project_root`.
+pub fn open_sidecar_for_project(project_root: &Path) -> Result<SidecarStateRepo, DecapodError> {
+    open_memoria_state_for_project(project_root)
+}
+
+/// Open (or lazily initialize) the active Memoria state repository given a store/data root.
+pub fn open_sidecar_for_store(store_root: &Path) -> Result<SidecarStateRepo, DecapodError> {
+    open_memoria_state_for_store(store_root)
 }
 
 /// Open the Plane 4 host-local `HostWitnessStore` for `store_root`, enforcing
-/// strict isolation (`open_isolated`, zero `decapod.db` fallback) in Memoria sidecar mode.
+/// strict isolation (`open_isolated`, zero `decapod.db` fallback) in Memoria modes.
 pub fn open_witness_store_for_store(store_root: &Path) -> Result<HostWitnessStore, DecapodError> {
-    if is_state_store_root(store_root) {
+    if is_memoria_backed_store_root(store_root) {
         HostWitnessStore::open_isolated(&store_root.join(WITNESS_DB_NAME))
     } else {
         HostWitnessStore::open(store_root)

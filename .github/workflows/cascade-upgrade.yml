@@ -1,0 +1,679 @@
+name: Cascade dependency upgrade
+
+on:
+  repository_dispatch:
+    types: [upstream-release-published]
+  schedule:
+    - cron: '23 */2 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Verify upstream memoria-core and declared dactyl-db parity without applying edits or opening a PR'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: cascade-upgrade-deps
+  cancel-in-progress: false
+
+jobs:
+  cascade-upgrade:
+    if: github.repository == 'DecapodLabs/decapod'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Detect cascade GitHub App credentials
+        id: creds
+        env:
+          HAS_CASCADE_APP_ID: ${{ secrets.CASCADE_APP_ID != '' }}
+          HAS_CASCADE_APP_KEY: ${{ secrets.CASCADE_APP_PRIVATE_KEY != '' }}
+          HAS_GH_APP_ID: ${{ secrets.GH_APP_ID != '' }}
+          HAS_GH_APP_KEY: ${{ secrets.GH_APP_PRIVATE_KEY != '' }}
+        run: |
+          if [ "$HAS_CASCADE_APP_ID" = "true" ] && [ "$HAS_CASCADE_APP_KEY" = "true" ]; then
+            echo "source=cascade_app" >> "$GITHUB_OUTPUT"
+          elif [ "$HAS_GH_APP_ID" = "true" ] && [ "$HAS_GH_APP_KEY" = "true" ]; then
+            echo "source=gh_app" >> "$GITHUB_OUTPUT"
+          else
+            echo "source=github_token" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Mint GitHub App token (CASCADE_APP)
+        id: cascade_app_token
+        if: ${{ steps.creds.outputs.source == 'cascade_app' }}
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.CASCADE_APP_ID }}
+          private-key: ${{ secrets.CASCADE_APP_PRIVATE_KEY }}
+          owner: DecapodLabs
+          repositories: decapod
+
+      - name: Mint GitHub App token (GH_APP fallback)
+        id: gh_app_token
+        if: ${{ steps.creds.outputs.source == 'gh_app' }}
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: DecapodLabs
+          repositories: decapod
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+          token: ${{ steps.cascade_app_token.outputs.token || steps.gh_app_token.outputs.token || github.token }}
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.96.1
+
+      - name: Install Bazelisk (v1.26.0)
+        run: |
+          set -euo pipefail
+          bazelisk_dir="${HOME}/.local/bin"
+          mkdir -p "$bazelisk_dir"
+          if ! command -v bazelisk >/dev/null 2>&1; then
+            curl --proto '=https' --proto-redir '=https' --tlsv1.2 \
+              --fail --silent --show-error --location \
+              "https://github.com/bazelbuild/bazelisk/releases/download/v1.26.0/bazelisk-linux-amd64" \
+              --output "$bazelisk_dir/bazelisk"
+            chmod +x "$bazelisk_dir/bazelisk"
+          fi
+          echo "$bazelisk_dir" >> "$GITHUB_PATH"
+          echo "PATH=$bazelisk_dir:$PATH" >> "$GITHUB_ENV"
+
+      - name: Independently verify upstream memoria-core -> dactyl-db cascade & update pins
+        id: upgrade
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          GITHUB_TOKEN: ${{ steps.cascade_app_token.outputs.token || steps.gh_app_token.outputs.token || github.token }}
+        run: |
+          set -euo pipefail
+          result_file="${RUNNER_TEMP}/cascade-upgrade-result.json"
+          args=(assets/tools/cascade-upgrade-deps.py --json --summary-file "$GITHUB_STEP_SUMMARY")
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$INPUT_DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          else
+            args+=(--apply --update-bazel-lock)
+          fi
+
+          set +e
+          python3 "${args[@]}" > "$result_file"
+          rc=$?
+          set -e
+
+          cat "$result_file"
+
+          if [ "$rc" -eq 3 ]; then
+            echo "::notice::Waiting on upstream memoria-core/dactyl-db release & crates.io parity completeness (exit 3); no changes applied."
+            echo "status=waiting_on_upstream" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::cascade-upgrade-deps.py failed with exit code ${rc}"
+            exit "$rc"
+          fi
+
+          python3 - "$result_file" "$GITHUB_OUTPUT" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          result = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          out = Path(sys.argv[2])
+          next_pins = result.get("next_pins") or {}
+          changes = result.get("changes") or {}
+          summary = ", ".join(
+              f"{dep} {info.get('from')}->{info.get('to')}"
+              for dep, info in sorted(changes.items())
+          )
+          if not summary:
+              summary = (
+                  f"memoria-core {next_pins.get('memoria-core', '')}, "
+                  f"dactyl-db {next_pins.get('dactyl-db', '')}"
+              )
+          with out.open("a", encoding="utf-8") as handle:
+              handle.write(f"status={result.get('status', 'unknown')}\n")
+              handle.write(f"dactyl_version={next_pins.get('dactyl-db', '')}\n")
+              handle.write(f"memoria_version={next_pins.get('memoria-core', '')}\n")
+              handle.write(f"changes_summary={summary}\n")
+          PY
+
+      - name: Run Python cascade tool tests
+        if: ${{ steps.upgrade.outputs.status == 'updated' }}
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s assets/tools -p 'test_*.py' -v
+
+      - name: Verify release dependency policy test
+        if: ${{ steps.upgrade.outputs.status == 'updated' }}
+        run: |
+          set -euo pipefail
+          cargo test --locked --test release_dependency_policy
+
+      - name: Verify full feature & test compilation
+        if: ${{ steps.upgrade.outputs.status == 'updated' }}
+        run: |
+          set -euo pipefail
+          cargo check --locked --all-features --tests
+
+      - name: Install pinned decapod release binary (SHA-256 verified)
+        if: ${{ steps.upgrade.outputs.status == 'updated' }}
+        run: |
+          set -euo pipefail
+          umask 077
+          DECAPOD_VERSION="$(python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          SEMVER = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+
+          def valid(val):
+              if not val:
+                  return ""
+              s = str(val).strip()
+              return s if SEMVER.fullmatch(s) else ""
+
+          def semver_key(ver):
+              return tuple(int(part) for part in ver.split("."))
+
+          candidates = []
+
+          # 1. Cargo.toml [package].version (matches the candidate binary compiled by CI `setup` / `health.sh`).
+          cargo_toml = Path("Cargo.toml")
+          if cargo_toml.is_file():
+              m = re.search(r'(?ms)^\[package\]\s.*?^version\s*=\s*"([^"]+)"', cargo_toml.read_text(encoding="utf-8"))
+              if m:
+                  ver = valid(m.group(1))
+                  if ver:
+                      candidates.append(ver)
+
+          # 2. Managed manifest release pin (.decapod/managed/.manifest.json).
+          manifest = Path(".decapod/managed/.manifest.json")
+          if manifest.is_file():
+              try:
+                  ver = valid(json.loads(manifest.read_text(encoding="utf-8")).get("decapod_release"))
+                  if ver:
+                      candidates.append(ver)
+              except Exception:
+                  pass
+
+          if candidates:
+              print(max(candidates, key=semver_key))
+              raise SystemExit(0)
+
+          # 3. Fallback: AGENTS.md <!-- decapod-release: X.Y.Z --> pin.
+          agents = Path("AGENTS.md")
+          if agents.is_file():
+              m = re.search(r"<!--\s*decapod-release:\s*([^\s>]+)\s*-->", agents.read_text(encoding="utf-8"))
+              if m:
+                  ver = valid(m.group(1))
+                  if ver:
+                      print(ver)
+                      raise SystemExit(0)
+
+          raise SystemExit("Unable to resolve pinned decapod release version")
+          PY
+          )"
+          echo "Resolved pinned decapod release: ${DECAPOD_VERSION}"
+
+          staging="$(mktemp -d "${RUNNER_TEMP}/decapod-release.XXXXXX")"
+          trap 'rm -rf -- "$staging"' EXIT
+          target="x86_64-unknown-linux-gnu"
+          archive="decapod-${target}.tar.xz"
+          base_url="https://github.com/DecapodLabs/decapod/releases/download/v${DECAPOD_VERSION}"
+
+          curl --proto '=https' --proto-redir '=https' --tlsv1.2 \
+            --fail --silent --show-error --location \
+            --connect-timeout 15 --max-time 120 --retry 2 --retry-all-errors \
+            "${base_url}/${archive}" \
+            --output "${staging}/${archive}"
+          curl --proto '=https' --proto-redir '=https' --tlsv1.2 \
+            --fail --silent --show-error --location \
+            --connect-timeout 15 --max-time 60 --retry 2 --retry-all-errors \
+            "${base_url}/${archive}.sha256" \
+            --output "${staging}/${archive}.sha256"
+
+          expected_sha="$(awk '{print $1; exit}' "${staging}/${archive}.sha256")"
+          if [[ ! "$expected_sha" =~ ^[0-9a-fA-F]{64}$ ]]; then
+            echo "::error::Invalid SHA-256 checksum file for ${archive}" >&2
+            exit 1
+          fi
+          printf '%s  %s\n' "$expected_sha" "${staging}/${archive}" | sha256sum --check
+
+          dest="${RUNNER_TEMP}/decapod-bin"
+          mkdir -p "$dest"
+          tar -xJf "${staging}/${archive}" -C "$staging"
+          bin_path="$(find "$staging" -maxdepth 3 -type f -name decapod | head -n 1)"
+          if [ -z "$bin_path" ]; then
+            echo "::error::Extracted decapod binary not found in ${archive}" >&2
+            exit 1
+          fi
+          install -m 0755 "$bin_path" "${dest}/decapod"
+          actual_version="$("${dest}/decapod" --version | awk '{print $2}')"
+          if [ "$actual_version" != "$DECAPOD_VERSION" ]; then
+            echo "::error::Installed decapod version ${actual_version} != pinned ${DECAPOD_VERSION}" >&2
+            exit 1
+          fi
+          echo "$dest" >> "$GITHUB_PATH"
+          echo "PATH=${dest}:${PATH}" >> "$GITHUB_ENV"
+
+      - name: Refresh governance/specs and open verified-signature cascade PR
+        if: ${{ steps.upgrade.outputs.status == 'updated' }}
+        env:
+          GH_TOKEN: ${{ steps.cascade_app_token.outputs.token || steps.gh_app_token.outputs.token || github.token }}
+          CRED_SOURCE: ${{ steps.creds.outputs.source }}
+          CHANGES_SUMMARY: ${{ steps.upgrade.outputs.changes_summary }}
+          MEMORIA_VERSION: ${{ steps.upgrade.outputs.memoria_version }}
+          DACTYL_VERSION: ${{ steps.upgrade.outputs.dactyl_version }}
+          RESULT_FILE: ${{ runner.temp }}/cascade-upgrade-result.json
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          branch="cascade/deps-upgrade"
+          master_sha="$(git rev-parse origin/master)"
+
+          existing_pr="$(gh pr list \
+            --repo DecapodLabs/decapod \
+            --head "$branch" \
+            --base master \
+            --state open \
+            --json number \
+            --jq '.[0].number // empty')"
+
+          # Snapshot all files mutated by cascade-upgrade-deps.py before resetting root checkout to clean master.
+          snapshot_dir="$(mktemp -d "${RUNNER_TEMP}/cascade-snapshot.XXXXXX")"
+          trap 'rm -rf -- "$snapshot_dir"' EXIT
+          mutated_files=(
+            Cargo.toml
+            Cargo.lock
+            MODULE.bazel.lock
+            tests/release_dependency_policy.rs
+            .decapod/managed/specs/INTERFACES.md
+          )
+          for f in "${mutated_files[@]}"; do
+            if [ -f "$f" ]; then
+              mkdir -p "${snapshot_dir}/$(dirname "$f")"
+              cp "$f" "${snapshot_dir}/$f"
+            fi
+          done
+
+          # Skip pushing duplicate commits if an open PR already sits on latest master with identical pins/locks.
+          need_commit="true"
+          if [ -n "$existing_pr" ] && git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+            git fetch --quiet origin "$branch"
+            if git merge-base --is-ancestor origin/master "origin/${branch}"; then
+              if python3 - "origin/${branch}" "$snapshot_dir" <<'PY'
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          ref = sys.argv[1]
+          snap = Path(sys.argv[2])
+          for rel in (
+              "Cargo.toml",
+              "Cargo.lock",
+              "MODULE.bazel.lock",
+              "tests/release_dependency_policy.rs",
+              ".decapod/managed/specs/INTERFACES.md",
+          ):
+              snap_file = snap / rel
+              if not snap_file.is_file():
+                  continue
+              proc = subprocess.run(
+                  ["git", "show", f"{ref}:{rel}"],
+                  capture_output=True,
+                  check=False,
+              )
+              if proc.returncode != 0 or proc.stdout != snap_file.read_bytes():
+                  raise SystemExit(1)
+          raise SystemExit(0)
+          PY
+              then
+                need_commit="false"
+                echo "Open PR #${existing_pr} on ${branch} already carries identical pins and lockfiles on latest master; skipping commit."
+              fi
+            fi
+          fi
+
+          commit_oid=""
+          commit_verified="unchanged"
+          if [ "$need_commit" = "true" ]; then
+            # Restore root checkout cleanly so decapod workspace ensure runs from clean master.
+            git checkout -- "${mutated_files[@]}"
+
+            export DECAPOD_AGENT_ID="cascade-upgrade-bot"
+            export DECAPOD_HEADLESS="1"
+            decapod docs ingest >/dev/null
+            decapod session acquire >/dev/null
+
+            task_json="$(decapod todo add "fix(deps): cascade upgrade (${CHANGES_SUMMARY})" --format json)"
+            task_id="$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); print(d.get("id") or d.get("item",{}).get("id") or d.get("task",{}).get("id") or "")' "$task_json")"
+            if [ -z "$task_id" ]; then
+              echo "::error::Failed to create Decapod coordination task" >&2
+              exit 1
+            fi
+            decapod todo claim --id "$task_id" >/dev/null
+
+            ws_json="$(decapod workspace ensure --branch "agent/cascade-upgrade-bot/${task_id}-cascade-upgrade")"
+            worktree="$(python3 -c 'import json,sys; s=sys.argv[1]; i=s.find("{"); d=json.loads(s[i:]); print(d["worktree_path"])' "$ws_json")"
+            if [ -z "$worktree" ] || [ ! -d "$worktree" ]; then
+              echo "::error::Failed to provision isolated Decapod worktree" >&2
+              exit 1
+            fi
+
+            for f in "${mutated_files[@]}"; do
+              if [ -f "${snapshot_dir}/$f" ]; then
+                cp "${snapshot_dir}/$f" "${worktree}/$f"
+              fi
+            done
+
+            pushd "$worktree" >/dev/null
+
+            # Reconcile [proof.required_profile].reviewed_sources_digest in .decapod/config.toml
+            # because Cargo.toml, Cargo.lock, and MODULE.bazel.lock are hashed in SourceInventory.
+            discovered_digest="$(decapod init --dry-run 2>&1 | sed -n 's/.*Discovered source inventory: \(sha256:[0-9a-f]\{64\}\).*/\1/p' | head -n 1)"
+            if [ -z "$discovered_digest" ]; then
+              echo "::error::Could not determine discovered source inventory digest from decapod init --dry-run" >&2
+              exit 1
+            fi
+            python3 - "$discovered_digest" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          digest = sys.argv[1]
+          cfg = Path(".decapod/config.toml")
+          text = cfg.read_text(encoding="utf-8")
+          updated, n = re.subn(
+              r'(?m)^(reviewed_sources_digest\s*=\s*")sha256:[0-9a-f]{64}(")',
+              rf'\g<1>{digest}\g<2>',
+              text,
+          )
+          if n != 1:
+              raise SystemExit(f"Expected 1 reviewed_sources_digest line in .decapod/config.toml, found {n}")
+          cfg.write_text(updated, encoding="utf-8")
+          PY
+
+            # Refresh managed specs/manifest/projections with pinned decapod binary.
+            decapod rpc --op specs.refresh >/dev/null
+
+            # Populate valid plan, claim, trajectory, canonical spec reviews, and checkpoint in .decapod/governance.json.
+            traj_run_id="$(python3 -c 'import json; print(json.load(open(".decapod/governance.json"))["sections"]["trajectory"]["run_id"])')"
+            decapod govern artifacts claim \
+              --id "claim:cascade-deps-${MEMORIA_VERSION}-${DACTYL_VERSION}" \
+              --statement "Lockstep cascade upgrade pins memoria-core=${MEMORIA_VERSION} and its declared dactyl-db=${DACTYL_VERSION} across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md" \
+              --falsifier "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check" \
+              --status open \
+              --proof-ref "tests/release_dependency_policy.rs" \
+              --proof-ref "assets/tools/test_cascade_upgrade_deps.py" >/dev/null
+
+            decapod govern plan init \
+              --title "fix(deps): cascade upgrade (${CHANGES_SUMMARY})" \
+              --intent "Synchronize Decapod crates.io registry pins with memoria-core ${MEMORIA_VERSION} and its declared dactyl-db ${DACTYL_VERSION}" \
+              --todo-id "$task_id" \
+              --proof-hook "decapod validate" >/dev/null
+            decapod govern plan approve >/dev/null
+
+            decapod govern trajectory record \
+              --run-id "$traj_run_id" \
+              --inspected-file Cargo.toml \
+              --inspected-file Cargo.lock \
+              --inspected-file MODULE.bazel.lock \
+              --inspected-file tests/release_dependency_policy.rs \
+              --inspected-file .decapod/config.toml \
+              --inspected-file .decapod/managed/specs/INTERFACES.md \
+              --modified-file Cargo.toml \
+              --modified-file Cargo.lock \
+              --modified-file MODULE.bazel.lock \
+              --modified-file tests/release_dependency_policy.rs \
+              --modified-file .decapod/config.toml \
+              --modified-file .decapod/managed/specs/INTERFACES.md \
+              --check "cascade_upgrade_deps_unittest=passed" \
+              --check "release_dependency_policy=passed" \
+              --check "cargo_check_all_features_tests=passed" >/dev/null
+
+            decapod govern plan review-spec \
+              --path .decapod/managed/specs/INTERFACES.md \
+              --disposition updated \
+              --reason "Updated bounded upstream dependency pin block in INTERFACES.md for ${CHANGES_SUMMARY}" >/dev/null
+            decapod govern plan review-spec \
+              --path .decapod/managed/specs/ARCHITECTURE.md \
+              --disposition unchanged-with-reason \
+              --reason "Automated lockstep upstream dependency pin refresh only; architecture unchanged" >/dev/null
+            decapod govern plan review-spec \
+              --path .decapod/managed/specs/OPERATIONS.md \
+              --disposition unchanged-with-reason \
+              --reason "Automated lockstep upstream dependency pin refresh only; operations unchanged" >/dev/null
+            decapod govern plan review-spec \
+              --path .decapod/managed/specs/SECURITY.md \
+              --disposition unchanged-with-reason \
+              --reason "Automated lockstep upstream dependency pin refresh only; security boundaries unchanged" >/dev/null
+
+            git add -u -- . ':!.decapod/governance.json'
+            decapod govern artifacts checkpoint \
+              --id "cp-cascade-${RUN_ID}" \
+              --summary "fix(deps): cascade upgrade (${CHANGES_SUMMARY})" \
+              --proof-ref "assets/tools/test_cascade_upgrade_deps.py" \
+              --proof-ref "tests/release_dependency_policy.rs" >/dev/null
+            git add -- .decapod/governance.json
+
+            # Fail fast locally if structural/fingerprint/governance gate would reject the commit.
+            bash assets/tools/source_ci/pre-build-validate.sh
+
+            # Commit every staged change onto refs/heads/cascade/deps-upgrade via GitHub GraphQL
+            # createCommitOnBranch so the commit carries a GitHub-verified signature.
+            commit_meta="${RUNNER_TEMP}/cascade-commit-meta.json"
+            python3 - "$branch" "$master_sha" "fix(deps): cascade upgrade (${CHANGES_SUMMARY})" "$commit_meta" <<'PY'
+          import base64
+          import json
+          import os
+          import subprocess
+          import sys
+          import urllib.error
+          import urllib.request
+          from pathlib import Path
+
+          branch = sys.argv[1]
+          master_sha = sys.argv[2]
+          headline = sys.argv[3]
+          meta_out = Path(sys.argv[4])
+          token = (os.environ.get("GH_TOKEN") or "").strip()
+          if not token:
+              raise SystemExit("GH_TOKEN is required for createCommitOnBranch")
+
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {token}",
+              "Content-Type": "application/json",
+              "X-GitHub-Api-Version": "2022-11-28",
+              "User-Agent": "DecapodLabs-Decapod-Cascade/2.0",
+          }
+
+          def api_json(method, url, body=None):
+              data = json.dumps(body).encode("utf-8") if body is not None else None
+              req = urllib.request.Request(url, data=data, headers=headers, method=method)
+              with urllib.request.urlopen(req, timeout=60) as resp:
+                  raw = resp.read().decode("utf-8")
+                  return resp.status, (json.loads(raw) if raw else {})
+
+          # Ensure refs/heads/cascade/deps-upgrade exists and points at master_sha before createCommitOnBranch.
+          ref_url = f"https://api.github.com/repos/DecapodLabs/decapod/git/ref/heads/{branch}"
+          try:
+              api_json("GET", ref_url)
+              api_json(
+                  "PATCH",
+                  f"https://api.github.com/repos/DecapodLabs/decapod/git/refs/heads/{branch}",
+                  {"sha": master_sha, "force": True},
+              )
+          except urllib.error.HTTPError as exc:
+              if exc.code != 404:
+                  raise
+              api_json(
+                  "POST",
+                  "https://api.github.com/repos/DecapodLabs/decapod/git/refs",
+                  {"ref": f"refs/heads/{branch}", "sha": master_sha},
+              )
+
+          changed = subprocess.run(
+              ["git", "diff", "--cached", "--name-status", "origin/master"],
+              capture_output=True,
+              text=True,
+              check=True,
+          ).stdout.splitlines()
+
+          additions = []
+          deletions = []
+          for line in changed:
+              if not line.strip():
+                  continue
+              parts = line.split("\t")
+              status = parts[0]
+              if status == "D":
+                  deletions.append({"path": parts[1]})
+              elif status.startswith("R"):
+                  deletions.append({"path": parts[1]})
+                  target = parts[2]
+                  additions.append({
+                      "path": target,
+                      "contents": base64.b64encode(Path(target).read_bytes()).decode("ascii"),
+                  })
+              else:
+                  target = parts[1]
+                  additions.append({
+                      "path": target,
+                      "contents": base64.b64encode(Path(target).read_bytes()).decode("ascii"),
+                  })
+
+          if not additions and not deletions:
+              raise SystemExit("No staged changes to commit via createCommitOnBranch")
+
+          file_changes = {}
+          if additions:
+              file_changes["additions"] = additions
+          if deletions:
+              file_changes["deletions"] = deletions
+
+          mutation = """
+          mutation($input: CreateCommitOnBranchInput!) {
+            createCommitOnBranch(input: $input) {
+              commit {
+                oid
+                url
+                signature {
+                  isValid
+                  state
+                }
+              }
+            }
+          }
+          """
+          variables = {
+              "input": {
+                  "branch": {
+                      "repositoryNameWithOwner": "DecapodLabs/decapod",
+                      "branchName": branch,
+                  },
+                  "expectedHeadOid": master_sha,
+                  "message": {"headline": headline},
+                  "fileChanges": file_changes,
+              }
+          }
+          _, gql_resp = api_json(
+              "POST",
+              "https://api.github.com/graphql",
+              {"query": mutation, "variables": variables},
+          )
+          if gql_resp.get("errors"):
+              raise SystemExit(f"GraphQL createCommitOnBranch failed: {json.dumps(gql_resp['errors'])}")
+          commit = ((gql_resp.get("data") or {}).get("createCommitOnBranch") or {}).get("commit") or {}
+          oid = commit.get("oid")
+          if not oid:
+              raise SystemExit(f"Unexpected GraphQL createCommitOnBranch response: {json.dumps(gql_resp)}")
+          sig = commit.get("signature") or {}
+          print(
+              f"Created verified commit {oid} on {branch} "
+              f"(files={len(additions)}, isValid={sig.get('isValid')}, state={sig.get('state')})"
+          )
+          meta_out.write_text(json.dumps(commit, indent=2), encoding="utf-8")
+          PY
+            commit_oid="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("oid",""))' "$commit_meta")"
+            commit_verified="$(python3 -c 'import json,sys; s=json.load(open(sys.argv[1])).get("signature") or {}; st=s.get("state","unknown"); ok=s.get("isValid"); print(f"{st} (isValid={ok})")' "$commit_meta")"
+            popd >/dev/null
+          fi
+
+          pr_title="fix(deps): cascade upgrade (${CHANGES_SUMMARY})"
+          pr_body="${RUNNER_TEMP}/cascade-pr-body.md"
+          python3 - "$RESULT_FILE" "$pr_body" "$commit_oid" "$commit_verified" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          doc = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          commit_oid = sys.argv[3]
+          commit_sig = sys.argv[4]
+          prev_pins = doc.get("previous_pins") or {}
+          next_pins = doc.get("next_pins") or {}
+          prev_chks = doc.get("previous_checksums") or {}
+          next_chks = doc.get("next_checksums") or {}
+          changes = doc.get("changes") or {}
+
+          lines = [
+              "## Automated Downstream Dependency Cascade Upgrade (`dactyl -> memoria -> decapod`)",
+              "",
+              "Synchronizes Decapod's exact `crates.io` dependency pins (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`, `tests/release_dependency_policy.rs`, `.decapod/config.toml`, `.decapod/managed/specs/INTERFACES.md`, and `.decapod/governance.json`) driven strictly by the latest verified `DecapodLabs/memoria` (`memoria-core`) release and its exact declared `dactyl-db` pin.",
+              "",
+              "- **Verification & Governance Gates Passed:**",
+              "  - `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`",
+              "  - `cargo test --locked --test release_dependency_policy`",
+              "  - `cargo check --locked --all-features --tests`",
+              "  - `bazelisk mod deps --lockfile_mode=update` (`MODULE.bazel.lock` synchronized)",
+              "  - Pinned `decapod` release `specs.refresh` + `reviewed_sources_digest` reconciliation + governed claim/plan/trajectory/spec-reviews/checkpoint + `pre-build-validate.sh`",
+              f"  - Verified GitHub GraphQL `createCommitOnBranch` signature: `{commit_oid or 'unchanged'}` (`{commit_sig}`)",
+              "",
+              "| Crate | Previous | Updated | Verified `Cargo.lock` SHA-256 |",
+              "| --- | --- | --- | --- |",
+          ]
+          for dep in ("memoria-core", "dactyl-db"):
+              marker = " *(updated)*" if dep in changes else ""
+              chk = next_chks.get(dep) or prev_chks.get(dep, "")
+              lines.append(
+                  f"| `{dep}` | `={prev_pins.get(dep, '')}` | `={next_pins.get(dep, '')}`{marker} | `{chk}` |"
+              )
+          lines.append("")
+          Path(sys.argv[2]).write_text("\n".join(lines), encoding="utf-8")
+          PY
+
+          if [ -n "$existing_pr" ]; then
+            gh pr edit "$existing_pr" \
+              --repo DecapodLabs/decapod \
+              --title "$pr_title" \
+              --body-file "$pr_body"
+            pr_number="$existing_pr"
+          else
+            pr_url="$(gh pr create \
+              --repo DecapodLabs/decapod \
+              --base master \
+              --head "$branch" \
+              --title "$pr_title" \
+              --body-file "$pr_body")"
+            pr_number="$(gh pr view "$pr_url" --repo DecapodLabs/decapod --json number --jq '.number')"
+          fi
+
+          echo "Opened/updated PR #${pr_number} using credential source: ${CRED_SOURCE}"
+          if gh pr merge "$pr_number" --repo DecapodLabs/decapod --auto --squash; then
+            echo "Auto-merge enabled for PR #${pr_number}." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::notice::Auto-merge could not be enabled for PR #${pr_number}; PR remains ready for review/merge."
+            echo "Auto-merge was not enabled automatically for PR #${pr_number}." >> "$GITHUB_STEP_SUMMARY"
+          fi

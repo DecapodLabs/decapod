@@ -201,7 +201,7 @@ pub struct ReclaimReceipt {
     pub merge_evidence: Option<MergeEvidence>,
     /// Dactyl 0.24.0 (`#164`) digest-bound cleanup effect receipt (privacy-sanitized).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub cleanup_effect_receipt: Option<dactyl_db::CleanupEffectReceipt>,
+    pub cleanup_effect_receipt: Option<memoria_core::data_handler::CleanupEffectReceipt>,
     /// Privacy-safe reclaim summary compatible with Propodus `#299` `workspace_retirement_summary_safe`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sanitized_summary: Option<serde_json::Value>,
@@ -937,7 +937,8 @@ pub fn register_build_scratch_resource(
     };
     let saved = register_resource(main_repo, record)?;
     let tag = ownership_tag_for_record(&saved);
-    let _ = dactyl_db::write_scratch_ownership_sidecar(&saved.canonical_path, &tag);
+    let _ =
+        memoria_core::data_handler::write_scratch_ownership_sidecar(&saved.canonical_path, &tag);
     Ok(saved)
 }
 
@@ -956,7 +957,9 @@ fn sanitize_dactyl_tag_field(raw: &str, fallback: &str) -> String {
 
 /// Build a strictly validated Dactyl `0.24.0` [`dactyl_db::OwnershipTag`] for a
 /// managed resource record without leaking raw host filesystem paths or secrets.
-pub fn ownership_tag_for_record(rec: &ManagedResourceRecord) -> dactyl_db::OwnershipTag {
+pub fn ownership_tag_for_record(
+    rec: &ManagedResourceRecord,
+) -> memoria_core::data_handler::OwnershipTag {
     let repo_id = sanitize_dactyl_tag_field(&rec.owner.repo_id, "repo");
     let task_id = rec
         .owner
@@ -978,16 +981,18 @@ pub fn ownership_tag_for_record(rec: &ManagedResourceRecord) -> dactyl_db::Owner
         .unwrap_or_else(|| sanitize_dactyl_tag_field(&rec.invocation_id, "lease"));
     let run_id = sanitize_dactyl_tag_field(&rec.invocation_id, "run");
     let retention_class = match rec.kind {
-        ManagedResourceKind::BuildScratch { .. } => dactyl_db::RetentionClass::BuildCache,
-        _ => dactyl_db::RetentionClass::EphemeralScratch,
+        ManagedResourceKind::BuildScratch { .. } => {
+            memoria_core::data_handler::RetentionClass::BuildCache
+        }
+        _ => memoria_core::data_handler::RetentionClass::EphemeralScratch,
     };
-    dactyl_db::OwnershipTag {
+    memoria_core::data_handler::OwnershipTag {
         repo_id,
         task_id,
         agent_id,
         lease_id,
         run_id,
-        owner_scope: dactyl_db::ResourceOwnerScope::TaskExclusive,
+        owner_scope: memoria_core::data_handler::ResourceOwnerScope::TaskExclusive,
         retention_class,
     }
 }
@@ -1000,36 +1005,37 @@ pub fn ownership_tag_for_record(rec: &ManagedResourceRecord) -> dactyl_db::Owner
 pub fn build_sanitized_cleanup_receipt(
     rec: Option<&ManagedResourceRecord>,
     resource_id: &str,
-    backend: dactyl_db::RunnerBackendKind,
-    store_scope: dactyl_db::RunnerStoreScope,
-    target_kind: dactyl_db::CleanupTargetKind,
-    outcome: dactyl_db::CleanupEffectOutcome,
+    backend: memoria_core::data_handler::RunnerBackendKind,
+    store_scope: memoria_core::data_handler::RunnerStoreScope,
+    target_kind: memoria_core::data_handler::CleanupTargetKind,
+    outcome: memoria_core::data_handler::CleanupEffectOutcome,
     reason_code: &str,
     physical_bytes: u64,
     apparent_bytes: u64,
     trigger_observation_digest: Option<String>,
     independent_readback_performed: bool,
     stop_before_delete_verified: Option<bool>,
-) -> Result<dactyl_db::CleanupEffectReceipt, DecapodError> {
-    let ownership = rec
-        .map(ownership_tag_for_record)
-        .unwrap_or_else(|| dactyl_db::OwnershipTag {
+) -> Result<memoria_core::data_handler::CleanupEffectReceipt, DecapodError> {
+    let ownership = rec.map(ownership_tag_for_record).unwrap_or_else(|| {
+        memoria_core::data_handler::OwnershipTag {
             repo_id: "repo".to_string(),
             task_id: sanitize_dactyl_tag_field(resource_id, "task"),
             agent_id: sanitize_dactyl_tag_field(&crate::current_agent_id(), "agent"),
             lease_id: sanitize_dactyl_tag_field(resource_id, "lease"),
             run_id: sanitize_dactyl_tag_field(resource_id, "run"),
-            owner_scope: dactyl_db::ResourceOwnerScope::TaskExclusive,
-            retention_class: dactyl_db::RetentionClass::EphemeralScratch,
-        });
+            owner_scope: memoria_core::data_handler::ResourceOwnerScope::TaskExclusive,
+            retention_class: memoria_core::data_handler::RetentionClass::EphemeralScratch,
+        }
+    });
     let safe_target_id = sanitize_dactyl_tag_field(resource_id, "managed_resource");
-    let authorized_root = if backend == dactyl_db::RunnerBackendKind::LocalScratchFs {
-        // Privacy-safe opaque scope label (never a raw host filesystem path).
-        Some(format!("decapod-managed:{}", ownership.repo_id))
-    } else {
-        None
-    };
-    let target = dactyl_db::CleanupTarget {
+    let authorized_root =
+        if backend == memoria_core::data_handler::RunnerBackendKind::LocalScratchFs {
+            // Privacy-safe opaque scope label (never a raw host filesystem path).
+            Some(format!("decapod-managed:{}", ownership.repo_id))
+        } else {
+            None
+        };
+    let target = memoria_core::data_handler::CleanupTarget {
         backend,
         store_scope,
         target_kind,
@@ -1037,7 +1043,7 @@ pub fn build_sanitized_cleanup_receipt(
         ownership,
         authorized_root,
     };
-    let pre_state = dactyl_db::ObservedResourceState {
+    let pre_state = memoria_core::data_handler::ObservedResourceState {
         exists: true,
         running: Some(false),
         physical_bytes: Some(physical_bytes),
@@ -1047,11 +1053,11 @@ pub fn build_sanitized_cleanup_receipt(
         store_scope_observed: Some(store_scope),
         mount_summary: None,
     };
-    let post_state = dactyl_db::ObservedResourceState {
+    let post_state = memoria_core::data_handler::ObservedResourceState {
         exists: !matches!(
             outcome,
-            dactyl_db::CleanupEffectOutcome::CompletedVerified
-                | dactyl_db::CleanupEffectOutcome::AlreadyAbsentIdempotent
+            memoria_core::data_handler::CleanupEffectOutcome::CompletedVerified
+                | memoria_core::data_handler::CleanupEffectOutcome::AlreadyAbsentIdempotent
         ),
         running: Some(false),
         physical_bytes: Some(0),
@@ -1062,30 +1068,31 @@ pub fn build_sanitized_cleanup_receipt(
         mount_summary: None,
     };
     let reclaimed = match outcome {
-        dactyl_db::CleanupEffectOutcome::CompletedVerified => {
-            if backend == dactyl_db::RunnerBackendKind::LocalScratchFs {
-                dactyl_db::ReclaimedBytesReport::host_verified(
+        memoria_core::data_handler::CleanupEffectOutcome::CompletedVerified => {
+            if backend == memoria_core::data_handler::RunnerBackendKind::LocalScratchFs {
+                memoria_core::data_handler::ReclaimedBytesReport::host_verified(
                     physical_bytes,
                     Some(apparent_bytes),
                     Some("host_fs_readback_verified".to_string()),
                 )
             } else {
-                dactyl_db::ReclaimedBytesReport::guest_trim_only(
+                memoria_core::data_handler::ReclaimedBytesReport::guest_trim_only(
                     Some(physical_bytes),
                     Some("container_runtime_retired".to_string()),
                 )
             }
         }
-        dactyl_db::CleanupEffectOutcome::AlreadyAbsentIdempotent => {
-            dactyl_db::ReclaimedBytesReport::zero_no_change(Some("already_absent".to_string()))
+        memoria_core::data_handler::CleanupEffectOutcome::AlreadyAbsentIdempotent => {
+            memoria_core::data_handler::ReclaimedBytesReport::zero_no_change(Some(
+                "already_absent".to_string(),
+            ))
         }
-        _ => dactyl_db::ReclaimedBytesReport::unmeasurable(Some(sanitize_dactyl_tag_field(
-            reason_code,
-            "cleanup_incomplete",
-        ))),
+        _ => memoria_core::data_handler::ReclaimedBytesReport::unmeasurable(Some(
+            sanitize_dactyl_tag_field(reason_code, "cleanup_incomplete"),
+        )),
     };
     let safe_reason = sanitize_dactyl_tag_field(reason_code, "reclaimed");
-    dactyl_db::CleanupEffectReceipt::build(
+    memoria_core::data_handler::CleanupEffectReceipt::build(
         target,
         outcome,
         Some(safe_reason.clone()),
@@ -1150,7 +1157,7 @@ pub fn is_privacy_safe_metadata(value: &str) -> bool {
 /// Build a privacy-safe reclaim summary object matching Propodus `#299`'s strict
 /// `workspace_retirement_summary_safe` allowlist (zero raw host paths, prompts, or secrets).
 pub fn sanitized_reclaim_summary(
-    receipt: &dactyl_db::CleanupEffectReceipt,
+    receipt: &memoria_core::data_handler::CleanupEffectReceipt,
     reclaim_mode: &str,
     removed_worktree: bool,
     removed_branch: bool,
@@ -1158,9 +1165,9 @@ pub fn sanitized_reclaim_summary(
     remaining_items: u64,
 ) -> serde_json::Value {
     let outcome = match receipt.outcome {
-        dactyl_db::CleanupEffectOutcome::CompletedVerified
-        | dactyl_db::CleanupEffectOutcome::AlreadyAbsentIdempotent => "reclaimed",
-        dactyl_db::CleanupEffectOutcome::PartialEffect => "partial",
+        memoria_core::data_handler::CleanupEffectOutcome::CompletedVerified
+        | memoria_core::data_handler::CleanupEffectOutcome::AlreadyAbsentIdempotent => "reclaimed",
+        memoria_core::data_handler::CleanupEffectOutcome::PartialEffect => "partial",
         _ => "unknown",
     };
     let raw_reason = receipt
