@@ -1534,6 +1534,18 @@
         ".decapod/managed/specs/SECURITY.md",
         "src/decapod/core/native_proof.rs"
       ]
+    },
+    {
+      "id": "chk-wave2a-reconcile-master-2794",
+      "summary": "Reconcile reviewed_sources_digest for merged origin/master (#2794 deps upgrade) + Wave 2A decapod.BUILD.bzl, refresh specs, and bind canonical spec reviews.",
+      "input_digest": "sha256:0997fd70e5c47d9543d1e1c2cb2a69e1ab827e052f8c337269cd6838cbbeb349",
+      "proof_refs": [
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1577,33 +1589,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound after increasing SuiteLimits::max_hashed_bytes in native_proof measured-PATH test for Linux debug test binaries alongside Wave 2A and #2782 architecture.",
-          "reviewed_code_fingerprint": "798f257f45e28b8dfd672ad5828d712a82015edba5e130f93e5cad1552308de0",
-          "reviewed_diff_fingerprint": "34050fc2f73d233f9420d0f782d02e6334cb15f4207cbd9cdd4e3c86e0d03aeb",
+          "reason": "Rebound after merging origin/master (#2794 deps upgrade) and reconciling reviewed_sources_digest alongside Wave 2A and #2782 architecture.",
+          "reviewed_code_fingerprint": "60148ad293451d03d580e2365061a7ec36e5cdb8e72d246486ed0e7367059827",
+          "reviewed_diff_fingerprint": "8275f397342c861ce40ac45f67063fd42c431673f8131a1fcb6f7c50fd1a2f0b",
           "spec_material_hash": "aeeaf81c1f54792e821e9c5565c4ba164658ed8b5cb173ee424a4a18fe0bab3e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound after increasing SuiteLimits::max_hashed_bytes in native_proof measured-PATH test alongside Wave 2A CLI/RPC/schema interfaces.",
-          "reviewed_code_fingerprint": "798f257f45e28b8dfd672ad5828d712a82015edba5e130f93e5cad1552308de0",
-          "reviewed_diff_fingerprint": "34050fc2f73d233f9420d0f782d02e6334cb15f4207cbd9cdd4e3c86e0d03aeb",
-          "spec_material_hash": "7861acbee7db4f78f0acc1eb6304e5f349d9d3d1c6b2a589a5bc04cd1acde514"
+          "reason": "Updated upstream cascade dependency pins to memoria-core 0.5.3 / dactyl-db 0.30.2 from origin/master (#2794) alongside Wave 2A CLI/RPC/schema interfaces.",
+          "reviewed_code_fingerprint": "60148ad293451d03d580e2365061a7ec36e5cdb8e72d246486ed0e7367059827",
+          "reviewed_diff_fingerprint": "8275f397342c861ce40ac45f67063fd42c431673f8131a1fcb6f7c50fd1a2f0b",
+          "spec_material_hash": "95bc9d0ad40f967682626e5cf42c63023ae453f77bed8caec539d79bc6133d3c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Wave 2A operational behaviors are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; test-only budget adjustment in native_proof requires no OPERATIONS.md prose change.",
-          "reviewed_code_fingerprint": "798f257f45e28b8dfd672ad5828d712a82015edba5e130f93e5cad1552308de0",
-          "reviewed_diff_fingerprint": "34050fc2f73d233f9420d0f782d02e6334cb15f4207cbd9cdd4e3c86e0d03aeb",
+          "reason": "Wave 2A operational behaviors are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; origin/master #2794 deps upgrade and native_proof test budget adjustment require no OPERATIONS.md prose change.",
+          "reviewed_code_fingerprint": "60148ad293451d03d580e2365061a7ec36e5cdb8e72d246486ed0e7367059827",
+          "reviewed_diff_fingerprint": "8275f397342c861ce40ac45f67063fd42c431673f8131a1fcb6f7c50fd1a2f0b",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound after increasing SuiteLimits::max_hashed_bytes in native_proof measured-PATH test alongside Wave 2A admission and egress boundaries.",
-          "reviewed_code_fingerprint": "798f257f45e28b8dfd672ad5828d712a82015edba5e130f93e5cad1552308de0",
-          "reviewed_diff_fingerprint": "34050fc2f73d233f9420d0f782d02e6334cb15f4207cbd9cdd4e3c86e0d03aeb",
+          "reason": "Rebound after merging origin/master (#2794 deps upgrade) and reconciling reviewed_sources_digest alongside Wave 2A admission and egress boundaries.",
+          "reviewed_code_fingerprint": "60148ad293451d03d580e2365061a7ec36e5cdb8e72d246486ed0e7367059827",
+          "reviewed_diff_fingerprint": "8275f397342c861ce40ac45f67063fd42c431673f8131a1fcb6f7c50fd1a2f0b",
           "spec_material_hash": "3540587702a3e84f0b077ea4adbb4f8883e20fb65dcf292f1e4f9c6a5f09efda"
         }
       ],
@@ -1615,7 +1627,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798405923Z"
+      "updated_at": "1798406315Z"
     },
     "trajectory": {
       "active_boundaries": [
