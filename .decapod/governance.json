@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ca18cbc71ce3a3d661e2c97fd468888c105ca38c",
+    "accepted_commit": "309e0735611679de6da7c5b7f975a90819108699",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -149,6 +149,16 @@
           "tests/source_ci_profile_policy.rs"
         ],
         "statement": "Activating tests/fixtures/ci_musl_timeout_2487.patch in .github/workflows/ci.yml raises musl-publication timeout-minutes from 20 to 40 (sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6) and reconciles reviewed_sources_digest without altering any required checks, matrices, triggers, or custody uploads under Decapod v0.196.0.",
+        "status": "open"
+      },
+      "claim:claim-sidecar-fetch-prune-safety": {
+        "falsifier": "sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases fails or loses local tasks/leases on empty remote fetch",
+        "statement": "SidecarStateRepo::fetch_control_refs stages remote control refs under refs/remotes/<remote>/decapod/* and never prunes durable namespaces or wipes local frontier/leases against an empty remote",
+        "status": "open"
+      },
+      "claim:claim-sidecar-fleet-o1-fetch": {
+        "falsifier": "sidecar_fleet_health_uses_single_frontier_snapshot_with_dependencies fails or fleet_health_state invokes load_frontier_state per claim",
+        "statement": "fleet_health_state evaluates all active claims from one load_active_frontier_snapshot with in-memory dependency_readiness_from_frontier and 2s network read-fetch coalescing, plus #2736 [state] config",
         "status": "open"
       },
       "claim:claim-step2-wave1-workflows": {
@@ -1267,89 +1277,51 @@
     }
   },
   "change": {
-    "id": "change_01MAT658S8S4885KSF53P1ABW9",
-    "base_commit": "ca18cbc71ce3a3d661e2c97fd468888c105ca38c",
+    "id": "change_01MAV1EEACXTB8HPJ5W9RMPM61",
+    "base_commit": "309e0735611679de6da7c5b7f975a90819108699",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-sidecar-fetch-prune-safety": {
-      "statement": "SidecarStateRepo::fetch_control_refs stages remote control refs under refs/remotes/<remote>/decapod/* and never prunes durable namespaces or wipes local frontier/leases against an empty remote",
-      "falsifier": "sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases fails or loses local tasks/leases on empty remote fetch",
-      "status": "open"
-    },
-    "claim-sidecar-fleet-o1-fetch": {
-      "statement": "fleet_health_state evaluates all active claims from one load_active_frontier_snapshot with in-memory dependency_readiness_from_frontier and 2s network read-fetch coalescing, plus #2736 [state] config",
-      "falsifier": "sidecar_fleet_health_uses_single_frontier_snapshot_with_dependencies fails or fleet_health_state invokes load_frontier_state per claim",
-      "status": "open"
+    "claim:measured-path-accepted-base-verifier-2776": {
+      "statement": "Centralizing prepare_measured_path and pre/post-command verify_measured_path in native_proof::execute_commands provides identical restricted Value::MeasuredPath helper lookup across candidate execution, diagnostic slices, and Dual-Root Pass 1 accepted-base verifier overlays while keeping unreviewed siblings absent and failing closed with retained diagnostics on zero-exit link tampering.",
+      "falsifier": "An accepted-base verifier in Dual-Root Pass 1 cannot resolve its approved measured helper on PATH, exposes an unrelated executable in the shared directory, exits 0 after removing or retargeting its approved scratch link without leaving a failed diagnostic bound by command identity, or admits broken candidate code with a weakened candidate script.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-sidecar-stability-2736",
-      "summary": "Stage safe remote-tracking fetch_control_refs, O(1) fleet_health_state snapshot, #2736 [state] config, tests, and Living Specs",
-      "input_digest": "sha256:9ee21e092696e5824f96ee9d2617679f344e8f7bd999079280218dab0543a97a"
-    },
-    {
-      "id": "cp-sidecar-nonrewind-spec-fix",
-      "summary": "Remove maintainer-only token from ARCHITECTURE.md and add partial-remote & non-rewind frontier ancestry guard (#2772)",
-      "input_digest": "sha256:bbea7e69cdf4b9a1b569fbf72108c532e84c3b659a546bdaf0909e7eb61b96ca"
-    },
-    {
-      "id": "cp-merge-master-2741",
-      "summary": "Merge origin/master (#2741) and refresh specs for #2736/#2772",
-      "input_digest": "sha256:21fe8a732df5d3b02da77443702072310c75c4fe792f20517755c2fcb3d5006c",
+      "id": "cp-2776-measured-path",
+      "summary": "Materialize and verify Value::MeasuredPath in execute_commands for Dual-Root Pass 1 (#2776), add unit and dual-root regression tests, update living specs, and refresh v0.204.2 projections",
+      "input_digest": "sha256:b2a7f4b2a225d7439745cabb6fe14bc82ba23c77c8fa968e01c106ec2f50986d",
       "proof_refs": [
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "cp-merge-master-2777",
-      "summary": "Merge origin/master (#2777 v0.204.1) and refresh specs for #2736/#2772",
-      "input_digest": "sha256:96fc7ae741e9837ede0490036532692a2770ea54c2fba1f7d013a695a5d23dae",
-      "proof_refs": [
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "cp-projections-v02041",
-      "summary": "Refresh v0.204.1 manifest and Dockerfile projections for #2736/#2772",
-      "input_digest": "sha256:ef2128565524b346f37a1c492a6ca924d824d9928cce9e0bd1dc9e439e3b5359",
-      "proof_refs": [
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "cp-spec-reviews-2736",
-      "summary": "Record canonical spec reviews for #2736/#2772 sidecar stability and cutover",
-      "input_digest": "sha256:98103e5529f14757b9d72c8b61343cd64dd43c4574917f4cf9f25b0bc533fc08",
-      "proof_refs": [
-        "tests/state_backend_e2e.rs"
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAT658S8S4885KSF53P1ABW9": {
+    "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+      "id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
-      "refined_intent": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
+      "raw_intent": "Fix #2776: materialize and verify measured helpers for accepted-base verifier execution\n\nMaterialize and verify measured helpers in capture_diagnostic for Dual-Root Pass 1 (DecapodLabs/decapod#2776).",
+      "refined_intent": "Fix #2776: materialize and verify measured helpers for accepted-base verifier execution\n\nMaterialize and verify measured helpers in capture_diagnostic for Dual-Root Pass 1 (DecapodLabs/decapod#2776).",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1362,7 +1334,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
+      "intent": "Fix #2776: materialize and verify measured helpers for accepted-base verifier execution\n\nMaterialize and verify measured helpers in capture_diagnostic for Dual-Root Pass 1 (DecapodLabs/decapod#2776).",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1372,71 +1344,92 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with remote-tracking staged fetch_control_refs, non-rewind frontier ancestry guard, 2s network read-fetch coalescing, single-snapshot fleet evaluation, and explicit [state] sidecar declaration (#2736, #2772).",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
-          "spec_material_hash": "e059893f14e8f6f8c7eee7c370cfe4679dff02112abb43480e1aab1c370a4cb4"
+          "reason": "Documented centralization of prepare_measured_path and pre/post-command verify_measured_path inside native_proof::execute_commands across run_native_controlled, diagnostic slices, and Dual-Root Pass 1 capture_diagnostic (#2776).",
+          "reviewed_code_fingerprint": "58f017dc003453957a46e5c09e9f1dc55ba4a1a1a81a8bfa725f18abec94579a",
+          "reviewed_diff_fingerprint": "2fe62d3f3182a8ac38d29f67bf3caa9111eb6979b3b8dc8d583f182c46c487cf",
+          "spec_material_hash": "de546c2e817c4d2668dcef07e3143094fd85a913b930c5035137c3a5164e57f8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI, RPC, or external wire contract changed; sidecar_state::load_active_frontier_snapshot and todo_state::dependency_readiness_from_frontier are internal helpers preserving existing CLI/RPC schemas.",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
+          "reason": "No CLI, RPC, config schema, or wire interface changed; execute_commands and capture_diagnostic are internal native proof execution seams.",
+          "reviewed_code_fingerprint": "58f017dc003453957a46e5c09e9f1dc55ba4a1a1a81a8bfa725f18abec94579a",
+          "reviewed_diff_fingerprint": "2fe62d3f3182a8ac38d29f67bf3caa9111eb6979b3b8dc8d583f182c46c487cf",
           "spec_material_hash": "0747ebf8f3f2a61beb0880e4d04682363b7591f0f8b00f176a20149ac81b7369"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md with DecapodLabs/decapod -> DecapodLabs/decapod.decapod sidecar cutover procedures and remote sync safety / bounded read latency guarantees (#2736, #2772).",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
+          "reason": "No operational deployment, release workflow, or runtime store topology changed.",
+          "reviewed_code_fingerprint": "58f017dc003453957a46e5c09e9f1dc55ba4a1a1a81a8bfa725f18abec94579a",
+          "reviewed_diff_fingerprint": "2fe62d3f3182a8ac38d29f67bf3caa9111eb6979b3b8dc8d583f182c46c487cf",
           "spec_material_hash": "f55e74ce571553966988566a5b81748d0e4903e4b24aa640af2cd0d8248b1d79"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No auth, session, or trust-boundary policy weakened; staged fetch_control_refs strictly hardens remote sync against data loss and rewind while pinning private_only = true in .decapod/config.toml.",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
-          "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
+          "reason": "Documented identical restricted Value::MeasuredPath projection and pre/post-command verification in execute_commands across candidate, diagnostic, and Dual-Root Pass 1 accepted-base verifier runs, with fail-closed zero-exit tamper detection and no ambient PATH fallback (#2776).",
+          "reviewed_code_fingerprint": "58f017dc003453957a46e5c09e9f1dc55ba4a1a1a81a8bfa725f18abec94579a",
+          "reviewed_diff_fingerprint": "2fe62d3f3182a8ac38d29f67bf3caa9111eb6979b3b8dc8d583f182c46c487cf",
+          "spec_material_hash": "f977f18ad05169fb66ae8c0c221c1066191af03859c2b165a8fbddf0c319b223"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
+      "title": "Fix #2776: materialize and verify measured helpers for accepted-base verifier execution",
       "todo_ids": [
-        "bugs_01mat5tg8fjwd0kh"
+        "bugs_01mav1dyn9yc1ny5"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798341113Z"
+      "updated_at": "1798354908Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:942c95969e9cbdb075bf567f405b18d9abba8855669a4d3591b3915b2b46c124",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:eb470409f8f44d11a5d3be13f0babff59e22391094904c47a3f9784fcfc762c4",
+      "checks": [
+        {
+          "name": "cargo_fmt_1_96_1",
+          "status": "passed"
+        },
+        {
+          "name": "consumer_readiness_dual_root_measured_path",
+          "status": "passed"
+        },
+        {
+          "name": "native_proof_execution_43",
+          "status": "passed"
+        },
+        {
+          "name": "native_proof_unit_tests",
+          "status": "passed"
+        },
+        {
+          "name": "repository_host_mixed_path",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+            "intent_id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+            "intent_id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAT65927CSSJQQ54JYMXJZBR",
+            "detail": "trajectory:branch_01MAV1EEFNAN7TAXEEKG8N87XH",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+            "intent_id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1445,33 +1438,40 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAT65927CSSJQQ54JYMXJZBR": {
+          "branch_01MAV1EEFNAN7TAXEEKG8N87XH": {
             "evidence_only": true,
-            "id": "branch_01MAT65927CSSJQQ54JYMXJZBR",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+            "id": "branch_01MAV1EEFNAN7TAXEEKG8N87XH",
+            "intent_id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
+                "command": "cargo fmt --check",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  ".decapod/config.toml",
-                  "tests/state_backend_e2e.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  ".decapod/config.toml",
-                  "tests/state_backend_e2e.rs",
+                  "src/decapod/core/native_proof.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/validation_runtime/repository_host.rs",
+                  "tests/consumer_readiness.rs",
+                  "tests/common/consumer_readiness_fixture.rs",
+                  "src/decapod/core/native_proof.rs",
+                  "tests/consumer_readiness.rs",
                   ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/OPERATIONS.md"
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path (6/6 passed)",
+                  "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776 (passed)",
+                  "tests/consumer_readiness.rs::native_check_can_spawn_measured_helper_from_a_shared_installation (passed)",
+                  "tests/native_proof_execution.rs (43/43 passed)"
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "cargo_fmt_1_96_1",
+                  "native_proof_unit_tests",
+                  "repository_host_mixed_path",
+                  "consumer_readiness_dual_root_measured_path",
+                  "native_proof_execution_43"
+                ],
                 "scope": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/state_backend_e2e.rs"
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1480,38 +1480,47 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        ".decapod/config.toml",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
+      "declared_commands": [
+        "cargo fmt --check",
+        "cargo test --lib core::native_proof::tests",
+        "cargo test --lib mixed_path_excludes_siblings_and_rechecks_names_without_skipping_shadows",
+        "cargo test --test consumer_readiness dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776",
+        "cargo test --test consumer_readiness native_check_can_spawn_measured_helper_from_a_shared_installation",
+        "cargo test --test native_proof_execution",
+        "decapod validate"
       ],
-      "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+      "destination": "pull request",
+      "evidence": [
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path (6/6 passed)",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776 (passed)",
+        "tests/consumer_readiness.rs::native_check_can_spawn_measured_helper_from_a_shared_installation (passed)",
+        "tests/native_proof_execution.rs (43/43 passed)"
+      ],
+      "inspected_files": [
+        "src/decapod/core/native_proof.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/validation_runtime/repository_host.rs",
+        "tests/common/consumer_readiness_fixture.rs",
+        "tests/consumer_readiness.rs"
+      ],
+      "intent_id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
       "modified_files": [
-        ".decapod/config.toml",
         ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/native_proof.rs",
+        "tests/consumer_readiness.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
+        "root"
       ],
-      "run_id": "branch_01MAT65927CSSJQQ54JYMXJZBR",
+      "run_id": "branch_01MAV1EEFNAN7TAXEEKG8N87XH",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mat5tg8fjwd0kh",
+      "task_id": "bugs_01mav1dyn9yc1ny5",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
