@@ -1547,6 +1547,17 @@
         "Cargo.lock",
         "Cargo.toml"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-050-reviews-dad61577d",
+      "summary": "Bind all 4 canonical publication spec reviews to committed origin/master v0.204.1 merge dad61577d.",
+      "input_digest": "sha256:6feb3f60f85ea9bcb84dcbe512998feff9c41885ad692fd390645526c131c24c",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1592,33 +1603,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound ARCHITECTURE.md to committed origin/master merge b79eb28c7 (PR #2741) preserving embedded memoria-core 0.5.0, decapod memoria CLI, #2742 local sidecar, and #2741 release cascade.",
-          "reviewed_code_fingerprint": "69a772d000d2f33a5500a6229e4c03472102540da5c597cbd8317a80cb1719cc",
-          "reviewed_diff_fingerprint": "78f8feed541bb8d8f284d7ce335fc46a4e21bac105571f39bd45a8637d0a5053",
+          "reason": "Bound ARCHITECTURE.md to committed origin/master v0.204.1 merge dad61577d preserving embedded memoria-core = \"=0.5.0\" and decapod memoria CLI.",
+          "reviewed_code_fingerprint": "24b59a911dc6983b8af426f86380df8586f7aa1e9ecdff1225b0beb4f6c6bc00",
+          "reviewed_diff_fingerprint": "3205b1f1212c7f337d0a1b9ebe49e9ec8371cf881e33bd03596b6e0100c338e4",
           "spec_material_hash": "e80747f66ea82748dd219ba9cfba386e5d799ec932b65bf869c8d6067e1e998b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound INTERFACES.md to committed origin/master merge b79eb28c7 (PR #2741) preserving decapod memoria CLI, system version/capabilities, and #2741/#2742 contracts.",
-          "reviewed_code_fingerprint": "69a772d000d2f33a5500a6229e4c03472102540da5c597cbd8317a80cb1719cc",
-          "reviewed_diff_fingerprint": "78f8feed541bb8d8f284d7ce335fc46a4e21bac105571f39bd45a8637d0a5053",
+          "reason": "Bound INTERFACES.md to committed origin/master v0.204.1 merge dad61577d preserving decapod memoria CLI and system version/capabilities contracts.",
+          "reviewed_code_fingerprint": "24b59a911dc6983b8af426f86380df8586f7aa1e9ecdff1225b0beb4f6c6bc00",
+          "reviewed_diff_fingerprint": "3205b1f1212c7f337d0a1b9ebe49e9ec8371cf881e33bd03596b6e0100c338e4",
           "spec_material_hash": "f9f7de078d994d34845ec6b1615127b7baa4db44079b652837f44d289b50d8e4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bound OPERATIONS.md to committed origin/master merge b79eb28c7 (PR #2741) with memoria-core = \"=0.5.0\" registry-pinned packaging.",
-          "reviewed_code_fingerprint": "69a772d000d2f33a5500a6229e4c03472102540da5c597cbd8317a80cb1719cc",
-          "reviewed_diff_fingerprint": "78f8feed541bb8d8f284d7ce335fc46a4e21bac105571f39bd45a8637d0a5053",
+          "reason": "Bound OPERATIONS.md to committed origin/master v0.204.1 merge dad61577d with memoria-core = \"=0.5.0\" registry-pinned packaging.",
+          "reviewed_code_fingerprint": "24b59a911dc6983b8af426f86380df8586f7aa1e9ecdff1225b0beb4f6c6bc00",
+          "reviewed_diff_fingerprint": "3205b1f1212c7f337d0a1b9ebe49e9ec8371cf881e33bd03596b6e0100c338e4",
           "spec_material_hash": "4be6619eebaecba9674046dff5be7b38e8d8101bbbf0f9a56b01de2eabbf7d24"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md after merging origin/master b79eb28c7 (PR #2741); this PR adds no material SECURITY.md changes relative to origin/master.",
-          "reviewed_code_fingerprint": "69a772d000d2f33a5500a6229e4c03472102540da5c597cbd8317a80cb1719cc",
-          "reviewed_diff_fingerprint": "78f8feed541bb8d8f284d7ce335fc46a4e21bac105571f39bd45a8637d0a5053",
+          "reason": "Reviewed SECURITY.md after merging origin/master v0.204.1 dad61577d; no material SECURITY.md changes relative to origin/master.",
+          "reviewed_code_fingerprint": "24b59a911dc6983b8af426f86380df8586f7aa1e9ecdff1225b0beb4f6c6bc00",
+          "reviewed_diff_fingerprint": "3205b1f1212c7f337d0a1b9ebe49e9ec8371cf881e33bd03596b6e0100c338e4",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
@@ -1630,7 +1641,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798328891Z"
+      "updated_at": "1798334661Z"
     },
     "trajectory": {
       "active_boundaries": [
