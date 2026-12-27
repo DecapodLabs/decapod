@@ -839,9 +839,28 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 "ext" => {
                     writeln!(
                         file,
-                        "\n### Universal Extension SDK & Target Infrastructure Taxonomy (`decapod ext ...`, `#2450`)\n\n\
-                         - `decapod ext verify --manifest <PATH> [--artifact <PATH>]` (RPC: `ext.verify`) runs the adversarial conformance harness enforcing `grants_readiness: false`, `wasm32-wasip2` / scrubbed stdio JSON-RPC (`decapod.plugin.rpc.v1`) confinement bounds, default-deny HTTPS egress (SSRF/IP-literal/IMDS/redirect negative vectors), secret-canary redaction, and deterministic canonical digests.\n\
+                        "\n### Universal Extension SDK, Author Simulator & Runtime Admission (`decapod ext ...`, `#2450`, `#2764`, `#2765`)\n\n\
+                         - Explicit machine-readable stage separation: `author_lint` (`decapod ext lint`, RPC `ext.lint`), `conformance` (`decapod ext verify --manifest <PATH> [--artifact <PATH>]`, RPC `ext.verify` with optional `artifact_path`/`artifact_hex`), offline simulation (`decapod ext simulate`), immutable packaging (`decapod ext package`), and `runtime_admission` (`decapod ext admit`, RPC `ext.admit`, schema `decapod.marketplace-admission.v1`). Every stage unconditionally enforces `grants_readiness: false`.\n\
+                         - `decapod ext init <DIR> --name <ID> --carrier <stdio|wasm> [--license <open|closed>]` scaffolds a deterministic starter plugin, manifest, capability declaration, and `decapod.plugin.rpc.v1` fixture.\n\
+                         - `decapod ext simulate` executes strictly offline with scrubbed environment, ephemeral working directory, zero host credentials, zero project writes, and zero trust-root bypass.\n\
                          - `decapod ext providers` lists the open-source Tier-1 and Tier-2 read-only reference infrastructure providers anchored to `decapod.infra.graph.v1`."
+                    )?;
+                }
+                "marketplace" => {
+                    writeln!(
+                        file,
+                        "\n### Public Marketplace Client & Verified Binary Installer (`decapod marketplace ...`, `#2768`)\n\n\
+                         - Commands & RPC parity: `search`, `inspect`, `login`, `library`, `restore`, `install`, `update`, `pin`, `status`, `rollback`, `remove`, `logout` (`marketplace.*`).\n\
+                         - Downloaded binaries live strictly outside the source repository and outside `<project>.decapod` sidecars (XDG user data dir or `DECAPOD_MARKETPLACE_HOME`), staged non-executably with bounded transfers and exact length + SHA-256 + dual-root admission verification before atomic promotion.\n\
+                         - Failed, corrupt, truncated, or unauthorized updates abort in staging and preserve the prior admissible version; independent offline install receipts remain replayable after `remove`."
+                    )?;
+                }
+                "machines" => {
+                    writeln!(
+                        file,
+                        "\n### Per-Repository Machine Registration & Offline Signed Leases (`decapod machines ...`, `#2775`)\n\n\
+                         - `decapod machines status|list|retire` (RPC: `machines.status`, `machines.list`, `machines.retire`) inspects and manages disjoint per-machine descriptors (`refs/decapod/machines/<machine_id>`) using privacy-preserving domain-separated SHA-256 host IDs, debounced host-locally under `<project>.decapod/.local/`.\n\
+                         - Optional Ed25519 signed offline leases (`<project>.decapod/.local/lease.json`) and offline signed Site License bundles verify completely offline; read-only CI validation and offline receipt replay remain unconditionally permitted even on `slot_limit_reached`."
                     )?;
                 }
                 "crypto" => {

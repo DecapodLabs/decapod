@@ -1,0 +1,81 @@
+{
+  "description": "Wire fixture demonstrating strict decapod.plugin.rpc.v1 observe_delta continuation request/response where Step A is verified and Step B reply is missing (readback proposed, zero dispatches, grants_readiness=false).",
+  "request": {
+    "jsonrpc": "2.0",
+    "protocol_schema": "decapod.plugin.rpc.v1",
+    "id": "cont-trace-001",
+    "method": "observe_delta",
+    "params": {
+      "schema": "decapod.continuation-observation.v1",
+      "project_ref": "proj_opaque_01",
+      "task_ref": "task_opaque_42",
+      "run_ref": "run_opaque_09",
+      "run_status": "interrupted",
+      "logical_step_ref": "step_b",
+      "attempt_ref": "att_b_1",
+      "current_generation": 3,
+      "input_revision": "sha256:rev_b_1",
+      "evidence_cursor": {
+        "cursor_id": "cur_09_2",
+        "sequence": 2,
+        "expires_at_secs": 1800000000,
+        "expired": false,
+        "ordered_event_refs": ["ev_1", "ev_2"]
+      },
+      "prior_steps": [
+        {
+          "logical_step_ref": "step_a",
+          "attempt_ref": "att_a_1",
+          "generation": 3,
+          "input_revision": "sha256:rev_a_1",
+          "state": "verified",
+          "sequence": 1,
+          "evidence_refs": ["ev_1"],
+          "result_digest": "sha256:res_a_ok"
+        },
+        {
+          "logical_step_ref": "step_b",
+          "attempt_ref": "att_b_1",
+          "generation": 3,
+          "input_revision": "sha256:rev_b_1",
+          "state": "dispatched_reply_missing",
+          "sequence": 2,
+          "evidence_refs": ["ev_2"],
+          "result_digest": null
+        }
+      ],
+      "unknown_fields": [],
+      "unavailable_observations": ["remote_executor_reply"]
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "protocol_schema": "decapod.plugin.rpc.v1",
+    "id": "cont-trace-001",
+    "grants_readiness": false,
+    "result": {
+      "schema": "decapod.continuation-proposal.v1",
+      "proposal_kind": "readback",
+      "target_logical_step_ref": "step_b",
+      "target_attempt_ref": "att_b_1",
+      "reason_code": "DISPATCHED_REPLY_MISSING_READBACK",
+      "reason": "Logical step step_b attempt att_b_1 was dispatched without observed reply; request readback before any new dispatch.",
+      "supporting_refs": ["ev_1", "ev_2"],
+      "validity_conditions": {
+        "required_run_ref": "run_opaque_09",
+        "required_generation": 3,
+        "required_input_revision": "sha256:rev_b_1",
+        "required_cursor_sequence": 2,
+        "expires_at_secs": 1800000000
+      },
+      "bounds": {
+        "max_candidates": 1,
+        "max_output_bytes": 65536,
+        "max_supporting_refs": 32
+      },
+      "unavailable_observations": ["remote_executor_reply"],
+      "grants_readiness": false,
+      "side_effects_performed": 0
+    }
+  }
+}

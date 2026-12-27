@@ -72,6 +72,18 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::state_backend::StateRepoConfig::is_default"
     )]
     pub state: crate::core::state_backend::StateRepoConfig,
+    /// Opt-in bounded optional capability discovery preferences (#2769).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::optional_capabilities::OptionalDiscoveryConfig::is_default"
+    )]
+    pub capabilities: crate::core::optional_capabilities::OptionalDiscoveryConfig,
+    /// Optional per-repository machine registration and offline lease preferences (#2775).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::machine_lease::MachinesConfig::is_default"
+    )]
+    pub machines: crate::core::machine_lease::MachinesConfig,
 }
 ```
 
