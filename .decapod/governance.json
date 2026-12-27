@@ -1415,6 +1415,11 @@
       "id": "chk_decapod_v2_reviews_b13b7243c",
       "summary": "Bind canonical spec reviews after b13b7243c merge",
       "input_digest": "sha256:99c2149ccc2ee395a68692a59faba704027f84ea92b11646b9921b5f4d9d15cc"
+    },
+    {
+      "id": "chk_decapod_merge_8ffea344c",
+      "summary": "Merged origin/master (8ffea344c / release v0.205.0) with zero conflicts",
+      "input_digest": "sha256:4755ba6f1ee46a2969693b1e22307e9336a353bc57f0e670a69b0947468ca3c0"
     }
   ],
   "intents": {
