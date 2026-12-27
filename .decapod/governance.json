@@ -1535,6 +1535,18 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-050-merge-dad61577d",
+      "summary": "Merge origin/master dad61577d (PR #2777: release v0.204.1), refresh v0.204.1 manifest/Dockerfile/specs with official decapod v0.204.1, and reconcile reviewed_sources_digest to sha256:8dd75577e7ba49067ddc8583abeeb35ca12bdf428a81bd853bbff5d89c3d7503 while preserving memoria-core = \"=0.5.0\" and embedded decapod memoria CLI.",
+      "input_digest": "sha256:1188192be65f35dd0343306cf08876d743699b6b5041a13c4bc5e724c94b1a34",
+      "proof_refs": [
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        "Cargo.lock",
+        "Cargo.toml"
+      ]
     }
   ],
   "intents": {
