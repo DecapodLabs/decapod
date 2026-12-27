@@ -93,7 +93,7 @@ flate2 = "1.0"
 
 [dependencies]
 flate2 = "1.0"
-memoria-core = { version = "=0.5.0", features = ["cloud-dactyl", "data-handler-sqlite", "data-handler-neon"] }
+memoria-core = { version = "=0.5.3", features = ["cloud-dactyl", "data-handler-sqlite", "data-handler-neon"] }
 fs2 = "0.4"
 tempfile = "3.10"
 fancy-regex = "0.13"
