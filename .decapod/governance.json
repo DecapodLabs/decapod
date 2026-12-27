@@ -1326,6 +1326,11 @@
       "id": "ckpt-dx-2758-2763-clippy-fix",
       "summary": "Fix clippy::cloned_ref_to_slice_refs in tests/dx_validation_2758_2763.rs",
       "input_digest": "sha256:dbd6b7bb6c1bfcee3c54256912a7c9c4b606a35d27b412c48857c7fea1170b90"
+    },
+    {
+      "id": "ckpt-dx-2758-2763-merge-309e07356",
+      "summary": "Merge origin/master 309e07356 (#2786) and refresh living specs and canonical reviews",
+      "input_digest": "sha256:6c60fa5cf4dafae8015647acccd5dc5ae9ba3e0b064989f7c0b6ff03ec426274"
     }
   ],
   "intents": {
@@ -1369,33 +1374,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound after fixing clippy::cloned_ref_to_slice_refs in tests/dx_validation_2758_2763.rs.",
-          "reviewed_code_fingerprint": "e2e07edd62ad5dcbb1e53f75423e84714716d8169d520082a783643028f6cafd",
-          "reviewed_diff_fingerprint": "55692d58bb35a9a110c88ce7f7692cccd144a3724f38c91377e689a2ae8bf843",
-          "spec_material_hash": "10b0142c1cee5a4d15948ad30bff4bc9b2e121b0d63ad56f63a649e1c91f9101"
+          "reason": "Rebound after merging origin/master 309e07356 (#2786 sidecar stability).",
+          "reviewed_code_fingerprint": "db5578fd40680db7a215d3ccb5b86f809d439f5087c8e0bd0fcd7a41f85b197b",
+          "reviewed_diff_fingerprint": "cdb0811e43d6d23fc1a80be90b52782889ec4998465e53967e10639e5e01ffcc",
+          "spec_material_hash": "2940f73513e85aec2c006dd6f993c58a95d3a0c8c4441826b3fc237e58d9845d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound after fixing clippy::cloned_ref_to_slice_refs in tests/dx_validation_2758_2763.rs.",
-          "reviewed_code_fingerprint": "e2e07edd62ad5dcbb1e53f75423e84714716d8169d520082a783643028f6cafd",
-          "reviewed_diff_fingerprint": "55692d58bb35a9a110c88ce7f7692cccd144a3724f38c91377e689a2ae8bf843",
+          "reason": "Rebound after merging origin/master 309e07356 (#2786 sidecar stability).",
+          "reviewed_code_fingerprint": "db5578fd40680db7a215d3ccb5b86f809d439f5087c8e0bd0fcd7a41f85b197b",
+          "reviewed_diff_fingerprint": "cdb0811e43d6d23fc1a80be90b52782889ec4998465e53967e10639e5e01ffcc",
           "spec_material_hash": "0ef6c8d3b7c1a7bd4517215545943f8bea9130171e7fbbcf8ade95ddc92536ed"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound after fixing clippy::cloned_ref_to_slice_refs in tests/dx_validation_2758_2763.rs.",
-          "reviewed_code_fingerprint": "e2e07edd62ad5dcbb1e53f75423e84714716d8169d520082a783643028f6cafd",
-          "reviewed_diff_fingerprint": "55692d58bb35a9a110c88ce7f7692cccd144a3724f38c91377e689a2ae8bf843",
-          "spec_material_hash": "749545072a3cf079b42b96ebb410b7cc2a70e7afcaed50fa5b5d2cdade283717"
+          "reason": "Rebound after merging origin/master 309e07356 (#2786 sidecar stability).",
+          "reviewed_code_fingerprint": "db5578fd40680db7a215d3ccb5b86f809d439f5087c8e0bd0fcd7a41f85b197b",
+          "reviewed_diff_fingerprint": "cdb0811e43d6d23fc1a80be90b52782889ec4998465e53967e10639e5e01ffcc",
+          "spec_material_hash": "04b36db2962d9f7a496ceda661228d6adceba3968d73df805cf2f970013c32b7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound after fixing clippy::cloned_ref_to_slice_refs in tests/dx_validation_2758_2763.rs.",
-          "reviewed_code_fingerprint": "e2e07edd62ad5dcbb1e53f75423e84714716d8169d520082a783643028f6cafd",
-          "reviewed_diff_fingerprint": "55692d58bb35a9a110c88ce7f7692cccd144a3724f38c91377e689a2ae8bf843",
+          "reason": "Rebound after merging origin/master 309e07356 (#2786 sidecar stability).",
+          "reviewed_code_fingerprint": "db5578fd40680db7a215d3ccb5b86f809d439f5087c8e0bd0fcd7a41f85b197b",
+          "reviewed_diff_fingerprint": "cdb0811e43d6d23fc1a80be90b52782889ec4998465e53967e10639e5e01ffcc",
           "spec_material_hash": "df178c8b9bbb8c82455720fb07ed455019d29db9631d102bd836b4b19fc1c7ac"
         }
       ],
@@ -1407,13 +1412,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798339817Z"
+      "updated_at": "1798345733Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:158e8c84ac58465f0e14b3410228d5e2ecbc7cf606b58e1be8d5917f2c9bd7aa",
+      "artifact_hash": "sha256:7a7e27d83c47fd1d1937bb5b072443686f38880ce1e60f47cd255cbe92a0c4af",
       "checks": [
         {
           "name": "cli_version_2702",
@@ -1433,6 +1438,10 @@
         },
         {
           "name": "fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "merge_origin_master_309e07356",
           "status": "passed"
         },
         {
@@ -1523,10 +1532,17 @@
             "intent_id": "intent:change_01MASZHD8G9QBAESVQEWM1M8YJ",
             "kind": "trajectory_step_recorded",
             "sequence": 10
+          },
+          {
+            "detail": "trajectory:branch_01MASZHDS5ETZR6TW4ZQ32BPSG",
+            "event_id": "event:11",
+            "intent_id": "intent:change_01MASZHD8G9QBAESVQEWM1M8YJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 11
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 10,
+        "next_sequence": 11,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MASZHDS5ETZR6TW4ZQ32BPSG": {
@@ -1672,6 +1688,24 @@
                 ],
                 "sequence": 10,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:11",
+                "observations": [
+                  ".decapod/config.toml",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "tests/state_backend_e2e.rs"
+                ],
+                "proof_refs": [
+                  "merge_origin_master_309e07356"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 11,
+                "validation_findings": []
               }
             ]
           }
@@ -1683,6 +1717,7 @@
       "inspected_files": [],
       "intent_id": "intent:change_01MASZHD8G9QBAESVQEWM1M8YJ",
       "modified_files": [
+        ".decapod/config.toml",
         ".decapod/managed/.manifest.json",
         ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
@@ -1707,14 +1742,17 @@
         "src/decapod/core/native_proof.rs",
         "src/decapod/core/proof.rs",
         "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/sidecar_state.rs",
         "src/decapod/core/todo.rs",
+        "src/decapod/core/todo_state.rs",
         "src/decapod/core/validate.rs",
         "src/decapod/core/validation_rules.rs",
         "src/decapod/core/workspace.rs",
         "src/decapod/core/workspace_publication.rs",
         "src/decapod/hooks/pre-push.sh",
         "src/decapod/lib.rs",
-        "tests/dx_validation_2758_2763.rs"
+        "tests/dx_validation_2758_2763.rs",
+        "tests/state_backend_e2e.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
