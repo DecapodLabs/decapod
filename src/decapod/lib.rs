@@ -6449,6 +6449,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "peer.request.propose"
             | "peer.request.withdraw"
             | "peer.request.list"
+            | "peer.request.verify"
             | "peer.gap.propose"
             | "peer.gap.reconcile"
             | "peer.integration.evaluate"
@@ -13309,6 +13310,7 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "peer.request.propose"
             | "peer.request.withdraw"
             | "peer.request.list"
+            | "peer.request.verify"
             | "peer.gap.propose"
             | "peer.gap.reconcile"
             | "peer.integration.evaluate"
@@ -24570,6 +24572,8 @@ mod rpc_handlers {
             open_only: bool,
             #[serde(default = "default_list_limit")]
             limit: usize,
+            #[serde(default)]
+            cursor: Option<String>,
         }
         fn default_open_only() -> bool {
             true
@@ -24580,20 +24584,52 @@ mod rpc_handlers {
         let params: Params = serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
             error::DecapodError::ValidationError(format!("Invalid peer.request.list params: {e}"))
         })?;
-        let requests = crate::core::peer_collaboration::list_peer_requests(
+        let page = crate::core::peer_collaboration::list_peer_requests_page(
             &ctx.store.root,
             params.open_only,
             params.limit,
+            params.cursor.as_deref(),
         )?;
+        let payload = serde_json::to_value(&page)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
         Ok(success_response(
             ctx.request.id.clone(),
             ctx.request.op.clone(),
             ctx.request.params.clone(),
-            Some(serde_json::json!({
-                "requests": requests,
-                "grants_authority": false,
-                "creates_custody": false,
-            })),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_peer_request_verify(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        #[derive(serde::Deserialize)]
+        struct Params {
+            request_id: String,
+            claiming_principal: String,
+            claiming_scope: String,
+        }
+        let params: Params = serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+            error::DecapodError::ValidationError(format!("Invalid peer.request.verify params: {e}"))
+        })?;
+        let check = crate::core::peer_collaboration::verify_peer_request_active_for_claim(
+            &ctx.store.root,
+            &params.request_id,
+            ctx.agent_id,
+            &params.claiming_principal,
+            &params.claiming_scope,
+        )?;
+        let payload = serde_json::to_value(&check)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
             vec![],
             None,
             vec![],
@@ -28710,6 +28746,7 @@ fn dispatch_rpc_request_internal(
         "peer.request.propose" => rpc_handlers::handle_peer_request_propose(&rpc_ctx),
         "peer.request.withdraw" => rpc_handlers::handle_peer_request_withdraw(&rpc_ctx),
         "peer.request.list" => rpc_handlers::handle_peer_request_list(&rpc_ctx),
+        "peer.request.verify" => rpc_handlers::handle_peer_request_verify(&rpc_ctx),
         "peer.gap.propose" => rpc_handlers::handle_peer_gap_propose(&rpc_ctx),
         "peer.gap.reconcile" => rpc_handlers::handle_peer_gap_reconcile(&rpc_ctx),
         "peer.integration.evaluate" => rpc_handlers::handle_peer_integration_evaluate(&rpc_ctx),

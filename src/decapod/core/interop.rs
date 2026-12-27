@@ -1113,7 +1113,13 @@ rpc_catalog![
         op: "peer.request.list",
         read_only: true,
         session_required: true,
-        description: "Bounded read-only discovery of scoped peer requests persisted in events::TODO (#2681)",
+        description: "Bounded read-only cursor-paginated discovery of scoped peer requests persisted in events::TODO (#2681, #2778)",
+    },
+    OpMeta {
+        op: "peer.request.verify",
+        read_only: true,
+        session_required: true,
+        description: "Exact-ID read-only verification of a scoped peer request against authoritative state independent of discovery pages (#2778)",
     },
     OpMeta {
         op: "peer.gap.propose",

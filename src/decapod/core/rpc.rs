@@ -2895,7 +2895,13 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             },
             Capability {
                 name: "peer.request.list".to_string(),
-                description: "Bounded read-only discovery of scoped peer requests persisted in events::TODO (#2681)".to_string(),
+                description: "Bounded read-only cursor-paginated discovery of scoped peer requests persisted in events::TODO (#2681, #2778)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "peer.request.verify".to_string(),
+                description: "Exact-ID read-only verification of a scoped peer request against authoritative state independent of discovery pages (#2778)".to_string(),
                 stability: "beta".to_string(),
                 cost: "low".to_string(),
             },
@@ -3712,6 +3718,7 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "auth.whoami"
                 | "config.effective"
                 | "peer.request.list"
+                | "peer.request.verify"
                 | "peer.gap.reconcile"
                 | "peer.integration.evaluate"
                 | "peer.state.recover"

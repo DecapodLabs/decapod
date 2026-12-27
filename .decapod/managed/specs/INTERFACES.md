@@ -1,3 +1,17 @@
+## Exact-ID Peer Request Verification & Bounded Cursor-Paginated Discovery (#2778)
+
+- **Exact-ID Authoritative Verification (`src/decapod/core/peer_collaboration.rs`, `tests/peer_request_verification_2778.rs`)**:
+  - `lookup_peer_request_by_id(store_root, request_id)` queries only the `events::TODO` rows matching `request_id` (`json_extract(payload, '$.payload.request_id') = ?4 OR json_extract(payload, '$.request_id') = ?4`, with bounded keyset fallback) and returns `(Option<ScopedPeerRequest>, PeerRequestReadMetrics)`, keeping exact-ID read cost O(1) deserialized events regardless of total historical request volume.
+  - `verify_peer_request_active_for_claim(store_root, request_id, claiming_actor, claiming_principal, claiming_scope)` verifies `request_id` directly against authoritative event state via `lookup_peer_request_by_id`—independent of any discovery page or filter—honoring `PeerRequestStatus::Withdrawn` (`PEER_REQUEST_WITHDRAWN`) and `PeerRequestStatus::Superseded` (`PEER_REQUEST_SUPERSEDED`), preserving all non-authority invariants (`proposal_grants_authority = false`, `proposal_creates_custody = false`, `proposal_rewrites_intent = false`, `proposal_satisfies_check = false`), and mutating zero rows.
+  - `withdraw_scoped_peer_request` uses the same targeted `lookup_peer_request_on_conn` lookup instead of scanning full history.
+- **Bounded Snapshot-Pinned Cursor Pagination (`src/decapod/core/peer_collaboration.rs`)**:
+  - `list_peer_requests_page(store_root, open_only, limit, cursor)` keeps `PEER_REQUEST_MAX_PAGE_LIMIT = 256` unchanged (never raising the cap), folds `events::TODO` in bounded keyset chunks (`PEER_REQUEST_EVENT_CHUNK_SIZE = 256`) up to a pinned `snapshot_seq`, and returns `PeerRequestDiscoveryPage` (`requests`, `limit`, `has_more`, `incomplete_coverage`, `next_cursor`, `snapshot_seq`, `latest_seq`, `snapshot_stale`, `open_only`, `read_metrics`, `grants_authority = false`, `creates_custody = false`).
+  - Opaque self-verifying cursors (`prc1:<hex>`) bind `(v, store_scope, open_only, snapshot_seq, after_epoch, after_request_id, checksum)` and fail closed with `PEER_REQUEST_CURSOR_INVALID` (malformed, tampered, or `snapshot_seq > latest_seq`) or `PEER_REQUEST_CURSOR_SCOPE_MISMATCH` (different store or `open_only` mismatch) while surviving process restarts and mid-scan inserts/withdrawals.
+  - Existing `list_peer_requests` and `list_open_peer_requests` signatures remain backward compatible.
+- **RPC Surfaces (`src/decapod/lib.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`)**:
+  - `peer.request.list` (read-only) accepts optional `cursor: Option<String>` and returns the full `PeerRequestDiscoveryPage` fields alongside existing `requests`, `grants_authority`, and `creates_custody` fields.
+  - `peer.request.verify` (read-only, session-required) verifies `{request_id, claiming_principal, claiming_scope}` for the authenticated `ctx.agent_id` via `verify_peer_request_active_for_claim`.
+
 ## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
 
 > memoria -> decapod` Upgrader Contracts (`cicd_01marb4dgcjf7754`)
@@ -3926,8 +3940,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `86e65af13a671ce4dacd5525e0a457147d8cc38b1c5c4efd2bc9a44b8759f9df`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
