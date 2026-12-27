@@ -1309,6 +1309,15 @@
         "assets/tools/test_cascade_upgrade_deps.py",
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "cp-rebind-post-merge-2786",
+      "summary": "chore(governance): rebind canonical spec reviews against post-merge origin/master (#2786) diff",
+      "input_digest": "sha256:a25c120fce6bc81808e1d2c3a74fbf29558424def55372952f836b926c21d240",
+      "proof_refs": [
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
@@ -1352,33 +1361,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved #2786 (#2736) sidecar architecture alongside Step-2 v2 live cascade activation architecture after origin/master merge.",
+          "reason": "Rebound ARCHITECTURE.md post-merge (#2786): preserves #2786 (#2736) sidecar architecture alongside Step-2 v2 live cascade activation.",
           "reviewed_code_fingerprint": "4c0f5803690faf541af7b594be485b6a9b582870e9c4dfd370de14ff7753b0f1",
-          "reviewed_diff_fingerprint": "0e8ae636be4e1052bd1146df86aff06f08a00494e650735218d720b0f9faab11",
+          "reviewed_diff_fingerprint": "8d2d9737be9efd6ebd68b439697862a96be0adc14f70529a57ce89bfaab3f15e",
           "spec_material_hash": "c523fcd1b762bec5324d37f089bcc3f8dcb20b2493084e832d1181412bc0c60c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound INTERFACES.md after #2786 merge and v0.204.1 specs.refresh; Step-2 v2 live cascade contracts and Cargo.lock upstream pin block remain synced.",
+          "reason": "Rebound INTERFACES.md post-merge (#2786): Step-2 v2 live cascade contracts and Cargo.lock upstream pin block match merged tree.",
           "reviewed_code_fingerprint": "4c0f5803690faf541af7b594be485b6a9b582870e9c4dfd370de14ff7753b0f1",
-          "reviewed_diff_fingerprint": "0e8ae636be4e1052bd1146df86aff06f08a00494e650735218d720b0f9faab11",
+          "reviewed_diff_fingerprint": "8d2d9737be9efd6ebd68b439697862a96be0adc14f70529a57ce89bfaab3f15e",
           "spec_material_hash": "b99fb15b139eb6e88ace1533f8dd08a41ea9eff6fed56df11e66ed740f8d6483"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved #2786 (#2736) sidecar operations alongside Step-2 v2 live cascade operations after origin/master merge.",
+          "reason": "Rebound OPERATIONS.md post-merge (#2786): preserves #2786 (#2736) sidecar operations alongside Step-2 v2 live cascade operations.",
           "reviewed_code_fingerprint": "4c0f5803690faf541af7b594be485b6a9b582870e9c4dfd370de14ff7753b0f1",
-          "reviewed_diff_fingerprint": "0e8ae636be4e1052bd1146df86aff06f08a00494e650735218d720b0f9faab11",
+          "reviewed_diff_fingerprint": "8d2d9737be9efd6ebd68b439697862a96be0adc14f70529a57ce89bfaab3f15e",
           "spec_material_hash": "0bc9e204b48c1039003cfb9cd2078a36cdf5685d2541168432e69601e7e5c431"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound SECURITY.md unchanged after #2786 merge; Step-2 v2 cascade workflows remain digest-verified non-PR workflows.",
+          "reason": "Rebound SECURITY.md post-merge (#2786): Step-2 v2 cascade workflows remain digest-verified non-PR workflows.",
           "reviewed_code_fingerprint": "4c0f5803690faf541af7b594be485b6a9b582870e9c4dfd370de14ff7753b0f1",
-          "reviewed_diff_fingerprint": "0e8ae636be4e1052bd1146df86aff06f08a00494e650735218d720b0f9faab11",
+          "reviewed_diff_fingerprint": "8d2d9737be9efd6ebd68b439697862a96be0adc14f70529a57ce89bfaab3f15e",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
@@ -1390,7 +1399,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798345904Z"
+      "updated_at": "1798345971Z"
     },
     "trajectory": {
       "active_boundaries": [
