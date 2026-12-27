@@ -1543,6 +1543,11 @@ fn run_cloud_projection_command(
                     "OBSERVATION_LOCAL_BACKEND_DENIED: repository backend is 'local'; hosted observation publication is refused with zero network egress. Configure [repo] backend = \"cloud\" or pass --dry-run for local bundle validation.".into(),
                 ));
             }
+            if !dry_run && !obs_cfg.enabled {
+                return Err(error::DecapodError::ValidationError(
+                    "OBSERVATION_PUBLICATION_DISABLED: [repo.observation_publication].enabled is false; hosted observation publication is refused with zero network egress.".into(),
+                ));
+            }
             let raw = if stdin {
                 use std::io::Read;
                 let mut buf = String::new();
@@ -1632,6 +1637,11 @@ fn run_cloud_projection_command(
             if !is_cloud {
                 return Err(error::DecapodError::ValidationError(
                     "OBSERVATION_LOCAL_BACKEND_DENIED: repository backend is 'local'; hosted observation recovery is refused with zero network egress.".into(),
+                ));
+            }
+            if !obs_cfg.enabled {
+                return Err(error::DecapodError::ValidationError(
+                    "OBSERVATION_PUBLICATION_DISABLED: [repo.observation_publication].enabled is false; queued observation obligation recovery is refused with zero network egress.".into(),
                 ));
             }
             #[cfg(feature = "supabase-cloud")]
@@ -26546,6 +26556,11 @@ fn execute_cloud_admin_rpc(
                     .as_ref()
                     .and_then(|c| c.repo.observation_publication.clone())
                     .unwrap_or_default();
+                if !dry_run && !obs_cfg.enabled {
+                    return Err(error::DecapodError::ValidationError(
+                        "OBSERVATION_PUBLICATION_DISABLED: [repo.observation_publication].enabled is false; hosted observation publication is refused with zero network egress.".into(),
+                    ));
+                }
                 let base_branch = project_cfg
                     .as_ref()
                     .and_then(|c| c.repo.base_branch.clone())

@@ -499,12 +499,226 @@ pub struct KernelExecutionWitness {
     pub oci_labels_verified: bool,
     pub oci_started_at: Option<String>,
     pub oci_finished_at: Option<String>,
+    #[serde(default)]
+    pub oci_cleanup_verified: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub oci_cleanup_uncertainty: Option<String>,
     pub exit_code: i32,
     pub pre_launch_target_hashes: BTreeMap<String, Option<String>>,
     pub post_exec_target_hashes: BTreeMap<String, Option<String>>,
     pub post_effect_digest: String,
     pub executed_at_epoch: u64,
     pub witness_digest: String,
+}
+
+/// Explicit verification outcome for confined OCI container cleanup (`rm -f <cid>`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OciCleanupOutcome {
+    pub attempted: bool,
+    pub verified: bool,
+    pub uncertain: bool,
+    pub exit_code: Option<i32>,
+    pub detail: Option<String>,
+}
+
+/// Unconditional drop guard that invokes `<runtime> rm -f <cid>` whenever a container ID
+/// was written to `cid_file`, even when `bounded_capture` or inspection returns an error.
+struct OciContainerCleanupGuard {
+    runtime: String,
+    cid_file: PathBuf,
+    cleaned: bool,
+}
+
+impl OciContainerCleanupGuard {
+    fn new(runtime: impl Into<String>, cid_file: PathBuf) -> Self {
+        Self {
+            runtime: runtime.into(),
+            cid_file,
+            cleaned: false,
+        }
+    }
+
+    fn read_cid(&self) -> String {
+        fs::read_to_string(&self.cid_file)
+            .unwrap_or_default()
+            .trim()
+            .to_string()
+    }
+
+    fn cleanup_now(&mut self) -> OciCleanupOutcome {
+        if self.cleaned {
+            return OciCleanupOutcome {
+                attempted: false,
+                verified: true,
+                uncertain: false,
+                exit_code: None,
+                detail: None,
+            };
+        }
+        self.cleaned = true;
+        let cid = self.read_cid();
+        if cid.is_empty() {
+            return OciCleanupOutcome {
+                attempted: false,
+                verified: true,
+                uncertain: false,
+                exit_code: None,
+                detail: None,
+            };
+        }
+        match Command::new(&self.runtime)
+            .args(["rm", "-f", &cid])
+            .bounded_output(CONTROL_TIMEOUT)
+        {
+            Ok(out) if out.status.success() => OciCleanupOutcome {
+                attempted: true,
+                verified: true,
+                uncertain: false,
+                exit_code: out.status.code(),
+                detail: None,
+            },
+            Ok(out) => {
+                let stderr = String::from_utf8_lossy(&out.stderr)
+                    .trim()
+                    .chars()
+                    .take(240)
+                    .collect::<String>();
+                OciCleanupOutcome {
+                    attempted: true,
+                    verified: false,
+                    uncertain: true,
+                    exit_code: out.status.code(),
+                    detail: Some(format!(
+                        "OCI container cleanup `{} rm -f {}` failed with status {:?} (stderr: {})",
+                        self.runtime,
+                        cid,
+                        out.status.code(),
+                        stderr
+                    )),
+                }
+            }
+            Err(err) => OciCleanupOutcome {
+                attempted: true,
+                verified: false,
+                uncertain: true,
+                exit_code: None,
+                detail: Some(format!(
+                    "OCI container cleanup `{} rm -f {}` could not be verified: {err}",
+                    self.runtime, cid
+                )),
+            },
+        }
+    }
+}
+
+impl Drop for OciContainerCleanupGuard {
+    fn drop(&mut self) {
+        if !self.cleaned {
+            let outcome = self.cleanup_now();
+            if outcome.uncertain {
+                eprintln!(
+                    "WARN: EXECUTION_WITNESS_OCI_CLEANUP_UNCERTAIN: {}",
+                    outcome.detail.as_deref().unwrap_or("unknown cleanup error")
+                );
+            }
+        }
+    }
+}
+
+fn path_matches_delegation_ceiling_rule(rel: &str, rule: &str) -> bool {
+    let trimmed = rule.trim().trim_start_matches("./");
+    if trimmed.is_empty() {
+        return false;
+    }
+    if trimmed == "**" {
+        return true;
+    }
+    if trimmed == "*" {
+        return !rel.is_empty() && !rel.contains('/');
+    }
+    if let Some(dir) = trimmed.strip_suffix("/**") {
+        return rel == dir || rel.starts_with(&format!("{dir}/"));
+    }
+    if let Some(dir) = trimmed.strip_suffix("/*") {
+        return rel
+            .strip_prefix(&format!("{dir}/"))
+            .is_some_and(|rest| !rest.is_empty() && !rest.contains('/'));
+    }
+    rel == trimmed || rel.starts_with(&format!("{trimmed}/"))
+}
+
+fn check_delegation_ceiling(
+    ceiling: &DelegationCeiling,
+    active_custody_generation: u64,
+    action_class: ActionClass,
+    canonical_targets: &[String],
+    egress_host: Option<&str>,
+) -> Result<(), (String, &'static str)> {
+    if !ceiling.parent_custody_active
+        || ceiling.parent_custody_generation != active_custody_generation
+    {
+        return Err((
+            "parent delegation custody is inactive or generation-mismatched".to_string(),
+            "Re-establish active parent custody before delegating child actions.",
+        ));
+    }
+    if !ceiling.allowed_action_classes.contains(&action_class) {
+        return Err((
+            format!(
+                "delegated child requested '{}' outside parent delegation ceiling",
+                action_class.as_str()
+            ),
+            "Narrow the child action to an action class explicitly delegated by the parent.",
+        ));
+    }
+    if action_class == ActionClass::WorkspaceWrite {
+        if !ceiling.denied_write_subpaths.is_empty()
+            && canonical_targets.iter().any(|rel| {
+                ceiling
+                    .denied_write_subpaths
+                    .iter()
+                    .any(|rule| path_matches_delegation_ceiling_rule(rel, rule))
+            })
+        {
+            return Err((
+                "delegated child target path hits parent-denied subpath ceiling".to_string(),
+                "Keep delegated writes strictly outside parent-denied subpaths.",
+            ));
+        }
+        if !ceiling.allowed_write_subpaths.is_empty() {
+            let within_ceiling = canonical_targets.iter().all(|rel| {
+                ceiling
+                    .allowed_write_subpaths
+                    .iter()
+                    .any(|rule| path_matches_delegation_ceiling_rule(rel, rule))
+            });
+            if !within_ceiling {
+                return Err((
+                    "delegated child target path widens beyond parent allowed_write_subpaths"
+                        .to_string(),
+                    "Keep delegated writes strictly inside the parent's delegated subpath ceiling.",
+                ));
+            }
+        }
+    }
+    if action_class == ActionClass::NetworkEgress
+        && let Some(allowed_hosts) = &ceiling.allowed_egress_hosts
+    {
+        let host = egress_host
+            .map(str::trim)
+            .map(str::to_ascii_lowercase)
+            .unwrap_or_default();
+        if host.is_empty() || !allowed_hosts.contains(&host) {
+            return Err((
+                format!(
+                    "delegated child egress host '{}' widens beyond parent delegation ceiling",
+                    host
+                ),
+                "Keep delegated network egress strictly inside the parent's allowed egress hosts.",
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// Parent delegation bounds that a delegated child task can only narrow, never widen.
@@ -1608,107 +1822,21 @@ pub fn admit_action(
     }
 
     // 8. Enforce parent delegation ceiling (child can only narrow, never widen).
-    if let Some(ceiling) = &policy.delegation_ceiling {
-        if !ceiling.parent_custody_active
-            || ceiling.parent_custody_generation != policy.active_custody_generation
-        {
-            return deny(
-                AdmissionVerdict::Deny,
-                AdmissionCauseCode::DelegationWideningDenied,
-                "parent delegation custody is inactive or generation-mismatched".to_string(),
-                "Re-establish active parent custody before delegating child actions.",
-            );
-        }
-        if !ceiling
-            .allowed_action_classes
-            .contains(&request.action_class)
-        {
-            return deny(
-                AdmissionVerdict::Deny,
-                AdmissionCauseCode::DelegationWideningDenied,
-                format!(
-                    "delegated child requested '{}' outside parent delegation ceiling",
-                    request.action_class.as_str()
-                ),
-                "Narrow the child action to an action class explicitly delegated by the parent.",
-            );
-        }
-        let path_matches_ceiling_rule = |rel: &str, rule: &str| -> bool {
-            let trimmed = rule.trim().trim_start_matches("./");
-            if trimmed.is_empty() {
-                return false;
-            }
-            if trimmed == "**" {
-                return true;
-            }
-            if trimmed == "*" {
-                return !rel.is_empty() && !rel.contains('/');
-            }
-            if let Some(dir) = trimmed.strip_suffix("/**") {
-                return rel == dir || rel.starts_with(&format!("{dir}/"));
-            }
-            if let Some(dir) = trimmed.strip_suffix("/*") {
-                return rel
-                    .strip_prefix(&format!("{dir}/"))
-                    .is_some_and(|rest| !rest.is_empty() && !rest.contains('/'));
-            }
-            rel == trimmed || rel.starts_with(&format!("{trimmed}/"))
-        };
-        if request.action_class == ActionClass::WorkspaceWrite {
-            if !ceiling.denied_write_subpaths.is_empty()
-                && canonical_targets.iter().any(|rel| {
-                    ceiling
-                        .denied_write_subpaths
-                        .iter()
-                        .any(|rule| path_matches_ceiling_rule(rel, rule))
-                })
-            {
-                return deny(
-                    AdmissionVerdict::Deny,
-                    AdmissionCauseCode::DelegationWideningDenied,
-                    "delegated child target path hits parent-denied subpath ceiling".to_string(),
-                    "Keep delegated writes strictly outside parent-denied subpaths.",
-                );
-            }
-            if !ceiling.allowed_write_subpaths.is_empty() {
-                let within_ceiling = canonical_targets.iter().all(|rel| {
-                    ceiling
-                        .allowed_write_subpaths
-                        .iter()
-                        .any(|rule| path_matches_ceiling_rule(rel, rule))
-                });
-                if !within_ceiling {
-                    return deny(
-                        AdmissionVerdict::Deny,
-                        AdmissionCauseCode::DelegationWideningDenied,
-                        "delegated child target path widens beyond parent allowed_write_subpaths"
-                            .to_string(),
-                        "Keep delegated writes strictly inside the parent's delegated subpath ceiling.",
-                    );
-                }
-            }
-        }
-        if request.action_class == ActionClass::NetworkEgress
-            && let Some(allowed_hosts) = &ceiling.allowed_egress_hosts
-        {
-            let host = request
-                .egress_host
-                .as_deref()
-                .map(str::trim)
-                .map(str::to_ascii_lowercase)
-                .unwrap_or_default();
-            if host.is_empty() || !allowed_hosts.contains(&host) {
-                return deny(
-                    AdmissionVerdict::Deny,
-                    AdmissionCauseCode::DelegationWideningDenied,
-                    format!(
-                        "delegated child egress host '{}' widens beyond parent delegation ceiling",
-                        host
-                    ),
-                    "Keep delegated network egress strictly inside the parent's allowed egress hosts.",
-                );
-            }
-        }
+    if let Some(ceiling) = &policy.delegation_ceiling
+        && let Err((reason, remediation)) = check_delegation_ceiling(
+            ceiling,
+            policy.active_custody_generation,
+            request.action_class,
+            &canonical_targets,
+            request.egress_host.as_deref(),
+        )
+    {
+        return deny(
+            AdmissionVerdict::Deny,
+            AdmissionCauseCode::DelegationWideningDenied,
+            reason,
+            remediation,
+        );
     }
 
     // 9. Hooks are adapters, not trust anchors: detect absent/disabled hooks and unsupported
@@ -4872,6 +5000,21 @@ pub fn execute_admitted_action_confined(
                         .to_string(),
                 ));
             }
+            // Re-enforce live parent delegation ceiling at confined execution time so
+            // post-admission delegation narrowing or revocation fails closed BEFORE launch (#1095).
+            if let Some(ceiling) = &derived.policy.delegation_ceiling
+                && let Err((reason, _)) = check_delegation_ceiling(
+                    ceiling,
+                    derived.policy.active_custody_generation,
+                    rec.action_class,
+                    &rec.canonical_targets,
+                    request.egress_host.as_deref(),
+                )
+            {
+                return Err(DecapodError::ValidationError(format!(
+                    "EXECUTION_WITNESS_DELEGATION_CEILING_DENIED: {reason}"
+                )));
+            }
             match request.host_profile.profile_id.as_str() {
                 "oci_container_mediated_wrapper"
                     if rec.boundary_qualification
@@ -5016,6 +5159,8 @@ pub fn execute_admitted_action_confined(
         oci_labels_verified,
         oci_started_at,
         oci_finished_at,
+        oci_cleanup_verified,
+        oci_cleanup_uncertainty,
         exit_code,
     ) = match profile_id {
         "oci_container_mediated_wrapper" => {
@@ -5115,7 +5260,11 @@ pub fn execute_admitted_action_confined(
                 max_output_bytes: 1024 * 1024,
             };
             let cancel = Cancellation::default();
-            let capture = match spec {
+            // Arm unconditional container cleanup guard BEFORE launching the container so
+            // `rm -f <cid>` runs even if `bounded_capture` or inspection returns an error.
+            // Declared after `cid_dir` so Drop reads `cid_file` before `cid_dir` is removed.
+            let mut cleanup_guard = OciContainerCleanupGuard::new(runtime.clone(), cid_file.clone());
+            let capture_res = match spec {
                 ConfinedExecutionSpec::WorkspaceWriteFile {
                     target_rel,
                     content_utf8,
@@ -5134,7 +5283,6 @@ pub fn execute_admitted_action_confined(
                         &container_target,
                     ]);
                     cmd.bounded_capture_with_stdin(content_utf8.as_bytes(), limits, &cancel)
-                        .map_err(DecapodError::IoError)?
                 }
                 ConfinedExecutionSpec::OciCommand { argv, .. } => {
                     if argv.is_empty() {
@@ -5145,14 +5293,22 @@ pub fn execute_admitted_action_confined(
                     }
                     cmd.arg(&image_ref).args(argv);
                     cmd.bounded_capture(limits, &cancel)
-                        .map_err(DecapodError::IoError)?
+                }
+            };
+            let capture = match capture_res {
+                Ok(cap) => cap,
+                Err(io_err) => {
+                    let cleanup_outcome = cleanup_guard.cleanup_now();
+                    if let Some(detail) = cleanup_outcome.detail {
+                        return Err(DecapodError::ValidationError(format!(
+                            "EXECUTION_WITNESS_OCI_CAPTURE_AND_CLEANUP_FAILED: {io_err}; {detail}"
+                        )));
+                    }
+                    return Err(DecapodError::IoError(io_err));
                 }
             };
 
-            let launched_cid = fs::read_to_string(&cid_file)
-                .unwrap_or_default()
-                .trim()
-                .to_string();
+            let launched_cid = cleanup_guard.read_cid();
             let inspected_res = if launched_cid.is_empty() {
                 let stderr_note = String::from_utf8_lossy(&capture.output.stderr)
                     .trim()
@@ -5171,20 +5327,28 @@ pub fn execute_admitted_action_confined(
                     true,
                 )
             };
-            if !launched_cid.is_empty() {
-                let _ = Command::new(&runtime)
-                    .args(["rm", "-f", &launched_cid])
-                    .bounded_output(CONTROL_TIMEOUT);
-            }
+            let cleanup_outcome = cleanup_guard.cleanup_now();
 
             if capture.termination != Termination::Exited {
+                let cleanup_note = cleanup_outcome
+                    .detail
+                    .as_deref()
+                    .map(|d| format!("; cleanup uncertainty: {d}"))
+                    .unwrap_or_default();
                 return Err(DecapodError::ValidationError(format!(
-                    "EXECUTION_WITNESS_OCI_TERMINATED: container did not exit normally ({:?})",
+                    "EXECUTION_WITNESS_OCI_TERMINATED: container did not exit normally ({:?}){cleanup_note}",
                     capture.termination
                 )));
             }
             let inspected = inspected_res.map_err(|e| {
-                DecapodError::ValidationError(format!("EXECUTION_WITNESS_OCI_INSPECT_FAILED: {e}"))
+                let cleanup_note = cleanup_outcome
+                    .detail
+                    .as_deref()
+                    .map(|d| format!("; cleanup uncertainty: {d}"))
+                    .unwrap_or_default();
+                DecapodError::ValidationError(format!(
+                    "EXECUTION_WITNESS_OCI_INSPECT_FAILED: {e}{cleanup_note}"
+                ))
             })?;
             if !inspected.network_none_verified
                 || !inspected.cap_drop_all_verified
@@ -5209,6 +5373,8 @@ pub fn execute_admitted_action_confined(
                 inspected.labels_verified,
                 Some(inspected.started_at),
                 Some(inspected.finished_at),
+                cleanup_outcome.verified,
+                cleanup_outcome.detail,
                 inspected.exit_code,
             )
         }
@@ -5249,6 +5415,8 @@ pub fn execute_admitted_action_confined(
                     false,
                     false,
                     None,
+                    None,
+                    false,
                     None,
                     0,
                 )
@@ -5313,6 +5481,8 @@ pub fn execute_admitted_action_confined(
         oci_labels_verified,
         oci_started_at,
         oci_finished_at,
+        oci_cleanup_verified,
+        oci_cleanup_uncertainty,
         exit_code,
         pre_launch_target_hashes: pre_launch_hashes,
         post_exec_target_hashes: post_readback.target_hashes,
@@ -8394,6 +8564,8 @@ mod tests {
                 oci_labels_verified: true,
                 oci_started_at: Some("2026-12-02T00:00:00Z".to_string()),
                 oci_finished_at: Some("2026-12-02T00:00:01Z".to_string()),
+                oci_cleanup_verified: true,
+                oci_cleanup_uncertainty: None,
                 exit_code: 0,
                 pre_launch_target_hashes: baseline_hashes.clone(),
                 post_exec_target_hashes: post_hashes.clone(),
@@ -8453,5 +8625,92 @@ mod tests {
             &live_readback,
         );
         assert_eq!(verified, Ok(BoundaryQualification::ObservedOciIsolation));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn issue_1095_oci_container_cleanup_guard_runs_on_drop_and_reports_failure_uncertainty() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let tmp = tempfile::tempdir().expect("tempdir");
+
+        // 1. Drop path: even when cleanup_now() is never called (e.g. early Err return
+        //    after bounded_capture failure), Drop MUST unconditionally run `<runtime> rm -f <cid>`.
+        let ok_log = tmp.path().join("ok_rm.log");
+        let ok_runtime = tmp.path().join("fake-runtime-ok.sh");
+        fs::write(
+            &ok_runtime,
+            format!(
+                "#!/bin/sh\necho \"$@\" >> \"{}\"\nexit 0\n",
+                ok_log.display()
+            ),
+        )
+        .expect("write fake ok runtime");
+        fs::set_permissions(&ok_runtime, fs::Permissions::from_mode(0o755))
+            .expect("chmod ok runtime");
+
+        let cid_file_drop = tmp.path().join("drop.cid");
+        fs::write(&cid_file_drop, "deadbeef1095drop\n").expect("write cidfile");
+        {
+            let _guard = OciContainerCleanupGuard::new(
+                ok_runtime.to_string_lossy().to_string(),
+                cid_file_drop.clone(),
+            );
+            // Simulate early error exit without explicit cleanup_now().
+        }
+        let logged = fs::read_to_string(&ok_log).expect("read ok_rm.log");
+        assert_eq!(logged.trim(), "rm -f deadbeef1095drop");
+
+        // 2. Explicit cleanup_now() success path: reports verified=true, uncertain=false,
+        //    and subsequent Drop does not invoke `rm -f` a second time.
+        let cid_file_ok = tmp.path().join("ok.cid");
+        fs::write(&cid_file_ok, "cafebabe1095ok\n").expect("write ok cidfile");
+        {
+            let mut guard = OciContainerCleanupGuard::new(
+                ok_runtime.to_string_lossy().to_string(),
+                cid_file_ok,
+            );
+            let outcome = guard.cleanup_now();
+            assert!(outcome.attempted);
+            assert!(outcome.verified);
+            assert!(!outcome.uncertain);
+            assert_eq!(outcome.exit_code, Some(0));
+            assert!(outcome.detail.is_none());
+        }
+        let logged_lines: Vec<String> = fs::read_to_string(&ok_log)
+            .expect("read ok_rm.log")
+            .lines()
+            .map(str::to_string)
+            .collect();
+        assert_eq!(
+            logged_lines,
+            vec!["rm -f deadbeef1095drop", "rm -f cafebabe1095ok"]
+        );
+
+        // 3. Failure path: non-zero `rm -f` exit status MUST NOT be silently ignored;
+        //    it must report verified=false, uncertain=true, exit_code=Some(1), and detail.
+        let fail_runtime = tmp.path().join("fake-runtime-fail.sh");
+        fs::write(
+            &fail_runtime,
+            "#!/bin/sh\necho 'permission denied removing container' >&2\nexit 1\n",
+        )
+        .expect("write fake fail runtime");
+        fs::set_permissions(&fail_runtime, fs::Permissions::from_mode(0o755))
+            .expect("chmod fail runtime");
+
+        let cid_file_fail = tmp.path().join("fail.cid");
+        fs::write(&cid_file_fail, "badc0ffee1095fail\n").expect("write fail cidfile");
+        let mut fail_guard = OciContainerCleanupGuard::new(
+            fail_runtime.to_string_lossy().to_string(),
+            cid_file_fail,
+        );
+        let fail_outcome = fail_guard.cleanup_now();
+        assert!(fail_outcome.attempted);
+        assert!(!fail_outcome.verified);
+        assert!(fail_outcome.uncertain);
+        assert_eq!(fail_outcome.exit_code, Some(1));
+        let detail = fail_outcome.detail.expect("expected uncertainty detail");
+        assert!(detail.contains("badc0ffee1095fail"));
+        assert!(detail.contains("permission denied removing container"));
     }
 }

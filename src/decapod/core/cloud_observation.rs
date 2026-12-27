@@ -1169,6 +1169,12 @@ pub fn publish_observation_bundle<T: ObservationControlTransport>(
     transport: &T,
 ) -> Result<JsonValue, DecapodError> {
     validate_bundle(bundle)?;
+    if !dry_run && !config.enabled {
+        return Err(DecapodError::ValidationError(
+            "OBSERVATION_PUBLICATION_DISABLED: [repo.observation_publication].enabled is false; observation publication is refused with zero network egress."
+                .to_string(),
+        ));
+    }
     let now = utc_now_iso();
     let commit_sha = bundle.commit_sha.trim().to_ascii_lowercase();
     let tree_sha = bundle.tree_sha.trim().to_ascii_lowercase();
@@ -1653,6 +1659,12 @@ pub fn recover_pending_obligations<T: ObservationControlTransport>(
     verify_readback: bool,
     transport: &T,
 ) -> Result<JsonValue, DecapodError> {
+    if !config.enabled {
+        return Err(DecapodError::ValidationError(
+            "OBSERVATION_PUBLICATION_DISABLED: [repo.observation_publication].enabled is false; queued observation obligation recovery is refused with zero network egress."
+                .to_string(),
+        ));
+    }
     let ledger = ObservationObligationLedger::load_or_default(decapod_root, repository_id)?;
     let pending = ledger.pending_obligations_chronological();
     let max_batch = config.bounded_recovery_limit();
@@ -1872,6 +1884,49 @@ fn utc_now_iso() -> String {
     let now = time::OffsetDateTime::now_utc();
     now.format(&time::format_description::well_known::Rfc3339)
         .unwrap_or_else(|_| "1970-01-01T00:00:00Z".to_string())
+}
+
+/// Summary of pending on-disk cloud/observation queues purged during logout or
+/// consent revocation (`#1096`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CloudDiskQueuePurgeReport {
+    pub observation_obligations_purged: bool,
+    pub observation_obligations_removed_count: usize,
+    pub init_registration_purged: bool,
+}
+
+/// Purge pending on-disk cloud outbound queues for `project_root`:
+/// - `.decapod/data/maintenance/observation-obligations.json`
+/// - `.decapod/managed/cloud/init-registration.json`
+///
+/// Missing files are treated as already clean. Existing files are removed so
+/// queued offline obligations or pending init registrations cannot dispatch
+/// after logout or consent revocation (`#1096`).
+pub fn purge_pending_cloud_disk_queues(
+    project_root: &Path,
+) -> Result<CloudDiskQueuePurgeReport, DecapodError> {
+    let decapod_root = project_root.join(".decapod");
+    let mut report = CloudDiskQueuePurgeReport::default();
+
+    let obligations_path = ObservationObligationLedger::ledger_path(&decapod_root);
+    if obligations_path.exists() {
+        if let Ok(raw) = std::fs::read_to_string(&obligations_path)
+            && let Ok(ledger) = serde_json::from_str::<ObservationObligationLedger>(&raw)
+        {
+            report.observation_obligations_removed_count =
+                ledger.pending_obligations_chronological().len();
+        }
+        std::fs::remove_file(&obligations_path).map_err(DecapodError::IoError)?;
+        report.observation_obligations_purged = true;
+    }
+
+    let init_reg_path = crate::core::cloud_backend::init_registration_outbox_path(project_root);
+    if init_reg_path.exists() {
+        std::fs::remove_file(&init_reg_path).map_err(DecapodError::IoError)?;
+        report.init_registration_purged = true;
+    }
+
+    Ok(report)
 }
 
 // ---------------------------------------------------------------------------
