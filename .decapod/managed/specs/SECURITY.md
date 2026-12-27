@@ -57,9 +57,9 @@ The accepted policy view excludes host remotes, hooks, unrelated blobs and histo
 
 `CanonicalEvidenceStore::read_range` in `src/decapod/core/evidence_recovery.rs` checks the policy version at ingestion as well as the active access grant. Even a newly issued grant cannot disclose bytes processed under a previous policy. Regenerate the evidence under current policy before requesting a range.
 
-## Measured tool lookup in shared installations (#2645)
+## Measured tool lookup in shared installations (#2645, #2776)
 
-Reject conflicting shadows of measured names in either order. Recheck the source mapping and declared symlinks, measure tool bytes and reject persistent changes to scratch links. This limits ordinary PATH lookup only. It grants no sandbox guarantee, new tool authority or permission to edit owner guidance.
+Reject conflicting shadows of measured names in either order. Recheck the source mapping and declared symlinks, measure tool bytes, and enforce identical restricted `Value::MeasuredPath` projection creation and pre-/post-command verification in `src/decapod/core/native_proof.rs::execute_commands` across candidate execution (`run_native_controlled`), diagnostic slices, and Dual-Root Pass 1 accepted-base verifier overlays (`capture_diagnostic`). Unreviewed siblings in shared directories remain absent from `scratch/measured-bin`, no ambient `PATH` fallback is permitted, and any post-command removal, retargeting, or directory replacement fails closed with retained diagnostic failure evidence even if the child exits `0`. This limits ordinary `PATH` lookup only; it grants no OS sandbox guarantee, new tool authority, accepted-verifier bypass, or permission to edit owner guidance.
 
 ## Host-Toolchain Path Refresh Anti-Substitution & Non-Weakening Boundaries (#2633)
 
@@ -2096,7 +2096,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4`
+- Repository signal fingerprint: `348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

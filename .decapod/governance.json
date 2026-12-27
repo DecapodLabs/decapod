@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ca18cbc71ce3a3d661e2c97fd468888c105ca38c",
+    "accepted_commit": "309e0735611679de6da7c5b7f975a90819108699",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -169,6 +169,16 @@
       "claim:claim-onboarding-cli": {
         "falsifier": "decapod onboarding mutates any file, opens network connections, advises reinitializing an already-governed repo, misses custom AGENTS.md/CLAUDE.md preservation notices, emits fictional flags, or is missing from --help, capabilities, or generated command-contracts.md.",
         "statement": "decapod onboarding [--dir <PATH>] [--format text|json] executes strictly read-only with zero mutations and zero network calls, accurately classifying uninitialized_bootstrap vs initialized_resume, detecting existing instruction files to preserve, reporting active backend and installed version, and emitting only real verified CLI commands discoverable from --help, capabilities, and docs.",
+        "status": "open"
+      },
+      "claim:claim-sidecar-fetch-prune-safety": {
+        "falsifier": "sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases fails or loses local tasks/leases on empty remote fetch",
+        "statement": "SidecarStateRepo::fetch_control_refs stages remote control refs under refs/remotes/<remote>/decapod/* and never prunes durable namespaces or wipes local frontier/leases against an empty remote",
+        "status": "open"
+      },
+      "claim:claim-sidecar-fleet-o1-fetch": {
+        "falsifier": "sidecar_fleet_health_uses_single_frontier_snapshot_with_dependencies fails or fleet_health_state invokes load_frontier_state per claim",
+        "statement": "fleet_health_state evaluates all active claims from one load_active_frontier_snapshot with in-memory dependency_readiness_from_frontier and 2s network read-fetch coalescing, plus #2736 [state] config",
         "status": "open"
       },
       "claim:claim-step2-wave1-workflows": {
@@ -1296,71 +1306,88 @@
     }
   },
   "change": {
-    "id": "change_01MASZ6YETQ3073BEPSCXTPD8B",
-    "base_commit": "ca18cbc71ce3a3d661e2c97fd468888c105ca38c",
+    "id": "change_01MAV1EEACXTB8HPJ5W9RMPM61",
+    "base_commit": "309e0735611679de6da7c5b7f975a90819108699",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-crate-graph-inversion": {
-      "statement": "decapod has zero direct dactyl-db dependency in Cargo.toml, routes all data_handler and cloud_dactyl calls through memoria-core =0.5.0 (transitively pinning single dactyl-db =0.30.0), updates cascade-upgrade-deps.py, Cargo.lock, MODULE.bazel.lock, and passes release_dependency_policy + --no-default-features + cargo check --tests + Bazel cargo_inputs_policy",
-      "falsifier": "Cargo.toml retains a direct dactyl-db entry, any src/ or tests/ crate fails to compile without direct dactyl-db, release_dependency_policy fails, cascade-upgrade-deps unit tests fail, or Bazel cargo_inputs_policy fails",
-      "status": "supported",
+    "claim:measured-path-accepted-base-verifier-2776": {
+      "statement": "Centralizing prepare_measured_path and pre/post-command verify_measured_path in native_proof::execute_commands provides identical restricted Value::MeasuredPath helper lookup across candidate execution, diagnostic slices, and Dual-Root Pass 1 accepted-base verifier overlays while keeping unreviewed siblings absent and failing closed with retained diagnostics on zero-exit link tampering.",
+      "falsifier": "An accepted-base verifier in Dual-Root Pass 1 cannot resolve its approved measured helper on PATH, exposes an unrelated executable in the shared directory, exits 0 after removing or retargeting its approved scratch link without leaving a failed diagnostic bound by command identity, or admits broken candidate code with a weakened candidate script.",
+      "status": "open",
       "proof_refs": [
-        "bazel test //:cargo_inputs_policy (1/1 pass)",
-        "cargo check --no-default-features --lib (pass)",
-        "cargo check --tests (all test targets pass)",
-        "cargo test --test release_dependency_policy (13/13 pass)",
-        "python3 -m unittest assets/tools/test_cascade_upgrade_deps.py (8/8 pass)"
-      ]
-    },
-    "claim-darkmatter-memoria-cloud": {
-      "statement": "[repo].backend = darkmatter (and alias cloud, canonical emitted darkmatter) routes 100% through memoria-core 0.5.0 (CloudObjectStoreBackend + DactylCloudTransport -> dactyl-db -> Propodus Migration 136/137) with zero .git or local decapod.db gates, fail-closed auth/URI/tamper/scope isolation, and zero regression on local sidecar or mixed-worktree routing",
-      "falsifier": "darkmatter or cloud alias requires .git or creates decapod.db/<repo>.decapod, bypasses memoria-core CloudObjectStoreBackend/DactylCloudTransport, leaks auth errors or accepts credential-bearing URIs, violates 1 MiB archive batching, or regresses cloud_cli_boundary/cloud_supabase_boundary/cloud_dpop_e2e_1878/state_backend_e2e/init_config_behavior",
-      "status": "supported",
-      "proof_refs": [
-        "cargo test --test cloud_cli_boundary (6/6 pass)",
-        "cargo test --test cloud_dpop_e2e_1878 (5/5 pass)",
-        "cargo test --test cloud_supabase_boundary (57/57 pass)",
-        "cargo test --test darkmatter_memoria_cloud (3/3 pass)",
-        "cargo test --test init_config_behavior (42/42 pass, 1 ignored)",
-        "cargo test --test state_backend_e2e (12/12 pass)"
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-cloud-inversion-2725",
-      "summary": "Invert decapod crate graph to memoria-core =0.5.0 (cloud-dactyl/data-handler-*) -> dactyl-db =0.30.0 and unify [repo].backend = darkmatter/cloud onto Memoria Cloud with offline and loopback Propodus Migration 137 proofs",
-      "input_digest": "sha256:487c8b80a59edb553374e9481e3b1a5002b3b3e46f076fcc5b7df090b9823907"
+      "id": "cp-2776-measured-path",
+      "summary": "Materialize and verify Value::MeasuredPath in execute_commands for Dual-Root Pass 1 (#2776), add unit and dual-root regression tests, update living specs, and refresh v0.204.2 projections",
+      "input_digest": "sha256:b2a7f4b2a225d7439745cabb6fe14bc82ba23c77c8fa968e01c106ec2f50986d",
+      "proof_refs": [
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+      ]
     },
     {
-      "id": "cp-merge-2741-v2-cascade",
-      "summary": "Merge origin/master (#2741 v2 cascade upgrader) and adapt cascade-upgrade-deps.py + test_cascade_upgrade_deps.py + INTERFACES.md upstream pin table for zero direct dactyl-db in Cargo.toml (11/11 Python tests pass)",
-      "input_digest": "sha256:7dc0f4295d38e69a888878ff71e25a47ada631a80585e9017c07d4fef535610d"
+      "id": "cp-2776-sync-master-34da9d80e",
+      "summary": "Merge origin/master (PR #2784, 34da9d80e), refresh v0.204.2 projections, and rebind canonical spec reviews for #2776",
+      "input_digest": "sha256:0fd2cfb938d8c01445e878a4b79f990d0557fb3aadc9d65f55ca6332ee67f8c5",
+      "proof_refs": [
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+      ]
     },
     {
-      "id": "cp-merge-34da9d80e-02042",
-      "summary": "Merge origin/master 34da9d80e (#2786 sidecar cutover, v0.204.2, #2784 live v2 cascade workflows), reconcile reviewed_sources_digest and v0.204.2 specs/projections, and bind all 4 canonical spec reviews.",
-      "input_digest": "sha256:fdb0dd484dafecf35955869666071a5136549df163a65caaa5cfcd293b2e8a51"
+      "id": "cp-2776-spec-reviews-post-merge",
+      "summary": "Rebind canonical spec reviews post-merge against origin/master (34da9d80e) for #2776",
+      "input_digest": "sha256:73fcc0107bb9e89bde627940804798d2dec6dc53b0f60b1c597b73ab76f778cf",
+      "proof_refs": [
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+      ]
     },
     {
-      "id": "cp-sql-context-memoria-core",
-      "summary": "Recognize inverted memoria_core::data_handler SQL sinks and trusted memoria-core manifest dependencies in gatekeeper sql_context.rs and dactyl.rs; rebind canonical spec reviews.",
-      "input_digest": "sha256:a34de50416b7a52311066e53bb90c01280205e4b05e913a5440fb1061880d45b"
+      "id": "cp-2776-sync-master-144df59a6",
+      "summary": "Merge origin/master (PR #2729, 144df59a6) and refresh v0.204.2 specs/projections for #2776",
+      "input_digest": "sha256:2f56225830afebde86542a15ed19449614632f6c1afe2a891aef8d7e8d7d8771",
+      "proof_refs": [
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+      ]
     },
     {
-      "id": "cp-merge-2729-144df59a6",
-      "summary": "Merge origin/master 144df59a6 (#2729 embedded decapod memoria CLI), preserve inverted memoria-core 0.5.0 -> dactyl-db 0.30.0 crate graph, refresh specs, and bind all 4 canonical spec reviews.",
-      "input_digest": "sha256:7b3c73714f0d5bd7fd3f561a0385aab1615fd66814d819da2a6c2caea7f94ce3"
+      "id": "cp-2776-spec-reviews-144df59a6",
+      "summary": "Rebind canonical spec reviews post-merge against origin/master (144df59a6) for #2776",
+      "input_digest": "sha256:cdecf8f6d1945c249bdedcdda21bf146a197ea3cb3718970e4ee5f6bc1b68f2f",
+      "proof_refs": [
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+      ]
     },
     {
-      "id": "cp-rebind-specs-post-merge-fc8344bfb",
-      "summary": "Bind all 4 canonical spec reviews to committed #2729 merge fc8344bfb diff fingerprint against origin/master 144df59a6.",
-      "input_digest": "sha256:25fdd37b9c2a6088d8070233cbf8197ef5e0d130313b7e74d70a6dc8b755e6a1"
+      "id": "cp-2776-sync-master-b166fd1d2",
+      "summary": "Merge origin/master (PR #2792, b166fd1d2) and refresh v0.204.2 specs/projections for #2776",
+      "input_digest": "sha256:f143386d6e47ffdcf2c81d656675531e8e956e2fe9f76ee253dbc1bb0ea540d7",
+      "proof_refs": [
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+      ]
+    },
+    {
+      "id": "cp-2776-spec-reviews-b166fd1d2",
+      "summary": "Rebind canonical spec reviews post-merge against origin/master (b166fd1d2) for #2776",
+      "input_digest": "sha256:3134b8b0cd082d5b2a7c9eb9bd8d7bfe1de8a39cfab5120fbcd3c410b49584ac",
+      "proof_refs": [
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MASZ6YETQ3073BEPSCXTPD8B": {
+    "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1370,14 +1397,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
+      "id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Cloud crate-graph inversion and unified Memoria cloud backend (#2725 Part 2)",
-      "refined_intent": "Cloud crate-graph inversion and unified Memoria cloud backend (#2725 Part 2)",
+      "raw_intent": "Fix #2776: materialize and verify measured helpers for accepted-base verifier execution\n\nMaterialize and verify measured helpers in capture_diagnostic for Dual-Root Pass 1 (DecapodLabs/decapod#2776).",
+      "refined_intent": "Fix #2776: materialize and verify measured helpers for accepted-base verifier execution\n\nMaterialize and verify measured helpers in capture_diagnostic for Dual-Root Pass 1 (DecapodLabs/decapod#2776).",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1390,364 +1417,182 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Invert decapod crate graph to decapod -> memoria-core =0.5.0 (cloud-dactyl/data-handler-*) -> dactyl-db =0.30.0 -> propodus and unify [repo].backend = darkmatter/cloud onto Memoria Cloud (CloudObjectStoreBackend + DactylCloudTransport) with zero Git or local decapod.db gates",
+      "intent": "Fix #2776: materialize and verify measured helpers for accepted-base verifier execution\n\nMaterialize and verify measured helpers in capture_diagnostic for Dual-Root Pass 1 (DecapodLabs/decapod#2776).",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "cargo test --test release_dependency_policy",
-        "cargo test --test darkmatter_memoria_cloud",
-        "cargo test --test state_backend_e2e --test init_config_behavior",
-        "python3 -m unittest assets/tools/test_cascade_upgrade_deps.py"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bind canonical spec review to committed #2729 merge (fc8344bfb) and current diff fingerprint against origin/master (144df59a6).",
-          "reviewed_code_fingerprint": "821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4",
-          "reviewed_diff_fingerprint": "c37acc5cfc7682b9c212a68ae14463a8408470d1b83f3f490557a042311781f2",
-          "spec_material_hash": "e356154d8b1bbb5a177397401714c267f99a6d4292a36d8bfe1b640422dfc73a"
+          "reason": "Documented centralization of prepare_measured_path and pre/post-command verify_measured_path inside native_proof::execute_commands across run_native_controlled, diagnostic slices, and Dual-Root Pass 1 capture_diagnostic (#2776).",
+          "reviewed_code_fingerprint": "348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991",
+          "reviewed_diff_fingerprint": "1607e0936377d7a24fa66bcfa371f7c250ada80dd63370895532c82521a88ff2",
+          "spec_material_hash": "001655ae0f53ded721f6c6861b4797b429d8c12275ac378f175db56767e5f27d"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bind canonical spec review to committed #2729 merge (fc8344bfb) and current diff fingerprint against origin/master (144df59a6).",
-          "reviewed_code_fingerprint": "821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4",
-          "reviewed_diff_fingerprint": "c37acc5cfc7682b9c212a68ae14463a8408470d1b83f3f490557a042311781f2",
+          "reason": "No CLI, RPC, config schema, or wire interface changed; execute_commands and capture_diagnostic are internal native proof execution seams.",
+          "reviewed_code_fingerprint": "348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991",
+          "reviewed_diff_fingerprint": "1607e0936377d7a24fa66bcfa371f7c250ada80dd63370895532c82521a88ff2",
           "spec_material_hash": "c0d5e87f0159138fba1361b7bf48d845bcca4d894d2644bf602dc25a838f133b"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bind canonical spec review to committed #2729 merge (fc8344bfb) and current diff fingerprint against origin/master (144df59a6).",
-          "reviewed_code_fingerprint": "821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4",
-          "reviewed_diff_fingerprint": "c37acc5cfc7682b9c212a68ae14463a8408470d1b83f3f490557a042311781f2",
+          "reason": "No operational deployment, release workflow, or runtime store topology changed.",
+          "reviewed_code_fingerprint": "348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991",
+          "reviewed_diff_fingerprint": "1607e0936377d7a24fa66bcfa371f7c250ada80dd63370895532c82521a88ff2",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bind canonical spec review to committed #2729 merge (fc8344bfb) and current diff fingerprint against origin/master (144df59a6).",
-          "reviewed_code_fingerprint": "821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4",
-          "reviewed_diff_fingerprint": "c37acc5cfc7682b9c212a68ae14463a8408470d1b83f3f490557a042311781f2",
-          "spec_material_hash": "370da01d755224f05f8db8418025967ca8ef34d917fa4eee16169f8ca241761e"
+          "reason": "Documented identical restricted Value::MeasuredPath projection and pre/post-command verification in execute_commands across candidate, diagnostic, and Dual-Root Pass 1 accepted-base verifier runs, with fail-closed zero-exit tamper detection and no ambient PATH fallback (#2776).",
+          "reviewed_code_fingerprint": "348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991",
+          "reviewed_diff_fingerprint": "1607e0936377d7a24fa66bcfa371f7c250ada80dd63370895532c82521a88ff2",
+          "spec_material_hash": "67b046bc8e2f348a318f278ac4d8db9da51f81b94577e21b60eaa61242ca2aea"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Cloud Crate-Graph Inversion & Unified Memoria Cloud Backend (#2725 Part 2)",
+      "title": "Fix #2776: materialize and verify measured helpers for accepted-base verifier execution",
       "todo_ids": [
-        "bend_01masysens2tmedk"
+        "bugs_01mav1dyn9yc1ny5"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798374690Z"
+      "updated_at": "1798379031Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:75ba17f9d4ab0013568abaa274775501c9c5b7f5fd4baca39834a4b805f4cd4f",
+      "artifact_hash": "sha256:eb470409f8f44d11a5d3be13f0babff59e22391094904c47a3f9784fcfc762c4",
       "checks": [
         {
-          "name": "bazel_cargo_inputs_policy",
+          "name": "cargo_fmt_1_96_1",
           "status": "passed"
         },
         {
-          "name": "cargo_check_all_tests",
+          "name": "consumer_readiness_dual_root_measured_path",
           "status": "passed"
         },
         {
-          "name": "cargo_check_no_default_features",
+          "name": "native_proof_execution_43",
           "status": "passed"
         },
         {
-          "name": "cargo_clippy_touched",
+          "name": "native_proof_unit_tests",
           "status": "passed"
         },
         {
-          "name": "cargo_fmt_check",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_lock_locked_metadata",
-          "status": "passed"
-        },
-        {
-          "name": "cascade_upgrade_deps_unittest",
-          "status": "passed"
-        },
-        {
-          "name": "cascade_upgrade_python_tests",
-          "status": "passed"
-        },
-        {
-          "name": "cloud_cli_boundary",
-          "status": "passed"
-        },
-        {
-          "name": "cloud_dpop_e2e_1878",
-          "status": "passed"
-        },
-        {
-          "name": "cloud_supabase_boundary",
-          "status": "passed"
-        },
-        {
-          "name": "darkmatter_memoria_cloud",
-          "status": "passed"
-        },
-        {
-          "name": "init_config_behavior",
-          "status": "passed"
-        },
-        {
-          "name": "merge_origin_master_34da9d80e",
-          "status": "passed"
-        },
-        {
-          "name": "release_dependency_policy",
-          "status": "passed"
-        },
-        {
-          "name": "sql_context_unit_tests",
-          "status": "passed"
-        },
-        {
-          "name": "state_backend_e2e",
+          "name": "repository_host_mixed_path",
           "status": "passed"
         }
       ],
-      "current_phase": "verification_and_checkpoint",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
+            "intent_id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
+            "intent_id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MASZ6YK7WSM3Y5RKFYE5Q53E",
+            "detail": "trajectory:branch_01MAV1EEFNAN7TAXEEKG8N87XH",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
+            "intent_id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MASZ6YK7WSM3Y5RKFYE5Q53E",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MASZ6YK7WSM3Y5RKFYE5Q53E",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01MASZ6YK7WSM3Y5RKFYE5Q53E",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MASZ6YK7WSM3Y5RKFYE5Q53E": {
+          "branch_01MAV1EEFNAN7TAXEEKG8N87XH": {
             "evidence_only": true,
-            "id": "branch_01MASZ6YK7WSM3Y5RKFYE5Q53E",
-            "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
+            "id": "branch_01MAV1EEFNAN7TAXEEKG8N87XH",
+            "intent_id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
             "steps": [
               {
-                "action": "verification_and_checkpoint",
+                "action": "verification",
+                "command": "cargo fmt --check",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "assets/tools/cascade-upgrade-deps.py",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_runtime.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "src/decapod/core/cloud_session.rs",
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  ".decapod/config.toml",
-                  "assets/tools/cascade-upgrade-deps.py",
-                  "assets/tools/test_cascade_upgrade_deps.py",
-                  "src/decapod/core/memoria_cloud.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_runtime.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/cloud_session.rs",
-                  "src/decapod/core/container_signer.rs",
-                  "tests/darkmatter_memoria_cloud.rs",
-                  "tests/release_dependency_policy.rs",
-                  "tests/common/cloud_managed_scenarios.rs",
-                  ".decapod/managed/specs/INTENT.md",
+                  "src/decapod/core/native_proof.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/validation_runtime/repository_host.rs",
+                  "tests/consumer_readiness.rs",
+                  "tests/common/consumer_readiness_fixture.rs",
+                  "src/decapod/core/native_proof.rs",
+                  "tests/consumer_readiness.rs",
                   ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  "All 138 targeted Rust integration tests, 8 Python cascade-upgrader tests, --no-default-features lib check, all-test-targets compilation check, clippy on lib + touched tests, cargo fmt --check, and Bazel cargo_inputs_policy passed; crates.io memoria-core 0.5.0 transitively pins single dactyl-db 0.30.0 (identical Memoria cloud transport APIs to 0.30.1)."
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path (6/6 passed)",
+                  "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776 (passed)",
+                  "tests/consumer_readiness.rs::native_check_can_spawn_measured_helper_from_a_shared_installation (passed)",
+                  "tests/native_proof_execution.rs (43/43 passed)"
                 ],
                 "proof_refs": [
-                  "release_dependency_policy",
-                  "darkmatter_memoria_cloud",
-                  "cloud_cli_boundary",
-                  "cloud_supabase_boundary",
-                  "cloud_dpop_e2e_1878",
-                  "state_backend_e2e",
-                  "init_config_behavior",
-                  "cascade_upgrade_deps_unittest",
-                  "cargo_check_no_default_features",
-                  "cargo_check_all_tests",
-                  "cargo_clippy_touched",
-                  "cargo_fmt_check",
-                  "bazel_cargo_inputs_policy"
+                  "cargo_fmt_1_96_1",
+                  "native_proof_unit_tests",
+                  "repository_host_mixed_path",
+                  "consumer_readiness_dual_root_measured_path",
+                  "native_proof_execution_43"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "Merged origin/master 34da9d80e (#2786 sidecar cutover, v0.204.2, #2784 live v2 cascade workflows) with --no-commit; 11/11 Python cascade/workflow/INTERFACES tests PASS; bazel //:cargo_inputs_policy --lockfile_mode=error PASS; reviewed_sources_digest reconciled to sha256:17f3cd830a50acf8607143e5a2277e83e4263b24ec486aed0527efd204b3d8ae."
-                ],
-                "proof_refs": [
-                  "cascade_upgrade_python_tests",
-                  "bazel_cargo_inputs_policy",
-                  "merge_origin_master_34da9d80e"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "src/decapod/core/dactyl.rs",
-                  "src/decapod/core/gatekeeper/sql_context.rs",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "Fixed CI Tests (Rust library) single failure (actual_dactyl_todo_matches_have_consumed_sql_evidence): sql_context.rs now verifies trusted memoria-core Cargo dependencies and ::memoria_core::data_handler::{Connection, Operation} sinks while failing closed on shadowing and dependency substitution; 17/17 sql_context tests PASS; cargo fmt --check PASS."
-                ],
-                "proof_refs": [
-                  "sql_context_unit_tests",
-                  "cargo_fmt_check"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "Cargo.toml",
-                  "src/decapod/core/mod.rs",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "Merged origin/master 144df59a6 (#2729 embedded decapod memoria CLI) with --no-commit preserving both #2729 CLI surfaces and #2725 Part 2 inverted memoria-core 0.5.0 -> dactyl-db 0.30.0 crate graph; cargo metadata --locked PASS, bazel //:cargo_inputs_policy --lockfile_mode=error PASS, 11/11 Python tests PASS, cargo fmt --check PASS."
-                ],
-                "proof_refs": [
-                  "cargo_lock_locked_metadata",
-                  "bazel_cargo_inputs_policy",
-                  "cascade_upgrade_python_tests",
-                  "cargo_fmt_check"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 7,
-                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo fmt --check",
+        "cargo test --lib core::native_proof::tests",
+        "cargo test --lib mixed_path_excludes_siblings_and_rechecks_names_without_skipping_shadows",
+        "cargo test --test consumer_readiness dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776",
+        "cargo test --test consumer_readiness native_check_can_spawn_measured_helper_from_a_shared_installation",
+        "cargo test --test native_proof_execution",
+        "decapod validate"
+      ],
       "destination": "pull request",
       "evidence": [
-        "All 138 targeted Rust integration tests, 8 Python cascade-upgrader tests, --no-default-features lib check, all-test-targets compilation check, clippy on lib + touched tests, cargo fmt --check, and Bazel cargo_inputs_policy passed; crates.io memoria-core 0.5.0 transitively pins single dactyl-db 0.30.0 (identical Memoria cloud transport APIs to 0.30.1).",
-        "Fixed CI Tests (Rust library) single failure (actual_dactyl_todo_matches_have_consumed_sql_evidence): sql_context.rs now verifies trusted memoria-core Cargo dependencies and ::memoria_core::data_handler::{Connection, Operation} sinks while failing closed on shadowing and dependency substitution; 17/17 sql_context tests PASS; cargo fmt --check PASS.",
-        "Merged origin/master 144df59a6 (#2729 embedded decapod memoria CLI) with --no-commit preserving both #2729 CLI surfaces and #2725 Part 2 inverted memoria-core 0.5.0 -> dactyl-db 0.30.0 crate graph; cargo metadata --locked PASS, bazel //:cargo_inputs_policy --lockfile_mode=error PASS, 11/11 Python tests PASS, cargo fmt --check PASS.",
-        "Merged origin/master 34da9d80e (#2786 sidecar cutover, v0.204.2, #2784 live v2 cascade workflows) with --no-commit; 11/11 Python cascade/workflow/INTERFACES tests PASS; bazel //:cargo_inputs_policy --lockfile_mode=error PASS; reviewed_sources_digest reconciled to sha256:17f3cd830a50acf8607143e5a2277e83e4263b24ec486aed0527efd204b3d8ae."
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path (6/6 passed)",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776 (passed)",
+        "tests/consumer_readiness.rs::native_check_can_spawn_measured_helper_from_a_shared_installation (passed)",
+        "tests/native_proof_execution.rs (43/43 passed)"
       ],
       "inspected_files": [
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "assets/tools/cascade-upgrade-deps.py",
-        "src/decapod/core/cloud_session.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_runtime.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/core/todo_state.rs"
+        "src/decapod/core/native_proof.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/validation_runtime/repository_host.rs",
+        "tests/common/consumer_readiness_fixture.rs",
+        "tests/consumer_readiness.rs"
       ],
-      "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
+      "intent_id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
       "modified_files": [
-        ".decapod/config.toml",
         ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "assets/tools/cascade-upgrade-deps.py",
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/cloud_session.rs",
-        "src/decapod/core/container_signer.rs",
-        "src/decapod/core/dactyl.rs",
-        "src/decapod/core/gatekeeper/sql_context.rs",
-        "src/decapod/core/memoria_cloud.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_runtime.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/common/cloud_managed_scenarios.rs",
-        "tests/darkmatter_memoria_cloud.rs",
-        "tests/release_dependency_policy.rs"
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/native_proof.rs",
+        "tests/consumer_readiness.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1755,10 +1600,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MASZ6YK7WSM3Y5RKFYE5Q53E",
+      "run_id": "branch_01MAV1EEFNAN7TAXEEKG8N87XH",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bend_01masysens2tmedk",
+      "task_id": "bugs_01mav1dyn9yc1ny5",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
