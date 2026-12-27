@@ -13,7 +13,7 @@ use crate::core::error::DecapodError;
 use crate::core::events;
 use crate::core::schemas;
 use crate::core::storage_codec::{self, StoredText};
-use dactyl_db::Parameter;
+use memoria_core::data_handler::Parameter;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};

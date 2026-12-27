@@ -1,5 +1,4 @@
 use async_trait::async_trait;
-use dactyl_db::{AdapterErrorKind, DactylError};
 use decapod::core::cloud_proof::ResourceConflict;
 use decapod::core::cloud_todo_operation::{FailureKind, failure_kind};
 use decapod::core::dactyl_todo::{
@@ -11,6 +10,7 @@ use decapod::core::error::{
 };
 use decapod::core::storage::{Task, TodoStore};
 use decapod::core::todo::{ClaimMode, TodoCommand, run_cloud_todo_command_with_store};
+use memoria_core::data_handler::{AdapterErrorKind, DactylError};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};

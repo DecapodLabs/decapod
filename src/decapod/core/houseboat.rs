@@ -2702,7 +2702,10 @@ pub fn run_snapshot_compaction_benchmark(
     let scratch_db = scratch_data.join(schemas::LOCAL_DB_NAME);
 
     let t_copy = Instant::now();
-    let bridge = DactylBridge::open_canonical(source_data_root, ::dactyl_db::AccessMode::ReadOnly)?;
+    let bridge = DactylBridge::open_canonical(
+        source_data_root,
+        memoria_core::data_handler::AccessMode::ReadOnly,
+    )?;
     bridge.backup(&scratch_db)?;
     drop(bridge);
     let backup_copy_duration_ms = t_copy.elapsed().as_millis() as u64;

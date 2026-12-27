@@ -4,10 +4,6 @@
 //! Wire-level qualification tests for Decapod #2041 (full-payload, session-bound
 //! Ed25519 DPoP request signing and fail-closed Decapod→Dactyl transport handoff).
 
-use dactyl_db::{
-    AccountOperation, CloudConnector, CloudResponseMetadata, OperationAttempt, OperationKind,
-    RequestProof, RequestProofInput, RequestProofSigner, ResourceBudget,
-};
 use decapod::core::backend::{BackendRoute, CloudDatastore, StorageContext};
 use decapod::core::cloud_dpop::{
     ContainerBrokerDpopSigner, DPOP_REQUEST_INTEGRITY_VERSION, DeviceKeyStore, DpopReplayGuard,
@@ -21,6 +17,10 @@ use decapod::core::container_signer::{
 use decapod::core::dactyl::DactylBridge;
 use decapod::core::error::{CloudAuthErrorCode, CloudAuthStatus, DecapodError};
 use decapod::core::repo_identity::resolve_repository_identity_from_remote;
+use memoria_core::data_handler::{
+    AccountOperation, CloudConnector, CloudResponseMetadata, OperationAttempt, OperationKind,
+    RequestProof, RequestProofInput, RequestProofSigner, ResourceBudget,
+};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::fs;
@@ -314,7 +314,7 @@ impl RequestProofSigner for BearerDowngradeSigner {
     fn sign_request(
         &self,
         _input: &RequestProofInput<'_>,
-    ) -> Result<RequestProof, dactyl_db::DactylError> {
+    ) -> Result<RequestProof, memoria_core::data_handler::DactylError> {
         Ok(RequestProof::bearer())
     }
 }
@@ -722,10 +722,12 @@ fn fail_closed_anti_downgrade_at_decapod_dactyl_boundary_and_local_sqlite_preser
         // Raw unsigned Supabase datastore route MUST also fail closed under strict DPoP.
         let raw_ctx =
             StorageContext::from_route(route.clone(), Some(SESSION_TOKEN)).expect("raw context");
-        let raw_err =
-            DactylBridge::from_storage_context(&raw_ctx, dactyl_db::AccessMode::ReadWrite)
-                .err()
-                .expect("raw unsigned Supabase route must fail closed for dpc_at_ session");
+        let raw_err = DactylBridge::from_storage_context(
+            &raw_ctx,
+            memoria_core::data_handler::AccessMode::ReadWrite,
+        )
+        .err()
+        .expect("raw unsigned Supabase route must fail closed for dpc_at_ session");
         match raw_err {
             DecapodError::CloudAuth(diag) => {
                 assert_eq!(
@@ -740,9 +742,12 @@ fn fail_closed_anti_downgrade_at_decapod_dactyl_boundary_and_local_sqlite_preser
             .expect("storage context")
             .with_cloud_datastore(CloudDatastore::Managed)
             .expect("managed cloud datastore");
-        let bridge_err = DactylBridge::from_storage_context(&ctx, dactyl_db::AccessMode::ReadWrite)
-            .err()
-            .expect("missing device key must fail closed in DactylBridge");
+        let bridge_err = DactylBridge::from_storage_context(
+            &ctx,
+            memoria_core::data_handler::AccessMode::ReadWrite,
+        )
+        .err()
+        .expect("missing device key must fail closed in DactylBridge");
         match bridge_err {
             DecapodError::CloudAuth(diag) => {
                 assert_eq!(
@@ -814,6 +819,9 @@ fn fail_closed_anti_downgrade_at_decapod_dactyl_boundary_and_local_sqlite_preser
     let local_db = tmp.path().join("local-offline.db");
     let local_ctx = StorageContext::from_route(BackendRoute::Local { path: local_db }, None)
         .expect("local storage context");
-    let _bridge = DactylBridge::from_storage_context(&local_ctx, dactyl_db::AccessMode::ReadWrite)
-        .expect("local offline SQLite route must remain usable");
+    let _bridge = DactylBridge::from_storage_context(
+        &local_ctx,
+        memoria_core::data_handler::AccessMode::ReadWrite,
+    )
+    .expect("local offline SQLite route must remain usable");
 }

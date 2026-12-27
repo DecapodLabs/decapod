@@ -1356,6 +1356,11 @@
       "id": "ckpt-dx-2758-2763-bind-reviews-144df59a6",
       "summary": "Bind canonical spec reviews to committed 144df59a6 merge diff fingerprint",
       "input_digest": "sha256:097b61ff8f491e5d9c30b08bc43f09880f34826d1032c6473455e58fe42ebcd6"
+    },
+    {
+      "id": "ckpt-dx-2758-2763-merge-b166fd1d2",
+      "summary": "Merge origin/master b166fd1d2 (#2792 cloud inversion) and refresh living specs",
+      "input_digest": "sha256:3fa872f5547e7f3e3a09ec82ce71317d8ac0149813dfc45c67c13ae16ac98797"
     }
   ],
   "intents": {
@@ -1443,7 +1448,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2e6c5e6ff85ffa8cb549479971b6ad9e0b87b962d9c5569ed0c7f4a3e792d3bf",
+      "artifact_hash": "sha256:8e8c146e242787652a6bda836e2d4c98e79e4433182f2d029b494aebf36c9861",
       "checks": [
         {
           "name": "cli_version_2702",
@@ -1479,6 +1484,10 @@
         },
         {
           "name": "merge_origin_master_642fe469d",
+          "status": "passed"
+        },
+        {
+          "name": "merge_origin_master_b166fd1d2",
           "status": "passed"
         },
         {
@@ -1608,10 +1617,17 @@
             "intent_id": "intent:change_01MASZHD8G9QBAESVQEWM1M8YJ",
             "kind": "trajectory_step_recorded",
             "sequence": 15
+          },
+          {
+            "detail": "trajectory:branch_01MASZHDS5ETZR6TW4ZQ32BPSG",
+            "event_id": "event:16",
+            "intent_id": "intent:change_01MASZHD8G9QBAESVQEWM1M8YJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 16
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 15,
+        "next_sequence": 16,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MASZHDS5ETZR6TW4ZQ32BPSG": {
@@ -1846,6 +1862,22 @@
                   "root"
                 ],
                 "sequence": 15,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:16",
+                "observations": [
+                  "src/decapod/lib.rs",
+                  ".decapod/config.toml"
+                ],
+                "proof_refs": [
+                  "merge_origin_master_b166fd1d2"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 16,
                 "validation_findings": []
               }
             ]

@@ -6,7 +6,7 @@
 
 use crate::core::dactyl_db::{Error, Result};
 use crate::core::error::DecapodError;
-use dactyl_db::{AccessMode, Parameter, Rows, StoreSchema};
+use memoria_core::data_handler::{AccessMode, Parameter, Rows, StoreSchema};
 use serde::{Deserialize, Serialize};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -150,12 +150,12 @@ macro_rules! adapter_kinds {
     ($($kind:ident),+ $(,)?) => {
         #[derive(Serialize, Deserialize)]
         enum WireAdapterKind { $($kind),+ }
-        impl From<dactyl_db::AdapterErrorKind> for WireAdapterKind {
-            fn from(value: dactyl_db::AdapterErrorKind) -> Self {
-                match value { $(dactyl_db::AdapterErrorKind::$kind => Self::$kind),+ }
+        impl From<memoria_core::data_handler::AdapterErrorKind> for WireAdapterKind {
+            fn from(value: memoria_core::data_handler::AdapterErrorKind) -> Self {
+                match value { $(memoria_core::data_handler::AdapterErrorKind::$kind => Self::$kind),+ }
             }
         }
-        impl From<WireAdapterKind> for dactyl_db::AdapterErrorKind {
+        impl From<WireAdapterKind> for memoria_core::data_handler::AdapterErrorKind {
             fn from(value: WireAdapterKind) -> Self {
                 match value { $(WireAdapterKind::$kind => Self::$kind),+ }
             }
@@ -191,9 +191,9 @@ adapter_kinds!(
     Unknown
 );
 
-impl From<dactyl_db::DactylError> for WireSqlError {
-    fn from(value: dactyl_db::DactylError) -> Self {
-        use dactyl_db::DactylError;
+impl From<memoria_core::data_handler::DactylError> for WireSqlError {
+    fn from(value: memoria_core::data_handler::DactylError) -> Self {
+        use memoria_core::data_handler::DactylError;
         match value {
             DactylError::Config(message) => Self::Config(message),
             DactylError::Adapter {
@@ -211,7 +211,7 @@ impl From<dactyl_db::DactylError> for WireSqlError {
         }
     }
 }
-impl From<WireSqlError> for dactyl_db::DactylError {
+impl From<WireSqlError> for memoria_core::data_handler::DactylError {
     fn from(value: WireSqlError) -> Self {
         match value {
             WireSqlError::Config(message) => Self::Config(message),
@@ -559,7 +559,7 @@ fn reset_connection(conn: &crate::core::db::Connection) -> Result<()> {
     if let Err(error) = conn.owner_write("ROLLBACK", &[]) {
         // SQLite returns this exact condition for an already-autocommit handle.
         // Every other failed rollback retires the worker instead of serving again.
-        let no_transaction = matches!(&error, Error::Dactyl(dactyl_db::DactylError::Adapter { message, .. })
+        let no_transaction = matches!(&error, Error::Dactyl(memoria_core::data_handler::DactylError::Adapter { message, .. })
             if message.contains("no transaction is active"));
         if !no_transaction {
             return Err(error);
@@ -1215,8 +1215,8 @@ mod tests {
         assert!(error.to_string().contains("no such table"));
         assert!(matches!(
             error,
-            Error::Dactyl(dactyl_db::DactylError::Adapter {
-                kind: dactyl_db::AdapterErrorKind::Query,
+            Error::Dactyl(memoria_core::data_handler::DactylError::Adapter {
+                kind: memoria_core::data_handler::AdapterErrorKind::Query,
                 ..
             })
         ));
@@ -1232,8 +1232,8 @@ mod tests {
             .unwrap();
         assert!(matches!(
             error,
-            Error::Dactyl(dactyl_db::DactylError::Adapter {
-                kind: dactyl_db::AdapterErrorKind::Constraint,
+            Error::Dactyl(memoria_core::data_handler::DactylError::Adapter {
+                kind: memoria_core::data_handler::AdapterErrorKind::Constraint,
                 ..
             })
         ));

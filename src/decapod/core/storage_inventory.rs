@@ -3,7 +3,7 @@
 
 use std::{collections::BTreeMap, path::Path, time::Duration};
 
-use ::dactyl_db::{DactylError, SnapshotLimits, SnapshotReader};
+use memoria_core::data_handler::{DactylError, SnapshotLimits, SnapshotReader};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -499,7 +499,10 @@ pub fn inspect(
         report["limitation"] = json!("missing_database");
         return Ok(report);
     }
-    let bridge = match DactylBridge::open_canonical(data_root, dactyl_db::AccessMode::ReadOnly) {
+    let bridge = match DactylBridge::open_canonical(
+        data_root,
+        memoria_core::data_handler::AccessMode::ReadOnly,
+    ) {
         Ok(bridge) => bridge,
         Err(DecapodError::ValidationError(message))
             if message.starts_with("STORAGE_OWNER_MAINTENANCE_BLOCKED:") =>
@@ -534,7 +537,7 @@ pub fn inspect(
         // table; never CREATE a virtual table or silently install an extension.
         match reader.read("SELECT name,sum(pgsize) AS allocated_bytes,sum(payload) AS payload_bytes,sum(unused) AS unused_bytes,sum(ncell) AS physical_cells,count(*) AS pages FROM dbstat GROUP BY name ORDER BY name LIMIT 1025", &[]) {
             Ok(rows) => { report["btree"] = serde_json::to_value(rows).map_err(|_| DactylError::Conversion("inventory_btree_encoding".into()))?; }
-            Err(error) if error.adapter_kind() == Some(dactyl_db::AdapterErrorKind::Query) => { report["btree"] = json!({"status":"unavailable", "reason":"host_dbstat_unavailable"}); }
+            Err(error) if error.adapter_kind() == Some(memoria_core::data_handler::AdapterErrorKind::Query) => { report["btree"] = json!({"status":"unavailable", "reason":"host_dbstat_unavailable"}); }
             Err(error) => return Err(error),
         }
         let mut table_count = 0;

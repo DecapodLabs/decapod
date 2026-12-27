@@ -1164,7 +1164,10 @@ fn export_sqlite_table_streaming(
             page_count += 1;
             source_rows += 1;
             let params_vec = row.parameters();
-            if has_rowid && let Some(dactyl_db::Parameter::Integer(rid)) = params_vec.first() {
+            if has_rowid
+                && let Some(memoria_core::data_handler::Parameter::Integer(rid)) =
+                    params_vec.first()
+            {
                 last_rowid = *rid;
             }
             let mut obj = serde_json::Map::with_capacity(col_names.len());
@@ -1173,11 +1176,19 @@ fn export_sqlite_table_streaming(
 
             for (i, col) in col_names.iter().enumerate() {
                 let val = match params_vec.get(i + col_offset) {
-                    None | Some(dactyl_db::Parameter::Null) => serde_json::Value::Null,
-                    Some(dactyl_db::Parameter::Bool(b)) => serde_json::Value::Bool(*b),
-                    Some(dactyl_db::Parameter::Integer(n)) => serde_json::Value::from(*n),
-                    Some(dactyl_db::Parameter::Real(f)) => serde_json::Value::from(*f),
-                    Some(dactyl_db::Parameter::Text(s)) => {
+                    None | Some(memoria_core::data_handler::Parameter::Null) => {
+                        serde_json::Value::Null
+                    }
+                    Some(memoria_core::data_handler::Parameter::Bool(b)) => {
+                        serde_json::Value::Bool(*b)
+                    }
+                    Some(memoria_core::data_handler::Parameter::Integer(n)) => {
+                        serde_json::Value::from(*n)
+                    }
+                    Some(memoria_core::data_handler::Parameter::Real(f)) => {
+                        serde_json::Value::from(*f)
+                    }
+                    Some(memoria_core::data_handler::Parameter::Text(s)) => {
                         if table == "events" && col == "stream" {
                             stream_col = Some(s.clone());
                         } else if table == "events" && col == "payload" {
@@ -1185,7 +1196,7 @@ fn export_sqlite_table_streaming(
                         }
                         serde_json::Value::String(s.clone())
                     }
-                    Some(dactyl_db::Parameter::Blob(b)) => {
+                    Some(memoria_core::data_handler::Parameter::Blob(b)) => {
                         let hex: String = b.iter().map(|x| format!("{x:02x}")).collect();
                         serde_json::json!({ "__blob_hex": hex })
                     }

@@ -847,7 +847,7 @@ fn inspect_active_custody(
         // Open strictly read-only without StorageLock::acquire (which creates `.lock`)
         if let Ok(conn) = dactyl_db::Connection::open_with_options(
             &db_path,
-            ::dactyl_db::AccessMode::ReadOnly,
+            memoria_core::data_handler::AccessMode::ReadOnly,
             Duration::from_millis(50),
         ) {
             if let Ok(mut stmt) = conn.prepare(

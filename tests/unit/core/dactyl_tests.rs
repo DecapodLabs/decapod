@@ -253,10 +253,13 @@ fn storage_context_binds_the_opaque_bearer_without_serializing_it() {
     #[cfg(feature = "supabase-cloud")]
     assert_eq!(
         bridge.connection.datastore(),
-        dactyl_db::Datastore::Supabase
+        memoria_core::data_handler::Datastore::Supabase
     );
     #[cfg(not(feature = "supabase-cloud"))]
-    assert_eq!(bridge.connection.datastore(), dactyl_db::Datastore::Neon);
+    assert_eq!(
+        bridge.connection.datastore(),
+        memoria_core::data_handler::Datastore::Neon
+    );
     assert_eq!(
         bridge.connection.route().route(),
         "https://example.invalid/api/v1/store"
@@ -308,15 +311,15 @@ fn unsupported_context_version_fails_before_dactyl_open() {
 
 #[test]
 fn dactyl_errors_map_to_decapod_storage_classes() {
-    let busy = DecapodError::from(dactyl_db::DactylError::Adapter {
-        kind: dactyl_db::AdapterErrorKind::Busy,
+    let busy = DecapodError::from(memoria_core::data_handler::DactylError::Adapter {
+        kind: memoria_core::data_handler::AdapterErrorKind::Busy,
         code: None,
         message: "busy".to_string(),
     });
     assert_eq!(busy.storage_failure_kind(), StorageFailureKind::Contention);
 
-    let constraint = DecapodError::from(dactyl_db::DactylError::Adapter {
-        kind: dactyl_db::AdapterErrorKind::Constraint,
+    let constraint = DecapodError::from(memoria_core::data_handler::DactylError::Adapter {
+        kind: memoria_core::data_handler::AdapterErrorKind::Constraint,
         code: None,
         message: "constraint".to_string(),
     });
@@ -325,16 +328,16 @@ fn dactyl_errors_map_to_decapod_storage_classes() {
         StorageFailureKind::Constraint
     );
 
-    let unavailable = DecapodError::from(dactyl_db::DactylError::Adapter {
-        kind: dactyl_db::AdapterErrorKind::Unavailable,
+    let unavailable = DecapodError::from(memoria_core::data_handler::DactylError::Adapter {
+        kind: memoria_core::data_handler::AdapterErrorKind::Unavailable,
         code: Some("service_unavailable".to_string()),
         message: "temporarily unavailable".to_string(),
     });
     assert_eq!(unavailable.storage_failure_kind(), StorageFailureKind::Io);
     assert!(unavailable.storage_failure_kind().is_retryable());
 
-    let authorization = DecapodError::from(dactyl_db::DactylError::Adapter {
-        kind: dactyl_db::AdapterErrorKind::Authorization,
+    let authorization = DecapodError::from(memoria_core::data_handler::DactylError::Adapter {
+        kind: memoria_core::data_handler::AdapterErrorKind::Authorization,
         code: Some("repository_not_authorized".to_string()),
         message: "not authorized".to_string(),
     });
