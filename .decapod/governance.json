@@ -1473,6 +1473,17 @@
         "tests/trust_egress_gate.rs",
         "tests/wave2a_marketplace_plugin_machines.rs"
       ]
+    },
+    {
+      "id": "chk-wave2a-bind-spec-reviews-472b4fc51",
+      "summary": "Bind canonical spec reviews (ARCHITECTURE, INTERFACES, OPERATIONS, SECURITY) to committed origin/master merge 472b4fc51 (v0.204.2 / #2792).",
+      "input_digest": "sha256:47fa765761be26e903f6ea9149489c72a21210e1da61a9a65c094650938ea28c",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1516,33 +1527,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound after merging origin/master (#2729, #2784, #2787 v0.204.2, #2792) and applying Bazel/clippy/egress fixes alongside Wave 2A and #2782 architecture.",
+          "reason": "Bound to committed origin/master merge 472b4fc51 (#2729, #2784, #2787 v0.204.2, #2792) alongside Wave 2A and #2782 architecture.",
           "reviewed_code_fingerprint": "b398ca4e57660efd8ec4f23170d6ce692b3ebda17d2ed88ae1946b390363b443",
-          "reviewed_diff_fingerprint": "ca9ed1b61846e8246a362616e1abdf8c09790bbc503ba4fb8ef4556691cfef88",
+          "reviewed_diff_fingerprint": "251886b88d6e6013ec11c61e1b217d92312ed6b2a8c878a61971d05b409d4df8",
           "spec_material_hash": "0f844a88a570bdd6bbc4cfcb7aaf75418d194b42ddf47002698305508491efe6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound after merging origin/master (#2729, #2792, v0.204.2) and re-syncing docs/agent/command-contracts.md + config-schema.md for Wave 2A CLI/RPC surfaces and schemas.",
+          "reason": "Bound to committed origin/master merge 472b4fc51 (#2729, #2792, v0.204.2) with synced docs/agent/command-contracts.md and config-schema.md for Wave 2A CLI/RPC surfaces and schemas.",
           "reviewed_code_fingerprint": "b398ca4e57660efd8ec4f23170d6ce692b3ebda17d2ed88ae1946b390363b443",
-          "reviewed_diff_fingerprint": "ca9ed1b61846e8246a362616e1abdf8c09790bbc503ba4fb8ef4556691cfef88",
+          "reviewed_diff_fingerprint": "251886b88d6e6013ec11c61e1b217d92312ed6b2a8c878a61971d05b409d4df8",
           "spec_material_hash": "7861acbee7db4f78f0acc1eb6304e5f349d9d3d1c6b2a589a5bc04cd1acde514"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound after merging origin/master (v0.204.2, #2784, #2792) and documenting outside-repo marketplace storage, sidecar machine refs, and offline leases.",
+          "reason": "Bound to committed origin/master merge 472b4fc51 (v0.204.2, #2784, #2792) covering outside-repo marketplace storage, sidecar machine refs, and offline leases.",
           "reviewed_code_fingerprint": "b398ca4e57660efd8ec4f23170d6ce692b3ebda17d2ed88ae1946b390363b443",
-          "reviewed_diff_fingerprint": "ca9ed1b61846e8246a362616e1abdf8c09790bbc503ba4fb8ef4556691cfef88",
+          "reviewed_diff_fingerprint": "251886b88d6e6013ec11c61e1b217d92312ed6b2a8c878a61971d05b409d4df8",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound after merging origin/master (#2792, v0.204.2) and registering marketplace_and_machine_lease in docs/trust-and-egress-inventory.md and tests/trust_egress_gate.rs.",
+          "reason": "Bound to committed origin/master merge 472b4fc51 (#2792, v0.204.2) with marketplace_and_machine_lease registered in docs/trust-and-egress-inventory.md and tests/trust_egress_gate.rs.",
           "reviewed_code_fingerprint": "b398ca4e57660efd8ec4f23170d6ce692b3ebda17d2ed88ae1946b390363b443",
-          "reviewed_diff_fingerprint": "ca9ed1b61846e8246a362616e1abdf8c09790bbc503ba4fb8ef4556691cfef88",
+          "reviewed_diff_fingerprint": "251886b88d6e6013ec11c61e1b217d92312ed6b2a8c878a61971d05b409d4df8",
           "spec_material_hash": "177c72cdc0e4179390521d61068e8408c2b7551b0458624da9b761a7b18b154f"
         }
       ],
@@ -1554,7 +1565,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798383333Z"
+      "updated_at": "1798383372Z"
     },
     "trajectory": {
       "active_boundaries": [
