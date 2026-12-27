@@ -42,8 +42,12 @@ pub struct OrientationPacket {
     pub delivery_endpoint: Option<crate::core::professional_defaults::ResolvedDeliveryContract>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub security: Option<crate::core::action_admission::SecurityOrientationSummary>,
+    #[cfg(feature = "legacy-bundled-plugins")]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub knowledge: Option<crate::plugins::ambient_learning::AmbientKnowledgePacket>,
+    #[cfg(not(feature = "legacy-bundled-plugins"))]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub knowledge: Option<serde_json::Value>,
 }
 
 /// The plan context agents must see before selecting an implementation path.
@@ -2789,12 +2793,27 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 stability: "stable".to_string(),
                 cost: "medium".to_string(),
             },
+            #[cfg(feature = "legacy-bundled-plugins")]
             Capability {
                 name: "eval.gate".to_string(),
                 description: "Run variance-aware statistical promotion gate over eval aggregates"
                     .to_string(),
                 stability: "beta".to_string(),
                 cost: "medium".to_string(),
+            },
+            Capability {
+                name: "constitution.kernel_orientation".to_string(),
+                description: "Embedded offline Kernel Minimum Orientation (`core/KERNEL_ORIENTATION`) with versioned policy digest"
+                    .to_string(),
+                stability: "stable".to_string(),
+                cost: "none".to_string(),
+            },
+            Capability {
+                name: "constitution.provider.status".to_string(),
+                description: "Inspect versioned Constitution content provider admission, pin, and digest status (`decapod.plugin.rpc.v1`)"
+                    .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
             },
             Capability {
                 name: "preflight.check".to_string(),
@@ -3379,6 +3398,7 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 status: "active".to_string(),
                 ops: vec!["add".to_string(), "get".to_string(), "graph".to_string()],
             },
+            #[cfg(feature = "legacy-bundled-plugins")]
             SubsystemInfo {
                 name: "lcm".to_string(),
                 status: "active".to_string(),
@@ -3392,6 +3412,7 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                     "rebuild".to_string(),
                 ],
             },
+            #[cfg(feature = "legacy-bundled-plugins")]
             SubsystemInfo {
                 name: "map".to_string(),
                 status: "active".to_string(),
@@ -3401,6 +3422,7 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                     "schema".to_string(),
                 ],
             },
+            #[cfg(feature = "legacy-bundled-plugins")]
             SubsystemInfo {
                 name: "eval".to_string(),
                 status: "active".to_string(),
@@ -3969,6 +3991,7 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "constitution.links.query"
                 | "constitution.links.navigate"
                 | "constitution.overlay.status"
+                | "constitution.provider.status"
                 | "schema.get"
                 | "store.query"
                 | "data.database.inspect"
@@ -4194,7 +4217,7 @@ pub fn derive_failure_recovery(
                 vec![
                     AllowedOp {
                         op: "constitution.get".to_string(),
-                        reason: "Ingest core/DECAPOD constitution before mutating operations"
+                        reason: "Ingest core/KERNEL_ORIENTATION (or pinned Constitution provider) before mutating operations"
                             .to_string(),
                         required_params: vec!["section".to_string()],
                     },

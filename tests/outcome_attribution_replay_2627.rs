@@ -1,3 +1,4 @@
+#![cfg(feature = "legacy-bundled-plugins")]
 //! Per-item stage attribution and matched-commit 3-arm replay proof (`DecapodLabs/decapod#2627`):
 //! - Preserves all 7 distinct stages (`discovered`, `retrieved`, `considered`, `applied`,
 //!   `verified`, `evaluated`, `unknown`) bound to `(item_id, item_revision, task_id, eligible_scope)`

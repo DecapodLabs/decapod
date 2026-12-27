@@ -167,7 +167,7 @@ fn bootstrap_session() -> &'static str {
                 "--op",
                 "constitution.get",
                 "--params",
-                r#"{"section":"core/DECAPOD"}"#,
+                r#"{"section":"core/KERNEL_ORIENTATION"}"#,
             ],
             &[
                 ("DECAPOD_AGENT_ID", agent_id),
@@ -649,7 +649,7 @@ fn test_rpc_failures_return_accurate_recovery_context_and_lawful_repair() {
                 "--op",
                 "constitution.get",
                 "--params",
-                r#"{"section":"core/DECAPOD"}"#,
+                r#"{"section":"core/KERNEL_ORIENTATION"}"#,
             ],
             &envs,
         )

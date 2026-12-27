@@ -1,3 +1,4 @@
+#![cfg(feature = "legacy-bundled-plugins")]
 //! End-to-end ambient learning & cross-agent continuity proof (`DecapodLabs/decapod#2625`):
 //! - Agent A resolves a failure and captures a scoped durable lesson with retry deduplication
 //!   and secret rejection into `<repo>/.decapod/memoria/` (with legacy SQLite disabled).

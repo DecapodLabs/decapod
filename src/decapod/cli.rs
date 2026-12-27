@@ -4,10 +4,12 @@
 
 use crate::core::{constitution_cli, docs_cli, flight_recorder, obligation, todo, workunit};
 use crate::plan_governance;
+#[cfg(feature = "legacy-bundled-plugins")]
 use crate::plugins::{
-    aptitude, container, cron, decide, doctor, eval, federation, health, internalize, lcm, map_ops,
-    policy, primitives, reflex, selective_test, verify, workflow,
+    aptitude, cron, decide, eval, internalize, lcm, map_ops, primitives, reflex, selective_test,
+    workflow,
 };
+use crate::plugins::{container, doctor, federation, health, policy, verify};
 
 use clap::{Parser, Subcommand};
 use serde::{Deserialize, Serialize};
@@ -759,6 +761,12 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::machine_lease::MachinesConfig::is_default"
     )]
     pub machines: crate::core::machine_lease::MachinesConfig,
+    /// Optional versioned Constitution content provider pin (`decapod.plugin.rpc.v1`, #2767).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::constitution_provider::ConstitutionProviderConfig::is_default"
+    )]
+    pub constitution: crate::core::constitution_provider::ConstitutionProviderConfig,
 }
 
 pub const DEFAULT_ORCHESTRATOR_POLICY: &str = "primary_first";
@@ -1629,6 +1637,7 @@ impl Default for DecapodProjectConfig {
             state: crate::core::state_backend::StateRepoConfig::default(),
             capabilities: crate::core::optional_capabilities::OptionalDiscoveryConfig::default(),
             machines: crate::core::machine_lease::MachinesConfig::default(),
+            constitution: crate::core::constitution_provider::ConstitutionProviderConfig::default(),
         }
     }
 }
@@ -2390,9 +2399,11 @@ pub(crate) enum GovernCommand {
     Proof(ProofCommandCli),
 
     /// Run integrity watchlist checks
+    #[cfg(feature = "legacy-bundled-plugins")]
     Watcher(WatcherCli),
 
     /// Operator feedback and preferences
+    #[cfg(feature = "legacy-bundled-plugins")]
     Feedback(FeedbackCli),
 
     /// Workspace safety gates: path blocklist, diff size, secret scan, dangerous patterns
@@ -3233,12 +3244,14 @@ pub(crate) struct DataCli {
 #[derive(Subcommand, Debug)]
 pub(crate) enum DataCommand {
     /// Session archives (MOVE-not-TRIM)
+    #[cfg(feature = "legacy-bundled-plugins")]
     Archive(ArchiveCli),
 
     /// Repository knowledge base
     Knowledge(KnowledgeCli),
 
     /// Token budgets and context packing
+    #[cfg(feature = "legacy-bundled-plugins")]
     Context(ContextCli),
 
     /// Subsystem schemas and discovery
@@ -3268,6 +3281,7 @@ pub(crate) enum DataCommand {
     },
 
     /// Aptitude memory and preferences
+    #[cfg(feature = "legacy-bundled-plugins")]
     #[clap(aliases = ["memory"])]
     Aptitude(aptitude::AptitudeCli),
 
@@ -3275,9 +3289,11 @@ pub(crate) enum DataCommand {
     Federation(federation::FederationCli),
 
     /// Markdown-native primitive layer
+    #[cfg(feature = "legacy-bundled-plugins")]
     Primitives(primitives::PrimitivesCli),
 
     /// Deterministic map operators — structured parallel processing
+    #[cfg(feature = "legacy-bundled-plugins")]
     Map(map_ops::MapCli),
 }
 
@@ -3544,12 +3560,15 @@ pub(crate) struct AutoCli {
 #[derive(Subcommand, Debug)]
 pub(crate) enum AutoCommand {
     /// Scheduled tasks (time-based)
+    #[cfg(feature = "legacy-bundled-plugins")]
     Cron(cron::CronCli),
 
     /// Event-driven automation
+    #[cfg(feature = "legacy-bundled-plugins")]
     Reflex(reflex::ReflexCli),
 
     /// Workflow automation and discovery
+    #[cfg(feature = "legacy-bundled-plugins")]
     Workflow(workflow::WorkflowCli),
 
     /// Ephemeral isolated container execution
@@ -3584,12 +3603,15 @@ pub(crate) enum QaCommand {
     },
 
     /// Run gatling regression test across all CLI code paths
+    #[cfg(feature = "legacy-bundled-plugins")]
     Gatling(crate::plugins::gatling::GatlingCli),
 
     /// Run only the integration tests affected by changed files.
+    #[cfg(feature = "legacy-bundled-plugins")]
     SelectiveTest(selective_test::SelectiveTestCli),
 
     /// Variance-aware evaluation artifacts and promotion gates
+    #[cfg(feature = "legacy-bundled-plugins")]
     Eval(Box<eval::EvalCli>),
 
     /// Run demonstrations of Decapod features
@@ -3682,8 +3704,10 @@ pub(crate) enum ContextGroupCommand {
     /// Inference governance: shape context before model, validate after
     Infer(InferCli),
     /// Lossless Context Management — immutable originals + deterministic summaries
+    #[cfg(feature = "legacy-bundled-plugins")]
     Lcm(lcm::LcmCli),
     /// Internalized context artifacts: create, attach, and inspect context adapters
+    #[cfg(feature = "legacy-bundled-plugins")]
     Internalize(internalize::InternalizeCli),
     /// Preflight check: before any operation, predict what will fail
     Preflight(PreflightCli),
@@ -3761,11 +3785,11 @@ pub(crate) enum Command {
     #[clap(name = "govern", visible_alias = "g")]
     Govern(GovernCli),
 
-    /// Data: archives, knowledge, context, schemas
+    /// Data: knowledge, schemas, repo, broker, database, federation
     #[clap(name = "data")]
     Data(DataCli),
 
-    /// Automation: scheduled and event-driven
+    /// Automation: ephemeral container execution
     #[clap(name = "auto", visible_alias = "a")]
     Auto(AutoCli),
 
@@ -3774,6 +3798,7 @@ pub(crate) enum Command {
     Qa(QaCli),
 
     /// Architecture decision prompting
+    #[cfg(feature = "legacy-bundled-plugins")]
     #[clap(name = "decide")]
     Decide(decide::DecideCli),
 
@@ -3805,7 +3830,7 @@ pub(crate) enum Command {
     #[clap(name = "system")]
     System(SystemCli),
 
-    /// Context: infer, lcm, internalize, preflight, impact
+    /// Context: infer, preflight, impact
     #[clap(name = "context")]
     Context(ContextGroupCli),
 
@@ -5768,24 +5793,28 @@ pub(crate) enum RepoCommand {
     Graph,
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[derive(clap::Args, Debug)]
 pub(crate) struct WatcherCli {
     #[clap(subcommand)]
     pub command: WatcherCommand,
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[derive(Subcommand, Debug)]
 pub(crate) enum WatcherCommand {
     /// Run all checks in the watchlist
     Run,
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[derive(clap::Args, Debug)]
 pub(crate) struct ArchiveCli {
     #[clap(subcommand)]
     pub command: ArchiveCommand,
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[derive(Subcommand, Debug)]
 pub(crate) enum ArchiveCommand {
     /// List all session archives
@@ -5794,12 +5823,14 @@ pub(crate) enum ArchiveCommand {
     Verify,
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[derive(clap::Args, Debug)]
 pub(crate) struct FeedbackCli {
     #[clap(subcommand)]
     pub command: FeedbackCommand,
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[derive(Subcommand, Debug)]
 pub(crate) enum FeedbackCommand {
     /// Add operator feedback to the ledger
@@ -5868,12 +5899,14 @@ pub enum ProofSubCommand {
     },
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[derive(clap::Args, Debug)]
 pub(crate) struct ContextCli {
     #[clap(subcommand)]
     pub command: ContextCommand,
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[derive(Subcommand, Debug)]
 pub(crate) enum ContextCommand {
     /// Audit current session token usage against profiles.

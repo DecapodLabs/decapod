@@ -207,8 +207,11 @@ impl Harness {
         );
 
         // Constitutional awareness warm-up required before mutating RPC ops.
-        let res = h.rpc("constitution.get", json!({"section": "core/DECAPOD"}));
-        assert_eq!(res["success"], true, "constitution.get warm-up");
+        let res = h.rpc(
+            "constitution.get",
+            json!({"section": "core/KERNEL_ORIENTATION"}),
+        );
+        assert_eq!(res["success"], true, "constitution.get warm-up: {}", res);
         let res = h.rpc("agent.init", json!({}));
         assert_eq!(res["success"], true, "agent.init warm-up: {}", res);
         let res = h.rpc(

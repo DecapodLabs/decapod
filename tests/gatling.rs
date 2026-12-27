@@ -826,6 +826,7 @@ required = true
 // 10. Govern > Watcher
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t100_watcher() {
     let (_tmp, dir) = setup_workspace();
@@ -837,6 +838,7 @@ fn t100_watcher() {
 // 11. Govern > Feedback
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t110_feedback() {
     let (_tmp, dir) = setup_workspace();
@@ -878,6 +880,7 @@ fn t110_feedback() {
 // 12. Data > Archive
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t120_archive() {
     let (_tmp, dir) = setup_workspace();
@@ -939,6 +942,7 @@ fn t130_knowledge() {
 // 14. Data > Context
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t140_context() {
     let (_tmp, dir) = setup_workspace();
@@ -1036,6 +1040,7 @@ fn t170_broker() {
 // 18. Data > Aptitude
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t180_aptitude() {
     let (_tmp, dir) = setup_workspace();
@@ -1129,6 +1134,7 @@ fn t180_aptitude() {
 // 19. Auto > Cron
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t190_cron() {
     let (_tmp, dir) = setup_workspace();
@@ -1202,6 +1208,7 @@ fn t190_cron() {
 // 20. Auto > Reflex
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t200_reflex() {
     let (_tmp, dir) = setup_workspace();
@@ -1403,6 +1410,7 @@ fn t284_knowledge_add_missing_fields() {
     fail(&dir, &["data", "knowledge", "add", "--id", "kb-only"]);
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t285_cron_add_missing_schedule() {
     let (_tmp, dir) = setup_workspace();
@@ -1412,6 +1420,7 @@ fn t285_cron_add_missing_schedule() {
     );
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t286_reflex_add_missing_trigger() {
     let (_tmp, dir) = setup_workspace();
@@ -1431,6 +1440,7 @@ fn t286_reflex_add_missing_trigger() {
     );
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t287_aptitude_get_missing_key() {
     let (_tmp, dir) = setup_workspace();
@@ -1447,6 +1457,7 @@ fn t288_health_claim_missing_fields() {
 // 14. Decide
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t290_decide_trees() {
     let (_tmp, dir) = setup_workspace();
@@ -1458,6 +1469,7 @@ fn t290_decide_trees() {
     assert!(output.contains("library"));
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t291_decide_suggest() {
     let (_tmp, dir) = setup_workspace();
@@ -1469,6 +1481,7 @@ fn t291_decide_suggest() {
     assert!(output.contains("web-app"));
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t292_decide_session_lifecycle() {
     let (_tmp, dir) = setup_workspace();
@@ -1539,6 +1552,7 @@ fn t292_decide_session_lifecycle() {
     assert!(output.contains("completed"));
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t293_decide_invalid_tree() {
     let (_tmp, dir) = setup_workspace();
@@ -1548,6 +1562,7 @@ fn t293_decide_invalid_tree() {
     );
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t294_decide_invalid_option() {
     let (_tmp, dir) = setup_workspace();
@@ -1584,6 +1599,7 @@ fn t294_decide_invalid_option() {
     );
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t295_decide_schema() {
     let (_tmp, dir) = setup_workspace();
@@ -1593,6 +1609,7 @@ fn t295_decide_schema() {
     assert!(output.contains("decapod.db"));
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn t296_decide_init() {
     let (_tmp, dir) = setup_workspace();

@@ -137,6 +137,7 @@ fn keyword_stuffing_cannot_displace_explicit_operation() {
     );
 }
 
+#[cfg(feature = "bundled-constitution")]
 #[test]
 fn advisory_research_remains_queryable_with_source_identity_and_bounded_text() {
     let root = tempfile::tempdir().unwrap();

@@ -1,3 +1,20 @@
+## Slim Local Kernel & Constitution Content Provider Interfaces (#2766, #2767)
+
+- **Cargo feature & build contracts (`Cargo.toml`, `docs/architecture/kernel-slimming-baseline.md`)**:
+  - Default features remain `["supabase-cloud"]` (zero `tiktoken-rs`, zero bundled `assets/constitution.json`, 9 mandatory kernel plugin modules, 9 advertised subsystems in `capabilities --format json`).
+  - Opt-in reversible legacy compatibility features: `legacy-bundled-plugins = ["dep:tiktoken-rs"]` and `bundled-constitution = []`.
+- **Kernel orientation & provider configuration interfaces (`src/decapod/core/assets.rs`, `src/decapod/core/constitution_provider.rs`, `src/decapod/cli.rs`, `docs/agent/config-schema.md`)**:
+  - `assets::KERNEL_ORIENTATION_ID = "core/KERNEL_ORIENTATION"`, `assets::kernel_orientation_version()`, `assets::kernel_orientation_sha256()`, `assets::active_orientation_id()`, `assets::is_bundled_constitution_enabled()`, `assets::bundled_constitution_node_count()`.
+  - `.decapod/config.toml` optional `[constitution]` (`ConstitutionProviderConfig`, omitted when default): `provider_id`, `pinned_version`, `pinned_content_sha256`, `required`, `plugin_path`.
+  - CLI & RPC surfaces: `decapod constitution provider status [--format json|text]`, RPC `constitution.provider.status`, `constitution.kernel_orientation`, `decapod constitution get core/KERNEL_ORIENTATION`, MCP resource `decapod://constitution/core/KERNEL_ORIENTATION` (`docs/agent/mcp.md`, `docs/book/src/concepts/mcp.md`), and updated `docs/agent/command-contracts.md` reflecting only kernel-backed root commands.
+- **Compiled Constitution provider protocol (`decapod.plugin.rpc.v1`, `src/decapod/core/extension_sdk.rs`, `src/decapod/core/constitution_provider.rs`)**:
+  - Read-only plugin RPC methods: `constitution.info`, `constitution.list`, `constitution.get`, `constitution.search`, `constitution.links`.
+  - Lifecycle APIs: `install_or_upgrade_provider`, `rollback_provider`, `revoke_provider`, `uninstall_provider`, `provider_status`, `resolve_provider_for_repo`, `resolve_doc_for_repo`, `list_docs_for_repo`, `search_docs_for_repo`, `links_for_repo`.
+  - Typed fail-closed codes: `CONSTITUTION_PROVIDER_LOOSE_FILE_FORBIDDEN`, `CONSTITUTION_PROVIDER_UNSIGNED_OR_INVALID`, `CONSTITUTION_PROVIDER_REVOKED`, `CONSTITUTION_PROVIDER_PIN_MISMATCH`, `CONSTITUTION_PROVIDER_MISSING`, `CONSTITUTION_PROVIDER_DATA_ONLY_VIOLATION`, `CONSTITUTION_NODE_NOT_AVAILABLE`.
+- **Extracted optional-plugin diagnostics & historical read-only compat (`src/decapod/core/extracted_plugins.rs`, `src/decapod/core/decide_compat.rs`)**:
+  - Exports `PLUGIN_MODULE_CLASSIFICATION` (all 28 modules), `diagnose_extracted_cli_args`, and `diagnose_extracted_rpc_op`, returning `OPTIONAL_PLUGIN_NOT_INSTALLED` (for the 18 extracted modules) and `DEPRECATED_COMMAND_REMOVED` (for removed `heartbeat`).
+  - Exports read-only SQLite provenance readers `decide_compat::{AdoptedDecisionRecord, MaterialDecisionRecord, LessonRegressionBinding, read_adopted_decisions_readonly, read_material_decisions_readonly, read_lesson_regression_bindings_readonly}` for offline historical replay.
+
 ## Cloud Crate-Graph Inversion & Unified Memoria Cloud Interfaces (`#2725` Part 2)
 
 - **Dependency & re-export boundary (`Cargo.toml`, `src/decapod/lib.rs`, `assets/tools/cascade-upgrade-deps.py`, `tests/release_dependency_policy.rs`)**:
@@ -3959,8 +3976,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b398ca4e57660efd8ec4f23170d6ce692b3ebda17d2ed88ae1946b390363b443`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (392 files), `tests/` (394 files)
+- Repository signal fingerprint: `681e8fa32dc1f645a48597e6fe508e185511605973f546a8870f2373fd220b47`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -4283,16 +4300,9 @@ Workspace status returns cloud_auth_required as the first blocker for a signed-o
 
 ## Secret Reference, Extension Verification, PQC CBOM, and Merkle Compliance CLI/RPC Contracts (#2449, #2450, #2454)
 
-The Rust helper `extension_sdk::marketplace::verify` takes a host request, manifest, actual artifact bytes and detached proof. It returns `MARKET_ROOTS_UNPROVISIONED` while platform trust roots are absent. Existing `ext verify` and `ext.verify` report SDK conformance only. Neither installs nor invokes a plugin. Manifest-only CLI and RPC inspections emit `artifact.sha256_format`. Only the CLI with `--artifact` also emits `artifact.sha256_integrity`. Supplying an empty artifact fails even if the digest matches. Check identifiers and outcomes contribute to the report digest. Recheck older reports with the file present before relying on a byte match.
-
 - **CLI surfaces (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/docs_cli.rs`, `docs/agent/command-contracts.md`)**:
   - `decapod secret ref list --registry <PATH> [--format json|text]` / `inspect --registry <PATH> --id <ID>` / `drift --registry <PATH> [--observations <PATH>] [--referenced <ID>...]`: Strictly read-only, sessionless metadata operations enforcing `INV-ZERO-PLAINTEXT-SECRETS` and returning `decapod.secret.ref.v1` or `decapod.secret.drift.v1` JSON.
-  - `decapod ext {init, lint, verify, simulate, package, admit, providers}` (`#2450`, `#2764`, `#2765`, `#2782`): Scaffolds open/closed starter plugins (`init`), runs author-lint (`lint`, `stage=author_lint`), runs adversarial conformance (`verify --manifest [--artifact]`, `stage=conformance`), runs the offline scrubbed-env sandbox simulator (`simulate --manifest --executable --fixture`, validating strict `decapod.plugin.rpc.v1` and `observe_delta` continuation contracts), packages immutable `decapod.plugin-release.v1` bundles (`package`), evaluates fail-closed runtime admission (`admit`, `decapod.marketplace-admission.v1`), and lists open reference providers (`providers`).
-  - `decapod marketplace {search, inspect, login, library, restore, install, update, pin, status, rollback, remove, logout}` (`#2768`): Public Marketplace client and verified outside-repo binary installer with matching `marketplace.*` RPC operations.
-  - `decapod machines {status, list, retire}` (`#2775`): Per-repository `<project>.decapod` machine registration (`refs/decapod/machines/*`), cached Ed25519 offline lease inspection, and monotonic slot retirement with matching `machines.*` RPC operations.
-  - `decapod capabilities [--include-optional] [dismiss|undismiss <ID>]` (`#2769`): Opt-in, user/project-dismissible bounded optional capability hints in `CapabilitiesReport.optional_capabilities` and `DiscoverReport.optional_capability_hints`.
-  - `decapod ext verify` RPC (`ext.verify`) now also accepts optional `artifact_path` and `artifact_hex`, paired with `ext.lint` and `ext.admit` in `interop::OP_META`, `rpc::static_capabilities()`, and `lib.rs` dispatch.
-  - Published JSON Schemas (`assets/schemas/`): `plugin-rpc-v1.schema.json`, `extension-manifest-v1.schema.json`, `plugin-release-v1.schema.json`, `plugin-capabilities-v1.schema.json`, `marketplace-admission-v1.schema.json`, `continuation-observation-v1.schema.json`, `continuation-proposal-v1.schema.json`, and `examples/continuation-observe-delta-v1.example.json`.
+  - `decapod ext verify --manifest <PATH> [--artifact <PATH>] [--format json|text]` / `decapod ext providers [--format json|text]`: Executes the adversarial conformance harness (`decapod.ext-verify-report.v1`, nonzero exit on any failed check) and exposes the open Tier-1/Tier-2 read-only reference provider catalog (`grants_readiness: false`).
   - `decapod crypto cbom [--path <DIR>] [--max-files <N>] [--format json|text]`: Deterministic zero-write repository CBOM scan emitting `decapod.cbom.v1`.
   - `decapod compliance check --framework <ID> [--evidence <PATH>] [--repo-id <ID>] [--commit-sha <SHA>]` / `compile-pack --framework <ID> [--hash-alg sha256|sha3_256] [--output <PATH>]` / `verify-pack --pack <PATH>`: Evaluates declarative framework controls (`soc2.v1`, `iso27001.v1`, `hipaa.v1`, `dora.v1`, `eu_ai_act.v1`), compiles Merkle-rooted `decapod.compliance_pack.v1` bundles, and verifies them completely offline (exiting nonzero on tampering or verdict fabrication).
 - **RPC & capability discovery (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:

@@ -7,6 +7,7 @@ mod constitution_admission;
 
 use decapod::core::docs;
 use serde_json::Value;
+#[cfg(feature = "bundled-constitution")]
 use std::process::Command;
 
 fn constitution_graph() -> Value {
@@ -14,6 +15,7 @@ fn constitution_graph() -> Value {
         .expect("parse assets/constitution.json")
 }
 
+#[cfg(feature = "bundled-constitution")]
 fn run_decapod(args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_decapod"))
         .args(args)
@@ -78,6 +80,7 @@ fn lookup_table_respects_schema_item_bounds() {
     }
 }
 
+#[cfg(feature = "bundled-constitution")]
 #[test]
 fn targeted_retrieval_fixtures_surface_relevant_doctrine_and_exclude_unrelated() {
     let fixtures: &[(&str, &str, &[&str], &[&str])] = &[
@@ -134,6 +137,7 @@ fn targeted_retrieval_fixtures_surface_relevant_doctrine_and_exclude_unrelated()
     }
 }
 
+#[cfg(feature = "bundled-constitution")]
 #[test]
 fn embedded_nodes_route_to_existing_mechanisms_and_distinguish_advice_from_authority() {
     let checks: &[(&str, &[&str])] = &[
@@ -216,13 +220,10 @@ fn editorial_doctrine_and_brand_invariant_embedded_and_retrievable() {
     );
 
     for node_id in ["methodology/PRODUCT", "docs/README", "core/DOCS"] {
-        let out = run_decapod(&["constitution", "get", node_id]);
-        assert!(
-            out.status.success(),
-            "constitution get {node_id} failed: {}",
-            String::from_utf8_lossy(&out.stderr)
-        );
-        let body = String::from_utf8_lossy(&out.stdout);
+        let node_json = nodes
+            .get(node_id)
+            .unwrap_or_else(|| panic!("missing node {node_id}"));
+        let body = serde_json::to_string(node_json).unwrap();
         for phrase in [
             "Lead with the capability. Earn the technical conversation.",
             "Mandatory Brand Invariant",
@@ -235,20 +236,45 @@ fn editorial_doctrine_and_brand_invariant_embedded_and_retrievable() {
                 "{node_id} missing required editorial/brand doctrine phrase {phrase:?}"
             );
         }
+        #[cfg(feature = "bundled-constitution")]
+        {
+            let out = run_decapod(&["constitution", "get", node_id]);
+            assert!(
+                out.status.success(),
+                "constitution get {node_id} failed: {}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+            let cli_body = String::from_utf8_lossy(&out.stdout);
+            for phrase in [
+                "Lead with the capability. Earn the technical conversation.",
+                "Mandatory Brand Invariant",
+                "DecapodLabs/decapodlabs.github.io",
+                "logo-a.png",
+                "logo-b.png",
+            ] {
+                assert!(
+                    cli_body.contains(phrase),
+                    "{node_id} CLI output missing required editorial/brand doctrine phrase {phrase:?}"
+                );
+            }
+        }
     }
 
-    let search = run_decapod(&[
-        "constitution",
-        "search",
-        "--query",
-        "editorial doctrine brand invariant wordmark",
-        "--limit",
-        "5",
-    ]);
-    assert!(search.status.success());
-    let stdout = String::from_utf8_lossy(&search.stdout);
-    assert!(
-        stdout.contains("docs/README") || stdout.contains("methodology/PRODUCT"),
-        "editorial/brand search should surface docs/README or methodology/PRODUCT, got:\n{stdout}"
-    );
+    #[cfg(feature = "bundled-constitution")]
+    {
+        let search = run_decapod(&[
+            "constitution",
+            "search",
+            "--query",
+            "editorial doctrine brand invariant wordmark",
+            "--limit",
+            "5",
+        ]);
+        assert!(search.status.success());
+        let stdout = String::from_utf8_lossy(&search.stdout);
+        assert!(
+            stdout.contains("docs/README") || stdout.contains("methodology/PRODUCT"),
+            "editorial/brand search should surface docs/README or methodology/PRODUCT, got:\n{stdout}"
+        );
+    }
 }

@@ -1,3 +1,4 @@
+#![cfg(feature = "legacy-bundled-plugins")]
 //! Offline executable acceptance test for DecapodLabs/decapod#2494:
 //! Trace an adopted repository decision version (`D1`) to the exact bound checks
 //! and dependent obligations requiring revalidation — with ZERO task IDs supplied.

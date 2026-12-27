@@ -340,13 +340,19 @@ fn datastore_before_after_evidence() {
                 let data = root.path().join("data");
                 decapod::core::todo::initialize_todo_db(&data).unwrap();
                 decapod::core::db::initialize_knowledge_db(&data).unwrap();
+                #[cfg(feature = "legacy-bundled-plugins")]
                 decapod::plugins::lcm::initialize_lcm_db(&data).unwrap();
                 decapod::plugins::health::initialize_health_db(&data).unwrap();
+                #[cfg(feature = "legacy-bundled-plugins")]
                 decapod::plugins::aptitude::initialize_aptitude_db(&data).unwrap();
                 decapod::plugins::federation::initialize_federation_db(&data).unwrap();
+                #[cfg(feature = "legacy-bundled-plugins")]
                 decapod::plugins::cron::initialize_cron_db(&data).unwrap();
+                #[cfg(feature = "legacy-bundled-plugins")]
                 decapod::plugins::reflex::initialize_reflex_db(&data).unwrap();
+                #[cfg(feature = "legacy-bundled-plugins")]
                 decapod::plugins::archive::initialize_archive_db(&data).unwrap();
+                #[cfg(feature = "legacy-bundled-plugins")]
                 decapod::plugins::feedback::initialize_feedback_db(&data).unwrap();
                 decapod::plugins::policy::initialize_policy_db(&data).unwrap();
                 decapod::core::obligation::initialize_obligation_db(&data).unwrap();
@@ -619,6 +625,7 @@ fn datastore_v2_compaction_benchmarks() {
         migration::check_and_migrate(root.path()).unwrap();
         let data = root.path().join("data");
         todo::initialize_todo_db(&data).unwrap();
+        #[cfg(feature = "legacy-bundled-plugins")]
         decapod::plugins::aptitude::initialize_aptitude_db(&data).unwrap();
         let path = data.join(schemas::LOCAL_DB_NAME);
         let conn = Connection::open(&path).unwrap();

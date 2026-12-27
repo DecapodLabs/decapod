@@ -2261,10 +2261,12 @@ pub fn project_supervisory_reentry(
                 Vec::new();
             let mut obl_deps: BTreeMap<String, Vec<String>> = BTreeMap::new();
             if !is_cloud && let Ok(Some(conn)) = open_sqlite_readonly(data_root) {
-                let adopted = crate::plugins::decide::read_adopted_decisions_readonly(&conn, None);
+                let adopted =
+                    crate::core::decide_compat::read_adopted_decisions_readonly(&conn, None);
                 let mut active_by_id_count: BTreeMap<String, usize> = BTreeMap::new();
                 for rec in &adopted {
-                    if rec.effective_status == crate::plugins::decide::AdoptedDecisionStatus::Active
+                    if rec.effective_status
+                        == crate::core::decide_compat::AdoptedDecisionStatus::Active
                     {
                         *active_by_id_count
                             .entry(rec.account.decision_id.clone())
@@ -2272,7 +2274,8 @@ pub fn project_supervisory_reentry(
                     }
                 }
                 for rec in &adopted {
-                    if rec.effective_status == crate::plugins::decide::AdoptedDecisionStatus::Active
+                    if rec.effective_status
+                        == crate::core::decide_compat::AdoptedDecisionStatus::Active
                     {
                         let rev = crate::core::obligation_ledger::CurrentDependencyRevision {
                             dependency_id: format!(

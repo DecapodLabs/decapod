@@ -1,3 +1,4 @@
+#![cfg(feature = "legacy-bundled-plugins")]
 //! Offline verification qualification suite for `DecapodLabs/decapod#2696`:
 //! "Turn an observed agent failure into a reproducible, independently verified regression fixture."
 //!

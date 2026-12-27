@@ -1,3 +1,4 @@
+#![cfg(feature = "legacy-bundled-plugins")]
 //! Integration tests for LCM (Lossless Context Management) and Map operators.
 
 use decapod::core::db::Connection;

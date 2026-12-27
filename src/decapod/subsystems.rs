@@ -4,9 +4,9 @@
 
 use crate::core::todo;
 use crate::core::{db, error};
-use crate::plugins::{
-    aptitude, archive, cron, decide, federation, feedback, health, lcm, policy, reflex,
-};
+#[cfg(feature = "legacy-bundled-plugins")]
+use crate::plugins::{aptitude, archive, cron, decide, feedback, lcm, reflex};
+use crate::plugins::{federation, health, policy};
 use std::path::Path;
 
 pub(crate) struct SubsystemInit {
@@ -32,10 +32,12 @@ pub(crate) const SUBSYSTEMS: &[SubsystemInit] = &[
         name: "policy",
         initialize_db: policy::initialize_policy_db,
     },
+    #[cfg(feature = "legacy-bundled-plugins")]
     SubsystemInit {
         name: "feedback",
         initialize_db: feedback::initialize_feedback_db,
     },
+    #[cfg(feature = "legacy-bundled-plugins")]
     SubsystemInit {
         name: "archive",
         initialize_db: archive::initialize_archive_db,
@@ -44,6 +46,7 @@ pub(crate) const SUBSYSTEMS: &[SubsystemInit] = &[
         name: "knowledge",
         initialize_db: db::initialize_knowledge_db,
     },
+    #[cfg(feature = "legacy-bundled-plugins")]
     SubsystemInit {
         name: "aptitude",
         initialize_db: aptitude::initialize_aptitude_db,
@@ -52,18 +55,22 @@ pub(crate) const SUBSYSTEMS: &[SubsystemInit] = &[
         name: "federation",
         initialize_db: federation::initialize_federation_db,
     },
+    #[cfg(feature = "legacy-bundled-plugins")]
     SubsystemInit {
         name: "decide",
         initialize_db: decide::initialize_decide_db,
     },
+    #[cfg(feature = "legacy-bundled-plugins")]
     SubsystemInit {
         name: "lcm",
         initialize_db: lcm::initialize_lcm_db,
     },
+    #[cfg(feature = "legacy-bundled-plugins")]
     SubsystemInit {
         name: "cron",
         initialize_db: cron::initialize_cron_db,
     },
+    #[cfg(feature = "legacy-bundled-plugins")]
     SubsystemInit {
         name: "reflex",
         initialize_db: reflex::initialize_reflex_db,

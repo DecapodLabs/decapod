@@ -263,8 +263,17 @@ pub struct PluginRpcResponse {
     pub error: Option<String>,
 }
 
-pub const ALLOWED_PLUGIN_RPC_METHODS: &[&str] =
-    &["capabilities", "observe_graph", "observe_delta", "health"];
+pub const ALLOWED_PLUGIN_RPC_METHODS: &[&str] = &[
+    "capabilities",
+    "observe_graph",
+    "observe_delta",
+    "health",
+    "constitution.metadata",
+    "constitution.list",
+    "constitution.get",
+    "constitution.search",
+    "constitution.links",
+];
 
 impl PluginRpcRequest {
     pub fn validate(&self) -> Result<(), String> {

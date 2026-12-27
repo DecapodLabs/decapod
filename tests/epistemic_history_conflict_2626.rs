@@ -1,3 +1,4 @@
+#![cfg(feature = "legacy-bundled-plugins")]
 //! Epistemic authority, 4 temporal axes, cycle-bounded dependency invalidation,
 //! pre-ranking auth/conflict under tiny budgets, and migration/rebuild/rollback parity
 //! (`DecapodLabs/decapod#2626`).

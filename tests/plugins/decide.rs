@@ -1,3 +1,5 @@
+#![cfg(feature = "legacy-bundled-plugins")]
+
 use decapod::core::store::{Store, StoreKind};
 use decapod::plugins::decide::{
     complete_session, decision_trees, get_decision, get_session, initialize_decide_db,

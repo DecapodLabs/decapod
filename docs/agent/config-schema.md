@@ -84,6 +84,12 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::machine_lease::MachinesConfig::is_default"
     )]
     pub machines: crate::core::machine_lease::MachinesConfig,
+    /// Optional versioned Constitution content provider pin (`decapod.plugin.rpc.v1`, #2767).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::constitution_provider::ConstitutionProviderConfig::is_default"
+    )]
+    pub constitution: crate::core::constitution_provider::ConstitutionProviderConfig,
 }
 ```
 

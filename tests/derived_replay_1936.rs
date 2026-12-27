@@ -1326,6 +1326,7 @@ fn derived_1936_cloud_parity_matrix_and_store_inspection_stay_deterministic_with
 #[test]
 fn replay_1936_federation_lcm_and_context_capsule_deterministic_rebuild_and_atomic_rollback() {
     use decapod::core::context_capsule;
+    #[cfg(feature = "legacy-bundled-plugins")]
     use decapod::plugins::lcm;
 
     let (_tmp, repo, data) = init_store_fixture();
@@ -1439,65 +1440,68 @@ fn replay_1936_federation_lcm_and_context_capsule_deterministic_rebuild_and_atom
     drop(fed_conn);
 
     // 2) LCM deterministic rebuild & atomic rollback when ledger integrity fails (#1936 fix).
-    lcm::initialize_lcm_db(&data).expect("init lcm db");
-    let r1 = lcm::ingest(
-        &store,
-        "first immutable artifact",
-        "artifact",
-        "agent-1936",
-        Some("sess-1"),
-        Some("test"),
-    )
-    .expect("lcm ingest 1");
-    let r2 = lcm::ingest(
-        &store,
-        "second immutable event",
-        "event",
-        "agent-1936",
-        Some("sess-1"),
-        Some("test"),
-    )
-    .expect("lcm ingest 2");
-    assert_eq!(
-        lcm::rebuild_index(&store, true).expect("clean lcm rebuild")["status"],
-        "success"
-    );
-    let originals_before = lcm::list_originals(&store, None, Some(10)).expect("list originals");
-    assert_eq!(originals_before.len(), 2);
-
-    // Tamper with one LCM ledger event's content_hash -> validated rebuild MUST fail AND
-    // preserve the existing `originals_index` intact rather than wiping it!
-    let lcm_conn = Connection::open(events::canonical_db_path(&data)).expect("open lcm db");
-    let ev1_id = r1["event_id"].as_str().expect("ev1 id");
-    let ev2_id = r2["event_id"].as_str().expect("ev2 id");
-    let _ = ev1_id;
-    let raw_payload: String = lcm_conn
-        .query_row(
-            "SELECT payload FROM events WHERE stream='lcm' AND event_id=?1",
-            [ev2_id],
-            |r| r.get(0),
+    #[cfg(feature = "legacy-bundled-plugins")]
+    {
+        lcm::initialize_lcm_db(&data).expect("init lcm db");
+        let r1 = lcm::ingest(
+            &store,
+            "first immutable artifact",
+            "artifact",
+            "agent-1936",
+            Some("sess-1"),
+            Some("test"),
         )
-        .expect("read lcm payload");
-    let mut parsed_ev: serde_json::Value = serde_json::from_str(&raw_payload).unwrap();
-    parsed_ev["content_hash"] = json!("0".repeat(64));
-    lcm_conn
-        .execute(
-            "UPDATE events SET payload = ?1 WHERE stream='lcm' AND event_id=?2",
-            params![parsed_ev.to_string(), ev2_id],
+        .expect("lcm ingest 1");
+        let r2 = lcm::ingest(
+            &store,
+            "second immutable event",
+            "event",
+            "agent-1936",
+            Some("sess-1"),
+            Some("test"),
         )
-        .expect("tamper lcm event hash");
-    drop(lcm_conn);
+        .expect("lcm ingest 2");
+        assert_eq!(
+            lcm::rebuild_index(&store, true).expect("clean lcm rebuild")["status"],
+            "success"
+        );
+        let originals_before = lcm::list_originals(&store, None, Some(10)).expect("list originals");
+        assert_eq!(originals_before.len(), 2);
 
-    let failed_rebuild = lcm::rebuild_index(&store, true).expect("failed validated rebuild");
-    assert_eq!(failed_rebuild["status"], "failed");
-    assert_eq!(failed_rebuild["error_count"], 1);
-    let originals_after_fail =
-        lcm::list_originals(&store, None, Some(10)).expect("originals preserved");
-    assert_eq!(
-        originals_after_fail.len(),
-        originals_before.len(),
-        "validated lcm::rebuild_index failure must preserve prior originals_index"
-    );
+        // Tamper with one LCM ledger event's content_hash -> validated rebuild MUST fail AND
+        // preserve the existing `originals_index` intact rather than wiping it!
+        let lcm_conn = Connection::open(events::canonical_db_path(&data)).expect("open lcm db");
+        let ev1_id = r1["event_id"].as_str().expect("ev1 id");
+        let ev2_id = r2["event_id"].as_str().expect("ev2 id");
+        let _ = ev1_id;
+        let raw_payload: String = lcm_conn
+            .query_row(
+                "SELECT payload FROM events WHERE stream='lcm' AND event_id=?1",
+                [ev2_id],
+                |r| r.get(0),
+            )
+            .expect("read lcm payload");
+        let mut parsed_ev: serde_json::Value = serde_json::from_str(&raw_payload).unwrap();
+        parsed_ev["content_hash"] = json!("0".repeat(64));
+        lcm_conn
+            .execute(
+                "UPDATE events SET payload = ?1 WHERE stream='lcm' AND event_id=?2",
+                params![parsed_ev.to_string(), ev2_id],
+            )
+            .expect("tamper lcm event hash");
+        drop(lcm_conn);
+
+        let failed_rebuild = lcm::rebuild_index(&store, true).expect("failed validated rebuild");
+        assert_eq!(failed_rebuild["status"], "failed");
+        assert_eq!(failed_rebuild["error_count"], 1);
+        let originals_after_fail =
+            lcm::list_originals(&store, None, Some(10)).expect("originals preserved");
+        assert_eq!(
+            originals_after_fail.len(),
+            originals_before.len(),
+            "validated lcm::rebuild_index failure must preserve prior originals_index"
+        );
+    }
 
     // 3) DeterministicContextCapsule query parity across repeated evaluations.
     let cap_a =

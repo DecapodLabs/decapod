@@ -2000,7 +2000,7 @@ pub struct DecisionVersionTarget {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub governance_revision: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub advisory_source: Option<crate::plugins::decide::AdvisorySourceRef>,
+    pub advisory_source: Option<crate::core::decide_compat::AdvisorySourceRef>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
@@ -2290,8 +2290,8 @@ fn build_decision_trace_error(
 }
 
 struct CollectedDecisionTrace {
-    target_record: crate::plugins::decide::AdoptedDecisionRecord,
-    active_record: crate::plugins::decide::AdoptedDecisionRecord,
+    target_record: crate::core::decide_compat::AdoptedDecisionRecord,
+    active_record: crate::core::decide_compat::AdoptedDecisionRecord,
     evaluated_commit_sha: Option<String>,
     evaluated_tree_sha: Option<String>,
     observed_max_event_seq: Option<u64>,
@@ -2746,8 +2746,8 @@ fn collect_decision_version_trace_inner(
     }
 
     let all_adopted =
-        crate::plugins::decide::read_adopted_decisions_readonly(&conn, query.scope.as_deref());
-    let matching_targets: Vec<crate::plugins::decide::AdoptedDecisionRecord> = all_adopted
+        crate::core::decide_compat::read_adopted_decisions_readonly(&conn, query.scope.as_deref());
+    let matching_targets: Vec<crate::core::decide_compat::AdoptedDecisionRecord> = all_adopted
         .iter()
         .filter(|r| {
             r.account.decision_id == decision_id && r.account.decision_version == decision_version
@@ -2790,15 +2790,16 @@ fn collect_decision_version_trace_inner(
     let target_repo = target_record.account.repo_id.clone();
 
     // Follow explicit authorized supersession chain within the exact (repo_id, decision_id, scope).
-    let by_record_id: BTreeMap<String, crate::plugins::decide::AdoptedDecisionRecord> = all_adopted
-        .iter()
-        .filter(|r| {
-            r.account.repo_id == target_repo
-                && r.account.decision_id == decision_id
-                && r.account.scope == target_scope
-        })
-        .map(|r| (r.record_id.clone(), r.clone()))
-        .collect();
+    let by_record_id: BTreeMap<String, crate::core::decide_compat::AdoptedDecisionRecord> =
+        all_adopted
+            .iter()
+            .filter(|r| {
+                r.account.repo_id == target_repo
+                    && r.account.decision_id == decision_id
+                    && r.account.scope == target_scope
+            })
+            .map(|r| (r.record_id.clone(), r.clone()))
+            .collect();
 
     let mut active_record = target_record.clone();
     let mut visited_ids = BTreeSet::from([active_record.record_id.clone()]);
