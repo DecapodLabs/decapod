@@ -371,6 +371,7 @@ pub const ADVERSARIAL_SSRF_VECTORS: &[(&str, bool)] = &[
 
 /// Run the full `decapod ext verify` adversarial conformance harness on an
 /// extension manifest and optional artifact bytes.
+/// Inspect SDK conformance only. This report never authorizes installation or execution.
 pub fn verify_extension_manifest(
     manifest: &ExtensionManifest,
     artifact_bytes: Option<&[u8]>,
@@ -422,20 +423,33 @@ pub fn verify_extension_manifest(
             .artifact_sha256
             .bytes()
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
-    let artifact_ok = match (sha_format_ok, artifact_bytes) {
-        (false, _) => false,
-        (true, None) => true,
-        (true, Some(bytes)) => encode_hex_lower(&Sha256::digest(bytes)) == manifest.artifact_sha256,
-    };
+    // The checks participate in the report digest. A format-only inspection
+    // must stay distinguishable from a comparison against the actual file.
     checks.push(ExtensionVerifyCheck {
-        check_id: "artifact.sha256_integrity".to_string(),
-        passed: artifact_ok,
-        detail: if artifact_ok {
-            "artifact_sha256 valid".to_string()
+        check_id: "artifact.sha256_format".to_string(),
+        passed: sha_format_ok,
+        detail: if sha_format_ok {
+            "declared SHA-256 is well formed".to_string()
         } else {
-            "EXT_ARTIFACT_SHA256_MISMATCH".to_string()
+            "EXT_ARTIFACT_SHA256_INVALID".to_string()
         },
     });
+    if let Some(bytes) = artifact_bytes {
+        let matches = !bytes.is_empty()
+            && sha_format_ok
+            && encode_hex_lower(&Sha256::digest(bytes)) == manifest.artifact_sha256;
+        checks.push(ExtensionVerifyCheck {
+            check_id: "artifact.sha256_integrity".to_string(),
+            passed: matches,
+            detail: if bytes.is_empty() {
+                "EXT_ARTIFACT_EMPTY".to_string()
+            } else if matches {
+                "supplied artifact matches the declared SHA-256".to_string()
+            } else {
+                "EXT_ARTIFACT_SHA256_MISMATCH".to_string()
+            },
+        });
+    }
 
     // 5. Optional Ed25519 signature verification when signature fields are provided
     let sig_check = match (&manifest.signer_public_key_hex, &manifest.signature_hex) {
@@ -646,11 +660,351 @@ pub fn verify_extension_manifest(
     }
 }
 
+/// Detached marketplace admission. A successful `verify_extension_manifest`
+/// report alone is only SDK conformance, even when a publisher signed it.
+///
+/// The host supplies an authenticated active catalog entry,
+/// the current GitHub session, device identity, and a fresh challenge per
+/// operation. None of these may be sourced from the package or its manifest.
+/// The host must prevent catalog rollback and consume the challenge on use.
+pub mod marketplace {
+    use super::{ED25519, ExtensionManifest, Sha256, UnparsedPublicKey, verify_extension_manifest};
+    use sha2::Digest;
+
+    #[derive(Clone, Copy, serde::Serialize)]
+    #[serde(rename_all = "snake_case")]
+    pub enum Operation {
+        Install,
+        Run,
+    }
+
+    struct Pins {
+        release: [u8; 32],
+        grant: [u8; 32],
+    }
+
+    // No production roots are provisioned. Never accept keys from a request.
+    static PLATFORM: Option<Pins> = None;
+
+    /// Host-owned inputs. Deliberately does not implement Deserialize.
+    #[derive(Clone, Copy)]
+    pub struct Request<'a> {
+        pub listing_revision: u64,
+        pub publisher_id: &'a str,
+        pub host_api: &'a str,
+        pub dependencies_sha256: [u8; 32],
+        pub active_listing: Option<&'a str>,
+        pub selected_manifest_sha256: &'a str,
+        pub target: &'a str,
+        pub policy_epoch: u64,
+        pub policy_expires_at: u64,
+        pub now: u64,
+        pub github_user_id: u64,
+        pub device_key_sha256: [u8; 32],
+        pub challenge: [u8; 32],
+        pub operation: Operation,
+    }
+
+    /// Both signatures are mandatory for every plugin, including free releases.
+    #[derive(Clone, Copy)]
+    pub struct Proof {
+        pub release_signature: [u8; 64],
+        pub grant_signature: [u8; 64],
+        pub issued_at: u64,
+        pub expires_at: u64,
+    }
+
+    impl Request<'_> {
+        // Domain-separated compact JSON tuples. The canonical manifest covers
+        // extension ID, version, execution mode, carrier, egress and byte digest.
+        fn release_payload(&self, artifact_len: usize) -> Result<Vec<u8>, &'static str> {
+            serde_json::to_vec(&(
+                "decapod.marketplace.listed-release.v1",
+                self.active_listing,
+                self.listing_revision,
+                self.publisher_id,
+                self.selected_manifest_sha256,
+                artifact_len,
+                self.target,
+                self.host_api,
+                self.dependencies_sha256,
+            ))
+            .map_err(|_| "MARKET_RELEASE_ENCODING")
+        }
+
+        fn grant_payload(&self, release: &[u8], proof: &Proof) -> Result<Vec<u8>, &'static str> {
+            serde_json::to_vec(&(
+                "decapod.marketplace.account-grant.v1",
+                "decapod",
+                <[u8; 32]>::from(Sha256::digest(release)),
+                self.github_user_id.to_string(),
+                self.device_key_sha256,
+                self.operation,
+                self.challenge,
+                self.policy_epoch,
+                proof.issued_at,
+                proof.expires_at,
+            ))
+            .map_err(|_| "MARKET_GRANT_ENCODING")
+        }
+    }
+
+    /// Verify the selected release and the active account's authorization for
+    /// this request. The caller must use these exact bytes, enforce confinement
+    /// and apply kernel policy independently. This never grants readiness.
+    pub fn verify(
+        request: &Request<'_>,
+        manifest: &ExtensionManifest,
+        artifact: &[u8],
+        proof: &Proof,
+    ) -> Result<(), &'static str> {
+        let pins = PLATFORM.as_ref().ok_or("MARKET_ROOTS_UNPROVISIONED")?;
+        verify_pinned(pins, request, manifest, artifact, proof)
+    }
+
+    fn verify_pinned(
+        pins: &Pins,
+        request: &Request<'_>,
+        manifest: &ExtensionManifest,
+        artifact: &[u8],
+        proof: &Proof,
+    ) -> Result<(), &'static str> {
+        if request.active_listing.is_none_or(|id| id.trim().is_empty())
+            || request.listing_revision == 0
+            || request.publisher_id.trim().is_empty()
+            || request.host_api.trim().is_empty()
+            || request.dependencies_sha256 == [0; 32]
+            || request.target.trim().is_empty()
+            || request.policy_epoch == 0
+            || request.now >= request.policy_expires_at
+        {
+            return Err("MARKET_LISTING_UNAVAILABLE");
+        }
+        if request.github_user_id == 0
+            || request.device_key_sha256 == [0; 32]
+            || request.challenge == [0; 32]
+            || proof.issued_at > request.now
+            || request.now >= proof.expires_at
+        {
+            return Err("MARKET_GRANT_UNAVAILABLE");
+        }
+        if pins.release == pins.grant || pins.release == [0; 32] || pins.grant == [0; 32] {
+            return Err("MARKET_INVALID_PINS");
+        }
+        let release = request.release_payload(artifact.len())?;
+        UnparsedPublicKey::new(&ED25519, pins.release)
+            .verify(&release, &proof.release_signature)
+            .map_err(|_| "MARKET_RELEASE_SIGNATURE")?;
+        let grant = request.grant_payload(&release, proof)?;
+        UnparsedPublicKey::new(&ED25519, pins.grant)
+            .verify(&grant, &proof.grant_signature)
+            .map_err(|_| "MARKET_GRANT_SIGNATURE")?;
+
+        if artifact.is_empty() {
+            return Err("MARKET_EMPTY_ARTIFACT");
+        }
+        let report = verify_extension_manifest(manifest, Some(artifact));
+        if !report.passed || report.manifest_digest_sha256 != request.selected_manifest_sha256 {
+            return Err("MARKET_PACKAGE_MISMATCH");
+        }
+        Ok(())
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use ring::rand::SystemRandom;
+        use ring::signature::{Ed25519KeyPair, KeyPair};
+
+        const BYTES: &[u8] = b"wasm-component-bytes";
+
+        fn key() -> Ed25519KeyPair {
+            let pkcs8 = Ed25519KeyPair::generate_pkcs8(&SystemRandom::new()).unwrap();
+            Ed25519KeyPair::from_pkcs8(pkcs8.as_ref()).unwrap()
+        }
+
+        fn fixture(test: impl FnOnce(&Pins, &Request<'_>, &ExtensionManifest, &Proof)) {
+            let manifest = super::super::tests::valid_wasm_manifest();
+            let digest = manifest.manifest_digest_sha256().unwrap();
+            let release_key = key();
+            let grant_key = key();
+            let pins = Pins {
+                release: release_key.public_key().as_ref().try_into().unwrap(),
+                grant: grant_key.public_key().as_ref().try_into().unwrap(),
+            };
+            let request = Request {
+                listing_revision: 4,
+                publisher_id: "fixture",
+                host_api: "v1",
+                dependencies_sha256: Sha256::digest(b"[]").into(),
+                active_listing: Some("fixture/listed"),
+                selected_manifest_sha256: &digest,
+                target: "wasm32-wasip2",
+                policy_epoch: 7,
+                policy_expires_at: 200,
+                now: 110,
+                github_user_id: 123,
+                device_key_sha256: [1; 32],
+                challenge: [2; 32],
+                operation: Operation::Run,
+            };
+            let payload = request.release_payload(BYTES.len()).unwrap();
+            let mut proof = Proof {
+                release_signature: release_key.sign(&payload).as_ref().try_into().unwrap(),
+                grant_signature: [0; 64],
+                issued_at: 100,
+                expires_at: 120,
+            };
+            let grant = request.grant_payload(&payload, &proof).unwrap();
+            proof.grant_signature = grant_key.sign(&grant).as_ref().try_into().unwrap();
+            test(&pins, &request, &manifest, &proof);
+        }
+
+        #[test]
+        fn conformance_cannot_substitute_for_either_platform_signature() {
+            fixture(|pins, q, m, p| {
+                assert!(verify_extension_manifest(m, Some(BYTES)).passed);
+                assert_eq!(verify_pinned(pins, q, m, BYTES, p), Ok(()));
+                assert_eq!(verify(q, m, BYTES, p), Err("MARKET_ROOTS_UNPROVISIONED"));
+                let mut bad = *p;
+                bad.release_signature = [0; 64];
+                assert_eq!(
+                    verify_pinned(pins, q, m, BYTES, &bad),
+                    Err("MARKET_RELEASE_SIGNATURE")
+                );
+                bad = *p;
+                bad.grant_signature = [0; 64];
+                assert_eq!(
+                    verify_pinned(pins, q, m, BYTES, &bad),
+                    Err("MARKET_GRANT_SIGNATURE")
+                );
+                let rotated = Pins {
+                    release: key().public_key().as_ref().try_into().unwrap(),
+                    grant: pins.grant,
+                };
+                assert!(verify_pinned(&rotated, q, m, BYTES, p).is_err());
+            });
+        }
+
+        #[test]
+        fn valid_publisher_signature_has_no_marketplace_authority() {
+            fixture(|pins, q, m, p| {
+                let publisher = key();
+                let mut manifest = m.clone();
+                let hex = super::super::encode_hex_lower;
+                manifest.signer_public_key_hex = Some(hex(publisher.public_key().as_ref()));
+                let payload = manifest.canonical_payload_bytes().unwrap();
+                manifest.signature_hex = Some(hex(publisher.sign(&payload).as_ref()));
+                assert!(verify_extension_manifest(&manifest, Some(BYTES)).passed);
+
+                let digest = manifest.manifest_digest_sha256().unwrap();
+                let request = Request {
+                    selected_manifest_sha256: &digest,
+                    ..*q
+                };
+                let mut proof = *p;
+                let release = request.release_payload(BYTES.len()).unwrap();
+                proof.release_signature = publisher.sign(&release).as_ref().try_into().unwrap();
+                assert_eq!(
+                    verify_pinned(pins, &request, &manifest, BYTES, &proof),
+                    Err("MARKET_RELEASE_SIGNATURE")
+                );
+            });
+        }
+
+        #[test]
+        fn release_is_bound_to_listing_permissions_and_exact_bytes() {
+            fixture(|pins, q, m, p| {
+                for change in [
+                    Request {
+                        active_listing: None,
+                        ..*q
+                    },
+                    Request {
+                        listing_revision: 5,
+                        ..*q
+                    },
+                    Request {
+                        publisher_id: "other",
+                        ..*q
+                    },
+                    Request {
+                        host_api: "v2",
+                        ..*q
+                    },
+                    Request {
+                        dependencies_sha256: [9; 32],
+                        ..*q
+                    },
+                    Request {
+                        target: "other",
+                        ..*q
+                    },
+                    Request {
+                        policy_expires_at: q.now,
+                        ..*q
+                    },
+                ] {
+                    assert!(verify_pinned(pins, &change, m, BYTES, p).is_err());
+                }
+                assert!(verify_pinned(pins, q, m, &[], p).is_err());
+                let mut changed = BYTES.to_vec();
+                changed[0] ^= 1;
+                assert_eq!(
+                    verify_pinned(pins, q, m, &changed, p),
+                    Err("MARKET_PACKAGE_MISMATCH")
+                );
+                let mut changed = m.clone();
+                changed.egress_policy.allowed_https_hosts.clear();
+                assert!(verify_pinned(pins, q, &changed, BYTES, p).is_err());
+            });
+        }
+
+        #[test]
+        fn grants_do_not_transfer_between_sessions_devices_or_operations() {
+            fixture(|pins, q, m, p| {
+                for change in [
+                    Request {
+                        github_user_id: 124,
+                        ..*q
+                    },
+                    Request {
+                        device_key_sha256: [3; 32],
+                        ..*q
+                    },
+                    Request {
+                        challenge: [4; 32],
+                        ..*q
+                    },
+                    Request {
+                        operation: Operation::Install,
+                        ..*q
+                    },
+                    Request {
+                        policy_epoch: 8,
+                        ..*q
+                    },
+                    Request {
+                        now: p.expires_at,
+                        ..*q
+                    },
+                    Request {
+                        now: p.issued_at - 1,
+                        ..*q
+                    },
+                ] {
+                    assert!(verify_pinned(pins, &change, m, BYTES, p).is_err());
+                }
+            });
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn valid_wasm_manifest() -> ExtensionManifest {
+    pub(super) fn valid_wasm_manifest() -> ExtensionManifest {
         ExtensionManifest {
             schema: EXTENSION_MANIFEST_SCHEMA.to_string(),
             provider_schema: INFRA_PROVIDER_SCHEMA.to_string(),
@@ -701,6 +1055,62 @@ mod tests {
         };
         let stdio_report = verify_extension_manifest(&stdio, Some(b"wasm-component-bytes"));
         assert!(stdio_report.passed);
+    }
+
+    #[test]
+    fn inspection_scope_is_bound_to_the_report_digest() {
+        let manifest = valid_wasm_manifest();
+        let lint = verify_extension_manifest(&manifest, None);
+        let full = verify_extension_manifest(&manifest, Some(b"wasm-component-bytes"));
+        assert!(lint.passed && full.passed);
+        assert!(!lint.grants_readiness && !full.grants_readiness);
+        assert_eq!(lint.manifest_digest_sha256, full.manifest_digest_sha256);
+        assert_ne!(lint.report_digest_sha256, full.report_digest_sha256);
+        assert_eq!(lint, verify_extension_manifest(&manifest, None));
+        assert_eq!(
+            full,
+            verify_extension_manifest(&manifest, Some(b"wasm-component-bytes"))
+        );
+        assert!(
+            lint.checks
+                .iter()
+                .any(|c| c.check_id == "artifact.sha256_format" && c.passed)
+        );
+        assert!(
+            !lint
+                .checks
+                .iter()
+                .any(|c| c.check_id == "artifact.sha256_integrity")
+        );
+        assert!(
+            full.checks
+                .iter()
+                .any(|c| c.check_id == "artifact.sha256_integrity" && c.passed)
+        );
+    }
+
+    #[test]
+    fn an_empty_artifact_or_malformed_digest_never_passes() {
+        let mut manifest = valid_wasm_manifest();
+        manifest.artifact_sha256 = encode_hex_lower(&Sha256::digest(b""));
+        let empty = verify_extension_manifest(&manifest, Some(b""));
+        assert!(!empty.passed);
+        assert!(
+            empty
+                .checks
+                .iter()
+                .any(|c| c.detail == "EXT_ARTIFACT_EMPTY" && !c.passed)
+        );
+
+        manifest.artifact_sha256 = "a".repeat(63);
+        let invalid = verify_extension_manifest(&manifest, None);
+        assert!(!invalid.passed);
+        assert!(
+            invalid
+                .checks
+                .iter()
+                .any(|c| c.check_id == "artifact.sha256_format" && !c.passed)
+        );
     }
 
     #[test]

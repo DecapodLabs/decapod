@@ -3926,7 +3926,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
+- Repository signal fingerprint: `5aa3c7021a5757676fe31e274d533206133724dd817284e32a1e7f85ff62cb6f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -4249,6 +4249,8 @@ Workspace status returns cloud_auth_required as the first blocker for a signed-o
   - `inquisition.handoff` produces `PortableContextBundleV2` (`decapod.portable-context-bundle.v2`, `transcript_included: false`, `grants_current_readiness: false`) with canonical `bundle_hash`.
 
 ## Secret Reference, Extension Verification, PQC CBOM, and Merkle Compliance CLI/RPC Contracts (#2449, #2450, #2454)
+
+The Rust helper `extension_sdk::marketplace::verify` takes a host request, manifest, actual artifact bytes and detached proof. It returns `MARKET_ROOTS_UNPROVISIONED` while platform trust roots are absent. Existing `ext verify` and `ext.verify` report SDK conformance only. Neither installs nor invokes a plugin. Manifest-only CLI and RPC inspections emit `artifact.sha256_format`. Only the CLI with `--artifact` also emits `artifact.sha256_integrity`. Supplying an empty artifact fails even if the digest matches. Check identifiers and outcomes contribute to the report digest. Recheck older reports with the file present before relying on a byte match.
 
 - **CLI surfaces (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/docs_cli.rs`, `docs/agent/command-contracts.md`)**:
   - `decapod secret ref list --registry <PATH> [--format json|text]` / `inspect --registry <PATH> --id <ID>` / `drift --registry <PATH> [--observations <PATH>] [--referenced <ID>...]`: Strictly read-only, sessionless metadata operations enforcing `INV-ZERO-PLAINTEXT-SECRETS` and returning `decapod.secret.ref.v1` or `decapod.secret.drift.v1` JSON.
