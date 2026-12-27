@@ -1345,6 +1345,11 @@
       "id": "chk_2767_reconcile_digest_053",
       "summary": "Reconcile reviewed_sources_digest after origin/master (memoria-core 0.5.3) merge and record #2767 claim",
       "input_digest": "sha256:22d062c7c1c3fe3a459b54cd0ae28b08975bf07924c95e5401564843737ff238"
+    },
+    {
+      "id": "chk_2767_sync_v02050",
+      "summary": "Reconcile origin/master v0.205.0 merge and reviewed_sources_digest",
+      "input_digest": "sha256:74eb19acad569a161c48b7f2a67a1b28094b45bd9dc357b10102bd419ee149a8"
     }
   ],
   "intents": {
