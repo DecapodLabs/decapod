@@ -1425,6 +1425,11 @@
       "id": "chk_decapod_v2_reviews_8ffea344c",
       "summary": "Bind canonical spec reviews after 8ffea344c merge",
       "input_digest": "sha256:d1147fe9a4850f5f82ae59661f32e3b4b54cbb55a1b7b24fa7927c4a7cf98b2a"
+    },
+    {
+      "id": "chk_decapod_02050",
+      "summary": "Refresh projections under decapod 0.205.0 after v0.205.0 release",
+      "input_digest": "sha256:914805944ace115ead952eef0ea621edf4f539bc584a693a950f77ca0fd8ec40"
     }
   ],
   "intents": {
