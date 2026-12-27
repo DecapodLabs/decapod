@@ -1346,6 +1346,11 @@
       "id": "ckpt-dx-2758-2763-merge-34da9d80e",
       "summary": "Merge origin/master 34da9d80e (#2784) and refresh living specs and canonical reviews",
       "input_digest": "sha256:5e3317fc554e459373e069ad4aa7cfd366aae3bcf6815b557ccb45737c3b5706"
+    },
+    {
+      "id": "ckpt-dx-2758-2763-merge-144df59a6",
+      "summary": "Merge origin/master 144df59a6 (#2729 embedded memoria CLI) and refresh living specs and canonical reviews",
+      "input_digest": "sha256:ed2b0814746af3b3834f7200e6b71940c4e558f22811e319cc07134d12657400"
     }
   ],
   "intents": {
@@ -1389,33 +1394,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound after merging origin/master 34da9d80e (#2784 Step-2 v2 cascade activation).",
-          "reviewed_code_fingerprint": "e23a3c637a60911bc9097e19eed88e9c31f6adc16b35594554800159b55c51a3",
-          "reviewed_diff_fingerprint": "907a8ad154b07866e4b23d41ab987392b85a6793f4539ce041a1257af17fb2f0",
-          "spec_material_hash": "189bae27b17fe44cac3e3a96a24a9a72c83af889cd05c2211a6719af9e3a6ef1"
+          "reason": "Rebound after merging origin/master 144df59a6 (#2729 embedded memoria CLI).",
+          "reviewed_code_fingerprint": "dd379524252132f171ad698b61234b1fff239e99f922ca650b550a7b99fa26e5",
+          "reviewed_diff_fingerprint": "b7d958201b8d948f83b8ceacc7789b4c5cb3e690360c572be1338857b9fe9301",
+          "spec_material_hash": "f9dfe046a8f1707d7982c849a5158177174568619236818f799e98ae547fde67"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound after merging origin/master 34da9d80e (#2784 Step-2 v2 cascade activation).",
-          "reviewed_code_fingerprint": "e23a3c637a60911bc9097e19eed88e9c31f6adc16b35594554800159b55c51a3",
-          "reviewed_diff_fingerprint": "907a8ad154b07866e4b23d41ab987392b85a6793f4539ce041a1257af17fb2f0",
-          "spec_material_hash": "cbbf4241fda7364d6f423902f7afc2ec88141d1f12e5121fc79586fdf9b50b0f"
+          "reason": "Rebound after merging origin/master 144df59a6 (#2729 embedded memoria CLI).",
+          "reviewed_code_fingerprint": "dd379524252132f171ad698b61234b1fff239e99f922ca650b550a7b99fa26e5",
+          "reviewed_diff_fingerprint": "b7d958201b8d948f83b8ceacc7789b4c5cb3e690360c572be1338857b9fe9301",
+          "spec_material_hash": "37d753a2a0c1dcd4835ca4ebc078f0c9d6d27deff443f4497945cbc8cee37220"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound after merging origin/master 34da9d80e (#2784 Step-2 v2 cascade activation).",
-          "reviewed_code_fingerprint": "e23a3c637a60911bc9097e19eed88e9c31f6adc16b35594554800159b55c51a3",
-          "reviewed_diff_fingerprint": "907a8ad154b07866e4b23d41ab987392b85a6793f4539ce041a1257af17fb2f0",
+          "reason": "Rebound after merging origin/master 144df59a6 (#2729 embedded memoria CLI).",
+          "reviewed_code_fingerprint": "dd379524252132f171ad698b61234b1fff239e99f922ca650b550a7b99fa26e5",
+          "reviewed_diff_fingerprint": "b7d958201b8d948f83b8ceacc7789b4c5cb3e690360c572be1338857b9fe9301",
           "spec_material_hash": "52b67d893607c7f36184ae4627a9d04e8b33031ef9f9d3a67fe36968bc7c79f3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound after merging origin/master 34da9d80e (#2784 Step-2 v2 cascade activation).",
-          "reviewed_code_fingerprint": "e23a3c637a60911bc9097e19eed88e9c31f6adc16b35594554800159b55c51a3",
-          "reviewed_diff_fingerprint": "907a8ad154b07866e4b23d41ab987392b85a6793f4539ce041a1257af17fb2f0",
+          "reason": "Rebound after merging origin/master 144df59a6 (#2729 embedded memoria CLI).",
+          "reviewed_code_fingerprint": "dd379524252132f171ad698b61234b1fff239e99f922ca650b550a7b99fa26e5",
+          "reviewed_diff_fingerprint": "b7d958201b8d948f83b8ceacc7789b4c5cb3e690360c572be1338857b9fe9301",
           "spec_material_hash": "df178c8b9bbb8c82455720fb07ed455019d29db9631d102bd836b4b19fc1c7ac"
         }
       ],
@@ -1427,13 +1432,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798360617Z"
+      "updated_at": "1798368743Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:505ec3c6481965048dfae07a3f75615e89c44c3b960393efff6746ebe534f3c0",
+      "artifact_hash": "sha256:2e6c5e6ff85ffa8cb549479971b6ad9e0b87b962d9c5569ed0c7f4a3e792d3bf",
       "checks": [
         {
           "name": "cli_version_2702",
@@ -1453,6 +1458,10 @@
         },
         {
           "name": "fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "merge_origin_master_144df59a6",
           "status": "passed"
         },
         {
@@ -1587,10 +1596,17 @@
             "intent_id": "intent:change_01MASZHD8G9QBAESVQEWM1M8YJ",
             "kind": "trajectory_step_recorded",
             "sequence": 14
+          },
+          {
+            "detail": "trajectory:branch_01MASZHDS5ETZR6TW4ZQ32BPSG",
+            "event_id": "event:15",
+            "intent_id": "intent:change_01MASZHD8G9QBAESVQEWM1M8YJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 15
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 14,
+        "next_sequence": 15,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MASZHDS5ETZR6TW4ZQ32BPSG": {
@@ -1806,6 +1822,26 @@
                 ],
                 "sequence": 14,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:15",
+                "observations": [
+                  ".decapod/config.toml",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "MODULE.bazel.lock",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs"
+                ],
+                "proof_refs": [
+                  "merge_origin_master_144df59a6"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 15,
+                "validation_findings": []
               }
             ]
           }
@@ -1831,6 +1867,7 @@
         "CHANGELOG.md",
         "Cargo.lock",
         "Cargo.toml",
+        "MODULE.bazel.lock",
         "assets/tools/test_cascade_upgrade_deps.py",
         "docs/agent/config-schema.md",
         "docs/agent/error-recovery.md",

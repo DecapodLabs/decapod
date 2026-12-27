@@ -15,6 +15,19 @@
   - `core::workspace::verify_fast_structural_readiness_prerequisites` runs fast pre-suite structural readiness checks (`#2759`).
   - `core::authoring::authoring_actor_required_error_for_checkout` enriches `AUTHORING_ACTOR_REQUIRED` with recorded `task_id` and `lease_owner` (`#2761`).
 
+## Embedded `decapod memoria` CLI & Version/Capabilities Contracts (`src/decapod/core/memoria_cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/cli.rs`)
+
+- **`decapod system version [--format {text,json}]`**:
+  - Default `text` mode preserves `Decapod version: <semver>\n` as line 1 and prints `  Embedded Memoria core: <memoria_core_version> (CLI: \`decapod memoria\`)` with zero stderr and zero `.decapod/` mutations.
+  - `--format json` emits `{ "version", "memoria_core_version", "memoria_core", "memoria": EmbeddedMemoriaInfo }`.
+- **`decapod capabilities --format json` (`CapabilitiesReport`)**:
+  - Additively exposes `memoria_core_version: String`, `memoria: Option<EmbeddedMemoriaInfo>`, capability `memoria.embedded`, and subsystem `memoria` (`version`, `discover`, `schema`, `init`, `status`, `remember`, `recall`, `search`, `exec`).
+- **`decapod memoria [--store <PATH>] <subcommand>` (`MemoriaCli`, `MemoriaCommand`, `MEMORIA_VERSION_SCHEMA = "decapod.memoria-version.v1"`)**:
+  - Exports `EmbeddedMemoriaInfo`, `embedded_memoria_core_version`, `static_embedded_memoria_info`, `probe_standalone_memoria_bin`, `runtime_embedded_memoria_info`, and `build_system_version_json`.
+  - Subcommands: `version [--format json|text]`, `discover`, `schema`, `init [--dir <DIR>] [--format json|text]`, `status [--dir <DIR>] [--rev <REV>] [--format json|text]`, `remember --content <TEXT> [--title <TITLE>] [--scope <SCOPE>] [--tags <CSV>] [--provenance <PROV>] [--sensitivity <SENS>] [--dir <DIR>] [--format json|text]`, `recall <QUERY> [--dir <DIR>] [--rev <REV>] [--limit <N>] [--format json|text]`, `search <QUERY> [--dir <DIR>] [--rev <REV>] [--limit <N>] [--format json|text]`, and `exec [--dir <DIR>] -- <ARGS...>`.
+  - Fail-closed diagnostics: `MEMORIA_NESTED_GIT_FORBIDDEN`, `MEMORIA_EMPTY_CONTENT`, `MEMORIA_EMPTY_QUERY`, `MEMORIA_INVALID_SENSITIVITY`, `MEMORIA_EXEC_ARGS_REQUIRED`, `MEMORIA_CLI_UNAVAILABLE`, `MEMORIA_CLI_UNTRUSTED_BINARY`, `MEMORIA_CLI_INCOMPATIBLE`, and `MEMORIA_CLI_EXIT_NONZERO`.
+  - Verified end-to-end in `tests/memoria_cli_integration.rs` and synchronized in `docs/agent/command-contracts.md` (`src/decapod/core/docs_cli.rs::memoria_command_contract`).
+
 ## Cross-Repo Release Cascade v2 Step-2 Live Workflow Contracts (`cicd_01matfabfjfjktah`)
 
 - **Active `.github/workflows/emit-release-cascade.yml` (`sha256:402ef1040204d41933a84e4a0e85dde6bf9a74514b9086685ede3ab49727b14d`)**: Live on `DecapodLabs/decapod`, byte-identical to `tests/fixtures/emit-release-cascade.yml` and admitted by `v0.204.1` `src/decapod/core/readiness_profile.rs`. Triggered by `release: types: [published]` and `workflow_dispatch` (`tag: string`), with zero `pull_request:` triggers; mints independent per-target GitHub App tokens (`pincher`, `darkmatter`, `homebrew-tap`, each `continue-on-error: true`, zero batch HTTP 422 failure propagation) and dispatches `upstream-release-published` (`decapodlabs.release_cascade.v1`) with per-target `$GITHUB_STEP_SUMMARY` status reporting.
@@ -3949,8 +3962,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e23a3c637a60911bc9097e19eed88e9c31f6adc16b35594554800159b55c51a3`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (391 files)
+- Repository signal fingerprint: `dd379524252132f171ad698b61234b1fff239e99f922ca650b550a7b99fa26e5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
