@@ -1615,6 +1615,11 @@
       "id": "ckpt-memoria-cli-050-merge-34da9d80e",
       "summary": "Merge origin/master (34da9d80e / PR #2784 v2 release cascade workflows) preserving both #2784 and #2729 (memoria-core = \"=0.5.0\" + decapod memoria CLI), reconcile reviewed_sources_digest, and refresh v0.204.2 specs",
       "input_digest": "sha256:b4e6bf3083ffae6489fdd081032093c3530a9e32960355bee940a68431b7c3ac"
+    },
+    {
+      "id": "ckpt-memoria-cli-050-reviews-34da9d80e",
+      "summary": "Bind canonical spec reviews to committed 34da9d80e merge (PR #2784 + memoria-core 0.5.0)",
+      "input_digest": "sha256:2fce69d6bd0eeeaea5b6b623a168e10d55bd02f3111a35ee623dadf9768aee22"
     }
   ],
   "intents": {
@@ -1660,33 +1665,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md with v0.204.2 refreshed projections atop 642fe469d (memoria-core = \"=0.5.0\" + decapod memoria CLI + #2786 sidecar)",
-          "reviewed_code_fingerprint": "72a31a0b920f9fe8de2558401e73992cb18d114eaf4cf3323cc4ce887f358736",
-          "reviewed_diff_fingerprint": "1442d08ed068d0af86d2c16922774bae99aef70acea1a04c62dcd7e6b979027a",
-          "spec_material_hash": "9f717ba6c98a16135c4ec48e1bca29161ffe4989d4261d0ac73e1f8c8a09ebc1"
+          "reason": "Verified ARCHITECTURE.md preserves both PR #2784 v2 release cascade architecture and PR #2729 embedded decapod memoria CLI + memoria-core = \"=0.5.0\" atop 34da9d80e",
+          "reviewed_code_fingerprint": "b097b6eabe4a6c775cff7f273a3872814e39804b7aab5c74c753c1cffbb7fef2",
+          "reviewed_diff_fingerprint": "199dde4dab50037a608f890d77bbd54a9311e44b68d0d34f086c27eeb4c948f5",
+          "spec_material_hash": "086506ef4d519d419c3366adaacaefedd4e798024d596cb2db6d35eaf4ef2b61"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md with v0.204.2 refreshed projections atop 642fe469d (decapod memoria CLI + system version/capabilities + sidecar)",
-          "reviewed_code_fingerprint": "72a31a0b920f9fe8de2558401e73992cb18d114eaf4cf3323cc4ce887f358736",
-          "reviewed_diff_fingerprint": "1442d08ed068d0af86d2c16922774bae99aef70acea1a04c62dcd7e6b979027a",
-          "spec_material_hash": "f9f7de078d994d34845ec6b1615127b7baa4db44079b652837f44d289b50d8e4"
+          "reason": "Verified INTERFACES.md preserves both PR #2784 cascade workflow contracts and PR #2729 decapod memoria CLI + system version/capabilities atop 34da9d80e",
+          "reviewed_code_fingerprint": "b097b6eabe4a6c775cff7f273a3872814e39804b7aab5c74c753c1cffbb7fef2",
+          "reviewed_diff_fingerprint": "199dde4dab50037a608f890d77bbd54a9311e44b68d0d34f086c27eeb4c948f5",
+          "spec_material_hash": "2a090a0ea81c83a05dabac45f5b052d5c886df6f620cabb208f59c78a881237f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified OPERATIONS.md with v0.204.2 refreshed projections atop 642fe469d (memoria-core = \"=0.5.0\" packaging + sidecar operations)",
-          "reviewed_code_fingerprint": "72a31a0b920f9fe8de2558401e73992cb18d114eaf4cf3323cc4ce887f358736",
-          "reviewed_diff_fingerprint": "1442d08ed068d0af86d2c16922774bae99aef70acea1a04c62dcd7e6b979027a",
-          "spec_material_hash": "39f1d00ee4807f453c025fc533dcea0e84cd7ca01c1281a4768b267e8f8f61f7"
+          "reason": "Verified OPERATIONS.md preserves both PR #2784 release cascade operations and PR #2729 memoria-core = \"=0.5.0\" packaging operations atop 34da9d80e",
+          "reviewed_code_fingerprint": "b097b6eabe4a6c775cff7f273a3872814e39804b7aab5c74c753c1cffbb7fef2",
+          "reviewed_diff_fingerprint": "199dde4dab50037a608f890d77bbd54a9311e44b68d0d34f086c27eeb4c948f5",
+          "spec_material_hash": "344858ca8ea12f8cb53ac13c4441be6bf64531c43cbacdf8a5e85cbe05eeffd8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshing v0.204.2 managed projections (.manifest.json and Dockerfile.decapod) introduces no SECURITY.md changes",
-          "reviewed_code_fingerprint": "72a31a0b920f9fe8de2558401e73992cb18d114eaf4cf3323cc4ce887f358736",
-          "reviewed_diff_fingerprint": "1442d08ed068d0af86d2c16922774bae99aef70acea1a04c62dcd7e6b979027a",
+          "reason": "Merge of origin/master 34da9d80e (PR #2784) introduces no SECURITY.md changes relative to origin/master",
+          "reviewed_code_fingerprint": "b097b6eabe4a6c775cff7f273a3872814e39804b7aab5c74c753c1cffbb7fef2",
+          "reviewed_diff_fingerprint": "199dde4dab50037a608f890d77bbd54a9311e44b68d0d34f086c27eeb4c948f5",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
@@ -1698,7 +1703,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798355042Z"
+      "updated_at": "1798360704Z"
     },
     "trajectory": {
       "active_boundaries": [
