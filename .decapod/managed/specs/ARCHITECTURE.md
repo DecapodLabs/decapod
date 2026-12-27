@@ -1,3 +1,13 @@
+## Immutable Memoria Constitution Store & Wave 2A/2B Unified Architecture (#2767, #2766)
+
+- **Wave 2A + Wave 2B unified control plane (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/extension_sdk.rs`, `.config/build/decapod.BUILD.bzl`)**:
+  - Combines Wave 2A optional discovery (`[capabilities]`), machine leases (`[machines]`), marketplace installer (`core/marketplace.rs`), plugin SDK (`core/plugin_sdk.rs`), and continuation protocol (`observe_delta`) with Wave 2B slim kernel (`#2766`) and Constitution provider (`[constitution]`, `#2767`) in `DecapodProjectConfig` and `ALLOWED_PLUGIN_RPC_METHODS` (`capabilities`, `observe_graph`, `observe_delta`, `health`, `constitution.{metadata,list,get,search,links}`).
+- **JSON-to-Memoria corpus builder & strictly read-only pinned reader (`src/decapod/core/constitution_memoria.rs`)**:
+  - `convert_constitution_json_to_memoria_repo` converts `assets/constitution.json` (241 nodes) or synthetic JSON fixtures into a canonical bare Git Memoria repository using `memoria-core = "=0.5.0"` (`Graph`, `Datagram`, `Metadata`, `AuxiliaryRecord`, `commit_files_to_writer_ref`), mapping every node to deterministic 1-based `u32` IDs with `graph.aliases[external_id] = node_id`, 14D wire metadata, typed edges (`depends_on`, `informed_by`, `applicability`, `partial_exception`, `supersedes`, `supported_by`, `overrides`, `derived_from`), and an Ed25519-signed `ConstitutionCorpusManifest` (`decapod.constitution.memoria-corpus.v1`).
+  - `ReadOnlyConstitutionStore::open_pinned` opens `store_home/repo.git` strictly read-only at `manifest.canonical_revision` via `GitBatchReader::open`, verifying Ed25519 signature, schema semver compatibility (`compat_min..=compat_max`), commit/tree OID parity, zero unauthorized loose files, every v2 `Datagram::decode`, every `AuxiliaryRecord::verify_integrity` (`body_sha256`), forbidden authority fields, and recomputed `content_digest_sha256`.
+  - `stage_and_activate_corpus`, `rollback_active_corpus`, `restore_corpus_revision`, `revoke_corpus_revision`, `uninstall_active_corpus`, `admit_active_revision`, and `verify_historical_revision` manage atomic staging in `<parent>/.constitution-staging/<rev>-<nonce>` and CAS ref promotion (`refs/decapod/constitution/active`, `refs/decapod/constitution/revisions/<rev>`) via `atomic_update_refs_local`, preserving historical revisions across upgrades, revocations, and uninstalls.
+  - `constitution_provider.rs` and `constitution_cli.rs` (`get`, `list`, `search`, `links`, `provider status`) resolve from the active read-only Memoria store first while preserving offline `core/KERNEL_ORIENTATION`, embedded `docs/agent/*.md`, and `.decapod/OVERRIDE.md` composition via `assets::get_merged_doc`.
+
 ## Slim Local Kernel & Signed Constitution Provider Architecture (#2766, #2767)
 
 - **Build-time payload separation (`Cargo.toml`, `assets/build/compress_constitution.rs`, `assets/kernel_orientation.json`, `assets/constitution_directive_ids.json`, `assets/fixtures/constitution_synthetic.json`, `.config/build/decapod.BUILD.bzl`, `MODULE.bazel.lock`)**:
@@ -3171,7 +3181,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (238): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+222 more)
+- Core modules (244): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+228 more)
 - Plugin/extension modules (27): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+15 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3180,8 +3190,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `681e8fa32dc1f645a48597e6fe508e185511605973f546a8870f2373fd220b47`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (394 files)
+- Repository signal fingerprint: `6b8a75e7f6da88f531454d88d6117f2ac682ea7b7f8c79704211d5c323bf616a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (395 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

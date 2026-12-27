@@ -1,3 +1,10 @@
+## Operating the Immutable, Signed, Revision-Pinned Memoria Constitution Store (#2767, #2766)
+
+- **Zero-plugin offline default**: Slim Decapod binaries operate completely offline using `core/KERNEL_ORIENTATION` and embedded `docs/agent/*.md` with zero plugins and zero Constitution Memoria store required (`decapod constitution provider status` reports `KernelOnly`).
+- **Provisioning & pinning `~/.local/decapod/constitution` (`DECAPOD_CONSTITUTION_HOME`)**: Convert a Constitution JSON release into an immutable bare Git Memoria repository via `convert_constitution_json_to_memoria_repo`, stage and atomically activate it via `stage_and_activate_corpus`, and pin `provider_id`, `pinned_version`, `pinned_revision`, `pinned_content_digest`, `store_id`, and `required = true` under `[constitution]` in `.decapod/config.toml`. Query read-only via `decapod constitution {get,list,search,links,provider status}`.
+- **Upgrades, explicit rollback/restore, revocation & historical verification**: Upgrade via `stage_and_activate_corpus` (atomic staging protects the active revision on interruption), roll back explicitly via `rollback_active_corpus` or `restore_corpus_revision` (never silent downgrade), and revoke defective releases via `revoke_corpus_revision` or clear active state via `uninstall_active_corpus`. Current work fails closed on revoked/uninstalled pinned releases while offline audit/replay uses `verify_historical_revision` (`admissible_for_current_work: false`).
+- **Verification suites**: Run `cargo test --test constitution_memoria_qualification_2767`, `cargo test --test slim_kernel_constitution_provider`, and `cargo test --test wave2a_marketplace_plugin_machines` to verify 241-node 1:1 behavioral equivalence, lifecycle/failure matrix, multi-store isolation, and Wave 2A/2B parity.
+
 ## Operating Unified Darkmatter / Memoria Cloud Repositories & Inverted Dependency Cascades (`#2725` Part 2)
 
 - **Operating `[repo].backend = "darkmatter"` (alias `"cloud"`) via Memoria Cloud**:
@@ -855,8 +862,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `681e8fa32dc1f645a48597e6fe508e185511605973f546a8870f2373fd220b47`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (394 files)
+- Repository signal fingerprint: `6b8a75e7f6da88f531454d88d6117f2ac682ea7b7f8c79704211d5c323bf616a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (395 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

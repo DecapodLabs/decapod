@@ -54,7 +54,11 @@ pub struct ConstitutionProviderConfig {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pinned_version: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pinned_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pinned_content_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub store_id: Option<String>,
     #[serde(default)]
     pub required: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -65,7 +69,9 @@ impl ConstitutionProviderConfig {
     pub fn is_default(&self) -> bool {
         self.provider_id.is_none()
             && self.pinned_version.is_none()
+            && self.pinned_revision.is_none()
             && self.pinned_content_digest.is_none()
+            && self.store_id.is_none()
             && !self.required
             && self.declared_scopes.is_empty()
     }
@@ -73,7 +79,9 @@ impl ConstitutionProviderConfig {
     pub fn has_pin(&self) -> bool {
         self.provider_id.is_some()
             || self.pinned_version.is_some()
+            || self.pinned_revision.is_some()
             || self.pinned_content_digest.is_some()
+            || self.store_id.is_some()
     }
 
     pub fn validate(&self) -> Result<(), String> {
@@ -83,6 +91,26 @@ impl ConstitutionProviderConfig {
             return Err(
                 "[constitution].provider_id must be a valid non-empty provider identifier"
                     .to_string(),
+            );
+        }
+        if let Some(ref rev) = self.pinned_revision {
+            let trimmed = rev.trim();
+            if !matches!(trimmed.len(), 40 | 64)
+                || !trimmed
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            {
+                return Err(
+                    "[constitution].pinned_revision must be a lowercase 40- or 64-hex Git commit OID"
+                        .to_string(),
+                );
+            }
+        }
+        if let Some(ref sid) = self.store_id
+            && (sid.trim().is_empty() || sid.contains("..") || sid.contains('/'))
+        {
+            return Err(
+                "[constitution].store_id must be a valid non-empty store identifier".to_string(),
             );
         }
         if let Some(ref digest) = self.pinned_content_digest {
@@ -116,6 +144,7 @@ pub enum ConstitutionContentSource {
     EmbeddedAgentDocs,
     BundledLegacyCorpus,
     AdmittedProvider,
+    MemoriaConstitutionStore,
 }
 
 /// Explicit provenance record attached to every resolved Constitution node.
@@ -127,6 +156,10 @@ pub struct ConstitutionProvenance {
     pub release_version: String,
     pub content_digest: String,
     pub node_sha256: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub canonical_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub store_id: Option<String>,
     /// Unconditional invariant: returned guidance is declarative data only.
     pub data_only: bool,
     /// Unconditional invariant: guidance never grants validation/publication readiness.
@@ -226,6 +259,12 @@ pub struct ConstitutionProviderStatus {
     pub release_version: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub canonical_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub store_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub store_path: Option<String>,
     pub cache_epoch: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub blocker_code: Option<String>,
@@ -918,10 +957,86 @@ pub fn inspect_provider_status(
         provider_id: config.provider_id.clone(),
         release_version: config.pinned_version.clone(),
         content_digest: config.pinned_content_digest.clone(),
+        canonical_revision: config.pinned_revision.clone(),
+        store_id: config.store_id.clone(),
+        store_path: None,
         cache_epoch: registry.cache_epoch,
         blocker_code: None,
         recovery: None,
     };
+
+    // Check host-local read-only Memoria Constitution store first when present or pinned.
+    if let Ok(store_home) =
+        crate::core::constitution_memoria::resolve_constitution_store_home(Some(repo_root), None)
+    {
+        let state_exists =
+            crate::core::constitution_memoria::store_state_path(&store_home).exists();
+        let memoria_pinned = config.pinned_revision.is_some() || config.store_id.is_some();
+        if state_exists || memoria_pinned {
+            let store_state = crate::core::constitution_memoria::load_store_state(&store_home).ok();
+            let has_active_or_revoked = store_state
+                .as_ref()
+                .is_some_and(|st| st.active_revision.is_some() || !st.revocations.is_empty());
+            if has_active_or_revoked || memoria_pinned {
+                match crate::core::constitution_memoria::admit_active_revision(
+                    &store_home,
+                    config,
+                    &[],
+                ) {
+                    Ok(store) => {
+                        let m = store.manifest();
+                        let mut s = base(if config.has_pin() {
+                            ConstitutionProviderState::ActivePinned
+                        } else {
+                            ConstitutionProviderState::ActiveUnpinned
+                        });
+                        s.provider_id = Some(m.provider_id.clone());
+                        s.release_version = Some(m.release_version.clone());
+                        s.content_digest = Some(m.content_digest_sha256.clone());
+                        s.canonical_revision = Some(m.canonical_revision.clone());
+                        s.store_id = Some(m.store_id.clone());
+                        s.store_path = Some(store_home.to_string_lossy().to_string());
+                        if let Some(st) = store_state {
+                            s.cache_epoch = st.cache_epoch;
+                        }
+                        return Ok(s);
+                    }
+                    Err(err) => {
+                        let msg = err.to_string();
+                        if !msg.contains("CONSTITUTION_STORE_NO_ACTIVE_REVISION")
+                            || config.has_pin()
+                        {
+                            let state = if msg.contains("CONSTITUTION_CORPUS_REVOKED") {
+                                ConstitutionProviderState::BlockedRevoked
+                            } else if msg.contains("CONSTITUTION_PROVIDER_VERSION_MISMATCH") {
+                                ConstitutionProviderState::BlockedVersionMismatch
+                            } else if msg.contains("DIGEST_MISMATCH")
+                                || msg.contains("REVISION_MISMATCH")
+                                || msg.contains("STORE_ID_MISMATCH")
+                            {
+                                ConstitutionProviderState::BlockedDigestMismatch
+                            } else if msg.contains("NO_ACTIVE_REVISION") {
+                                ConstitutionProviderState::BlockedMissingPin
+                            } else {
+                                ConstitutionProviderState::BlockedBinaryIntegrity
+                            };
+                            let mut s = base(state);
+                            s.store_path = Some(store_home.to_string_lossy().to_string());
+                            s.blocker_code = Some(
+                                msg.split(':')
+                                    .next()
+                                    .unwrap_or("CONSTITUTION_STORE_BLOCKED")
+                                    .trim()
+                                    .to_string(),
+                            );
+                            s.recovery = Some(msg);
+                            return Ok(s);
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     if let Some(ref pinned_id) = config.provider_id {
         let Some(provider) = registry.providers.get(pinned_id) else {
@@ -1081,14 +1196,37 @@ pub fn enforce_required_provider_if_pinned(
     }
 }
 
+fn try_open_active_memoria_store(
+    repo_root: &Path,
+) -> Result<Option<crate::core::constitution_memoria::ReadOnlyConstitutionStore>, DecapodError> {
+    let config = load_project_constitution_config(repo_root);
+    let Ok(store_home) =
+        crate::core::constitution_memoria::resolve_constitution_store_home(Some(repo_root), None)
+    else {
+        return Ok(None);
+    };
+    let state_exists = crate::core::constitution_memoria::store_state_path(&store_home).exists();
+    let memoria_pinned = config.pinned_revision.is_some() || config.store_id.is_some();
+    if !state_exists && !memoria_pinned {
+        return Ok(None);
+    }
+    let state = crate::core::constitution_memoria::load_store_state(&store_home)?;
+    if state.active_revision.is_none() && !memoria_pinned {
+        return Ok(None);
+    }
+    crate::core::constitution_memoria::admit_active_revision(&store_home, &config, &[]).map(Some)
+}
+
 /// Resolve a Constitution or orientation document for `repo_root` with full provenance.
 ///
 /// Precedence:
 /// 1. `core/KERNEL_ORIENTATION` and `docs/agent/*` ALWAYS resolve locally offline
 ///    (even if an optional pinned provider is missing or revoked).
-/// 2. Admitted Constitution content provider (respecting exact project pin; fails closed
+/// 2. Active host-local read-only Memoria Constitution store (`~/.local/decapod/constitution`
+///    or `$DECAPOD_CONSTITUTION_HOME`), strictly pinned and verified read-only.
+/// 3. Admitted stdio Constitution content provider (respecting exact project pin; fails closed
 ///    without silent substitution when pinned version/digest is missing or revoked).
-/// 3. Legacy bundled corpus when compiled with `--features bundled-constitution`.
+/// 4. Legacy bundled corpus when compiled with `--features bundled-constitution`.
 pub fn resolve_doc_for_repo(
     repo_root: &Path,
     id: &str,
@@ -1119,13 +1257,23 @@ pub fn resolve_doc_for_repo(
                 release_version: assets::kernel_orientation_version().to_string(),
                 content_digest: format!("sha256:{}", assets::kernel_orientation_sha256()),
                 node_sha256,
+                canonical_revision: None,
+                store_id: None,
                 data_only: true,
                 grants_readiness: false,
             },
         }));
     }
 
-    // 2. Try admitted Constitution provider (fails closed on missing/revoked/mismatched pin!).
+    // 2. Try active host-local read-only Memoria Constitution store.
+    if let Some(store) = try_open_active_memoria_store(repo_root)? {
+        if let Some(doc) = store.get_doc(key) {
+            return Ok(Some(doc));
+        }
+        return Ok(None);
+    }
+
+    // 3. Try admitted stdio Constitution provider (fails closed on missing/revoked/mismatched pin!).
     if let Some(provider) = select_active_provider(repo_root)?
         && provider.node_ids.iter().any(|n| n == key)
     {
@@ -1154,13 +1302,15 @@ pub fn resolve_doc_for_repo(
                 release_version: provider.release_version,
                 content_digest: provider.content_digest,
                 node_sha256,
+                canonical_revision: None,
+                store_id: None,
                 data_only: true,
                 grants_readiness: false,
             },
         }));
     }
 
-    // 3. Fallback to embedded doc (e.g., when compiled with `--features bundled-constitution`).
+    // 4. Fallback to embedded doc (e.g., when compiled with `--features bundled-constitution`).
     if let Some(raw) = assets::get_embedded_doc(key) {
         let value = serde_json::from_str::<serde_json::Value>(&raw)
             .unwrap_or_else(|_| serde_json::json!({ "text": raw }));
@@ -1175,6 +1325,8 @@ pub fn resolve_doc_for_repo(
                 release_version: env!("CARGO_PKG_VERSION").to_string(),
                 content_digest: format!("sha256:{node_sha256}"),
                 node_sha256,
+                canonical_revision: None,
+                store_id: None,
                 data_only: true,
                 grants_readiness: false,
             },
@@ -1184,15 +1336,45 @@ pub fn resolve_doc_for_repo(
     Ok(None)
 }
 
-/// List all constitution node IDs available to `repo_root` (embedded + admitted provider).
+/// List all constitution node IDs available to `repo_root` (embedded + Memoria store + admitted provider).
 pub fn list_doc_ids_for_repo(repo_root: &Path) -> Result<Vec<String>, DecapodError> {
     let mut ids: BTreeSet<String> = assets::list_docs().into_iter().collect();
+    if let Some(store) = try_open_active_memoria_store(repo_root)? {
+        for id in store.list_ids() {
+            ids.insert(id);
+        }
+        return Ok(ids.into_iter().collect());
+    }
     if let Some(provider) = select_active_provider(repo_root)? {
         for id in provider.node_ids {
             ids.insert(id);
         }
     }
     Ok(ids.into_iter().collect())
+}
+
+/// Deterministically search the active Memoria Constitution store for `repo_root`, if installed.
+pub fn search_memoria_store_for_repo(
+    repo_root: &Path,
+    query: &str,
+    limit: usize,
+) -> Result<Option<Vec<ProviderSearchHit>>, DecapodError> {
+    if let Some(store) = try_open_active_memoria_store(repo_root)? {
+        return Ok(Some(store.search(query, limit)));
+    }
+    Ok(None)
+}
+
+/// Query typed links from the active Memoria Constitution store for `repo_root`, if installed.
+pub fn query_typed_links_for_repo(
+    repo_root: &Path,
+    id: &str,
+    edge_kinds: Option<&[&str]>,
+) -> Result<Option<Vec<crate::core::constitution_memoria::ConstitutionLinkRecord>>, DecapodError> {
+    if let Some(store) = try_open_active_memoria_store(repo_root)? {
+        return Ok(store.query_links(id, edge_kinds));
+    }
+    Ok(None)
 }
 
 /// Outgoing and incoming graph links (`references`, `referenced_by`) for a Constitution node.

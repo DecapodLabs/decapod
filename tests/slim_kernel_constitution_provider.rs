@@ -660,7 +660,9 @@ fn constitution_content_provider_full_lifecycle_security_pinning_upgrade_rollbac
     let pin_cfg = ConstitutionProviderConfig {
         provider_id: Some(provider_id.to_string()),
         pinned_version: Some("1.0.0".to_string()),
+        pinned_revision: None,
         pinned_content_digest: Some(v1_digest.clone()),
+        store_id: None,
         required: true,
         declared_scopes: vec!["core".to_string(), "interfaces".to_string()],
     };

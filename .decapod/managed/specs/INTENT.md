@@ -1,3 +1,11 @@
+## Wave 2A/2B Reconciliation & Immutable, Signed, Revision-Pinned Memoria Constitution Provider (#2767, #2766)
+
+Reconciles Wave 2A (`#2764`, `#2765`, `#2768`, `#2769`, `#2775`, `#2782` — public marketplace installer, plugin SDK/simulator, sidecar machine leases, bounded optional discovery, and interrupted-work continuation) with Wave 2B (`#2766`, `#2767` — slim local kernel and decoupled Constitution provider) on top of `origin/master`, and delivers the immutable, Ed25519-signed, revision-pinned Git-backed Memoria Constitution provider strictly outside repositories and `<repo>.decapod` sidecars:
+
+- **Host-local immutable Memoria Constitution store (`src/decapod/core/constitution_memoria.rs`, `#2767`)**: Stores the optional 241-node Constitution doctrine corpus in a read-only bare Git Memoria repository at `$HOME/.local/decapod/constitution` (overrideable via `DECAPOD_CONSTITUTION_HOME`, validated outside source repositories and `<repo>.decapod` sidecars via `marketplace::validate_store_outside_repo_and_sidecar`), converting `assets/constitution.json` into fixed 16..=256-byte Memoria v2 datagrams with 14D metadata (`note-data/<u32>`), SHA-256 verified `AuxiliaryRecord` bodies (`note-data/aux/<u32>.json`) carrying stable `external_id`s and typed edges, and an Ed25519-signed `ConstitutionCorpusManifest` (`decapod.constitution.memoria-corpus.v1`).
+- **100% 1:1 behavioral equivalence & measured resource footprint (`tests/constitution_memoria_qualification_2767.rs`)**: Verifies all 241 directives match `assets/constitution.json` 1:1 across IDs, content, metadata, graph links, deterministic mandatory applicability, `.decapod/OVERRIDE.md` precedence, deterministic search, and data-only provenance receipts (`data_only: true`, `grants_readiness: false`), while reducing installed corpus footprint (`3,082,692` B raw JSON -> `1,248,546` B immutable bare Memoria repo, 2.47x smaller) and delivering single directives (`10,811` B, ~2,702 tokens vs ~770,673 full corpus) with `292.69 ms` verified cold start and `6 µs` p50 / `11 µs` p95 query latency.
+- **Explicit separation of current admission vs historical verification (`admit_active_revision`, `verify_historical_revision`)**: Atomic staging (`~/.local/decapod/.constitution-staging/<rev>-<nonce>`) and CAS ref promotion (`atomic_update_refs_local`) protect prior known-good revisions on interrupted or failed updates; revoked or uninstalled releases fail closed for current work when pinned/required while remaining cryptographically verifiable offline for historical replay (`admissible_for_current_work: false`).
+
 ## Slim Local Kernel & Versioned Constitution Content Provider Extraction (#2766, #2767)
 
 Delivers a materially smaller, faster default local Decapod governance kernel that completes a full governed engineering change end-to-end offline with zero optional plugins while extracting the 3.08 MB embedded doctrine corpus behind a cryptographically signed, versioned Constitution content provider (`decapod.plugin.rpc.v1`) and retaining opt-in compile-time rollback features (`legacy-bundled-plugins`, `bundled-constitution`) without weakening any governance, custody, prompt-safety, proof, or offline invariant:
@@ -2075,16 +2083,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 862 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (389), `tests/` (394)
-- Core modules: 238 | Workflows: 12 | Integration targets: 267
+- Tracked significant codebase files: 871 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (395), `tests/` (397)
+- Core modules: 244 | Workflows: 12 | Integration targets: 270
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `681e8fa32dc1f645a48597e6fe508e185511605973f546a8870f2373fd220b47`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (394 files)
+- Repository signal fingerprint: `6b8a75e7f6da88f531454d88d6117f2ac682ea7b7f8c79704211d5c323bf616a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (395 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

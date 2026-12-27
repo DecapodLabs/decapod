@@ -42,6 +42,7 @@ pub mod compliance_pack;
 pub mod compositional_authority;
 pub mod confinement_assurance;
 pub mod constitution_cli;
+pub mod constitution_memoria;
 pub mod constitution_provider;
 pub mod constitution_schema;
 pub mod container_runtime;

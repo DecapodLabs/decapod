@@ -1,3 +1,10 @@
+## Immutable Memoria Constitution Store Security & Isolation Boundaries (`src/decapod/core/constitution_memoria.rs`, #2767)
+
+- **Strict outside-repo & outside-sidecar custody (`resolve_constitution_store_home`)**: Validates `$DECAPOD_CONSTITUTION_HOME` / `$HOME/.local/decapod/constitution` via `marketplace::validate_store_outside_repo_and_sidecar`, rejecting paths inside the source repository, `.decapod/`, or `<repo>.decapod` sidecars so multi-store local `u32` node IDs never collide or pollute governed project state.
+- **Cryptographic, v2 tree, and data-only verification (`ReadOnlyConstitutionStore::open_pinned`)**: Verifies Ed25519 signature against trusted keys, semver schema compatibility (`CONSTITUTION_SCHEMA_INCOMPATIBLE`), exact commit OID and `tree_oid`, `ls-tree` path allowlist (`note-data/graph`, `note-data/<u32>`, `note-data/aux/<u32>.json`), 16..=256-byte Memoria v2 `Datagram::decode`, `AuxiliaryRecord::verify_integrity` (`body_sha256`), recomputed `content_digest_sha256`, and zero loose `.json`/`.md` files (`CONSTITUTION_STORE_LOOSE_FILE_REJECTED`). Rejects forbidden authority fields (`enforcement`, `claims`, `grants_readiness`, `authority_elevation`, `ambient_tools`) and stamps every resolved directive `data_only: true, grants_readiness: false`.
+- **Anti-substitution, anti-downgrade & atomic staging (`stage_and_activate_corpus`, `admit_active_revision`)**: Verifies incoming corpora in `<parent>/.constitution-staging/<rev>-<nonce>` before atomic CAS ref promotion (`atomic_update_refs_local`), keeping the prior active revision intact on any failure or interruption. Rejects unauthorized silent downgrades (`CONSTITUTION_CORPUS_UNAUTHORIZED_ROLLBACK`), active ref tampering (`CONSTITUTION_STORE_REF_TAMPERED`), pin drift, and revoked releases (`CONSTITUTION_CORPUS_REVOKED`) fail-closed for current work while separating offline historical verification (`verify_historical_revision`, `admissible_for_current_work: false`).
+- **Deterministic mandatory applicability (`resolve_mandatory_applicability`)**: Filters mandatory (`binding == "binding"` / `authority == "root-router"`) directives deterministically by exact scope/category match — never semantic ranking.
+
 ## Slim Local Kernel & Signed Constitution Provider Security Boundaries (#2766, #2767)
 
 - **Compiled-binary-only Ed25519 Constitution provider admission (`src/decapod/core/constitution_provider.rs::verify_provider_admission`)**: Rejects loose markdown, JSON, YAML, TOML, script, and symlink provider paths fail-closed (`CONSTITUTION_PROVIDER_LOOSE_FILE_FORBIDDEN`), requires `verify_extension_manifest` conformance and valid Ed25519 signatures over compiled executable bytes against trusted publisher keys (`CONSTITUTION_PROVIDER_UNSIGNED_OR_INVALID`), and checks local revocation lists before every invocation (`CONSTITUTION_PROVIDER_REVOKED`).
@@ -2103,8 +2110,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `681e8fa32dc1f645a48597e6fe508e185511605973f546a8870f2373fd220b47`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (394 files)
+- Repository signal fingerprint: `6b8a75e7f6da88f531454d88d6117f2ac682ea7b7f8c79704211d5c323bf616a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (395 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

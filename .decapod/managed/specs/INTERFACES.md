@@ -1,3 +1,17 @@
+## Immutable Memoria Constitution Provider Interfaces (`src/decapod/core/constitution_memoria.rs`, #2767)
+
+- **Environment & host-local path contract**:
+  - `CONSTITUTION_HOME_ENV = "DECAPOD_CONSTITUTION_HOME"` (defaults to `$HOME/.local/decapod/constitution`), resolved and validated outside source repositories and `<repo>.decapod` sidecars by `resolve_constitution_store_home`.
+  - Staging directory: `resolve_constitution_staging_root(store_home)` -> `<parent>/.constitution-staging/<rev>-<nonce>`.
+- **Signed corpus manifest & store state schemas**:
+  - `CONSTITUTION_CORPUS_MANIFEST_SCHEMA = "decapod.constitution.memoria-corpus.v1"` (`ConstitutionCorpusManifest`: `store_id`, `canonical_revision`, `tree_oid`, `content_digest_sha256`, `schema_version`, `compat_min`, `compat_max`, `release_version`, `provider_id`, `provider_release_digest_sha256`, `node_count`, `declared_scopes`, `data_only`, `grants_readiness`, `signer_public_key_hex`, `signature_hex`).
+  - `CONSTITUTION_STORE_STATE_SCHEMA = "decapod.constitution.memoria-store-state.v1"` (`ConstitutionStoreState` persisted atomically at `<store_home>/state.json` alongside bare Git repo `<store_home>/repo.git`).
+- **Project pinning & CLI/API contracts (`src/decapod/core/constitution_provider.rs`, `src/decapod/core/constitution_cli.rs`, `docs/agent/config-schema.md`)**:
+  - `.decapod/config.toml` `[constitution]` (`ConstitutionProviderConfig`) supports `provider_id`, `pinned_version`, `pinned_revision` (40/64-hex Git OID), `pinned_content_digest`, `store_id`, `required`, and `declared_scopes`.
+  - `ConstitutionContentSource::MemoriaConstitutionStore`, `ConstitutionProvenance.{canonical_revision, store_id}`, and `ConstitutionProviderStatus.{canonical_revision, store_id, store_path}` expose revision-pinned provenance.
+  - CLI adds `decapod constitution links <NODE> [--edge-kind <KIND>] [--format text|json]` alongside `get`, `list`, `search`, and `provider status`, all backed by `ReadOnlyConstitutionStore` when active.
+  - Rust lifecycle APIs: `convert_constitution_json_to_memoria_repo`, `ReadOnlyConstitutionStore::{open_pinned, get_doc, list_ids, query_links, search, resolve_mandatory_applicability, provenance_receipt}`, `stage_and_activate_corpus`, `rollback_active_corpus`, `restore_corpus_revision`, `revoke_corpus_revision`, `uninstall_active_corpus`, `admit_active_revision`, and `verify_historical_revision` (`HistoricalVerificationReceipt`).
+
 ## Slim Local Kernel & Constitution Content Provider Interfaces (#2766, #2767)
 
 - **Cargo feature & build contracts (`Cargo.toml`, `docs/architecture/kernel-slimming-baseline.md`)**:
@@ -3976,8 +3990,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `681e8fa32dc1f645a48597e6fe508e185511605973f546a8870f2373fd220b47`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (394 files)
+- Repository signal fingerprint: `6b8a75e7f6da88f531454d88d6117f2ac682ea7b7f8c79704211d5c323bf616a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (395 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

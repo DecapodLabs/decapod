@@ -31,6 +31,18 @@ pub enum ConstitutionCommand {
         #[clap(long, default_value_t = 8)]
         limit: usize,
     },
+    /// Inspect outgoing and incoming graph links for a constitution node.
+    Links {
+        /// Stable directive ID (e.g. `core/DECAPOD`).
+        #[clap(value_parser)]
+        node: String,
+        /// Optional edge kind filter (e.g. `depends_on`, `informed_by`, `supersedes`).
+        #[clap(long)]
+        edge_kind: Option<String>,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text")]
+        format: String,
+    },
     /// Inspect, verify, import, or clear organization-level constitution overlays.
     Overlay {
         #[clap(subcommand)]
@@ -167,6 +179,28 @@ pub fn run_constitution_cli(cli: ConstitutionCli) -> Result<(), error::DecapodEr
                 &repo_root,
             )?;
             let authority = crate::core::org_overlay::resolve_authority_chain(&repo_root)?;
+            if let Some(hits) = crate::core::constitution_provider::search_memoria_store_for_repo(
+                &repo_root, &query, limit,
+            )? {
+                println!(
+                    "Authority chain: memoria_constitution_store (data_only=true, grants_readiness=false) -> organization_overlay ({:?}/{:?}) -> repository_project_override",
+                    authority.chain.organization_overlay.trust_state,
+                    authority.chain.organization_overlay.freshness_state
+                );
+                println!("Scoped constitution context:");
+                if hits.is_empty() {
+                    println!("No relevant advisory fragment.");
+                }
+                for (idx, hit) in hits.iter().enumerate() {
+                    println!("\n{}. {} ({})", idx + 1, hit.title, hit.id);
+                    println!(
+                        "Source: memoria_constitution_store | {} | sha256:{}",
+                        hit.category, hit.node_sha256
+                    );
+                    println!("{}", hit.excerpt);
+                }
+                return Ok(());
+            }
             let context =
                 docs::resolve_scoped_context(&repo_root, Some(&query), None, &[], &[], limit, None);
 
@@ -196,6 +230,73 @@ pub fn run_constitution_cli(cli: ConstitutionCli) -> Result<(), error::DecapodEr
                     evidence.reasons.join("; ")
                 );
                 println!("{}", fragment.excerpt);
+            }
+            Ok(())
+        }
+        ConstitutionCommand::Links {
+            node,
+            edge_kind,
+            format,
+        } => {
+            let current_dir = std::env::current_dir().map_err(error::DecapodError::IoError)?;
+            let repo_root = find_repo_root(&current_dir)?;
+            let kinds_owned: Option<Vec<String>> = edge_kind.map(|k| vec![k]);
+            let kinds_slice: Option<Vec<&str>> = kinds_owned
+                .as_ref()
+                .map(|v| v.iter().map(String::as_str).collect());
+            if let Some(typed_links) =
+                crate::core::constitution_provider::query_typed_links_for_repo(
+                    &repo_root,
+                    &node,
+                    kinds_slice.as_deref(),
+                )?
+            {
+                if format.eq_ignore_ascii_case("json") {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&serde_json::json!({
+                            "node": node,
+                            "data_only": true,
+                            "grants_readiness": false,
+                            "links": typed_links,
+                        }))
+                        .unwrap()
+                    );
+                } else {
+                    println!("Constitution Links for `{node}`:");
+                    for link in &typed_links {
+                        println!("- [{}] -> {}", link.kind, link.target_id);
+                    }
+                }
+                return Ok(());
+            }
+            let Some((references, referenced_by)) =
+                crate::core::constitution_provider::query_links_for_repo(&repo_root, &node)?
+            else {
+                return Err(error::DecapodError::NotFound(
+                    crate::core::constitution_provider::missing_constitution_node_message(&node),
+                ));
+            };
+            if format.eq_ignore_ascii_case("json") {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&serde_json::json!({
+                        "node": node,
+                        "data_only": true,
+                        "grants_readiness": false,
+                        "references": references,
+                        "referenced_by": referenced_by,
+                    }))
+                    .unwrap()
+                );
+            } else {
+                println!("Constitution Links for `{node}`:");
+                for r in &references {
+                    println!("- [references] -> {r}");
+                }
+                for r in &referenced_by {
+                    println!("- [referenced_by] <- {r}");
+                }
             }
             Ok(())
         }
