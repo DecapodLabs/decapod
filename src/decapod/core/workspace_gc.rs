@@ -1473,7 +1473,9 @@ fn collect_workspaces(
         report.debounced = true;
         return Ok(report);
     }
-    let progress_path = if automatic_debounce.is_some() {
+    let state_sidecar_mode =
+        is_state_workspace_root(&canonical_main) && !is_cloud_workspace_root(&canonical_main);
+    let progress_path = if automatic_debounce.is_some() && !state_sidecar_mode {
         let stamp = debounce_stamp_path(&canonical_main).ok_or_else(|| {
             DecapodError::ValidationError(
                 "WORKSPACE_GC_PROGRESS_UNAVAILABLE: cannot locate the active backend's maintenance state".into(),
@@ -1483,11 +1485,15 @@ fn collect_workspaces(
     } else {
         None
     };
-    let checkpoint = progress_path
-        .as_deref()
-        .map(GcProgress::load)
-        .transpose()?
-        .flatten();
+    let checkpoint = if automatic_debounce.is_some() && state_sidecar_mode {
+        load_state_gc_progress(&canonical_main)?
+    } else {
+        progress_path
+            .as_deref()
+            .map(GcProgress::load)
+            .transpose()?
+            .flatten()
+    };
 
     let ledger_records = workspace_ledger::list_resources(&canonical_main).map_err(|error| {
         DecapodError::ValidationError(format!(
@@ -1719,11 +1725,18 @@ fn collect_workspaces(
     {
         let _ = workspace::prune_stale_worktree_config(repo_root);
     }
-    if let Some(path) = progress_path {
-        if let Some(position) = last_attempt {
-            GcProgress::save(&path, position)?;
+    if automatic_debounce.is_some() {
+        if state_sidecar_mode {
+            if let Some(position) = last_attempt {
+                save_state_gc_progress(&canonical_main, position)?;
+            }
+            record_debounce_stamp(&canonical_main);
+        } else if let Some(path) = progress_path {
+            if let Some(position) = last_attempt {
+                GcProgress::save(&path, position)?;
+            }
+            record_debounce_stamp(&canonical_main);
         }
-        record_debounce_stamp(&canonical_main);
     }
 
     let elapsed = started.elapsed();
@@ -4448,13 +4461,6 @@ fn retain_index_proof(
     resource: &ManagedResourceRecord,
     original: &[u8],
 ) -> Result<String, DecapodError> {
-    let storage = if cloud {
-        workspace_lifecycle::cloud_lifecycle_dir(root)?
-    } else {
-        root.join(".decapod/data")
-    }
-    .join("workspace-index-proof");
-    fs_permissions::ensure_private_dir(&storage)?;
     let identity = format!(
         "{:x}",
         Sha256::digest(format!(
@@ -4463,6 +4469,27 @@ fn retain_index_proof(
         ))
     );
     let digest = format!("{:x}", Sha256::digest(original));
+    if !cloud && is_state_workspace_root(root) {
+        let store_root = root.join(".decapod/data");
+        let ws = crate::core::witness_store::HostWitnessStore::open_for_store(&store_root)?;
+        let hex: String = original.iter().map(|b| format!("{b:02x}")).collect();
+        let meta_key = format!("{identity}-{digest}");
+        ws.write_host_meta(GC_INDEX_PROOF_META_NS, &meta_key, &hex)?;
+        let readback = ws.read_host_meta(GC_INDEX_PROOF_META_NS, &meta_key)?;
+        if readback.as_deref() != Some(hex.as_str()) {
+            return Err(DecapodError::ValidationError(
+                "WORKSPACE_INDEX_PROOF_UNAVAILABLE: retained index failed readback".to_string(),
+            ));
+        }
+        return Ok(digest);
+    }
+    let storage = if cloud {
+        workspace_lifecycle::cloud_lifecycle_dir(root)?
+    } else {
+        root.join(".decapod/data")
+    }
+    .join("workspace-index-proof");
+    fs_permissions::ensure_private_dir(&storage)?;
     let path = storage.join(format!("{identity}-{digest}.index"));
     fs_permissions::write_private(&path, original)?;
     if fs::read(&path)? != original {
@@ -5026,8 +5053,41 @@ fn configured_debounce_seconds(main_repo: &Path) -> u64 {
         .unwrap_or(DEFAULT_GC_DEBOUNCE_SECONDS)
 }
 
+const GC_META_NS: &str = "workspace_gc";
+const GC_LAST_EPOCH_KEY: &str = "last_epoch";
+const GC_CURSOR_KEY: &str = "cursor";
+const GC_INDEX_PROOF_META_NS: &str = "workspace_index_proof";
+
+fn load_state_gc_progress(main_repo: &Path) -> Result<Option<GcPosition>, DecapodError> {
+    let store_root = main_repo.join(".decapod/data");
+    let db_path = crate::core::state_runtime::witness_db_path_for_store(&store_root);
+    let Some(ws) =
+        crate::core::witness_store::HostWitnessStore::open_isolated_if_exists(&db_path)?
+    else {
+        return Ok(None);
+    };
+    let Some(raw) = ws.read_host_meta(GC_META_NS, GC_CURSOR_KEY)? else {
+        return Ok(None);
+    };
+    Ok(serde_json::from_str::<GcProgress>(&raw)
+        .ok()
+        .filter(|progress| progress.version == 1)
+        .map(|progress| progress.last_attempt))
+}
+
+fn save_state_gc_progress(main_repo: &Path, last_attempt: GcPosition) -> Result<(), DecapodError> {
+    let store_root = main_repo.join(".decapod/data");
+    let ws = crate::core::witness_store::HostWitnessStore::open_for_store(&store_root)?;
+    let encoded = serde_json::to_string(&GcProgress {
+        version: 1,
+        last_attempt,
+    })
+    .map_err(|e| DecapodError::ValidationError(format!("WORKSPACE_GC_PROGRESS_ENCODE: {e}")))?;
+    ws.write_host_meta(GC_META_NS, GC_CURSOR_KEY, &encoded)
+}
+
 fn debounce_stamp_path(main_repo: &Path) -> Option<PathBuf> {
-    if is_cloud_workspace_root(main_repo) || is_state_workspace_root(main_repo) {
+    if is_cloud_workspace_root(main_repo) {
         cloud_lifecycle_dir(main_repo)
             .ok()
             .map(|dir| dir.join("workspace-gc.last"))
@@ -5037,14 +5097,32 @@ fn debounce_stamp_path(main_repo: &Path) -> Option<PathBuf> {
 }
 
 fn is_debounced(main_repo: &Path, debounce_secs: u64) -> bool {
-    let Some(path) = debounce_stamp_path(main_repo) else {
-        return false;
-    };
-    let Ok(raw) = fs::read_to_string(&path) else {
-        return false;
-    };
-    let Ok(last_epoch) = raw.trim().parse::<u64>() else {
-        return false;
+    let last_epoch = if is_state_workspace_root(main_repo) && !is_cloud_workspace_root(main_repo) {
+        let store_root = main_repo.join(".decapod/data");
+        let db_path = crate::core::state_runtime::witness_db_path_for_store(&store_root);
+        let Ok(Some(ws)) =
+            crate::core::witness_store::HostWitnessStore::open_isolated_if_exists(&db_path)
+        else {
+            return false;
+        };
+        let Ok(Some(raw)) = ws.read_host_meta(GC_META_NS, GC_LAST_EPOCH_KEY) else {
+            return false;
+        };
+        let Ok(ts) = raw.trim().parse::<u64>() else {
+            return false;
+        };
+        ts
+    } else {
+        let Some(path) = debounce_stamp_path(main_repo) else {
+            return false;
+        };
+        let Ok(raw) = fs::read_to_string(&path) else {
+            return false;
+        };
+        let Ok(ts) = raw.trim().parse::<u64>() else {
+            return false;
+        };
+        ts
     };
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -5054,16 +5132,23 @@ fn is_debounced(main_repo: &Path, debounce_secs: u64) -> bool {
 }
 
 fn record_debounce_stamp(main_repo: &Path) {
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    if is_state_workspace_root(main_repo) && !is_cloud_workspace_root(main_repo) {
+        let store_root = main_repo.join(".decapod/data");
+        if let Ok(ws) = crate::core::witness_store::HostWitnessStore::open_for_store(&store_root) {
+            let _ = ws.write_host_meta(GC_META_NS, GC_LAST_EPOCH_KEY, &now.to_string());
+        }
+        return;
+    }
     let Some(path) = debounce_stamp_path(main_repo) else {
         return;
     };
     if let Some(parent) = path.parent() {
         let _ = fs_permissions::ensure_private_dir(parent);
     }
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
     let _ = fs_permissions::write_private(&path, now.to_string().into_bytes());
 }
 

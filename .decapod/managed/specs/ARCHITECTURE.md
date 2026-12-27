@@ -1,3 +1,16 @@
+## Local Sidecar Consolidation, Bounded Host-Local Footprint, Staged Multi-Machine Sync & Offline Plugin Provenance (#2773, #2648, #2770, #2772, #2775, #1093)
+
+- **Zero-`.decapod/data/` local sidecar consolidation & O(1) `.local/` footprint (`src/decapod/core/witness_store.rs`, `src/decapod/core/trace.rs`, `src/decapod/core/detector_qualification.rs`, `src/decapod/core/workunit.rs`, `src/decapod/core/workspace_lifecycle.rs`, `src/decapod/core/workspace_ledger.rs`, `src/decapod/core/authoring.rs`, `#2773`, `#2648`)**:
+  - Routes host-local traces (`host_kv_meta` namespace `trace_ring`), detector qualification cache (`detector_qualification`), workunit projections (`workunit_projection`), live workspace custody (`workspace_custody` reservations/leases/ledger), and authoring bindings (`WitnessKind::AuthoringBinding`) into `<parent>/<project>.decapod/.local/witnesses.db`, eliminating `.decapod/data/` creation on fresh local sidecar repositories and capping `<project>.decapod/.local/` to `<= 3` ordinary files (`witnesses.db`, optional `-wal`, optional `-shm`).
+  - Prunes `workspace_custody` rows atomically on workspace release and reclaim (`remove_workspace_custody`) so 10,000+ workspace lifecycles converge to `0` idle live rows and O(1) disk footprint.
+- **Staged multi-machine Git sync, coalesced reads, debounced presence & OSS fork fallback (`src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_backend.rs`, `#2772`, `#2775`)**:
+  - `SidecarStateRepo::sync_control_refs` stages fetches under `refs/remotes/<remote>/decapod/*` before promoting local `refs/decapod/*`: empty or partial remotes never prune local `frontier/active` or unpublished local claims (`LocalSingleHost` / `LocalProvisionalOffline`), stale remotes never rewind ahead-of-remote local durable refs, and divergent durable refs fail closed with `SIDECAR_REF_DIVERGED`.
+  - Coalesces non-forced reads within `sync_interval_secs` via Git's `FETCH_HEAD` mtime (zero `last_fetch` sidecar file), debounces unchanged `record_presence` pushes within `sync_interval_secs`, registers hosts on disjoint `refs/decapod/machines/<machine-id>` (`register_machine` / `list_machines`), mirrors bounded task flow taint across machines via monotonic union-merge on `refs/decapod/taints/<task-scope-hash>` (`mirror_task_flow_taint` / `read_mirrored_task_flow_taint`), falls back cleanly to `LeaseAuthority::LocalSingleHost` when a private remote returns 403/unreachable for OSS fork contributors, and verifies cached offline Ed25519 task leases (`verify_offline_ed25519_lease`) with zero network calls.
+- **Read-only dry-run migration, `authoring_bindings` parity & governed backup finalization (`src/decapod/core/state_migrate.rs`, `#2770`, `#2773`)**:
+  - `dry_run_migration` opens legacy `decapod.db` strictly read-only (`db_connect_readonly_bounded`) leaving source bytes SHA-256 identical; `migrate_sqlite_to_sidecar` lifts `authoring_bindings` rows into `<project>.decapod/.local/witnesses.db` and verifies `authoring_bindings_parity` in `verify_migration`; `finalize_migration` supports preview (`dry_run = true`) and explicit retirement (`dry_run = false, confirm = true`) removing only `decapod.db.pre-v1-backup` and empty `.decapod/data/`, recording `backup_retired = true` in `host_kv_meta`, and permanently disabling SQLite rollback (`ROLLBACK_DISABLED_AFTER_FINALIZE`).
+- **Offline plugin release provenance verification (`src/decapod/core/plugin_release_verification.rs`, `#1093`)**:
+  - Implements strictly offline `verify_plugin_release_provenance` and transactional `verify_and_stage_plugin_install` over `decapod.plugin-release-provenance.v1` / `decapod.plugin-release-envelope.v1` using `ring` Ed25519 and ECDSA P-256 (`raw` and SPKI DER keys), verifying full provenance tuples and staging into content-addressed directories only after every check passes.
+
 ## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
 
 > memoria -> decapod` Lockstep Architecture (`cicd_01marb4dgcjf7754`)
@@ -3125,7 +3138,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
+- Repository signal fingerprint: `528b0491ee5ea598fadd505dce65ab92396cf6546f9dc57e9dfae7f6bf2e311f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

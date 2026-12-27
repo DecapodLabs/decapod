@@ -299,11 +299,13 @@ fn cloud_receipt_file(repo_root: &Path, receipt_id: &str) -> Result<PathBuf, Dec
         .join(format!("{safe}.receipt.json")))
 }
 
+const LEDGER_CUSTODY_KIND: &str = "ledger_record";
+
 fn persist_record(repo_root: &Path, record: &ManagedResourceRecord) -> Result<(), DecapodError> {
     let main_repo = crate::core::workspace::get_main_repo_root(repo_root)
         .unwrap_or_else(|_| repo_root.to_path_buf());
     let root = main_repo.canonicalize().unwrap_or(main_repo);
-    if is_cloud_workspace_root(&root) || is_state_workspace_root(&root) {
+    if is_cloud_workspace_root(&root) {
         let dir = cloud_ledger_dir(&root)?;
         fs_permissions::ensure_private_dir(&dir)?;
         let path = cloud_record_file(&root, &record.resource_id)?;
@@ -320,6 +322,20 @@ fn persist_record(repo_root: &Path, record: &ManagedResourceRecord) -> Result<()
                 fs_permissions::write_private(&receipt_path, receipt_bytes)
                     .map_err(DecapodError::IoError)?;
             }
+        }
+        return Ok(());
+    }
+    if is_state_workspace_root(&root) {
+        let store_root = root.join(".decapod/data");
+        let ws = crate::core::witness_store::HostWitnessStore::open_for_store(&store_root)?;
+        if record.state == ManagedResourceState::Reclaimed {
+            // Prune reclaimed workspace custody rows so idle rows in witnesses.db scale
+            // O(concurrent work), never O(historical workspaces) (#2648).
+            let _ = ws.remove_workspace_custody(LEDGER_CUSTODY_KIND, &record.resource_id)?;
+        } else {
+            let encoded = serde_json::to_string(record)
+                .map_err(|e| ledger_err("WORKSPACE_LEDGER_SERIALIZE", e.to_string()))?;
+            ws.upsert_workspace_custody(LEDGER_CUSTODY_KIND, &record.resource_id, &encoded)?;
         }
         return Ok(());
     }
@@ -353,7 +369,7 @@ pub(crate) fn list_resources_for_backend(
     let main_repo = crate::core::workspace::get_main_repo_root(repo_root)
         .unwrap_or_else(|_| repo_root.to_path_buf());
     let root = main_repo.canonicalize().unwrap_or(main_repo);
-    if cloud_mode || is_cloud_workspace_root(&root) || is_state_workspace_root(&root) {
+    if cloud_mode || is_cloud_workspace_root(&root) {
         let dir = cloud_ledger_dir(&root)?;
         match fs::symlink_metadata(&dir) {
             Ok(metadata) if metadata.is_dir() => {}
@@ -392,6 +408,32 @@ pub(crate) fn list_resources_for_backend(
                     format!("unreadable ledger record {}: {e}", path.display()),
                 )
             })?;
+            match records.get(&record.resource_id) {
+                Some(existing) if existing.generation > record.generation => {}
+                _ => {
+                    records.insert(record.resource_id.clone(), record);
+                }
+            }
+        }
+        return Ok(records.into_values().collect());
+    }
+    if is_state_workspace_root(&root) {
+        let store_root = root.join(".decapod/data");
+        let db_path = crate::core::state_runtime::witness_db_path_for_store(&store_root);
+        let Some(ws) =
+            crate::core::witness_store::HostWitnessStore::open_isolated_if_exists(&db_path)?
+        else {
+            return Ok(Vec::new());
+        };
+        let mut records = BTreeMap::<String, ManagedResourceRecord>::new();
+        for row in ws.list_workspace_custody_by_kind(LEDGER_CUSTODY_KIND)? {
+            let record: ManagedResourceRecord =
+                serde_json::from_str(&row.payload_json).map_err(|e| {
+                    ledger_err(
+                        "WORKSPACE_LEDGER_CORRUPT",
+                        format!("unreadable host custody ledger record {}: {e}", row.custody_key),
+                    )
+                })?;
             match records.get(&record.resource_id) {
                 Some(existing) if existing.generation > record.generation => {}
                 _ => {
@@ -485,7 +527,7 @@ pub fn get_resource(
     let main_repo = crate::core::workspace::get_main_repo_root(repo_root)
         .unwrap_or_else(|_| repo_root.to_path_buf());
     let root = main_repo.canonicalize().unwrap_or(main_repo);
-    if is_cloud_workspace_root(&root) || is_state_workspace_root(&root) {
+    if is_cloud_workspace_root(&root) {
         let path = cloud_record_file(&root, resource_id)?;
         if !path.exists() {
             return Ok(None);
@@ -495,6 +537,25 @@ pub fn get_resource(
             ledger_err(
                 "WORKSPACE_LEDGER_CORRUPT",
                 format!("unreadable ledger record {}: {e}", path.display()),
+            )
+        })?;
+        return Ok(Some(record));
+    }
+    if is_state_workspace_root(&root) {
+        let store_root = root.join(".decapod/data");
+        let db_path = crate::core::state_runtime::witness_db_path_for_store(&store_root);
+        let Some(ws) =
+            crate::core::witness_store::HostWitnessStore::open_isolated_if_exists(&db_path)?
+        else {
+            return Ok(None);
+        };
+        let Some(row) = ws.get_workspace_custody(LEDGER_CUSTODY_KIND, resource_id)? else {
+            return Ok(None);
+        };
+        let record: ManagedResourceRecord = serde_json::from_str(&row.payload_json).map_err(|e| {
+            ledger_err(
+                "WORKSPACE_LEDGER_CORRUPT",
+                format!("unreadable host custody ledger record {resource_id}: {e}"),
             )
         })?;
         return Ok(Some(record));

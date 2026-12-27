@@ -42,7 +42,33 @@ pub const ACTION_WITNESSES_SCHEMA: &str = "
         PRIMARY KEY(kind, key)
     ) WITHOUT ROWID;
     CREATE INDEX IF NOT EXISTS idx_action_witnesses_kind ON action_witnesses(kind);
+    CREATE TABLE IF NOT EXISTS workspace_custody (
+        custody_kind TEXT NOT NULL,
+        custody_key TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY(custody_kind, custody_key)
+    ) WITHOUT ROWID;
+    CREATE INDEX IF NOT EXISTS idx_workspace_custody_kind ON workspace_custody(custody_kind);
+    CREATE TABLE IF NOT EXISTS host_kv_meta (
+        namespace TEXT NOT NULL,
+        meta_key TEXT NOT NULL,
+        value_json TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY(namespace, meta_key)
+    ) WITHOUT ROWID;
+    CREATE INDEX IF NOT EXISTS idx_host_kv_meta_ns ON host_kv_meta(namespace);
 ";
+
+/// Live host-local workspace custody record (reservations, leases, ledger entries),
+/// pruned on release/reclaim so idle rows scale O(concurrent work).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WorkspaceCustodyRecord {
+    pub custody_kind: String,
+    pub custody_key: String,
+    pub payload_json: String,
+    pub updated_at: String,
+}
 
 /// Discriminant for all security-critical Plane 4 witness artifacts previously
 /// multiplexed into `decapod.db::request_dedupe`.
@@ -205,10 +231,238 @@ impl HostWitnessStore {
         Ok(store)
     }
 
+    /// Open a strictly isolated witness store ONLY when `witness_db_path` already
+    /// exists on disk (never creating parent directories or empty SQLite files on reads).
+    pub fn open_isolated_if_exists(witness_db_path: &Path) -> Result<Option<Self>, DecapodError> {
+        if !witness_db_path.is_file() {
+            return Ok(None);
+        }
+        let store = Self {
+            witness_db_path: witness_db_path.to_path_buf(),
+            legacy_db_path: None,
+        };
+        store.ensure_initialized()?;
+        Ok(Some(store))
+    }
+
     /// Open the Plane 4 host-local witness store for `store_root`, enforcing strict
     /// isolation (never opening `decapod.db`) when `[repo] backend = "state"`.
     pub fn open_for_store(store_root: &Path) -> Result<Self, DecapodError> {
         crate::core::state_runtime::open_witness_store_for_store(store_root)
+    }
+
+    /// Read a bounded host-local metadata entry from `host_kv_meta`.
+    pub fn read_host_meta(
+        &self,
+        namespace: &str,
+        key: &str,
+    ) -> Result<Option<String>, DecapodError> {
+        let conn = self.connect()?;
+        conn.query_row(
+            "SELECT value_json FROM host_kv_meta WHERE namespace = ?1 AND meta_key = ?2 LIMIT 1",
+            params![namespace, key],
+            |r| r.get::<_, String>(0),
+        )
+        .optional()
+        .map_err(DecapodError::StorageError)
+    }
+
+    /// Atomically upsert a bounded host-local metadata entry in `host_kv_meta`.
+    pub fn write_host_meta(
+        &self,
+        namespace: &str,
+        key: &str,
+        value_json: &str,
+    ) -> Result<(), DecapodError> {
+        let conn = self.connect()?;
+        let now = crate::core::time::now_epoch_z();
+        conn.execute_batch("BEGIN IMMEDIATE")
+            .map_err(DecapodError::StorageError)?;
+        let res = conn
+            .execute(
+                "INSERT OR REPLACE INTO host_kv_meta (namespace, meta_key, value_json, updated_at)
+                 VALUES (?1, ?2, ?3, ?4)",
+                params![namespace, key, value_json, now],
+            )
+            .map_err(DecapodError::StorageError);
+        match res {
+            Ok(_) => {
+                conn.execute_batch("COMMIT")
+                    .map_err(DecapodError::StorageError)?;
+                Ok(())
+            }
+            Err(err) => {
+                let _ = conn.execute_batch("ROLLBACK");
+                Err(err)
+            }
+        }
+    }
+
+    /// Atomically remove a host-local metadata entry from `host_kv_meta`.
+    pub fn delete_host_meta(&self, namespace: &str, key: &str) -> Result<bool, DecapodError> {
+        let conn = self.connect()?;
+        conn.execute_batch("BEGIN IMMEDIATE")
+            .map_err(DecapodError::StorageError)?;
+        let res = conn
+            .execute(
+                "DELETE FROM host_kv_meta WHERE namespace = ?1 AND meta_key = ?2",
+                params![namespace, key],
+            )
+            .map_err(DecapodError::StorageError);
+        match res {
+            Ok(changed) => {
+                conn.execute_batch("COMMIT")
+                    .map_err(DecapodError::StorageError)?;
+                Ok(changed > 0)
+            }
+            Err(err) => {
+                let _ = conn.execute_batch("ROLLBACK");
+                Err(err)
+            }
+        }
+    }
+
+    /// Atomically upsert a live host-local workspace custody entry (`#2648`).
+    pub fn upsert_workspace_custody(
+        &self,
+        custody_kind: &str,
+        custody_key: &str,
+        payload_json: &str,
+    ) -> Result<(), DecapodError> {
+        let conn = self.connect()?;
+        let now = crate::core::time::now_epoch_z();
+        conn.execute_batch("BEGIN IMMEDIATE")
+            .map_err(DecapodError::StorageError)?;
+        let res = conn
+            .execute(
+                "INSERT OR REPLACE INTO workspace_custody (custody_kind, custody_key, payload_json, updated_at)
+                 VALUES (?1, ?2, ?3, ?4)",
+                params![custody_kind, custody_key, payload_json, now],
+            )
+            .map_err(DecapodError::StorageError);
+        match res {
+            Ok(_) => {
+                conn.execute_batch("COMMIT")
+                    .map_err(DecapodError::StorageError)?;
+                Ok(())
+            }
+            Err(err) => {
+                let _ = conn.execute_batch("ROLLBACK");
+                Err(err)
+            }
+        }
+    }
+
+    /// Retrieve a single live host-local workspace custody entry.
+    pub fn get_workspace_custody(
+        &self,
+        custody_kind: &str,
+        custody_key: &str,
+    ) -> Result<Option<WorkspaceCustodyRecord>, DecapodError> {
+        let conn = self.connect()?;
+        conn.query_row(
+            "SELECT custody_kind, custody_key, payload_json, updated_at
+             FROM workspace_custody
+             WHERE custody_kind = ?1 AND custody_key = ?2
+             LIMIT 1",
+            params![custody_kind, custody_key],
+            |r| {
+                Ok(WorkspaceCustodyRecord {
+                    custody_kind: r.get(0)?,
+                    custody_key: r.get(1)?,
+                    payload_json: r.get(2)?,
+                    updated_at: r.get(3)?,
+                })
+            },
+        )
+        .optional()
+        .map_err(DecapodError::StorageError)
+    }
+
+    /// Prune a workspace custody entry on release/reclaim so idle rows scale O(concurrent work).
+    pub fn remove_workspace_custody(
+        &self,
+        custody_kind: &str,
+        custody_key: &str,
+    ) -> Result<bool, DecapodError> {
+        let conn = self.connect()?;
+        conn.execute_batch("BEGIN IMMEDIATE")
+            .map_err(DecapodError::StorageError)?;
+        let res = conn
+            .execute(
+                "DELETE FROM workspace_custody WHERE custody_kind = ?1 AND custody_key = ?2",
+                params![custody_kind, custody_key],
+            )
+            .map_err(DecapodError::StorageError);
+        match res {
+            Ok(changed) => {
+                conn.execute_batch("COMMIT")
+                    .map_err(DecapodError::StorageError)?;
+                Ok(changed > 0)
+            }
+            Err(err) => {
+                let _ = conn.execute_batch("ROLLBACK");
+                Err(err)
+            }
+        }
+    }
+
+    /// List all live workspace custody records across all custody kinds.
+    pub fn list_workspace_custody(&self) -> Result<Vec<WorkspaceCustodyRecord>, DecapodError> {
+        let conn = self.connect()?;
+        let mut stmt = conn
+            .prepare(
+                "SELECT custody_kind, custody_key, payload_json, updated_at
+                 FROM workspace_custody
+                 ORDER BY custody_kind ASC, custody_key ASC",
+            )
+            .map_err(DecapodError::StorageError)?;
+        let rows = stmt
+            .query_map([], |r| {
+                Ok(WorkspaceCustodyRecord {
+                    custody_kind: r.get(0)?,
+                    custody_key: r.get(1)?,
+                    payload_json: r.get(2)?,
+                    updated_at: r.get(3)?,
+                })
+            })
+            .map_err(DecapodError::StorageError)?;
+        let mut out = Vec::new();
+        for item in rows {
+            out.push(item.map_err(DecapodError::StorageError)?);
+        }
+        Ok(out)
+    }
+
+    /// List all live workspace custody records for a specific `custody_kind`.
+    pub fn list_workspace_custody_by_kind(
+        &self,
+        custody_kind: &str,
+    ) -> Result<Vec<WorkspaceCustodyRecord>, DecapodError> {
+        let conn = self.connect()?;
+        let mut stmt = conn
+            .prepare(
+                "SELECT custody_kind, custody_key, payload_json, updated_at
+                 FROM workspace_custody
+                 WHERE custody_kind = ?1
+                 ORDER BY custody_key ASC",
+            )
+            .map_err(DecapodError::StorageError)?;
+        let rows = stmt
+            .query_map([custody_kind], |r| {
+                Ok(WorkspaceCustodyRecord {
+                    custody_kind: r.get(0)?,
+                    custody_key: r.get(1)?,
+                    payload_json: r.get(2)?,
+                    updated_at: r.get(3)?,
+                })
+            })
+            .map_err(DecapodError::StorageError)?;
+        let mut out = Vec::new();
+        for item in rows {
+            out.push(item.map_err(DecapodError::StorageError)?);
+        }
+        Ok(out)
     }
 
     /// Atomically remove a Plane 4 host-local witness entry (used for retiring
@@ -269,7 +523,10 @@ impl HostWitnessStore {
         if !legacy_path.exists() {
             return Ok(None);
         }
-        let conn = Connection::open(legacy_path).map_err(DecapodError::StorageError)?;
+        let conn = crate::core::db::db_connect_readonly_bounded(
+            &legacy_path.to_string_lossy(),
+            std::time::Duration::from_secs(5),
+        )?;
         let has_table: bool = conn
             .query_row(
                 "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'request_dedupe')",
@@ -314,7 +571,10 @@ impl HostWitnessStore {
         if !legacy_path.exists() {
             return Ok(Vec::new());
         }
-        let conn = Connection::open(legacy_path).map_err(DecapodError::StorageError)?;
+        let conn = crate::core::db::db_connect_readonly_bounded(
+            &legacy_path.to_string_lossy(),
+            std::time::Duration::from_secs(5),
+        )?;
         let has_table: bool = conn
             .query_row(
                 "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'request_dedupe')",
@@ -367,8 +627,9 @@ impl HostWitnessStore {
     }
 
     /// Idempotently lift all security-critical `action_*` rows from a legacy
-    /// `decapod.db::request_dedupe` table into this host-local `witnesses.db`
-    /// without modifying or deleting the source SQLite database.
+    /// `decapod.db::request_dedupe` table AND all live `authoring_bindings` rows
+    /// into this host-local `witnesses.db` without modifying or deleting the
+    /// source SQLite database (`#2770`).
     pub fn migrate_from_legacy_db(
         &self,
         legacy_db_path: &Path,
@@ -377,8 +638,14 @@ impl HostWitnessStore {
         if !legacy_db_path.exists() {
             return Ok(report);
         }
-        let legacy_conn = Connection::open(legacy_db_path).map_err(DecapodError::StorageError)?;
-        let has_table: bool = legacy_conn
+        let legacy_conn = crate::core::db::db_connect_readonly_bounded(
+            &legacy_db_path.to_string_lossy(),
+            std::time::Duration::from_secs(30),
+        )?;
+        const PAGE_SIZE: i64 = 512;
+        let dest_conn = self.connect()?;
+
+        let has_dedupe_table: bool = legacy_conn
             .query_row(
                 "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'request_dedupe')",
                 [],
@@ -386,110 +653,260 @@ impl HostWitnessStore {
             )
             .map(|v| v != 0)
             .unwrap_or(false);
-        if !has_table {
-            return Ok(report);
-        }
-        const PAGE_SIZE: i64 = 512;
-        // `request_dedupe` is `WITHOUT ROWID` with `PRIMARY KEY (request_id)`;
-        // keyset-paginate on `request_id` directly so it runs in O(N) over the
-        // primary B-tree index without exceeding Dactyl's `max_rows` query budget.
-        let mut last_request_id = String::new();
-        let dest_conn = self.connect()?;
 
-        loop {
-            let mut stmt = legacy_conn
-                .prepare(
-                    "SELECT request_id, payload_hash, status, COALESCE(commit_marker, ''), COALESCE(result_envelope, ''), created_at
-                     FROM request_dedupe
-                     WHERE request_id LIKE 'action_%' AND request_id > ?1
-                     ORDER BY request_id ASC
-                     LIMIT ?2",
-                )
-                .map_err(DecapodError::StorageError)?;
-            let rows = stmt
-                .query_map(params![&last_request_id, PAGE_SIZE], |r| {
-                    Ok((
-                        r.get::<_, String>(0)?,
-                        r.get::<_, String>(1)?,
-                        r.get::<_, String>(2)?,
-                        r.get::<_, String>(3)?,
-                        r.get::<_, String>(4)?,
-                        r.get::<_, String>(5)?,
-                    ))
-                })
-                .map_err(DecapodError::StorageError)?;
+        if has_dedupe_table {
+            // `request_dedupe` is `WITHOUT ROWID` with `PRIMARY KEY (request_id)`;
+            // keyset-paginate on `request_id` directly so it runs in O(N) over the
+            // primary B-tree index without exceeding Dactyl's `max_rows` query budget.
+            let mut last_request_id = String::new();
+            loop {
+                let mut stmt = legacy_conn
+                    .prepare(
+                        "SELECT request_id, payload_hash, status, COALESCE(commit_marker, ''), COALESCE(result_envelope, ''), created_at
+                         FROM request_dedupe
+                         WHERE request_id LIKE 'action_%' AND request_id > ?1
+                         ORDER BY request_id ASC
+                         LIMIT ?2",
+                    )
+                    .map_err(DecapodError::StorageError)?;
+                let rows = stmt
+                    .query_map(params![&last_request_id, PAGE_SIZE], |r| {
+                        Ok((
+                            r.get::<_, String>(0)?,
+                            r.get::<_, String>(1)?,
+                            r.get::<_, String>(2)?,
+                            r.get::<_, String>(3)?,
+                            r.get::<_, String>(4)?,
+                            r.get::<_, String>(5)?,
+                        ))
+                    })
+                    .map_err(DecapodError::StorageError)?;
 
-            let mut page = Vec::new();
-            for item in rows {
-                page.push(item.map_err(DecapodError::StorageError)?);
-            }
-            if page.is_empty() {
-                break;
-            }
-            let page_len = page.len() as i64;
-            if let Some(last) = page.last() {
-                last_request_id = last.0.clone();
-            }
+                let mut page = Vec::new();
+                for item in rows {
+                    page.push(item.map_err(DecapodError::StorageError)?);
+                }
+                if page.is_empty() {
+                    break;
+                }
+                let page_len = page.len() as i64;
+                if let Some(last) = page.last() {
+                    last_request_id = last.0.clone();
+                }
 
-            dest_conn
-                .execute_batch("BEGIN IMMEDIATE")
-                .map_err(DecapodError::StorageError)?;
-            let tx_res = (|| -> Result<(), DecapodError> {
-                for (req_id, payload_hash, status, commit_marker, envelope_json, created_at) in page
-                {
-                    report.legacy_rows_scanned += 1;
-                    let Some((kind, key)) = WitnessKind::from_legacy_request_id(&req_id) else {
-                        continue;
-                    };
-                    *report
-                        .counts_by_kind
-                        .entry(kind.as_str().to_string())
-                        .or_insert(0) += 1;
-                    let exists_direct: bool = dest_conn
-                        .query_row(
-                            "SELECT 1 FROM action_witnesses WHERE kind = ?1 AND key = ?2 LIMIT 1",
-                            params![kind.as_str(), key],
-                            |_| Ok(()),
-                        )
-                        .optional()
-                        .map_err(DecapodError::StorageError)?
-                        .is_some();
-                    if exists_direct {
-                        report.already_present += 1;
-                    } else {
-                        dest_conn
-                            .execute(
-                                "INSERT INTO action_witnesses(kind, key, payload_hash, status, commit_marker, envelope_json, created_at)
-                                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-                                params![
-                                    kind.as_str(),
-                                    key,
-                                    payload_hash,
-                                    status,
-                                    commit_marker,
-                                    envelope_json,
-                                    created_at
-                                ],
+                dest_conn
+                    .execute_batch("BEGIN IMMEDIATE")
+                    .map_err(DecapodError::StorageError)?;
+                let tx_res = (|| -> Result<(), DecapodError> {
+                    for (req_id, payload_hash, status, commit_marker, envelope_json, created_at) in
+                        page
+                    {
+                        report.legacy_rows_scanned += 1;
+                        let Some((kind, key)) = WitnessKind::from_legacy_request_id(&req_id) else {
+                            continue;
+                        };
+                        *report
+                            .counts_by_kind
+                            .entry(kind.as_str().to_string())
+                            .or_insert(0) += 1;
+                        let exists_direct: bool = dest_conn
+                            .query_row(
+                                "SELECT 1 FROM action_witnesses WHERE kind = ?1 AND key = ?2 LIMIT 1",
+                                params![kind.as_str(), key],
+                                |_| Ok(()),
                             )
+                            .optional()
+                            .map_err(DecapodError::StorageError)?
+                            .is_some();
+                        if exists_direct {
+                            report.already_present += 1;
+                        } else {
+                            dest_conn
+                                .execute(
+                                    "INSERT INTO action_witnesses(kind, key, payload_hash, status, commit_marker, envelope_json, created_at)
+                                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                                    params![
+                                        kind.as_str(),
+                                        key,
+                                        payload_hash,
+                                        status,
+                                        commit_marker,
+                                        envelope_json,
+                                        created_at
+                                    ],
+                                )
+                                .map_err(DecapodError::StorageError)?;
+                            report.migrated_new += 1;
+                        }
+                    }
+                    Ok(())
+                })();
+                match tx_res {
+                    Ok(()) => {
+                        dest_conn
+                            .execute_batch("COMMIT")
                             .map_err(DecapodError::StorageError)?;
-                        report.migrated_new += 1;
+                    }
+                    Err(e) => {
+                        let _ = dest_conn.execute_batch("ROLLBACK");
+                        return Err(e);
                     }
                 }
-                Ok(())
-            })();
-            match tx_res {
-                Ok(()) => {
-                    dest_conn
-                        .execute_batch("COMMIT")
-                        .map_err(DecapodError::StorageError)?;
-                }
-                Err(e) => {
-                    let _ = dest_conn.execute_batch("ROLLBACK");
-                    return Err(e);
+                if page_len < PAGE_SIZE {
+                    break;
                 }
             }
-            if page_len < PAGE_SIZE {
-                break;
+        }
+
+        // Lift legacy SQLite `authoring_bindings` into `WitnessKind::AuthoringBinding` (#2770).
+        let has_authoring_bindings: bool = legacy_conn
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'authoring_bindings')",
+                [],
+                |row| row.get::<_, i64>(0),
+            )
+            .map(|v| v != 0)
+            .unwrap_or(false);
+
+        if has_authoring_bindings {
+            use sha2::{Digest, Sha256};
+            let cols = legacy_conn.columns("authoring_bindings").unwrap_or_default();
+            let has_ownership_kind = cols.iter().any(|c| c == "ownership_kind");
+            let has_external_ref = cols.iter().any(|c| c == "external_ref");
+            let ownership_expr = if has_ownership_kind {
+                "COALESCE(ownership_kind, 'decapod_managed')"
+            } else {
+                "'decapod_managed'"
+            };
+            let external_ref_expr = if has_external_ref {
+                "external_ref"
+            } else {
+                "NULL"
+            };
+            let sql = format!(
+                "SELECT worktree_id, task_id, agent_id, lease_generation, branch, repository_id,
+                        {ownership_expr}, {external_ref_expr}
+                 FROM authoring_bindings
+                 WHERE worktree_id > ?1
+                 ORDER BY worktree_id ASC
+                 LIMIT ?2"
+            );
+            let mut last_wt_id = String::new();
+            let now = crate::core::time::now_epoch_z();
+            loop {
+                let mut stmt = legacy_conn
+                    .prepare(&sql)
+                    .map_err(DecapodError::StorageError)?;
+                let rows = stmt
+                    .query_map(params![&last_wt_id, PAGE_SIZE], |r| {
+                        Ok((
+                            r.get::<_, String>(0)?,
+                            r.get::<_, String>(1)?,
+                            r.get::<_, String>(2)?,
+                            r.get::<_, i64>(3)?,
+                            r.get::<_, String>(4)?,
+                            r.get::<_, String>(5)?,
+                            r.get::<_, String>(6)?,
+                            r.get::<_, Option<String>>(7)?,
+                        ))
+                    })
+                    .map_err(DecapodError::StorageError)?;
+
+                let mut page = Vec::new();
+                for item in rows {
+                    page.push(item.map_err(DecapodError::StorageError)?);
+                }
+                if page.is_empty() {
+                    break;
+                }
+                let page_len = page.len() as i64;
+                if let Some(last) = page.last() {
+                    last_wt_id = last.0.clone();
+                }
+
+                dest_conn
+                    .execute_batch("BEGIN IMMEDIATE")
+                    .map_err(DecapodError::StorageError)?;
+                let tx_res = (|| -> Result<(), DecapodError> {
+                    for (
+                        worktree_id,
+                        task_id,
+                        agent_id,
+                        lease_generation,
+                        branch,
+                        repository_id,
+                        ownership_kind,
+                        external_ref,
+                    ) in page
+                    {
+                        report.legacy_rows_scanned += 1;
+                        *report
+                            .counts_by_kind
+                            .entry(WitnessKind::AuthoringBinding.as_str().to_string())
+                            .or_insert(0) += 1;
+                        let exists_direct: bool = dest_conn
+                            .query_row(
+                                "SELECT 1 FROM action_witnesses WHERE kind = ?1 AND key = ?2 LIMIT 1",
+                                params![WitnessKind::AuthoringBinding.as_str(), &worktree_id],
+                                |_| Ok(()),
+                            )
+                            .optional()
+                            .map_err(DecapodError::StorageError)?
+                            .is_some();
+                        if exists_direct {
+                            report.already_present += 1;
+                        } else {
+                            let mut obj = serde_json::json!({
+                                "worktree_id": worktree_id,
+                                "task_id": task_id,
+                                "agent_id": agent_id,
+                                "lease_generation": lease_generation,
+                                "branch": branch,
+                                "repository_id": repository_id,
+                                "ownership_kind": ownership_kind,
+                            });
+                            if let Some(ext) = external_ref {
+                                obj["external_ref"] = serde_json::Value::String(ext);
+                            }
+                            let envelope_json = serde_json::to_string(&obj)
+                                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+                            let payload_hash =
+                                format!("sha256:{:x}", Sha256::digest(envelope_json.as_bytes()));
+                            let commit_marker = format!("gen:{lease_generation}");
+                            dest_conn
+                                .execute(
+                                    "INSERT INTO action_witnesses(kind, key, payload_hash, status, commit_marker, envelope_json, created_at)
+                                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                                    params![
+                                        WitnessKind::AuthoringBinding.as_str(),
+                                        worktree_id,
+                                        payload_hash,
+                                        "active",
+                                        commit_marker,
+                                        envelope_json,
+                                        &now
+                                    ],
+                                )
+                                .map_err(DecapodError::StorageError)?;
+                            report.migrated_new += 1;
+                        }
+                    }
+                    Ok(())
+                })();
+                match tx_res {
+                    Ok(()) => {
+                        dest_conn
+                            .execute_batch("COMMIT")
+                            .map_err(DecapodError::StorageError)?;
+                    }
+                    Err(e) => {
+                        let _ = dest_conn.execute_batch("ROLLBACK");
+                        return Err(e);
+                    }
+                }
+                if page_len < PAGE_SIZE {
+                    break;
+                }
             }
         }
         Ok(report)

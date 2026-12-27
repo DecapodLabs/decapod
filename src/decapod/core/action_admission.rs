@@ -2513,8 +2513,9 @@ where
 }
 
 /// Serialize Plane 4 host-local witness transactions atomically without touching `decapod.db`
-/// when `[repo] backend = "state"` is active (using a host-local flock next to `witnesses.db`);
-/// otherwise serialize via `DbBroker::with_transaction` on `decapod.db`.
+/// and without creating any extra `witnesses.tx.lock` file when `[repo] backend = "local"`
+/// (sidecar) is active (using an exclusive `flock` on the `store_root` directory itself on Unix,
+/// or `witnesses.db` on non-Unix); otherwise serialize via `DbBroker::with_transaction` on `decapod.db`.
 fn run_action_store_tx<T, F>(
     store_root: &Path,
     agent_id: &str,
@@ -2528,14 +2529,19 @@ where
     if crate::core::state_runtime::is_state_store_root(store_root) {
         use fs2::FileExt;
         std::fs::create_dir_all(store_root).map_err(DecapodError::IoError)?;
-        let lock_path = store_root.join("witnesses.tx.lock");
-        let lock_file = std::fs::OpenOptions::new()
-            .create(true)
-            .read(true)
-            .write(true)
-            .truncate(false)
-            .open(&lock_path)
-            .map_err(DecapodError::IoError)?;
+        #[cfg(unix)]
+        let lock_file = std::fs::File::open(store_root).map_err(DecapodError::IoError)?;
+        #[cfg(not(unix))]
+        let lock_file = {
+            let db_path = store_root.join(crate::core::witness_store::WITNESS_DB_NAME);
+            std::fs::OpenOptions::new()
+                .create(true)
+                .read(true)
+                .write(true)
+                .truncate(false)
+                .open(&db_path)
+                .map_err(DecapodError::IoError)?
+        };
         lock_file.lock_exclusive().map_err(DecapodError::IoError)?;
         let result = f(None);
         let _ = lock_file.unlock();
@@ -3980,7 +3986,7 @@ pub(crate) fn admit_action_authoritative_with_spec(
     let task_taint_key = task_taint_scope_hash
         .as_ref()
         .map(|h| format!("{ACTION_TASK_FLOW_TAINT_DEDUPE_PREFIX}{h}"));
-    let (prior_taint, prior_task_taint): (
+    let (prior_taint, mut prior_task_taint): (
         Option<DurableFlowTaintRecord>,
         Option<DurableFlowTaintRecord>,
     ) = run_action_store_read(
@@ -4006,6 +4012,37 @@ pub(crate) fn admit_action_authoritative_with_spec(
             ))
         },
     )?;
+
+    // Union-merge cross-machine mirrored TaskFlowTaint from sidecar `refs/decapod/taints/*`
+    // while keeping WorktreeFlowTaint, nonces, and AuthoringBinding strictly host-local.
+    if let Some(ref th) = task_taint_scope_hash
+        && crate::core::state_runtime::is_state_store_root(&ctx.store_root)
+        && let Ok(sidecar) = crate::core::state_runtime::open_sidecar_for_store(&ctx.store_root)
+        && let Ok(Some(mirrored)) = sidecar.read_mirrored_task_flow_taint(th)
+    {
+        let merged = prior_task_taint.get_or_insert_with(|| DurableFlowTaintRecord {
+            schema_version: DURABLE_FLOW_TAINT_SCHEMA.to_string(),
+            org_id: derived.policy.org_id.clone(),
+            repo_id: derived.policy.repo_id.clone(),
+            worktree_id: derived.policy.active_worktree_id.clone(),
+            labels: BTreeSet::new(),
+            source_operation_ids: Vec::new(),
+            updated_at_epoch: mirrored.updated_at_epoch,
+        });
+        for lbl in mirrored.labels {
+            if merged.labels.len() < MAX_LABELS {
+                merged.labels.insert(lbl);
+            }
+        }
+        for op_id in mirrored.source_operation_ids {
+            if !merged.source_operation_ids.contains(&op_id)
+                && merged.source_operation_ids.len() < MAX_LABELS
+            {
+                merged.source_operation_ids.push(op_id);
+            }
+        }
+        merged.updated_at_epoch = merged.updated_at_epoch.max(mirrored.updated_at_epoch);
+    }
 
     let mut incoming_sensitive_taints: BTreeSet<String> = effective_request
         .taint_labels
@@ -4209,6 +4246,25 @@ pub(crate) fn admit_action_authoritative_with_spec(
                         &now_z,
                         true,
                     )?;
+                    // Mirror bounded TaskFlowTaint labels to sidecar `refs/decapod/taints/*`
+                    // (monotonic union-merge across machines); never mirror WorktreeFlowTaint,
+                    // nonces, or AuthoringBinding.
+                    if crate::core::state_runtime::is_state_store_root(&ctx.store_root)
+                        && let Ok(sidecar) =
+                            crate::core::state_runtime::open_sidecar_for_store(&ctx.store_root)
+                    {
+                        let mirror_rec = crate::core::state_backend::MirroredTaskFlowTaint {
+                            schema_version: DURABLE_FLOW_TAINT_SCHEMA.to_string(),
+                            task_scope_hash: th.clone(),
+                            org_id: merged_task_taint.org_id.clone(),
+                            repo_id: merged_task_taint.repo_id.clone(),
+                            labels: merged_task_taint.labels.clone(),
+                            source_operation_ids: merged_task_taint.source_operation_ids.clone(),
+                            updated_at_epoch: merged_task_taint.updated_at_epoch,
+                            plane: crate::core::state_backend::AuthorityPlane::ControlPlane,
+                        };
+                        let _ = sidecar.mirror_task_flow_taint(&mirror_rec);
+                    }
                 }
             }
 
@@ -6388,6 +6444,15 @@ fn load_local_security_evidence(
             }
             _ => {}
         }
+    }
+
+    // Union-merge any cross-machine mirrored TaskFlowTaint labels from sidecar `refs/decapod/taints/*`.
+    if let Some(ref th) = taint_task_scope
+        && crate::core::state_runtime::is_state_store_root(store_root)
+        && let Ok(sidecar) = crate::core::state_runtime::open_sidecar_for_store(store_root)
+        && let Ok(Some(mirrored)) = sidecar.read_mirrored_task_flow_taint(th)
+    {
+        loaded.active_taint_labels.extend(mirrored.labels);
     }
 
     Ok(loaded)

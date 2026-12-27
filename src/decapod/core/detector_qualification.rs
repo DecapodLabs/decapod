@@ -378,7 +378,44 @@ pub fn default_cache_path(repo_root: &Path) -> PathBuf {
     governance_root.join(DEFAULT_QUALIFICATION_CACHE_REL_PATH)
 }
 
+const DETECTOR_CACHE_META_NS: &str = "detector_qualification";
+const DETECTOR_CACHE_META_KEY: &str = "cache";
+
+fn sidecar_store_root_for_cache_path(path: &Path) -> Option<PathBuf> {
+    let parent = path.parent()?;
+    if parent.file_name().and_then(|s| s.to_str()) == Some("data")
+        && parent
+            .parent()
+            .and_then(|p| p.file_name())
+            .and_then(|s| s.to_str())
+            == Some(".decapod")
+        && crate::core::state_runtime::is_state_store_root(parent)
+    {
+        return Some(parent.to_path_buf());
+    }
+    None
+}
+
 fn read_cache_entry(path: &Path, digest: &str) -> Option<QualificationControlReceipt> {
+    if let Some(store_root) = sidecar_store_root_for_cache_path(path) {
+        let db_path = crate::core::state_runtime::witness_db_path_for_store(&store_root);
+        let ws =
+            crate::core::witness_store::HostWitnessStore::open_isolated_if_exists(&db_path)
+                .ok()??;
+        let raw = ws
+            .read_host_meta(DETECTOR_CACHE_META_NS, DETECTOR_CACHE_META_KEY)
+            .ok()??;
+        if raw.len() > MAX_CACHE_BYTES {
+            return None;
+        }
+        let parsed: QualificationCacheFile = serde_json::from_str(&raw).ok()?;
+        if parsed.schema != DETECTOR_QUALIFICATION_SCHEMA
+            || parsed.schema_version != DETECTOR_QUALIFICATION_SCHEMA_VERSION
+        {
+            return None;
+        }
+        return parsed.entries.get(digest).cloned();
+    }
     let meta = path.symlink_metadata().ok()?;
     if !meta.file_type().is_file() || meta.len() > MAX_CACHE_BYTES as u64 {
         return None;
@@ -405,6 +442,35 @@ fn write_cache_entry(
     digest: &str,
     receipt: &QualificationControlReceipt,
 ) -> std::io::Result<()> {
+    if let Some(store_root) = sidecar_store_root_for_cache_path(path) {
+        let ws = crate::core::witness_store::HostWitnessStore::open_for_store(&store_root)
+            .map_err(|e| std::io::Error::other(e.to_string()))?;
+        let mut cache = ws
+            .read_host_meta(DETECTOR_CACHE_META_NS, DETECTOR_CACHE_META_KEY)
+            .ok()
+            .flatten()
+            .and_then(|raw| serde_json::from_str::<QualificationCacheFile>(&raw).ok())
+            .unwrap_or_default();
+        cache.schema = DETECTOR_QUALIFICATION_SCHEMA.to_string();
+        cache.schema_version = DETECTOR_QUALIFICATION_SCHEMA_VERSION.to_string();
+        let mut stored = receipt.clone();
+        stored.reused_from_cache = false;
+        cache.entries.insert(digest.to_string(), stored);
+        while cache.entries.len() > MAX_CACHE_ENTRIES {
+            if let Some(oldest_key) = cache.entries.keys().next().cloned() {
+                cache.entries.remove(&oldest_key);
+            } else {
+                break;
+            }
+        }
+        let encoded = serde_json::to_string(&cache).map_err(std::io::Error::other)?;
+        if encoded.len() > MAX_CACHE_BYTES {
+            return Ok(());
+        }
+        ws.write_host_meta(DETECTOR_CACHE_META_NS, DETECTOR_CACHE_META_KEY, &encoded)
+            .map_err(|e| std::io::Error::other(e.to_string()))?;
+        return Ok(());
+    }
     let Some(parent) = path.parent() else {
         return Ok(());
     };

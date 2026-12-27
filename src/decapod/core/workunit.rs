@@ -84,20 +84,23 @@ pub(crate) fn capture_validation_subject(
 ) -> Result<Option<WorkUnitValidationSubject>, error::DecapodError> {
     let records = journal_records(root, task_id)?;
     let Some(record) = records.last() else {
-        for path in [
-            workunit_path(root, task_id)?,
+        if workunit_projection_exists(root, task_id)? {
+            return Err(journal_error(
+                "WORKUNIT_CHECKPOINT_REQUIRED",
+                "legacy or unknown projection requires an explicit current checkpoint",
+            ));
+        }
+        match fs::symlink_metadata(
             root.join(".decapod/governance/workunits")
                 .join(format!("{task_id}.json")),
-        ] {
-            match fs::symlink_metadata(path) {
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-                Err(error) => return Err(error.into()),
-                Ok(_) => {
-                    return Err(journal_error(
-                        "WORKUNIT_CHECKPOINT_REQUIRED",
-                        "legacy or unknown projection requires an explicit current checkpoint",
-                    ));
-                }
+        ) {
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error.into()),
+            Ok(_) => {
+                return Err(journal_error(
+                    "WORKUNIT_CHECKPOINT_REQUIRED",
+                    "legacy or unknown projection requires an explicit current checkpoint",
+                ));
             }
         }
         return Ok(None);
@@ -1033,10 +1036,19 @@ fn with_workunit_lock<T>(
         }
     }
     crate::core::governance_document::with_lock(root, || {
-        let dir = workunits_dir(root);
-        crate::core::fs_permissions::ensure_storage_dir(&dir)?;
+        let lock_path = if crate::core::state_runtime::is_state_project(root) {
+            let canon = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+            let hash = format!("{:x}", Sha256::digest(canon.as_os_str().as_encoded_bytes()));
+            let lock_dir = std::env::temp_dir().join("decapod-locks");
+            crate::core::fs_permissions::ensure_private_dir(&lock_dir)?;
+            lock_dir.join(format!("workunit-journal-{}.lock", &hash[..24]))
+        } else {
+            let dir = workunits_dir(root);
+            crate::core::fs_permissions::ensure_storage_dir(&dir)?;
+            dir.join(".journal.lock")
+        };
         let file = crate::core::fs_permissions::open_storage_file(
-            &dir.join(".journal.lock"),
+            &lock_path,
             fs::OpenOptions::new()
                 .create(true)
                 .read(true)
@@ -1263,10 +1275,68 @@ fn read_manifest_bytes(path: &Path) -> Result<Vec<u8>, error::DecapodError> {
     Ok(bytes)
 }
 
+const WORKUNIT_PROJECTION_META_NS: &str = "workunit_projection";
+
+fn workunit_projection_exists(root: &Path, task_id: &str) -> Result<bool, error::DecapodError> {
+    validate_task_id(task_id)?;
+    if crate::core::state_runtime::is_state_project(root) {
+        let store_root = root.join(".decapod/data");
+        let db_path = crate::core::state_runtime::witness_db_path_for_store(&store_root);
+        if let Some(ws) =
+            crate::core::witness_store::HostWitnessStore::open_isolated_if_exists(&db_path)?
+            && ws
+                .read_host_meta(WORKUNIT_PROJECTION_META_NS, task_id)?
+                .is_some()
+        {
+            return Ok(true);
+        }
+        return Ok(false);
+    }
+    Ok(workunit_path(root, task_id)?.exists())
+}
+
 fn load_workunit_projection(
     root: &Path,
     task_id: &str,
 ) -> Result<WorkUnitManifest, error::DecapodError> {
+    if crate::core::state_runtime::is_state_project(root) {
+        validate_task_id(task_id)?;
+        let store_root = root.join(".decapod/data");
+        let db_path = crate::core::state_runtime::witness_db_path_for_store(&store_root);
+        if let Some(ws) =
+            crate::core::witness_store::HostWitnessStore::open_isolated_if_exists(&db_path)?
+            && let Some(raw) = ws.read_host_meta(WORKUNIT_PROJECTION_META_NS, task_id)?
+        {
+            let manifest: WorkUnitManifest = serde_json::from_str(&raw)
+                .map_err(|e| journal_error("WORKUNIT_PROJECTION_INVALID", e))?;
+            if manifest.task_id != task_id {
+                return Err(journal_error(
+                    "WORKUNIT_PROJECTION_INVALID",
+                    "stored task identity differs",
+                ));
+            }
+            return Ok(manifest);
+        }
+        let legacy = root
+            .join(".decapod/governance/workunits")
+            .join(format!("{task_id}.json"));
+        if legacy.exists() {
+            crate::core::fs_permissions::check_file(&legacy, true)?;
+            let raw = read_manifest_bytes(&legacy)?;
+            let manifest: WorkUnitManifest = serde_json::from_slice(&raw)
+                .map_err(|e| journal_error("WORKUNIT_PROJECTION_INVALID", e))?;
+            if manifest.task_id != task_id {
+                return Err(journal_error(
+                    "WORKUNIT_PROJECTION_INVALID",
+                    "filename/task identity differs",
+                ));
+            }
+            return Ok(manifest);
+        }
+        return Err(error::DecapodError::NotFound(format!(
+            "workunit '{task_id}' not found in host-local witness store"
+        )));
+    }
     let mut path = workunit_path(root, task_id)?;
     let legacy = root
         .join(".decapod/governance/workunits")
@@ -1309,6 +1379,20 @@ fn publish_projection(
 ) -> Result<PathBuf, error::DecapodError> {
     use std::io::Write;
     let path = workunit_path(root, &manifest.task_id)?;
+    if crate::core::state_runtime::is_state_project(root) {
+        let encoded = serde_json::to_string(&manifest.canonicalized())
+            .map_err(|e| journal_error("WORKUNIT_PROJECTION_INVALID", e))?;
+        if encoded.len() as u64 > MAX_MANIFEST_BYTES {
+            return Err(journal_error(
+                "WORKUNIT_PROJECTION_INVALID",
+                "manifest exceeds byte bound",
+            ));
+        }
+        let store_root = root.join(".decapod/data");
+        let ws = crate::core::witness_store::HostWitnessStore::open_for_store(&store_root)?;
+        ws.write_host_meta(WORKUNIT_PROJECTION_META_NS, &manifest.task_id, &encoded)?;
+        return Ok(path);
+    }
     let parent = path
         .parent()
         .ok_or_else(|| journal_error("WORKUNIT_PROJECTION_INVALID", "missing parent"))?;
@@ -2014,7 +2098,7 @@ pub fn workunit_journal_status(
 
     let records = journal_records(root, task_id)?;
     let Some(record) = records.last() else {
-        let exists = workunit_path(root, task_id)?.exists()
+        let exists = workunit_projection_exists(root, task_id)?
             || root
                 .join(".decapod/governance/workunits")
                 .join(format!("{task_id}.json"))
@@ -2409,7 +2493,7 @@ pub fn init_workunit(
 ) -> Result<WorkUnitManifest, error::DecapodError> {
     with_workunit_lock(project_root, || {
         ensure_non_verified_split_write_isolated(project_root)?;
-        if workunit_path(project_root, task_id)?.exists()
+        if workunit_projection_exists(project_root, task_id)?
             || !journal_records(project_root, task_id)?.is_empty()
         {
             return Err(error::DecapodError::ValidationError(format!(
@@ -2482,7 +2566,7 @@ pub fn write_workunit(
             }
             return workunit_path(project_root, &manifest.task_id);
         }
-        if workunit_path(project_root, &manifest.task_id)?.exists() {
+        if workunit_projection_exists(project_root, &manifest.task_id)? {
             let existing = load_workunit_projection(project_root, &manifest.task_id)?;
             if existing.canonicalized() != manifest.canonicalized() {
                 return Err(journal_error(
