@@ -1336,6 +1336,11 @@
       "id": "chk-reconcile-b13b7243c372",
       "summary": "merge: reconcile origin/master (b13b7243c372) managed spec projections and governance journal",
       "input_digest": "sha256:68505f8853da4a18e4411a66b86d5ccf2aabdcc01b7439eb46a5a00c5f1ccb36"
+    },
+    {
+      "id": "chk-decapod-docs-fmt-2",
+      "summary": "Format test files with cargo fmt, approve governance plan, and record canonical spec reviews",
+      "input_digest": "sha256:e6a9f127bdd1621b9f4fb0ea0e342765f8c4f3b4c3e8d9bdc5b4efe00e6379ef"
     }
   ],
   "intents": {
@@ -1363,18 +1368,61 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Tighten public documentation boundaries and add selective-disclosure doc alignment tests",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "state": "DRAFT",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md with interface-only hosted boundary and selective-disclosure regression guard",
+          "reviewed_code_fingerprint": "db3e09734e4e8563662ddfae73d36bbec6b27283e912b0051baf7b10baca99c3",
+          "reviewed_diff_fingerprint": "f653a3e874659ab0cb278da26f05f6a99262a47fad09312196a27e4298ef4b25",
+          "spec_material_hash": "386edc281511709768baba1b63eab29f705fd4c96607726eb30a5d8dc9576825"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md with selective-disclosure doc alignment test and synchronized encoding-compat assertion",
+          "reviewed_code_fingerprint": "db3e09734e4e8563662ddfae73d36bbec6b27283e912b0051baf7b10baca99c3",
+          "reviewed_diff_fingerprint": "f653a3e874659ab0cb278da26f05f6a99262a47fad09312196a27e4298ef4b25",
+          "spec_material_hash": "1a170ff92b3a362664233bab914ebfd933ae3e73b5cc518e65bf89a139435878"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documentation and doc-alignment test changes only; no operational runtime, deployment, or CLI workflow changes",
+          "reviewed_code_fingerprint": "db3e09734e4e8563662ddfae73d36bbec6b27283e912b0051baf7b10baca99c3",
+          "reviewed_diff_fingerprint": "f653a3e874659ab0cb278da26f05f6a99262a47fad09312196a27e4298ef4b25",
+          "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documentation and doc-alignment test changes only; no security enforcement, auth, or runtime boundary changes",
+          "reviewed_code_fingerprint": "db3e09734e4e8563662ddfae73d36bbec6b27283e912b0051baf7b10baca99c3",
+          "reviewed_diff_fingerprint": "f653a3e874659ab0cb278da26f05f6a99262a47fad09312196a27e4298ef4b25",
+          "spec_material_hash": "67b046bc8e2f348a318f278ac4d8db9da51f81b94577e21b60eaa61242ca2aea"
+        }
+      ],
+      "state": "APPROVED",
+      "stop_conditions": [],
       "title": "Tighten public documentation boundaries and add selective-disclosure doc alignment tests",
       "todo_ids": [
         "feat_01maw3st295xprdf"
       ],
-      "updated_at": "1798387663Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1798404596Z"
     },
     "trajectory": {
       "active_boundaries": [
