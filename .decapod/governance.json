@@ -1620,6 +1620,11 @@
       "id": "ckpt-memoria-cli-050-reviews-34da9d80e",
       "summary": "Bind canonical spec reviews to committed 34da9d80e merge (PR #2784 + memoria-core 0.5.0)",
       "input_digest": "sha256:2fce69d6bd0eeeaea5b6b623a168e10d55bd02f3111a35ee623dadf9768aee22"
+    },
+    {
+      "id": "ckpt-memoria-cli-050-restore-specs-34da9d80e",
+      "summary": "Restore full ARCHITECTURE.md, INTENT.md, and INTERFACES.md sections after 34da9d80e merge and re-bind canonical spec reviews",
+      "input_digest": "sha256:ef239a5929c326c70f3204b575103ca93ee77e0d2b1c94c9c9ce4894bf17e2ac"
     }
   ],
   "intents": {
@@ -1665,23 +1670,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md preserves both PR #2784 v2 release cascade architecture and PR #2729 embedded decapod memoria CLI + memoria-core = \"=0.5.0\" atop 34da9d80e",
+          "reason": "Restored full ARCHITECTURE.md preserving 100% of PR #2784 and PR #2729 (memoria-core = \"=0.5.0\" + decapod memoria CLI) atop 34da9d80e and verified zero spec structure errors",
           "reviewed_code_fingerprint": "b097b6eabe4a6c775cff7f273a3872814e39804b7aab5c74c753c1cffbb7fef2",
           "reviewed_diff_fingerprint": "199dde4dab50037a608f890d77bbd54a9311e44b68d0d34f086c27eeb4c948f5",
-          "spec_material_hash": "086506ef4d519d419c3366adaacaefedd4e798024d596cb2db6d35eaf4ef2b61"
+          "spec_material_hash": "ea4e6f77b8c5867ce185a53401c7a7140c5ec207a72864b9d86456dd08dc7b82"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md preserves both PR #2784 cascade workflow contracts and PR #2729 decapod memoria CLI + system version/capabilities atop 34da9d80e",
+          "reason": "Restored full INTERFACES.md preserving 100% of PR #2784 and PR #2729 (decapod memoria CLI + system version/capabilities) atop 34da9d80e and verified zero spec structure errors",
           "reviewed_code_fingerprint": "b097b6eabe4a6c775cff7f273a3872814e39804b7aab5c74c753c1cffbb7fef2",
           "reviewed_diff_fingerprint": "199dde4dab50037a608f890d77bbd54a9311e44b68d0d34f086c27eeb4c948f5",
-          "spec_material_hash": "2a090a0ea81c83a05dabac45f5b052d5c886df6f620cabb208f59c78a881237f"
+          "spec_material_hash": "2f1b9dcb6ab66edc3a19781fb00a43f7b98a67f73033b3690f7ef87b15dabe32"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified OPERATIONS.md preserves both PR #2784 release cascade operations and PR #2729 memoria-core = \"=0.5.0\" packaging operations atop 34da9d80e",
+          "reason": "Verified full OPERATIONS.md preserving 100% of PR #2784 and PR #2729 (memoria-core = \"=0.5.0\" packaging) atop 34da9d80e",
           "reviewed_code_fingerprint": "b097b6eabe4a6c775cff7f273a3872814e39804b7aab5c74c753c1cffbb7fef2",
           "reviewed_diff_fingerprint": "199dde4dab50037a608f890d77bbd54a9311e44b68d0d34f086c27eeb4c948f5",
           "spec_material_hash": "344858ca8ea12f8cb53ac13c4441be6bf64531c43cbacdf8a5e85cbe05eeffd8"
@@ -1689,7 +1694,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Merge of origin/master 34da9d80e (PR #2784) introduces no SECURITY.md changes relative to origin/master",
+          "reason": "Restoring full ARCHITECTURE/INTENT/INTERFACES specs after 34da9d80e merge introduces no SECURITY.md changes",
           "reviewed_code_fingerprint": "b097b6eabe4a6c775cff7f273a3872814e39804b7aab5c74c753c1cffbb7fef2",
           "reviewed_diff_fingerprint": "199dde4dab50037a608f890d77bbd54a9311e44b68d0d34f086c27eeb4c948f5",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
@@ -1703,7 +1708,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798360704Z"
+      "updated_at": "1798362039Z"
     },
     "trajectory": {
       "active_boundaries": [
