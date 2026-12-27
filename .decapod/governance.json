@@ -1306,6 +1306,11 @@
       "id": "chk_decapod_v2_main",
       "summary": "Clean squashed commit on origin/master (34da9d80e) for #2773 local sidecar architecture, state finalize, and security hardening",
       "input_digest": "sha256:aa8c9583b0160271a4a80c3a3ccb20759434c837c9f9f78516695c236c873b79"
+    },
+    {
+      "id": "chk_decapod_v2_reviews",
+      "summary": "Bind all 4 canonical spec reviews to clean squashed commit",
+      "input_digest": "sha256:8b3aec993dbcd55e6f84dbbf92f3df294876ef350133736b7aa0fed65d6fc3a1"
     }
   ],
   "intents": {
@@ -1343,6 +1348,40 @@
       "phases": [],
       "proof_hooks": [],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md with #2773 local sidecar host store, non-rewind sync, read-only cutover, and state finalize.",
+          "reviewed_code_fingerprint": "2a5cb77d3e4fad3362b702222b1b061536fc81c380430dd3c53702a6f064b4c8",
+          "reviewed_diff_fingerprint": "e4495684a5c4cdc1c119a90c055abc29d0aa5384e2bb7a294e0e9f8aa05a30ac",
+          "spec_material_hash": "826b87a6073422af43f152bd10d97d060cabc5473b5466c48195ca0b3009cec0"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Core RPC and CLI wire contracts preserved; decapod state finalize added alongside existing state subcommands.",
+          "reviewed_code_fingerprint": "2a5cb77d3e4fad3362b702222b1b061536fc81c380430dd3c53702a6f064b4c8",
+          "reviewed_diff_fingerprint": "e4495684a5c4cdc1c119a90c055abc29d0aa5384e2bb7a294e0e9f8aa05a30ac",
+          "spec_material_hash": "b99fb15b139eb6e88ace1533f8dd08a41ea9eff6fed56df11e66ed740f8d6483"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Operational procedures preserved; state finalize documents retirement flow in ARCHITECTURE.md.",
+          "reviewed_code_fingerprint": "2a5cb77d3e4fad3362b702222b1b061536fc81c380430dd3c53702a6f064b4c8",
+          "reviewed_diff_fingerprint": "e4495684a5c4cdc1c119a90c055abc29d0aa5384e2bb7a294e0e9f8aa05a30ac",
+          "spec_material_hash": "0bc9e204b48c1039003cfb9cd2078a36cdf5685d2541168432e69601e7e5c431"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated SECURITY.md with offline plugin provenance verification, confined delegation ceiling re-enforcement, and fail-closed observation opt-out.",
+          "reviewed_code_fingerprint": "2a5cb77d3e4fad3362b702222b1b061536fc81c380430dd3c53702a6f064b4c8",
+          "reviewed_diff_fingerprint": "e4495684a5c4cdc1c119a90c055abc29d0aa5384e2bb7a294e0e9f8aa05a30ac",
+          "spec_material_hash": "9d1584cad63ae20c79ffb810221b1e86149def660b70a9578c5cb165007efc97"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Implement #2773 local sidecar host store, non-rewind sync, read-only cutover, state finalize, and security hardening",
@@ -1351,7 +1390,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798368336Z"
+      "updated_at": "1798368375Z"
     },
     "trajectory": {
       "active_boundaries": [
