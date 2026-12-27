@@ -51,7 +51,7 @@ Concurrent threads synchronized behind a barrier execute 20 new `events::append_
 
 ## Scope & Explicit Non-Claims
 
-- These benchmarks measure controlled disposable local SQLite fixtures through Dactyl; they do not claim hosted PostgreSQL/Supabase network latency or cold OS page-cache performance (hosted PostgreSQL compaction is tracked separately in `DecapodLabs/propodus#100`).
+- These benchmarks measure controlled disposable local SQLite fixtures through Dactyl; they do not claim hosted PostgreSQL/Supabase network latency or cold OS page-cache performance (hosted PostgreSQL compaction is tracked separately outside local SQLite benchmarks).
 - Physical SQLite file reduction requires explicit `reclaim_pages_explicit` (`VACUUM`); ordinary mutations and `gc_unreferenced_components` release pages to SQLite's internal freelist for reuse without blocking hot CLI operations.
 
 ## Reproduction

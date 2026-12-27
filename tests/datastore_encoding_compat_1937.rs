@@ -3,13 +3,13 @@
 //! additive vs fail-closed evolution, duplicate/interrupted migration recovery,
 //! and local/hosted logical schema parity without engine byte equality.
 
-use decapod::core::db::{Connection, OpenFlags, params};
+use decapod::core::db::{params, Connection, OpenFlags};
 use decapod::core::error::DecapodError;
 use decapod::core::{
     cloud_parity_matrix, events, migration, schemas, storage_codec, storage_compaction,
     storage_contracts, todo,
 };
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::Path;
@@ -592,20 +592,16 @@ fn below_floor_and_future_versions_refuse_safely_without_mutating_on_disk_files(
     assert_eq!(snapshot_dir_digests(&data), writer_locked_files);
 
     // Write/migrate paths fail closed without modifying disk.
-    assert!(
-        todo::initialize_todo_db(&data)
-            .unwrap_err()
-            .to_string()
-            .contains("STORAGE_FORMAT_INCOMPATIBLE")
-    );
+    assert!(todo::initialize_todo_db(&data)
+        .unwrap_err()
+        .to_string()
+        .contains("STORAGE_FORMAT_INCOMPATIBLE"));
     {
         let conn = Connection::open(&db_path).unwrap();
-        assert!(
-            storage_compaction::apply_v2_compaction_migration(&conn)
-                .unwrap_err()
-                .to_string()
-                .contains("STORAGE_FORMAT_INCOMPATIBLE")
-        );
+        assert!(storage_compaction::apply_v2_compaction_migration(&conn)
+            .unwrap_err()
+            .to_string()
+            .contains("STORAGE_FORMAT_INCOMPATIBLE"));
         assert!(
             events::append_on_conn(
                 &conn,
@@ -641,12 +637,10 @@ fn below_floor_and_future_versions_refuse_safely_without_mutating_on_disk_files(
         .unwrap();
     }
     let reader_locked_files = snapshot_dir_digests(&data);
-    assert!(
-        events::query(&data, events::TODO, 10)
-            .unwrap_err()
-            .to_string()
-            .contains("STORAGE_FORMAT_INCOMPATIBLE")
-    );
+    assert!(events::query(&data, events::TODO, 10)
+        .unwrap_err()
+        .to_string()
+        .contains("STORAGE_FORMAT_INCOMPATIBLE"));
     assert!(
         storage_compaction::compact_datastore_lossless(&data, true, false)
             .unwrap_err()
@@ -671,18 +665,14 @@ fn below_floor_and_future_versions_refuse_safely_without_mutating_on_disk_files(
             .unwrap();
         }
         let fmt_locked_files = snapshot_dir_digests(&data);
-        assert!(
-            events::query(&data, events::TODO, 10)
-                .unwrap_err()
-                .to_string()
-                .contains("STORAGE_FORMAT_INCOMPATIBLE")
-        );
-        assert!(
-            todo::initialize_todo_db(&data)
-                .unwrap_err()
-                .to_string()
-                .contains("STORAGE_FORMAT_INCOMPATIBLE")
-        );
+        assert!(events::query(&data, events::TODO, 10)
+            .unwrap_err()
+            .to_string()
+            .contains("STORAGE_FORMAT_INCOMPATIBLE"));
+        assert!(todo::initialize_todo_db(&data)
+            .unwrap_err()
+            .to_string()
+            .contains("STORAGE_FORMAT_INCOMPATIBLE"));
         assert_eq!(snapshot_dir_digests(&data), fmt_locked_files);
     }
 }
@@ -708,22 +698,18 @@ fn malformed_or_missing_mandatory_fields_fail_closed() {
         let read_res = storage_compaction::check_read_compatibility(&conn);
         let write_res = storage_compaction::check_storage_format_compatibility(&conn);
         if case["expect_read_err"].as_bool().unwrap() {
-            assert!(
-                read_res
-                    .unwrap_err()
-                    .to_string()
-                    .contains("STORAGE_FORMAT_INCOMPATIBLE")
-            );
+            assert!(read_res
+                .unwrap_err()
+                .to_string()
+                .contains("STORAGE_FORMAT_INCOMPATIBLE"));
         } else {
             read_res.unwrap();
         }
         if case["expect_write_err"].as_bool().unwrap() {
-            assert!(
-                write_res
-                    .unwrap_err()
-                    .to_string()
-                    .contains("STORAGE_FORMAT_INCOMPATIBLE")
-            );
+            assert!(write_res
+                .unwrap_err()
+                .to_string()
+                .contains("STORAGE_FORMAT_INCOMPATIBLE"));
         }
     }
 
@@ -1000,11 +986,9 @@ fn duplicate_migrator_runs_and_interrupted_upgrade_rollback_leave_recoverable_st
         assert_eq!(sha256_hex(&fs::read(&db_path).unwrap()), pre_db_sha);
         assert_eq!(fs::read(&applied_path).unwrap(), initial_applied_bytes);
         assert!(!decapod_root.join("managed/version_counter.json").exists());
-        assert!(
-            !decapod_root
-                .join("managed/migrations/catalog.json")
-                .exists()
-        );
+        assert!(!decapod_root
+            .join("managed/migrations/catalog.json")
+            .exists());
         assert_eq!(
             fs::read(stale_backup.join("sentinel.txt")).unwrap(),
             b"keep-me"
@@ -1013,12 +997,10 @@ fn duplicate_migrator_runs_and_interrupted_upgrade_rollback_leave_recoverable_st
         // Subsequent recovery run applies all pending migrations cleanly!
         let recovered =
             migration::check_and_migrate_with_backup_report(&decapod_root, |_| Ok(())).unwrap();
-        assert!(
-            recovered
-                .applied_migrations
-                .iter()
-                .any(|id| id == storage_compaction::V2_COMPACTION_MIGRATION_ID)
-        );
+        assert!(recovered
+            .applied_migrations
+            .iter()
+            .any(|id| id == storage_compaction::V2_COMPACTION_MIGRATION_ID));
         assert_eq!(todo::task_journal_verify(&data).unwrap()["status"], "ok");
     }
 }
@@ -1043,17 +1025,15 @@ fn local_and_hosted_logical_schema_parity_preserves_semantics_without_engine_byt
     )
     .unwrap();
     let over_title = "🦀".repeat(257);
-    assert!(
-        storage_contracts::validate_utf8_field(
-            "title",
-            &over_title,
-            storage_contracts::MAX_TITLE_BYTES,
-            true
-        )
-        .unwrap_err()
-        .to_string()
-        .contains("STORAGE_CONTRACT_VIOLATION")
-    );
+    assert!(storage_contracts::validate_utf8_field(
+        "title",
+        &over_title,
+        storage_contracts::MAX_TITLE_BYTES,
+        true
+    )
+    .unwrap_err()
+    .to_string()
+    .contains("STORAGE_CONTRACT_VIOLATION"));
 
     // Cloud backend refuses local SQLite compaction without creating local SQLite files.
     let decapod_bin = std::env::var("RUNFILES_DIR")
@@ -1095,9 +1075,10 @@ fn local_and_hosted_logical_schema_parity_preserves_semantics_without_engine_byt
     );
     assert!(!temp.path().join(".decapod/data/decapod.db").exists());
 
-    // Documentation explicitly links Dactyl wire evolution and Propodus deployment skew without claiming engine byte equality.
+    // Documentation explicitly links Dactyl wire evolution and notes hosted deployment skew without claiming engine byte equality or leaking private repo issue links.
     assert!(ENCODING_COMPAT_DOC.contains("DecapodLabs/dactyl#146"));
-    assert!(ENCODING_COMPAT_DOC.contains("DecapodLabs/propodus#227"));
+    assert!(ENCODING_COMPAT_DOC.contains("hosted service boundary"));
+    assert!(!ENCODING_COMPAT_DOC.contains("DecapodLabs/propodus#"));
     assert!(
         ENCODING_COMPAT_DOC.contains("without imposing physical DDL or byte-level engine equality")
     );

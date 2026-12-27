@@ -1,3 +1,9 @@
+## Public Documentation Selective-Disclosure Contract & Test Surface (`feat_01maw3st295xprdf`)
+
+- **Preserved CLI, RPC, and runtime interfaces**: Zero changes to `decapod` CLI commands, RPC operations, wire protocols, or Cargo dependencies; legacy compatibility env var documentation (`DECAPOD_PROPODUS_API_URL`) and Darkmatter read-only snapshot verification (`decapod houseboat verify-darkmatter-snapshot`) remain intact.
+- **Selective-disclosure doc alignment test (`tests/doc_alignment.rs::test_public_docs_selective_disclosure_boundary`)**: Enforces absence of restricted private-repository URLs/issue links and internal doctrine markers across `README.md`, `docs/agent/*.md`, `docs/book/src/**/*.md`, `docs/datastore-v2/*.md`, `docs/encoding-compatibility.md`, `docs/security-assurance-matrix.md`, and `docs/architecture/*.md`, paired with synthetic restricted negative controls and legitimate public technical positive controls.
+- **Synchronized encoding-compatibility assertion (`tests/datastore_encoding_compat_1937.rs`)**: Asserts that `docs/encoding-compatibility.md` preserves `DecapodLabs/dactyl#146`, neutral hosted service boundary wording, and logical-parity semantics without private repository issue links.
+
 ## Cloud Crate-Graph Inversion & Unified Memoria Cloud Interfaces (`#2725` Part 2)
 
 - **Dependency & re-export boundary (`Cargo.toml`, `src/decapod/lib.rs`, `assets/tools/cascade-upgrade-deps.py`, `tests/release_dependency_policy.rs`)**:
@@ -3959,7 +3965,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991`
+- Repository signal fingerprint: `f1d3b085dd22601def9aab5e3c75736e9fb7823691a12527c96332aab6b8bdae`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

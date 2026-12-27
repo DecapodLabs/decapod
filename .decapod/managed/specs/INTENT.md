@@ -1,3 +1,10 @@
+## Public Documentation Selective-Disclosure Boundary & Alignment Tests (`feat_01maw3st295xprdf`)
+
+Tightens public documentation surfaces across `DecapodLabs/decapod` so external readers and agents see accurate, interface-level contracts without leaking private repository URLs, internal server filenames or migration numbers, or internal tracker references, and enforces that boundary permanently in `tests/doc_alignment.rs`:
+
+- **Datastore, security, and architecture public boundary cleanup (`docs/datastore-v2/*.md`, `docs/encoding-compatibility.md`, `docs/security-assurance-matrix.md`, `docs/architecture/*.md`, `docs/cloud-repository-billing.md`, `docs/book/src/reference/propodus.md`)**: Strips direct private repository permalinks, internal Go/SQL filenames, unreleased internal physical-normalization roadmaps, private issue links, and internal tracker numbers while preserving all interface-level contracts, honest assurance classifications, snapshot schema invariants (`decapod.darkmatter-readonly-snapshot.v1`), and legacy environment-variable compatibility notes (`DECAPOD_PROPODUS_API_URL`). Updates `tests/datastore_encoding_compat_1937.rs` in tandem with `docs/encoding-compatibility.md`.
+- **Permanent selective-disclosure doc test (`tests/doc_alignment.rs::test_public_docs_selective_disclosure_boundary`)**: Scans `README.md`, `docs/agent/*.md`, `docs/book/src/**/*.md`, `docs/datastore-v2/*.md`, `docs/encoding-compatibility.md`, `docs/security-assurance-matrix.md`, and `docs/architecture/*.md` against restricted private-repository URLs/issue links and internal doctrine markers, qualified with both synthetic negative controls and legitimate public technical positive controls.
+
 ## Cloud Crate-Graph Inversion & Unified Memoria Cloud Backend (`#2725` Part 2)
 
 Completes Part 2 of `#2725` by inverting Decapod's datastore dependency graph (`decapod -> memoria-core = "=0.5.0" -> dactyl-db = "=0.30.0" -> propodus`) and unifying hosted `[repo].backend = "darkmatter"` (and accepted alias `"cloud"`) onto `memoria-core`'s S3-style cloud object/ledger/archive/CAS-ref storage backend while keeping Part 1's free offline `[repo].backend = "local"` (`<parent>/<project>.decapod` Memoria sidecar) and legacy SQLite compatibility 100% intact:
@@ -2076,7 +2083,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991`
+- Repository signal fingerprint: `f1d3b085dd22601def9aab5e3c75736e9fb7823691a12527c96332aab6b8bdae`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

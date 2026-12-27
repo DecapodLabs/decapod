@@ -2,14 +2,15 @@
 
 ## Architectural Boundary
 
-Darkmatter (`DecapodLabs/darkmatter`) is a dedicated, strictly read-only web
-(default `localhost:3000`) and terminal cockpit application.
+Darkmatter ([decapodlabs.ai/darkmatter](https://decapodlabs.ai/darkmatter/),
+releases at `DecapodLabs/darkmatter-releases`) is a dedicated, strictly
+read-only web (default `localhost:3000`) and terminal cockpit application.
 
 - **Decapod (`DecapodLabs/decapod`)** owns the authoritative governance kernel,
   structured records (`.decapod/governance.json`, `.decapod/managed/specs/*`,
   custody receipts, validation artifacts), and read-only projection contracts.
-- **Darkmatter (`DecapodLabs/darkmatter`)** owns presentation, navigation,
-  graph visualization, and read-only rendering.
+- **Darkmatter** owns presentation, navigation, graph visualization, and
+  read-only rendering.
 - **No UI assets live in `DecapodLabs/decapod`.** Neither the web UI nor the
   TUI may mutate Decapod state, create a second source of truth, or emit
   UI-generated proof.
@@ -62,4 +63,5 @@ evidence digests, and outstanding obligations.
 ## Cross-Repository Coordination
 
 - Related Decapod issues: `#1711`, `#1712`, `#1713`, `#1714`, `#1720`, `#1735`.
-- Web and TUI implementation belongs solely in `DecapodLabs/darkmatter`.
+- Web and TUI binaries and release artifacts are distributed separately through
+  Darkmatter (`https://decapodlabs.ai/darkmatter/`, `DecapodLabs/darkmatter-releases`).
