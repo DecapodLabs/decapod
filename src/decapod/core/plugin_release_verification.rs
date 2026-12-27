@@ -1,4 +1,4 @@
-//! Offline Plugin Release Provenance Verification (`#1093`).
+//! Offline Plugin Release Provenance Verification.
 //!
 //! Provides a strictly offline, fail-closed verifier for plugin release bundles
 //! reusing the same `ring` Ed25519 / ECDSA P-256 verification pattern as

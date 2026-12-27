@@ -1887,7 +1887,7 @@ fn utc_now_iso() -> String {
 }
 
 /// Summary of pending on-disk cloud/observation queues purged during logout or
-/// consent revocation (`#1096`).
+/// consent revocation.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CloudDiskQueuePurgeReport {
     pub observation_obligations_purged: bool,
@@ -1901,7 +1901,7 @@ pub struct CloudDiskQueuePurgeReport {
 ///
 /// Missing files are treated as already clean. Existing files are removed so
 /// queued offline obligations or pending init registrations cannot dispatch
-/// after logout or consent revocation (`#1096`).
+/// after logout or consent revocation.
 pub fn purge_pending_cloud_disk_queues(
     project_root: &Path,
 ) -> Result<CloudDiskQueuePurgeReport, DecapodError> {

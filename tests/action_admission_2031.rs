@@ -5230,7 +5230,7 @@ fn issue_2145_knowledge_recall_disclosure_metadata_cannot_confer_authority() {
 }
 
 #[test]
-fn issue_1095_post_admission_delegation_ceiling_narrowing_and_revocation_fail_closed_at_confined_execution()
+fn confined_post_admission_delegation_ceiling_narrowing_and_revocation_fail_closed_at_confined_execution()
  {
     use decapod::core::action_admission::{
         ConfinedExecutionSpec, compute_execution_spec_digest, execute_admitted_action_confined,
@@ -5482,7 +5482,7 @@ fn issue_1095_post_admission_delegation_ceiling_narrowing_and_revocation_fail_cl
         intent_revision: child_intent,
         obligation_revision: format!("task-rev:{child_rev}"),
         operation_id: "op-1095-narrow".to_string(),
-        stated_purpose: "delegated workspace write test for #1095".to_string(),
+        stated_purpose: "delegated workspace write test".to_string(),
         tool_name: "host_write_file".to_string(),
         action_class: ActionClass::WorkspaceWrite,
         requested_cwd: canonical_ws.clone(),

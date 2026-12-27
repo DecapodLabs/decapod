@@ -1311,6 +1311,11 @@
       "id": "chk_decapod_v2_reviews",
       "summary": "Bind all 4 canonical spec reviews to clean squashed commit",
       "input_digest": "sha256:8b3aec993dbcd55e6f84dbbf92f3df294876ef350133736b7aa0fed65d6fc3a1"
+    },
+    {
+      "id": "chk_decapod_v2_privacy",
+      "summary": "Scrub non-public issue references from public specs, comments, and test names",
+      "input_digest": "sha256:5f6835d10ab1de4e23b378662329627b8d9518e345070518391092b44d3e7062"
     }
   ],
   "intents": {

@@ -741,7 +741,7 @@ print(json.dumps(bundle))
 }
 
 #[test]
-fn issue_1096_disabled_observation_publication_never_dispatches_queued_obligations() {
+fn observation_optout_disabled_observation_publication_never_dispatches_queued_obligations() {
     let tmp = tempfile::tempdir().unwrap();
     let repo = tmp.path();
     let init_out = Command::new("git")
@@ -850,7 +850,7 @@ fn issue_1096_disabled_observation_publication_never_dispatches_queued_obligatio
 }
 
 #[test]
-fn issue_1096_logout_and_consent_revocation_purge_pending_disk_queues() {
+fn observation_optout_logout_and_consent_revocation_purge_pending_disk_queues() {
     use decapod::core::cloud_backend::init_registration_outbox_path;
     use decapod::core::cloud_client;
     use decapod::core::repo_identity::RepositoryIdentity;

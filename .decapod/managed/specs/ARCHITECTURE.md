@@ -1,4 +1,4 @@
-## Local Sidecar Consolidation, Bounded Host-Local Footprint, Staged Multi-Machine Sync & Offline Plugin Provenance (#2773, #2648, #2770, #2772, #2775, #1093)
+## Local Sidecar Consolidation, Bounded Host-Local Footprint, Staged Multi-Machine Sync & Offline Plugin Provenance (#2773, #2648, #2770, #2772, #2775)
 
 - **Zero-`.decapod/data/` local sidecar consolidation & O(1) `.local/` footprint (`src/decapod/core/witness_store.rs`, `src/decapod/core/trace.rs`, `src/decapod/core/detector_qualification.rs`, `src/decapod/core/workunit.rs`, `src/decapod/core/workspace_lifecycle.rs`, `src/decapod/core/workspace_ledger.rs`, `src/decapod/core/authoring.rs`, `#2773`, `#2648`)**:
   - Routes host-local traces (`host_kv_meta` namespace `trace_ring`), detector qualification cache (`detector_qualification`), workunit projections (`workunit_projection`), live workspace custody (`workspace_custody` reservations/leases/ledger), and authoring bindings (`WitnessKind::AuthoringBinding`) into `<parent>/<project>.decapod/.local/witnesses.db`, eliminating `.decapod/data/` creation on fresh local sidecar repositories and capping `<project>.decapod/.local/` to `<= 3` ordinary files (`witnesses.db`, optional `-wal`, optional `-shm`).
@@ -8,7 +8,7 @@
   - Coalesces non-forced reads within `sync_interval_secs` via Git's `FETCH_HEAD` mtime (zero `last_fetch` sidecar file), debounces unchanged `record_presence` pushes within `sync_interval_secs`, registers hosts on disjoint `refs/decapod/machines/<machine-id>` (`register_machine` / `list_machines`), mirrors bounded task flow taint across machines via monotonic union-merge on `refs/decapod/taints/<task-scope-hash>` (`mirror_task_flow_taint` / `read_mirrored_task_flow_taint`), falls back cleanly to `LeaseAuthority::LocalSingleHost` when a private remote returns 403/unreachable for OSS fork contributors, and verifies cached offline Ed25519 task leases (`verify_offline_ed25519_lease`) with zero network calls.
 - **Read-only dry-run migration, `authoring_bindings` parity & governed backup finalization (`src/decapod/core/state_migrate.rs`, `#2770`, `#2773`)**:
   - `dry_run_migration` opens legacy `decapod.db` strictly read-only (`db_connect_readonly_bounded`) leaving source bytes SHA-256 identical; `migrate_sqlite_to_sidecar` lifts `authoring_bindings` rows into `<project>.decapod/.local/witnesses.db` and verifies `authoring_bindings_parity` in `verify_migration`; `finalize_migration` supports preview (`dry_run = true`) and explicit retirement (`dry_run = false, confirm = true`) removing only `decapod.db.pre-v1-backup` and empty `.decapod/data/`, recording `backup_retired = true` in `host_kv_meta`, and permanently disabling SQLite rollback (`ROLLBACK_DISABLED_AFTER_FINALIZE`).
-- **Offline plugin release provenance verification (`src/decapod/core/plugin_release_verification.rs`, `#1093`)**:
+- **Offline plugin release provenance verification (`src/decapod/core/plugin_release_verification.rs`)**:
   - Implements strictly offline `verify_plugin_release_provenance` and transactional `verify_and_stage_plugin_install` over `decapod.plugin-release-provenance.v1` / `decapod.plugin-release-envelope.v1` using `ring` Ed25519 and ECDSA P-256 (`raw` and SPKI DER keys), verifying full provenance tuples and staging into content-addressed directories only after every check passes.
 
 ## Safe Remote Control-Ref Sync, Single-Snapshot Fleet Readiness & `DecapodLabs/decapod` Sidecar Cutover (#2736)
@@ -1004,7 +1004,7 @@ compares the tested and current batch and delegates check evaluation to
 
 - **Canonical storage client upgrade (`dactyl-db = "=0.19.1"`)**: Aligns Decapod's `sqlite` / `neon` / `supabase-cloud` storage dependency (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`) to the newly released `dactyl-db 0.19.1` crate from crates.io (incorporating Dactyl's permanent `#1944` trust/zero-egress gate and advisory lockfile updates while preserving `quinn-proto >= 0.11.19`, `quinn-udp >= 0.5.16`, and `rustix >= 1.1.6`).
 
-## Kernel workload benchmarks & bounded diagnostic telemetry (`#1938`, `#1095`, `src/decapod/core/telemetry.rs`, `tests/kernel_workload_1938.rs`)
+## Kernel workload benchmarks & bounded diagnostic telemetry (`#1938`, `src/decapod/core/telemetry.rs`, `tests/kernel_workload_1938.rs`)
 
 - **Bounded diagnostic telemetry core (`src/decapod/core/telemetry.rs`, `src/decapod/core/mod.rs`)**:
   - `TelemetryRingBuffer` initializes a per-instance 32-byte CSPRNG `ephemeral_salt` (`ring::rand::SystemRandom`), enforces clamped `TelemetryRetentionPolicy` caps (`HARD_RING_BUFFER_CAPACITY = 512`, `HARD_STAGE_CARDINALITY = 32` collapsing overflow stages into `"overflow:other"`, `HARD_BUCKET_CARDINALITY = 128`, `HARD_RETENTION_SECS = 7d`, `MAX_DIAGNOSTIC_LABEL_BYTES = 64`), FIFO eviction, fail-closed `allow_identifier_observation: bool` (default `false`), and explicit eviction/overflow counters (`TelemetryBoundAccounting`).
@@ -1107,7 +1107,7 @@ compares the tested and current batch and delegates check evaluation to
   - `bounded_process::BoundedCommand::bounded_capture_with_stdin` adds nonblocking stdin delivery inside the Unix process-group poll loop so `lib.rs::http_rpc_handler_with_limits` terminates stalled (`504 rpc_timeout_unknown_outcome`) or oversized (`502 rpc_output_limit_exceeded`) child RPC processes cleanly and reaps owned descendants.
   - `http_transport::serve_on_listener` enforces constant-time Bearer comparison (`verify_bearer_token`), `Origin`/`Host` loopback validation (`validate_origin_and_host`), request-bound idempotency (`compute_request_binding_digest` -> `409 idempotency_conflict`), finite entry and byte bounds (`max_cache_entries`, `max_cache_bytes` -> `503`), explicit `ReplayContract`, uncertain-outcome non-replay (`409 unknown_outcome_reconcile_required`), and `max_requests` (`INV-DAEMONLESS`).
 
-## Governance ledger, clarity validator, historical exceptions, and formal obligation cores (#1083, #1084, #1093, #1097, #1365, #1468, #1569, #1691, #1726, #1729, #1761, #1762, #1768, #1907)
+## Governance ledger, clarity validator, historical exceptions, and formal obligation cores (#1083, #1084, #1097, #1365, #1468, #1569, #1691, #1726, #1729, #1761, #1762, #1768, #1907)
 
 - **Escalation-admissibility templates & constitution (`src/decapod/core/assets.rs`, `assets/constitution.json`)**: `template_agents()` and `agent_entrypoint_body()` align Golden Rules 1, 3, and 9, Pre-Inference Governance, and Operating Notes with bounded reflection/escalation admission (`#1691`), and `assets/constitution.json` updates all 16 routing-pass directives plus `interfaces/PROCEDURAL_NORMS` while leaving historical entrypoint fixtures intact.
 - **Accepted-policy `main_merge` & anti-widening gates (`src/decapod/cli.rs`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/validate.rs`, `src/decapod/lib.rs`)**: `GovernanceConfig.main_merge` defaults to `false` (`skip_serializing_if = "is_false"`), is preserved during init refresh (`existing_main_merge`), and is guarded against candidate widening in `effective_grant::check_candidate_policy_widening`, `validate::validate_project_config_downgrade_check`, and `lib.rs::run_validate_command` (`POLICY_SELF_AUTHORIZATION_REJECTED`).
@@ -3148,7 +3148,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2a5cb77d3e4fad3362b702222b1b061536fc81c380430dd3c53702a6f064b4c8`
+- Repository signal fingerprint: `99d625604a06e5857b3f9551615452e6d1f98d2accd0f7636e5de75ffacd3994`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

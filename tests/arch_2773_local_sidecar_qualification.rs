@@ -1,4 +1,4 @@
-//! Qualification test suite for `#2773`, `#2648`, `#2770`, `#2772`, `#2775`, and `#1093`.
+//! Qualification test suite for `#2773`, `#2648`, `#2770`, `#2772`, `#2775`.
 //!
 //! Verifies:
 //! 1. Fresh local sidecar creates zero `.decapod/data/` files and bounded `<= 3` files in `.local/`.
@@ -9,7 +9,7 @@
 //! 4. Read-only `dry_run_migration` (byte-identical SHA-256), `authoring_bindings` parity
 //!    migration into `.local/witnesses.db`, and `finalize_migration` dry-run/confirm/rollback
 //!    disablement + post-finalize verification vs un-finalized deleted backup rejection.
-//! 5. Offline plugin release provenance verification (`#1093`) for Ed25519 & P-256 envelopes,
+//! 5. Offline plugin release provenance verification for Ed25519 & P-256 envelopes,
 //!    all fail-closed rejection modes, and intact preservation of prior accepted installs.
 
 use decapod::core::admission_receipt::{
@@ -1033,7 +1033,7 @@ fn migration_2770_readonly_authoring_bindings_and_state_finalize() {
 }
 
 // ============================================================================
-// Test 5: Offline plugin release provenance verification (#1093)
+// Test 5: Offline plugin release provenance verification
 // ============================================================================
 
 fn build_ed25519_trust_and_envelope(

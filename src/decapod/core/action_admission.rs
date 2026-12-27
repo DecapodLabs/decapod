@@ -5001,7 +5001,7 @@ pub fn execute_admitted_action_confined(
                 ));
             }
             // Re-enforce live parent delegation ceiling at confined execution time so
-            // post-admission delegation narrowing or revocation fails closed BEFORE launch (#1095).
+            // post-admission delegation narrowing or revocation fails closed BEFORE launch.
             if let Some(ceiling) = &derived.policy.delegation_ceiling
                 && let Err((reason, _)) = check_delegation_ceiling(
                     ceiling,
@@ -8630,7 +8630,7 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    fn issue_1095_oci_container_cleanup_guard_runs_on_drop_and_reports_failure_uncertainty() {
+    fn confined_oci_container_cleanup_guard_runs_on_drop_and_reports_failure_uncertainty() {
         use std::os::unix::fs::PermissionsExt;
 
         let tmp = tempfile::tempdir().expect("tempdir");
