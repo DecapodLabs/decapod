@@ -1379,6 +1379,11 @@
       "id": "cp-wave2b-merge-541712643",
       "summary": "Merge origin/master (541712643 / PR #2793), reconcile governance journal, and refresh candidate living spec attestations and manifest",
       "input_digest": "sha256:fc9f58a48ca1b959b9fbc09eb3550168e51232e3301c4e2fcf2e25b4d2e35c62"
+    },
+    {
+      "id": "cp-wave2b-spec-reviews-541712643",
+      "summary": "Bind canonical spec reviews (ARCHITECTURE, INTERFACES, SECURITY, OPERATIONS) to committed merge 3070c04ad against origin/master (541712643)",
+      "input_digest": "sha256:4b4c2fabec317a98f82d479e6e42146d2cc1adcfcea61ec1acbd3556c7136ea9"
     }
   ],
   "intents": {
@@ -1422,34 +1427,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed Wave 2B candidate specs manifest, clippy/fmt/unit/integration fixes, and reviewed_sources_digest",
-          "reviewed_code_fingerprint": "681e8fa32dc1f645a48597e6fe508e185511605973f546a8870f2373fd220b47",
-          "reviewed_diff_fingerprint": "4f25cf4bd360f4eb926c923b69ac01d4e5a273c3388af14d2245b55cb8acf870",
-          "spec_material_hash": "decab233933cf47dd7a6cbbd618ebd43987d7890b31c21daf686e751a23204da"
+          "reason": "Documented Wave 2B slim local kernel module partition (10 mandatory / 17 feature-gated optional / 1 deleted heartbeat), tiktoken-rs removal, and signed Constitution content provider extraction (#2766, #2767).",
+          "reviewed_code_fingerprint": "d3c5f047940f46179f690b51ad80ef954454b7497d62ebeac15ec03bf3636408",
+          "reviewed_diff_fingerprint": "10ce20a4a7541bdf8233677ea8d7c98466f4674cffa1367a01c54d6e726ee242",
+          "spec_material_hash": "6ff7f165095df5bc4b8f0319c81ff91f4b713c2005cce865365ff8d7c7128998"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified default and --all-features docs build parity and refreshed candidate manifest entrypoints",
-          "reviewed_code_fingerprint": "681e8fa32dc1f645a48597e6fe508e185511605973f546a8870f2373fd220b47",
-          "reviewed_diff_fingerprint": "4f25cf4bd360f4eb926c923b69ac01d4e5a273c3388af14d2245b55cb8acf870",
+          "reason": "Documented core/KERNEL_ORIENTATION, decapod.plugin.rpc.v1 Constitution content provider RPC methods, [constitution] pinning config, slim capabilities, and typed OPTIONAL_PLUGIN_NOT_INSTALLED / DEPRECATED_COMMAND_REMOVED diagnostics (#2766, #2767).",
+          "reviewed_code_fingerprint": "d3c5f047940f46179f690b51ad80ef954454b7497d62ebeac15ec03bf3636408",
+          "reviewed_diff_fingerprint": "10ce20a4a7541bdf8233677ea8d7c98466f4674cffa1367a01c54d6e726ee242",
           "spec_material_hash": "860d41d86ab49ad9d86112225eb5b1023ba5b215c67af3d9bead14bf02f3a981"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operator procedures unchanged after CI lint/test/manifest alignment fixes",
-          "reviewed_code_fingerprint": "681e8fa32dc1f645a48597e6fe508e185511605973f546a8870f2373fd220b47",
-          "reviewed_diff_fingerprint": "4f25cf4bd360f4eb926c923b69ac01d4e5a273c3388af14d2245b55cb8acf870",
+          "reason": "Existing local-first worktree, validation, and release runbooks remain accurate; slim kernel and Constitution provider operational behaviors are captured in ARCHITECTURE.md, INTERFACES.md, SECURITY.md, VALIDATION.md, and docs/architecture/kernel-slimming-baseline.md.",
+          "reviewed_code_fingerprint": "d3c5f047940f46179f690b51ad80ef954454b7497d62ebeac15ec03bf3636408",
+          "reviewed_diff_fingerprint": "10ce20a4a7541bdf8233677ea8d7c98466f4674cffa1367a01c54d6e726ee242",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified clippy-clean Ed25519 Constitution provider admission and slim kernel boundaries",
-          "reviewed_code_fingerprint": "681e8fa32dc1f645a48597e6fe508e185511605973f546a8870f2373fd220b47",
-          "reviewed_diff_fingerprint": "4f25cf4bd360f4eb926c923b69ac01d4e5a273c3388af14d2245b55cb8acf870",
-          "spec_material_hash": "e10dc2f50fc55d69ab3b1865c8a123313bb6c7604b2dbc799eb7180a4796c44a"
+          "reason": "Documented Constitution provider Ed25519 binary admission, loose-file/symlink rejection, revocation, fail-closed version/digest pinning without silent substitution, and strict data-only guidance validation (#2767).",
+          "reviewed_code_fingerprint": "d3c5f047940f46179f690b51ad80ef954454b7497d62ebeac15ec03bf3636408",
+          "reviewed_diff_fingerprint": "10ce20a4a7541bdf8233677ea8d7c98466f4674cffa1367a01c54d6e726ee242",
+          "spec_material_hash": "eb4d8cc95767372f0cde05dd0e35bd20e44c554d16954cbcec2e7866e7f9f825"
         }
       ],
       "state": "APPROVED",
@@ -1460,7 +1465,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798385975Z"
+      "updated_at": "1798390166Z"
     },
     "trajectory": {
       "active_boundaries": [
