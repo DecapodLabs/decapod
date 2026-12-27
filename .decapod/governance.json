@@ -1291,6 +1291,29 @@
       ]
     }
   ],
+  "intents": {
+    "intent:run_arch_2773_local_sidecar": {
+      "acceptance_criteria": [],
+      "assumptions": [],
+      "boundaries": [
+        "Isolated worktree /Users/arx/src/.worktrees/agy-arch-2773-decapod on branch agent/agy-arch-2773/code_01mattkn4vxhjjxw-local-sidecar-2773"
+      ],
+      "constraints": [
+        "root"
+      ],
+      "created_sequence": 1,
+      "id": "intent:run_arch_2773_local_sidecar",
+      "instruction_origin": {
+        "source_ref": "caller:unverified"
+      },
+      "out_of_scope": [],
+      "proof_requirements": [],
+      "raw_intent": "Finish Decapod #2773 + #1095/#1096/#1093 validation: merge origin/master, cherry-pick #1095/#1096, verify 5/5 qualification tests, approve plan, bind canonical spec reviews, checkpoint, and run decapod validate.",
+      "refined_intent": "Local sidecar consolidation (#2773/#2648/#2770/#2772/#2775), offline plugin provenance (#1093), and confined launch / observation security hardening (#1095/#1096) validated against origin/master.",
+      "status": "refined",
+      "updated_sequence": 3
+    }
+  },
   "sections": {
     "plan": {
       "constraints": {
@@ -1349,6 +1372,111 @@
       "unknowns": [],
       "unresolved_contradictions": [],
       "updated_at": "1798351022Z"
+    },
+    "trajectory": {
+      "active_boundaries": [
+        "Isolated worktree /Users/arx/src/.worktrees/agy-arch-2773-decapod on branch agent/agy-arch-2773/code_01mattkn4vxhjjxw-local-sidecar-2773"
+      ],
+      "artifact_hash": "sha256:792de73358ee2afe43ed78f18c0b600bfa4f5edc5dc2123aba668653b2a428e5",
+      "checks": [
+        {
+          "name": "arch_2773_local_sidecar_qualification",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "validation",
+      "custody": {
+        "events": [
+          {
+            "event_id": "event:2",
+            "intent_id": "intent:run_arch_2773_local_sidecar",
+            "kind": "created",
+            "sequence": 2
+          },
+          {
+            "event_id": "event:3",
+            "intent_id": "intent:run_arch_2773_local_sidecar",
+            "kind": "refined",
+            "sequence": 3
+          },
+          {
+            "detail": "trajectory:run_arch_2773_local_sidecar",
+            "event_id": "event:4",
+            "intent_id": "intent:run_arch_2773_local_sidecar",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
+          }
+        ],
+        "knowledge_candidates": [],
+        "next_sequence": 4,
+        "schema_version": "1.1.0",
+        "trajectories": {
+          "run_arch_2773_local_sidecar": {
+            "evidence_only": true,
+            "id": "run_arch_2773_local_sidecar",
+            "intent_id": "intent:run_arch_2773_local_sidecar",
+            "steps": [
+              {
+                "action": "validation",
+                "command": "cargo test --test arch_2773_local_sidecar_qualification",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/sidecar_state.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/action_admission.rs",
+                  "src/decapod/core/cloud_observation.rs",
+                  "src/decapod/core/plugin_release_verification.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Merged origin/master (#2786/#2736) cleanly, cherry-picked bb8a3660a4a0df5961388a5d3df57b51bf5ece6a (#1095/#1096) cleanly, and verified 5/5 tests passed in cargo test --test arch_2773_local_sidecar_qualification."
+                ],
+                "proof_refs": [
+                  "arch_2773_local_sidecar_qualification"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
+      },
+      "declared_commands": [
+        "cargo test --test arch_2773_local_sidecar_qualification",
+        "decapod rpc --op specs.refresh",
+        "decapod validate --format json"
+      ],
+      "destination": "pull request",
+      "evidence": [
+        "Merged origin/master (#2786/#2736) cleanly, cherry-picked bb8a3660a4a0df5961388a5d3df57b51bf5ece6a (#1095/#1096) cleanly, and verified 5/5 tests passed in cargo test --test arch_2773_local_sidecar_qualification."
+      ],
+      "inspected_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/sidecar_state.rs"
+      ],
+      "intent_id": "intent:run_arch_2773_local_sidecar",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/cloud_observation.rs",
+        "src/decapod/core/plugin_release_verification.rs",
+        "src/decapod/core/sidecar_state.rs"
+      ],
+      "repo_scope": [
+        "root"
+      ],
+      "run_id": "run_arch_2773_local_sidecar",
+      "schema_version": "1.1.0",
+      "shortcut_risk_signals": [],
+      "task_id": "code_01mattkn4vxhjjxw",
+      "tool_calls": [],
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {
