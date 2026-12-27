@@ -6080,19 +6080,25 @@ fn append_dactyl_action_receipt_mirror(
     receipt: &ActionEffectReceipt,
 ) {
     let status = match receipt.reconciliation_status {
-        ReconciliationStatus::GovernedVerified => dactyl_db::ActionReceiptStatus::Completed,
+        ReconciliationStatus::GovernedVerified => {
+            memoria_core::data_handler::ActionReceiptStatus::Completed
+        }
         ReconciliationStatus::DeniedOrUnadmitted
         | ReconciliationStatus::DeniedWitnessedNonEffect
         | ReconciliationStatus::StaleOrExpiredCustody
-        | ReconciliationStatus::UnverifiedProvenance => dactyl_db::ActionReceiptStatus::Denied,
+        | ReconciliationStatus::UnverifiedProvenance => {
+            memoria_core::data_handler::ActionReceiptStatus::Denied
+        }
         ReconciliationStatus::PostAdmissionMutation
         | ReconciliationStatus::UngovernedBypass
         | ReconciliationStatus::DeniedEffectOccurredBreach => {
-            dactyl_db::ActionReceiptStatus::Failed
+            memoria_core::data_handler::ActionReceiptStatus::Failed
         }
         ReconciliationStatus::MissingOrUnobservedEffect
         | ReconciliationStatus::DeniedUnobservedEvidence
-        | ReconciliationStatus::CooperativeOnly => dactyl_db::ActionReceiptStatus::OutcomeUnknown,
+        | ReconciliationStatus::CooperativeOnly => {
+            memoria_core::data_handler::ActionReceiptStatus::OutcomeUnknown
+        }
     };
     let stream_id = action_receipt_stream_id(&policy.org_id, &policy.repo_id);
     let source_custody = format!(
@@ -6107,8 +6113,8 @@ fn append_dactyl_action_receipt_mirror(
         "authoritative": receipt.provenance.authoritative,
         "governed_ready": receipt.governed_ready,
     });
-    let append_req = dactyl_db::ActionReceiptAppendRequest {
-        schema_version: dactyl_db::ACTION_RECEIPT_ENVELOPE_VERSION,
+    let append_req = memoria_core::data_handler::ActionReceiptAppendRequest {
+        schema_version: memoria_core::data_handler::ACTION_RECEIPT_ENVELOPE_VERSION,
         stream_id,
         action_nonce: request.nonce.clone(),
         attempt_id: receipt.operation_id.clone(),
@@ -6126,8 +6132,9 @@ fn append_dactyl_action_receipt_mirror(
         payload,
         expected_custody_generation: Some(policy.active_custody_generation),
     };
-    let route = dactyl_db::DatastoreRoute::sqlite(db_path.to_string_lossy().to_string());
-    if let Ok(conn) = dactyl_db::Connection::open(route) {
+    let route =
+        memoria_core::data_handler::DatastoreRoute::sqlite(db_path.to_string_lossy().to_string());
+    if let Ok(conn) = memoria_core::data_handler::Connection::open(route) {
         let _ = conn.append_action_receipt(&append_req);
     }
 }
@@ -6540,7 +6547,7 @@ struct CloudEnvelopeFinding {
     policy_decision_ref: String,
     attempt_id: String,
     sequence: u64,
-    status: dactyl_db::ActionReceiptStatus,
+    status: memoria_core::data_handler::ActionReceiptStatus,
     detail: String,
     worktree_id: Option<String>,
     task_id: Option<String>,
@@ -6630,7 +6637,10 @@ fn load_local_security_evidence(
 }
 
 #[cfg(feature = "supabase-cloud")]
-fn envelope_optional_str(envelope: &dactyl_db::ActionReceiptEnvelope, key: &str) -> Option<String> {
+fn envelope_optional_str(
+    envelope: &memoria_core::data_handler::ActionReceiptEnvelope,
+    key: &str,
+) -> Option<String> {
     envelope
         .payload
         .get(key)
@@ -6643,13 +6653,13 @@ fn envelope_optional_str(envelope: &dactyl_db::ActionReceiptEnvelope, key: &str)
 #[cfg(feature = "supabase-cloud")]
 fn ingest_cloud_receipt_envelope(
     loaded: &mut LoadedSecurityEvidence,
-    envelope: &dactyl_db::ActionReceiptEnvelope,
+    envelope: &memoria_core::data_handler::ActionReceiptEnvelope,
     org_id: &str,
     repo_id: &str,
     worktree_id: &str,
     task_id: Option<&str>,
 ) {
-    use dactyl_db::ActionReceiptStatus;
+    use memoria_core::data_handler::ActionReceiptStatus;
 
     let payload_wt = envelope_optional_str(envelope, "worktree_id");
     let payload_task = envelope_optional_str(envelope, "task_id");
@@ -7036,11 +7046,11 @@ fn load_cloud_security_evidence(
     let bridge = crate::core::dactyl::DactylBridge::from_connector_and_context(
         &connector,
         &storage_context,
-        dactyl_db::AccessMode::ReadOnly,
+        memoria_core::data_handler::AccessMode::ReadOnly,
     )?;
 
     let stream_id = action_receipt_stream_id(org_id, repo_id);
-    let mut cursor = dactyl_db::ReceiptCursor::start(stream_id.clone());
+    let mut cursor = memoria_core::data_handler::ReceiptCursor::start(stream_id.clone());
     let mut loaded = LoadedSecurityEvidence::default();
 
     for _page_idx in 0..MAX_CLOUD_RECEIPT_STREAM_PAGES {

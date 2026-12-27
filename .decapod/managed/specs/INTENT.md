@@ -1,3 +1,11 @@
+## Cloud Crate-Graph Inversion & Unified Memoria Cloud Backend (`#2725` Part 2)
+
+Completes Part 2 of `#2725` by inverting Decapod's datastore dependency graph (`decapod -> memoria-core = "=0.5.0" -> dactyl-db = "=0.30.0" -> propodus`) and unifying hosted `[repo].backend = "darkmatter"` (and accepted alias `"cloud"`) onto `memoria-core`'s S3-style cloud object/ledger/archive/CAS-ref storage backend while keeping Part 1's free offline `[repo].backend = "local"` (`<parent>/<project>.decapod` Memoria sidecar) and legacy SQLite compatibility 100% intact:
+
+- **Pure crate-graph inversion (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`, `src/decapod/lib.rs`, `assets/tools/cascade-upgrade-deps.py`, `tests/release_dependency_policy.rs`)**: Removes the direct `dactyl-db` dependency from `Cargo.toml`, pins `memoria-core = { version = "=0.5.0", features = ["cloud-dactyl", "data-handler-sqlite", "data-handler-neon"] }` with `supabase-cloud = ["memoria-core/data-handler-supabase"]`, re-exports `memoria_core::data_handler` (and compatibility alias `dactyl_db`) strictly through `memoria-core`, migrates all `src/` and `tests/` imports to `memoria_core::data_handler::*`, and adapts `assets/tools/cascade-upgrade-deps.py` (`v2`) so `Cargo.toml` manages `memoria-core` directly while continuing to resolve, verify, and synchronize transitive `dactyl-db` across `Cargo.lock`, `tests/release_dependency_policy.rs`, and `.decapod/managed/specs/INTERFACES.md`. Note: `memoria-core 0.5.0` published on crates.io pins `dactyl-db = "=0.30.0"` (identical Memoria cloud transport APIs to `0.30.1`), yielding a single transitive `dactyl-db = "0.30.0"` lock entry with zero duplicate versions.
+- **Unified Darkmatter/Cloud Memoria storage (`src/decapod/core/memoria_cloud.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_runtime.rs`, `src/decapod/core/todo.rs`, `src/decapod/plugins/{knowledge,policy,memoria_bridge}.rs`)**: Routes `[repo].backend = "darkmatter"` (and alias `"cloud"`, emitting canonical `"darkmatter"`) through `SidecarStateRepo::open_cloud_memoria` -> `MemoriaCloudDriver` -> `memoria_core::storage_backend::CloudObjectStoreBackend<DecapodCloudRpcTransport>` -> `memoria_core::dactyl_transport::DactylCloudTransport` -> `dactyl-db` `CloudConnector::{memoria_commit, memoria_read, memoria_reconcile_commit}` -> Propodus Migration 136/137 (`propodus_memoria_write_v1` / `propodus_memoria_read_v1`) + DPoP. Eliminates obsolete `.git` storage gates and local `decapod.db` / `<repo>.decapod` creation in Darkmatter mode while preserving fail-closed authentication (`CLOUD_PRINCIPAL_UNVERIFIED` / `RestartRequired` 401 session revocation, strict origin URI validation rejecting credential-bearing URIs, cross-repo scope isolation, and invoking-workspace routing in mixed worktrees).
+- **Offline & loopback Propodus wire verification (`tests/darkmatter_memoria_cloud.rs`, `tests/common/cloud_managed_scenarios.rs`, `tests/cloud_cli_boundary.rs`, `tests/cloud_dpop_e2e_1878.rs`)**: Proves both `"darkmatter"` and `"cloud"` aliases execute full todo, knowledge, Plane 2/3 authority-wall, 1-RTT indexed `RecordLookupQuery`, hash-chained ledger, and 1 MiB chunked archive batching (`DecapodLabs/memoria#257`) end-to-end against loopback Propodus wire endpoints with zero live production mutations, zero `.git` directory, zero `decapod.db`, and fail-closed SHA-256 tamper and unauthenticated rejections.
+
 ## First-Class Embedded `decapod memoria` CLI & Embedded `memoria-core` Version Reporting
 
 Guarantees that every `decapod` binary — including inside self-contained Darkmatter bundles — ships with Memoria knowledge operations built in directly via the acyclic pure-Rust `memoria-core` library (zero cyclic dependency on `memoria-ai`) and advertises its exact compiled `memoria-core` version across system and capability discovery surfaces:
@@ -2060,16 +2068,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 858 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (387), `tests/` (392)
-- Core modules: 235 | Workflows: 12 | Integration targets: 265
+- Tracked significant codebase files: 860 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (388), `tests/` (393)
+- Core modules: 236 | Workflows: 12 | Integration targets: 266
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ded5c246adea94bc9156143219b16cfdd1dfe4b7bfd0fda657ae7cb014a442a9`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
+- Repository signal fingerprint: `33b7572b1f998331f3e5eab253664b6e8a4d5ca43a8c31172fa3796a60fb1181`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

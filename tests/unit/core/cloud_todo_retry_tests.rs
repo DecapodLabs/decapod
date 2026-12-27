@@ -41,12 +41,14 @@ impl TodoStore for RetryStore {
             .or_insert(task)
             .clone();
         if self.lose_ack.swap(false, Ordering::SeqCst) {
-            return Err(DecapodError::from(dactyl_db::DactylError::Adapter {
-                kind: dactyl_db::AdapterErrorKind::Transport,
-                code: None,
-                message: "secret-bearer private-backend".into(),
-            })
-            .into());
+            return Err(
+                DecapodError::from(memoria_core::data_handler::DactylError::Adapter {
+                    kind: memoria_core::data_handler::AdapterErrorKind::Transport,
+                    code: None,
+                    message: "secret-bearer private-backend".into(),
+                })
+                .into(),
+            );
         }
         Ok(task)
     }

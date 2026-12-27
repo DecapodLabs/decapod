@@ -341,6 +341,16 @@ impl DbBroker {
         self.effective_state_backend() == crate::core::state_backend::StateBackendKind::Sidecar
     }
 
+    /// Return `true` when this repository stores state/knowledge in Memoria
+    /// (either Git-native local sidecar OR hosted Darkmatter/Cloud Memoria).
+    pub fn is_memoria_backed(&self) -> bool {
+        matches!(
+            self.effective_state_backend(),
+            crate::core::state_backend::StateBackendKind::Sidecar
+                | crate::core::state_backend::StateBackendKind::Cloud
+        )
+    }
+
     pub fn is_sqlite(&self) -> bool {
         self.effective_state_backend() == crate::core::state_backend::StateBackendKind::Sqlite
     }

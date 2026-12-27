@@ -57,7 +57,7 @@ pub const WORKSPACE_RETIREMENT_CONTROL_OP: &str = "propodus_workspace_retirement
 pub const WORKSPACE_RETIREMENT_READ_OP: &str = "propodus_workspace_retirement_get_v1";
 
 /// Canonical Dactyl `0.24.0` (`#164`) authenticated forge pull-request merge observation.
-pub type ForgeMergeObservation = dactyl_db::PullRequestObservation;
+pub type ForgeMergeObservation = memoria_core::data_handler::PullRequestObservation;
 
 /// Authenticated PR metadata returned by a merge verification provider.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -133,7 +133,7 @@ pub trait CloudCustodyResolver {
     fn record_reclaim_receipt(
         &self,
         _target: &CloudRetirementReceiptTarget,
-        _receipt: &dactyl_db::CleanupEffectReceipt,
+        _receipt: &memoria_core::data_handler::CleanupEffectReceipt,
         _removed_worktree: bool,
         _removed_branch: bool,
     ) -> Result<(), DecapodError> {
@@ -309,7 +309,7 @@ impl CloudCustodyResolver for PropodusWorkspaceRetirementResolver<'_> {
     fn record_reclaim_receipt(
         &self,
         target: &CloudRetirementReceiptTarget,
-        receipt: &dactyl_db::CleanupEffectReceipt,
+        receipt: &memoria_core::data_handler::CleanupEffectReceipt,
         removed_worktree: bool,
         removed_branch: bool,
     ) -> Result<(), DecapodError> {
@@ -335,7 +335,7 @@ pub fn submit_cloud_reclaim_receipt(
     transport: &dyn crate::core::cloud_proof::ProofControlTransport,
     target: &CloudRetirementReceiptTarget,
     idempotency_key: &str,
-    receipt: &dactyl_db::CleanupEffectReceipt,
+    receipt: &memoria_core::data_handler::CleanupEffectReceipt,
     removed_worktree: bool,
     removed_branch: bool,
 ) -> Result<serde_json::Value, DecapodError> {
@@ -345,9 +345,9 @@ pub fn submit_cloud_reclaim_receipt(
         ))
     })?;
     let outcome = match receipt.outcome {
-        dactyl_db::CleanupEffectOutcome::CompletedVerified
-        | dactyl_db::CleanupEffectOutcome::AlreadyAbsentIdempotent => "reclaimed",
-        dactyl_db::CleanupEffectOutcome::PartialEffect => "partial",
+        memoria_core::data_handler::CleanupEffectOutcome::CompletedVerified
+        | memoria_core::data_handler::CleanupEffectOutcome::AlreadyAbsentIdempotent => "reclaimed",
+        memoria_core::data_handler::CleanupEffectOutcome::PartialEffect => "partial",
         _ => "unknown",
     };
     let summary = workspace_ledger::sanitized_reclaim_summary(
@@ -629,16 +629,16 @@ impl PrMergeProvider for GitHubCliMergeProvider {
 /// [`dactyl_db::ForgeObservationClient`].
 #[cfg(any(feature = "supabase-cloud", feature = "cloud"))]
 pub struct DactylForgeMergeProvider {
-    client: dactyl_db::ForgeObservationClient,
-    repository: dactyl_db::RepositoryIdentity,
+    client: memoria_core::data_handler::ForgeObservationClient,
+    repository: memoria_core::data_handler::RepositoryIdentity,
     base_branch: String,
 }
 
 #[cfg(any(feature = "supabase-cloud", feature = "cloud"))]
 impl DactylForgeMergeProvider {
     pub fn new(
-        client: dactyl_db::ForgeObservationClient,
-        repository: dactyl_db::RepositoryIdentity,
+        client: memoria_core::data_handler::ForgeObservationClient,
+        repository: memoria_core::data_handler::RepositoryIdentity,
         base_branch: impl Into<String>,
     ) -> Result<Self, DecapodError> {
         repository
@@ -656,7 +656,7 @@ impl DactylForgeMergeProvider {
         branch: &str,
         head_oid: &str,
     ) -> Result<ForgeMergeObservation, DecapodError> {
-        let query = dactyl_db::PullRequestObservationQuery::by_head_ref(
+        let query = memoria_core::data_handler::PullRequestObservationQuery::by_head_ref(
             self.repository.clone(),
             branch.to_string(),
         )
@@ -697,19 +697,18 @@ impl PrMergeProvider for DactylForgeMergeProvider {
             return Ok(None);
         };
         let state = match obs.state {
-            dactyl_db::MergeObservationState::Merged => "MERGED",
-            dactyl_db::MergeObservationState::Draft | dactyl_db::MergeObservationState::Open => {
-                "OPEN"
-            }
-            dactyl_db::MergeObservationState::ClosedUnmerged => "CLOSED",
-            dactyl_db::MergeObservationState::Unknown => "UNKNOWN",
+            memoria_core::data_handler::MergeObservationState::Merged => "MERGED",
+            memoria_core::data_handler::MergeObservationState::Draft
+            | memoria_core::data_handler::MergeObservationState::Open => "OPEN",
+            memoria_core::data_handler::MergeObservationState::ClosedUnmerged => "CLOSED",
+            memoria_core::data_handler::MergeObservationState::Unknown => "UNKNOWN",
         };
         Ok(Some(PrMetadata {
             repo: obs.repository.full_name(),
             number,
             state: state.to_string(),
             merged: obs.state.is_confirmed_merged(),
-            is_draft: obs.state == dactyl_db::MergeObservationState::Draft,
+            is_draft: obs.state == memoria_core::data_handler::MergeObservationState::Draft,
             head_oid: obs.head_sha.unwrap_or_default(),
             // The normalized Dactyl observation names the destination repository.
             // Standalone reclamation additionally requires the source repository.
@@ -758,19 +757,19 @@ pub fn validate_forge_observation(
         ));
     }
     match obs.state {
-        dactyl_db::MergeObservationState::Draft => {
+        memoria_core::data_handler::MergeObservationState::Draft => {
             return MergeVerification::NotMerged("forge_pr_is_draft".to_string());
         }
-        dactyl_db::MergeObservationState::Open => {
+        memoria_core::data_handler::MergeObservationState::Open => {
             return MergeVerification::NotMerged("forge_pr_is_open".to_string());
         }
-        dactyl_db::MergeObservationState::ClosedUnmerged => {
+        memoria_core::data_handler::MergeObservationState::ClosedUnmerged => {
             return MergeVerification::NotMerged("forge_pr_closed_unmerged".to_string());
         }
-        dactyl_db::MergeObservationState::Unknown => {
+        memoria_core::data_handler::MergeObservationState::Unknown => {
             return MergeVerification::Unavailable("forge_observation_unknown".to_string());
         }
-        dactyl_db::MergeObservationState::Merged => {}
+        memoria_core::data_handler::MergeObservationState::Merged => {}
     }
     if obs
         .head_sha
@@ -799,10 +798,10 @@ pub fn validate_forge_observation(
         ));
     }
     let strategy = match obs.merge_method {
-        dactyl_db::MergeMethodObserved::MergeCommit => MergeStrategy::MergeCommit,
-        dactyl_db::MergeMethodObserved::Squash => MergeStrategy::Squash,
-        dactyl_db::MergeMethodObserved::Rebase => MergeStrategy::Rebase,
-        dactyl_db::MergeMethodObserved::Unknown => MergeStrategy::Unknown,
+        memoria_core::data_handler::MergeMethodObserved::MergeCommit => MergeStrategy::MergeCommit,
+        memoria_core::data_handler::MergeMethodObserved::Squash => MergeStrategy::Squash,
+        memoria_core::data_handler::MergeMethodObserved::Rebase => MergeStrategy::Rebase,
+        memoria_core::data_handler::MergeMethodObserved::Unknown => MergeStrategy::Unknown,
     };
     MergeVerification::Verified(MergeEvidence {
         repo: observed_repo,
@@ -868,7 +867,7 @@ pub fn verify_merge_with_forge_observation(
 pub fn retire_scratch_via_dactyl_driver(
     rec: &ManagedResourceRecord,
     trigger_observation_digest: Option<&str>,
-) -> Result<dactyl_db::CleanupEffectReceipt, DecapodError> {
+) -> Result<memoria_core::data_handler::CleanupEffectReceipt, DecapodError> {
     let parent = rec
         .canonical_path
         .parent()
@@ -884,15 +883,15 @@ pub fn retire_scratch_via_dactyl_driver(
             DecapodError::ValidationError(format!("DACTYL_SCRATCH_DRIVER_INIT_FAILED: {e}"))
         })?;
     let ownership = workspace_ledger::ownership_tag_for_record(rec);
-    let target = dactyl_db::CleanupTarget {
-        backend: dactyl_db::RunnerBackendKind::LocalScratchFs,
-        store_scope: dactyl_db::RunnerStoreScope::HostFs,
-        target_kind: dactyl_db::CleanupTargetKind::ScratchDirectory,
+    let target = memoria_core::data_handler::CleanupTarget {
+        backend: memoria_core::data_handler::RunnerBackendKind::LocalScratchFs,
+        store_scope: memoria_core::data_handler::RunnerStoreScope::HostFs,
+        target_kind: memoria_core::data_handler::CleanupTargetKind::ScratchDirectory,
         target_id: rec.canonical_path.to_string_lossy().to_string(),
         ownership,
         authorized_root: Some(parent.to_string_lossy().to_string()),
     };
-    let mut req = dactyl_db::RunnerCleanupRequest::new(
+    let mut req = memoria_core::data_handler::RunnerCleanupRequest::new(
         target,
         format!("workspace.gc.{}", rec.owner.repo_id),
         crate::core::ulid::new_ulid(),
@@ -905,12 +904,12 @@ pub fn retire_scratch_via_dactyl_driver(
     if let Some(digest) = trigger_observation_digest {
         req = req.with_trigger_observation_digest(digest);
     }
-    let raw_receipt = dactyl_db::retire_owned_resource(&driver, &req)
+    let raw_receipt = memoria_core::data_handler::retire_owned_resource(&driver, &req)
         .map_err(|e| DecapodError::ValidationError(format!("DACTYL_SCRATCH_RETIRE_FAILED: {e}")))?;
     if !matches!(
         raw_receipt.outcome,
-        dactyl_db::CleanupEffectOutcome::CompletedVerified
-            | dactyl_db::CleanupEffectOutcome::AlreadyAbsentIdempotent
+        memoria_core::data_handler::CleanupEffectOutcome::CompletedVerified
+            | memoria_core::data_handler::CleanupEffectOutcome::AlreadyAbsentIdempotent
     ) {
         let diag = if raw_receipt.reason_code.as_deref() == Some("mount_crossing") {
             format!(
@@ -939,9 +938,9 @@ pub fn retire_scratch_via_dactyl_driver(
     workspace_ledger::build_sanitized_cleanup_receipt(
         Some(rec),
         &rec.resource_id,
-        dactyl_db::RunnerBackendKind::LocalScratchFs,
-        dactyl_db::RunnerStoreScope::HostFs,
-        dactyl_db::CleanupTargetKind::ScratchDirectory,
+        memoria_core::data_handler::RunnerBackendKind::LocalScratchFs,
+        memoria_core::data_handler::RunnerStoreScope::HostFs,
+        memoria_core::data_handler::CleanupTargetKind::ScratchDirectory,
         raw_receipt.outcome,
         raw_receipt
             .reason_code
@@ -960,36 +959,36 @@ pub fn retire_scratch_via_dactyl_driver(
 pub fn retire_container_via_dactyl_driver(
     runtime: &str,
     container_ref: &str,
-    ownership: dactyl_db::OwnershipTag,
+    ownership: memoria_core::data_handler::OwnershipTag,
     trigger_observation_digest: Option<&str>,
-) -> Result<dactyl_db::CleanupEffectReceipt, DecapodError> {
+) -> Result<memoria_core::data_handler::CleanupEffectReceipt, DecapodError> {
     let (backend, store_scope, driver): (
-        dactyl_db::RunnerBackendKind,
-        dactyl_db::RunnerStoreScope,
-        Box<dyn dactyl_db::RunnerBackendDriver>,
+        memoria_core::data_handler::RunnerBackendKind,
+        memoria_core::data_handler::RunnerStoreScope,
+        Box<dyn memoria_core::data_handler::RunnerBackendDriver>,
     ) = match runtime {
         "docker" => (
-            dactyl_db::RunnerBackendKind::Docker,
-            dactyl_db::RunnerStoreScope::DockerDefault,
-            Box::new(dactyl_db::DockerDriver::new()),
+            memoria_core::data_handler::RunnerBackendKind::Docker,
+            memoria_core::data_handler::RunnerStoreScope::DockerDefault,
+            Box::new(memoria_core::data_handler::DockerDriver::new()),
         ),
         "podman" => {
             #[cfg(unix)]
-            let scope = dactyl_db::RunnerStoreScope::PodmanRootless {
+            let scope = memoria_core::data_handler::RunnerStoreScope::PodmanRootless {
                 uid: unsafe { libc::geteuid() },
             };
             #[cfg(not(unix))]
-            let scope = dactyl_db::RunnerStoreScope::PodmanRootful;
+            let scope = memoria_core::data_handler::RunnerStoreScope::PodmanRootful;
             (
-                dactyl_db::RunnerBackendKind::Podman,
+                memoria_core::data_handler::RunnerBackendKind::Podman,
                 scope,
-                Box::new(dactyl_db::PodmanDriver::new()),
+                Box::new(memoria_core::data_handler::PodmanDriver::new()),
             )
         }
         "apple" | "apple_container" | "container" => (
-            dactyl_db::RunnerBackendKind::AppleContainer,
-            dactyl_db::RunnerStoreScope::AppleContainerUser,
-            Box::new(dactyl_db::AppleContainerDriver::new()),
+            memoria_core::data_handler::RunnerBackendKind::AppleContainer,
+            memoria_core::data_handler::RunnerStoreScope::AppleContainerUser,
+            Box::new(memoria_core::data_handler::AppleContainerDriver::new()),
         ),
         other => {
             return Err(DecapodError::ValidationError(format!(
@@ -997,15 +996,15 @@ pub fn retire_container_via_dactyl_driver(
             )));
         }
     };
-    let target = dactyl_db::CleanupTarget {
+    let target = memoria_core::data_handler::CleanupTarget {
         backend,
         store_scope,
-        target_kind: dactyl_db::CleanupTargetKind::Container,
+        target_kind: memoria_core::data_handler::CleanupTargetKind::Container,
         target_id: container_ref.to_string(),
         ownership,
         authorized_root: None,
     };
-    let mut req = dactyl_db::RunnerCleanupRequest::new(
+    let mut req = memoria_core::data_handler::RunnerCleanupRequest::new(
         target,
         "workspace.gc.container",
         crate::core::ulid::new_ulid(),
@@ -1018,7 +1017,7 @@ pub fn retire_container_via_dactyl_driver(
     if let Some(digest) = trigger_observation_digest {
         req = req.with_trigger_observation_digest(digest);
     }
-    dactyl_db::retire_owned_resource(driver.as_ref(), &req)
+    memoria_core::data_handler::retire_owned_resource(driver.as_ref(), &req)
         .map_err(|e| DecapodError::ValidationError(format!("DACTYL_CONTAINER_RETIRE_FAILED: {e}")))
 }
 
@@ -2378,10 +2377,10 @@ fn evaluate_checkout_candidate(
     let cleanup_effect = workspace_ledger::build_sanitized_cleanup_receipt(
         active_ledger.as_ref(),
         &resource_id_label,
-        dactyl_db::RunnerBackendKind::LocalScratchFs,
-        dactyl_db::RunnerStoreScope::HostFs,
-        dactyl_db::CleanupTargetKind::ScratchDirectory,
-        dactyl_db::CleanupEffectOutcome::CompletedVerified,
+        memoria_core::data_handler::RunnerBackendKind::LocalScratchFs,
+        memoria_core::data_handler::RunnerStoreScope::HostFs,
+        memoria_core::data_handler::CleanupTargetKind::ScratchDirectory,
+        memoria_core::data_handler::CleanupEffectOutcome::CompletedVerified,
         &prune_reason,
         usage.physical_bytes,
         usage.apparent_bytes,
@@ -2479,10 +2478,10 @@ fn reclaim_build_scratch_candidate(
             let absent_effect = workspace_ledger::build_sanitized_cleanup_receipt(
                 Some(&cur),
                 &cur.resource_id,
-                dactyl_db::RunnerBackendKind::LocalScratchFs,
-                dactyl_db::RunnerStoreScope::HostFs,
-                dactyl_db::CleanupTargetKind::ScratchDirectory,
-                dactyl_db::CleanupEffectOutcome::AlreadyAbsentIdempotent,
+                memoria_core::data_handler::RunnerBackendKind::LocalScratchFs,
+                memoria_core::data_handler::RunnerStoreScope::HostFs,
+                memoria_core::data_handler::CleanupTargetKind::ScratchDirectory,
+                memoria_core::data_handler::CleanupEffectOutcome::AlreadyAbsentIdempotent,
                 "scratch_already_removed",
                 0,
                 0,
@@ -2608,7 +2607,10 @@ fn reclaim_build_scratch_candidate(
 
     // Prefer Dactyl 0.24.0 LocalScratchDriver when ownership sidecar is present;
     // otherwise execute identity-verified removal and seal a sanitized CleanupEffectReceipt.
-    let cleanup_effect = if path.join(dactyl_db::SCRATCH_OWNERSHIP_SIDECAR).is_file() {
+    let cleanup_effect = if path
+        .join(memoria_core::data_handler::SCRATCH_OWNERSHIP_SIDECAR)
+        .is_file()
+    {
         match retire_scratch_via_dactyl_driver(&cur, None) {
             Ok(eff) => Some(eff),
             Err(error) => {
@@ -2634,10 +2636,10 @@ fn reclaim_build_scratch_candidate(
         workspace_ledger::build_sanitized_cleanup_receipt(
             Some(&cur),
             &cur.resource_id,
-            dactyl_db::RunnerBackendKind::LocalScratchFs,
-            dactyl_db::RunnerStoreScope::HostFs,
-            dactyl_db::CleanupTargetKind::ScratchDirectory,
-            dactyl_db::CleanupEffectOutcome::CompletedVerified,
+            memoria_core::data_handler::RunnerBackendKind::LocalScratchFs,
+            memoria_core::data_handler::RunnerStoreScope::HostFs,
+            memoria_core::data_handler::CleanupTargetKind::ScratchDirectory,
+            memoria_core::data_handler::CleanupEffectOutcome::CompletedVerified,
             "build_scratch_finished",
             usage.physical_bytes,
             usage.apparent_bytes,

@@ -74,7 +74,9 @@ impl DpopRequestIntegrity {
     }
 
     /// Convert and validate a finalized Dactyl [`dactyl_db::RequestProofIntegrity`].
-    pub fn from_dactyl(integrity: &dactyl_db::RequestProofIntegrity) -> Result<Self, DecapodError> {
+    pub fn from_dactyl(
+        integrity: &memoria_core::data_handler::RequestProofIntegrity,
+    ) -> Result<Self, DecapodError> {
         if integrity.version() != DPOP_REQUEST_INTEGRITY_VERSION {
             return Err(DecapodError::ValidationError(format!(
                 "DPOP_UNSUPPORTED_INTEGRITY_VERSION: unsupported decapod_req version {}",
@@ -2258,7 +2260,7 @@ impl DeviceDpopSigner {
 
     fn sign_dpop_jwt_typed(
         &self,
-        input: &dactyl_db::RequestProofInput<'_>,
+        input: &memoria_core::data_handler::RequestProofInput<'_>,
     ) -> Result<String, DpopSignFailure> {
         if let Some(bound_origin) = self.bound_origin.as_deref() {
             match url_matches_bound_origin(input.canonical_url(), bound_origin) {
@@ -2356,26 +2358,27 @@ impl DeviceDpopSigner {
 
     pub fn sign_dpop_jwt(
         &self,
-        input: &dactyl_db::RequestProofInput<'_>,
+        input: &memoria_core::data_handler::RequestProofInput<'_>,
     ) -> Result<String, DecapodError> {
         self.sign_dpop_jwt_typed(input)
             .map_err(|err| DecapodError::ValidationError(format!("{}: {}", err.code, err.message)))
     }
 }
 
-impl dactyl_db::RequestProofSigner for DeviceDpopSigner {
+impl memoria_core::data_handler::RequestProofSigner for DeviceDpopSigner {
     fn sign_request(
         &self,
-        input: &dactyl_db::RequestProofInput<'_>,
-    ) -> Result<dactyl_db::RequestProof, dactyl_db::DactylError> {
-        let jwt =
-            self.sign_dpop_jwt_typed(input)
-                .map_err(|err| dactyl_db::DactylError::Adapter {
-                    kind: dactyl_db::AdapterErrorKind::Authentication,
-                    code: Some(err.code.to_string()),
-                    message: err.message,
-                })?;
-        dactyl_db::RequestProof::dpop(jwt)
+        input: &memoria_core::data_handler::RequestProofInput<'_>,
+    ) -> Result<memoria_core::data_handler::RequestProof, memoria_core::data_handler::DactylError>
+    {
+        let jwt = self.sign_dpop_jwt_typed(input).map_err(|err| {
+            memoria_core::data_handler::DactylError::Adapter {
+                kind: memoria_core::data_handler::AdapterErrorKind::Authentication,
+                code: Some(err.code.to_string()),
+                message: err.message,
+            }
+        })?;
+        memoria_core::data_handler::RequestProof::dpop(jwt)
     }
 
     fn observe_nonce(&self, _canonical_url: &str, nonce: &str) {
@@ -2441,23 +2444,24 @@ impl ContainerBrokerDpopSigner {
     }
 }
 
-impl dactyl_db::RequestProofSigner for ContainerBrokerDpopSigner {
+impl memoria_core::data_handler::RequestProofSigner for ContainerBrokerDpopSigner {
     fn sign_request(
         &self,
-        input: &dactyl_db::RequestProofInput<'_>,
-    ) -> Result<dactyl_db::RequestProof, dactyl_db::DactylError> {
+        input: &memoria_core::data_handler::RequestProofInput<'_>,
+    ) -> Result<memoria_core::data_handler::RequestProof, memoria_core::data_handler::DactylError>
+    {
         if let Some(bound_origin) = self.bound_origin.as_deref() {
             let matched =
                 url_matches_bound_origin(input.canonical_url(), bound_origin).map_err(|err| {
-                    dactyl_db::DactylError::Adapter {
-                        kind: dactyl_db::AdapterErrorKind::Authentication,
+                    memoria_core::data_handler::DactylError::Adapter {
+                        kind: memoria_core::data_handler::AdapterErrorKind::Authentication,
                         code: Some("invalid_dpop_proof".to_string()),
                         message: err.to_string(),
                     }
                 })?;
             if !matched {
-                return Err(dactyl_db::DactylError::Adapter {
-                    kind: dactyl_db::AdapterErrorKind::Authorization,
+                return Err(memoria_core::data_handler::DactylError::Adapter {
+                    kind: memoria_core::data_handler::AdapterErrorKind::Authorization,
                     code: Some("dpop_origin_mismatch".to_string()),
                     message: "container signer client refused request targeting an unbound origin"
                         .to_string(),
@@ -2470,8 +2474,8 @@ impl dactyl_db::RequestProofSigner for ContainerBrokerDpopSigner {
             .map(str::trim)
             .filter(|s| !s.is_empty());
         if self.require_session_binding && input_ath.is_none() {
-            return Err(dactyl_db::DactylError::Adapter {
-                kind: dactyl_db::AdapterErrorKind::Authentication,
+            return Err(memoria_core::data_handler::DactylError::Adapter {
+                kind: memoria_core::data_handler::AdapterErrorKind::Authentication,
                 code: Some("dpop_session_binding_required".to_string()),
                 message: "container signer requires an active session access-token hash (ath)"
                     .to_string(),
@@ -2481,8 +2485,8 @@ impl dactyl_db::RequestProofSigner for ContainerBrokerDpopSigner {
             match input_ath {
                 Some(actual) if ct_eq_bytes(actual.as_bytes(), expected_ath.as_bytes()) => {}
                 _ => {
-                    return Err(dactyl_db::DactylError::Adapter {
-                        kind: dactyl_db::AdapterErrorKind::Authentication,
+                    return Err(memoria_core::data_handler::DactylError::Adapter {
+                        kind: memoria_core::data_handler::AdapterErrorKind::Authentication,
                         code: Some("dpop_ath_mismatch".to_string()),
                         message: "container signer refused request for a mismatched session token"
                             .to_string(),
@@ -2495,8 +2499,8 @@ impl dactyl_db::RequestProofSigner for ContainerBrokerDpopSigner {
             Some(dactyl_integrity) => {
                 let integrity = DpopRequestIntegrity::from_dactyl(dactyl_integrity)
                     .and_then(|i| i.with_scope(&self.repository))
-                    .map_err(|err| dactyl_db::DactylError::Adapter {
-                        kind: dactyl_db::AdapterErrorKind::Authentication,
+                    .map_err(|err| memoria_core::data_handler::DactylError::Adapter {
+                        kind: memoria_core::data_handler::AdapterErrorKind::Authentication,
                         code: Some("invalid_request_integrity".to_string()),
                         message: err.to_string(),
                     })?;
@@ -2504,8 +2508,8 @@ impl dactyl_db::RequestProofSigner for ContainerBrokerDpopSigner {
             }
             None => {
                 if self.require_request_integrity {
-                    return Err(dactyl_db::DactylError::Adapter {
-                        kind: dactyl_db::AdapterErrorKind::Authentication,
+                    return Err(memoria_core::data_handler::DactylError::Adapter {
+                        kind: memoria_core::data_handler::AdapterErrorKind::Authentication,
                         code: Some("dpop_request_integrity_required".to_string()),
                         message:
                             "container signer requires finalized request target/body digests (decapod_req)"
@@ -2535,14 +2539,14 @@ impl dactyl_db::RequestProofSigner for ContainerBrokerDpopSigner {
         };
         let resp =
             crate::core::container_signer::request_signature_via_socket(&self.socket_path, &req)
-                .map_err(|err| dactyl_db::DactylError::Adapter {
-                    kind: dactyl_db::AdapterErrorKind::Authentication,
+                .map_err(|err| memoria_core::data_handler::DactylError::Adapter {
+                    kind: memoria_core::data_handler::AdapterErrorKind::Authentication,
                     code: Some("container_signer_unavailable".to_string()),
                     message: err.to_string(),
                 })?;
         if !resp.ok {
-            return Err(dactyl_db::DactylError::Adapter {
-                kind: dactyl_db::AdapterErrorKind::Authorization,
+            return Err(memoria_core::data_handler::DactylError::Adapter {
+                kind: memoria_core::data_handler::AdapterErrorKind::Authorization,
                 code: Some(
                     resp.code
                         .unwrap_or_else(|| "container_signer_denied".to_string()),
@@ -2552,14 +2556,14 @@ impl dactyl_db::RequestProofSigner for ContainerBrokerDpopSigner {
                     .unwrap_or_else(|| "host container signer denied request".to_string()),
             });
         }
-        let proof = resp
-            .dpop_proof
-            .ok_or_else(|| dactyl_db::DactylError::Adapter {
-                kind: dactyl_db::AdapterErrorKind::Authentication,
-                code: Some("invalid_dpop_proof".to_string()),
-                message: "host container signer returned no DPoP proof".to_string(),
-            })?;
-        dactyl_db::RequestProof::dpop(proof)
+        let proof =
+            resp.dpop_proof
+                .ok_or_else(|| memoria_core::data_handler::DactylError::Adapter {
+                    kind: memoria_core::data_handler::AdapterErrorKind::Authentication,
+                    code: Some("invalid_dpop_proof".to_string()),
+                    message: "host container signer returned no DPoP proof".to_string(),
+                })?;
+        memoria_core::data_handler::RequestProof::dpop(proof)
     }
 
     fn observe_nonce(&self, _canonical_url: &str, nonce: &str) {
@@ -2646,7 +2650,8 @@ pub fn resolve_request_proof_signer_for_bearer(
     project_root: &Path,
     bearer: &str,
     strict_policy: bool,
-) -> Result<Option<std::sync::Arc<dyn dactyl_db::RequestProofSigner>>, DecapodError> {
+) -> Result<Option<std::sync::Arc<dyn memoria_core::data_handler::RequestProofSigner>>, DecapodError>
+{
     let enforce_strict = strict_policy || requires_strict_request_proof(origin, bearer);
     if (strict_policy || is_first_party_cloud_origin(origin) || is_dpop_access_token(bearer))
         && cloud_auth_scheme_override() == Some("bearer")
@@ -2711,7 +2716,7 @@ pub fn request_proof_signer_for_bearer(
     canonical_repo: &str,
     project_root: &Path,
     bearer: &str,
-) -> Option<std::sync::Arc<dyn dactyl_db::RequestProofSigner>> {
+) -> Option<std::sync::Arc<dyn memoria_core::data_handler::RequestProofSigner>> {
     resolve_request_proof_signer_for_bearer(origin, canonical_repo, project_root, bearer, false)
         .ok()
         .flatten()
@@ -2725,7 +2730,7 @@ pub fn active_request_proof_signer(
     origin: &str,
     canonical_repo: &str,
     project_root: &Path,
-) -> Option<std::sync::Arc<dyn dactyl_db::RequestProofSigner>> {
+) -> Option<std::sync::Arc<dyn memoria_core::data_handler::RequestProofSigner>> {
     if let Ok(socket) = std::env::var("DECAPOD_CONTAINER_SIGNER_SOCKET") {
         let trimmed = socket.trim();
         if !trimmed.is_empty() {

@@ -102,6 +102,7 @@ pub(crate) mod jev_history;
 pub(crate) mod json;
 pub mod maintenance_program;
 pub mod memoria_cli;
+pub mod memoria_cloud;
 pub mod mentor;
 pub mod migration;
 pub mod mooring;

@@ -21,9 +21,12 @@ exit 3, zero edits), and idempotency (already-converged pins -> exit 0,
 ``status: "converged"``, zero edits).
 
 With ``--apply``:
-  1. Updates exact registry pins in ``Cargo.toml`` (preserving feature lists).
-  2. Runs ``cargo update -p dactyl-db -p memoria-core`` to refresh ``Cargo.lock``
-     and verifies the exact crates.io registry source + 64-hex SHA-256 checksums.
+  1. Updates the exact registry pin for ``memoria-core`` in ``Cargo.toml`` (preserving
+     feature lists; ``dactyl-db`` is strictly transitive via ``memoria-core`` and never
+     added directly to ``Cargo.toml``).
+  2. Runs ``cargo update -p memoria-core`` to refresh ``Cargo.lock`` (which transitively
+     resolves the exact pinned ``dactyl-db``) and verifies exact crates.io registry
+     sources + 64-hex SHA-256 checksums for both ``memoria-core`` and ``dactyl-db``.
   3. Synchronizes the exact version and checksum assertions in
      ``tests/release_dependency_policy.rs``.
   4. Optionally runs ``bazelisk mod deps --lockfile_mode=update`` (or ``bazel``) when
@@ -77,17 +80,20 @@ EXACT_REQ_RE = re.compile(r"^=(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 MANAGED_DEPS: Tuple[str, ...] = ("dactyl-db", "memoria-core")
+DIRECT_CARGO_TOML_DEPS: Tuple[str, ...] = ("memoria-core",)
 CANONICAL_UPSTREAM_DRIVER = "memoria-core"
 
 UPSTREAM_PACKAGES: Dict[str, Dict[str, Any]] = {
     "dactyl-db": {
         "repo": "DecapodLabs/dactyl",
         "crates": ["dactyl-db"],
+        "direct_in_cargo_toml": False,
         "policy_test_fn": "dactyl_release_uses_registry_version_and_matching_lockfile",
     },
     "memoria-core": {
         "repo": "DecapodLabs/memoria",
         "crates": ["memoria-core", "memoria-ai"],
+        "direct_in_cargo_toml": True,
         "policy_test_fn": "memoria_core_release_uses_registry_version_and_matching_lockfile",
     },
 }
@@ -204,8 +210,13 @@ def read_cargo_toml_pins(cargo_toml: Path) -> Dict[str, str]:
     body_start, body_end = _find_dependencies_section(content)
     section = content[body_start:body_end]
 
+    if re.search(r"(?m)^dactyl-db\s*=", section):
+        raise CascadeError(
+            f"Direct 'dactyl-db' dependency is forbidden in {cargo_toml}; route strictly through memoria-core"
+        )
+
     pins: Dict[str, str] = {}
-    for dep in MANAGED_DEPS:
+    for dep in DIRECT_CARGO_TOML_DEPS:
         escaped = re.escape(dep)
         m_str = list(re.finditer(rf'(?m)^({escaped}\s*=\s*")=([^"]+)(")\s*$', section))
         m_inline = list(
@@ -226,14 +237,14 @@ def read_cargo_toml_pins(cargo_toml: Path) -> Dict[str, str]:
 
 
 def apply_cargo_toml_pins(cargo_toml: Path, next_pins: Dict[str, str]) -> None:
-    for dep in MANAGED_DEPS:
+    for dep in DIRECT_CARGO_TOML_DEPS:
         parse_semver(next_pins[dep])
     content = cargo_toml.read_text(encoding="utf-8")
     body_start, body_end = _find_dependencies_section(content)
     section = content[body_start:body_end]
 
     updated_section = section
-    for dep in MANAGED_DEPS:
+    for dep in DIRECT_CARGO_TOML_DEPS:
         escaped = re.escape(dep)
         new_ver = next_pins[dep]
 
@@ -262,7 +273,7 @@ def apply_cargo_toml_pins(cargo_toml: Path, next_pins: Dict[str, str]) -> None:
     _atomic_write_preserving_mode(cargo_toml, updated)
 
     verified = read_cargo_toml_pins(cargo_toml)
-    if verified != {dep: next_pins[dep] for dep in MANAGED_DEPS}:
+    if verified != {dep: next_pins[dep] for dep in DIRECT_CARGO_TOML_DEPS}:
         raise CascadeError("Post-write verification of Cargo.toml failed")
 
 
@@ -334,19 +345,22 @@ def read_policy_test_pins(policy_test: Path) -> Dict[str, Dict[str, str]]:
     content = policy_test.read_text(encoding="utf-8")
     out: Dict[str, Dict[str, str]] = {}
     for dep in MANAGED_DEPS:
-        fn_name = UPSTREAM_PACKAGES[dep]["policy_test_fn"]
+        pkg_meta = UPSTREAM_PACKAGES[dep]
+        fn_name = pkg_meta["policy_test_fn"]
+        direct = bool(pkg_meta["direct_in_cargo_toml"])
         start, end = _find_rust_fn_span(content, fn_name)
         body = content[start:end]
 
         m_exact = re.findall(r'Some\("=([0-9]+\.[0-9]+\.[0-9]+)"\)', body)
         m_plain = re.findall(r'Some\("([0-9]+\.[0-9]+\.[0-9]+)"\)', body)
         m_chk = re.findall(r'Some\("([0-9a-f]{64})"\)', body)
-        if len(m_exact) != 1 or len(m_plain) != 1 or len(m_chk) != 1:
+        expected_exact = 1 if direct else 0
+        if len(m_exact) != expected_exact or len(m_plain) != 1 or len(m_chk) != 1:
             raise CascadeError(
                 f"Unexpected assertion structure in {fn_name} ({policy_test}): "
                 f"exact={m_exact}, plain={m_plain}, checksum={m_chk}"
             )
-        if m_exact[0] != m_plain[0]:
+        if direct and m_exact[0] != m_plain[0]:
             raise CascadeError(
                 f"Version mismatch inside {fn_name}: manifest={m_exact[0]!r} vs lock={m_plain[0]!r}"
             )
@@ -361,7 +375,9 @@ def apply_policy_test_pins(
     updated = content
 
     for dep in MANAGED_DEPS:
-        fn_name = UPSTREAM_PACKAGES[dep]["policy_test_fn"]
+        pkg_meta = UPSTREAM_PACKAGES[dep]
+        fn_name = pkg_meta["policy_test_fn"]
+        direct = bool(pkg_meta["direct_in_cargo_toml"])
         version = locked_packages[dep]["version"]
         checksum = locked_packages[dep]["checksum"]
         parse_semver(version)
@@ -371,11 +387,14 @@ def apply_policy_test_pins(
         start, end = _find_rust_fn_span(updated, fn_name)
         body = updated[start:end]
 
-        body, c_exact = re.subn(
-            r'Some\("=[0-9]+\.[0-9]+\.[0-9]+"\)',
-            f'Some("={version}")',
-            body,
-        )
+        if direct:
+            body, c_exact = re.subn(
+                r'Some\("=[0-9]+\.[0-9]+\.[0-9]+"\)',
+                f'Some("={version}")',
+                body,
+            )
+        else:
+            c_exact = 0
         body, c_plain = re.subn(
             r'Some\("[0-9]+\.[0-9]+\.[0-9]+"\)',
             f'Some("{version}")',
@@ -386,7 +405,8 @@ def apply_policy_test_pins(
             f'Some("{checksum}")',
             body,
         )
-        if c_exact != 1 or c_plain != 1 or c_chk != 1:
+        expected_exact = 1 if direct else 0
+        if c_exact != expected_exact or c_plain != 1 or c_chk != 1:
             raise CascadeError(
                 f"Deterministic update failed in {fn_name}: exact={c_exact}, plain={c_plain}, checksum={c_chk}"
             )
@@ -430,14 +450,14 @@ def render_interfaces_upstream_pins_block(
             ),
             (
                 f"- **Declared Transitive Substrate Pin:** `dactyl-db = \"={dactyl_ver}\"` "
-                f"(resolved from `memoria-core` crates.io dependency metadata and "
+                f"(transitive via `memoria-core` with zero direct `Cargo.toml` edge, resolved from `memoria-core` crates.io dependency metadata and "
                 f"independently verified against `crates.io` and `DecapodLabs/dactyl` GitHub Releases)"
             ),
             "",
-            "| Crate | Upstream Repository | Exact `Cargo.toml` Pin | Verified `Cargo.lock` SHA-256 (`crates.io`) |",
+            "| Crate | Upstream Repository | Exact Pin | Verified `Cargo.lock` SHA-256 (`crates.io`) |",
             "| --- | --- | --- | --- |",
-            f"| `memoria-core` | `DecapodLabs/memoria` | `={memoria_ver}` | `{memoria_chk}` |",
-            f"| `dactyl-db` | `DecapodLabs/dactyl` | `={dactyl_ver}` | `{dactyl_chk}` |",
+            f"| `memoria-core` | `DecapodLabs/memoria` | `={memoria_ver}` (direct `Cargo.toml`) | `{memoria_chk}` |",
+            f"| `dactyl-db` | `DecapodLabs/dactyl` | `={dactyl_ver}` (transitive via `memoria-core`) | `{dactyl_chk}` |",
             UPSTREAM_PINS_END_MARKER,
         ]
     )
@@ -500,7 +520,7 @@ def apply_interfaces_upstream_pins(
 
 
 def run_cargo_update(cargo_bin: str, manifest_dir: Path) -> None:
-    cmd = [cargo_bin, "update", "-p", "dactyl-db", "-p", "memoria-core"]
+    cmd = [cargo_bin, "update", "-p", "memoria-core"]
     proc = subprocess.run(
         cmd,
         cwd=str(manifest_dir),
@@ -1005,9 +1025,17 @@ def run_cascade_upgrade(
     apply: bool = False,
 ) -> Tuple[Dict[str, Any], int]:
     """Run independent verification and optionally apply manifest/lock/policy/spec updates."""
-    previous_pins = read_cargo_toml_pins(cargo_toml)
+    direct_toml_pins = read_cargo_toml_pins(cargo_toml)
     previous_lock = read_cargo_lock_packages(cargo_lock)
     previous_policy = read_policy_test_pins(policy_test)
+    previous_pins: Dict[str, str] = {
+        dep: (
+            direct_toml_pins[dep]
+            if dep in direct_toml_pins
+            else previous_lock[dep]["version"]
+        )
+        for dep in MANAGED_DEPS
+    }
 
     upstream, upstream_blockers = evaluate_upstream(resolver)
 
@@ -1300,7 +1328,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--cargo-bin",
         default="cargo",
-        help="Cargo executable to run `cargo update -p dactyl-db -p memoria-core` (default: cargo).",
+        help="Cargo executable to run `cargo update -p memoria-core` (default: cargo).",
     )
     parser.add_argument(
         "--update-bazel-lock",

@@ -10,7 +10,7 @@ use crate::core::error::{
     CloudAuthDiagnostic, CloudAuthErrorCode, CloudAuthStatus, CloudFailureClass, DecapodError,
 };
 use crate::core::repo_identity::RepositoryIdentity;
-use dactyl_db::{AccountOperation, CloudConnector};
+use memoria_core::data_handler::{AccountOperation, CloudConnector};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::io::Read;
@@ -248,11 +248,11 @@ fn request(
     repo_slug: Option<&str>,
 ) -> Result<Response, DecapodError> {
     let op_kind = if operation.is_safe_read_retry() {
-        dactyl_db::OperationKind::Read
+        memoria_core::data_handler::OperationKind::Read
     } else {
-        dactyl_db::OperationKind::Write
+        memoria_core::data_handler::OperationKind::Write
     };
-    let mut req_meta = dactyl_db::CloudResponseMetadata::default();
+    let mut req_meta = memoria_core::data_handler::CloudResponseMetadata::default();
     let value = connector
         .account_request_with_metadata(operation, &body, bearer, None, None, &mut req_meta)
         .map_err(|error| {

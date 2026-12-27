@@ -24,7 +24,7 @@
 use crate::cli::{BackendType, DecapodProjectConfig};
 use crate::core::error::DecapodError;
 use crate::core::storage_lock::{StorageLock, StorageLockDiagnosis, StorageLockMode};
-use dactyl_db::AccessMode;
+use memoria_core::data_handler::AccessMode;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
@@ -301,7 +301,9 @@ pub struct OwnerRepairBatchParams {
 }
 
 impl OwnerRepairBatchParams {
-    pub fn to_dactyl_operation(&self) -> Result<dactyl_db::Operation, (&'static str, String)> {
+    pub fn to_dactyl_operation(
+        &self,
+    ) -> Result<memoria_core::data_handler::Operation, (&'static str, String)> {
         if self.expected_version < 1 || self.reason.trim().is_empty() {
             return Err((
                 "OWNER_REPAIR_INVALID_REQUEST",
@@ -318,29 +320,29 @@ impl OwnerRepairBatchParams {
                 format!("unsupported owner_repair_v1 task status {:?}", self.status),
             ));
         }
-        Ok(dactyl_db::Operation::write(
+        Ok(memoria_core::data_handler::Operation::write(
             OWNER_REPAIR_V1_SQL,
             vec![
-                dactyl_db::Parameter::Text(self.task_id.clone()),
-                dactyl_db::Parameter::Text(self.title.clone()),
+                memoria_core::data_handler::Parameter::Text(self.task_id.clone()),
+                memoria_core::data_handler::Parameter::Text(self.title.clone()),
                 match &self.description {
-                    Some(d) => dactyl_db::Parameter::Text(d.clone()),
-                    None => dactyl_db::Parameter::Null,
+                    Some(d) => memoria_core::data_handler::Parameter::Text(d.clone()),
+                    None => memoria_core::data_handler::Parameter::Null,
                 },
-                dactyl_db::Parameter::Text(self.status.clone()),
-                dactyl_db::Parameter::Text(self.assigned_to.clone()),
+                memoria_core::data_handler::Parameter::Text(self.status.clone()),
+                memoria_core::data_handler::Parameter::Text(self.assigned_to.clone()),
                 match &self.assigned_at {
-                    Some(ts) => dactyl_db::Parameter::Text(ts.clone()),
-                    None => dactyl_db::Parameter::Null,
+                    Some(ts) => memoria_core::data_handler::Parameter::Text(ts.clone()),
+                    None => memoria_core::data_handler::Parameter::Null,
                 },
                 match &self.completed_at {
-                    Some(ts) => dactyl_db::Parameter::Text(ts.clone()),
-                    None => dactyl_db::Parameter::Null,
+                    Some(ts) => memoria_core::data_handler::Parameter::Text(ts.clone()),
+                    None => memoria_core::data_handler::Parameter::Null,
                 },
-                dactyl_db::Parameter::Text(self.updated_at.clone()),
-                dactyl_db::Parameter::Integer(self.expected_version),
-                dactyl_db::Parameter::Text(self.reason.clone()),
-                dactyl_db::Parameter::Text(self.event_id.clone()),
+                memoria_core::data_handler::Parameter::Text(self.updated_at.clone()),
+                memoria_core::data_handler::Parameter::Integer(self.expected_version),
+                memoria_core::data_handler::Parameter::Text(self.reason.clone()),
+                memoria_core::data_handler::Parameter::Text(self.event_id.clone()),
             ],
         ))
     }
@@ -368,8 +370,8 @@ pub fn execute_cloud_owner_repair_batch(
         .atomic(&[op])
         .map_err(|e| classify_dactyl_op_error("CLOUD_OWNER_REPAIR_FAILED", &e))?;
     let affected = match result.results.first() {
-        Some(dactyl_db::OperationResult::Write(w)) => w.affected_rows,
-        Some(dactyl_db::OperationResult::Rows(rows)) => rows
+        Some(memoria_core::data_handler::OperationResult::Write(w)) => w.affected_rows,
+        Some(memoria_core::data_handler::OperationResult::Rows(rows)) => rows
             .as_slice()
             .first()
             .and_then(|row| row.get::<usize, i64>(0).ok())
@@ -422,7 +424,7 @@ pub struct CloudDelegatedGrantStatus {
 /// `CloudConnector::control_request("propodus_delegated_grants_v1", ..., Read)` (`#1568`, `#219`).
 #[cfg(feature = "supabase-cloud")]
 pub fn fetch_cloud_delegated_grant_status(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     bearer: &str,
     project_id: &str,
     grant_id: &str,
@@ -438,8 +440,8 @@ pub fn fetch_cloud_delegated_grant_status(
             DELEGATED_GRANTS_CONTROL_OP,
             &payload,
             Some(bearer),
-            dactyl_db::OperationKind::Read,
-            dactyl_db::ResourceBudget::default(),
+            memoria_core::data_handler::OperationKind::Read,
+            memoria_core::data_handler::ResourceBudget::default(),
         )
         .map_err(crate::core::cloud_client::transport_error)?;
     parse_cloud_delegated_grant_status(&resp)
@@ -754,7 +756,7 @@ pub fn resolve_cloud_maintenance_authority(
 /// `CloudConnector::control_request("propodus_repository_access_v1", ..., Read)` (`#1590`, `dactyl#123`).
 #[cfg(feature = "supabase-cloud")]
 pub fn fetch_cloud_repository_access_status(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     bearer: &str,
     project_id: &str,
 ) -> Result<CloudRepositoryAccessStatus, DecapodError> {
@@ -768,8 +770,8 @@ pub fn fetch_cloud_repository_access_status(
             REPOSITORY_ACCESS_CONTROL_OP,
             &payload,
             Some(bearer),
-            dactyl_db::OperationKind::Read,
-            dactyl_db::ResourceBudget::default(),
+            memoria_core::data_handler::OperationKind::Read,
+            memoria_core::data_handler::ResourceBudget::default(),
         )
         .map_err(crate::core::cloud_client::transport_error)?;
     parse_cloud_repository_access_status(&resp)
@@ -780,7 +782,7 @@ pub fn fetch_cloud_repository_access_status(
 /// Always uses `OperationKind::Write` because server policy writes a durable audit entry.
 #[cfg(feature = "supabase-cloud")]
 pub fn evaluate_cloud_repair_authority(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     bearer: &str,
     project_id: &str,
     request_id: &str,
@@ -800,8 +802,8 @@ pub fn evaluate_cloud_repair_authority(
             REPOSITORY_ACCESS_CONTROL_OP,
             &payload,
             Some(bearer),
-            dactyl_db::OperationKind::Write,
-            dactyl_db::ResourceBudget::default(),
+            memoria_core::data_handler::OperationKind::Write,
+            memoria_core::data_handler::ResourceBudget::default(),
         )
         .map_err(crate::core::cloud_client::transport_error)
 }
@@ -811,7 +813,7 @@ pub fn evaluate_cloud_repair_authority(
 #[cfg(feature = "supabase-cloud")]
 #[allow(clippy::too_many_arguments)]
 pub fn mutate_cloud_repository_tier(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     bearer: &str,
     action: &str,
     project_id: &str,
@@ -843,8 +845,8 @@ pub fn mutate_cloud_repository_tier(
             REPOSITORY_ACCESS_CONTROL_OP,
             &payload,
             Some(bearer),
-            dactyl_db::OperationKind::Write,
-            dactyl_db::ResourceBudget::default(),
+            memoria_core::data_handler::OperationKind::Write,
+            memoria_core::data_handler::ResourceBudget::default(),
         )
         .map_err(crate::core::cloud_client::transport_error)
 }
@@ -859,7 +861,7 @@ pub fn mutate_cloud_repository_tier(
 #[cfg(feature = "supabase-cloud")]
 #[allow(clippy::too_many_arguments)]
 pub fn execute_cloud_owner_repair(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     bearer: &str,
     bridge: &crate::core::dactyl::DactylBridge,
     policy: &CanonicalMaintenancePolicy,

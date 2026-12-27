@@ -365,10 +365,6 @@ fn local_negative_controls_preserve_sqlite_evidence_and_fail_on_corrupt_or_missi
 mod cloud_receipt_stream_tests {
     use super::managed;
     use super::*;
-    use dactyl_db::{
-        ACTION_RECEIPT_ENVELOPE_VERSION, ActionReceiptAppendRequest, ActionReceiptEnvelope,
-        ActionReceiptPage, ActionReceiptStatus, GENESIS_RECEIPT_CHAIN_HASH, ReceiptCursor,
-    };
     use decapod::core::action_admission::{
         ActionAdmissionDecision, ActionClass, ActionEffectReceipt, AdmissionCauseCode,
         AdmissionProvenance, AdmissionVerdict, BoundaryQualification,
@@ -379,6 +375,10 @@ mod cloud_receipt_stream_tests {
         derive_kernel_worktree_id,
     };
     use decapod::core::cloud_session::Session;
+    use memoria_core::data_handler::{
+        ACTION_RECEIPT_ENVELOPE_VERSION, ActionReceiptAppendRequest, ActionReceiptEnvelope,
+        ActionReceiptPage, ActionReceiptStatus, GENESIS_RECEIPT_CHAIN_HASH, ReceiptCursor,
+    };
     use serde_json::{Value, json};
     use sha2::{Digest, Sha256};
     use std::collections::{BTreeMap, BTreeSet};

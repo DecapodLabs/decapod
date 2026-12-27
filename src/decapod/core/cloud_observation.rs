@@ -512,7 +512,7 @@ pub trait ObservationControlTransport {
 /// `CloudConnector` + DPoP + `OperationAttempt` session boundary.
 #[cfg(feature = "supabase-cloud")]
 pub struct DactylObservationTransport {
-    connector: dactyl_db::CloudConnector,
+    connector: memoria_core::data_handler::CloudConnector,
     bearer: String,
 }
 
@@ -527,7 +527,7 @@ impl DactylObservationTransport {
         Ok((Self { connector, bearer }, routed))
     }
 
-    fn control_budget() -> dactyl_db::ResourceBudget {
+    fn control_budget() -> memoria_core::data_handler::ResourceBudget {
         crate::core::cloud_client::cloud_read_retry_budget()
     }
 }
@@ -551,7 +551,7 @@ impl ObservationControlTransport for DactylObservationTransport {
                 };
             }
         };
-        let attempt = match dactyl_db::OperationAttempt::new(attempt_id)
+        let attempt = match memoria_core::data_handler::OperationAttempt::new(attempt_id)
             .and_then(|a| a.with_request_digest(&req_digest))
         {
             Ok(a) => a,
@@ -562,13 +562,13 @@ impl ObservationControlTransport for DactylObservationTransport {
                 };
             }
         };
-        let mut metadata = dactyl_db::CloudResponseMetadata::default();
+        let mut metadata = memoria_core::data_handler::CloudResponseMetadata::default();
         match self.connector.control_request_with_attempt(
             publish_rpc,
             &body,
             Some(&self.bearer),
             None,
-            dactyl_db::OperationKind::Write,
+            memoria_core::data_handler::OperationKind::Write,
             Self::control_budget(),
             &attempt,
             &mut metadata,
@@ -598,13 +598,13 @@ impl ObservationControlTransport for DactylObservationTransport {
             "unit_key": unit_key,
             "expected_tree_sha": tree_sha.to_ascii_lowercase(),
         });
-        let mut metadata = dactyl_db::CloudResponseMetadata::default();
+        let mut metadata = memoria_core::data_handler::CloudResponseMetadata::default();
         match self.connector.control_request_with_metadata(
             read_rpc,
             &body,
             Some(&self.bearer),
             None,
-            dactyl_db::OperationKind::Read,
+            memoria_core::data_handler::OperationKind::Read,
             Self::control_budget(),
             &mut metadata,
         ) {
@@ -637,14 +637,14 @@ impl ObservationControlTransport for DactylObservationTransport {
         if let Some(limit) = revisions_limit {
             body.insert("revisions_limit".to_string(), json!(limit));
         }
-        let mut metadata = dactyl_db::CloudResponseMetadata::default();
+        let mut metadata = memoria_core::data_handler::CloudResponseMetadata::default();
         self.connector
             .control_request_with_metadata(
                 read_rpc,
                 &JsonValue::Object(body),
                 Some(&self.bearer),
                 None,
-                dactyl_db::OperationKind::Read,
+                memoria_core::data_handler::OperationKind::Read,
                 Self::control_budget(),
                 &mut metadata,
             )
@@ -866,11 +866,13 @@ pub fn verify_unit_readback_response(
 
 #[cfg(feature = "supabase-cloud")]
 fn classify_dactyl_publish_error(
-    err: &dactyl_db::DactylError,
+    err: &memoria_core::data_handler::DactylError,
     attempt_id: &str,
-    metadata: &dactyl_db::CloudResponseMetadata,
+    metadata: &memoria_core::data_handler::CloudResponseMetadata,
 ) -> TransportPublishOutcome {
-    use dactyl_db::{AdapterErrorKind, MutationOutcome, OperationKind, ServiceOutcomeClass};
+    use memoria_core::data_handler::{
+        AdapterErrorKind, MutationOutcome, OperationKind, ServiceOutcomeClass,
+    };
     let disp = err.operational_disposition_with_context(OperationKind::Write, None, Some(metadata));
     let code = disp
         .code()
@@ -930,10 +932,10 @@ fn classify_dactyl_publish_error(
 
 #[cfg(feature = "supabase-cloud")]
 fn classify_dactyl_readback_error(
-    err: &dactyl_db::DactylError,
-    metadata: &dactyl_db::CloudResponseMetadata,
+    err: &memoria_core::data_handler::DactylError,
+    metadata: &memoria_core::data_handler::CloudResponseMetadata,
 ) -> TransportReadbackOutcome {
-    use dactyl_db::{AdapterErrorKind, OperationKind};
+    use memoria_core::data_handler::{AdapterErrorKind, OperationKind};
     let disp = err.operational_disposition_with_context(OperationKind::Read, None, Some(metadata));
     let code = disp
         .code()
