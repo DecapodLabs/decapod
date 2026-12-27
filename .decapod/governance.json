@@ -1309,6 +1309,15 @@
       "proof_refs": [
         "tests/professional_defaults_1981_1983.rs"
       ]
+    },
+    {
+      "id": "secu_01matrgf1cdf3e7x-sync-309e07356",
+      "summary": "Integrate signed master after #2786, retaining candidate source and sidecar behavior with a fresh policy review.",
+      "input_digest": "sha256:53fa214d0ac3ef454106e1e3ff6776688c644052215c144c5ab108d57d769821",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/OPERATIONS.md"
+      ]
     }
   ],
   "intents": {
@@ -1352,33 +1361,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Resolve and hash one accepted policy for each delivery decision.",
-          "reviewed_code_fingerprint": "d453a8ccab80bec7c9fa9a21fa69882cd486b2f0d92c3a44288a8f90df237704",
-          "reviewed_diff_fingerprint": "4eaf62012825a879eac96aceb771009d6728f5a0e0422b7df8ee51af4935777e",
-          "spec_material_hash": "f28134f70aacae00740b66de0a25f96e209d797a2b493e3267a3f9584a136467"
+          "reason": "Resolve and hash one accepted policy for each delivery decision. Verified against the accepted sidecar changes from #2786.",
+          "reviewed_code_fingerprint": "55b1e9c1e81ce601653737cc1522b624b15409909fb5e874b4884076ed69466d",
+          "reviewed_diff_fingerprint": "a784b80ee63fa2a409e7e2071f4c6a25bf498b32c2515bba7ce934f6ffa03782",
+          "spec_material_hash": "0d4b12b72b8d1a517b3b7244ef2ab21b8dfd4e20d14d0dbf6027d0f8ae520288"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Define the opt-in flag and distinguish review decisions from GitHub rules.",
-          "reviewed_code_fingerprint": "d453a8ccab80bec7c9fa9a21fa69882cd486b2f0d92c3a44288a8f90df237704",
-          "reviewed_diff_fingerprint": "4eaf62012825a879eac96aceb771009d6728f5a0e0422b7df8ee51af4935777e",
+          "reason": "Define the opt-in flag and distinguish review decisions from GitHub rules. Verified against the accepted sidecar changes from #2786.",
+          "reviewed_code_fingerprint": "55b1e9c1e81ce601653737cc1522b624b15409909fb5e874b4884076ed69466d",
+          "reviewed_diff_fingerprint": "a784b80ee63fa2a409e7e2071f4c6a25bf498b32c2515bba7ce934f6ffa03782",
           "spec_material_hash": "0363c129ca07e3c65320504dbded679ac4071645d1bde6aa851bda7f61d00424"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Explain head and target checks, approval readback and recovery.",
-          "reviewed_code_fingerprint": "d453a8ccab80bec7c9fa9a21fa69882cd486b2f0d92c3a44288a8f90df237704",
-          "reviewed_diff_fingerprint": "4eaf62012825a879eac96aceb771009d6728f5a0e0422b7df8ee51af4935777e",
-          "spec_material_hash": "d168cb8ff8553cddc1746a25cb745e26dd16c2bdbd6ae5d482816147b8667bc6"
+          "reason": "Explain head and target checks, approval readback and recovery. Verified against the accepted sidecar changes from #2786.",
+          "reviewed_code_fingerprint": "55b1e9c1e81ce601653737cc1522b624b15409909fb5e874b4884076ed69466d",
+          "reviewed_diff_fingerprint": "a784b80ee63fa2a409e7e2071f4c6a25bf498b32c2515bba7ce934f6ffa03782",
+          "spec_material_hash": "5fc9e6b608824df6f7b1bf1bbb122c23a067715f7464f9677ef6d4a0c5cb5f5c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reject candidate attempts to drop mandatory review while retaining existing grants and release gates.",
-          "reviewed_code_fingerprint": "d453a8ccab80bec7c9fa9a21fa69882cd486b2f0d92c3a44288a8f90df237704",
-          "reviewed_diff_fingerprint": "4eaf62012825a879eac96aceb771009d6728f5a0e0422b7df8ee51af4935777e",
+          "reason": "Reject candidate attempts to drop mandatory review while retaining existing grants and release gates. Verified against the accepted sidecar changes from #2786.",
+          "reviewed_code_fingerprint": "55b1e9c1e81ce601653737cc1522b624b15409909fb5e874b4884076ed69466d",
+          "reviewed_diff_fingerprint": "a784b80ee63fa2a409e7e2071f4c6a25bf498b32c2515bba7ce934f6ffa03782",
           "spec_material_hash": "c5791fa33c3e0c1ff6f22902788706611a903fe79d6fee4fd9a98db81bc78b5a"
         }
       ],
@@ -1390,21 +1399,29 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798343131Z"
+      "updated_at": "1798345863Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve required checks, author identity, protected targets, direct merge authority and explicit user restrictions."
       ],
-      "artifact_hash": "sha256:335f953853d7b297c71ea9cb6b41722714bb5286b1ec89b7590815e0d81e8c50",
+      "artifact_hash": "sha256:714886fb59d432bcf85707557193fdba147a40ff6578f422cb3d237e7ec305a4",
       "checks": [
+        {
+          "name": "candidate_source_preservation",
+          "status": "passed"
+        },
         {
           "name": "execution_claim",
           "status": "partial"
         },
         {
           "name": "format",
+          "status": "passed"
+        },
+        {
+          "name": "git_diff_check",
           "status": "passed"
         },
         {
@@ -1418,6 +1435,10 @@
         {
           "name": "required_validation",
           "status": "unavailable"
+        },
+        {
+          "name": "target_source_preservation",
+          "status": "passed"
         },
         {
           "name": "whitespace",
@@ -1463,10 +1484,17 @@
             "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MATS36542HA3CSCNDQWD0TB6",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATS36542HA3CSCNDQWD0TB6": {
@@ -1559,6 +1587,33 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod workspace reconcile --base-branch master --json",
+                "custody_event_id": "event:7",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Hosted validation rejected the previous base. Both signed source lineages remain unchanged. Preserved both authored specs, regenerated managed projections and reviewed the policy after integrating #2786."
+                ],
+                "proof_refs": [
+                  "target_source_preservation",
+                  "candidate_source_preservation",
+                  "git_diff_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1566,19 +1621,23 @@
       },
       "declared_commands": [
         "decapod govern artifacts claim",
+        "decapod govern artifacts reconcile-merge",
         "decapod govern plan check-execute",
         "decapod govern plan review-spec",
         "decapod infer orientation",
         "decapod rpc --op context.resolve",
         "decapod rpc --op specs.refresh",
         "decapod validate",
+        "decapod workspace reconcile --base-branch master --json",
         "git diff --check",
         "git diff --stat",
+        "git merge --no-commit --no-ff origin/master",
         "rustfmt --edition 2024 --check"
       ],
       "destination": "pull request",
       "evidence": [
         "Delivery policy, configuration round trips and regression controls are staged for exact-candidate validation. Validation remains outstanding until the signed candidate is checked.",
+        "Hosted validation rejected the previous base. Both signed source lineages remain unchanged. Preserved both authored specs, regenerated managed projections and reviewed the policy after integrating #2786.",
         "Issue #2783. PR workflow selection currently marks every PR as requiring review. Approval rules of the forge stay independent.",
         "The signed candidate passed checkpoint verification. GitHub Actions job 160949593929 rejected a missing active claim before compilation. Recorded the falsifiable claim as open pending exact validation on the successor."
       ],

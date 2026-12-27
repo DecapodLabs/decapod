@@ -2,6 +2,11 @@
 
 Check the accepted base configuration and the forge rules for the current PR head and target. When all required checks and approvals are satisfied, use the protected merge route and read back the accepted result. If the accepted repository sets `[governance].require_human_pr_review = true`, stop for that review. Revalidate when either revision changes. If the provider response is lost, query the PR and target before another merge attempt.
 
+## Operating `DecapodLabs/decapod` on Memoria Sidecar & Remote Sync Safety (#2736)
+
+- **Repository sidecar cutover (`DecapodLabs/decapod` -> `DecapodLabs/decapod.decapod`)**: `.decapod/config.toml` explicitly pins `[repo].backend = "local"` and `[state].backend = "sidecar"` (`suffix = ".decapod"`, `private_only = true`, `remote_provisioning = "manual"`, `sync_interval_secs = 30`). Operator hosts run `decapod state migrate` once to retire legacy `.decapod/data/decapod.db` into sibling `../decapod.decapod` (retaining `.decapod/data/decapod.db.pre-v1-backup` for rollback) and push `refs/decapod/*` to private `DecapodLabs/decapod.decapod` (`refs/decapod/meta/manifest`, `refs/decapod/frontier/active`, `refs/decapod/leases/*`, and `refs/decapod/migration/sqlite-export/*`).
+- **Remote sync safety & bounded read latency**: `SidecarStateRepo::fetch_control_refs` stages fetches under `refs/remotes/<remote>/decapod/*` so attaching an unseeded remote never deletes local frontier tasks or active leases, while `todo fleet` evaluates all claims against one frontier snapshot (`load_active_frontier_snapshot` + `dependency_readiness_from_frontier`) with 2s network read-fetch coalescing rather than executing O(N) sequential SSH fetches.
+
 ## Operating Cross-Repo Release Cascade v2 Step-1 Admission & Lockstep Dependency Convergence (`cicd_01marb4dgcjf7754`)
 
 - **Local & automated lockstep convergence (`assets/tools/cascade-upgrade-deps.py`)**: Run `python3 assets/tools/cascade-upgrade-deps.py --dry-run --json` to evaluate latest `DecapodLabs/memoria` (`memoria-core`) and its declared exact `dactyl-db` pin (never advancing `dactyl-db` ahead of `memoria-core`), and `python3 assets/tools/cascade-upgrade-deps.py --apply --update-bazel-lock --json` to synchronize `Cargo.toml`, `Cargo.lock`, `tests/release_dependency_policy.rs`, `MODULE.bazel.lock`, and the bounded `<!-- decapod-upstream-pins:start/end -->` block in `.decapod/managed/specs/INTERFACES.md`. Verify offline fixtures via `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`.
@@ -838,7 +843,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d453a8ccab80bec7c9fa9a21fa69882cd486b2f0d92c3a44288a8f90df237704`
+- Repository signal fingerprint: `55b1e9c1e81ce601653737cc1522b624b15409909fb5e874b4884076ed69466d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
