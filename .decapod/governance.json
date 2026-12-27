@@ -1321,6 +1321,11 @@
       "id": "chk_decapod_v2_final",
       "summary": "Bind canonical spec reviews after privacy scrub",
       "input_digest": "sha256:37bdf70aa2b8419fce79d56121ce061c182ff4c44b9ad99cef19da0812030374"
+    },
+    {
+      "id": "chk_scrub_cloud_client",
+      "summary": "Remove non-public issue ref from cloud_client.rs doc comment",
+      "input_digest": "sha256:37bdf70aa2b8419fce79d56121ce061c182ff4c44b9ad99cef19da0812030374"
     }
   ],
   "intents": {
