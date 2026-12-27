@@ -1382,6 +1382,11 @@
       "id": "cp-rebind-specs-post-merge-ba29c6c6a",
       "summary": "Bind all 4 canonical spec reviews to committed #2794 merge ba29c6c6a diff fingerprint against origin/master b13b7243c.",
       "input_digest": "sha256:1b5a36d6f3270fe757cc4545b20d17a8b1283b7335da12f38ed01e38f859fb1e"
+    },
+    {
+      "id": "cp-merge-2789-8ffea344c",
+      "summary": "Merge origin/master (8ffea344c / PR #2789 release v0.205.0) cleanly into #2764 candidate and refresh managed specs and manifest.",
+      "input_digest": "sha256:75476a6acf0f9bbc771a8c83382f9d941bd4c399ed843fe068377253ba17ffb1"
     }
   ],
   "intents": {
