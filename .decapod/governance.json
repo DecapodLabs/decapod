@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "309e0735611679de6da7c5b7f975a90819108699",
+    "accepted_commit": "5417126434c424fcbe75e6f5d864e6a8e556d22a",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -232,6 +232,15 @@
           ".decapod/managed/specs/VALIDATION.md"
         ],
         "statement": "Implement issue1628 client slice: logical project backend, all managed discovery/auth/account/data transport through Dactyl, repository/project/origin-bound private custody with serialized refresh and crash recovery, honest server-confirmed readiness, explicit account denial/action requirements, headless continuation and no cloud-to-SQLite fallback. Preserve local independence and existing governed publication/release dependency gates.",
+        "status": "open"
+      },
+      "claim:claim:measured-path-accepted-base-verifier-2776": {
+        "falsifier": "An accepted-base verifier in Dual-Root Pass 1 cannot resolve its approved measured helper on PATH, exposes an unrelated executable in the shared directory, exits 0 after removing or retargeting its approved scratch link without leaving a failed diagnostic bound by command identity, or admits broken candidate code with a weakened candidate script.",
+        "proof_refs": [
+          "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+          "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+        ],
+        "statement": "Centralizing prepare_measured_path and pre/post-command verify_measured_path in native_proof::execute_commands provides identical restricted Value::MeasuredPath helper lookup across candidate execution, diagnostic slices, and Dual-Root Pass 1 accepted-base verifier overlays while keeping unreviewed siblings absent and failing closed with retained diagnostics on zero-exit link tampering.",
         "status": "open"
       },
       "claim:claim:recovery-aptitude": {
@@ -1306,88 +1315,34 @@
     }
   },
   "change": {
-    "id": "change_01MAV1EEACXTB8HPJ5W9RMPM61",
-    "base_commit": "309e0735611679de6da7c5b7f975a90819108699",
+    "id": "change_01MAW98VQQHN2S8G4CBHK15C4G",
+    "base_commit": "5417126434c424fcbe75e6f5d864e6a8e556d22a",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:measured-path-accepted-base-verifier-2776": {
-      "statement": "Centralizing prepare_measured_path and pre/post-command verify_measured_path in native_proof::execute_commands provides identical restricted Value::MeasuredPath helper lookup across candidate execution, diagnostic slices, and Dual-Root Pass 1 accepted-base verifier overlays while keeping unreviewed siblings absent and failing closed with retained diagnostics on zero-exit link tampering.",
-      "falsifier": "An accepted-base verifier in Dual-Root Pass 1 cannot resolve its approved measured helper on PATH, exposes an unrelated executable in the shared directory, exits 0 after removing or retargeting its approved scratch link without leaving a failed diagnostic bound by command identity, or admits broken candidate code with a weakened candidate script.",
+    "claim:cascade-deps-0.5.3-0.30.2": {
+      "statement": "Lockstep cascade upgrade pins memoria-core=0.5.3 and its declared dactyl-db=0.30.2 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
+      "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
       "status": "open",
       "proof_refs": [
-        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
-        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/release_dependency_policy.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2776-measured-path",
-      "summary": "Materialize and verify Value::MeasuredPath in execute_commands for Dual-Root Pass 1 (#2776), add unit and dual-root regression tests, update living specs, and refresh v0.204.2 projections",
-      "input_digest": "sha256:b2a7f4b2a225d7439745cabb6fe14bc82ba23c77c8fa968e01c106ec2f50986d",
+      "id": "cp-cascade-52141500887",
+      "summary": "fix(deps): cascade upgrade (dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3)",
+      "input_digest": "sha256:4d353526fffbd20379eeef86dd1ce770ef1386e966d1e6cf575b1a87199a0e56",
       "proof_refs": [
-        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
-        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
-      ]
-    },
-    {
-      "id": "cp-2776-sync-master-34da9d80e",
-      "summary": "Merge origin/master (PR #2784, 34da9d80e), refresh v0.204.2 projections, and rebind canonical spec reviews for #2776",
-      "input_digest": "sha256:0fd2cfb938d8c01445e878a4b79f990d0557fb3aadc9d65f55ca6332ee67f8c5",
-      "proof_refs": [
-        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
-        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
-      ]
-    },
-    {
-      "id": "cp-2776-spec-reviews-post-merge",
-      "summary": "Rebind canonical spec reviews post-merge against origin/master (34da9d80e) for #2776",
-      "input_digest": "sha256:73fcc0107bb9e89bde627940804798d2dec6dc53b0f60b1c597b73ab76f778cf",
-      "proof_refs": [
-        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
-        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
-      ]
-    },
-    {
-      "id": "cp-2776-sync-master-144df59a6",
-      "summary": "Merge origin/master (PR #2729, 144df59a6) and refresh v0.204.2 specs/projections for #2776",
-      "input_digest": "sha256:2f56225830afebde86542a15ed19449614632f6c1afe2a891aef8d7e8d7d8771",
-      "proof_refs": [
-        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
-        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
-      ]
-    },
-    {
-      "id": "cp-2776-spec-reviews-144df59a6",
-      "summary": "Rebind canonical spec reviews post-merge against origin/master (144df59a6) for #2776",
-      "input_digest": "sha256:cdecf8f6d1945c249bdedcdda21bf146a197ea3cb3718970e4ee5f6bc1b68f2f",
-      "proof_refs": [
-        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
-        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
-      ]
-    },
-    {
-      "id": "cp-2776-sync-master-b166fd1d2",
-      "summary": "Merge origin/master (PR #2792, b166fd1d2) and refresh v0.204.2 specs/projections for #2776",
-      "input_digest": "sha256:f143386d6e47ffdcf2c81d656675531e8e956e2fe9f76ee253dbc1bb0ea540d7",
-      "proof_refs": [
-        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
-        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
-      ]
-    },
-    {
-      "id": "cp-2776-spec-reviews-b166fd1d2",
-      "summary": "Rebind canonical spec reviews post-merge against origin/master (b166fd1d2) for #2776",
-      "input_digest": "sha256:3134b8b0cd082d5b2a7c9eb9bd8d7bfe1de8a39cfab5120fbcd3c410b49584ac",
-      "proof_refs": [
-        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
-        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/release_dependency_policy.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61": {
+    "intent:change_01MAW98VQQHN2S8G4CBHK15C4G": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1397,14 +1352,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
+      "id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix #2776: materialize and verify measured helpers for accepted-base verifier execution\n\nMaterialize and verify measured helpers in capture_diagnostic for Dual-Root Pass 1 (DecapodLabs/decapod#2776).",
-      "refined_intent": "Fix #2776: materialize and verify measured helpers for accepted-base verifier execution\n\nMaterialize and verify measured helpers in capture_diagnostic for Dual-Root Pass 1 (DecapodLabs/decapod#2776).",
+      "raw_intent": "fix(deps): cascade upgrade (dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3)",
+      "refined_intent": "fix(deps): cascade upgrade (dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1417,7 +1372,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix #2776: materialize and verify measured helpers for accepted-base verifier execution\n\nMaterialize and verify measured helpers in capture_diagnostic for Dual-Root Pass 1 (DecapodLabs/decapod#2776).",
+      "intent": "Synchronize Decapod crates.io registry pins with memoria-core 0.5.3 and its declared dactyl-db 0.30.2",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1425,94 +1380,86 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented centralization of prepare_measured_path and pre/post-command verify_measured_path inside native_proof::execute_commands across run_native_controlled, diagnostic slices, and Dual-Root Pass 1 capture_diagnostic (#2776).",
-          "reviewed_code_fingerprint": "348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991",
-          "reviewed_diff_fingerprint": "1607e0936377d7a24fa66bcfa371f7c250ada80dd63370895532c82521a88ff2",
+          "reason": "Automated lockstep upstream dependency pin refresh only; architecture unchanged",
+          "reviewed_code_fingerprint": "b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff",
+          "reviewed_diff_fingerprint": "64a9605560033174029e9926f40ea8da51cb7a1401a82937dc4410658a395baa",
           "spec_material_hash": "001655ae0f53ded721f6c6861b4797b429d8c12275ac378f175db56767e5f27d"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI, RPC, config schema, or wire interface changed; execute_commands and capture_diagnostic are internal native proof execution seams.",
-          "reviewed_code_fingerprint": "348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991",
-          "reviewed_diff_fingerprint": "1607e0936377d7a24fa66bcfa371f7c250ada80dd63370895532c82521a88ff2",
-          "spec_material_hash": "c0d5e87f0159138fba1361b7bf48d845bcca4d894d2644bf602dc25a838f133b"
+          "reason": "Updated bounded upstream dependency pin block in INTERFACES.md for dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3",
+          "reviewed_code_fingerprint": "b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff",
+          "reviewed_diff_fingerprint": "64a9605560033174029e9926f40ea8da51cb7a1401a82937dc4410658a395baa",
+          "spec_material_hash": "ca06583caf840793b96e5290448b09e3a1fd52984f5a958b21a0550c3702f579"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational deployment, release workflow, or runtime store topology changed.",
-          "reviewed_code_fingerprint": "348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991",
-          "reviewed_diff_fingerprint": "1607e0936377d7a24fa66bcfa371f7c250ada80dd63370895532c82521a88ff2",
+          "reason": "Automated lockstep upstream dependency pin refresh only; operations unchanged",
+          "reviewed_code_fingerprint": "b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff",
+          "reviewed_diff_fingerprint": "64a9605560033174029e9926f40ea8da51cb7a1401a82937dc4410658a395baa",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented identical restricted Value::MeasuredPath projection and pre/post-command verification in execute_commands across candidate, diagnostic, and Dual-Root Pass 1 accepted-base verifier runs, with fail-closed zero-exit tamper detection and no ambient PATH fallback (#2776).",
-          "reviewed_code_fingerprint": "348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991",
-          "reviewed_diff_fingerprint": "1607e0936377d7a24fa66bcfa371f7c250ada80dd63370895532c82521a88ff2",
+          "reason": "Automated lockstep upstream dependency pin refresh only; security boundaries unchanged",
+          "reviewed_code_fingerprint": "b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff",
+          "reviewed_diff_fingerprint": "64a9605560033174029e9926f40ea8da51cb7a1401a82937dc4410658a395baa",
           "spec_material_hash": "67b046bc8e2f348a318f278ac4d8db9da51f81b94577e21b60eaa61242ca2aea"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix #2776: materialize and verify measured helpers for accepted-base verifier execution",
+      "title": "fix(deps): cascade upgrade (dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3)",
       "todo_ids": [
-        "bugs_01mav1dyn9yc1ny5"
+        "bugs_01maw98st160jc6h"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798379031Z"
+      "updated_at": "1798393071Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:eb470409f8f44d11a5d3be13f0babff59e22391094904c47a3f9784fcfc762c4",
+      "artifact_hash": "sha256:d93a396591dac52ecbc914ad0d2633258e20a02f19c79816f54fbc4ffba9d280",
       "checks": [
         {
-          "name": "cargo_fmt_1_96_1",
+          "name": "cargo_check_all_features_tests",
           "status": "passed"
         },
         {
-          "name": "consumer_readiness_dual_root_measured_path",
+          "name": "cascade_upgrade_deps_unittest",
           "status": "passed"
         },
         {
-          "name": "native_proof_execution_43",
-          "status": "passed"
-        },
-        {
-          "name": "native_proof_unit_tests",
-          "status": "passed"
-        },
-        {
-          "name": "repository_host_mixed_path",
+          "name": "release_dependency_policy",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
+            "intent_id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
+            "intent_id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAV1EEFNAN7TAXEEKG8N87XH",
+            "detail": "trajectory:branch_01MAW98VS0GGDV4R9XA3THSPG6",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
+            "intent_id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1521,37 +1468,32 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAV1EEFNAN7TAXEEKG8N87XH": {
+          "branch_01MAW98VS0GGDV4R9XA3THSPG6": {
             "evidence_only": true,
-            "id": "branch_01MAV1EEFNAN7TAXEEKG8N87XH",
-            "intent_id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
+            "id": "branch_01MAW98VS0GGDV4R9XA3THSPG6",
+            "intent_id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
             "steps": [
               {
-                "action": "verification",
-                "command": "cargo fmt --check",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/native_proof.rs",
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/core/validation_runtime/repository_host.rs",
-                  "tests/consumer_readiness.rs",
-                  "tests/common/consumer_readiness_fixture.rs",
-                  "src/decapod/core/native_proof.rs",
-                  "tests/consumer_readiness.rs",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path (6/6 passed)",
-                  "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776 (passed)",
-                  "tests/consumer_readiness.rs::native_check_can_spawn_measured_helper_from_a_shared_installation (passed)",
-                  "tests/native_proof_execution.rs (43/43 passed)"
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "MODULE.bazel.lock",
+                  "tests/release_dependency_policy.rs",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "MODULE.bazel.lock",
+                  "tests/release_dependency_policy.rs",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTERFACES.md"
                 ],
                 "proof_refs": [
-                  "cargo_fmt_1_96_1",
-                  "native_proof_unit_tests",
-                  "repository_host_mixed_path",
-                  "consumer_readiness_dual_root_measured_path",
-                  "native_proof_execution_43"
+                  "cascade_upgrade_deps_unittest",
+                  "release_dependency_policy",
+                  "cargo_check_all_features_tests"
                 ],
                 "scope": [
                   "root"
@@ -1563,36 +1505,25 @@
           }
         }
       },
-      "declared_commands": [
-        "cargo fmt --check",
-        "cargo test --lib core::native_proof::tests",
-        "cargo test --lib mixed_path_excludes_siblings_and_rechecks_names_without_skipping_shadows",
-        "cargo test --test consumer_readiness dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776",
-        "cargo test --test consumer_readiness native_check_can_spawn_measured_helper_from_a_shared_installation",
-        "cargo test --test native_proof_execution",
-        "decapod validate"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path (6/6 passed)",
-        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776 (passed)",
-        "tests/consumer_readiness.rs::native_check_can_spawn_measured_helper_from_a_shared_installation (passed)",
-        "tests/native_proof_execution.rs (43/43 passed)"
-      ],
+      "evidence": [],
       "inspected_files": [
-        "src/decapod/core/native_proof.rs",
-        "src/decapod/core/validation_runtime.rs",
-        "src/decapod/core/validation_runtime/repository_host.rs",
-        "tests/common/consumer_readiness_fixture.rs",
-        "tests/consumer_readiness.rs"
+        ".decapod/config.toml",
+        ".decapod/managed/specs/INTERFACES.md",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "tests/release_dependency_policy.rs"
       ],
-      "intent_id": "intent:change_01MAV1EEACXTB8HPJ5W9RMPM61",
+      "intent_id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/native_proof.rs",
-        "tests/consumer_readiness.rs"
+        ".decapod/config.toml",
+        ".decapod/managed/specs/INTERFACES.md",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "tests/release_dependency_policy.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1600,10 +1531,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAV1EEFNAN7TAXEEKG8N87XH",
+      "run_id": "branch_01MAW98VS0GGDV4R9XA3THSPG6",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mav1dyn9yc1ny5",
+      "task_id": "bugs_01maw98st160jc6h",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
