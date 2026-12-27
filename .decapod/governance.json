@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ca18cbc71ce3a3d661e2c97fd468888c105ca38c",
+    "accepted_commit": "309e0735611679de6da7c5b7f975a90819108699",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -149,6 +149,16 @@
           "tests/source_ci_profile_policy.rs"
         ],
         "statement": "Activating tests/fixtures/ci_musl_timeout_2487.patch in .github/workflows/ci.yml raises musl-publication timeout-minutes from 20 to 40 (sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6) and reconciles reviewed_sources_digest without altering any required checks, matrices, triggers, or custody uploads under Decapod v0.196.0.",
+        "status": "open"
+      },
+      "claim:claim-sidecar-fetch-prune-safety": {
+        "falsifier": "sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases fails or loses local tasks/leases on empty remote fetch",
+        "statement": "SidecarStateRepo::fetch_control_refs stages remote control refs under refs/remotes/<remote>/decapod/* and never prunes durable namespaces or wipes local frontier/leases against an empty remote",
+        "status": "open"
+      },
+      "claim:claim-sidecar-fleet-o1-fetch": {
+        "falsifier": "sidecar_fleet_health_uses_single_frontier_snapshot_with_dependencies fails or fleet_health_state invokes load_frontier_state per claim",
+        "statement": "fleet_health_state evaluates all active claims from one load_active_frontier_snapshot with in-memory dependency_readiness_from_frontier and 2s network read-fetch coalescing, plus #2736 [state] config",
         "status": "open"
       },
       "claim:claim-step2-wave1-workflows": {
@@ -806,6 +816,100 @@
         "source_governance_blob": "dd27b54aa38e9211931a6b3d375fa8eb134f0dd4",
         "source_tree": "7a10608df3adc431c4c3be40f1bc6baafb304592"
       },
+      "history-recovery:1c5f7d6feb6e57654740511714dac1351a348942": {
+        "actor": "agy-wave2a-clean",
+        "assessment": {
+          "base_commit": "dad61577dbad74f2020531f17de347e576af3270",
+          "disposition": "invalid_history",
+          "findings": [
+            {
+              "code": "GOVERNANCE_HISTORY_INVALID",
+              "commit": "a0db2d583b22a43b9553c3ab9a4068ba0bd96d21",
+              "detail": "GOVERNANCE_PR_BASE_MISMATCH: base identity changed inside the PR",
+              "disposition": "invalid_history",
+              "obligation": "accepted_base",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "Preserve the invalid commit and genuine prior evidence. Do not overwrite checkpoints or relabel provenance; inspect the affected obligation and reauthor in a fresh governed workspace if authentic historical evidence is unavailable.",
+              "tree": "c990a18b6cc9c3b7a99ad55ff786f99453e62249"
+            },
+            {
+              "code": "GOVERNANCE_HISTORY_INVALID",
+              "commit": "e46be7f025340e974e3a07c1ab4f5a4524f64d08",
+              "detail": "GOVERNANCE_PR_IDENTITY_CONFLICT: commit e46be7f025340e974e3a07c1ab4f5a4524f64d08 changed identity inside an unaccepted lineage",
+              "disposition": "invalid_history",
+              "obligation": "workstream_identity",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "Preserve the invalid commit and genuine prior evidence. Do not overwrite checkpoints or relabel provenance; inspect the affected obligation and reauthor in a fresh governed workspace if authentic historical evidence is unavailable.",
+              "tree": "6f18a3336f4b863cbda2237509aec6bb2fe1255d"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "9c63b76d27363c92a1085fea85a612ed502476f4",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 9c63b76d27363c92a1085fea85a612ed502476f4 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:6106e651c594d24e5f345b90d3a476788e3419e3f531f15fdab8ffa6f2857dc6",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "572f6d934a8c09323023be6f76ed9647a7d73a33"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "c37daebfc9e9f6f5a2cc7f88a91a126e7629136e",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit c37daebfc9e9f6f5a2cc7f88a91a126e7629136e needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:440a5f600021047b63522b28d604378827fe06930600619400e59fd87552d49f",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7dc90476accf9488253eb5fbdc2a5b280efe7b0d"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "1c5f7d6feb6e57654740511714dac1351a348942",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 1c5f7d6feb6e57654740511714dac1351a348942 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:57c7a2337afee07c2ed3806092b719d96a642314a1e60e06e09bab33938f61e0",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "09a2a8edd417f0b5436581be64edeaefdc116c7b"
+            }
+          ],
+          "head_commit": "1c5f7d6feb6e57654740511714dac1351a348942",
+          "history_proven": false,
+          "inspection_complete": true,
+          "publication_ready": false,
+          "schema": "decapod.checkpoint-history.v1",
+          "scope": "checkpoint_history",
+          "verified_commits": [
+            "c3077f097aa9480dd4b196af2a6c816e1de66dce",
+            "3b4b36aaab6dc534e2212580c0d9646f466a6537",
+            "6dd2c13ff0f326515978ba0adfa5ea1cb5e9bce5",
+            "9b37aec7e51c9af2c1abc7c97475a1cb07d796d5",
+            "92375fccc8d99f54ac881703b447fab42b20e028",
+            "0c851077fc9b47eaae3a011f9dc01ecaf1586cd2",
+            "8adbead650edfa4163ae8c7e6687acfc5c2a4f0d",
+            "e2161f6cc979113165c2af3bdba7ad04136a205b",
+            "309e0735611679de6da7c5b7f975a90819108699",
+            "23b698f70072dd747fd01daa5366c8653e4953d5"
+          ]
+        },
+        "authority": "current_task_custody_only",
+        "destination_base": "309e0735611679de6da7c5b7f975a90819108699",
+        "destination_change": "change_01MATWWEFX59BTMRD3SMW5YXCM",
+        "exception_authorized": false,
+        "exception_identity_assurance": "none",
+        "historical_proof": "not_proven",
+        "history_proven": false,
+        "policy_permits_exceptional_admission": false,
+        "reason": "Prior branch agent/agy-wave2a-market/apis_01matfc4t094aqyp-wave2a-marketplace merged Wave 0A before Wave 2A workstream identity initialization and committed governance-only updates without fresh checkpoints; reauthoring reviewed Wave 2A and #2782 work cleanly from accepted origin/master 309e07356 while preserving source ref 1c5f7d6feb6e57654740511714dac1351a348942.",
+        "recovery": "reauthor_and_obtain_fresh_proof",
+        "schema": "decapod.history-recovery.v1",
+        "source_commit": "1c5f7d6feb6e57654740511714dac1351a348942",
+        "source_governance_blob": "2a3fde441a3fdcb8df6933ffd7d3f52d27a12539",
+        "source_tree": "09a2a8edd417f0b5436581be64edeaefdc116c7b"
+      },
       "history-recovery:46a7593ff17e2be210675b5ab0d6405eaa7aeb98": {
         "actor": "antigravity-decapod-2622",
         "assessment": {
@@ -1267,89 +1371,89 @@
     }
   },
   "change": {
-    "id": "change_01MAT658S8S4885KSF53P1ABW9",
-    "base_commit": "ca18cbc71ce3a3d661e2c97fd468888c105ca38c",
+    "id": "change_01MATWWEFX59BTMRD3SMW5YXCM",
+    "base_commit": "309e0735611679de6da7c5b7f975a90819108699",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-sidecar-fetch-prune-safety": {
-      "statement": "SidecarStateRepo::fetch_control_refs stages remote control refs under refs/remotes/<remote>/decapod/* and never prunes durable namespaces or wipes local frontier/leases against an empty remote",
-      "falsifier": "sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases fails or loses local tasks/leases on empty remote fetch",
-      "status": "open"
+    "claim-wave2a-2764-runtime-admission": {
+      "statement": "Runtime admission (decapod ext admit / ext.admit) separates author_lint, conformance, and runtime_admission stages, cross-checks carrier vs target, enforces permissions/API/revocation/policy_epoch/dual-root pins, and fails closed with grants_readiness=false.",
+      "falsifier": "Any carrier/target mismatch, publisher-only sig, tampered artifact, expired/revoked grant, account mismatch, or unprovisioned trust root returning admitted=true or grants_readiness=true.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/extension_sdk.rs",
+        "tests/wave2a_marketplace_plugin_machines.rs"
+      ]
     },
-    "claim-sidecar-fleet-o1-fetch": {
-      "statement": "fleet_health_state evaluates all active claims from one load_active_frontier_snapshot with in-memory dependency_readiness_from_frontier and 2s network read-fetch coalescing, plus #2736 [state] config",
-      "falsifier": "sidecar_fleet_health_uses_single_frontier_snapshot_with_dependencies fails or fleet_health_state invokes load_frontier_state per claim",
-      "status": "open"
+    "claim-wave2a-2765-2782-sdk-simulator-continuation": {
+      "statement": "Public plugin schemas, Author SDK CLI (init/lint/simulate/package), and observe_delta continuation proposals preserve strict decapod.plugin.rpc.v1 deny_unknown_fields and ALLOWED_PLUGIN_RPC_METHODS, enforce scrubbed-env zero-write offline simulation, and prove replay is strictly inert (side_effects_performed=0, grants_readiness=false).",
+      "falsifier": "Any unknown top-level field, undeclared method, unsupported schema version, smuggled command, leaked host secret, wrong-attempt frontier advance, or timeout/over-limit failure admitted by simulator or validator.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/plugin_sdk.rs",
+        "tests/wave2a_marketplace_plugin_machines.rs"
+      ]
+    },
+    "claim-wave2a-2768-marketplace-installer": {
+      "statement": "Marketplace client stores binaries strictly outside source repos and <project>.decapod sidecars, executes zero code on download, verifies exact length + SHA-256 + dual-root admission before atomic promotion, preserves prior admissible versions on corrupt updates, supports multi-device restore, blocks cross-account reuse, and replays offline receipts after removal.",
+      "falsifier": "Any in-repo/in-sidecar store acceptance, execution on download, promotion of corrupt/truncated/unauthorized update, cross-account admission, or offline receipt replay failure after remove.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/marketplace.rs",
+        "tests/wave2a_marketplace_plugin_machines.rs"
+      ]
+    },
+    "claim-wave2a-2769-optional-capabilities": {
+      "statement": "Optional capability discovery emits bounded, string-sanitized, opt-in/dismissible hints across all 6 states, suppresses in CI/headless, degrades honestly offline, and remains strictly isolated from policy, proof, and validation authority.",
+      "falsifier": "Any hint affecting validation/policy/proof, exceeding hard cap, leaking ANSI/bidi/secret/IMDS URL, or appearing when suppressed in CI/headless or dismissed.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/optional_capabilities.rs",
+        "tests/wave2a_marketplace_plugin_machines.rs"
+      ]
+    },
+    "claim-wave2a-2775-machines-offline-lease": {
+      "statement": "Shared host_identity derives privacy-preserving domain-separated SHA-256 machine_id, sidecar writes register debounced refs/decapod/machines/<machine_id> descriptors, outbound license auth transmits strictly 8 non-code fields, cached Ed25519 leases and Site License bundles verify offline, and read-only CI validation plus offline receipt replay remain permitted on slot_limit_reached.",
+      "falsifier": "Any raw hardware UUID transmitted or committed, >8 auth payload fields, tampered/expired lease acceptance, or CI/offline receipt replay blocked on slot_limit_reached.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/machine_lease.rs",
+        "tests/wave2a_marketplace_plugin_machines.rs"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-sidecar-stability-2736",
-      "summary": "Stage safe remote-tracking fetch_control_refs, O(1) fleet_health_state snapshot, #2736 [state] config, tests, and Living Specs",
-      "input_digest": "sha256:9ee21e092696e5824f96ee9d2617679f344e8f7bd999079280218dab0543a97a"
-    },
-    {
-      "id": "cp-sidecar-nonrewind-spec-fix",
-      "summary": "Remove maintainer-only token from ARCHITECTURE.md and add partial-remote & non-rewind frontier ancestry guard (#2772)",
-      "input_digest": "sha256:bbea7e69cdf4b9a1b569fbf72108c532e84c3b659a546bdaf0909e7eb61b96ca"
-    },
-    {
-      "id": "cp-merge-master-2741",
-      "summary": "Merge origin/master (#2741) and refresh specs for #2736/#2772",
-      "input_digest": "sha256:21fe8a732df5d3b02da77443702072310c75c4fe792f20517755c2fcb3d5006c",
+      "id": "chk-wave2a-complete",
+      "summary": "Deliver Decapod Wave 2A (#2764, #2765, #2768, #2769, #2775) and #2782 inert continuation contract cleanly on accepted origin/master 309e07356 with schemas, CLI/RPC, offline simulator, outside-repo marketplace installer, capability discovery, sidecar machines + offline leases, synced docs, living specs, canonical spec reviews, claims, and tests.",
+      "input_digest": "sha256:81b2e95463324d95e6746afe4c792a074295dc90172324f7328a5cf96741c0ab",
       "proof_refs": [
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "cp-merge-master-2777",
-      "summary": "Merge origin/master (#2777 v0.204.1) and refresh specs for #2736/#2772",
-      "input_digest": "sha256:96fc7ae741e9837ede0490036532692a2770ea54c2fba1f7d013a695a5d23dae",
-      "proof_refs": [
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "cp-projections-v02041",
-      "summary": "Refresh v0.204.1 manifest and Dockerfile projections for #2736/#2772",
-      "input_digest": "sha256:ef2128565524b346f37a1c492a6ca924d824d9928cce9e0bd1dc9e439e3b5359",
-      "proof_refs": [
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "cp-spec-reviews-2736",
-      "summary": "Record canonical spec reviews for #2736/#2772 sidecar stability and cutover",
-      "input_digest": "sha256:98103e5529f14757b9d72c8b61343cd64dd43c4574917f4cf9f25b0bc533fc08",
-      "proof_refs": [
-        "tests/state_backend_e2e.rs"
+        "tests/assets_schema_contract.rs",
+        "tests/horizon1_wave3_secrets_ext_pqc.rs",
+        "tests/interop_conformance.rs",
+        "tests/wave2a_marketplace_plugin_machines.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAT658S8S4885KSF53P1ABW9": {
+    "intent:change_01MATWWEFX59BTMRD3SMW5YXCM": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+      "id": "intent:change_01MATWWEFX59BTMRD3SMW5YXCM",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
-      "refined_intent": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
+      "raw_intent": "Deliver Decapod Wave 2A: Marketplace client, Plugin API/simulator, runtime admission, capability discovery, and machine registration/offline lease (#2764, #2765, #2768, #2769, #2775)",
+      "refined_intent": "Deliver Decapod Wave 2A: Marketplace client, Plugin API/simulator, runtime admission, capability discovery, and machine registration/offline lease (#2764, #2765, #2768, #2769, #2775)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1362,7 +1466,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
+      "intent": "Deliver Decapod Wave 2A: Marketplace client, Plugin API/simulator, runtime admission, capability discovery, and machine registration/offline lease (#2764, #2765, #2768, #2769, #2775)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1372,71 +1476,104 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with remote-tracking staged fetch_control_refs, non-rewind frontier ancestry guard, 2s network read-fetch coalescing, single-snapshot fleet evaluation, and explicit [state] sidecar declaration (#2736, #2772).",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
-          "spec_material_hash": "e059893f14e8f6f8c7eee7c370cfe4679dff02112abb43480e1aab1c370a4cb4"
+          "reason": "Documents Wave 2A architecture (host_identity, machine_lease, plugin_sdk, marketplace outside-repo installer, optional_capabilities, extension_sdk runtime admission + inert continuation) on top of #2786 sidecar stability.",
+          "reviewed_code_fingerprint": "75c93871f2fb7c7a3e0a593c3d958b3f79fcb0e72ddb8a770e41ae9505db5c42",
+          "reviewed_diff_fingerprint": "659a63ef2a6bba84c4ac28db3d69b18dc01fe5782df8fddd3c8db826a3f3b895",
+          "spec_material_hash": "887e6fad3d2b162544154e6ea9492c2d163760f40fd9fedbdf1a81e4555be5f0"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI, RPC, or external wire contract changed; sidecar_state::load_active_frontier_snapshot and todo_state::dependency_readiness_from_frontier are internal helpers preserving existing CLI/RPC schemas.",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
-          "spec_material_hash": "0747ebf8f3f2a61beb0880e4d04682363b7591f0f8b00f176a20149ac81b7369"
+          "reason": "Documents Wave 2A CLI/RPC surfaces (ext init/lint/simulate/package/admit, marketplace.*, machines.*, capabilities --include-optional/dismiss/undismiss) and 7 published JSON schemas plus continuation wire example.",
+          "reviewed_code_fingerprint": "75c93871f2fb7c7a3e0a593c3d958b3f79fcb0e72ddb8a770e41ae9505db5c42",
+          "reviewed_diff_fingerprint": "659a63ef2a6bba84c4ac28db3d69b18dc01fe5782df8fddd3c8db826a3f3b895",
+          "spec_material_hash": "60d9234f758bcd00c18f4ae0e128903a0a821e66b56e89c439833259cc013088"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md with DecapodLabs/decapod -> DecapodLabs/decapod.decapod sidecar cutover procedures and remote sync safety / bounded read latency guarantees (#2736, #2772).",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
+          "reason": "Documents outside-repo marketplace storage, debounced refs/decapod/machines registration, offline Ed25519 lease caching, and preserved #2786 sidecar fetch operations.",
+          "reviewed_code_fingerprint": "75c93871f2fb7c7a3e0a593c3d958b3f79fcb0e72ddb8a770e41ae9505db5c42",
+          "reviewed_diff_fingerprint": "659a63ef2a6bba84c4ac28db3d69b18dc01fe5782df8fddd3c8db826a3f3b895",
           "spec_material_hash": "f55e74ce571553966988566a5b81748d0e4903e4b24aa640af2cd0d8248b1d79"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No auth, session, or trust-boundary policy weakened; staged fetch_control_refs strictly hardens remote sync against data loss and rewind while pinning private_only = true in .decapod/config.toml.",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
-          "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
+          "reason": "Documents dual-root admission, scrubbed offline simulator, inert continuation replay, outside-repo marketplace store, SHA-256 machine_id, 8-field license auth boundary, and Ed25519 offline leases.",
+          "reviewed_code_fingerprint": "75c93871f2fb7c7a3e0a593c3d958b3f79fcb0e72ddb8a770e41ae9505db5c42",
+          "reviewed_diff_fingerprint": "659a63ef2a6bba84c4ac28db3d69b18dc01fe5782df8fddd3c8db826a3f3b895",
+          "spec_material_hash": "8fc853f7b69b06e3fee5a75ea26c6687e3bd42e5b3f66c7ebccfcb4a535f052f"
         }
       ],
-      "state": "APPROVED",
+      "state": "DRAFT",
       "stop_conditions": [],
-      "title": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
+      "title": "Deliver Decapod Wave 2A: Marketplace client, Plugin API/simulator, runtime admission, capability discovery, and machine registration/offline lease (#2764, #2765, #2768, #2769, #2775)",
       "todo_ids": [
-        "bugs_01mat5tg8fjwd0kh"
+        "apis_01matfc4t094aqyp"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798341113Z"
+      "updated_at": "1798346670Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:942c95969e9cbdb075bf567f405b18d9abba8855669a4d3591b3915b2b46c124",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:99690ec30cac9761679c259aef60c7eb62e3d6ef884f8b8741e589daa0ef80cc",
+      "checks": [
+        {
+          "name": "assets_schema_contract",
+          "status": "passed"
+        },
+        {
+          "name": "capability_contract_drift",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "docs_sync",
+          "status": "passed"
+        },
+        {
+          "name": "interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "public_boundary_audit",
+          "status": "passed"
+        },
+        {
+          "name": "wave2a_integration_suite",
+          "status": "passed"
+        },
+        {
+          "name": "wave2a_unit_suite",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+            "intent_id": "intent:change_01MATWWEFX59BTMRD3SMW5YXCM",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+            "intent_id": "intent:change_01MATWWEFX59BTMRD3SMW5YXCM",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAT65927CSSJQQ54JYMXJZBR",
+            "detail": "trajectory:branch_01MATWWETKY4MM5AK2PM1HAGPX",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+            "intent_id": "intent:change_01MATWWEFX59BTMRD3SMW5YXCM",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1445,33 +1582,62 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAT65927CSSJQQ54JYMXJZBR": {
+          "branch_01MATWWETKY4MM5AK2PM1HAGPX": {
             "evidence_only": true,
-            "id": "branch_01MAT65927CSSJQQ54JYMXJZBR",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+            "id": "branch_01MATWWETKY4MM5AK2PM1HAGPX",
+            "intent_id": "intent:change_01MATWWEFX59BTMRD3SMW5YXCM",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
+                  "src/decapod/core/extension_sdk.rs",
+                  "src/decapod/core/broker.rs",
                   "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  ".decapod/config.toml",
-                  "tests/state_backend_e2e.rs",
+                  "src/decapod/core/capability_contract.rs",
+                  "src/decapod/core/discover.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/extension_sdk.rs",
+                  "src/decapod/core/plugin_sdk.rs",
+                  "src/decapod/core/marketplace.rs",
+                  "src/decapod/core/optional_capabilities.rs",
+                  "src/decapod/core/host_identity.rs",
+                  "src/decapod/core/machine_lease.rs",
                   "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  ".decapod/config.toml",
-                  "tests/state_backend_e2e.rs",
+                  "src/decapod/core/broker.rs",
+                  "src/decapod/core/capability_contract.rs",
+                  "src/decapod/core/discover.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "tests/wave2a_marketplace_plugin_machines.rs",
+                  "tests/horizon1_wave3_secrets_ext_pqc.rs",
+                  "docs/book/src/reference/extensions.md",
+                  "docs/agent/command-contracts.md",
+                  "docs/agent/config-schema.md",
+                  ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/OPERATIONS.md"
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Reauthored reviewed Wave 2A (#2764, #2765, #2768, #2769, #2775) and #2782 work cleanly from accepted origin/master 309e07356 while preserving prior branch ref 1c5f7d6feb6e57654740511714dac1351a348942; full remote CI validation pending via decapod validate."
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "wave2a_integration_suite",
+                  "wave2a_unit_suite",
+                  "interop_conformance",
+                  "capability_contract_drift",
+                  "assets_schema_contract",
+                  "cargo_fmt_check",
+                  "docs_sync",
+                  "public_boundary_audit"
+                ],
                 "scope": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/state_backend_e2e.rs"
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1482,36 +1648,57 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        ".decapod/config.toml",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
+      "evidence": [
+        "Reauthored reviewed Wave 2A (#2764, #2765, #2768, #2769, #2775) and #2782 work cleanly from accepted origin/master 309e07356 while preserving prior branch ref 1c5f7d6feb6e57654740511714dac1351a348942; full remote CI validation pending via decapod validate."
       ],
-      "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
-      "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/OPERATIONS.md",
+      "inspected_files": [
+        "src/decapod/cli.rs",
+        "src/decapod/core/broker.rs",
+        "src/decapod/core/capability_contract.rs",
+        "src/decapod/core/discover.rs",
+        "src/decapod/core/extension_sdk.rs",
+        "src/decapod/core/rpc.rs",
         "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
+        "src/decapod/lib.rs"
+      ],
+      "intent_id": "intent:change_01MATWWEFX59BTMRD3SMW5YXCM",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "docs/agent/command-contracts.md",
+        "docs/agent/config-schema.md",
+        "docs/book/src/reference/extensions.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/broker.rs",
+        "src/decapod/core/capability_contract.rs",
+        "src/decapod/core/discover.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/extension_sdk.rs",
+        "src/decapod/core/host_identity.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/machine_lease.rs",
+        "src/decapod/core/marketplace.rs",
+        "src/decapod/core/optional_capabilities.rs",
+        "src/decapod/core/plugin_sdk.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/lib.rs",
+        "tests/horizon1_wave3_secrets_ext_pqc.rs",
+        "tests/wave2a_marketplace_plugin_machines.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
+        "root"
       ],
-      "run_id": "branch_01MAT65927CSSJQQ54JYMXJZBR",
+      "run_id": "branch_01MATWWETKY4MM5AK2PM1HAGPX",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mat5tg8fjwd0kh",
+      "task_id": "apis_01matfc4t094aqyp",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://decapod.dev/schemas/continuation-proposal-v1.schema.json",
+  "title": "Decapod Interrupted Work Continuation Proposal (decapod.continuation-proposal.v1)",
+  "description": "Bounded, strictly inert proposal returned inside `observe_delta` result of `decapod.plugin.rpc.v1`. Proposals MUST NEVER contain commands to execute, mutate tasks, claim resources, grant readiness, or certify success (`grants_readiness: false`, `side_effects_performed: 0`).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "proposal_kind",
+    "reason_code",
+    "reason",
+    "supporting_refs",
+    "validity_conditions",
+    "bounds",
+    "unavailable_observations",
+    "grants_readiness",
+    "side_effects_performed"
+  ],
+  "properties": {
+    "schema": { "const": "decapod.continuation-proposal.v1" },
+    "proposal_kind": {
+      "type": "string",
+      "enum": ["next_step", "wait", "readback", "blocker", "stop"]
+    },
+    "target_logical_step_ref": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "target_attempt_ref": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "reason_code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "supporting_refs": {
+      "type": "array",
+      "maxItems": 32,
+      "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+    },
+    "validity_conditions": { "$ref": "#/$defs/validity_conditions" },
+    "bounds": { "$ref": "#/$defs/bounds" },
+    "unavailable_observations": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "type": "string", "minLength": 1, "maxLength": 96 }
+    },
+    "grants_readiness": { "const": false },
+    "side_effects_performed": { "const": 0 }
+  },
+  "$defs": {
+    "validity_conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required_run_ref"],
+      "properties": {
+        "required_run_ref": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "required_generation": { "type": ["integer", "null"], "minimum": 0 },
+        "required_input_revision": { "type": ["string", "null"], "minLength": 1, "maxLength": 128 },
+        "required_cursor_sequence": { "type": ["integer", "null"], "minimum": 0 },
+        "expires_at_secs": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_candidates", "max_output_bytes", "max_supporting_refs"],
+      "properties": {
+        "max_candidates": { "const": 1 },
+        "max_output_bytes": { "type": "integer", "minimum": 1, "maximum": 65536 },
+        "max_supporting_refs": { "type": "integer", "minimum": 1, "maximum": 32 }
+      }
+    }
+  },
+  "examples": [
+    {
+      "schema": "decapod.continuation-proposal.v1",
+      "proposal_kind": "readback",
+      "target_logical_step_ref": "step_b",
+      "target_attempt_ref": "att_b_1",
+      "reason_code": "DISPATCHED_REPLY_MISSING_READBACK",
+      "reason": "Logical step step_b attempt att_b_1 was dispatched without observed reply; request readback before any new dispatch.",
+      "supporting_refs": ["ev_1", "ev_2"],
+      "validity_conditions": {
+        "required_run_ref": "run_opaque_09",
+        "required_generation": 3,
+        "required_input_revision": "sha256:rev_b_1",
+        "required_cursor_sequence": 2,
+        "expires_at_secs": 1800000000
+      },
+      "bounds": {
+        "max_candidates": 1,
+        "max_output_bytes": 65536,
+        "max_supporting_refs": 32
+      },
+      "unavailable_observations": ["remote_executor_reply"],
+      "grants_readiness": false,
+      "side_effects_performed": 0
+    }
+  ]
+}

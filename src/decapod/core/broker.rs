@@ -250,7 +250,7 @@ impl IncarnationProbe for RealIncarnationProbe {
     }
 
     fn current_host_id(&self) -> Option<String> {
-        os_current_host_id()
+        crate::core::host_identity::os_current_host_id()
     }
 
     fn current_pid_ns(&self) -> Option<String> {
@@ -1197,38 +1197,6 @@ fn os_current_boot_id() -> Option<String> {
 }
 
 #[cfg(target_os = "macos")]
-fn os_current_host_id() -> Option<String> {
-    let mut uuid = [0u8; 16];
-    let timeout = libc::timespec {
-        tv_sec: 0,
-        tv_nsec: 100_000_000,
-    };
-    let rc = unsafe { libc::gethostuuid(uuid.as_mut_ptr(), &timeout) };
-    if rc != 0 || uuid == [0u8; 16] {
-        return None;
-    }
-    Some(format!(
-        "{:02x}{:02x}{:02x}{:02x}-{:02x}{:02x}-{:02x}{:02x}-{:02x}{:02x}-{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}",
-        uuid[0],
-        uuid[1],
-        uuid[2],
-        uuid[3],
-        uuid[4],
-        uuid[5],
-        uuid[6],
-        uuid[7],
-        uuid[8],
-        uuid[9],
-        uuid[10],
-        uuid[11],
-        uuid[12],
-        uuid[13],
-        uuid[14],
-        uuid[15],
-    ))
-}
-
-#[cfg(target_os = "macos")]
 fn os_current_pid_ns() -> Option<String> {
     None
 }
@@ -1286,11 +1254,6 @@ fn os_current_boot_id() -> Option<String> {
 }
 
 #[cfg(target_os = "linux")]
-fn os_current_host_id() -> Option<String> {
-    read_trimmed_file("/etc/machine-id").or_else(|| read_trimmed_file("/var/lib/dbus/machine-id"))
-}
-
-#[cfg(target_os = "linux")]
 fn os_current_pid_ns() -> Option<String> {
     std::fs::read_link("/proc/self/ns/pid")
         .ok()
@@ -1338,11 +1301,6 @@ fn os_probe_process(pid: u32) -> ProcessProbe {
 
 #[cfg(not(any(target_os = "linux", target_os = "macos")))]
 fn os_current_boot_id() -> Option<String> {
-    None
-}
-
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
-fn os_current_host_id() -> Option<String> {
     None
 }
 
