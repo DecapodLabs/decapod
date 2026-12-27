@@ -1320,6 +1320,11 @@
       "id": "chk_decapod2778_8ffea344c_merge",
       "summary": "Merged origin/master 8ffea344c (v0.205.0) into #2778",
       "input_digest": "sha256:9ee58651ea284391cf153305bd56189f6463c50ad07535cd8aaf255d44241d0b"
+    },
+    {
+      "id": "chk_decapod2778_8ffea344c_reviews",
+      "summary": "Bind canonical spec reviews to committed merge 8ffea344c (#2778)",
+      "input_digest": "sha256:9058ffb164657b6e676a51ae6f40bd624ed57b38d84a9a7c5ea85fd920e421ca"
     }
   ],
   "intents": {
@@ -1363,33 +1368,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Architecture unchanged relative to origin/master b13b7243c.",
-          "reviewed_code_fingerprint": "6133eea07758f72d53cf37b0f5e54061a6b15981633c5382c0b2d096f0ab8b59",
-          "reviewed_diff_fingerprint": "e030ecdb2797da3d7211600158bd05810c77e0623c4d63b9c6883ecafc6bf159",
+          "reason": "Architecture unchanged relative to origin/master 8ffea344c.",
+          "reviewed_code_fingerprint": "abd45a0997facaf48e02d94f96b5edee2f92c94f23a13deb8af1145d628176df",
+          "reviewed_diff_fingerprint": "4904f51dd9c13cbde1e3290af765da9163736ed3aeb8b6d7f1f2fa6a45331809",
           "spec_material_hash": "001655ae0f53ded721f6c6861b4797b429d8c12275ac378f175db56767e5f27d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound canonical spec review to committed origin/master b13b7243c merge and clippy fix (#2778).",
-          "reviewed_code_fingerprint": "6133eea07758f72d53cf37b0f5e54061a6b15981633c5382c0b2d096f0ab8b59",
-          "reviewed_diff_fingerprint": "e030ecdb2797da3d7211600158bd05810c77e0623c4d63b9c6883ecafc6bf159",
+          "reason": "Bound canonical spec review to committed origin/master 8ffea344c (v0.205.0) merge (#2778).",
+          "reviewed_code_fingerprint": "abd45a0997facaf48e02d94f96b5edee2f92c94f23a13deb8af1145d628176df",
+          "reviewed_diff_fingerprint": "4904f51dd9c13cbde1e3290af765da9163736ed3aeb8b6d7f1f2fa6a45331809",
           "spec_material_hash": "c0e3304e3da672448ad961203f5a21ad030f0eae592b8802470da06e821fd242"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operations unchanged relative to origin/master b13b7243c.",
-          "reviewed_code_fingerprint": "6133eea07758f72d53cf37b0f5e54061a6b15981633c5382c0b2d096f0ab8b59",
-          "reviewed_diff_fingerprint": "e030ecdb2797da3d7211600158bd05810c77e0623c4d63b9c6883ecafc6bf159",
+          "reason": "Operations unchanged relative to origin/master 8ffea344c.",
+          "reviewed_code_fingerprint": "abd45a0997facaf48e02d94f96b5edee2f92c94f23a13deb8af1145d628176df",
+          "reviewed_diff_fingerprint": "4904f51dd9c13cbde1e3290af765da9163736ed3aeb8b6d7f1f2fa6a45331809",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security invariants unchanged relative to origin/master b13b7243c.",
-          "reviewed_code_fingerprint": "6133eea07758f72d53cf37b0f5e54061a6b15981633c5382c0b2d096f0ab8b59",
-          "reviewed_diff_fingerprint": "e030ecdb2797da3d7211600158bd05810c77e0623c4d63b9c6883ecafc6bf159",
+          "reason": "Security invariants unchanged relative to origin/master 8ffea344c.",
+          "reviewed_code_fingerprint": "abd45a0997facaf48e02d94f96b5edee2f92c94f23a13deb8af1145d628176df",
+          "reviewed_diff_fingerprint": "4904f51dd9c13cbde1e3290af765da9163736ed3aeb8b6d7f1f2fa6a45331809",
           "spec_material_hash": "67b046bc8e2f348a318f278ac4d8db9da51f81b94577e21b60eaa61242ca2aea"
         }
       ],
@@ -1401,7 +1406,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798404644Z"
+      "updated_at": "1798406480Z"
     },
     "trajectory": {
       "active_boundaries": [
