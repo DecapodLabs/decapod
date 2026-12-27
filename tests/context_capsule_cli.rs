@@ -157,12 +157,88 @@ fn context_capsule_query_is_deterministic() {
     );
 
     let sources = payload["sources"].as_array().expect("sources array");
+    #[cfg(feature = "bundled-constitution")]
     assert!(!sources.is_empty(), "expected at least one source");
     for source in sources {
         let path = source["path"].as_str().unwrap_or_default();
         assert!(
             path.starts_with("interfaces/"),
             "scope filter violated, got source path: {path}"
+        );
+    }
+
+    // Kernel minimum orientation guarantees deterministic non-empty core scope
+    // resolution even in the slim kernel without any installed Constitution provider.
+    let core_first = run_decapod(
+        &dir,
+        &[
+            "govern",
+            "capsule",
+            "query",
+            "--topic",
+            "kernel orientation",
+            "--scope",
+            "core",
+            "--task-id",
+            "test_42",
+            "--limit",
+            "5",
+        ],
+        &[
+            ("DECAPOD_AGENT_ID", "unknown"),
+            ("DECAPOD_SESSION_PASSWORD", &password),
+            ("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1"),
+        ],
+    );
+    assert!(
+        core_first.status.success(),
+        "core query failed: {}",
+        String::from_utf8_lossy(&core_first.stderr)
+    );
+    let core_second = run_decapod(
+        &dir,
+        &[
+            "govern",
+            "capsule",
+            "query",
+            "--topic",
+            "kernel orientation",
+            "--scope",
+            "core",
+            "--task-id",
+            "test_42",
+            "--limit",
+            "5",
+        ],
+        &[
+            ("DECAPOD_AGENT_ID", "unknown"),
+            ("DECAPOD_SESSION_PASSWORD", &password),
+            ("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1"),
+        ],
+    );
+    assert!(
+        core_second.status.success(),
+        "second core query failed: {}",
+        String::from_utf8_lossy(&core_second.stderr)
+    );
+    assert_eq!(
+        core_first.stdout, core_second.stdout,
+        "core scope query output should be byte-identical"
+    );
+    let core_payload: Value =
+        serde_json::from_slice(&core_first.stdout).expect("parse core output json");
+    let core_sources = core_payload["sources"]
+        .as_array()
+        .expect("core sources array");
+    assert!(
+        !core_sources.is_empty(),
+        "expected at least one core orientation source"
+    );
+    for source in core_sources {
+        let path = source["path"].as_str().unwrap_or_default();
+        assert!(
+            path.starts_with("core/"),
+            "core scope filter violated, got source path: {path}"
         );
     }
 }

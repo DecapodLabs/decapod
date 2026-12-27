@@ -28,7 +28,7 @@ All measurements below were collected on the same host, target triple, toolchain
 | `tiktoken-rs` release rlib & BPE vocabs | `8,188,168` B (`7.81 MiB`, `tiktoken-rs v0.9.1`) | **`0` B** (absent from `cargo tree`, `0` binary symbols, `0` BPE vocab strings) | **`-8,188,168` B (`-100%`)** |
 | Advertised subsystems (`capabilities --format json`) | `12` | `9` (`lcm`, `map`, `eval` removed) | **`-3` subsystems** |
 | Advertised capabilities (`capabilities --format json`) | `158` | `159` (`-1` `eval.gate`, `+2` `constitution.kernel_orientation`, `constitution.provider.status`) | `+1` net (all kernel-backed) |
-| Active default compiled plugin modules (`src/decapod/plugins/`) | `28` (`46,849` LOC) | `9` mandatory kernel (`26,285` LOC) | **`-19` modules (`-20,564` LOC)** |
+| Active default compiled plugin modules (`src/decapod/plugins/`) | `28` (`46,849` LOC) | `10` mandatory kernel (`26,490` LOC) | **`-18` modules (`-20,359` LOC)** |
 
 ### Removed Default Dependencies (`cargo tree` Diff)
 
@@ -74,7 +74,7 @@ Verification on the built slim release binary:
 | `map_ops.rs` | `329` | **Extracted Optional Plugin** | Gated (`legacy-bundled-plugins`) | `data map` |
 | `context.rs` | `270` | **Extracted Optional Plugin** | Gated (`legacy-bundled-plugins`) | `data context`; sole owner of optional `tiktoken-rs` dependency |
 | `workflow.rs` | `212` | **Extracted Optional Plugin** | Gated (`legacy-bundled-plugins`) | `auto workflow` |
-| `watcher.rs` | `205` | **Extracted Optional Plugin** | Gated (`legacy-bundled-plugins`) | `auto watcher` |
+| `watcher.rs` | `205` | **Mandatory Kernel** | Compiled | Integrity watchlist sweep paired with `health` (`decapod govern watcher run`) |
 | `archive.rs` | `137` | **Extracted Optional Plugin** | Gated (`legacy-bundled-plugins`) | `data archive` |
 | `feedback.rs` | `135` | **Extracted Optional Plugin** | Gated (`legacy-bundled-plugins`) | `auto feedback` |
 | `gatling.rs` | `93` | **Extracted Optional Plugin** | Gated (`legacy-bundled-plugins`) | `qa gatling` |

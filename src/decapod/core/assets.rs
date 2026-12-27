@@ -921,7 +921,7 @@ Completion claims never prove completion: `passed`, `failed`, `partial`, `unavai
 ## Operating Notes
 - Read `.decapod/config.toml` and `.decapod/OVERRIDE.md`. Use `.decapod/memoria/` for project knowledge; keep it in this repository.
 - External task managers are allowed, but Decapod todos are still mandatory for workspace isolation.
-- Machine-owned `.decapod` state is accessed only via decapod CLI; edit authored prose in `.decapod/managed/specs/*.md` in the isolated workspace, while generated attestations, overlays, manifests remain CLI-only.
+- Machine-owned `.decapod` state is accessed only via decapod CLI. Agents may read and edit authored semantic prose in `.decapod/managed/specs/*.md` in the isolated workspace; generated attestations, overlays, manifests remain CLI-only.
 - Investigate conflicts via `decapod govern plan reflect`; ask the human only on admitted escalation or missing authority. Respect the interface abstraction boundary.
 <!-- decapod-validator-anchors
 Strict Dependency: You are strictly bound to the Decapod control plane

@@ -8,6 +8,7 @@ pub mod knowledge;
 pub mod memoria_bridge;
 pub mod policy;
 pub mod verify;
+pub mod watcher;
 
 // Extractable optional plugin modules (gated behind `legacy-bundled-plugins`, default OFF, #2766).
 #[cfg(feature = "legacy-bundled-plugins")]
@@ -42,7 +43,5 @@ pub mod primitives;
 pub mod reflex;
 #[cfg(feature = "legacy-bundled-plugins")]
 pub mod selective_test;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod watcher;
 #[cfg(feature = "legacy-bundled-plugins")]
 pub mod workflow;

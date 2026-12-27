@@ -1359,6 +1359,11 @@
         "tests/constitution_doctrine_2400.rs",
         "tests/slim_kernel_constitution_provider.rs"
       ]
+    },
+    {
+      "id": "cp-wave2b-ci-fixes-2",
+      "summary": "Retain watcher in mandatory kernel (10 mandatory / 17 extracted / 1 deleted), fix slim_kernel_constitution_provider clippy lint, restore AGENTS.md authored semantic prose phrase within budget, and verify core-scope determinism in context_capsule_cli",
+      "input_digest": "sha256:92564476b7f2312f5db32a4eee3a65e168083958c3757c0cff52781de12856b4"
     }
   ],
   "intents": {
@@ -1446,7 +1451,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b7f136de14f1efdc366fc803d4f9dc4bd4f5e7228a888544ea791d27f812b87a",
+      "artifact_hash": "sha256:928a744fcf887e5b0fa7093a5a069d17298ad2390de15a3651ac5457a09a9048",
       "checks": [
         {
           "name": "agents_template_byte_budget",
@@ -1470,6 +1475,10 @@
         },
         {
           "name": "constitution_scaffolding",
+          "status": "passed"
+        },
+        {
+          "name": "context_capsule_cli",
           "status": "passed"
         },
         {
@@ -1568,10 +1577,17 @@
             "intent_id": "intent:change_01MATFE8ZK99C1CKZQEF4CNS4C",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MATFE9ADMMSAFGM86ATDDSPX",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MATFE8ZK99C1CKZQEF4CNS4C",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATFE9ADMMSAFGM86ATDDSPX": {
@@ -1655,6 +1671,39 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "src/decapod/core/assets.rs",
+                  "src/decapod/core/extracted_plugins.rs",
+                  "tests/entrypoint_correctness.rs",
+                  "tests/context_capsule_cli.rs",
+                  "tests/slim_kernel_constitution_provider.rs",
+                  "src/decapod/plugins/mod.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/extracted_plugins.rs",
+                  "src/decapod/core/assets.rs",
+                  "AGENTS.md",
+                  "tests/context_capsule_cli.rs",
+                  "tests/slim_kernel_constitution_provider.rs",
+                  "docs/architecture/kernel-slimming-baseline.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md"
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "slim_kernel_constitution_provider",
+                  "context_capsule_cli",
+                  "entrypoint_correctness"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1670,17 +1719,30 @@
       "inspected_files": [
         "Cargo.toml",
         "assets/build/compress_constitution.rs",
+        "src/decapod/core/assets.rs",
+        "src/decapod/core/extracted_plugins.rs",
         "src/decapod/lib.rs",
-        "src/decapod/plugins/mod.rs"
+        "src/decapod/plugins/mod.rs",
+        "tests/context_capsule_cli.rs",
+        "tests/entrypoint_correctness.rs",
+        "tests/slim_kernel_constitution_provider.rs"
       ],
       "intent_id": "intent:change_01MATFE8ZK99C1CKZQEF4CNS4C",
       "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        "AGENTS.md",
         "Cargo.toml",
         "assets/build/compress_constitution.rs",
         "docs/architecture/kernel-slimming-baseline.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/assets.rs",
         "src/decapod/core/constitution_provider.rs",
         "src/decapod/core/decide_compat.rs",
         "src/decapod/core/extracted_plugins.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/mod.rs",
+        "tests/context_capsule_cli.rs",
         "tests/slim_kernel_constitution_provider.rs"
       ],
       "next_transitions": [

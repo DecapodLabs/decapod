@@ -2366,7 +2366,6 @@ pub(crate) enum GovernCommand {
     Proof(ProofCommandCli),
 
     /// Run integrity watchlist checks
-    #[cfg(feature = "legacy-bundled-plugins")]
     Watcher(WatcherCli),
 
     /// Operator feedback and preferences
@@ -5504,14 +5503,12 @@ pub(crate) enum RepoCommand {
     Graph,
 }
 
-#[cfg(feature = "legacy-bundled-plugins")]
 #[derive(clap::Args, Debug)]
 pub(crate) struct WatcherCli {
     #[clap(subcommand)]
     pub command: WatcherCommand,
 }
 
-#[cfg(feature = "legacy-bundled-plugins")]
 #[derive(Subcommand, Debug)]
 pub(crate) enum WatcherCommand {
     /// Run all checks in the watchlist

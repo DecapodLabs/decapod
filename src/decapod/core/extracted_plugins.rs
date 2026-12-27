@@ -41,7 +41,7 @@ pub struct ModuleClassification {
 /// Exhaustive classification of all 28 modules present in `src/decapod/plugins/mod.rs`
 /// at baseline `ca18cbc71` / `v0.204.1`.
 pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
-    // 9 Mandatory Kernel Modules
+    // 10 Mandatory Kernel Modules
     ModuleClassification {
         module_name: "policy",
         classification: KernelModuleClass::MandatoryEnforcement,
@@ -238,11 +238,11 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
     },
     ModuleClassification {
         module_name: "watcher",
-        classification: KernelModuleClass::SeparableOptionalPlugin,
-        compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
-        plugin_id: Some("decapod.plugin.watcher"),
-        summary: "Filesystem watcher sweep (`decapod govern watcher`).",
+        classification: KernelModuleClass::SharedHostService,
+        compiled_in_slim_kernel: true,
+        cargo_feature: None,
+        plugin_id: None,
+        summary: "Integrity watchlist sweep paired with `health` (`decapod govern watcher run`).",
     },
     ModuleClassification {
         module_name: "archive",
@@ -370,12 +370,6 @@ const EXTRACTED_CLI_RULES: &[ExtractedCommandRule] = &[
         module_name: "feedback",
         plugin_id: "decapod.plugin.feedback",
         summary: "`decapod govern feedback` was extracted from the slim kernel.",
-    },
-    ExtractedCommandRule {
-        tokens: &["govern", "watcher"],
-        module_name: "watcher",
-        plugin_id: "decapod.plugin.watcher",
-        summary: "`decapod govern watcher` was extracted from the slim kernel.",
     },
     ExtractedCommandRule {
         tokens: &["context", "lcm"],
@@ -606,8 +600,8 @@ mod tests {
             .iter()
             .filter(|m| m.classification == KernelModuleClass::DeletedDeprecated)
             .count();
-        assert_eq!(mandatory, 9);
-        assert_eq!(extracted, 18);
+        assert_eq!(mandatory, 10);
+        assert_eq!(extracted, 17);
         assert_eq!(deleted, 1);
     }
 

@@ -41,9 +41,9 @@ use core::{
 #[cfg(feature = "legacy-bundled-plugins")]
 use plugins::{
     aptitude, archive, context, cron, decide, eval, feedback, internalize, lcm, map_ops,
-    primitives, reflex, watcher, workflow,
+    primitives, reflex, workflow,
 };
-use plugins::{container, doctor, federation, health, knowledge, policy, verify};
+use plugins::{container, doctor, federation, health, knowledge, policy, verify, watcher};
 
 use clap::{CommandFactory, FromArgMatches};
 use serde::{Deserialize, Serialize};
@@ -13646,7 +13646,6 @@ fn run_govern_command(
         }
         GovernCommand::Health(health_cli) => health::run_health_cli(project_store, health_cli)?,
         GovernCommand::Proof(proof_cli) => proof::execute_proof_cli(&proof_cli, store_root)?,
-        #[cfg(feature = "legacy-bundled-plugins")]
         GovernCommand::Watcher(watcher_cli) => match watcher_cli.command {
             WatcherCommand::Run => {
                 let report = watcher::run_watcher(project_store)?;
@@ -16885,7 +16884,6 @@ fn schema_catalog() -> std::collections::BTreeMap<&'static str, serde_json::Valu
     schemas.insert("policy", policy::schema());
     schemas.insert("knowledge", knowledge::schema());
     schemas.insert("repomap", repomap::schema());
-    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("watcher", watcher::schema());
     #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("archive", archive::schema());

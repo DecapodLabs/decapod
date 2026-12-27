@@ -83,6 +83,7 @@ fn extract_password(output: &str) -> String {
 
 /// Provision a real standalone native Rust executable speaking `decapod.plugin.rpc.v1`
 /// over scrubbed stdio JSON-RPC 2.0 (using `tests/fixtures/constitution_provider_fixture.rs`).
+#[allow(clippy::too_many_arguments)]
 fn compile_stdio_constitution_provider_binary(
     out_dir: &Path,
     bin_name: &str,
@@ -213,14 +214,14 @@ fn slim_kernel_feature_and_surface_invariants() {
             .iter()
             .filter(|m| m.compiled_in_slim_kernel)
             .count(),
-        9
+        10
     );
     assert_eq!(
         PLUGIN_MODULE_CLASSIFICATION
             .iter()
             .filter(|m| m.classification == KernelModuleClass::SeparableOptionalPlugin)
             .count(),
-        18
+        17
     );
     assert_eq!(
         PLUGIN_MODULE_CLASSIFICATION
