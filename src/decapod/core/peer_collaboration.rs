@@ -514,7 +514,7 @@ fn hex_encode_bytes(bytes: &[u8]) -> String {
 
 fn hex_decode_bytes(hex: &str) -> Result<Vec<u8>, DecapodError> {
     let bytes = hex.as_bytes();
-    if bytes.len() % 2 != 0 {
+    if !bytes.len().is_multiple_of(2) {
         return Err(DecapodError::ValidationError(
             "PEER_REQUEST_CURSOR_INVALID: cursor hex length must be even".into(),
         ));

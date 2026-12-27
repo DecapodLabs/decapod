@@ -1305,6 +1305,11 @@
       "id": "chk_decapod2778_541712643",
       "summary": "Merged origin/master 541712643 into #2778 with refreshed specs and reviews",
       "input_digest": "sha256:89b27b2a5e629be212c4f4f2c7eebce933e4f887279e222699c549693f6771bb"
+    },
+    {
+      "id": "chk_decapod2778_b13b7243c_merge",
+      "summary": "Merged origin/master b13b7243c and fixed clippy::manual_is_multiple_of in peer_collaboration.rs (#2778)",
+      "input_digest": "sha256:dee3f64fd842b25738cb9d27f804f078514203a1af426aba94976ce0201087d9"
     }
   ],
   "intents": {
