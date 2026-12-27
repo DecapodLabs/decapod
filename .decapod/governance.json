@@ -1309,6 +1309,14 @@
       "proof_refs": [
         "tests/state_backend_e2e.rs"
       ]
+    },
+    {
+      "id": "cp-projections-v02041",
+      "summary": "Refresh v0.204.1 manifest and Dockerfile projections for #2736/#2772",
+      "input_digest": "sha256:ef2128565524b346f37a1c492a6ca924d824d9928cce9e0bd1dc9e439e3b5359",
+      "proof_refs": [
+        "tests/state_backend_e2e.rs"
+      ]
     }
   ],
   "intents": {
