@@ -2679,21 +2679,92 @@ impl SidecarStateRepo {
 
     /// Execute multi-ref CAS atomically against Supabase PostgreSQL (when darkmatter),
     /// Git remote (when configured), OR local bare sidecar.
+    fn align_op_for_remote_cas(
+        &self,
+        remote: &str,
+        op: &RefCasOp,
+    ) -> Result<RefCasOp, DecapodError> {
+        let RefCasOp::Update {
+            ref_name,
+            new_oid,
+            expected_old_oid: Some(local_expected),
+        } = op
+        else {
+            return Ok(op.clone());
+        };
+        let Some(suffix) = ref_name.strip_prefix("refs/decapod/") else {
+            return Ok(op.clone());
+        };
+        let tracking_ref = format!("refs/remotes/{remote}/decapod/{suffix}");
+        let remote_oid = self.resolve_ref_fast(&tracking_ref)?;
+        let adjusted_expected = match remote_oid {
+            None => None,
+            Some(ref rem_oid)
+                if rem_oid != local_expected
+                    && is_commit_ancestor(&self.repo_root, rem_oid, local_expected) =>
+            {
+                Some(rem_oid.clone())
+            }
+            _ => Some(local_expected.clone()),
+        };
+        Ok(RefCasOp::Update {
+            ref_name: ref_name.clone(),
+            new_oid: new_oid.clone(),
+            expected_old_oid: adjusted_expected,
+        })
+    }
+
+    fn to_remote_tracking_ops(&self, remote: &str, ops: &[RefCasOp]) -> Vec<RefCasOp> {
+        ops.iter()
+            .filter_map(|op| match op {
+                RefCasOp::Update {
+                    ref_name,
+                    new_oid,
+                    expected_old_oid,
+                } => ref_name
+                    .strip_prefix("refs/decapod/")
+                    .map(|suffix| RefCasOp::Update {
+                        ref_name: format!("refs/remotes/{remote}/decapod/{suffix}"),
+                        new_oid: new_oid.clone(),
+                        expected_old_oid: expected_old_oid.clone(),
+                    }),
+                RefCasOp::Delete {
+                    ref_name,
+                    expected_old_oid,
+                } => ref_name
+                    .strip_prefix("refs/decapod/")
+                    .map(|suffix| RefCasOp::Delete {
+                        ref_name: format!("refs/remotes/{remote}/decapod/{suffix}"),
+                        expected_old_oid: expected_old_oid.clone(),
+                    }),
+            })
+            .collect()
+    }
+
     fn execute_multi_ref_cas(&self, ops: &[RefCasOp]) -> Result<LeaseAuthority, DecapodError> {
         if let Some(driver) = &self.cloud {
             return driver.execute_multi_ref_cas(ops);
         }
         if let Some(ref remote) = self.remote {
             let _remote_guard = acquire_local_remote_lock(&self.repo_root, remote, true)?;
-            atomic_push_refs_cas(&self.repo_root, remote, ops).map_err(|e| {
+            let remote_ops: Vec<RefCasOp> = ops
+                .iter()
+                .map(|op| self.align_op_for_remote_cas(remote, op))
+                .collect::<Result<Vec<_>, _>>()?;
+            atomic_push_refs_cas(&self.repo_root, remote, &remote_ops).map_err(|e| {
                 if is_remote_unreachable_error(&e) {
                     DecapodError::ValidationError(format!("REMOTE_UNREACHABLE: {e}"))
                 } else {
                     DecapodError::ValidationError(format!("CAS_CONFLICT: {e}"))
                 }
             })?;
-            // Mirror committed remote refs locally without weakening remote CAS authority.
+            // Mirror committed remote refs locally and keep remote-tracking refs aligned
+            // without weakening remote CAS authority.
             let _ = atomic_update_refs_local(&self.repo_root, ops);
+            let tracking_ops = self.to_remote_tracking_ops(remote, &remote_ops);
+            if !tracking_ops.is_empty() {
+                let _ = atomic_update_refs_local(&self.repo_root, &tracking_ops);
+            }
             Ok(LeaseAuthority::RemoteCasAuthoritative)
         } else {
             let _local_cas_lock = acquire_local_sidecar_ref_lock(&self.repo_root, "local-cas")?;

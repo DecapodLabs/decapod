@@ -2801,8 +2801,158 @@ fn sidecar_fleet_health_uses_single_frontier_snapshot_with_dependencies() {
         .expect("dependent claim present");
     assert_eq!(
         dep_claim["dependency_readiness"]["state"].as_str(),
-        Some("blocked"),
-        "dependent task must evaluate blocked against single frontier snapshot: {dep_claim}"
+        Some("waiting"),
+        "dependent task must evaluate waiting against single frontier snapshot: {dep_claim}"
+    );
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+}
+
+#[test]
+fn sidecar_competing_todo_claim_conflict_reports_assigned_to_and_lease_metadata() {
+    let parent = tempfile::tempdir().unwrap();
+    let repo = parent.path().join("claim-conflict-repo");
+    init_git_repo(&repo);
+    let holder = "host-alpha-claude";
+    let competitor = "host-beta-gemini";
+
+    let _ = run_decapod_ok(&repo, holder, None, &[], &["init", "--backend", "local"]);
+    let pw_holder = acquire_session(&repo, holder);
+    let pw_competitor = acquire_session(&repo, competitor);
+
+    let added = parse_json_output(&run_decapod_ok(
+        &repo,
+        holder,
+        Some(&pw_holder),
+        &[],
+        &[
+            "todo",
+            "add",
+            "Contended sidecar task for conflict parity",
+            "--format",
+            "json",
+        ],
+    ));
+    let task_id = added["id"].as_str().unwrap().to_string();
+
+    let claimed = parse_json_output(&run_decapod_ok(
+        &repo,
+        holder,
+        Some(&pw_holder),
+        &[],
+        &["todo", "claim", "--id", &task_id, "--format", "json"],
+    ));
+    assert_eq!(claimed["status"].as_str(), Some("ok"), "{claimed}");
+    assert_eq!(
+        claimed["result"]["assigned_to"].as_str(),
+        Some(holder),
+        "{claimed}"
+    );
+
+    // Competing agent claim must return a conflict payload preserving legacy SQLite parity:
+    // `assigned_to`, `blocking`, `authority_granted`, `conflict_class`, and lease metadata.
+    let compete_out = run_decapod(
+        &repo,
+        competitor,
+        Some(&pw_competitor),
+        &[],
+        &["todo", "claim", "--id", &task_id, "--format", "json"],
+    );
+    let compete_stdout = String::from_utf8_lossy(&compete_out.stdout);
+    let compete = parse_json_output(&compete_stdout);
+    assert_eq!(compete["status"].as_str(), Some("conflict"), "{compete}");
+    assert_eq!(compete["backend"].as_str(), Some("state"), "{compete}");
+    assert_eq!(
+        compete["result"]["status"].as_str(),
+        Some("conflict"),
+        "{compete}"
+    );
+    assert_eq!(
+        compete["result"]["blocking"].as_bool(),
+        Some(true),
+        "{compete}"
+    );
+    assert_eq!(
+        compete["result"]["authority_granted"].as_bool(),
+        Some(false),
+        "{compete}"
+    );
+    assert_eq!(
+        compete["result"]["conflict_class"].as_str(),
+        Some("exclusive_task"),
+        "{compete}"
+    );
+    assert_eq!(
+        compete["result"]["assigned_to"].as_str(),
+        Some(holder),
+        "sidecar claim conflict must populate result.assigned_to with active lease holder: {compete}"
+    );
+    assert_eq!(
+        compete["result"]["lease_state"].as_str(),
+        Some("active"),
+        "{compete}"
+    );
+    assert!(
+        compete["result"]["lease_expires_at"]
+            .as_str()
+            .is_some_and(|s| s.ends_with('Z')),
+        "expected non-empty lease_expires_at timestamp: {compete}"
+    );
+    assert_eq!(
+        compete["result"]["lease_generation"].as_u64(),
+        Some(1),
+        "{compete}"
+    );
+    assert!(
+        compete["result"]["message"]
+            .as_str()
+            .is_some_and(|m| m.starts_with("TASK_LEASE_HELD:")),
+        "expected TASK_LEASE_HELD message: {compete}"
+    );
+
+    // Competing release must also report conflict with current `assigned_to`.
+    let release_compete_out = run_decapod(
+        &repo,
+        competitor,
+        Some(&pw_competitor),
+        &[],
+        &["todo", "release", "--id", &task_id, "--format", "json"],
+    );
+    let release_compete = parse_json_output(&String::from_utf8_lossy(&release_compete_out.stdout));
+    assert_eq!(
+        release_compete["status"].as_str(),
+        Some("conflict"),
+        "{release_compete}"
+    );
+    assert_eq!(
+        release_compete["result"]["assigned_to"].as_str(),
+        Some(holder),
+        "sidecar release conflict must populate result.assigned_to: {release_compete}"
+    );
+
+    // Holder releases; competitor can then acquire cleanly.
+    let _ = run_decapod_ok(
+        &repo,
+        holder,
+        Some(&pw_holder),
+        &[],
+        &["todo", "release", "--id", &task_id, "--format", "json"],
+    );
+    let handoff_claim = parse_json_output(&run_decapod_ok(
+        &repo,
+        competitor,
+        Some(&pw_competitor),
+        &[],
+        &["todo", "claim", "--id", &task_id, "--format", "json"],
+    ));
+    assert_eq!(
+        handoff_claim["status"].as_str(),
+        Some("ok"),
+        "{handoff_claim}"
+    );
+    assert_eq!(
+        handoff_claim["result"]["assigned_to"].as_str(),
+        Some(competitor),
+        "{handoff_claim}"
     );
     assert!(!repo.join(".decapod/data/decapod.db").exists());
 }
