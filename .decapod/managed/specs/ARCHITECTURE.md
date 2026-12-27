@@ -1,3 +1,8 @@
+## Cross-Repo Release Cascade v2 Step-2 Live Activation Architecture (`cicd_01matfabfjfjktah`)
+
+- **Live `.github/workflows/` materialization against `v0.204.1` compiled digests (`.github/workflows/emit-release-cascade.yml`, `.github/workflows/cascade-upgrade.yml`)**: Activates both hardened v2 workflow files byte-for-byte from `tests/fixtures/` so `SourceInventory::validate_cascade_workflows()` in `v0.204.1` (`src/decapod/core/readiness_profile.rs`) admits both workflows at their exact compiled SHA-256 digests (`402ef104...` and `4c1d9b62...`) with zero changes to `.github/workflows/release.yml`, `.github/workflows/ci.yml`, `decapod.pr-readiness.v1` PR obligations, or exclusions.
+- **Explicit 12-workflow inventory & live fixture parity (`tests/source_ci_profile_policy.rs`, `assets/tools/test_cascade_upgrade_deps.py`, `.decapod/config.toml`)**: Registers `emit-release-cascade.yml` and `cascade-upgrade.yml` in `any_new_workflow_requires_explicit_inventory_review` and `finite_inventory_exactly_covers_pr_jobs_and_explicitly_excludes_other_jobs` (proving zero `pull_request:` triggers), enforces live-vs-fixture byte identity and exact `v0.204.1` SHA-256 digests in `test_live_v2_cascade_workflows_match_reviewed_digests_and_fixtures`, and reconciles `.decapod/config.toml` `reviewed_sources_digest`.
+
 ## Safe Remote Control-Ref Sync, Single-Snapshot Fleet Readiness & `DecapodLabs/decapod` Sidecar Cutover (#2736)
 
 - **Remote-tracking staged `fetch_control_refs` (`src/decapod/core/sidecar_state.rs::fetch_control_refs`, `fetch_control_refs_for_read`, `is_network_remote_url`, `is_commit_ancestor`)**:
@@ -3135,8 +3140,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `450badb487b4d495c71929b1fdb1d10b4b9c5a72a6085962d9758c2502ccbb58`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

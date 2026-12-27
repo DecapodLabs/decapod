@@ -1,3 +1,9 @@
+## Cross-Repo Release Cascade v2 Step-2 Live Workflow Contracts (`cicd_01matfabfjfjktah`)
+
+- **Active `.github/workflows/emit-release-cascade.yml` (`sha256:402ef1040204d41933a84e4a0e85dde6bf9a74514b9086685ede3ab49727b14d`)**: Live on `DecapodLabs/decapod`, byte-identical to `tests/fixtures/emit-release-cascade.yml` and admitted by `v0.204.1` `src/decapod/core/readiness_profile.rs`. Triggered by `release: types: [published]` and `workflow_dispatch` (`tag: string`), with zero `pull_request:` triggers; mints independent per-target GitHub App tokens (`pincher`, `darkmatter`, `homebrew-tap`, each `continue-on-error: true`, zero batch HTTP 422 failure propagation) and dispatches `upstream-release-published` (`decapodlabs.release_cascade.v1`) with per-target `$GITHUB_STEP_SUMMARY` status reporting.
+- **Active `.github/workflows/cascade-upgrade.yml` (`sha256:4c1d9b62fbc7cebea1b6aaebb9bd27e5edc5d4001049a318e7311db171c8dc38`)**: Live on `DecapodLabs/decapod`, byte-identical to `tests/fixtures/cascade-upgrade.yml` and admitted by `v0.204.1` `src/decapod/core/readiness_profile.rs`. Triggered by `repository_dispatch: types: [upstream-release-published]`, `schedule` (`cron: '23 */2 * * *'`), and `workflow_dispatch` (`dry_run: boolean`), with zero `pull_request:` triggers; installs pinned Bazelisk `v1.26.0`, invokes `assets/tools/cascade-upgrade-deps.py --apply --update-bazel-lock`, gates behind Python unittest, `cargo test --locked --test release_dependency_policy`, and `cargo check --locked --all-features --tests`, installs SHA-256-verified pinned `decapod` to reconcile `.decapod/config.toml` `reviewed_sources_digest`, refresh managed specs, and record `.decapod/governance.json` claim/plan/trajectory/spec-reviews/checkpoint, and commits via GitHub GraphQL `createCommitOnBranch` with `fix(deps): cascade upgrade (${CHANGES_SUMMARY})`.
+- **Inventory & byte-parity test gates (`tests/source_ci_profile_policy.rs`, `assets/tools/test_cascade_upgrade_deps.py`)**: Enforces 12-workflow inventory parity, zero `pull_request:` triggers on both live cascade workflows, and byte-for-byte SHA-256 parity between `.github/workflows/{emit-release-cascade,cascade-upgrade}.yml` and `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`.
+
 ## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
 
 > memoria -> decapod` Upgrader Contracts (`cicd_01marb4dgcjf7754`)
@@ -3926,8 +3932,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `450badb487b4d495c71929b1fdb1d10b4b9c5a72a6085962d9758c2502ccbb58`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

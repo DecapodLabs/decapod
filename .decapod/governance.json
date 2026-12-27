@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ca18cbc71ce3a3d661e2c97fd468888c105ca38c",
+    "accepted_commit": "dad61577dbad74f2020531f17de347e576af3270",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -177,6 +177,15 @@
           "tests/unit/core/validate_tests.rs"
         ],
         "statement": "Optional [agent.routing] schema in .decapod/config.toml parses omitted defaults cleanly without warnings, validates canonical and extensible lowercase ASCII harness slugs and orchestrator_policy values, and rejects malformed routes or unknown keys fail-closed with INVALID_CONFIG_SCHEMA.",
+        "status": "open"
+      },
+      "claim:claim:cascade-v2-step1-memoria-driver": {
+        "falsifier": "Any independent dactyl-db advance ahead of memoria-core, missing parity check, failed rollback, un-admitted workflow digest or pull_request trigger, CONTROLLER_CONTRACT_UNSUPPORTED under v0.204.0, or failed decapod validate.",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "src/decapod/core/readiness_profile/tests.rs"
+        ],
+        "statement": "assets/tools/cascade-upgrade-deps.py enforces DecapodLabs/memoria (memoria-core) as canonical upstream driver deriving exact dactyl-db =X.Y.Z with crates.io/GitHub parity, optional Bazel lock sync, and bounded INTERFACES.md pin-block sync; src/decapod/core/readiness_profile.rs admits exact SHA-256 digests of staged v2 cascade workflows (per-target emit tokens, fix(deps):, Bazelisk v1.26.0, pinned decapod governance/specs/digest reconciliation, GraphQL createCommitOnBranch signed commits) without modifying .github/workflows/ in Step-1 v2.",
         "status": "open"
       },
       "claim:claim:container-work-preservation": {
@@ -1267,89 +1276,96 @@
     }
   },
   "change": {
-    "id": "change_01MAT658S8S4885KSF53P1ABW9",
-    "base_commit": "ca18cbc71ce3a3d661e2c97fd468888c105ca38c",
+    "id": "change_01MATFBKEP09JHDBVQYWHP7R45",
+    "base_commit": "dad61577dbad74f2020531f17de347e576af3270",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-sidecar-fetch-prune-safety": {
-      "statement": "SidecarStateRepo::fetch_control_refs stages remote control refs under refs/remotes/<remote>/decapod/* and never prunes durable namespaces or wipes local frontier/leases against an empty remote",
-      "falsifier": "sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases fails or loses local tasks/leases on empty remote fetch",
-      "status": "open"
-    },
-    "claim-sidecar-fleet-o1-fetch": {
-      "statement": "fleet_health_state evaluates all active claims from one load_active_frontier_snapshot with in-memory dependency_readiness_from_frontier and 2s network read-fetch coalescing, plus #2736 [state] config",
-      "falsifier": "sidecar_fleet_health_uses_single_frontier_snapshot_with_dependencies fails or fleet_health_state invokes load_frontier_state per claim",
-      "status": "open"
+    "claim:cascade-v2-step2-live-activation": {
+      "statement": "Step-2 live activation copies tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml byte-for-byte into .github/workflows/ matching v0.204.1 readiness_profile.rs SHA-256 digests (402ef104..., 4c1d9b62...), registers both non-PR workflows in tests/source_ci_profile_policy.rs and assets/tools/test_cascade_upgrade_deps.py, reconciles reviewed_sources_digest, and passes full v0.204.1 decapod validate without altering PR readiness obligations.",
+      "falsifier": "Any live-vs-fixture byte drift, pull_request trigger introduction, CONTROLLER_CONTRACT_UNSUPPORTED under v0.204.1, source_ci_profile_policy failure, or failed decapod validate.",
+      "status": "open",
+      "proof_refs": [
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-sidecar-stability-2736",
-      "summary": "Stage safe remote-tracking fetch_control_refs, O(1) fleet_health_state snapshot, #2736 [state] config, tests, and Living Specs",
-      "input_digest": "sha256:9ee21e092696e5824f96ee9d2617679f344e8f7bd999079280218dab0543a97a"
-    },
-    {
-      "id": "cp-sidecar-nonrewind-spec-fix",
-      "summary": "Remove maintainer-only token from ARCHITECTURE.md and add partial-remote & non-rewind frontier ancestry guard (#2772)",
-      "input_digest": "sha256:bbea7e69cdf4b9a1b569fbf72108c532e84c3b659a546bdaf0909e7eb61b96ca"
-    },
-    {
-      "id": "cp-merge-master-2741",
-      "summary": "Merge origin/master (#2741) and refresh specs for #2736/#2772",
-      "input_digest": "sha256:21fe8a732df5d3b02da77443702072310c75c4fe792f20517755c2fcb3d5006c",
+      "id": "cp-cascade-v2-step2-live-activation",
+      "summary": "ci(release): activate v2 cross-repo release cascade workflows",
+      "input_digest": "sha256:00ada430fee33a9aaa91b5db6a59eb95b02c22885eebc127b705621d99ae67cc",
       "proof_refs": [
-        "tests/state_backend_e2e.rs"
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/source_ci_profile_policy.rs"
       ]
     },
     {
-      "id": "cp-merge-master-2777",
-      "summary": "Merge origin/master (#2777 v0.204.1) and refresh specs for #2736/#2772",
-      "input_digest": "sha256:96fc7ae741e9837ede0490036532692a2770ea54c2fba1f7d013a695a5d23dae",
+      "id": "cp-merge-master-2786-step2-v2",
+      "summary": "merge: sync origin/master (#2786) into Step-2 v2 cascade activation and rebind spec reviews",
+      "input_digest": "sha256:8592a43ed669b74514d2fe0ddda60f1c50eaf3c1545d531bef80a63c2a7a61ad",
       "proof_refs": [
-        "tests/state_backend_e2e.rs"
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/source_ci_profile_policy.rs"
       ]
     },
     {
-      "id": "cp-projections-v02041",
-      "summary": "Refresh v0.204.1 manifest and Dockerfile projections for #2736/#2772",
-      "input_digest": "sha256:ef2128565524b346f37a1c492a6ca924d824d9928cce9e0bd1dc9e439e3b5359",
+      "id": "cp-rebind-post-merge-2786",
+      "summary": "chore(governance): rebind canonical spec reviews against post-merge origin/master (#2786) diff",
+      "input_digest": "sha256:a25c120fce6bc81808e1d2c3a74fbf29558424def55372952f836b926c21d240",
       "proof_refs": [
-        "tests/state_backend_e2e.rs"
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/source_ci_profile_policy.rs"
       ]
     },
     {
-      "id": "cp-spec-reviews-2736",
-      "summary": "Record canonical spec reviews for #2736/#2772 sidecar stability and cutover",
-      "input_digest": "sha256:98103e5529f14757b9d72c8b61343cd64dd43c4574917f4cf9f25b0bc533fc08",
+      "id": "cp-merge-master-2787-v02042",
+      "summary": "merge: sync origin/master (#2787 v0.204.2) and reconcile reviewed_sources_digest",
+      "input_digest": "sha256:23a9d6b77116afd482a27362b9c6b0489d68a952586d4a62b52ab7f0925d46a6",
       "proof_refs": [
-        "tests/state_backend_e2e.rs"
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/source_ci_profile_policy.rs"
+      ]
+    },
+    {
+      "id": "cp-rebind-post-merge-2787",
+      "summary": "chore(governance): rebind canonical spec reviews against post-merge origin/master (#2787) diff",
+      "input_digest": "sha256:e365c8d4ebcb022456691291984ee294d10af7932242068195b6f00667426340",
+      "proof_refs": [
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/source_ci_profile_policy.rs"
+      ]
+    },
+    {
+      "id": "cp-refresh-v02042-projections",
+      "summary": "chore(governance): refresh Decapod v0.204.2 managed projections (.manifest.json, Dockerfile.decapod)",
+      "input_digest": "sha256:ff10942d7222d93d8d1cbf92c6fe05b3acf8f3eae3e64346aa4fe528b7184f5a",
+      "proof_refs": [
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/source_ci_profile_policy.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAT658S8S4885KSF53P1ABW9": {
+    "intent:change_01MATFBKEP09JHDBVQYWHP7R45": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+      "id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
-      "refined_intent": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
+      "raw_intent": "ci(release): activate Step-2 v2 cross-repo release cascade workflows",
+      "refined_intent": "ci(release): activate Step-2 v2 cross-repo release cascade workflows",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1362,7 +1378,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
+      "intent": "Activate Step-2 v2 cross-repo release cascade workflows (.github/workflows/emit-release-cascade.yml and .github/workflows/cascade-upgrade.yml) byte-for-byte from v0.204.1 reviewed fixtures, update workflow inventory and parity tests, reconcile reviewed_sources_digest, and refresh v0.204.1 living specs.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1372,108 +1388,210 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with remote-tracking staged fetch_control_refs, non-rewind frontier ancestry guard, 2s network read-fetch coalescing, single-snapshot fleet evaluation, and explicit [state] sidecar declaration (#2736, #2772).",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
-          "spec_material_hash": "e059893f14e8f6f8c7eee7c370cfe4679dff02112abb43480e1aab1c370a4cb4"
+          "reason": "Rebound ARCHITECTURE.md after v0.204.2 projection refresh (.manifest.json + Dockerfile.decapod).",
+          "reviewed_code_fingerprint": "450badb487b4d495c71929b1fdb1d10b4b9c5a72a6085962d9758c2502ccbb58",
+          "reviewed_diff_fingerprint": "9b28753d087c40c6e9edc2b0627409a0db2c12cbaac02a6720bf1acb1470c0c7",
+          "spec_material_hash": "c523fcd1b762bec5324d37f089bcc3f8dcb20b2493084e832d1181412bc0c60c"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI, RPC, or external wire contract changed; sidecar_state::load_active_frontier_snapshot and todo_state::dependency_readiness_from_frontier are internal helpers preserving existing CLI/RPC schemas.",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
-          "spec_material_hash": "0747ebf8f3f2a61beb0880e4d04682363b7591f0f8b00f176a20149ac81b7369"
+          "reason": "Rebound INTERFACES.md after v0.204.2 projection refresh (.manifest.json + Dockerfile.decapod).",
+          "reviewed_code_fingerprint": "450badb487b4d495c71929b1fdb1d10b4b9c5a72a6085962d9758c2502ccbb58",
+          "reviewed_diff_fingerprint": "9b28753d087c40c6e9edc2b0627409a0db2c12cbaac02a6720bf1acb1470c0c7",
+          "spec_material_hash": "b99fb15b139eb6e88ace1533f8dd08a41ea9eff6fed56df11e66ed740f8d6483"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md with DecapodLabs/decapod -> DecapodLabs/decapod.decapod sidecar cutover procedures and remote sync safety / bounded read latency guarantees (#2736, #2772).",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
-          "spec_material_hash": "f55e74ce571553966988566a5b81748d0e4903e4b24aa640af2cd0d8248b1d79"
+          "reason": "Rebound OPERATIONS.md after v0.204.2 projection refresh (.manifest.json + Dockerfile.decapod).",
+          "reviewed_code_fingerprint": "450badb487b4d495c71929b1fdb1d10b4b9c5a72a6085962d9758c2502ccbb58",
+          "reviewed_diff_fingerprint": "9b28753d087c40c6e9edc2b0627409a0db2c12cbaac02a6720bf1acb1470c0c7",
+          "spec_material_hash": "0bc9e204b48c1039003cfb9cd2078a36cdf5685d2541168432e69601e7e5c431"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No auth, session, or trust-boundary policy weakened; staged fetch_control_refs strictly hardens remote sync against data loss and rewind while pinning private_only = true in .decapod/config.toml.",
-          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
-          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
+          "reason": "Rebound SECURITY.md unchanged after v0.204.2 projection refresh.",
+          "reviewed_code_fingerprint": "450badb487b4d495c71929b1fdb1d10b4b9c5a72a6085962d9758c2502ccbb58",
+          "reviewed_diff_fingerprint": "9b28753d087c40c6e9edc2b0627409a0db2c12cbaac02a6720bf1acb1470c0c7",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
+      "title": "ci(release): activate v2 cross-repo release cascade workflows",
       "todo_ids": [
-        "bugs_01mat5tg8fjwd0kh"
+        "cicd_01matfabfjfjktah"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798341113Z"
+      "updated_at": "1798354911Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:942c95969e9cbdb075bf567f405b18d9abba8855669a4d3591b3915b2b46c124",
-      "checks": [],
+      "artifact_hash": "sha256:20cd99336b773d82f12b2dd26cdd06de728604f34bbcbbbd7c72123055ec545d",
+      "checks": [
+        {
+          "name": "cascade_upgrade_deps_unittest_11_of_11",
+          "status": "passed"
+        },
+        {
+          "name": "rustfmt_edition_2024",
+          "status": "passed"
+        },
+        {
+          "name": "workflow_v2_sha256_fixture_byte_parity",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+            "intent_id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+            "intent_id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAT65927CSSJQQ54JYMXJZBR",
+            "detail": "trajectory:branch_01MATFBKT2PT5AMY3WN837ABMK",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+            "intent_id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MATFBKT2PT5AMY3WN837ABMK",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MATFBKT2PT5AMY3WN837ABMK",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MATFBKT2PT5AMY3WN837ABMK",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAT65927CSSJQQ54JYMXJZBR": {
+          "branch_01MATFBKT2PT5AMY3WN837ABMK": {
             "evidence_only": true,
-            "id": "branch_01MAT65927CSSJQQ54JYMXJZBR",
-            "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
+            "id": "branch_01MATFBKT2PT5AMY3WN837ABMK",
+            "intent_id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
+                  "tests/fixtures/emit-release-cascade.yml",
+                  "tests/fixtures/cascade-upgrade.yml",
+                  "tests/source_ci_profile_policy.rs",
+                  "assets/tools/test_cascade_upgrade_deps.py",
                   ".decapod/config.toml",
-                  "tests/state_backend_e2e.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
+                  ".github/workflows/emit-release-cascade.yml",
+                  ".github/workflows/cascade-upgrade.yml",
+                  "tests/source_ci_profile_policy.rs",
+                  "assets/tools/test_cascade_upgrade_deps.py",
                   ".decapod/config.toml",
-                  "tests/state_backend_e2e.rs",
+                  ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/OPERATIONS.md"
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Activated .github/workflows/emit-release-cascade.yml (sha256:402ef104...) and .github/workflows/cascade-upgrade.yml (sha256:4c1d9b62...) byte-for-byte from v0.204.1 fixtures, updated tests/source_ci_profile_policy.rs (12 workflows, zero pull_request triggers) and assets/tools/test_cascade_upgrade_deps.py (11/11 passing), reconciled reviewed_sources_digest (sha256:d4cef3c3...), and refreshed v0.204.1 specs."
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "cascade_upgrade_deps_unittest_11_of_11",
+                  "workflow_v2_sha256_fixture_byte_parity",
+                  "rustfmt_edition_2024"
+                ],
                 "scope": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/state_backend_e2e.rs"
+                  "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/config.toml",
+                  ".decapod/governance.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/governance.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Merged origin/master (#2786 / 309e07356) preserving #2786 sidecar sync/config/spec changes alongside Step-2 v2 live cascade workflows, reconciled .decapod/governance.json via reconcile-merge, and refreshed v0.204.1 projections."
+                ],
+                "proof_refs": [
+                  "cascade_upgrade_deps_unittest_11_of_11"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "CHANGELOG.md",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  ".decapod/config.toml",
+                  ".decapod/config.toml",
+                  ".decapod/governance.json",
+                  "Merged origin/master (#2787 / 642fe469d release v0.204.2) and reconciled .decapod/config.toml reviewed_sources_digest to sha256:07e76764096ce49cc0227aba712ab5b97c4413d76d40d0d2d7af6709e3b6eb67."
+                ],
+                "proof_refs": [
+                  "cascade_upgrade_deps_unittest_11_of_11"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/governance.json",
+                  "Refreshed .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod with official SHA-256 verified decapod v0.204.2 release binary after #2787 (v0.204.2) merge."
+                ],
+                "proof_refs": [
+                  "cascade_upgrade_deps_unittest_11_of_11"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
                 "validation_findings": []
               }
             ]
@@ -1482,36 +1600,52 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "Activated .github/workflows/emit-release-cascade.yml (sha256:402ef104...) and .github/workflows/cascade-upgrade.yml (sha256:4c1d9b62...) byte-for-byte from v0.204.1 fixtures, updated tests/source_ci_profile_policy.rs (12 workflows, zero pull_request triggers) and assets/tools/test_cascade_upgrade_deps.py (11/11 passing), reconciled reviewed_sources_digest (sha256:d4cef3c3...), and refreshed v0.204.1 specs.",
+        "Merged origin/master (#2786 / 309e07356) preserving #2786 sidecar sync/config/spec changes alongside Step-2 v2 live cascade workflows, reconciled .decapod/governance.json via reconcile-merge, and refreshed v0.204.1 projections.",
+        "Merged origin/master (#2787 / 642fe469d release v0.204.2) and reconciled .decapod/config.toml reviewed_sources_digest to sha256:07e76764096ce49cc0227aba712ab5b97c4413d76d40d0d2d7af6709e3b6eb67.",
+        "Refreshed .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod with official SHA-256 verified decapod v0.204.2 release binary after #2787 (v0.204.2) merge."
+      ],
       "inspected_files": [
         ".decapod/config.toml",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
-      ],
-      "intent_id": "intent:change_01MAT658S8S4885KSF53P1ABW9",
-      "modified_files": [
-        ".decapod/config.toml",
+        ".decapod/governance.json",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/OPERATIONS.md",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
+        "CHANGELOG.md",
+        "Cargo.lock",
+        "Cargo.toml",
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/fixtures/cascade-upgrade.yml",
+        "tests/fixtures/emit-release-cascade.yml",
+        "tests/source_ci_profile_policy.rs"
+      ],
+      "intent_id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
+      "modified_files": [
+        ".decapod/config.toml",
+        ".decapod/governance.json",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".github/workflows/cascade-upgrade.yml",
+        ".github/workflows/emit-release-cascade.yml",
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/source_ci_profile_policy.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "tests/state_backend_e2e.rs"
+        "root"
       ],
-      "run_id": "branch_01MAT65927CSSJQQ54JYMXJZBR",
+      "run_id": "branch_01MATFBKT2PT5AMY3WN837ABMK",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mat5tg8fjwd0kh",
+      "task_id": "cicd_01matfabfjfjktah",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
