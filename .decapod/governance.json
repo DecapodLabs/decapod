@@ -1289,6 +1289,14 @@
       "proof_refs": [
         "cargo test --test arch_2773_local_sidecar_qualification (5 passed, 0 failed)"
       ]
+    },
+    {
+      "id": "cp_arch_2773_sync_v0_204_2",
+      "summary": "Synchronized with origin/master v0.204.2 (642fe469d), refreshed specs/manifest projections, and re-bound all 4 canonical spec reviews.",
+      "input_digest": "sha256:91f98cd7cedb38db6549cba01653c0c58358db936d665f653f3ef11a31c96b94",
+      "proof_refs": [
+        "cargo test --test arch_2773_local_sidecar_qualification (5 passed, 0 failed)"
+      ]
     }
   ],
   "intents": {
@@ -1333,33 +1341,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with #2773/#2648 zero-.decapod/data consolidation and bounded .local/ footprint, #2772/#2775 staged multi-machine sync, #2770 read-only migration/finalize, #1093 offline plugin release provenance verification, and merged #2736 single-snapshot fleet evaluation.",
-          "reviewed_code_fingerprint": "f4fde04c0fd4857dbf618ae9b1dc981c74c0bda17fa493237f2a1c3cfbf0f1f9",
-          "reviewed_diff_fingerprint": "9daa2a6c0261001ca41d1b4b381190e14095879c2ac7782a3cd9157139ecf69b",
+          "reason": "Updated ARCHITECTURE.md with #2773/#2648 zero-.decapod/data consolidation and bounded .local/ footprint, #2772/#2775 staged multi-machine sync, #2770 read-only migration/finalize, #1093 offline plugin release provenance verification, and merged #2736 single-snapshot fleet evaluation; refreshed after v0.204.2 merge.",
+          "reviewed_code_fingerprint": "0340a2f69c3754e4e51d9b00f548d3c84984414f8aba2078680d3a019bd5c2d9",
+          "reviewed_diff_fingerprint": "5c440df2a8ef0cb343ed78c85b619bc4df8c941987f029b81ad8c3df8ca328f8",
           "spec_material_hash": "826b87a6073422af43f152bd10d97d060cabc5473b5466c48195ca0b3009cec0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Existing CLI, RPC, and wire schemas remain backward-compatible; additive state finalize and internal verifier/security surfaces preserve all published interface contracts.",
-          "reviewed_code_fingerprint": "f4fde04c0fd4857dbf618ae9b1dc981c74c0bda17fa493237f2a1c3cfbf0f1f9",
-          "reviewed_diff_fingerprint": "9daa2a6c0261001ca41d1b4b381190e14095879c2ac7782a3cd9157139ecf69b",
+          "reason": "Existing CLI, RPC, and wire schemas remain backward-compatible; additive state finalize and internal verifier/security surfaces preserve all published interface contracts; refreshed after v0.204.2 merge.",
+          "reviewed_code_fingerprint": "0340a2f69c3754e4e51d9b00f548d3c84984414f8aba2078680d3a019bd5c2d9",
+          "reviewed_diff_fingerprint": "5c440df2a8ef0cb343ed78c85b619bc4df8c941987f029b81ad8c3df8ca328f8",
           "spec_material_hash": "0747ebf8f3f2a61beb0880e4d04682363b7591f0f8b00f176a20149ac81b7369"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational sidecar cutover and remote sync procedures remain consistent with #2736 and #2773; only generated codebase attestation refreshed.",
-          "reviewed_code_fingerprint": "f4fde04c0fd4857dbf618ae9b1dc981c74c0bda17fa493237f2a1c3cfbf0f1f9",
-          "reviewed_diff_fingerprint": "9daa2a6c0261001ca41d1b4b381190e14095879c2ac7782a3cd9157139ecf69b",
+          "reason": "Operational sidecar cutover and remote sync procedures remain consistent with #2736 and #2773; only generated codebase attestation refreshed after v0.204.2 merge.",
+          "reviewed_code_fingerprint": "0340a2f69c3754e4e51d9b00f548d3c84984414f8aba2078680d3a019bd5c2d9",
+          "reviewed_diff_fingerprint": "5c440df2a8ef0cb343ed78c85b619bc4df8c941987f029b81ad8c3df8ca328f8",
           "spec_material_hash": "f55e74ce571553966988566a5b81748d0e4903e4b24aa640af2cd0d8248b1d79"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md with #2772/#2775 fail-closed staged sync & offline Ed25519 lease verification, #2770/#2773 migration backup integrity & irreversible finalization boundary, #1093 offline plugin release provenance verification, #1095 confined-launch delegation ceiling & OciContainerCleanupGuard, and #1096 fail-closed observation opt-out & disk-queue purge.",
-          "reviewed_code_fingerprint": "f4fde04c0fd4857dbf618ae9b1dc981c74c0bda17fa493237f2a1c3cfbf0f1f9",
-          "reviewed_diff_fingerprint": "9daa2a6c0261001ca41d1b4b381190e14095879c2ac7782a3cd9157139ecf69b",
+          "reason": "Updated SECURITY.md with #2772/#2775 fail-closed staged sync & offline Ed25519 lease verification, #2770/#2773 migration backup integrity & irreversible finalization boundary, #1093 offline plugin release provenance verification, #1095 confined-launch delegation ceiling & OciContainerCleanupGuard, and #1096 fail-closed observation opt-out & disk-queue purge; refreshed after v0.204.2 merge.",
+          "reviewed_code_fingerprint": "0340a2f69c3754e4e51d9b00f548d3c84984414f8aba2078680d3a019bd5c2d9",
+          "reviewed_diff_fingerprint": "5c440df2a8ef0cb343ed78c85b619bc4df8c941987f029b81ad8c3df8ca328f8",
           "spec_material_hash": "9d1584cad63ae20c79ffb810221b1e86149def660b70a9578c5cb165007efc97"
         }
       ],
@@ -1371,7 +1379,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798351022Z"
+      "updated_at": "1798351566Z"
     },
     "trajectory": {
       "active_boundaries": [
