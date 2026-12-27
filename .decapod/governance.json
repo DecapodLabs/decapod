@@ -1591,6 +1591,11 @@
       "id": "ckpt-memoria-cli-050-reviews-642fe469d",
       "summary": "Bind canonical spec reviews to committed 642fe469d merge (v0.204.2 + memoria-core 0.5.0)",
       "input_digest": "sha256:c8fb913fd854e328fa421453e467c908da489546d29648297d59af44f48a6972"
+    },
+    {
+      "id": "ckpt-memoria-cli-050-digest-642fe469d",
+      "summary": "Reconcile reviewed_sources_digest to sha256:80a15e2d648d for v0.204.2 (642fe469d) Cargo.toml/Cargo.lock bump and re-bind canonical spec reviews",
+      "input_digest": "sha256:e390e10c1cecf804348f078b1875f0561b048f7661b4de7f7da5e0a40ef922e6"
     }
   ],
   "intents": {
@@ -1636,33 +1641,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md reflects memoria-core = \"=0.5.0\" pin, decapod memoria CLI integration, and v0.204.2/PR #2786 sidecar state architecture atop 642fe469d",
+          "reason": "Verified ARCHITECTURE.md after reconciling reviewed_sources_digest for v0.204.2 (642fe469d) + memoria-core = \"=0.5.0\"",
           "reviewed_code_fingerprint": "72a31a0b920f9fe8de2558401e73992cb18d114eaf4cf3323cc4ce887f358736",
-          "reviewed_diff_fingerprint": "7100ce038b52b21877e05234ab80af3f7361410626d915662868fb8735992ab6",
+          "reviewed_diff_fingerprint": "39b094bbd12ce600f015141bef1e677864652f6d965de8cb70e9bbe66ba1d6d1",
           "spec_material_hash": "9f717ba6c98a16135c4ec48e1bca29161ffe4989d4261d0ac73e1f8c8a09ebc1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md reflects decapod memoria CLI subcommands, system version --format json|text, capabilities memoria fields, and sidecar interfaces atop 642fe469d",
+          "reason": "Verified INTERFACES.md after reconciling reviewed_sources_digest for v0.204.2 (642fe469d) + memoria-core = \"=0.5.0\"",
           "reviewed_code_fingerprint": "72a31a0b920f9fe8de2558401e73992cb18d114eaf4cf3323cc4ce887f358736",
-          "reviewed_diff_fingerprint": "7100ce038b52b21877e05234ab80af3f7361410626d915662868fb8735992ab6",
+          "reviewed_diff_fingerprint": "39b094bbd12ce600f015141bef1e677864652f6d965de8cb70e9bbe66ba1d6d1",
           "spec_material_hash": "f9f7de078d994d34845ec6b1615127b7baa4db44079b652837f44d289b50d8e4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified OPERATIONS.md reflects decapod memoria operational workflows, release dependency policy for memoria-core = \"=0.5.0\", and sidecar operations atop 642fe469d",
+          "reason": "Verified OPERATIONS.md after reconciling reviewed_sources_digest for v0.204.2 (642fe469d) + memoria-core = \"=0.5.0\"",
           "reviewed_code_fingerprint": "72a31a0b920f9fe8de2558401e73992cb18d114eaf4cf3323cc4ce887f358736",
-          "reviewed_diff_fingerprint": "7100ce038b52b21877e05234ab80af3f7361410626d915662868fb8735992ab6",
+          "reviewed_diff_fingerprint": "39b094bbd12ce600f015141bef1e677864652f6d965de8cb70e9bbe66ba1d6d1",
           "spec_material_hash": "39f1d00ee4807f453c025fc533dcea0e84cd7ca01c1281a4768b267e8f8f61f7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Merge of origin/master 642fe469d (v0.204.2 version bump) introduces no security boundary or threat model changes beyond existing SECURITY.md",
+          "reason": "Reconciling reviewed_sources_digest for v0.204.2 version bump introduces no SECURITY.md changes",
           "reviewed_code_fingerprint": "72a31a0b920f9fe8de2558401e73992cb18d114eaf4cf3323cc4ce887f358736",
-          "reviewed_diff_fingerprint": "7100ce038b52b21877e05234ab80af3f7361410626d915662868fb8735992ab6",
+          "reviewed_diff_fingerprint": "39b094bbd12ce600f015141bef1e677864652f6d965de8cb70e9bbe66ba1d6d1",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
@@ -1674,7 +1679,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798351663Z"
+      "updated_at": "1798351863Z"
     },
     "trajectory": {
       "active_boundaries": [
