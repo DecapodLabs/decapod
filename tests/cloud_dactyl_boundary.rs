@@ -1,9 +1,11 @@
-use dactyl_db::{AccessMode, Connection, DatastoreRoute, Operation, OperationKind};
 use decapod::core::backend::{BackendRoute, CloudDatastore, StorageContext};
 use decapod::core::dactyl::{DactylBridge, OperationResult};
 use decapod::core::dactyl_todo::DactylTodoStore;
 use decapod::core::repo_identity::RepositoryIdentity;
 use decapod::core::storage::{Task, TodoStore};
+use memoria_core::data_handler::{
+    AccessMode, Connection, DatastoreRoute, Operation, OperationKind,
+};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use time::OffsetDateTime;
@@ -115,7 +117,7 @@ async fn cloud_dactyl_uses_query_with_opaque_context_not_backend_query_inputs() 
     server.await.expect("fake Dactyl service");
 }
 
-fn rows_to_dactyl_json(rows: dactyl_db::Rows) -> Value {
+fn rows_to_dactyl_json(rows: memoria_core::data_handler::Rows) -> Value {
     let columns = rows
         .as_slice()
         .first()

@@ -2165,8 +2165,10 @@ pub mod marketplace {
                     assert!(!denied.admitted);
                     assert_eq!(denied.reason_code, "MARKET_PERMISSION_INCOMPATIBLE");
 
-                    let mut allow = AdmissionPolicy::default();
-                    allow.allow_governed_delivery_actions = true;
+                    let allow = AdmissionPolicy {
+                        allow_governed_delivery_actions: true,
+                        ..Default::default()
+                    };
                     let ok = admit_with_pins(pins, q, m, BYTES, p, &allow);
                     assert!(ok.admitted);
                 },
@@ -2174,16 +2176,21 @@ pub mod marketplace {
 
             // Egress host ceiling, revocation, policy epoch regression, and account mismatch
             fixture(|pins, q, m, p| {
-                let mut ceiling_policy = AdmissionPolicy::default();
-                ceiling_policy.allowed_egress_hosts_ceiling =
-                    Some(BTreeSet::from(["api.other.example".to_string()]));
+                let ceiling_policy = AdmissionPolicy {
+                    allowed_egress_hosts_ceiling: Some(BTreeSet::from([
+                        "api.other.example".to_string()
+                    ])),
+                    ..Default::default()
+                };
                 assert_eq!(
                     admit_with_pins(pins, q, m, BYTES, p, &ceiling_policy).reason_code,
                     "MARKET_PERMISSION_INCOMPATIBLE"
                 );
 
-                let mut epoch_policy = AdmissionPolicy::default();
-                epoch_policy.min_policy_epoch = q.policy_epoch + 1;
+                let epoch_policy = AdmissionPolicy {
+                    min_policy_epoch: q.policy_epoch + 1,
+                    ..Default::default()
+                };
                 assert_eq!(
                     admit_with_pins(pins, q, m, BYTES, p, &epoch_policy).reason_code,
                     "MARKET_POLICY_EPOCH_STALE"
@@ -2207,8 +2214,10 @@ pub mod marketplace {
                     "MARKET_RELEASE_REVOKED"
                 );
 
-                let mut acct_mismatch = AdmissionPolicy::default();
-                acct_mismatch.expected_github_user_id = Some(999);
+                let acct_mismatch = AdmissionPolicy {
+                    expected_github_user_id: Some(999),
+                    ..Default::default()
+                };
                 assert_eq!(
                     admit_with_pins(pins, q, m, BYTES, p, &acct_mismatch).reason_code,
                     "MARKET_ACCOUNT_MISMATCH"

@@ -19,6 +19,14 @@ def decapod_targets():
         testonly = True,
     )
 
+    # Compiled continuation plugin fixture for offline simulator tests without ambient rustc.
+    rust_binary(
+        name = "continuation_plugin_fixture",
+        srcs = ["tests/fixtures/continuation_plugin_fixture.rs"],
+        edition = "2024",
+        testonly = True,
+    )
+
     # Compile the real verifier for its shell-boundary test without ambient rustc.
     rust_binary(
         name = "integration_custody_fixture",
@@ -151,6 +159,7 @@ def decapod_targets():
         + native.glob(["assets/tools/source_ci/*.sh"])
         + ["assets/tools/docs_seo.py"]
         + native.glob(["assets/schemas/*.schema.json"])
+        + native.glob(["assets/schemas/examples/*.json"])
         + [
             "assets/tools/source_ci_profile.rs",
                 "assets/tools/source_ci_custody.rs",
@@ -336,7 +345,7 @@ def decapod_targets():
             compile_data = native.glob(["assets/tools/source_ci/*.sh"]) + ["assets/tools/docs_seo.py"] + ([
                 "assets/constitution.json",
                 "assets/schemas/constitution.schema.json",
-            ] if path == "tests/constitution_scaffolding.rs" else ["src/decapod/lib.rs"] if path == "tests/consumer_readiness.rs" else [".github/actions/ci-context/action.yml"] if path == "tests/ci_event_context_policy.rs" else [".github/workflows/ci.yml", ".github/workflows/decapod-validate.yml", ".github/workflows/docs.yml", ".github/workflows/docs_sync.yml"] if path == "tests/integration_custody_policy.rs" else ["tests/fixtures/native_proof_fixture.rs"] if path == "tests/native_proof_execution.rs" else ["Cargo.toml", "Cargo.lock", "dist-workspace.toml", "assets/tools/verify_release_convergence.py"] if path == "tests/release_dependency_policy.rs" else [
+            ] if path == "tests/constitution_scaffolding.rs" else ["src/decapod/lib.rs"] if path == "tests/consumer_readiness.rs" else [".github/actions/ci-context/action.yml"] if path == "tests/ci_event_context_policy.rs" else [".github/workflows/ci.yml", ".github/workflows/decapod-validate.yml", ".github/workflows/docs.yml", ".github/workflows/docs_sync.yml"] if path == "tests/integration_custody_policy.rs" else ["tests/fixtures/native_proof_fixture.rs"] if path == "tests/native_proof_execution.rs" else ["tests/fixtures/continuation_plugin_fixture.rs"] if path == "tests/wave2a_marketplace_plugin_machines.rs" else ["Cargo.toml", "Cargo.lock", "dist-workspace.toml", "assets/tools/verify_release_convergence.py"] if path == "tests/release_dependency_policy.rs" else [
                 ".github/workflows/ci.yml",
                 ".github/workflows/nix-flake.yml",
             ] if path == "tests/release_metadata_policy.rs" else [
@@ -412,6 +421,7 @@ def decapod_targets():
                 "DECAPOD_CUSTODY_TEST_FIXTURE": "./$(rootpath //:integration_custody_fixture)" if path == "tests/integration_custody_policy.rs" else "",
                 "DECAPOD_DOCS_SYNC_TEST_FIXTURE": "./$(rootpath //:docs_sync_fixture)" if path == "tests/docs_sync_checkpoint_boundary.rs" else "",
                 "DECAPOD_NATIVE_PROOF_TEST_FIXTURE": "./$(rootpath //:native_proof_fixture)" if path == "tests/native_proof_execution.rs" else "",
+                "DECAPOD_CONTINUATION_PLUGIN_FIXTURE": "./$(rootpath //:continuation_plugin_fixture)" if path == "tests/wave2a_marketplace_plugin_machines.rs" else "",
                 "DECAPOD_CREATED_CONTEXT_TEST_FIXTURE": "./$(rootpath //:created_context_fixture)" if path == "tests/created_branch_workflow_policy.rs" else "",
                 "DECAPOD_CREATED_PROFILE_TEST_FIXTURE": "./$(rootpath //:created_profile_fixture)" if path == "tests/created_branch_workflow_policy.rs" else "",
             },
@@ -447,7 +457,7 @@ def decapod_targets():
                 # tests create the managed surfaces they need at runtime.
                 ".decapod/managed/**/*",
                 ".decapod/governance.json",
-            ], allow_empty = True) + ([":native_proof_fixture"] if path == "tests/native_proof_execution.rs" else [":integration_custody_fixture"] if path == "tests/integration_custody_policy.rs" else [":docs_sync_fixture", "assets/tools/docs_autosync_governed.sh"] if path == "tests/docs_sync_checkpoint_boundary.rs" else [":created_context_fixture", ":created_profile_fixture"] if path == "tests/created_branch_workflow_policy.rs" else []),
+            ], allow_empty = True) + ([":native_proof_fixture"] if path == "tests/native_proof_execution.rs" else [":continuation_plugin_fixture"] if path == "tests/wave2a_marketplace_plugin_machines.rs" else [":integration_custody_fixture"] if path == "tests/integration_custody_policy.rs" else [":docs_sync_fixture", "assets/tools/docs_autosync_governed.sh"] if path == "tests/docs_sync_checkpoint_boundary.rs" else [":created_context_fixture", ":created_profile_fixture"] if path == "tests/created_branch_workflow_policy.rs" else []),
             deps = [
                 ":decapod_lib",
             ] + all_crate_deps(normal = True, normal_dev = True),

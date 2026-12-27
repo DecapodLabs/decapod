@@ -1,8 +1,11 @@
 // Moved from src/decapod/lib.rs
 use super::*;
 
-fn adapter_error(kind: dactyl_db::AdapterErrorKind, code: Option<&str>) -> error::DecapodError {
-    error::DecapodError::DactylError(dactyl_db::DactylError::Adapter {
+fn adapter_error(
+    kind: memoria_core::data_handler::AdapterErrorKind,
+    code: Option<&str>,
+) -> error::DecapodError {
+    error::DecapodError::DactylError(memoria_core::data_handler::DactylError::Adapter {
         kind,
         code: code.map(str::to_owned),
         message: code.unwrap_or("maintenance failure").to_owned(),
@@ -13,42 +16,42 @@ fn adapter_error(kind: dactyl_db::AdapterErrorKind, code: Option<&str>) -> error
 fn maintenance_diagnostics_preserve_dactyl_failure_classes() {
     assert_eq!(
         database_diagnostic_status(&adapter_error(
-            dactyl_db::AdapterErrorKind::Corrupt,
+            memoria_core::data_handler::AdapterErrorKind::Corrupt,
             Some("malformed_database"),
         )),
         "corrupt"
     );
     assert_eq!(
         database_diagnostic_status(&adapter_error(
-            dactyl_db::AdapterErrorKind::Busy,
+            memoria_core::data_handler::AdapterErrorKind::Busy,
             Some("busy"),
         )),
         "locked"
     );
     assert_eq!(
         database_diagnostic_status(&adapter_error(
-            dactyl_db::AdapterErrorKind::Conflict,
+            memoria_core::data_handler::AdapterErrorKind::Conflict,
             Some("open_connections"),
         )),
         "locked"
     );
     assert_eq!(
         database_diagnostic_status(&adapter_error(
-            dactyl_db::AdapterErrorKind::Capability,
+            memoria_core::data_handler::AdapterErrorKind::Capability,
             Some("unsupported_journal_mode"),
         )),
         "unsupported"
     );
     assert_eq!(
         database_diagnostic_status(&adapter_error(
-            dactyl_db::AdapterErrorKind::Storage,
+            memoria_core::data_handler::AdapterErrorKind::Storage,
             Some("recovery_failed"),
         )),
         "recovery_failed"
     );
     assert_eq!(
         database_diagnostic_status(&adapter_error(
-            dactyl_db::AdapterErrorKind::Storage,
+            memoria_core::data_handler::AdapterErrorKind::Storage,
             Some("recovery_rollback_failed"),
         )),
         "recovery_rollback_failed"
@@ -57,7 +60,7 @@ fn maintenance_diagnostics_preserve_dactyl_failure_classes() {
 
 #[test]
 fn secure_recovery_refusals_keep_their_typed_diagnostics() {
-    use dactyl_db::AdapterErrorKind;
+    use memoria_core::data_handler::AdapterErrorKind;
     for (kind, code, status) in [
         (
             AdapterErrorKind::Unavailable,

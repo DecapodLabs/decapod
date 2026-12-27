@@ -46,7 +46,7 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::{Read, Write};
-use std::net::{TcpListener, TcpStream};
+use std::net::TcpListener;
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::{Arc, Mutex};
@@ -207,9 +207,9 @@ impl Drop for MockMarketplaceServer {
     }
 }
 
-fn read_http_request(
-    stream: &mut TcpStream,
-) -> Option<(String, String, BTreeMap<String, String>, Vec<u8>)> {
+type ParsedHttpRequest = (String, String, BTreeMap<String, String>, Vec<u8>);
+
+fn read_http_request<S: Read>(stream: &mut S) -> Option<ParsedHttpRequest> {
     let mut buf = Vec::new();
     let mut chunk = [0u8; 4096];
     let header_end = loop {
@@ -252,8 +252,8 @@ fn read_http_request(
     Some((method, path, headers, body))
 }
 
-fn write_http(
-    stream: &mut TcpStream,
+fn write_http<S: Write>(
+    stream: &mut S,
     status: u16,
     ctype: &str,
     body: &[u8],
@@ -268,7 +268,10 @@ fn write_http(
     let _ = stream.flush();
 }
 
-fn handle_mock_marketplace_conn(stream: &mut TcpStream, state: &Arc<Mutex<MockRegistryState>>) {
+fn handle_mock_marketplace_conn<S: Read + Write>(
+    stream: &mut S,
+    state: &Arc<Mutex<MockRegistryState>>,
+) {
     let Some((method, path_query, headers, body)) = read_http_request(stream) else {
         return;
     };
@@ -1786,8 +1789,10 @@ fn wave2a_2764_dual_carrier_exhaustive_denial_matrix() {
             "MARKET_GRANT_UNAVAILABLE"
         );
         // 4. Account mismatch
-        let mut acct_pol = AdmissionPolicy::default();
-        acct_pol.expected_github_user_id = Some(99);
+        let acct_pol = AdmissionPolicy {
+            expected_github_user_id: Some(99),
+            ..Default::default()
+        };
         assert_eq!(
             admit_with_pins(&pins, &req, manifest, bytes, &proof, &acct_pol).reason_code,
             "MARKET_ACCOUNT_MISMATCH"
@@ -2068,57 +2073,34 @@ fn wave2a_2782_continuation_trace_replay_adversarial_and_wire_rejection_matrix()
     );
 }
 
-#[test]
-fn wave2a_2782_compiled_binary_plugin_simulator_interop_missing_and_timeout() {
-    let tmp = tempfile::tempdir().unwrap();
-
-    // Compile a real native Rust plugin binary speaking strict `decapod.plugin.rpc.v1`
-    // (`capabilities`, `health`, `observe_delta` with continuation proposal + legacy mode + fault modes)
-    let plugin_src = r#"
-use std::io::{self, Read};
-use std::thread;
-use std::time::Duration;
-
-fn main() {
-    let mut input = String::new();
-    let _ = io::stdin().read_to_string(&mut input);
-    if input.contains("\"mode\":\"timeout\"") {
-        thread::sleep(Duration::from_secs(5));
-        return;
+fn resolve_compiled_continuation_plugin(tmp: &std::path::Path) -> PathBuf {
+    if let Some(packaged) =
+        option_env!("DECAPOD_CONTINUATION_PLUGIN_FIXTURE").filter(|p| !p.is_empty())
+    {
+        let mut candidates = vec![PathBuf::from(packaged)];
+        for variable in ["RUNFILES_DIR", "TEST_SRCDIR"] {
+            if let Some(root) = std::env::var_os(variable) {
+                candidates.push(
+                    PathBuf::from(root)
+                        .join("_main")
+                        .join(packaged.trim_start_matches("./")),
+                );
+            }
+        }
+        return candidates
+            .into_iter()
+            .find_map(|p| p.canonicalize().ok())
+            .expect("Bazel must provide declared continuation_plugin_fixture in runfiles");
     }
-    if input.contains("\"mode\":\"over_limit\"") {
-        let big = "x".repeat(4096);
-        println!("{{\"jsonrpc\":\"2.0\",\"protocol_schema\":\"decapod.plugin.rpc.v1\",\"id\":\"ov1\",\"grants_readiness\":false,\"result\":{{\"blob\":\"{big}\"}}}}");
-        return;
-    }
-    if input.contains("\"mode\":\"new_provider_unknown_field\"") {
-        println!("{{\"jsonrpc\":\"2.0\",\"protocol_schema\":\"decapod.plugin.rpc.v1\",\"id\":\"np1\",\"grants_readiness\":false,\"unknown_v2_envelope_field\":1,\"result\":{{}}}}");
-        return;
-    }
-    if input.contains("\"mode\":\"old_provider_legacy_result\"") {
-        println!("{{\"jsonrpc\":\"2.0\",\"protocol_schema\":\"decapod.plugin.rpc.v1\",\"id\":\"op1\",\"grants_readiness\":false,\"result\":{{\"legacy_delta\":true}}}}");
-        return;
-    }
-    if input.contains("\"method\":\"capabilities\"") {
-        println!("{{\"jsonrpc\":\"2.0\",\"protocol_schema\":\"decapod.plugin.rpc.v1\",\"id\":\"c1\",\"grants_readiness\":false,\"result\":{{\"methods\":[\"capabilities\",\"health\",\"observe_delta\"],\"continuation_schema\":\"decapod.continuation-observation.v1\"}}}}");
-        return;
-    }
-    if input.contains("\"method\":\"health\"") {
-        println!("{{\"jsonrpc\":\"2.0\",\"protocol_schema\":\"decapod.plugin.rpc.v1\",\"id\":\"h1\",\"grants_readiness\":false,\"result\":{{\"status\":\"healthy\"}}}}");
-        return;
-    }
-    if input.contains("\"schema\":\"decapod.continuation-observation.v1\"") {
-        println!("{{\"jsonrpc\":\"2.0\",\"protocol_schema\":\"decapod.plugin.rpc.v1\",\"id\":\"cont-1\",\"grants_readiness\":false,\"result\":{{\"schema\":\"decapod.continuation-proposal.v1\",\"proposal_kind\":\"readback\",\"target_logical_step_ref\":\"step_b\",\"target_attempt_ref\":\"att_b_1\",\"reason_code\":\"DISPATCHED_REPLY_MISSING_READBACK\",\"reason\":\"Readback step_b att_b_1 with zero dispatches.\",\"supporting_refs\":[\"ev_1\",\"ev_2\"],\"validity_conditions\":{{\"required_run_ref\":\"run_opaque_09\",\"required_generation\":3,\"required_input_revision\":\"sha256:rev_b_1\",\"required_cursor_sequence\":2,\"expires_at_secs\":20000}},\"bounds\":{{\"max_candidates\":1,\"max_output_bytes\":65536,\"max_supporting_refs\":32}},\"unavailable_observations\":[\"remote_executor_reply\"],\"grants_readiness\":false,\"side_effects_performed\":0}}}}");
-        return;
-    }
-    // Unmodified legacy v1 observe_delta caller
-    println!("{{\"jsonrpc\":\"2.0\",\"protocol_schema\":\"decapod.plugin.rpc.v1\",\"id\":\"leg-1\",\"grants_readiness\":false,\"result\":{{\"delta_nodes\":0}}}}");
-}
-"#;
-    let src_path = tmp.path().join("compiled_plugin.rs");
-    let bin_path = tmp.path().join("compiled_plugin");
-    fs::write(&src_path, plugin_src).unwrap();
-    let rustc_out = Command::new("rustc")
+    let src_path = tmp.join("compiled_plugin.rs");
+    let bin_path = tmp.join("compiled_plugin");
+    fs::write(
+        &src_path,
+        include_str!("fixtures/continuation_plugin_fixture.rs"),
+    )
+    .unwrap();
+    let compiler = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let rustc_out = Command::new(compiler)
         .args([
             "--edition=2024",
             src_path.to_str().unwrap(),
@@ -2132,6 +2114,16 @@ fn main() {
         "rustc failed: {}",
         String::from_utf8_lossy(&rustc_out.stderr)
     );
+    bin_path
+}
+
+#[test]
+fn wave2a_2782_compiled_binary_plugin_simulator_interop_missing_and_timeout() {
+    let tmp = tempfile::tempdir().unwrap();
+
+    // Resolve the compiled native Rust plugin binary speaking strict `decapod.plugin.rpc.v1`
+    // (`capabilities`, `health`, `observe_delta` with continuation proposal + legacy mode + fault modes)
+    let bin_path = resolve_compiled_continuation_plugin(tmp.path());
 
     let bin_bytes = fs::read(&bin_path).unwrap();
     let mut manifest = build_manifest(
@@ -2221,52 +2213,8 @@ fn main() {
     .unwrap();
     assert!(simulate_extension(&manifest_path, &bin_path, &np_fix).is_err());
 
-    // 3. New-host / old-provider: host sends continuation observation, old provider returns non-proposal legacy object -> rejected!
+    // 3. New-host / old-provider: host sends continuation observation (`id: "op1"`), old provider returns non-proposal legacy object -> rejected!
     let op_fix = tmp.path().join("op_legacy.json");
-    let mut op_obs = base_interrupted_observation();
-    op_obs.unavailable_observations = vec!["\"mode\":\"old_provider_legacy_result\"".to_string()];
-    // Put trigger token in unavailable_observations so compiled mock switches to old-provider legacy reply
-    let op_req = PluginRpcRequest {
-        jsonrpc: "2.0".to_string(),
-        protocol_schema: PLUGIN_RPC_SCHEMA.to_string(),
-        id: "op1".to_string(),
-        method: "observe_delta".to_string(),
-        params: serde_json::to_value(&op_obs).unwrap(),
-    };
-    fs::write(&op_fix, serde_json::to_string(&op_req).unwrap()).unwrap();
-    // Wait: JSON escapes quotes inside unavailable_observations; test clean dedicated old-provider binary!
-    let old_src = r#"
-use std::io::{self, Read};
-fn main() {
-    let mut s = String::new();
-    let _ = io::stdin().read_to_string(&mut s);
-    println!("{{\"jsonrpc\":\"2.0\",\"protocol_schema\":\"decapod.plugin.rpc.v1\",\"id\":\"op1\",\"grants_readiness\":false,\"result\":{{\"legacy_delta\":true}}}}");
-}
-"#;
-    let old_src_path = tmp.path().join("old_provider.rs");
-    let old_bin_path = tmp.path().join("old_provider");
-    fs::write(&old_src_path, old_src).unwrap();
-    assert!(
-        Command::new("rustc")
-            .args([
-                "--edition=2024",
-                old_src_path.to_str().unwrap(),
-                "-o",
-                old_bin_path.to_str().unwrap()
-            ])
-            .status()
-            .unwrap()
-            .success()
-    );
-    let old_bytes = fs::read(&old_bin_path).unwrap();
-    let mut old_manifest = manifest.clone();
-    old_manifest.artifact_sha256 = encode_hex_lower(&Sha256::digest(&old_bytes));
-    let old_manifest_path = tmp.path().join("old_manifest.json");
-    fs::write(
-        &old_manifest_path,
-        serde_json::to_string_pretty(&old_manifest).unwrap(),
-    )
-    .unwrap();
     let old_obs_req = PluginRpcRequest {
         jsonrpc: "2.0".to_string(),
         protocol_schema: PLUGIN_RPC_SCHEMA.to_string(),
@@ -2275,7 +2223,7 @@ fn main() {
         params: serde_json::to_value(base_interrupted_observation()).unwrap(),
     };
     fs::write(&op_fix, serde_json::to_string(&old_obs_req).unwrap()).unwrap();
-    let old_sim = simulate_extension(&old_manifest_path, &old_bin_path, &op_fix).unwrap();
+    let old_sim = simulate_extension(&manifest_path, &bin_path, &op_fix).unwrap();
     assert!(!old_sim.passed);
     assert!(
         old_sim

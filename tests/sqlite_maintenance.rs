@@ -1,9 +1,9 @@
-#[cfg(any(target_os = "linux", target_os = "android"))]
-use dactyl_db::RecoveryJournalMode;
-use dactyl_db::{AccessMode, AdapterErrorKind};
 use decapod::core::dactyl::DactylBridge;
 use decapod::core::error::{DecapodError, StorageFailureKind};
 use fs2::FileExt;
+#[cfg(any(target_os = "linux", target_os = "android"))]
+use memoria_core::data_handler::RecoveryJournalMode;
+use memoria_core::data_handler::{AccessMode, AdapterErrorKind};
 use std::fs::{self, OpenOptions};
 use std::io::{Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
@@ -2237,7 +2237,9 @@ fn legacy_todo_nonempty_export_quarantine_and_opt_in_import_without_silent_overw
         let db = open_local(&legacy, AccessMode::ReadWrite);
         db.write(
             "UPDATE tasks SET title = 'CONFLICTING LEGACY TITLE' WHERE id = ?1",
-            &[dactyl_db::Parameter::Text(existing_id.clone())],
+            &[memoria_core::data_handler::Parameter::Text(
+                existing_id.clone(),
+            )],
         )
         .unwrap();
         db.write(

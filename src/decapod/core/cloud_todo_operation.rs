@@ -306,15 +306,15 @@ pub fn anyhow_failure(error: &anyhow::Error) -> (Outcome, FailureKind) {
         .map(failure_kind)
         .or_else(|| {
             error
-                .downcast_ref::<dactyl_db::DactylError>()
+                .downcast_ref::<memoria_core::data_handler::DactylError>()
                 .map(dactyl_failure_kind)
         })
         .unwrap_or(FailureKind::Unknown);
     (Outcome::OutcomeUnknown, kind)
 }
 
-fn dactyl_failure_kind(error: &dactyl_db::DactylError) -> FailureKind {
-    use dactyl_db::AdapterErrorKind as K;
+fn dactyl_failure_kind(error: &memoria_core::data_handler::DactylError) -> FailureKind {
+    use memoria_core::data_handler::AdapterErrorKind as K;
     if let Some(code) = error.adapter_code()
         && let Some(diagnostic) = crate::core::cloud_client::diagnostic_for_status_code(code, None)
     {

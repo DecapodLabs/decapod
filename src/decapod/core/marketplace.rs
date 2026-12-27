@@ -33,8 +33,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::io::{Read, Write};
-use std::net::TcpStream;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -471,8 +470,6 @@ fn sanitize_path_id(raw: &str) -> Result<String, String> {
         .map(|c| {
             if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') {
                 c
-            } else if c == '/' {
-                '_'
             } else {
                 '_'
             }
@@ -585,12 +582,8 @@ fn loopback_tcp_http_request(
         Some(idx) => (&rest[..idx], &rest[idx..]),
         None => (rest, "/"),
     };
-    let mut stream =
-        TcpStream::connect(authority).map_err(|e| format!("MARKET_HTTP_CONNECT_FAILED: {e}"))?;
+    let authority = authority.to_string();
     let timeout = Duration::from_secs(DEFAULT_HTTP_TIMEOUT_SECS);
-    let _ = stream.set_read_timeout(Some(timeout));
-    let _ = stream.set_write_timeout(Some(timeout));
-
     let body = json_body.unwrap_or(&[]);
     let mut req = format!(
         "{method} {path_and_query} HTTP/1.1\r\nHost: {authority}\r\nConnection: close\r\nAccept: application/json, application/octet-stream\r\n"
@@ -605,24 +598,54 @@ fn loopback_tcp_http_request(
     }
     req.push_str(&format!("Content-Length: {}\r\n\r\n", body.len()));
 
-    stream
-        .write_all(req.as_bytes())
-        .map_err(|e| format!("MARKET_HTTP_WRITE_FAILED: {e}"))?;
-    if !body.is_empty() {
-        stream
-            .write_all(body)
-            .map_err(|e| format!("MARKET_HTTP_WRITE_BODY_FAILED: {e}"))?;
-    }
-    stream
-        .flush()
-        .map_err(|e| format!("MARKET_HTTP_FLUSH_FAILED: {e}"))?;
-
-    let mut raw = Vec::new();
     let hard_cap = (max_response_bytes as u64).saturating_add(64 * 1024);
-    stream
-        .take(hard_cap.saturating_add(1))
-        .read_to_end(&mut raw)
-        .map_err(|e| format!("MARKET_HTTP_READ_FAILED: {e}"))?;
+    let run_async = || -> Result<Vec<u8>, String> {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .map_err(|e| format!("MARKET_HTTP_RUNTIME_FAILED: {e}"))?;
+        rt.block_on(async {
+            use tokio::io::{AsyncReadExt, AsyncWriteExt};
+            let mut stream =
+                tokio::time::timeout(timeout, tokio::net::TcpStream::connect(&authority))
+                    .await
+                    .map_err(|_| "MARKET_HTTP_CONNECT_TIMEOUT".to_string())?
+                    .map_err(|e| format!("MARKET_HTTP_CONNECT_FAILED: {e}"))?;
+
+            tokio::time::timeout(timeout, async {
+                stream
+                    .write_all(req.as_bytes())
+                    .await
+                    .map_err(|e| format!("MARKET_HTTP_WRITE_FAILED: {e}"))?;
+                if !body.is_empty() {
+                    stream
+                        .write_all(body)
+                        .await
+                        .map_err(|e| format!("MARKET_HTTP_WRITE_BODY_FAILED: {e}"))?;
+                }
+                stream
+                    .flush()
+                    .await
+                    .map_err(|e| format!("MARKET_HTTP_FLUSH_FAILED: {e}"))?;
+
+                let mut raw = Vec::new();
+                stream
+                    .take(hard_cap.saturating_add(1))
+                    .read_to_end(&mut raw)
+                    .await
+                    .map_err(|e| format!("MARKET_HTTP_READ_FAILED: {e}"))?;
+                Ok::<Vec<u8>, String>(raw)
+            })
+            .await
+            .map_err(|_| "MARKET_HTTP_IO_TIMEOUT".to_string())?
+        })
+    };
+    let raw = if tokio::runtime::Handle::try_current().is_ok() {
+        std::thread::scope(|s| s.spawn(run_async).join())
+            .map_err(|_| "MARKET_HTTP_THREAD_PANIC".to_string())??
+    } else {
+        run_async()?
+    };
 
     let header_end = raw
         .windows(4)
@@ -1874,10 +1897,10 @@ fn select_target_artifact<'a>(
             .ok_or_else(|| format!("MARKET_TARGET_UNSUPPORTED: `{}`", explicit.trim()));
     }
     // Prefer portable wasm32-wasip2 when manifest carrier is WASM; otherwise host triple.
-    if inspect.manifest.carrier.kind_str() == "wasm_component_wasip2" {
-        if let Some(wasm) = inspect.targets.iter().find(|t| t.target == "wasm32-wasip2") {
-            return Ok(wasm);
-        }
+    if inspect.manifest.carrier.kind_str() == "wasm_component_wasip2"
+        && let Some(wasm) = inspect.targets.iter().find(|t| t.target == "wasm32-wasip2")
+    {
+        return Ok(wasm);
     }
     let host_triple = current_host_target_triple();
     if let Some(native) = inspect.targets.iter().find(|t| t.target == host_triple) {

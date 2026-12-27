@@ -104,6 +104,8 @@ pub(crate) mod json;
 pub mod machine_lease;
 pub mod maintenance_program;
 pub mod marketplace;
+pub mod memoria_cli;
+pub mod memoria_cloud;
 pub mod mentor;
 pub mod migration;
 pub mod mooring;
