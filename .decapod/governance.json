@@ -1495,6 +1495,14 @@
         "tests/integration_sharding_policy.rs",
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "chk-wave2a-operations-unchanged-review",
+      "summary": "Record unchanged-with-reason spec review disposition for .decapod/managed/specs/OPERATIONS.md.",
+      "input_digest": "sha256:560c11a453f893bfa8e7d059000e4b68159b6848aa41e49c77c93fcc2df555f9",
+      "proof_refs": [
+        ".decapod/managed/specs/OPERATIONS.md"
+      ]
     }
   ],
   "intents": {
@@ -1552,9 +1560,9 @@
           "spec_material_hash": "7861acbee7db4f78f0acc1eb6304e5f349d9d3d1c6b2a589a5bc04cd1acde514"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound after reconciling reviewed_sources_digest for .config/build/decapod.BUILD.bzl alongside Wave 2A marketplace and machine operations.",
+          "reason": "Wave 2A operational behaviors (outside-repo marketplace store, debounced sidecar machine refs, offline leases) are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; OPERATIONS.md prose requires no change relative to origin/master.",
           "reviewed_code_fingerprint": "b398ca4e57660efd8ec4f23170d6ce692b3ebda17d2ed88ae1946b390363b443",
           "reviewed_diff_fingerprint": "4546f5870c77268be5dbcd6cb10d32eb785573c98d59be4079700757e14ef06d",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
@@ -1576,7 +1584,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798383574Z"
+      "updated_at": "1798383608Z"
     },
     "trajectory": {
       "active_boundaries": [
