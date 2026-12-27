@@ -1345,9 +1345,15 @@ fn validate_repo_map(
             "docs/agent/state-model.md",
         ] {
             if crate::core::assets::get_doc(r).is_some() {
-                pass(&format!("Kernel orientation doc {r} present (embedded)"), ctx);
+                pass(
+                    &format!("Kernel orientation doc {r} present (embedded)"),
+                    ctx,
+                );
             } else {
-                fail(&format!("Kernel orientation doc {r} missing (embedded)"), ctx);
+                fail(
+                    &format!("Kernel orientation doc {r} missing (embedded)"),
+                    ctx,
+                );
             }
         }
     }
@@ -1444,17 +1450,29 @@ fn validate_entrypoint_invariants(
     let router_pointer_ok =
         normalized.contains("core/kernel_orientation") || normalized.contains("core/decapod");
     if router_pointer_ok {
-        pass("Invariant present: Router pointer to core/KERNEL_ORIENTATION or core/DECAPOD", ctx);
+        pass(
+            "Invariant present: Router pointer to core/KERNEL_ORIENTATION or core/DECAPOD",
+            ctx,
+        );
     } else {
-        fail("Invariant missing: Router pointer to core/KERNEL_ORIENTATION or core/DECAPOD", ctx);
+        fail(
+            "Invariant missing: Router pointer to core/KERNEL_ORIENTATION or core/DECAPOD",
+            ctx,
+        );
     }
 
     let router_cmd_ok = normalized.contains("decapod constitution get core/kernel_orientation")
         || normalized.contains("decapod constitution get core/decapod");
     if router_cmd_ok {
-        pass("Invariant present: Core orientation/constitution CLI mandate language", ctx);
+        pass(
+            "Invariant present: Core orientation/constitution CLI mandate language",
+            ctx,
+        );
     } else {
-        fail("Invariant missing: Core orientation/constitution CLI mandate language", ctx);
+        fail(
+            "Invariant missing: Core orientation/constitution CLI mandate language",
+            ctx,
+        );
     }
 
     let exact_invariants = [
@@ -1847,13 +1865,31 @@ fn validate_interface_contract_bootstrap(
 
     // This gate applies to the decapod repository where assets/constitution.json is present.
     // Project repos initialized by `decapod init` should not fail on missing embedded source.
-    if !repo_root.join("assets/constitution.json").exists()
-        || !assets::is_bundled_constitution_enabled()
-    {
+    if !repo_root.join("assets/constitution.json").exists() {
         skip(
-            "Full bundled constitution corpus disabled or absent (slim kernel); skipping embedded doctrine interface bootstrap checks",
+            "Interface contract bootstrap checks skipped (not decapod source repo)",
             ctx,
         );
+        return Ok(());
+    }
+    if !assets::is_bundled_constitution_enabled() {
+        if assets::get_embedded_doc(assets::KERNEL_ORIENTATION_ID).is_some() {
+            pass(
+                &format!(
+                    "Kernel Minimum Orientation embedded in slim kernel: {}",
+                    assets::KERNEL_ORIENTATION_ID
+                ),
+                ctx,
+            );
+        } else {
+            fail(
+                &format!(
+                    "Kernel Minimum Orientation missing from embedded assets: {}",
+                    assets::KERNEL_ORIENTATION_ID
+                ),
+                ctx,
+            );
+        }
         return Ok(());
     }
 
@@ -5422,180 +5458,185 @@ fn validate_internalization_artifacts_if_present(
 
     #[cfg(feature = "legacy-bundled-plugins")]
     {
-    let mut files = 0usize;
-    for entry in fs::read_dir(&artifacts_dir).map_err(error::DecapodError::IoError)? {
-        let entry = entry.map_err(error::DecapodError::IoError)?;
-        let path = entry.path();
-        if !path.is_dir() {
-            continue;
-        }
-        let manifest_path = path.join("manifest.json");
-        if !manifest_path.exists() {
-            fail(
-                &format!(
-                    "Internalization artifact is missing manifest.json ({})",
-                    path.display()
-                ),
-                ctx,
-            );
-            continue;
-        }
-
-        files += 1;
-        let raw = fs::read_to_string(&manifest_path).map_err(error::DecapodError::IoError)?;
-        let manifest: InternalizationManifest = serde_json::from_str(&raw).map_err(|e| {
-            error::DecapodError::ValidationError(format!(
-                "invalid internalization manifest {}: {}",
-                manifest_path.display(),
-                e
-            ))
-        })?;
-
-        if manifest.schema_version != internalize::SCHEMA_VERSION {
-            fail(
-                &format!(
-                    "Internalization manifest schema mismatch in {} (actual={}, expected={})",
-                    manifest_path.display(),
-                    manifest.schema_version,
-                    internalize::SCHEMA_VERSION
-                ),
-                ctx,
-            );
-        }
-        if manifest.base_model_id.trim().is_empty() {
-            fail(
-                &format!(
-                    "Internalization manifest missing base_model_id ({})",
-                    manifest_path.display()
-                ),
-                ctx,
-            );
-        }
-        if manifest.capabilities_contract.permitted_tools.is_empty() {
-            fail(
-                &format!(
-                    "Internalization manifest must declare permitted_tools ({})",
-                    manifest_path.display()
-                ),
-                ctx,
-            );
-        }
-        if manifest.replay_recipe.mode == ReplayClass::Replayable
-            && manifest.determinism_class != DeterminismClass::Deterministic
-        {
-            fail(
-                &format!(
-                    "Internalization manifest claims replayable despite non-deterministic profile ({})",
-                    manifest_path.display()
-                ),
-                ctx,
-            );
-        }
-        if manifest.determinism_class == DeterminismClass::BestEffort
-            && (manifest.binary_hash.trim().is_empty()
-                || manifest.runtime_fingerprint.trim().is_empty())
-        {
-            fail(
-                &format!(
-                    "Best-effort internalization manifest must include binary_hash and runtime_fingerprint ({})",
-                    manifest_path.display()
-                ),
-                ctx,
-            );
-        }
-
-        let inspect =
-            internalize::inspect_internalization(&repo_root.join(".decapod"), &manifest.id)
-                .map_err(|e| {
-                    error::DecapodError::ValidationError(format!(
-                        "internalization inspect failed for {}: {}",
-                        manifest_path.display(),
-                        e
-                    ))
-                })?;
-        if !inspect.integrity.adapter_hash_valid {
-            fail(
-                &format!(
-                    "Internalization adapter hash mismatch ({})",
-                    manifest_path.display()
-                ),
-                ctx,
-            );
-        }
-        if inspect.integrity.source_verification == "mismatch" {
-            fail(
-                &format!(
-                    "Internalization source hash mismatch ({})",
-                    manifest_path.display()
-                ),
-                ctx,
-            );
-        }
-        if !inspect.integrity.replayable_claim_valid {
-            fail(
-                &format!(
-                    "Internalization replay metadata is inconsistent ({})",
-                    manifest_path.display()
-                ),
-                ctx,
-            );
-        }
-    }
-
-    let sessions_dir = validation_sessions_dir(repo_root);
-    if sessions_dir.exists() {
-        for session_entry in fs::read_dir(&sessions_dir).map_err(error::DecapodError::IoError)? {
-            let session_entry = session_entry.map_err(error::DecapodError::IoError)?;
-            let mounts_dir = session_entry.path().join("internalize_mounts");
-            if !mounts_dir.exists() {
+        let mut files = 0usize;
+        for entry in fs::read_dir(&artifacts_dir).map_err(error::DecapodError::IoError)? {
+            let entry = entry.map_err(error::DecapodError::IoError)?;
+            let path = entry.path();
+            if !path.is_dir() {
                 continue;
             }
-            for mount_entry in fs::read_dir(&mounts_dir).map_err(error::DecapodError::IoError)? {
-                let mount_entry = mount_entry.map_err(error::DecapodError::IoError)?;
-                let mount_path = mount_entry.path();
-                if mount_path.extension().and_then(|s| s.to_str()) != Some("json") {
+            let manifest_path = path.join("manifest.json");
+            if !manifest_path.exists() {
+                fail(
+                    &format!(
+                        "Internalization artifact is missing manifest.json ({})",
+                        path.display()
+                    ),
+                    ctx,
+                );
+                continue;
+            }
+
+            files += 1;
+            let raw = fs::read_to_string(&manifest_path).map_err(error::DecapodError::IoError)?;
+            let manifest: InternalizationManifest = serde_json::from_str(&raw).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "invalid internalization manifest {}: {}",
+                    manifest_path.display(),
+                    e
+                ))
+            })?;
+
+            if manifest.schema_version != internalize::SCHEMA_VERSION {
+                fail(
+                    &format!(
+                        "Internalization manifest schema mismatch in {} (actual={}, expected={})",
+                        manifest_path.display(),
+                        manifest.schema_version,
+                        internalize::SCHEMA_VERSION
+                    ),
+                    ctx,
+                );
+            }
+            if manifest.base_model_id.trim().is_empty() {
+                fail(
+                    &format!(
+                        "Internalization manifest missing base_model_id ({})",
+                        manifest_path.display()
+                    ),
+                    ctx,
+                );
+            }
+            if manifest.capabilities_contract.permitted_tools.is_empty() {
+                fail(
+                    &format!(
+                        "Internalization manifest must declare permitted_tools ({})",
+                        manifest_path.display()
+                    ),
+                    ctx,
+                );
+            }
+            if manifest.replay_recipe.mode == ReplayClass::Replayable
+                && manifest.determinism_class != DeterminismClass::Deterministic
+            {
+                fail(
+                    &format!(
+                        "Internalization manifest claims replayable despite non-deterministic profile ({})",
+                        manifest_path.display()
+                    ),
+                    ctx,
+                );
+            }
+            if manifest.determinism_class == DeterminismClass::BestEffort
+                && (manifest.binary_hash.trim().is_empty()
+                    || manifest.runtime_fingerprint.trim().is_empty())
+            {
+                fail(
+                    &format!(
+                        "Best-effort internalization manifest must include binary_hash and runtime_fingerprint ({})",
+                        manifest_path.display()
+                    ),
+                    ctx,
+                );
+            }
+
+            let inspect =
+                internalize::inspect_internalization(&repo_root.join(".decapod"), &manifest.id)
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "internalization inspect failed for {}: {}",
+                            manifest_path.display(),
+                            e
+                        ))
+                    })?;
+            if !inspect.integrity.adapter_hash_valid {
+                fail(
+                    &format!(
+                        "Internalization adapter hash mismatch ({})",
+                        manifest_path.display()
+                    ),
+                    ctx,
+                );
+            }
+            if inspect.integrity.source_verification == "mismatch" {
+                fail(
+                    &format!(
+                        "Internalization source hash mismatch ({})",
+                        manifest_path.display()
+                    ),
+                    ctx,
+                );
+            }
+            if !inspect.integrity.replayable_claim_valid {
+                fail(
+                    &format!(
+                        "Internalization replay metadata is inconsistent ({})",
+                        manifest_path.display()
+                    ),
+                    ctx,
+                );
+            }
+        }
+
+        let sessions_dir = validation_sessions_dir(repo_root);
+        if sessions_dir.exists() {
+            for session_entry in
+                fs::read_dir(&sessions_dir).map_err(error::DecapodError::IoError)?
+            {
+                let session_entry = session_entry.map_err(error::DecapodError::IoError)?;
+                let mounts_dir = session_entry.path().join("internalize_mounts");
+                if !mounts_dir.exists() {
                     continue;
                 }
-                let raw = fs::read_to_string(&mount_path).map_err(error::DecapodError::IoError)?;
-                let mount: serde_json::Value = serde_json::from_str(&raw).map_err(|e| {
-                    error::DecapodError::ValidationError(format!(
-                        "invalid internalization mount lease {}: {}",
-                        mount_path.display(),
-                        e
-                    ))
-                })?;
-                let lease_expires_at = mount
-                    .get("lease_expires_at")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
-                if lease_expires_at.is_empty() {
-                    fail(
-                        &format!(
-                            "Internalization mount missing lease_expires_at ({})",
-                            mount_path.display()
-                        ),
-                        ctx,
-                    );
-                    continue;
-                }
-                if lease_expires_at < internalize::now_iso8601().as_str() {
-                    fail(
-                        &format!(
-                            "Internalization mount lease expired but still present ({})",
-                            mount_path.display()
-                        ),
-                        ctx,
-                    );
+                for mount_entry in
+                    fs::read_dir(&mounts_dir).map_err(error::DecapodError::IoError)?
+                {
+                    let mount_entry = mount_entry.map_err(error::DecapodError::IoError)?;
+                    let mount_path = mount_entry.path();
+                    if mount_path.extension().and_then(|s| s.to_str()) != Some("json") {
+                        continue;
+                    }
+                    let raw =
+                        fs::read_to_string(&mount_path).map_err(error::DecapodError::IoError)?;
+                    let mount: serde_json::Value = serde_json::from_str(&raw).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "invalid internalization mount lease {}: {}",
+                            mount_path.display(),
+                            e
+                        ))
+                    })?;
+                    let lease_expires_at = mount
+                        .get("lease_expires_at")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("");
+                    if lease_expires_at.is_empty() {
+                        fail(
+                            &format!(
+                                "Internalization mount missing lease_expires_at ({})",
+                                mount_path.display()
+                            ),
+                            ctx,
+                        );
+                        continue;
+                    }
+                    if lease_expires_at < internalize::now_iso8601().as_str() {
+                        fail(
+                            &format!(
+                                "Internalization mount lease expired but still present ({})",
+                                mount_path.display()
+                            ),
+                            ctx,
+                        );
+                    }
                 }
             }
         }
-    }
 
-    pass(
-        &format!("Internalization artifact contract checked for {files} artifact(s)"),
-        ctx,
-    );
-    Ok(())
+        pass(
+            &format!("Internalization artifact contract checked for {files} artifact(s)"),
+            ctx,
+        );
+        Ok(())
     }
 }
 

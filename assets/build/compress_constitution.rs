@@ -72,9 +72,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let kernel_orientation_raw = fs::read_to_string(&kernel_orientation_path)?;
     let kernel_orientation_node: ConstitutionNode = serde_json::from_str(&kernel_orientation_raw)?;
-    graph
-        .nodes
-        .insert("core/KERNEL_ORIENTATION".to_string(), kernel_orientation_node);
+    graph.nodes.insert(
+        "core/KERNEL_ORIENTATION".to_string(),
+        kernel_orientation_node,
+    );
 
     // 2. Optionally embed the full legacy `assets/constitution.json` corpus ONLY when
     //    `--features bundled-constitution` is explicitly enabled (#2767).
@@ -229,7 +230,10 @@ fn generate_rust_module(
         "pub const BUNDLED_CONSTITUTION_NODE_COUNT: usize = {bundled_constitution_node_count};"
     )?;
     writeln!(file)?;
-    writeln!(file, "/// Decompress gzipped embedded orientation/docs record")?;
+    writeln!(
+        file,
+        "/// Decompress gzipped embedded orientation/docs record"
+    )?;
     writeln!(
         file,
         "pub fn decompress(bytes: &[u8]) -> Result<String, std::io::Error> {{"

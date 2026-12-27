@@ -83,7 +83,9 @@ pub fn run_constitution_cli(cli: ConstitutionCli) -> Result<(), error::DecapodEr
             let all_docs = std::env::current_dir()
                 .ok()
                 .and_then(|d| find_repo_root(&d).ok())
-                .and_then(|root| crate::core::constitution_provider::list_doc_ids_for_repo(&root).ok())
+                .and_then(|root| {
+                    crate::core::constitution_provider::list_doc_ids_for_repo(&root).ok()
+                })
                 .unwrap_or_else(assets::list_docs);
             let mut constitution_nodes = Vec::new();
             for doc in all_docs {
@@ -111,7 +113,9 @@ pub fn run_constitution_cli(cli: ConstitutionCli) -> Result<(), error::DecapodEr
                 let merged_markdown = assets::get_merged_doc(&repo_root, &node);
                 if doc.is_none() && merged_markdown.is_none() {
                     return Err(error::DecapodError::NotFound(
-                        crate::core::constitution_provider::missing_constitution_node_message(&node),
+                        crate::core::constitution_provider::missing_constitution_node_message(
+                            &node,
+                        ),
                     ));
                 }
                 let out = serde_json::json!({
@@ -159,7 +163,9 @@ pub fn run_constitution_cli(cli: ConstitutionCli) -> Result<(), error::DecapodEr
         ConstitutionCommand::Search { query, limit } => {
             let current_dir = std::env::current_dir().map_err(error::DecapodError::IoError)?;
             let repo_root = find_repo_root(&current_dir)?;
-            let _ = crate::core::constitution_provider::enforce_required_provider_if_pinned(&repo_root)?;
+            let _ = crate::core::constitution_provider::enforce_required_provider_if_pinned(
+                &repo_root,
+            )?;
             let authority = crate::core::org_overlay::resolve_authority_chain(&repo_root)?;
             let context =
                 docs::resolve_scoped_context(&repo_root, Some(&query), None, &[], &[], limit, None);
@@ -278,8 +284,7 @@ pub fn run_constitution_cli(cli: ConstitutionCli) -> Result<(), error::DecapodEr
                         .map(|c| c.constitution)
                         .unwrap_or_default();
                     let status = crate::core::constitution_provider::inspect_provider_status(
-                        &repo_root,
-                        &config,
+                        &repo_root, &config,
                     )?;
                     if format.eq_ignore_ascii_case("json") {
                         println!("{}", serde_json::to_string_pretty(&status).unwrap());

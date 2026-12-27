@@ -403,15 +403,11 @@ fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
             .difference(&runtime_tables)
             .cloned()
             .collect();
-        let expected_extracted: BTreeSet<String> = [
-            "cron_jobs",
-            "originals_index",
-            "reflexes",
-            "summaries",
-        ]
-        .into_iter()
-        .map(str::to_string)
-        .collect();
+        let expected_extracted: BTreeSet<String> =
+            ["cron_jobs", "originals_index", "reflexes", "summaries"]
+                .into_iter()
+                .map(str::to_string)
+                .collect();
         assert_eq!(
             omitted, expected_extracted,
             "slim kernel should omit only the extracted optional-plugin tables"

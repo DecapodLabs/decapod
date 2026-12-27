@@ -1350,6 +1350,15 @@
       "proof_refs": [
         "tests/slim_kernel_constitution_provider.rs"
       ]
+    },
+    {
+      "id": "cp-wave2b-ci-fixes",
+      "summary": "Fix fmt, clippy, AGENTS.md budget, --all-features docs parity, candidate manifest, and slim test warmups",
+      "input_digest": "sha256:cf6aa93ef4e7623ba1415644b8446f640809f940feca0c8be8fb45b0d53cd373",
+      "proof_refs": [
+        "tests/constitution_doctrine_2400.rs",
+        "tests/slim_kernel_constitution_provider.rs"
+      ]
     }
   ],
   "intents": {
@@ -1393,33 +1402,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled reviewed_sources_digest for Cargo.toml, decapod.BUILD.bzl, MODULE.bazel.lock, and compress_constitution.rs",
-          "reviewed_code_fingerprint": "9f40be8bb4830784b0f03463e8d33c66917b9d87ad357b0e1c484b90e97edb71",
-          "reviewed_diff_fingerprint": "e1ddef7a5ca7d8690ff2894cb2f8681224bb745f9d835b03023e22f35bea90b1",
+          "reason": "Refreshed Wave 2B candidate specs manifest, clippy/fmt/unit/integration fixes, and reviewed_sources_digest",
+          "reviewed_code_fingerprint": "681e8fa32dc1f645a48597e6fe508e185511605973f546a8870f2373fd220b47",
+          "reviewed_diff_fingerprint": "4f25cf4bd360f4eb926c923b69ac01d4e5a273c3388af14d2245b55cb8acf870",
           "spec_material_hash": "decab233933cf47dd7a6cbbd618ebd43987d7890b31c21daf686e751a23204da"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled reviewed_sources_digest and refreshed v0.204.2 specs manifest",
-          "reviewed_code_fingerprint": "9f40be8bb4830784b0f03463e8d33c66917b9d87ad357b0e1c484b90e97edb71",
-          "reviewed_diff_fingerprint": "e1ddef7a5ca7d8690ff2894cb2f8681224bb745f9d835b03023e22f35bea90b1",
+          "reason": "Verified default and --all-features docs build parity and refreshed candidate manifest entrypoints",
+          "reviewed_code_fingerprint": "681e8fa32dc1f645a48597e6fe508e185511605973f546a8870f2373fd220b47",
+          "reviewed_diff_fingerprint": "4f25cf4bd360f4eb926c923b69ac01d4e5a273c3388af14d2245b55cb8acf870",
           "spec_material_hash": "860d41d86ab49ad9d86112225eb5b1023ba5b215c67af3d9bead14bf02f3a981"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operator procedures unchanged after reviewed_sources_digest reconciliation",
-          "reviewed_code_fingerprint": "9f40be8bb4830784b0f03463e8d33c66917b9d87ad357b0e1c484b90e97edb71",
-          "reviewed_diff_fingerprint": "e1ddef7a5ca7d8690ff2894cb2f8681224bb745f9d835b03023e22f35bea90b1",
+          "reason": "Operator procedures unchanged after CI lint/test/manifest alignment fixes",
+          "reviewed_code_fingerprint": "681e8fa32dc1f645a48597e6fe508e185511605973f546a8870f2373fd220b47",
+          "reviewed_diff_fingerprint": "4f25cf4bd360f4eb926c923b69ac01d4e5a273c3388af14d2245b55cb8acf870",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled reviewed_sources_digest for Wave 2B build and provider security surfaces",
-          "reviewed_code_fingerprint": "9f40be8bb4830784b0f03463e8d33c66917b9d87ad357b0e1c484b90e97edb71",
-          "reviewed_diff_fingerprint": "e1ddef7a5ca7d8690ff2894cb2f8681224bb745f9d835b03023e22f35bea90b1",
+          "reason": "Verified clippy-clean Ed25519 Constitution provider admission and slim kernel boundaries",
+          "reviewed_code_fingerprint": "681e8fa32dc1f645a48597e6fe508e185511605973f546a8870f2373fd220b47",
+          "reviewed_diff_fingerprint": "4f25cf4bd360f4eb926c923b69ac01d4e5a273c3388af14d2245b55cb8acf870",
           "spec_material_hash": "e10dc2f50fc55d69ab3b1865c8a123313bb6c7604b2dbc799eb7180a4796c44a"
         }
       ],
@@ -1431,16 +1440,32 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798382961Z"
+      "updated_at": "1798385975Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:057dd662287a84d04280420683ea9b38faedccb913853c0cae8354264686f92d",
+      "artifact_hash": "sha256:b7f136de14f1efdc366fc803d4f9dc4bd4f5e7228a888544ea791d27f812b87a",
       "checks": [
         {
+          "name": "agents_template_byte_budget",
+          "status": "passed"
+        },
+        {
           "name": "bazel_lockfile_query",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "clippy_wave2b_fixes",
+          "status": "passed"
+        },
+        {
+          "name": "constitution_doctrine_2400",
           "status": "passed"
         },
         {
@@ -1502,6 +1527,10 @@
         {
           "name": "specs_refresh_docs",
           "status": "passed"
+        },
+        {
+          "name": "substrate_integrity",
+          "status": "passed"
         }
       ],
       "current_phase": "verify",
@@ -1532,10 +1561,17 @@
             "intent_id": "intent:change_01MATFE8ZK99C1CKZQEF4CNS4C",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MATFE9ADMMSAFGM86ATDDSPX",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MATFE8ZK99C1CKZQEF4CNS4C",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATFE9ADMMSAFGM86ATDDSPX": {
@@ -1597,6 +1633,28 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verify",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Resolved all 6 CI findings from 5459d3808: cargo fmt, 5 clippy lints in constitution_provider.rs/workspace.rs, 4 lib unit tests (AGENTS.md <= 16,164 B, slim validate_interface_contract_bootstrap, bundled/legacy test feature gates), docs_cli --all-features parity, candidate specs.refresh manifest alignment, and integration warmup updates."
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "clippy_wave2b_fixes",
+                  "agents_template_byte_budget",
+                  "constitution_doctrine_2400",
+                  "specs_refresh_docs",
+                  "doc_alignment",
+                  "entrypoint_correctness",
+                  "substrate_integrity"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1606,6 +1664,7 @@
       "destination": "pull request",
       "evidence": [
         "Merged origin/master b166fd1d2 (v0.204.2, #2792/#2729/#2784/#2736) cleanly; refreshed MODULE.bazel.lock, entrypoints, Dockerfile pin, and specs; verified slim_kernel_constitution_provider (3/3), doc_alignment (6/6), release_dependency_policy (13/13), entrypoint_correctness (3/3), and cargo check --tests --features legacy-bundled-plugins,bundled-constitution.",
+        "Resolved all 6 CI findings from 5459d3808: cargo fmt, 5 clippy lints in constitution_provider.rs/workspace.rs, 4 lib unit tests (AGENTS.md <= 16,164 B, slim validate_interface_contract_bootstrap, bundled/legacy test feature gates), docs_cli --all-features parity, candidate specs.refresh manifest alignment, and integration warmup updates.",
         "target/release/decapod reduced 48,700,272 B -> 44,153,072 B (-4.34 MiB, -9.34%); constitution_compressed.rs reduced 4,743,542 B -> 577,317 B (-87.83%); tiktoken-rs removed (244 -> 239 crates, 0 binary symbols); all Wave 2B and policy suites plus legacy-bundled-plugins/bundled-constitution feature check passed."
       ],
       "inspected_files": [

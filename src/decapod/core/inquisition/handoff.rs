@@ -9,6 +9,11 @@
 use crate::core::causal_graph::{CausalGraphQuery, RevisionAnchor, project_causal_graph_readonly};
 use crate::core::cloud_observation::canonical_json_sha256;
 use crate::core::db_maintenance::redact_secrets;
+use crate::core::decide_compat::{
+    DecisionAssumption, DecisionProvenanceClass, LessonRegressionBinding,
+    MaterialDecisionDisposition, RejectedAlternative, read_lesson_regression_bindings_readonly,
+    read_material_decisions_readonly,
+};
 use crate::core::error::DecapodError;
 use crate::core::evidence_query::SemanticEntityKind;
 use crate::core::inquisition::coverage::{
@@ -27,11 +32,6 @@ use crate::core::observability_projections::snapshot::{
     read_tasks_readonly_for_backend, resolve_data_root_readonly,
 };
 use crate::core::trace::redact_string;
-use crate::core::decide_compat::{
-    DecisionAssumption, DecisionProvenanceClass, LessonRegressionBinding,
-    MaterialDecisionDisposition, RejectedAlternative, read_lesson_regression_bindings_readonly,
-    read_material_decisions_readonly,
-};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value as JsonValue, json};
 use std::collections::BTreeSet;

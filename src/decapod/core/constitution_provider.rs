@@ -80,7 +80,10 @@ impl ConstitutionProviderConfig {
         if let Some(ref id) = self.provider_id
             && (id.trim().is_empty() || id.contains("..") || id.contains('/'))
         {
-            return Err("[constitution].provider_id must be a valid non-empty provider identifier".to_string());
+            return Err(
+                "[constitution].provider_id must be a valid non-empty provider identifier"
+                    .to_string(),
+            );
         }
         if let Some(ref digest) = self.pinned_content_digest {
             let hex = digest.strip_prefix("sha256:").unwrap_or(digest);
@@ -301,7 +304,19 @@ fn is_loose_document_path(path: &Path) -> bool {
     };
     matches!(
         ext.to_ascii_lowercase().as_str(),
-        "json" | "md" | "markdown" | "txt" | "yaml" | "yml" | "toml" | "xml" | "csv" | "sh" | "py" | "js" | "rb"
+        "json"
+            | "md"
+            | "markdown"
+            | "txt"
+            | "yaml"
+            | "yml"
+            | "toml"
+            | "xml"
+            | "csv"
+            | "sh"
+            | "py"
+            | "js"
+            | "rb"
     )
 }
 
@@ -419,12 +434,12 @@ pub fn validate_provider_node(
             )));
         }
     }
-    if let Some(secs) = obj.get("sections").and_then(|v| v.as_object()) {
-        if secs.contains_key("enforcement") || secs.contains_key("claims") {
-            return Err(DecapodError::ValidationError(format!(
-                "CONSTITUTION_PROVIDER_AUTHORITY_ELEVATION_DENIED: node `{expected_id}` sections cannot assert `enforcement` or `claims`"
-            )));
-        }
+    if let Some(secs) = obj.get("sections").and_then(|v| v.as_object())
+        && (secs.contains_key("enforcement") || secs.contains_key("claims"))
+    {
+        return Err(DecapodError::ValidationError(format!(
+            "CONSTITUTION_PROVIDER_AUTHORITY_ELEVATION_DENIED: node `{expected_id}` sections cannot assert `enforcement` or `claims`"
+        )));
     }
     let node_id = obj
         .get("id")
@@ -485,9 +500,7 @@ pub fn invoke_stdio_constitution_provider(
         method: method.to_string(),
         params,
     };
-    request
-        .validate()
-        .map_err(DecapodError::ValidationError)?;
+    request.validate().map_err(DecapodError::ValidationError)?;
     let req_bytes = serde_json::to_vec(&request)
         .map_err(|e| DecapodError::ValidationError(format!("PLUGIN_RPC_ENCODE: {e}")))?;
 
@@ -509,7 +522,8 @@ pub fn invoke_stdio_constitution_provider(
         stdin.write_all(b"\n").map_err(DecapodError::IoError)?;
     }
 
-    let deadline = Instant::now() + Duration::from_millis(timeout_ms.clamp(100, MAX_PROVIDER_RPC_TIMEOUT_MS));
+    let deadline =
+        Instant::now() + Duration::from_millis(timeout_ms.clamp(100, MAX_PROVIDER_RPC_TIMEOUT_MS));
     loop {
         match child.try_wait().map_err(DecapodError::IoError)? {
             Some(status) => {
@@ -564,9 +578,7 @@ pub fn invoke_stdio_constitution_provider(
                     )));
                 }
                 return resp.result.ok_or_else(|| {
-                    DecapodError::ValidationError(
-                        "CONSTITUTION_PROVIDER_EMPTY_RESULT".to_string(),
-                    )
+                    DecapodError::ValidationError("CONSTITUTION_PROVIDER_EMPTY_RESULT".to_string())
                 });
             }
             None => {
@@ -605,7 +617,9 @@ pub fn admit_and_install_provider(
             "CONSTITUTION_PROVIDER_MUST_BE_READ_ONLY".to_string(),
         ));
     }
-    if !manifest.egress_policy.allowed_https_hosts.is_empty() || !manifest.egress_policy.default_deny {
+    if !manifest.egress_policy.allowed_https_hosts.is_empty()
+        || !manifest.egress_policy.default_deny
+    {
         return Err(DecapodError::ValidationError(
             "CONSTITUTION_PROVIDER_EGRESS_FORBIDDEN: content providers must have zero outbound egress"
                 .to_string(),
@@ -672,9 +686,7 @@ pub fn admit_and_install_provider(
         timeout_ms,
     )?;
     let metadata: ProviderMetadataResponse = serde_json::from_value(meta_val).map_err(|e| {
-        DecapodError::ValidationError(format!(
-            "CONSTITUTION_PROVIDER_METADATA_INVALID: {e}"
-        ))
+        DecapodError::ValidationError(format!("CONSTITUTION_PROVIDER_METADATA_INVALID: {e}"))
     })?;
     if metadata.schema != CONSTITUTION_PROVIDER_SCHEMA {
         return Err(DecapodError::ValidationError(format!(
@@ -682,7 +694,8 @@ pub fn admit_and_install_provider(
             metadata.schema
         )));
     }
-    if metadata.provider_id != manifest.extension_id || metadata.release_version != manifest.version {
+    if metadata.provider_id != manifest.extension_id || metadata.release_version != manifest.version
+    {
         return Err(DecapodError::ValidationError(
             "CONSTITUTION_PROVIDER_IDENTITY_MISMATCH: provider metadata does not match signed manifest"
                 .to_string(),
@@ -731,13 +744,11 @@ pub fn admit_and_install_provider(
         })?
         .iter()
         .map(|v| {
-            v.as_str()
-                .map(ToString::to_string)
-                .ok_or_else(|| {
-                    DecapodError::ValidationError(
-                        "CONSTITUTION_PROVIDER_LIST_INVALID: non-string node id".to_string(),
-                    )
-                })
+            v.as_str().map(ToString::to_string).ok_or_else(|| {
+                DecapodError::ValidationError(
+                    "CONSTITUTION_PROVIDER_LIST_INVALID: non-string node id".to_string(),
+                )
+            })
         })
         .collect::<Result<Vec<_>, _>>()?;
     node_ids.sort();
@@ -786,7 +797,8 @@ pub fn admit_and_install_provider(
         content_hasher.update(b"\n");
     }
 
-    let computed_content_digest = format!("sha256:{}", encode_hex_lower(&content_hasher.finalize()));
+    let computed_content_digest =
+        format!("sha256:{}", encode_hex_lower(&content_hasher.finalize()));
     if normalize_digest(&metadata.content_digest) != computed_content_digest {
         return Err(DecapodError::ValidationError(format!(
             "CONSTITUTION_PROVIDER_DIGEST_MISMATCH: metadata claimed {}, computed {}",
@@ -1036,9 +1048,9 @@ fn select_active_provider(
             let code = status
                 .blocker_code
                 .unwrap_or_else(|| "CONSTITUTION_PROVIDER_BLOCKED".to_string());
-            let recovery = status
-                .recovery
-                .unwrap_or_else(|| "Restore or update the pinned Constitution provider.".to_string());
+            let recovery = status.recovery.unwrap_or_else(|| {
+                "Restore or update the pinned Constitution provider.".to_string()
+            });
             Err(DecapodError::ValidationError(format!("{code}: {recovery}")))
         }
     }
@@ -1046,7 +1058,9 @@ fn select_active_provider(
 
 /// Enforce pinned Constitution provider readiness ONLY for actions that depend
 /// on the pinned Constitution provider (never blocking kernel-only projects!).
-pub fn enforce_required_provider_if_pinned(repo_root: &Path) -> Result<ConstitutionProviderStatus, DecapodError> {
+pub fn enforce_required_provider_if_pinned(
+    repo_root: &Path,
+) -> Result<ConstitutionProviderStatus, DecapodError> {
     let config = load_project_constitution_config(repo_root);
     let status = inspect_provider_status(repo_root, &config)?;
     if config.required {
@@ -1082,69 +1096,68 @@ pub fn resolve_doc_for_repo(
     let key = id.strip_prefix("embedded/").unwrap_or(id);
 
     // 1. Always serve Kernel Minimum Orientation and embedded docs/agent/* locally offline.
-    if key == assets::KERNEL_ORIENTATION_ID
+    if (key == assets::KERNEL_ORIENTATION_ID
         || key.starts_with("docs/agent/")
-        || key.starts_with("core/KERNEL_ORIENTATION")
+        || key.starts_with("core/KERNEL_ORIENTATION"))
+        && let Some(raw) = assets::get_embedded_doc(key)
     {
-        if let Some(raw) = assets::get_embedded_doc(key) {
-            let value = serde_json::from_str::<serde_json::Value>(&raw)
-                .unwrap_or_else(|_| serde_json::json!({ "text": raw }));
-            let node_sha256 = encode_hex_lower(&Sha256::digest(raw.as_bytes()));
-            let source = if key.starts_with("docs/agent/") {
-                ConstitutionContentSource::EmbeddedAgentDocs
-            } else {
-                ConstitutionContentSource::KernelMinimumOrientation
-            };
-            return Ok(Some(ResolvedConstitutionDoc {
-                id: key.to_string(),
-                raw_json: raw,
-                value,
-                provenance: ConstitutionProvenance {
-                    source,
-                    provider_id: None,
-                    release_version: assets::kernel_orientation_version().to_string(),
-                    content_digest: format!("sha256:{}", assets::kernel_orientation_sha256()),
-                    node_sha256,
-                    data_only: true,
-                    grants_readiness: false,
-                },
-            }));
-        }
+        let value = serde_json::from_str::<serde_json::Value>(&raw)
+            .unwrap_or_else(|_| serde_json::json!({ "text": raw }));
+        let node_sha256 = encode_hex_lower(&Sha256::digest(raw.as_bytes()));
+        let source = if key.starts_with("docs/agent/") {
+            ConstitutionContentSource::EmbeddedAgentDocs
+        } else {
+            ConstitutionContentSource::KernelMinimumOrientation
+        };
+        return Ok(Some(ResolvedConstitutionDoc {
+            id: key.to_string(),
+            raw_json: raw,
+            value,
+            provenance: ConstitutionProvenance {
+                source,
+                provider_id: None,
+                release_version: assets::kernel_orientation_version().to_string(),
+                content_digest: format!("sha256:{}", assets::kernel_orientation_sha256()),
+                node_sha256,
+                data_only: true,
+                grants_readiness: false,
+            },
+        }));
     }
 
     // 2. Try admitted Constitution provider (fails closed on missing/revoked/mismatched pin!).
-    if let Some(provider) = select_active_provider(repo_root)? {
-        if provider.node_ids.iter().any(|n| n == key) {
-            let timeout_ms = match &provider.manifest.carrier {
-                ExtensionCarrier::ScrubbedStdioJsonRpc { timeout_ms, .. } => *timeout_ms,
-                ExtensionCarrier::WasmComponentWasip2 { .. } => {
-                    provider.manifest.resource_bounds.max_wall_ms
-                }
-            };
-            let node_val = invoke_stdio_constitution_provider(
-                Path::new(&provider.binary_path),
-                &provider.binary_sha256,
-                CONSTITUTION_RPC_METHOD_GET,
-                serde_json::json!({ "id": key }),
-                timeout_ms,
-            )?;
-            let node_sha256 = validate_provider_node(key, &node_val, &provider.declared_scopes)?;
-            let raw_json = serde_json::to_string(&node_val).unwrap_or_default();
-            return Ok(Some(ResolvedConstitutionDoc {
-                id: key.to_string(),
-                raw_json,
-                value: node_val,
-                provenance: ConstitutionProvenance {
-                    source: ConstitutionContentSource::AdmittedProvider,
-                    provider_id: Some(provider.provider_id),
-                    release_version: provider.release_version,
-                    content_digest: provider.content_digest,
-                    node_sha256,
-                    data_only: true,
-                    grants_readiness: false,
-                },
-            }));
-        }
+    if let Some(provider) = select_active_provider(repo_root)?
+        && provider.node_ids.iter().any(|n| n == key)
+    {
+        let timeout_ms = match &provider.manifest.carrier {
+            ExtensionCarrier::ScrubbedStdioJsonRpc { timeout_ms, .. } => *timeout_ms,
+            ExtensionCarrier::WasmComponentWasip2 { .. } => {
+                provider.manifest.resource_bounds.max_wall_ms
+            }
+        };
+        let node_val = invoke_stdio_constitution_provider(
+            Path::new(&provider.binary_path),
+            &provider.binary_sha256,
+            CONSTITUTION_RPC_METHOD_GET,
+            serde_json::json!({ "id": key }),
+            timeout_ms,
+        )?;
+        let node_sha256 = validate_provider_node(key, &node_val, &provider.declared_scopes)?;
+        let raw_json = serde_json::to_string(&node_val).unwrap_or_default();
+        return Ok(Some(ResolvedConstitutionDoc {
+            id: key.to_string(),
+            raw_json,
+            value: node_val,
+            provenance: ConstitutionProvenance {
+                source: ConstitutionContentSource::AdmittedProvider,
+                provider_id: Some(provider.provider_id),
+                release_version: provider.release_version,
+                content_digest: provider.content_digest,
+                node_sha256,
+                data_only: true,
+                grants_readiness: false,
+            },
+        }));
     }
 
     // 3. Fallback to embedded doc (e.g., when compiled with `--features bundled-constitution`).
@@ -1182,11 +1195,14 @@ pub fn list_doc_ids_for_repo(repo_root: &Path) -> Result<Vec<String>, DecapodErr
     Ok(ids.into_iter().collect())
 }
 
+/// Outgoing and incoming graph links (`references`, `referenced_by`) for a Constitution node.
+pub type ConstitutionNodeLinks = (Vec<String>, Vec<String>);
+
 /// Query graph links (`references`, `referenced_by`) for a node via provider or embedded docs.
 pub fn query_links_for_repo(
     repo_root: &Path,
     id: &str,
-) -> Result<Option<(Vec<String>, Vec<String>)>, DecapodError> {
+) -> Result<Option<ConstitutionNodeLinks>, DecapodError> {
     let Some(doc) = resolve_doc_for_repo(repo_root, id)? else {
         return Ok(None);
     };

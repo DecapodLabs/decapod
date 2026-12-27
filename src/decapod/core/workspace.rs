@@ -4512,7 +4512,7 @@ fn verify_eval_gate_for_workspace(repo_root: &Path) -> Result<(), DecapodError> 
         if governance_store != local_store {
             eval::verify_eval_gate_for_publish(&governance_store)?;
         }
-        return Ok(());
+        Ok(())
     }
     #[cfg(not(feature = "legacy-bundled-plugins"))]
     {

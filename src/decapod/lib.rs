@@ -7503,14 +7503,9 @@ fn mark_constitution_initialized_for_agent(
             .as_ref()
             .and_then(|r| r.context_resolved_at_epoch_secs),
         source_ops,
-        orientation_doc_id: existing
-            .as_ref()
-            .and_then(|r| r.orientation_doc_id.clone()),
-        orientation_digest: existing
-            .as_ref()
-            .and_then(|r| r.orientation_digest.clone()),
-        constitution_provider_digest: existing
-            .and_then(|r| r.constitution_provider_digest),
+        orientation_doc_id: existing.as_ref().and_then(|r| r.orientation_doc_id.clone()),
+        orientation_digest: existing.as_ref().and_then(|r| r.orientation_digest.clone()),
+        constitution_provider_digest: existing.and_then(|r| r.constitution_provider_digest),
     };
     write_awareness_record(project_root, &rec)
 }
@@ -25996,10 +25991,8 @@ mod rpc_handlers {
         let config = DecapodProjectConfig::load(ctx.project_root)
             .map(|c| c.constitution)
             .unwrap_or_default();
-        let status = core::constitution_provider::inspect_provider_status(
-            ctx.project_root,
-            &config,
-        )?;
+        let status =
+            core::constitution_provider::inspect_provider_status(ctx.project_root, &config)?;
         Ok(success_response(
             ctx.request.id.clone(),
             ctx.request.op.clone(),
@@ -28923,19 +28916,19 @@ fn dispatch_rpc_request_internal(
             ))
         }
         _ => {
-            let (code, message) =
-                if let Some(diag) = core::extracted_plugins::diagnose_extracted_rpc_op(&request.op)
-                {
-                    (
-                        diag.code.clone(),
-                        core::extracted_plugins::format_extracted_diagnostic_error(&diag),
-                    )
-                } else {
-                    (
-                        "unknown_op".to_string(),
-                        format!("Unknown operation: {}", request.op),
-                    )
-                };
+            let (code, message) = if let Some(diag) =
+                core::extracted_plugins::diagnose_extracted_rpc_op(&request.op)
+            {
+                (
+                    diag.code.clone(),
+                    core::extracted_plugins::format_extracted_diagnostic_error(&diag),
+                )
+            } else {
+                (
+                    "unknown_op".to_string(),
+                    format!("Unknown operation: {}", request.op),
+                )
+            };
             Ok(error_response(
                 request.id.clone(),
                 request.op.clone(),

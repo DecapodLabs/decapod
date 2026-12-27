@@ -93,8 +93,7 @@ fn build_validation_epoch(
             st.provider_id.as_deref(),
             st.release_version.as_deref(),
             st.content_digest.as_deref(),
-        )
-    {
+        ) {
         (format!("provider:{pid}@{ver}"), dig.to_string())
     } else if let Some(ref body) = bundled_constitution_body {
         (
@@ -104,7 +103,10 @@ fn build_validation_epoch(
         )
     } else {
         (
-            format!("kernel-orientation@{}", assets::kernel_orientation_version()),
+            format!(
+                "kernel-orientation@{}",
+                assets::kernel_orientation_version()
+            ),
             orientation_hash.clone(),
         )
     };
@@ -120,10 +122,7 @@ fn build_validation_epoch(
         format!("orientation:{}", assets::KERNEL_ORIENTATION_ID),
         orientation_hash,
     );
-    material_hashes.insert(
-        "constitution:active".to_string(),
-        constitution_hash.clone(),
-    );
+    material_hashes.insert("constitution:active".to_string(), constitution_hash.clone());
     material_hashes.insert(
         "validation_profile".to_string(),
         sha256_hex(validation_profile.as_bytes()),

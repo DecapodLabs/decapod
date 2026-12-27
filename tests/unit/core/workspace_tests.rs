@@ -1539,6 +1539,7 @@ fn scrub_ambient_git_overrides_strips_redirects_and_pins_zero_config_count() {
     assert!(is_bare_git_repository(bare_dir.path()));
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn verify_eval_gate_for_workspace_enforces_governance_root_gate_in_linked_worktree() {
     let dir = tempdir().unwrap();

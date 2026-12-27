@@ -30,11 +30,16 @@ fn map_path_to_selective_tests(path: &str) -> Vec<String> {
             "validate_optional_artifact_gates".into(),
         ],
         "src/decapod/core/workspace.rs" => vec!["workspace_interlock".into()],
-        "src/decapod/core/workunit.rs" => vec!["workunit_cli".into(), "workunit_publish_gate".into()],
+        "src/decapod/core/workunit.rs" => {
+            vec!["workunit_cli".into(), "workunit_publish_gate".into()]
+        }
         "src/decapod/core/obligation.rs" => vec!["obligation".into()],
         "src/decapod/core/rpc.rs" => vec!["agent_rpc_suite".into()],
         "src/decapod/core/migration.rs" => vec!["core_tests".into()],
-        "src/decapod/lib.rs" => vec!["entrypoint_correctness".into(), "init_config_behavior".into()],
+        "src/decapod/lib.rs" => vec![
+            "entrypoint_correctness".into(),
+            "init_config_behavior".into(),
+        ],
         "src/decapod/cli.rs" => vec!["cli_contract_enforcement".into()],
         s if s.starts_with("src/decapod/plugins/") => s
             .strip_prefix("src/decapod/plugins/")

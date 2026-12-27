@@ -1465,8 +1465,7 @@ fn replay_1936_federation_lcm_and_context_capsule_deterministic_rebuild_and_atom
             lcm::rebuild_index(&store, true).expect("clean lcm rebuild")["status"],
             "success"
         );
-        let originals_before =
-            lcm::list_originals(&store, None, Some(10)).expect("list originals");
+        let originals_before = lcm::list_originals(&store, None, Some(10)).expect("list originals");
         assert_eq!(originals_before.len(), 2);
 
         // Tamper with one LCM ledger event's content_hash -> validated rebuild MUST fail AND

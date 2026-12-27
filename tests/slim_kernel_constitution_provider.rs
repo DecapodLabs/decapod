@@ -135,7 +135,8 @@ fn compile_stdio_constitution_provider_binary(
     let d_hash = encode_hex_lower(&Sha256::digest(&decapod_bytes));
     let g_hash = encode_hex_lower(&Sha256::digest(&gate_bytes));
     let mut hasher = Sha256::new();
-    hasher.update(format!("core/DECAPOD:{d_hash}\ninterfaces/SYNTHETIC_GATE:{g_hash}\n").as_bytes());
+    hasher
+        .update(format!("core/DECAPOD:{d_hash}\ninterfaces/SYNTHETIC_GATE:{g_hash}\n").as_bytes());
     let content_digest = format!("sha256:{}", encode_hex_lower(&hasher.finalize()));
 
     let bin_path = out_dir.join(bin_name);
@@ -232,7 +233,10 @@ fn slim_kernel_feature_and_surface_invariants() {
     // Kernel Minimum Orientation is ALWAYS embedded with a deterministic SHA-256 digest.
     let orientation = assets::get_embedded_doc(assets::KERNEL_ORIENTATION_ID)
         .expect("core/KERNEL_ORIENTATION must always be embedded");
-    assert!(orientation.len() < 16 * 1024, "kernel orientation must stay tiny");
+    assert!(
+        orientation.len() < 16 * 1024,
+        "kernel orientation must stay tiny"
+    );
     assert_eq!(assets::kernel_orientation_sha256().len(), 64);
 
     if !is_bundled_constitution_enabled() {
@@ -247,7 +251,10 @@ fn slim_kernel_feature_and_surface_invariants() {
         assert!(help.status.success());
         let help_text = String::from_utf8_lossy(&help.stdout);
         // Removed top-level optional command must NOT be advertised.
-        assert!(!help_text.contains("\n  decide "), "decide should not be advertised in slim kernel");
+        assert!(
+            !help_text.contains("\n  decide "),
+            "decide should not be advertised in slim kernel"
+        );
         // Mandatory prompt safety `eval` MUST remain advertised.
         assert!(help_text.contains("eval"));
 
@@ -305,7 +312,17 @@ fn offline_clean_slim_kernel_end_to_end_governed_workflow_and_historical_replay(
     );
 
     // 2. Mandatory prompt safety gate works offline (allow benign, block injection).
-    let allow_eval = run_decapod(root, &["eval", "--prompt", "Add unit tests for parser", "--format", "json"], &[]);
+    let allow_eval = run_decapod(
+        root,
+        &[
+            "eval",
+            "--prompt",
+            "Add unit tests for parser",
+            "--format",
+            "json",
+        ],
+        &[],
+    );
     assert!(allow_eval.status.success());
     let allow_json: serde_json::Value = serde_json::from_slice(&allow_eval.stdout).unwrap();
     assert_eq!(allow_json["status"], "allow");
@@ -335,26 +352,48 @@ fn offline_clean_slim_kernel_end_to_end_governed_workflow_and_historical_replay(
     assert!(ingest_text.contains("docs/agent/api-index.md"));
 
     // 4. `constitution provider status --format json` reports kernel_only + orientation digest.
-    let prov_status = run_decapod(root, &["constitution", "provider", "status", "--format", "json"], &[]);
+    let prov_status = run_decapod(
+        root,
+        &["constitution", "provider", "status", "--format", "json"],
+        &[],
+    );
     assert!(prov_status.status.success());
     let prov_json: serde_json::Value = serde_json::from_slice(&prov_status.stdout).unwrap();
     assert_eq!(prov_json["state"], "kernel_only");
-    assert_eq!(prov_json["kernel_orientation_id"], "core/KERNEL_ORIENTATION");
     assert_eq!(
-        prov_json["kernel_orientation_sha256"].as_str().unwrap().len(),
+        prov_json["kernel_orientation_id"],
+        "core/KERNEL_ORIENTATION"
+    );
+    assert_eq!(
+        prov_json["kernel_orientation_sha256"]
+            .as_str()
+            .unwrap()
+            .len(),
         64
     );
 
     // 5. ValidationEpoch records the exact `core/KERNEL_ORIENTATION` digest offline.
     let epoch = active_validation_epoch(root).expect("validation epoch");
-    assert!(epoch.material_hashes.contains_key("orientation:core/KERNEL_ORIENTATION"));
+    assert!(
+        epoch
+            .material_hashes
+            .contains_key("orientation:core/KERNEL_ORIENTATION")
+    );
     if !is_bundled_constitution_enabled() {
-        assert!(epoch.constitution_version.starts_with("kernel-orientation@"));
+        assert!(
+            epoch
+                .constitution_version
+                .starts_with("kernel-orientation@")
+        );
     }
 
     // 6. Session acquire + agent.init + todo add/claim + context.resolve + constitution.get all succeed offline!
     let agent_id = "slim-kernel-agent";
-    let sess = run_decapod(root, &["session", "acquire"], &[("DECAPOD_AGENT_ID", agent_id)]);
+    let sess = run_decapod(
+        root,
+        &["session", "acquire"],
+        &[("DECAPOD_AGENT_ID", agent_id)],
+    );
     assert!(sess.status.success());
     let password = extract_password(&String::from_utf8_lossy(&sess.stdout));
     let envs = [
@@ -362,21 +401,39 @@ fn offline_clean_slim_kernel_end_to_end_governed_workflow_and_historical_replay(
         ("DECAPOD_SESSION_PASSWORD", password.as_str()),
     ];
 
-    let agent_init = run_decapod(root, &["rpc", "--op", "agent.init", "--params", "{}"], &envs);
+    let agent_init = run_decapod(
+        root,
+        &["rpc", "--op", "agent.init", "--params", "{}"],
+        &envs,
+    );
     assert!(
         agent_init.status.success(),
         "agent.init failed: {}",
         String::from_utf8_lossy(&agent_init.stderr)
     );
 
-    let ctx_resolve = run_decapod(root, &["rpc", "--op", "context.resolve", "--params", "{}"], &envs);
+    let ctx_resolve = run_decapod(
+        root,
+        &["rpc", "--op", "context.resolve", "--params", "{}"],
+        &envs,
+    );
     assert!(
         ctx_resolve.status.success(),
         "context.resolve failed: {}",
         String::from_utf8_lossy(&ctx_resolve.stderr)
     );
 
-    let add = run_decapod(root, &["todo", "add", "Offline slim kernel change", "--format", "json"], &envs);
+    let add = run_decapod(
+        root,
+        &[
+            "todo",
+            "add",
+            "Offline slim kernel change",
+            "--format",
+            "json",
+        ],
+        &envs,
+    );
     assert!(
         add.status.success(),
         "todo add failed: {}",
@@ -385,7 +442,11 @@ fn offline_clean_slim_kernel_end_to_end_governed_workflow_and_historical_replay(
     let add_json: serde_json::Value = serde_json::from_slice(&add.stdout).unwrap();
     let task_id = add_json["id"].as_str().expect("todo id").to_string();
 
-    let claim = run_decapod(root, &["todo", "claim", "--id", &task_id, "--agent", agent_id], &envs);
+    let claim = run_decapod(
+        root,
+        &["todo", "claim", "--id", &task_id, "--agent", agent_id],
+        &envs,
+    );
     assert!(
         claim.status.success(),
         "todo claim failed: {}",
@@ -438,7 +499,8 @@ fn offline_clean_slim_kernel_end_to_end_governed_workflow_and_historical_replay(
         supersedes_version: None,
         issuer_principal: "operator".to_string(),
         authority_domain: "architecture".to_string(),
-        criterion_summary: "Historical adopted decision must replay cleanly in slim kernel".to_string(),
+        criterion_summary: "Historical adopted decision must replay cleanly in slim kernel"
+            .to_string(),
         visibility_policy: UpstreamVisibilityPolicy::PinnedLocal,
         advisory_source: None,
         governance_revision: None,
@@ -480,7 +542,9 @@ fn offline_clean_slim_kernel_end_to_end_governed_workflow_and_historical_replay(
     assert_eq!(ev.len(), 1);
     assert_eq!(ev[0].directive_id, "core/DECAPOD");
     let merged = assets::get_merged_doc(root, "core/DECAPOD").expect("merged override doc");
-    assert!(merged.contains("Local populated-project override preserved across slim kernel upgrade."));
+    assert!(
+        merged.contains("Local populated-project override preserved across slim kernel upgrade.")
+    );
 }
 
 #[test]
@@ -502,7 +566,11 @@ fn constitution_content_provider_full_lifecycle_security_pinning_upgrade_rollbac
 
     // 1. Loose JSON document CANNOT register as a provider!
     let loose_json = bins.join("constitution.json");
-    fs::write(&loose_json, include_str!("../assets/fixtures/constitution_synthetic.json")).unwrap();
+    fs::write(
+        &loose_json,
+        include_str!("../assets/fixtures/constitution_synthetic.json"),
+    )
+    .unwrap();
     let (loose_manifest, trusted_pk) = sign_manifest(
         &signer,
         provider_id,
@@ -607,7 +675,10 @@ fn constitution_content_provider_full_lifecycle_security_pinning_upgrade_rollbac
     let resolved_v1 = resolve_doc_for_repo(&repo, "core/DECAPOD")
         .unwrap()
         .expect("core/DECAPOD from v1 provider");
-    assert_eq!(resolved_v1.provenance.source, ConstitutionContentSource::AdmittedProvider);
+    assert_eq!(
+        resolved_v1.provenance.source,
+        ConstitutionContentSource::AdmittedProvider
+    );
     assert!(resolved_v1.provenance.data_only);
     assert!(!resolved_v1.provenance.grants_readiness);
     assert_eq!(resolved_v1.provenance.release_version, "1.0.0");
@@ -745,7 +816,9 @@ fn constitution_content_provider_full_lifecycle_security_pinning_upgrade_rollbac
     .unwrap();
     let rev_err = enforce_required_provider_if_pinned(&repo).unwrap_err();
     assert!(
-        rev_err.to_string().contains("CONSTITUTION_PROVIDER_REVOKED"),
+        rev_err
+            .to_string()
+            .contains("CONSTITUTION_PROVIDER_REVOKED"),
         "expected revocation block, got: {rev_err}"
     );
     // Kernel orientation STILL works offline even when pinned provider is revoked!
@@ -765,5 +838,9 @@ fn constitution_content_provider_full_lifecycle_security_pinning_upgrade_rollbac
     let final_status =
         inspect_provider_status(&repo, &ConstitutionProviderConfig::default()).unwrap();
     assert_eq!(final_status.state, ConstitutionProviderState::KernelOnly);
-    assert!(assets::get_merged_doc(&repo, "core/DECAPOD").unwrap().contains("Project-specific rule"));
+    assert!(
+        assets::get_merged_doc(&repo, "core/DECAPOD")
+            .unwrap()
+            .contains("Project-specific rule")
+    );
 }

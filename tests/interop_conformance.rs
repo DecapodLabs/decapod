@@ -576,7 +576,10 @@ fn read_only_dispatch_probes() -> Vec<(&'static str, Value)> {
             }),
         ),
         ("context.bindings", json!({})),
-        ("constitution.get", json!({"section": "core/KERNEL_ORIENTATION"})),
+        (
+            "constitution.get",
+            json!({"section": "core/KERNEL_ORIENTATION"}),
+        ),
         ("constitution.provider.status", json!({})),
         ("schema.get", json!({"entity": "todo"})),
         ("intent.reconcile", json!({})),
