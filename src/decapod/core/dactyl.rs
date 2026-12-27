@@ -8,7 +8,7 @@ use crate::core::backend::{BackendRoute, CloudDatastore, StorageContext};
 use crate::core::error::{CloudAuthDiagnostic, CloudAuthStatus, DecapodError};
 use crate::core::schemas;
 use crate::core::storage_lock::{StorageLock, StorageLockMode};
-use memoria_core::data_handler::{
+use ::memoria_core::data_handler::{
     AccessMode, AtomicResult, BackupResult, Connection, IntegrityReport, OpenOptions, Operation,
     Parameter, RecoveryJournalMode, RecoveryOptions, RecoveryResult, Rows,
 };

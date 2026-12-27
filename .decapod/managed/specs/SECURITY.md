@@ -7,7 +7,7 @@
 - **Cryptographic integrity, authority-wall & cross-repo isolation (`src/decapod/core/memoria_cloud.rs`, `src/decapod/core/sidecar_state.rs`, `tests/darkmatter_memoria_cloud.rs`)**:
   - Every binary object and sealed archive chunk retrieved from Memoria Cloud is SHA-256 verified by `memoria-core` (`CloudObjectStoreBackend`); tampered payload bytes fail closed without being returned to callers.
   - 1-RTT indexed `RecordLookupQuery` enforces `DatagramPlane` separation (`AdvisoryMemory` vs `ControlPlane`) and strict `repository_scope` isolation so cross-repository reads/writes fail closed; 1 MiB archive write batching (`DecapodLabs/memoria#257`) bounds cloud commit payloads.
-  - Dependency-graph inversion removes direct `dactyl-db` from `Cargo.toml` (`tests/release_dependency_policy.rs`), ensuring Decapod cannot bypass `memoria-core`'s storage/data-handler boundary to speak directly to provider endpoints.
+  - Dependency-graph inversion removes direct `dactyl-db` from `Cargo.toml` (`tests/release_dependency_policy.rs`), ensuring Decapod cannot bypass `memoria-core`'s storage/data-handler boundary to speak directly to provider endpoints. `src/decapod/core/gatekeeper/sql_context.rs` and `src/decapod/core/dactyl.rs` (`use ::memoria_core::data_handler::{...}`) verify trusted `memoria-core` crates.io dependencies and `memoria_core::data_handler::{Connection, Operation}` sinks while rejecting `memoria_core` shadowing and Cargo dependency substitutions fail-closed.
 
 ## Canonical `[repo] backend = "local"` Memoria Sidecar Custody, Non-Downgrade & Verified Retirement Boundaries (#2725, #2722)
 
@@ -2096,7 +2096,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c326b66d970b08f672bc3fabffa1d26b1e730fb09d4bf1400cf0900df059d4c1`
+- Repository signal fingerprint: `5e0f8aec5333baec716e7d3e7ef54fc41d19bea2827a7474d26c3871a0bf9df3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

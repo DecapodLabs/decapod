@@ -1322,6 +1322,11 @@
       "id": "cp-merge-34da9d80e-02042",
       "summary": "Merge origin/master 34da9d80e (#2786 sidecar cutover, v0.204.2, #2784 live v2 cascade workflows), reconcile reviewed_sources_digest and v0.204.2 specs/projections, and bind all 4 canonical spec reviews.",
       "input_digest": "sha256:fdb0dd484dafecf35955869666071a5136549df163a65caaa5cfcd293b2e8a51"
+    },
+    {
+      "id": "cp-sql-context-memoria-core",
+      "summary": "Recognize inverted memoria_core::data_handler SQL sinks and trusted memoria-core manifest dependencies in gatekeeper sql_context.rs and dactyl.rs; rebind canonical spec reviews.",
+      "input_digest": "sha256:a34de50416b7a52311066e53bb90c01280205e4b05e913a5440fb1061880d45b"
     }
   ],
   "intents": {
@@ -1369,34 +1374,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled origin/master (v0.204.2, #2786 sidecar cutover, #2784 v2 cascade workflows) alongside #2725 Part 2 inverted memoria-core 0.5.0 -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
-          "reviewed_code_fingerprint": "c326b66d970b08f672bc3fabffa1d26b1e730fb09d4bf1400cf0900df059d4c1",
-          "reviewed_diff_fingerprint": "5c7f1e78fd69d4969a646fe8ddb5a5c12e46a623ab29b688e2804db4abf39cf9",
+          "reason": "Updated gatekeeper SQL context analysis (sql_context.rs + dactyl.rs) for inverted memoria_core::data_handler sinks and verified 17/17 sql_context unit tests including actual_dactyl_todo_matches_have_consumed_sql_evidence.",
+          "reviewed_code_fingerprint": "5e0f8aec5333baec716e7d3e7ef54fc41d19bea2827a7474d26c3871a0bf9df3",
+          "reviewed_diff_fingerprint": "8283e0c48abd92281691f50a125097d8ca833926aedc8e6fb2d9a12ca10bb8cf",
           "spec_material_hash": "00d3800846775c9a710b6f174e27d738ab11d408597890f2ca90ea79824110f4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled origin/master (v0.204.2, #2786 sidecar cutover, #2784 v2 cascade workflows) alongside #2725 Part 2 inverted memoria-core 0.5.0 -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
-          "reviewed_code_fingerprint": "c326b66d970b08f672bc3fabffa1d26b1e730fb09d4bf1400cf0900df059d4c1",
-          "reviewed_diff_fingerprint": "5c7f1e78fd69d4969a646fe8ddb5a5c12e46a623ab29b688e2804db4abf39cf9",
+          "reason": "Updated gatekeeper SQL context analysis (sql_context.rs + dactyl.rs) for inverted memoria_core::data_handler sinks and verified 17/17 sql_context unit tests including actual_dactyl_todo_matches_have_consumed_sql_evidence.",
+          "reviewed_code_fingerprint": "5e0f8aec5333baec716e7d3e7ef54fc41d19bea2827a7474d26c3871a0bf9df3",
+          "reviewed_diff_fingerprint": "8283e0c48abd92281691f50a125097d8ca833926aedc8e6fb2d9a12ca10bb8cf",
           "spec_material_hash": "87f6a0831a74cf127823ddab0a15c5b569f455c53dd088d3575e856c04052d64"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled origin/master (v0.204.2, #2786 sidecar cutover, #2784 v2 cascade workflows) alongside #2725 Part 2 inverted memoria-core 0.5.0 -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
-          "reviewed_code_fingerprint": "c326b66d970b08f672bc3fabffa1d26b1e730fb09d4bf1400cf0900df059d4c1",
-          "reviewed_diff_fingerprint": "5c7f1e78fd69d4969a646fe8ddb5a5c12e46a623ab29b688e2804db4abf39cf9",
+          "reason": "Updated gatekeeper SQL context analysis (sql_context.rs + dactyl.rs) for inverted memoria_core::data_handler sinks and verified 17/17 sql_context unit tests including actual_dactyl_todo_matches_have_consumed_sql_evidence.",
+          "reviewed_code_fingerprint": "5e0f8aec5333baec716e7d3e7ef54fc41d19bea2827a7474d26c3871a0bf9df3",
+          "reviewed_diff_fingerprint": "8283e0c48abd92281691f50a125097d8ca833926aedc8e6fb2d9a12ca10bb8cf",
           "spec_material_hash": "cc66ac54d024f1343fd73e6e6731ec14d32ae673c9ff112bd8293cb066fefe8b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled origin/master (v0.204.2, #2786 sidecar cutover, #2784 v2 cascade workflows) alongside #2725 Part 2 inverted memoria-core 0.5.0 -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
-          "reviewed_code_fingerprint": "c326b66d970b08f672bc3fabffa1d26b1e730fb09d4bf1400cf0900df059d4c1",
-          "reviewed_diff_fingerprint": "5c7f1e78fd69d4969a646fe8ddb5a5c12e46a623ab29b688e2804db4abf39cf9",
-          "spec_material_hash": "b19cb6dfda2b1840e9627faaaa88d9e00e3606716c4635659f90d59c63c4d508"
+          "reason": "Updated gatekeeper SQL context analysis (sql_context.rs + dactyl.rs) for inverted memoria_core::data_handler sinks and verified 17/17 sql_context unit tests including actual_dactyl_todo_matches_have_consumed_sql_evidence.",
+          "reviewed_code_fingerprint": "5e0f8aec5333baec716e7d3e7ef54fc41d19bea2827a7474d26c3871a0bf9df3",
+          "reviewed_diff_fingerprint": "8283e0c48abd92281691f50a125097d8ca833926aedc8e6fb2d9a12ca10bb8cf",
+          "spec_material_hash": "370da01d755224f05f8db8418025967ca8ef34d917fa4eee16169f8ca241761e"
         }
       ],
       "state": "APPROVED",
@@ -1407,13 +1412,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798361111Z"
+      "updated_at": "1798364186Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b31aa32b981a6851715b9a2cc2d725982fb71505e03675654bd8372808c4c78d",
+      "artifact_hash": "sha256:7064b16b784bcf486575aae395e74ad31a1c6b885b5a605c2416cc5d5930f437",
       "checks": [
         {
           "name": "bazel_cargo_inputs_policy",
@@ -1472,6 +1477,10 @@
           "status": "passed"
         },
         {
+          "name": "sql_context_unit_tests",
+          "status": "passed"
+        },
+        {
           "name": "state_backend_e2e",
           "status": "passed"
         }
@@ -1504,10 +1513,17 @@
             "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MASZ6YK7WSM3Y5RKFYE5Q53E",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MASZ6YK7WSM3Y5RKFYE5Q53E": {
@@ -1594,6 +1610,25 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/dactyl.rs",
+                  "src/decapod/core/gatekeeper/sql_context.rs",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Fixed CI Tests (Rust library) single failure (actual_dactyl_todo_matches_have_consumed_sql_evidence): sql_context.rs now verifies trusted memoria-core Cargo dependencies and ::memoria_core::data_handler::{Connection, Operation} sinks while failing closed on shadowing and dependency substitution; 17/17 sql_context tests PASS; cargo fmt --check PASS."
+                ],
+                "proof_refs": [
+                  "sql_context_unit_tests",
+                  "cargo_fmt_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1603,6 +1638,7 @@
       "destination": "pull request",
       "evidence": [
         "All 138 targeted Rust integration tests, 8 Python cascade-upgrader tests, --no-default-features lib check, all-test-targets compilation check, clippy on lib + touched tests, cargo fmt --check, and Bazel cargo_inputs_policy passed; crates.io memoria-core 0.5.0 transitively pins single dactyl-db 0.30.0 (identical Memoria cloud transport APIs to 0.30.1).",
+        "Fixed CI Tests (Rust library) single failure (actual_dactyl_todo_matches_have_consumed_sql_evidence): sql_context.rs now verifies trusted memoria-core Cargo dependencies and ::memoria_core::data_handler::{Connection, Operation} sinks while failing closed on shadowing and dependency substitution; 17/17 sql_context tests PASS; cargo fmt --check PASS.",
         "Merged origin/master 34da9d80e (#2786 sidecar cutover, v0.204.2, #2784 live v2 cascade workflows) with --no-commit; 11/11 Python cascade/workflow/INTERFACES tests PASS; bazel //:cargo_inputs_policy --lockfile_mode=error PASS; reviewed_sources_digest reconciled to sha256:17f3cd830a50acf8607143e5a2277e83e4263b24ec486aed0527efd204b3d8ae."
       ],
       "inspected_files": [
@@ -1632,6 +1668,8 @@
         "src/decapod/core/cloud_client.rs",
         "src/decapod/core/cloud_session.rs",
         "src/decapod/core/container_signer.rs",
+        "src/decapod/core/dactyl.rs",
+        "src/decapod/core/gatekeeper/sql_context.rs",
         "src/decapod/core/memoria_cloud.rs",
         "src/decapod/core/sidecar_state.rs",
         "src/decapod/core/state_runtime.rs",
