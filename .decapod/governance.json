@@ -1315,6 +1315,11 @@
       "id": "chk_2767_reconcile_digest",
       "summary": "Reconcile reviewed_sources_digest for Wave 2A+2B build and lockfile changes",
       "input_digest": "sha256:68eadff4c4b1b659b49f02d1aad83de245a2e570fd388740f3c32f7cd2f0e484"
+    },
+    {
+      "id": "chk_2767_manifest_sync",
+      "summary": "Sync .decapod/managed/.manifest.json entrypoint template hashes from candidate binary",
+      "input_digest": "sha256:a7493eaaf784ec40e632caa3caaf5eac8047e88596f9f39e2bc128c1a6463a05"
     }
   ],
   "intents": {
