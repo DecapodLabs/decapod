@@ -1581,6 +1581,11 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-050-merge-642fe469d",
+      "summary": "Merge origin/master (642fe469d / PR #2787 v0.204.2 release bump) while preserving memoria-core = \"=0.5.0\" and decapod memoria CLI, and refresh spec fingerprints",
+      "input_digest": "sha256:6881f2b78d2ab011ea6b0689d11dd137849d0272e875988b25ce50ea5fab1738"
     }
   ],
   "intents": {
