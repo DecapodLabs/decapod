@@ -761,7 +761,7 @@ fn decapod_cloud_diagnostic_headers_are_parsed_bounded_and_redacted() {
 #[cfg(feature = "supabase-cloud")]
 #[test]
 fn cloud_response_metadata_deprecation_and_sunset_warnings_are_bounded() {
-    let meta = dactyl_db::CloudResponseMetadata::default();
+    let meta = memoria_core::data_handler::CloudResponseMetadata::default();
     let empty = warnings_from_cloud_metadata(&meta);
     assert!(empty.is_empty());
 
@@ -782,7 +782,7 @@ fn cloud_response_metadata_deprecation_and_sunset_warnings_are_bounded() {
 fn cloud_client_transport_error_maps_quota_overage_and_provider_disabled_codes() {
     use crate::core::cloud_client::transport_error;
     use crate::core::error::{CloudAuthStatus, DecapodError};
-    use dactyl_db::{AdapterErrorKind, DactylError};
+    use memoria_core::data_handler::{AdapterErrorKind, DactylError};
 
     let cases = [
         (

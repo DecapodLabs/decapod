@@ -449,7 +449,8 @@ impl CloudAuthDiagnostic {
 
     pub fn with_retry_after_seconds(mut self, seconds: u64) -> Self {
         if seconds > 0 {
-            let clamped = seconds.clamp(1, dactyl_db::MAX_RETRY_AFTER_SECONDS) as u16;
+            let clamped =
+                seconds.clamp(1, memoria_core::data_handler::MAX_RETRY_AFTER_SECONDS) as u16;
             self.retry_after_seconds = std::num::NonZeroU16::new(clamped);
         }
         self
@@ -789,7 +790,7 @@ pub enum DecapodError {
     /// Application storage error normalized by the Dactyl facade.
     StorageError(crate::core::db::Error),
     /// Dactyl physical storage error, normalized at the Decapod boundary.
-    DactylError(dactyl_db::DactylError),
+    DactylError(memoria_core::data_handler::DactylError),
     /// I/O error (auto-converts from `std::io::Error`)
     IoError(io::Error),
     /// Database initialization failure
@@ -910,8 +911,8 @@ impl From<crate::core::db::Error> for DecapodError {
     }
 }
 
-impl From<dactyl_db::DactylError> for DecapodError {
-    fn from(e: dactyl_db::DactylError) -> Self {
+impl From<memoria_core::data_handler::DactylError> for DecapodError {
+    fn from(e: memoria_core::data_handler::DactylError) -> Self {
         Self::DactylError(e)
     }
 }
@@ -1000,11 +1001,11 @@ impl DecapodError {
     }
 }
 
-fn classify_dactyl_error(err: &dactyl_db::DactylError) -> StorageFailureKind {
-    use dactyl_db::AdapterErrorKind;
+fn classify_dactyl_error(err: &memoria_core::data_handler::DactylError) -> StorageFailureKind {
+    use memoria_core::data_handler::AdapterErrorKind;
 
     match err {
-        dactyl_db::DactylError::Adapter { kind, .. } => match kind {
+        memoria_core::data_handler::DactylError::Adapter { kind, .. } => match kind {
             AdapterErrorKind::Busy | AdapterErrorKind::Locked | AdapterErrorKind::Timeout => {
                 StorageFailureKind::Contention
             }
@@ -1034,12 +1035,12 @@ fn classify_dactyl_error(err: &dactyl_db::DactylError) -> StorageFailureKind {
             | AdapterErrorKind::Protocol
             | AdapterErrorKind::Unknown => StorageFailureKind::Unknown,
         },
-        dactyl_db::DactylError::Config(_) | dactyl_db::DactylError::UnsupportedOperation(_) => {
+        memoria_core::data_handler::DactylError::Config(_)
+        | memoria_core::data_handler::DactylError::UnsupportedOperation(_) => {
             StorageFailureKind::Capability
         }
-        dactyl_db::DactylError::ColumnNotFound(_) | dactyl_db::DactylError::Conversion(_) => {
-            StorageFailureKind::Value
-        }
+        memoria_core::data_handler::DactylError::ColumnNotFound(_)
+        | memoria_core::data_handler::DactylError::Conversion(_) => StorageFailureKind::Value,
     }
 }
 

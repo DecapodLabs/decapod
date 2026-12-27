@@ -8,7 +8,7 @@ use crate::core::backend::{BackendRoute, CloudDatastore, StorageContext};
 use crate::core::error::{CloudAuthDiagnostic, CloudAuthStatus, DecapodError};
 use crate::core::schemas;
 use crate::core::storage_lock::{StorageLock, StorageLockMode};
-use ::dactyl_db::{
+use ::memoria_core::data_handler::{
     AccessMode, AtomicResult, BackupResult, Connection, IntegrityReport, OpenOptions, Operation,
     Parameter, RecoveryJournalMode, RecoveryOptions, RecoveryResult, Rows,
 };
@@ -17,7 +17,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-pub use dactyl_db::{OperationResult, WriteResult};
+pub use memoria_core::data_handler::{OperationResult, WriteResult};
 
 const DEFAULT_LOCK_TIMEOUT: Duration = Duration::from_millis(250);
 pub const SQLITE_LIBRARY_ENV: &str = "DACTYL_SQLITE_LIBRARY";
@@ -242,7 +242,7 @@ impl DactylBridge {
     /// adapter probes. This is not the Decapod canonical local store.
     pub fn open_memory() -> Result<Self, DecapodError> {
         Self::open_route(
-            dactyl_db::DatastoreRoute::sqlite(":memory:"),
+            memoria_core::data_handler::DatastoreRoute::sqlite(":memory:"),
             AccessMode::ReadWrite,
             None,
             None,
@@ -252,7 +252,7 @@ impl DactylBridge {
     /// Open Dactyl's isolated in-memory store with an explicit access mode.
     pub fn open_memory_with_access_mode(access_mode: AccessMode) -> Result<Self, DecapodError> {
         Self::open_route(
-            dactyl_db::DatastoreRoute::sqlite(":memory:"),
+            memoria_core::data_handler::DatastoreRoute::sqlite(":memory:"),
             access_mode,
             None,
             None,
@@ -273,7 +273,7 @@ impl DactylBridge {
         }
         let storage_lock = local_storage_lock(path, access_mode)?;
         Self::open_route(
-            dactyl_db::DatastoreRoute::sqlite(path.to_string_lossy().into_owned()),
+            memoria_core::data_handler::DatastoreRoute::sqlite(path.to_string_lossy().into_owned()),
             access_mode,
             None,
             storage_lock,
@@ -336,7 +336,7 @@ impl DactylBridge {
                             // Resolve the physical connector inside Dactyl.
                             // Discovery is public and never receives this bearer.
                             let mut connector =
-                                dactyl_db::CloudConnector::discover(uri).map_err(|error| {
+                                memoria_core::data_handler::CloudConnector::discover(uri).map_err(|error| {
                                     crate::core::cloud_client::transport_error_for_read(
                                         error,
                                         Some(&repository.canonical_name),
@@ -401,7 +401,7 @@ impl DactylBridge {
                         }
                     }
                     CloudDatastore::Neon => {
-                        dactyl_db::DatastoreRoute::neon(uri, Some(bearer.to_string()))
+                        memoria_core::data_handler::DatastoreRoute::neon(uri, Some(bearer.to_string()))
                     }
                     CloudDatastore::Supabase => {
                         #[cfg(feature = "supabase-cloud")]
@@ -418,7 +418,7 @@ impl DactylBridge {
                                     ),
                                 ));
                             }
-                            dactyl_db::DatastoreRoute::supabase(uri, Some(bearer.to_string()))
+                            memoria_core::data_handler::DatastoreRoute::supabase(uri, Some(bearer.to_string()))
                         }
                         #[cfg(not(feature = "supabase-cloud"))]
                         {
@@ -429,7 +429,7 @@ impl DactylBridge {
                         }
                     }
                 };
-                let wire_context = dactyl_db::StorageContext::new(
+                let wire_context = memoria_core::data_handler::StorageContext::new(
                     context.version(),
                     serde_json::to_value(context).map_err(|error| {
                         DecapodError::Config(format!("failed to encode storage context: {error}"))
@@ -451,7 +451,7 @@ impl DactylBridge {
     /// validated Cloud `StorageContext`.
     #[cfg(feature = "supabase-cloud")]
     pub fn from_connector_and_context(
-        connector: &dactyl_db::CloudConnector,
+        connector: &memoria_core::data_handler::CloudConnector,
         context: &StorageContext,
         access_mode: AccessMode,
     ) -> Result<Self, DecapodError> {
@@ -469,7 +469,7 @@ impl DactylBridge {
             ))
         })?;
         let route = connector.route(Some(bearer.to_owned()));
-        let wire_context = dactyl_db::StorageContext::new(
+        let wire_context = memoria_core::data_handler::StorageContext::new(
             context.version(),
             serde_json::to_value(context).map_err(|error| {
                 DecapodError::Config(format!("failed to encode storage context: {error}"))
@@ -486,16 +486,16 @@ impl DactylBridge {
     /// Stream a bounded, hash-chain-verified page of action receipts through Dactyl.
     pub fn stream_action_receipts(
         &self,
-        cursor: &dactyl_db::ReceiptCursor,
-    ) -> Result<dactyl_db::ActionReceiptPage, DecapodError> {
+        cursor: &memoria_core::data_handler::ReceiptCursor,
+    ) -> Result<memoria_core::data_handler::ActionReceiptPage, DecapodError> {
         Ok(self.connection.stream_action_receipts(cursor)?)
     }
 
     /// Durably append an action receipt envelope through Dactyl.
     pub fn append_action_receipt(
         &self,
-        req: &dactyl_db::ActionReceiptAppendRequest,
-    ) -> Result<dactyl_db::ActionReceiptAppendOutcome, DecapodError> {
+        req: &memoria_core::data_handler::ActionReceiptAppendRequest,
+    ) -> Result<memoria_core::data_handler::ActionReceiptAppendOutcome, DecapodError> {
         Ok(self.connection.append_action_receipt(req)?)
     }
 
@@ -506,7 +506,7 @@ impl DactylBridge {
         action_nonce: &str,
         attempt_id: &str,
         expected_request_digest: Option<&str>,
-    ) -> Result<dactyl_db::ActionReceiptReconciliation, DecapodError> {
+    ) -> Result<memoria_core::data_handler::ActionReceiptReconciliation, DecapodError> {
         Ok(self.connection.reconcile_action_receipt(
             stream_id,
             action_nonce,
@@ -517,10 +517,10 @@ impl DactylBridge {
 
     pub fn inspect_snapshot(
         &self,
-        limits: ::dactyl_db::SnapshotLimits,
+        limits: memoria_core::data_handler::SnapshotLimits,
         inspect: &mut dyn FnMut(
-            &mut dyn ::dactyl_db::SnapshotReader,
-        ) -> Result<(), ::dactyl_db::DactylError>,
+            &mut dyn memoria_core::data_handler::SnapshotReader,
+        ) -> Result<(), memoria_core::data_handler::DactylError>,
     ) -> Result<(), DecapodError> {
         Ok(self.connection.inspect_snapshot(limits, inspect)?)
     }
@@ -538,7 +538,7 @@ impl DactylBridge {
     }
 
     /// Inspect the backend-neutral schema exposed by Dactyl.
-    pub fn inspect_schema(&self) -> Result<dactyl_db::StoreSchema, DecapodError> {
+    pub fn inspect_schema(&self) -> Result<memoria_core::data_handler::StoreSchema, DecapodError> {
         Ok(self.connection.inspect_schema()?)
     }
 
@@ -648,20 +648,20 @@ impl DactylBridge {
     }
 
     fn open_route(
-        route: dactyl_db::DatastoreRoute,
+        route: memoria_core::data_handler::DatastoreRoute,
         access_mode: AccessMode,
-        context: Option<dactyl_db::StorageContext>,
+        context: Option<memoria_core::data_handler::StorageContext>,
         storage_lock: Option<StorageLock>,
     ) -> Result<Self, DecapodError> {
         Self::open_route_with_budget(route, access_mode, context, storage_lock, None)
     }
 
     fn open_route_with_budget(
-        route: dactyl_db::DatastoreRoute,
+        route: memoria_core::data_handler::DatastoreRoute,
         access_mode: AccessMode,
-        context: Option<dactyl_db::StorageContext>,
+        context: Option<memoria_core::data_handler::StorageContext>,
         storage_lock: Option<StorageLock>,
-        budget: Option<dactyl_db::ResourceBudget>,
+        budget: Option<memoria_core::data_handler::ResourceBudget>,
     ) -> Result<Self, DecapodError> {
         let options = OpenOptions {
             access_mode,

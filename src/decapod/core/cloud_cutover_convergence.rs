@@ -20,7 +20,7 @@ use crate::cli::DecapodProjectConfig;
 use crate::core::backend::BackendSelection;
 use crate::core::dactyl::DactylBridge;
 use crate::core::error::DecapodError;
-use ::dactyl_db::AccessMode;
+use memoria_core::data_handler::AccessMode;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::fmt;

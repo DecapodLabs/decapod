@@ -1295,6 +1295,11 @@
       "id": "chk_decapod_2779",
       "summary": "Implemented stale harness content detection, per-surface ownership tracking, preview_harness_repair, and local-edit/foreign-entry preservation across install/update/rollback/remove (#2779)",
       "input_digest": "sha256:1580f73d47c40c6c66d64d493f8af2c353e44dcc9e949631f7a010b59025e7ba"
+    },
+    {
+      "id": "chk_decapod2779_merge_master",
+      "summary": "Merged origin/master b166fd1d2 into #2779 harness staleness branch with refreshed 0.204.2 projections and spec reviews",
+      "input_digest": "sha256:7e1f2e7bc62212566cbb50e28ecc46fe3129dd5e30b5c12b7f0217900649e98a"
     }
   ],
   "intents": {
@@ -1338,26 +1343,26 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No parallel registry added; extends existing agent_interop::registry with project-scoped .decapod/data/harness-managed/ manifests.",
-          "reviewed_code_fingerprint": "f7c5d50d0c9b75a158e8650a31495772374d59964c1bbd744f53afc57a1f6ebc",
-          "reviewed_diff_fingerprint": "5e4062d8d2ca021890ee3885804cb78d50f1c2b3e14408cd762b4fd938a29a3c",
-          "spec_material_hash": "84cb3eba73c58c550bed0ae87adfa68a74442d6a31f1ea2863245bc154a229ee"
+          "reason": "Architecture unchanged relative to origin/master; #2779 remains scoped to agent_interop/registry.",
+          "reviewed_code_fingerprint": "0d69305c4fb8bd67a24e450f23ff618868f16f3cd4d1fe414483a8568a8d54c0",
+          "reviewed_diff_fingerprint": "42f90337c79bbf3daed8a94719becc1ce69faf4216f050c0487529506d443229",
+          "spec_material_hash": "e356154d8b1bbb5a177397401714c267f99a6d4292a36d8bfe1b640422dfc73a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2779 HarnessStatusReport extensions, managed digest manifests, preview_harness_repair, record_verified_harness_round_trip, and local-edit/foreign-entry preservation across install/update/rollback/remove.",
-          "reviewed_code_fingerprint": "f7c5d50d0c9b75a158e8650a31495772374d59964c1bbd744f53afc57a1f6ebc",
-          "reviewed_diff_fingerprint": "5e4062d8d2ca021890ee3885804cb78d50f1c2b3e14408cd762b4fd938a29a3c",
-          "spec_material_hash": "ab4fef1aefee83451af16de3490b74e0a9029b433b3899a589a5ed899e49360c"
+          "reason": "Merged origin/master b166fd1d2 and refreshed 0.204.2 specs while preserving #2779 harness staleness detection and local-edit preservation contract.",
+          "reviewed_code_fingerprint": "0d69305c4fb8bd67a24e450f23ff618868f16f3cd4d1fe414483a8568a8d54c0",
+          "reviewed_diff_fingerprint": "42f90337c79bbf3daed8a94719becc1ce69faf4216f050c0487529506d443229",
+          "spec_material_hash": "56b193d562b7e753c6f06a2c192537910df80c95db60cf52568717cfa933ae02"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Read-only inspection never executes configured commands; symlink/non-executable binaries and unknown-ownership surfaces fail closed without clobbering user files.",
-          "reviewed_code_fingerprint": "f7c5d50d0c9b75a158e8650a31495772374d59964c1bbd744f53afc57a1f6ebc",
-          "reviewed_diff_fingerprint": "5e4062d8d2ca021890ee3885804cb78d50f1c2b3e14408cd762b4fd938a29a3c",
-          "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
+          "reason": "Fail-closed executable/symlink checks and project-scoped digest manifest preserved after origin/master merge.",
+          "reviewed_code_fingerprint": "0d69305c4fb8bd67a24e450f23ff618868f16f3cd4d1fe414483a8568a8d54c0",
+          "reviewed_diff_fingerprint": "42f90337c79bbf3daed8a94719becc1ce69faf4216f050c0487529506d443229",
+          "spec_material_hash": "370da01d755224f05f8db8418025967ca8ef34d917fa4eee16169f8ca241761e"
         }
       ],
       "state": "DONE",
@@ -1368,7 +1373,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798341634Z"
+      "updated_at": "1798387444Z"
     },
     "trajectory": {
       "active_boundaries": [

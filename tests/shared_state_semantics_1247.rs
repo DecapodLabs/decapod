@@ -21,7 +21,6 @@
 //! `tests/supabase_service.rs`); this suite proves the local SQLite and real
 //! loopback Dactyl/HTTP denial & lost-ack contracts offline.
 
-use dactyl_db::AdapterErrorKind;
 use decapod::core::backend::{BackendRoute, CloudDatastore, StorageContext};
 use decapod::core::cloud_todo_operation::{
     self, FailureKind, Journal as CloudTodoJournal, OperationRecord, Outcome,
@@ -47,6 +46,7 @@ use decapod::core::todo::{
 use decapod::core::work_claim::{WorkClaimStatus, WorkClaimValidationStatus};
 use decapod::core::workspace;
 use decapod::core::workunit::{self, WorkUnitManifest, WorkUnitStatus};
+use memoria_core::data_handler::AdapterErrorKind;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
@@ -155,15 +155,17 @@ fn dactyl_local_store() -> Option<(DactylTodoStore, TempDir, PathBuf)> {
     let tempdir = TempDir::new().expect("dactyl tempdir");
     let db_path = tempdir.path().join("dactyl_tasks.db");
     std::fs::File::create(&db_path).expect("sqlite file");
-    let bridge = match DactylBridge::open_local(&db_path, dactyl_db::AccessMode::ReadWrite) {
-        Ok(bridge) => bridge,
-        Err(DecapodError::DactylError(err))
-            if err.adapter_code() == Some("sqlite_runtime_unavailable") =>
+    let bridge =
+        match DactylBridge::open_local(&db_path, memoria_core::data_handler::AccessMode::ReadWrite)
         {
-            return None;
-        }
-        Err(err) => panic!("open local dactyl bridge: {err}"),
-    };
+            Ok(bridge) => bridge,
+            Err(DecapodError::DactylError(err))
+                if err.adapter_code() == Some("sqlite_runtime_unavailable") =>
+            {
+                return None;
+            }
+            Err(err) => panic!("open local dactyl bridge: {err}"),
+        };
     bridge
         .write(
             "CREATE TABLE tasks (repo_id TEXT NOT NULL DEFAULT 'DecapodLabs/decapod', id TEXT PRIMARY KEY, hash TEXT NOT NULL, title TEXT NOT NULL, description TEXT, status TEXT NOT NULL, assigned_to TEXT, scope TEXT NOT NULL, dir_path TEXT NOT NULL, priority TEXT NOT NULL, category TEXT NOT NULL, tags TEXT, \"ref\" TEXT DEFAULT '', component TEXT DEFAULT '', depends_on TEXT DEFAULT '', blocks TEXT DEFAULT '', intent_anchor TEXT DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, version INTEGER NOT NULL DEFAULT 1, owner TEXT, assigned_at TEXT, completed_at TEXT)",
@@ -526,7 +528,7 @@ async fn case1_dactyl_concurrent_exclusive_claims_have_single_winner_and_no_phan
                 DecapodError::DactylError(inner) => Some(inner),
                 _ => None,
             })
-            .or_else(|| err.downcast_ref::<dactyl_db::DactylError>());
+            .or_else(|| err.downcast_ref::<memoria_core::data_handler::DactylError>());
         assert!(
             dactyl_err.is_some_and(|e| matches!(
                 e.adapter_kind(),

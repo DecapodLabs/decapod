@@ -1389,7 +1389,7 @@ impl CloudRelayExecutor for LiveHostCloudRelayExecutor {
         rpc_op: &str,
         payload: &JsonValue,
     ) -> Result<JsonValue, DecapodError> {
-        use dactyl_db::{OperationKind, ResourceBudget};
+        use memoria_core::data_handler::{OperationKind, ResourceBudget};
 
         let (connector, routed, bearer) =
             crate::core::cloud_client::connect_control(&self.project_root, &self.identity)?;
