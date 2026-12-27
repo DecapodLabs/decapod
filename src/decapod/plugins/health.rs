@@ -5,7 +5,9 @@ use crate::core::store::Store;
 use crate::core::{error, events};
 use crate::plugins::policy;
 use clap::{Parser, Subcommand};
-use dactyl_db::{AccessMode, DactylError, Parameter, Row, SnapshotLimits, SnapshotReader};
+use memoria_core::data_handler::{
+    AccessMode, DactylError, Parameter, Row, SnapshotLimits, SnapshotReader,
+};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::path::{Path, PathBuf};

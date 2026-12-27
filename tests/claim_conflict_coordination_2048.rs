@@ -722,8 +722,8 @@ impl TodoStore for ConflictMockCloudStore {
             .is_some_and(|a| !a.is_empty() && a != actor)
         {
             return Err(decapod::core::error::DecapodError::from(
-                dactyl_db::DactylError::Adapter {
-                    kind: dactyl_db::AdapterErrorKind::Conflict,
+                memoria_core::data_handler::DactylError::Adapter {
+                    kind: memoria_core::data_handler::AdapterErrorKind::Conflict,
                     code: None,
                     message: "Dactyl claim changed 0 rows; expected exactly one (state conflict)"
                         .to_string(),

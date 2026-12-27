@@ -331,13 +331,13 @@ pub trait ProofControlTransport {
 /// `OperationKind::Read` for read-only reconciliation/reconstruction).
 #[cfg(feature = "supabase-cloud")]
 pub struct DactylProofControlTransport {
-    connector: dactyl_db::CloudConnector,
+    connector: memoria_core::data_handler::CloudConnector,
     bearer: String,
 }
 
 #[cfg(feature = "supabase-cloud")]
 impl DactylProofControlTransport {
-    pub fn new(connector: dactyl_db::CloudConnector, bearer: String) -> Self {
+    pub fn new(connector: memoria_core::data_handler::CloudConnector, bearer: String) -> Self {
         Self { connector, bearer }
     }
 
@@ -366,12 +366,13 @@ impl DactylProofControlTransport {
                     .into(),
             )
         })?;
-        let mut connector = dactyl_db::CloudConnector::discover(uri).map_err(|error| {
-            crate::core::cloud_client::transport_error_for_read(
-                error,
-                Some(&repository.canonical_name),
-            )
-        })?;
+        let mut connector =
+            memoria_core::data_handler::CloudConnector::discover(uri).map_err(|error| {
+                crate::core::cloud_client::transport_error_for_read(
+                    error,
+                    Some(&repository.canonical_name),
+                )
+            })?;
         connector = connector
             .with_http_budget(crate::core::cloud_client::cloud_read_retry_budget())
             .map_err(|error| {
@@ -432,11 +433,11 @@ impl DactylProofControlTransport {
 
 #[cfg(feature = "supabase-cloud")]
 fn map_dactyl_control_error(
-    err: dactyl_db::DactylError,
-    op_kind: dactyl_db::OperationKind,
-    metadata: Option<&dactyl_db::CloudResponseMetadata>,
+    err: memoria_core::data_handler::DactylError,
+    op_kind: memoria_core::data_handler::OperationKind,
+    metadata: Option<&memoria_core::data_handler::CloudResponseMetadata>,
 ) -> CloudControlError {
-    use dactyl_db::{AdapterErrorKind, ServiceOutcomeClass};
+    use memoria_core::data_handler::{AdapterErrorKind, ServiceOutcomeClass};
     let disposition = err.operational_disposition_with_context(op_kind, None, metadata);
     let code = disposition
         .code()
@@ -584,19 +585,23 @@ impl ProofControlTransport for DactylProofControlTransport {
         op_name: &str,
         payload: &JsonValue,
     ) -> Result<JsonValue, CloudControlError> {
-        let mut req_meta = dactyl_db::CloudResponseMetadata::default();
+        let mut req_meta = memoria_core::data_handler::CloudResponseMetadata::default();
         self.connector
             .control_request_with_metadata(
                 op_name,
                 payload,
                 Some(&self.bearer),
                 None,
-                dactyl_db::OperationKind::Write,
-                dactyl_db::ResourceBudget::default(),
+                memoria_core::data_handler::OperationKind::Write,
+                memoria_core::data_handler::ResourceBudget::default(),
                 &mut req_meta,
             )
             .map_err(|err| {
-                map_dactyl_control_error(err, dactyl_db::OperationKind::Write, Some(&req_meta))
+                map_dactyl_control_error(
+                    err,
+                    memoria_core::data_handler::OperationKind::Write,
+                    Some(&req_meta),
+                )
             })
     }
 
@@ -605,19 +610,23 @@ impl ProofControlTransport for DactylProofControlTransport {
         op_name: &str,
         payload: &JsonValue,
     ) -> Result<JsonValue, CloudControlError> {
-        let mut req_meta = dactyl_db::CloudResponseMetadata::default();
+        let mut req_meta = memoria_core::data_handler::CloudResponseMetadata::default();
         self.connector
             .control_request_with_metadata(
                 op_name,
                 payload,
                 Some(&self.bearer),
                 None,
-                dactyl_db::OperationKind::Read,
+                memoria_core::data_handler::OperationKind::Read,
                 crate::core::cloud_client::cloud_read_retry_budget(),
                 &mut req_meta,
             )
             .map_err(|err| {
-                map_dactyl_control_error(err, dactyl_db::OperationKind::Read, Some(&req_meta))
+                map_dactyl_control_error(
+                    err,
+                    memoria_core::data_handler::OperationKind::Read,
+                    Some(&req_meta),
+                )
             })
     }
 }

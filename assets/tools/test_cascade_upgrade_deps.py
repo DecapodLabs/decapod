@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for assets/tools/cascade-upgrade-deps.py and staged v2 cascade workflows.
+"""Unit tests for assets/tools/cascade-upgrade-deps.py and active v2 cascade workflows.
 
 Run via:
   python3 -m unittest discover -s assets/tools -p 'test_*.py' -v
@@ -199,30 +199,37 @@ def _copy_workspace_files(
     return cargo_toml, cargo_lock, policy_test, bazel_lock, interfaces_spec
 
 
-def _make_mock_cargo(tmp_dir: Path, checksum_map: Dict[str, str], *, fail: bool = False) -> Path:
+def _make_mock_cargo(
+    tmp_dir: Path,
+    checksum_map: Dict[str, str],
+    *,
+    dactyl_by_memoria: Optional[Dict[str, str]] = None,
+    fail: bool = False,
+) -> Path:
     """Create a deterministic mock `cargo` binary that updates Cargo.lock from Cargo.toml."""
     mock_path = tmp_dir / "mock-cargo"
     if fail:
         script = f"#!{sys.executable}\nimport sys\nsys.stderr.write('simulated cargo failure\\n')\nsys.exit(101)\n"
     else:
         checksums_json = json.dumps(checksum_map)
+        dactyl_map_json = json.dumps(dactyl_by_memoria or {})
         script = (
             f"#!{sys.executable}\n"
             "import json, re, sys\n"
             "from pathlib import Path\n\n"
-            'assert sys.argv[1:] == ["update", "-p", "dactyl-db", "-p", "memoria-core"], '
+            'assert sys.argv[1:] == ["update", "-p", "memoria-core"], '
             'f"unexpected args: {sys.argv[1:]}"\n'
             f"checksums = json.loads({checksums_json!r})\n"
+            f"dactyl_by_memoria = json.loads({dactyl_map_json!r})\n"
             'toml_text = Path("Cargo.toml").read_text(encoding="utf-8")\n'
+            'assert not re.search(r"(?m)^dactyl-db\\s*=", toml_text), "dactyl-db must not be direct in Cargo.toml"\n'
             'lock_path = Path("Cargo.lock")\n'
             'lock_text = lock_path.read_text(encoding="utf-8")\n\n'
-            "def extract_ver(dep):\n"
-            '    pat = r"(?m)^" + re.escape(dep) + r\'\\s*=\\s*(?:"=([^"]+)"|\\{[^\\n}]*version\\s*=\\s*"=([^"]+)")\'\n'
-            "    m = re.search(pat, toml_text)\n"
-            '    assert m, f"missing {dep} in Cargo.toml"\n'
-            "    return (m.group(1) or m.group(2)).strip()\n\n"
-            'for dep in ("dactyl-db", "memoria-core"):\n'
-            "    ver = extract_ver(dep)\n"
+            'm = re.search(r\'(?m)^memoria-core\\s*=\\s*(?:"=([^"]+)"|\\{[^\\n}]*version\\s*=\\s*"=([^"]+)")\', toml_text)\n'
+            'assert m, "missing memoria-core in Cargo.toml"\n'
+            'memoria_ver = (m.group(1) or m.group(2)).strip()\n'
+            'dactyl_ver = dactyl_by_memoria[memoria_ver]\n'
+            'for dep, ver in (("memoria-core", memoria_ver), ("dactyl-db", dactyl_ver)):\n'
             '    chk = checksums[f"{dep}@{ver}"]\n'
             "    pat = (\n"
             '        r\'((?:^|\\n)\\[\\[package\\]\\]\\nname = "\'\n'
@@ -283,21 +290,22 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
             cargo_toml, cargo_lock, policy_test, _, interfaces_spec = _copy_workspace_files(tmp_dir)
-            current = cascade.read_cargo_toml_pins(cargo_toml)
+            current_toml = cascade.read_cargo_toml_pins(cargo_toml)
+            current_lock = cascade.read_cargo_lock_packages(cargo_lock)
             before_toml = cargo_toml.read_bytes()
             before_lock = cargo_lock.read_bytes()
             before_policy = policy_test.read_bytes()
             before_interfaces = interfaces_spec.read_bytes()
 
             # Even if a newer dactyl-db 0.99.0 is released on crates.io & GitHub,
-            # memoria-core still declares =current["dactyl-db"], so decapod MUST NOT
+            # memoria-core still declares =current_lock["dactyl-db"]["version"], so decapod MUST NOT
             # advance dactyl-db independently ahead of memoria-core!
             fixture_path = tmp_dir / "converged.json"
             fixture_path.write_text(
                 json.dumps(
                     _make_fixture(
-                        memoria_ver=current["memoria-core"],
-                        dactyl_ver=current["dactyl-db"],
+                        memoria_ver=current_toml["memoria-core"],
+                        dactyl_ver=current_lock["dactyl-db"]["version"],
                         dactyl_latest_ver="0.99.0",
                     )
                 ),
@@ -344,11 +352,11 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
             before_bazel = bazel_lock.read_bytes()
             before_interfaces = interfaces_spec.read_bytes()
 
-            # Simulate real diamond scenario: dactyl-db 0.30.1 is latest on crates.io,
-            # while memoria-core 0.5.0 pins exact dactyl-db = "=0.30.0".
-            memoria_new = "0.5.0"
-            dactyl_declared = "0.30.0"
-            dactyl_latest = "0.30.1"
+            # Simulate real diamond scenario: dactyl-db 0.31.1 is latest on crates.io,
+            # while memoria-core 0.6.0 pins exact transitive dactyl-db = "=0.31.0".
+            memoria_new = "0.6.0"
+            dactyl_declared = "0.31.0"
+            dactyl_latest = "0.31.1"
             dactyl_chk = "a" * 64
             memoria_chk = "b" * 64
 
@@ -369,6 +377,7 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
                     f"dactyl-db@{dactyl_declared}": dactyl_chk,
                     f"memoria-core@{memoria_new}": memoria_chk,
                 },
+                dactyl_by_memoria={memoria_new: dactyl_declared},
             )
             mock_bazel = _make_mock_bazel(tmp_dir)
 
@@ -447,11 +456,11 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
             )
 
             toml_text = cargo_toml.read_text(encoding="utf-8")
+            self.assertIsNone(re.search(r"(?m)^dactyl-db\s*=", toml_text))
             self.assertIn(
-                f'dactyl-db = {{ version = "={dactyl_declared}", features = ["sqlite", "neon"] }}',
+                f'memoria-core = {{ version = "={memoria_new}", features = ["cloud-dactyl", "data-handler-sqlite", "data-handler-neon"] }}',
                 toml_text,
             )
-            self.assertIn(f'memoria-core = "={memoria_new}"', toml_text)
 
             policy_pins = cascade.read_policy_test_pins(policy_test)
             self.assertEqual(
@@ -463,8 +472,14 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
             )
             self.assertIn('"updated"', bazel_lock.read_text(encoding="utf-8"))
             interfaces_text = interfaces_spec.read_text(encoding="utf-8")
-            self.assertIn(f"| `memoria-core` | `DecapodLabs/memoria` | `={memoria_new}` | `{memoria_chk}` |", interfaces_text)
-            self.assertIn(f"| `dactyl-db` | `DecapodLabs/dactyl` | `={dactyl_declared}` | `{dactyl_chk}` |", interfaces_text)
+            self.assertIn(
+                f"| `memoria-core` | `DecapodLabs/memoria` | `={memoria_new}` (direct `Cargo.toml`) | `{memoria_chk}` |",
+                interfaces_text,
+            )
+            self.assertIn(
+                f"| `dactyl-db` | `DecapodLabs/dactyl` | `={dactyl_declared}` (transitive via `memoria-core`) | `{dactyl_chk}` |",
+                interfaces_text,
+            )
             self.assertIn("## Trailing Prose", interfaces_text)
             self.assertIn(dactyl_chk, summary_path.read_text(encoding="utf-8"))
 
@@ -513,10 +528,10 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
             before_policy = policy_test.read_bytes()
             before_interfaces = interfaces_spec.read_bytes()
 
-            # Case A: memoria-core advances to 0.3.0 but declares downgraded dactyl-db 0.28.0 < 0.29.0.
+            # Case A: memoria-core advances to 0.6.0 but declares downgraded dactyl-db 0.29.0 < 0.30.0.
             f1 = tmp_dir / "downgrade_dactyl.json"
             f1.write_text(
-                json.dumps(_make_fixture(memoria_ver="0.3.0", dactyl_ver="0.28.0")),
+                json.dumps(_make_fixture(memoria_ver="0.6.0", dactyl_ver="0.29.0")),
                 encoding="utf-8",
             )
             rc1, pay1, _ = _run_cli(
@@ -539,10 +554,10 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
             self.assertEqual(pay1["status"], "downgrade_refused")
             self.assertFalse(pay1["applied"])
 
-            # Case B: memoria-core downgrade (0.1.9 < 0.2.0).
+            # Case B: memoria-core downgrade (0.4.9 < 0.5.0).
             f2 = tmp_dir / "downgrade_memoria.json"
             f2.write_text(
-                json.dumps(_make_fixture(memoria_ver="0.1.9", dactyl_ver="0.29.0")),
+                json.dumps(_make_fixture(memoria_ver="0.4.9", dactyl_ver="0.30.0")),
                 encoding="utf-8",
             )
             rc2, pay2, _ = _run_cli(
@@ -676,12 +691,13 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
 
                 fixture_path = tmp_dir / "upgrade.json"
                 fixture_path.write_text(
-                    json.dumps(_make_fixture(memoria_ver="0.5.0", dactyl_ver="0.30.0")),
+                    json.dumps(_make_fixture(memoria_ver="0.6.0", dactyl_ver="0.31.0")),
                     encoding="utf-8",
                 )
                 mock_cargo = _make_mock_cargo(
                     tmp_dir,
-                    {"dactyl-db@0.30.0": "a" * 64, "memoria-core@0.5.0": "b" * 64},
+                    {"dactyl-db@0.31.0": "a" * 64, "memoria-core@0.6.0": "b" * 64},
+                    dactyl_by_memoria={"0.6.0": "0.31.0"},
                     fail=(fail_stage == "cargo"),
                 )
                 mock_bazel = _make_mock_bazel(tmp_dir, fail=(fail_stage == "bazel"))
@@ -717,35 +733,35 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
 
 
 class TestDecapodCascadeWorkflowInvariants(unittest.TestCase):
-    def test_staged_v2_cascade_workflow_fixtures_match_reviewed_digests(self) -> None:
-        # In Step-1 v2 admission, workflows stay staged under tests/fixtures/ and are not
-        # activated in .github/workflows/ until a controller release carrying the v2 digests cuts.
-        self.assertFalse(
-            EMIT_CASCADE_WORKFLOW.exists(),
-            "Step-1 v2 PR must not activate un-admitted .github/workflows/emit-release-cascade.yml before controller cut",
-        )
-        self.assertFalse(
-            CASCADE_UPGRADE_WORKFLOW.exists(),
-            "Step-1 v2 PR must not activate un-admitted .github/workflows/cascade-upgrade.yml before controller cut",
-        )
+    def test_live_v2_cascade_workflows_match_reviewed_digests_and_fixtures(self) -> None:
+        # In Step-2 v2 activation (on top of v0.204.1), both live workflows under
+        # .github/workflows/ must exist and match tests/fixtures/ byte-for-byte at the exact
+        # SHA-256 digests admitted in src/decapod/core/readiness_profile.rs.
         pairs = [
-            (EMIT_CASCADE_FIXTURE, EXPECTED_EMIT_DIGEST),
-            (CASCADE_UPGRADE_FIXTURE, EXPECTED_UPGRADE_DIGEST),
+            (EMIT_CASCADE_WORKFLOW, EMIT_CASCADE_FIXTURE, EXPECTED_EMIT_DIGEST),
+            (CASCADE_UPGRADE_WORKFLOW, CASCADE_UPGRADE_FIXTURE, EXPECTED_UPGRADE_DIGEST),
         ]
-        for fixture, expected_digest in pairs:
+        for live, fixture, expected_digest in pairs:
+            self.assertTrue(live.is_file(), f"Missing live workflow {live}")
             self.assertTrue(fixture.is_file(), f"Missing reviewed fixture {fixture}")
-            observed = "sha256:" + hashlib.sha256(fixture.read_bytes()).hexdigest()
+            live_bytes = live.read_bytes()
+            self.assertEqual(
+                live_bytes,
+                fixture.read_bytes(),
+                msg=f"Active workflow {live.name} diverged from reviewed fixture {fixture.name}",
+            )
+            observed = "sha256:" + hashlib.sha256(live_bytes).hexdigest()
             self.assertEqual(
                 observed,
                 expected_digest,
-                msg=f"Staged workflow fixture {fixture.name} digest mismatch: {observed} != {expected_digest}",
+                msg=f"Active workflow {live.name} digest mismatch: {observed} != {expected_digest}",
             )
 
-    def test_staged_v2_cascade_workflows_parse_as_valid_yaml_bash_and_python(self) -> None:
+    def test_live_v2_cascade_workflows_parse_as_valid_yaml_bash_and_python(self) -> None:
         ruby = shutil.which("ruby")
         self.assertIsNotNone(ruby, "ruby is required for YAML syntax verification")
-        for path in (EMIT_CASCADE_FIXTURE, CASCADE_UPGRADE_FIXTURE):
-            self.assertTrue(path.is_file(), f"Missing workflow fixture {path}")
+        for path in (EMIT_CASCADE_WORKFLOW, CASCADE_UPGRADE_WORKFLOW):
+            self.assertTrue(path.is_file(), f"Missing live workflow {path}")
             proc = subprocess.run(
                 [
                     ruby,
@@ -775,7 +791,7 @@ class TestDecapodCascadeWorkflowInvariants(unittest.TestCase):
                 ast.parse(src)
 
     def test_emit_release_cascade_v2_per_target_contract_and_injection_safety(self) -> None:
-        text = EMIT_CASCADE_FIXTURE.read_text(encoding="utf-8")
+        text = EMIT_CASCADE_WORKFLOW.read_text(encoding="utf-8")
         for needle in [
             "release:",
             "types: [published]",
@@ -813,7 +829,7 @@ class TestDecapodCascadeWorkflowInvariants(unittest.TestCase):
                 )
 
     def test_cascade_upgrade_v2_contract_and_injection_safety(self) -> None:
-        text = CASCADE_UPGRADE_FIXTURE.read_text(encoding="utf-8")
+        text = CASCADE_UPGRADE_WORKFLOW.read_text(encoding="utf-8")
         for needle in [
             "repository_dispatch:",
             "types: [upstream-release-published]",
@@ -865,6 +881,8 @@ class TestDecapodCascadeWorkflowInvariants(unittest.TestCase):
         files_to_scan = [
             SCRIPT_PATH,
             Path(__file__).resolve(),
+            CASCADE_UPGRADE_WORKFLOW,
+            EMIT_CASCADE_WORKFLOW,
             CASCADE_UPGRADE_FIXTURE,
             EMIT_CASCADE_FIXTURE,
         ]

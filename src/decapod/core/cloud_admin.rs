@@ -636,7 +636,7 @@ pub fn orgs(
                 let status = account_call(
                     connector,
                     bearer,
-                    dactyl_db::AccountOperation::Status,
+                    memoria_core::data_handler::AccountOperation::Status,
                     &status_body,
                     Some(&identity.canonical_name),
                     false,
@@ -727,7 +727,7 @@ pub fn orgs(
                         match account_call(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::Manage,
+                            memoria_core::data_handler::AccountOperation::Manage,
                             &json!({
                                 "version": 1,
                                 "action": "status",
@@ -847,7 +847,7 @@ pub fn members(
                         let response = account_call(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::Register,
+                            memoria_core::data_handler::AccountOperation::Register,
                             &body,
                             repo,
                             false,
@@ -858,7 +858,7 @@ pub fn members(
                             Some(account_call(
                                 connector,
                                 bearer,
-                                dactyl_db::AccountOperation::Status,
+                                memoria_core::data_handler::AccountOperation::Status,
                                 &json!({
                                     "version": 1,
                                     "project_id": pid,
@@ -917,7 +917,7 @@ pub fn members(
                         let response = account_call(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::Manage,
+                            memoria_core::data_handler::AccountOperation::Manage,
                             &json!({
                                 "version": 1,
                                 "action": "assign",
@@ -989,7 +989,7 @@ pub fn members(
                             let response = account_call(
                                 connector,
                                 bearer,
-                                dactyl_db::AccountOperation::Manage,
+                                memoria_core::data_handler::AccountOperation::Manage,
                                 &json!({
                                     "version": 1,
                                     "action": "revoke",
@@ -1036,7 +1036,7 @@ pub fn members(
                             let response = account_call(
                                 connector,
                                 bearer,
-                                dactyl_db::AccountOperation::Register,
+                                memoria_core::data_handler::AccountOperation::Register,
                                 &body,
                                 repo,
                                 true,
@@ -1071,7 +1071,7 @@ pub fn members(
                         let response = account_call(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::Register,
+                            memoria_core::data_handler::AccountOperation::Register,
                             &json!({
                                 "version": 1,
                                 "operation": "revoke_membership",
@@ -1123,7 +1123,7 @@ pub fn members(
                         let response = account_call(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::Register,
+                            memoria_core::data_handler::AccountOperation::Register,
                             &body,
                             repo,
                             true,
@@ -1166,7 +1166,7 @@ pub fn members(
                         let response = account_call(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::Register,
+                            memoria_core::data_handler::AccountOperation::Register,
                             &json!({
                                 "version": 1,
                                 "operation": "project_settings",
@@ -1239,7 +1239,7 @@ pub fn invites(
                         let response = account_call(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::Register,
+                            memoria_core::data_handler::AccountOperation::Register,
                             &body,
                             repo,
                             false,
@@ -1268,7 +1268,7 @@ pub fn invites(
                         let response = account_call(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::Register,
+                            memoria_core::data_handler::AccountOperation::Register,
                             &json!({
                                 "version": 1,
                                 "operation": "invite",
@@ -1314,7 +1314,7 @@ pub fn invites(
                         let response = account_call(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::Register,
+                            memoria_core::data_handler::AccountOperation::Register,
                             &json!({
                                 "version": 1,
                                 "operation": "revoke_invitation",
@@ -1352,7 +1352,7 @@ pub fn invites(
                         let response = account_call(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::Register,
+                            memoria_core::data_handler::AccountOperation::Register,
                             &body,
                             repo,
                             true,
@@ -1402,7 +1402,7 @@ pub fn identity(
                         let response = account_call(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::Register,
+                            memoria_core::data_handler::AccountOperation::Register,
                             &json!({
                                 "version": 1,
                                 "operation": "prepare_provider_link",
@@ -1446,7 +1446,7 @@ pub fn identity(
                         let response = account_call(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::Register,
+                            memoria_core::data_handler::AccountOperation::Register,
                             &json!({
                                 "version": 1,
                                 "operation": "confirm_provider_link",
@@ -1471,7 +1471,7 @@ pub fn identity(
                         let response = account_call(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::Register,
+                            memoria_core::data_handler::AccountOperation::Register,
                             &json!({
                                 "version": 1,
                                 "operation": "resolve_provider_quarantine",
@@ -1497,7 +1497,7 @@ pub fn identity(
                         let response = account_call(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::Register,
+                            memoria_core::data_handler::AccountOperation::Register,
                             &json!({
                                 "version": 1,
                                 "operation": "revoke_provider_link",
@@ -1556,7 +1556,7 @@ pub fn billing(
                         let response = account_call(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::Portal,
+                            memoria_core::data_handler::AccountOperation::Portal,
                             &json!({
                                 "version": 1,
                                 "organization_id": org_id,
@@ -1604,7 +1604,7 @@ pub fn billing(
                             let resp = account_call_with_provenance(
                                 connector,
                                 bearer,
-                                dactyl_db::AccountOperation::Status,
+                                memoria_core::data_handler::AccountOperation::Status,
                                 &json!({
                                     "version": 1,
                                     "project_id": pid,
@@ -1635,7 +1635,7 @@ pub fn billing(
                             let resp = match account_call_with_provenance(
                                 connector,
                                 bearer,
-                                dactyl_db::AccountOperation::ResourceLimits,
+                                memoria_core::data_handler::AccountOperation::ResourceLimits,
                                 &json!({
                                     "version": 1,
                                     "action": "status",
@@ -1663,7 +1663,7 @@ pub fn billing(
                                     account_call_with_provenance(
                                         connector,
                                         bearer,
-                                        dactyl_db::AccountOperation::Status,
+                                        memoria_core::data_handler::AccountOperation::Status,
                                         &json!({
                                             "version": 1,
                                             "project_id": fallback_project_id,
@@ -1732,7 +1732,7 @@ pub fn enroll_repository(
                 let response = account_call_with_provenance(
                     connector,
                     bearer,
-                    dactyl_db::AccountOperation::RepositoryEnroll,
+                    memoria_core::data_handler::AccountOperation::RepositoryEnroll,
                     &body,
                     repo,
                     true,
@@ -1800,7 +1800,7 @@ pub fn org_admins(
                         let response = account_call_with_provenance(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::OrgAdmins,
+                            memoria_core::data_handler::AccountOperation::OrgAdmins,
                             &json!({
                                 "version": 1,
                                 "operation": "list",
@@ -1853,7 +1853,7 @@ pub fn org_admins(
                         let response = account_call_with_provenance(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::OrgAdmins,
+                            memoria_core::data_handler::AccountOperation::OrgAdmins,
                             &body,
                             repo,
                             true,
@@ -1903,7 +1903,7 @@ pub fn org_admins(
                         let response = account_call_with_provenance(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::OrgAdmins,
+                            memoria_core::data_handler::AccountOperation::OrgAdmins,
                             &body,
                             repo,
                             true,
@@ -1963,7 +1963,7 @@ pub fn org_recovery(
                         let response = account_call_with_provenance(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::OrgRecovery,
+                            memoria_core::data_handler::AccountOperation::OrgRecovery,
                             &json!({
                                 "version": 1,
                                 "operation": "status",
@@ -2017,7 +2017,7 @@ pub fn org_recovery(
                         let response = account_call_with_provenance(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::OrgRecovery,
+                            memoria_core::data_handler::AccountOperation::OrgRecovery,
                             &body,
                             repo,
                             true,
@@ -2055,7 +2055,7 @@ pub fn org_recovery(
                         let response = account_call_with_provenance(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::OrgRecovery,
+                            memoria_core::data_handler::AccountOperation::OrgRecovery,
                             &json!({
                                 "version": 1,
                                 "operation": "confirm",
@@ -2094,7 +2094,7 @@ pub fn org_recovery(
                         let response = account_call_with_provenance(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::OrgRecovery,
+                            memoria_core::data_handler::AccountOperation::OrgRecovery,
                             &json!({
                                 "version": 1,
                                 "operation": "cancel",
@@ -2158,7 +2158,7 @@ pub fn policy_templates(
                         let response = account_call_with_provenance(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::PolicyTemplates,
+                            memoria_core::data_handler::AccountOperation::PolicyTemplates,
                             &json!({
                                 "version": 1,
                                 "operation": "audit_list",
@@ -2194,7 +2194,7 @@ pub fn policy_templates(
                         let response = account_call_with_provenance(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::PolicyTemplates,
+                            memoria_core::data_handler::AccountOperation::PolicyTemplates,
                             &json!({
                                 "version": 1,
                                 "operation": "export",
@@ -2247,7 +2247,7 @@ pub fn policy_templates(
                         let response = account_call_with_provenance(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::PolicyTemplates,
+                            memoria_core::data_handler::AccountOperation::PolicyTemplates,
                             &body,
                             repo,
                             true,
@@ -2281,7 +2281,7 @@ pub fn policy_templates(
                         let response = account_call_with_provenance(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::PolicyTemplates,
+                            memoria_core::data_handler::AccountOperation::PolicyTemplates,
                             &json!({
                                 "version": 1,
                                 "operation": "delete",
@@ -2345,7 +2345,7 @@ pub fn org_upgrades(
                         let response = account_call_with_provenance(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::OrgUpgrades,
+                            memoria_core::data_handler::AccountOperation::OrgUpgrades,
                             &json!({
                                 "version": 1,
                                 "operation": "status",
@@ -2382,7 +2382,7 @@ pub fn org_upgrades(
                         let response = account_call_with_provenance(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::OrgUpgrades,
+                            memoria_core::data_handler::AccountOperation::OrgUpgrades,
                             &json!({
                                 "version": 1,
                                 "operation": "schedule",
@@ -2422,7 +2422,7 @@ pub fn org_upgrades(
                         let response = account_call_with_provenance(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::OrgUpgrades,
+                            memoria_core::data_handler::AccountOperation::OrgUpgrades,
                             &json!({
                                 "version": 1,
                                 "operation": "approve",
@@ -2461,7 +2461,7 @@ pub fn org_upgrades(
                         let response = account_call_with_provenance(
                             connector,
                             bearer,
-                            dactyl_db::AccountOperation::OrgUpgrades,
+                            memoria_core::data_handler::AccountOperation::OrgUpgrades,
                             &json!({
                                 "version": 1,
                                 "operation": "cancel",
@@ -2496,9 +2496,9 @@ pub fn org_upgrades(
 #[cfg(feature = "supabase-cloud")]
 #[allow(clippy::too_many_arguments)]
 fn account_call(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     bearer: &str,
-    operation: dactyl_db::AccountOperation,
+    operation: memoria_core::data_handler::AccountOperation,
     body: &Value,
     repo_slug: Option<&str>,
     mutating: bool,
@@ -2522,9 +2522,9 @@ fn account_call(
 #[cfg(feature = "supabase-cloud")]
 #[allow(clippy::too_many_arguments)]
 fn account_call_with_provenance(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     bearer: &str,
-    operation: dactyl_db::AccountOperation,
+    operation: memoria_core::data_handler::AccountOperation,
     body: &Value,
     repo_slug: Option<&str>,
     mutating: bool,
@@ -2532,7 +2532,7 @@ fn account_call_with_provenance(
     warnings: &mut Vec<CloudMetadataWarning>,
     provenance_out: &mut Option<Value>,
 ) -> Result<Value, DecapodError> {
-    let mut req_meta = dactyl_db::CloudResponseMetadata::default();
+    let mut req_meta = memoria_core::data_handler::CloudResponseMetadata::default();
     let response = connector
         .account_request_with_metadata(operation, body, bearer, None, None, &mut req_meta)
         .map_err(|err| {
@@ -2588,7 +2588,7 @@ fn attach_provenance(result: &mut Value, provenance: Option<Value>) {
 
 #[cfg(feature = "supabase-cloud")]
 fn resolve_org_id(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     bearer: &str,
     supplied_org: Option<&str>,
     project_id: Option<&str>,
@@ -2605,7 +2605,7 @@ fn resolve_org_id(
     let status = account_call(
         connector,
         bearer,
-        dactyl_db::AccountOperation::Status,
+        memoria_core::data_handler::AccountOperation::Status,
         &body,
         repo_slug,
         false,
@@ -2656,7 +2656,7 @@ fn resolve_org_id(
 
 #[cfg(feature = "supabase-cloud")]
 fn find_member_account_id_for_slot(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     bearer: &str,
     org_id: &str,
     target_slot: u32,
@@ -2676,7 +2676,7 @@ fn find_member_account_id_for_slot(
         let page = account_call(
             connector,
             bearer,
-            dactyl_db::AccountOperation::Register,
+            memoria_core::data_handler::AccountOperation::Register,
             &body,
             repo_slug,
             false,

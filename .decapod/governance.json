@@ -1295,6 +1295,11 @@
       "id": "chk_decapod_2778",
       "summary": "Implemented exact-ID peer request verification, snapshot-pinned cursor pagination, peer.request.verify RPC, and full 255/256/257/513 + RPC regression suite (#2778)",
       "input_digest": "sha256:8983b3c4a67aefe13f7c168dddccbbe8a28458f127a20b393a1e1d8607c9d1b7"
+    },
+    {
+      "id": "chk_decapod2778_merge_master",
+      "summary": "Merged origin/master b166fd1d2 into #2778 peer request verification branch with refreshed 0.204.2 projections and spec reviews",
+      "input_digest": "sha256:db29199026288d8e7eae64e592ad50c43c96b14dffeeac268e2557af2ea5048c"
     }
   ],
   "intents": {
@@ -1338,26 +1343,26 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserves zero-new-DB architectural invariant; exact lookup and snapshot-pinned keyset pagination operate strictly over canonical events::TODO.",
-          "reviewed_code_fingerprint": "86e65af13a671ce4dacd5525e0a457147d8cc38b1c5c4efd2bc9a44b8759f9df",
-          "reviewed_diff_fingerprint": "124f56accd03f3420548f1c6885d479064adf418475163512c1f1609c30217a8",
-          "spec_material_hash": "84cb3eba73c58c550bed0ae87adfa68a74442d6a31f1ea2863245bc154a229ee"
+          "reason": "Architecture unchanged relative to origin/master; #2778 remains scoped to peer_collaboration and RPC surfaces.",
+          "reviewed_code_fingerprint": "f8c29000918846c384862df4c900961e1e3bcba2accee559e0ffca9104fc6ef1",
+          "reviewed_diff_fingerprint": "8844af79b308b8e86bbb2b029134e1a73b18af8756d89f6eb91ab85de122c21f",
+          "spec_material_hash": "e356154d8b1bbb5a177397401714c267f99a6d4292a36d8bfe1b640422dfc73a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2778 exact-ID lookup_peer_request_by_id, verify_peer_request_active_for_claim, list_peer_requests_page cursor pagination, and peer.request.verify RPC.",
-          "reviewed_code_fingerprint": "86e65af13a671ce4dacd5525e0a457147d8cc38b1c5c4efd2bc9a44b8759f9df",
-          "reviewed_diff_fingerprint": "124f56accd03f3420548f1c6885d479064adf418475163512c1f1609c30217a8",
-          "spec_material_hash": "911f4e094d1eebfe9a978bd27abe05be552d850c9d3e4351dd34cf3e0a9031ba"
+          "reason": "Merged origin/master b166fd1d2 and refreshed 0.204.2 specs while preserving #2778 exact-ID peer request verification and bounded cursor pagination contract.",
+          "reviewed_code_fingerprint": "f8c29000918846c384862df4c900961e1e3bcba2accee559e0ffca9104fc6ef1",
+          "reviewed_diff_fingerprint": "8844af79b308b8e86bbb2b029134e1a73b18af8756d89f6eb91ab85de122c21f",
+          "spec_material_hash": "e64b79b803b4521aea70bdb28adb044a3f0d76146df090ecccfb8a12e477f1b1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Scope-bound self-verifying cursors and fail-closed withdrawn/superseded verification strengthen existing non-authority invariants.",
-          "reviewed_code_fingerprint": "86e65af13a671ce4dacd5525e0a457147d8cc38b1c5c4efd2bc9a44b8759f9df",
-          "reviewed_diff_fingerprint": "124f56accd03f3420548f1c6885d479064adf418475163512c1f1609c30217a8",
-          "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
+          "reason": "Fail-closed cursor scope/checksum and non-authority invariants preserved after origin/master merge.",
+          "reviewed_code_fingerprint": "f8c29000918846c384862df4c900961e1e3bcba2accee559e0ffca9104fc6ef1",
+          "reviewed_diff_fingerprint": "8844af79b308b8e86bbb2b029134e1a73b18af8756d89f6eb91ab85de122c21f",
+          "spec_material_hash": "370da01d755224f05f8db8418025967ca8ef34d917fa4eee16169f8ca241761e"
         }
       ],
       "state": "DONE",
@@ -1368,7 +1373,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798340082Z"
+      "updated_at": "1798387521Z"
     },
     "trajectory": {
       "active_boundaries": [

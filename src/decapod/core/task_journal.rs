@@ -15,7 +15,7 @@ use crate::core::{
     events, schemas,
     storage_codec::{self, StoredText},
 };
-use dactyl_db::Parameter;
+use memoria_core::data_handler::Parameter;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};

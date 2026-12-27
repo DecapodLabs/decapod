@@ -12,6 +12,39 @@
   - `peer.request.list` (read-only) accepts optional `cursor: Option<String>` and returns the full `PeerRequestDiscoveryPage` fields alongside existing `requests`, `grants_authority`, and `creates_custody` fields.
   - `peer.request.verify` (read-only, session-required) verifies `{request_id, claiming_principal, claiming_scope}` for the authenticated `ctx.agent_id` via `verify_peer_request_active_for_claim`.
 
+## Cloud Crate-Graph Inversion & Unified Memoria Cloud Interfaces (`#2725` Part 2)
+
+- **Dependency & re-export boundary (`Cargo.toml`, `src/decapod/lib.rs`, `assets/tools/cascade-upgrade-deps.py`, `tests/release_dependency_policy.rs`)**:
+  - `Cargo.toml` forbids a direct `[dependencies]` entry for `dactyl-db` (verified by `tests/release_dependency_policy.rs::dactyl_release_uses_registry_version_and_matching_lockfile`) and requires `memoria-core = { version = "=0.5.0", features = ["cloud-dactyl", "data-handler-sqlite", "data-handler-neon"] }` plus `supabase-cloud = ["memoria-core/data-handler-supabase"]`.
+  - `decapod` exports `pub use memoria_core::data_handler;` and `pub use memoria_core::data_handler as dactyl_db;` at the crate root; downstream/test callers reference `memoria_core::data_handler::*`.
+  - `assets/tools/cascade-upgrade-deps.py` (`v2`) updates `memoria-core` directly in `Cargo.toml` (`DIRECT_CARGO_TOML_DEPS = ("memoria-core",)`), runs `cargo update -p memoria-core`, and keeps both `memoria-core` and transitive `dactyl-db` lockfile SHA-256 pin assertions synchronized in `tests/release_dependency_policy.rs` and the bounded upstream pin block below.
+- **Memoria Cloud driver & wire contract (`src/decapod/core/memoria_cloud.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_runtime.rs`)**:
+  - Exports `MEMORIA_OBJECT_STORE_SCHEMA_VERSION` (`"memoria.object-store.v1"`), `validate_cloud_origin_uri` (rejecting empty, non-`http(s)`, whitespace-containing, and credential-bearing `user:pass@host` URIs), `resolve_darkmatter_identity`, `DecapodCloudRpcTransport` (`#[cfg(feature = "supabase-cloud")]`), `InMemoryCloudWireTransport`, `MemoriaCloudDriver::{new, with_error_slot, open_for_project, resolve_ref, list_refs_with_oids, read_blob, stage_unattached_commit, execute_multi_ref_cas, commit_files_to_ref, query_indexed_records, append_ledger, stream_ledger, seal_chunked_archive, read_reassembled_archive}`, `build_glacier_lookup_row`, and test-registry registration helpers (`register_test_backend`, `unregister_test_backend`).
+  - Exports `SidecarStateRepo::{open_cloud_memoria, is_cloud_memoria, requires_git_gates, cloud_driver}`, `state_runtime::{is_memoria_backed_project, is_memoria_backed_store_root, open_memoria_state_for_project, open_memoria_state_for_store}`, `DbBroker::is_memoria_backed`, and `cloud_client::record_rejected_credential_for_identity`.
+  - `container_signer` admits `cloud-memoria-write`, `cloud-memoria-read`, `propodus_memoria_write_v1`, and `propodus_memoria_read_v1` over the signed DPoP proof channel.
+- **Verification & negative-control contracts (`tests/darkmatter_memoria_cloud.rs`, `tests/common/cloud_managed_scenarios.rs`, `tests/cloud_cli_boundary.rs`, `tests/cloud_dpop_e2e_1878.rs`)**:
+  - `tests/darkmatter_memoria_cloud.rs` verifies `"darkmatter"` and `"cloud"` alias normalization (canonical emitted `"darkmatter"`), zero `.git` / `decapod.db` / `<repo>.decapod` artifacts, fail-closed invalid/credential-bearing URI and unauthenticated checks, and loopback Propodus Migration 137 (`propodus_memoria_write_v1`/`propodus_memoria_read_v1`, `payload_b64`, 2.5 MiB archive 1 MiB batch cap + reassembly, cross-repo isolation, SHA-256 corruption rejection, and 401 fail-closed without secret leakage).
+  - `tests/common/cloud_managed_scenarios.rs` routes `/rest/v1/rpc/propodus_memoria_{read,write}_v1` through per-scope `memoria_core::storage_backend::InMemoryBackend` stores (`handle_wire_read`/`handle_wire_write`).
+
+## Embedded `decapod memoria` CLI & Version/Capabilities Contracts (`src/decapod/core/memoria_cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/cli.rs`)
+
+- **`decapod system version [--format {text,json}]`**:
+  - Default `text` mode preserves `Decapod version: <semver>\n` as line 1 and prints `  Embedded Memoria core: <memoria_core_version> (CLI: \`decapod memoria\`)` with zero stderr and zero `.decapod/` mutations.
+  - `--format json` emits `{ "version", "memoria_core_version", "memoria_core", "memoria": EmbeddedMemoriaInfo }`.
+- **`decapod capabilities --format json` (`CapabilitiesReport`)**:
+  - Additively exposes `memoria_core_version: String`, `memoria: Option<EmbeddedMemoriaInfo>`, capability `memoria.embedded`, and subsystem `memoria` (`version`, `discover`, `schema`, `init`, `status`, `remember`, `recall`, `search`, `exec`).
+- **`decapod memoria [--store <PATH>] <subcommand>` (`MemoriaCli`, `MemoriaCommand`, `MEMORIA_VERSION_SCHEMA = "decapod.memoria-version.v1"`)**:
+  - Exports `EmbeddedMemoriaInfo`, `embedded_memoria_core_version`, `static_embedded_memoria_info`, `probe_standalone_memoria_bin`, `runtime_embedded_memoria_info`, and `build_system_version_json`.
+  - Subcommands: `version [--format json|text]`, `discover`, `schema`, `init [--dir <DIR>] [--format json|text]`, `status [--dir <DIR>] [--rev <REV>] [--format json|text]`, `remember --content <TEXT> [--title <TITLE>] [--scope <SCOPE>] [--tags <CSV>] [--provenance <PROV>] [--sensitivity <SENS>] [--dir <DIR>] [--format json|text]`, `recall <QUERY> [--dir <DIR>] [--rev <REV>] [--limit <N>] [--format json|text]`, `search <QUERY> [--dir <DIR>] [--rev <REV>] [--limit <N>] [--format json|text]`, and `exec [--dir <DIR>] -- <ARGS...>`.
+  - Fail-closed diagnostics: `MEMORIA_NESTED_GIT_FORBIDDEN`, `MEMORIA_EMPTY_CONTENT`, `MEMORIA_EMPTY_QUERY`, `MEMORIA_INVALID_SENSITIVITY`, `MEMORIA_EXEC_ARGS_REQUIRED`, `MEMORIA_CLI_UNAVAILABLE`, `MEMORIA_CLI_UNTRUSTED_BINARY`, `MEMORIA_CLI_INCOMPATIBLE`, and `MEMORIA_CLI_EXIT_NONZERO`.
+  - Verified end-to-end in `tests/memoria_cli_integration.rs` and synchronized in `docs/agent/command-contracts.md` (`src/decapod/core/docs_cli.rs::memoria_command_contract`).
+
+## Cross-Repo Release Cascade v2 Step-2 Live Workflow Contracts (`cicd_01matfabfjfjktah`)
+
+- **Active `.github/workflows/emit-release-cascade.yml` (`sha256:402ef1040204d41933a84e4a0e85dde6bf9a74514b9086685ede3ab49727b14d`)**: Live on `DecapodLabs/decapod`, byte-identical to `tests/fixtures/emit-release-cascade.yml` and admitted by `v0.204.1` `src/decapod/core/readiness_profile.rs`. Triggered by `release: types: [published]` and `workflow_dispatch` (`tag: string`), with zero `pull_request:` triggers; mints independent per-target GitHub App tokens (`pincher`, `darkmatter`, `homebrew-tap`, each `continue-on-error: true`, zero batch HTTP 422 failure propagation) and dispatches `upstream-release-published` (`decapodlabs.release_cascade.v1`) with per-target `$GITHUB_STEP_SUMMARY` status reporting.
+- **Active `.github/workflows/cascade-upgrade.yml` (`sha256:4c1d9b62fbc7cebea1b6aaebb9bd27e5edc5d4001049a318e7311db171c8dc38`)**: Live on `DecapodLabs/decapod`, byte-identical to `tests/fixtures/cascade-upgrade.yml` and admitted by `v0.204.1` `src/decapod/core/readiness_profile.rs`. Triggered by `repository_dispatch: types: [upstream-release-published]`, `schedule` (`cron: '23 */2 * * *'`), and `workflow_dispatch` (`dry_run: boolean`), with zero `pull_request:` triggers; installs pinned Bazelisk `v1.26.0`, invokes `assets/tools/cascade-upgrade-deps.py --apply --update-bazel-lock`, gates behind Python unittest, `cargo test --locked --test release_dependency_policy`, and `cargo check --locked --all-features --tests`, installs SHA-256-verified pinned `decapod` to reconcile `.decapod/config.toml` `reviewed_sources_digest`, refresh managed specs, and record `.decapod/governance.json` claim/plan/trajectory/spec-reviews/checkpoint, and commits via GitHub GraphQL `createCommitOnBranch` with `fix(deps): cascade upgrade (${CHANGES_SUMMARY})`.
+- **Inventory & byte-parity test gates (`tests/source_ci_profile_policy.rs`, `assets/tools/test_cascade_upgrade_deps.py`)**: Enforces 12-workflow inventory parity, zero `pull_request:` triggers on both live cascade workflows, and byte-for-byte SHA-256 parity between `.github/workflows/{emit-release-cascade,cascade-upgrade}.yml` and `tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml`.
+
 ## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
 
 > memoria -> decapod` Upgrader Contracts (`cicd_01marb4dgcjf7754`)
@@ -28,13 +61,13 @@
 <!-- decapod-upstream-pins:start -->
 ### Upstream Cascade Dependency Pins (`dactyl -> memoria -> decapod`)
 
-- **Canonical Upstream Driver:** `DecapodLabs/memoria` (`memoria-core = "=0.2.0"`, verified against `memoria-ai` crates.io parity and `DecapodLabs/memoria` GitHub Releases)
-- **Declared Transitive Substrate Pin:** `dactyl-db = "=0.29.0"` (resolved from `memoria-core` crates.io dependency metadata and independently verified against `crates.io` and `DecapodLabs/dactyl` GitHub Releases)
+- **Canonical Upstream Driver:** `DecapodLabs/memoria` (`memoria-core = "=0.5.0"`, verified against `memoria-ai` crates.io parity and `DecapodLabs/memoria` GitHub Releases)
+- **Declared Transitive Substrate Pin:** `dactyl-db = "=0.30.0"` (transitive via `memoria-core` with zero direct `Cargo.toml` edge, resolved from `memoria-core` crates.io dependency metadata and independently verified against `crates.io` and `DecapodLabs/dactyl` GitHub Releases)
 
-| Crate | Upstream Repository | Exact `Cargo.toml` Pin | Verified `Cargo.lock` SHA-256 (`crates.io`) |
+| Crate | Upstream Repository | Exact Pin | Verified `Cargo.lock` SHA-256 (`crates.io`) |
 | --- | --- | --- | --- |
-| `memoria-core` | `DecapodLabs/memoria` | `=0.2.0` | `76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c` |
-| `dactyl-db` | `DecapodLabs/dactyl` | `=0.29.0` | `212dd32b6f43ba9c496a2350a271950cfccb329b6d4a5372a8f13f88acb3c460` |
+| `memoria-core` | `DecapodLabs/memoria` | `=0.5.0` (direct `Cargo.toml`) | `565eceeea127f3a4bed627824a236915c1e5465f92b3a32830a621ba619626a2` |
+| `dactyl-db` | `DecapodLabs/dactyl` | `=0.30.0` (transitive via `memoria-core`) | `279ff4e4dab75eaba2327ef9c682431a77f3828ae55930b068db59601a289969` |
 <!-- decapod-upstream-pins:end -->
 
 ## Canonical `[repo].backend = "local"` (Memoria Sidecar), Legacy SQLite & ETL Cutover Contracts (#2725, #2722)
@@ -3940,8 +3973,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `86e65af13a671ce4dacd5525e0a457147d8cc38b1c5c4efd2bc9a44b8759f9df`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (391 files)
+- Repository signal fingerprint: `f8c29000918846c384862df4c900961e1e3bcba2accee559e0ffca9104fc6ef1`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

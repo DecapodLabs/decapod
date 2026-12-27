@@ -141,7 +141,7 @@ fn diagnostic_is_non_secret_and_separates_unknown_outcome_from_preflight() {
 
 #[test]
 fn physical_error_categories_are_not_flattened_to_validation() {
-    use dactyl_db::AdapterErrorKind as K;
+    use memoria_core::data_handler::AdapterErrorKind as K;
     for (kind, expected) in [
         (K::Authentication, FailureKind::Authentication),
         (K::Authorization, FailureKind::Authorization),
@@ -150,7 +150,7 @@ fn physical_error_categories_are_not_flattened_to_validation() {
         (K::Query, FailureKind::BackendValidation),
         (K::Cancellation, FailureKind::Cancelled),
     ] {
-        let error = DecapodError::from(dactyl_db::DactylError::Adapter {
+        let error = DecapodError::from(memoria_core::data_handler::DactylError::Adapter {
             kind,
             code: None,
             message: "secret bearer and private backend details".into(),
@@ -177,7 +177,7 @@ fn physical_error_categories_are_not_flattened_to_validation() {
 #[test]
 fn cloud_policy_denials_keep_distinct_statuses_and_stop_automatic_retry() {
     use crate::core::cloud_client::transport_error;
-    use dactyl_db::AdapterErrorKind as Kind;
+    use memoria_core::data_handler::AdapterErrorKind as Kind;
 
     for (kind, code, status) in [
         (
@@ -196,7 +196,7 @@ fn cloud_policy_denials_keep_distinct_statuses_and_stop_automatic_retry() {
             CloudAuthStatus::ProviderDisabled,
         ),
     ] {
-        let raw = dactyl_db::DactylError::Adapter {
+        let raw = memoria_core::data_handler::DactylError::Adapter {
             kind,
             code: Some(code.into()),
             message: "private backend message".into(),
