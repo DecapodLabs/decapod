@@ -1298,6 +1298,15 @@
       "proof_refs": [
         "tests/unit/plugins/container_tests.rs"
       ]
+    },
+    {
+      "id": "code_01mattztqbgbk10q-sync-309e07356",
+      "summary": "Integrate signed master after #2786, retaining candidate source and sidecar behavior with a fresh policy review.",
+      "input_digest": "sha256:7586eef7ec9927f52497cd87210705d09fe845e595308c9cb5f5a9eaf51e4cd4",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/OPERATIONS.md"
+      ]
     }
   ],
   "intents": {
@@ -1341,33 +1350,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Derive both roots of the same accepted policy view from the configured target and the captured base.",
-          "reviewed_code_fingerprint": "de42471f14404ef9a763cddc4e2e79f47f91393d35530037f1508482ec7d27ae",
-          "reviewed_diff_fingerprint": "de14275b47c465d898ee467bceae1acb40d3a2861cbce4542ab1cf2a923ddf9f",
-          "spec_material_hash": "5d8cbab568d1a8b06e717565cc62449ad6ab9da5307e9b37b279e996acda6b20"
+          "reason": "Derive both roots of the same accepted policy view from the configured target and the captured base. Verified against the accepted sidecar changes from #2786.",
+          "reviewed_code_fingerprint": "b37e8481a52e33e6e146c0143419409219f9dc94656566fb864a10c688614905",
+          "reviewed_diff_fingerprint": "c1342245e05af9f559d14ac3e25fc59b7c8e2fbb4ecc5b9d2e9e690793fd5ba0",
+          "spec_material_hash": "d8c450bf2638abeba486dcf8923356122b44ff47f527dcad3f230e8d1008f794"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document canonical Git reads and the local and remote-tracking names in the policy view.",
-          "reviewed_code_fingerprint": "de42471f14404ef9a763cddc4e2e79f47f91393d35530037f1508482ec7d27ae",
-          "reviewed_diff_fingerprint": "de14275b47c465d898ee467bceae1acb40d3a2861cbce4542ab1cf2a923ddf9f",
+          "reason": "Document canonical Git reads and the local and remote-tracking names in the policy view. Verified against the accepted sidecar changes from #2786.",
+          "reviewed_code_fingerprint": "b37e8481a52e33e6e146c0143419409219f9dc94656566fb864a10c688614905",
+          "reviewed_diff_fingerprint": "c1342245e05af9f559d14ac3e25fc59b7c8e2fbb4ecc5b9d2e9e690793fd5ba0",
           "spec_material_hash": "a9d18f7242821a501f7403bc638a0b559b244c6d8effd903365e6a11af0b54b9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Explain diagnostics for missing names and safe recovery on base movement.",
-          "reviewed_code_fingerprint": "de42471f14404ef9a763cddc4e2e79f47f91393d35530037f1508482ec7d27ae",
-          "reviewed_diff_fingerprint": "de14275b47c465d898ee467bceae1acb40d3a2861cbce4542ab1cf2a923ddf9f",
-          "spec_material_hash": "34b3c0ecd7f0496f1b445ab5a8bb2a2cc6da2198b597e4bd62dc5e7963864cdb"
+          "reason": "Explain diagnostics for missing names and safe recovery on base movement. Verified against the accepted sidecar changes from #2786.",
+          "reviewed_code_fingerprint": "b37e8481a52e33e6e146c0143419409219f9dc94656566fb864a10c688614905",
+          "reviewed_diff_fingerprint": "c1342245e05af9f559d14ac3e25fc59b7c8e2fbb4ecc5b9d2e9e690793fd5ba0",
+          "spec_material_hash": "67659e7616fcfc887918af7276782bffb929f21bb41bc224f45ab8f59ef09313"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Keep both names pinned, detach HEAD and isolate unrelated host history and configuration.",
-          "reviewed_code_fingerprint": "de42471f14404ef9a763cddc4e2e79f47f91393d35530037f1508482ec7d27ae",
-          "reviewed_diff_fingerprint": "de14275b47c465d898ee467bceae1acb40d3a2861cbce4542ab1cf2a923ddf9f",
+          "reason": "Keep both names pinned, detach HEAD and isolate unrelated host history and configuration. Verified against the accepted sidecar changes from #2786.",
+          "reviewed_code_fingerprint": "b37e8481a52e33e6e146c0143419409219f9dc94656566fb864a10c688614905",
+          "reviewed_diff_fingerprint": "c1342245e05af9f559d14ac3e25fc59b7c8e2fbb4ecc5b9d2e9e690793fd5ba0",
           "spec_material_hash": "75e01caf1bf7a75f6ddddb05be7c511c4ad73aef3539897ee1daef8ef1042344"
         }
       ],
@@ -1379,15 +1388,19 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798344775Z"
+      "updated_at": "1798345861Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve Git object isolation, detached HEAD, policy authority and exact base identity in the read-only view."
       ],
-      "artifact_hash": "sha256:592f566684302a4b31d4a5a96f91720574fb2d48fe87e90b47ea847a53f29e0c",
+      "artifact_hash": "sha256:089e3a5b951910ede0be3bdc82c7e8ad85cc3b699e59df7d435e0777f50d7082",
       "checks": [
+        {
+          "name": "candidate_source_preservation",
+          "status": "passed"
+        },
         {
           "name": "canonical_git_reads",
           "status": "passed"
@@ -1397,11 +1410,19 @@
           "status": "passed"
         },
         {
+          "name": "git_diff_check",
+          "status": "passed"
+        },
+        {
           "name": "isolation",
           "status": "passed"
         },
         {
           "name": "orientation",
+          "status": "passed"
+        },
+        {
+          "name": "target_source_preservation",
           "status": "passed"
         },
         {
@@ -1437,10 +1458,17 @@
             "intent_id": "intent:change_01MATV0H9THXEZMP4JJT09075S",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MATV0HKHJB7AEP1XQ85YT0H3",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MATV0H9THXEZMP4JJT09075S",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATV0HKHJB7AEP1XQ85YT0H3": {
@@ -1497,17 +1525,47 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod workspace reconcile --base-branch master --json",
+                "custody_event_id": "event:6",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Hosted validation rejected the previous base. Both signed source lineages remain unchanged. Preserved both authored specs, regenerated managed projections and reviewed the policy after integrating #2786."
+                ],
+                "proof_refs": [
+                  "target_source_preservation",
+                  "candidate_source_preservation",
+                  "git_diff_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "decapod govern artifacts reconcile-merge",
         "decapod govern plan check-execute",
         "decapod govern plan review-spec",
         "decapod infer orientation",
         "decapod rpc --op specs.refresh",
+        "decapod workspace reconcile --base-branch master --json",
         "git diff --check",
+        "git merge --no-commit --no-ff origin/master",
         "git pack-objects --no-reuse-delta",
         "git rev-parse --verify refs/heads/master^{commit}",
         "git show refs/heads/master:.decapod/config.toml",
@@ -1516,6 +1574,7 @@
       "destination": "pull request",
       "evidence": [
         "A four-object temporary view of the accepted repository reproduced the missing local name. Adding only the pinned local ref allowed byte-identical config and exact commit readback. HEAD remained detached and no parent, unrelated Cargo.toml blob or remote was exposed. Hosted execution remains pending.",
+        "Hosted validation rejected the previous base. Both signed source lineages remain unchanged. Preserved both authored specs, regenerated managed projections and reviewed the policy after integrating #2786.",
         "The canonical local resolver reads the configured local ref. The isolated Git policy view only provided a tracking ref and detached HEAD (#2785)."
       ],
       "inspected_files": [
