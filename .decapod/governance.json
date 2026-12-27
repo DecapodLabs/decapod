@@ -1317,6 +1317,14 @@
       "proof_refs": [
         "tests/state_backend_e2e.rs"
       ]
+    },
+    {
+      "id": "cp-spec-reviews-2736",
+      "summary": "Record canonical spec reviews for #2736/#2772 sidecar stability and cutover",
+      "input_digest": "sha256:98103e5529f14757b9d72c8b61343cd64dd43c4574917f4cf9f25b0bc533fc08",
+      "proof_refs": [
+        "tests/state_backend_e2e.rs"
+      ]
     }
   ],
   "intents": {
@@ -1360,6 +1368,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md with remote-tracking staged fetch_control_refs, non-rewind frontier ancestry guard, 2s network read-fetch coalescing, single-snapshot fleet evaluation, and explicit [state] sidecar declaration (#2736, #2772).",
+          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
+          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
+          "spec_material_hash": "e059893f14e8f6f8c7eee7c370cfe4679dff02112abb43480e1aab1c370a4cb4"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "No CLI, RPC, or external wire contract changed; sidecar_state::load_active_frontier_snapshot and todo_state::dependency_readiness_from_frontier are internal helpers preserving existing CLI/RPC schemas.",
+          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
+          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
+          "spec_material_hash": "0747ebf8f3f2a61beb0880e4d04682363b7591f0f8b00f176a20149ac81b7369"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Updated OPERATIONS.md with DecapodLabs/decapod -> DecapodLabs/decapod.decapod sidecar cutover procedures and remote sync safety / bounded read latency guarantees (#2736, #2772).",
+          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
+          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
+          "spec_material_hash": "f55e74ce571553966988566a5b81748d0e4903e4b24aa640af2cd0d8248b1d79"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "No auth, session, or trust-boundary policy weakened; staged fetch_control_refs strictly hardens remote sync against data loss and rewind while pinning private_only = true in .decapod/config.toml.",
+          "reviewed_code_fingerprint": "bd29d35c567e2970666ee2c5134cfadf502f1bb8b5b5e30f68aba15630e54512",
+          "reviewed_diff_fingerprint": "9948aa382a390c4813bfc8174ab69c2d280e7f77d4af07245b0f32ebd1177ce8",
+          "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Fix sidecar fetch_control_refs --prune data-loss & N+1 fleet fetch storm, and commit #2736 [state] sidecar config",
@@ -1368,7 +1410,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798322942Z"
+      "updated_at": "1798341113Z"
     },
     "trajectory": {
       "active_boundaries": [
