@@ -65,9 +65,9 @@ Exercise default denial, explicit exclusion, allowed backup and repeated headles
 
 Keep the mandatory documentation build in the source catalog under docs_sync.yml alongside sync-docs. The reviewed 115-file inventory now includes the released workflow and its source_ci_profile.rs mapping plus the 0.198.3 Cargo manifest and lockfile. The shared PATH fix still requires all applicable provider checks and measured artifacts for the exact candidate.
 
-## Measured tool lookup in shared installations (#2645)
+## Measured tool lookup in shared installations (#2645, #2776)
 
-Exercise mixed_path_excludes_siblings_and_rechecks_names_without_skipping_shadows for platform selection, alias drift, missing files and shadow order. A byte change to a declared helper at the same path must change the measured toolchain digest. Updating an excluded sibling must leave it stable. Resolve each changed search path independently to cover both measured-first and unmeasured-first collisions. In tests/consumer_readiness.rs run a child through a measured alias and verify the unrelated executable is absent from PATH. Remove the scratch link in a successful child and require validation to fail while the original installation remains intact.
+Exercise `mixed_path_excludes_siblings_and_rechecks_names_without_skipping_shadows` for platform selection, alias drift, missing files and shadow order. A byte change to a declared helper at the same path must change the measured toolchain digest. Updating an excluded sibling must leave it stable. Resolve each changed search path independently to cover both measured-first and unmeasured-first collisions. In `src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path` and `tests/consumer_readiness.rs::{native_check_can_spawn_measured_helper_from_a_shared_installation, dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776}`, preserve the reviewed executable's real basename (avoiding macOS system launcher `argv[0]` exit-72 failures without expanding the measured directory), verify the unrelated executable stays absent from `PATH` across both Dual-Root Pass 1 (`execute_dual_root_base_verifiers` -> `capture_diagnostic`) and Pass 2 (`run_native_controlled`), require removing or retargeting the scratch link in a zero-exit child to fail closed while retaining the failed `dual-root-base-*.diagnostic.json` bound by command identity and leaving the original installation intact, and preserve the negative control rejecting broken candidate code paired with a weakened candidate verifier script (`ACCEPTED_BASE_VERIFIER_FAILED`).
 
 ## Repository Knowledge Migration, Ambient Learning & Outcome Measurement Verification (#2608, #2609, #2610)
 
@@ -3340,7 +3340,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f8c29000918846c384862df4c900961e1e3bcba2accee559e0ffca9104fc6ef1`
+- Repository signal fingerprint: `ea35e547878d5273e4c98c31aaeb7176faab39faf5cfa0afc41cebbad50d4e1a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
