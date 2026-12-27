@@ -1300,6 +1300,16 @@
     "base_commit": "b166fd1d269e846969c3468fc49a15e12ae9ec14",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:memoria-constitution-2767": {
+      "statement": "Immutable signed revision-pinned Memoria Constitution provider at ~/.local/decapod/constitution preserves 241-node behavioral equivalence, offline kernel bootstrap, atomic staging/upgrade/rollback, revocation vs historical verification separation, and multi-store isolation.",
+      "falsifier": "Any 241-node mismatch, offline bootstrap failure without plugins, tampered/corrupt/revoked admission, or cross-store ID collision.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/constitution_memoria_qualification_2767.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "chk_2767_memoria_constitution",
@@ -1330,27 +1340,32 @@
       "id": "chk_2767_post_merge_053",
       "summary": "Verify #2767/#2766 against origin/master (memoria-core 0.5.3) and refresh specs",
       "input_digest": "sha256:58c64ac4bfbf3f929c9308cdd8f69f371179c9625285a6887bf8dde2929fdd2b"
+    },
+    {
+      "id": "chk_2767_reconcile_digest_053",
+      "summary": "Reconcile reviewed_sources_digest after origin/master (memoria-core 0.5.3) merge and record #2767 claim",
+      "input_digest": "sha256:22d062c7c1c3fe3a459b54cd0ae28b08975bf07924c95e5401564843737ff238"
     }
   ],
   "intents": {
-    "intent:change_01MAW3NXX9SVKVVCDJTDYCSSJW": {
+    "intent:run_2767_memoria_053": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Worktree isolated; no secrets or commercial payloads in public repo"
       ],
       "constraints": [
-        "root"
+        "src/decapod/core/constitution_memoria.rs,src/decapod/core/constitution_provider.rs,src/decapod/core/constitution_cli.rs,tests/constitution_memoria_qualification_2767.rs,.decapod/config.toml,.decapod/managed/specs/*"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAW3NXX9SVKVVCDJTDYCSSJW",
+      "id": "intent:run_2767_memoria_053",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
       "raw_intent": "Decapod #2767/#2766: Reconcile Wave 2A/2B and migrate Constitution provider to immutable signed Memoria repository at ~/.local/decapod/constitution",
-      "refined_intent": "Decapod #2767/#2766: Reconcile Wave 2A/2B and migrate Constitution provider to immutable signed Memoria repository at ~/.local/decapod/constitution",
+      "refined_intent": "Reconcile origin/master (memoria-core 0.5.3) and run full decapod validate",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1428,160 +1443,39 @@
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Worktree isolated; no secrets or commercial payloads in public repo"
       ],
-      "artifact_hash": "sha256:9ac5b51e257105eb00954fa408e045094ce607617e3ffe7ddd39a6a2f3d843dc",
-      "checks": [
-        {
-          "name": "cargo_clippy_constitution_memoria",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_constitution_memoria_qualification_2767",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_slim_kernel_constitution_provider",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_wave2a_marketplace_plugin_machines",
-          "status": "passed"
-        },
-        {
-          "name": "decapod validate",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "validation",
+      "artifact_hash": "sha256:7a7716b47353b521b2d647275d76664c697c70b7bf8096c618629f7fe6c02f91",
+      "checks": [],
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAW3NXX9SVKVVCDJTDYCSSJW",
+            "intent_id": "intent:run_2767_memoria_053",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAW3NXX9SVKVVCDJTDYCSSJW",
+            "intent_id": "intent:run_2767_memoria_053",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MAW3NY4RPAQ7NWHTT5WCKMK1",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MAW3NXX9SVKVVCDJTDYCSSJW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAW3NY4RPAQ7NWHTT5WCKMK1",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAW3NXX9SVKVVCDJTDYCSSJW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MAW3NY4RPAQ7NWHTT5WCKMK1": {
-            "evidence_only": true,
-            "id": "branch_01MAW3NY4RPAQ7NWHTT5WCKMK1",
-            "intent_id": "intent:change_01MAW3NXX9SVKVVCDJTDYCSSJW",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/constitution_provider.rs",
-                  "src/decapod/core/constitution_cli.rs",
-                  "src/decapod/core/marketplace.rs",
-                  "assets/constitution.json",
-                  "src/decapod/core/constitution_memoria.rs",
-                  "src/decapod/core/constitution_provider.rs",
-                  "src/decapod/core/constitution_cli.rs",
-                  "src/decapod/core/mod.rs",
-                  "tests/constitution_memoria_qualification_2767.rs",
-                  "tests/slim_kernel_constitution_provider.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/OPERATIONS.md"
-                ],
-                "proof_refs": [
-                  "cargo_test_constitution_memoria_qualification_2767",
-                  "cargo_test_slim_kernel_constitution_provider",
-                  "cargo_test_wave2a_marketplace_plugin_machines",
-                  "cargo_clippy_constitution_memoria"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "command": "decapod validate",
-                "custody_event_id": "event:5",
-                "observations": [
-                  ".decapod/governance.json",
-                  ".decapod/governance.json",
-                  "validation epoch ve_d226e426016b2d97 completed with zero failures"
-                ],
-                "proof_refs": [
-                  "decapod validate"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
-      "declared_commands": [
-        "decapod validate"
-      ],
-      "destination": "pull request",
-      "evidence": [
-        "validation epoch ve_d226e426016b2d97 completed with zero failures"
-      ],
-      "inspected_files": [
-        "assets/constitution.json",
-        "src/decapod/core/constitution_cli.rs",
-        "src/decapod/core/constitution_provider.rs",
-        "src/decapod/core/marketplace.rs"
-      ],
-      "intent_id": "intent:change_01MAW3NXX9SVKVVCDJTDYCSSJW",
-      "modified_files": [
-        ".decapod/governance.json",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "src/decapod/core/constitution_cli.rs",
-        "src/decapod/core/constitution_memoria.rs",
-        "src/decapod/core/constitution_provider.rs",
-        "src/decapod/core/mod.rs",
-        "tests/constitution_memoria_qualification_2767.rs",
-        "tests/slim_kernel_constitution_provider.rs"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "publish"
-      ],
+      "declared_commands": [],
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:run_2767_memoria_053",
+      "modified_files": [],
       "repo_scope": [
-        "root"
+        "src/decapod/core/constitution_memoria.rs,src/decapod/core/constitution_provider.rs,src/decapod/core/constitution_cli.rs,tests/constitution_memoria_qualification_2767.rs,.decapod/config.toml,.decapod/managed/specs/*"
       ],
-      "run_id": "branch_01MAW3NY4RPAQ7NWHTT5WCKMK1",
+      "run_id": "run_2767_memoria_053",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
       "task_id": "cicd_01maw3m8jt1g6mpv",
