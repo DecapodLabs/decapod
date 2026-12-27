@@ -1392,6 +1392,11 @@
       "id": "cp-rebind-specs-post-merge-ffb8e06e7",
       "summary": "Bind all 4 canonical spec reviews to committed #2789 merge ffb8e06e7 diff fingerprint against origin/master 8ffea344c.",
       "input_digest": "sha256:caeaca0924b8133e46d76f82e953cf6bcd6e4d2f02e8ce9309da3f69d57924f5"
+    },
+    {
+      "id": "cp-projections-v0.205.0",
+      "summary": "Refresh v0.205.0 managed Dockerfile, manifest, and spec projections for #2764.",
+      "input_digest": "sha256:f314851f05c5930ab47f5e86d9990c56b283f9c36ef62d95042d85f585abc2ab"
     }
   ],
   "intents": {
