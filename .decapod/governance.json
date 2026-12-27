@@ -136,6 +136,21 @@
         "statement": "rust_test(name = \"core_tests\") in .config/build/decapod.BUILD.bzl declares crate_root = \"tests/core/core.rs\", timeout = \"long\", and runtime migration fixture data so //:core_tests analyzes, builds, and passes in Bazel and unblocks Tests (core 2/3) on PR #2489",
         "status": "open"
       },
+      "claim:claim-embedded-product-field-guide": {
+        "falsifier": "product-field-guide.md fails embedding, fails contract_conformance index parity, appears in decapod constitution list, or contains invented pricing/endorsements or coercive/hidden sales prompts.",
+        "statement": "docs/agent/product-field-guide.md is embedded in the compiled binary under docs/agent/, listed in all canonical agent doc indexes, discoverable via decapod docs and decapod onboarding, strictly excluded from decapod constitution list, and contains only truthful, reviewable engineering and product guidance with zero confidential strategy or imperative sales prompts.",
+        "status": "open"
+      },
+      "claim:claim-homebrew-first-docs": {
+        "falsifier": "README before the fold omits brew install DecapodLabs/tap/decapod or 'use decapod in this repo' or instructs manual human decapod init/cloud login; any doc_alignment or contract_conformance test fails; or Cargo/Nix alternatives or technical CLI references are broken.",
+        "statement": "README.md and human-facing docs/book/src/** present one-command Homebrew install (brew install DecapodLabs/tap/decapod) followed by agent-first onboarding ('use decapod in this repo') and https://decapodlabs.ai/docs/decapod/, removing manual decapod init, setup wizard, and cloud login choreography from human onboarding while preserving Cargo/Nix alternatives, technical CLI references, and doc_alignment invariants.",
+        "status": "open"
+      },
+      "claim:claim-living-specs-aligned": {
+        "falsifier": "decapod validate fails spec review, FINGERPRINT_ONLY_SPECS, docs-drift, or CI checks on the candidate commit.",
+        "statement": "Authored living specs (INTENT.md, ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, VALIDATION.md) materially reflect #2710 one-command Homebrew + agent-first onboarding, the embedded product field guide, and decapod onboarding CLI, and pass specs.refresh, canonical review-spec, and decapod validate on the exact candidate commit.",
+        "status": "open"
+      },
       "claim:claim-merge-train-28prs": {
         "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
         "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
@@ -149,6 +164,11 @@
           "tests/source_ci_profile_policy.rs"
         ],
         "statement": "Activating tests/fixtures/ci_musl_timeout_2487.patch in .github/workflows/ci.yml raises musl-publication timeout-minutes from 20 to 40 (sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6) and reconciles reviewed_sources_digest without altering any required checks, matrices, triggers, or custody uploads under Decapod v0.196.0.",
+        "status": "open"
+      },
+      "claim:claim-onboarding-cli": {
+        "falsifier": "decapod onboarding mutates any file, opens network connections, advises reinitializing an already-governed repo, misses custom AGENTS.md/CLAUDE.md preservation notices, emits fictional flags, or is missing from --help, capabilities, or generated command-contracts.md.",
+        "statement": "decapod onboarding [--dir <PATH>] [--format text|json] executes strictly read-only with zero mutations and zero network calls, accurately classifying uninitialized_bootstrap vs initialized_resume, detecting existing instruction files to preserve, reporting active backend and installed version, and emitting only real verified CLI commands discoverable from --help, capabilities, and docs.",
         "status": "open"
       },
       "claim:claim-step2-wave1-workflows": {
@@ -1326,6 +1346,11 @@
       "id": "chk_scrub_cloud_client",
       "summary": "Remove non-public issue ref from cloud_client.rs doc comment",
       "input_digest": "sha256:37bdf70aa2b8419fce79d56121ce061c182ff4c44b9ad99cef19da0812030374"
+    },
+    {
+      "id": "chk_decapod_merge_144df59a6",
+      "summary": "Merged origin/master (144df59a6 / PR #2729) with reconcile-merge and refreshed specs",
+      "input_digest": "sha256:0aebe672e968183fefc1981fa2c5f168de23b285cd280cdfd0142b34a5f3c92e"
     }
   ],
   "intents": {

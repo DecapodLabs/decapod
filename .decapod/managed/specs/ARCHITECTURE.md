@@ -1,3 +1,15 @@
+## Embedded `decapod memoria` CLI & Version/Capability Discovery Architecture
+
+- **Acyclic crate layering (`Cargo.toml`, `src/decapod/core/memoria_cli.rs`)**:
+  - `decapod` depends exclusively on the published pure-Rust `memoria-core` library (`memoria-core = "=0.5.0"`, which has zero Cargo or runtime dependency on `decapod`). `memoria-ai` (`DecapodLabs/memoria`) remains a sibling CLI consumer that delegates governance to `decapod` via process invocation without any Cargo dependency on `decapod`, preserving a strictly acyclic dependency graph.
+- **Side-effect-free version & capability advertisement (`src/decapod/core/memoria_cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - `memoria_cli::{embedded_memoria_core_version, static_embedded_memoria_info, runtime_embedded_memoria_info, probe_standalone_memoria_bin, build_system_version_json}` derive compiled engine metadata directly from `memoria_core::engine::core_info()` and probe `DECAPOD_MEMORIA_BIN` / `MEMORIA_BIN` / `PATH` without spawning child processes or touching `.decapod/`.
+  - `static_capabilities()` keeps `CapabilitiesReport` deterministic (`standalone_cli_available: false`), while `generate_capabilities()` layers live host availability onto `CapabilitiesReport.memoria`.
+- **Dual-mode embedded `decapod memoria` execution & fail-closed handoff (`src/decapod/core/memoria_cli.rs`, `src/decapod/cli.rs`)**:
+  - Non-initializing discovery commands (`version`, `discover`, `schema`) bypass repository and session initialization so they succeed anywhere (including inside Darkmatter bundles with an empty `PATH`).
+  - Default store operations (`init`, `status`, `remember`, `recall`, `search`) target repository-owned `.decapod/memoria/` via `RepoMemoriaStore` (activating fresh generation-0 stores atomically via `activate_fresh_repo_memoria`), while `--store <PATH>` / `MEMORIA_STORE` operates directly on external Git-native Memoria repositories via `MemoriaEngine::{open, status, capture, rank, search}` with mandatory v2 14-field `ValidatedClassification`, UTF-8-safe 240-byte datagram preview + SHA-256-verified `AuxiliaryRecord::with_long_body` overflow, disjoint pending-ref capture followed by atomic `git update-ref <branch> <commit> <base>` CAS advancement, and `MEMORIA_NESTED_GIT_FORBIDDEN` refusal for paths inside `.decapod/`.
+  - `decapod memoria exec -- <ARGS...>` routes through `MemoriaCliAdapter::resolve_and_verify` inside Git repositories (strictly rejecting checkout-supplied binaries with `MEMORIA_CLI_UNTRUSTED_BINARY` and verifying `memoria discover` v2 / 256-byte wire contract) or `verify_standalone_bin_outside_repo` outside repositories.
+
 ## Local Sidecar Consolidation, Bounded Host-Local Footprint, Staged Multi-Machine Sync & Offline Plugin Provenance (#2773, #2648, #2770, #2772, #2775)
 
 - **Zero-`.decapod/data/` local sidecar consolidation & O(1) `.local/` footprint (`src/decapod/core/witness_store.rs`, `src/decapod/core/trace.rs`, `src/decapod/core/detector_qualification.rs`, `src/decapod/core/workunit.rs`, `src/decapod/core/workspace_lifecycle.rs`, `src/decapod/core/workspace_ledger.rs`, `src/decapod/core/authoring.rs`, `#2773`, `#2648`)**:
@@ -11,11 +23,16 @@
 - **Offline plugin release provenance verification (`src/decapod/core/plugin_release_verification.rs`)**:
   - Implements strictly offline `verify_plugin_release_provenance` and transactional `verify_and_stage_plugin_install` over `decapod.plugin-release-provenance.v1` / `decapod.plugin-release-envelope.v1` using `ring` Ed25519 and ECDSA P-256 (`raw` and SPKI DER keys), verifying full provenance tuples and staging into content-addressed directories only after every check passes.
 
+## Cross-Repo Release Cascade v2 Step-2 Live Activation Architecture (`cicd_01matfabfjfjktah`)
+
+- **Live `.github/workflows/` materialization against `v0.204.1` compiled digests (`.github/workflows/emit-release-cascade.yml`, `.github/workflows/cascade-upgrade.yml`)**: Activates both hardened v2 workflow files byte-for-byte from `tests/fixtures/` so `SourceInventory::validate_cascade_workflows()` in `v0.204.1` (`src/decapod/core/readiness_profile.rs`) admits both workflows at their exact compiled SHA-256 digests (`402ef104...` and `4c1d9b62...`) with zero changes to `.github/workflows/release.yml`, `.github/workflows/ci.yml`, `decapod.pr-readiness.v1` PR obligations, or exclusions.
+- **Explicit 12-workflow inventory & live fixture parity (`tests/source_ci_profile_policy.rs`, `assets/tools/test_cascade_upgrade_deps.py`, `.decapod/config.toml`)**: Registers `emit-release-cascade.yml` and `cascade-upgrade.yml` in `any_new_workflow_requires_explicit_inventory_review` and `finite_inventory_exactly_covers_pr_jobs_and_explicitly_excludes_other_jobs` (proving zero `pull_request:` triggers), enforces live-vs-fixture byte identity and exact `v0.204.1` SHA-256 digests in `test_live_v2_cascade_workflows_match_reviewed_digests_and_fixtures`, and reconciles `.decapod/config.toml` `reviewed_sources_digest`.
+
 ## Safe Remote Control-Ref Sync, Single-Snapshot Fleet Readiness & `DecapodLabs/decapod` Sidecar Cutover (#2736)
 
-- **Remote-tracking staged `fetch_control_refs` (`src/decapod/core/sidecar_state.rs::fetch_control_refs`, `fetch_control_refs_for_read`, `is_network_remote_url`, `is_git_ancestor`)**:
-  - Fetches remote control namespaces (`meta/*`, `frontier/*`, `leases/*`, `resources/*`, `policy/*`, `governance/*`, `presence/*`, `machines/*`, `taints/*`) into `refs/remotes/<remote>/decapod/*` first and applies local updates atomically via `git update-ref --stdin` rather than running `git fetch --prune` directly into `refs/decapod/*`.
-  - Durable monotonic namespaces (`meta/*`, `frontier/*`, `policy/*`, `governance/*`, `presence/*`, `machines/*`, `taints/*`) are never pruned by remote fetch, and `refs/decapod/frontier/active` refuses to rewind when local HEAD is strictly ahead of a stale remote ancestor (`merge-base --is-ancestor`). Ephemeral lock refs (`leases/*`, `resources/*`) are pruned locally only when the remote advertises `frontier/active`, preventing an empty or manifest-only partial remote from wiping local tasks or leases.
+- **Remote-tracking staged `fetch_control_refs` (`src/decapod/core/sidecar_state.rs::fetch_control_refs`, `fetch_control_refs_for_read`, `is_network_remote_url`, `is_commit_ancestor`)**:
+  - Fetches remote control namespaces (`meta/*`, `frontier/*`, `leases/*`, `resources/*`, `policy/*`, `governance/*`, `presence/*`) into `refs/remotes/<remote>/decapod/*` first and applies local updates atomically via `git update-ref --stdin` rather than running `git fetch --prune` directly into `refs/decapod/*`.
+  - Durable monotonic namespaces (`meta/*`, `frontier/*`, `policy/*`, `governance/*`, `presence/*`) are never pruned by remote fetch, and `refs/decapod/frontier/active` refuses to rewind when local HEAD is strictly ahead of a stale remote ancestor (`merge-base --is-ancestor`). Ephemeral lock refs (`leases/*`, `resources/*`) are pruned locally only when the remote advertises `frontier/active`, preventing an empty or manifest-only partial remote from wiping local tasks or leases.
   - Coalesces read-path remote fetches (`fetch_control_refs_for_read`) within a bounded `2s` in-process window on network remotes (`https://`, `http://`, `ssh://`, `git@`) while keeping local bare remotes and all CAS write/retry paths immediately uncached.
 - **Single-snapshot sidecar fleet evaluation (`src/decapod/core/sidecar_state.rs::load_active_frontier_snapshot`, `src/decapod/core/todo_state.rs::dependency_readiness_from_frontier`, `fleet_health_state`)**:
   - Loads `ActiveFrontierState` and lease-overlaid active tasks from one coherent snapshot (`load_active_frontier_snapshot`) and evaluates every claim's dependency readiness purely in-memory (`dependency_readiness_from_frontier`), eliminating the O(N) per-claim remote SSH `git fetch` storm previously triggered by `decapod todo fleet` over remote-backed sidecars.
@@ -178,7 +195,7 @@
   - All 7 public functions in `authoring.rs` route to `SidecarStateRepo` + Plane 4 `HostWitnessStore` (`WitnessKind::AuthoringBinding`). `knowledge.rs` dispatches `resolve_context`, `add_scoped_knowledge_inner`, `search_knowledge`, `get_knowledge`, `knowledge_history`, and `record_promotion_event` (recording `ControlPlane` audit records under stream `"knowledge"` with `approved_by != actor`).
   - Eliminates hidden `decapod.db` writes across `lib.rs` (CLI startup splits `local_sqlite_startup` vs `local_data_dir_startup`, guarding `group_broker`, `initialize_all_dbs`, `initialize_knowledge_db`, `initialize_todo_db`, and `validation_worker_lock_preflight`), `trace.rs`, `workspace_lifecycle.rs` & `workspace_ledger.rs` & `workspace_storage.rs` & `workspace_gc.rs` & `validation_runtime/rust_worker.rs` (host-local JSON ownership receipts & resource ledger), `workspace.rs` (workbranch governance seeding without `decapod.db`, zero backup snapshot blocker in state mode, container launch mounting `-v <repo>.decapod:<repo>.decapod`), `plugins/container.rs` + `policy_view.rs`, `effective_grant.rs`, `plan_governance.rs`, `validation_history.rs`, `assurance.rs`, `storage_compaction.rs`, `task_transfer.rs`, `legacy_todo_recovery.rs`, `action_admission.rs` (atomic Plane 4 `witnesses.db` + host-local flock without touching `decapod.db`), and `plugins/policy.rs`.
 - **Publishable `crates.io` dependency hygiene (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`, `flake.nix`, `#2675`)**:
-  - Replaces the Git-only `memoria-core` dependency in `Cargo.toml` with the published crates.io release `memoria-core = "=0.2.0"` (locked with crates.io SHA-256 checksum `76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c` and synced `MODULE.bazel.lock`), restoring clean `cargo package`, `flake.nix` (`cargoLock.lockFile` without Git `outputHashes`), and GHCR release builds across all platforms.
+  - Replaces the Git-only `memoria-core` dependency in `Cargo.toml` with the published crates.io release `memoria-core = "=0.5.0"` (locked with crates.io SHA-256 checksum `565eceeea127f3a4bed627824a236915c1e5465f92b3a32830a621ba619626a2` and synced `MODULE.bazel.lock`), restoring clean `cargo package`, `flake.nix` (`cargoLock.lockFile` without Git `outputHashes`), and GHCR release builds across all platforms.
 
 ## Local container validation without database backup (#2592, #2641)
 
@@ -1004,7 +1021,7 @@ compares the tested and current batch and delegates check evaluation to
 
 - **Canonical storage client upgrade (`dactyl-db = "=0.19.1"`)**: Aligns Decapod's `sqlite` / `neon` / `supabase-cloud` storage dependency (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`) to the newly released `dactyl-db 0.19.1` crate from crates.io (incorporating Dactyl's permanent `#1944` trust/zero-egress gate and advisory lockfile updates while preserving `quinn-proto >= 0.11.19`, `quinn-udp >= 0.5.16`, and `rustix >= 1.1.6`).
 
-## Kernel workload benchmarks & bounded diagnostic telemetry (`#1938`, `src/decapod/core/telemetry.rs`, `tests/kernel_workload_1938.rs`)
+## Kernel workload benchmarks & bounded diagnostic telemetry (`#1938`, `#1095`, `src/decapod/core/telemetry.rs`, `tests/kernel_workload_1938.rs`)
 
 - **Bounded diagnostic telemetry core (`src/decapod/core/telemetry.rs`, `src/decapod/core/mod.rs`)**:
   - `TelemetryRingBuffer` initializes a per-instance 32-byte CSPRNG `ephemeral_salt` (`ring::rand::SystemRandom`), enforces clamped `TelemetryRetentionPolicy` caps (`HARD_RING_BUFFER_CAPACITY = 512`, `HARD_STAGE_CARDINALITY = 32` collapsing overflow stages into `"overflow:other"`, `HARD_BUCKET_CARDINALITY = 128`, `HARD_RETENTION_SECS = 7d`, `MAX_DIAGNOSTIC_LABEL_BYTES = 64`), FIFO eviction, fail-closed `allow_identifier_observation: bool` (default `false`), and explicit eviction/overflow counters (`TelemetryBoundAccounting`).
@@ -1107,7 +1124,7 @@ compares the tested and current batch and delegates check evaluation to
   - `bounded_process::BoundedCommand::bounded_capture_with_stdin` adds nonblocking stdin delivery inside the Unix process-group poll loop so `lib.rs::http_rpc_handler_with_limits` terminates stalled (`504 rpc_timeout_unknown_outcome`) or oversized (`502 rpc_output_limit_exceeded`) child RPC processes cleanly and reaps owned descendants.
   - `http_transport::serve_on_listener` enforces constant-time Bearer comparison (`verify_bearer_token`), `Origin`/`Host` loopback validation (`validate_origin_and_host`), request-bound idempotency (`compute_request_binding_digest` -> `409 idempotency_conflict`), finite entry and byte bounds (`max_cache_entries`, `max_cache_bytes` -> `503`), explicit `ReplayContract`, uncertain-outcome non-replay (`409 unknown_outcome_reconcile_required`), and `max_requests` (`INV-DAEMONLESS`).
 
-## Governance ledger, clarity validator, historical exceptions, and formal obligation cores (#1083, #1084, #1097, #1365, #1468, #1569, #1691, #1726, #1729, #1761, #1762, #1768, #1907)
+## Governance ledger, clarity validator, historical exceptions, and formal obligation cores (#1083, #1084, #1093, #1097, #1365, #1468, #1569, #1691, #1726, #1729, #1761, #1762, #1768, #1907)
 
 - **Escalation-admissibility templates & constitution (`src/decapod/core/assets.rs`, `assets/constitution.json`)**: `template_agents()` and `agent_entrypoint_body()` align Golden Rules 1, 3, and 9, Pre-Inference Governance, and Operating Notes with bounded reflection/escalation admission (`#1691`), and `assets/constitution.json` updates all 16 routing-pass directives plus `interfaces/PROCEDURAL_NORMS` while leaving historical entrypoint fixtures intact.
 - **Accepted-policy `main_merge` & anti-widening gates (`src/decapod/cli.rs`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/validate.rs`, `src/decapod/lib.rs`)**: `GovernanceConfig.main_merge` defaults to `false` (`skip_serializing_if = "is_false"`), is preserved during init refresh (`existing_main_merge`), and is guarded against candidate widening in `effective_grant::check_candidate_policy_widening`, `validate::validate_project_config_downgrade_check`, and `lib.rs::run_validate_command` (`POLICY_SELF_AUTHORIZATION_REJECTED`).
@@ -3139,7 +3156,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (234): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+218 more)
+- Core modules (235): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+219 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3148,8 +3165,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `99d625604a06e5857b3f9551615452e6d1f98d2accd0f7636e5de75ffacd3994`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
+- Repository signal fingerprint: `ded5c246adea94bc9156143219b16cfdd1dfe4b7bfd0fda657ae7cb014a442a9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
