@@ -33,7 +33,7 @@
 
 ## Local container validation without database backup (#2592, #2641)
 
-The accepted policy view excludes host remotes, hooks, unrelated blobs and history. The runner rejects stale authority and conflicting policy proposals. A candidate cannot grant backup to itself. The existing local runner shares coordination data, so use a trusted image and command.
+The accepted policy view excludes host remotes, hooks, unrelated blobs and history. Its local branch and remote-tracking names both point to the captured commit. HEAD stays detached. A later host branch update cannot alter either isolated name and invalidates a new admission against the old target (#2785). The runner rejects stale authority and conflicting policy proposals. A candidate cannot grant backup to itself. The existing local runner shares coordination data, so use a trusted image and command.
 
 ## Four-Plane `[repo] backend = "state"` Custody, Broker Write-Guard & `changelog_reader` Egress Boundaries (#2648, #2650, #2652, #2660)
 
@@ -2085,7 +2085,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
+- Repository signal fingerprint: `de42471f14404ef9a763cddc4e2e79f47f91393d35530037f1508482ec7d27ae`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
