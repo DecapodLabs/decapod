@@ -1503,6 +1503,14 @@
       "proof_refs": [
         ".decapod/managed/specs/OPERATIONS.md"
       ]
+    },
+    {
+      "id": "chk-wave2a-merge-2793",
+      "summary": "Merge origin/master 541712643 (#2793 / #2776 native_proof measured PATH) and refresh v0.204.2 spec attestations.",
+      "input_digest": "sha256:592da0a491fe41ec7c79ec1784f31598210368f4e73c096e2a219b044585faf5",
+      "proof_refs": [
+        "tests/wave2a_marketplace_plugin_machines.rs"
+      ]
     }
   ],
   "intents": {
