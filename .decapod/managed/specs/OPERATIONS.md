@@ -80,7 +80,7 @@ For v0.201.0, verify the merged Cargo version and tag target before native publi
 - **Post-migration cutover operation**: After `decapod state migrate` switches `[repo].backend = "state"`, the frozen pre-migration `.decapod/data/decapod.db` is never opened or written by ordinary CLI, RPC, workspace, container, or validation runs (remaining byte-for-byte identical for instant non-destructive `decapod state rollback` if ever needed).
 - **Multi-agent bare/remote sidecar collaboration**: Set `[state] remote_url = "<remote-url>"` in `.decapod/config.toml` across clones sharing a remote `<repo>.decapod` repository. Reads (`todo list/get`, `data knowledge search/show`, `todo presence`, `policy list`) automatically perform best-effort remote fetches across `frontier/*`, `leases/*`, `resources/*`, `policy/*`, `governance/*`, `presence/*`, and `writers/*`, while claims race cleanly over atomic multi-ref CAS with exactly one winner and zero `decapod.db` contention.
 - **Container execution without SQLite backups**: In `state` mode, container workspaces (`workspace::container_workspace_launch_command` and `plugins/container.rs::build_docker_spec`) bind-mount `<parent>/<repo>.decapod` directly and never require `[governance.db_maintenance]` `db.backup` authority or a `decapod.db` snapshot copy.
-- **Registry-pinned release packaging (`#2675`)**: `Cargo.toml` pins `memoria-core = "=0.2.0"` from crates.io with matching `Cargo.lock` registry checksum and synced `MODULE.bazel.lock`, keeping `cargo package --locked --no-verify`, Nix `buildRustPackage` (`flake.nix` `cargoLock.lockFile` without Git `outputHashes`), and GHCR release workflows green without Git-only dependency blockers. `.config/build/bazelrc` mirrors `.cargo/config.toml`'s `[profile.dev]` `-Copt-level=1` setting so Bazel-compiled `decapod` CI binaries stay well below the 128 MiB custody artifact member bound (`~76 MiB` vs `134,217,728` B) while preserving dev assertions.
+- **Registry-pinned release packaging (`#2675`)**: `Cargo.toml` pins `memoria-core = "=0.5.0"` from crates.io with matching `Cargo.lock` registry checksum and synced `MODULE.bazel.lock`, keeping `cargo package --locked --no-verify`, Nix `buildRustPackage` (`flake.nix` `cargoLock.lockFile` without Git `outputHashes`), and GHCR release workflows green without Git-only dependency blockers. `.config/build/bazelrc` mirrors `.cargo/config.toml`'s `[profile.dev]` `-Copt-level=1` setting so Bazel-compiled `decapod` CI binaries stay well below the 128 MiB custody artifact member bound (`~76 MiB` vs `134,217,728` B) while preserving dev assertions.
 
 ## Local container validation without database backup (#2592, #2641)
 
@@ -855,8 +855,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5e0f8aec5333baec716e7d3e7ef54fc41d19bea2827a7474d26c3871a0bf9df3`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
+- Repository signal fingerprint: `821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

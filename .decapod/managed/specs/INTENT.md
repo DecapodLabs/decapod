@@ -6,6 +6,13 @@ Completes Part 2 of `#2725` by inverting Decapod's datastore dependency graph (`
 - **Unified Darkmatter/Cloud Memoria storage (`src/decapod/core/memoria_cloud.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_runtime.rs`, `src/decapod/core/todo.rs`, `src/decapod/plugins/{knowledge,policy,memoria_bridge}.rs`)**: Routes `[repo].backend = "darkmatter"` (and alias `"cloud"`, emitting canonical `"darkmatter"`) through `SidecarStateRepo::open_cloud_memoria` -> `MemoriaCloudDriver` -> `memoria_core::storage_backend::CloudObjectStoreBackend<DecapodCloudRpcTransport>` -> `memoria_core::dactyl_transport::DactylCloudTransport` -> `dactyl-db` `CloudConnector::{memoria_commit, memoria_read, memoria_reconcile_commit}` -> Propodus Migration 136/137 (`propodus_memoria_write_v1` / `propodus_memoria_read_v1`) + DPoP. Eliminates obsolete `.git` storage gates and local `decapod.db` / `<repo>.decapod` creation in Darkmatter mode while preserving fail-closed authentication (`CLOUD_PRINCIPAL_UNVERIFIED` / `RestartRequired` 401 session revocation, strict origin URI validation rejecting credential-bearing URIs, cross-repo scope isolation, and invoking-workspace routing in mixed worktrees).
 - **Offline & loopback Propodus wire verification (`tests/darkmatter_memoria_cloud.rs`, `tests/common/cloud_managed_scenarios.rs`, `tests/cloud_cli_boundary.rs`, `tests/cloud_dpop_e2e_1878.rs`)**: Proves both `"darkmatter"` and `"cloud"` aliases execute full todo, knowledge, Plane 2/3 authority-wall, 1-RTT indexed `RecordLookupQuery`, hash-chained ledger, and 1 MiB chunked archive batching (`DecapodLabs/memoria#257`) end-to-end against loopback Propodus wire endpoints with zero live production mutations, zero `.git` directory, zero `decapod.db`, and fail-closed SHA-256 tamper and unauthenticated rejections.
 
+## First-Class Embedded `decapod memoria` CLI & Embedded `memoria-core` Version Reporting
+
+Guarantees that every `decapod` binary — including inside self-contained Darkmatter bundles — ships with Memoria knowledge operations built in directly via the acyclic pure-Rust `memoria-core` library (zero cyclic dependency on `memoria-ai`) and advertises its exact compiled `memoria-core` version across system and capability discovery surfaces:
+
+- **Embedded `memoria-core` version & capability reporting (`src/decapod/core/memoria_cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Extends `decapod system version` with `--format {text,json}` (preserving backwards-compatible `Decapod version: <ver>\n` output in text mode while reporting `Embedded Memoria core: <ver>`, and emitting `version`, `memoria_core_version`, `memoria_core`, and `memoria` metadata in JSON mode with zero `.decapod/` writes) and adds `memoria_core_version`, `memoria` (`EmbeddedMemoriaInfo`), capability `memoria.embedded`, and subsystem `memoria` to `decapod capabilities --format json`.
+- **First-class `decapod memoria` CLI entrypoint (`src/decapod/cli.rs`, `src/decapod/core/memoria_cli.rs`, `tests/memoria_cli_integration.rs`)**: Adds `decapod memoria {version|discover|schema|init|status|remember|recall|search|exec}` operating directly on repository-owned `.decapod/memoria/` (`RepoMemoriaStore`) or external Git-native Memoria stores (`--store <PATH>` / `MEMORIA_STORE` via `memoria_core::engine::MemoriaEngine`) without requiring a standalone `memoria` binary on `PATH`, while providing fail-closed, checkout-isolated transparent handoff (`decapod memoria exec -- <ARGS...>`) to a verified standalone `memoria` binary when installed.
+
 ## Cross-Repo Release Cascade v2 Step-2 Live Workflow Activation (`cicd_01matfabfjfjktah`)
 
 Completes **Step 2** of Decapod's two-step governed v2 release cascade rollout on top of `v0.204.1` (which shipped Step-1 v2 controller admission and the `memoria-core -> dactyl-db` upgrader in `#2741` and cut `v0.204.1` in `#2777`), activating both hardened v2 standalone non-PR cascade workflows live under `.github/workflows/` without modifying `.github/workflows/release.yml`, `.github/workflows/ci.yml`, or altering PR readiness obligations:
@@ -2061,16 +2068,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 856 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (386), `tests/` (391)
-- Core modules: 234 | Workflows: 12 | Integration targets: 264
+- Tracked significant codebase files: 858 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (387), `tests/` (392)
+- Core modules: 235 | Workflows: 12 | Integration targets: 265
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5e0f8aec5333baec716e7d3e7ef54fc41d19bea2827a7474d26c3871a0bf9df3`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
+- Repository signal fingerprint: `821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

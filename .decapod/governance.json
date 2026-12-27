@@ -136,6 +136,21 @@
         "statement": "rust_test(name = \"core_tests\") in .config/build/decapod.BUILD.bzl declares crate_root = \"tests/core/core.rs\", timeout = \"long\", and runtime migration fixture data so //:core_tests analyzes, builds, and passes in Bazel and unblocks Tests (core 2/3) on PR #2489",
         "status": "open"
       },
+      "claim:claim-embedded-product-field-guide": {
+        "falsifier": "product-field-guide.md fails embedding, fails contract_conformance index parity, appears in decapod constitution list, or contains invented pricing/endorsements or coercive/hidden sales prompts.",
+        "statement": "docs/agent/product-field-guide.md is embedded in the compiled binary under docs/agent/, listed in all canonical agent doc indexes, discoverable via decapod docs and decapod onboarding, strictly excluded from decapod constitution list, and contains only truthful, reviewable engineering and product guidance with zero confidential strategy or imperative sales prompts.",
+        "status": "open"
+      },
+      "claim:claim-homebrew-first-docs": {
+        "falsifier": "README before the fold omits brew install DecapodLabs/tap/decapod or 'use decapod in this repo' or instructs manual human decapod init/cloud login; any doc_alignment or contract_conformance test fails; or Cargo/Nix alternatives or technical CLI references are broken.",
+        "statement": "README.md and human-facing docs/book/src/** present one-command Homebrew install (brew install DecapodLabs/tap/decapod) followed by agent-first onboarding ('use decapod in this repo') and https://decapodlabs.ai/docs/decapod/, removing manual decapod init, setup wizard, and cloud login choreography from human onboarding while preserving Cargo/Nix alternatives, technical CLI references, and doc_alignment invariants.",
+        "status": "open"
+      },
+      "claim:claim-living-specs-aligned": {
+        "falsifier": "decapod validate fails spec review, FINGERPRINT_ONLY_SPECS, docs-drift, or CI checks on the candidate commit.",
+        "statement": "Authored living specs (INTENT.md, ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, VALIDATION.md) materially reflect #2710 one-command Homebrew + agent-first onboarding, the embedded product field guide, and decapod onboarding CLI, and pass specs.refresh, canonical review-spec, and decapod validate on the exact candidate commit.",
+        "status": "open"
+      },
       "claim:claim-merge-train-28prs": {
         "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
         "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
@@ -149,6 +164,11 @@
           "tests/source_ci_profile_policy.rs"
         ],
         "statement": "Activating tests/fixtures/ci_musl_timeout_2487.patch in .github/workflows/ci.yml raises musl-publication timeout-minutes from 20 to 40 (sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6) and reconciles reviewed_sources_digest without altering any required checks, matrices, triggers, or custody uploads under Decapod v0.196.0.",
+        "status": "open"
+      },
+      "claim:claim-onboarding-cli": {
+        "falsifier": "decapod onboarding mutates any file, opens network connections, advises reinitializing an already-governed repo, misses custom AGENTS.md/CLAUDE.md preservation notices, emits fictional flags, or is missing from --help, capabilities, or generated command-contracts.md.",
+        "statement": "decapod onboarding [--dir <PATH>] [--format text|json] executes strictly read-only with zero mutations and zero network calls, accurately classifying uninitialized_bootstrap vs initialized_resume, detecting existing instruction files to preserve, reporting active backend and installed version, and emitting only real verified CLI commands discoverable from --help, capabilities, and docs.",
         "status": "open"
       },
       "claim:claim-step2-wave1-workflows": {
@@ -1327,6 +1347,11 @@
       "id": "cp-sql-context-memoria-core",
       "summary": "Recognize inverted memoria_core::data_handler SQL sinks and trusted memoria-core manifest dependencies in gatekeeper sql_context.rs and dactyl.rs; rebind canonical spec reviews.",
       "input_digest": "sha256:a34de50416b7a52311066e53bb90c01280205e4b05e913a5440fb1061880d45b"
+    },
+    {
+      "id": "cp-merge-2729-144df59a6",
+      "summary": "Merge origin/master 144df59a6 (#2729 embedded decapod memoria CLI), preserve inverted memoria-core 0.5.0 -> dactyl-db 0.30.0 crate graph, refresh specs, and bind all 4 canonical spec reviews.",
+      "input_digest": "sha256:7b3c73714f0d5bd7fd3f561a0385aab1615fd66814d819da2a6c2caea7f94ce3"
     }
   ],
   "intents": {
@@ -1374,33 +1399,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated gatekeeper SQL context analysis (sql_context.rs + dactyl.rs) for inverted memoria_core::data_handler sinks and verified 17/17 sql_context unit tests including actual_dactyl_todo_matches_have_consumed_sql_evidence.",
-          "reviewed_code_fingerprint": "5e0f8aec5333baec716e7d3e7ef54fc41d19bea2827a7474d26c3871a0bf9df3",
-          "reviewed_diff_fingerprint": "8283e0c48abd92281691f50a125097d8ca833926aedc8e6fb2d9a12ca10bb8cf",
-          "spec_material_hash": "00d3800846775c9a710b6f174e27d738ab11d408597890f2ca90ea79824110f4"
+          "reason": "Reconciled origin/master 144df59a6 (#2729 embedded decapod memoria CLI) cleanly atop #2725 Part 2 inverted memoria-core 0.5.0 (cloud-dactyl/data-handler-*) -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
+          "reviewed_code_fingerprint": "821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4",
+          "reviewed_diff_fingerprint": "f1e0cbaec4dfca4e37efdaf68b979db5ef0f109604e3ce9ece901d29ab4ace90",
+          "spec_material_hash": "e356154d8b1bbb5a177397401714c267f99a6d4292a36d8bfe1b640422dfc73a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated gatekeeper SQL context analysis (sql_context.rs + dactyl.rs) for inverted memoria_core::data_handler sinks and verified 17/17 sql_context unit tests including actual_dactyl_todo_matches_have_consumed_sql_evidence.",
-          "reviewed_code_fingerprint": "5e0f8aec5333baec716e7d3e7ef54fc41d19bea2827a7474d26c3871a0bf9df3",
-          "reviewed_diff_fingerprint": "8283e0c48abd92281691f50a125097d8ca833926aedc8e6fb2d9a12ca10bb8cf",
-          "spec_material_hash": "87f6a0831a74cf127823ddab0a15c5b569f455c53dd088d3575e856c04052d64"
+          "reason": "Reconciled origin/master 144df59a6 (#2729 embedded decapod memoria CLI) cleanly atop #2725 Part 2 inverted memoria-core 0.5.0 (cloud-dactyl/data-handler-*) -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
+          "reviewed_code_fingerprint": "821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4",
+          "reviewed_diff_fingerprint": "f1e0cbaec4dfca4e37efdaf68b979db5ef0f109604e3ce9ece901d29ab4ace90",
+          "spec_material_hash": "c0d5e87f0159138fba1361b7bf48d845bcca4d894d2644bf602dc25a838f133b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated gatekeeper SQL context analysis (sql_context.rs + dactyl.rs) for inverted memoria_core::data_handler sinks and verified 17/17 sql_context unit tests including actual_dactyl_todo_matches_have_consumed_sql_evidence.",
-          "reviewed_code_fingerprint": "5e0f8aec5333baec716e7d3e7ef54fc41d19bea2827a7474d26c3871a0bf9df3",
-          "reviewed_diff_fingerprint": "8283e0c48abd92281691f50a125097d8ca833926aedc8e6fb2d9a12ca10bb8cf",
-          "spec_material_hash": "cc66ac54d024f1343fd73e6e6731ec14d32ae673c9ff112bd8293cb066fefe8b"
+          "reason": "Reconciled origin/master 144df59a6 (#2729 embedded decapod memoria CLI) cleanly atop #2725 Part 2 inverted memoria-core 0.5.0 (cloud-dactyl/data-handler-*) -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
+          "reviewed_code_fingerprint": "821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4",
+          "reviewed_diff_fingerprint": "f1e0cbaec4dfca4e37efdaf68b979db5ef0f109604e3ce9ece901d29ab4ace90",
+          "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated gatekeeper SQL context analysis (sql_context.rs + dactyl.rs) for inverted memoria_core::data_handler sinks and verified 17/17 sql_context unit tests including actual_dactyl_todo_matches_have_consumed_sql_evidence.",
-          "reviewed_code_fingerprint": "5e0f8aec5333baec716e7d3e7ef54fc41d19bea2827a7474d26c3871a0bf9df3",
-          "reviewed_diff_fingerprint": "8283e0c48abd92281691f50a125097d8ca833926aedc8e6fb2d9a12ca10bb8cf",
+          "reason": "Reconciled origin/master 144df59a6 (#2729 embedded decapod memoria CLI) cleanly atop #2725 Part 2 inverted memoria-core 0.5.0 (cloud-dactyl/data-handler-*) -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
+          "reviewed_code_fingerprint": "821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4",
+          "reviewed_diff_fingerprint": "f1e0cbaec4dfca4e37efdaf68b979db5ef0f109604e3ce9ece901d29ab4ace90",
           "spec_material_hash": "370da01d755224f05f8db8418025967ca8ef34d917fa4eee16169f8ca241761e"
         }
       ],
@@ -1412,13 +1437,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798364186Z"
+      "updated_at": "1798369066Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7064b16b784bcf486575aae395e74ad31a1c6b885b5a605c2416cc5d5930f437",
+      "artifact_hash": "sha256:75ba17f9d4ab0013568abaa274775501c9c5b7f5fd4baca39834a4b805f4cd4f",
       "checks": [
         {
           "name": "bazel_cargo_inputs_policy",
@@ -1438,6 +1463,10 @@
         },
         {
           "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_lock_locked_metadata",
           "status": "passed"
         },
         {
@@ -1520,10 +1549,17 @@
             "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MASZ6YK7WSM3Y5RKFYE5Q53E",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MASZ6YK7WSM3Y5RKFYE5Q53E": {
@@ -1629,6 +1665,33 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Cargo.toml",
+                  "src/decapod/core/mod.rs",
+                  "tests/release_dependency_policy.rs",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Merged origin/master 144df59a6 (#2729 embedded decapod memoria CLI) with --no-commit preserving both #2729 CLI surfaces and #2725 Part 2 inverted memoria-core 0.5.0 -> dactyl-db 0.30.0 crate graph; cargo metadata --locked PASS, bazel //:cargo_inputs_policy --lockfile_mode=error PASS, 11/11 Python tests PASS, cargo fmt --check PASS."
+                ],
+                "proof_refs": [
+                  "cargo_lock_locked_metadata",
+                  "bazel_cargo_inputs_policy",
+                  "cascade_upgrade_python_tests",
+                  "cargo_fmt_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1639,6 +1702,7 @@
       "evidence": [
         "All 138 targeted Rust integration tests, 8 Python cascade-upgrader tests, --no-default-features lib check, all-test-targets compilation check, clippy on lib + touched tests, cargo fmt --check, and Bazel cargo_inputs_policy passed; crates.io memoria-core 0.5.0 transitively pins single dactyl-db 0.30.0 (identical Memoria cloud transport APIs to 0.30.1).",
         "Fixed CI Tests (Rust library) single failure (actual_dactyl_todo_matches_have_consumed_sql_evidence): sql_context.rs now verifies trusted memoria-core Cargo dependencies and ::memoria_core::data_handler::{Connection, Operation} sinks while failing closed on shadowing and dependency substitution; 17/17 sql_context tests PASS; cargo fmt --check PASS.",
+        "Merged origin/master 144df59a6 (#2729 embedded decapod memoria CLI) with --no-commit preserving both #2729 CLI surfaces and #2725 Part 2 inverted memoria-core 0.5.0 -> dactyl-db 0.30.0 crate graph; cargo metadata --locked PASS, bazel //:cargo_inputs_policy --lockfile_mode=error PASS, 11/11 Python tests PASS, cargo fmt --check PASS.",
         "Merged origin/master 34da9d80e (#2786 sidecar cutover, v0.204.2, #2784 live v2 cascade workflows) with --no-commit; 11/11 Python cascade/workflow/INTERFACES tests PASS; bazel //:cargo_inputs_policy --lockfile_mode=error PASS; reviewed_sources_digest reconciled to sha256:17f3cd830a50acf8607143e5a2277e83e4263b24ec486aed0527efd204b3d8ae."
       ],
       "inspected_files": [
@@ -1671,6 +1735,7 @@
         "src/decapod/core/dactyl.rs",
         "src/decapod/core/gatekeeper/sql_context.rs",
         "src/decapod/core/memoria_cloud.rs",
+        "src/decapod/core/mod.rs",
         "src/decapod/core/sidecar_state.rs",
         "src/decapod/core/state_runtime.rs",
         "src/decapod/core/todo.rs",
