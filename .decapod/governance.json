@@ -1394,6 +1394,11 @@
       "id": "chk_wave2b_reviews_8ffea344c",
       "summary": "Bind canonical spec reviews to committed merge 355a1bd7b (origin/master 8ffea344c / v0.205.0)",
       "input_digest": "sha256:8d3785770226f7acaf0b5ec164d9d39c31d46ea74249a3cadaf23c18c5cd58e9"
+    },
+    {
+      "id": "chk_wave2b_reconcile_digest_8ffea344c",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after origin/master 8ffea344c (v0.205.0) merge",
+      "input_digest": "sha256:7528ca9f6554dced2a47970e2e13d91cfa6f49624b1c0e300113c3172b08eb89"
     }
   ],
   "intents": {
