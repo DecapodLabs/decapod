@@ -1305,6 +1305,11 @@
       "id": "chk_2767_memoria_constitution",
       "summary": "Reconcile Wave 2A/2B, implement immutable signed revision-pinned Memoria Constitution provider (#2767/#2766), qualify all 241 nodes 1:1, refresh living specs",
       "input_digest": "sha256:380a65074bc3559e6e26741d105c7368b725c187dee71c8282b2419c9724d17f"
+    },
+    {
+      "id": "chk_2767_plan_approved",
+      "summary": "Approve governance plan for #2767/#2766 before validation",
+      "input_digest": "sha256:69dc10b37223cf1f1e56341e5a61b4940acb9292d9c11c84551018b368896ded"
     }
   ],
   "intents": {
@@ -1332,18 +1337,27 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Decapod #2767/#2766: Reconcile Wave 2A/2B and migrate Constitution provider to immutable signed Memoria repository at ~/.local/decapod/constitution",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "state": "DRAFT",
+      "state": "APPROVED",
+      "stop_conditions": [],
       "title": "Decapod #2767/#2766: Reconcile Wave 2A/2B and migrate Constitution provider to immutable signed Memoria repository at ~/.local/decapod/constitution",
       "todo_ids": [
         "cicd_01maw3m8jt1g6mpv"
       ],
-      "updated_at": "1798387202Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1798390027Z"
     },
     "trajectory": {
       "active_boundaries": [
