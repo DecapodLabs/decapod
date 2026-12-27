@@ -24,14 +24,14 @@ fn dactyl_release_uses_registry_version_and_matching_lockfile() {
         1,
         "one canonical transitive Dactyl dependency"
     );
-    assert_eq!(dactyl[0]["version"].as_str(), Some("0.30.0"));
+    assert_eq!(dactyl[0]["version"].as_str(), Some("0.30.2"));
     assert_eq!(
         dactyl[0]["source"].as_str(),
         Some("registry+https://github.com/rust-lang/crates.io-index")
     );
     assert_eq!(
         dactyl[0]["checksum"].as_str(),
-        Some("279ff4e4dab75eaba2327ef9c682431a77f3828ae55930b068db59601a289969")
+        Some("e2d3c2962fad11c3f4cfb8de6a9f6f7fb5dc2d344ed5aa54c0fa157526465a1f")
     );
 
     let memoria: Vec<_> = packages
@@ -57,7 +57,7 @@ fn memoria_core_release_uses_registry_version_and_matching_lockfile() {
     let version = dependency
         .as_str()
         .or_else(|| dependency.get("version").and_then(|v| v.as_str()));
-    assert_eq!(version, Some("=0.5.0"));
+    assert_eq!(version, Some("=0.5.3"));
     if let Some(table) = dependency.as_table() {
         for source in ["git", "rev", "branch", "tag", "path"] {
             assert!(
@@ -75,14 +75,14 @@ fn memoria_core_release_uses_registry_version_and_matching_lockfile() {
         .filter(|package| package["name"].as_str() == Some("memoria-core"))
         .collect();
     assert_eq!(memoria.len(), 1, "one canonical memoria-core dependency");
-    assert_eq!(memoria[0]["version"].as_str(), Some("0.5.0"));
+    assert_eq!(memoria[0]["version"].as_str(), Some("0.5.3"));
     assert_eq!(
         memoria[0]["source"].as_str(),
         Some("registry+https://github.com/rust-lang/crates.io-index")
     );
     assert_eq!(
         memoria[0]["checksum"].as_str(),
-        Some("565eceeea127f3a4bed627824a236915c1e5465f92b3a32830a621ba619626a2")
+        Some("27c9193b297ce89b431a0ba2ef0f099e7016bfe93f74dade8bc4f0c71d95e7b6")
     );
 }
 

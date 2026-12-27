@@ -47,13 +47,13 @@
 <!-- decapod-upstream-pins:start -->
 ### Upstream Cascade Dependency Pins (`dactyl -> memoria -> decapod`)
 
-- **Canonical Upstream Driver:** `DecapodLabs/memoria` (`memoria-core = "=0.5.0"`, verified against `memoria-ai` crates.io parity and `DecapodLabs/memoria` GitHub Releases)
-- **Declared Transitive Substrate Pin:** `dactyl-db = "=0.30.0"` (transitive via `memoria-core` with zero direct `Cargo.toml` edge, resolved from `memoria-core` crates.io dependency metadata and independently verified against `crates.io` and `DecapodLabs/dactyl` GitHub Releases)
+- **Canonical Upstream Driver:** `DecapodLabs/memoria` (`memoria-core = "=0.5.3"`, verified against `memoria-ai` crates.io parity and `DecapodLabs/memoria` GitHub Releases)
+- **Declared Transitive Substrate Pin:** `dactyl-db = "=0.30.2"` (transitive via `memoria-core` with zero direct `Cargo.toml` edge, resolved from `memoria-core` crates.io dependency metadata and independently verified against `crates.io` and `DecapodLabs/dactyl` GitHub Releases)
 
 | Crate | Upstream Repository | Exact Pin | Verified `Cargo.lock` SHA-256 (`crates.io`) |
 | --- | --- | --- | --- |
-| `memoria-core` | `DecapodLabs/memoria` | `=0.5.0` (direct `Cargo.toml`) | `565eceeea127f3a4bed627824a236915c1e5465f92b3a32830a621ba619626a2` |
-| `dactyl-db` | `DecapodLabs/dactyl` | `=0.30.0` (transitive via `memoria-core`) | `279ff4e4dab75eaba2327ef9c682431a77f3828ae55930b068db59601a289969` |
+| `memoria-core` | `DecapodLabs/memoria` | `=0.5.3` (direct `Cargo.toml`) | `27c9193b297ce89b431a0ba2ef0f099e7016bfe93f74dade8bc4f0c71d95e7b6` |
+| `dactyl-db` | `DecapodLabs/dactyl` | `=0.30.2` (transitive via `memoria-core`) | `e2d3c2962fad11c3f4cfb8de6a9f6f7fb5dc2d344ed5aa54c0fa157526465a1f` |
 <!-- decapod-upstream-pins:end -->
 
 ## Canonical `[repo].backend = "local"` (Memoria Sidecar), Legacy SQLite & ETL Cutover Contracts (#2725, #2722)
@@ -3959,7 +3959,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2099a4ab87bac92ae8120d3876e0d5b02e997842ec5b3a61a979744471300b08`
+- Repository signal fingerprint: `b506970cef861edd698bc6bd47f3567b474dbc737907d23bc57f19026ca81e86`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

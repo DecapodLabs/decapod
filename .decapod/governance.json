@@ -1372,6 +1372,11 @@
       "id": "cp-rebind-specs-post-merge-069d73773",
       "summary": "Bind all 4 canonical spec reviews to committed #2793 merge 069d73773 diff fingerprint against origin/master 541712643.",
       "input_digest": "sha256:2f9ec63e9e4738ecc108746ef327a53dec0ff869a10fa1412aea7cc879cd7481"
+    },
+    {
+      "id": "cp-merge-2794-b13b7243c",
+      "summary": "Merge origin/master (b13b7243c / PR #2794 cascade deps upgrade) cleanly into #2764 candidate and refresh v0.204.2 managed specs and manifest.",
+      "input_digest": "sha256:fe3e8f43af0e7c7d3127a8051f245f7324c0beeecb64dd0635968b912738d2b6"
     }
   ],
   "intents": {
