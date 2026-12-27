@@ -1342,6 +1342,14 @@
         "docs/architecture/kernel-slimming-baseline.md",
         "tests/slim_kernel_constitution_provider.rs"
       ]
+    },
+    {
+      "id": "cp-wave2b-reviewed-sources",
+      "summary": "Reconcile reviewed_sources_digest for Wave 2B Cargo/Bazel/build-script changes and refresh specs",
+      "input_digest": "sha256:a6c04585073ca9adc16b7d736bb8924e0ec886b84fca26bd56b3420dbffc414f",
+      "proof_refs": [
+        "tests/slim_kernel_constitution_provider.rs"
+      ]
     }
   ],
   "intents": {
@@ -1385,33 +1393,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/master (#2792, #2729, #2784, #2736) with Wave 2B slim local kernel (#2766) and Constitution provider (#2767) architecture",
+          "reason": "Reconciled reviewed_sources_digest for Cargo.toml, decapod.BUILD.bzl, MODULE.bazel.lock, and compress_constitution.rs",
           "reviewed_code_fingerprint": "9f40be8bb4830784b0f03463e8d33c66917b9d87ad357b0e1c484b90e97edb71",
-          "reviewed_diff_fingerprint": "75771c754826b514e0c112ec192c3118dfd47e8f108ebae4700a357f06a63300",
+          "reviewed_diff_fingerprint": "e1ddef7a5ca7d8690ff2894cb2f8681224bb745f9d835b03023e22f35bea90b1",
           "spec_material_hash": "decab233933cf47dd7a6cbbd618ebd43987d7890b31c21daf686e751a23204da"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master interfaces with Wave 2B Cargo features, [constitution] config pin, provider RPCs, and migration diagnostics",
+          "reason": "Reconciled reviewed_sources_digest and refreshed v0.204.2 specs manifest",
           "reviewed_code_fingerprint": "9f40be8bb4830784b0f03463e8d33c66917b9d87ad357b0e1c484b90e97edb71",
-          "reviewed_diff_fingerprint": "75771c754826b514e0c112ec192c3118dfd47e8f108ebae4700a357f06a63300",
+          "reviewed_diff_fingerprint": "e1ddef7a5ca7d8690ff2894cb2f8681224bb745f9d835b03023e22f35bea90b1",
           "spec_material_hash": "860d41d86ab49ad9d86112225eb5b1023ba5b215c67af3d9bead14bf02f3a981"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved merged origin/master operator procedures unchanged; Wave 2B baseline and rollback are documented in docs/architecture/kernel-slimming-baseline.md",
+          "reason": "Operator procedures unchanged after reviewed_sources_digest reconciliation",
           "reviewed_code_fingerprint": "9f40be8bb4830784b0f03463e8d33c66917b9d87ad357b0e1c484b90e97edb71",
-          "reviewed_diff_fingerprint": "75771c754826b514e0c112ec192c3118dfd47e8f108ebae4700a357f06a63300",
+          "reviewed_diff_fingerprint": "e1ddef7a5ca7d8690ff2894cb2f8681224bb745f9d835b03023e22f35bea90b1",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Merged origin/master security boundaries with Wave 2B Ed25519 provider admission, loose-file refusal, scrubbed env, and non-substitution",
+          "reason": "Reconciled reviewed_sources_digest for Wave 2B build and provider security surfaces",
           "reviewed_code_fingerprint": "9f40be8bb4830784b0f03463e8d33c66917b9d87ad357b0e1c484b90e97edb71",
-          "reviewed_diff_fingerprint": "75771c754826b514e0c112ec192c3118dfd47e8f108ebae4700a357f06a63300",
+          "reviewed_diff_fingerprint": "e1ddef7a5ca7d8690ff2894cb2f8681224bb745f9d835b03023e22f35bea90b1",
           "spec_material_hash": "e10dc2f50fc55d69ab3b1865c8a123313bb6c7604b2dbc799eb7180a4796c44a"
         }
       ],
@@ -1423,7 +1431,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798382811Z"
+      "updated_at": "1798382961Z"
     },
     "trajectory": {
       "active_boundaries": [
