@@ -1300,6 +1300,11 @@
       "id": "chk_decapod2779_merge_master",
       "summary": "Merged origin/master b166fd1d2 into #2779 harness staleness branch with refreshed 0.204.2 projections and spec reviews",
       "input_digest": "sha256:7e1f2e7bc62212566cbb50e28ecc46fe3129dd5e30b5c12b7f0217900649e98a"
+    },
+    {
+      "id": "chk_decapod2779_541712643",
+      "summary": "Merged origin/master 541712643 into #2779 with refreshed specs and reviews",
+      "input_digest": "sha256:8906986c6bc2c24a13db51c6e4da985c6dd1c15e2dbe06acc334cee5dc08aa1b"
     }
   ],
   "intents": {
@@ -1343,26 +1348,26 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Architecture unchanged relative to origin/master; #2779 remains scoped to agent_interop/registry.",
-          "reviewed_code_fingerprint": "0d69305c4fb8bd67a24e450f23ff618868f16f3cd4d1fe414483a8568a8d54c0",
-          "reviewed_diff_fingerprint": "42f90337c79bbf3daed8a94719becc1ce69faf4216f050c0487529506d443229",
-          "spec_material_hash": "e356154d8b1bbb5a177397401714c267f99a6d4292a36d8bfe1b640422dfc73a"
+          "reason": "Architecture unchanged relative to origin/master 541712643.",
+          "reviewed_code_fingerprint": "848f3ddc7e67377fd1e0758be9feb47b3f16c35c4b8eeeb6a6997236b4866ba3",
+          "reviewed_diff_fingerprint": "876445cea8c5dd4df7dfeec4c0eb7b58e5eee4dd2df683f234274dce3866c27b",
+          "spec_material_hash": "001655ae0f53ded721f6c6861b4797b429d8c12275ac378f175db56767e5f27d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master b166fd1d2 and refreshed 0.204.2 specs while preserving #2779 harness staleness detection and local-edit preservation contract.",
-          "reviewed_code_fingerprint": "0d69305c4fb8bd67a24e450f23ff618868f16f3cd4d1fe414483a8568a8d54c0",
-          "reviewed_diff_fingerprint": "42f90337c79bbf3daed8a94719becc1ce69faf4216f050c0487529506d443229",
+          "reason": "Merged origin/master 541712643 and refreshed specs for #2779.",
+          "reviewed_code_fingerprint": "848f3ddc7e67377fd1e0758be9feb47b3f16c35c4b8eeeb6a6997236b4866ba3",
+          "reviewed_diff_fingerprint": "876445cea8c5dd4df7dfeec4c0eb7b58e5eee4dd2df683f234274dce3866c27b",
           "spec_material_hash": "56b193d562b7e753c6f06a2c192537910df80c95db60cf52568717cfa933ae02"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Fail-closed executable/symlink checks and project-scoped digest manifest preserved after origin/master merge.",
-          "reviewed_code_fingerprint": "0d69305c4fb8bd67a24e450f23ff618868f16f3cd4d1fe414483a8568a8d54c0",
-          "reviewed_diff_fingerprint": "42f90337c79bbf3daed8a94719becc1ce69faf4216f050c0487529506d443229",
-          "spec_material_hash": "370da01d755224f05f8db8418025967ca8ef34d917fa4eee16169f8ca241761e"
+          "reason": "Security invariants unchanged relative to origin/master 541712643.",
+          "reviewed_code_fingerprint": "848f3ddc7e67377fd1e0758be9feb47b3f16c35c4b8eeeb6a6997236b4866ba3",
+          "reviewed_diff_fingerprint": "876445cea8c5dd4df7dfeec4c0eb7b58e5eee4dd2df683f234274dce3866c27b",
+          "spec_material_hash": "67b046bc8e2f348a318f278ac4d8db9da51f81b94577e21b60eaa61242ca2aea"
         }
       ],
       "state": "DONE",
@@ -1373,7 +1378,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798387444Z"
+      "updated_at": "1798388619Z"
     },
     "trajectory": {
       "active_boundaries": [
