@@ -1319,6 +1319,15 @@
         "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
         "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
       ]
+    },
+    {
+      "id": "cp-2776-spec-reviews-post-merge",
+      "summary": "Rebind canonical spec reviews post-merge against origin/master (34da9d80e) for #2776",
+      "input_digest": "sha256:73fcc0107bb9e89bde627940804798d2dec6dc53b0f60b1c597b73ab76f778cf",
+      "proof_refs": [
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+      ]
     }
   ],
   "intents": {
@@ -1364,7 +1373,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented centralization of prepare_measured_path and pre/post-command verify_measured_path inside native_proof::execute_commands across run_native_controlled, diagnostic slices, and Dual-Root Pass 1 capture_diagnostic (#2776).",
           "reviewed_code_fingerprint": "e44028e848869f7cf54a51f3ce3403f3957124878f75ce1729adf84a19c3ebfe",
-          "reviewed_diff_fingerprint": "a690c478cb7b54229e1959c0a9104cc8180724e37ce82e7824c6add35e0ba9eb",
+          "reviewed_diff_fingerprint": "b750336264c0e9737c8dcbfceaee2d6b7f93bbbe2db9e1caba99dd65356d27cc",
           "spec_material_hash": "4949935fbabe54e376c6560bd78bce252c6dcdd3d10597c8c2aac1a5a45ec6f9"
         },
         {
@@ -1372,7 +1381,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No CLI, RPC, config schema, or wire interface changed; execute_commands and capture_diagnostic are internal native proof execution seams.",
           "reviewed_code_fingerprint": "e44028e848869f7cf54a51f3ce3403f3957124878f75ce1729adf84a19c3ebfe",
-          "reviewed_diff_fingerprint": "a690c478cb7b54229e1959c0a9104cc8180724e37ce82e7824c6add35e0ba9eb",
+          "reviewed_diff_fingerprint": "b750336264c0e9737c8dcbfceaee2d6b7f93bbbe2db9e1caba99dd65356d27cc",
           "spec_material_hash": "b99fb15b139eb6e88ace1533f8dd08a41ea9eff6fed56df11e66ed740f8d6483"
         },
         {
@@ -1380,7 +1389,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational deployment, release workflow, or runtime store topology changed.",
           "reviewed_code_fingerprint": "e44028e848869f7cf54a51f3ce3403f3957124878f75ce1729adf84a19c3ebfe",
-          "reviewed_diff_fingerprint": "a690c478cb7b54229e1959c0a9104cc8180724e37ce82e7824c6add35e0ba9eb",
+          "reviewed_diff_fingerprint": "b750336264c0e9737c8dcbfceaee2d6b7f93bbbe2db9e1caba99dd65356d27cc",
           "spec_material_hash": "0bc9e204b48c1039003cfb9cd2078a36cdf5685d2541168432e69601e7e5c431"
         },
         {
@@ -1388,7 +1397,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented identical restricted Value::MeasuredPath projection and pre/post-command verification in execute_commands across candidate, diagnostic, and Dual-Root Pass 1 accepted-base verifier runs, with fail-closed zero-exit tamper detection and no ambient PATH fallback (#2776).",
           "reviewed_code_fingerprint": "e44028e848869f7cf54a51f3ce3403f3957124878f75ce1729adf84a19c3ebfe",
-          "reviewed_diff_fingerprint": "a690c478cb7b54229e1959c0a9104cc8180724e37ce82e7824c6add35e0ba9eb",
+          "reviewed_diff_fingerprint": "b750336264c0e9737c8dcbfceaee2d6b7f93bbbe2db9e1caba99dd65356d27cc",
           "spec_material_hash": "f977f18ad05169fb66ae8c0c221c1066191af03859c2b165a8fbddf0c319b223"
         }
       ],
@@ -1400,7 +1409,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798360641Z"
+      "updated_at": "1798367354Z"
     },
     "trajectory": {
       "active_boundaries": [
