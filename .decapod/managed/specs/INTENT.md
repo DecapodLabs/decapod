@@ -1,3 +1,11 @@
+## Cross-Repo Release Cascade v2 Step-2 Live Workflow Activation (`cicd_01matfabfjfjktah`)
+
+Completes **Step 2** of Decapod's two-step governed v2 release cascade rollout on top of `v0.204.1` (which shipped Step-1 v2 controller admission and the `memoria-core -> dactyl-db` upgrader in `#2741` and cut `v0.204.1` in `#2777`), activating both hardened v2 standalone non-PR cascade workflows live under `.github/workflows/` without modifying `.github/workflows/release.yml`, `.github/workflows/ci.yml`, or altering PR readiness obligations:
+
+- **Live release cascade emitter v2 (`.github/workflows/emit-release-cascade.yml`, `sha256:402ef104...`)**: Activated byte-identically from `tests/fixtures/emit-release-cascade.yml`, minting independent per-target GitHub App tokens for `pincher`, `darkmatter`, and `homebrew-tap` (`continue-on-error: true`) so missing App installations never block other targets.
+- **Live downstream dependency cascade upgrader v2 (`.github/workflows/cascade-upgrade.yml`, `sha256:4c1d9b62...`)**: Activated byte-identically from `tests/fixtures/cascade-upgrade.yml`, enforcing `memoria-core` as canonical upstream driver, synchronizing `MODULE.bazel.lock` via Bazelisk `v1.26.0`, refreshing living specs and `.decapod/governance.json` checkpoints with pinned `decapod`, and committing verified signatures via GitHub GraphQL `createCommitOnBranch` with `fix(deps): cascade upgrade (...)` titles.
+- **Inventory parity & `v0.204.1` reconciliation (`tests/source_ci_profile_policy.rs`, `assets/tools/test_cascade_upgrade_deps.py`, `.decapod/config.toml`)**: Registers both active non-PR workflows in the 12-workflow source inventory, verifies live-vs-fixture SHA-256 byte identity, reconciles `reviewed_sources_digest`, and refreshes `v0.204.1` managed projections.
+
 ## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
 
 > memoria -> decapod` Upgrader (`cicd_01marb4dgcjf7754`)
@@ -2045,16 +2053,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 852 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (390)
-- Core modules: 233 | Workflows: 10 | Integration targets: 263
+- Tracked significant codebase files: 854 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (390)
+- Core modules: 233 | Workflows: 12 | Integration targets: 263
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `d2a70b5f1a5dc1efa62ea7c9cc822ee98535edfb2eded87387918487d303ecbe`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

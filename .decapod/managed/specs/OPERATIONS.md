@@ -1,3 +1,9 @@
+## Operating Live Cross-Repo Release Cascade v2 Workflows (`cicd_01matfabfjfjktah`)
+
+- **Step-2 v2 live activation complete on `v0.204.1`**: `.github/workflows/emit-release-cascade.yml` (`sha256:402ef104...`) and `.github/workflows/cascade-upgrade.yml` (`sha256:4c1d9b62...`) are now LIVE on `DecapodLabs/decapod` matching `v0.204.1`'s compiled `readiness_profile.rs` SHA-256 digests while leaving `.github/workflows/release.yml` and `.github/workflows/ci.yml` untouched.
+- **Per-target outbound release dispatch**: Every published `DecapodLabs/decapod` GitHub Release (or manual `workflow_dispatch` with `tag`) runs `Emit release cascade` with independent per-target GitHub App token minting for `DecapodLabs/{pincher,darkmatter,homebrew-tap}`, dispatching cleanly to every configured target and logging per-target status in `$GITHUB_STEP_SUMMARY`.
+- **Automated `memoria-core -> dactyl-db` convergence**: `Cascade dependency upgrade` runs automatically on `upstream-release-published` dispatch, every 2 hours (`cron: '23 */2 * * *'`), or manual `workflow_dispatch` (`dry_run`), running `assets/tools/cascade-upgrade-deps.py --apply --update-bazel-lock`, refreshing `INTERFACES.md` + `reviewed_sources_digest` + `.decapod/governance.json` checkpoints with pinned `decapod`, and committing verified signatures to `cascade/deps-upgrade` via GitHub GraphQL `createCommitOnBranch` with `fix(deps): cascade upgrade (...)` titles to trigger `release-plz`.
+
 ## Operating Cross-Repo Release Cascade v2 Step-1 Admission & Lockstep Dependency Convergence (`cicd_01marb4dgcjf7754`)
 
 - **Local & automated lockstep convergence (`assets/tools/cascade-upgrade-deps.py`)**: Run `python3 assets/tools/cascade-upgrade-deps.py --dry-run --json` to evaluate latest `DecapodLabs/memoria` (`memoria-core`) and its declared exact `dactyl-db` pin (never advancing `dactyl-db` ahead of `memoria-core`), and `python3 assets/tools/cascade-upgrade-deps.py --apply --update-bazel-lock --json` to synchronize `Cargo.toml`, `Cargo.lock`, `tests/release_dependency_policy.rs`, `MODULE.bazel.lock`, and the bounded `<!-- decapod-upstream-pins:start/end -->` block in `.decapod/managed/specs/INTERFACES.md`. Verify offline fixtures via `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`.
@@ -827,15 +833,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Operational/deployment/workflow surfaces (13): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`, `flake.nix`, `src/decapod/plugins/container/Dockerfile.template`, `tests/unit/lib_generated_dockerfile_heal_tests.rs`
+- Operational/deployment/workflow surfaces (15): `.github/workflows/cascade-upgrade.yml`, `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/emit-release-cascade.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`, `flake.nix`, `src/decapod/plugins/container/Dockerfile.template`, `tests/unit/lib_generated_dockerfile_heal_tests.rs`
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `d2a70b5f1a5dc1efa62ea7c9cc822ee98535edfb2eded87387918487d303ecbe`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
