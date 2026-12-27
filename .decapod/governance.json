@@ -1311,6 +1311,11 @@
       "id": "ckpt-dx-2758-2763-merge-master",
       "summary": "Merge origin/master b79eb28c7 and rebind specs/reviews before full validation",
       "input_digest": "sha256:120f0f8c61789ddd32cb975409d6939ebde8566d150590239c256b62e56d7d38"
+    },
+    {
+      "id": "ckpt-dx-2758-2763-sync-v02041",
+      "summary": "Merge origin/master dad61577d (release v0.204.1) cleanly and rebind specs/reviews",
+      "input_digest": "sha256:33b8bfc60be60b7f9081bada067549b117a8f48b445118e4efca2b577b912e75"
     }
   ],
   "intents": {
@@ -1354,33 +1359,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified and merged with origin/master b79eb28c7 for #2758-#2763 validation DX hardening, mandatory local pre-PR validation gate, accepted skip_validation opt-in, and pre-push hook.",
-          "reviewed_code_fingerprint": "f0c239721b46bba8e72524ad0a02733b309abbd389c71b7887e001770f863bc6",
-          "reviewed_diff_fingerprint": "041a2803e11d69285be1b94862c5cb6824ec476cec422ecbb4b7cea35dbb5d8b",
+          "reason": "Rebound after merging release v0.204.1 (origin/master dad61577d) with #2758-#2763 validation DX hardening and local pre-PR validation / skip_validation.",
+          "reviewed_code_fingerprint": "e75ad5c27722d4d9958d52494c6d2706786344ffe996e1067580e28332f204be",
+          "reviewed_diff_fingerprint": "095a7d1a4834f62b5faf8d4e8645e92248450ea74910e9312835f77af0d907cb",
           "spec_material_hash": "10b0142c1cee5a4d15948ad30bff4bc9b2e121b0d63ad56f63a649e1c91f9101"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified and merged with origin/master b79eb28c7 for #2758-#2763 validation DX hardening, mandatory local pre-PR validation gate, accepted skip_validation opt-in, and pre-push hook.",
-          "reviewed_code_fingerprint": "f0c239721b46bba8e72524ad0a02733b309abbd389c71b7887e001770f863bc6",
-          "reviewed_diff_fingerprint": "041a2803e11d69285be1b94862c5cb6824ec476cec422ecbb4b7cea35dbb5d8b",
+          "reason": "Rebound after merging release v0.204.1 (origin/master dad61577d) with #2758-#2763 validation DX hardening and local pre-PR validation / skip_validation.",
+          "reviewed_code_fingerprint": "e75ad5c27722d4d9958d52494c6d2706786344ffe996e1067580e28332f204be",
+          "reviewed_diff_fingerprint": "095a7d1a4834f62b5faf8d4e8645e92248450ea74910e9312835f77af0d907cb",
           "spec_material_hash": "0ef6c8d3b7c1a7bd4517215545943f8bea9130171e7fbbcf8ade95ddc92536ed"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified and merged with origin/master b79eb28c7 for #2758-#2763 validation DX hardening, mandatory local pre-PR validation gate, accepted skip_validation opt-in, and pre-push hook.",
-          "reviewed_code_fingerprint": "f0c239721b46bba8e72524ad0a02733b309abbd389c71b7887e001770f863bc6",
-          "reviewed_diff_fingerprint": "041a2803e11d69285be1b94862c5cb6824ec476cec422ecbb4b7cea35dbb5d8b",
+          "reason": "Rebound after merging release v0.204.1 (origin/master dad61577d) with #2758-#2763 validation DX hardening and local pre-PR validation / skip_validation.",
+          "reviewed_code_fingerprint": "e75ad5c27722d4d9958d52494c6d2706786344ffe996e1067580e28332f204be",
+          "reviewed_diff_fingerprint": "095a7d1a4834f62b5faf8d4e8645e92248450ea74910e9312835f77af0d907cb",
           "spec_material_hash": "749545072a3cf079b42b96ebb410b7cc2a70e7afcaed50fa5b5d2cdade283717"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified and merged with origin/master b79eb28c7 for #2758-#2763 validation DX hardening, mandatory local pre-PR validation gate, accepted skip_validation opt-in, and pre-push hook.",
-          "reviewed_code_fingerprint": "f0c239721b46bba8e72524ad0a02733b309abbd389c71b7887e001770f863bc6",
-          "reviewed_diff_fingerprint": "041a2803e11d69285be1b94862c5cb6824ec476cec422ecbb4b7cea35dbb5d8b",
+          "reason": "Rebound after merging release v0.204.1 (origin/master dad61577d) with #2758-#2763 validation DX hardening and local pre-PR validation / skip_validation.",
+          "reviewed_code_fingerprint": "e75ad5c27722d4d9958d52494c6d2706786344ffe996e1067580e28332f204be",
+          "reviewed_diff_fingerprint": "095a7d1a4834f62b5faf8d4e8645e92248450ea74910e9312835f77af0d907cb",
           "spec_material_hash": "df178c8b9bbb8c82455720fb07ed455019d29db9631d102bd836b4b19fc1c7ac"
         }
       ],
@@ -1392,13 +1397,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798328859Z"
+      "updated_at": "1798331939Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d2540d232eb70efbae83ddf5878579a9c65eb03aaf9ce1347870a44d0fc30909",
+      "artifact_hash": "sha256:5e4e844c1303a39f5c195273d2526a8bc46ae5d3c06f98e8c2724e3d3d8ef7a1",
       "checks": [
         {
           "name": "cli_version_2702",
@@ -1418,6 +1423,10 @@
         },
         {
           "name": "merge_origin_master_b79eb28c7",
+          "status": "passed"
+        },
+        {
+          "name": "merge_origin_master_dad61577d",
           "status": "passed"
         },
         {
@@ -1475,10 +1484,17 @@
             "intent_id": "intent:change_01MASZHD8G9QBAESVQEWM1M8YJ",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MASZHDS5ETZR6TW4ZQ32BPSG",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MASZHD8G9QBAESVQEWM1M8YJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MASZHDS5ETZR6TW4ZQ32BPSG": {
@@ -1576,6 +1592,23 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "CHANGELOG.md",
+                  "Cargo.toml",
+                  "Cargo.lock"
+                ],
+                "proof_refs": [
+                  "merge_origin_master_dad61577d"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1593,6 +1626,9 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
+        "CHANGELOG.md",
+        "Cargo.lock",
+        "Cargo.toml",
         "docs/agent/config-schema.md",
         "docs/agent/error-recovery.md",
         "src/decapod/cli.rs",
