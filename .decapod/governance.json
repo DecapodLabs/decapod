@@ -1352,6 +1352,11 @@
       "id": "cp-merge-2729-144df59a6",
       "summary": "Merge origin/master 144df59a6 (#2729 embedded decapod memoria CLI), preserve inverted memoria-core 0.5.0 -> dactyl-db 0.30.0 crate graph, refresh specs, and bind all 4 canonical spec reviews.",
       "input_digest": "sha256:7b3c73714f0d5bd7fd3f561a0385aab1615fd66814d819da2a6c2caea7f94ce3"
+    },
+    {
+      "id": "cp-rebind-specs-post-merge-fc8344bfb",
+      "summary": "Bind all 4 canonical spec reviews to committed #2729 merge fc8344bfb diff fingerprint against origin/master 144df59a6.",
+      "input_digest": "sha256:25fdd37b9c2a6088d8070233cbf8197ef5e0d130313b7e74d70a6dc8b755e6a1"
     }
   ],
   "intents": {
@@ -1399,33 +1404,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled origin/master 144df59a6 (#2729 embedded decapod memoria CLI) cleanly atop #2725 Part 2 inverted memoria-core 0.5.0 (cloud-dactyl/data-handler-*) -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
+          "reason": "Bind canonical spec review to committed #2729 merge (fc8344bfb) and current diff fingerprint against origin/master (144df59a6).",
           "reviewed_code_fingerprint": "821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4",
-          "reviewed_diff_fingerprint": "f1e0cbaec4dfca4e37efdaf68b979db5ef0f109604e3ce9ece901d29ab4ace90",
+          "reviewed_diff_fingerprint": "c37acc5cfc7682b9c212a68ae14463a8408470d1b83f3f490557a042311781f2",
           "spec_material_hash": "e356154d8b1bbb5a177397401714c267f99a6d4292a36d8bfe1b640422dfc73a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled origin/master 144df59a6 (#2729 embedded decapod memoria CLI) cleanly atop #2725 Part 2 inverted memoria-core 0.5.0 (cloud-dactyl/data-handler-*) -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
+          "reason": "Bind canonical spec review to committed #2729 merge (fc8344bfb) and current diff fingerprint against origin/master (144df59a6).",
           "reviewed_code_fingerprint": "821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4",
-          "reviewed_diff_fingerprint": "f1e0cbaec4dfca4e37efdaf68b979db5ef0f109604e3ce9ece901d29ab4ace90",
+          "reviewed_diff_fingerprint": "c37acc5cfc7682b9c212a68ae14463a8408470d1b83f3f490557a042311781f2",
           "spec_material_hash": "c0d5e87f0159138fba1361b7bf48d845bcca4d894d2644bf602dc25a838f133b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled origin/master 144df59a6 (#2729 embedded decapod memoria CLI) cleanly atop #2725 Part 2 inverted memoria-core 0.5.0 (cloud-dactyl/data-handler-*) -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
+          "reason": "Bind canonical spec review to committed #2729 merge (fc8344bfb) and current diff fingerprint against origin/master (144df59a6).",
           "reviewed_code_fingerprint": "821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4",
-          "reviewed_diff_fingerprint": "f1e0cbaec4dfca4e37efdaf68b979db5ef0f109604e3ce9ece901d29ab4ace90",
+          "reviewed_diff_fingerprint": "c37acc5cfc7682b9c212a68ae14463a8408470d1b83f3f490557a042311781f2",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled origin/master 144df59a6 (#2729 embedded decapod memoria CLI) cleanly atop #2725 Part 2 inverted memoria-core 0.5.0 (cloud-dactyl/data-handler-*) -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
+          "reason": "Bind canonical spec review to committed #2729 merge (fc8344bfb) and current diff fingerprint against origin/master (144df59a6).",
           "reviewed_code_fingerprint": "821718bc7b4e2f8899f8a3a733aa5fc8dc22fb8d251958f6eb3b4c973a02daa4",
-          "reviewed_diff_fingerprint": "f1e0cbaec4dfca4e37efdaf68b979db5ef0f109604e3ce9ece901d29ab4ace90",
+          "reviewed_diff_fingerprint": "c37acc5cfc7682b9c212a68ae14463a8408470d1b83f3f490557a042311781f2",
           "spec_material_hash": "370da01d755224f05f8db8418025967ca8ef34d917fa4eee16169f8ca241761e"
         }
       ],
@@ -1437,7 +1442,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798369066Z"
+      "updated_at": "1798374690Z"
     },
     "trajectory": {
       "active_boundaries": [
