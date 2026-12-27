@@ -1546,6 +1546,18 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "chk-wave2a-reconcile-master-2789",
+      "summary": "Reconcile reviewed_sources_digest after merging origin/master (#2789 release v0.205.0), refresh specs, and bind canonical spec reviews.",
+      "input_digest": "sha256:341ab7744492d0c658ab8ba8dee0ab1bf26fbdb439006d2ebba5b5a4d1602484",
+      "proof_refs": [
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1589,33 +1601,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound after merging origin/master (#2794 deps upgrade) and reconciling reviewed_sources_digest alongside Wave 2A and #2782 architecture.",
-          "reviewed_code_fingerprint": "60148ad293451d03d580e2365061a7ec36e5cdb8e72d246486ed0e7367059827",
-          "reviewed_diff_fingerprint": "8275f397342c861ce40ac45f67063fd42c431673f8131a1fcb6f7c50fd1a2f0b",
+          "reason": "Rebound after merging origin/master (#2789 release v0.205.0) and reconciling reviewed_sources_digest alongside Wave 2A and #2782 architecture.",
+          "reviewed_code_fingerprint": "2c7f3363899296d38c690385c9eecaf1a6b89e4947bdfa28074ea209db982468",
+          "reviewed_diff_fingerprint": "f6f92316cb93fb2ddc7da8f9027ba027d8e6dce50ab6792ab74dd4f17f909954",
           "spec_material_hash": "aeeaf81c1f54792e821e9c5565c4ba164658ed8b5cb173ee424a4a18fe0bab3e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated upstream cascade dependency pins to memoria-core 0.5.3 / dactyl-db 0.30.2 from origin/master (#2794) alongside Wave 2A CLI/RPC/schema interfaces.",
-          "reviewed_code_fingerprint": "60148ad293451d03d580e2365061a7ec36e5cdb8e72d246486ed0e7367059827",
-          "reviewed_diff_fingerprint": "8275f397342c861ce40ac45f67063fd42c431673f8131a1fcb6f7c50fd1a2f0b",
+          "reason": "Rebound after merging origin/master (#2789 release v0.205.0) and reconciling reviewed_sources_digest alongside Wave 2A CLI/RPC/schema interfaces.",
+          "reviewed_code_fingerprint": "2c7f3363899296d38c690385c9eecaf1a6b89e4947bdfa28074ea209db982468",
+          "reviewed_diff_fingerprint": "f6f92316cb93fb2ddc7da8f9027ba027d8e6dce50ab6792ab74dd4f17f909954",
           "spec_material_hash": "95bc9d0ad40f967682626e5cf42c63023ae453f77bed8caec539d79bc6133d3c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Wave 2A operational behaviors are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; origin/master #2794 deps upgrade and native_proof test budget adjustment require no OPERATIONS.md prose change.",
-          "reviewed_code_fingerprint": "60148ad293451d03d580e2365061a7ec36e5cdb8e72d246486ed0e7367059827",
-          "reviewed_diff_fingerprint": "8275f397342c861ce40ac45f67063fd42c431673f8131a1fcb6f7c50fd1a2f0b",
+          "reason": "Wave 2A operational behaviors are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; origin/master #2789 release v0.205.0 requires no OPERATIONS.md prose change.",
+          "reviewed_code_fingerprint": "2c7f3363899296d38c690385c9eecaf1a6b89e4947bdfa28074ea209db982468",
+          "reviewed_diff_fingerprint": "f6f92316cb93fb2ddc7da8f9027ba027d8e6dce50ab6792ab74dd4f17f909954",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound after merging origin/master (#2794 deps upgrade) and reconciling reviewed_sources_digest alongside Wave 2A admission and egress boundaries.",
-          "reviewed_code_fingerprint": "60148ad293451d03d580e2365061a7ec36e5cdb8e72d246486ed0e7367059827",
-          "reviewed_diff_fingerprint": "8275f397342c861ce40ac45f67063fd42c431673f8131a1fcb6f7c50fd1a2f0b",
+          "reason": "Rebound after merging origin/master (#2789 release v0.205.0) and reconciling reviewed_sources_digest alongside Wave 2A admission and egress boundaries.",
+          "reviewed_code_fingerprint": "2c7f3363899296d38c690385c9eecaf1a6b89e4947bdfa28074ea209db982468",
+          "reviewed_diff_fingerprint": "f6f92316cb93fb2ddc7da8f9027ba027d8e6dce50ab6792ab74dd4f17f909954",
           "spec_material_hash": "3540587702a3e84f0b077ea4adbb4f8883e20fb65dcf292f1e4f9c6a5f09efda"
         }
       ],
@@ -1627,7 +1639,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798406315Z"
+      "updated_at": "1798406452Z"
     },
     "trajectory": {
       "active_boundaries": [
