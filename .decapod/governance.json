@@ -1346,6 +1346,11 @@
       "id": "chk-decapod-docs-refresh-3",
       "summary": "Refresh living-spec codebase attestation fingerprints after cargo fmt",
       "input_digest": "sha256:83d7b7b1a2534b6cf81e9ce125a377f77e67e831b4caa6fdfe54fdd027c9f81a"
+    },
+    {
+      "id": "chk-reconcile-8ffea344cca1",
+      "summary": "merge: reconcile origin/master (8ffea344cca1) managed spec projections and governance journal",
+      "input_digest": "sha256:b987599262782a882e485f39b4268894fa6ad02734194ebb6ae25d7a2218a6a7"
     }
   ],
   "intents": {
