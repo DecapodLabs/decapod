@@ -189,6 +189,15 @@
         "statement": "Optional [agent.routing] schema in .decapod/config.toml parses omitted defaults cleanly without warnings, validates canonical and extensible lowercase ASCII harness slugs and orchestrator_policy values, and rejects malformed routes or unknown keys fail-closed with INVALID_CONFIG_SCHEMA.",
         "status": "open"
       },
+      "claim:claim:cascade-v2-step1-memoria-driver": {
+        "falsifier": "Any independent dactyl-db advance ahead of memoria-core, missing parity check, failed rollback, un-admitted workflow digest or pull_request trigger, CONTROLLER_CONTRACT_UNSUPPORTED under v0.204.0, or failed decapod validate.",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "src/decapod/core/readiness_profile/tests.rs"
+        ],
+        "statement": "assets/tools/cascade-upgrade-deps.py enforces DecapodLabs/memoria (memoria-core) as canonical upstream driver deriving exact dactyl-db =X.Y.Z with crates.io/GitHub parity, optional Bazel lock sync, and bounded INTERFACES.md pin-block sync; src/decapod/core/readiness_profile.rs admits exact SHA-256 digests of staged v2 cascade workflows (per-target emit tokens, fix(deps):, Bazelisk v1.26.0, pinned decapod governance/specs/digest reconciliation, GraphQL createCommitOnBranch signed commits) without modifying .github/workflows/ in Step-1 v2.",
+        "status": "open"
+      },
       "claim:claim:container-work-preservation": {
         "falsifier": "A failed or interrupted command, local-only history, dirty tracked or untracked work, or unreadable Git status is deleted automatically; or eligible clean successful work cannot be removed.",
         "proof_refs": [
@@ -1301,6 +1310,15 @@
         "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
         "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
       ]
+    },
+    {
+      "id": "cp-2776-sync-master-34da9d80e",
+      "summary": "Merge origin/master (PR #2784, 34da9d80e), refresh v0.204.2 projections, and rebind canonical spec reviews for #2776",
+      "input_digest": "sha256:0fd2cfb938d8c01445e878a4b79f990d0557fb3aadc9d65f55ca6332ee67f8c5",
+      "proof_refs": [
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+      ]
     }
   ],
   "intents": {
@@ -1345,32 +1363,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented centralization of prepare_measured_path and pre/post-command verify_measured_path inside native_proof::execute_commands across run_native_controlled, diagnostic slices, and Dual-Root Pass 1 capture_diagnostic (#2776).",
-          "reviewed_code_fingerprint": "58f017dc003453957a46e5c09e9f1dc55ba4a1a1a81a8bfa725f18abec94579a",
-          "reviewed_diff_fingerprint": "2fe62d3f3182a8ac38d29f67bf3caa9111eb6979b3b8dc8d583f182c46c487cf",
-          "spec_material_hash": "de546c2e817c4d2668dcef07e3143094fd85a913b930c5035137c3a5164e57f8"
+          "reviewed_code_fingerprint": "e44028e848869f7cf54a51f3ce3403f3957124878f75ce1729adf84a19c3ebfe",
+          "reviewed_diff_fingerprint": "a690c478cb7b54229e1959c0a9104cc8180724e37ce82e7824c6add35e0ba9eb",
+          "spec_material_hash": "4949935fbabe54e376c6560bd78bce252c6dcdd3d10597c8c2aac1a5a45ec6f9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No CLI, RPC, config schema, or wire interface changed; execute_commands and capture_diagnostic are internal native proof execution seams.",
-          "reviewed_code_fingerprint": "58f017dc003453957a46e5c09e9f1dc55ba4a1a1a81a8bfa725f18abec94579a",
-          "reviewed_diff_fingerprint": "2fe62d3f3182a8ac38d29f67bf3caa9111eb6979b3b8dc8d583f182c46c487cf",
-          "spec_material_hash": "0747ebf8f3f2a61beb0880e4d04682363b7591f0f8b00f176a20149ac81b7369"
+          "reviewed_code_fingerprint": "e44028e848869f7cf54a51f3ce3403f3957124878f75ce1729adf84a19c3ebfe",
+          "reviewed_diff_fingerprint": "a690c478cb7b54229e1959c0a9104cc8180724e37ce82e7824c6add35e0ba9eb",
+          "spec_material_hash": "b99fb15b139eb6e88ace1533f8dd08a41ea9eff6fed56df11e66ed740f8d6483"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational deployment, release workflow, or runtime store topology changed.",
-          "reviewed_code_fingerprint": "58f017dc003453957a46e5c09e9f1dc55ba4a1a1a81a8bfa725f18abec94579a",
-          "reviewed_diff_fingerprint": "2fe62d3f3182a8ac38d29f67bf3caa9111eb6979b3b8dc8d583f182c46c487cf",
-          "spec_material_hash": "f55e74ce571553966988566a5b81748d0e4903e4b24aa640af2cd0d8248b1d79"
+          "reviewed_code_fingerprint": "e44028e848869f7cf54a51f3ce3403f3957124878f75ce1729adf84a19c3ebfe",
+          "reviewed_diff_fingerprint": "a690c478cb7b54229e1959c0a9104cc8180724e37ce82e7824c6add35e0ba9eb",
+          "spec_material_hash": "0bc9e204b48c1039003cfb9cd2078a36cdf5685d2541168432e69601e7e5c431"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented identical restricted Value::MeasuredPath projection and pre/post-command verification in execute_commands across candidate, diagnostic, and Dual-Root Pass 1 accepted-base verifier runs, with fail-closed zero-exit tamper detection and no ambient PATH fallback (#2776).",
-          "reviewed_code_fingerprint": "58f017dc003453957a46e5c09e9f1dc55ba4a1a1a81a8bfa725f18abec94579a",
-          "reviewed_diff_fingerprint": "2fe62d3f3182a8ac38d29f67bf3caa9111eb6979b3b8dc8d583f182c46c487cf",
+          "reviewed_code_fingerprint": "e44028e848869f7cf54a51f3ce3403f3957124878f75ce1729adf84a19c3ebfe",
+          "reviewed_diff_fingerprint": "a690c478cb7b54229e1959c0a9104cc8180724e37ce82e7824c6add35e0ba9eb",
           "spec_material_hash": "f977f18ad05169fb66ae8c0c221c1066191af03859c2b165a8fbddf0c319b223"
         }
       ],
@@ -1382,7 +1400,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798354908Z"
+      "updated_at": "1798360641Z"
     },
     "trajectory": {
       "active_boundaries": [

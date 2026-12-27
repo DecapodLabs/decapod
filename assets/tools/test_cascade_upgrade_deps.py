@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for assets/tools/cascade-upgrade-deps.py and staged v2 cascade workflows.
+"""Unit tests for assets/tools/cascade-upgrade-deps.py and active v2 cascade workflows.
 
 Run via:
   python3 -m unittest discover -s assets/tools -p 'test_*.py' -v
@@ -717,35 +717,35 @@ class TestDecapodCascadeUpgradeDeps(unittest.TestCase):
 
 
 class TestDecapodCascadeWorkflowInvariants(unittest.TestCase):
-    def test_staged_v2_cascade_workflow_fixtures_match_reviewed_digests(self) -> None:
-        # In Step-1 v2 admission, workflows stay staged under tests/fixtures/ and are not
-        # activated in .github/workflows/ until a controller release carrying the v2 digests cuts.
-        self.assertFalse(
-            EMIT_CASCADE_WORKFLOW.exists(),
-            "Step-1 v2 PR must not activate un-admitted .github/workflows/emit-release-cascade.yml before controller cut",
-        )
-        self.assertFalse(
-            CASCADE_UPGRADE_WORKFLOW.exists(),
-            "Step-1 v2 PR must not activate un-admitted .github/workflows/cascade-upgrade.yml before controller cut",
-        )
+    def test_live_v2_cascade_workflows_match_reviewed_digests_and_fixtures(self) -> None:
+        # In Step-2 v2 activation (on top of v0.204.1), both live workflows under
+        # .github/workflows/ must exist and match tests/fixtures/ byte-for-byte at the exact
+        # SHA-256 digests admitted in src/decapod/core/readiness_profile.rs.
         pairs = [
-            (EMIT_CASCADE_FIXTURE, EXPECTED_EMIT_DIGEST),
-            (CASCADE_UPGRADE_FIXTURE, EXPECTED_UPGRADE_DIGEST),
+            (EMIT_CASCADE_WORKFLOW, EMIT_CASCADE_FIXTURE, EXPECTED_EMIT_DIGEST),
+            (CASCADE_UPGRADE_WORKFLOW, CASCADE_UPGRADE_FIXTURE, EXPECTED_UPGRADE_DIGEST),
         ]
-        for fixture, expected_digest in pairs:
+        for live, fixture, expected_digest in pairs:
+            self.assertTrue(live.is_file(), f"Missing live workflow {live}")
             self.assertTrue(fixture.is_file(), f"Missing reviewed fixture {fixture}")
-            observed = "sha256:" + hashlib.sha256(fixture.read_bytes()).hexdigest()
+            live_bytes = live.read_bytes()
+            self.assertEqual(
+                live_bytes,
+                fixture.read_bytes(),
+                msg=f"Active workflow {live.name} diverged from reviewed fixture {fixture.name}",
+            )
+            observed = "sha256:" + hashlib.sha256(live_bytes).hexdigest()
             self.assertEqual(
                 observed,
                 expected_digest,
-                msg=f"Staged workflow fixture {fixture.name} digest mismatch: {observed} != {expected_digest}",
+                msg=f"Active workflow {live.name} digest mismatch: {observed} != {expected_digest}",
             )
 
-    def test_staged_v2_cascade_workflows_parse_as_valid_yaml_bash_and_python(self) -> None:
+    def test_live_v2_cascade_workflows_parse_as_valid_yaml_bash_and_python(self) -> None:
         ruby = shutil.which("ruby")
         self.assertIsNotNone(ruby, "ruby is required for YAML syntax verification")
-        for path in (EMIT_CASCADE_FIXTURE, CASCADE_UPGRADE_FIXTURE):
-            self.assertTrue(path.is_file(), f"Missing workflow fixture {path}")
+        for path in (EMIT_CASCADE_WORKFLOW, CASCADE_UPGRADE_WORKFLOW):
+            self.assertTrue(path.is_file(), f"Missing live workflow {path}")
             proc = subprocess.run(
                 [
                     ruby,
@@ -775,7 +775,7 @@ class TestDecapodCascadeWorkflowInvariants(unittest.TestCase):
                 ast.parse(src)
 
     def test_emit_release_cascade_v2_per_target_contract_and_injection_safety(self) -> None:
-        text = EMIT_CASCADE_FIXTURE.read_text(encoding="utf-8")
+        text = EMIT_CASCADE_WORKFLOW.read_text(encoding="utf-8")
         for needle in [
             "release:",
             "types: [published]",
@@ -813,7 +813,7 @@ class TestDecapodCascadeWorkflowInvariants(unittest.TestCase):
                 )
 
     def test_cascade_upgrade_v2_contract_and_injection_safety(self) -> None:
-        text = CASCADE_UPGRADE_FIXTURE.read_text(encoding="utf-8")
+        text = CASCADE_UPGRADE_WORKFLOW.read_text(encoding="utf-8")
         for needle in [
             "repository_dispatch:",
             "types: [upstream-release-published]",
@@ -865,6 +865,8 @@ class TestDecapodCascadeWorkflowInvariants(unittest.TestCase):
         files_to_scan = [
             SCRIPT_PATH,
             Path(__file__).resolve(),
+            CASCADE_UPGRADE_WORKFLOW,
+            EMIT_CASCADE_WORKFLOW,
             CASCADE_UPGRADE_FIXTURE,
             EMIT_CASCADE_FIXTURE,
         ]
