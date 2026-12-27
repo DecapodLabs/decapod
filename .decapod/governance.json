@@ -1397,6 +1397,11 @@
       "id": "cp-projections-v0.205.0",
       "summary": "Refresh v0.205.0 managed Dockerfile, manifest, and spec projections for #2764.",
       "input_digest": "sha256:f314851f05c5930ab47f5e86d9990c56b283f9c36ef62d95042d85f585abc2ab"
+    },
+    {
+      "id": "cp-rebind-specs-dac388167",
+      "summary": "Bind all 4 canonical spec reviews to v0.205.0 projections commit dac388167 against origin/master 8ffea344c.",
+      "input_digest": "sha256:a9ab106a8901222570117843cb7eafcd9fe16c4697d05da8409f4930262339be"
     }
   ],
   "intents": {
@@ -1478,33 +1483,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bind canonical spec review to committed #2789 merge (ffb8e06e7) and current diff fingerprint against origin/master (8ffea344c).",
+          "reason": "Bind canonical spec review to v0.205.0 projections commit (dac388167) and current diff fingerprint against origin/master (8ffea344c).",
           "reviewed_code_fingerprint": "ddfd90217ca26c63f55a7fd3a666f2c5260cbb7a4e9e3442f84aa8b1de9c0a4b",
-          "reviewed_diff_fingerprint": "cd0c5d0e7ab08b2d057781c86da46e4797a86f3c839a16fea47e33ff0c7f44ed",
+          "reviewed_diff_fingerprint": "032409f5c162bcb622bd37997b75e294290f848651ee85838c7206d49170b20f",
           "spec_material_hash": "f44c7542d5983253fbbeff0cf4f7821c1190bf095b72014ad112150d7d79be0a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bind canonical spec review to committed #2789 merge (ffb8e06e7) and current diff fingerprint against origin/master (8ffea344c).",
+          "reason": "Bind canonical spec review to v0.205.0 projections commit (dac388167) and current diff fingerprint against origin/master (8ffea344c).",
           "reviewed_code_fingerprint": "ddfd90217ca26c63f55a7fd3a666f2c5260cbb7a4e9e3442f84aa8b1de9c0a4b",
-          "reviewed_diff_fingerprint": "cd0c5d0e7ab08b2d057781c86da46e4797a86f3c839a16fea47e33ff0c7f44ed",
+          "reviewed_diff_fingerprint": "032409f5c162bcb622bd37997b75e294290f848651ee85838c7206d49170b20f",
           "spec_material_hash": "0b51dbbbe3a5414d927dca37c4ebbac00fd262f4b740470bbe1a7acdd711e3ce"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bind canonical spec review to committed #2789 merge (ffb8e06e7); OPERATIONS.md remains unchanged for #2764.",
+          "reason": "Bind canonical spec review to v0.205.0 projections commit (dac388167); OPERATIONS.md remains unchanged for #2764.",
           "reviewed_code_fingerprint": "ddfd90217ca26c63f55a7fd3a666f2c5260cbb7a4e9e3442f84aa8b1de9c0a4b",
-          "reviewed_diff_fingerprint": "cd0c5d0e7ab08b2d057781c86da46e4797a86f3c839a16fea47e33ff0c7f44ed",
+          "reviewed_diff_fingerprint": "032409f5c162bcb622bd37997b75e294290f848651ee85838c7206d49170b20f",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bind canonical spec review to committed #2789 merge (ffb8e06e7) and current diff fingerprint against origin/master (8ffea344c).",
+          "reason": "Bind canonical spec review to v0.205.0 projections commit (dac388167) and current diff fingerprint against origin/master (8ffea344c).",
           "reviewed_code_fingerprint": "ddfd90217ca26c63f55a7fd3a666f2c5260cbb7a4e9e3442f84aa8b1de9c0a4b",
-          "reviewed_diff_fingerprint": "cd0c5d0e7ab08b2d057781c86da46e4797a86f3c839a16fea47e33ff0c7f44ed",
+          "reviewed_diff_fingerprint": "032409f5c162bcb622bd37997b75e294290f848651ee85838c7206d49170b20f",
           "spec_material_hash": "81d998c67904eded594b0ec1f88478ba3060d11d454953e355bca74b95cf1c8c"
         }
       ],
@@ -1516,7 +1521,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798406441Z"
+      "updated_at": "1798408910Z"
     },
     "trajectory": {
       "active_boundaries": [
