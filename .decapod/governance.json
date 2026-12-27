@@ -1361,6 +1361,11 @@
       "id": "ckpt-dx-2758-2763-merge-b166fd1d2",
       "summary": "Merge origin/master b166fd1d2 (#2792 cloud inversion) and refresh living specs",
       "input_digest": "sha256:3fa872f5547e7f3e3a09ec82ce71317d8ac0149813dfc45c67c13ae16ac98797"
+    },
+    {
+      "id": "ckpt-dx-2758-2763-bind-reviews-b166fd1d2",
+      "summary": "Bind canonical spec reviews to committed b166fd1d2 merge diff fingerprint",
+      "input_digest": "sha256:2d2c99036a6b3128e0088ddc8981b204ed330cf9538cbc7b5f926d55619bdec4"
     }
   ],
   "intents": {
@@ -1404,34 +1409,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bind canonical spec review to committed origin/master 144df59a6 merge diff fingerprint.",
-          "reviewed_code_fingerprint": "dd379524252132f171ad698b61234b1fff239e99f922ca650b550a7b99fa26e5",
-          "reviewed_diff_fingerprint": "048769dfc1d26137178e2d89e461f5e4d0027417e6a447cfa916651d1f4da523",
-          "spec_material_hash": "f9dfe046a8f1707d7982c849a5158177174568619236818f799e98ae547fde67"
+          "reason": "Bind canonical spec review to committed origin/master b166fd1d2 merge diff fingerprint.",
+          "reviewed_code_fingerprint": "2edd5eb1c9721e1232e39257cb17625933b38af53e344031e6f512504c4849c6",
+          "reviewed_diff_fingerprint": "4d6dc2ece709a33a22532713e08685f4d5421a8d07fa0c43345aaa1e3e8672a5",
+          "spec_material_hash": "261cc7c105947e251f2aaeceab7306e2dc35f37b0ccae4edcb1bd085693d3b8c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bind canonical spec review to committed origin/master 144df59a6 merge diff fingerprint.",
-          "reviewed_code_fingerprint": "dd379524252132f171ad698b61234b1fff239e99f922ca650b550a7b99fa26e5",
-          "reviewed_diff_fingerprint": "048769dfc1d26137178e2d89e461f5e4d0027417e6a447cfa916651d1f4da523",
-          "spec_material_hash": "37d753a2a0c1dcd4835ca4ebc078f0c9d6d27deff443f4497945cbc8cee37220"
+          "reason": "Bind canonical spec review to committed origin/master b166fd1d2 merge diff fingerprint.",
+          "reviewed_code_fingerprint": "2edd5eb1c9721e1232e39257cb17625933b38af53e344031e6f512504c4849c6",
+          "reviewed_diff_fingerprint": "4d6dc2ece709a33a22532713e08685f4d5421a8d07fa0c43345aaa1e3e8672a5",
+          "spec_material_hash": "29834a129be83ee5c27ad9eee1222f5b37c30723baea1d332d2b8bb357428e8d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bind canonical spec review to committed origin/master 144df59a6 merge diff fingerprint.",
-          "reviewed_code_fingerprint": "dd379524252132f171ad698b61234b1fff239e99f922ca650b550a7b99fa26e5",
-          "reviewed_diff_fingerprint": "048769dfc1d26137178e2d89e461f5e4d0027417e6a447cfa916651d1f4da523",
-          "spec_material_hash": "52b67d893607c7f36184ae4627a9d04e8b33031ef9f9d3a67fe36968bc7c79f3"
+          "reason": "Bind canonical spec review to committed origin/master b166fd1d2 merge diff fingerprint.",
+          "reviewed_code_fingerprint": "2edd5eb1c9721e1232e39257cb17625933b38af53e344031e6f512504c4849c6",
+          "reviewed_diff_fingerprint": "4d6dc2ece709a33a22532713e08685f4d5421a8d07fa0c43345aaa1e3e8672a5",
+          "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bind canonical spec review to committed origin/master 144df59a6 merge diff fingerprint.",
-          "reviewed_code_fingerprint": "dd379524252132f171ad698b61234b1fff239e99f922ca650b550a7b99fa26e5",
-          "reviewed_diff_fingerprint": "048769dfc1d26137178e2d89e461f5e4d0027417e6a447cfa916651d1f4da523",
-          "spec_material_hash": "df178c8b9bbb8c82455720fb07ed455019d29db9631d102bd836b4b19fc1c7ac"
+          "reason": "Bind canonical spec review to committed origin/master b166fd1d2 merge diff fingerprint.",
+          "reviewed_code_fingerprint": "2edd5eb1c9721e1232e39257cb17625933b38af53e344031e6f512504c4849c6",
+          "reviewed_diff_fingerprint": "4d6dc2ece709a33a22532713e08685f4d5421a8d07fa0c43345aaa1e3e8672a5",
+          "spec_material_hash": "64af7d4c6d56226ecde2d815ba849fc49bcf94303e70884d085535881cc3c002"
         }
       ],
       "state": "APPROVED",
@@ -1442,7 +1447,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798373394Z"
+      "updated_at": "1798386898Z"
     },
     "trajectory": {
       "active_boundaries": [
