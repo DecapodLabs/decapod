@@ -1558,6 +1558,18 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "ckpt-memoria-cli-050-merge-309e07356",
+      "summary": "Merge origin/master 309e07356 (PR #2786: #2736/#2772 [state] sidecar cutover & remote-sync stability fixes) preserving 100% of #2786 and 100% of #2729 (decapod memoria CLI + memoria-core = \"=0.5.0\"), reconciled governance.json via reconcile-merge, and refreshed v0.204.1 projections.",
+      "input_digest": "sha256:ec5bdbde668242474c87e44fdf28c13fa75f943a5178b5d73925ef6743dad043",
+      "proof_refs": [
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "Cargo.toml"
+      ]
     }
   ],
   "intents": {
