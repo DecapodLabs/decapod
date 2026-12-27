@@ -1404,6 +1404,11 @@
       "id": "chk_wave2b_reconcile_reviews_8ffea344c",
       "summary": "Rebind canonical spec reviews after reviewed_sources_digest reconciliation",
       "input_digest": "sha256:285f3f3a54b24b36c7895a9c436053226864c305289642fac175c8f90a0d3fac"
+    },
+    {
+      "id": "chk_wave2b_candidate_manifest_v02050",
+      "summary": "Align .decapod/managed/.manifest.json entrypoint template hashes with Wave 2B candidate binary",
+      "input_digest": "sha256:db44a15148751a5cb5e4198df8271ecdad04f263c0ec58ac1cede422bc01e913"
     }
   ],
   "intents": {
