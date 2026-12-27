@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "6d61930748d450d9a76937af254a7942bf5dfa6d",
+    "accepted_commit": "dad61577dbad74f2020531f17de347e576af3270",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -177,6 +177,15 @@
           "tests/unit/core/validate_tests.rs"
         ],
         "statement": "Optional [agent.routing] schema in .decapod/config.toml parses omitted defaults cleanly without warnings, validates canonical and extensible lowercase ASCII harness slugs and orchestrator_policy values, and rejects malformed routes or unknown keys fail-closed with INVALID_CONFIG_SCHEMA.",
+        "status": "open"
+      },
+      "claim:claim:cascade-v2-step1-memoria-driver": {
+        "falsifier": "Any independent dactyl-db advance ahead of memoria-core, missing parity check, failed rollback, un-admitted workflow digest or pull_request trigger, CONTROLLER_CONTRACT_UNSUPPORTED under v0.204.0, or failed decapod validate.",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "src/decapod/core/readiness_profile/tests.rs"
+        ],
+        "statement": "assets/tools/cascade-upgrade-deps.py enforces DecapodLabs/memoria (memoria-core) as canonical upstream driver deriving exact dactyl-db =X.Y.Z with crates.io/GitHub parity, optional Bazel lock sync, and bounded INTERFACES.md pin-block sync; src/decapod/core/readiness_profile.rs admits exact SHA-256 digests of staged v2 cascade workflows (per-target emit tokens, fix(deps):, Bazelisk v1.26.0, pinned decapod governance/specs/digest reconciliation, GraphQL createCommitOnBranch signed commits) without modifying .github/workflows/ in Step-1 v2.",
         "status": "open"
       },
       "claim:claim:container-work-preservation": {
@@ -1267,94 +1276,29 @@
     }
   },
   "change": {
-    "id": "change_01MARBRWQABANY4XAEE5035ZM8",
-    "base_commit": "6d61930748d450d9a76937af254a7942bf5dfa6d",
+    "id": "change_01MATPX5Z82FP27W0KQMGCZ94J",
+    "base_commit": "dad61577dbad74f2020531f17de347e576af3270",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:cascade-v2-step1-memoria-driver": {
-      "statement": "assets/tools/cascade-upgrade-deps.py enforces DecapodLabs/memoria (memoria-core) as canonical upstream driver deriving exact dactyl-db =X.Y.Z with crates.io/GitHub parity, optional Bazel lock sync, and bounded INTERFACES.md pin-block sync; src/decapod/core/readiness_profile.rs admits exact SHA-256 digests of staged v2 cascade workflows (per-target emit tokens, fix(deps):, Bazelisk v1.26.0, pinned decapod governance/specs/digest reconciliation, GraphQL createCommitOnBranch signed commits) without modifying .github/workflows/ in Step-1 v2.",
-      "falsifier": "Any independent dactyl-db advance ahead of memoria-core, missing parity check, failed rollback, un-admitted workflow digest or pull_request trigger, CONTROLLER_CONTRACT_UNSUPPORTED under v0.204.0, or failed decapod validate.",
-      "status": "open",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "src/decapod/core/readiness_profile/tests.rs"
-      ]
-    },
-    "claim:release-cascade-step2-activation": {
-      "statement": "Activating .github/workflows/emit-release-cascade.yml and .github/workflows/cascade-upgrade.yml byte-identically from Step-1 reviewed fixtures satisfies v0.203.5 readiness_profile::validate_cascade_workflows, preserves all PR obligations/exclusions without adding pull_request triggers, and passes full DecapodLabs/decapod source-CI validation.",
-      "falsifier": "Either active workflow diverges from its Step-1 SHA-256 fixture digest, introduces a pull_request trigger, breaks tests/source_ci_profile_policy.rs or assets/tools/test_cascade_upgrade_deps.py, or fails v0.203.5 decapod validate.",
+    "claim-decapod-2779-harness-staleness": {
+      "statement": "inspect_harness_package separates detection, per-surface managed/observed/intended digests (clean/outdated/locally_edited/missing/unknown_ownership), executable availability without spawning binaries, version compatibility including missing metadata, delivery methods, and round-trip receipts; preview/install/update/rollback/remove preserve local edits, same-name foreign entries, and unrelated keys strictly inside the project (#2779).",
+      "falsifier": "Any test in tests/harness_staleness_2779.rs fails, read-only inspect spawns configured binaries, missing command/version evades skew checks, unchanged version with changed bytes reports healthy, or install/update/rollback/remove overwrites local edits or foreign entries.",
       "status": "supported",
       "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/source_ci_profile_policy.rs"
+        "tests/harness_staleness_2779.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cascade-step2-activate-workflows",
-      "summary": "Activate Step-2 cross-repo release cascade workflows byte-identically from reviewed v0.203.5 fixtures, update inventory tests, reconcile reviewed_sources_digest, and refresh v0.203.5 projections",
-      "input_digest": "sha256:5fba2a07e3d3aa4b5bdfc7bafe6e127a9b8d71e235b385dc62167ab4193dc753"
-    },
-    {
-      "id": "cascade-step2-spec-reviews",
-      "summary": "Bind canonical 4-spec reviews and trajectory evidence to committed Step-2 workflow activation",
-      "input_digest": "sha256:0c4df3f2f3b40ed21ab6eca6b18d70748cedc1d300511d09421af09f876b25a7"
-    },
-    {
-      "id": "cp-merge-master-2742",
-      "summary": "Merge origin/master (#2742) cleanly preserving all Memoria sidecar changes alongside Step-2 cascade workflows and refreshed v0.203.5 specs",
-      "input_digest": "sha256:23b9794cd7633889bc87c860f53b933f1bd7cdf09da4fef2f39da2d43ee45cee",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py"
-      ]
-    },
-    {
-      "id": "cp-rebind-reviews-after-2742",
-      "summary": "Rebind canonical spec reviews and trajectory to post-#2742 merged Step-2 tree",
-      "input_digest": "sha256:7488a21f4b4f2f37354a01bf128874934c7904035cd4b38ebeff5bcc043e6be4",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py"
-      ]
-    },
-    {
-      "id": "cp-merge-master-2743-v02040",
-      "summary": "Merge origin/master (#2743 v0.204.0 release bump) and reconcile reviewed_sources_digest and v0.203.5 projections",
-      "input_digest": "sha256:f7015cd13c3e2b88381439b1ae1f033f0adbcd56a1b11ed41ab09b40dab6c647",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py"
-      ]
-    },
-    {
-      "id": "cp-rebind-reviews-v02040",
-      "summary": "Rebind canonical spec reviews after #2743 v0.204.0 merge",
-      "input_digest": "sha256:d5eb4e4a5a6c0c5059399ce9a2f228d0e81d22322a07ddab32d3acdddc2dd91d",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py"
-      ]
-    },
-    {
-      "id": "cp-refresh-02040-projections",
-      "summary": "Refresh .decapod/managed/.manifest.json and Dockerfile.decapod to v0.204.0 and rebind canonical spec reviews",
-      "input_digest": "sha256:3b6295b212c994c8039e7ba0ee2b70d2b838de7cf0f103c5ff9302363a4962b3",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py"
-      ]
-    },
-    {
-      "id": "cp-cascade-v2-step1-admission",
-      "summary": "fix(release): enforce memoria->dactyl cascade upgrader and admit v2 cascade workflows (Step-1)",
-      "input_digest": "sha256:2241d86e37a2f34cf904611fd680720cddddddf098601a9af11c622a02193d9e",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "src/decapod/core/readiness_profile/tests.rs"
-      ]
+      "id": "chk_decapod_2779",
+      "summary": "Implemented stale harness content detection, per-surface ownership tracking, preview_harness_repair, and local-edit/foreign-entry preservation across install/update/rollback/remove (#2779)",
+      "input_digest": "sha256:1580f73d47c40c6c66d64d493f8af2c353e44dcc9e949631f7a010b59025e7ba"
     }
   ],
   "intents": {
-    "intent:change_01MARBRWQABANY4XAEE5035ZM8": {
+    "intent:change_01MATPX5Z82FP27W0KQMGCZ94J": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1364,14 +1308,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MARBRWQABANY4XAEE5035ZM8",
+      "id": "intent:change_01MATPX5Z82FP27W0KQMGCZ94J",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Activate Step-2 cross-repo release cascade workflows in decapod (.github/workflows/emit-release-cascade.yml and cascade-upgrade.yml)",
-      "refined_intent": "Activate Step-2 cross-repo release cascade workflows in decapod (.github/workflows/emit-release-cascade.yml and cascade-upgrade.yml)",
+      "raw_intent": "Detect stale harness content and preserve local edits through updates and rollback (#2779)",
+      "refined_intent": "Detect stale harness content and preserve local edits through updates and rollback (#2779)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1384,7 +1328,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Activate Step-2 cross-repo release cascade workflows in decapod (.github/workflows/emit-release-cascade.yml and cascade-upgrade.yml)",
+      "intent": "Detect stale harness content and preserve local edits through updates and rollback (#2779)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1392,281 +1336,83 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated cascade architecture for Option A Step-1 v2 admission: memoria-core canonical lockstep upgrader and v2 staged workflow digest admission in readiness_profile.rs.",
-          "reviewed_code_fingerprint": "22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f",
-          "reviewed_diff_fingerprint": "aaa6c21ed3f70a7e9ae8149a068060cd3b8a3b7a48563c8bff59879d92df6b86",
+          "reason": "No parallel registry added; extends existing agent_interop::registry with project-scoped .decapod/data/harness-managed/ manifests.",
+          "reviewed_code_fingerprint": "f7c5d50d0c9b75a158e8650a31495772374d59964c1bbd744f53afc57a1f6ebc",
+          "reviewed_diff_fingerprint": "5e4062d8d2ca021890ee3885804cb78d50f1c2b3e14408cd762b4fd938a29a3c",
           "spec_material_hash": "84cb3eba73c58c550bed0ae87adfa68a74442d6a31f1ea2863245bc154a229ee"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated cascade v2 CLI/workflow interface contracts and added canonical <!-- decapod-upstream-pins:start/end --> block synced with Cargo.lock.",
-          "reviewed_code_fingerprint": "22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f",
-          "reviewed_diff_fingerprint": "aaa6c21ed3f70a7e9ae8149a068060cd3b8a3b7a48563c8bff59879d92df6b86",
-          "spec_material_hash": "0747ebf8f3f2a61beb0880e4d04682363b7591f0f8b00f176a20149ac81b7369"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated cascade operational sequence for Option A Step-1 v2 admission (v0.204.1 cut) and v2 staged runtime guarantees.",
-          "reviewed_code_fingerprint": "22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f",
-          "reviewed_diff_fingerprint": "aaa6c21ed3f70a7e9ae8149a068060cd3b8a3b7a48563c8bff59879d92df6b86",
-          "spec_material_hash": "cf7d1cd8efa1d11424909fcc99aa22097b79135a5b508b51e8b83bac6b48fe5d"
+          "reason": "Documented #2779 HarnessStatusReport extensions, managed digest manifests, preview_harness_repair, record_verified_harness_round_trip, and local-edit/foreign-entry preservation across install/update/rollback/remove.",
+          "reviewed_code_fingerprint": "f7c5d50d0c9b75a158e8650a31495772374d59964c1bbd744f53afc57a1f6ebc",
+          "reviewed_diff_fingerprint": "5e4062d8d2ca021890ee3885804cb78d50f1c2b3e14408cd762b4fd938a29a3c",
+          "spec_material_hash": "ab4fef1aefee83451af16de3490b74e0a9029b433b3899a589a5ed899e49360c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved SECURITY.md unchanged; Step-1 v2 leaves live .github/workflows/ identical to origin/master while strengthening staged v2 fixtures with SHA-256 verification, per-target least-privilege App tokens, and GraphQL verified signatures.",
-          "reviewed_code_fingerprint": "22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f",
-          "reviewed_diff_fingerprint": "aaa6c21ed3f70a7e9ae8149a068060cd3b8a3b7a48563c8bff59879d92df6b86",
+          "reason": "Read-only inspection never executes configured commands; symlink/non-executable binaries and unknown-ownership surfaces fail closed without clobbering user files.",
+          "reviewed_code_fingerprint": "f7c5d50d0c9b75a158e8650a31495772374d59964c1bbd744f53afc57a1f6ebc",
+          "reviewed_diff_fingerprint": "5e4062d8d2ca021890ee3885804cb78d50f1c2b3e14408cd762b4fd938a29a3c",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
-      "state": "APPROVED",
+      "state": "DONE",
       "stop_conditions": [],
-      "title": "Activate Step-2 cross-repo release cascade workflows in decapod (.github/workflows/emit-release-cascade.yml and cascade-upgrade.yml)",
+      "title": "Detect stale harness content and preserve local edits through updates and rollback (#2779)",
       "todo_ids": [
-        "cicd_01marb4dgcjf7754"
+        "code_01matpvgc6w836by"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798323179Z"
+      "updated_at": "1798341634Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:da6a561bd0a6e3b9b6088b69f5256b1f020ffff67ad9eef64944261f75cd63ba",
-      "checks": [
-        {
-          "name": "cascade_live_dry_run_memoria_0_5_0_dactyl_0_30_0",
-          "status": "passed"
-        },
-        {
-          "name": "cascade_upgrade_deps_unittest",
-          "status": "passed"
-        },
-        {
-          "name": "cascade_upgrade_deps_unittest_11_of_11",
-          "status": "passed"
-        },
-        {
-          "name": "python-cascade-unittests-10-of-10",
-          "status": "passed"
-        },
-        {
-          "name": "rustfmt-check",
-          "status": "passed"
-        },
-        {
-          "name": "rustfmt_edition_2024",
-          "status": "passed"
-        },
-        {
-          "name": "v2_workflow_yaml_bash_ast_sha256_parity",
-          "status": "passed"
-        },
-        {
-          "name": "workflow-sha256-fixture-parity",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:1fbccf25a0d0373cc0d77ff5715d5aa4a44297377813d57f4103f5e3d3fe9eb8",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MARBRWQABANY4XAEE5035ZM8",
+            "intent_id": "intent:change_01MATPX5Z82FP27W0KQMGCZ94J",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MARBRWQABANY4XAEE5035ZM8",
+            "intent_id": "intent:change_01MATPX5Z82FP27W0KQMGCZ94J",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MARBRX5F9DX1CD22QYMDBTJ7",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MARBRWQABANY4XAEE5035ZM8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MARBRX5F9DX1CD22QYMDBTJ7",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MARBRWQABANY4XAEE5035ZM8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MARBRX5F9DX1CD22QYMDBTJ7",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MARBRWQABANY4XAEE5035ZM8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MARBRX5F9DX1CD22QYMDBTJ7": {
-            "evidence_only": true,
-            "id": "branch_01MARBRX5F9DX1CD22QYMDBTJ7",
-            "intent_id": "intent:change_01MARBRWQABANY4XAEE5035ZM8",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/readiness_profile.rs",
-                  "tests/source_ci_profile_policy.rs",
-                  "tests/fixtures/emit-release-cascade.yml",
-                  "tests/fixtures/cascade-upgrade.yml",
-                  ".decapod/config.toml",
-                  ".github/workflows/emit-release-cascade.yml",
-                  ".github/workflows/cascade-upgrade.yml",
-                  "tests/source_ci_profile_policy.rs",
-                  "assets/tools/test_cascade_upgrade_deps.py",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  "Activated .github/workflows/emit-release-cascade.yml (sha256:5a1eaa36...) and .github/workflows/cascade-upgrade.yml (sha256:5683f09b...) byte-identically from reviewed v0.203.5 fixtures, updated tests/source_ci_profile_policy.rs and assets/tools/test_cascade_upgrade_deps.py (10/10 passing), reconciled reviewed_sources_digest, refreshed v0.203.5 projections, and bound all 4 canonical spec reviews."
-                ],
-                "proof_refs": [
-                  "python-cascade-unittests-10-of-10",
-                  "rustfmt-check",
-                  "workflow-sha256-fixture-parity"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern artifacts reconcile-merge",
-                "custody_event_id": "event:5",
-                "observations": [
-                  ".decapod/governance.json",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/SECURITY.md"
-                ],
-                "proof_refs": [
-                  "cascade_upgrade_deps_unittest"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "assets/tools/cascade-upgrade-deps.py",
-                  "assets/tools/test_cascade_upgrade_deps.py",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "tests/fixtures/cascade-upgrade.yml",
-                  "tests/fixtures/emit-release-cascade.yml",
-                  "tests/source_ci_profile_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "assets/tools/cascade-upgrade-deps.py",
-                  "assets/tools/test_cascade_upgrade_deps.py",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "tests/fixtures/cascade-upgrade.yml",
-                  "tests/fixtures/emit-release-cascade.yml",
-                  "tests/source_ci_profile_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  "Option A Step-1 v2: reverted v1 .github/workflows/{cascade-upgrade,emit-release-cascade}.yml (and tests/source_ci_profile_policy.rs) so v0.204.0 validates cleanly without activating unhardened v1 workflows; shipped memoria-core->dactyl-db lockstep cascade-upgrade-deps.py (--update-bazel-lock + INTERFACES.md bounded pin markers), 11/11 passing unit tests + live dry-run proof resolving memoria-core 0.5.0 -> dactyl-db 0.30.0 despite dactyl-db 0.30.1 existing; staged v2 workflows in tests/fixtures/ and admitted exact SHA-256 digests (402ef104..., 4c1d9b62...) in src/decapod/core/readiness_profile.rs."
-                ],
-                "proof_refs": [
-                  "cascade_upgrade_deps_unittest_11_of_11",
-                  "cascade_live_dry_run_memoria_0_5_0_dactyl_0_30_0",
-                  "rustfmt_edition_2024",
-                  "v2_workflow_yaml_bash_ast_sha256_parity"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
-      "declared_commands": [
-        "decapod govern artifacts reconcile-merge",
-        "decapod rpc --op specs.refresh",
-        "python3 -m unittest discover -s assets/tools -p 'test_*.py' -v"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "Activated .github/workflows/emit-release-cascade.yml (sha256:5a1eaa36...) and .github/workflows/cascade-upgrade.yml (sha256:5683f09b...) byte-identically from reviewed v0.203.5 fixtures, updated tests/source_ci_profile_policy.rs and assets/tools/test_cascade_upgrade_deps.py (10/10 passing), reconciled reviewed_sources_digest, refreshed v0.203.5 projections, and bound all 4 canonical spec reviews.",
-        "Option A Step-1 v2: reverted v1 .github/workflows/{cascade-upgrade,emit-release-cascade}.yml (and tests/source_ci_profile_policy.rs) so v0.204.0 validates cleanly without activating unhardened v1 workflows; shipped memoria-core->dactyl-db lockstep cascade-upgrade-deps.py (--update-bazel-lock + INTERFACES.md bounded pin markers), 11/11 passing unit tests + live dry-run proof resolving memoria-core 0.5.0 -> dactyl-db 0.30.0 despite dactyl-db 0.30.1 existing; staged v2 workflows in tests/fixtures/ and admitted exact SHA-256 digests (402ef104..., 4c1d9b62...) in src/decapod/core/readiness_profile.rs."
-      ],
-      "inspected_files": [
-        ".decapod/config.toml",
-        ".decapod/governance.json",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "assets/tools/cascade-upgrade-deps.py",
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/cascade-upgrade.yml",
-        "tests/fixtures/emit-release-cascade.yml",
-        "tests/source_ci_profile_policy.rs"
-      ],
-      "intent_id": "intent:change_01MARBRWQABANY4XAEE5035ZM8",
-      "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".github/workflows/cascade-upgrade.yml",
-        ".github/workflows/emit-release-cascade.yml",
-        "assets/tools/cascade-upgrade-deps.py",
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/cascade-upgrade.yml",
-        "tests/fixtures/emit-release-cascade.yml",
-        "tests/source_ci_profile_policy.rs"
-      ],
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MATPX5Z82FP27W0KQMGCZ94J",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MARBRX5F9DX1CD22QYMDBTJ7",
+      "run_id": "branch_01MATPX69GVR4K921258NYJCBS",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01marb4dgcjf7754",
+      "task_id": "code_01matpvgc6w836by",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

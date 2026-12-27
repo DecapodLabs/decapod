@@ -1,3 +1,14 @@
+## Harness Staleness Detection, Ownership Tracking & Local-Edit Preservation (#2779)
+
+- **Extended Read-Only Harness Inspection (`src/decapod/core/agent_interop/registry.rs::inspect_harness_package`, `tests/harness_staleness_2779.rs`)**:
+  - `HarnessStatusReport` separates `detection_state`, `configured_files` (`Vec<HarnessManagedSurfaceStatus>` comparing `last_managed_sha256`, `observed_sha256`, and `intended_sha256` into `HarnessSurfaceState::{Clean, Outdated, LocallyEdited, Missing, UnknownOwnership}`), `executable_availability` (`available | missing | missing_metadata | not_executable | symlink_rejected | unknown`), `version_compatibility` (`compatible | skew | missing_metadata | unknown`), `host_reachability` (`unverified | verified_round_trip`), `supported_delivery_methods`, `fallback_read_path` (`"repository_read_path"`), `conflicts`, and `last_verified_round_trip`.
+  - Missing `command` or `decapod_version` metadata fails closed (`missing_binary = true` / `version_skew = true`) instead of evading skew checks; read-only inspection checks file existence, non-symlink, and Unix executable bits without ever spawning configured binaries.
+  - Detects unchanged version with changed managed bytes as `status = "stale_content"` (`Outdated`) and local edits / foreign files as `status = "conflict"`.
+- **Conflict-Safe Preview, Install, Update, Rollback & Removal (`src/decapod/core/agent_interop/registry.rs`)**:
+  - Persists project-scoped managed digest manifests under `.decapod/data/harness-managed/<slug>.json` (never writing to global profiles).
+  - `preview_harness_repair` emits read-only `HarnessRepairPreview` (`Write | Noop | ConflictPreserve`) per surface; `install_harness_package` / `update_harness_package` recheck observed digests before writing and preserve locally edited files, same-name foreign entries, and unrelated user config keys.
+  - `rollback_harness_package` and `remove_harness_package` preserve post-install local edits and files of unknown ownership while recording `preserved_local_edits` and `conflicts`; `record_verified_harness_round_trip` records separately qualified host round-trip receipts.
+
 ## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
 
 > memoria -> decapod` Upgrader Contracts (`cicd_01marb4dgcjf7754`)
@@ -3926,8 +3937,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `f7c5d50d0c9b75a158e8650a31495772374d59964c1bbd744f53afc57a1f6ebc`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
