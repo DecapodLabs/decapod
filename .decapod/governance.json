@@ -1298,6 +1298,11 @@
       "id": "reconcile-master-dad61577d",
       "summary": "Merge origin/master (dad61577d v0.204.1), reconcile reviewed_sources_digest for Cargo.toml/Cargo.lock version bump, refresh managed specs and manifest, and rebind canonical spec reviews.",
       "input_digest": "sha256:d6c82a5e7ece3878d43a29d3a7eac3b69d82181102b422e1c6538b74f00c02ea"
+    },
+    {
+      "id": "refresh-projections-0.204.1",
+      "summary": "Regenerate .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod with official Decapod 0.204.1 release and rebind canonical spec reviews.",
+      "input_digest": "sha256:5c5c11db6bab9ccb08fd959630913fda9056aef40a6b7da3de094ce9f356e15d"
     }
   ],
   "intents": {
@@ -1379,33 +1384,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Synced origin/master (v0.204.1) and preserved #2764 marketplace detached verifier architecture alongside accepted master architecture.",
+          "reason": "Refreshed v0.204.1 managed manifest and Dockerfile projections; preserved #2764 marketplace detached verifier architecture alongside accepted master.",
           "reviewed_code_fingerprint": "6d64815a1d000e17f7d1b9ee8f6a94ba6afac75e80c74c102b6ace31fa84d1c2",
-          "reviewed_diff_fingerprint": "b47a1dfcab9a11fc266205f8406476c099bd03d6fcf5c90e63132cfa9eb52065",
+          "reviewed_diff_fingerprint": "0fffd0515cebdf34691c76cad118acbf009bcd3dfa654545439dabfd779fa257",
           "spec_material_hash": "bf3101bed588dcdd748a23c34bb66ca125c7f50b0d1518cda2f41bf6575ad189"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Synced origin/master (v0.204.1) and preserved #2764 extension_sdk::marketplace::verify and ext verify artifact integrity interface contracts.",
+          "reason": "Refreshed v0.204.1 managed manifest and Dockerfile projections; preserved #2764 extension_sdk::marketplace::verify and ext verify artifact integrity interface contracts.",
           "reviewed_code_fingerprint": "6d64815a1d000e17f7d1b9ee8f6a94ba6afac75e80c74c102b6ace31fa84d1c2",
-          "reviewed_diff_fingerprint": "b47a1dfcab9a11fc266205f8406476c099bd03d6fcf5c90e63132cfa9eb52065",
+          "reviewed_diff_fingerprint": "0fffd0515cebdf34691c76cad118acbf009bcd3dfa654545439dabfd779fa257",
           "spec_material_hash": "7bb3628c05b8d885aed09f4964d433ee5bc33f095fdd03201bc5e9e74425c937"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved origin/master OPERATIONS.md unchanged after v0.204.1 sync; #2764 changes detached plugin conformance and admission verification without altering operational lifecycle.",
+          "reason": "Refreshed v0.204.1 managed manifest and Dockerfile projections; OPERATIONS.md remains unchanged for #2764.",
           "reviewed_code_fingerprint": "6d64815a1d000e17f7d1b9ee8f6a94ba6afac75e80c74c102b6ace31fa84d1c2",
-          "reviewed_diff_fingerprint": "b47a1dfcab9a11fc266205f8406476c099bd03d6fcf5c90e63132cfa9eb52065",
+          "reviewed_diff_fingerprint": "0fffd0515cebdf34691c76cad118acbf009bcd3dfa654545439dabfd779fa257",
           "spec_material_hash": "cf7d1cd8efa1d11424909fcc99aa22097b79135a5b508b51e8b83bac6b48fe5d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Synced origin/master (v0.204.1) and preserved #2764 dual-pin marketplace verification and fail-closed unprovisioned trust root security contract.",
+          "reason": "Refreshed v0.204.1 managed manifest and Dockerfile projections; preserved #2764 dual-pin marketplace verification and fail-closed unprovisioned trust root security contract.",
           "reviewed_code_fingerprint": "6d64815a1d000e17f7d1b9ee8f6a94ba6afac75e80c74c102b6ace31fa84d1c2",
-          "reviewed_diff_fingerprint": "b47a1dfcab9a11fc266205f8406476c099bd03d6fcf5c90e63132cfa9eb52065",
+          "reviewed_diff_fingerprint": "0fffd0515cebdf34691c76cad118acbf009bcd3dfa654545439dabfd779fa257",
           "spec_material_hash": "0f8800f9db9ac29cf740a09f70f1fa8236c9f3ca43c772faeeb5cd12c26a0c31"
         }
       ],
@@ -1417,7 +1422,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798332080Z"
+      "updated_at": "1798336952Z"
     },
     "trajectory": {
       "active_boundaries": [
