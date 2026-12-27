@@ -1375,6 +1375,15 @@
         "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
         "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
       ]
+    },
+    {
+      "id": "cp-2776-spec-reviews-b166fd1d2",
+      "summary": "Rebind canonical spec reviews post-merge against origin/master (b166fd1d2) for #2776",
+      "input_digest": "sha256:3134b8b0cd082d5b2a7c9eb9bd8d7bfe1de8a39cfab5120fbcd3c410b49584ac",
+      "proof_refs": [
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+      ]
     }
   ],
   "intents": {
@@ -1419,33 +1428,33 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented centralization of prepare_measured_path and pre/post-command verify_measured_path inside native_proof::execute_commands across run_native_controlled, diagnostic slices, and Dual-Root Pass 1 capture_diagnostic (#2776).",
-          "reviewed_code_fingerprint": "4b43f92dcc34aa8a123e30008187f1722e4dea003627bfe17d980512b117717e",
-          "reviewed_diff_fingerprint": "d40542cfc1798ea58e7dc56cdb8c002194e52b43127acf8408e6cef39c5e30f5",
-          "spec_material_hash": "b4bfe663d71e84ecbad308b0f31a6f2f819ba8ed826079d1bda164ac56ea9ab3"
+          "reviewed_code_fingerprint": "348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991",
+          "reviewed_diff_fingerprint": "1607e0936377d7a24fa66bcfa371f7c250ada80dd63370895532c82521a88ff2",
+          "spec_material_hash": "001655ae0f53ded721f6c6861b4797b429d8c12275ac378f175db56767e5f27d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No CLI, RPC, config schema, or wire interface changed; execute_commands and capture_diagnostic are internal native proof execution seams.",
-          "reviewed_code_fingerprint": "4b43f92dcc34aa8a123e30008187f1722e4dea003627bfe17d980512b117717e",
-          "reviewed_diff_fingerprint": "d40542cfc1798ea58e7dc56cdb8c002194e52b43127acf8408e6cef39c5e30f5",
-          "spec_material_hash": "2f1b9dcb6ab66edc3a19781fb00a43f7b98a67f73033b3690f7ef87b15dabe32"
+          "reviewed_code_fingerprint": "348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991",
+          "reviewed_diff_fingerprint": "1607e0936377d7a24fa66bcfa371f7c250ada80dd63370895532c82521a88ff2",
+          "spec_material_hash": "c0d5e87f0159138fba1361b7bf48d845bcca4d894d2644bf602dc25a838f133b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational deployment, release workflow, or runtime store topology changed.",
-          "reviewed_code_fingerprint": "4b43f92dcc34aa8a123e30008187f1722e4dea003627bfe17d980512b117717e",
-          "reviewed_diff_fingerprint": "d40542cfc1798ea58e7dc56cdb8c002194e52b43127acf8408e6cef39c5e30f5",
-          "spec_material_hash": "344858ca8ea12f8cb53ac13c4441be6bf64531c43cbacdf8a5e85cbe05eeffd8"
+          "reviewed_code_fingerprint": "348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991",
+          "reviewed_diff_fingerprint": "1607e0936377d7a24fa66bcfa371f7c250ada80dd63370895532c82521a88ff2",
+          "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented identical restricted Value::MeasuredPath projection and pre/post-command verification in execute_commands across candidate, diagnostic, and Dual-Root Pass 1 accepted-base verifier runs, with fail-closed zero-exit tamper detection and no ambient PATH fallback (#2776).",
-          "reviewed_code_fingerprint": "4b43f92dcc34aa8a123e30008187f1722e4dea003627bfe17d980512b117717e",
-          "reviewed_diff_fingerprint": "d40542cfc1798ea58e7dc56cdb8c002194e52b43127acf8408e6cef39c5e30f5",
-          "spec_material_hash": "f977f18ad05169fb66ae8c0c221c1066191af03859c2b165a8fbddf0c319b223"
+          "reviewed_code_fingerprint": "348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991",
+          "reviewed_diff_fingerprint": "1607e0936377d7a24fa66bcfa371f7c250ada80dd63370895532c82521a88ff2",
+          "spec_material_hash": "67b046bc8e2f348a318f278ac4d8db9da51f81b94577e21b60eaa61242ca2aea"
         }
       ],
       "state": "APPROVED",
@@ -1456,7 +1465,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798368816Z"
+      "updated_at": "1798379031Z"
     },
     "trajectory": {
       "active_boundaries": [
