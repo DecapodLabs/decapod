@@ -1301,6 +1301,14 @@
       "proof_refs": [
         "tests/state_backend_e2e.rs"
       ]
+    },
+    {
+      "id": "cp-merge-master-2777",
+      "summary": "Merge origin/master (#2777 v0.204.1) and refresh specs for #2736/#2772",
+      "input_digest": "sha256:96fc7ae741e9837ede0490036532692a2770ea54c2fba1f7d013a695a5d23dae",
+      "proof_refs": [
+        "tests/state_backend_e2e.rs"
+      ]
     }
   ],
   "intents": {

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.204.1](https://github.com/DecapodLabs/decapod/compare/v0.204.0...v0.204.1) - 2026-12-26
+
+### Fixed
+
+- *(release)* enforce memoria->dactyl cascade upgrader and admit v2 cascade workflows
+
+### Other
+
+- sync origin/master (#2743 v0.204.0) and reconcile reviewed_sources_digest
+- reconcile origin/master ([#2742](https://github.com/DecapodLabs/decapod/pull/2742)) into Step-2 cascade activation
+- *(release)* activate Step-2 cross-repo release cascade workflows
+
 ## [0.204.0](https://github.com/DecapodLabs/decapod/compare/v0.203.5...v0.204.0) - 2026-12-26
 
 ### Added
