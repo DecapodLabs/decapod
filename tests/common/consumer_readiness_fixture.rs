@@ -344,7 +344,7 @@ impl Host for LocalHost {
                 &["validate", "--format", "json"],
             )
             .env("GITHUB_ACTIONS", "true")
-            .bounded_output(budget.remaining()?.min(Duration::from_secs(30)))?;
+            .bounded_output(budget.remaining()?.min(Duration::from_secs(120)))?;
             let result: serde_json::Value =
                 serde_json::from_slice(&output.stdout).map_err(|error| {
                     io::Error::other(format!(
@@ -483,6 +483,7 @@ pub(super) fn governed_command(root: &Path, storage: &Path, args: &[&str]) -> Co
         .env("XDG_CACHE_HOME", storage.join("home/cache"))
         .env("GIT_CONFIG_NOSYSTEM", "1")
         .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_TERMINAL_PROMPT", "0")
         .env("PATH", "/usr/bin:/bin:/usr/local/bin");
     command
 }

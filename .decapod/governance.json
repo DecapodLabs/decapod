@@ -1384,6 +1384,11 @@
       "id": "cp-wave2b-spec-reviews-541712643",
       "summary": "Bind canonical spec reviews (ARCHITECTURE, INTERFACES, SECURITY, OPERATIONS) to committed merge 3070c04ad against origin/master (541712643)",
       "input_digest": "sha256:4b4c2fabec317a98f82d479e6e42146d2cc1adcfcea61ec1acbd3556c7136ea9"
+    },
+    {
+      "id": "chk_wave2b_merge_8ffea344c",
+      "summary": "Merge origin/master (8ffea344c / v0.205.0), refresh 0.205.0 projections, and fix entrypoint_validation_contracts GIT_TERMINAL_PROMPT and subprocess deadline",
+      "input_digest": "sha256:006046d14d8df6e42ca062d2a44dbfeddbe605157614f46deaad6aac7eb578ee"
     }
   ],
   "intents": {

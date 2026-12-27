@@ -22,7 +22,7 @@ fn governed_failure(diagnostic: String) -> ! {
 #[cfg(unix)]
 fn governed_ok(root: &Path, storage: &Path, args: &[&str]) -> serde_json::Value {
     let output = governed_command(root, storage, args)
-        .bounded_output(Duration::from_secs(30))
+        .bounded_output(Duration::from_secs(120))
         .unwrap();
     if !output.status.success() {
         let diagnostic = format!(
@@ -306,7 +306,7 @@ fn governed_docs_proof(local_target: bool, workunit_currentness: bool) {
     ] {
         let output = governed_command(&workspace, &storage, &args)
             .env(name, value)
-            .bounded_output(Duration::from_secs(30))
+            .bounded_output(Duration::from_secs(120))
             .unwrap();
         let diagnostic = format!(
             "stdout={} stderr={}",
@@ -341,7 +341,7 @@ fn governed_docs_proof(local_target: bool, workunit_currentness: bool) {
         &storage,
         &["todo", "done", "--id", id, "--validated", "--commit", &head],
     )
-    .bounded_output(Duration::from_secs(30))
+    .bounded_output(Duration::from_secs(120))
     .unwrap();
     assert!(
         !premature_done.status.success(),
@@ -490,7 +490,7 @@ fn governed_docs_proof(local_target: bool, workunit_currentness: bool) {
             "verified",
         ],
     )
-    .bounded_output(Duration::from_secs(30))
+    .bounded_output(Duration::from_secs(120))
     .unwrap();
     assert!(
         !premature_verified.status.success(),

@@ -2315,6 +2315,7 @@ pub fn fetch_base_branch_best_effort(repo_root: &Path, base_branch: &str) {
             "origin",
             base_branch,
         ])
+        .env("GIT_TERMINAL_PROMPT", "0")
         .bounded_output(CONTROL_TIMEOUT);
 }
 
