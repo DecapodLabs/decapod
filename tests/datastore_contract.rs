@@ -41,17 +41,20 @@ fn initialize_full_runtime_catalog(scratch_root: &std::path::Path) -> std::path:
     todo::initialize_todo_db(&data).unwrap();
     migration::check_and_migrate(&decapod_root).unwrap();
 
-    // Initialize all 13 active local subsystems.
+    // Initialize active local subsystems.
     todo::initialize_todo_db(&data).unwrap();
     decapod::plugins::health::initialize_health_db(&data).unwrap();
     decapod::plugins::federation::initialize_federation_db(&data).unwrap();
-    decapod::plugins::decide::initialize_decide_db(&data).unwrap();
-    decapod::plugins::cron::initialize_cron_db(&data).unwrap();
-    decapod::plugins::reflex::initialize_reflex_db(&data).unwrap();
-    decapod::plugins::lcm::initialize_lcm_db(&data).unwrap();
-    decapod::plugins::aptitude::initialize_aptitude_db(&data).unwrap();
-    decapod::plugins::archive::initialize_archive_db(&data).unwrap();
-    decapod::plugins::feedback::initialize_feedback_db(&data).unwrap();
+    #[cfg(feature = "legacy-bundled-plugins")]
+    {
+        decapod::plugins::decide::initialize_decide_db(&data).unwrap();
+        decapod::plugins::cron::initialize_cron_db(&data).unwrap();
+        decapod::plugins::reflex::initialize_reflex_db(&data).unwrap();
+        decapod::plugins::lcm::initialize_lcm_db(&data).unwrap();
+        decapod::plugins::aptitude::initialize_aptitude_db(&data).unwrap();
+        decapod::plugins::archive::initialize_archive_db(&data).unwrap();
+        decapod::plugins::feedback::initialize_feedback_db(&data).unwrap();
+    }
     decapod::plugins::policy::initialize_policy_db(&data).unwrap();
     obligation::initialize_obligation_db(&data).unwrap();
     db::initialize_knowledge_db(&data).unwrap();
@@ -382,13 +385,45 @@ fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
             .collect::<Result<_, _>>()
             .unwrap()
     };
+    #[cfg(feature = "legacy-bundled-plugins")]
     assert_eq!(
         runtime_tables, contract_names,
         "live initialized SQLite table catalog must match logical_contract_v1.json exactly"
     );
+    #[cfg(not(feature = "legacy-bundled-plugins"))]
+    {
+        assert!(
+            runtime_tables.is_subset(&contract_names),
+            "slim kernel SQLite tables must be a strict subset of logical_contract_v1.json; unexpected: {:?}",
+            runtime_tables
+                .difference(&contract_names)
+                .collect::<Vec<_>>()
+        );
+        let omitted: BTreeSet<String> = contract_names
+            .difference(&runtime_tables)
+            .cloned()
+            .collect();
+        let expected_extracted: BTreeSet<String> = [
+            "cron_jobs",
+            "originals_index",
+            "reflexes",
+            "summaries",
+        ]
+        .into_iter()
+        .map(str::to_string)
+        .collect();
+        assert_eq!(
+            omitted, expected_extracted,
+            "slim kernel should omit only the extracted optional-plugin tables"
+        );
+    }
 
     for table in tables {
         let name = table["logical_name"].as_str().unwrap();
+        #[cfg(not(feature = "legacy-bundled-plugins"))]
+        if !runtime_tables.contains(name) {
+            continue;
+        }
 
         // 1. Exact PRAGMA table_info verification: column names, types, not_null, pk_ordinal, default_sql.
         let mut stmt = conn
@@ -916,12 +951,14 @@ fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
 #[test]
 fn write_admission_enforces_utf8_byte_bounds_nul_freedom_json_depth_and_collection_limits() {
     use decapod::core::{events, storage_contracts};
+    #[cfg(feature = "legacy-bundled-plugins")]
     use decapod::plugins::aptitude;
     use serde_json::json;
 
     let scratch = tempfile::tempdir().unwrap();
     let data = scratch.path().join("data");
     todo::initialize_todo_db(&data).unwrap();
+    #[cfg(feature = "legacy-bundled-plugins")]
     aptitude::initialize_aptitude_db(&data).unwrap();
 
     // 1. Multi-byte UTF-8 boundary: 256 4-byte scalars = 1024 UTF-8 bytes (exact MAX_TITLE_BYTES)
@@ -1023,13 +1060,16 @@ fn write_admission_enforces_utf8_byte_bounds_nul_freedom_json_depth_and_collecti
     .unwrap_err();
     assert!(nul_key_err.to_string().contains("NUL"));
 
-    let store = decapod::core::store::Store {
-        kind: decapod::core::store::StoreKind::Repo,
-        root: data.clone(),
-    };
-    let nul_prompt_err =
-        aptitude::add_agent_prompt(&store, "git_commit", "prompt\0body", Some(50)).unwrap_err();
-    assert!(nul_prompt_err.to_string().contains("NUL"));
+    #[cfg(feature = "legacy-bundled-plugins")]
+    {
+        let store = decapod::core::store::Store {
+            kind: decapod::core::store::StoreKind::Repo,
+            root: data.clone(),
+        };
+        let nul_prompt_err =
+            aptitude::add_agent_prompt(&store, "git_commit", "prompt\0body", Some(50)).unwrap_err();
+        assert!(nul_prompt_err.to_string().contains("NUL"));
+    }
 
     // 3. JSON nesting depth > MAX_JSON_DEPTH rejected in verification and event append.
     let mut deep = json!("leaf");
@@ -1426,6 +1466,7 @@ fn events_read_and_write_paths_enforce_storage_format_compatibility_boundaries()
     );
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn non_task_plugin_stores_enforce_utf8_byte_and_collection_bounds() {
     use decapod::core::{

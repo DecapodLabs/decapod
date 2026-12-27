@@ -46,7 +46,8 @@ struct ConstitutionLinks {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    println!("cargo:rerun-if-changed=assets/constitution.json");
+    println!("cargo:rerun-if-changed=assets/kernel_orientation.json");
+    println!("cargo:rerun-if-changed=assets/constitution_directive_ids.json");
     println!("cargo:rerun-if-changed=CHANGELOG.md");
     println!("cargo:rerun-if-changed=docs/agent/");
     println!("cargo:rerun-if-changed=assets/build/compress_constitution.rs");
@@ -54,28 +55,74 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let manifest_dir = env::var("CARGO_MANIFEST_DIR")?;
     let out_dir = env::var("OUT_DIR")?;
-    let json_path = Path::new(&manifest_dir).join("assets/constitution.json");
+    let manifest_root = Path::new(&manifest_dir);
+    let include_bundled_constitution = env::var_os("CARGO_FEATURE_BUNDLED_CONSTITUTION").is_some();
 
+    let mut graph = ConstitutionGraph {
+        nodes: BTreeMap::new(),
+    };
+    let mut bundled_constitution_node_count = 0usize;
+
+    // 1. Always embed the tiny Kernel Minimum Orientation (`core/KERNEL_ORIENTATION`, ~3 KB).
+    let kernel_orientation_path = manifest_root.join("assets/kernel_orientation.json");
     assert!(
-        json_path.exists(),
-        "assets/constitution.json not found at {}",
-        json_path.display()
+        kernel_orientation_path.exists(),
+        "assets/kernel_orientation.json not found at {}",
+        kernel_orientation_path.display()
     );
+    let kernel_orientation_raw = fs::read_to_string(&kernel_orientation_path)?;
+    let kernel_orientation_node: ConstitutionNode = serde_json::from_str(&kernel_orientation_raw)?;
+    graph
+        .nodes
+        .insert("core/KERNEL_ORIENTATION".to_string(), kernel_orientation_node);
 
-    let json_content = fs::read_to_string(&json_path)?;
-    constitution_admission::validate(&serde_json::from_str(&json_content)?)?;
-    let mut graph: ConstitutionGraph = serde_json::from_str(&json_content)?;
+    // 2. Optionally embed the full legacy `assets/constitution.json` corpus ONLY when
+    //    `--features bundled-constitution` is explicitly enabled (#2767).
+    if include_bundled_constitution {
+        println!("cargo:rerun-if-changed=assets/constitution.json");
+        let json_path = manifest_root.join("assets/constitution.json");
+        assert!(
+            json_path.exists(),
+            "assets/constitution.json not found at {}",
+            json_path.display()
+        );
+        let json_content = fs::read_to_string(&json_path)?;
+        constitution_admission::validate(&serde_json::from_str(&json_content)?)?;
+        let bundled: ConstitutionGraph = serde_json::from_str(&json_content)?;
+        bundled_constitution_node_count = bundled.nodes.len();
+        for (id, node) in bundled.nodes {
+            graph.nodes.insert(id, node);
+        }
+    }
 
-    // Also ingest files from docs/agent/ directory
-    let docs_root = Path::new(&manifest_dir).join("docs");
+    // 3. Always ingest working agent API documentation from `docs/agent/*.md`.
+    let docs_root = manifest_root.join("docs");
     let agent_docs_dir = docs_root.join("agent");
     if agent_docs_dir.exists() {
         ingest_docs_recursive(&docs_root, &agent_docs_dir, &mut graph)?;
     }
 
-    let changelog_slice =
-        read_recent_changelog_slice(&Path::new(&manifest_dir).join("CHANGELOG.md"), 25);
-    generate_rust_module(&graph, &changelog_slice, Path::new(&out_dir))?;
+    // 4. Load the compact stable historical directive ID registry (~6 KB, zero doctrine prose)
+    //    so existing `.decapod/OVERRIDE.md` files validate cleanly without embedding doctrine text.
+    let directive_ids_path = manifest_root.join("assets/constitution_directive_ids.json");
+    let historical_directive_ids: Vec<String> = if directive_ids_path.exists() {
+        let raw = fs::read_to_string(&directive_ids_path)?;
+        serde_json::from_str(&raw)?
+    } else {
+        Vec::new()
+    };
+
+    // 5. Always embed bounded recent `CHANGELOG.md` slice for `decapod docs changelog`.
+    let changelog_slice = read_recent_changelog_slice(&manifest_root.join("CHANGELOG.md"), 25);
+
+    generate_rust_module(
+        &graph,
+        &changelog_slice,
+        &historical_directive_ids,
+        include_bundled_constitution,
+        bundled_constitution_node_count,
+        Path::new(&out_dir),
+    )?;
 
     Ok(())
 }
@@ -148,6 +195,9 @@ fn gzip_compress(data: &[u8]) -> Vec<u8> {
 fn generate_rust_module(
     graph: &ConstitutionGraph,
     changelog_slice: &str,
+    historical_directive_ids: &[String],
+    include_bundled_constitution: bool,
+    bundled_constitution_node_count: usize,
     out_dir: &Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let out_path = out_dir.join("constitution_compressed.rs");
@@ -162,7 +212,24 @@ fn generate_rust_module(
     writeln!(file, "use flate2::read::GzDecoder;")?;
     writeln!(file, "use std::io::Read;")?;
     writeln!(file)?;
-    writeln!(file, "/// Decompress gzipped constitution document")?;
+    writeln!(
+        file,
+        "/// Whether the full legacy `assets/constitution.json` corpus was embedded at compile time."
+    )?;
+    writeln!(
+        file,
+        "pub const BUNDLED_CONSTITUTION_INCLUDED: bool = {include_bundled_constitution};"
+    )?;
+    writeln!(
+        file,
+        "/// Number of doctrine nodes embedded from `assets/constitution.json` (0 in default slim kernel)."
+    )?;
+    writeln!(
+        file,
+        "pub const BUNDLED_CONSTITUTION_NODE_COUNT: usize = {bundled_constitution_node_count};"
+    )?;
+    writeln!(file)?;
+    writeln!(file, "/// Decompress gzipped embedded orientation/docs record")?;
     writeln!(
         file,
         "pub fn decompress(bytes: &[u8]) -> Result<String, std::io::Error> {{"
@@ -178,7 +245,7 @@ fn generate_rust_module(
     let mut ids: Vec<_> = graph.nodes.keys().collect();
     ids.sort();
 
-    // Generate include_bytes for each compressed node content
+    // Generate byte slices for each compressed node content
     for id in &ids {
         let node = &graph.nodes[*id];
         let struct_name = id_to_const_name(id);
@@ -190,7 +257,7 @@ fn generate_rust_module(
     }
 
     writeln!(file)?;
-    writeln!(file, "/// Get decompressed constitution document by ID")?;
+    writeln!(file, "/// Get decompressed embedded document by ID")?;
     writeln!(
         file,
         "pub fn get_decompressed(id: &str) -> Option<String> {{"
@@ -216,7 +283,7 @@ fn generate_rust_module(
 
     // Generate list function
     writeln!(file)?;
-    writeln!(file, "/// List all available constitution IDs")?;
+    writeln!(file, "/// List all embedded document IDs")?;
     writeln!(file, "pub fn list_ids() -> Vec<&'static str> {{")?;
     writeln!(file, "    vec![")?;
     for id in &ids {
@@ -255,6 +322,21 @@ fn generate_rust_module(
     writeln!(file, "        _ => None,")?;
     writeln!(file, "    }}")?;
     writeln!(file, "}}")?;
+
+    // Emit compact historical directive ID list (IDs only, zero doctrine prose) for OVERRIDE.md compatibility.
+    writeln!(file)?;
+    writeln!(
+        file,
+        "/// Stable historical Constitution directive IDs (IDs only, zero doctrine prose) for `.decapod/OVERRIDE.md` compatibility."
+    )?;
+    writeln!(
+        file,
+        "pub const HISTORICAL_CONSTITUTION_DIRECTIVE_IDS: &[&str] = &["
+    )?;
+    for id in historical_directive_ids {
+        writeln!(file, "    \"{id}\",")?;
+    }
+    writeln!(file, "];")?;
 
     // Embed bounded recent changelog slice for `decapod docs changelog` (`changelog_reader`).
     let compressed_changelog = gzip_compress(changelog_slice.as_bytes());

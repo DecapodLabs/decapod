@@ -521,6 +521,7 @@ const STRATEGY_MODE_LOOKUPS: &[(&str, &str)] = &[
     ("decision memo", "methodology/EXECUTIVE_ALIGNMENT"),
 ];
 
+#[cfg(feature = "bundled-constitution")]
 const STRATEGY_SEARCH_QUERIES: &[(&str, &str)] = &[
     (
         "growth barriers assumption audit root cause",
@@ -1941,6 +1942,27 @@ fn lookup_routes_init_and_major_runtime_terms() {
 }
 
 #[test]
+fn embedded_kernel_orientation_is_queryable_offline() {
+    let output = run_constitution(&["constitution", "get", "core/KERNEL_ORIENTATION"]);
+    assert!(
+        output.status.success(),
+        "constitution get core/KERNEL_ORIENTATION failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let node: serde_json::Value =
+        serde_json::from_slice(&output.stdout).expect("kernel orientation json");
+    assert_eq!(node["id"], "core/KERNEL_ORIENTATION");
+    assert_eq!(node["binding"], "binding");
+    assert!(
+        node["sections"]["invariants"]
+            .as_array()
+            .is_some_and(|items| !items.is_empty()),
+        "core/KERNEL_ORIENTATION must include invariants"
+    );
+}
+
+#[cfg(feature = "bundled-constitution")]
+#[test]
 fn embedded_constitution_search_surfaces_strategy_decision_methodology() {
     for (query, node_id) in STRATEGY_SEARCH_QUERIES {
         let output = run_constitution(&["constitution", "search", "--query", query]);
@@ -1958,6 +1980,7 @@ fn embedded_constitution_search_surfaces_strategy_decision_methodology() {
     }
 }
 
+#[cfg(feature = "bundled-constitution")]
 #[test]
 fn embedded_constitution_preserves_architect_grade_fields() {
     let output = run_constitution(&["constitution", "get", "core/SCAFFOLDING"]);
@@ -1972,6 +1995,7 @@ fn embedded_constitution_preserves_architect_grade_fields() {
     assert_architect_grade_fields("core/SCAFFOLDING", &node);
 }
 
+#[cfg(feature = "bundled-constitution")]
 #[test]
 fn embedded_constitution_preserves_core_architect_grade_fields() {
     for node_id in ["core/DECAPOD", "core/GAPS", "core/EMERGENCY_PROTOCOL"] {
@@ -1992,6 +2016,7 @@ fn embedded_constitution_preserves_core_architect_grade_fields() {
     }
 }
 
+#[cfg(feature = "bundled-constitution")]
 #[test]
 fn embedded_constitution_preserves_architecture_architect_grade_fields() {
     for node_id in [
@@ -2022,6 +2047,7 @@ fn embedded_constitution_preserves_architecture_architect_grade_fields() {
     }
 }
 
+#[cfg(feature = "bundled-constitution")]
 #[test]
 fn embedded_constitution_preserves_interface_contract_doctrine() {
     for node_id in INTERFACE_NODES {
@@ -2038,6 +2064,7 @@ fn embedded_constitution_preserves_interface_contract_doctrine() {
     }
 }
 
+#[cfg(feature = "bundled-constitution")]
 #[test]
 fn embedded_constitution_preserves_data_doctrine() {
     for node_id in DATA_NODES {
@@ -2060,6 +2087,7 @@ fn embedded_constitution_preserves_data_doctrine() {
     }
 }
 
+#[cfg(feature = "bundled-constitution")]
 #[test]
 fn embedded_constitution_preserves_metadata_doctrine() {
     for node_id in METADATA_NODES {
@@ -2082,6 +2110,7 @@ fn embedded_constitution_preserves_metadata_doctrine() {
     }
 }
 
+#[cfg(feature = "bundled-constitution")]
 #[test]
 fn embedded_constitution_preserves_plugin_doctrine() {
     for node_id in PLUGIN_NODES {
@@ -2106,6 +2135,7 @@ fn embedded_constitution_preserves_plugin_doctrine() {
     }
 }
 
+#[cfg(feature = "bundled-constitution")]
 #[test]
 fn embedded_constitution_preserves_spec_doctrine() {
     for node_id in SPEC_NODES {
@@ -2130,6 +2160,7 @@ fn embedded_constitution_preserves_spec_doctrine() {
     }
 }
 
+#[cfg(feature = "bundled-constitution")]
 #[test]
 fn embedded_constitution_preserves_methodology_delivery_doctrine() {
     for node_id in [
@@ -2159,6 +2190,7 @@ fn embedded_constitution_preserves_methodology_delivery_doctrine() {
     }
 }
 
+#[cfg(feature = "bundled-constitution")]
 #[test]
 fn contributed_context_research_is_embedded_queryable_and_only_advisory() {
     let output = run_constitution(&["constitution", "get", "research/REPOSITORY_CONTEXT_2026"]);

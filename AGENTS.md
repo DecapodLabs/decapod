@@ -1,5 +1,5 @@
-<!-- decapod-release: 0.201.1 -->
-<!-- decapod-fingerprint: 8b9ceab799e0bfd7c8380a94ba9d8d1a6479859312f2aa3b9c1ffdf219a9af31 -->
+<!-- decapod-release: 0.204.1 -->
+<!-- decapod-fingerprint: 1eafc772c8e7ab2914c3d8deed8a8d8b769ca114fedabbb6c8aabb800a969e7f -->
 # AGENTS.md — Universal Agent Contract
 
 Your present context is an incomplete representation of the engineering endeavor. Other agents working under this contract use Decapod. Their discoveries and decisions may materially affect your reasoning. Decapod is your common substrate for sharing knowledge, coordinating work, preserving human intent and proving outcomes. Consult Decapod before committing to a course of action. What you discover may change your understanding of the problem. What you contribute may change another agent's. **Strict Dependency: You are strictly bound to the Decapod governance kernel.**
@@ -35,7 +35,7 @@ decapod todo add "<task>" && decapod todo claim --id <task-id>
 decapod workspace ensure --branch agent/<agent-id>/<task-id>-<topic>
 cd .decapod/workspaces/<your-worktree>
 decapod infer orientation --task-id <task-id>
-decapod constitution get core/DECAPOD
+decapod constitution get core/KERNEL_ORIENTATION
 decapod rpc --op context.resolve
 ```
 
@@ -79,7 +79,7 @@ Agent-held request context (prompt, conversation, clarifications) remains author
 ## Living Specs & Governance: Preserve What You Learn
 The files under `.decapod/managed/specs/` are the acting agent's explicit, reviewable interpretation of the repository. The agent authors and maintains their semantic content directly in the isolated workspace; Decapod requires and validates it. Update [INTENT.md](.decapod/managed/specs/INTENT.md), [ARCHITECTURE.md](.decapod/managed/specs/ARCHITECTURE.md), and [INTERFACES.md](.decapod/managed/specs/INTERFACES.md) when intent or code changes. Run `decapod rpc --op specs.refresh` to refresh supported fingerprints, attestations, overlays, and manifests, or use `decapod validate --refresh-specs` to refresh during validation. There is no top-level `decapod specs.refresh` command. An incorrect or stale spec exposes incomplete governed work before publication; correct the prose and revalidate.
 
-Living specs carry your understanding forward: purpose, architecture and implementation. Lead with the product, users, outcomes and boundaries, then components and source-grounded behavior. Update relevant portions for narrow tasks, preserving project identity. Cite repository paths and symbols, distinguish implementation from plans and gaps, and treat generated templates/capabilities as obligations, not runtime proof.
+Living specs carry your understanding forward: purpose, architecture and implementation. Describe the project from purpose to architecture to implementation depth; lead with the product, users, outcomes and boundaries, then components and source-grounded behavior. Update relevant portions for narrow tasks, preserving project identity. Narrow updates evolve only the relevant section without replacing project-wide identity. Cite repository paths and symbols, distinguish implementation from plans and gaps, and treat generated templates/capabilities as obligations, not runtime proof.
 ## Epistemic Custody
 Preserve the chain from intent through context, assumptions and action to proof.
 1. **Preserve Uncertainty**: Summaries must preserve risk instead of compressing it.
@@ -100,7 +100,7 @@ Completion claims never prove completion: `passed`, `failed`, `partial`, `unavai
 - **INV-ROOT-ISOLATION**: Agents MUST NOT mutate files in the main repository checkout.
 
 ## Safety Invariants
-- ✅ Router: `decapod constitution get core/DECAPOD`
+- ✅ Router: `decapod constitution get core/KERNEL_ORIENTATION` (or `decapod constitution get core/DECAPOD` with provider)
 - ✅ Gates: `decapod capabilities` | `decapod docs ingest` | `decapod validate`
 - ✅ Claims: `decapod todo claim --id <task-id>` | ✅ Auth: `DECAPOD_SESSION_PASSWORD`
 - ✅ Workspace: Docker git workspaces | ✅ Privilege: request elevated permissions before Docker/container workspace commands

@@ -36,6 +36,21 @@ pub enum ConstitutionCommand {
         #[clap(subcommand)]
         command: OverlayCommand,
     },
+    /// Inspect versioned Constitution content provider pin, digest, and kernel orientation status.
+    Provider {
+        #[clap(subcommand)]
+        command: ProviderCommand,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum ProviderCommand {
+    /// Show Kernel Minimum Orientation digest and optional pinned Constitution provider status.
+    Status {
+        /// Output format: text or json.
+        #[clap(long, default_value = "text")]
+        format: String,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -65,7 +80,11 @@ pub enum OverlayCommand {
 pub fn run_constitution_cli(cli: ConstitutionCli) -> Result<(), error::DecapodError> {
     match cli.command {
         ConstitutionCommand::List => {
-            let all_docs = assets::list_docs();
+            let all_docs = std::env::current_dir()
+                .ok()
+                .and_then(|d| find_repo_root(&d).ok())
+                .and_then(|root| crate::core::constitution_provider::list_doc_ids_for_repo(&root).ok())
+                .unwrap_or_else(assets::list_docs);
             let mut constitution_nodes = Vec::new();
             for doc in all_docs {
                 if !doc.starts_with("docs/") {
@@ -79,27 +98,48 @@ pub fn run_constitution_cli(cli: ConstitutionCli) -> Result<(), error::DecapodEr
             Ok(())
         }
         ConstitutionCommand::Get { node, resolved } => {
+            let repo_root_opt = std::env::current_dir()
+                .ok()
+                .and_then(|d| find_repo_root(&d).ok());
+
             if resolved {
                 let current_dir = std::env::current_dir().map_err(error::DecapodError::IoError)?;
                 let repo_root = find_repo_root(&current_dir)?;
                 let authority = crate::core::org_overlay::resolve_authority_chain(&repo_root)?;
-                let embedded_raw = assets::get_embedded_doc(&node).ok_or_else(|| {
-                    error::DecapodError::NotFound(format!("Node not found: {node}"))
-                })?;
-                let embedded_json: serde_json::Value = serde_json::from_str(&embedded_raw)
-                    .unwrap_or_else(|_| serde_json::json!({ "text": embedded_raw }));
+                let doc =
+                    crate::core::constitution_provider::resolve_doc_for_repo(&repo_root, &node)?;
                 let merged_markdown = assets::get_merged_doc(&repo_root, &node);
+                if doc.is_none() && merged_markdown.is_none() {
+                    return Err(error::DecapodError::NotFound(
+                        crate::core::constitution_provider::missing_constitution_node_message(&node),
+                    ));
+                }
                 let out = serde_json::json!({
                     "node": node,
-                    "embedded": embedded_json,
+                    "embedded": doc.as_ref().map(|d| &d.value),
+                    "provenance": doc.as_ref().map(|d| &d.provenance),
                     "merged_markdown": merged_markdown,
                     "authority_chain": authority.chain,
                 });
                 println!("{}", serde_json::to_string_pretty(&out).unwrap());
                 return Ok(());
             }
-            // Get embedded node directly. Since assets::get_embedded_doc returns a serialized JSON string for new schema,
-            // we can parse it and print it formatted.
+
+            if let Some(repo_root) = repo_root_opt {
+                if let Some(doc) =
+                    crate::core::constitution_provider::resolve_doc_for_repo(&repo_root, &node)?
+                {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&doc.value).unwrap_or(doc.raw_json)
+                    );
+                    return Ok(());
+                }
+                return Err(error::DecapodError::NotFound(
+                    crate::core::constitution_provider::missing_constitution_node_message(&node),
+                ));
+            }
+
             if let Some(content) = assets::get_embedded_doc(&node) {
                 if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&content) {
                     println!(
@@ -111,14 +151,15 @@ pub fn run_constitution_cli(cli: ConstitutionCli) -> Result<(), error::DecapodEr
                 }
                 Ok(())
             } else {
-                Err(error::DecapodError::NotFound(format!(
-                    "Node not found: {node}"
-                )))
+                Err(error::DecapodError::NotFound(
+                    crate::core::constitution_provider::missing_constitution_node_message(&node),
+                ))
             }
         }
         ConstitutionCommand::Search { query, limit } => {
             let current_dir = std::env::current_dir().map_err(error::DecapodError::IoError)?;
             let repo_root = find_repo_root(&current_dir)?;
+            let _ = crate::core::constitution_provider::enforce_required_provider_if_pinned(&repo_root)?;
             let authority = crate::core::org_overlay::resolve_authority_chain(&repo_root)?;
             let context =
                 docs::resolve_scoped_context(&repo_root, Some(&query), None, &[], &[], limit, None);
@@ -224,6 +265,44 @@ pub fn run_constitution_cli(cli: ConstitutionCli) -> Result<(), error::DecapodEr
                         }))
                         .unwrap()
                     );
+                    Ok(())
+                }
+            }
+        }
+        ConstitutionCommand::Provider { command } => {
+            let current_dir = std::env::current_dir().map_err(error::DecapodError::IoError)?;
+            let repo_root = find_repo_root(&current_dir)?;
+            match command {
+                ProviderCommand::Status { format } => {
+                    let config = crate::cli::DecapodProjectConfig::load(&repo_root)
+                        .map(|c| c.constitution)
+                        .unwrap_or_default();
+                    let status = crate::core::constitution_provider::inspect_provider_status(
+                        &repo_root,
+                        &config,
+                    )?;
+                    if format.eq_ignore_ascii_case("json") {
+                        println!("{}", serde_json::to_string_pretty(&status).unwrap());
+                    } else {
+                        println!(
+                            "Constitution Provider Status: state={:?} kernel_orientation={}@{} sha256={} bundled_corpus={}",
+                            status.state,
+                            status.kernel_orientation_id,
+                            status.kernel_orientation_version,
+                            status.kernel_orientation_sha256,
+                            status.bundled_constitution_included
+                        );
+                        if let Some(pid) = &status.provider_id {
+                            println!(
+                                "  provider_id={pid} version={} digest={}",
+                                status.release_version.as_deref().unwrap_or("unpinned"),
+                                status.content_digest.as_deref().unwrap_or("unpinned")
+                            );
+                        }
+                        if let Some(rec) = &status.recovery {
+                            println!("  recovery: {rec}");
+                        }
+                    }
                     Ok(())
                 }
             }

@@ -588,6 +588,12 @@ rpc_catalog![
         description: "Inspect 4-layer constitution authority precedence and organization overlay trust/freshness status (read-only)",
     },
     OpMeta {
+        op: "constitution.provider.status",
+        read_only: true,
+        session_required: false,
+        description: "Inspect Kernel Minimum Orientation digest and optional versioned Constitution content provider status (read-only)",
+    },
+    OpMeta {
         op: "observe.specs",
         read_only: true,
         session_required: false,

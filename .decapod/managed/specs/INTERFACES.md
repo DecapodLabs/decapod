@@ -1,3 +1,20 @@
+## Slim Local Kernel & Constitution Content Provider Interfaces (#2766, #2767)
+
+- **Cargo feature & build contracts (`Cargo.toml`, `docs/architecture/kernel-slimming-baseline.md`)**:
+  - Default features remain `["supabase-cloud"]` (zero `tiktoken-rs`, zero bundled `assets/constitution.json`, 9 mandatory kernel plugin modules, 9 advertised subsystems in `capabilities --format json`).
+  - Opt-in reversible legacy compatibility features: `legacy-bundled-plugins = ["dep:tiktoken-rs"]` and `bundled-constitution = []`.
+- **Kernel orientation & provider configuration interfaces (`src/decapod/core/assets.rs`, `src/decapod/core/constitution_provider.rs`, `src/decapod/cli.rs`, `docs/agent/config-schema.md`)**:
+  - `assets::KERNEL_ORIENTATION_ID = "core/KERNEL_ORIENTATION"`, `assets::kernel_orientation_version()`, `assets::kernel_orientation_sha256()`, `assets::active_orientation_id()`, `assets::is_bundled_constitution_enabled()`, `assets::bundled_constitution_node_count()`.
+  - `.decapod/config.toml` optional `[constitution]` (`ConstitutionProviderConfig`, omitted when default): `provider_id`, `pinned_version`, `pinned_content_sha256`, `required`, `plugin_path`.
+  - CLI & RPC surfaces: `decapod constitution provider status [--format json|text]`, RPC `constitution.provider.status`, `constitution.kernel_orientation`, `decapod constitution get core/KERNEL_ORIENTATION`, MCP resource `decapod://constitution/core/KERNEL_ORIENTATION` (`docs/agent/mcp.md`, `docs/book/src/concepts/mcp.md`), and updated `docs/agent/command-contracts.md` reflecting only kernel-backed root commands.
+- **Compiled Constitution provider protocol (`decapod.plugin.rpc.v1`, `src/decapod/core/extension_sdk.rs`, `src/decapod/core/constitution_provider.rs`)**:
+  - Read-only plugin RPC methods: `constitution.info`, `constitution.list`, `constitution.get`, `constitution.search`, `constitution.links`.
+  - Lifecycle APIs: `install_or_upgrade_provider`, `rollback_provider`, `revoke_provider`, `uninstall_provider`, `provider_status`, `resolve_provider_for_repo`, `resolve_doc_for_repo`, `list_docs_for_repo`, `search_docs_for_repo`, `links_for_repo`.
+  - Typed fail-closed codes: `CONSTITUTION_PROVIDER_LOOSE_FILE_FORBIDDEN`, `CONSTITUTION_PROVIDER_UNSIGNED_OR_INVALID`, `CONSTITUTION_PROVIDER_REVOKED`, `CONSTITUTION_PROVIDER_PIN_MISMATCH`, `CONSTITUTION_PROVIDER_MISSING`, `CONSTITUTION_PROVIDER_DATA_ONLY_VIOLATION`, `CONSTITUTION_NODE_NOT_AVAILABLE`.
+- **Extracted optional-plugin diagnostics & historical read-only compat (`src/decapod/core/extracted_plugins.rs`, `src/decapod/core/decide_compat.rs`)**:
+  - Exports `PLUGIN_MODULE_CLASSIFICATION` (all 28 modules), `diagnose_extracted_cli_args`, and `diagnose_extracted_rpc_op`, returning `OPTIONAL_PLUGIN_NOT_INSTALLED` (for the 18 extracted modules) and `DEPRECATED_COMMAND_REMOVED` (for removed `heartbeat`).
+  - Exports read-only SQLite provenance readers `decide_compat::{AdoptedDecisionRecord, MaterialDecisionRecord, LessonRegressionBinding, read_adopted_decisions_readonly, read_material_decisions_readonly, read_lesson_regression_bindings_readonly}` for offline historical replay.
+
 ## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
 
 > memoria -> decapod` Upgrader Contracts (`cicd_01marb4dgcjf7754`)
@@ -3926,8 +3943,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `5a093ddf0674f6eb89c0ace99fc448e7e542260e40f3cbb77774b173ea0f099a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

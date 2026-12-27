@@ -188,6 +188,7 @@ fn repeated_subsystem_initialization_does_not_recreate_obsolete_indexes() {
     let temp = tempfile::tempdir().unwrap();
     let data = temp.path().join("data");
     decapod::core::todo::initialize_todo_db(&data).unwrap();
+    #[cfg(feature = "legacy-bundled-plugins")]
     decapod::plugins::aptitude::initialize_aptitude_db(&data).unwrap();
     decapod::plugins::policy::initialize_policy_db(&data).unwrap();
     compact(temp.path()).unwrap();
@@ -195,6 +196,7 @@ fn repeated_subsystem_initialization_does_not_recreate_obsolete_indexes() {
     // These initializers are reachable during normal runtime and cannot undo
     // compaction after it has been recorded in the migration ledger.
     decapod::core::todo::initialize_todo_db(&data).unwrap();
+    #[cfg(feature = "legacy-bundled-plugins")]
     decapod::plugins::aptitude::initialize_aptitude_db(&data).unwrap();
     decapod::plugins::policy::initialize_policy_db(&data).unwrap();
     let conn = Connection::open(data.join(schemas::LOCAL_DB_NAME)).unwrap();
@@ -361,6 +363,7 @@ fn broken_summary_blob_fails_closed_and_restores_index_history() {
     assert!(conn.is_autocommit());
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn default_agent_prompts_do_not_accumulate_on_each_initialization() {
     let temp = tempfile::tempdir().unwrap();
@@ -380,6 +383,7 @@ fn default_agent_prompts_do_not_accumulate_on_each_initialization() {
     assert_eq!(after, before);
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn v2_compaction_migration_1200_is_lossless_idempotent_deduplicates_prompts_and_records_manifest() {
     use decapod::core::{events, storage_compaction, todo};

@@ -30,7 +30,9 @@ use decapod::core::rpc;
 use decapod::core::schemas;
 use decapod::core::storage_scope;
 use decapod::core::todo;
-use decapod::plugins::{decide, federation, health, policy};
+#[cfg(feature = "legacy-bundled-plugins")]
+use decapod::plugins::decide;
+use decapod::plugins::{federation, health, policy};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::fs;
@@ -113,6 +115,7 @@ impl CliFixture {
         todo::initialize_todo_db(&data).unwrap();
         health::initialize_health_db(&data).unwrap();
         federation::initialize_federation_db(&data).unwrap();
+        #[cfg(feature = "legacy-bundled-plugins")]
         decide::initialize_decide_db(&data).unwrap();
         policy::initialize_policy_db(&data).unwrap();
         obligation::initialize_obligation_db(&data).unwrap();

@@ -1,3 +1,10 @@
+## Slim Local Kernel & Versioned Constitution Content Provider Extraction (#2766, #2767)
+
+Delivers a materially smaller, faster default local Decapod governance kernel that completes a full governed engineering change end-to-end offline with zero optional plugins while extracting the 3.08 MB embedded doctrine corpus behind a cryptographically signed, versioned Constitution content provider (`decapod.plugin.rpc.v1`) and retaining opt-in compile-time rollback features (`legacy-bundled-plugins`, `bundled-constitution`) without weakening any governance, custody, prompt-safety, proof, or offline invariant:
+
+- **Slim local kernel boundary (`#2766`, `docs/architecture/kernel-slimming-baseline.md`, `src/decapod/plugins/mod.rs`, `src/decapod/core/extracted_plugins.rs`, `src/decapod/core/decide_compat.rs`)**: Keeps all 9 mandatory kernel plugin modules (`policy`, `verify`, `container`, `health`, `doctor`, `memoria_bridge`, `knowledge`, `federation`, `federation_ext`) plus mandatory prompt safety (`core/agent_eval.rs`) unconditionally compiled, deletes dead deprecated `heartbeat.rs` (113 LOC, 0 callers), gates 18 optional plugin modules (`eval`, `decide`, `aptitude`, `ambient_learning`, `internalize`, `reflex`, `lcm`, `cron`, `primitives`, `selective_test`, `knowledge_outcome`, `map_ops`, `context`, `workflow`, `watcher`, `archive`, `feedback`, `gatling`; 20,451 LOC) and `tiktoken-rs` (8.19 MiB rlib + multi-MB BPE vocabularies, dropping 5 crates `244 -> 239`) behind default-off Cargo feature `legacy-bundled-plugins`, preserves read-only historical decision provenance replay via `core/decide_compat.rs`, trims advertised subsystems (`12 -> 9`) and CLI/RPC surfaces so every advertised command is kernel-backed, and returns typed `OPTIONAL_PLUGIN_NOT_INSTALLED` / `DEPRECATED_COMMAND_REMOVED` migration diagnostics when removed optional commands or RPCs are invoked.
+- **Constitution extraction & signed versioned content provider (`#2767`, `assets/build/compress_constitution.rs`, `assets/kernel_orientation.json`, `assets/constitution_directive_ids.json`, `src/decapod/core/constitution_provider.rs`, `src/decapod/core/assets.rs`)**: Stops embedding the 3.08 MB 241-node `assets/constitution.json` in the default slim binary (reducing `$OUT_DIR/constitution_compressed.rs` by `87.83%`, `4.52 MiB -> 563.79 KiB`, and `target/release/decapod` by `4.34 MiB`, `46.44 MiB -> 42.11 MiB`) while always embedding `core/KERNEL_ORIENTATION` (`4,162` B with deterministic SHA-256 digest), all 12 `docs/agent/*.md` working orientation docs, `CHANGELOG.md`, and the 241 historical directive ID names (`6,738` B, zero doctrine prose) so `.decapod/OVERRIDE.md` compatibility stays intact offline. Decouples hard bootstrap expectations of `core/DECAPOD` across `docs ingest`, `agent.init`, `context.resolve`, `validate`, MCP (`decapod://constitution/core/KERNEL_ORIENTATION`), and entrypoint templates, while introducing an Ed25519-signed compiled plugin provider interface over `decapod.plugin.rpc.v1` supporting per-project `[constitution]` version/digest pinning, revocation, atomic upgrade/rollback, `.decapod/OVERRIDE.md` overlay composition, and strict data-only enforcement.
+
 ## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
 
 > memoria -> decapod` Upgrader (`cicd_01marb4dgcjf7754`)
@@ -2045,16 +2052,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 852 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (390)
-- Core modules: 233 | Workflows: 10 | Integration targets: 263
+- Tracked significant codebase files: 856 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (387), `tests/` (392)
+- Core modules: 236 | Workflows: 10 | Integration targets: 265
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `5a093ddf0674f6eb89c0ace99fc448e7e542260e40f3cbb77774b173ea0f099a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

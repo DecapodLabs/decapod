@@ -9,7 +9,9 @@ use decapod::core::{
     action_admission, events, obligation, schemas, storage_contracts, storage_inventory,
     storage_scope, todo,
 };
-use decapod::plugins::{decide, federation, health, policy};
+#[cfg(feature = "legacy-bundled-plugins")]
+use decapod::plugins::decide;
+use decapod::plugins::{federation, health, policy};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::path::Path;
@@ -565,6 +567,7 @@ fn cycles_in_obligation_edges_and_node_edges_are_admitted_without_elevating_advi
 }
 
 /// 7. Revoked or expired approvals and superseded decisions never confer active proof or authorization.
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn revoked_or_expired_approval_and_superseded_decision_never_confer_proof() {
     let scratch = tempdir().unwrap();
@@ -1026,6 +1029,7 @@ fn renamed_path_and_duplicate_blob_copy_never_inherit_source_provenance_2277() {
 
 /// 12. #2277 Dec 17 conformance: same-name source vs explicit adoption, citation-only task
 ///     isolation, and paginated omission (#2478) never concluding absence of dependents.
+#[cfg(feature = "legacy-bundled-plugins")]
 #[test]
 fn same_name_source_citation_only_task_and_paginated_omission_conform_to_2277_contract() {
     use decapod::core::observability_projections::snapshot::compute_repo_id;

@@ -1,0 +1,52 @@
+{
+  "schema_version": "decapod.constitution.synthetic.v1",
+  "release_version": "1.0.0-synthetic",
+  "nodes": {
+    "core/DECAPOD": {
+      "id": "core/DECAPOD",
+      "title": "Synthetic Root Router Fixture",
+      "category": "core",
+      "authority": "root-router",
+      "binding": "binding",
+      "summary": "Tiny synthetic Constitution root router fixture for offline open-source schema, override, and provider tests.",
+      "terms": ["router", "governance", "synthetic", "fixture"],
+      "links": {
+        "references": ["interfaces/SYNTHETIC_GATE"],
+        "referenced_by": []
+      },
+      "sections": {
+        "concepts": [
+          "Synthetic root router guidance treated strictly as advisory/declarative data."
+        ],
+        "apply": [
+          "Route synthetic test queries to interfaces/SYNTHETIC_GATE."
+        ]
+      }
+    },
+    "interfaces/SYNTHETIC_GATE": {
+      "id": "interfaces/SYNTHETIC_GATE",
+      "title": "Synthetic Interface Doctrine Fixture",
+      "category": "interfaces",
+      "authority": "doctrine",
+      "binding": "advisory",
+      "summary": "Synthetic advisory interface doctrine node used to test provider resolution, graph navigation, and OVERRIDE.md precedence.",
+      "terms": ["interface", "gate", "synthetic", "override"],
+      "links": {
+        "references": [],
+        "referenced_by": ["core/DECAPOD"]
+      },
+      "sections": {
+        "concepts": [
+          "Advisory interface guidance never grants validation readiness on its own."
+        ],
+        "standards": [
+          "Every provider response must validate schema, references, declared scopes, and length bounds."
+        ]
+      }
+    }
+  },
+  "lookup": {
+    "router": ["core/DECAPOD"],
+    "synthetic": ["core/DECAPOD", "interfaces/SYNTHETIC_GATE"]
+  }
+}

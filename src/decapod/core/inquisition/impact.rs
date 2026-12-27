@@ -18,7 +18,33 @@ use crate::core::inquisition::{
     finalize_inquisition_receipt,
 };
 use crate::core::observability_projections::snapshot::run_git_stdout_trimmed;
+#[cfg(feature = "legacy-bundled-plugins")]
 use crate::plugins::selective_test::map_path_to_selective_tests;
+
+#[cfg(not(feature = "legacy-bundled-plugins"))]
+fn map_path_to_selective_tests(path: &str) -> Vec<String> {
+    match path {
+        "src/decapod/core/todo.rs" => vec!["todo_enforcement".into(), "todo_rebuild_compat".into()],
+        "src/decapod/core/validate.rs" | "src/decapod/core/gatekeeper.rs" => vec![
+            "validate_termination".into(),
+            "validate_optional_artifact_gates".into(),
+        ],
+        "src/decapod/core/workspace.rs" => vec!["workspace_interlock".into()],
+        "src/decapod/core/workunit.rs" => vec!["workunit_cli".into(), "workunit_publish_gate".into()],
+        "src/decapod/core/obligation.rs" => vec!["obligation".into()],
+        "src/decapod/core/rpc.rs" => vec!["agent_rpc_suite".into()],
+        "src/decapod/core/migration.rs" => vec!["core_tests".into()],
+        "src/decapod/lib.rs" => vec!["entrypoint_correctness".into(), "init_config_behavior".into()],
+        "src/decapod/cli.rs" => vec!["cli_contract_enforcement".into()],
+        s if s.starts_with("src/decapod/plugins/") => s
+            .strip_prefix("src/decapod/plugins/")
+            .map(|rest| format!("plugins_{}_tests", rest.strip_suffix(".rs").unwrap_or(rest)))
+            .into_iter()
+            .collect(),
+        s if s.ends_with(".sql") => vec!["core_tests".into()],
+        _ => Vec::new(),
+    }
+}
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::Path;

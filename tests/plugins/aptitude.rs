@@ -1,3 +1,5 @@
+#![cfg(feature = "legacy-bundled-plugins")]
+
 use decapod::core::db::Connection;
 use decapod::core::store::Store;
 use decapod::core::store::StoreKind;

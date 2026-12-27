@@ -19,7 +19,9 @@ include = [
     "LICENSE*",
     "src/**",
     "assets/build/**",
-    "assets/constitution.json",
+    "assets/kernel_orientation.json",
+    "assets/constitution_directive_ids.json",
+    "assets/fixtures/**",
     "assets/schemas/**",
     "assets/templates/**",
     "assets/tools/**",
@@ -101,7 +103,7 @@ syn = { version = "2.0", features = ["full", "visit"] }
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
-tiktoken-rs = "0.9"
+tiktoken-rs = { version = "0.9", optional = true }
 sha2 = "0.10"
 ring = "0.17"
 thiserror = "2"
@@ -127,6 +129,9 @@ build-tools = []
 cloud = []
 # Cloud uses Supabase by default; local SQLite and explicit Neon remain available.
 supabase-cloud = ["dactyl-db/supabase"]
+# Legacy compatibility / reversible rollback ONLY (default OFF in slim kernel, #2766/#2767).
+bundled-constitution = []
+legacy-bundled-plugins = ["dep:tiktoken-rs"]
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
@@ -152,10 +157,12 @@ path = "tests/plugins/health.rs"
 [[test]]
 name = "plugins_aptitude_tests"
 path = "tests/plugins/aptitude.rs"
+required-features = ["legacy-bundled-plugins"]
 
 [[test]]
 name = "plugins_internalize_tests"
 path = "tests/plugins/internalize.rs"
+required-features = ["legacy-bundled-plugins"]
 
 [[test]]
 name = "plugins_federation_tests"
@@ -164,6 +171,7 @@ path = "tests/plugins/federation.rs"
 [[test]]
 name = "plugins_decide_tests"
 path = "tests/plugins/decide.rs"
+required-features = ["legacy-bundled-plugins"]
 
 [[test]]
 name = "plugins_obligation_tests"

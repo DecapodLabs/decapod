@@ -1,5 +1,5 @@
-<!-- decapod-release: 0.201.1 -->
-<!-- decapod-fingerprint: b5eaa90d019c6f9bb06afe34648fb0c9d2f7e36a3d1ff09a63e9d02d7aa6b9c7 -->
+<!-- decapod-release: 0.204.1 -->
+<!-- decapod-fingerprint: bec9bdda570a53b9630edad1e3809705f7d849a6e1e9590cfc2b59bb196c2a8b -->
 # GEMINI.md - Agent Entrypoint
 
 You are working in a Decapod-managed repository.
@@ -38,7 +38,7 @@ decapod todo add "<task>" && decapod todo claim --id <task-id>
 decapod workspace ensure --branch agent/<agent-id>/<task-id>-<topic>
 cd .decapod/workspaces/<your-worktree>
 decapod infer orientation --task-id <task-id>
-decapod constitution get core/DECAPOD
+decapod constitution get core/KERNEL_ORIENTATION
 decapod rpc --op context.resolve
 ```
 
@@ -57,7 +57,7 @@ decapod data schema --deterministic
 - request elevated permissions before Docker/container workspace commands.
 - Machine-owned `.decapod` state is accessed only via decapod CLI. Agents may read and edit authored semantic prose in `.decapod/managed/specs/*.md` directly from the isolated workspace; generated attestations, overlays, manifests, governance artifacts, data, sessions, workspaces, and other machine-owned state remain CLI-only. Read `.decapod/config.toml` and `.decapod/OVERRIDE.md` for context.
 - `DECAPOD_SESSION_PASSWORD` is required for session-scoped operations.
-- Read canonical router: `decapod constitution get core/DECAPOD`. Reference `docs/PLAYBOOK`, capabilities, or context.scope RPC.
+- Read orientation: `decapod constitution get core/KERNEL_ORIENTATION` (or `decapod constitution get core/DECAPOD` with provider). Reference `docs/PLAYBOOK`, `docs/agent/api-index.md`, capabilities, or context.scope RPC.
 
 Treat `.decapod/managed/specs/*` as the acting agent's authored interpretation of the repository. Agents may edit its authored semantic prose directly in the isolated workspace, but must preserve generated attestations, overlays, manifests, and other machine-owned blocks. Decapod requires and validates the semantic content. Use `decapod rpc --op specs.refresh` or `decapod validate --refresh-specs` to update supported generated attestations and projections; neither rewrites authored prose. There is no top-level `decapod specs.refresh` command. Correct stale or incorrect prose, revalidate, and continue toward publication.
 

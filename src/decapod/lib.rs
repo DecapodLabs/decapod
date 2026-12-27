@@ -34,11 +34,12 @@ use core::{
     store::{Store, StoreKind, find_decapod_project_root, find_governance_root},
     todo, trace, validate, workspace,
 };
+#[cfg(feature = "legacy-bundled-plugins")]
 use plugins::{
-    aptitude, archive, container, context, cron, decide, doctor, eval, federation, feedback,
-    health, internalize, knowledge, lcm, map_ops, policy, primitives, reflex, verify, watcher,
-    workflow,
+    aptitude, archive, context, cron, decide, eval, feedback, internalize, lcm, map_ops,
+    primitives, reflex, watcher, workflow,
 };
+use plugins::{container, doctor, federation, health, knowledge, policy, verify};
 
 use clap::{CommandFactory, FromArgMatches};
 use serde::{Deserialize, Serialize};
@@ -3542,6 +3543,7 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
         external_configs: Vec::new(),
         agent: Default::default(),
         state: Default::default(),
+        constitution: Default::default(),
     }
 }
 
@@ -4357,7 +4359,24 @@ pub fn run() -> Result<(), error::DecapodError> {
             return core::storage_owner::run_worker(std::path::Path::new(&args[2]));
         }
     }
-    let command_line = Cli::command().get_matches();
+    let raw_args: Vec<String> = std::env::args().collect();
+    let command_line = match Cli::command().try_get_matches() {
+        Ok(matches) => matches,
+        Err(err) => {
+            if matches!(
+                err.kind(),
+                clap::error::ErrorKind::InvalidSubcommand
+                    | clap::error::ErrorKind::UnknownArgument
+                    | clap::error::ErrorKind::DisplayHelpOnMissingArgumentOrSubcommand
+            ) && let Some(diag) = core::extracted_plugins::diagnose_extracted_cli_args(&raw_args)
+            {
+                return Err(error::DecapodError::ValidationError(
+                    core::extracted_plugins::format_extracted_diagnostic_error(&diag),
+                ));
+            }
+            err.exit();
+        }
+    };
     let parsed_cli = Cli::from_arg_matches(&command_line).unwrap_or_else(|error| error.exit());
     if parsed_cli.headless {
         core::headless::set_cli_headless(true);
@@ -4731,12 +4750,24 @@ pub fn run() -> Result<(), error::DecapodError> {
     {
         // A handler cannot become a callable, undiscoverable operation. This
         // registration check grants no session, custody or policy authority.
+        let (code, message) =
+            if let Some(diag) = core::extracted_plugins::diagnose_extracted_rpc_op(&request.op) {
+                (
+                    diag.code.clone(),
+                    core::extracted_plugins::format_extracted_diagnostic_error(&diag),
+                )
+            } else {
+                (
+                    "unknown_op".to_string(),
+                    format!("Unknown operation: {}", request.op),
+                )
+            };
         let response = core::rpc::error_response(
             request.id.clone(),
             request.op.clone(),
             request.params.clone(),
-            "unknown_op".to_string(),
-            format!("Unknown operation: {}", request.op),
+            code,
+            message,
             None,
             vec![],
         );
@@ -5731,6 +5762,7 @@ pub fn run() -> Result<(), error::DecapodError> {
                 }
                 Command::Auto(auto_cli) => run_auto_command(auto_cli, &project_store)?,
                 Command::Qa(qa_cli) => run_qa_command(qa_cli, &project_store, &workspace_root)?,
+                #[cfg(feature = "legacy-bundled-plugins")]
                 Command::Decide(decide_cli) => decide::run_decide_cli(&project_store, decide_cli)?,
                 Command::Workspace(workspace_cli) => {
                     run_workspace_command(workspace_cli, &workspace_root)?;
@@ -5772,6 +5804,7 @@ fn should_route_via_group_broker(command: &Command, argv: &[String]) -> bool {
     }
     match command {
         Command::Todo(_) => todo_argv_is_mutating(argv),
+        #[cfg(feature = "legacy-bundled-plugins")]
         Command::Decide(decide_cli) => decide_command_is_mutating(decide_cli),
         Command::Data(data_cli) => match &data_cli.command {
             DataCommand::Federation(_) => federation_argv_is_mutating(argv),
@@ -5808,6 +5841,7 @@ fn todo_argv_is_mutating(argv: &[String]) -> bool {
     )
 }
 
+#[cfg(feature = "legacy-bundled-plugins")]
 fn decide_command_is_mutating(decide_cli: &decide::DecideCli) -> bool {
     matches!(
         decide_cli.command,
@@ -6070,6 +6104,7 @@ fn is_cloud_file_only_command(
                     | "interop.rules.taxonomy"
                     | "interop.overlap.classify"
                     | "constitution.overlay.status"
+                    | "constitution.provider.status"
                     | "health.inspect"
                     | "health.list"
                     | "observe.specs"
@@ -6507,6 +6542,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "interop.rules.taxonomy"
             | "interop.overlap.classify"
             | "constitution.overlay.status"
+            | "constitution.provider.status"
             | "health.inspect"
             | "health.list"
             | "observe.specs"
@@ -6681,6 +6717,7 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "interop.rules.taxonomy"
             | "interop.overlap.classify"
             | "constitution.overlay.status"
+            | "constitution.provider.status"
             | "health.inspect"
             | "health.list"
             | "observe.specs"
@@ -7133,6 +7170,12 @@ struct ConstitutionalAwarenessRecord {
     core_constitution_ingested_at_epoch_secs: Option<u64>,
     context_resolved_at_epoch_secs: Option<u64>,
     source_ops: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    orientation_doc_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    orientation_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    constitution_provider_digest: Option<String>,
 }
 
 fn now_epoch_secs() -> u64 {
@@ -7424,8 +7467,18 @@ fn mark_constitution_initialized_for_agent(
         core_constitution_ingested_at_epoch_secs: existing
             .as_ref()
             .and_then(|r| r.core_constitution_ingested_at_epoch_secs),
-        context_resolved_at_epoch_secs: existing.and_then(|r| r.context_resolved_at_epoch_secs),
+        context_resolved_at_epoch_secs: existing
+            .as_ref()
+            .and_then(|r| r.context_resolved_at_epoch_secs),
         source_ops,
+        orientation_doc_id: existing
+            .as_ref()
+            .and_then(|r| r.orientation_doc_id.clone()),
+        orientation_digest: existing
+            .as_ref()
+            .and_then(|r| r.orientation_digest.clone()),
+        constitution_provider_digest: existing
+            .and_then(|r| r.constitution_provider_digest),
     };
     write_awareness_record(project_root, &rec)
 }
@@ -7443,6 +7496,9 @@ fn mark_constitution_context_resolved_for_agent(
             core_constitution_ingested_at_epoch_secs: None,
             context_resolved_at_epoch_secs: None,
             source_ops: Vec::new(),
+            orientation_doc_id: None,
+            orientation_digest: None,
+            constitution_provider_digest: None,
         });
     rec.context_resolved_at_epoch_secs = Some(now_epoch_secs());
     if !rec.source_ops.iter().any(|op| op == "context.resolve") {
@@ -7475,6 +7531,9 @@ fn mark_project_validation_scope_completed(
             core_constitution_ingested_at_epoch_secs: None,
             context_resolved_at_epoch_secs: None,
             source_ops: Vec::new(),
+            orientation_doc_id: None,
+            orientation_digest: None,
+            constitution_provider_digest: None,
         });
     rec.validated_at_epoch_secs = Some(now_epoch_secs());
     if !rec.source_ops.iter().any(|op| op == source_op) {
@@ -7504,8 +7563,19 @@ fn mark_core_constitution_ingested_for_agent(
             core_constitution_ingested_at_epoch_secs: None,
             context_resolved_at_epoch_secs: None,
             source_ops: Vec::new(),
+            orientation_doc_id: None,
+            orientation_digest: None,
+            constitution_provider_digest: None,
         });
     rec.core_constitution_ingested_at_epoch_secs = Some(now_epoch_secs());
+    rec.orientation_doc_id = Some(core::assets::active_orientation_id().to_string());
+    rec.orientation_digest = Some(core::assets::kernel_orientation_sha256().to_string());
+    if let Ok(cfg) = DecapodProjectConfig::load(project_root)
+        && let Ok(st) =
+            core::constitution_provider::inspect_provider_status(project_root, &cfg.constitution)
+    {
+        rec.constitution_provider_digest = st.content_digest;
+    }
     if !rec.source_ops.iter().any(|op| op == source_op) {
         rec.source_ops.push(source_op.to_string());
     }
@@ -9136,12 +9206,21 @@ fn hash_bytes_hex(input: &[u8]) -> String {
 }
 
 fn required_handshake_docs() -> Vec<&'static str> {
-    vec![
-        "CLAUDE.md",
-        "AGENTS.md",
-        "core/DECAPOD",
-        "interfaces/CONTROL_PLANE",
-    ]
+    if core::assets::is_bundled_constitution_enabled() {
+        vec![
+            "CLAUDE.md",
+            "AGENTS.md",
+            "core/DECAPOD",
+            "interfaces/CONTROL_PLANE",
+        ]
+    } else {
+        vec![
+            "CLAUDE.md",
+            "AGENTS.md",
+            core::assets::KERNEL_ORIENTATION_ID,
+            "docs/agent/api-index.md",
+        ]
+    }
 }
 
 fn build_handshake_artifact(
@@ -9389,8 +9468,12 @@ fn run_release_check(project_root: &Path) -> Result<(), error::DecapodError> {
             failures.push("CHANGELOG.md missing `## [Unreleased]` section".to_string());
         }
     }
-    if crate::core::assets::get_embedded_doc("docs/MIGRATIONS").is_none() {
-        failures.push("docs/MIGRATIONS missing from embedded assets".to_string());
+    if core::assets::is_bundled_constitution_enabled() {
+        if crate::core::assets::get_embedded_doc("docs/MIGRATIONS").is_none() {
+            failures.push("docs/MIGRATIONS missing from embedded assets".to_string());
+        }
+    } else if crate::core::assets::get_embedded_doc(core::assets::KERNEL_ORIENTATION_ID).is_none() {
+        failures.push("core/KERNEL_ORIENTATION missing from embedded assets".to_string());
     }
     if !cargo_lock.exists() {
         failures.push("Cargo.lock missing (locked builds required)".to_string());
@@ -13246,6 +13329,7 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "interop.rules.taxonomy"
             | "interop.overlap.classify"
             | "constitution.overlay.status"
+            | "constitution.provider.status"
             | "health.inspect"
             | "health.list"
             | "observe.specs"
@@ -13328,10 +13412,10 @@ fn enforce_constitutional_awareness_for_rpc_for_agent(
 
     let rec = read_awareness_record(project_root, agent_id)?;
     let Some(rec) = rec else {
-        return Err(error::DecapodError::ValidationError(
-            r#"Constitutional awareness required before mutating operations. Run `decapod validate`, then `decapod session acquire`, `decapod rpc --op agent.init`, `decapod rpc --op constitution.get --params '{"section":"core/DECAPOD"}'`, and `decapod rpc --op context.resolve`."#
-                .to_string(),
-        ));
+        let orientation_id = core::assets::active_orientation_id();
+        return Err(error::DecapodError::ValidationError(format!(
+            r#"Constitutional awareness required before mutating operations. Run `decapod validate`, then `decapod session acquire`, `decapod rpc --op agent.init`, `decapod rpc --op constitution.get --params '{{"section":"{orientation_id}"}}'`, and `decapod rpc --op context.resolve`."#
+        )));
     };
 
     if rec.validated_at_epoch_secs.is_none() {
@@ -13342,10 +13426,32 @@ fn enforce_constitutional_awareness_for_rpc_for_agent(
     }
 
     if rec.core_constitution_ingested_at_epoch_secs.is_none() {
+        let orientation_id = core::assets::active_orientation_id();
+        return Err(error::DecapodError::ValidationError(format!(
+            r#"Constitutional awareness incomplete: core orientation/constitution resolution missing. Run `decapod docs ingest` or `decapod rpc --op constitution.get --params '{{"section":"{orientation_id}"}}'` before mutating operations."#
+        )));
+    }
+
+    if let Some(ref recorded_digest) = rec.orientation_digest
+        && recorded_digest != core::assets::kernel_orientation_sha256()
+    {
         return Err(error::DecapodError::ValidationError(
-            r#"Constitutional awareness incomplete: core constitution RPC resolution missing. Run `decapod rpc --op constitution.get --params '{"section":"core/DECAPOD"}'` before mutating operations."#
+            "Constitutional awareness is stale: Kernel Minimum Orientation digest changed. Re-run `decapod docs ingest` and `decapod rpc --op context.resolve`."
                 .to_string(),
         ));
+    }
+
+    // If the project explicitly pins a required Constitution content provider,
+    // verify the provider is admitted, unrevoked, matches pin, and awareness is fresh.
+    let provider_status =
+        core::constitution_provider::enforce_required_provider_if_pinned(project_root)?;
+    if provider_status.required
+        && let Some(ref expected_provider_digest) = provider_status.content_digest
+        && rec.constitution_provider_digest.as_deref() != Some(expected_provider_digest.as_str())
+    {
+        return Err(error::DecapodError::ValidationError(format!(
+            "CONSTITUTION_AWARENESS_STALE: pinned Constitution provider digest changed to `{expected_provider_digest}`. Re-run `decapod rpc --op constitution.get --params '{{\"section\":\"core/DECAPOD\"}}'` and `decapod rpc --op context.resolve`."
+        )));
     }
 
     if rec.context_resolved_at_epoch_secs.is_none() {
@@ -13513,12 +13619,14 @@ fn run_govern_command(
         }
         GovernCommand::Health(health_cli) => health::run_health_cli(project_store, health_cli)?,
         GovernCommand::Proof(proof_cli) => proof::execute_proof_cli(&proof_cli, store_root)?,
+        #[cfg(feature = "legacy-bundled-plugins")]
         GovernCommand::Watcher(watcher_cli) => match watcher_cli.command {
             WatcherCommand::Run => {
                 let report = watcher::run_watcher(project_store)?;
                 println!("{}", serde_json::to_string_pretty(&report).unwrap());
             }
         },
+        #[cfg(feature = "legacy-bundled-plugins")]
         GovernCommand::Feedback(feedback_cli) => {
             feedback::initialize_feedback_db(store_root)?;
             match feedback_cli.command {
@@ -14913,6 +15021,7 @@ fn run_data_command(
     store_root: &Path,
 ) -> Result<(), error::DecapodError> {
     match data_cli.command {
+        #[cfg(feature = "legacy-bundled-plugins")]
         DataCommand::Archive(archive_cli) => {
             archive::initialize_archive_db(store_root)?;
             match archive_cli.command {
@@ -15027,6 +15136,7 @@ fn run_data_command(
                 }
             }
         }
+        #[cfg(feature = "legacy-bundled-plugins")]
         DataCommand::Context(context_cli) => {
             let manager = context::ContextManager::new(store_root)?;
             match context_cli.command {
@@ -15151,15 +15261,18 @@ fn run_data_command(
                 ..
             } => recover_database_with_dactyl(store_root, &preserve_original_at)?,
         },
+        #[cfg(feature = "legacy-bundled-plugins")]
         DataCommand::Aptitude(aptitude_cli) => {
             aptitude::run_aptitude_cli(project_store, aptitude_cli)?;
         }
         DataCommand::Federation(federation_cli) => {
             federation::run_federation_cli(project_store, federation_cli)?;
         }
+        #[cfg(feature = "legacy-bundled-plugins")]
         DataCommand::Primitives(primitives_cli) => {
             primitives::run_primitives_cli(project_store, primitives_cli)?;
         }
+        #[cfg(feature = "legacy-bundled-plugins")]
         DataCommand::Map(map_cli) => {
             map_ops::run_map_cli(project_store, map_cli)?;
         }
@@ -16730,31 +16843,46 @@ fn run_schema_command(schema_cli: SchemaCli) -> Result<(), error::DecapodError> 
 fn schema_catalog() -> std::collections::BTreeMap<&'static str, serde_json::Value> {
     let mut schemas = std::collections::BTreeMap::new();
     schemas.insert("todo", todo::schema());
+    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("cron", cron::schema());
+    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("reflex", reflex::schema());
+    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("workflow", workflow::schema());
     schemas.insert("container", container::schema());
     schemas.insert("health", health::health_schema());
     schemas.insert("broker", core::broker::schema());
     schemas.insert("external_action", core::external_action::schema());
+    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("context", context::schema());
     schemas.insert("policy", policy::schema());
     schemas.insert("knowledge", knowledge::schema());
     schemas.insert("repomap", repomap::schema());
+    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("watcher", watcher::schema());
+    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("archive", archive::schema());
+    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("feedback", feedback::schema());
+    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("aptitude", aptitude::schema());
+    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("memory", aptitude::schema());
     schemas.insert("federation", federation::schema());
+    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("primitives", primitives::schema());
+    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("decide", decide::schema());
     schemas.insert("docs", docs_cli::schema());
     schemas.insert("prompt_eval", core::agent_eval::schema());
     schemas.insert("deprecations", deprecation_metadata());
+    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("lcm", lcm::schema());
+    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("map", map_ops::schema());
+    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("eval", eval::schema());
+    #[cfg(feature = "legacy-bundled-plugins")]
     schemas.insert("internalize", internalize::schema());
     schemas.insert(
         "command_registry",
@@ -16777,9 +16905,9 @@ fn deprecation_metadata() -> serde_json::Value {
             {
                 "surface": "command",
                 "path": "decapod heartbeat",
-                "status": "deprecated",
+                "status": "removed",
                 "replacement": "decapod govern health summary",
-                "notes": "Heartbeat command family was consolidated into govern health"
+                "notes": "Heartbeat command family was consolidated into govern health and todo heartbeat"
             },
             {
                 "surface": "command",
@@ -16787,12 +16915,6 @@ fn deprecation_metadata() -> serde_json::Value {
                 "status": "deprecated",
                 "replacement": "decapod govern health autonomy",
                 "notes": "Trust command family was consolidated into govern health"
-            },
-            {
-                "surface": "module",
-                "path": "src/decapod/plugins/heartbeat.rs",
-                "status": "deprecated",
-                "replacement": "src/decapod/plugins/health.rs"
             }
         ]
     })
@@ -16876,8 +16998,11 @@ fn command_to_registry(command: &clap::Command) -> serde_json::Value {
 
 fn run_auto_command(auto_cli: AutoCli, project_store: &Store) -> Result<(), error::DecapodError> {
     match auto_cli.command {
+        #[cfg(feature = "legacy-bundled-plugins")]
         AutoCommand::Cron(cron_cli) => cron::run_cron_cli(project_store, cron_cli)?,
+        #[cfg(feature = "legacy-bundled-plugins")]
         AutoCommand::Reflex(reflex_cli) => reflex::run_reflex_cli(project_store, reflex_cli),
+        #[cfg(feature = "legacy-bundled-plugins")]
         AutoCommand::Workflow(workflow_cli) => {
             workflow::run_workflow_cli(project_store, workflow_cli)?
         }
@@ -16906,10 +17031,13 @@ fn run_qa_command(
             commands,
             all,
         } => run_check(crate_description, commands, all)?,
+        #[cfg(feature = "legacy-bundled-plugins")]
         QaCommand::Gatling(ref gatling_cli) => plugins::gatling::run_gatling_cli(gatling_cli)?,
+        #[cfg(feature = "legacy-bundled-plugins")]
         QaCommand::SelectiveTest(selective_test_cli) => {
             plugins::selective_test::run_selective_test_cli(selective_test_cli)?;
         }
+        #[cfg(feature = "legacy-bundled-plugins")]
         QaCommand::Eval(eval_cli) => {
             eval::run_eval_cli(project_store, *eval_cli)?;
         }
@@ -22073,20 +22201,27 @@ mod rpc_handlers {
         let params: ConstitutionGetParams = serde_json::from_value(ctx.request.params.clone())
             .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
 
-        let Some(raw_content) = core::assets::get_embedded_doc(&params.section) else {
+        let resolved_doc =
+            core::constitution_provider::resolve_doc_for_repo(ctx.project_root, &params.section)?;
+        let Some(resolved_doc) = resolved_doc else {
             return Ok(error_response(
                 ctx.request.id.clone(),
                 ctx.request.op.clone(),
                 ctx.request.params.clone(),
                 "unknown_section".to_string(),
-                format!("Unknown constitution section: {}", params.section),
+                core::constitution_provider::missing_constitution_node_message(&params.section),
                 None,
                 ctx.mandates.clone(),
             ));
         };
 
-        let mut content: serde_json::Value = serde_json::from_str(&raw_content)
-            .unwrap_or_else(|_| serde_json::json!({ "text": raw_content }));
+        let mut content: serde_json::Value = resolved_doc.value;
+        if let Some(obj) = content.as_object_mut() {
+            obj.insert(
+                "provenance".to_string(),
+                serde_json::to_value(&resolved_doc.provenance).unwrap_or(serde_json::Value::Null),
+            );
+        }
 
         if let Some(subsection) = params.subsection.as_deref() {
             let selected = content
@@ -23243,47 +23378,19 @@ mod rpc_handlers {
                 error::DecapodError::ValidationError(format!("Invalid params: {e}"))
             })?;
 
-        let Some(raw_content) = core::assets::get_embedded_doc(&params.section) else {
+        let Some((references, referenced_by)) =
+            core::constitution_provider::query_links_for_repo(ctx.project_root, &params.section)?
+        else {
             return Ok(error_response(
                 ctx.request.id.clone(),
                 ctx.request.op.clone(),
                 ctx.request.params.clone(),
                 "unknown_section".to_string(),
-                format!("Unknown constitution section: {}", params.section),
+                core::constitution_provider::missing_constitution_node_message(&params.section),
                 None,
                 ctx.mandates.clone(),
             ));
         };
-
-        let content: serde_json::Value = serde_json::from_str(&raw_content).unwrap_or_else(|_| {
-            serde_json::json!({
-                "links": {
-                    "references": [],
-                    "referenced_by": []
-                }
-            })
-        });
-
-        let links = content.get("links");
-        let references: Vec<String> = links
-            .and_then(|l| l.get("references"))
-            .and_then(|v| v.as_array())
-            .map(|a| {
-                a.iter()
-                    .filter_map(|v| v.as_str().map(|s| s.to_string()))
-                    .collect()
-            })
-            .unwrap_or_default();
-
-        let referenced_by: Vec<String> = links
-            .and_then(|l| l.get("referenced_by"))
-            .and_then(|v| v.as_array())
-            .map(|a| {
-                a.iter()
-                    .filter_map(|v| v.as_str().map(|s| s.to_string()))
-                    .collect()
-            })
-            .unwrap_or_default();
 
         Ok(success_response(
             ctx.request.id.clone(),
@@ -25824,6 +25931,28 @@ mod rpc_handlers {
                 })
                 .unwrap(),
             ),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_constitution_provider_status(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let config = DecapodProjectConfig::load(ctx.project_root)
+            .map(|c| c.constitution)
+            .unwrap_or_default();
+        let status = core::constitution_provider::inspect_provider_status(
+            ctx.project_root,
+            &config,
+        )?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::to_value(status).unwrap()),
             vec![],
             None,
             vec![],
@@ -28619,6 +28748,9 @@ fn dispatch_rpc_request_internal(
         "interop.rules.taxonomy" => rpc_handlers::handle_interop_rules_taxonomy(&rpc_ctx),
         "interop.overlap.classify" => rpc_handlers::handle_interop_overlap_classify(&rpc_ctx),
         "constitution.overlay.status" => rpc_handlers::handle_constitution_overlay_status(&rpc_ctx),
+        "constitution.provider.status" => {
+            rpc_handlers::handle_constitution_provider_status(&rpc_ctx)
+        }
         "health.inspect" | "health.list" => {
             match execute_health_inspection_rpc(project_root, request) {
                 Ok(report) => Ok(core::rpc::success_response(
@@ -28738,15 +28870,30 @@ fn dispatch_rpc_request_internal(
                 mandates.clone(),
             ))
         }
-        _ => Ok(error_response(
-            request.id.clone(),
-            request.op.clone(),
-            request.params.clone(),
-            "unknown_op".to_string(),
-            format!("Unknown operation: {}", request.op),
-            None,
-            mandates.clone(),
-        )),
+        _ => {
+            let (code, message) =
+                if let Some(diag) = core::extracted_plugins::diagnose_extracted_rpc_op(&request.op)
+                {
+                    (
+                        diag.code.clone(),
+                        core::extracted_plugins::format_extracted_diagnostic_error(&diag),
+                    )
+                } else {
+                    (
+                        "unknown_op".to_string(),
+                        format!("Unknown operation: {}", request.op),
+                    )
+                };
+            Ok(error_response(
+                request.id.clone(),
+                request.op.clone(),
+                request.params.clone(),
+                code,
+                message,
+                None,
+                mandates.clone(),
+            ))
+        }
     };
     let response = match outcome {
         Ok(response) => response,
@@ -29502,14 +29649,20 @@ fn run_context_command(
 ) -> Result<(), error::DecapodError> {
     match cli.command {
         ContextGroupCommand::Infer(infer_cli) => run_infer_command(infer_cli, project_root),
+        #[cfg(feature = "legacy-bundled-plugins")]
         ContextGroupCommand::Lcm(lcm_cli) => lcm::run_lcm_cli(project_store, lcm_cli),
+        #[cfg(feature = "legacy-bundled-plugins")]
         ContextGroupCommand::Internalize(internalize_cli) => {
             internalize::run_internalize_cli(project_store, &project_store.root, internalize_cli)
         }
         ContextGroupCommand::Preflight(preflight_cli) => {
+            let _ = project_store;
             run_preflight_command(preflight_cli, project_root)
         }
-        ContextGroupCommand::Impact(impact_cli) => run_impact_command(impact_cli, project_root),
+        ContextGroupCommand::Impact(impact_cli) => {
+            let _ = project_store;
+            run_impact_command(impact_cli, project_root)
+        }
     }
 }
 
@@ -29554,14 +29707,25 @@ fn run_preflight_command(
         }
     }
 
+    let bundled_constitution = core::assets::is_bundled_constitution_enabled();
     match op.as_str() {
         "todo.add" | "todo.claim" | "todo.done" => {
-            required_capsules.push("plugins/TODO");
-            required_capsules.push("interfaces/STORE_MODEL");
+            if bundled_constitution {
+                required_capsules.push("plugins/TODO");
+                required_capsules.push("interfaces/STORE_MODEL");
+            } else {
+                required_capsules.push(core::assets::KERNEL_ORIENTATION_ID);
+                required_capsules.push("docs/agent/state-model.md");
+            }
         }
         "validate" => {
-            required_capsules.push("plugins/VERIFY");
-            required_capsules.push("interfaces/TESTING");
+            if bundled_constitution {
+                required_capsules.push("plugins/VERIFY");
+                required_capsules.push("interfaces/TESTING");
+            } else {
+                required_capsules.push(core::assets::KERNEL_ORIENTATION_ID);
+                required_capsules.push("docs/agent/command-contracts.md");
+            }
             if workspace_status.git.is_protected {}
         }
         "workspace.ensure"
@@ -29571,15 +29735,25 @@ fn run_preflight_command(
         | "workspace.gc"
         | "workspace.storage"
         | "workspace.reconcile" => {
-            required_capsules.push("core/DECAPOD");
-            required_capsules.push("core/PLUGINS");
+            if bundled_constitution {
+                required_capsules.push("core/DECAPOD");
+                required_capsules.push("core/PLUGINS");
+            } else {
+                required_capsules.push(core::assets::KERNEL_ORIENTATION_ID);
+                required_capsules.push("docs/agent/contribution-conventions.md");
+            }
         }
         "rpc" | "agent.init" => {
-            required_capsules.push("core/INTERFACES");
-            required_capsules.push("specs/INTENT");
+            if bundled_constitution {
+                required_capsules.push("core/INTERFACES");
+                required_capsules.push("specs/INTENT");
+            } else {
+                required_capsules.push(core::assets::KERNEL_ORIENTATION_ID);
+                required_capsules.push("docs/agent/api-index.md");
+            }
         }
         _ => {
-            required_capsules.push("core/DECAPOD");
+            required_capsules.push(core::assets::active_orientation_id());
         }
     }
 
@@ -29935,20 +30109,24 @@ fn run_infer_orientation(
         }
     }
 
-    // Resolve bounded project-scoped ambient knowledge from `<repo>/.decapod/memoria/` (#2625).
-    let orientation_query = cli
-        .intent
-        .as_deref()
-        .or(task_title.as_deref())
-        .or(task_description.as_deref());
-    packet.knowledge = Some(
-        crate::plugins::ambient_learning::resolve_orientation_knowledge(
-            project_root,
-            orientation_query,
-            cli.task_id.as_deref(),
-            &packet.allowed_scope,
-        ),
-    );
+    // Resolve bounded project-scoped ambient knowledge from `<repo>/.decapod/memoria/` (#2625)
+    // when the optional `ambient_learning` plugin is bundled.
+    #[cfg(feature = "legacy-bundled-plugins")]
+    {
+        let orientation_query = cli
+            .intent
+            .as_deref()
+            .or(task_title.as_deref())
+            .or(task_description.as_deref());
+        packet.knowledge = Some(
+            crate::plugins::ambient_learning::resolve_orientation_knowledge(
+                project_root,
+                orientation_query,
+                cli.task_id.as_deref(),
+                &packet.allowed_scope,
+            ),
+        );
+    }
 
     let plan = &packet.governed_plan;
     // The lineage reader checks membership in the plan, so a multi-task

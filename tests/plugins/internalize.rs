@@ -1,4 +1,5 @@
 //! Tests for internalized context artifacts.
+#![cfg(feature = "legacy-bundled-plugins")]
 
 use std::fs;
 use std::path::{Path, PathBuf};

@@ -1,3 +1,10 @@
+## Slim Local Kernel & Signed Constitution Provider Security Boundaries (#2766, #2767)
+
+- **Compiled-binary-only Ed25519 Constitution provider admission (`src/decapod/core/constitution_provider.rs::verify_provider_admission`)**: Rejects loose markdown, JSON, YAML, TOML, script, and symlink provider paths fail-closed (`CONSTITUTION_PROVIDER_LOOSE_FILE_FORBIDDEN`), requires `verify_extension_manifest` conformance and valid Ed25519 signatures over compiled executable bytes against trusted publisher keys (`CONSTITUTION_PROVIDER_UNSIGNED_OR_INVALID`), and checks local revocation lists before every invocation (`CONSTITUTION_PROVIDER_REVOKED`).
+- **Scrubbed-environment bounded execution & strict data-only guidance (`invoke_provider_rpc`, `validate_provider_document`)**: Launches admitted Constitution providers strictly with cleared/scrubbed environment variables (`env_clear()`), explicit timeout and stdout byte caps, and zero network or write authority (`grants_readiness = false`, `grants_authority = false`). Every returned node is schema-, scope-, size-, and reference-validated and rejected fail-closed (`CONSTITUTION_PROVIDER_DATA_ONLY_VIOLATION`) if it embeds executable instruction-override directives, forbidden authority claims, or non-data escape payloads.
+- **No silent version substitution & scoped blocking (`resolve_provider_for_repo`)**: When `.decapod/config.toml` pins `[constitution].pinned_version` or `[constitution].pinned_content_sha256`, any version mismatch, digest drift, missing binary, or revocation fails closed with typed diagnostics (`CONSTITUTION_PROVIDER_PIN_MISMATCH`, `CONSTITUTION_PROVIDER_MISSING`, `CONSTITUTION_PROVIDER_REVOKED`) without silently substituting another installed version, while blocking only Constitution-dependent reads and leaving kernel-only governance, prompt safety (`core/agent_eval.rs`), worktree custody, and commit-bound validation unaffected.
+- **Preserved kernel enforcement surface (`src/decapod/plugins/mod.rs`, `src/decapod/core/validate.rs`)**: Slimming never disables or weakens `core/agent_eval.rs` mandatory prompt safety, `policy`, `verify`, `container`, `memoria_bridge`, `knowledge`, `federation`, isolated worktree custody, commit-bound proof receipts, or independent historical replay (`core/decide_compat.rs`), and removes `tiktoken-rs` and unbacked optional capabilities from the default attack surface.
+
 ## Canonical `[repo] backend = "local"` Memoria Sidecar Custody, Non-Downgrade & Verified Retirement Boundaries (#2725, #2722)
 
 - **Fail-closed sidecar-to-SQLite non-downgrade (`src/decapod/core/validate.rs::validate_project_config_toml`, `src/decapod/core/state_runtime.rs::effective_state_backend_for_project`)**: Once an accepted base uses the Memoria sidecar (`[repo] backend = "local"`/`"state"`/`"sidecar"` resolving to `StateBackendKind::Sidecar`), candidate branches attempting to downgrade to explicit `[repo] backend = "sqlite"` or `[state] backend = "sqlite"` fail closed with `BACKEND_POLICY_DOWNGRADE`. Compatible alias normalization (`"state"`/`"sidecar"` -> canonical `"local"` + `[state] backend = "sidecar"`) stays sidecar-backed and is never downgraded to SQLite.
@@ -2085,8 +2092,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `5a093ddf0674f6eb89c0ace99fc448e7e542260e40f3cbb77774b173ea0f099a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,3 +1,4 @@
+#![cfg(feature = "legacy-bundled-plugins")]
 //! End-to-end unit & integration test suite for Horizon-1 Wave 2:
 //! - DecapodLabs/decapod#2446: Commit-Throughline 22-entity, 6-stratum Causal Graph
 //!   (`decapod.causal-graph.v1`), dual SHA-1 & SHA-256 revision anchoring,
