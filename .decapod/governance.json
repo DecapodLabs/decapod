@@ -1281,6 +1281,18 @@
     "base_commit": "309e0735611679de6da7c5b7f975a90819108699",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:local-sidecar-2773-and-security-hardening": {
+      "statement": "Local sidecar mode routes host custody to sibling <parent>/<project>.decapod/.local/witnesses.db (<=3 files) with zero <project>/.decapod/data creation, supports staged non-rewind multi-machine sync, read-only legacy cutover and decapod state finalize, offline Ed25519/P-256 plugin provenance verification, confined delegation ceiling re-enforcement, and fail-closed observation opt-out queue purge.",
+      "falsifier": "Any test failure in tests/arch_2773_local_sidecar_qualification.rs, tests/action_admission_2031.rs, tests/cloud_observation_2405.rs, or any GitHub Actions source-CI gate.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/action_admission_2031.rs",
+        "tests/arch_2773_local_sidecar_qualification.rs",
+        "tests/cloud_observation_2405.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp_arch_2773_1095_1096_1093",
@@ -1302,6 +1314,11 @@
       "id": "chk_decapod_02042",
       "summary": "Refresh projections under decapod 0.204.2 before full validate",
       "input_digest": "sha256:b2b1da1e9a8076c52e2eeef2fc76d91b97bdf9c2ae0e8fc9c9604e35dca2dbbd"
+    },
+    {
+      "id": "chk_decapod_claim",
+      "summary": "Added current-PR falsifiable claim for #2773 local sidecar architecture and security hardening",
+      "input_digest": "sha256:7655f5dad90ac49bb1327ddb1a829d8662a16aa82ae7f255bd1148b2b724bab4"
     }
   ],
   "intents": {
