@@ -1386,6 +1386,11 @@
       "id": "ckpt-dx-2758-2763-bind-reviews-b13b7243c",
       "summary": "Bind canonical spec reviews to committed b13b7243c merge diff fingerprint",
       "input_digest": "sha256:dcfda6c22054005ccbbb84bea5fa5a2536e229e8285eacf5bf2d2bc18334aa0f"
+    },
+    {
+      "id": "ckpt-dx-2758-2763-merge-8ffea344c-v02050",
+      "summary": "Merge origin/master 8ffea344c (v0.205.0) and refresh v0.205.0 managed projections",
+      "input_digest": "sha256:cb35d6e38272d500c63af6f99a5d7200db925e2d3faad309f44cfdc13bb80114"
     }
   ],
   "intents": {
@@ -1473,7 +1478,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e920937230b4a7b8b018c553dce7eab7aa15db799407f6ab7da41750fc41046f",
+      "artifact_hash": "sha256:bcec0d933f82743567ae5ce6199a898c5097e40a3119166abdf6f2cbd35f02b0",
       "checks": [
         {
           "name": "cli_version_2702",
@@ -1513,6 +1518,10 @@
         },
         {
           "name": "merge_origin_master_642fe469d",
+          "status": "passed"
+        },
+        {
+          "name": "merge_origin_master_8ffea344c_v02050",
           "status": "passed"
         },
         {
@@ -1671,10 +1680,17 @@
             "intent_id": "intent:change_01MASZHD8G9QBAESVQEWM1M8YJ",
             "kind": "trajectory_step_recorded",
             "sequence": 18
+          },
+          {
+            "detail": "trajectory:branch_01MASZHDS5ETZR6TW4ZQ32BPSG",
+            "event_id": "event:19",
+            "intent_id": "intent:change_01MASZHD8G9QBAESVQEWM1M8YJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 19
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 18,
+        "next_sequence": 19,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MASZHDS5ETZR6TW4ZQ32BPSG": {
@@ -1960,6 +1976,25 @@
                   "root"
                 ],
                 "sequence": 18,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:19",
+                "observations": [
+                  "CHANGELOG.md",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod"
+                ],
+                "proof_refs": [
+                  "merge_origin_master_8ffea344c_v02050"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 19,
                 "validation_findings": []
               }
             ]
