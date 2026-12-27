@@ -1351,6 +1351,11 @@
       "id": "ckpt-dx-2758-2763-merge-144df59a6",
       "summary": "Merge origin/master 144df59a6 (#2729 embedded memoria CLI) and refresh living specs and canonical reviews",
       "input_digest": "sha256:ed2b0814746af3b3834f7200e6b71940c4e558f22811e319cc07134d12657400"
+    },
+    {
+      "id": "ckpt-dx-2758-2763-bind-reviews-144df59a6",
+      "summary": "Bind canonical spec reviews to committed 144df59a6 merge diff fingerprint",
+      "input_digest": "sha256:097b61ff8f491e5d9c30b08bc43f09880f34826d1032c6473455e58fe42ebcd6"
     }
   ],
   "intents": {
@@ -1394,33 +1399,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound after merging origin/master 144df59a6 (#2729 embedded memoria CLI).",
+          "reason": "Bind canonical spec review to committed origin/master 144df59a6 merge diff fingerprint.",
           "reviewed_code_fingerprint": "dd379524252132f171ad698b61234b1fff239e99f922ca650b550a7b99fa26e5",
-          "reviewed_diff_fingerprint": "b7d958201b8d948f83b8ceacc7789b4c5cb3e690360c572be1338857b9fe9301",
+          "reviewed_diff_fingerprint": "048769dfc1d26137178e2d89e461f5e4d0027417e6a447cfa916651d1f4da523",
           "spec_material_hash": "f9dfe046a8f1707d7982c849a5158177174568619236818f799e98ae547fde67"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound after merging origin/master 144df59a6 (#2729 embedded memoria CLI).",
+          "reason": "Bind canonical spec review to committed origin/master 144df59a6 merge diff fingerprint.",
           "reviewed_code_fingerprint": "dd379524252132f171ad698b61234b1fff239e99f922ca650b550a7b99fa26e5",
-          "reviewed_diff_fingerprint": "b7d958201b8d948f83b8ceacc7789b4c5cb3e690360c572be1338857b9fe9301",
+          "reviewed_diff_fingerprint": "048769dfc1d26137178e2d89e461f5e4d0027417e6a447cfa916651d1f4da523",
           "spec_material_hash": "37d753a2a0c1dcd4835ca4ebc078f0c9d6d27deff443f4497945cbc8cee37220"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound after merging origin/master 144df59a6 (#2729 embedded memoria CLI).",
+          "reason": "Bind canonical spec review to committed origin/master 144df59a6 merge diff fingerprint.",
           "reviewed_code_fingerprint": "dd379524252132f171ad698b61234b1fff239e99f922ca650b550a7b99fa26e5",
-          "reviewed_diff_fingerprint": "b7d958201b8d948f83b8ceacc7789b4c5cb3e690360c572be1338857b9fe9301",
+          "reviewed_diff_fingerprint": "048769dfc1d26137178e2d89e461f5e4d0027417e6a447cfa916651d1f4da523",
           "spec_material_hash": "52b67d893607c7f36184ae4627a9d04e8b33031ef9f9d3a67fe36968bc7c79f3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound after merging origin/master 144df59a6 (#2729 embedded memoria CLI).",
+          "reason": "Bind canonical spec review to committed origin/master 144df59a6 merge diff fingerprint.",
           "reviewed_code_fingerprint": "dd379524252132f171ad698b61234b1fff239e99f922ca650b550a7b99fa26e5",
-          "reviewed_diff_fingerprint": "b7d958201b8d948f83b8ceacc7789b4c5cb3e690360c572be1338857b9fe9301",
+          "reviewed_diff_fingerprint": "048769dfc1d26137178e2d89e461f5e4d0027417e6a447cfa916651d1f4da523",
           "spec_material_hash": "df178c8b9bbb8c82455720fb07ed455019d29db9631d102bd836b4b19fc1c7ac"
         }
       ],
@@ -1432,7 +1437,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798368743Z"
+      "updated_at": "1798373394Z"
     },
     "trajectory": {
       "active_boundaries": [
