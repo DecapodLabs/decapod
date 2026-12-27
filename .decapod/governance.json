@@ -1331,6 +1331,11 @@
       "id": "chk-decapod-docs-1",
       "summary": "Tighten public documentation boundaries and add selective-disclosure doc alignment tests",
       "input_digest": "sha256:dd72a21db56ffa291aa39a5e8e8fbdfdf53d5488542993f4721f678c25c58d3a"
+    },
+    {
+      "id": "chk-reconcile-b13b7243c372",
+      "summary": "merge: reconcile origin/master (b13b7243c372) managed spec projections and governance journal",
+      "input_digest": "sha256:68505f8853da4a18e4411a66b86d5ccf2aabdcc01b7439eb46a5a00c5f1ccb36"
     }
   ],
   "intents": {
