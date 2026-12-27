@@ -380,6 +380,7 @@ impl SidecarStateRepo {
             repo_root: virtual_root,
             remote: None,
             allow_offline_provisional: false,
+            sync_interval_secs: 0,
             batch_reader: PooledBatchReader::new(),
             cloud: Some(driver),
         };

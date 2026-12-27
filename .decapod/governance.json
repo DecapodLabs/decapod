@@ -1386,6 +1386,11 @@
       "id": "chk_decapod_v2_reviews_541712643",
       "summary": "Bind canonical spec reviews after 541712643 merge",
       "input_digest": "sha256:8895b488b4aa992bc094b945c699d296ae48583e3c9160b535ce17a83d947ff3"
+    },
+    {
+      "id": "chk_decapod_cloud_sync_field",
+      "summary": "Initialize sync_interval_secs in SidecarStateRepo::open_cloud after #2792 merge",
+      "input_digest": "sha256:87014f449ff92669b101a0999a739b9369c513d5cea85aa940847c8f8e3f6751"
     }
   ],
   "intents": {
