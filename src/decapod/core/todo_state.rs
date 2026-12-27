@@ -162,16 +162,15 @@ fn load_comments_for_task(sidecar: &SidecarStateRepo, task_id: &str) -> Vec<Task
         .collect()
 }
 
-pub(super) fn dependency_readiness_state(
-    sidecar: &SidecarStateRepo,
+pub(super) fn dependency_readiness_from_frontier(
+    frontier: &crate::core::sidecar_state::ActiveFrontierState,
     task_id: &str,
-) -> Result<DependencyReadiness, error::DecapodError> {
-    let frontier = sidecar.load_frontier_state()?;
+) -> DependencyReadiness {
     let Some(task) = frontier.tasks.get(task_id) else {
-        return Ok(DependencyReadiness::ready());
+        return DependencyReadiness::ready();
     };
     if task.depends_on.is_empty() {
-        return Ok(DependencyReadiness::ready());
+        return DependencyReadiness::ready();
     }
     let mut deps = Vec::with_capacity(task.depends_on.len());
     for dep_id in &task.depends_on {
@@ -204,9 +203,15 @@ pub(super) fn dependency_readiness_state(
             edges.push((tid.clone(), dep.clone()));
         }
     }
-    Ok(fleet_coord::evaluate_dependency_readiness(
-        task_id, deps, &edges,
-    ))
+    fleet_coord::evaluate_dependency_readiness(task_id, deps, &edges)
+}
+
+pub(super) fn dependency_readiness_state(
+    sidecar: &SidecarStateRepo,
+    task_id: &str,
+) -> Result<DependencyReadiness, error::DecapodError> {
+    let frontier = sidecar.load_frontier_state()?;
+    Ok(dependency_readiness_from_frontier(&frontier, task_id))
 }
 
 pub(super) fn add_task_state(
@@ -1129,7 +1134,7 @@ pub(super) fn fleet_health_state(
     agent_filter: Option<&str>,
 ) -> Result<JsonValue, error::DecapodError> {
     let ts = now_iso();
-    let active = sidecar.list_active()?;
+    let (frontier, active) = sidecar.load_active_frontier_snapshot()?;
     let mut claims = Vec::new();
     for task in active {
         let Some(ref agent_id) = task.assigned_to else {
@@ -1143,7 +1148,7 @@ pub(super) fn fleet_health_state(
         }
         let lease_expires_at = task.lease_expires_at.map(format_epoch_z);
         let lease_state = fleet_coord::lease_state(lease_expires_at.as_deref(), &ts);
-        let readiness = dependency_readiness_state(sidecar, &task.id)?;
+        let readiness = dependency_readiness_from_frontier(&frontier, &task.id);
         claims.push(ActiveClaimView {
             task_id: task.id.clone(),
             agent_id: agent_id.clone(),

@@ -179,6 +179,15 @@
         "statement": "Optional [agent.routing] schema in .decapod/config.toml parses omitted defaults cleanly without warnings, validates canonical and extensible lowercase ASCII harness slugs and orchestrator_policy values, and rejects malformed routes or unknown keys fail-closed with INVALID_CONFIG_SCHEMA.",
         "status": "open"
       },
+      "claim:claim:cascade-v2-step1-memoria-driver": {
+        "falsifier": "Any independent dactyl-db advance ahead of memoria-core, missing parity check, failed rollback, un-admitted workflow digest or pull_request trigger, CONTROLLER_CONTRACT_UNSUPPORTED under v0.204.0, or failed decapod validate.",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "src/decapod/core/readiness_profile/tests.rs"
+        ],
+        "statement": "assets/tools/cascade-upgrade-deps.py enforces DecapodLabs/memoria (memoria-core) as canonical upstream driver deriving exact dactyl-db =X.Y.Z with crates.io/GitHub parity, optional Bazel lock sync, and bounded INTERFACES.md pin-block sync; src/decapod/core/readiness_profile.rs admits exact SHA-256 digests of staged v2 cascade workflows (per-target emit tokens, fix(deps):, Bazelisk v1.26.0, pinned decapod governance/specs/digest reconciliation, GraphQL createCommitOnBranch signed commits) without modifying .github/workflows/ in Step-1 v2.",
+        "status": "open"
+      },
       "claim:claim:container-work-preservation": {
         "falsifier": "A failed or interrupted command, local-only history, dirty tracked or untracked work, or unreadable Git status is deleted automatically; or eligible clean successful work cannot be removed.",
         "proof_refs": [
@@ -1308,6 +1317,11 @@
       "id": "cp-merge-2741-v2-cascade",
       "summary": "Merge origin/master (#2741 v2 cascade upgrader) and adapt cascade-upgrade-deps.py + test_cascade_upgrade_deps.py + INTERFACES.md upstream pin table for zero direct dactyl-db in Cargo.toml (11/11 Python tests pass)",
       "input_digest": "sha256:7dc0f4295d38e69a888878ff71e25a47ada631a80585e9017c07d4fef535610d"
+    },
+    {
+      "id": "cp-merge-34da9d80e-02042",
+      "summary": "Merge origin/master 34da9d80e (#2786 sidecar cutover, v0.204.2, #2784 live v2 cascade workflows), reconcile reviewed_sources_digest and v0.204.2 specs/projections, and bind all 4 canonical spec reviews.",
+      "input_digest": "sha256:fdb0dd484dafecf35955869666071a5136549df163a65caaa5cfcd293b2e8a51"
     }
   ],
   "intents": {
@@ -1355,33 +1369,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled #2741 v2 cascade upgrader architecture alongside #2725 Part 2 crate-graph inversion and unified Darkmatter/Cloud Memoria backend.",
-          "reviewed_code_fingerprint": "3c543039a55b66f0333444181647703871a9be02d83c2c2b26bdf8dae15ac379",
-          "reviewed_diff_fingerprint": "495136d76c9521585f04a4d9e8a103ecb604e5befc23c6e4ac13d0c4ce0bef7c",
-          "spec_material_hash": "5ee13ef59c4c09110328f28c39889c96cdca974a30011ba4683bcf52109fdc69"
+          "reason": "Reconciled origin/master (v0.204.2, #2786 sidecar cutover, #2784 v2 cascade workflows) alongside #2725 Part 2 inverted memoria-core 0.5.0 -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
+          "reviewed_code_fingerprint": "c326b66d970b08f672bc3fabffa1d26b1e730fb09d4bf1400cf0900df059d4c1",
+          "reviewed_diff_fingerprint": "5c7f1e78fd69d4969a646fe8ddb5a5c12e46a623ab29b688e2804db4abf39cf9",
+          "spec_material_hash": "00d3800846775c9a710b6f174e27d738ab11d408597890f2ca90ea79824110f4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled #2741 v2 cascade upgrader contracts and updated bounded decapod-upstream-pins table to memoria-core =0.5.0 (direct) and dactyl-db =0.30.0 (transitive) alongside #2725 Part 2 cloud interfaces.",
-          "reviewed_code_fingerprint": "3c543039a55b66f0333444181647703871a9be02d83c2c2b26bdf8dae15ac379",
-          "reviewed_diff_fingerprint": "495136d76c9521585f04a4d9e8a103ecb604e5befc23c6e4ac13d0c4ce0bef7c",
-          "spec_material_hash": "80dd1a1ddcb9ff92e062dc763703d64eeddc4e902f67341403a89828169f4155"
+          "reason": "Reconciled origin/master (v0.204.2, #2786 sidecar cutover, #2784 v2 cascade workflows) alongside #2725 Part 2 inverted memoria-core 0.5.0 -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
+          "reviewed_code_fingerprint": "c326b66d970b08f672bc3fabffa1d26b1e730fb09d4bf1400cf0900df059d4c1",
+          "reviewed_diff_fingerprint": "5c7f1e78fd69d4969a646fe8ddb5a5c12e46a623ab29b688e2804db4abf39cf9",
+          "spec_material_hash": "87f6a0831a74cf127823ddab0a15c5b569f455c53dd088d3575e856c04052d64"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled #2741 v2 cascade operational docs alongside #2725 Part 2 Darkmatter/Cloud Memoria operations.",
-          "reviewed_code_fingerprint": "3c543039a55b66f0333444181647703871a9be02d83c2c2b26bdf8dae15ac379",
-          "reviewed_diff_fingerprint": "495136d76c9521585f04a4d9e8a103ecb604e5befc23c6e4ac13d0c4ce0bef7c",
-          "spec_material_hash": "bada6b48ba14ed24eaa42c8ccfcef0222e9c3e91bde348f6c9e3faaf56858c32"
+          "reason": "Reconciled origin/master (v0.204.2, #2786 sidecar cutover, #2784 v2 cascade workflows) alongside #2725 Part 2 inverted memoria-core 0.5.0 -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
+          "reviewed_code_fingerprint": "c326b66d970b08f672bc3fabffa1d26b1e730fb09d4bf1400cf0900df059d4c1",
+          "reviewed_diff_fingerprint": "5c7f1e78fd69d4969a646fe8ddb5a5c12e46a623ab29b688e2804db4abf39cf9",
+          "spec_material_hash": "cc66ac54d024f1343fd73e6e6731ec14d32ae673c9ff112bd8293cb066fefe8b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved #2725 Part 2 fail-closed Darkmatter/Cloud Memoria auth, URI hygiene, DPoP signer, SHA-256 tamper, DatagramPlane wall, and zero-direct-dactyl-db security boundaries after merging #2741.",
-          "reviewed_code_fingerprint": "3c543039a55b66f0333444181647703871a9be02d83c2c2b26bdf8dae15ac379",
-          "reviewed_diff_fingerprint": "495136d76c9521585f04a4d9e8a103ecb604e5befc23c6e4ac13d0c4ce0bef7c",
+          "reason": "Reconciled origin/master (v0.204.2, #2786 sidecar cutover, #2784 v2 cascade workflows) alongside #2725 Part 2 inverted memoria-core 0.5.0 -> dactyl-db 0.30.0 crate graph and unified Darkmatter/Cloud Memoria backend.",
+          "reviewed_code_fingerprint": "c326b66d970b08f672bc3fabffa1d26b1e730fb09d4bf1400cf0900df059d4c1",
+          "reviewed_diff_fingerprint": "5c7f1e78fd69d4969a646fe8ddb5a5c12e46a623ab29b688e2804db4abf39cf9",
           "spec_material_hash": "b19cb6dfda2b1840e9627faaaa88d9e00e3606716c4635659f90d59c63c4d508"
         }
       ],
@@ -1393,13 +1407,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798329211Z"
+      "updated_at": "1798361111Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:aa538cf20487ac2aa64a880feb292a8b5b994c5567262457b4d61a7e7a98bd67",
+      "artifact_hash": "sha256:b31aa32b981a6851715b9a2cc2d725982fb71505e03675654bd8372808c4c78d",
       "checks": [
         {
           "name": "bazel_cargo_inputs_policy",
@@ -1426,6 +1440,10 @@
           "status": "passed"
         },
         {
+          "name": "cascade_upgrade_python_tests",
+          "status": "passed"
+        },
+        {
           "name": "cloud_cli_boundary",
           "status": "passed"
         },
@@ -1443,6 +1461,10 @@
         },
         {
           "name": "init_config_behavior",
+          "status": "passed"
+        },
+        {
+          "name": "merge_origin_master_34da9d80e",
           "status": "passed"
         },
         {
@@ -1475,10 +1497,17 @@
             "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MASZ6YK7WSM3Y5RKFYE5Q53E",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MASZ6YETQ3073BEPSCXTPD8B",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MASZ6YK7WSM3Y5RKFYE5Q53E": {
@@ -1542,6 +1571,29 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Merged origin/master 34da9d80e (#2786 sidecar cutover, v0.204.2, #2784 live v2 cascade workflows) with --no-commit; 11/11 Python cascade/workflow/INTERFACES tests PASS; bazel //:cargo_inputs_policy --lockfile_mode=error PASS; reviewed_sources_digest reconciled to sha256:17f3cd830a50acf8607143e5a2277e83e4263b24ec486aed0527efd204b3d8ae."
+                ],
+                "proof_refs": [
+                  "cascade_upgrade_python_tests",
+                  "bazel_cargo_inputs_policy",
+                  "merge_origin_master_34da9d80e"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1550,7 +1602,8 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "All 138 targeted Rust integration tests, 8 Python cascade-upgrader tests, --no-default-features lib check, all-test-targets compilation check, clippy on lib + touched tests, cargo fmt --check, and Bazel cargo_inputs_policy passed; crates.io memoria-core 0.5.0 transitively pins single dactyl-db 0.30.0 (identical Memoria cloud transport APIs to 0.30.1)."
+        "All 138 targeted Rust integration tests, 8 Python cascade-upgrader tests, --no-default-features lib check, all-test-targets compilation check, clippy on lib + touched tests, cargo fmt --check, and Bazel cargo_inputs_policy passed; crates.io memoria-core 0.5.0 transitively pins single dactyl-db 0.30.0 (identical Memoria cloud transport APIs to 0.30.1).",
+        "Merged origin/master 34da9d80e (#2786 sidecar cutover, v0.204.2, #2784 live v2 cascade workflows) with --no-commit; 11/11 Python cascade/workflow/INTERFACES tests PASS; bazel //:cargo_inputs_policy --lockfile_mode=error PASS; reviewed_sources_digest reconciled to sha256:17f3cd830a50acf8607143e5a2277e83e4263b24ec486aed0527efd204b3d8ae."
       ],
       "inspected_files": [
         "Cargo.lock",
@@ -1570,6 +1623,7 @@
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
         "Cargo.lock",
         "Cargo.toml",
         "MODULE.bazel.lock",
