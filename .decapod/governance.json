@@ -1341,6 +1341,11 @@
       "id": "ckpt-dx-2758-2763-v02042-projections",
       "summary": "Refresh v0.204.2 managed projections (.manifest.json, Dockerfile.decapod, entrypoints)",
       "input_digest": "sha256:8b9919d4e351393ebc399e1811e79280e205971ccf7d2bc15b77e55b15d94622"
+    },
+    {
+      "id": "ckpt-dx-2758-2763-merge-34da9d80e",
+      "summary": "Merge origin/master 34da9d80e (#2784) and refresh living specs and canonical reviews",
+      "input_digest": "sha256:5e3317fc554e459373e069ad4aa7cfd366aae3bcf6815b557ccb45737c3b5706"
     }
   ],
   "intents": {
@@ -1384,33 +1389,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed managed projections (.manifest.json and Dockerfile.decapod) to Decapod 0.204.2.",
-          "reviewed_code_fingerprint": "d88177575fe67689e51756c9596a6f1bad409c023eba0fed7101947c9ee5485a",
-          "reviewed_diff_fingerprint": "b59323e40199549a17d5ef1ba60639c1f333c6646f655413b5aceffa9d491b1b",
-          "spec_material_hash": "2940f73513e85aec2c006dd6f993c58a95d3a0c8c4441826b3fc237e58d9845d"
+          "reason": "Rebound after merging origin/master 34da9d80e (#2784 Step-2 v2 cascade activation).",
+          "reviewed_code_fingerprint": "e23a3c637a60911bc9097e19eed88e9c31f6adc16b35594554800159b55c51a3",
+          "reviewed_diff_fingerprint": "907a8ad154b07866e4b23d41ab987392b85a6793f4539ce041a1257af17fb2f0",
+          "spec_material_hash": "189bae27b17fe44cac3e3a96a24a9a72c83af889cd05c2211a6719af9e3a6ef1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed managed projections (.manifest.json and Dockerfile.decapod) to Decapod 0.204.2.",
-          "reviewed_code_fingerprint": "d88177575fe67689e51756c9596a6f1bad409c023eba0fed7101947c9ee5485a",
-          "reviewed_diff_fingerprint": "b59323e40199549a17d5ef1ba60639c1f333c6646f655413b5aceffa9d491b1b",
-          "spec_material_hash": "0ef6c8d3b7c1a7bd4517215545943f8bea9130171e7fbbcf8ade95ddc92536ed"
+          "reason": "Rebound after merging origin/master 34da9d80e (#2784 Step-2 v2 cascade activation).",
+          "reviewed_code_fingerprint": "e23a3c637a60911bc9097e19eed88e9c31f6adc16b35594554800159b55c51a3",
+          "reviewed_diff_fingerprint": "907a8ad154b07866e4b23d41ab987392b85a6793f4539ce041a1257af17fb2f0",
+          "spec_material_hash": "cbbf4241fda7364d6f423902f7afc2ec88141d1f12e5121fc79586fdf9b50b0f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Refreshed managed projections (.manifest.json and Dockerfile.decapod) to Decapod 0.204.2.",
-          "reviewed_code_fingerprint": "d88177575fe67689e51756c9596a6f1bad409c023eba0fed7101947c9ee5485a",
-          "reviewed_diff_fingerprint": "b59323e40199549a17d5ef1ba60639c1f333c6646f655413b5aceffa9d491b1b",
-          "spec_material_hash": "04b36db2962d9f7a496ceda661228d6adceba3968d73df805cf2f970013c32b7"
+          "reason": "Rebound after merging origin/master 34da9d80e (#2784 Step-2 v2 cascade activation).",
+          "reviewed_code_fingerprint": "e23a3c637a60911bc9097e19eed88e9c31f6adc16b35594554800159b55c51a3",
+          "reviewed_diff_fingerprint": "907a8ad154b07866e4b23d41ab987392b85a6793f4539ce041a1257af17fb2f0",
+          "spec_material_hash": "52b67d893607c7f36184ae4627a9d04e8b33031ef9f9d3a67fe36968bc7c79f3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed managed projections (.manifest.json and Dockerfile.decapod) to Decapod 0.204.2.",
-          "reviewed_code_fingerprint": "d88177575fe67689e51756c9596a6f1bad409c023eba0fed7101947c9ee5485a",
-          "reviewed_diff_fingerprint": "b59323e40199549a17d5ef1ba60639c1f333c6646f655413b5aceffa9d491b1b",
+          "reason": "Rebound after merging origin/master 34da9d80e (#2784 Step-2 v2 cascade activation).",
+          "reviewed_code_fingerprint": "e23a3c637a60911bc9097e19eed88e9c31f6adc16b35594554800159b55c51a3",
+          "reviewed_diff_fingerprint": "907a8ad154b07866e4b23d41ab987392b85a6793f4539ce041a1257af17fb2f0",
           "spec_material_hash": "df178c8b9bbb8c82455720fb07ed455019d29db9631d102bd836b4b19fc1c7ac"
         }
       ],
@@ -1422,13 +1427,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798352263Z"
+      "updated_at": "1798360617Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:eb9d820b9a5889881726de5737f22c2d7da40c26a12423f6d277283a98048257",
+      "artifact_hash": "sha256:505ec3c6481965048dfae07a3f75615e89c44c3b960393efff6746ebe534f3c0",
       "checks": [
         {
           "name": "cli_version_2702",
@@ -1452,6 +1457,10 @@
         },
         {
           "name": "merge_origin_master_309e07356",
+          "status": "passed"
+        },
+        {
+          "name": "merge_origin_master_34da9d80e",
           "status": "passed"
         },
         {
@@ -1571,10 +1580,17 @@
             "intent_id": "intent:change_01MASZHD8G9QBAESVQEWM1M8YJ",
             "kind": "trajectory_step_recorded",
             "sequence": 13
+          },
+          {
+            "detail": "trajectory:branch_01MASZHDS5ETZR6TW4ZQ32BPSG",
+            "event_id": "event:14",
+            "intent_id": "intent:change_01MASZHD8G9QBAESVQEWM1M8YJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 14
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 13,
+        "next_sequence": 14,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MASZHDS5ETZR6TW4ZQ32BPSG": {
@@ -1771,6 +1787,25 @@
                 ],
                 "sequence": 13,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:14",
+                "observations": [
+                  ".decapod/config.toml",
+                  ".github/workflows/cascade-upgrade.yml",
+                  ".github/workflows/emit-release-cascade.yml",
+                  "assets/tools/test_cascade_upgrade_deps.py",
+                  "tests/source_ci_profile_policy.rs"
+                ],
+                "proof_refs": [
+                  "merge_origin_master_34da9d80e"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 14,
+                "validation_findings": []
               }
             ]
           }
@@ -1791,9 +1826,12 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
+        ".github/workflows/cascade-upgrade.yml",
+        ".github/workflows/emit-release-cascade.yml",
         "CHANGELOG.md",
         "Cargo.lock",
         "Cargo.toml",
+        "assets/tools/test_cascade_upgrade_deps.py",
         "docs/agent/config-schema.md",
         "docs/agent/error-recovery.md",
         "src/decapod/cli.rs",
@@ -1817,6 +1855,7 @@
         "src/decapod/hooks/pre-push.sh",
         "src/decapod/lib.rs",
         "tests/dx_validation_2758_2763.rs",
+        "tests/source_ci_profile_policy.rs",
         "tests/state_backend_e2e.rs"
       ],
       "next_transitions": [

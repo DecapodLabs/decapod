@@ -17,6 +17,11 @@
   - `enforce_workbranch_readiness_before_push` unconditionally requires local validation to pass on the exact candidate commit (`run_validation_bounded_with_receipt_for_actor`) before PR publication even when `config.proof.uses_remote_preflight()` is true, unless `resolve_accepted_skip_validation` confirms `skip_validation = true` on the accepted base (rejecting candidate-only widening with `POLICY_SELF_AUTHORIZATION_REJECTED`).
   - `publish_workspace_with_options` disables local git hooks (`-c core.hooksPath=/dev/null`) on its post-validation push to avoid duplicate execution when `decapod setup hook --pre-push` is installed, while standalone `git push` triggers `.git/hooks/pre-push` (`decapod validate` unless accepted base sets `skip_validation = true`).
 
+## Cross-Repo Release Cascade v2 Step-2 Live Activation Architecture (`cicd_01matfabfjfjktah`)
+
+- **Live `.github/workflows/` materialization against `v0.204.1` compiled digests (`.github/workflows/emit-release-cascade.yml`, `.github/workflows/cascade-upgrade.yml`)**: Activates both hardened v2 workflow files byte-for-byte from `tests/fixtures/` so `SourceInventory::validate_cascade_workflows()` in `v0.204.1` (`src/decapod/core/readiness_profile.rs`) admits both workflows at their exact compiled SHA-256 digests (`402ef104...` and `4c1d9b62...`) with zero changes to `.github/workflows/release.yml`, `.github/workflows/ci.yml`, `decapod.pr-readiness.v1` PR obligations, or exclusions.
+- **Explicit 12-workflow inventory & live fixture parity (`tests/source_ci_profile_policy.rs`, `assets/tools/test_cascade_upgrade_deps.py`, `.decapod/config.toml`)**: Registers `emit-release-cascade.yml` and `cascade-upgrade.yml` in `any_new_workflow_requires_explicit_inventory_review` and `finite_inventory_exactly_covers_pr_jobs_and_explicitly_excludes_other_jobs` (proving zero `pull_request:` triggers), enforces live-vs-fixture byte identity and exact `v0.204.1` SHA-256 digests in `test_live_v2_cascade_workflows_match_reviewed_digests_and_fixtures`, and reconciles `.decapod/config.toml` `reviewed_sources_digest`.
+
 ## Safe Remote Control-Ref Sync, Single-Snapshot Fleet Readiness & `DecapodLabs/decapod` Sidecar Cutover (#2736)
 
 - **Remote-tracking staged `fetch_control_refs` (`src/decapod/core/sidecar_state.rs::fetch_control_refs`, `fetch_control_refs_for_read`, `is_network_remote_url`, `is_commit_ancestor`)**:
@@ -3154,8 +3159,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d88177575fe67689e51756c9596a6f1bad409c023eba0fed7101947c9ee5485a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (391 files)
+- Repository signal fingerprint: `e23a3c637a60911bc9097e19eed88e9c31f6adc16b35594554800159b55c51a3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

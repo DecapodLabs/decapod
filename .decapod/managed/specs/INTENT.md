@@ -12,6 +12,14 @@ Eliminates six high-friction validation, custody, CLI, and process-hygiene defec
 - **Unix process-group reaping on proof and validation exit/timeout (`#2763`, `src/decapod/core/bounded_process.rs`, `src/decapod/core/native_proof.rs`, `src/decapod/core/external_action.rs`, `src/decapod/core/validate.rs`, `src/decapod/lib.rs`)**: Runs `native_proof`, legacy `ProofExec`, migration validation, and validation worker subprocesses in dedicated Unix process groups (`process_group(0)`) and reaps the entire process group with `SIGTERM` -> bounded grace -> `SIGKILL` (`killpg`) while the leader PID is zombie-pinned (`WNOWAIT`), preventing leaked `decapod-readiness-*` descendants.
 - **Mandatory local validation before GitHub PR submission & accepted `skip_validation` opt-in (`src/decapod/cli.rs`, `src/decapod/core/proof.rs`, `src/decapod/lib.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/workspace_publication.rs`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/external_config.rs`, `src/decapod/core/integration_removal.rs`, `docs/agent/config-schema.md`)**: Enforces local validation inside `enforce_workbranch_readiness_before_push` before submitting any GitHub PR via `decapod workspace publish`—even when remote preflights (`validation_github_actions_preflights` or `validation_buildkite_preflights`) are enabled—failing closed with `LOCAL_VALIDATION_REQUIRED_BEFORE_PR` unless accepted base `.decapod/config.toml` explicitly enables `skip_validation = true` (rejecting candidate self-authorization with `POLICY_SELF_AUTHORIZATION_REJECTED`), and adds an opt-in `decapod setup hook --pre-push` git hook honoring the same accepted policy.
 
+## Cross-Repo Release Cascade v2 Step-2 Live Workflow Activation (`cicd_01matfabfjfjktah`)
+
+Completes **Step 2** of Decapod's two-step governed v2 release cascade rollout on top of `v0.204.1` (which shipped Step-1 v2 controller admission and the `memoria-core -> dactyl-db` upgrader in `#2741` and cut `v0.204.1` in `#2777`), activating both hardened v2 standalone non-PR cascade workflows live under `.github/workflows/` without modifying `.github/workflows/release.yml`, `.github/workflows/ci.yml`, or altering PR readiness obligations:
+
+- **Live release cascade emitter v2 (`.github/workflows/emit-release-cascade.yml`, `sha256:402ef104...`)**: Activated byte-identically from `tests/fixtures/emit-release-cascade.yml`, minting independent per-target GitHub App tokens for `pincher`, `darkmatter`, and `homebrew-tap` (`continue-on-error: true`) so missing App installations never block other targets.
+- **Live downstream dependency cascade upgrader v2 (`.github/workflows/cascade-upgrade.yml`, `sha256:4c1d9b62...`)**: Activated byte-identically from `tests/fixtures/cascade-upgrade.yml`, enforcing `memoria-core` as canonical upstream driver, synchronizing `MODULE.bazel.lock` via Bazelisk `v1.26.0`, refreshing living specs and `.decapod/governance.json` checkpoints with pinned `decapod`, and committing verified signatures via GitHub GraphQL `createCommitOnBranch` with `fix(deps): cascade upgrade (...)` titles.
+- **Inventory parity & `v0.204.1` reconciliation (`tests/source_ci_profile_policy.rs`, `assets/tools/test_cascade_upgrade_deps.py`, `.decapod/config.toml`)**: Registers both active non-PR workflows in the 12-workflow source inventory, verifies live-vs-fixture SHA-256 byte identity, reconciles `reviewed_sources_digest`, and refreshes `v0.204.1` managed projections.
+
 ## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
 
 > memoria -> decapod` Upgrader (`cicd_01marb4dgcjf7754`)
@@ -2059,16 +2067,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 853 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (391)
-- Core modules: 233 | Workflows: 10 | Integration targets: 264
+- Tracked significant codebase files: 855 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (385), `tests/` (391)
+- Core modules: 233 | Workflows: 12 | Integration targets: 264
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d88177575fe67689e51756c9596a6f1bad409c023eba0fed7101947c9ee5485a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (391 files)
+- Repository signal fingerprint: `e23a3c637a60911bc9097e19eed88e9c31f6adc16b35594554800159b55c51a3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
