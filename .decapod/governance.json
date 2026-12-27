@@ -1319,6 +1319,11 @@
       "id": "chk_decapod_claim",
       "summary": "Added current-PR falsifiable claim for #2773 local sidecar architecture and security hardening",
       "input_digest": "sha256:7655f5dad90ac49bb1327ddb1a829d8662a16aa82ae7f255bd1148b2b724bab4"
+    },
+    {
+      "id": "chk_decapod_final_02042",
+      "summary": "Merged origin/master (34da9d80e), fixed riskmap parent dir, workunit_cli sidecar assertions, and cargo fmt",
+      "input_digest": "sha256:add47800552f40f30c31e09011b89589e0af673078136c597eff5243524ea832"
     }
   ],
   "intents": {
@@ -1363,33 +1368,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with #2773/#2648 zero-.decapod/data consolidation and bounded .local/ footprint, #2772/#2775 staged multi-machine sync, #2770 read-only migration/finalize, #1093 offline plugin release provenance verification, and merged #2736 single-snapshot fleet evaluation; refreshed after v0.204.2 merge.",
-          "reviewed_code_fingerprint": "0340a2f69c3754e4e51d9b00f548d3c84984414f8aba2078680d3a019bd5c2d9",
-          "reviewed_diff_fingerprint": "5c440df2a8ef0cb343ed78c85b619bc4df8c941987f029b81ad8c3df8ca328f8",
+          "reason": "Updated ARCHITECTURE.md with #2773 local sidecar host store, non-rewind sync, read-only cutover, and state finalize.",
+          "reviewed_code_fingerprint": "5b5acf4c973d17dfec69aaeb787584de51b5e44e9770ee15c68637142e3149cf",
+          "reviewed_diff_fingerprint": "bbd86ae3fc44744cde07f419691f5d90b2ef93230bacd3d740ea3d4071a83325",
           "spec_material_hash": "826b87a6073422af43f152bd10d97d060cabc5473b5466c48195ca0b3009cec0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Existing CLI, RPC, and wire schemas remain backward-compatible; additive state finalize and internal verifier/security surfaces preserve all published interface contracts; refreshed after v0.204.2 merge.",
-          "reviewed_code_fingerprint": "0340a2f69c3754e4e51d9b00f548d3c84984414f8aba2078680d3a019bd5c2d9",
-          "reviewed_diff_fingerprint": "5c440df2a8ef0cb343ed78c85b619bc4df8c941987f029b81ad8c3df8ca328f8",
-          "spec_material_hash": "0747ebf8f3f2a61beb0880e4d04682363b7591f0f8b00f176a20149ac81b7369"
+          "reason": "Core RPC and CLI wire contracts preserved; decapod state finalize added alongside existing state subcommands.",
+          "reviewed_code_fingerprint": "5b5acf4c973d17dfec69aaeb787584de51b5e44e9770ee15c68637142e3149cf",
+          "reviewed_diff_fingerprint": "bbd86ae3fc44744cde07f419691f5d90b2ef93230bacd3d740ea3d4071a83325",
+          "spec_material_hash": "b99fb15b139eb6e88ace1533f8dd08a41ea9eff6fed56df11e66ed740f8d6483"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational sidecar cutover and remote sync procedures remain consistent with #2736 and #2773; only generated codebase attestation refreshed after v0.204.2 merge.",
-          "reviewed_code_fingerprint": "0340a2f69c3754e4e51d9b00f548d3c84984414f8aba2078680d3a019bd5c2d9",
-          "reviewed_diff_fingerprint": "5c440df2a8ef0cb343ed78c85b619bc4df8c941987f029b81ad8c3df8ca328f8",
-          "spec_material_hash": "f55e74ce571553966988566a5b81748d0e4903e4b24aa640af2cd0d8248b1d79"
+          "reason": "Operational procedures preserved; state finalize documents retirement flow in ARCHITECTURE.md.",
+          "reviewed_code_fingerprint": "5b5acf4c973d17dfec69aaeb787584de51b5e44e9770ee15c68637142e3149cf",
+          "reviewed_diff_fingerprint": "bbd86ae3fc44744cde07f419691f5d90b2ef93230bacd3d740ea3d4071a83325",
+          "spec_material_hash": "0bc9e204b48c1039003cfb9cd2078a36cdf5685d2541168432e69601e7e5c431"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md with #2772/#2775 fail-closed staged sync & offline Ed25519 lease verification, #2770/#2773 migration backup integrity & irreversible finalization boundary, #1093 offline plugin release provenance verification, #1095 confined-launch delegation ceiling & OciContainerCleanupGuard, and #1096 fail-closed observation opt-out & disk-queue purge; refreshed after v0.204.2 merge.",
-          "reviewed_code_fingerprint": "0340a2f69c3754e4e51d9b00f548d3c84984414f8aba2078680d3a019bd5c2d9",
-          "reviewed_diff_fingerprint": "5c440df2a8ef0cb343ed78c85b619bc4df8c941987f029b81ad8c3df8ca328f8",
+          "reason": "Updated SECURITY.md with offline plugin provenance verification, confined delegation ceiling re-enforcement, and fail-closed observation opt-out.",
+          "reviewed_code_fingerprint": "5b5acf4c973d17dfec69aaeb787584de51b5e44e9770ee15c68637142e3149cf",
+          "reviewed_diff_fingerprint": "bbd86ae3fc44744cde07f419691f5d90b2ef93230bacd3d740ea3d4071a83325",
           "spec_material_hash": "9d1584cad63ae20c79ffb810221b1e86149def660b70a9578c5cb165007efc97"
         }
       ],
@@ -1401,7 +1406,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798351566Z"
+      "updated_at": "1798360726Z"
     },
     "trajectory": {
       "active_boundaries": [
