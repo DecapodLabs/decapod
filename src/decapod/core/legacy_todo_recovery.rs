@@ -20,7 +20,7 @@ use crate::core::error::{DecapodError, StorageFailureKind};
 use crate::core::fs_permissions;
 use crate::core::storage_lock::{StorageLock, StorageLockMode};
 use crate::plugins::policy;
-use dactyl_db::AccessMode;
+use memoria_core::data_handler::AccessMode;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};

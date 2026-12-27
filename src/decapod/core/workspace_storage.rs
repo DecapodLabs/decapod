@@ -685,7 +685,7 @@ fn pristine_checkout_database(path: &Path) -> Result<bool, DecapodError> {
     crate::core::fs_permissions::write_private(&snapshot_path, &snapshot_bytes)?;
     let conn = crate::core::db::Connection::open_with_options(
         &snapshot_path,
-        dactyl_db::AccessMode::ReadOnly,
+        memoria_core::data_handler::AccessMode::ReadOnly,
         std::time::Duration::from_millis(25),
     )?;
     let empty: bool = conn.query_row(

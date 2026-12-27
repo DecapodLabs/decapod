@@ -13,9 +13,11 @@ fn fixture(root: &Path) -> DactylBridge {
     let data = root.join(".decapod/data");
     std::fs::create_dir_all(&data).unwrap();
     // This is a disposable caller-owned fixture, never a dogfooding store.
-    let bridge =
-        DactylBridge::open_local(data.join("decapod.db"), dactyl_db::AccessMode::ReadWrite)
-            .unwrap();
+    let bridge = DactylBridge::open_local(
+        data.join("decapod.db"),
+        memoria_core::data_handler::AccessMode::ReadWrite,
+    )
+    .unwrap();
     bridge
         .write(
             "CREATE TABLE tasks(id TEXT PRIMARY KEY,description TEXT,tags TEXT)",

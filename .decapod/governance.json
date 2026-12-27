@@ -136,6 +136,21 @@
         "statement": "rust_test(name = \"core_tests\") in .config/build/decapod.BUILD.bzl declares crate_root = \"tests/core/core.rs\", timeout = \"long\", and runtime migration fixture data so //:core_tests analyzes, builds, and passes in Bazel and unblocks Tests (core 2/3) on PR #2489",
         "status": "open"
       },
+      "claim:claim-embedded-product-field-guide": {
+        "falsifier": "product-field-guide.md fails embedding, fails contract_conformance index parity, appears in decapod constitution list, or contains invented pricing/endorsements or coercive/hidden sales prompts.",
+        "statement": "docs/agent/product-field-guide.md is embedded in the compiled binary under docs/agent/, listed in all canonical agent doc indexes, discoverable via decapod docs and decapod onboarding, strictly excluded from decapod constitution list, and contains only truthful, reviewable engineering and product guidance with zero confidential strategy or imperative sales prompts.",
+        "status": "open"
+      },
+      "claim:claim-homebrew-first-docs": {
+        "falsifier": "README before the fold omits brew install DecapodLabs/tap/decapod or 'use decapod in this repo' or instructs manual human decapod init/cloud login; any doc_alignment or contract_conformance test fails; or Cargo/Nix alternatives or technical CLI references are broken.",
+        "statement": "README.md and human-facing docs/book/src/** present one-command Homebrew install (brew install DecapodLabs/tap/decapod) followed by agent-first onboarding ('use decapod in this repo') and https://decapodlabs.ai/docs/decapod/, removing manual decapod init, setup wizard, and cloud login choreography from human onboarding while preserving Cargo/Nix alternatives, technical CLI references, and doc_alignment invariants.",
+        "status": "open"
+      },
+      "claim:claim-living-specs-aligned": {
+        "falsifier": "decapod validate fails spec review, FINGERPRINT_ONLY_SPECS, docs-drift, or CI checks on the candidate commit.",
+        "statement": "Authored living specs (INTENT.md, ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, VALIDATION.md) materially reflect #2710 one-command Homebrew + agent-first onboarding, the embedded product field guide, and decapod onboarding CLI, and pass specs.refresh, canonical review-spec, and decapod validate on the exact candidate commit.",
+        "status": "open"
+      },
       "claim:claim-merge-train-28prs": {
         "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
         "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
@@ -149,6 +164,11 @@
           "tests/source_ci_profile_policy.rs"
         ],
         "statement": "Activating tests/fixtures/ci_musl_timeout_2487.patch in .github/workflows/ci.yml raises musl-publication timeout-minutes from 20 to 40 (sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6) and reconciles reviewed_sources_digest without altering any required checks, matrices, triggers, or custody uploads under Decapod v0.196.0.",
+        "status": "open"
+      },
+      "claim:claim-onboarding-cli": {
+        "falsifier": "decapod onboarding mutates any file, opens network connections, advises reinitializing an already-governed repo, misses custom AGENTS.md/CLAUDE.md preservation notices, emits fictional flags, or is missing from --help, capabilities, or generated command-contracts.md.",
+        "statement": "decapod onboarding [--dir <PATH>] [--format text|json] executes strictly read-only with zero mutations and zero network calls, accurately classifying uninitialized_bootstrap vs initialized_resume, detecting existing instruction files to preserve, reporting active backend and installed version, and emitting only real verified CLI commands discoverable from --help, capabilities, and docs.",
         "status": "open"
       },
       "claim:claim-step2-wave1-workflows": {
@@ -177,6 +197,15 @@
           "tests/unit/core/validate_tests.rs"
         ],
         "statement": "Optional [agent.routing] schema in .decapod/config.toml parses omitted defaults cleanly without warnings, validates canonical and extensible lowercase ASCII harness slugs and orchestrator_policy values, and rejects malformed routes or unknown keys fail-closed with INVALID_CONFIG_SCHEMA.",
+        "status": "open"
+      },
+      "claim:claim:cascade-v2-step1-memoria-driver": {
+        "falsifier": "Any independent dactyl-db advance ahead of memoria-core, missing parity check, failed rollback, un-admitted workflow digest or pull_request trigger, CONTROLLER_CONTRACT_UNSUPPORTED under v0.204.0, or failed decapod validate.",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "src/decapod/core/readiness_profile/tests.rs"
+        ],
+        "statement": "assets/tools/cascade-upgrade-deps.py enforces DecapodLabs/memoria (memoria-core) as canonical upstream driver deriving exact dactyl-db =X.Y.Z with crates.io/GitHub parity, optional Bazel lock sync, and bounded INTERFACES.md pin-block sync; src/decapod/core/readiness_profile.rs admits exact SHA-256 digests of staged v2 cascade workflows (per-target emit tokens, fix(deps):, Bazelisk v1.26.0, pinned decapod governance/specs/digest reconciliation, GraphQL createCommitOnBranch signed commits) without modifying .github/workflows/ in Step-1 v2.",
         "status": "open"
       },
       "claim:claim:container-work-preservation": {
@@ -1313,6 +1342,11 @@
       "id": "reconcile-master-642fe469d",
       "summary": "Merge origin/master (642fe469d v0.204.2), reconcile reviewed_sources_digest for Cargo.toml/Cargo.lock version bump, refresh managed specs, and rebind canonical spec reviews.",
       "input_digest": "sha256:3cb5eb075949b86fb12efc8b3db9697ef4ab817ead341fcd1177c3f1d6417b42"
+    },
+    {
+      "id": "reconcile-master-b166fd1d2",
+      "summary": "Merge origin/master (b166fd1d2 / PR #2792, v0.204.2), refresh v0.204.2 managed manifest and specs, and rebind canonical spec reviews.",
+      "input_digest": "sha256:cbce6df88b5c327f5f83cda4ee1528e62faf0c890a7e9cf003809c5e5acf9dd6"
     }
   ],
   "intents": {
@@ -1394,34 +1428,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Synced origin/master (642fe469d / v0.204.2) and preserved #2764 marketplace detached verifier architecture alongside accepted master architecture.",
-          "reviewed_code_fingerprint": "b48b148365fa076de19951aa757065224f58e0c1f124bf8cf137f7c32e5e692f",
-          "reviewed_diff_fingerprint": "3f7b992cc75335f1960d396c6f979026d92764f1ae4efc11aac65822c3e4dd63",
-          "spec_material_hash": "75a7df9f8ab9200c98935a060e2730994cd320fbf1c7d910a405b2f8202d487b"
+          "reason": "Synced origin/master (b166fd1d2 / PR #2792, v0.204.2) and preserved #2764 marketplace detached verifier architecture alongside accepted master architecture.",
+          "reviewed_code_fingerprint": "ba0fb91df58ef726ecc6de0505c62288de8edda41d51e8ce55254967643688fd",
+          "reviewed_diff_fingerprint": "43557213d6abca76c6b7f855536e390cf1bbe3ebc6c0a90ef72fd92fc7094284",
+          "spec_material_hash": "1b7d4c859638ed2cc6cdf54030c77fc767b320c668aff79decc9d4458d2af726"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Synced origin/master (642fe469d / v0.204.2) and preserved #2764 extension_sdk::marketplace::verify and ext verify artifact integrity interface contracts.",
-          "reviewed_code_fingerprint": "b48b148365fa076de19951aa757065224f58e0c1f124bf8cf137f7c32e5e692f",
-          "reviewed_diff_fingerprint": "3f7b992cc75335f1960d396c6f979026d92764f1ae4efc11aac65822c3e4dd63",
-          "spec_material_hash": "7bb3628c05b8d885aed09f4964d433ee5bc33f095fdd03201bc5e9e74425c937"
+          "reason": "Synced origin/master (b166fd1d2 / PR #2792, v0.204.2) and preserved #2764 extension_sdk::marketplace::verify and ext verify artifact integrity interface contracts.",
+          "reviewed_code_fingerprint": "ba0fb91df58ef726ecc6de0505c62288de8edda41d51e8ce55254967643688fd",
+          "reviewed_diff_fingerprint": "43557213d6abca76c6b7f855536e390cf1bbe3ebc6c0a90ef72fd92fc7094284",
+          "spec_material_hash": "fa4627b8528b47af467d3b5456c2bf207ba4b7559d673f7c695e60b4c9b13b99"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved origin/master OPERATIONS.md unchanged after v0.204.2 sync; #2764 changes detached plugin conformance and admission verification without altering operational lifecycle.",
-          "reviewed_code_fingerprint": "b48b148365fa076de19951aa757065224f58e0c1f124bf8cf137f7c32e5e692f",
-          "reviewed_diff_fingerprint": "3f7b992cc75335f1960d396c6f979026d92764f1ae4efc11aac65822c3e4dd63",
-          "spec_material_hash": "f55e74ce571553966988566a5b81748d0e4903e4b24aa640af2cd0d8248b1d79"
+          "reason": "Preserved origin/master OPERATIONS.md unchanged after #2792 sync; #2764 changes detached plugin conformance and admission verification without altering operational lifecycle.",
+          "reviewed_code_fingerprint": "ba0fb91df58ef726ecc6de0505c62288de8edda41d51e8ce55254967643688fd",
+          "reviewed_diff_fingerprint": "43557213d6abca76c6b7f855536e390cf1bbe3ebc6c0a90ef72fd92fc7094284",
+          "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Synced origin/master (642fe469d / v0.204.2) and preserved #2764 dual-pin marketplace verification and fail-closed unprovisioned trust root security contract.",
-          "reviewed_code_fingerprint": "b48b148365fa076de19951aa757065224f58e0c1f124bf8cf137f7c32e5e692f",
-          "reviewed_diff_fingerprint": "3f7b992cc75335f1960d396c6f979026d92764f1ae4efc11aac65822c3e4dd63",
-          "spec_material_hash": "0f8800f9db9ac29cf740a09f70f1fa8236c9f3ca43c772faeeb5cd12c26a0c31"
+          "reason": "Synced origin/master (b166fd1d2 / PR #2792, v0.204.2) and preserved #2764 dual-pin marketplace verification and fail-closed unprovisioned trust root security contract.",
+          "reviewed_code_fingerprint": "ba0fb91df58ef726ecc6de0505c62288de8edda41d51e8ce55254967643688fd",
+          "reviewed_diff_fingerprint": "43557213d6abca76c6b7f855536e390cf1bbe3ebc6c0a90ef72fd92fc7094284",
+          "spec_material_hash": "5fa4ba6821b941b92b0cc63fd4290c94f7403d69d320e947740776042ce77568"
         }
       ],
       "state": "APPROVED",
@@ -1432,7 +1466,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798351585Z"
+      "updated_at": "1798382347Z"
     },
     "trajectory": {
       "active_boundaries": [
