@@ -1410,6 +1410,11 @@
       "id": "chk_decapod_merge_b13b7243c",
       "summary": "Merged origin/master (b13b7243c / PR #2794 deps cascade) with reconcile-merge and refreshed specs",
       "input_digest": "sha256:b7edc0061515b9fdcdc321113cb74eb7cf8b9fc6d4714c0213a9065250520210"
+    },
+    {
+      "id": "chk_decapod_v2_reviews_b13b7243c",
+      "summary": "Bind canonical spec reviews after b13b7243c merge",
+      "input_digest": "sha256:99c2149ccc2ee395a68692a59faba704027f84ea92b11646b9921b5f4d9d15cc"
     }
   ],
   "intents": {
@@ -1451,33 +1456,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with #2773 local sidecar host store, non-rewind sync, read-only cutover, state finalize, and offline plugin provenance while preserving #2729, #2792, #2793.",
-          "reviewed_code_fingerprint": "0eb02391475114345546f4822571768c49bfd072026d2ac543ebf32305c632d8",
-          "reviewed_diff_fingerprint": "f77a0a1a47fed1bcc13c3c5e54b91c425e40a1ce5ebec934ba736468e6ee796b",
+          "reason": "Updated ARCHITECTURE.md with #2773 local sidecar host store, non-rewind sync, read-only cutover, state finalize, and offline plugin provenance while preserving #2729, #2792, #2793, #2794.",
+          "reviewed_code_fingerprint": "d1d3929ee1855d35938f1ffefb98a77dd6ac630f8153f595edee7b643eaf8dbc",
+          "reviewed_diff_fingerprint": "0670f593d002be2e0a406e4c4b8b9bf40a48ef95b0f3717a4d0f0e7b1655a3cb",
           "spec_material_hash": "f3ac0e9d1decc6d57766e462892b82b31116acd4917d81efbdc15d7467b08759"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Core RPC and CLI wire contracts preserved; decapod state finalize added alongside existing state subcommands.",
-          "reviewed_code_fingerprint": "0eb02391475114345546f4822571768c49bfd072026d2ac543ebf32305c632d8",
-          "reviewed_diff_fingerprint": "f77a0a1a47fed1bcc13c3c5e54b91c425e40a1ce5ebec934ba736468e6ee796b",
-          "spec_material_hash": "c0d5e87f0159138fba1361b7bf48d845bcca4d894d2644bf602dc25a838f133b"
+          "reviewed_code_fingerprint": "d1d3929ee1855d35938f1ffefb98a77dd6ac630f8153f595edee7b643eaf8dbc",
+          "reviewed_diff_fingerprint": "0670f593d002be2e0a406e4c4b8b9bf40a48ef95b0f3717a4d0f0e7b1655a3cb",
+          "spec_material_hash": "ca06583caf840793b96e5290448b09e3a1fd52984f5a958b21a0550c3702f579"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Operational procedures preserved; state finalize documents retirement flow in ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "0eb02391475114345546f4822571768c49bfd072026d2ac543ebf32305c632d8",
-          "reviewed_diff_fingerprint": "f77a0a1a47fed1bcc13c3c5e54b91c425e40a1ce5ebec934ba736468e6ee796b",
+          "reviewed_code_fingerprint": "d1d3929ee1855d35938f1ffefb98a77dd6ac630f8153f595edee7b643eaf8dbc",
+          "reviewed_diff_fingerprint": "0670f593d002be2e0a406e4c4b8b9bf40a48ef95b0f3717a4d0f0e7b1655a3cb",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Updated SECURITY.md with offline plugin provenance verification, confined delegation ceiling re-enforcement, and fail-closed observation opt-out.",
-          "reviewed_code_fingerprint": "0eb02391475114345546f4822571768c49bfd072026d2ac543ebf32305c632d8",
-          "reviewed_diff_fingerprint": "f77a0a1a47fed1bcc13c3c5e54b91c425e40a1ce5ebec934ba736468e6ee796b",
+          "reviewed_code_fingerprint": "d1d3929ee1855d35938f1ffefb98a77dd6ac630f8153f595edee7b643eaf8dbc",
+          "reviewed_diff_fingerprint": "0670f593d002be2e0a406e4c4b8b9bf40a48ef95b0f3717a4d0f0e7b1655a3cb",
           "spec_material_hash": "83441b56e021dca33e75bd660f001f958d9bb3a1ca1ad6fe75ee201cd861e750"
         }
       ],
@@ -1489,7 +1494,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798388646Z"
+      "updated_at": "1798405072Z"
     },
     "trajectory": {
       "active_boundaries": [
