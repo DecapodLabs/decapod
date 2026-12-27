@@ -243,6 +243,15 @@
         "statement": "Implement issue1628 client slice: logical project backend, all managed discovery/auth/account/data transport through Dactyl, repository/project/origin-bound private custody with serialized refresh and crash recovery, honest server-confirmed readiness, explicit account denial/action requirements, headless continuation and no cloud-to-SQLite fallback. Preserve local independence and existing governed publication/release dependency gates.",
         "status": "open"
       },
+      "claim:claim:measured-path-accepted-base-verifier-2776": {
+        "falsifier": "An accepted-base verifier in Dual-Root Pass 1 cannot resolve its approved measured helper on PATH, exposes an unrelated executable in the shared directory, exits 0 after removing or retargeting its approved scratch link without leaving a failed diagnostic bound by command identity, or admits broken candidate code with a weakened candidate script.",
+        "proof_refs": [
+          "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+          "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+        ],
+        "statement": "Centralizing prepare_measured_path and pre/post-command verify_measured_path in native_proof::execute_commands provides identical restricted Value::MeasuredPath helper lookup across candidate execution, diagnostic slices, and Dual-Root Pass 1 accepted-base verifier overlays while keeping unreviewed siblings absent and failing closed with retained diagnostics on zero-exit link tampering.",
+        "status": "open"
+      },
       "claim:claim:recovery-aptitude": {
         "falsifier": "Unreviewed runtime or workflow changes, hand-edited generated evidence, missing current checkpoints, or a full-readiness claim based on this CI runner.",
         "proof_refs": [
@@ -1396,6 +1405,11 @@
       "id": "chk_decapod_reviews_post_cloud_fix",
       "summary": "Bind canonical spec reviews after open_cloud sync_interval_secs fix",
       "input_digest": "sha256:b953a736ab56673c1e3ea7ca1f6faf4349788c7f45b32b3710e4cca1ac8e0036"
+    },
+    {
+      "id": "chk_decapod_merge_b13b7243c",
+      "summary": "Merged origin/master (b13b7243c / PR #2794 deps cascade) with reconcile-merge and refreshed specs",
+      "input_digest": "sha256:b7edc0061515b9fdcdc321113cb74eb7cf8b9fc6d4714c0213a9065250520210"
     }
   ],
   "intents": {
