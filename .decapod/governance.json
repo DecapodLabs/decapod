@@ -1430,6 +1430,11 @@
       "id": "chk_decapod_02050",
       "summary": "Refresh projections under decapod 0.205.0 after v0.205.0 release",
       "input_digest": "sha256:914805944ace115ead952eef0ea621edf4f539bc584a693a950f77ca0fd8ec40"
+    },
+    {
+      "id": "chk_decapod_02050_reviews",
+      "summary": "Bind canonical spec reviews under decapod 0.205.0",
+      "input_digest": "sha256:88a7553887bcb2af9c552b2202183e5d2316122b3692005c2c2ac299e2c89fb8"
     }
   ],
   "intents": {
@@ -1471,9 +1476,9 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with #2773 local sidecar host store, non-rewind sync, read-only cutover, state finalize, and offline plugin provenance while preserving #2729, #2792, #2793, #2794, and v0.205.0.",
+          "reason": "Updated ARCHITECTURE.md with #2773 local sidecar host store, non-rewind sync, read-only cutover, state finalize, and offline plugin provenance under v0.205.0.",
           "reviewed_code_fingerprint": "4695a95074c48df6f52905b1cd5f1c8b16920e795e91c17976bb23373ccf62e2",
-          "reviewed_diff_fingerprint": "bcd1a5898ecf8eb0ce3605f7eea5b10e1cd2a1fbfaa5f8afec612cddbb3fb2e6",
+          "reviewed_diff_fingerprint": "025f6c1f710a0a2728cf9e40930fcdc59de54a2327155b03f1fdacc3e7e7bacf",
           "spec_material_hash": "f3ac0e9d1decc6d57766e462892b82b31116acd4917d81efbdc15d7467b08759"
         },
         {
@@ -1481,7 +1486,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Core RPC and CLI wire contracts preserved; decapod state finalize added alongside existing state subcommands.",
           "reviewed_code_fingerprint": "4695a95074c48df6f52905b1cd5f1c8b16920e795e91c17976bb23373ccf62e2",
-          "reviewed_diff_fingerprint": "bcd1a5898ecf8eb0ce3605f7eea5b10e1cd2a1fbfaa5f8afec612cddbb3fb2e6",
+          "reviewed_diff_fingerprint": "025f6c1f710a0a2728cf9e40930fcdc59de54a2327155b03f1fdacc3e7e7bacf",
           "spec_material_hash": "ca06583caf840793b96e5290448b09e3a1fd52984f5a958b21a0550c3702f579"
         },
         {
@@ -1489,7 +1494,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Operational procedures preserved; state finalize documents retirement flow in ARCHITECTURE.md.",
           "reviewed_code_fingerprint": "4695a95074c48df6f52905b1cd5f1c8b16920e795e91c17976bb23373ccf62e2",
-          "reviewed_diff_fingerprint": "bcd1a5898ecf8eb0ce3605f7eea5b10e1cd2a1fbfaa5f8afec612cddbb3fb2e6",
+          "reviewed_diff_fingerprint": "025f6c1f710a0a2728cf9e40930fcdc59de54a2327155b03f1fdacc3e7e7bacf",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
@@ -1497,7 +1502,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Updated SECURITY.md with offline plugin provenance verification, confined delegation ceiling re-enforcement, and fail-closed observation opt-out.",
           "reviewed_code_fingerprint": "4695a95074c48df6f52905b1cd5f1c8b16920e795e91c17976bb23373ccf62e2",
-          "reviewed_diff_fingerprint": "bcd1a5898ecf8eb0ce3605f7eea5b10e1cd2a1fbfaa5f8afec612cddbb3fb2e6",
+          "reviewed_diff_fingerprint": "025f6c1f710a0a2728cf9e40930fcdc59de54a2327155b03f1fdacc3e7e7bacf",
           "spec_material_hash": "83441b56e021dca33e75bd660f001f958d9bb3a1ca1ad6fe75ee201cd861e750"
         }
       ],
@@ -1509,7 +1514,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798406659Z"
+      "updated_at": "1798407697Z"
     },
     "trajectory": {
       "active_boundaries": [
