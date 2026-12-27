@@ -1377,6 +1377,11 @@
       "id": "cp-merge-2794-b13b7243c",
       "summary": "Merge origin/master (b13b7243c / PR #2794 cascade deps upgrade) cleanly into #2764 candidate and refresh v0.204.2 managed specs and manifest.",
       "input_digest": "sha256:fe3e8f43af0e7c7d3127a8051f245f7324c0beeecb64dd0635968b912738d2b6"
+    },
+    {
+      "id": "cp-rebind-specs-post-merge-ba29c6c6a",
+      "summary": "Bind all 4 canonical spec reviews to committed #2794 merge ba29c6c6a diff fingerprint against origin/master b13b7243c.",
+      "input_digest": "sha256:1b5a36d6f3270fe757cc4545b20d17a8b1283b7335da12f38ed01e38f859fb1e"
     }
   ],
   "intents": {
@@ -1458,33 +1463,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bind canonical spec review to committed #2793 merge (069d73773) and current diff fingerprint against origin/master (541712643).",
-          "reviewed_code_fingerprint": "2099a4ab87bac92ae8120d3876e0d5b02e997842ec5b3a61a979744471300b08",
-          "reviewed_diff_fingerprint": "889136338405e84e7c1c96aac24f735215acc5bff00a6cc497701c26de850f69",
+          "reason": "Bind canonical spec review to committed #2794 merge (ba29c6c6a) and current diff fingerprint against origin/master (b13b7243c).",
+          "reviewed_code_fingerprint": "b506970cef861edd698bc6bd47f3567b474dbc737907d23bc57f19026ca81e86",
+          "reviewed_diff_fingerprint": "f4980bffe6d23f7206fe12d4b848f444be14bc43fa4337c4c176f7dd0801a1bd",
           "spec_material_hash": "f44c7542d5983253fbbeff0cf4f7821c1190bf095b72014ad112150d7d79be0a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bind canonical spec review to committed #2793 merge (069d73773) and current diff fingerprint against origin/master (541712643).",
-          "reviewed_code_fingerprint": "2099a4ab87bac92ae8120d3876e0d5b02e997842ec5b3a61a979744471300b08",
-          "reviewed_diff_fingerprint": "889136338405e84e7c1c96aac24f735215acc5bff00a6cc497701c26de850f69",
-          "spec_material_hash": "fa4627b8528b47af467d3b5456c2bf207ba4b7559d673f7c695e60b4c9b13b99"
+          "reason": "Bind canonical spec review to committed #2794 merge (ba29c6c6a) and current diff fingerprint against origin/master (b13b7243c).",
+          "reviewed_code_fingerprint": "b506970cef861edd698bc6bd47f3567b474dbc737907d23bc57f19026ca81e86",
+          "reviewed_diff_fingerprint": "f4980bffe6d23f7206fe12d4b848f444be14bc43fa4337c4c176f7dd0801a1bd",
+          "spec_material_hash": "0b51dbbbe3a5414d927dca37c4ebbac00fd262f4b740470bbe1a7acdd711e3ce"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bind canonical spec review to committed #2793 merge (069d73773); OPERATIONS.md remains unchanged for #2764.",
-          "reviewed_code_fingerprint": "2099a4ab87bac92ae8120d3876e0d5b02e997842ec5b3a61a979744471300b08",
-          "reviewed_diff_fingerprint": "889136338405e84e7c1c96aac24f735215acc5bff00a6cc497701c26de850f69",
+          "reason": "Bind canonical spec review to committed #2794 merge (ba29c6c6a); OPERATIONS.md remains unchanged for #2764.",
+          "reviewed_code_fingerprint": "b506970cef861edd698bc6bd47f3567b474dbc737907d23bc57f19026ca81e86",
+          "reviewed_diff_fingerprint": "f4980bffe6d23f7206fe12d4b848f444be14bc43fa4337c4c176f7dd0801a1bd",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bind canonical spec review to committed #2793 merge (069d73773) and current diff fingerprint against origin/master (541712643).",
-          "reviewed_code_fingerprint": "2099a4ab87bac92ae8120d3876e0d5b02e997842ec5b3a61a979744471300b08",
-          "reviewed_diff_fingerprint": "889136338405e84e7c1c96aac24f735215acc5bff00a6cc497701c26de850f69",
+          "reason": "Bind canonical spec review to committed #2794 merge (ba29c6c6a) and current diff fingerprint against origin/master (b13b7243c).",
+          "reviewed_code_fingerprint": "b506970cef861edd698bc6bd47f3567b474dbc737907d23bc57f19026ca81e86",
+          "reviewed_diff_fingerprint": "f4980bffe6d23f7206fe12d4b848f444be14bc43fa4337c4c176f7dd0801a1bd",
           "spec_material_hash": "81d998c67904eded594b0ec1f88478ba3060d11d454953e355bca74b95cf1c8c"
         }
       ],
@@ -1496,7 +1501,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798387381Z"
+      "updated_at": "1798404561Z"
     },
     "trajectory": {
       "active_boundaries": [
