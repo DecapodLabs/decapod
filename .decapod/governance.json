@@ -1308,6 +1308,11 @@
       "id": "reconcile-master-309e07356",
       "summary": "Merge origin/master (309e07356 / PR #2786) into #2764 candidate, refresh v0.204.1 managed specs and manifest, and rebind canonical spec reviews.",
       "input_digest": "sha256:b33ae854df3747ba6d0a727f453ff382a869cd445e99a0800a330aab7536c053"
+    },
+    {
+      "id": "reconcile-master-642fe469d",
+      "summary": "Merge origin/master (642fe469d v0.204.2), reconcile reviewed_sources_digest for Cargo.toml/Cargo.lock version bump, refresh managed specs, and rebind canonical spec reviews.",
+      "input_digest": "sha256:3cb5eb075949b86fb12efc8b3db9697ef4ab817ead341fcd1177c3f1d6417b42"
     }
   ],
   "intents": {
@@ -1389,33 +1394,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Synced origin/master (#2786 / 309e07356) and preserved #2764 marketplace detached verifier architecture alongside accepted master architecture.",
-          "reviewed_code_fingerprint": "4adeb0baf17674adaab453a3c0c6055c3a067953a44fa53444b1929010e6bec3",
-          "reviewed_diff_fingerprint": "36eeec4bcde78d16f0edf18a981cbf7336e7ea0d7781e46d8a9eaa5f6daa5b00",
+          "reason": "Synced origin/master (642fe469d / v0.204.2) and preserved #2764 marketplace detached verifier architecture alongside accepted master architecture.",
+          "reviewed_code_fingerprint": "b48b148365fa076de19951aa757065224f58e0c1f124bf8cf137f7c32e5e692f",
+          "reviewed_diff_fingerprint": "3f7b992cc75335f1960d396c6f979026d92764f1ae4efc11aac65822c3e4dd63",
           "spec_material_hash": "75a7df9f8ab9200c98935a060e2730994cd320fbf1c7d910a405b2f8202d487b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Synced origin/master (#2786 / 309e07356) and preserved #2764 extension_sdk::marketplace::verify and ext verify artifact integrity interface contracts.",
-          "reviewed_code_fingerprint": "4adeb0baf17674adaab453a3c0c6055c3a067953a44fa53444b1929010e6bec3",
-          "reviewed_diff_fingerprint": "36eeec4bcde78d16f0edf18a981cbf7336e7ea0d7781e46d8a9eaa5f6daa5b00",
+          "reason": "Synced origin/master (642fe469d / v0.204.2) and preserved #2764 extension_sdk::marketplace::verify and ext verify artifact integrity interface contracts.",
+          "reviewed_code_fingerprint": "b48b148365fa076de19951aa757065224f58e0c1f124bf8cf137f7c32e5e692f",
+          "reviewed_diff_fingerprint": "3f7b992cc75335f1960d396c6f979026d92764f1ae4efc11aac65822c3e4dd63",
           "spec_material_hash": "7bb3628c05b8d885aed09f4964d433ee5bc33f095fdd03201bc5e9e74425c937"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved origin/master OPERATIONS.md unchanged after #2786 sync; #2764 changes detached plugin conformance and admission verification without altering operational lifecycle.",
-          "reviewed_code_fingerprint": "4adeb0baf17674adaab453a3c0c6055c3a067953a44fa53444b1929010e6bec3",
-          "reviewed_diff_fingerprint": "36eeec4bcde78d16f0edf18a981cbf7336e7ea0d7781e46d8a9eaa5f6daa5b00",
+          "reason": "Preserved origin/master OPERATIONS.md unchanged after v0.204.2 sync; #2764 changes detached plugin conformance and admission verification without altering operational lifecycle.",
+          "reviewed_code_fingerprint": "b48b148365fa076de19951aa757065224f58e0c1f124bf8cf137f7c32e5e692f",
+          "reviewed_diff_fingerprint": "3f7b992cc75335f1960d396c6f979026d92764f1ae4efc11aac65822c3e4dd63",
           "spec_material_hash": "f55e74ce571553966988566a5b81748d0e4903e4b24aa640af2cd0d8248b1d79"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Synced origin/master (#2786 / 309e07356) and preserved #2764 dual-pin marketplace verification and fail-closed unprovisioned trust root security contract.",
-          "reviewed_code_fingerprint": "4adeb0baf17674adaab453a3c0c6055c3a067953a44fa53444b1929010e6bec3",
-          "reviewed_diff_fingerprint": "36eeec4bcde78d16f0edf18a981cbf7336e7ea0d7781e46d8a9eaa5f6daa5b00",
+          "reason": "Synced origin/master (642fe469d / v0.204.2) and preserved #2764 dual-pin marketplace verification and fail-closed unprovisioned trust root security contract.",
+          "reviewed_code_fingerprint": "b48b148365fa076de19951aa757065224f58e0c1f124bf8cf137f7c32e5e692f",
+          "reviewed_diff_fingerprint": "3f7b992cc75335f1960d396c6f979026d92764f1ae4efc11aac65822c3e4dd63",
           "spec_material_hash": "0f8800f9db9ac29cf740a09f70f1fa8236c9f3ca43c772faeeb5cd12c26a0c31"
         }
       ],
@@ -1427,7 +1432,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798346067Z"
+      "updated_at": "1798351585Z"
     },
     "trajectory": {
       "active_boundaries": [
