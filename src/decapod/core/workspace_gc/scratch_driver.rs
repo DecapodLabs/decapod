@@ -26,7 +26,7 @@
 //! mounts, non-OverlayFS mount crossings, symlinks, `.git` metadata, active
 //! locks, and ownership/retention mismatches remain strictly refused.
 
-use dactyl_db::{
+use memoria_core::data_handler::{
     CleanupDriverFault, CleanupEffectOutcome, CleanupTarget, DactylError, LocalScratchDriver,
     ObservedResourceState, OwnershipTag, ReclaimedBytesReport, ResourceOwnerScope, RetentionClass,
     RunnerBackendDriver, RunnerBackendKind, RunnerHeadroomStatus, RunnerStoreScope,
@@ -841,7 +841,9 @@ fn metadata_physical_bytes(meta: &fs::Metadata) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dactyl_db::{RunnerCleanupRequest, retire_owned_resource, write_scratch_ownership_sidecar};
+    use memoria_core::data_handler::{
+        RunnerCleanupRequest, retire_owned_resource, write_scratch_ownership_sidecar,
+    };
     use std::collections::HashMap;
     use std::sync::Mutex;
 
@@ -906,7 +908,8 @@ mod tests {
             Ok(RunnerHeadroomStatus {
                 backend: RunnerBackendKind::LocalScratchFs,
                 store_scope: RunnerStoreScope::HostFs,
-                measurement_truth: dactyl_db::ReclaimMeasurementTruth::UnmeasurableOrUnsupported,
+                measurement_truth:
+                    memoria_core::data_handler::ReclaimMeasurementTruth::UnmeasurableOrUnsupported,
                 available_bytes: None,
                 total_bytes: None,
                 used_bytes: None,
@@ -972,7 +975,7 @@ mod tests {
             CleanupTarget {
                 backend: RunnerBackendKind::LocalScratchFs,
                 store_scope: RunnerStoreScope::HostFs,
-                target_kind: dactyl_db::CleanupTargetKind::ScratchDirectory,
+                target_kind: memoria_core::data_handler::CleanupTargetKind::ScratchDirectory,
                 target_id: target.to_string_lossy().into_owned(),
                 ownership: tag,
                 authorized_root: Some(root.to_string_lossy().into_owned()),

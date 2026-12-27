@@ -884,7 +884,7 @@ pub(crate) fn verify_github_pr_review(
 #[cfg(feature = "supabase-cloud")]
 mod cloud {
     use super::*;
-    use dactyl_db::{
+    use memoria_core::data_handler::{
         AdapterErrorKind, CloudResponseMetadata, OperationKind, ResourceBudget, ServiceOutcomeClass,
     };
     use serde_json::{Value, json};
@@ -1237,7 +1237,7 @@ mod cloud {
     }
 
     fn classify_dactyl_error(
-        err: dactyl_db::DactylError,
+        err: memoria_core::data_handler::DactylError,
         op_kind: OperationKind,
         metadata: &CloudResponseMetadata,
     ) -> ControlCallError {
@@ -1402,7 +1402,7 @@ mod cloud {
     }
 
     fn resolve_live_decision_with_connector(
-        connector: &dactyl_db::CloudConnector,
+        connector: &memoria_core::data_handler::CloudConnector,
         project_id: &str,
         bearer: &str,
         subject: &Subject<'_>,

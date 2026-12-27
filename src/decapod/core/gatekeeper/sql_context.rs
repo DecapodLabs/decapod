@@ -7,8 +7,9 @@
 //! Operation parameter once to the terminal; observation/escape/opaque macro
 //! expansion invalidates that summary. No returned-string flow is inferred.
 //!
-//! The external crates named `dactyl_db` and `async_trait` are assumed to be the
-//! genuine dependencies; source analysis cannot authenticate Cargo downloads.
+//! The external crates named `dactyl_db`, `memoria_core` (re-exporting
+//! `data_handler`), and `async_trait` are assumed to be the genuine
+//! dependencies; source analysis cannot authenticate Cargo downloads.
 //! Production analysis validates a modern Cargo library's declared module
 //! graph. Unknown syntax, ambiguous bindings and unavailable evidence decline.
 
@@ -29,10 +30,58 @@ struct ParameterSpan {
     punctuation_end: usize,
 }
 
+#[derive(Clone, Copy, Debug)]
+struct TrustedSqlCrates {
+    dactyl_db: bool,
+    memoria_core: bool,
+}
+
+impl TrustedSqlCrates {
+    #[cfg(test)]
+    const fn all() -> Self {
+        Self {
+            dactyl_db: true,
+            memoria_core: true,
+        }
+    }
+
+    fn matches_type_path(self, path: &[String], expected_item: &str) -> bool {
+        (self.dactyl_db
+            && matches!(path, [root, item] if root == "dactyl_db" && item == expected_item))
+            || (self.memoria_core
+                && matches!(
+                    path,
+                    [root, module, item]
+                        if root == "memoria_core"
+                            && module == "data_handler"
+                            && item == expected_item
+                ))
+    }
+
+    fn matches_external_method_path(self, path: &[String], class: &str, methods: &[&str]) -> bool {
+        match path {
+            [namespace, found_class, method] => {
+                self.dactyl_db
+                    && namespace == "dactyl_db"
+                    && found_class == class
+                    && methods.contains(&method.as_str())
+            }
+            [namespace, module, found_class, method] => {
+                self.memoria_core
+                    && namespace == "memoria_core"
+                    && module == "data_handler"
+                    && found_class == class
+                    && methods.contains(&method.as_str())
+            }
+            _ => false,
+        }
+    }
+}
+
 impl SqlContext {
     #[cfg(test)]
     pub(super) fn parse(source: &str) -> Self {
-        Self::parse_with_wrappers(source, &BTreeSet::new())
+        Self::parse_with_wrappers(source, &BTreeSet::new(), TrustedSqlCrates::all())
     }
 
     pub(super) fn parse_file(repo_root: &Path, source_path: &Path, source: &str) -> Self {
@@ -43,16 +92,20 @@ impl SqlContext {
         {
             return Self::default();
         }
-        let Some(crate_root) =
+        let Some((crate_root, trusted)) =
             owning_crate_root(repo_root, source_path, source.contains("async_trait"))
         else {
             return Self::default();
         };
-        let wrappers = verified_wrappers(repo_root, &crate_root, source);
-        Self::parse_with_wrappers(source, &wrappers)
+        let wrappers = verified_wrappers(repo_root, &crate_root, source, trusted);
+        Self::parse_with_wrappers(source, &wrappers, trusted)
     }
 
-    fn parse_with_wrappers(source: &str, wrappers: &BTreeSet<Vec<String>>) -> Self {
+    fn parse_with_wrappers(
+        source: &str,
+        wrappers: &BTreeSet<Vec<String>>,
+        trusted: TrustedSqlCrates,
+    ) -> Self {
         if source.starts_with('\u{feff}')
             || (source.starts_with("#!") && !source.starts_with("#!["))
         {
@@ -72,20 +125,17 @@ impl SqlContext {
                 let mut imports = Vec::new();
                 flatten_import(&item.tree, &[], &mut imports);
                 for (path, binding) in imports {
-                    match path.as_slice() {
-                        [root, item] if root == "dactyl_db" && item == "Operation" => {
-                            names.operations.insert(binding);
-                        }
-                        [root, item] if root == "dactyl_db" && item == "Connection" => {
-                            names.connections.insert(binding);
-                        }
-                        [root, item] if root == "async_trait" && item == "async_trait" => {
-                            names.async_traits.insert(binding);
-                        }
-                        _ if wrappers.contains(&path) => {
-                            names.wrappers.insert(binding);
-                        }
-                        _ => {}
+                    if trusted.matches_type_path(&path, "Operation") {
+                        names.operations.insert(binding);
+                    } else if trusted.matches_type_path(&path, "Connection") {
+                        names.connections.insert(binding);
+                    } else if matches!(
+                        path.as_slice(),
+                        [root, item] if root == "async_trait" && item == "async_trait"
+                    ) {
+                        names.async_traits.insert(binding);
+                    } else if wrappers.contains(&path) {
+                        names.wrappers.insert(binding);
                     }
                 }
             }
@@ -94,10 +144,11 @@ impl SqlContext {
         if !names.unambiguous() {
             return Self::default();
         }
-        let summaries = consuming_helpers(&file, &names);
+        let summaries = consuming_helpers(&file, &names, trusted);
         let mut visitor = SqlVisitor {
             source,
             names: &names,
+            trusted,
             context: Self::default(),
             impl_self: None,
             summaries,
@@ -129,6 +180,7 @@ impl Names {
     fn unambiguous(&self) -> bool {
         !self.uncertain
             && !self.bindings.contains_key("dactyl_db")
+            && !self.bindings.contains_key("memoria_core")
             && self
                 .operations
                 .iter()
@@ -300,6 +352,7 @@ fn flatten_import(
 struct SqlVisitor<'a> {
     source: &'a str,
     names: &'a Names,
+    trusted: TrustedSqlCrates,
     context: SqlContext,
     impl_self: Option<String>,
     summaries: BTreeMap<(String, String), Vec<usize>>,
@@ -357,7 +410,7 @@ impl SqlVisitor<'_> {
         if let Expr::Call(call) = expression
             && call.attrs.is_empty()
             && call.args.len() == 2
-            && operation_constructor(&call.func, self.names)
+            && operation_constructor(&call.func, self.names, self.trusted)
         {
             self.record_literal(&call.args[0]);
         }
@@ -385,7 +438,7 @@ impl<'ast> Visit<'ast> for SqlVisitor<'_> {
     }
 
     fn visit_expr_call(&mut self, expression: &'ast syn::ExprCall) {
-        if let Some(array) = terminal_operations(expression, self.names) {
+        if let Some(array) = terminal_operations(expression, self.names, self.trusted) {
             for operation in &array.elems {
                 self.record_operation(operation);
             }
@@ -395,6 +448,7 @@ impl<'ast> Visit<'ast> for SqlVisitor<'_> {
             && is_external_method(
                 &expression.func,
                 &self.names.connections,
+                self.trusted,
                 "Connection",
                 &["read", "write", "write_result"],
             )
@@ -454,6 +508,7 @@ fn expression_path(expression: &Expr) -> Option<Vec<String>> {
 fn is_external_method(
     expression: &Expr,
     aliases: &BTreeSet<String>,
+    trusted: TrustedSqlCrates,
     class: &str,
     methods: &[&str],
 ) -> bool {
@@ -466,28 +521,38 @@ fn is_external_method(
                 && methods.contains(&method.as_str())
                 && matches!(expression, Expr::Path(path) if path.path.leading_colon.is_none())
         }
-        [namespace, found_class, method] => {
-            namespace == "dactyl_db" && found_class == class && methods.contains(&method.as_str())
-        }
-        _ => false,
+        _ => trusted.matches_external_method_path(&path, class, methods),
     }
 }
 
-fn operation_constructor(expression: &Expr, names: &Names) -> bool {
+fn operation_constructor(expression: &Expr, names: &Names, trusted: TrustedSqlCrates) -> bool {
     is_external_method(
         expression,
         &names.operations,
+        trusted,
         "Operation",
         &["read", "write"],
     )
 }
 
-fn terminal_operations<'a>(call: &'a syn::ExprCall, names: &Names) -> Option<&'a syn::ExprArray> {
+fn terminal_operations<'a>(
+    call: &'a syn::ExprCall,
+    names: &Names,
+    trusted: TrustedSqlCrates,
+) -> Option<&'a syn::ExprArray> {
     if !call.attrs.is_empty() || call.args.len() != 2 {
         return None;
     }
-    let trusted = is_external_method(&call.func, &names.connections, "Connection", &["atomic"])
-        || matches!(call.func.as_ref(), Expr::Path(path) if path.path.leading_colon.is_none()) && expression_path(&call.func).is_some_and(|path| matches!(path.as_slice(), [alias, method] if names.wrappers.contains(alias) && method == "atomic"));
+    let trusted = is_external_method(
+        &call.func,
+        &names.connections,
+        trusted,
+        "Connection",
+        &["atomic"],
+    ) || matches!(call.func.as_ref(), Expr::Path(path) if path.path.leading_colon.is_none())
+        && expression_path(&call.func).is_some_and(|path| {
+            matches!(path.as_slice(), [alias, method] if names.wrappers.contains(alias) && method == "atomic")
+        });
     if !trusted {
         return None;
     }
@@ -513,7 +578,7 @@ fn simple_type(ty: &syn::Type) -> Option<String> {
     path.path.get_ident().map(ToString::to_string)
 }
 
-fn operation_type(ty: &syn::Type, names: &Names) -> bool {
+fn operation_type(ty: &syn::Type, names: &Names, trusted: TrustedSqlCrates) -> bool {
     let syn::Type::Path(path) = ty else {
         return false;
     };
@@ -527,10 +592,14 @@ fn operation_type(ty: &syn::Type, names: &Names) -> bool {
         .map(|s| s.ident.to_string())
         .collect();
     matches!(parts.as_slice(), [alias] if names.operations.contains(alias))
-        || matches!(parts.as_slice(), [root, item] if root == "dactyl_db" && item == "Operation")
+        || trusted.matches_type_path(&parts, "Operation")
 }
 
-fn consuming_helpers(file: &syn::File, names: &Names) -> BTreeMap<(String, String), Vec<usize>> {
+fn consuming_helpers(
+    file: &syn::File,
+    names: &Names,
+    trusted: TrustedSqlCrates,
+) -> BTreeMap<(String, String), Vec<usize>> {
     let mut summaries = BTreeMap::new();
     let mut duplicates = BTreeSet::new();
     for item in &file.items {
@@ -559,6 +628,7 @@ fn consuming_helpers(file: &syn::File, names: &Names) -> BTreeMap<(String, Strin
             }
             let mut usage = HelperUsage {
                 names,
+                trusted,
                 paths: BTreeMap::new(),
                 consumed: BTreeMap::new(),
                 uncertain: false,
@@ -585,7 +655,7 @@ fn consuming_helpers(file: &syn::File, names: &Names) -> BTreeMap<(String, Strin
                         && binding.mutability.is_none()
                         && binding.by_ref.is_none()
                         && binding.subpat.is_none()
-                        && operation_type(&parameter.ty, names)
+                        && operation_type(&parameter.ty, names, trusted)
                         && usage.paths.get(&name) == Some(&1)
                         && usage.consumed.get(&name) == Some(&1)
                     {
@@ -604,6 +674,7 @@ fn consuming_helpers(file: &syn::File, names: &Names) -> BTreeMap<(String, Strin
 
 struct HelperUsage<'a> {
     names: &'a Names,
+    trusted: TrustedSqlCrates,
     paths: BTreeMap<String, usize>,
     consumed: BTreeMap<String, usize>,
     uncertain: bool,
@@ -617,7 +688,7 @@ impl<'ast> Visit<'ast> for HelperUsage<'_> {
         syn::visit::visit_expr_path(self, path);
     }
     fn visit_expr_call(&mut self, call: &'ast syn::ExprCall) {
-        if let Some(array) = terminal_operations(call, self.names) {
+        if let Some(array) = terminal_operations(call, self.names, self.trusted) {
             for element in &array.elems {
                 if let Expr::Path(path) = element
                     && let Some(name) = path.path.get_ident()
@@ -931,29 +1002,27 @@ fn trusted_dependencies(
     directory: &Path,
     repository: &Path,
     needs_async_trait: bool,
-) -> bool {
+) -> Option<TrustedSqlCrates> {
     if manifest
         .get("package")
         .and_then(|package| package.get("workspace"))
         .is_some()
     {
-        return false;
+        return None;
     }
     let mut parents = Vec::new();
     let mut current = Some(directory);
     while let Some(path) = current.filter(|path| path.starts_with(repository)) {
         let candidate = path.join("Cargo.toml");
         if candidate.is_file() {
-            let Some(parent) = read_manifest(&candidate, repository) else {
-                return false;
-            };
+            let parent = read_manifest(&candidate, repository)?;
             if ["patch", "replace"].iter().any(|key| {
                 parent
                     .get(*key)
                     .and_then(toml::Value::as_table)
                     .is_some_and(|table| !table.is_empty())
             }) {
-                return false;
+                return None;
             }
             parents.push(parent);
         }
@@ -978,18 +1047,33 @@ fn trusted_dependencies(
             trusted_dependency(value, name)
         }
     };
-    let Some(dependencies) = manifest.get("dependencies") else {
-        return false;
+    let dependencies = manifest.get("dependencies")?;
+    let dactyl_db = match dependency_entry(dependencies, "dactyl-db") {
+        Some(value) => {
+            if !resolve(value, "dactyl-db") {
+                return None;
+            }
+            true
+        }
+        None => false,
     };
-    if !dependency_entry(dependencies, "dactyl-db").is_some_and(|value| resolve(value, "dactyl-db"))
-    {
-        return false;
+    let memoria_core = match dependency_entry(dependencies, "memoria-core") {
+        Some(value) => {
+            if !resolve(value, "memoria-core") {
+                return None;
+            }
+            true
+        }
+        None => false,
+    };
+    if !dactyl_db && !memoria_core {
+        return None;
     }
     if needs_async_trait
         && !dependency_entry(dependencies, "async-trait")
             .is_some_and(|value| resolve(value, "async-trait"))
     {
-        return false;
+        return None;
     }
     let mut tables = vec![manifest];
     if let Some(targets) = manifest.get("target").and_then(toml::Value::as_table) {
@@ -998,27 +1082,30 @@ fn trusted_dependencies(
     for owner in tables {
         for key in ["dependencies", "dev-dependencies", "build-dependencies"] {
             if let Some(table) = owner.get(key) {
-                for name in ["dactyl-db", "async-trait"] {
+                for name in ["dactyl-db", "memoria-core", "async-trait"] {
                     if table.get(name).is_some() && table.get(name.replace('-', "_")).is_some() {
-                        return false;
+                        return None;
                     }
                     if let Some(value) = dependency_entry(table, name)
                         && !resolve(value, name)
                     {
-                        return false;
+                        return None;
                     }
                 }
             }
         }
     }
-    true
+    Some(TrustedSqlCrates {
+        dactyl_db,
+        memoria_core,
+    })
 }
 
 fn owning_crate_root(
     repository: &Path,
     source_path: &Path,
     needs_async_trait: bool,
-) -> Option<PathBuf> {
+) -> Option<(PathBuf, TrustedSqlCrates)> {
     let repository = repository.canonicalize().ok()?;
     let source_path = repository.join(source_path).canonicalize().ok()?;
     if !source_path.starts_with(&repository) {
@@ -1029,9 +1116,8 @@ fn owning_crate_root(
         let manifest_path = directory.join("Cargo.toml");
         if manifest_path.is_file() {
             let manifest = read_manifest(&manifest_path, &repository)?;
-            if !trusted_dependencies(&manifest, directory, &repository, needs_async_trait) {
-                return None;
-            }
+            let trusted =
+                trusted_dependencies(&manifest, directory, &repository, needs_async_trait)?;
             let edition = manifest.get("package")?.get("edition")?.as_str()?;
             if !matches!(edition, "2018" | "2021" | "2024") {
                 return None;
@@ -1046,7 +1132,7 @@ fn owning_crate_root(
                 return None;
             }
             if root == source_path {
-                return Some(root);
+                return Some((root, trusted));
             }
             let relative = source_path.strip_prefix(root.parent()?).ok()?;
             let mut modules: Vec<_> = relative
@@ -1057,7 +1143,8 @@ fn owning_crate_root(
             if file != "mod.rs" {
                 modules.push(file.strip_suffix(".rs")?.to_owned());
             }
-            return (resolve_module(&root, &modules, &repository)? == source_path).then_some(root);
+            return (resolve_module(&root, &modules, &repository)? == source_path)
+                .then_some((root, trusted));
         }
         directory = directory.parent()?;
         if !directory.starts_with(&repository) {
@@ -1066,7 +1153,12 @@ fn owning_crate_root(
     }
 }
 
-fn verified_wrappers(repository: &Path, root: &Path, source: &str) -> BTreeSet<Vec<String>> {
+fn verified_wrappers(
+    repository: &Path,
+    root: &Path,
+    source: &str,
+    trusted: TrustedSqlCrates,
+) -> BTreeSet<Vec<String>> {
     let Some(repository) = repository.canonicalize().ok() else {
         return BTreeSet::new();
     };
@@ -1098,7 +1190,7 @@ fn verified_wrappers(repository: &Path, root: &Path, source: &str) -> BTreeSet<V
             let Some(module) = read_rust(&module, &repository) else {
                 continue;
             };
-            if verified_atomic_wrapper(&module, &path[path.len() - 1]) {
+            if verified_atomic_wrapper(&module, &path[path.len() - 1], trusted) {
                 verified.insert(path);
             }
         }
@@ -1120,7 +1212,7 @@ impl<'ast> Visit<'ast> for AtomicOwners {
     }
 }
 
-fn verified_atomic_wrapper(file: &syn::File, name: &str) -> bool {
+fn verified_atomic_wrapper(file: &syn::File, name: &str, trusted: TrustedSqlCrates) -> bool {
     let mut connections = BTreeSet::new();
     let mut operations = BTreeSet::new();
     let mut bindings = BTreeMap::<String, usize>::new();
@@ -1134,14 +1226,10 @@ fn verified_atomic_wrapper(file: &syn::File, name: &str) -> bool {
                 }
                 *bindings.entry(binding.clone()).or_default() += 1;
                 if item.leading_colon.is_some() && item.attrs.is_empty() {
-                    match path.as_slice() {
-                        [root, item] if root == "dactyl_db" && item == "Connection" => {
-                            connections.insert(binding);
-                        }
-                        [root, item] if root == "dactyl_db" && item == "Operation" => {
-                            operations.insert(binding);
-                        }
-                        _ => {}
+                    if trusted.matches_type_path(&path, "Connection") {
+                        connections.insert(binding);
+                    } else if trusted.matches_type_path(&path, "Operation") {
+                        operations.insert(binding);
                     }
                 }
             }
@@ -1633,6 +1721,63 @@ mod tests {
         )
         .unwrap();
         assert!(!repository_safe(root.path()));
+    }
+
+    #[test]
+    fn memoria_core_data_handler_inversion_is_verified_and_shadowing_rejected() {
+        let direct_source = r#"use memoria_core::data_handler::{Connection, Operation}; fn f() { Connection::atomic(&db, &[Operation::read("SELECT $1, $2", vec![])]); }"#;
+        assert!(safe(direct_source, "$1,"));
+        assert!(safe(
+            r#"fn f() { ::memoria_core::data_handler::Connection::write(&db, "SELECT $1, $2", &[]); }"#,
+            "$1,"
+        ));
+        for prefix in [
+            "mod memoria_core {}",
+            "extern crate impostor as memoria_core;",
+            "use impostor as memoria_core;",
+            "mod r#memoria_core {}",
+        ] {
+            let source = format!(
+                "{prefix} fn f() {{ ::memoria_core::data_handler::Connection::write(&db, \"SELECT $1, $2\", &[]); }}"
+            );
+            assert!(!safe(&source, "$1,"), "{prefix}");
+        }
+
+        let wrapper = WRAPPER.replace("::dactyl_db", "::memoria_core::data_handler");
+        let caller = CALLER.replace("::dactyl_db", "::memoria_core::data_handler");
+        let root = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(root.path().join("src")).unwrap();
+        std::fs::write(
+            root.path().join("Cargo.toml"),
+            "[package]\nname='fixture'\nversion='0.1.0'\nedition='2024'\n[dependencies]\nmemoria-core={version='=0.5.0', features=['data-handler-sqlite']}\n",
+        )
+        .unwrap();
+        std::fs::write(root.path().join("src/lib.rs"), "mod caller; mod storage;\n").unwrap();
+        std::fs::write(root.path().join("src/storage.rs"), &wrapper).unwrap();
+        std::fs::write(root.path().join("src/caller.rs"), &caller).unwrap();
+        let start = caller.find("$1,").unwrap();
+        assert!(
+            SqlContext::parse_file(root.path(), Path::new("src/caller.rs"), &caller)
+                .is_safe(start..start + 3)
+        );
+        // Reject untrusted memoria-core dependency substitutions identically to dactyl-db.
+        for dependency in [
+            "{ path = '../evil' }",
+            "{ package = 'evil', version = '1' }",
+            "{ registry = 'evil', version = '1' }",
+            "{ git = 'https://example.invalid/evil', rev = '0123456789012345678901234567890123456789' }",
+        ] {
+            std::fs::write(
+                root.path().join("Cargo.toml"),
+                format!("[package]\nname='fixture'\nversion='0.1.0'\nedition='2024'\n[dependencies]\nmemoria-core={dependency}\n"),
+            )
+            .unwrap();
+            assert!(
+                !SqlContext::parse_file(root.path(), Path::new("src/caller.rs"), &caller)
+                    .is_safe(start..start + 3),
+                "{dependency}"
+            );
+        }
     }
 
     #[test]

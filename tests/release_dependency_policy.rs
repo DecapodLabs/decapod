@@ -7,14 +7,10 @@ fn manifest() -> toml::Value {
 #[test]
 fn dactyl_release_uses_registry_version_and_matching_lockfile() {
     let manifest = manifest();
-    let dependency = &manifest["dependencies"]["dactyl-db"];
-    assert_eq!(dependency["version"].as_str(), Some("=0.29.0"));
-    for source in ["git", "rev", "branch", "tag", "path"] {
-        assert!(
-            dependency.get(source).is_none(),
-            "unexpected {source} override"
-        );
-    }
+    assert!(
+        manifest["dependencies"].get("dactyl-db").is_none(),
+        "decapod must not directly depend on dactyl-db; route strictly through memoria-core (#2725)"
+    );
 
     let lock: toml::Value =
         toml::from_str(include_str!("../Cargo.lock")).expect("valid Cargo lockfile");
@@ -23,15 +19,34 @@ fn dactyl_release_uses_registry_version_and_matching_lockfile() {
         .iter()
         .filter(|package| package["name"].as_str() == Some("dactyl-db"))
         .collect();
-    assert_eq!(dactyl.len(), 1, "one canonical Dactyl dependency");
-    assert_eq!(dactyl[0]["version"].as_str(), Some("0.29.0"));
+    assert_eq!(
+        dactyl.len(),
+        1,
+        "one canonical transitive Dactyl dependency"
+    );
+    assert_eq!(dactyl[0]["version"].as_str(), Some("0.30.0"));
     assert_eq!(
         dactyl[0]["source"].as_str(),
         Some("registry+https://github.com/rust-lang/crates.io-index")
     );
     assert_eq!(
         dactyl[0]["checksum"].as_str(),
-        Some("212dd32b6f43ba9c496a2350a271950cfccb329b6d4a5372a8f13f88acb3c460")
+        Some("279ff4e4dab75eaba2327ef9c682431a77f3828ae55930b068db59601a289969")
+    );
+
+    let memoria: Vec<_> = packages
+        .iter()
+        .filter(|package| package["name"].as_str() == Some("memoria-core"))
+        .collect();
+    assert_eq!(memoria.len(), 1, "one canonical memoria-core dependency");
+    let memoria_deps = memoria[0]["dependencies"]
+        .as_array()
+        .expect("memoria-core locked dependencies");
+    assert!(
+        memoria_deps
+            .iter()
+            .any(|dep| dep.as_str() == Some("dactyl-db")),
+        "dactyl-db must be pulled transitively through memoria-core (#2725)"
     );
 }
 
@@ -192,11 +207,14 @@ fn locked_quinn_udp_and_rustix_preserve_patched_floors_including_inactive_entrie
 #[test]
 fn dactyl_release_preserves_sqlite_neon_and_default_supabase_features() {
     let manifest = manifest();
-    let features = manifest["dependencies"]["dactyl-db"]["features"]
+    let features = manifest["dependencies"]["memoria-core"]["features"]
         .as_array()
-        .expect("Dactyl features");
-    for feature in ["sqlite", "neon"] {
-        assert!(features.iter().any(|value| value.as_str() == Some(feature)));
+        .expect("Memoria data-handler features");
+    for feature in ["cloud-dactyl", "data-handler-sqlite", "data-handler-neon"] {
+        assert!(
+            features.iter().any(|value| value.as_str() == Some(feature)),
+            "memoria-core must enable {feature} (#2725)"
+        );
     }
     assert!(
         manifest["features"]["default"]
@@ -210,7 +228,7 @@ fn dactyl_release_preserves_sqlite_neon_and_default_supabase_features() {
             .as_array()
             .expect("Supabase feature forwarding")
             .iter()
-            .any(|value| value.as_str() == Some("dactyl-db/supabase"))
+            .any(|value| value.as_str() == Some("memoria-core/data-handler-supabase"))
     );
 }
 
@@ -255,10 +273,12 @@ fn local_sdk_budget_preserves_large_compatible_values_and_rejects_overflow_befor
     assert!(
         matches!(
             error,
-            decapod::core::dactyl_db::Error::Dactyl(dactyl_db::DactylError::Adapter {
-                kind: dactyl_db::AdapterErrorKind::Quota,
-                ..
-            })
+            decapod::core::dactyl_db::Error::Dactyl(
+                memoria_core::data_handler::DactylError::Adapter {
+                    kind: memoria_core::data_handler::AdapterErrorKind::Quota,
+                    ..
+                }
+            )
         ),
         "{error}"
     );
@@ -378,7 +398,7 @@ fn converged_fixture(version: &str) -> serde_json::Value {
             "versions": [{"vers": version, "yanked": false}],
             "dependencies": [
                 {"name": "memoria-core", "version": "0.5.0", "git_or_path": false, "published": true},
-                {"name": "dactyl-db", "version": "0.29.0", "git_or_path": false, "published": true}
+                {"name": "dactyl-db", "version": "0.30.0", "git_or_path": false, "published": true}
             ]
         },
         "github_releases": {

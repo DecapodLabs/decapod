@@ -1,3 +1,13 @@
+## Operating Unified Darkmatter / Memoria Cloud Repositories & Inverted Dependency Cascades (`#2725` Part 2)
+
+- **Operating `[repo].backend = "darkmatter"` (alias `"cloud"`) via Memoria Cloud**:
+  - Hosted repositories configured with `[repo].backend = "darkmatter"` (or accepted alias `"cloud"`, serialized canonically as `"darkmatter"`) execute `todo`, `knowledge`, `policy`, and validation state operations directly through `memoria-core 0.5.0` (`CloudObjectStoreBackend` + `DactylCloudTransport` -> `dactyl-db` -> Propodus `propodus_memoria_write_v1` / `propodus_memoria_read_v1`) without requiring a `.git` repository for storage or creating local `.decapod/data/decapod.db` or sibling `<parent>/<project>.decapod` stores.
+  - Authentication and scope boundaries remain fail-closed: unconfigured or unauthenticated sessions refuse work without silent local SQLite fallback or silent uploads; credential-bearing origin URIs (`user:pass@host`) are rejected before transport construction; HTTP 401/`PGRST301` revokes stale local session state (`RestartRequired`) while 403 preserves authorization denial without leaking raw backend messages.
+  - Mixed worktrees honor the invoking workspace's declared backend (`[repo].backend = "local"` linked worktrees under a Darkmatter root stay local; Darkmatter worktrees under a local root stay cloud).
+- **Verifying the inverted crate graph & offline/loopback cloud proofs**:
+  - Run `cargo test --locked --test release_dependency_policy --test darkmatter_memoria_cloud --test cloud_cli_boundary --test cloud_supabase_boundary --test cloud_dpop_e2e_1878 --test state_backend_e2e --test init_config_behavior` plus `cargo check --no-default-features --lib` and `python3 -m unittest assets/tools/test_cascade_upgrade_deps.py -v` to verify the single-hop `decapod -> memoria-core -> dactyl-db` dependency graph, loopback Propodus Migration 137 wire compatibility + 1 MiB archive batching, zero regressions in Part 1 local sidecar mode, and offline cascade updater behavior with zero live production mutations.
+  - When upstream `memoria-core` releases advance (including future `dactyl-db` transitive bumps), `python3 assets/tools/cascade-upgrade-deps.py --apply --update-bazel-lock` updates `memoria-core` in `Cargo.toml`, refreshes `Cargo.lock` via `cargo update -p memoria-core`, and synchronizes both `memoria-core` and transitive `dactyl-db` lockfile pin assertions in `tests/release_dependency_policy.rs`, `MODULE.bazel.lock`, and `.decapod/managed/specs/INTERFACES.md`.
+
 ## Operating Live Cross-Repo Release Cascade v2 Workflows (`cicd_01matfabfjfjktah`)
 
 - **Step-2 v2 live activation complete on `v0.204.1`**: `.github/workflows/emit-release-cascade.yml` (`sha256:402ef104...`) and `.github/workflows/cascade-upgrade.yml` (`sha256:4c1d9b62...`) are now LIVE on `DecapodLabs/decapod` matching `v0.204.1`'s compiled `readiness_profile.rs` SHA-256 digests while leaving `.github/workflows/release.yml` and `.github/workflows/ci.yml` untouched.
@@ -845,8 +855,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4b43f92dcc34aa8a123e30008187f1722e4dea003627bfe17d980512b117717e`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (386 files), `tests/` (391 files)
+- Repository signal fingerprint: `348c0f9bc1776d82a882f797777cd65369a5ef13639fcdb83feeb3031e0b3991`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

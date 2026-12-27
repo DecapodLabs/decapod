@@ -1366,6 +1366,15 @@
         "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
         "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
       ]
+    },
+    {
+      "id": "cp-2776-sync-master-b166fd1d2",
+      "summary": "Merge origin/master (PR #2792, b166fd1d2) and refresh v0.204.2 specs/projections for #2776",
+      "input_digest": "sha256:f143386d6e47ffdcf2c81d656675531e8e956e2fe9f76ee253dbc1bb0ea540d7",
+      "proof_refs": [
+        "src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path",
+        "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
+      ]
     }
   ],
   "intents": {

@@ -1399,7 +1399,7 @@ impl CloudRuntimeConfig {
         if datastore == CloudDatastore::Supabase {
             // Validate transport policy before onboarding or refreshing a session.
             // Dactyl owns URL parsing; this operation never performs network I/O.
-            dactyl_db::DatastoreRoute::supabase(&self.api_url, None).validate()?;
+            memoria_core::data_handler::DatastoreRoute::supabase(&self.api_url, None).validate()?;
         }
         Ok(datastore)
     }

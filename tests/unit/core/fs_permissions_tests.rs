@@ -47,9 +47,11 @@ fn recovery_device_mismatch_preserves_the_original() {
     fs::set_permissions(root.path(), fs::Permissions::from_mode(0o700)).unwrap();
     let source = root.path().join("source.db");
     let archive = root.path().join("archive.db");
-    let mut db =
-        crate::core::dactyl::DactylBridge::open_local(&source, dactyl_db::AccessMode::ReadWrite)
-            .unwrap();
+    let mut db = crate::core::dactyl::DactylBridge::open_local(
+        &source,
+        memoria_core::data_handler::AccessMode::ReadWrite,
+    )
+    .unwrap();
     db.write("CREATE TABLE preserved (id INTEGER)", &[])
         .unwrap();
     let original = fs::metadata(&source).unwrap();
@@ -150,9 +152,11 @@ fn permissive_umask_flows_are_confined() {
     assert_eq!(fs::read(&artifact).unwrap(), b"replacement");
     assert_eq!(fs::read_dir(artifact.parent().unwrap()).unwrap().count(), 1);
 
-    let bridge =
-        crate::core::dactyl::DactylBridge::open_local(&database, dactyl_db::AccessMode::ReadWrite)
-            .unwrap();
+    let bridge = crate::core::dactyl::DactylBridge::open_local(
+        &database,
+        memoria_core::data_handler::AccessMode::ReadWrite,
+    )
+    .unwrap();
     let backup = root.path().join("backups/snapshot.db");
     bridge.backup(&backup).unwrap();
     let snapshot = fs::read(&backup).unwrap();
@@ -162,9 +166,11 @@ fn permissive_umask_flows_are_confined() {
     assert_eq!(mode(&backup), 0o600);
     assert_eq!(mode(backup.parent().unwrap()), 0o700);
     drop(bridge);
-    let mut bridge =
-        crate::core::dactyl::DactylBridge::open_local(&database, dactyl_db::AccessMode::ReadWrite)
-            .unwrap();
+    let mut bridge = crate::core::dactyl::DactylBridge::open_local(
+        &database,
+        memoria_core::data_handler::AccessMode::ReadWrite,
+    )
+    .unwrap();
     let archive = data.join("original.db");
     let recovery = bridge.recover_from_dump_reload(&archive);
     if cfg!(any(target_os = "linux", target_os = "android")) {
@@ -176,7 +182,7 @@ fn permissive_umask_flows_are_confined() {
             crate::core::error::DecapodError::DactylError(error) => {
                 assert_eq!(
                     error.adapter_kind(),
-                    Some(dactyl_db::AdapterErrorKind::Capability)
+                    Some(memoria_core::data_handler::AdapterErrorKind::Capability)
                 );
                 assert_eq!(error.adapter_code(), Some("secure_recovery_unsupported"));
             }
@@ -283,9 +289,11 @@ fn shared_store_requires_explicit_opt_in_and_never_accepts_world_write() {
         .execute_batch("UPDATE shared SET id = 8; DELETE FROM shared WHERE id = 8")
         .unwrap();
     drop(connection);
-    let mut bridge =
-        crate::core::dactyl::DactylBridge::open_local(&database, dactyl_db::AccessMode::ReadWrite)
-            .unwrap();
+    let mut bridge = crate::core::dactyl::DactylBridge::open_local(
+        &database,
+        memoria_core::data_handler::AccessMode::ReadWrite,
+    )
+    .unwrap();
     let before = fs::read(&database).unwrap();
     let archive = data.join("archive.db");
     let recovery = bridge.recover_from_dump_reload(&archive);
@@ -299,7 +307,7 @@ fn shared_store_requires_explicit_opt_in_and_never_accepts_world_write() {
             crate::core::error::DecapodError::DactylError(error) => {
                 assert_eq!(
                     error.adapter_kind(),
-                    Some(dactyl_db::AdapterErrorKind::Capability)
+                    Some(memoria_core::data_handler::AdapterErrorKind::Capability)
                 );
                 assert_eq!(error.adapter_code(), Some("secure_recovery_unsupported"));
             }

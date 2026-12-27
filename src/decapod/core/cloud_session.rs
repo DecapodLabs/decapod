@@ -189,8 +189,13 @@ impl SessionStore {
                 "cloud session custody requires a UTF-8 project path",
             ));
         }
-        let main_root =
-            fs::canonicalize(crate::core::workspace::get_main_repo_root(&project_root)?)?;
+        let main_root = match crate::core::workspace::get_main_repo_root(&project_root) {
+            Ok(root) => fs::canonicalize(root)?,
+            Err(_) if project_root.join(".decapod").join("config.toml").is_file() => {
+                project_root.clone()
+            }
+            Err(err) => return Err(err),
+        };
         let binding = Binding {
             origin: origin.to_owned(),
             // The managed service binds and returns this routing assertion
