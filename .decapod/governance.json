@@ -1300,6 +1300,15 @@
         "assets/tools/test_cascade_upgrade_deps.py",
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "cp-merge-master-2786-step2-v2",
+      "summary": "merge: sync origin/master (#2786) into Step-2 v2 cascade activation and rebind spec reviews",
+      "input_digest": "sha256:8592a43ed669b74514d2fe0ddda60f1c50eaf3c1545d531bef80a63c2a7a61ad",
+      "proof_refs": [
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
@@ -1343,33 +1352,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Step-2 live activation of v2 cascade workflows under v0.204.1 compiled digests and 12-workflow inventory parity.",
-          "reviewed_code_fingerprint": "d2a70b5f1a5dc1efa62ea7c9cc822ee98535edfb2eded87387918487d303ecbe",
-          "reviewed_diff_fingerprint": "94bf52ec0e1c8291aa191f19b3914cc1560a9a927272453e534f74d7b1942209",
-          "spec_material_hash": "382a60fb500c50e0ddc31824350e10cba3f6ad19bffcf9a676b57f17d4db09c9"
+          "reason": "Preserved #2786 (#2736) sidecar architecture alongside Step-2 v2 live cascade activation architecture after origin/master merge.",
+          "reviewed_code_fingerprint": "4c0f5803690faf541af7b594be485b6a9b582870e9c4dfd370de14ff7753b0f1",
+          "reviewed_diff_fingerprint": "0e8ae636be4e1052bd1146df86aff06f08a00494e650735218d720b0f9faab11",
+          "spec_material_hash": "c523fcd1b762bec5324d37f089bcc3f8dcb20b2493084e832d1181412bc0c60c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented live .github/workflows/{emit-release-cascade,cascade-upgrade}.yml v2 contracts while preserving the bounded upstream pin block synced with Cargo.lock.",
-          "reviewed_code_fingerprint": "d2a70b5f1a5dc1efa62ea7c9cc822ee98535edfb2eded87387918487d303ecbe",
-          "reviewed_diff_fingerprint": "94bf52ec0e1c8291aa191f19b3914cc1560a9a927272453e534f74d7b1942209",
+          "reason": "Rebound INTERFACES.md after #2786 merge and v0.204.1 specs.refresh; Step-2 v2 live cascade contracts and Cargo.lock upstream pin block remain synced.",
+          "reviewed_code_fingerprint": "4c0f5803690faf541af7b594be485b6a9b582870e9c4dfd370de14ff7753b0f1",
+          "reviewed_diff_fingerprint": "0e8ae636be4e1052bd1146df86aff06f08a00494e650735218d720b0f9faab11",
           "spec_material_hash": "b99fb15b139eb6e88ace1533f8dd08a41ea9eff6fed56df11e66ed740f8d6483"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented live Step-2 v2 release cascade emitter and automated dependency convergence workflow operations on v0.204.1.",
-          "reviewed_code_fingerprint": "d2a70b5f1a5dc1efa62ea7c9cc822ee98535edfb2eded87387918487d303ecbe",
-          "reviewed_diff_fingerprint": "94bf52ec0e1c8291aa191f19b3914cc1560a9a927272453e534f74d7b1942209",
-          "spec_material_hash": "caafb9990e9a342823da212d1fefb737e8d615de67fd45070f673e5db63ff90a"
+          "reason": "Preserved #2786 (#2736) sidecar operations alongside Step-2 v2 live cascade operations after origin/master merge.",
+          "reviewed_code_fingerprint": "4c0f5803690faf541af7b594be485b6a9b582870e9c4dfd370de14ff7753b0f1",
+          "reviewed_diff_fingerprint": "0e8ae636be4e1052bd1146df86aff06f08a00494e650735218d720b0f9faab11",
+          "spec_material_hash": "0bc9e204b48c1039003cfb9cd2078a36cdf5685d2541168432e69601e7e5c431"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved SECURITY.md unchanged; Step-2 activates only v0.204.1 digest-reviewed non-PR workflows using per-target App tokens, SHA-256 verification, env-bound inputs, and verified GraphQL commits.",
-          "reviewed_code_fingerprint": "d2a70b5f1a5dc1efa62ea7c9cc822ee98535edfb2eded87387918487d303ecbe",
-          "reviewed_diff_fingerprint": "94bf52ec0e1c8291aa191f19b3914cc1560a9a927272453e534f74d7b1942209",
+          "reason": "Rebound SECURITY.md unchanged after #2786 merge; Step-2 v2 cascade workflows remain digest-verified non-PR workflows.",
+          "reviewed_code_fingerprint": "4c0f5803690faf541af7b594be485b6a9b582870e9c4dfd370de14ff7753b0f1",
+          "reviewed_diff_fingerprint": "0e8ae636be4e1052bd1146df86aff06f08a00494e650735218d720b0f9faab11",
           "spec_material_hash": "4716af6c9fc1d95e6994e969ecb1e26f982041e888936885a362fe77e95c36aa"
         }
       ],
@@ -1381,13 +1390,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798337118Z"
+      "updated_at": "1798345904Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0b6992ba27d05e09655e76c570fd4259a0c5349ab0bc70af3f4feebebadb1698",
+      "artifact_hash": "sha256:d422035800ef7611425579f9511462ec923056f19471446b3045c2fd184662b4",
       "checks": [
         {
           "name": "cascade_upgrade_deps_unittest_11_of_11",
@@ -1423,10 +1432,17 @@
             "intent_id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MATFBKT2PT5AMY3WN837ABMK",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATFBKT2PT5AMY3WN837ABMK": {
@@ -1464,6 +1480,28 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/config.toml",
+                  ".decapod/governance.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/governance.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Merged origin/master (#2786 / 309e07356) preserving #2786 sidecar sync/config/spec changes alongside Step-2 v2 live cascade workflows, reconciled .decapod/governance.json via reconcile-merge, and refreshed v0.204.1 projections."
+                ],
+                "proof_refs": [
+                  "cascade_upgrade_deps_unittest_11_of_11"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1472,10 +1510,14 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Activated .github/workflows/emit-release-cascade.yml (sha256:402ef104...) and .github/workflows/cascade-upgrade.yml (sha256:4c1d9b62...) byte-for-byte from v0.204.1 fixtures, updated tests/source_ci_profile_policy.rs (12 workflows, zero pull_request triggers) and assets/tools/test_cascade_upgrade_deps.py (11/11 passing), reconciled reviewed_sources_digest (sha256:d4cef3c3...), and refreshed v0.204.1 specs."
+        "Activated .github/workflows/emit-release-cascade.yml (sha256:402ef104...) and .github/workflows/cascade-upgrade.yml (sha256:4c1d9b62...) byte-for-byte from v0.204.1 fixtures, updated tests/source_ci_profile_policy.rs (12 workflows, zero pull_request triggers) and assets/tools/test_cascade_upgrade_deps.py (11/11 passing), reconciled reviewed_sources_digest (sha256:d4cef3c3...), and refreshed v0.204.1 specs.",
+        "Merged origin/master (#2786 / 309e07356) preserving #2786 sidecar sync/config/spec changes alongside Step-2 v2 live cascade workflows, reconciled .decapod/governance.json via reconcile-merge, and refreshed v0.204.1 projections."
       ],
       "inspected_files": [
         ".decapod/config.toml",
+        ".decapod/governance.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/OPERATIONS.md",
         "assets/tools/test_cascade_upgrade_deps.py",
         "tests/fixtures/cascade-upgrade.yml",
         "tests/fixtures/emit-release-cascade.yml",
@@ -1484,6 +1526,7 @@
       "intent_id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
       "modified_files": [
         ".decapod/config.toml",
+        ".decapod/governance.json",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",

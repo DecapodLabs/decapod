@@ -3,6 +3,16 @@
 - **Live `.github/workflows/` materialization against `v0.204.1` compiled digests (`.github/workflows/emit-release-cascade.yml`, `.github/workflows/cascade-upgrade.yml`)**: Activates both hardened v2 workflow files byte-for-byte from `tests/fixtures/` so `SourceInventory::validate_cascade_workflows()` in `v0.204.1` (`src/decapod/core/readiness_profile.rs`) admits both workflows at their exact compiled SHA-256 digests (`402ef104...` and `4c1d9b62...`) with zero changes to `.github/workflows/release.yml`, `.github/workflows/ci.yml`, `decapod.pr-readiness.v1` PR obligations, or exclusions.
 - **Explicit 12-workflow inventory & live fixture parity (`tests/source_ci_profile_policy.rs`, `assets/tools/test_cascade_upgrade_deps.py`, `.decapod/config.toml`)**: Registers `emit-release-cascade.yml` and `cascade-upgrade.yml` in `any_new_workflow_requires_explicit_inventory_review` and `finite_inventory_exactly_covers_pr_jobs_and_explicitly_excludes_other_jobs` (proving zero `pull_request:` triggers), enforces live-vs-fixture byte identity and exact `v0.204.1` SHA-256 digests in `test_live_v2_cascade_workflows_match_reviewed_digests_and_fixtures`, and reconciles `.decapod/config.toml` `reviewed_sources_digest`.
 
+## Safe Remote Control-Ref Sync, Single-Snapshot Fleet Readiness & `DecapodLabs/decapod` Sidecar Cutover (#2736)
+
+- **Remote-tracking staged `fetch_control_refs` (`src/decapod/core/sidecar_state.rs::fetch_control_refs`, `fetch_control_refs_for_read`, `is_network_remote_url`, `is_commit_ancestor`)**:
+  - Fetches remote control namespaces (`meta/*`, `frontier/*`, `leases/*`, `resources/*`, `policy/*`, `governance/*`, `presence/*`) into `refs/remotes/<remote>/decapod/*` first and applies local updates atomically via `git update-ref --stdin` rather than running `git fetch --prune` directly into `refs/decapod/*`.
+  - Durable monotonic namespaces (`meta/*`, `frontier/*`, `policy/*`, `governance/*`, `presence/*`) are never pruned by remote fetch, and `refs/decapod/frontier/active` refuses to rewind when local HEAD is strictly ahead of a stale remote ancestor (`merge-base --is-ancestor`). Ephemeral lock refs (`leases/*`, `resources/*`) are pruned locally only when the remote advertises `frontier/active`, preventing an empty or manifest-only partial remote from wiping local tasks or leases.
+  - Coalesces read-path remote fetches (`fetch_control_refs_for_read`) within a bounded `2s` in-process window on network remotes (`https://`, `http://`, `ssh://`, `git@`) while keeping local bare remotes and all CAS write/retry paths immediately uncached.
+- **Single-snapshot sidecar fleet evaluation (`src/decapod/core/sidecar_state.rs::load_active_frontier_snapshot`, `src/decapod/core/todo_state.rs::dependency_readiness_from_frontier`, `fleet_health_state`)**:
+  - Loads `ActiveFrontierState` and lease-overlaid active tasks from one coherent snapshot (`load_active_frontier_snapshot`) and evaluates every claim's dependency readiness purely in-memory (`dependency_readiness_from_frontier`), eliminating the O(N) per-claim remote SSH `git fetch` storm previously triggered by `decapod todo fleet` over remote-backed sidecars.
+- **Explicit repository sidecar declaration (`.decapod/config.toml`)**: Pins `[state] backend = "sidecar"`, `suffix = ".decapod"`, `remote_provisioning = "manual"`, `private_only = true`, and `sync_interval_secs = 30` alongside `[repo].backend = "local"` on `DecapodLabs/decapod` while preserving existing repository configuration sections intact.
+
 ## Cross-Repo Release Cascade v2 Step-1 Admission & `dactyl -
 
 > memoria -> decapod` Lockstep Architecture (`cicd_01marb4dgcjf7754`)
@@ -3130,7 +3140,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d2a70b5f1a5dc1efa62ea7c9cc822ee98535edfb2eded87387918487d303ecbe`
+- Repository signal fingerprint: `4c0f5803690faf541af7b594be485b6a9b582870e9c4dfd370de14ff7753b0f1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
