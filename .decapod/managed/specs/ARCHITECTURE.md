@@ -242,9 +242,9 @@ When a local-backend repository configures `[custody] isolation = "container"` (
 
 The durable transition record owns the last confirmed phase. A replacement host cannot infer application from silence. `tests/recovery_freshness.rs` exercises serialized handoff, replay against a shared operation log and independent checks over temporary Git commits. This fixture does not establish exactly-once execution across independent stores.
 
-## Measured tool lookup in shared installations (#2645)
+## Measured tool lookup in shared installations (#2645, #2776)
 
-The repository host resolves installed tools and inspects each declared directory within its existing entry budget. For mixed Unix installations it seals the measured names and canonical targets into the invocation. The native runner materializes links inside owned scratch and checks their membership before and after the process.
+The repository host (`src/decapod/core/validation_runtime/repository_host.rs::command_invocation_for_platform`, `verify_invocation_path`) resolves installed tools and inspects each declared directory within its existing entry budget. For mixed Unix installations it seals the measured names and canonical targets into `Value::MeasuredPath` inside the `Invocation`. The common native command executor (`src/decapod/core/native_proof.rs::execute_commands`) materializes `scratch/measured-bin` via `prepare_measured_path` and checks its exact symlink membership via `verify_measured_path` before launch, before subsequent steps, and after each command. Centralizing measured-PATH materialization and verification inside `execute_commands` ensures identical restricted helper lookup across candidate execution (`run_native_controlled`), diagnostic slices, and Dual-Root Pass 1 accepted-base verifier execution (`src/decapod/core/validation_runtime.rs::execute_dual_root_base_verifiers` -> `capture_diagnostic`), recording post-execution projection tampering as a step and check diagnostic error even when the child exits `0`.
 
 ## Obligation Preservation Across Compaction/Replacement, Context-Pressure Parity, and Cross-Repo Historical Recovery (#2631, #2579, #2619)
 
@@ -3180,7 +3180,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `33b7572b1f998331f3e5eab253664b6e8a4d5ca43a8c31172fa3796a60fb1181`
+- Repository signal fingerprint: `cacf92d1968293d45502c79d4908a69a7aa020555f68d24267b0b3ec47d8c8b7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
