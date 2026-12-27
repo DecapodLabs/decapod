@@ -1,3 +1,7 @@
+## Merging a verified pull request (#2783)
+
+Check the accepted base configuration and the forge rules for the current PR head and target. When all required checks and approvals are satisfied, use the protected merge route and read back the accepted result. If the accepted repository sets `[governance].require_human_pr_review = true`, stop for that review. Revalidate when either revision changes. If the provider response is lost, query the PR and target before another merge attempt.
+
 ## Operating Cross-Repo Release Cascade v2 Step-1 Admission & Lockstep Dependency Convergence (`cicd_01marb4dgcjf7754`)
 
 - **Local & automated lockstep convergence (`assets/tools/cascade-upgrade-deps.py`)**: Run `python3 assets/tools/cascade-upgrade-deps.py --dry-run --json` to evaluate latest `DecapodLabs/memoria` (`memoria-core`) and its declared exact `dactyl-db` pin (never advancing `dactyl-db` ahead of `memoria-core`), and `python3 assets/tools/cascade-upgrade-deps.py --apply --update-bazel-lock --json` to synchronize `Cargo.toml`, `Cargo.lock`, `tests/release_dependency_policy.rs`, `MODULE.bazel.lock`, and the bounded `<!-- decapod-upstream-pins:start/end -->` block in `.decapod/managed/specs/INTERFACES.md`. Verify offline fixtures via `python3 -m unittest discover -s assets/tools -p 'test_*.py' -v`.
@@ -834,7 +838,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
+- Repository signal fingerprint: `d453a8ccab80bec7c9fa9a21fa69882cd486b2f0d92c3a44288a8f90df237704`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

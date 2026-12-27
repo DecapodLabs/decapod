@@ -2153,3 +2153,76 @@ fn issue_2492_cold_continuation_at_unchanged_head_withholds_credit_for_missing_d
         ContinuationDisposition::EligibleForValidation
     );
 }
+
+#[test]
+fn accepted_review_policy_controls_pr_merge_and_cannot_be_removed_by_the_candidate() {
+    use crate::core::professional_defaults::{DeliveryEndpointKind, resolve_delivery_endpoint};
+
+    let dir = scope_repo();
+    let root = dir.path();
+    let resolve = || resolve_delivery_endpoint(&resolve_delivery_policy_from_repo(root, "deliver"));
+    scope_git(root, &["checkout", "-q", "master"]);
+    fs::create_dir_all(root.join(".github/workflows")).unwrap();
+    fs::create_dir(root.join(".decapod")).unwrap();
+    fs::write(root.join(".github/workflows/ci.yml"), "name: CI\n").unwrap();
+    let path = root.join(".decapod/config.toml");
+    let config = "schema_version = \"1.0.0\"\n[repo]\nbase_branch = \"master\"\n[governance]\n";
+    fs::write(&path, config).unwrap();
+    scope_git(root, &["add", "-f", ".github", ".decapod/config.toml"]);
+    scope_git(root, &["commit", "-qm", "adopt PR workflow"]);
+    let default_pr = resolve();
+    assert_eq!(
+        default_pr.endpoint,
+        DeliveryEndpointKind::PullRequestThenMerge
+    );
+    assert!(default_pr.requires_ci_checks);
+    assert!(!default_pr.requires_review);
+    assert!(!default_pr.accepted_main_merge);
+
+    let guarded = format!("{config}main_merge = true\nrequire_human_pr_review = true\n");
+    fs::write(&path, &guarded).unwrap();
+    scope_git(root, &["commit", "-qam", "require human review"]);
+    scope_git(root, &["checkout", "-qb", "review-policy"]);
+    let accepted = resolve();
+    assert_eq!(accepted.endpoint, DeliveryEndpointKind::PullRequest);
+    assert!(accepted.requires_review);
+    assert_ne!(accepted.policy_revision, default_pr.policy_revision);
+    for edit in ["", "require_human_pr_review = false\n"] {
+        fs::write(&path, format!("{config}main_merge = true\n{edit}")).unwrap();
+        let candidate = resolve();
+        assert_eq!(candidate.policy_revision, accepted.policy_revision);
+        assert!(candidate.requires_review);
+        assert!(candidate.candidate_attempted_elevation);
+        assert_eq!(candidate.endpoint, DeliveryEndpointKind::PullRequest);
+        let error =
+            crate::core::validate::validate_project_config_downgrade_check(root).unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains("POLICY_SELF_AUTHORIZATION_REJECTED")
+        );
+    }
+}
+
+#[test]
+fn unverified_pr_policy_does_not_grant_merge_or_request_human_review() {
+    use crate::core::professional_defaults::{DeliveryEndpointKind, resolve_delivery_endpoint};
+
+    let dir = scope_repo();
+    let root = dir.path();
+    fs::create_dir_all(root.join(".github/workflows")).unwrap();
+    fs::create_dir(root.join(".decapod")).unwrap();
+    for candidate in ["schema_version = \"1.0.0\"\n", "invalid = ["] {
+        fs::write(root.join(".decapod/config.toml"), candidate).unwrap();
+        let contract =
+            resolve_delivery_endpoint(&resolve_delivery_policy_from_repo(root, "deliver"));
+        assert_eq!(contract.endpoint, DeliveryEndpointKind::PullRequest);
+        assert!(!contract.requires_review);
+        assert!(
+            contract
+                .remaining_steps
+                .iter()
+                .all(|s| !s.contains("human"))
+        );
+    }
+}

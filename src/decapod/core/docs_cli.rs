@@ -1134,6 +1134,21 @@ repository's `.decapod/config.toml`. A candidate workbranch cannot self-authoriz
 `main_merge = true` beyond accepted policy (`POLICY_SELF_AUTHORIZATION_REJECTED`),
 and direct merge always fails closed if the target base moves after validation.
 
+## Pull request review
+
+An agent may merge a PR in an accepted PR workflow after exact candidate and
+target validation passes and the forge confirms every required check and
+approval. Set `require_human_pr_review = true` under `[governance]` on the
+accepted base to require a human review before merge. The default is `false`.
+This requirement takes precedence over `standing_pr_merge` and `main_merge`.
+A candidate cannot remove it to authorize itself. The legacy
+`standing_pr_merge` setting still declares a PR workflow and retains its
+separate effect on autonomous hook permissions.
+
+For `govern plan advance-delivery`, pass `--pr-reviews-satisfied` when the
+forge confirms all applicable reviews are satisfied, including a confirmed
+empty set of required reviews. Unknown or pending requirements block merge.
+
 ## Cooperative shared-claim policy
 
 `[governance].allow_basic_shared_claims` defaults to `false`. A project may set

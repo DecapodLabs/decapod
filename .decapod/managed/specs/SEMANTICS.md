@@ -1,5 +1,9 @@
 # Semantics
 
+## Human review and forge approvals (#2783)
+
+`requires_review` on a resolved delivery contract records the accepted repository's explicit human review requirement. Forge review satisfaction is an independent observation. An agent may complete a validated PR when the repository permits it and the forge confirms every applicable rule, including an empty set of required reviews. An unknown policy or review result carries no permission.
+
 ## Regression fixture proposal, replay honesty, and advisory grader semantics (#2696)
 
 - **Proposal vs admitted fixture vs verified proof**: A `RegressionScenarioFixtureProposal` (`decapod.eval-regression-fixture-proposal.v1`) is an unaccepted proposal (`proposal_only = true`, `auto_applied = false`, `grants_readiness = false`). Admission into an `EvalPlan` occurs only through existing repository governance and explicit required-case registration; verified regression proof (`decapod.eval-regression-proof.v1`) requires actual failing baseline plus passing candidate execution against independent deterministic checks bound to exact `(repo, revision, subject_digest)` and exact `(input, test, policy, compiler)` hashes. A baseline that passes a `require_failing_baseline` regression case is classified `baseline_did_not_fail` (`EVAL_REGRESSION_BASELINE_DID_NOT_FAIL`), never `pass`.
@@ -475,7 +479,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
+- Repository signal fingerprint: `d453a8ccab80bec7c9fa9a21fa69882cd486b2f0d92c3a44288a8f90df237704`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

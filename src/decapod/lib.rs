@@ -3263,6 +3263,7 @@ fn init_with_from_config(
         existing_allow_basic_shared_claims: config.governance.allow_basic_shared_claims,
         existing_main_merge: config.governance.main_merge,
         existing_standing_pr_merge: config.governance.standing_pr_merge,
+        existing_require_human_pr_review: config.governance.require_human_pr_review,
         existing_rbac: config.governance.rbac.clone(),
         existing_db_maintenance: config.governance.db_maintenance.clone(),
         existing_publication_deny_identifiers: config
@@ -3388,6 +3389,7 @@ fn preserve_unspecified_init_options(
     init.existing_allow_basic_shared_claims = existing.existing_allow_basic_shared_claims;
     init.existing_main_merge = existing.existing_main_merge;
     init.existing_standing_pr_merge = existing.existing_standing_pr_merge;
+    init.existing_require_human_pr_review = existing.existing_require_human_pr_review;
     init.existing_rbac = existing.existing_rbac;
     init.existing_db_maintenance = existing.existing_db_maintenance;
     init.existing_publication_deny_identifiers = existing.existing_publication_deny_identifiers;
@@ -3483,6 +3485,7 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
             allow_basic_shared_claims: init.existing_allow_basic_shared_claims,
             main_merge: init.existing_main_merge,
             standing_pr_merge: init.existing_standing_pr_merge,
+            require_human_pr_review: init.existing_require_human_pr_review,
             rbac: init.existing_rbac.clone(),
             db_maintenance: init.existing_db_maintenance.clone(),
             publication_deny_identifiers: init.existing_publication_deny_identifiers.clone(),
@@ -5011,6 +5014,7 @@ pub fn run() -> Result<(), error::DecapodError> {
                             existing_allow_basic_shared_claims: false,
                             existing_main_merge: false,
                             existing_standing_pr_merge: false,
+                            existing_require_human_pr_review: false,
                             existing_rbac: crate::cli::GovernanceRbac::default(),
                             existing_db_maintenance:
                                 crate::core::db_maintenance::DbMaintenanceConfig::default(),
@@ -10866,34 +10870,30 @@ fn run_validate_command(
         return Ok(());
     }
     let candidate_cfg = crate::cli::DecapodProjectConfig::load(workspace_root)?;
-    if candidate_cfg.governance.main_merge || candidate_cfg.governance.standing_pr_merge {
-        let (_, accepted_cfg, _) =
-            crate::core::db_maintenance::resolve_accepted_project_config(workspace_root).map_err(
-                |(code, msg)| {
-                    error::DecapodError::ValidationError(format!(
-                        "POLICY_SELF_AUTHORIZATION_REJECTED: cannot verify accepted base policy for governance merge opt-in ({code}: {msg})"
-                    ))
-                },
+    let accepted = crate::core::db_maintenance::resolve_accepted_project_config(workspace_root);
+    match &accepted {
+        Ok((_, accepted_cfg, _)) => {
+            crate::core::validate::check_merge_policy_candidate(
+                &accepted_cfg.governance,
+                &candidate_cfg.governance,
             )?;
-        if candidate_cfg.governance.main_merge && !accepted_cfg.governance.main_merge {
-            return Err(error::DecapodError::ValidationError(
-                "POLICY_SELF_AUTHORIZATION_REJECTED: candidate .decapod/config.toml cannot enable governance.main_merge = true beyond accepted policy (#1468)".to_string(),
-            ));
         }
-        if candidate_cfg.governance.standing_pr_merge && !accepted_cfg.governance.standing_pr_merge
+        Err((code, msg))
+            if candidate_cfg.governance.main_merge
+                || candidate_cfg.governance.standing_pr_merge =>
         {
-            return Err(error::DecapodError::ValidationError(
-                "POLICY_SELF_AUTHORIZATION_REJECTED: candidate .decapod/config.toml cannot enable governance.standing_pr_merge = true beyond accepted policy (#1983)".to_string(),
-            ));
+            return Err(error::DecapodError::ValidationError(format!(
+                "POLICY_SELF_AUTHORIZATION_REJECTED: cannot verify accepted base policy for governance merge opt-in ({code}: {msg})"
+            )));
         }
+        Err(_) => {}
     }
     if let Err(err) =
         crate::core::action_admission::validate_security_config(&candidate_cfg.security)
     {
         return Err(error::DecapodError::ValidationError(err));
     }
-    if let Ok((_, accepted_cfg, _)) =
-        crate::core::db_maintenance::resolve_accepted_project_config(workspace_root)
+    if let Ok((_, accepted_cfg, _)) = accepted
         && let Err(err) = crate::core::action_admission::check_security_policy_candidate_downgrade(
             &accepted_cfg,
             &candidate_cfg,
@@ -27987,6 +27987,7 @@ fn initialize_project_library_inner(
         existing_allow_basic_shared_claims: false,
         existing_main_merge: false,
         existing_standing_pr_merge: false,
+        existing_require_human_pr_review: false,
         existing_rbac: crate::cli::GovernanceRbac::default(),
         existing_db_maintenance: crate::core::db_maintenance::DbMaintenanceConfig::default(),
         existing_publication_deny_identifiers: Vec::new(),
@@ -28016,6 +28017,7 @@ fn initialize_project_library_inner(
         init_with.existing_allow_basic_shared_claims = config.governance.allow_basic_shared_claims;
         init_with.existing_main_merge = config.governance.main_merge;
         init_with.existing_standing_pr_merge = config.governance.standing_pr_merge;
+        init_with.existing_require_human_pr_review = config.governance.require_human_pr_review;
         init_with.existing_rbac = config.governance.rbac.clone();
         init_with.existing_db_maintenance = config.governance.db_maintenance.clone();
         init_with.existing_publication_deny_identifiers =

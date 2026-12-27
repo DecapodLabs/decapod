@@ -2146,7 +2146,7 @@ substitute for the controller's authenticated test result.
 
 ## Interface Overview
 
-Humans supply intent, review results and authorize merge/release. Agents perform
+Humans supply intent and set merge and release requirements. Agents perform
 work and invoke Decapod through finite CLI/RPC operations at planning, custody,
 validation and publication boundaries. Repository state preserves continuity.
 The public Buildkite reader admits only its source-bound artifact routes and
@@ -3926,7 +3926,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
+- Repository signal fingerprint: `d453a8ccab80bec7c9fa9a21fa69882cd486b2f0d92c3a44288a8f90df237704`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3939,7 +3939,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **RPC & Workunit readback (`src/decapod/core/rpc.rs`, `src/decapod/core/workunit.rs`)**:
   - `context.resolve` (`GovernedPlanContext`) and `decapod govern workunit status --task-id <ID>` (`WorkUnitJournalStatus`) emit full `derived_duties` (untruncated when `>5`), `duty_summary`, `delivery_endpoint`, and `delivery_phase`.
 - **Configuration & docs (`src/decapod/cli.rs`, `docs/agent/{config-schema,repository-readiness}.md`)**:
-  - `[governance].standing_pr_merge` (`bool`, default `false`, `skip_serializing_if = "is_false"`) complements `[governance].main_merge` for accepted standing PR merge delegation; both docs explicitly reconcile default human merge authority with accepted standing opt-in delegation.
+  - `[governance].require_human_pr_review` defaults to `false`. In an accepted PR workflow, `PullRequestThenMerge` permits agent completion after exact validation, green checks and confirmation of all applicable forge reviews. A verified empty set satisfies the forge review condition. A missing response does not. Explicit human review selects `PullRequest` even when legacy `standing_pr_merge` or direct `main_merge` is enabled. Unverified policy blocks merge without inventing a human decision (#2783).
 - **Verification suite (`tests/professional_defaults_1981_1983.rs`)**:
   - Covers terse-vs-keywordless request parity, commercial/non-code/prose proportionality, `"green tests, broken UX"` (`REQUESTED_BEHAVIOR_UNCOVERED`), vacuous checks (`VACUOUS_OR_EMPTY_CHECK`), stale `HEAD` invalidation (`STALE_DUTY_EVIDENCE`), standing PR/direct merge progression with readback-first `UnknownPendingReadback`, candidate elevation refusal (`POLICY_SELF_AUTHORIZATION_REJECTED`), and cross-agent cold `workunit` continuation (`#1367`).
 

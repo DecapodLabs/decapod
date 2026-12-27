@@ -3125,7 +3125,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22e743b08f403035ade5c85a0636b9d091f59e2a62ad7a63558313a6839d827f`
+- Repository signal fingerprint: `d453a8ccab80bec7c9fa9a21fa69882cd486b2f0d92c3a44288a8f90df237704`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3135,7 +3135,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - **Core derivation & progression engine (`src/decapod/core/professional_defaults.rs`)**:
   - `compose_governing_request`, `classify_task_profile`, `resolve_delivery_endpoint`, `derive_professional_contract`, `summarize_duties`, `refine_duty_disposition`, `evaluate_duty_coverage`, and `advance_delivery_progression` share one pure-Rust contract across orientation, plan governance, validation, and workunit continuation, delegating direct main-merge freshness checks to `evaluate_main_merge_authorization` (`src/decapod/core/obligation_ledger.rs`).
 - **Plan governance, worktree policy & workunit continuity (`src/decapod/plan_governance.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`, `src/decapod/core/workunit.rs`)**:
-  - `GovernedPlan` retains `original_request`, `clarifications`, `derived_duties`, `delivery_endpoint`, and `delivery_phase` (with 3-way Git merge support in `merge_reconcile.rs`); `resolve_delivery_policy_from_repo` reads `[governance].main_merge` and `[governance].standing_pr_merge` solely via `db_maintenance::resolve_accepted_project_config`.
+  - `GovernedPlan` retains original intent, duties, delivery endpoint and phase across reconciliation. `resolve_delivery_policy_from_repo` hashes the exact accepted bytes returned by `db_maintenance::resolve_repository_policy` and derives the PR workflow from accepted configuration or committed workflows. The planner separates human review policy from required forge approvals and direct merge grants (#2783).
   - `validate_plan_progress_at_root` enforces `evaluate_duty_coverage` against current `HEAD`, accepted target commit, and accepted `.decapod/config.toml` SHA-256 digest before admitting `PlanState::Done`; `workunit_journal_status` projects the task's `derived_duties`, `duty_summary`, `delivery_endpoint`, and `delivery_phase` for cold resume (`#1367`).
 - **CLI, RPC & doc surfaces (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/rpc.rs`, `docs/agent/{config-schema,repository-readiness}.md`)**:
   - `run_infer_orientation` and `governed_plan_context` populate `OrientationPacket` and `GovernedPlanContext` (`context.resolve`) without truncating `>5` derived duties; `PlanCommand` exposes `--original-request`, `--clarification`, `--affected-path`, `--derive-duties`, `derive-duties`, `refine-duty`, `verify-coverage`, and `advance-delivery`.
