@@ -2506,10 +2506,13 @@ pub fn logout(
     let mut guard = store.lock(LOCK_TIMEOUT)?;
     let had_session = guard.state().session.is_some();
     guard.clear_for_restart()?;
+    let queues_purged =
+        crate::core::cloud_observation::purge_pending_cloud_disk_queues(project_root)?;
     Ok(serde_json::json!({
         "schema_version": "decapod.cloud.logout.v1",
         "repository": identity.canonical_name,
         "session_cleared": had_session,
+        "queues_purged": queues_purged,
         "status": "logged_out",
     }))
 }

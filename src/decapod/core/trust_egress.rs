@@ -316,6 +316,19 @@ impl ConsentRevocationState {
         self.queued_outbound_events = 0;
     }
 
+    /// Revoke all optional outbound capabilities immediately AND purge pending
+    /// on-disk cloud/observation queues under `project_root` (`#1096`).
+    pub fn revoke_all_and_purge_disk_queues(
+        &mut self,
+        project_root: &std::path::Path,
+    ) -> Result<
+        crate::core::cloud_observation::CloudDiskQueuePurgeReport,
+        crate::core::error::DecapodError,
+    > {
+        self.revoke_all();
+        crate::core::cloud_observation::purge_pending_cloud_disk_queues(project_root)
+    }
+
     pub fn allows_cloud_egress(&self) -> bool {
         self.cloud_enabled
     }

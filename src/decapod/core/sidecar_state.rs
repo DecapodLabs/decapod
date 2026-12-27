@@ -30,10 +30,11 @@
 use crate::core::error::DecapodError;
 use crate::core::state_backend::{
     AdvisoryKnowledgeHit, AdvisoryKnowledgeInput, AdvisoryKnowledgeMetadata, AuditDatasetLog,
-    AuthorityPlane, FrontierTask, FrontierTodoStore, GovernanceAuditRecord, KnowledgePlaneStore,
-    LeaseAuthority, LeaseReceipt, PolicyApprovalRecord, PolicyGrantStore,
-    PolicyTransitionReceiptState, PresenceRecord, ResolvedStateRepoTarget, TaskCommentRecord,
-    TaskCompletionReceipt,
+    AuthorityPlane, CachedOfflineLease, FrontierTask, FrontierTodoStore, GovernanceAuditRecord,
+    KnowledgePlaneStore, LeaseAuthority, LeaseReceipt, MachineRegistrationRecord,
+    MirroredTaskFlowTaint, PolicyApprovalRecord, PolicyGrantStore, PolicyTransitionReceiptState,
+    PresenceRecord, ResolvedStateRepoTarget, TaskCommentRecord, TaskCompletionReceipt,
+    verify_offline_ed25519_lease,
 };
 use fs2::FileExt;
 use memoria_core::{
@@ -68,6 +69,8 @@ pub const REF_RESOURCES_PREFIX: &str = "refs/decapod/resources";
 pub const REF_PROVISIONAL_LEASES_PREFIX: &str = "refs/decapod/provisional/leases";
 pub const REF_GOVERNANCE_PREFIX: &str = "refs/decapod/governance";
 pub const REF_PRESENCE_PREFIX: &str = "refs/decapod/presence";
+pub const REF_MACHINES_PREFIX: &str = "refs/decapod/machines";
+pub const REF_TAINTS_PREFIX: &str = "refs/decapod/taints";
 
 const MAX_FRONTIER_CAS_RETRIES: usize = 12;
 const MAX_POOLED_BATCH_READERS: usize = 6;
@@ -223,6 +226,7 @@ pub struct SidecarStateRepo {
     repo_root: PathBuf,
     remote: Option<String>,
     allow_offline_provisional: bool,
+    sync_interval_secs: u64,
     batch_reader: PooledBatchReader,
 }
 
@@ -289,6 +293,7 @@ impl SidecarStateRepo {
             repo_root: state_repo_path.to_path_buf(),
             remote: detect_origin_remote(state_repo_path),
             allow_offline_provisional: true,
+            sync_interval_secs: 0,
             batch_reader: PooledBatchReader::new(),
         };
 
@@ -366,6 +371,7 @@ impl SidecarStateRepo {
             repo_root: state_repo_path.to_path_buf(),
             remote: detect_origin_remote(state_repo_path),
             allow_offline_provisional: true,
+            sync_interval_secs: 0,
             batch_reader: PooledBatchReader::new(),
         })
     }
@@ -426,6 +432,8 @@ impl SidecarStateRepo {
                 "+refs/decapod/writers/*:refs/decapod/writers/*",
                 "+refs/decapod/governance/*:refs/decapod/governance/*",
                 "+refs/decapod/presence/*:refs/decapod/presence/*",
+                "+refs/decapod/machines/*:refs/decapod/machines/*",
+                "+refs/decapod/taints/*:refs/decapod/taints/*",
             ],
             is_network_remote,
         );
@@ -433,6 +441,7 @@ impl SidecarStateRepo {
             repo_root: dest.to_path_buf(),
             remote: Some("origin".to_string()),
             allow_offline_provisional: true,
+            sync_interval_secs: 0,
             batch_reader: PooledBatchReader::new(),
         })
     }
@@ -453,6 +462,35 @@ impl SidecarStateRepo {
     pub fn with_offline_provisional(mut self, allowed: bool) -> Self {
         self.allow_offline_provisional = allowed;
         self
+    }
+
+    /// Configure cross-process fetch coalescing & presence push debounce interval (seconds).
+    /// Setting `0` forces immediate fetch/push on every operation.
+    pub fn with_sync_interval_secs(mut self, secs: u64) -> Self {
+        self.sync_interval_secs = secs;
+        self
+    }
+
+    pub fn sync_interval_secs(&self) -> u64 {
+        self.sync_interval_secs
+    }
+
+    /// Verify a cached offline Ed25519 lease locally with zero outbound HTTP calls (`#2775`).
+    pub fn verify_cached_offline_lease(
+        &self,
+        lease: &CachedOfflineLease,
+        public_key_bytes: &[u8],
+        expected_task_id: &str,
+        expected_agent_id: &str,
+        now_secs: u64,
+    ) -> Result<(), DecapodError> {
+        verify_offline_ed25519_lease(
+            lease,
+            public_key_bytes,
+            expected_task_id,
+            expected_agent_id,
+            now_secs,
+        )
     }
 
     pub fn repo_root(&self) -> &Path {
@@ -502,83 +540,236 @@ impl SidecarStateRepo {
         Ok(())
     }
 
-    /// Fetch latest orchestration frontier, lease, resource, and policy refs from remote
-    /// safely via remote-tracking refs so an empty or unseeded remote can NEVER wipe
-    /// local frontier, governance, policy, presence, or lease refs.
+    /// Fetch latest orchestration frontier, lease, resource, policy, presence, machine, and
+    /// taint refs from remote using zero-loss staged control-ref sync (`#2772`, `#2736`).
     pub fn fetch_control_refs(&self) -> Result<(), DecapodError> {
+        self.sync_control_refs(true)
+    }
+
+    /// Check cross-process control-ref fetch freshness using Git's own `FETCH_HEAD` mtime
+    /// and control-plane namespace content — zero extra files created.
+    fn is_control_fetch_fresh(&self) -> bool {
+        if self.sync_interval_secs == 0 {
+            return false;
+        }
+        let Some(git_dir) = self.git_dir_fast() else {
+            return false;
+        };
+        let fetch_head = git_dir.join("FETCH_HEAD");
+        let Ok(meta) = fs::metadata(&fetch_head) else {
+            return false;
+        };
+        let Ok(modified) = meta.modified() else {
+            return false;
+        };
+        let Ok(elapsed) = std::time::SystemTime::now().duration_since(modified) else {
+            return false;
+        };
+        if elapsed.as_secs() >= self.sync_interval_secs {
+            return false;
+        }
+        let Ok(content) = fs::read_to_string(&fetch_head) else {
+            return false;
+        };
+        content.trim().is_empty()
+            || content.contains("refs/decapod/frontier/")
+            || content.contains("refs/decapod/meta/")
+            || content.contains("refs/decapod/leases/")
+            || content.contains("refs/decapod/resources/")
+            || content.contains("refs/decapod/policy/")
+            || content.contains("refs/decapod/governance/")
+            || content.contains("refs/decapod/presence/")
+            || content.contains("refs/decapod/machines/")
+            || content.contains("refs/decapod/taints/")
+    }
+
+    fn is_virgin_empty_frontier_commit(&self, oid: &str) -> bool {
+        if !is_root_commit(&self.repo_root, oid) {
+            return false;
+        }
+        let Ok(Some(bytes)) = self.read_blob_pooled(oid, "frontier/active.json") else {
+            return false;
+        };
+        let Ok(state) = serde_json::from_slice::<ActiveFrontierState>(&bytes) else {
+            return false;
+        };
+        state.tasks.is_empty() && state.completed_ids.is_empty() && state.archived_task_count == 0
+    }
+
+    /// Zero-loss staged control-ref sync (`#2772`):
+    /// 1. Coalesces reads within `sync_interval_secs` via Git's `FETCH_HEAD` mtime (zero extra
+    ///    files) when `force == false`; `force == true` (CAS writes, claims, completions, retries)
+    ///    always refreshes from remote.
+    /// 2. Stages remote refs into `refs/remotes/<remote>/decapod/*` (`--no-tags --prune`) instead
+    ///    of directly force-fetching or pruning `refs/decapod/*`.
+    /// 3. Never prunes durable monotonic namespaces (`meta/*`, `frontier/*`, `policy/*`,
+    ///    `governance/*`, `presence/*`, `machines/*`, `taints/*`) and enforces
+    ///    `git merge-base --is-ancestor` non-rewind guard (preserving local-ahead refs and
+    ///    refusing silent overwrite on divergence with `SIDECAR_REF_DIVERGED`).
+    /// 4. Only prunes ephemeral lock refs (`leases/*`, `resources/*`) when the remote is
+    ///    demonstrably seeded with `refs/remotes/<remote>/decapod/frontier/active`, and NEVER
+    ///    erases unpublished local claims (`LocalSingleHost` / `LocalProvisionalOffline`).
+    /// 5. Applies all promotions and prunes in one atomic `git update-ref --stdin` expected-old
+    ///    transaction.
+    pub fn sync_control_refs(&self, force: bool) -> Result<(), DecapodError> {
         let Some(ref remote) = self.remote else {
             return Ok(());
         };
+        if !force && self.is_control_fetch_fresh() {
+            return Ok(());
+        }
         let _remote_guard = acquire_local_remote_lock(&self.repo_root, remote, false)?;
-        let tracking_root = format!("refs/remotes/{remote}/decapod");
+        let remote_prefix = format!("refs/remotes/{remote}/decapod");
         let refspecs = [
-            format!("+refs/decapod/meta/*:{tracking_root}/meta/*"),
-            format!("+refs/decapod/frontier/*:{tracking_root}/frontier/*"),
-            format!("+refs/decapod/leases/*:{tracking_root}/leases/*"),
-            format!("+refs/decapod/resources/*:{tracking_root}/resources/*"),
-            format!("+refs/decapod/policy/*:{tracking_root}/policy/*"),
-            format!("+refs/decapod/governance/*:{tracking_root}/governance/*"),
-            format!("+refs/decapod/presence/*:{tracking_root}/presence/*"),
+            format!("+refs/decapod/meta/*:{remote_prefix}/meta/*"),
+            format!("+refs/decapod/frontier/*:{remote_prefix}/frontier/*"),
+            format!("+refs/decapod/leases/*:{remote_prefix}/leases/*"),
+            format!("+refs/decapod/resources/*:{remote_prefix}/resources/*"),
+            format!("+refs/decapod/policy/*:{remote_prefix}/policy/*"),
+            format!("+refs/decapod/governance/*:{remote_prefix}/governance/*"),
+            format!("+refs/decapod/presence/*:{remote_prefix}/presence/*"),
+            format!("+refs/decapod/machines/*:{remote_prefix}/machines/*"),
+            format!("+refs/decapod/taints/*:{remote_prefix}/taints/*"),
         ];
-        let mut args: Vec<&str> = vec!["fetch", "--no-tags", "--prune", remote.as_str()];
+        let mut fetch_args: Vec<&str> = vec!["fetch", "--no-tags", "--prune", remote.as_str()];
         for spec in &refspecs {
-            args.push(spec.as_str());
+            fetch_args.push(spec.as_str());
         }
-        let _ = git_in_dir(&self.repo_root, &args, &[]).map_err(DecapodError::ValidationError)?;
+        let _ =
+            git_in_dir(&self.repo_root, &fetch_args, &[]).map_err(DecapodError::ValidationError)?;
 
-        let remote_refs = self.list_refs_with_oids(&tracking_root)?;
-        let tracking_prefix = format!("{tracking_root}/");
-        let remote_frontier = format!("{tracking_root}/frontier/active");
-        // Require the remote to actually advertise `frontier/active` (not merely an empty
-        // repo or a manifest-only partial push) before pruning local ephemeral lock refs.
-        let remote_has_seeded_frontier = remote_refs
-            .iter()
-            .any(|(ref_name, _)| ref_name == &remote_frontier);
-
-        let mut remote_local_targets: HashSet<String> = HashSet::with_capacity(remote_refs.len());
-        let mut update_script = String::new();
-        for (tracking_ref, oid) in &remote_refs {
-            let Some(suffix) = tracking_ref.strip_prefix(&tracking_prefix) else {
-                continue;
-            };
-            let local_ref = format!("refs/decapod/{suffix}");
-            remote_local_targets.insert(local_ref.clone());
-            // Never rewind a strictly-ahead local frontier back to a stale remote ancestor (#2772).
-            if local_ref == REF_FRONTIER_ACTIVE
-                && let Some(local_oid) = self.resolve_ref_fast(&local_ref)?
-                && (local_oid == *oid || is_commit_ancestor(&self.repo_root, oid, &local_oid))
-            {
-                continue;
+        let _sync_lock = acquire_local_sidecar_ref_lock(&self.repo_root, "sync-control")?;
+        let staged_prefix_slash = format!("{remote_prefix}/");
+        let mut remote_refs: BTreeMap<String, String> = BTreeMap::new();
+        for (rname, oid) in self.list_refs_with_oids(&remote_prefix)? {
+            if let Some(rest) = rname.strip_prefix(&staged_prefix_slash) {
+                remote_refs.insert(format!("refs/decapod/{rest}"), oid);
             }
-            update_script.push_str("update ");
-            update_script.push_str(&local_ref);
-            update_script.push(' ');
-            update_script.push_str(oid);
-            update_script.push('\n');
         }
+        let local_refs: BTreeMap<String, String> = self
+            .list_refs_with_oids("refs/decapod")?
+            .into_iter()
+            .collect();
 
-        // Only prune ephemeral lock refs (`leases/*`, `resources/*`) when the remote has a
-        // seeded `frontier/active` ref. Never prune durable monotonic namespaces
-        // (`frontier/*`, `governance/*`, `policy/*`, `presence/*`, `meta/*`).
-        if remote_has_seeded_frontier {
-            for ephemeral_prefix in [REF_LEASES_PREFIX, REF_RESOURCES_PREFIX] {
-                for (local_ref, _) in self.list_refs_with_oids(ephemeral_prefix)? {
-                    if !remote_local_targets.contains(&local_ref) {
-                        update_script.push_str("delete ");
-                        update_script.push_str(&local_ref);
-                        update_script.push('\n');
+        let remote_seeded = remote_refs.contains_key(REF_FRONTIER_ACTIVE);
+        let local_frontier_is_virgin = local_refs
+            .get(REF_FRONTIER_ACTIVE)
+            .is_some_and(|oid| self.is_virgin_empty_frontier_commit(oid));
+
+        let mut ops: Vec<RefCasOp> = Vec::new();
+
+        // 1. Evaluate all fetched remote refs for promotion into local `refs/decapod/*`.
+        for (local_ref, remote_oid) in &remote_refs {
+            if is_durable_monotonic_ref(local_ref) {
+                match local_refs.get(local_ref) {
+                    None => {
+                        ops.push(RefCasOp::Update {
+                            ref_name: local_ref.clone(),
+                            new_oid: remote_oid.clone(),
+                            expected_old_oid: None,
+                        });
+                    }
+                    Some(local_oid) if local_oid == remote_oid => {}
+                    Some(local_oid) => {
+                        if is_git_ancestor(&self.repo_root, local_oid, remote_oid) {
+                            ops.push(RefCasOp::Update {
+                                ref_name: local_ref.clone(),
+                                new_oid: remote_oid.clone(),
+                                expected_old_oid: Some(local_oid.clone()),
+                            });
+                        } else if is_git_ancestor(&self.repo_root, remote_oid, local_oid) {
+                            // Local durable ref is strictly ahead of remote: preserve local!
+                        } else if (local_ref == REF_FRONTIER_ACTIVE && local_frontier_is_virgin)
+                            || (local_ref == REF_MANIFEST
+                                && local_frontier_is_virgin
+                                && is_root_commit(&self.repo_root, local_oid))
+                        {
+                            // Virgin bootstrap commit adopting an already-seeded remote.
+                            ops.push(RefCasOp::Update {
+                                ref_name: local_ref.clone(),
+                                new_oid: remote_oid.clone(),
+                                expected_old_oid: Some(local_oid.clone()),
+                            });
+                        } else {
+                            return Err(DecapodError::ValidationError(format!(
+                                "SIDECAR_REF_DIVERGED: local durable ref '{local_ref}' ({local_oid}) diverged from remote '{remote}' ({remote_oid}); refusing silent overwrite"
+                            )));
+                        }
+                    }
+                }
+            } else if is_ephemeral_lock_ref(local_ref) {
+                match local_refs.get(local_ref) {
+                    None => {
+                        ops.push(RefCasOp::Update {
+                            ref_name: local_ref.clone(),
+                            new_oid: remote_oid.clone(),
+                            expected_old_oid: None,
+                        });
+                    }
+                    Some(local_oid) if local_oid == remote_oid => {}
+                    Some(local_oid) => {
+                        if !is_git_ancestor(&self.repo_root, remote_oid, local_oid) {
+                            ops.push(RefCasOp::Update {
+                                ref_name: local_ref.clone(),
+                                new_oid: remote_oid.clone(),
+                                expected_old_oid: Some(local_oid.clone()),
+                            });
+                        }
                     }
                 }
             }
         }
 
-        if !update_script.is_empty() {
-            let _ = git_in_dir(
-                &self.repo_root,
-                &["update-ref", "--stdin"],
-                update_script.as_bytes(),
-            )
-            .map_err(DecapodError::ValidationError)?;
+        // 2. Prune deleted remote ephemeral lock refs (`leases/*`, `resources/*`) ONLY when
+        //    the remote is demonstrably seeded with `frontier/active`, and NEVER erase
+        //    unpublished local claims (`LocalSingleHost` / `LocalProvisionalOffline`).
+        if remote_seeded {
+            let mut unpublished_local_tasks: HashSet<String> = HashSet::new();
+            for (local_ref, local_oid) in &local_refs {
+                if !local_ref.starts_with(&format!("{REF_LEASES_PREFIX}/")) {
+                    continue;
+                }
+                if let Ok(Some(bytes)) = self.read_blob_pooled(local_oid, "lease.json")
+                    && let Ok(lease) = serde_json::from_slice::<LeaseRefState>(&bytes)
+                    && lease.authority != LeaseAuthority::RemoteCasAuthoritative
+                {
+                    unpublished_local_tasks.insert(lease.task_id);
+                }
+            }
+
+            for (local_ref, local_oid) in &local_refs {
+                if !is_ephemeral_lock_ref(local_ref) || remote_refs.contains_key(local_ref) {
+                    continue;
+                }
+                if local_ref.starts_with(&format!("{REF_LEASES_PREFIX}/")) {
+                    if let Ok(Some(bytes)) = self.read_blob_pooled(local_oid, "lease.json")
+                        && let Ok(lease) = serde_json::from_slice::<LeaseRefState>(&bytes)
+                        && lease.authority != LeaseAuthority::RemoteCasAuthoritative
+                    {
+                        continue;
+                    }
+                    ops.push(RefCasOp::Delete {
+                        ref_name: local_ref.clone(),
+                        expected_old_oid: local_oid.clone(),
+                    });
+                } else if local_ref.starts_with(&format!("{REF_RESOURCES_PREFIX}/")) {
+                    if let Ok(Some(bytes)) = self.read_blob_pooled(local_oid, "resource.json")
+                        && let Ok(lock) = serde_json::from_slice::<ResourceLockState>(&bytes)
+                        && unpublished_local_tasks.contains(&lock.task_id)
+                    {
+                        continue;
+                    }
+                    ops.push(RefCasOp::Delete {
+                        ref_name: local_ref.clone(),
+                        expected_old_oid: local_oid.clone(),
+                    });
+                }
+            }
+        }
+
+        if !ops.is_empty() {
+            atomic_update_refs_local(&self.repo_root, &ops)
+                .map_err(DecapodError::ValidationError)?;
             if let Ok(mut cache) = self.batch_reader.frontier_cache.lock() {
                 *cache = None;
             }
@@ -589,8 +780,23 @@ impl SidecarStateRepo {
         Ok(())
     }
 
+    /// Force-sync control refs ahead of a write/CAS operation, seamlessly falling back
+    /// to local-only mode (`Ok(false)`) when a private remote returns access-denied /
+    /// repo-not-found (e.g. external OSS fork contributor without private sidecar access).
+    fn sync_control_refs_for_write(&self) -> Result<bool, DecapodError> {
+        if self.remote.is_none() {
+            return Ok(false);
+        }
+        match self.sync_control_refs(true) {
+            Ok(()) => Ok(true),
+            Err(err) if is_remote_access_denied_error(&err.to_string()) => Ok(false),
+            Err(err) => Err(err),
+        }
+    }
+
     /// Coalesced read-path fetch: avoids back-to-back SSH/HTTPS network round trips within
-    /// a single process while keeping local bare remotes (and all CAS writes) immediately fresh.
+    /// a single process while keeping local bare remotes (and all CAS writes) immediately fresh,
+    /// and honors cross-process `FETCH_HEAD` `sync_interval_secs` coalescing.
     fn fetch_control_refs_for_read(&self) -> Result<(), DecapodError> {
         let Some(ref remote) = self.remote else {
             return Ok(());
@@ -606,7 +812,7 @@ impl SidecarStateRepo {
         {
             return Ok(());
         }
-        self.fetch_control_refs()
+        self.sync_control_refs(false)
     }
 
     fn push_ref_best_effort(&self, ref_name: &str) -> Result<(), DecapodError> {
@@ -726,6 +932,9 @@ impl SidecarStateRepo {
     }
 
     /// Record agent presence on a disjoint per-agent ref (`refs/decapod/presence/<agent-id>`).
+    ///
+    /// Debounces remote pushes against `sync_interval_secs` when the agent's status is unchanged
+    /// so routine CLI reads/status do not spam GitHub SSH pushes.
     pub fn record_presence(
         &self,
         agent_id: &str,
@@ -741,18 +950,45 @@ impl SidecarStateRepo {
         let slug = sanitize_ref_segment(agent);
         let pref = format!("{REF_PRESENCE_PREFIX}/{slug}");
         let ts = format!("{now_secs}Z");
-        let rec = PresenceRecord {
-            agent_id: agent.to_string(),
-            last_seen: ts.clone(),
-            status: status.to_string(),
-            updated_at: ts,
-            recorded_at_secs: now_secs,
-        };
-        let bytes =
-            serde_json::to_vec(&rec).map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-        {
+
+        let (rec, should_push) = {
             let _ref_lock =
                 acquire_local_sidecar_ref_lock(&self.repo_root, &format!("pres-{slug}"))?;
+            let prev: Option<PresenceRecord> = self
+                .resolve_ref_fast(&pref)?
+                .and_then(|oid| self.read_blob_pooled(&oid, "presence.json").ok().flatten())
+                .and_then(|bytes| serde_json::from_slice::<PresenceRecord>(&bytes).ok());
+
+            let should_push = if self.remote.is_none() {
+                false
+            } else if self.sync_interval_secs == 0 {
+                true
+            } else if let Some(ref p) = prev {
+                if p.status != status {
+                    true
+                } else if let Some(pushed_at) = p.last_pushed_at_secs {
+                    now_secs.saturating_sub(pushed_at) >= self.sync_interval_secs
+                } else {
+                    true
+                }
+            } else {
+                true
+            };
+
+            let rec = PresenceRecord {
+                agent_id: agent.to_string(),
+                last_seen: ts.clone(),
+                status: status.to_string(),
+                updated_at: ts,
+                recorded_at_secs: now_secs,
+                last_pushed_at_secs: if should_push {
+                    Some(now_secs)
+                } else {
+                    prev.and_then(|p| p.last_pushed_at_secs)
+                },
+            };
+            let bytes = serde_json::to_vec(&rec)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
             let _ = commit_files_to_writer_ref(
                 &self.repo_root,
                 &pref,
@@ -760,8 +996,9 @@ impl SidecarStateRepo {
                 &format!("presence: {agent} ({status})"),
             )
             .map_err(DecapodError::ValidationError)?;
-        }
-        if self.remote.is_some() {
+            (rec, should_push)
+        };
+        if should_push {
             let _ = self.push_ref_best_effort(&pref);
         }
         Ok(rec)
@@ -794,6 +1031,217 @@ impl SidecarStateRepo {
                 .then_with(|| a.agent_id.cmp(&b.agent_id))
         });
         Ok(out)
+    }
+
+    /// Register a host machine on a disjoint per-machine ref (`refs/decapod/machines/<machine-id>`).
+    pub fn register_machine(
+        &self,
+        machine_id: &str,
+        hostname: &str,
+        now_secs: u64,
+    ) -> Result<MachineRegistrationRecord, DecapodError> {
+        let mid = machine_id.trim();
+        if mid.is_empty() {
+            return Err(DecapodError::ValidationError(
+                "register_machine requires non-empty machine_id".to_string(),
+            ));
+        }
+        let slug = sanitize_ref_segment(mid);
+        let mref = format!("{REF_MACHINES_PREFIX}/{slug}");
+        let host = if hostname.trim().is_empty() {
+            mid.to_string()
+        } else {
+            hostname.trim().to_string()
+        };
+
+        let (rec, should_push) = {
+            let _ref_lock =
+                acquire_local_sidecar_ref_lock(&self.repo_root, &format!("machine-{slug}"))?;
+            let prev: Option<MachineRegistrationRecord> = self
+                .resolve_ref_fast(&mref)?
+                .and_then(|oid| self.read_blob_pooled(&oid, "machine.json").ok().flatten())
+                .and_then(|bytes| serde_json::from_slice::<MachineRegistrationRecord>(&bytes).ok());
+
+            let should_push = if self.remote.is_none() {
+                false
+            } else if self.sync_interval_secs == 0 {
+                true
+            } else if let Some(ref p) = prev {
+                if p.hostname != host {
+                    true
+                } else if let Some(pushed_at) = p.last_pushed_at_secs {
+                    now_secs.saturating_sub(pushed_at) >= self.sync_interval_secs
+                } else {
+                    true
+                }
+            } else {
+                true
+            };
+
+            let rec = MachineRegistrationRecord {
+                schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
+                machine_id: mid.to_string(),
+                hostname: host,
+                os: std::env::consts::OS.to_string(),
+                arch: std::env::consts::ARCH.to_string(),
+                last_seen_secs: now_secs,
+                last_pushed_at_secs: if should_push {
+                    Some(now_secs)
+                } else {
+                    prev.and_then(|p| p.last_pushed_at_secs)
+                },
+            };
+            let bytes = serde_json::to_vec(&rec)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let _ = commit_files_to_writer_ref(
+                &self.repo_root,
+                &mref,
+                &[("machine.json".to_string(), bytes)],
+                &format!("machine.register: {mid}"),
+            )
+            .map_err(DecapodError::ValidationError)?;
+            (rec, should_push)
+        };
+        if should_push {
+            let _ = self.push_ref_best_effort(&mref);
+        }
+        Ok(rec)
+    }
+
+    /// Best-effort self-registration of the current host on sidecar writes (debounced locally).
+    fn register_current_machine_best_effort(&self) {
+        let host = std::env::var("DECAPOD_MACHINE_ID")
+            .ok()
+            .filter(|s| !s.trim().is_empty())
+            .or_else(|| {
+                std::env::var("HOSTNAME")
+                    .or_else(|_| std::env::var("COMPUTERNAME"))
+                    .ok()
+                    .filter(|s| !s.trim().is_empty())
+            })
+            .unwrap_or_else(|| format!("host-{}-{}", std::env::consts::OS, std::env::consts::ARCH));
+        let now = now_unix_secs();
+        let slug = sanitize_ref_segment(&host);
+        let mref = format!("{REF_MACHINES_PREFIX}/{slug}");
+        if let Ok(Some(oid)) = self.resolve_ref_fast(&mref)
+            && let Ok(Some(bytes)) = self.read_blob_pooled(&oid, "machine.json")
+            && let Ok(prev) = serde_json::from_slice::<MachineRegistrationRecord>(&bytes)
+            && now.saturating_sub(prev.last_seen_secs) < self.sync_interval_secs.max(60)
+        {
+            return;
+        }
+        let _ = self.register_machine(&host, &host, now);
+    }
+
+    /// List all registered machines across disjoint `refs/decapod/machines/*` refs.
+    pub fn list_machines(&self) -> Result<Vec<MachineRegistrationRecord>, DecapodError> {
+        if self.remote.is_some() {
+            let _ = self.sync_control_refs(false);
+        }
+        let mut reader =
+            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        let mut out = Vec::new();
+        for (_, oid) in self.list_refs_with_oids(REF_MACHINES_PREFIX)? {
+            if let Some(bytes) = reader
+                .read_blob(&oid, "machine.json")
+                .map_err(DecapodError::ValidationError)?
+                && let Ok(rec) = serde_json::from_slice::<MachineRegistrationRecord>(&bytes)
+            {
+                out.push(rec);
+            }
+        }
+        out.sort_by(|a, b| {
+            b.last_seen_secs
+                .cmp(&a.last_seen_secs)
+                .then_with(|| a.machine_id.cmp(&b.machine_id))
+        });
+        Ok(out)
+    }
+
+    /// Mirror bounded task-level provenance flow taints onto `refs/decapod/taints/<task-scope-hash>`
+    /// using monotonic union-merge so cross-machine handoffs cannot strip sensitive taint labels.
+    pub fn mirror_task_flow_taint(
+        &self,
+        record: &MirroredTaskFlowTaint,
+    ) -> Result<MirroredTaskFlowTaint, DecapodError> {
+        let scope = record.task_scope_hash.trim();
+        if scope.is_empty() {
+            return Err(DecapodError::ValidationError(
+                "mirror_task_flow_taint requires non-empty task_scope_hash".to_string(),
+            ));
+        }
+        let slug = sanitize_ref_segment(scope);
+        let tref = format!("{REF_TAINTS_PREFIX}/{slug}");
+        let merged = {
+            let _ref_lock =
+                acquire_local_sidecar_ref_lock(&self.repo_root, &format!("taint-{slug}"))?;
+            let existing: Option<MirroredTaskFlowTaint> = self
+                .resolve_ref_fast(&tref)?
+                .and_then(|oid| self.read_blob_pooled(&oid, "taint.json").ok().flatten())
+                .and_then(|bytes| serde_json::from_slice::<MirroredTaskFlowTaint>(&bytes).ok());
+
+            let mut out = existing.unwrap_or_else(|| MirroredTaskFlowTaint {
+                schema_version: record.schema_version.clone(),
+                task_scope_hash: scope.to_string(),
+                org_id: record.org_id.clone(),
+                repo_id: record.repo_id.clone(),
+                labels: BTreeSet::new(),
+                source_operation_ids: Vec::new(),
+                updated_at_epoch: record.updated_at_epoch,
+                plane: AuthorityPlane::ControlPlane,
+            });
+            for lbl in &record.labels {
+                out.labels.insert(lbl.clone());
+            }
+            for op_id in &record.source_operation_ids {
+                if !out.source_operation_ids.contains(op_id) {
+                    out.source_operation_ids.push(op_id.clone());
+                }
+            }
+            out.updated_at_epoch = out.updated_at_epoch.max(record.updated_at_epoch);
+            out.plane = AuthorityPlane::ControlPlane;
+            let bytes = serde_json::to_vec(&out)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let _ = commit_files_to_writer_ref(
+                &self.repo_root,
+                &tref,
+                &[("taint.json".to_string(), bytes)],
+                &format!("taint.mirror: {slug}"),
+            )
+            .map_err(DecapodError::ValidationError)?;
+            out
+        };
+        if self.remote.is_some() {
+            let _ = self.push_ref_best_effort(&tref);
+        }
+        self.register_current_machine_best_effort();
+        Ok(merged)
+    }
+
+    /// Read cross-machine mirrored task flow taint from `refs/decapod/taints/<task-scope-hash>`.
+    pub fn read_mirrored_task_flow_taint(
+        &self,
+        task_scope_hash: &str,
+    ) -> Result<Option<MirroredTaskFlowTaint>, DecapodError> {
+        let scope = task_scope_hash.trim();
+        if scope.is_empty() {
+            return Ok(None);
+        }
+        if self.remote.is_some() {
+            let _ = self.sync_control_refs(false);
+        }
+        let slug = sanitize_ref_segment(scope);
+        let tref = format!("{REF_TAINTS_PREFIX}/{slug}");
+        let Some(oid) = self.resolve_ref_fast(&tref)? else {
+            return Ok(None);
+        };
+        let Some(bytes) = self.read_blob_pooled(&oid, "taint.json")? else {
+            return Ok(None);
+        };
+        let parsed = serde_json::from_slice::<MirroredTaskFlowTaint>(&bytes).map_err(|e| {
+            DecapodError::ValidationError(format!("corrupt mirrored taint.json: {e}"))
+        })?;
+        Ok(Some(parsed))
     }
 
     /// Fetch all disjoint agent/external writer refs (`refs/decapod/writers/*`) from remote.
@@ -1166,9 +1614,7 @@ impl SidecarStateRepo {
         now_secs: u64,
     ) -> Result<TaskCompletionReceipt, DecapodError> {
         for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
-            if self.remote.is_some() {
-                let _ = self.fetch_control_refs();
-            }
+            let _ = self.sync_control_refs_for_write()?;
             let frontier_oid = resolve_ref_opt(&self.repo_root, REF_FRONTIER_ACTIVE)
                 .map_err(DecapodError::ValidationError)?;
             let mut frontier = self.load_frontier_raw()?;
@@ -1378,9 +1824,7 @@ impl SidecarStateRepo {
         heartbeat_only: bool,
         now_secs: u64,
     ) -> Result<LeaseReceipt, DecapodError> {
-        if self.remote.is_some() {
-            self.fetch_control_refs()?;
-        }
+        let _ = self.sync_control_refs_for_write()?;
         let lease_ref = task_lease_ref(task_id);
         let Some((cur_oid, mut cur)) = self.read_lease_ref(&lease_ref)? else {
             return Err(DecapodError::ValidationError(format!(
@@ -1465,9 +1909,7 @@ impl SidecarStateRepo {
         reason: &str,
         now_secs: u64,
     ) -> Result<u64, DecapodError> {
-        if self.remote.is_some() {
-            self.fetch_control_refs()?;
-        }
+        let _ = self.sync_control_refs_for_write()?;
         let lease_ref = task_lease_ref(task_id);
         let Some((_, cur)) = self.read_lease_ref(&lease_ref)? else {
             return Err(DecapodError::NotFound(format!(
@@ -1510,9 +1952,7 @@ impl SidecarStateRepo {
         actor: &str,
         now_secs: u64,
     ) -> Result<u64, DecapodError> {
-        if self.remote.is_some() {
-            let _ = self.fetch_control_refs();
-        }
+        let _ = self.sync_control_refs_for_write();
         let lease_ref = task_lease_ref(task_id);
         match self.read_lease_ref(&lease_ref)? {
             Some((_, cur)) => {
@@ -1558,9 +1998,7 @@ impl SidecarStateRepo {
             ));
         }
         for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
-            if self.remote.is_some() {
-                self.fetch_control_refs()?;
-            }
+            let _ = self.sync_control_refs_for_write()?;
             let lease_ref = task_lease_ref(task_id);
             let Some((cur_oid, mut cur)) = self.read_lease_ref(&lease_ref)? else {
                 return Err(DecapodError::ValidationError(format!(
@@ -1733,9 +2171,7 @@ impl SidecarStateRepo {
             )));
         }
 
-        if self.remote.is_some() {
-            let _ = self.fetch_control_refs();
-        }
+        let _ = self.sync_control_refs_for_write();
 
         let lease_ref = task_lease_ref(task_id);
         if let Some((_, lease)) = self.read_lease_ref(&lease_ref)? {
@@ -1766,9 +2202,7 @@ impl SidecarStateRepo {
 
         // Unclaimed active task path (still checks revision, dependencies, and atomic frontier CAS).
         for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
-            if self.remote.is_some() {
-                let _ = self.fetch_control_refs();
-            }
+            let _ = self.sync_control_refs_for_write();
             let frontier_oid = resolve_ref_opt(&self.repo_root, REF_FRONTIER_ACTIVE)
                 .map_err(DecapodError::ValidationError)?;
             let mut frontier = self.load_frontier_raw()?;
@@ -1851,7 +2285,7 @@ impl SidecarStateRepo {
         limit: usize,
     ) -> Result<Vec<TaskCompletionReceipt>, DecapodError> {
         if self.remote.is_some() {
-            let _ = self.fetch_control_refs();
+            let _ = self.sync_control_refs(false);
         }
         let target_ref = format!("{REF_GOVERNANCE_PREFIX}/tasks");
         let Some(commit_oid) =
@@ -2599,25 +3033,46 @@ impl SidecarStateRepo {
     }
 
     /// Execute multi-ref CAS atomically against remote (when configured) OR locally.
+    ///
+    /// When a configured private remote returns access-denied / repo-not-found (e.g. an
+    /// external OSS fork contributor without maintainer access to `<org>/<repo>.decapod`),
+    /// transparently falls back to `LocalSingleHost` atomic CAS so local work succeeds
+    /// without trapping the contributor in `PROVISIONAL_LEASE_UNRECONCILED`.
     fn execute_multi_ref_cas(&self, ops: &[RefCasOp]) -> Result<LeaseAuthority, DecapodError> {
-        if let Some(ref remote) = self.remote {
+        let authority = if let Some(ref remote) = self.remote {
             let _remote_guard = acquire_local_remote_lock(&self.repo_root, remote, true)?;
-            atomic_push_refs_cas(&self.repo_root, remote, ops).map_err(|e| {
-                if is_remote_unreachable_error(&e) {
-                    DecapodError::ValidationError(format!("REMOTE_UNREACHABLE: {e}"))
-                } else {
-                    DecapodError::ValidationError(format!("CAS_CONFLICT: {e}"))
+            match atomic_push_refs_cas(&self.repo_root, remote, ops) {
+                Ok(()) => {
+                    // Mirror committed remote refs locally without weakening remote CAS authority.
+                    let _ = atomic_update_refs_local(&self.repo_root, ops);
+                    LeaseAuthority::RemoteCasAuthoritative
                 }
-            })?;
-            // Mirror committed remote refs locally without weakening remote CAS authority.
-            let _ = atomic_update_refs_local(&self.repo_root, ops);
-            Ok(LeaseAuthority::RemoteCasAuthoritative)
+                Err(e) if is_remote_access_denied_error(&e) => {
+                    let _local_cas_lock =
+                        acquire_local_sidecar_ref_lock(&self.repo_root, "local-cas")?;
+                    atomic_update_refs_local(&self.repo_root, ops).map_err(|le| {
+                        DecapodError::ValidationError(format!("CAS_CONFLICT: {le}"))
+                    })?;
+                    LeaseAuthority::LocalSingleHost
+                }
+                Err(e) if is_remote_unreachable_error(&e) => {
+                    return Err(DecapodError::ValidationError(format!(
+                        "REMOTE_UNREACHABLE: {e}"
+                    )));
+                }
+                Err(e) => {
+                    return Err(DecapodError::ValidationError(format!("CAS_CONFLICT: {e}")));
+                }
+            }
         } else {
             let _local_cas_lock = acquire_local_sidecar_ref_lock(&self.repo_root, "local-cas")?;
             atomic_update_refs_local(&self.repo_root, ops)
                 .map_err(|e| DecapodError::ValidationError(format!("CAS_CONFLICT: {e}")))?;
-            Ok(LeaseAuthority::LocalSingleHost)
-        }
+            LeaseAuthority::LocalSingleHost
+        };
+        // `_remote_guard` and `_local_cas_lock` are now dropped before best-effort machine push.
+        self.register_current_machine_best_effort();
+        Ok(authority)
     }
 
     /// Perform a bounded fetch-mutate-CAS loop on `refs/decapod/frontier/active`.
@@ -2626,9 +3081,7 @@ impl SidecarStateRepo {
         F: FnMut(&mut ActiveFrontierState) -> Result<R, DecapodError>,
     {
         for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
-            if self.remote.is_some() {
-                let _ = self.fetch_control_refs();
-            }
+            let _ = self.sync_control_refs_for_write();
             let base_oid = resolve_ref_opt(&self.repo_root, REF_FRONTIER_ACTIVE)
                 .map_err(DecapodError::ValidationError)?;
             let mut frontier = self.load_frontier_raw()?;
@@ -2932,10 +3385,14 @@ impl FrontierTodoStore for SidecarStateRepo {
                 "claim_task requires non-empty agent_id".to_string(),
             ));
         }
-        let remote_reachable = if self.remote.is_some() {
-            self.fetch_control_refs().is_ok()
+        let (remote_reachable, remote_access_denied) = if self.remote.is_some() {
+            match self.sync_control_refs(true) {
+                Ok(()) => (true, false),
+                Err(err) if is_remote_access_denied_error(&err.to_string()) => (false, true),
+                Err(_) => (false, false),
+            }
         } else {
-            false
+            (false, false)
         };
 
         let frontier = self.load_frontier_raw()?;
@@ -3001,6 +3458,10 @@ impl FrontierTodoStore for SidecarStateRepo {
         let intended_authority = if self.remote.is_some() {
             if remote_reachable {
                 LeaseAuthority::RemoteCasAuthoritative
+            } else if remote_access_denied {
+                // External OSS fork contributor without access to private maintainer sidecar:
+                // cleanly operate in LocalSingleHost mode (never trapped in PROVISIONAL_LEASE_UNRECONCILED).
+                LeaseAuthority::LocalSingleHost
             } else {
                 LeaseAuthority::LocalProvisionalOffline
             }
@@ -3130,7 +3591,15 @@ impl FrontierTodoStore for SidecarStateRepo {
             });
         }
 
-        let authority = self.execute_multi_ref_cas(&ops)?;
+        let authority = if remote_access_denied {
+            let _local_cas_lock = acquire_local_sidecar_ref_lock(&self.repo_root, "local-cas")?;
+            atomic_update_refs_local(&self.repo_root, &ops)
+                .map_err(|e| DecapodError::ValidationError(format!("CAS_CONFLICT: {e}")))?;
+            self.register_current_machine_best_effort();
+            LeaseAuthority::LocalSingleHost
+        } else {
+            self.execute_multi_ref_cas(&ops)?
+        };
         Ok(LeaseReceipt {
             task_id: task_id.to_string(),
             agent_id: agent_id.to_string(),
@@ -3152,9 +3621,7 @@ impl FrontierTodoStore for SidecarStateRepo {
         lease_secs: u64,
         now_secs: u64,
     ) -> Result<LeaseReceipt, DecapodError> {
-        if self.remote.is_some() {
-            self.fetch_control_refs()?;
-        }
+        let _ = self.sync_control_refs_for_write()?;
         let lease_ref = task_lease_ref(task_id);
         let Some((cur_oid, mut cur)) = self.read_lease_ref(&lease_ref)? else {
             return Err(DecapodError::ValidationError(format!(
@@ -3244,9 +3711,7 @@ impl FrontierTodoStore for SidecarStateRepo {
         now_secs: u64,
     ) -> Result<(), DecapodError> {
         for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
-            if self.remote.is_some() {
-                self.fetch_control_refs()?;
-            }
+            let _ = self.sync_control_refs_for_write()?;
             let lease_ref = task_lease_ref(task_id);
             let Some((cur_oid, cur)) = self.read_lease_ref(&lease_ref)? else {
                 return Err(DecapodError::NotFound(format!(
@@ -3358,9 +3823,7 @@ impl FrontierTodoStore for SidecarStateRepo {
         }
 
         for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
-            if self.remote.is_some() {
-                self.fetch_control_refs()?;
-            }
+            let _ = self.sync_control_refs_for_write()?;
             let lease_ref = task_lease_ref(task_id);
             let Some((lease_oid, lease)) = self.read_lease_ref(&lease_ref)? else {
                 return Err(DecapodError::ValidationError(format!(
@@ -3731,9 +4194,7 @@ impl SidecarStateRepo {
         ) -> Result<R, DecapodError>,
     {
         for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
-            if self.remote.is_some() {
-                let _ = self.fetch_control_refs();
-            }
+            let _ = self.sync_control_refs_for_write();
             let base_oid = self.resolve_ref_fast(REF_POLICY_GRANTS)?;
             let (mut approvals, mut receipts) =
                 self.load_policy_grant_blobs(base_oid.as_deref())?;
@@ -4089,15 +4550,6 @@ fn read_remote_url_fast(repo_root: &Path, remote: &str) -> Option<String> {
     None
 }
 
-fn is_commit_ancestor(repo_root: &Path, ancestor: &str, descendant: &str) -> bool {
-    std::process::Command::new("git")
-        .arg("-C")
-        .arg(repo_root)
-        .args(["merge-base", "--is-ancestor", ancestor, descendant])
-        .status()
-        .is_ok_and(|status| status.success())
-}
-
 fn is_network_remote_url(url: &str) -> bool {
     url.starts_with("https://")
         || url.starts_with("http://")
@@ -4176,7 +4628,58 @@ fn acquire_local_remote_lock(
     Ok(Some(file))
 }
 
-fn is_remote_unreachable_error(err: &str) -> bool {
+fn is_durable_monotonic_ref(ref_name: &str) -> bool {
+    ref_name.starts_with("refs/decapod/meta/")
+        || ref_name.starts_with("refs/decapod/frontier/")
+        || ref_name.starts_with("refs/decapod/policy/")
+        || ref_name.starts_with("refs/decapod/governance/")
+        || ref_name.starts_with("refs/decapod/presence/")
+        || ref_name.starts_with("refs/decapod/machines/")
+        || ref_name.starts_with("refs/decapod/taints/")
+}
+
+fn is_ephemeral_lock_ref(ref_name: &str) -> bool {
+    ref_name.starts_with("refs/decapod/leases/") || ref_name.starts_with("refs/decapod/resources/")
+}
+
+fn is_git_ancestor(repo_root: &Path, ancestor_oid: &str, descendant_oid: &str) -> bool {
+    if ancestor_oid == descendant_oid {
+        return true;
+    }
+    git_in_dir(
+        repo_root,
+        &["merge-base", "--is-ancestor", ancestor_oid, descendant_oid],
+        &[],
+    )
+    .is_ok()
+}
+
+fn is_root_commit(repo_root: &Path, oid: &str) -> bool {
+    git_in_dir(repo_root, &["rev-list", "--parents", "-n", "1", oid], &[])
+        .ok()
+        .map(|out| String::from_utf8_lossy(&out).split_whitespace().count() == 1)
+        .unwrap_or(false)
+}
+
+/// Classify Git remote errors indicating the caller lacks access to a private sidecar remote
+/// (e.g. an external OSS fork contributor without maintainer access to `<org>/<repo>.decapod`).
+pub(crate) fn is_remote_access_denied_error(err: &str) -> bool {
+    let lower = err.to_ascii_lowercase();
+    lower.contains("returned error: 403")
+        || lower.contains("http 403")
+        || lower.contains("403 forbidden")
+        || lower.contains(" 403")
+        || lower.contains("permission denied")
+        || lower.contains("authentication failed")
+        || lower.contains("could not read username")
+        || lower.contains("terminal prompts disabled")
+        || lower.contains("repository not found")
+}
+
+pub(crate) fn is_remote_unreachable_error(err: &str) -> bool {
+    if is_remote_access_denied_error(err) {
+        return true;
+    }
     let lower = err.to_ascii_lowercase();
     lower.contains("does not appear to be a git repository")
         || lower.contains("could not read from remote repository")
@@ -4184,7 +4687,6 @@ fn is_remote_unreachable_error(err: &str) -> bool {
         || lower.contains("failed to connect")
         || lower.contains("could not resolve host")
         || lower.contains("connection refused")
-        || lower.contains("repository not found")
 }
 
 fn fnv1a32(s: &str) -> u32 {
