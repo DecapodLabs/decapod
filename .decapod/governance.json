@@ -1318,6 +1318,15 @@
         "assets/tools/test_cascade_upgrade_deps.py",
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "cp-merge-master-2787-v02042",
+      "summary": "merge: sync origin/master (#2787 v0.204.2) and reconcile reviewed_sources_digest",
+      "input_digest": "sha256:23a9d6b77116afd482a27362b9c6b0489d68a952586d4a62b52ab7f0925d46a6",
+      "proof_refs": [
+        "assets/tools/test_cascade_upgrade_deps.py",
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
@@ -1405,7 +1414,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d422035800ef7611425579f9511462ec923056f19471446b3045c2fd184662b4",
+      "artifact_hash": "sha256:7cfc84411548a8523837cb6184f861bb48fbaae41a29e5747546a61e8cc3a27b",
       "checks": [
         {
           "name": "cascade_upgrade_deps_unittest_11_of_11",
@@ -1448,10 +1457,17 @@
             "intent_id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MATFBKT2PT5AMY3WN837ABMK",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MATFBKEP09JHDBVQYWHP7R45",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATFBKT2PT5AMY3WN837ABMK": {
@@ -1511,6 +1527,27 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "CHANGELOG.md",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  ".decapod/config.toml",
+                  ".decapod/config.toml",
+                  ".decapod/governance.json",
+                  "Merged origin/master (#2787 / 642fe469d release v0.204.2) and reconciled .decapod/config.toml reviewed_sources_digest to sha256:07e76764096ce49cc0227aba712ab5b97c4413d76d40d0d2d7af6709e3b6eb67."
+                ],
+                "proof_refs": [
+                  "cascade_upgrade_deps_unittest_11_of_11"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1520,13 +1557,17 @@
       "destination": "pull request",
       "evidence": [
         "Activated .github/workflows/emit-release-cascade.yml (sha256:402ef104...) and .github/workflows/cascade-upgrade.yml (sha256:4c1d9b62...) byte-for-byte from v0.204.1 fixtures, updated tests/source_ci_profile_policy.rs (12 workflows, zero pull_request triggers) and assets/tools/test_cascade_upgrade_deps.py (11/11 passing), reconciled reviewed_sources_digest (sha256:d4cef3c3...), and refreshed v0.204.1 specs.",
-        "Merged origin/master (#2786 / 309e07356) preserving #2786 sidecar sync/config/spec changes alongside Step-2 v2 live cascade workflows, reconciled .decapod/governance.json via reconcile-merge, and refreshed v0.204.1 projections."
+        "Merged origin/master (#2786 / 309e07356) preserving #2786 sidecar sync/config/spec changes alongside Step-2 v2 live cascade workflows, reconciled .decapod/governance.json via reconcile-merge, and refreshed v0.204.1 projections.",
+        "Merged origin/master (#2787 / 642fe469d release v0.204.2) and reconciled .decapod/config.toml reviewed_sources_digest to sha256:07e76764096ce49cc0227aba712ab5b97c4413d76d40d0d2d7af6709e3b6eb67."
       ],
       "inspected_files": [
         ".decapod/config.toml",
         ".decapod/governance.json",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/OPERATIONS.md",
+        "CHANGELOG.md",
+        "Cargo.lock",
+        "Cargo.toml",
         "assets/tools/test_cascade_upgrade_deps.py",
         "tests/fixtures/cascade-upgrade.yml",
         "tests/fixtures/emit-release-cascade.yml",
