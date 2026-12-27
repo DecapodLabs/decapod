@@ -1320,6 +1320,11 @@
       "id": "chk_2767_manifest_sync",
       "summary": "Sync .decapod/managed/.manifest.json entrypoint template hashes from candidate binary",
       "input_digest": "sha256:a7493eaaf784ec40e632caa3caaf5eac8047e88596f9f39e2bc128c1a6463a05"
+    },
+    {
+      "id": "chk_2767_manifest_sync_2",
+      "summary": "Commit refreshed .decapod/managed/.manifest.json from decapod validate",
+      "input_digest": "sha256:61fec96b977c82f96049c7397184956ec1d61ccc3199e823606777bd83c7a175"
     }
   ],
   "intents": {
