@@ -5231,7 +5231,7 @@ fn issue_2145_knowledge_recall_disclosure_metadata_cannot_confer_authority() {
 
 #[test]
 fn issue_1095_post_admission_delegation_ceiling_narrowing_and_revocation_fail_closed_at_confined_execution()
-{
+ {
     use decapod::core::action_admission::{
         ConfinedExecutionSpec, compute_execution_spec_digest, execute_admitted_action_confined,
     };
@@ -5440,15 +5440,21 @@ fn issue_1095_post_admission_delegation_ceiling_narrowing_and_revocation_fail_cl
         expires_at_epoch_s: Some(now_s + 600),
     };
     broker
-        .with_transaction(&db_path, &agent_id, None, "test.delegate.1095.init", |conn| {
-            record_delegation_policy_on_conn(
-                conn,
-                &format!("{now_s}Z"),
-                &agent_id,
-                &initial_policy,
-            )?;
-            Ok(())
-        })
+        .with_transaction(
+            &db_path,
+            &agent_id,
+            None,
+            "test.delegate.1095.init",
+            |conn| {
+                record_delegation_policy_on_conn(
+                    conn,
+                    &format!("{now_s}Z"),
+                    &agent_id,
+                    &initial_policy,
+                )?;
+                Ok(())
+            },
+        )
         .expect("record initial delegation policy");
 
     let child_ctx = KernelCustodyContext {
@@ -5494,7 +5500,8 @@ fn issue_1095_post_admission_delegation_ceiling_narrowing_and_revocation_fail_cl
         admission_check_timed_out: false,
     };
 
-    let before_bytes = fs::read_to_string(canonical_ws.join("src/app.rs")).expect("read src/app.rs");
+    let before_bytes =
+        fs::read_to_string(canonical_ws.join("src/app.rs")).expect("read src/app.rs");
     let empty_env = BTreeMap::new();
     let admitted = admit_action_authoritative(&child_ctx, &req, &empty_env)
         .expect("initial admission under permissive ceiling");
@@ -5584,10 +5591,14 @@ fn issue_1095_post_admission_delegation_ceiling_narrowing_and_revocation_fail_cl
         .args(["todo", "release", "--id", &parent_id])
         .bounded_output(BUILD_TIMEOUT)
         .expect("release parent task");
-    assert!(release_parent.status.success(), "todo release parent failed");
+    assert!(
+        release_parent.status.success(),
+        "todo release parent failed"
+    );
 
-    let revoked_err = execute_admitted_action_confined(&child_ctx, &req, &spec, None)
-        .expect_err("post-admission parent custody revocation must fail closed at confined execution");
+    let revoked_err = execute_admitted_action_confined(&child_ctx, &req, &spec, None).expect_err(
+        "post-admission parent custody revocation must fail closed at confined execution",
+    );
     assert!(
         revoked_err
             .to_string()

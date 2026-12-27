@@ -399,9 +399,8 @@ fn sidecar_store_root_for_cache_path(path: &Path) -> Option<PathBuf> {
 fn read_cache_entry(path: &Path, digest: &str) -> Option<QualificationControlReceipt> {
     if let Some(store_root) = sidecar_store_root_for_cache_path(path) {
         let db_path = crate::core::state_runtime::witness_db_path_for_store(&store_root);
-        let ws =
-            crate::core::witness_store::HostWitnessStore::open_isolated_if_exists(&db_path)
-                .ok()??;
+        let ws = crate::core::witness_store::HostWitnessStore::open_isolated_if_exists(&db_path)
+            .ok()??;
         let raw = ws
             .read_host_meta(DETECTOR_CACHE_META_NS, DETECTOR_CACHE_META_KEY)
             .ok()??;

@@ -770,7 +770,9 @@ impl HostWitnessStore {
 
         if has_authoring_bindings {
             use sha2::{Digest, Sha256};
-            let cols = legacy_conn.columns("authoring_bindings").unwrap_or_default();
+            let cols = legacy_conn
+                .columns("authoring_bindings")
+                .unwrap_or_default();
             let has_ownership_kind = cols.iter().any(|c| c == "ownership_kind");
             let has_external_ref = cols.iter().any(|c| c == "external_ref");
             let ownership_expr = if has_ownership_kind {

@@ -176,8 +176,8 @@ fn save_migration_receipt(
     receipt: &MigrationReceipt,
 ) -> Result<(), DecapodError> {
     let ws = HostWitnessStore::open_isolated(witness_db_path)?;
-    let encoded = serde_json::to_string(receipt)
-        .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+    let encoded =
+        serde_json::to_string(receipt).map_err(|e| DecapodError::ValidationError(e.to_string()))?;
     ws.write_host_meta(MIGRATION_META_NS, MIGRATION_RECEIPT_META_KEY, &encoded)
 }
 
@@ -931,7 +931,9 @@ pub fn verify_migration(
         .copied()
         .unwrap_or(0);
     let actual_authoring = witness_store
-        .list(Some(crate::core::witness_store::WitnessKind::AuthoringBinding))?
+        .list(Some(
+            crate::core::witness_store::WitnessKind::AuthoringBinding,
+        ))?
         .len();
     live_query_checks.insert(
         "authoring_bindings_parity".to_string(),
@@ -1090,8 +1092,7 @@ pub fn finalize_migration(
     };
 
     if dry_run {
-        let (eligible_paths, reclaimable_bytes, blockers, proof_status) =
-            evaluate_state(&receipt)?;
+        let (eligible_paths, reclaimable_bytes, blockers, proof_status) = evaluate_state(&receipt)?;
         return Ok(MigrationFinalizeReport {
             schema_version: MIGRATION_RECEIPT_SCHEMA.to_string(),
             dry_run: true,
@@ -1224,42 +1225,43 @@ pub fn rollback_migration(project_root: &Path) -> Result<MigrationRollbackReport
     let _migration_lock = MigrationWriterLock::try_acquire(&data_dir)?;
     let witness_db_path_opt = migration_witness_db_path_opt(project_root);
 
-    let (backup_db_path, backup_db_sha256, live_db, target_state_repo) =
-        if has_migration_receipt(project_root) {
-            let receipt = load_migration_receipt(project_root)?;
-            if receipt.backup_retired || receipt.retirement_intent_at_secs.is_some() {
-                return Err(DecapodError::ValidationError(
+    let (backup_db_path, backup_db_sha256, live_db, target_state_repo) = if has_migration_receipt(
+        project_root,
+    ) {
+        let receipt = load_migration_receipt(project_root)?;
+        if receipt.backup_retired || receipt.retirement_intent_at_secs.is_some() {
+            return Err(DecapodError::ValidationError(
                     "ROLLBACK_DISABLED_AFTER_FINALIZE: legacy SQLite backup was permanently retired via `decapod state finalize`; SQLite rollback is no longer available".to_string(),
                 ));
-            }
-            (
-                receipt.backup_db_path,
-                receipt.backup_db_sha256,
-                receipt.source_db_path,
-                receipt.target_state_repo,
-            )
-        } else if let Some(ref wdb) = witness_db_path_opt
-            && let Some(checkpoint) = load_migration_checkpoint(project_root, wdb)?
-        {
-            // Support safe non-destructive abort/rollback of a cold-interrupted migration.
-            let state_cfg = crate::cli::DecapodProjectConfig::load(project_root)
-                .map(|c| c.state)
-                .unwrap_or_default();
-            let target_repo = resolve_project_state_target(project_root, &state_cfg)
-                .map(|t| t.local_state_dir)
-                .unwrap_or_else(|_| project_root.with_extension("decapod"));
-            (
-                checkpoint.backup_db_path,
-                checkpoint.backup_db_sha256,
-                data_dir.join(schemas::LOCAL_DB_NAME),
-                target_repo,
-            )
-        } else {
-            return Err(DecapodError::NotFound(format!(
-                "migration receipt not found for {}; nothing to roll back",
-                project_root.display()
-            )));
-        };
+        }
+        (
+            receipt.backup_db_path,
+            receipt.backup_db_sha256,
+            receipt.source_db_path,
+            receipt.target_state_repo,
+        )
+    } else if let Some(ref wdb) = witness_db_path_opt
+        && let Some(checkpoint) = load_migration_checkpoint(project_root, wdb)?
+    {
+        // Support safe non-destructive abort/rollback of a cold-interrupted migration.
+        let state_cfg = crate::cli::DecapodProjectConfig::load(project_root)
+            .map(|c| c.state)
+            .unwrap_or_default();
+        let target_repo = resolve_project_state_target(project_root, &state_cfg)
+            .map(|t| t.local_state_dir)
+            .unwrap_or_else(|_| project_root.with_extension("decapod"));
+        (
+            checkpoint.backup_db_path,
+            checkpoint.backup_db_sha256,
+            data_dir.join(schemas::LOCAL_DB_NAME),
+            target_repo,
+        )
+    } else {
+        return Err(DecapodError::NotFound(format!(
+            "migration receipt not found for {}; nothing to roll back",
+            project_root.display()
+        )));
+    };
 
     if !backup_db_path.exists() {
         return Err(DecapodError::NotFound(format!(

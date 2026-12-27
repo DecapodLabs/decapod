@@ -529,7 +529,10 @@ pub fn verify_plugin_release_provenance(
         "revoked" => {
             return Err(PluginReleaseVerificationError::new(
                 "PLUGIN_TRUST_ROOT_REVOKED",
-                format!("pinned platform trust root `{}` is revoked", trust_root.key_id),
+                format!(
+                    "pinned platform trust root `{}` is revoked",
+                    trust_root.key_id
+                ),
             ));
         }
         "superseded" => {
@@ -710,7 +713,11 @@ pub fn verify_plugin_release_provenance(
             ),
         ));
     }
-    if payload.issued_at_epoch > request.now_epoch.saturating_add(request.max_clock_skew_secs) {
+    if payload.issued_at_epoch
+        > request
+            .now_epoch
+            .saturating_add(request.max_clock_skew_secs)
+    {
         return Err(PluginReleaseVerificationError::new(
             "PLUGIN_PROVENANCE_NOT_YET_VALID",
             format!(

@@ -5061,8 +5061,7 @@ const GC_INDEX_PROOF_META_NS: &str = "workspace_index_proof";
 fn load_state_gc_progress(main_repo: &Path) -> Result<Option<GcPosition>, DecapodError> {
     let store_root = main_repo.join(".decapod/data");
     let db_path = crate::core::state_runtime::witness_db_path_for_store(&store_root);
-    let Some(ws) =
-        crate::core::witness_store::HostWitnessStore::open_isolated_if_exists(&db_path)?
+    let Some(ws) = crate::core::witness_store::HostWitnessStore::open_isolated_if_exists(&db_path)?
     else {
         return Ok(None);
     };

@@ -5263,7 +5263,8 @@ pub fn execute_admitted_action_confined(
             // Arm unconditional container cleanup guard BEFORE launching the container so
             // `rm -f <cid>` runs even if `bounded_capture` or inspection returns an error.
             // Declared after `cid_dir` so Drop reads `cid_file` before `cid_dir` is removed.
-            let mut cleanup_guard = OciContainerCleanupGuard::new(runtime.clone(), cid_file.clone());
+            let mut cleanup_guard =
+                OciContainerCleanupGuard::new(runtime.clone(), cid_file.clone());
             let capture_res = match spec {
                 ConfinedExecutionSpec::WorkspaceWriteFile {
                     target_rel,

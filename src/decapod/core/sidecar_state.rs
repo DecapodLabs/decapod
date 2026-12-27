@@ -635,8 +635,8 @@ impl SidecarStateRepo {
         for spec in &refspecs {
             fetch_args.push(spec.as_str());
         }
-        let _ = git_in_dir(&self.repo_root, &fetch_args, &[])
-            .map_err(DecapodError::ValidationError)?;
+        let _ =
+            git_in_dir(&self.repo_root, &fetch_args, &[]).map_err(DecapodError::ValidationError)?;
 
         let _sync_lock = acquire_local_sidecar_ref_lock(&self.repo_root, "sync-control")?;
         let staged_prefix_slash = format!("{remote_prefix}/");
@@ -3050,12 +3050,15 @@ impl SidecarStateRepo {
                 Err(e) if is_remote_access_denied_error(&e) => {
                     let _local_cas_lock =
                         acquire_local_sidecar_ref_lock(&self.repo_root, "local-cas")?;
-                    atomic_update_refs_local(&self.repo_root, ops)
-                        .map_err(|le| DecapodError::ValidationError(format!("CAS_CONFLICT: {le}")))?;
+                    atomic_update_refs_local(&self.repo_root, ops).map_err(|le| {
+                        DecapodError::ValidationError(format!("CAS_CONFLICT: {le}"))
+                    })?;
                     LeaseAuthority::LocalSingleHost
                 }
                 Err(e) if is_remote_unreachable_error(&e) => {
-                    return Err(DecapodError::ValidationError(format!("REMOTE_UNREACHABLE: {e}")));
+                    return Err(DecapodError::ValidationError(format!(
+                        "REMOTE_UNREACHABLE: {e}"
+                    )));
                 }
                 Err(e) => {
                     return Err(DecapodError::ValidationError(format!("CAS_CONFLICT: {e}")));
@@ -4636,8 +4639,7 @@ fn is_durable_monotonic_ref(ref_name: &str) -> bool {
 }
 
 fn is_ephemeral_lock_ref(ref_name: &str) -> bool {
-    ref_name.starts_with("refs/decapod/leases/")
-        || ref_name.starts_with("refs/decapod/resources/")
+    ref_name.starts_with("refs/decapod/leases/") || ref_name.starts_with("refs/decapod/resources/")
 }
 
 fn is_git_ancestor(repo_root: &Path, ancestor_oid: &str, descendant_oid: &str) -> bool {
@@ -4655,12 +4657,7 @@ fn is_git_ancestor(repo_root: &Path, ancestor_oid: &str, descendant_oid: &str) -
 fn is_root_commit(repo_root: &Path, oid: &str) -> bool {
     git_in_dir(repo_root, &["rev-list", "--parents", "-n", "1", oid], &[])
         .ok()
-        .map(|out| {
-            String::from_utf8_lossy(&out)
-                .split_whitespace()
-                .count()
-                == 1
-        })
+        .map(|out| String::from_utf8_lossy(&out).split_whitespace().count() == 1)
         .unwrap_or(false)
 }
 

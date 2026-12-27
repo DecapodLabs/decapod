@@ -75,7 +75,10 @@ fn init_git_project(project_root: &Path, backend_toml: &str) {
     fs::create_dir_all(project_root.join(".decapod")).expect("mkdir .decapod");
     run_git(project_root, &["init", "--quiet"]);
     run_git(project_root, &["config", "user.name", "Test Agent"]);
-    run_git(project_root, &["config", "user.email", "test@decapod.local"]);
+    run_git(
+        project_root,
+        &["config", "user.email", "test@decapod.local"],
+    );
     fs::write(project_root.join(".decapod/config.toml"), backend_toml).expect("write config.toml");
     fs::write(project_root.join("README.md"), "# qualification fixture\n").expect("write readme");
     run_git(project_root, &["add", "."]);
@@ -308,7 +311,10 @@ fn fresh_local_sidecar_creates_zero_decapod_data_and_bounded_local_dir() {
     assert_eq!(count_ordinary_files(&store_root), 0);
 
     let local_dir = sidecar_dir.join(".local");
-    assert!(local_dir.is_dir(), "expected <project>.decapod/.local/ to exist");
+    assert!(
+        local_dir.is_dir(),
+        "expected <project>.decapod/.local/ to exist"
+    );
     let local_files: Vec<String> = fs::read_dir(&local_dir)
         .expect("read .local dir")
         .map(|e| e.expect("entry").file_name().to_string_lossy().to_string())
@@ -416,7 +422,10 @@ fn ten_thousand_workspace_lifecycles_stay_o1_footprint() {
         "[10,000-lifecycle O(1) qualification]\n  baseline: local_files={baseline_local_files}, data_files={baseline_data_files}, db_bytes={baseline_db_bytes}, wal_bytes={baseline_wal_bytes}, live_rows={baseline_live_rows}\n  peak:     local_files={peak_local_files}, db_bytes={peak_db_bytes}, wal_bytes={peak_wal_bytes}, live_rows={peak_live_rows}\n  final:    local_files={final_local_files}, data_files={final_data_files}, db_bytes={final_db_bytes}, wal_bytes={final_wal_bytes}, live_rows={final_live_rows}"
     );
 
-    assert_eq!(final_live_rows, 0, "final live workspace_custody rows must be 0");
+    assert_eq!(
+        final_live_rows, 0,
+        "final live workspace_custody rows must be 0"
+    );
     assert!(
         peak_live_rows <= 2,
         "peak concurrent live rows should be O(1) (<= 2), got {peak_live_rows}"
@@ -491,7 +500,9 @@ fn multi_machine_staged_sync_coalescing_presence_taint_machines_oss_fallback_and
     );
     let leases_after_empty_sync = repo_a.list_active_leases().expect("list active leases");
     assert!(
-        leases_after_empty_sync.iter().any(|l| l.task_id == "task_001"),
+        leases_after_empty_sync
+            .iter()
+            .any(|l| l.task_id == "task_001"),
         "empty remote must not prune unpublished local claim"
     );
 
@@ -521,7 +532,12 @@ fn multi_machine_staged_sync_coalescing_presence_taint_machines_oss_fallback_and
         .attach_remote_url(&remote_url)
         .expect("attach remote B");
     repo_b.sync_control_refs(true).expect("sync B from remote");
-    assert!(repo_b.get_task("task_001").expect("B sees task_001").is_some());
+    assert!(
+        repo_b
+            .get_task("task_001")
+            .expect("B sees task_001")
+            .is_some()
+    );
 
     // Push divergent commit from B to remote.
     repo_b
@@ -547,8 +563,7 @@ fn multi_machine_staged_sync_coalescing_presence_taint_machines_oss_fallback_and
         .expect("attach remote C");
     repo_c.sync_control_refs(true).expect("initial sync C");
     assert!(
-        !clone_c_dir.join("last_fetch").exists()
-            && !clone_c_dir.join(".local/last_fetch").exists(),
+        !clone_c_dir.join("last_fetch").exists() && !clone_c_dir.join(".local/last_fetch").exists(),
         "must not create any last_fetch file"
     );
 
@@ -556,7 +571,9 @@ fn multi_machine_staged_sync_coalescing_presence_taint_machines_oss_fallback_and
     repo_b
         .add_task(make_task("task_b_coalesce", "After C fetch", 1030))
         .expect("B adds task_b_coalesce");
-    repo_b.push_bootstrap_refs().expect("B pushes coalesce task");
+    repo_b
+        .push_bootstrap_refs()
+        .expect("B pushes coalesce task");
 
     repo_c
         .sync_control_refs(false)
@@ -578,8 +595,7 @@ fn multi_machine_staged_sync_coalescing_presence_taint_machines_oss_fallback_and
         "forced sync should fetch new remote task"
     );
     assert!(
-        !clone_c_dir.join("last_fetch").exists()
-            && !clone_c_dir.join(".local/last_fetch").exists(),
+        !clone_c_dir.join("last_fetch").exists() && !clone_c_dir.join(".local/last_fetch").exists(),
         "must still have zero last_fetch file after coalesced & forced sync"
     );
 
@@ -616,8 +632,14 @@ fn multi_machine_staged_sync_coalescing_presence_taint_machines_oss_fallback_and
     repo_c.sync_control_refs(true).expect("sync machines on C");
     let machines = repo_c.list_machines().expect("list machines");
     let machine_ids: BTreeSet<String> = machines.iter().map(|m| m.machine_id.clone()).collect();
-    assert!(machine_ids.contains("mac-studio-b"), "missing mac-studio-b: {machine_ids:?}");
-    assert!(machine_ids.contains("linux-box-c"), "missing linux-box-c: {machine_ids:?}");
+    assert!(
+        machine_ids.contains("mac-studio-b"),
+        "missing mac-studio-b: {machine_ids:?}"
+    );
+    assert!(
+        machine_ids.contains("linux-box-c"),
+        "missing linux-box-c: {machine_ids:?}"
+    );
 
     // 3g. mirror_task_flow_taint / read_mirrored_task_flow_taint propagates across machines.
     let mut taint_labels = BTreeSet::new();
@@ -728,8 +750,7 @@ fn multi_machine_staged_sync_coalescing_presence_taint_machines_oss_fallback_and
     let mut tampered = valid_lease.clone();
     tampered.payload.lease_generation = 99;
     assert!(
-        verify_offline_ed25519_lease(&tampered, raw_pk, "task_001", "agent-offline", 4100)
-            .is_err(),
+        verify_offline_ed25519_lease(&tampered, raw_pk, "task_001", "agent-offline", 4100).is_err(),
         "tampered lease must fail closed"
     );
 
@@ -811,7 +832,13 @@ fn seed_legacy_sqlite_project(project_root: &Path) -> PathBuf {
     conn.execute(
         "INSERT INTO tasks (id, title, status, assigned_to, lease_generation)
          VALUES (?1, ?2, ?3, ?4, ?5)",
-        params!["code_legacy_1", "Migrate authoring bindings", "open", "agent-1", 2i64],
+        params![
+            "code_legacy_1",
+            "Migrate authoring bindings",
+            "open",
+            "agent-1",
+            2i64
+        ],
     )
     .expect("insert task 1");
     conn.execute(
@@ -866,8 +893,8 @@ fn migration_2770_readonly_authoring_bindings_and_state_finalize() {
 
     // 4a. Read-only dry_run_migration must leave decapod.db byte-identical (SHA-256).
     let sha_before = sha256_file_hex(&db_path);
-    let dry_report = dry_run_migration(&project_root, &state_cfg, None, &opts)
-        .expect("dry_run_migration");
+    let dry_report =
+        dry_run_migration(&project_root, &state_cfg, None, &opts).expect("dry_run_migration");
     let sha_after = sha256_file_hex(&db_path);
     assert_eq!(
         sha_before, sha_after,
@@ -962,7 +989,9 @@ fn migration_2770_readonly_authoring_bindings_and_state_finalize() {
     // Rollback must fail closed with ROLLBACK_DISABLED_AFTER_FINALIZE.
     let rb_err = rollback_migration(&project_root).expect_err("rollback after finalize must fail");
     assert!(
-        rb_err.to_string().contains("ROLLBACK_DISABLED_AFTER_FINALIZE"),
+        rb_err
+            .to_string()
+            .contains("ROLLBACK_DISABLED_AFTER_FINALIZE"),
         "expected ROLLBACK_DISABLED_AFTER_FINALIZE, got: {rb_err}"
     );
 
@@ -1110,15 +1139,18 @@ fn offline_plugin_release_provenance_verification_1093() {
     let ed_pkcs8 = Ed25519KeyPair::generate_pkcs8(&rng).expect("gen ed25519");
     let ed_kp = Ed25519KeyPair::from_pkcs8(ed_pkcs8.as_ref()).expect("parse ed25519");
 
-    let p256_pkcs8 = EcdsaKeyPair::generate_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, &rng)
-        .expect("gen p256");
+    let p256_pkcs8 =
+        EcdsaKeyPair::generate_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, &rng).expect("gen p256");
     let p256_kp =
         EcdsaKeyPair::from_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, p256_pkcs8.as_ref(), &rng)
             .expect("parse p256");
 
     let artifact_v1 = b"wasm-plugin-binary-v1.0.0";
     let manifest_v1 = br#"{"plugin_id":"decapod.sample","version":"1.0.0"}"#;
-    let allowed_builders = vec!["https://github.com/DecapodLabs/plugin-builder/.github/workflows/release.yml@refs/tags/v1".to_string()];
+    let allowed_builders = vec![
+        "https://github.com/DecapodLabs/plugin-builder/.github/workflows/release.yml@refs/tags/v1"
+            .to_string(),
+    ];
 
     let mut allowed_caps = BTreeSet::new();
     allowed_caps.insert("read_workspace".to_string());

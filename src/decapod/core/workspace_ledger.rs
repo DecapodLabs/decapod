@@ -431,7 +431,10 @@ pub(crate) fn list_resources_for_backend(
                 serde_json::from_str(&row.payload_json).map_err(|e| {
                     ledger_err(
                         "WORKSPACE_LEDGER_CORRUPT",
-                        format!("unreadable host custody ledger record {}: {e}", row.custody_key),
+                        format!(
+                            "unreadable host custody ledger record {}: {e}",
+                            row.custody_key
+                        ),
                     )
                 })?;
             match records.get(&record.resource_id) {
@@ -552,12 +555,13 @@ pub fn get_resource(
         let Some(row) = ws.get_workspace_custody(LEDGER_CUSTODY_KIND, resource_id)? else {
             return Ok(None);
         };
-        let record: ManagedResourceRecord = serde_json::from_str(&row.payload_json).map_err(|e| {
-            ledger_err(
-                "WORKSPACE_LEDGER_CORRUPT",
-                format!("unreadable host custody ledger record {resource_id}: {e}"),
-            )
-        })?;
+        let record: ManagedResourceRecord =
+            serde_json::from_str(&row.payload_json).map_err(|e| {
+                ledger_err(
+                    "WORKSPACE_LEDGER_CORRUPT",
+                    format!("unreadable host custody ledger record {resource_id}: {e}"),
+                )
+            })?;
         return Ok(Some(record));
     }
     Ok(list_resources(&root)?

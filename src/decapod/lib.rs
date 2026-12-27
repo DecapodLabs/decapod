@@ -7909,7 +7909,10 @@ fn ensure_session_valid_in_dir(
             .map_err(error::DecapodError::IoError)?;
         cleanup_expired_sessions(project_root, Some(&store_root))?
     } else {
-        cleanup_expired_sessions(project_root, store_root.is_dir().then_some(store_root.as_path()))?
+        cleanup_expired_sessions(
+            project_root,
+            store_root.is_dir().then_some(store_root.as_path()),
+        )?
     };
 
     let session_lookup = if expired_local_agents.iter().any(|id| id == agent_id) {
