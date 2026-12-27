@@ -1330,6 +1330,11 @@
       "id": "chk_decapod2779_02050_proj",
       "summary": "Refresh 0.205.0 managed projections (.manifest.json, Dockerfile.decapod, specs) (#2779)",
       "input_digest": "sha256:6e8ea137b4423ebd70f6db301aca4c807be9c6ecf66f63923745f13f4bebf461"
+    },
+    {
+      "id": "chk_decapod2779_02050_reviews",
+      "summary": "Bind canonical spec reviews after 0.205.0 projection refresh (#2779)",
+      "input_digest": "sha256:432ca37d170dff12b227c8b4ff001a11b432dc8035a94ef4808fddb16cd9e605"
     }
   ],
   "intents": {
@@ -1373,33 +1378,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Architecture unchanged relative to origin/master 8ffea344c.",
+          "reason": "Architecture unchanged by 0.205.0 projection refresh (#2779).",
           "reviewed_code_fingerprint": "ffa397197b2bbc1d1d46919467a5ee2f3cb7e92b54d0c9b59aa3fd6c3a252621",
-          "reviewed_diff_fingerprint": "b47957540a0700c54436ff28ce6e6177a65240101646712648d30a2131d03287",
+          "reviewed_diff_fingerprint": "60a474e0e69f3d229a0c18dd879ad560cc9d6e6a217580fac87037a5b5486fb3",
           "spec_material_hash": "001655ae0f53ded721f6c6861b4797b429d8c12275ac378f175db56767e5f27d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound canonical spec review to committed origin/master 8ffea344c (v0.205.0) merge (#2779).",
+          "reason": "Bound canonical spec review after 0.205.0 projection refresh (#2779).",
           "reviewed_code_fingerprint": "ffa397197b2bbc1d1d46919467a5ee2f3cb7e92b54d0c9b59aa3fd6c3a252621",
-          "reviewed_diff_fingerprint": "b47957540a0700c54436ff28ce6e6177a65240101646712648d30a2131d03287",
+          "reviewed_diff_fingerprint": "60a474e0e69f3d229a0c18dd879ad560cc9d6e6a217580fac87037a5b5486fb3",
           "spec_material_hash": "fd8e523b41a6ca692257e7cb8108f485a7f2474d6c7afa4963c1ddbe936fb895"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operations unchanged relative to origin/master 8ffea344c.",
+          "reason": "Operations unchanged by 0.205.0 projection refresh (#2779).",
           "reviewed_code_fingerprint": "ffa397197b2bbc1d1d46919467a5ee2f3cb7e92b54d0c9b59aa3fd6c3a252621",
-          "reviewed_diff_fingerprint": "b47957540a0700c54436ff28ce6e6177a65240101646712648d30a2131d03287",
+          "reviewed_diff_fingerprint": "60a474e0e69f3d229a0c18dd879ad560cc9d6e6a217580fac87037a5b5486fb3",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security invariants unchanged relative to origin/master 8ffea344c.",
+          "reason": "Security invariants unchanged by 0.205.0 projection refresh (#2779).",
           "reviewed_code_fingerprint": "ffa397197b2bbc1d1d46919467a5ee2f3cb7e92b54d0c9b59aa3fd6c3a252621",
-          "reviewed_diff_fingerprint": "b47957540a0700c54436ff28ce6e6177a65240101646712648d30a2131d03287",
+          "reviewed_diff_fingerprint": "60a474e0e69f3d229a0c18dd879ad560cc9d6e6a217580fac87037a5b5486fb3",
           "spec_material_hash": "67b046bc8e2f348a318f278ac4d8db9da51f81b94577e21b60eaa61242ca2aea"
         }
       ],
@@ -1411,7 +1416,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798406497Z"
+      "updated_at": "1798408673Z"
     },
     "trajectory": {
       "active_boundaries": [
