@@ -199,6 +199,15 @@
         "statement": "Optional [agent.routing] schema in .decapod/config.toml parses omitted defaults cleanly without warnings, validates canonical and extensible lowercase ASCII harness slugs and orchestrator_policy values, and rejects malformed routes or unknown keys fail-closed with INVALID_CONFIG_SCHEMA.",
         "status": "open"
       },
+      "claim:claim:cascade-v2-step1-memoria-driver": {
+        "falsifier": "Any independent dactyl-db advance ahead of memoria-core, missing parity check, failed rollback, un-admitted workflow digest or pull_request trigger, CONTROLLER_CONTRACT_UNSUPPORTED under v0.204.0, or failed decapod validate.",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "src/decapod/core/readiness_profile/tests.rs"
+        ],
+        "statement": "assets/tools/cascade-upgrade-deps.py enforces DecapodLabs/memoria (memoria-core) as canonical upstream driver deriving exact dactyl-db =X.Y.Z with crates.io/GitHub parity, optional Bazel lock sync, and bounded INTERFACES.md pin-block sync; src/decapod/core/readiness_profile.rs admits exact SHA-256 digests of staged v2 cascade workflows (per-target emit tokens, fix(deps):, Bazelisk v1.26.0, pinned decapod governance/specs/digest reconciliation, GraphQL createCommitOnBranch signed commits) without modifying .github/workflows/ in Step-1 v2.",
+        "status": "open"
+      },
       "claim:claim:container-work-preservation": {
         "falsifier": "A failed or interrupted command, local-only history, dirty tracked or untracked work, or unreadable Git status is deleted automatically; or eligible clean successful work cannot be removed.",
         "proof_refs": [
@@ -1601,6 +1610,11 @@
       "id": "ckpt-memoria-cli-050-refresh-02042",
       "summary": "Refresh .decapod/managed/.manifest.json and Dockerfile.decapod to official Decapod v0.204.2 release pin and re-bind canonical spec reviews",
       "input_digest": "sha256:f20c8ace682586300df7b0b76f7ea9c2f188594d7be66feb816cdd1b5c1d3297"
+    },
+    {
+      "id": "ckpt-memoria-cli-050-merge-34da9d80e",
+      "summary": "Merge origin/master (34da9d80e / PR #2784 v2 release cascade workflows) preserving both #2784 and #2729 (memoria-core = \"=0.5.0\" + decapod memoria CLI), reconcile reviewed_sources_digest, and refresh v0.204.2 specs",
+      "input_digest": "sha256:b4e6bf3083ffae6489fdd081032093c3530a9e32960355bee940a68431b7c3ac"
     }
   ],
   "intents": {
