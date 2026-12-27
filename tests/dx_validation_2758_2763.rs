@@ -296,7 +296,8 @@ impl FixtureRepo {
             non_verification_paths: vec![],
         };
         let cmd_digest =
-            repository_profile::command_contract_digest(&[def.clone()], &contract).unwrap();
+            repository_profile::command_contract_digest(std::slice::from_ref(&def), &contract)
+                .unwrap();
         contract.reviewed_commands_digest = cmd_digest;
 
         let mut proof = ProjectProofConfig {
