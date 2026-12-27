@@ -182,13 +182,17 @@ struct PendingResourceCommit {
 struct PooledBatchReader {
     inner: std::sync::Mutex<Option<GitBatchReader>>,
     frontier_cache: std::sync::Mutex<Option<(String, ActiveFrontierState)>>,
+    last_control_fetch: std::sync::Mutex<Option<std::time::Instant>>,
 }
+
+const NETWORK_READ_FETCH_COALESCE_SECS: u64 = 2;
 
 impl PooledBatchReader {
     fn new() -> Self {
         Self {
             inner: std::sync::Mutex::new(None),
             frontier_cache: std::sync::Mutex::new(None),
+            last_control_fetch: std::sync::Mutex::new(None),
         }
     }
 }
@@ -537,7 +541,7 @@ impl SidecarStateRepo {
     }
 
     /// Fetch latest orchestration frontier, lease, resource, policy, presence, machine, and
-    /// taint refs from remote using zero-loss staged control-ref sync (`#2772`).
+    /// taint refs from remote using zero-loss staged control-ref sync (`#2772`, `#2736`).
     pub fn fetch_control_refs(&self) -> Result<(), DecapodError> {
         self.sync_control_refs(true)
     }
@@ -766,6 +770,12 @@ impl SidecarStateRepo {
         if !ops.is_empty() {
             atomic_update_refs_local(&self.repo_root, &ops)
                 .map_err(DecapodError::ValidationError)?;
+            if let Ok(mut cache) = self.batch_reader.frontier_cache.lock() {
+                *cache = None;
+            }
+        }
+        if let Ok(mut last_fetch) = self.batch_reader.last_control_fetch.lock() {
+            *last_fetch = Some(std::time::Instant::now());
         }
         Ok(())
     }
@@ -782,6 +792,27 @@ impl SidecarStateRepo {
             Err(err) if is_remote_access_denied_error(&err.to_string()) => Ok(false),
             Err(err) => Err(err),
         }
+    }
+
+    /// Coalesced read-path fetch: avoids back-to-back SSH/HTTPS network round trips within
+    /// a single process while keeping local bare remotes (and all CAS writes) immediately fresh,
+    /// and honors cross-process `FETCH_HEAD` `sync_interval_secs` coalescing.
+    fn fetch_control_refs_for_read(&self) -> Result<(), DecapodError> {
+        let Some(ref remote) = self.remote else {
+            return Ok(());
+        };
+        let is_network = read_remote_url_fast(&self.repo_root, remote)
+            .as_deref()
+            .is_some_and(is_network_remote_url);
+        if is_network
+            && let Ok(last_fetch) = self.batch_reader.last_control_fetch.lock()
+            && last_fetch.is_some_and(|t| {
+                t.elapsed() < std::time::Duration::from_secs(NETWORK_READ_FETCH_COALESCE_SECS)
+            })
+        {
+            return Ok(());
+        }
+        self.sync_control_refs(false)
     }
 
     fn push_ref_best_effort(&self, ref_name: &str) -> Result<(), DecapodError> {
@@ -819,15 +850,47 @@ impl SidecarStateRepo {
     /// Read the raw hot active frontier state (including `completed_ids`).
     pub fn load_frontier_state(&self) -> Result<ActiveFrontierState, DecapodError> {
         if self.remote.is_some() {
-            let _ = self.sync_control_refs(false);
+            let _ = self.fetch_control_refs_for_read();
         }
         self.load_frontier_raw()
+    }
+
+    /// Read one coherent active frontier snapshot plus lease-overlaid active tasks using
+    /// at most one remote control-ref fetch (prevents N+1 SSH fetch storms in `todo fleet`).
+    pub fn load_active_frontier_snapshot(
+        &self,
+    ) -> Result<(ActiveFrontierState, Vec<FrontierTask>), DecapodError> {
+        if self.remote.is_some() {
+            let _ = self.fetch_control_refs_for_read();
+        }
+        let frontier = self.load_frontier_raw()?;
+        let mut overlaid = frontier.clone();
+        let lease_refs = self.list_refs_with_oids(REF_LEASES_PREFIX)?;
+        if !lease_refs.is_empty() {
+            for (_, oid) in lease_refs {
+                if let Some(bytes) = self.read_blob_pooled(&oid, "lease.json")?
+                    && let Ok(lease) = serde_json::from_slice::<LeaseRefState>(&bytes)
+                    && let Some(task) = overlaid.tasks.get_mut(&lease.task_id)
+                {
+                    task.assigned_to = Some(lease.agent_id);
+                    task.lease_generation = lease.lease_generation;
+                    task.lease_expires_at = Some(lease.lease_expires_at);
+                    task.lease_authority = Some(lease.authority);
+                    task.resource_locks = lease.resource_locks;
+                    task.revision = task.revision.max(lease.revision);
+                    if task.status == "open" {
+                        task.status = "in_progress".to_string();
+                    }
+                }
+            }
+        }
+        Ok((frontier, overlaid.tasks.into_values().collect()))
     }
 
     /// List all live task lease refs (`refs/decapod/leases/*`).
     pub fn list_active_leases(&self) -> Result<Vec<LeaseRefState>, DecapodError> {
         if self.remote.is_some() {
-            let _ = self.sync_control_refs(false);
+            let _ = self.fetch_control_refs_for_read();
         }
         let mut reader =
             GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
@@ -851,7 +914,7 @@ impl SidecarStateRepo {
     /// List all active resource locks (`refs/decapod/resources/*`).
     pub fn list_resource_locks(&self) -> Result<Vec<ResourceLockState>, DecapodError> {
         if self.remote.is_some() {
-            let _ = self.sync_control_refs(false);
+            let _ = self.fetch_control_refs_for_read();
         }
         let mut reader =
             GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
@@ -947,7 +1010,7 @@ impl SidecarStateRepo {
         agent_filter: Option<&str>,
     ) -> Result<Vec<PresenceRecord>, DecapodError> {
         if self.remote.is_some() {
-            let _ = self.sync_control_refs(false);
+            let _ = self.fetch_control_refs_for_read();
         }
         let mut reader =
             GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
@@ -3196,35 +3259,13 @@ impl FrontierTodoStore for SidecarStateRepo {
     /// O(|active_tasks| + |active_leases|) live frontier listing — NEVER scans
     /// archived Glacier history!
     fn list_active(&self) -> Result<Vec<FrontierTask>, DecapodError> {
-        if self.remote.is_some() {
-            let _ = self.sync_control_refs(false);
-        }
-        let mut frontier = self.load_frontier_raw()?;
-        let lease_refs = self.list_refs_with_oids(REF_LEASES_PREFIX)?;
-        if !lease_refs.is_empty() {
-            for (_, oid) in lease_refs {
-                if let Some(bytes) = self.read_blob_pooled(&oid, "lease.json")?
-                    && let Ok(lease) = serde_json::from_slice::<LeaseRefState>(&bytes)
-                    && let Some(task) = frontier.tasks.get_mut(&lease.task_id)
-                {
-                    task.assigned_to = Some(lease.agent_id);
-                    task.lease_generation = lease.lease_generation;
-                    task.lease_expires_at = Some(lease.lease_expires_at);
-                    task.lease_authority = Some(lease.authority);
-                    task.resource_locks = lease.resource_locks;
-                    task.revision = task.revision.max(lease.revision);
-                    if task.status == "open" {
-                        task.status = "in_progress".to_string();
-                    }
-                }
-            }
-        }
-        Ok(frontier.tasks.into_values().collect())
+        let (_, tasks) = self.load_active_frontier_snapshot()?;
+        Ok(tasks)
     }
 
     fn get_task(&self, task_id: &str) -> Result<Option<FrontierTask>, DecapodError> {
         if self.remote.is_some() {
-            let _ = self.sync_control_refs(false);
+            let _ = self.fetch_control_refs_for_read();
         }
         let frontier = self.load_frontier_raw()?;
         let Some(mut task) = frontier.tasks.get(task_id).cloned() else {
@@ -4057,7 +4098,7 @@ impl AuditDatasetLog for SidecarStateRepo {
         limit: usize,
     ) -> Result<Vec<GovernanceAuditRecord>, DecapodError> {
         if self.remote.is_some() {
-            let _ = self.sync_control_refs(false);
+            let _ = self.fetch_control_refs_for_read();
         }
         let stream_slug = sanitize_ref_segment(stream);
         let target_ref = format!("{REF_GOVERNANCE_PREFIX}/{stream_slug}");
@@ -4242,7 +4283,7 @@ impl PolicyGrantStore for SidecarStateRepo {
 
     fn list_approvals(&self) -> Result<Vec<PolicyApprovalRecord>, DecapodError> {
         if self.remote.is_some() {
-            let _ = self.sync_control_refs(false);
+            let _ = self.fetch_control_refs_for_read();
         }
         let oid = self.resolve_ref_fast(REF_POLICY_GRANTS)?;
         let (approvals, _) = self.load_policy_grant_blobs(oid.as_deref())?;
@@ -4309,7 +4350,7 @@ impl PolicyGrantStore for SidecarStateRepo {
         transition_id: &str,
     ) -> Result<Vec<PolicyTransitionReceiptState>, DecapodError> {
         if self.remote.is_some() {
-            let _ = self.sync_control_refs(false);
+            let _ = self.fetch_control_refs_for_read();
         }
         let oid = self.resolve_ref_fast(REF_POLICY_GRANTS)?;
         let (_, receipts) = self.load_policy_grant_blobs(oid.as_deref())?;
@@ -4504,6 +4545,13 @@ fn read_remote_url_fast(repo_root: &Path, remote: &str) -> Option<String> {
         }
     }
     None
+}
+
+fn is_network_remote_url(url: &str) -> bool {
+    url.starts_with("https://")
+        || url.starts_with("http://")
+        || url.starts_with("ssh://")
+        || url.starts_with("git@")
 }
 
 fn detect_origin_remote(repo_root: &Path) -> Option<String> {
