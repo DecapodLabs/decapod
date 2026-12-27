@@ -1500,7 +1500,15 @@ fn native_check_can_spawn_measured_helper_from_a_shared_installation() {
         .executions
         .get_mut("inspect-second")
         .unwrap();
-    symlink(&execution.program, bin.path().join("helper")).unwrap();
+    // Preserve the reviewed executable's real basename so launchers that
+    // dispatch on argv[0] (such as macOS /usr/bin/python3) work without
+    // expanding the measured directory beyond this single approved link.
+    let helper = std::path::Path::new(&execution.program)
+        .file_name()
+        .and_then(|name| name.to_str())
+        .expect("reviewed python executable must have UTF-8 basename")
+        .to_owned();
+    symlink(&execution.program, bin.path().join(&helper)).unwrap();
     symlink("/bin/sh", bin.path().join("unrelated")).unwrap();
     execution
         .environment
@@ -1511,16 +1519,16 @@ fn native_check_can_spawn_measured_helper_from_a_shared_installation() {
         .iter_mut()
         .find(|check| check.name == "inspect-second")
         .unwrap();
-    check.args[4].push_str(
+    check.args[4].push_str(&format!(
         r#"
 import os, shutil, subprocess
-assert os.listdir(os.environ["PATH"]) == ["helper"]
+assert os.listdir(os.environ["PATH"]) == [{helper:?}]
 assert shutil.which("unrelated") is None
-assert subprocess.check_output(["helper", "-I", "-S", "-B", "-c", "print(42)"]).strip() == b"42"
+assert subprocess.check_output([{helper:?}, "-I", "-S", "-B", "-c", "print(42)"]).strip() == b"42"
 if os.path.exists("remove-helper.txt"):
-    os.unlink(os.path.join(os.environ["PATH"], "helper"))
-"#,
-    );
+    os.unlink(os.path.join(os.environ["PATH"], {helper:?}))
+"#
+    ));
     fixture.review_commands();
     fixture.save_config();
     fixture.commit("review helper lookup in shared directory");
@@ -1536,7 +1544,7 @@ if os.path.exists("remove-helper.txt"):
     let changed = fixture.validate(&mut host);
     assert_eq!(host.execution_attempts, 1);
     assert!(!changed.ready && !changed.proof_ready, "{changed:?}");
-    assert!(bin.path().join("helper").exists());
+    assert!(bin.path().join(&helper).exists());
 }
 
 #[test]
@@ -2912,6 +2920,192 @@ fn dual_root_blocks_broken_code_even_when_candidate_guts_verifier_script_2294_19
         dir.join("dual-root-base-0.diagnostic.json").is_file(),
         "failed Pass 1 diagnostic must be retained"
     );
+}
+
+#[cfg(unix)]
+#[test]
+fn dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776() {
+    use std::os::unix::fs::symlink;
+
+    let find_dual_root_diagnostic = |evidence_dir: &std::path::Path,
+                                     job: &str|
+     -> serde_json::Value {
+        fs::read_dir(evidence_dir)
+            .unwrap()
+            .filter_map(|entry| entry.ok())
+            .map(|entry| entry.path())
+            .filter(|path| {
+                path.file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(|name| {
+                        name.starts_with("dual-root-base-") && name.ends_with(".diagnostic.json")
+                    })
+            })
+            .map(|path| {
+                serde_json::from_slice::<serde_json::Value>(&fs::read(path).unwrap()).unwrap()
+            })
+            .find(|diag| diag.pointer("/check/job").and_then(|v| v.as_str()) == Some(job))
+            .unwrap_or_else(|| {
+                panic!(
+                    "missing Pass 1 dual-root diagnostic for command '{job}' in {}",
+                    evidence_dir.display()
+                )
+            })
+    };
+
+    let mut fixture = Fixture::new();
+    let bin = tempfile::tempdir().unwrap();
+    let execution = fixture
+        .proof
+        .repository_contract
+        .as_mut()
+        .unwrap()
+        .executions
+        .get_mut("inspect-second")
+        .unwrap();
+    let helper = std::path::Path::new(&execution.program)
+        .file_name()
+        .and_then(|name| name.to_str())
+        .expect("reviewed python executable must have UTF-8 basename")
+        .to_owned();
+    symlink(&execution.program, bin.path().join(&helper)).unwrap();
+    symlink("/bin/sh", bin.path().join("unrelated")).unwrap();
+    execution
+        .environment
+        .insert("PATH".into(), bin.path().to_string_lossy().into_owned());
+    let check = fixture
+        .proof
+        .commands
+        .iter_mut()
+        .find(|check| check.name == "inspect-second")
+        .unwrap();
+    check.args[4].push_str(&format!(
+        r#"
+import os, shutil, subprocess
+assert os.listdir(os.environ["PATH"]) == [{helper:?}]
+assert shutil.which("unrelated") is None
+assert subprocess.check_output([{helper:?}, "-I", "-S", "-B", "-c", "print(42)"]).strip() == b"42"
+if os.path.exists("remove-helper.txt"):
+    os.unlink(os.path.join(os.environ["PATH"], {helper:?}))
+elif os.path.exists("retarget-helper.txt"):
+    link = os.path.join(os.environ["PATH"], {helper:?})
+    os.unlink(link)
+    os.symlink("/bin/sh", link)
+"#
+    ));
+    fixture.review_commands();
+    accept_current_on_main(&fixture);
+
+    // 1. Strengthening the first verifier triggers Dual-Root Pass 1 + Pass 2.
+    // The unchanged second check must resolve its approved measured helper on PATH
+    // while unrelated executables in the shared directory stay absent.
+    let script = fixture.options.root.join("scripts/check_source.py");
+    let original = fs::read_to_string(&script).unwrap();
+    fs::write(
+        &script,
+        format!("{original}print('upgraded-source-check-2776')\n"),
+    )
+    .unwrap();
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    save_full_config(&fixture);
+    fixture.commit("strengthen first verifier to trigger dual-root measured PATH pass");
+
+    let mut host = fixture.host();
+    let validated = fixture.validate(&mut host);
+    assert!(validated.ready && validated.proof_ready, "{validated:?}");
+    assert_eq!(validated.scope, repository_profile::READINESS_SCOPE);
+    assert_eq!(host.execution_attempts, 1);
+    let dir = validated.evidence_path.expect("evidence dir");
+    let pass1_second = find_dual_root_diagnostic(&dir, "inspect-second");
+    assert_eq!(pass1_second["pass"], "accepted_base_verifier_overlay");
+    assert_eq!(pass1_second["exit_code"], 0);
+    assert_eq!(pass1_second["termination"], "exited");
+    assert!(pass1_second["error"].is_null(), "{pass1_second:?}");
+    assert!(
+        dir.join("completion/native-readiness-receipt.json")
+            .is_file()
+    );
+    let pass2_stdout = [0, 1]
+        .map(|i| fs::read_to_string(dir.join(format!("native-{i}.stdout"))).unwrap())
+        .join("\n");
+    assert!(pass2_stdout.contains("upgraded-source-check-2776"));
+
+    // 2. Removing the approved scratch link and exiting 0 must still fail Pass 1
+    // and retain the failed diagnostic bound to inspect-second.
+    fs::write(fixture.options.root.join("remove-helper.txt"), "remove").unwrap();
+    fixture.commit("remove measured helper link during Pass 1 while exiting 0");
+    let mut host = fixture.host();
+    let removed = fixture.validate(&mut host);
+    blocked(&removed, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(!removed.ready && !removed.proof_ready);
+    assert_eq!(host.execution_attempts, 1);
+    let removed_dir = removed.evidence_path.expect("evidence dir");
+    let removed_diag = find_dual_root_diagnostic(&removed_dir, "inspect-second");
+    assert_eq!(removed_diag["exit_code"], 0);
+    assert_eq!(removed_diag["termination"], "exited");
+    assert!(
+        removed_diag["error"]
+            .as_str()
+            .is_some_and(|err| err.contains("measured PATH link missing")),
+        "{removed_diag:?}"
+    );
+    assert!(bin.path().join(&helper).exists());
+
+    // 3. Retargeting the approved scratch link and exiting 0 must also fail Pass 1
+    // with a retained diagnostic while leaving the shared installation untouched.
+    fs::remove_file(fixture.options.root.join("remove-helper.txt")).unwrap();
+    fs::write(fixture.options.root.join("retarget-helper.txt"), "retarget").unwrap();
+    fixture.commit("retarget measured helper link during Pass 1 while exiting 0");
+    let mut host = fixture.host();
+    let retargeted = fixture.validate(&mut host);
+    blocked(&retargeted, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(!retargeted.ready && !retargeted.proof_ready);
+    assert_eq!(host.execution_attempts, 1);
+    let retargeted_dir = retargeted.evidence_path.expect("evidence dir");
+    let retargeted_diag = find_dual_root_diagnostic(&retargeted_dir, "inspect-second");
+    assert_eq!(retargeted_diag["exit_code"], 0);
+    assert_eq!(retargeted_diag["termination"], "exited");
+    assert!(
+        retargeted_diag["error"]
+            .as_str()
+            .is_some_and(|err| err.contains("measured PATH link changed")),
+        "{retargeted_diag:?}"
+    );
+    assert!(bin.path().join(&helper).exists());
+
+    // 4. Negative control: broken candidate code with a weakened candidate verifier
+    // still fails Pass 1 cleanly.
+    fs::remove_file(fixture.options.root.join("retarget-helper.txt")).unwrap();
+    fs::write(fixture.options.root.join("payload.txt"), "corrupted\n").unwrap();
+    fs::write(&script, "print('weakened-candidate-ok')\n").unwrap();
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    save_full_config(&fixture);
+    fixture.commit("break candidate payload and weaken verifier script");
+    let mut host = fixture.host();
+    let broken = fixture.validate(&mut host);
+    blocked(&broken, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(!broken.ready && !broken.proof_ready);
+    let broken_dir = broken.evidence_path.expect("evidence dir");
+    let broken_diag = find_dual_root_diagnostic(&broken_dir, "inspect-source");
+    assert_ne!(broken_diag["exit_code"], 0, "{broken_diag:?}");
 }
 
 #[test]

@@ -171,6 +171,16 @@
         "statement": "decapod onboarding [--dir <PATH>] [--format text|json] executes strictly read-only with zero mutations and zero network calls, accurately classifying uninitialized_bootstrap vs initialized_resume, detecting existing instruction files to preserve, reporting active backend and installed version, and emitting only real verified CLI commands discoverable from --help, capabilities, and docs.",
         "status": "open"
       },
+      "claim:claim-sidecar-fetch-prune-safety": {
+        "falsifier": "sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases fails or loses local tasks/leases on empty remote fetch",
+        "statement": "SidecarStateRepo::fetch_control_refs stages remote control refs under refs/remotes/<remote>/decapod/* and never prunes durable namespaces or wipes local frontier/leases against an empty remote",
+        "status": "open"
+      },
+      "claim:claim-sidecar-fleet-o1-fetch": {
+        "falsifier": "sidecar_fleet_health_uses_single_frontier_snapshot_with_dependencies fails or fleet_health_state invokes load_frontier_state per claim",
+        "statement": "fleet_health_state evaluates all active claims from one load_active_frontier_snapshot with in-memory dependency_readiness_from_frontier and 2s network read-fetch coalescing, plus #2736 [state] config",
+        "status": "open"
+      },
       "claim:claim-step2-wave1-workflows": {
         "falsifier": "Any CONTROLLER_CONTRACT_UNSUPPORTED, policy test failure, or failed check in decapod validate.",
         "statement": "Step-2 Wave 1 activates the 4 v0.193.0-admitted workflows/actions (#2073, #2080, #2241, #2258), aligns policy tests and reviewed_sources_digest, and admits the 3 Wave-2 digests (#2159, #2314, #2064/#2071) while passing full decapod validate under v0.193.0.",
@@ -1352,6 +1362,11 @@
       "id": "cp-rebind-specs-post-merge-8bd3b40b2",
       "summary": "Bind all 4 canonical spec reviews to committed #2792 merge 8bd3b40b2 diff fingerprint against origin/master b166fd1d2.",
       "input_digest": "sha256:0665abc67355cf83d8e048ed48ab9587d601881eb56e234f5c6444465c0eab4b"
+    },
+    {
+      "id": "cp-merge-2793-541712643",
+      "summary": "Merge origin/master (541712643 / PR #2793, v0.204.2) cleanly into #2764 candidate and refresh v0.204.2 managed specs and manifest.",
+      "input_digest": "sha256:fa0c501eff5376988c047ad1192d5b2432a86bf1542e44042047e8e479f1f758"
     }
   ],
   "intents": {
