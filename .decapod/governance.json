@@ -1328,11 +1328,28 @@
     "base_commit": "8ffea344cca1085f43192ad008be2921b3cd6bdf",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:sidecar-claim-conflict-assigned-to": {
+      "statement": "Sidecar todo.claim and todo.release conflicts populate assigned_to and active lease metadata matching legacy SQLite, and remote-backed sidecar CAS aligns remote-tracking expectations on unseeded or behind remotes without weakening atomic exclusivity.",
+      "falsifier": "A competing sidecar todo.claim or todo.release omits assigned_to, misreports the holder, or a remote-backed sidecar fails CAS against an unseeded bare remote or loses concurrent exclusivity.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/todo_state.rs",
+        "tests/state_backend_e2e.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-sidecar-claim-conflict-assigned-to",
       "summary": "Populate assigned_to and active lease metadata on sidecar todo.claim/todo.release conflicts, align remote-tracking CAS expectations on unseeded/behind remotes, add E2E regression test, and refresh v0.205.0 managed projections and reviewed_sources_digest.",
       "input_digest": "sha256:5205b5d0d685d3b75ef8002772ccad18ec31cc040109164113b801bfe8788195"
+    },
+    {
+      "id": "cp-approve-plan-and-claim",
+      "summary": "Record falsifiable claim:sidecar-claim-conflict-assigned-to and approve governed plan.",
+      "input_digest": "sha256:a164c11ce31a11d1fcd2f9ea0a426bae3f5f80cc8cfdf781c766f8e76712c395"
     }
   ],
   "intents": {
@@ -1366,10 +1383,11 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix sidecar todo.claim conflict payload to include assigned_to for legacy SQLite parity (unblocks propodus#1044)",
+      "intent": "Populate assigned_to and active lease metadata on sidecar todo.claim/todo.release conflicts (unblocking propodus#1044), align remote-tracking CAS expectations in SidecarStateRepo::execute_multi_ref_cas, fix waiting readiness assertion in state_backend_e2e, and refresh v0.205.0 managed projections.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "cargo test --locked --test state_backend_e2e"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1406,15 +1424,15 @@
           "spec_material_hash": "67b046bc8e2f348a318f278ac4d8db9da51f81b94577e21b60eaa61242ca2aea"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix sidecar todo.claim conflict payload to include assigned_to for legacy SQLite parity (unblocks propodus#1044)",
+      "title": "Fix sidecar todo.claim conflict assigned_to parity and remote-tracking CAS alignment",
       "todo_ids": [
         "bugs_01mawtc0mjh9ztgz"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798412414Z"
+      "updated_at": "1798412487Z"
     },
     "trajectory": {
       "active_boundaries": [
