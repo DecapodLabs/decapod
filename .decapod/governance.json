@@ -1324,6 +1324,11 @@
       "id": "chk_decapod_final_02042",
       "summary": "Merged origin/master (34da9d80e), fixed riskmap parent dir, workunit_cli sidecar assertions, and cargo fmt",
       "input_digest": "sha256:add47800552f40f30c31e09011b89589e0af673078136c597eff5243524ea832"
+    },
+    {
+      "id": "chk_decapod_clean_warn",
+      "summary": "Remove unused std::fs import in tests/workunit_cli.rs",
+      "input_digest": "sha256:0a4b05e5051f1c78a3fd2cb73b978278336d477813548927fc95ab079876780b"
     }
   ],
   "intents": {
