@@ -1419,6 +1419,11 @@
       "id": "chk_wave2b_bazel_lock_v02050_clean",
       "summary": "Update MODULE.bazel.lock for v0.205.0 and reconcile reviewed_sources_digest on fresh branch from checkpointed 87489656b",
       "input_digest": "sha256:804bb1a0c2abc6450a952712c69f67a4353a1321bd4d70a9255f01484e366fa7"
+    },
+    {
+      "id": "chk_wave2b_bazel_lock_v02050_reviews",
+      "summary": "Bind canonical spec reviews after MODULE.bazel.lock update",
+      "input_digest": "sha256:5cb63f7c46d70a503f282142141d18c469578d5e300a60afbc86f8c3d0f7b292"
     }
   ],
   "intents": {
@@ -1462,33 +1467,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound after candidate manifest template hash alignment.",
+          "reason": "Rebound after updating MODULE.bazel.lock for v0.205.0.",
           "reviewed_code_fingerprint": "a77485fbaeb7d5719bc82f854716e8725ef81b6cfecc48252fab03bec187e6d0",
-          "reviewed_diff_fingerprint": "f033a3cf896b7243ded209451505f8988268c7b3906dd983dd6bc771bc6ab265",
+          "reviewed_diff_fingerprint": "6e4c97ba6429a39501eaa1f98ef4b01b201f74dac350d3006072a16b2843e0e6",
           "spec_material_hash": "6ff7f165095df5bc4b8f0319c81ff91f4b713c2005cce865365ff8d7c7128998"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound after candidate manifest template hash alignment.",
+          "reason": "Rebound after updating MODULE.bazel.lock for v0.205.0 and reconciling reviewed_sources_digest.",
           "reviewed_code_fingerprint": "a77485fbaeb7d5719bc82f854716e8725ef81b6cfecc48252fab03bec187e6d0",
-          "reviewed_diff_fingerprint": "f033a3cf896b7243ded209451505f8988268c7b3906dd983dd6bc771bc6ab265",
+          "reviewed_diff_fingerprint": "6e4c97ba6429a39501eaa1f98ef4b01b201f74dac350d3006072a16b2843e0e6",
           "spec_material_hash": "e49a1aa884d1ee7005cec65160ccb53a31a4a3c5e73ef3fac55ae8ce01634249"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound after candidate manifest template hash alignment.",
+          "reason": "Rebound after updating MODULE.bazel.lock for v0.205.0.",
           "reviewed_code_fingerprint": "a77485fbaeb7d5719bc82f854716e8725ef81b6cfecc48252fab03bec187e6d0",
-          "reviewed_diff_fingerprint": "f033a3cf896b7243ded209451505f8988268c7b3906dd983dd6bc771bc6ab265",
+          "reviewed_diff_fingerprint": "6e4c97ba6429a39501eaa1f98ef4b01b201f74dac350d3006072a16b2843e0e6",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound after candidate manifest template hash alignment.",
+          "reason": "Rebound after updating MODULE.bazel.lock for v0.205.0.",
           "reviewed_code_fingerprint": "a77485fbaeb7d5719bc82f854716e8725ef81b6cfecc48252fab03bec187e6d0",
-          "reviewed_diff_fingerprint": "f033a3cf896b7243ded209451505f8988268c7b3906dd983dd6bc771bc6ab265",
+          "reviewed_diff_fingerprint": "6e4c97ba6429a39501eaa1f98ef4b01b201f74dac350d3006072a16b2843e0e6",
           "spec_material_hash": "eb4d8cc95767372f0cde05dd0e35bd20e44c554d16954cbcec2e7866e7f9f825"
         }
       ],
@@ -1500,7 +1505,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798410202Z"
+      "updated_at": "1798418140Z"
     },
     "trajectory": {
       "active_boundaries": [
