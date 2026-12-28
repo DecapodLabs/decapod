@@ -1354,6 +1354,14 @@
       "proof_refs": [
         "tests/arch_2773_local_sidecar_qualification.rs"
       ]
+    },
+    {
+      "id": "code_01maxevtx2zpf6dn-bound296",
+      "summary": "Bind review evidence to the committed integration for #2800",
+      "input_digest": "sha256:aa9496ba95c8d0cc1dd7eef2f7444432569125023ad3f10fd99f00ba5cd718f3",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -1397,33 +1405,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Separate the local parent from the remote expectation on first publication. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796.",
+          "reason": "Separate the local parent from the remote expectation on first publication. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16.",
           "reviewed_code_fingerprint": "9b6ce5da21f68c26576fad4226d37c9fb02194d7569924e85dd5201f3085bb5b",
-          "reviewed_diff_fingerprint": "9f1413d2659c17193086b9ae6faeedfe5d9a3f68233178f41a29317602640da0",
+          "reviewed_diff_fingerprint": "96353bdf415740eddab8579afdc0c680d798cae6932c354b48dd4a23dca7f145",
           "spec_material_hash": "d8f5cbabd5ea21d253e1068cd32d3f3ed17bd13c03e80f8950e6a69151a42b05"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refresh explicitly requested completion receipts after a racing claim. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796.",
+          "reason": "Refresh explicitly requested completion receipts after a racing claim. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16.",
           "reviewed_code_fingerprint": "9b6ce5da21f68c26576fad4226d37c9fb02194d7569924e85dd5201f3085bb5b",
-          "reviewed_diff_fingerprint": "9f1413d2659c17193086b9ae6faeedfe5d9a3f68233178f41a29317602640da0",
+          "reviewed_diff_fingerprint": "96353bdf415740eddab8579afdc0c680d798cae6932c354b48dd4a23dca7f145",
           "spec_material_hash": "2bc558a0a9ef3a522f11dd8a87be57d7f2ff52e82a795b122410b139032faa4f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Distinguish first publication from migration of existing history. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796.",
+          "reason": "Distinguish first publication from migration of existing history. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16.",
           "reviewed_code_fingerprint": "9b6ce5da21f68c26576fad4226d37c9fb02194d7569924e85dd5201f3085bb5b",
-          "reviewed_diff_fingerprint": "9f1413d2659c17193086b9ae6faeedfe5d9a3f68233178f41a29317602640da0",
+          "reviewed_diff_fingerprint": "96353bdf415740eddab8579afdc0c680d798cae6932c354b48dd4a23dca7f145",
           "spec_material_hash": "5ba3f729e39b4bd171c6aef1c0894db54a9b38db23444da9d85f4cda35a9168b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bind create-only CAS to an observed empty remote and the same virgin local root. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796.",
+          "reason": "Bind create-only CAS to an observed empty remote and the same virgin local root. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16.",
           "reviewed_code_fingerprint": "9b6ce5da21f68c26576fad4226d37c9fb02194d7569924e85dd5201f3085bb5b",
-          "reviewed_diff_fingerprint": "9f1413d2659c17193086b9ae6faeedfe5d9a3f68233178f41a29317602640da0",
+          "reviewed_diff_fingerprint": "96353bdf415740eddab8579afdc0c680d798cae6932c354b48dd4a23dca7f145",
           "spec_material_hash": "9f949eed8a42ecf909a41544c3e5c55f57080527858293d937108cb3a48740d1"
         }
       ],
@@ -1435,13 +1443,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798435199Z"
+      "updated_at": "1798435249Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b12b293f57da123171dad1731b999968a56569d3b762b37e3689b8dbdcb2edd3",
+      "artifact_hash": "sha256:af575774ca056e4bff914768f95163f6dc1596a75b5903576aec5ec4c5068399",
       "checks": [
         {
           "name": "current-spec-review",
@@ -1453,6 +1461,10 @@
         },
         {
           "name": "integrated-diff",
+          "status": "passed"
+        },
+        {
+          "name": "merged-review",
           "status": "passed"
         }
       ],
@@ -1484,10 +1496,17 @@
             "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAXEWNA00CRQBDQP79BNHSFR": {
@@ -1552,6 +1571,22 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern plan review-spec",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Bound all four spec reviews to signed merge a89f86b169148356e50dd928866a05388eaba049. The pre-commit comparison used the earlier base."
+                ],
+                "proof_refs": [
+                  "merged-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1561,6 +1596,7 @@
         "cargo test --locked --offline --test arch_2773_local_sidecar_qualification -- --exact first_frontier_creation_preserves_local_ancestry_and_rejects_missing_established_tip multi_machine_staged_sync_coalescing_presence_taint_machines_oss_fallback_and_offline_lease",
         "cargo test --locked --offline --test state_backend_e2e state_external_non_coding_memoria_agent_live_recall_across_context_lessons_and_orientation -- --exact",
         "cargo test --locked --offline --test state_backend_e2e state_multi_agent_concurrent_bare_remote_cas_and_knowledge_sync -- --exact",
+        "decapod govern plan review-spec",
         "decapod rpc --op specs.refresh",
         "git diff --check",
         "git diff --check MERGE_HEAD",
@@ -1568,6 +1604,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Bound all four spec reviews to signed merge a89f86b169148356e50dd928866a05388eaba049. The pre-commit comparison used the earlier base.",
         "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Full validation requires this candidate and the accepted target.",
         "Unmodified ee4e3c82 rejected the first task on an empty remote. Verified retained parent, matching tips, missing established tip rejection, one claim winner, completion visibility and external knowledge recall. Isolated task store. Hosted validation pending."
       ],
