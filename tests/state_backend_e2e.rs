@@ -64,6 +64,41 @@ fn init_git_repo(dir: &Path) {
     run_git(dir, &["commit", "-m", "Initial commit"]);
 }
 
+#[test]
+fn standalone_target_observes_later_parent_init_and_linked_worktree() {
+    use decapod::core::state_backend::StateRepoConfig;
+    use decapod::core::state_migrate::resolve_project_state_target;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let parent = tmp.path().join("project");
+    let nested = parent.join("nested");
+    fs::create_dir_all(&nested).unwrap();
+    let config = StateRepoConfig::default();
+    let resolve = |dir: &Path| resolve_project_state_target(dir, &config).unwrap();
+    assert_eq!(
+        resolve(&nested),
+        config.resolve_target(&nested, None).unwrap()
+    );
+
+    init_git_repo(&parent);
+    let origin = "https://github.com/example/project.git";
+    run_git(&parent, &["remote", "add", "origin", origin]);
+    let expected = config.resolve_target(&parent, Some(origin)).unwrap();
+    assert_eq!(resolve(&nested), expected);
+    let linked = tmp.path().join("linked");
+    run_git(
+        &parent,
+        &[
+            "worktree",
+            "add",
+            "--detach",
+            linked.to_str().unwrap(),
+            "HEAD",
+        ],
+    );
+    assert_eq!(resolve(&linked), expected);
+}
+
 fn run_decapod(
     dir: &Path,
     agent_id: &str,

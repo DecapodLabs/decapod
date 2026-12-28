@@ -9,6 +9,10 @@ When another agent holds an active task lease, the state backend returns `status
   - When a non-holder invokes `decapod todo release --id <id> --format json` against an actively leased sidecar task (`TASK_LEASE_HELD:`), `release_task_state` likewise populates `result.assigned_to` alongside `status = "conflict"` and `reason = "not_assignee"`.
   - Verified end-to-end by `tests/state_backend_e2e.rs::sidecar_competing_todo_claim_conflict_reports_assigned_to_and_lease_metadata`.
 
+## Git discovery during journal updates (#2805)
+
+Outside a Git repository, main-root discovery reports the existing repository error. State target resolution still validates the configured path and remote with no inferred origin. Linked worktrees and subdirectories resolve through Git.
+
 ## Validation DX, Error-Code Search, Local PR-Gate & `skip_validation` Contracts (#2758–#2763)
 
 - **Configuration schema (`src/decapod/cli.rs`, `src/decapod/core/proof.rs`, `docs/agent/config-schema.md`, `src/decapod/core/docs_cli.rs`)**:
@@ -3987,7 +3991,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `05d7e751700978f07a3a4f1b1fa72e0f4e1d005dc45976bba0c6fcba44260674`
+- Repository signal fingerprint: `65139325ed41039e0cce49f8b922d3802bb211dbe4d767ef911079bd3ab1235f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
