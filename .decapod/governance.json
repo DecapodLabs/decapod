@@ -1464,6 +1464,11 @@
       "id": "chk-reconcile-a94e084e0f04",
       "summary": "merge: reconcile origin/master (a94e084e0f04) managed spec projections and governance journal",
       "input_digest": "sha256:09ab31528d4ac569d3513794b37b454751e69e4bfb496ba3aebec37796c62839"
+    },
+    {
+      "id": "release-02062",
+      "summary": "Review conflict and frontier contracts against the 0.206.2 release",
+      "input_digest": "sha256:6eddb156c4169bb0e0ddaac1f20c4f5c621acf6ff6af7662faec5434295bdfeb"
     }
   ],
   "intents": {
@@ -1507,33 +1512,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "A held lease carries the deciding observation. Only fallback conflict handling refreshes task context. Prerequisite observations and proof remain separate.",
-          "reviewed_code_fingerprint": "2f0aa688a7701775b62d335a6b8ad9e897701b4e1f7c49fd921000cd0108d121",
-          "reviewed_diff_fingerprint": "4711cf20de8b7dab131aed81f2189eab2d3a457260f65089844828342383ca6d",
+          "reason": "Version and changelog changes preserve single-frontier prerequisites and holder metadata bound to the refusal. Later reads supply context only.",
+          "reviewed_code_fingerprint": "689321cf94a58b2476895bf64da8a588d866c258f57a9052cd3042a3064a02be",
+          "reviewed_diff_fingerprint": "ff70a181316d438f9aa9630d429a7d55e823de888b6f0a2578851e10e882454e",
           "spec_material_hash": "60e010053d0204fb1be442044ad144888893e17692b5fa8f56c08f900de83f41"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Preserve the typed conflict with observed holder metadata and the waiting state for active prerequisites. Completion without proof remains proof-blocked.",
-          "reviewed_code_fingerprint": "2f0aa688a7701775b62d335a6b8ad9e897701b4e1f7c49fd921000cd0108d121",
-          "reviewed_diff_fingerprint": "4711cf20de8b7dab131aed81f2189eab2d3a457260f65089844828342383ca6d",
+          "reviewed_code_fingerprint": "689321cf94a58b2476895bf64da8a588d866c258f57a9052cd3042a3064a02be",
+          "reviewed_diff_fingerprint": "ff70a181316d438f9aa9630d429a7d55e823de888b6f0a2578851e10e882454e",
           "spec_material_hash": "bf6b256af018e15d13ba560cbad96cbfe5f95184b655dcf1d1161c448297471e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The merge preserves current operational procedures and only updates the generated source fingerprint here.",
-          "reviewed_code_fingerprint": "2f0aa688a7701775b62d335a6b8ad9e897701b4e1f7c49fd921000cd0108d121",
-          "reviewed_diff_fingerprint": "4711cf20de8b7dab131aed81f2189eab2d3a457260f65089844828342383ca6d",
+          "reviewed_code_fingerprint": "689321cf94a58b2476895bf64da8a588d866c258f57a9052cd3042a3064a02be",
+          "reviewed_diff_fingerprint": "ff70a181316d438f9aa9630d429a7d55e823de888b6f0a2578851e10e882454e",
           "spec_material_hash": "09997c81e3a8a8682c35a2fa6592f3cc381a4ec6b5e8986bdeca31f13bdc2f24"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Observed holder data grants no authority. A current lease and independent proof remain necessary after the sidecar conflict changes.",
-          "reviewed_code_fingerprint": "2f0aa688a7701775b62d335a6b8ad9e897701b4e1f7c49fd921000cd0108d121",
-          "reviewed_diff_fingerprint": "4711cf20de8b7dab131aed81f2189eab2d3a457260f65089844828342383ca6d",
+          "reviewed_code_fingerprint": "689321cf94a58b2476895bf64da8a588d866c258f57a9052cd3042a3064a02be",
+          "reviewed_diff_fingerprint": "ff70a181316d438f9aa9630d429a7d55e823de888b6f0a2578851e10e882454e",
           "spec_material_hash": "905024b19112ff67b9defa5fd830c3c623f9e69295aeeb77ccf9d4c24dd4f92d"
         }
       ],
@@ -1545,7 +1550,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798492894Z"
+      "updated_at": "1798497011Z"
     },
     "trajectory": {
       "active_boundaries": [
