@@ -1444,6 +1444,11 @@
       "id": "chk_wave2b_merge_ee4e3c823_reviews",
       "summary": "Bind canonical spec reviews to committed merge of origin/master ee4e3c823",
       "input_digest": "sha256:2e575279c56bc48896fe9cda5ad237be36810c9778839d80f0f81d7f77883675"
+    },
+    {
+      "id": "chk_wave2b_merge_a72d9e2e5",
+      "summary": "Merge origin/master (a72d9e2e5 / v0.206.0), refresh 0.206.0 projections, reconcile reviewed_sources_digest, and align candidate manifest",
+      "input_digest": "sha256:27c72abdb03b1121a62fae512dbdf405e7c7f89f13c0f86d2c84dd367a630b69"
     }
   ],
   "intents": {
