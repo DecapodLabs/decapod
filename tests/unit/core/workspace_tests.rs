@@ -450,6 +450,55 @@ fn resolve_base_branch_prefers_explicit_value_then_repository_metadata() {
     assert_eq!(resolve_base_branch(tmp.path(), None), "main");
 }
 
+#[cfg(unix)]
+#[test]
+fn registration_checks_exact_physical_checkout_without_relisting_siblings() {
+    let tmp = tempdir().unwrap();
+    let main = tmp.path().join("main");
+    std::fs::create_dir(&main).unwrap();
+    git(&main, &["init", "-q"]);
+    git(
+        &main,
+        &[
+            "-c",
+            "user.email=test@example.invalid",
+            "-c",
+            "user.name=Test",
+            "commit",
+            "--allow-empty",
+            "-qm",
+            "root",
+        ],
+    );
+    let linked = tmp.path().join("linked checkout");
+    git(
+        &main,
+        &["worktree", "add", "-b", "linked", linked.to_str().unwrap()],
+    );
+    let alias = tmp.path().join("alias");
+    std::os::unix::fs::symlink(&linked, &alias).unwrap();
+    let observed = observe_checkout(&alias);
+    assert!(observed.registered);
+    assert_eq!(observed.worktree_id, observe_checkout(&linked).worktree_id);
+    assert!(is_registered_worktree_id(&main, &observed.worktree_id));
+    assert!(!is_registered_worktree_id(
+        &main,
+        &format!("{}-other", observed.worktree_id)
+    ));
+    assert!(is_registered_worktree_id(
+        &tmp.path().join("unavailable"),
+        &observed.worktree_id
+    ));
+    std::fs::rename(&linked, tmp.path().join("away")).unwrap();
+    assert!(!is_registered_worktree_id(&main, &observed.worktree_id));
+    std::fs::create_dir(&linked).unwrap();
+    assert!(!is_registered_worktree_id(&main, &observed.worktree_id));
+    assert!(is_registered_worktree_id(
+        &main,
+        &observe_checkout(&main).worktree_id
+    ));
+}
+
 #[test]
 fn worktree_creation_starts_from_resolved_base_branch() {
     let tmp = tempdir().expect("tempdir");

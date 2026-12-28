@@ -1360,6 +1360,11 @@
       "id": "immutable-local-capacity",
       "summary": "Expose workspace floor, pin the verified local policy branch and precheck review projections",
       "input_digest": "sha256:0a4358f382f6b14474e3a34f824324926059fd0f3d3a7cd0f5961b58625bd9f3"
+    },
+    {
+      "id": "linear-custody-inspection",
+      "summary": "Check checkout registration without re-enumerating sibling worktrees",
+      "input_digest": "sha256:611018c462c0fc672b038c58c9b2c536e413ba3eff40be66a401e1dd08d30c06"
     }
   ],
   "intents": {
@@ -1403,33 +1408,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed the shared successor predicate, workspace_capacity floor computation, release projection checks and the confined policy view against their callers.",
-          "reviewed_code_fingerprint": "a83395439317244991c7fbd05c1776c4097efab40be3300d282126f7129c338c",
-          "reviewed_diff_fingerprint": "bdd1f121b143c87944cefbb24f6d5755264e6c908a0e531ebb2895b835932614",
-          "spec_material_hash": "e76f0977b65609d381e91dc683a2851d37ad8d1a6f829b25766f6e45560d4db4"
+          "reason": "Checked the single Git inventory and full physical worktree identity on matching directories as well as the shared successor predicate, workspace_capacity floor computation, release projection checks and the confined policy view against their callers.",
+          "reviewed_code_fingerprint": "abea173a2b124cc7649d94afe8813852e2c45e2abfd6f206771bd6ff44d44236",
+          "reviewed_diff_fingerprint": "60ed148fc92525a35e2841e6c606823dfd7dd798ef94502b29978de395aa9f09",
+          "spec_material_hash": "193d062b623c2fed69e32167c72ef6825192b0c883476464cecb1a4d6bbd09b8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Reviewed fleet transfer, setup preview, disk_floor observations, snapshot and review refusal messages. They expose measurable bounds without conferring proof.",
-          "reviewed_code_fingerprint": "a83395439317244991c7fbd05c1776c4097efab40be3300d282126f7129c338c",
-          "reviewed_diff_fingerprint": "bdd1f121b143c87944cefbb24f6d5755264e6c908a0e531ebb2895b835932614",
+          "reviewed_code_fingerprint": "abea173a2b124cc7649d94afe8813852e2c45e2abfd6f206771bd6ff44d44236",
+          "reviewed_diff_fingerprint": "60ed148fc92525a35e2841e6c606823dfd7dd798ef94502b29978de395aa9f09",
           "spec_material_hash": "357b394939b9815a32839481b32091970860571d22719ead7acf0e1c6617c0aa"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Reviewed the existing operating sequence for setup, storage, release refresh and verification. The early drift diagnostic uses the existing project-check operation. Workspace admission and the proof sequence still require the selected base and the same published CI jobs.",
-          "reviewed_code_fingerprint": "a83395439317244991c7fbd05c1776c4097efab40be3300d282126f7129c338c",
-          "reviewed_diff_fingerprint": "bdd1f121b143c87944cefbb24f6d5755264e6c908a0e531ebb2895b835932614",
+          "reviewed_code_fingerprint": "abea173a2b124cc7649d94afe8813852e2c45e2abfd6f206771bd6ff44d44236",
+          "reviewed_diff_fingerprint": "60ed148fc92525a35e2841e6c606823dfd7dd798ef94502b29978de395aa9f09",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared immutable local policy branch resolution with worktree admission and the fixed object list. Refuse a mismatching canonical local tip and preserve existing mounts and authority.",
-          "reviewed_code_fingerprint": "a83395439317244991c7fbd05c1776c4097efab40be3300d282126f7129c338c",
-          "reviewed_diff_fingerprint": "bdd1f121b143c87944cefbb24f6d5755264e6c908a0e531ebb2895b835932614",
+          "reason": "Compared immutable local policy branch resolution with worktree admission and the fixed object list. Preserve checkout custody on an unreadable Git inventory. Refuse a mismatching canonical local tip and preserve existing mounts and authority.",
+          "reviewed_code_fingerprint": "abea173a2b124cc7649d94afe8813852e2c45e2abfd6f206771bd6ff44d44236",
+          "reviewed_diff_fingerprint": "60ed148fc92525a35e2841e6c606823dfd7dd798ef94502b29978de395aa9f09",
           "spec_material_hash": "364c3665bb055cd90b32ea48c42beabeb0a6b572de4fbfded909ae6404fa776b"
         }
       ],
@@ -1441,14 +1446,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798419768Z"
+      "updated_at": "1798420214Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only preview, immutable prior backups, no authority from a packet."
       ],
-      "artifact_hash": "sha256:c84f209087cbe3905422b0055ea4a1ac984b4d4d518f202b74bdda007f12a930",
+      "artifact_hash": "sha256:a70c493b422e9146fe38bcad74fc4d5e6d674e6f436efd22013ca440ee20579b",
       "checks": [
         {
           "name": "first readiness attempt",
@@ -1540,10 +1545,24 @@
             "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01MAX0RSFGCHFBCT1B3T9GC24P",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01MAX0RSFGCHFBCT1B3T9GC24P",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 10,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAX0RSFGCHFBCT1B3T9GC24P": {
@@ -1649,6 +1668,46 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "src/decapod/core/authoring.rs",
+                  "src/decapod/core/workspace.rs",
+                  "On a bound volume, registration recovery enumerates the full list from each checkout. Inspect physical identities once before any full match, preserve fail-closed semantics on uncertainty."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:10",
+                "observations": [
+                  "src/decapod/core/workspace.rs",
+                  "tests/unit/core/workspace_tests.rs",
+                  "src/decapod/core/workspace_storage.rs",
+                  "src/decapod/core/workspace_capacity.rs",
+                  "src/decapod/plugins/container/policy_view.rs",
+                  "src/decapod/plan_governance.rs",
+                  "src/decapod/core/project_specs.rs",
+                  "src/decapod/core/validation_runtime/snapshot.rs",
+                  "tests/unit/plugins/container_tests.rs",
+                  "One inventory per registration check. A matching directory retains Git identity verification. Covered aliases, replacements and Git failures. Remote validation of previous head required authenticated source upload."
+                ],
+                "proof_refs": [
+                  "rustfmt",
+                  "git-diff"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 10,
+                "validation_findings": []
               }
             ]
           }
@@ -1666,11 +1725,15 @@
         "Added serialized generation exhaustion, targeted entrypoint preview and backup conflict regression cases. No public branch submission requested.",
         "Incorporated accepted base 7ddfba360 including structural validation checks from #2791. Reviewed local setup and transfer against the updated base.",
         "Observed stale managed projections during source preparation and a missing configured local ref in a detached container policy view. Added policy readback, host movement, floor, preview conflict and release regressions. Authenticated provider checks remain necessary.",
+        "On a bound volume, registration recovery enumerates the full list from each checkout. Inspect physical identities once before any full match, preserve fail-closed semantics on uncertainty.",
+        "One inventory per registration check. A matching directory retains Git identity verification. Covered aliases, replacements and Git failures. Remote validation of previous head required authenticated source upload.",
         "Used the verified 0.205.0 release for the matching Cargo version. The host project check regenerated two projections but requires container validation. Next check is a private source snapshot."
       ],
       "inspected_files": [
+        "src/decapod/core/authoring.rs",
         "src/decapod/core/fleet_workforce.rs",
         "src/decapod/core/scaffold.rs",
+        "src/decapod/core/workspace.rs",
         "src/decapod/core/workspace_capacity.rs",
         "src/decapod/lib.rs"
       ],
@@ -1682,12 +1745,14 @@
         "src/decapod/core/project_specs.rs",
         "src/decapod/core/scaffold.rs",
         "src/decapod/core/validation_runtime/snapshot.rs",
+        "src/decapod/core/workspace.rs",
         "src/decapod/core/workspace_capacity.rs",
         "src/decapod/core/workspace_storage.rs",
         "src/decapod/lib.rs",
         "src/decapod/plan_governance.rs",
         "src/decapod/plugins/container/policy_view.rs",
         "tests/init_config_behavior.rs",
+        "tests/unit/core/workspace_tests.rs",
         "tests/unit/plugins/container_tests.rs"
       ],
       "next_transitions": [

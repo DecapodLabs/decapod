@@ -1798,14 +1798,17 @@ fn verify_workspace_parent(main_repo: &Path) -> Result<(), DecapodError> {
     Ok(())
 }
 
-fn registered_worktree_paths(main_repo: &Path) -> Result<HashSet<String>, DecapodError> {
+fn listed_worktrees(main_repo: &Path) -> Result<String, DecapodError> {
     let output = Command::new("git")
         .args([
             "-C",
-            main_repo.to_str().unwrap_or("."),
+            main_repo
+                .to_str()
+                .ok_or_else(|| DecapodError::PathError("invalid workspace root".into()))?,
             "worktree",
             "list",
             "--porcelain",
+            "-z",
         ])
         .bounded_output(CONTROL_TIMEOUT)
         .map_err(DecapodError::IoError)?;
@@ -1816,14 +1819,14 @@ fn registered_worktree_paths(main_repo: &Path) -> Result<HashSet<String>, Decapo
         )));
     }
 
-    let mut out = HashSet::new();
-    for line in String::from_utf8_lossy(&output.stdout).lines() {
-        let Some(path) = line.strip_prefix("worktree ") else {
-            continue;
-        };
-        out.insert(normalize_path_for_compare(Path::new(path.trim())));
-    }
-    Ok(out)
+    String::from_utf8(output.stdout)
+        .map_err(|_| DecapodError::ValidationError("Non-UTF8 Git worktree inventory".into()))
+}
+
+fn registered_worktree_paths(main_repo: &Path) -> Result<HashSet<String>, DecapodError> {
+    Ok(worktree_paths(&listed_worktrees(main_repo)?)
+        .map(normalize_path_for_compare)
+        .collect())
 }
 
 fn resolve_worktree_candidate_path(main_repo: &Path, raw: &str) -> PathBuf {
@@ -2114,15 +2117,22 @@ fn directory_identity(path: &Path) -> Option<(u64, u64)> {
     }
 }
 
+fn worktree_paths(listed: &str) -> impl Iterator<Item = &Path> {
+    listed
+        .split('\0')
+        .filter_map(|field| field.strip_prefix("worktree ").map(Path::new))
+}
+
 fn registered_worktree(repo: &Path, canonical: &Path) -> bool {
-    let Some(listed) = git_output(repo, &["worktree", "list", "--porcelain"]) else {
-        return false;
-    };
-    listed.lines().any(|line| {
-        line.strip_prefix("worktree ")
-            .and_then(|path| std::fs::canonicalize(Path::new(path.trim())).ok())
-            .is_some_and(|path| path == canonical)
+    listed_worktrees(repo).is_ok_and(|listed| {
+        worktree_paths(&listed).any(|path| path.canonicalize().is_ok_and(|p| p == canonical))
     })
+}
+
+fn checkout_id(canonical: &Path, device: u64, inode: u64) -> Option<String> {
+    let git_dir = git_output(canonical, &["rev-parse", "--absolute-git-dir"])?;
+    let created = std::fs::metadata(canonical).ok()?.created().ok();
+    Some(format!("{device}:{inode}:{created:?}:{git_dir}"))
 }
 
 /// Fail-closed check for whether `target_worktree_id` still corresponds to a
@@ -2130,15 +2140,21 @@ fn registered_worktree(repo: &Path, canonical: &Path) -> bool {
 /// inspection itself is unavailable, return `true` so a transient failure
 /// never evicts an active checkout binding.
 pub(crate) fn is_registered_worktree_id(main_repo: &Path, target_worktree_id: &str) -> bool {
-    let Some(listed) = git_output(main_repo, &["worktree", "list", "--porcelain"]) else {
+    let Ok(listed) = listed_worktrees(main_repo) else {
         return true;
     };
-    listed.lines().any(|line| {
-        let Some(raw) = line.strip_prefix("worktree ") else {
-            return false;
+    // The inventory is already authoritative for membership. Only a matching
+    // physical directory needs a Git lookup for the rest of the identity.
+    worktree_paths(&listed).any(|path| {
+        let canonical = match path.canonicalize() {
+            Ok(path) => path,
+            Err(error) => return error.kind() != std::io::ErrorKind::NotFound,
         };
-        let path = Path::new(raw.trim());
-        path.exists() && observe_checkout(path).worktree_id == target_worktree_id
+        let Some((device, inode)) = directory_identity(&canonical) else {
+            return true;
+        };
+        target_worktree_id.starts_with(&format!("{device}:{inode}:"))
+            && checkout_id(&canonical, device, inode).is_none_or(|id| id == target_worktree_id)
     })
 }
 
@@ -2160,7 +2176,7 @@ pub fn observe_checkout(path: &Path) -> CheckoutIdentity {
     let Some(common) = git_output(&canonical, &["rev-parse", "--git-common-dir"]) else {
         return unknown;
     };
-    let Some(git_dir) = git_output(&canonical, &["rev-parse", "--absolute-git-dir"]) else {
+    let Some(worktree_id) = checkout_id(&canonical, device, inode) else {
         return unknown;
     };
     let common_path = if Path::new(&common).is_absolute() {
@@ -2171,18 +2187,11 @@ pub fn observe_checkout(path: &Path) -> CheckoutIdentity {
     let Some(repository) = std::fs::canonicalize(&common_path).ok() else {
         return unknown;
     };
-    let git_dir_path = PathBuf::from(&git_dir);
     let registered = registered_worktree(&canonical, &canonical);
     let branch = git_output(&canonical, &["branch", "--show-current"]).unwrap_or_default();
     CheckoutIdentity {
         repository_id: repository.display().to_string(),
-        worktree_id: format!(
-            "{device}:{inode}:{:?}:{}",
-            std::fs::metadata(&canonical)
-                .ok()
-                .and_then(|m| m.created().ok()),
-            git_dir_path.display()
-        ),
+        worktree_id,
         branch,
         registered,
     }
