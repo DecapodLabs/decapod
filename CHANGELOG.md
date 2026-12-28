@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.206.1](https://github.com/DecapodLabs/decapod/compare/v0.206.0...v0.206.1) - 2026-12-28
+
+### Fixed
+
+- *(sidecar)* populate assigned_to on todo.claim conflict and align remote CAS tracking
+
+### Other
+
+- reconcile origin/master (v0.206.0 a72d9e2e5) and refresh v0.206.0 projections
+- reconcile origin/master ([#2790](https://github.com/DecapodLabs/decapod/pull/2790)) and refresh v0.205.0 specs
+- reconcile origin/master ([#2791](https://github.com/DecapodLabs/decapod/pull/2791)) and refresh v0.205.0 specs
+
 ## [0.206.0](https://github.com/DecapodLabs/decapod/compare/v0.205.0...v0.206.0) - 2026-12-28
 
 ### Added
