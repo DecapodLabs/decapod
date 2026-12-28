@@ -2,6 +2,10 @@
 
 A newly initialized store can publish its first task to an empty bare sidecar. Attaching an empty replacement to an established local frontier requires explicit recovery or migration. Preserve the local tip and investigate the missing remote history before retrying.
 
+## Sidecar task lease conflicts (#2799)
+
+After a blocked claim, use `todo claim-status` to inspect current custody. The reported owner or generation may have changed since the refusal. After release or expiry, obtain a successful claim before beginning work.
+
 ## Git discovery during journal updates (#2805)
 
 Discovery checks the filesystem on every call. Initializing a parent repository or attaching a worktree takes effect on the next lookup. Concurrent journal attachment checks compare every submitted reference and verify the nine journal records for initialization plus eight updates.
@@ -875,7 +879,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8c14dbaa953f0dc051ec2d4dff9bf6ff574d811951334fccbb7b3a2ecfcd60e8`
+- Repository signal fingerprint: `0bfd7ee308e7e8db4f5fb45bd885a755d92d8775a4cceee392609828d015afb0`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

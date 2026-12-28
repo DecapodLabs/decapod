@@ -1410,6 +1410,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "code_01maxevtx2zpf6dn-current313",
+      "summary": "Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+      "input_digest": "sha256:a88e91f35aa29eadbd0ccb78016058dec70e495b842001489a574955be093b8f",
+      "proof_refs": [
+        "tests/arch_2773_local_sidecar_qualification.rs"
+      ]
     }
   ],
   "intents": {
@@ -1453,34 +1461,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Separate the local parent from the remote expectation on first publication. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c.",
-          "reviewed_code_fingerprint": "8c14dbaa953f0dc051ec2d4dff9bf6ff574d811951334fccbb7b3a2ecfcd60e8",
-          "reviewed_diff_fingerprint": "e77bd225cfdbffe03756dd7f48ee5be35cbd8851952720bf6f0d38d6a8855a62",
-          "spec_material_hash": "db84e1836184fe4efc38dfb3b1cd13ae9320b607f9942d6c337229bd833c317e"
+          "reason": "Separate the local parent from the remote expectation on first publication. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+          "reviewed_code_fingerprint": "0bfd7ee308e7e8db4f5fb45bd885a755d92d8775a4cceee392609828d015afb0",
+          "reviewed_diff_fingerprint": "3007fec0fd34abc444f816006a878b528444c67fec8de5ddd51f1df35cc52252",
+          "spec_material_hash": "5e3e9272a18678bbc44f005e18b4cc64fc5191851e2d0b6c9588d52cf75aab39"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refresh explicitly requested completion receipts after a racing claim. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c.",
-          "reviewed_code_fingerprint": "8c14dbaa953f0dc051ec2d4dff9bf6ff574d811951334fccbb7b3a2ecfcd60e8",
-          "reviewed_diff_fingerprint": "e77bd225cfdbffe03756dd7f48ee5be35cbd8851952720bf6f0d38d6a8855a62",
-          "spec_material_hash": "18d02b5c3276e8653f96bd5c045bb066f2e6fbd51781bba1013537dff4dffa56"
+          "reason": "Refresh explicitly requested completion receipts after a racing claim. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+          "reviewed_code_fingerprint": "0bfd7ee308e7e8db4f5fb45bd885a755d92d8775a4cceee392609828d015afb0",
+          "reviewed_diff_fingerprint": "3007fec0fd34abc444f816006a878b528444c67fec8de5ddd51f1df35cc52252",
+          "spec_material_hash": "1e6a88c5cd3f5394fe51a68bbf39e2aaa3e1404e89521c37dc0856d8b92694cb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Distinguish first publication from migration of existing history. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c.",
-          "reviewed_code_fingerprint": "8c14dbaa953f0dc051ec2d4dff9bf6ff574d811951334fccbb7b3a2ecfcd60e8",
-          "reviewed_diff_fingerprint": "e77bd225cfdbffe03756dd7f48ee5be35cbd8851952720bf6f0d38d6a8855a62",
-          "spec_material_hash": "820b75eddb72e1aadcc269ed47b2e2cb0ece18b7c328badf7956511fca5ae865"
+          "reason": "Distinguish first publication from migration of existing history. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+          "reviewed_code_fingerprint": "0bfd7ee308e7e8db4f5fb45bd885a755d92d8775a4cceee392609828d015afb0",
+          "reviewed_diff_fingerprint": "3007fec0fd34abc444f816006a878b528444c67fec8de5ddd51f1df35cc52252",
+          "spec_material_hash": "ebe143dfda8796e3f48f9aaaa749fd29de4c0d29f69baecff6addab1e405159a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bind create-only CAS to an observed empty remote and the same virgin local root. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c.",
-          "reviewed_code_fingerprint": "8c14dbaa953f0dc051ec2d4dff9bf6ff574d811951334fccbb7b3a2ecfcd60e8",
-          "reviewed_diff_fingerprint": "e77bd225cfdbffe03756dd7f48ee5be35cbd8851952720bf6f0d38d6a8855a62",
-          "spec_material_hash": "cf2f13d14f596eced2bf1b008560fe883d40e9b8a6e504d3c0d9093bfd364518"
+          "reason": "Bind create-only CAS to an observed empty remote and the same virgin local root. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+          "reviewed_code_fingerprint": "0bfd7ee308e7e8db4f5fb45bd885a755d92d8775a4cceee392609828d015afb0",
+          "reviewed_diff_fingerprint": "3007fec0fd34abc444f816006a878b528444c67fec8de5ddd51f1df35cc52252",
+          "spec_material_hash": "20e1ff1fa24421b810ad4b0f718e6291c2f76db45918feaa4c57bcb8a4743815"
         }
       ],
       "state": "APPROVED",
@@ -1491,13 +1499,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798462033Z"
+      "updated_at": "1798490769Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f040bf2d437d86abb27377dc4ed43b078ecc7f7f0fbb3f7121154ecaf7d6cae8",
+      "artifact_hash": "sha256:31ca0cc7125d7399a25de64e7ff0eeaef4f1e01e32ba0f58ff2fc3d244c2e78c",
       "checks": [
         {
           "name": "current-spec-review",
@@ -1601,10 +1609,17 @@
             "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
             "kind": "trajectory_step_recorded",
             "sequence": 12
+          },
+          {
+            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
+            "event_id": "event:13",
+            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 13
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 12,
+        "next_sequence": 13,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAXEWNA00CRQBDQP79BNHSFR": {
@@ -1837,6 +1852,35 @@
                 ],
                 "sequence": 12,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge --no-commit --no-ff 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e",
+                "custody_event_id": "event:13",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "tests/arch_2773_local_sidecar_qualification.rs",
+                  "Retain signed history and reconcile against 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Full validation requires this candidate and the accepted target."
+                ],
+                "proof_refs": [
+                  "integrated-diff",
+                  "current-spec-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 13,
+                "validation_findings": []
               }
             ]
           }
@@ -1852,6 +1896,7 @@
         "git diff --check",
         "git diff --check \"$ref\"",
         "git diff --check MERGE_HEAD",
+        "git merge --no-commit --no-ff 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e",
         "git merge --no-commit --no-ff 17c5432c20605a81701879dbe831525f187e55f1",
         "git merge --no-commit --no-ff 87e37df1f1511cad3723147f13238b208cbe1ca7",
         "git merge --no-commit --no-ff 91d283d099aad4e055dbbe486edb30031b696b3e",
@@ -1862,6 +1907,7 @@
         "Bound all four spec reviews to signed merge 0d1035867ea73c7eb2dbcddcb59c6903632bfb84. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge 92970b45c07b5ed21bcd864c4afcb3b63dc84da3. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge a89f86b169148356e50dd928866a05388eaba049. The pre-commit comparison used the earlier base.",
+        "Retain signed history and reconcile against 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against 87e37df1f1511cad3723147f13238b208cbe1ca7. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target.",
