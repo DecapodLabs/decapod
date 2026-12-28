@@ -1436,6 +1436,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "code_01mattztqbgbk10q-current313",
+      "summary": "Retain both local and remote Git names on the v0.206.1 target. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+      "input_digest": "sha256:63b48ab0f317fe172c0a39ab09670be69e785d46877c8b00643bc58d2e38321f",
+      "proof_refs": [
+        "tests/unit/plugins/container_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1479,34 +1487,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Derive both roots of the same accepted policy view from the configured target and the captured base. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.1 target. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge c02c26ab7.",
-          "reviewed_code_fingerprint": "bf2f6a6ee7bf6e949cf9507d37fcd751e64f364780e2fa0f0f600f5b6727c4b7",
-          "reviewed_diff_fingerprint": "08c735cd30e371c80cc8f3b5b03a03d1e9f6c0555c836105be8f3cba783f1d94",
-          "spec_material_hash": "21898c09c9be9f0623add308b9bbbe52c6265ada95169171a59c63561ec54d17"
+          "reason": "Derive both roots of the same accepted policy view from the configured target and the captured base. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.1 target. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+          "reviewed_code_fingerprint": "03eb99d64c1c73fc7f69ea73bf65101e440026486c8183e9e88bb4b1e14d0cc0",
+          "reviewed_diff_fingerprint": "495f2d8cc87fe1046f2cf1c13c0367d279bbca5ebc237d1872b1e57755e59898",
+          "spec_material_hash": "d50df51990d999b4b78ef5c26ec50d621297fab6b77629ec904bf62379bd55bc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document canonical Git reads and the local and remote-tracking names in the policy view. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.1 target. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge c02c26ab7.",
-          "reviewed_code_fingerprint": "bf2f6a6ee7bf6e949cf9507d37fcd751e64f364780e2fa0f0f600f5b6727c4b7",
-          "reviewed_diff_fingerprint": "08c735cd30e371c80cc8f3b5b03a03d1e9f6c0555c836105be8f3cba783f1d94",
-          "spec_material_hash": "57e78d541fc2d1f2b60dbf3637efc3aec211e5047d9d924b53bdd75472a10c15"
+          "reason": "Document canonical Git reads and the local and remote-tracking names in the policy view. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.1 target. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+          "reviewed_code_fingerprint": "03eb99d64c1c73fc7f69ea73bf65101e440026486c8183e9e88bb4b1e14d0cc0",
+          "reviewed_diff_fingerprint": "495f2d8cc87fe1046f2cf1c13c0367d279bbca5ebc237d1872b1e57755e59898",
+          "spec_material_hash": "81011028b2cd145c12a6ebc5b79c73d325eff8700cdd748069c5bf365bfce7f5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Explain diagnostics for missing names and safe recovery on base movement. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.1 target. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge c02c26ab7.",
-          "reviewed_code_fingerprint": "bf2f6a6ee7bf6e949cf9507d37fcd751e64f364780e2fa0f0f600f5b6727c4b7",
-          "reviewed_diff_fingerprint": "08c735cd30e371c80cc8f3b5b03a03d1e9f6c0555c836105be8f3cba783f1d94",
-          "spec_material_hash": "9b648cedbf04a138c2c8940821e2800b884f0499416539c5d85c17c12fb2d9c0"
+          "reason": "Explain diagnostics for missing names and safe recovery on base movement. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.1 target. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+          "reviewed_code_fingerprint": "03eb99d64c1c73fc7f69ea73bf65101e440026486c8183e9e88bb4b1e14d0cc0",
+          "reviewed_diff_fingerprint": "495f2d8cc87fe1046f2cf1c13c0367d279bbca5ebc237d1872b1e57755e59898",
+          "spec_material_hash": "6b5b6ae9b9450f718f6b5020796c3012fd6f3c3f2ebe0d611f839d4353e6e3d9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Keep both names pinned, detach HEAD and isolate unrelated host history and configuration. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.1 target. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge c02c26ab7.",
-          "reviewed_code_fingerprint": "bf2f6a6ee7bf6e949cf9507d37fcd751e64f364780e2fa0f0f600f5b6727c4b7",
-          "reviewed_diff_fingerprint": "08c735cd30e371c80cc8f3b5b03a03d1e9f6c0555c836105be8f3cba783f1d94",
-          "spec_material_hash": "9549c786b3685205f0d410c37f86fc86fefdfa1c2ca39b74b5d53ab30d4b4d49"
+          "reason": "Keep both names pinned, detach HEAD and isolate unrelated host history and configuration. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.1 target. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+          "reviewed_code_fingerprint": "03eb99d64c1c73fc7f69ea73bf65101e440026486c8183e9e88bb4b1e14d0cc0",
+          "reviewed_diff_fingerprint": "495f2d8cc87fe1046f2cf1c13c0367d279bbca5ebc237d1872b1e57755e59898",
+          "spec_material_hash": "1130f793d09a9ecb8bce61225d272671d1d5f83857c877755e0f921c87f3f2e8"
         }
       ],
       "state": "APPROVED",
@@ -1517,14 +1525,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798462059Z"
+      "updated_at": "1798490828Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve Git object isolation, detached HEAD, policy authority and exact base identity in the read-only view."
       ],
-      "artifact_hash": "sha256:5e67835b5773b3c73511036633e53f2c54d0e1a9a7d3eb9a72585779ac3b990f",
+      "artifact_hash": "sha256:fa8ca81bca66fcfb2084d89d935339e51936ab55b33955965f9b229a701b02d0",
       "checks": [
         {
           "name": "candidate_source_preservation",
@@ -1734,10 +1742,17 @@
             "intent_id": "intent:change_01MATV0H9THXEZMP4JJT09075S",
             "kind": "trajectory_step_recorded",
             "sequence": 22
+          },
+          {
+            "detail": "trajectory:branch_01MATV0HKHJB7AEP1XQ85YT0H3",
+            "event_id": "event:23",
+            "intent_id": "intent:change_01MATV0H9THXEZMP4JJT09075S",
+            "kind": "trajectory_step_recorded",
+            "sequence": 23
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 22,
+        "next_sequence": 23,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATV0HKHJB7AEP1XQ85YT0H3": {
@@ -2176,6 +2191,34 @@
                 ],
                 "sequence": 22,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge --no-commit --no-ff 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e",
+                "custody_event_id": "event:23",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/plugins/container/policy_view.rs",
+                  "tests/unit/plugins/container_tests.rs",
+                  "Retain signed history and reconcile against 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e. Retain both local and remote Git names on the v0.206.1 target. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Full validation requires this candidate and the accepted target."
+                ],
+                "proof_refs": [
+                  "integrated-diff",
+                  "current-spec-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 23,
+                "validation_findings": []
               }
             ]
           }
@@ -2194,6 +2237,7 @@
         "git diff --check",
         "git diff --check \"$ref\"",
         "git diff --check MERGE_HEAD",
+        "git merge --no-commit --no-ff 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e",
         "git merge --no-commit --no-ff 17c5432c20605a81701879dbe831525f187e55f1",
         "git merge --no-commit --no-ff 7ddfba36002c4e073675d3bee232e9db64834b69",
         "git merge --no-commit --no-ff 87e37df1f1511cad3723147f13238b208cbe1ca7",
@@ -2217,6 +2261,7 @@
         "Bound all four spec reviews to signed merge c02c26ab73679a98d3701a76ebe2deb79b4e0378. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge f9646f5b5fca24da9f675e51b9f9bd545172ff9c. The pre-commit comparison used the earlier base.",
         "Hosted validation rejected the previous base. Both signed source lineages remain unchanged. Preserved both authored specs, regenerated managed projections and reviewed the policy after integrating #2786.",
+        "Retain signed history and reconcile against 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e. Retain both local and remote Git names on the v0.206.1 target. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against 7ddfba36002c4e073675d3bee232e9db64834b69. Retain both local and remote Git names on the v0.205.0 target. Preserve the independent accepted validation setting from #2791. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against 87e37df1f1511cad3723147f13238b208cbe1ca7. Retain both local and remote Git names on the v0.206.0 target. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against 87e37df1f1511cad3723147f13238b208cbe1ca7. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Full validation requires this candidate and the accepted target.",

@@ -1,3 +1,7 @@
+## Sidecar task lease conflicts (#2799)
+
+A blocked claim leaves the lease and resource refs unchanged. The observed agent ID and generation do not authorize a write, release or takeover. A resource conflict alone cannot establish who owns a task.
+
 ## Git discovery during journal updates (#2805)
 
 An explicit Git directory, common directory or worktree, a bare HEAD, a gitfile, or an uncertain filesystem result retains Git discovery. Canonical workspace host resolution runs first. The five-second governance lock deadline, journal lock and generation preconditions remain unchanged.
@@ -2120,7 +2124,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bf2f6a6ee7bf6e949cf9507d37fcd751e64f364780e2fa0f0f600f5b6727c4b7`
+- Repository signal fingerprint: `03eb99d64c1c73fc7f69ea73bf65101e440026486c8183e9e88bb4b1e14d0cc0`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
