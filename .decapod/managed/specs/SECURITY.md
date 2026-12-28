@@ -1,3 +1,7 @@
+## Completion, proof and current custody (#2479, #2781, #2596)
+
+A stale or unreadable custody or source check cannot authorize resumption of a prior proceed decision. `core/headless.rs` marks execution blocked in either case. A read leaves the journal intact. Explicit proof requests on the state backend fail before the archive write and lease retirement. The CLI cannot certify its own claim.
+
 ## Immutable local container policy (#2785)
 
 `plugins/container/policy_view.rs` binds the configured local branch inside the temporary Git view only when its host tip matches the captured accepted commit. A canonical local target with no matching local tip fails closed. The detached HEAD, limited policy objects and read-only mount remain in force. This grants no forge or publishing authority.
@@ -2110,7 +2114,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `abea173a2b124cc7649d94afe8813852e2c45e2abfd6f206771bd6ff44d44236`
+- Repository signal fingerprint: `6bb461280ab88b4b52d2e122366e26708845257a0f8307dca96783494405da25`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

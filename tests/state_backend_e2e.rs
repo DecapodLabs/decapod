@@ -556,6 +556,31 @@ fn state_init_full_cli_and_rpc_lifecycle_creates_zero_decapod_db() {
         "re-claiming after release MUST monotonically advance lease_generation from 1 to 2"
     );
 
+    // Explicit proof requests must leave the live lease and task intact.
+    for flags in [
+        &["--validated"][..],
+        &[
+            "--validated",
+            "--commit",
+            "0123456789012345678901234567890123456789",
+        ][..],
+        &["--artifact", "AGENTS.md"][..],
+    ] {
+        let mut args = vec!["todo", "done", "--id", task_id.as_str(), "--format", "json"];
+        args.extend_from_slice(flags);
+        let denied = run_decapod(&repo, agent, Some(&pw), &[], &args);
+        let diagnostic = format!(
+            "{}{}",
+            String::from_utf8_lossy(&denied.stdout),
+            String::from_utf8_lossy(&denied.stderr)
+        );
+        assert!(
+            !denied.status.success()
+                && diagnostic.contains("VALIDATION_HISTORY_BACKEND_UNSUPPORTED"),
+            "{diagnostic}"
+        );
+    }
+
     // 7. Complete task & verify completion archive
     let done = parse_json_output(&run_decapod_ok(
         &repo,
@@ -565,6 +590,8 @@ fn state_init_full_cli_and_rpc_lifecycle_creates_zero_decapod_db() {
         &["todo", "done", "--id", &task_id, "--format", "json"],
     ));
     assert_eq!(done["status"], "ok");
+    assert_eq!(done["verification_status"], "CLAIMED");
+    assert_eq!(done["lease_generation"], 2);
 
     let list_done = parse_json_output(&run_decapod_ok(
         &repo,
@@ -2801,8 +2828,40 @@ fn sidecar_fleet_health_uses_single_frontier_snapshot_with_dependencies() {
         .expect("dependent claim present");
     assert_eq!(
         dep_claim["dependency_readiness"]["state"].as_str(),
-        Some("blocked"),
-        "dependent task must evaluate blocked against single frontier snapshot: {dep_claim}"
+        Some("waiting"),
+        "dependent task must wait for the active prerequisite: {dep_claim}"
+    );
+    let done = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "done", "--id", &id1, "--format", "json"],
+    ));
+    assert_eq!(done["verification_status"], "CLAIMED");
+    let after = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "fleet", "--format", "json"],
+    ));
+    let dependant = after["fleet"]["active_claims"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|claim| claim["task_id"] == id2)
+        .unwrap();
+    let readiness = &dependant["dependency_readiness"];
+    assert_eq!(readiness["state"], "proof_blocked");
+    assert_eq!(
+        readiness["blockers"][0]["reason"],
+        "dependency_proof_not_passed"
+    );
+    assert!(
+        readiness["dependencies"][0]
+            .get("validation_status")
+            .is_none()
     );
     assert!(!repo.join(".decapod/data/decapod.db").exists());
 }

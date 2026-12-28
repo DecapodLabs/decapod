@@ -158,6 +158,27 @@ async fn mutations_use_dactyl_atomic_write_and_observation() {
         .await
         .expect("complete");
     assert_eq!(completed.status, "completed");
+    use crate::core::{todo, work_claim};
+    let read = |row| {
+        work_claim::from_todo_with_lease(
+            &todo::task_from_cloud_storage_task(row),
+            &todo::WorkClaimVerification::default(),
+            None,
+            None,
+            Some("200Z"),
+        )
+    };
+    let claim = read(&completed);
+    let mut done = completed.clone();
+    done.status = "done".into();
+    assert_eq!(claim, read(&done));
+    assert_eq!(claim.status, work_claim::WorkClaimStatus::Blocked);
+    assert_eq!(
+        claim.validation_status,
+        work_claim::WorkClaimValidationStatus::Missing
+    );
+    assert!(!claim.dependency_readiness.is_ready());
+    assert!(claim.proof_refs.is_empty());
     assert_eq!(event_count(&store), 5);
 }
 

@@ -177,6 +177,8 @@ pub enum DependencyReadinessState {
     Missing,
     ProofBlocked,
     Cycle,
+    /// No graph was observed for this task revision.
+    Unavailable,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -213,6 +215,13 @@ pub struct DependencyReadiness {
 }
 
 impl DependencyReadiness {
+    pub(crate) fn unavailable() -> Self {
+        Self {
+            state: DependencyReadinessState::Unavailable,
+            ..Self::default()
+        }
+    }
+
     pub fn ready() -> Self {
         Self::default()
     }

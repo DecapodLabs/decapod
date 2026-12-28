@@ -1,3 +1,7 @@
+## Completion, proof and current custody (#2479, #2781, #2596)
+
+An operator can tell whether a task ended, whether its proof is independently available and whether the current actor can resume. A positive answer to one question does not settle the others.
+
 ## Local setup and lease handoff (#2755, #2589, #2780)
 
 A receiving agent needs a strictly later lease generation. A project owner can preview the selected setup changes and preserve existing instructions and backups. Neither a preview nor a handoff packet grants permission to act. Reviewers should see release mismatches before recording a decision. Local container proofs must be able to read the same accepted policy at the same branch as the host (#2774, #2785).
@@ -2094,7 +2098,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `abea173a2b124cc7649d94afe8813852e2c45e2abfd6f206771bd6ff44d44236`
+- Repository signal fingerprint: `6bb461280ab88b4b52d2e122366e26708845257a0f8307dca96783494405da25`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

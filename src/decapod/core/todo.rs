@@ -9378,7 +9378,7 @@ fn inline_cloud_todo_factory(project_root: &Path) -> DactylCloudTodoStoreFactory
     }
 }
 
-fn task_from_cloud_storage_task(task: &StorageTask) -> Task {
+pub(super) fn task_from_cloud_storage_task(task: &StorageTask) -> Task {
     let created_at =
         crate::core::time::format_rfc3339_nanos(task.created_at).unwrap_or_else(|_| now_iso());
     let updated_at = crate::core::time::format_rfc3339_nanos(task.updated_at)
@@ -12537,7 +12537,7 @@ where
             root,
             actor,
             task_id,
-            validated,
+            validated || commit.is_some() || !artifact.is_empty(),
             expected_revision,
         );
     }

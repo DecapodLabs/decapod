@@ -291,6 +291,34 @@ fn edited_task_revision_cannot_reuse_prior_passing_proof() {
 }
 
 #[test]
+fn terminal_assignment_and_an_unread_graph_never_imply_execution() {
+    for actor in ["agent-a", ""] {
+        let mut row = task("completed", actor);
+        row.depends_on = "other".into();
+        let mut claim = from_todo(&row, &WorkClaimVerification::default(), None);
+        assert_eq!(claim.status, WorkClaimStatus::Blocked);
+        assert!(!claim.dependency_readiness.is_ready());
+        row.status = "done".into();
+        assert_eq!(
+            claim,
+            from_todo(&row, &WorkClaimVerification::default(), None)
+        );
+        let mut omitted = serde_json::to_value(&claim).unwrap();
+        omitted
+            .as_object_mut()
+            .unwrap()
+            .remove("dependency_readiness");
+        claim = serde_json::from_value(omitted).unwrap();
+        assert!(!claim.dependency_readiness.is_ready());
+        row.status = "completed".into();
+        assert_eq!(
+            from_todo(&row, &bound_verification(&row), None).status,
+            WorkClaimStatus::Complete
+        );
+    }
+}
+
+#[test]
 fn work_claim_projects_lease_fields() {
     let claim = from_todo_with_lease(
         &task("open", "agent-a"),

@@ -167,36 +167,32 @@ pub(super) fn dependency_readiness_from_frontier(
     task_id: &str,
 ) -> DependencyReadiness {
     let Some(task) = frontier.tasks.get(task_id) else {
-        return DependencyReadiness::ready();
+        return DependencyReadiness::unavailable();
     };
     if task.depends_on.is_empty() {
         return DependencyReadiness::ready();
     }
-    let mut deps = Vec::with_capacity(task.depends_on.len());
-    for dep_id in &task.depends_on {
-        if frontier.completed_ids.contains(dep_id) {
-            deps.push(DependencyNodeView {
+    // The frontier records completion IDs, never an independent proof of their revisions.
+    let deps = task
+        .depends_on
+        .iter()
+        .map(|dep_id| {
+            let status = if frontier.completed_ids.contains(dep_id) {
+                "done"
+            } else {
+                frontier
+                    .tasks
+                    .get(dep_id)
+                    .map_or("missing", |dep| dep.status.as_str())
+            };
+            DependencyNodeView {
                 task_id: dep_id.clone(),
-                status: "done".to_string(),
-                validation_status: Some("verified".to_string()),
-                proof_refs: Vec::new(),
-            });
-        } else if let Some(active_dep) = frontier.tasks.get(dep_id) {
-            deps.push(DependencyNodeView {
-                task_id: dep_id.clone(),
-                status: active_dep.status.clone(),
+                status: status.to_string(),
                 validation_status: None,
                 proof_refs: Vec::new(),
-            });
-        } else {
-            deps.push(DependencyNodeView {
-                task_id: dep_id.clone(),
-                status: "missing".to_string(),
-                validation_status: None,
-                proof_refs: Vec::new(),
-            });
-        }
-    }
+            }
+        })
+        .collect();
     let mut edges = Vec::new();
     for (tid, t) in &frontier.tasks {
         for dep in &t.depends_on {
@@ -518,10 +514,7 @@ pub(super) fn get_work_claim_state(
         let task = completed_receipt_to_todo_task(&done, comments);
         let claim = work_claim::from_todo_with_lease(
             &task,
-            &WorkClaimVerification {
-                last_verified_status: Some("verified".to_string()),
-                verification_artifacts: None,
-            },
+            &WorkClaimVerification::default(),
             None,
             None,
             Some(&ts),
@@ -921,9 +914,14 @@ pub(super) fn complete_task_state(
     root: &Path,
     actor: &str,
     task_id: &str,
-    validated: bool,
+    requires_proof: bool,
     expected_revision: Option<i64>,
 ) -> Result<JsonValue, error::DecapodError> {
+    if requires_proof {
+        return Err(error::DecapodError::NotImplemented(
+            "VALIDATION_HISTORY_BACKEND_UNSUPPORTED: state completion cannot verify a commit or artifacts. Task unchanged.".into()
+        ));
+    }
     if let Some(exp) = expected_revision
         && exp < 0
     {
@@ -938,11 +936,7 @@ pub(super) fn complete_task_state(
     } else {
         actor
     };
-    let proof_digest = if validated {
-        format!("sha256:state-validated:{task_id}:{now_secs}")
-    } else {
-        format!("cli:claimed:{task_id}:{now_secs}")
-    };
+    let proof_digest = format!("cli:claimed:{task_id}:{now_secs}");
     let receipt = sidecar.complete_task_for_cli(
         task_id,
         effective_actor,
@@ -962,7 +956,7 @@ pub(super) fn complete_task_state(
         "lease_generation": receipt.lease_generation,
         "archive_ref": receipt.archive_ref,
         "proof_digest": receipt.proof_digest,
-        "verification_status": if validated { "VERIFIED" } else { "CLAIMED" },
+        "verification_status": "CLAIMED",
         "result": {
             "status": "ok",
             "id": task_id,
@@ -1503,13 +1497,13 @@ pub(super) fn run_state_todo_command(
             id,
             id_positional,
             validated,
-            commit: _,
-            artifact: _,
+            commit,
+            artifact,
             expected_revision,
         } => {
             let task_id = resolve_task_id_arg(id, id_positional, "todo done")?;
             let actor = crate::current_agent_id();
-            complete_task_state(sidecar, root, &actor, &task_id, *validated, *expected_revision)
+            complete_task_state(sidecar, root, &actor, &task_id, *validated || commit.is_some() || !artifact.is_empty(), *expected_revision)
         }
         TodoCommand::Archive {
             id,

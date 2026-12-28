@@ -1,3 +1,7 @@
+## Completion, proof and current custody (#2479, #2781, #2596)
+
+`todo done` on the state backend records a claim. Explicit proof requests (`--validated`, `--commit`, `--artifact`) return `VALIDATION_HISTORY_BACKEND_UNSUPPORTED` without completing the task. A completed ID without proof yields `proof_blocked` for a dependent task. A work claim without an observed graph reports dependency readiness `unavailable`. Both `done` and `completed` require applicable proof for a complete claim.
+
 ## Local setup and lease handoff (#2755, #2589, #2780)
 
 `fleet handoff-compile` and `fleet handoff-verify` return `HANDOFF_LEASE_FENCE_INVALID` for zero or exhausted source generations. The last valid transition ends at 4294967295. `init with --dry-run` reports planned .bak paths without claiming initialization. Reconcile an existing backup before replacing that entrypoint. Setup refuses non-regular entrypoints. `workspace storage --json` includes `disk_floor` with the base commit, source, floor and available bytes, or null when unavailable.
@@ -3980,7 +3984,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `abea173a2b124cc7649d94afe8813852e2c45e2abfd6f206771bd6ff44d44236`
+- Repository signal fingerprint: `6bb461280ab88b4b52d2e122366e26708845257a0f8307dca96783494405da25`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

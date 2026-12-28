@@ -1365,6 +1365,11 @@
       "id": "linear-custody-inspection",
       "summary": "Check checkout registration without re-enumerating sibling worktrees",
       "input_digest": "sha256:611018c462c0fc672b038c58c9b2c536e413ba3eff40be66a401e1dd08d30c06"
+    },
+    {
+      "id": "independent-completion-proof",
+      "summary": "Keep task state separate from proof and block stale resume",
+      "input_digest": "sha256:910dfe9588db8494e96ed6354ae853da2c9fb2628ffe5de3876736b66742d4bf"
     }
   ],
   "intents": {
@@ -1398,7 +1403,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Require positive representable handoff generation succession and accurate local setup previews. Refuse entrypoint conflicts and redirects. Show the actual workspace disk floor without allocation. Resolve #2785 by projecting only verified accepted policy into a detached temporary view. Detect #2774 projection drift before review without granting approval or changing proof.",
+      "intent": "Require strictly advancing custody and faithful offline setup previews. Show the effective workspace reserve. Preserve exact Git and release inputs under container and review, avoid repeated inventories, and prevent state completion or stale reflection from implying independently verified progress without canonical proof.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1408,34 +1413,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Checked the single Git inventory and full physical worktree identity on matching directories as well as the shared successor predicate, workspace_capacity floor computation, release projection checks and the confined policy view against their callers.",
-          "reviewed_code_fingerprint": "abea173a2b124cc7649d94afe8813852e2c45e2abfd6f206771bd6ff44d44236",
-          "reviewed_diff_fingerprint": "60ed148fc92525a35e2841e6c606823dfd7dd798ef94502b29978de395aa9f09",
-          "spec_material_hash": "193d062b623c2fed69e32167c72ef6825192b0c883476464cecb1a4d6bbd09b8"
+          "reason": "The state adapter projects lifecycle only. The existing fleet evaluator checks proof. Active readers provide the graph explicitly. No separate verifier or witness store is introduced.",
+          "reviewed_code_fingerprint": "6bb461280ab88b4b52d2e122366e26708845257a0f8307dca96783494405da25",
+          "reviewed_diff_fingerprint": "acfffa95a5e9f7840c2401c5cd646b779378964ff9bbd1ea130b5d31002ab8ed",
+          "spec_material_hash": "d68f5500ca370b864526646738e3ec05bb8ab35cd4a13875bad236c517e672ae"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed fleet transfer, setup preview, disk_floor observations, snapshot and review refusal messages. They expose measurable bounds without conferring proof.",
-          "reviewed_code_fingerprint": "abea173a2b124cc7649d94afe8813852e2c45e2abfd6f206771bd6ff44d44236",
-          "reviewed_diff_fingerprint": "60ed148fc92525a35e2841e6c606823dfd7dd798ef94502b29978de395aa9f09",
-          "spec_material_hash": "357b394939b9815a32839481b32091970860571d22719ead7acf0e1c6617c0aa"
+          "reason": "Checked command flags for state completion, both terminal spellings, the unavailable graph state and proof-blocked dependency readback. The same local and state CLI probes showed the false verified status.",
+          "reviewed_code_fingerprint": "6bb461280ab88b4b52d2e122366e26708845257a0f8307dca96783494405da25",
+          "reviewed_diff_fingerprint": "acfffa95a5e9f7840c2401c5cd646b779378964ff9bbd1ea130b5d31002ab8ed",
+          "spec_material_hash": "d63f0e71c4e9ec49b52db6674b0a4b0b141b961c1fcd60d2e88790bc3957e796"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed the existing operating sequence for setup, storage, release refresh and verification. The early drift diagnostic uses the existing project-check operation. Workspace admission and the proof sequence still require the selected base and the same published CI jobs.",
-          "reviewed_code_fingerprint": "abea173a2b124cc7649d94afe8813852e2c45e2abfd6f206771bd6ff44d44236",
-          "reviewed_diff_fingerprint": "60ed148fc92525a35e2841e6c606823dfd7dd798ef94502b29978de395aa9f09",
+          "reason": "Reviewed approved setup, recovery, verification and publication procedures. Checked that the candidate introduces no new operator approval, proof command or publication path. Unsupported proof requests preserve the task for recovery.",
+          "reviewed_code_fingerprint": "6bb461280ab88b4b52d2e122366e26708845257a0f8307dca96783494405da25",
+          "reviewed_diff_fingerprint": "acfffa95a5e9f7840c2401c5cd646b779378964ff9bbd1ea130b5d31002ab8ed",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared immutable local policy branch resolution with worktree admission and the fixed object list. Preserve checkout custody on an unreadable Git inventory. Refuse a mismatching canonical local tip and preserve existing mounts and authority.",
-          "reviewed_code_fingerprint": "abea173a2b124cc7649d94afe8813852e2c45e2abfd6f206771bd6ff44d44236",
-          "reviewed_diff_fingerprint": "60ed148fc92525a35e2841e6c606823dfd7dd798ef94502b29978de395aa9f09",
-          "spec_material_hash": "364c3665bb055cd90b32ea48c42beabeb0a6b572de4fbfded909ae6404fa776b"
+          "reason": "Inspected custody readback against the live lease check and source digests. Unavailable and stale results block execution. Verification flags cannot replace canonical evidence or retire the task on refusal.",
+          "reviewed_code_fingerprint": "6bb461280ab88b4b52d2e122366e26708845257a0f8307dca96783494405da25",
+          "reviewed_diff_fingerprint": "acfffa95a5e9f7840c2401c5cd646b779378964ff9bbd1ea130b5d31002ab8ed",
+          "spec_material_hash": "a458e9813aa50e1eee8823d33d36b2abd792402345e8199947844817bdfd3e88"
         }
       ],
       "state": "APPROVED",
@@ -1446,14 +1451,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798420214Z"
+      "updated_at": "1798421216Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only preview, immutable prior backups, no authority from a packet."
       ],
-      "artifact_hash": "sha256:a70c493b422e9146fe38bcad74fc4d5e6d674e6f436efd22013ca440ee20579b",
+      "artifact_hash": "sha256:411aa806b4896b500963dbe7e290324af387bd5fc63625e7b772de48aebd0e20",
       "checks": [
         {
           "name": "first readiness attempt",
@@ -1559,10 +1564,17 @@
             "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
             "kind": "trajectory_step_recorded",
             "sequence": 10
+          },
+          {
+            "detail": "trajectory:branch_01MAX0RSFGCHFBCT1B3T9GC24P",
+            "event_id": "event:11",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
+            "kind": "trajectory_step_recorded",
+            "sequence": 11
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 10,
+        "next_sequence": 11,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAX0RSFGCHFBCT1B3T9GC24P": {
@@ -1708,6 +1720,31 @@
                 ],
                 "sequence": 10,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:11",
+                "observations": [
+                  "src/decapod/core/headless.rs",
+                  "src/decapod/core/work_claim.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/fleet_coord.rs",
+                  "tests/unit/core/reflection_tests.rs",
+                  "tests/unit/core/work_claim_tests.rs",
+                  "tests/unit/core/dactyl_todo_tests.rs",
+                  "tests/state_backend_e2e.rs",
+                  "Version 0.205.0 on two disposable local and state repositories moved a dependent claim from waiting to ready and reported verified after a plain CLAIMED result. Live stale reflection readback reported execution_blocked=false. Added lifecycle, archive, unavailable graph and custody regressions. Candidate compilation requires remote proof."
+                ],
+                "proof_refs": [
+                  "rustfmt",
+                  "git-diff"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 11,
+                "validation_findings": []
               }
             ]
           }
@@ -1727,7 +1764,8 @@
         "Observed stale managed projections during source preparation and a missing configured local ref in a detached container policy view. Added policy readback, host movement, floor, preview conflict and release regressions. Authenticated provider checks remain necessary.",
         "On a bound volume, registration recovery enumerates the full list from each checkout. Inspect physical identities once before any full match, preserve fail-closed semantics on uncertainty.",
         "One inventory per registration check. A matching directory retains Git identity verification. Covered aliases, replacements and Git failures. Remote validation of previous head required authenticated source upload.",
-        "Used the verified 0.205.0 release for the matching Cargo version. The host project check regenerated two projections but requires container validation. Next check is a private source snapshot."
+        "Used the verified 0.205.0 release for the matching Cargo version. The host project check regenerated two projections but requires container validation. Next check is a private source snapshot.",
+        "Version 0.205.0 on two disposable local and state repositories moved a dependent claim from waiting to ready and reported verified after a plain CLAIMED result. Live stale reflection readback reported execution_blocked=false. Added lifecycle, archive, unavailable graph and custody regressions. Candidate compilation requires remote proof."
       ],
       "inspected_files": [
         "src/decapod/core/authoring.rs",
@@ -1741,10 +1779,15 @@
       "modified_files": [
         "docs/agent/config-schema.md",
         "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/fleet_coord.rs",
         "src/decapod/core/fleet_workforce.rs",
+        "src/decapod/core/headless.rs",
         "src/decapod/core/project_specs.rs",
         "src/decapod/core/scaffold.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/todo_state.rs",
         "src/decapod/core/validation_runtime/snapshot.rs",
+        "src/decapod/core/work_claim.rs",
         "src/decapod/core/workspace.rs",
         "src/decapod/core/workspace_capacity.rs",
         "src/decapod/core/workspace_storage.rs",
@@ -1752,6 +1795,10 @@
         "src/decapod/plan_governance.rs",
         "src/decapod/plugins/container/policy_view.rs",
         "tests/init_config_behavior.rs",
+        "tests/state_backend_e2e.rs",
+        "tests/unit/core/dactyl_todo_tests.rs",
+        "tests/unit/core/reflection_tests.rs",
+        "tests/unit/core/work_claim_tests.rs",
         "tests/unit/core/workspace_tests.rs",
         "tests/unit/plugins/container_tests.rs"
       ],

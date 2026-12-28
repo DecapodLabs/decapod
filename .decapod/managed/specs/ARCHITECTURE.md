@@ -1,3 +1,7 @@
+## Completion, proof and current custody (#2479, #2781, #2596)
+
+`core/todo_state.rs` projects lifecycle from the frontier and uses the shared dependency evaluator. A completion ID carries no revision-bound verification. `core/work_claim.rs` leaves prerequisite state unavailable until a reader supplies a graph result. No additional proof store is created.
+
 ## Worktree registration during custody recovery (#2798)
 
 `core/workspace.rs::is_registered_worktree_id` reads one NUL-delimited Git inventory. It compares device and inode before consulting the full checkout identity. Failure to establish whether a matching directory remains bound preserves the previous binding. No cross-invocation inventory is retained.
@@ -3194,7 +3198,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `abea173a2b124cc7649d94afe8813852e2c45e2abfd6f206771bd6ff44d44236`
+- Repository signal fingerprint: `6bb461280ab88b4b52d2e122366e26708845257a0f8307dca96783494405da25`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
