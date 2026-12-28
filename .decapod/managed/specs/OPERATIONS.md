@@ -1,3 +1,7 @@
+## Sidecar task lease conflicts (#2799)
+
+After a blocked claim, use `todo claim-status` to inspect current custody. The reported owner or generation may have changed since the refusal. After release or expiry, obtain a successful claim before beginning work.
+
 ## Operating Local Pre-PR Validation, `skip_validation` Opt-In & Validation DX Recovery (#2758–#2763)
 
 - **Preventing broken GitHub PRs locally**: By default (`skip_validation = false`), `decapod workspace publish` requires local validation to pass green on the exact candidate commit before submitting a GitHub PR—even on repositories with `[proof].validation_github_actions_preflights = true` or `[proof].validation_buildkite_preflights = true`. Teams that also want standalone `git push` gated locally can install the managed pre-push hook with `decapod setup hook --pre-push` (and remove it cleanly with `decapod setup hook --pre-push --uninstall`).
@@ -867,7 +871,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c90e3c76ee017f1be9b8947f778f399643a3ad2aeac98a0d99ccbf2bce7d61a7`
+- Repository signal fingerprint: `3a333e57264b664cab240842e77c9b97668a181acfc630ac06c77cb2cdf7b072`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

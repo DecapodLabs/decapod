@@ -6,7 +6,7 @@
 //! with zero `.decapod/data/decapod.db` access.
 
 use super::*;
-use crate::core::sidecar_state::SidecarStateRepo;
+use crate::core::sidecar_state::{ClaimDecision, SidecarStateRepo};
 use crate::core::state_backend::{
     FrontierTask, FrontierTodoStore, LeaseAuthority, TaskCompletionReceipt,
 };
@@ -584,8 +584,28 @@ pub(super) fn claim_task_state(
             }
         });
 
-    match sidecar.claim_task(id, agent_id, lease_secs, &resource_locks, now_secs) {
-        Ok(receipt) => {
+    match sidecar.decide_claim(id, agent_id, lease_secs, &resource_locks, now_secs) {
+        Ok(ClaimDecision::Held {
+            assigned_to,
+            generation,
+            message,
+        }) => Ok(serde_json::json!({
+            "ts": ts,
+            "cmd": "todo.claim",
+            "status": "conflict",
+            "backend": "state",
+            "root": root.to_string_lossy(),
+            "id": id,
+            "result": {
+                "status": "conflict",
+                "blocking": true,
+                "authority_granted": false,
+                "assigned_to": assigned_to,
+                "lease_generation": generation,
+                "message": message
+            }
+        })),
+        Ok(ClaimDecision::Granted(receipt)) => {
             let expires_z = format_epoch_z(receipt.lease_expires_at);
             let readiness = dependency_readiness_state(sidecar, id)?;
             Ok(serde_json::json!({
