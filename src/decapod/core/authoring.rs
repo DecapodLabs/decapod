@@ -503,6 +503,24 @@ pub(crate) fn authoring_actor_required_error() -> error::DecapodError {
     )
 }
 
+/// Fail-closed `AUTHORING_ACTOR_REQUIRED` error enriched with recorded worktree/task
+/// custody metadata (task ID and recorded lease owner) when available locally (#2761).
+pub(crate) fn authoring_actor_required_error_for_checkout(
+    store_root: &Path,
+    checkout: &Path,
+) -> error::DecapodError {
+    if let Ok(Some(binding)) = lookup_authoring_binding(store_root, checkout) {
+        let task_id = binding.task_id.trim();
+        let owner = binding.agent_id.trim();
+        if !task_id.is_empty() && !is_missing_or_unknown_actor(owner) {
+            return error::DecapodError::ValidationError(format!(
+                "AUTHORING_ACTOR_REQUIRED: explicit non-'unknown' actor identity is required; recorded worktree custody is task_id={task_id}, lease_owner={owner} (set and export DECAPOD_AGENT_ID='{owner}' after verifying custody, or pass --agent <actor>); do not impersonate another actor or retry an ambiguous write"
+            ));
+        }
+    }
+    authoring_actor_required_error()
+}
+
 /// Returns `true` if `task_id` currently holds a checkout binding for any non-`unknown` actor.
 pub(crate) fn has_real_actor_checkout_custody(
     conn: &Connection,
@@ -883,7 +901,7 @@ pub(crate) fn admit_external_authoring_for_operation(
         return state_admit_external_authoring(root, checkout, actor, task_id, external_ref);
     }
     if is_missing_or_unknown_actor(actor) {
-        return Err(authoring_actor_required_error());
+        return Err(authoring_actor_required_error_for_checkout(root, checkout));
     }
     let task_id = task_id.trim();
     if task_id.is_empty() {
@@ -1226,7 +1244,7 @@ pub fn detach_external_authoring(
         return state_detach_external_authoring(root, checkout, actor);
     }
     if is_missing_or_unknown_actor(actor) {
-        return Err(authoring_actor_required_error());
+        return Err(authoring_actor_required_error_for_checkout(root, checkout));
     }
     if crate::core::workspace::has_symlink_alias(checkout) {
         return Err(denied_with_detail(
@@ -1328,7 +1346,7 @@ pub fn check_authoring(
         return state_check_authoring(root, checkout, actor, bind);
     }
     if is_missing_or_unknown_actor(actor) {
-        return Err(authoring_actor_required_error());
+        return Err(authoring_actor_required_error_for_checkout(root, checkout));
     }
     if crate::core::workspace::has_symlink_alias(checkout) {
         return Err(denied_with_detail(
@@ -1944,7 +1962,7 @@ fn state_admit_external_authoring(
     use crate::core::state_backend::FrontierTodoStore;
     use crate::core::witness_store::{HostWitnessStore, WitnessKind};
     if is_missing_or_unknown_actor(actor) {
-        return Err(authoring_actor_required_error());
+        return Err(authoring_actor_required_error_for_checkout(root, checkout));
     }
     let task_id = task_id.trim();
     if task_id.is_empty() {
@@ -2079,7 +2097,7 @@ fn state_detach_external_authoring(
     use crate::core::state_backend::FrontierTodoStore;
     use crate::core::witness_store::{HostWitnessStore, WitnessKind};
     if is_missing_or_unknown_actor(actor) {
-        return Err(authoring_actor_required_error());
+        return Err(authoring_actor_required_error_for_checkout(root, checkout));
     }
     if crate::core::workspace::has_symlink_alias(checkout) {
         return Err(denied_with_detail(
@@ -2127,7 +2145,7 @@ fn state_check_authoring(
     use crate::core::state_backend::FrontierTodoStore;
     use crate::core::witness_store::{HostWitnessStore, WitnessKind};
     if is_missing_or_unknown_actor(actor) {
-        return Err(authoring_actor_required_error());
+        return Err(authoring_actor_required_error_for_checkout(root, checkout));
     }
     if crate::core::workspace::has_symlink_alias(checkout) {
         return Err(denied_with_detail(

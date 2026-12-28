@@ -249,14 +249,68 @@ impl OwnedChild {
             }
         }
     }
-    fn terminate(&mut self) {
+
+    /// Reap the entire child process group (`SIGTERM` -> bounded grace -> `SIGKILL`
+    /// when `grace` is non-zero, or immediate `SIGKILL` when `grace` is zero)
+    /// before the leader PID is reaped (`WNOWAIT` retains PID ownership until `reap()`).
+    fn terminate_group(&mut self, leader_exited: bool, grace: Duration) {
         // WNOWAIT retains ownership of the leader PID until this signal. Never
         // use a PID loaded from disk, or signal after reaping it.
         #[cfg(unix)]
-        unsafe {
-            libc::kill(-(self.child.id() as libc::pid_t), libc::SIGKILL);
+        {
+            let pgid = self.child.id() as libc::pid_t;
+            if pgid > 0 {
+                if !grace.is_zero() {
+                    unsafe {
+                        libc::killpg(pgid, libc::SIGTERM);
+                    }
+                    let deadline = Instant::now() + grace;
+                    if leader_exited {
+                        // Leader is already a zombie in `pgid`; allow a bounded
+                        // grace slice for any descendants in the group to handle
+                        // SIGTERM cleanly (e.g., closing PTYs/FIFOs) before SIGKILL.
+                        std::thread::sleep(grace);
+                    } else {
+                        while Instant::now() < deadline {
+                            let mut info = std::mem::MaybeUninit::<libc::siginfo_t>::zeroed();
+                            let rc = unsafe {
+                                libc::waitid(
+                                    libc::P_PID,
+                                    self.child.id(),
+                                    info.as_mut_ptr(),
+                                    libc::WEXITED | libc::WNOHANG | libc::WNOWAIT,
+                                )
+                            };
+                            if rc == 0 && unsafe { info.assume_init().si_pid() != 0 } {
+                                // Leader handled SIGTERM and exited; allow a brief
+                                // slice for descendants before final SIGKILL sweep.
+                                let remaining = deadline
+                                    .saturating_duration_since(Instant::now())
+                                    .min(Duration::from_millis(25));
+                                if !remaining.is_zero() {
+                                    std::thread::sleep(remaining);
+                                }
+                                break;
+                            }
+                            if rc != 0
+                                && io::Error::last_os_error().raw_os_error() == Some(libc::ECHILD)
+                            {
+                                break;
+                            }
+                            std::thread::sleep(Duration::from_millis(5));
+                        }
+                    }
+                }
+                unsafe {
+                    libc::killpg(pgid, libc::SIGKILL);
+                }
+            }
         }
         let _ = self.child.kill();
+    }
+
+    fn terminate(&mut self) {
+        self.terminate_group(false, Duration::ZERO);
     }
 }
 impl Drop for OwnedChild {
@@ -415,7 +469,7 @@ impl BoundedCommand for Command {
         limits: ProcessLimits,
         cancel: &Cancellation,
     ) -> io::Result<ProcessCapture> {
-        self.capture_with_ceiling(None, limits, cancel, MAX_OUTPUT_BYTES, None)
+        self.capture_with_ceiling(None, limits, cancel, MAX_OUTPUT_BYTES, None, Duration::ZERO)
     }
     fn bounded_capture_with_stdin(
         &mut self,
@@ -423,14 +477,28 @@ impl BoundedCommand for Command {
         limits: ProcessLimits,
         cancel: &Cancellation,
     ) -> io::Result<ProcessCapture> {
-        self.capture_with_ceiling(Some(stdin_bytes), limits, cancel, MAX_OUTPUT_BYTES, None)
+        self.capture_with_ceiling(
+            Some(stdin_bytes),
+            limits,
+            cancel,
+            MAX_OUTPUT_BYTES,
+            None,
+            Duration::ZERO,
+        )
     }
     fn bounded_artifact_capture(
         &mut self,
         limits: ProcessLimits,
         cancel: &Cancellation,
     ) -> io::Result<ProcessCapture> {
-        self.capture_with_ceiling(None, limits, cancel, 256 * 1024 * 1024 + 64 * 1024, None)
+        self.capture_with_ceiling(
+            None,
+            limits,
+            cancel,
+            256 * 1024 * 1024 + 64 * 1024,
+            None,
+            Duration::ZERO,
+        )
     }
     fn bounded_stream_stdout(
         &mut self,
@@ -553,7 +621,7 @@ impl BoundedCommand for Command {
                     std::thread::sleep(Duration::from_millis(2));
                 }
             };
-            child.terminate();
+            child.terminate_group(termination == Termination::Exited, Duration::ZERO);
             let status = child.reap()?;
             let mut noisy_out = false;
             if termination == Termination::Exited {
@@ -590,27 +658,56 @@ pub(crate) fn bounded_capture_with_check(
     cancel: &Cancellation,
     process_check: ProcessCheck<'_>,
 ) -> io::Result<ProcessCapture> {
-    command.capture_with_ceiling(None, limits, cancel, MAX_OUTPUT_BYTES, Some(process_check))
+    command.capture_with_ceiling(
+        None,
+        limits,
+        cancel,
+        MAX_OUTPUT_BYTES,
+        Some(process_check),
+        Duration::from_millis(200),
+    )
+}
+
+/// Bounded process-group capture with explicit `SIGTERM` -> bounded grace -> `SIGKILL`
+/// group reaping on normal exit, failure, timeout, and cancellation (`#2763`).
+#[allow(dead_code)]
+pub(crate) fn bounded_capture_with_group_grace<'a, 'b>(
+    command: &mut Command,
+    limits: ProcessLimits,
+    cancel: &Cancellation,
+    exit_grace: Duration,
+    process_check: Option<&'a mut (dyn FnMut() -> io::Result<()> + 'b)>,
+) -> io::Result<ProcessCapture> {
+    command.capture_with_ceiling(
+        None,
+        limits,
+        cancel,
+        MAX_OUTPUT_BYTES,
+        process_check,
+        exit_grace,
+    )
 }
 
 trait CaptureWithCeiling {
-    fn capture_with_ceiling(
+    fn capture_with_ceiling<'a, 'b>(
         &mut self,
         stdin_bytes: Option<&[u8]>,
         limits: ProcessLimits,
         cancel: &Cancellation,
         ceiling: usize,
-        process_check: Option<ProcessCheck<'_>>,
+        process_check: Option<&'a mut (dyn FnMut() -> io::Result<()> + 'b)>,
+        exit_grace: Duration,
     ) -> io::Result<ProcessCapture>;
 }
 impl CaptureWithCeiling for Command {
-    fn capture_with_ceiling(
+    fn capture_with_ceiling<'a, 'b>(
         &mut self,
         stdin_bytes: Option<&[u8]>,
         limits: ProcessLimits,
         cancel: &Cancellation,
         ceiling: usize,
-        process_check: Option<ProcessCheck<'_>>,
+        process_check: Option<&'a mut (dyn FnMut() -> io::Result<()> + 'b)>,
+        exit_grace: Duration,
     ) -> io::Result<ProcessCapture> {
         let mut process_check = process_check;
         if limits.timeout.is_zero()
@@ -781,7 +878,7 @@ impl CaptureWithCeiling for Command {
                 }
             };
             drop(stdin_pipe);
-            child.terminate();
+            child.terminate_group(termination == Termination::Exited, exit_grace);
             let status = child.reap()?;
             if termination == Termination::Exited
                 && let Some(check) = process_check.as_mut()
@@ -934,6 +1031,96 @@ mod artifact_budget_tests {
             .bounded_stream_stdout(overflow_limits, &cancel, &mut |_chunk| Ok(()))
             .unwrap();
         assert_eq!(overflow_capture.termination, Termination::OutputLimit);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn bounded_capture_with_group_grace_reaps_leaked_grandchild_on_normal_exit() {
+        let dir = tempfile::tempdir().unwrap();
+        let grandchild_pid_file = dir.path().join("grandchild.pid");
+        let mut command = Command::new("/bin/sh");
+        command
+            .args([
+                "-c",
+                "sleep 30 >/dev/null 2>&1 & printf '%s\\n' \"$!\" > \"$1\"; exit 0",
+                "fixture-reap",
+            ])
+            .arg(&grandchild_pid_file);
+        let capture = bounded_capture_with_group_grace(
+            &mut command,
+            ProcessLimits {
+                timeout: Duration::from_secs(5),
+                max_output_bytes: 16 * 1024,
+            },
+            &Cancellation::default(),
+            Duration::from_millis(100),
+            None,
+        )
+        .unwrap();
+        assert_eq!(capture.termination, Termination::Exited);
+        assert!(capture.output.status.success());
+
+        let grandchild_pid: libc::pid_t = std::fs::read_to_string(&grandchild_pid_file)
+            .unwrap()
+            .trim()
+            .parse()
+            .unwrap();
+        // Give the OS kernel a brief moment to clear the SIGKILLed grandchild table entry.
+        let mut alive = true;
+        for _ in 0..20 {
+            if unsafe { libc::kill(grandchild_pid, 0) } == -1
+                && io::Error::last_os_error().raw_os_error() == Some(libc::ESRCH)
+            {
+                alive = false;
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(
+            !alive,
+            "leaked grandchild pid {grandchild_pid} must be reaped when leader exits (#2763)"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn bounded_capture_with_group_grace_delivers_sigterm_before_sigkill_on_timeout() {
+        let dir = tempfile::tempdir().unwrap();
+        let trap_marker = dir.path().join("sigterm.seen");
+        let leader_pid_file = dir.path().join("leader.pid");
+        let mut command = Command::new("/bin/sh");
+        command
+            .args([
+                "-c",
+                "printf '%s\\n' \"$$\" > \"$1\"; trap 'printf sigterm-seen > \"$2\"' TERM; while :; do sleep 1; done",
+                "fixture-term-kill",
+            ])
+            .arg(&leader_pid_file)
+            .arg(&trap_marker);
+        let capture = bounded_capture_with_group_grace(
+            &mut command,
+            ProcessLimits {
+                timeout: Duration::from_millis(250),
+                max_output_bytes: 16 * 1024,
+            },
+            &Cancellation::default(),
+            Duration::from_millis(200),
+            None,
+        )
+        .unwrap();
+        assert_eq!(capture.termination, Termination::TimedOut);
+        assert_eq!(
+            std::fs::read_to_string(&trap_marker).unwrap_or_default(),
+            "sigterm-seen",
+            "child must receive SIGTERM before SIGKILL escalation (#2763)"
+        );
+        let leader_pid: libc::pid_t = std::fs::read_to_string(&leader_pid_file)
+            .unwrap()
+            .trim()
+            .parse()
+            .unwrap();
+        assert_eq!(unsafe { libc::kill(leader_pid, 0) }, -1);
+        assert_eq!(io::Error::last_os_error().raw_os_error(), Some(libc::ESRCH));
     }
 }
 
