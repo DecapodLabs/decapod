@@ -503,6 +503,24 @@ pub(crate) fn authoring_actor_required_error() -> error::DecapodError {
     )
 }
 
+/// Fail-closed `AUTHORING_ACTOR_REQUIRED` error enriched with recorded worktree/task
+/// custody metadata (task ID and recorded lease owner) when available locally (#2761).
+pub(crate) fn authoring_actor_required_error_for_checkout(
+    store_root: &Path,
+    checkout: &Path,
+) -> error::DecapodError {
+    if let Ok(Some(binding)) = lookup_authoring_binding(store_root, checkout) {
+        let task_id = binding.task_id.trim();
+        let owner = binding.agent_id.trim();
+        if !task_id.is_empty() && !is_missing_or_unknown_actor(owner) {
+            return error::DecapodError::ValidationError(format!(
+                "AUTHORING_ACTOR_REQUIRED: explicit non-'unknown' actor identity is required; recorded worktree custody is task_id={task_id}, lease_owner={owner} (set and export DECAPOD_AGENT_ID='{owner}' after verifying custody, or pass --agent <actor>); do not impersonate another actor or retry an ambiguous write"
+            ));
+        }
+    }
+    authoring_actor_required_error()
+}
+
 /// Returns `true` if `task_id` currently holds a checkout binding for any non-`unknown` actor.
 pub(crate) fn has_real_actor_checkout_custody(
     conn: &Connection,
@@ -883,7 +901,7 @@ pub(crate) fn admit_external_authoring_for_operation(
         return state_admit_external_authoring(root, checkout, actor, task_id, external_ref);
     }
     if is_missing_or_unknown_actor(actor) {
-        return Err(authoring_actor_required_error());
+        return Err(authoring_actor_required_error_for_checkout(root, checkout));
     }
     let task_id = task_id.trim();
     if task_id.is_empty() {
@@ -902,10 +920,7 @@ pub(crate) fn admit_external_authoring_for_operation(
     let main = crate::core::workspace::get_main_repo_root(checkout)?;
     let expected_store = main.join(".decapod/data");
     let expected_git = fs::canonicalize(main.join(".git")).ok();
-    let store_matches = fs::canonicalize(root)
-        .ok()
-        .zip(fs::canonicalize(&expected_store).ok())
-        .is_some_and(|(requested, expected)| requested == expected);
+    let store_matches = canonical_store_paths_match(root, &expected_store);
     let is_main_checkout = fs::canonicalize(checkout)
         .ok()
         .zip(fs::canonicalize(&main).ok())
@@ -1226,7 +1241,7 @@ pub fn detach_external_authoring(
         return state_detach_external_authoring(root, checkout, actor);
     }
     if is_missing_or_unknown_actor(actor) {
-        return Err(authoring_actor_required_error());
+        return Err(authoring_actor_required_error_for_checkout(root, checkout));
     }
     if crate::core::workspace::has_symlink_alias(checkout) {
         return Err(denied_with_detail(
@@ -1328,7 +1343,7 @@ pub fn check_authoring(
         return state_check_authoring(root, checkout, actor, bind);
     }
     if is_missing_or_unknown_actor(actor) {
-        return Err(authoring_actor_required_error());
+        return Err(authoring_actor_required_error_for_checkout(root, checkout));
     }
     if crate::core::workspace::has_symlink_alias(checkout) {
         return Err(denied_with_detail(
@@ -1748,12 +1763,35 @@ pub fn check_authoring(
 // Plane 4 Host-Local Authoring Custody for `[repo] backend = "state"`
 // ============================================================================
 
+fn canonical_store_paths_match(requested: &Path, expected: &Path) -> bool {
+    if let (Ok(a), Ok(b)) = (fs::canonicalize(requested), fs::canonicalize(expected)) {
+        return a == b;
+    }
+    let norm = |p: &Path| -> PathBuf {
+        if let Ok(c) = fs::canonicalize(p) {
+            return c;
+        }
+        if let (Some(parent), Some(name)) = (p.parent(), p.file_name()) {
+            if let Ok(cp) = fs::canonicalize(parent) {
+                return cp.join(name);
+            }
+            if let (Some(gp), Some(pname)) = (parent.parent(), parent.file_name())
+                && let Ok(cgp) = fs::canonicalize(gp)
+            {
+                return cgp.join(pname).join(name);
+            }
+        }
+        p.to_path_buf()
+    };
+    norm(requested) == norm(expected)
+}
+
 fn state_lookup_authoring_binding(
     root: &Path,
     worktree_id: &str,
 ) -> Result<Option<AuthoringBindingInfo>, error::DecapodError> {
     use crate::core::witness_store::{HostWitnessStore, WitnessKind, WitnessStore};
-    let witness_db = root.join(crate::core::witness_store::WITNESS_DB_NAME);
+    let witness_db = crate::core::state_runtime::witness_db_path_for_store(root);
     if !witness_db.exists() {
         return Ok(None);
     }
@@ -1771,7 +1809,7 @@ fn state_list_authoring_bindings(
     root: &Path,
 ) -> Result<Vec<AuthoringBindingInfo>, error::DecapodError> {
     use crate::core::witness_store::{HostWitnessStore, WitnessKind, WitnessStore};
-    let witness_db = root.join(crate::core::witness_store::WITNESS_DB_NAME);
+    let witness_db = crate::core::state_runtime::witness_db_path_for_store(root);
     if !witness_db.exists() {
         return Ok(Vec::new());
     }
@@ -1944,7 +1982,7 @@ fn state_admit_external_authoring(
     use crate::core::state_backend::FrontierTodoStore;
     use crate::core::witness_store::{HostWitnessStore, WitnessKind};
     if is_missing_or_unknown_actor(actor) {
-        return Err(authoring_actor_required_error());
+        return Err(authoring_actor_required_error_for_checkout(root, checkout));
     }
     let task_id = task_id.trim();
     if task_id.is_empty() {
@@ -1963,10 +2001,7 @@ fn state_admit_external_authoring(
     let main = crate::core::workspace::get_main_repo_root(checkout)?;
     let expected_store = main.join(".decapod/data");
     let expected_git = fs::canonicalize(main.join(".git")).ok();
-    let store_matches = fs::canonicalize(root)
-        .ok()
-        .zip(fs::canonicalize(&expected_store).ok())
-        .is_some_and(|(requested, expected)| requested == expected);
+    let store_matches = canonical_store_paths_match(root, &expected_store);
     let is_main_checkout = fs::canonicalize(checkout)
         .ok()
         .zip(fs::canonicalize(&main).ok())
@@ -2079,7 +2114,7 @@ fn state_detach_external_authoring(
     use crate::core::state_backend::FrontierTodoStore;
     use crate::core::witness_store::{HostWitnessStore, WitnessKind};
     if is_missing_or_unknown_actor(actor) {
-        return Err(authoring_actor_required_error());
+        return Err(authoring_actor_required_error_for_checkout(root, checkout));
     }
     if crate::core::workspace::has_symlink_alias(checkout) {
         return Err(denied_with_detail(
@@ -2127,7 +2162,7 @@ fn state_check_authoring(
     use crate::core::state_backend::FrontierTodoStore;
     use crate::core::witness_store::{HostWitnessStore, WitnessKind};
     if is_missing_or_unknown_actor(actor) {
-        return Err(authoring_actor_required_error());
+        return Err(authoring_actor_required_error_for_checkout(root, checkout));
     }
     if crate::core::workspace::has_symlink_alias(checkout) {
         return Err(denied_with_detail(
@@ -2139,10 +2174,7 @@ fn state_check_authoring(
     let main = crate::core::workspace::get_main_repo_root(checkout)?;
     let expected_store = main.join(".decapod/data");
     let expected_git = fs::canonicalize(main.join(".git")).ok();
-    let store_matches = fs::canonicalize(root)
-        .ok()
-        .zip(fs::canonicalize(&expected_store).ok())
-        .is_some_and(|(requested, expected)| requested == expected);
+    let store_matches = canonical_store_paths_match(root, &expected_store);
     let is_main_checkout = fs::canonicalize(checkout)
         .ok()
         .zip(fs::canonicalize(&main).ok())
@@ -2287,9 +2319,17 @@ fn state_check_authoring(
 
     if bind {
         use fs2::FileExt;
-        fs::create_dir_all(root).map_err(error::DecapodError::IoError)?;
+        use sha2::{Digest, Sha256};
+        let canon_main = fs::canonicalize(&main).unwrap_or_else(|_| main.clone());
+        let repo_hash = format!(
+            "{:x}",
+            Sha256::digest(canon_main.as_os_str().as_encoded_bytes())
+        );
+        let lock_dir = std::env::temp_dir().join("decapod-locks");
+        crate::core::fs_permissions::ensure_private_dir(&lock_dir)
+            .map_err(error::DecapodError::IoError)?;
         let bind_lock_file = crate::core::fs_permissions::open_private_file(
-            &root.join(".authoring-bind.lock"),
+            &lock_dir.join(format!("authoring-bind-{}.lock", &repo_hash[..24])),
             fs::OpenOptions::new().read(true).write(true).create(true),
         )?;
         bind_lock_file

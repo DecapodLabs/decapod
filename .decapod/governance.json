@@ -1356,6 +1356,11 @@
       "id": "chk-decapod-docs-reconcile-4",
       "summary": "Re-review canonical specs after reconciling v0.205.0 release on origin/master",
       "input_digest": "sha256:40cbe9ee72a15348ccba8cf1fb3beb71c30e4860dd5d52c8b0d6d088eecd0a6e"
+    },
+    {
+      "id": "chk-decapod-docs-v02050-5",
+      "summary": "Merge origin/master ee4e3c823, refresh v0.205.0 projections, and record canonical spec reviews",
+      "input_digest": "sha256:2a2c6cae5b5dadda4b2e2fb669f643d701e105c463aa934cd14c2d949e657d5d"
     }
   ],
   "intents": {
@@ -1399,34 +1404,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-reviewed ARCHITECTURE.md after reconciling accepted origin/master v0.205.0 release",
-          "reviewed_code_fingerprint": "8f85e1c48ddbd735e21164f637bf454b60546a181008fe3e7be2f07b2dda3c72",
-          "reviewed_diff_fingerprint": "4634e030186905fd580aec8ad30a4809a5286a8b1f96b3e21eeedbd3dc67d185",
-          "spec_material_hash": "386edc281511709768baba1b63eab29f705fd4c96607726eb30a5d8dc9576825"
+          "reason": "Merged origin/master ee4e3c823 and refreshed v0.205.0 projections; authored selective-disclosure boundary preserved",
+          "reviewed_code_fingerprint": "0b8beca593da153c4b896eae20de7c35ec4e19dedc765df0dd2e98b4a98d021e",
+          "reviewed_diff_fingerprint": "d5d864564fad894457407df53f25bbc7c974e49f66e898ff56aa9ce4418934ab",
+          "spec_material_hash": "01f5dee3a795758425d7d39f85468cefb0960d92c2dd19b9b16f6fa3c7a6a94c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-reviewed INTERFACES.md after reconciling accepted origin/master v0.205.0 release",
-          "reviewed_code_fingerprint": "8f85e1c48ddbd735e21164f637bf454b60546a181008fe3e7be2f07b2dda3c72",
-          "reviewed_diff_fingerprint": "4634e030186905fd580aec8ad30a4809a5286a8b1f96b3e21eeedbd3dc67d185",
-          "spec_material_hash": "1a170ff92b3a362664233bab914ebfd933ae3e73b5cc518e65bf89a139435878"
+          "reason": "Merged origin/master ee4e3c823 and refreshed v0.205.0 projections; authored selective-disclosure test contract preserved",
+          "reviewed_code_fingerprint": "0b8beca593da153c4b896eae20de7c35ec4e19dedc765df0dd2e98b4a98d021e",
+          "reviewed_diff_fingerprint": "d5d864564fad894457407df53f25bbc7c974e49f66e898ff56aa9ce4418934ab",
+          "spec_material_hash": "2e51b1c93066c7c4f2a3869c1e3c7ccd399d9e83bcf3ae134861ca4863155ea1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-reviewed OPERATIONS.md after reconciling v0.205.0 release; no operational boundary changes",
-          "reviewed_code_fingerprint": "8f85e1c48ddbd735e21164f637bf454b60546a181008fe3e7be2f07b2dda3c72",
-          "reviewed_diff_fingerprint": "4634e030186905fd580aec8ad30a4809a5286a8b1f96b3e21eeedbd3dc67d185",
-          "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
+          "reason": "Merged origin/master ee4e3c823 and refreshed v0.205.0 projections; no operational boundary changes in this branch",
+          "reviewed_code_fingerprint": "0b8beca593da153c4b896eae20de7c35ec4e19dedc765df0dd2e98b4a98d021e",
+          "reviewed_diff_fingerprint": "d5d864564fad894457407df53f25bbc7c974e49f66e898ff56aa9ce4418934ab",
+          "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-reviewed SECURITY.md after reconciling v0.205.0 release; no security boundary changes",
-          "reviewed_code_fingerprint": "8f85e1c48ddbd735e21164f637bf454b60546a181008fe3e7be2f07b2dda3c72",
-          "reviewed_diff_fingerprint": "4634e030186905fd580aec8ad30a4809a5286a8b1f96b3e21eeedbd3dc67d185",
-          "spec_material_hash": "67b046bc8e2f348a318f278ac4d8db9da51f81b94577e21b60eaa61242ca2aea"
+          "reason": "Merged origin/master ee4e3c823 and refreshed v0.205.0 projections; no security boundary changes in this branch",
+          "reviewed_code_fingerprint": "0b8beca593da153c4b896eae20de7c35ec4e19dedc765df0dd2e98b4a98d021e",
+          "reviewed_diff_fingerprint": "d5d864564fad894457407df53f25bbc7c974e49f66e898ff56aa9ce4418934ab",
+          "spec_material_hash": "6076848261618cc9b1768e57f7e263b7836091edcb1b1fb4caf17a126d6bda6a"
         }
       ],
       "state": "APPROVED",
@@ -1437,7 +1442,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798406461Z"
+      "updated_at": "1798432179Z"
     },
     "trajectory": {
       "active_boundaries": [

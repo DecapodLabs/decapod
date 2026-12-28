@@ -5228,3 +5228,387 @@ fn issue_2145_knowledge_recall_disclosure_metadata_cannot_confer_authority() {
     );
     assert!(!d_ok.is_completion_proof);
 }
+
+#[test]
+fn confined_post_admission_delegation_ceiling_narrowing_and_revocation_fail_closed_at_confined_execution()
+ {
+    use decapod::core::action_admission::{
+        ConfinedExecutionSpec, compute_execution_spec_digest, execute_admitted_action_confined,
+    };
+    use decapod::core::broker::DbBroker;
+    use decapod::core::effective_grant::{
+        DelegationPolicyRecord, record_delegation_policy_on_conn,
+    };
+    use decapod::core::todo::todo_db_path;
+
+    let tmp = TempDir::new().expect("1095 fixture tempdir");
+    let ws = tmp.path().join("workspace");
+    let xdg = tmp.path().join("xdg-config");
+    fs::create_dir_all(ws.join("src")).expect("create workspace/src");
+    fs::create_dir_all(&xdg).expect("create xdg-config");
+    fs::write(ws.join("src/app.rs"), "pub fn v1() -> u32 { 1 }\n").expect("write src/app.rs");
+
+    for args in [
+        &["init", "-q", "-b", "master"][..],
+        &["config", "user.name", "Test Operator"][..],
+        &["config", "user.email", "test@decapodlabs.invalid"][..],
+        &["add", "src/app.rs"][..],
+        &["commit", "-q", "-m", "seed repo"][..],
+    ] {
+        let out = Command::new("git")
+            .current_dir(&ws)
+            .args(args)
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("git setup");
+        assert!(out.status.success(), "git {:?} failed", args);
+    }
+
+    let bin = decapod_bin();
+    let agent_id = "agent-1095-exec".to_string();
+    let init = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", &agent_id)
+        .args(["init", "--force", "--no-specs", "--no-container-workspaces"])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("decapod init");
+    assert!(init.status.success(), "decapod init failed");
+
+    // Opt into canonical SQLite state backend so live delegation ceilings resolve from decapod.db.
+    let cfg_path = ws.join(".decapod/config.toml");
+    let mut cfg_val: toml::Value =
+        toml::from_str(&fs::read_to_string(&cfg_path).expect("read config.toml"))
+            .expect("parse config.toml");
+    let root_tbl = cfg_val.as_table_mut().expect("config table");
+    let state_tbl = root_tbl
+        .entry("state")
+        .or_insert_with(|| toml::Value::Table(toml::map::Map::new()))
+        .as_table_mut()
+        .expect("state table");
+    state_tbl.insert(
+        "backend".to_string(),
+        toml::Value::String("sqlite".to_string()),
+    );
+    let cfg_encoded = toml::to_string_pretty(&cfg_val).expect("encode config.toml");
+    fs::write(&cfg_path, cfg_encoded).expect("write config.toml");
+    for args in [
+        &["add", ".decapod/config.toml"][..],
+        &["commit", "-q", "-m", "accept sqlite state backend"][..],
+        &["checkout", "-q", "-b", "agent/agent-1095-exec/work-1095"][..],
+    ] {
+        let out = Command::new("git")
+            .current_dir(&ws)
+            .args(args)
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("git commit/checkout");
+        assert!(out.status.success(), "git {:?} failed", args);
+    }
+
+    let sess = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", &agent_id)
+        .args(["session", "acquire"])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("session acquire");
+    assert!(
+        sess.status.success(),
+        "session acquire failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&sess.stdout),
+        String::from_utf8_lossy(&sess.stderr)
+    );
+
+    // Create and claim parent task.
+    let parent_add = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", &agent_id)
+        .args(["todo", "add", "Parent task 1095", "--format", "json"])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo add parent");
+    assert!(parent_add.status.success());
+    let parent_id = parse_last_json_object(&parent_add.stdout)["id"]
+        .as_str()
+        .expect("parent id")
+        .to_string();
+
+    let parent_claim = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", &agent_id)
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
+        .args([
+            "todo",
+            "claim",
+            "--id",
+            &parent_id,
+            "--lease-seconds",
+            "14400",
+            "--format",
+            "json",
+        ])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo claim parent");
+    assert!(parent_claim.status.success());
+
+    // Create and claim delegated child task under parent_id.
+    let child_add = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", &agent_id)
+        .args([
+            "todo",
+            "add",
+            "Delegated child task 1095",
+            "--parent",
+            &parent_id,
+            "--format",
+            "json",
+        ])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo add child");
+    assert!(child_add.status.success());
+    let child_id = parse_last_json_object(&child_add.stdout)["id"]
+        .as_str()
+        .expect("child id")
+        .to_string();
+
+    let child_claim = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", &agent_id)
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
+        .args([
+            "todo",
+            "claim",
+            "--id",
+            &child_id,
+            "--lease-seconds",
+            "14400",
+            "--format",
+            "json",
+        ])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo claim child");
+    assert!(child_claim.status.success());
+    let child_claim_json = parse_last_json_object(&child_claim.stdout);
+    let child_gen = child_claim_json["result"]["lease_generation"]
+        .as_u64()
+        .expect("child gen");
+    let child_intent = child_claim_json["result"]["intent_anchor"]
+        .as_str()
+        .expect("child intent")
+        .to_string();
+    let child_get = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", &agent_id)
+        .args(["todo", "get", "--id", &child_id, "--format", "json"])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo get child");
+    assert!(child_get.status.success());
+    let child_get_json = parse_last_json_object(&child_get.stdout);
+    let child_rev = child_get_json["item"]["revision"]
+        .as_i64()
+        .or_else(|| child_get_json["task"]["revision"].as_i64())
+        .or_else(|| child_get_json["revision"].as_i64())
+        .expect("child rev");
+
+    let canonical_ws = fs::canonicalize(&ws).unwrap_or_else(|_| ws.clone());
+    let (org_id, repo_id) = derive_kernel_repo_identity(&canonical_ws);
+    let worktree_id = derive_kernel_worktree_id(&canonical_ws);
+    let session_token = read_isolated_session_token(&xdg, &ws, &agent_id);
+    let now_s = now_epoch_secs();
+    let store_root = canonical_ws.join(".decapod/data");
+    let broker = DbBroker::new(&store_root);
+    let db_path = todo_db_path(&store_root);
+
+    // 1. Record an initially permissive parent delegation ceiling allowing writes to `src/**`.
+    let initial_policy = DelegationPolicyRecord {
+        parent_task_id: parent_id.clone(),
+        child_task_id: Some(child_id.clone()),
+        grantor_actor: agent_id.clone(),
+        recipient_actor: Some(agent_id.clone()),
+        allowed_paths: vec!["src/**".to_string()],
+        denied_paths: Vec::new(),
+        allowed_operations: Some(vec!["read_only".to_string(), "workspace_write".to_string()]),
+        max_total_budget_units: None,
+        max_child_budget_units: None,
+        max_delegation_depth: Some(1),
+        resource_scope: None,
+        policy_revision: String::new(),
+        expires_at_epoch_s: Some(now_s + 600),
+    };
+    broker
+        .with_transaction(
+            &db_path,
+            &agent_id,
+            None,
+            "test.delegate.1095.init",
+            |conn| {
+                record_delegation_policy_on_conn(
+                    conn,
+                    &format!("{now_s}Z"),
+                    &agent_id,
+                    &initial_policy,
+                )?;
+                Ok(())
+            },
+        )
+        .expect("record initial delegation policy");
+
+    let child_ctx = KernelCustodyContext {
+        project_root: canonical_ws.clone(),
+        store_root: store_root.clone(),
+        agent_id: agent_id.clone(),
+        active_session_token: Some(session_token.clone()),
+        task_id: Some(child_id.clone()),
+        now_epoch: now_s,
+    };
+    let mediated_profile = host_mediated_wrapper_profile();
+
+    let spec = ConfinedExecutionSpec::WorkspaceWriteFile {
+        target_rel: "src/app.rs".to_string(),
+        content_utf8: "pub fn mutated_after_narrowing() -> bool { true }\n".to_string(),
+    };
+    let req = ActionAdmissionRequest {
+        schema_version: ACTION_ADMISSION_REQUEST_SCHEMA.to_string(),
+        org_id,
+        repo_id,
+        principal_id: agent_id.clone(),
+        session_id: session_token,
+        worktree_id,
+        custody_generation: child_gen,
+        intent_revision: child_intent,
+        obligation_revision: format!("task-rev:{child_rev}"),
+        operation_id: "op-1095-narrow".to_string(),
+        stated_purpose: "delegated workspace write test".to_string(),
+        tool_name: "host_write_file".to_string(),
+        action_class: ActionClass::WorkspaceWrite,
+        requested_cwd: canonical_ws.clone(),
+        target_resources: vec!["src/app.rs".to_string()],
+        secret_ref_ids: Vec::new(),
+        normalized_argument_digest: compute_execution_spec_digest(&spec),
+        argument_metadata: BTreeMap::new(),
+        egress_host: None,
+        provenance_labels: BTreeSet::from([format!("task:{child_id}")]),
+        taint_labels: BTreeSet::new(),
+        nonce: "n-1095-post-admit-narrow".to_string(),
+        host_profile: mediated_profile,
+        operator_override: None,
+        admission_check_available: true,
+        admission_check_timed_out: false,
+    };
+
+    let before_bytes =
+        fs::read_to_string(canonical_ws.join("src/app.rs")).expect("read src/app.rs");
+    let empty_env = BTreeMap::new();
+    let admitted = admit_action_authoritative(&child_ctx, &req, &empty_env)
+        .expect("initial admission under permissive ceiling");
+    assert_eq!(
+        admitted.verdict,
+        AdmissionVerdict::Allow,
+        "expected initial Allow, got {:?} ({:?}): {}",
+        admitted.verdict,
+        admitted.cause,
+        admitted.reason
+    );
+
+    // 2. Narrow the parent delegation ceiling AFTER admission (deny `src/app.rs` and drop `workspace_write`).
+    let narrowed_policy = DelegationPolicyRecord {
+        parent_task_id: parent_id.clone(),
+        child_task_id: Some(child_id.clone()),
+        grantor_actor: agent_id.clone(),
+        recipient_actor: Some(agent_id.clone()),
+        allowed_paths: vec!["src/**".to_string()],
+        denied_paths: vec!["src/app.rs".to_string()],
+        allowed_operations: Some(vec!["read_only".to_string()]),
+        max_total_budget_units: None,
+        max_child_budget_units: None,
+        max_delegation_depth: Some(1),
+        resource_scope: None,
+        policy_revision: String::new(),
+        expires_at_epoch_s: Some(now_s + 600),
+    };
+    broker
+        .with_transaction(
+            &db_path,
+            &agent_id,
+            None,
+            "test.delegate.1095.narrow",
+            |conn| {
+                record_delegation_policy_on_conn(
+                    conn,
+                    &format!("{}Z", now_s + 1),
+                    &agent_id,
+                    &narrowed_policy,
+                )?;
+                Ok(())
+            },
+        )
+        .expect("record narrowed delegation policy");
+
+    // 3. Confined execution MUST re-enforce the live delegation ceiling and fail closed!
+    let exec_err = execute_admitted_action_confined(&child_ctx, &req, &spec, None)
+        .expect_err("post-admission delegation narrowing must fail closed at confined execution");
+    assert!(
+        exec_err
+            .to_string()
+            .contains("EXECUTION_WITNESS_DELEGATION_CEILING_DENIED"),
+        "unexpected error: {exec_err}"
+    );
+    let after_narrow_bytes =
+        fs::read_to_string(canonical_ws.join("src/app.rs")).expect("read src/app.rs after narrow");
+    assert_eq!(
+        before_bytes, after_narrow_bytes,
+        "denied confined execution must not mutate workspace"
+    );
+
+    // 4. Restore permissive policy, then revoke parent custody via `todo release` ->
+    //    confined execution MUST still fail closed with EXECUTION_WITNESS_DELEGATION_CEILING_DENIED.
+    broker
+        .with_transaction(
+            &db_path,
+            &agent_id,
+            None,
+            "test.delegate.1095.restore",
+            |conn| {
+                record_delegation_policy_on_conn(
+                    conn,
+                    &format!("{}Z", now_s + 2),
+                    &agent_id,
+                    &initial_policy,
+                )?;
+                Ok(())
+            },
+        )
+        .expect("restore delegation policy");
+
+    let release_parent = Command::new(&bin)
+        .current_dir(&ws)
+        .env("XDG_CONFIG_HOME", &xdg)
+        .env("DECAPOD_AGENT_ID", &agent_id)
+        .args(["todo", "release", "--id", &parent_id])
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("release parent task");
+    assert!(
+        release_parent.status.success(),
+        "todo release parent failed"
+    );
+
+    let revoked_err = execute_admitted_action_confined(&child_ctx, &req, &spec, None).expect_err(
+        "post-admission parent custody revocation must fail closed at confined execution",
+    );
+    assert!(
+        revoked_err
+            .to_string()
+            .contains("EXECUTION_WITNESS_DELEGATION_CEILING_DENIED"),
+        "unexpected error after parent release: {revoked_err}"
+    );
+    let after_revoke_bytes =
+        fs::read_to_string(canonical_ws.join("src/app.rs")).expect("read src/app.rs after revoke");
+    assert_eq!(
+        before_bytes, after_revoke_bytes,
+        "revoked parent custody must prevent workspace mutation"
+    );
+}
