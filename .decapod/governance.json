@@ -1283,6 +1283,11 @@
       "id": "context",
       "summary": "Limit advisory context tokens and requalify retained store isolation (#2572, #1986)",
       "input_digest": "sha256:af8762f46ad025a31364fd765050fcde561b41edd89db3c9a0a987de450ba24b"
+    },
+    {
+      "id": "release-projection",
+      "summary": "Restore managed image and manifest for the accepted Decapod release",
+      "input_digest": "sha256:d7d2545f36994b7faa2678fe5d7325fc1da3d9c3e241778c8633881b2b3e6405"
     }
   ],
   "intents": {
@@ -1379,6 +1384,33 @@
               "src/decapod/core/rpc.rs",
               "src/decapod/lib.rs",
               "tests/context_capsule_rpc.rs"
+            ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:fe11b4cb52a20d12e4d87a256a2479153eb761227cd22593e4024686b6a09531",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:294a801bd7129777eae10a52ffb8ae69d8652b2bf324b96a125d5f661fee5668",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 0,
+              "round": 3,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:efbf971066d35b85342478fd2bbed729e5c89ae8a83058125347174d31a868b7"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "release-projection",
+            "touched_paths": [
+              ".decapod/managed/.manifest.json",
+              ".decapod/managed/dockerfile.decapod"
             ]
           }
         ],
