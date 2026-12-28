@@ -1389,6 +1389,11 @@
       "id": "cp-merge-v02060",
       "summary": "Merge origin/master v0.206.0 release bump (a72d9e2e5) and refresh v0.206.0 managed projections and specs manifest",
       "input_digest": "sha256:991f972fbeec4e9c150569c1cab16b64c3652ce93b5120d12f23053400bfcdfd"
+    },
+    {
+      "id": "cp-rebind-specs-post-merge-v02060",
+      "summary": "Bind all 4 canonical spec reviews to committed merge 9a016c0b7 against origin/master v0.206.0 (a72d9e2e5)",
+      "input_digest": "sha256:a589868c39da0265387b4690532381b8c9d16bede5b5b694a2e32bfd02c455d7"
     }
   ],
   "intents": {
@@ -1433,33 +1438,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated sidecar todo.claim/release post-contention lease readback and remote-tracking CAS alignment architecture atop #2790.",
-          "reviewed_code_fingerprint": "47486d10b3883495c08933f88d7e38fd475aadfbe2ccd986c6af198dbbf1f681",
-          "reviewed_diff_fingerprint": "e482325a03a171c3d8f6faced39767c48ced31232a07c4830d6f6ab608b5b4eb",
+          "reason": "Verified sidecar todo.claim/release post-contention lease readback and remote-tracking CAS alignment architecture atop origin/master v0.206.0.",
+          "reviewed_code_fingerprint": "2945a7d18ba83e0a31370d76935d2bf05295309a140da6896fcbc6bbea9ca1b1",
+          "reviewed_diff_fingerprint": "4c218f2b466462b8ce7f09cf2eced5f86344e0c4a8daa67f679466c8468a26ec",
           "spec_material_hash": "8103fe8507f6f83d2b0c6d2ef0014612144f4746f423289eab299dbfc888f437"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented sidecar todo.claim/release conflict payload parity fields (assigned_to, conflict_class, authority_granted, lease_expires_at, lease_state, lease_generation) atop #2790.",
-          "reviewed_code_fingerprint": "47486d10b3883495c08933f88d7e38fd475aadfbe2ccd986c6af198dbbf1f681",
-          "reviewed_diff_fingerprint": "e482325a03a171c3d8f6faced39767c48ced31232a07c4830d6f6ab608b5b4eb",
+          "reason": "Verified sidecar todo.claim/release conflict payload parity fields (assigned_to, conflict_class, authority_granted, lease_expires_at, lease_state, lease_generation) atop origin/master v0.206.0.",
+          "reviewed_code_fingerprint": "2945a7d18ba83e0a31370d76935d2bf05295309a140da6896fcbc6bbea9ca1b1",
+          "reviewed_diff_fingerprint": "4c218f2b466462b8ce7f09cf2eced5f86344e0c4a8daa67f679466c8468a26ec",
           "spec_material_hash": "f4ff82975aa65f4c10c009163bfe8c22097590cf3e3dbadff30d2af1cba184d5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational runbook, migration CLI, or deployment workflow changes.",
-          "reviewed_code_fingerprint": "47486d10b3883495c08933f88d7e38fd475aadfbe2ccd986c6af198dbbf1f681",
-          "reviewed_diff_fingerprint": "e482325a03a171c3d8f6faced39767c48ced31232a07c4830d6f6ab608b5b4eb",
+          "reviewed_code_fingerprint": "2945a7d18ba83e0a31370d76935d2bf05295309a140da6896fcbc6bbea9ca1b1",
+          "reviewed_diff_fingerprint": "4c218f2b466462b8ce7f09cf2eced5f86344e0c4a8daa67f679466c8468a26ec",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No trust boundary, credential, or authority expansion; fail-closed CAS and lease conflict enforcement unchanged.",
-          "reviewed_code_fingerprint": "47486d10b3883495c08933f88d7e38fd475aadfbe2ccd986c6af198dbbf1f681",
-          "reviewed_diff_fingerprint": "e482325a03a171c3d8f6faced39767c48ced31232a07c4830d6f6ab608b5b4eb",
+          "reviewed_code_fingerprint": "2945a7d18ba83e0a31370d76935d2bf05295309a140da6896fcbc6bbea9ca1b1",
+          "reviewed_diff_fingerprint": "4c218f2b466462b8ce7f09cf2eced5f86344e0c4a8daa67f679466c8468a26ec",
           "spec_material_hash": "6076848261618cc9b1768e57f7e263b7836091edcb1b1fb4caf17a126d6bda6a"
         }
       ],
@@ -1471,7 +1476,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798430680Z"
+      "updated_at": "1798436849Z"
     },
     "trajectory": {
       "active_boundaries": [
