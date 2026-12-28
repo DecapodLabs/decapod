@@ -1619,10 +1619,11 @@ pub fn evaluate_rule(rule: &ResolvedRule, context: &RuleEvaluationContext) -> Ru
             RuleVerdict::Pass => "Rule passed".to_string(),
             RuleVerdict::Fail => {
                 if let Some(diag) = transition_diag.as_ref() {
-                    format!(
-                        "Rule violated: {} — {}",
-                        rule.rule.remediation.violation_description, diag.detail
-                    )
+                    let headline = diag
+                        .violation_headline
+                        .as_deref()
+                        .unwrap_or(&rule.rule.remediation.violation_description);
+                    format!("Rule violated: {headline} — {}", diag.detail)
                 } else {
                     format!(
                         "Rule violated: {}",
@@ -1981,6 +1982,7 @@ fn evaluate_publication_rule(context: &RuleEvaluationContext) -> RuleVerdict {
 
 struct PolicyTransitionDiagnostic {
     detail: String,
+    violation_headline: Option<String>,
     transition_id: Option<String>,
     changed_paths: Vec<String>,
     proof_relevant_changed_paths: Vec<crate::core::repository_profile::ProofRelevantChangedPath>,
@@ -2002,7 +2004,8 @@ fn evaluate_policy_transition_with_approval(
 ) -> (RuleVerdict, Option<PolicyTransitionDiagnostic>) {
     use crate::core::repository_profile::{
         ProofRelevantChangedPath, REQUIRED_PROFILE, changed_inventory_paths_between,
-        classify_proof_relevant_changed_paths, repo_policy_transition_id,
+        classify_proof_relevant_changed_paths, command_contract_digest,
+        compute_git_tree_sources_digest, repo_policy_transition_id,
         transition_approval::git_object, verify_accepted_transition,
     };
     use crate::core::validation_runtime::proof_configuration;
@@ -2017,6 +2020,24 @@ fn evaluate_policy_transition_with_approval(
                 RuleVerdict::Fail,
                 Some(PolicyTransitionDiagnostic {
                     detail,
+                    violation_headline: None,
+                    transition_id,
+                    changed_paths,
+                    proof_relevant_changed_paths,
+                }),
+            )
+        };
+    let fail_diag_with_headline =
+        |headline: String,
+         detail: String,
+         transition_id: Option<String>,
+         changed_paths: Vec<String>,
+         proof_relevant_changed_paths: Vec<ProofRelevantChangedPath>| {
+            (
+                RuleVerdict::Fail,
+                Some(PolicyTransitionDiagnostic {
+                    detail,
+                    violation_headline: Some(headline),
                     transition_id,
                     changed_paths,
                     proof_relevant_changed_paths,
@@ -2257,8 +2278,71 @@ fn evaluate_policy_transition_with_approval(
                     })
                     .collect(),
             };
+            let proof_relevant_summary: Vec<String> = proof_relevant_changed_paths
+                .iter()
+                .map(|p| format!("{} ({})", p.path, p.reason))
+                .collect();
+            let paths_clause = if !proof_relevant_summary.is_empty() {
+                format!(
+                    "changed_paths={changed_paths:?}, proof_relevant_changed_paths={proof_relevant_summary:?}"
+                )
+            } else {
+                format!("changed_paths={changed_paths:?}")
+            };
+            let tid_clause = transition_id
+                .as_deref()
+                .map(|tid| format!(", transition_id={tid}"))
+                .unwrap_or_default();
+            if matches!(
+                error,
+                crate::core::readiness_profile::PlanningFailure::SourceContractChanged
+            ) {
+                let declared = candidate
+                    .required_profile
+                    .as_ref()
+                    .map(|p| p.reviewed_sources_digest.as_str())
+                    .unwrap_or("<missing>");
+                let observed = compute_git_tree_sources_digest(root, &head_sha)
+                    .unwrap_or_else(|| "<unavailable>".to_string());
+                let detail = format!(
+                    "{error} (classification=unreviewed_source_inventory_change, contract_field=proof.required_profile.reviewed_sources_digest, declared_reviewed_sources_digest={declared}, observed_sources_digest={observed}, {paths_clause}{tid_clause})"
+                );
+                return fail_diag_with_headline(
+                    "Unreviewed source-inventory change (proof.required_profile.reviewed_sources_digest is stale; no obligation weakening detected)".to_string(),
+                    detail,
+                    transition_id,
+                    changed_paths,
+                    proof_relevant_changed_paths,
+                );
+            }
+            let error_text = error.to_string();
+            if error_text.contains("STALE_COMMAND_CONTRACT") {
+                let declared = candidate
+                    .repository_contract
+                    .as_ref()
+                    .map(|c| c.reviewed_commands_digest.as_str())
+                    .unwrap_or("<missing>");
+                let observed = candidate
+                    .repository_contract
+                    .as_ref()
+                    .and_then(|c| command_contract_digest(&candidate.commands, c).ok())
+                    .unwrap_or_else(|| "<unavailable>".to_string());
+                let detail = format!(
+                    "{error_text} (classification=stale_command_contract_digest, contract_field=proof.repository_contract.reviewed_commands_digest, declared_reviewed_commands_digest={declared}, observed_commands_digest={observed}, {paths_clause}{tid_clause})"
+                );
+                return fail_diag_with_headline(
+                    "Stale reviewed_commands_digest (proof.repository_contract.reviewed_commands_digest differs from current commands; no obligation weakening detected)".to_string(),
+                    detail,
+                    transition_id,
+                    changed_paths,
+                    proof_relevant_changed_paths,
+                );
+            }
+            let detail = format!(
+                "{error_text} (classification=obligation_weakening_or_boundary_violation, contract_field=proof.repository_contract, {paths_clause}{tid_clause})"
+            );
             fail_diag(
-                error.to_string(),
+                detail,
                 transition_id,
                 changed_paths,
                 proof_relevant_changed_paths,

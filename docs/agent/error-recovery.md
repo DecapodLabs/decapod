@@ -563,3 +563,80 @@ Under an accepted `host_mediated` or `oci_confined` security profile, every auth
 - **`SECURITY_POLICY_DOWNGRADE`:** Restore `.decapod/config.toml` so `[security]`, `[custody]`, and `[governance]` meet or exceed accepted base policy. Policy weakening requires human review on the accepted target.
 - **`TAINTED_EGRESS_DENIED`:** Durable flow taint (`secret_input`, `untrusted_remote_content`, `credential_material`) persists across restarts, worktrees, and handoffs. Mediated network egress stays blocked unless a human maintainer authorizes a live target-fingerprinted decision receipt that the agent consumes through `decapod govern policy consume`. Local offline work remains allowed.
 - **`CUSTODY_GENERATION_STALE` / `NONCE_REPLAYED`:** Refresh live task custody (`decapod todo claim --id <id>` or `decapod todo renew --id <id>`) and issue a fresh admission request with a new nonce. Never replay a consumed admission nonce.
+
+## Kernel Error Code Index
+
+Use `decapod docs search --query "<ERROR_CODE>"` to jump directly to the recovery contract for any typed kernel error code.
+
+### `VALIDATE_TIMEOUT_OR_LOCK`
+
+Validation exceeded its liveness budget or encountered sustained datastore lock contention.
+
+1. Inspect the active gate, active proof command, and elapsed seconds reported in the error message (and `active_gate` / `active_command` / `active_command_elapsed_secs` under `--format json`).
+2. Check whether `[proof.repository_contract.executions.<name>].timeout_seconds` or `[repo.migration_validation].timeout_seconds` in `.decapod/config.toml` reflects the true command budget; Decapod derives its outer validation timeout from the configured execution budgets (bounded by `INV-BOUNDED-VALIDATE`), or you can supply an explicit override with `DECAPOD_VALIDATE_TIMEOUT_SECS=<secs>` under transient host contention.
+3. If `reason_code` is `timeout_acquiring_lock`, wait for concurrent Decapod processes on `.decapod/data` to finish or inspect broker health (`decapod data broker verify`), then rerun `decapod validate`.
+
+### `AUTHORING_ACTOR_REQUIRED`
+
+An authoring, custody, workspace, or validation command was invoked without an explicit non-`'unknown'` agent identity (`DECAPOD_AGENT_ID` unset or `'unknown'`).
+
+1. Inspect the recorded `task_id` and `lease_owner` printed in the error diagnostic and `resolve_hint`.
+2. Verify custody (never impersonate another actor), then set and export the matching identity (`export DECAPOD_AGENT_ID="<actor>"`) or pass `--agent <actor>` on supported `todo` subcommands.
+3. Re-acquire or verify your session (`decapod session acquire`) and retry the command.
+
+### `AUTHORING_CUSTODY_STALE`
+
+The worktree's bound exclusive task lease expired or is no longer active for the current actor.
+
+1. If the validated candidate was already integrated into the accepted branch, complete the task using the suggested `decapod todo done --id <task-id> --validated --commit <sha>` command.
+2. Otherwise renew or reclaim the task (`decapod todo claim --id <task-id>` or `decapod todo renew --id <task-id>`), rebind the workspace (`decapod workspace attach --task-id <task-id>` or `decapod workspace ensure`), and rerun `decapod validate`.
+
+### `AUTHORING_CHECKOUT_OCCUPIED` / `AUTHORING_TASK_ALREADY_BOUND`
+
+Another active exclusive lease currently owns the checkout or task binding.
+
+1. Inspect active custody (`decapod workspace status` and `decapod todo claim-status --id <task-id>`).
+2. Create a separate task-scoped worktree with `decapod workspace ensure --branch agent/<agent-id>/<task-id>-<topic>`, use a disjoint external worktree, or retire the prior lease cleanly before retrying.
+
+### `STALE_SPEC_REVIEW`
+
+The repository diff, code fingerprint, or spec body changed after the recorded spec review in `.decapod/governance.json`.
+
+1. Inspect which canonical spec(s) drifted and update authored prose under `.decapod/managed/specs/*.md` if behavior, architecture, or interfaces changed.
+2. Refresh generated projections (`decapod rpc --op specs.refresh`) and record a fresh current-content review for each required spec (`decapod govern plan review-spec --path <spec-path> --disposition updated|unchanged-with-reason --reason "<findings>"`).
+3. Stage changes, record `decapod govern artifacts checkpoint --id <id> --summary "..."`, commit, and rerun `decapod validate`.
+
+### `SPEC_REVIEW_REQUIRED` / `SPEC_REVIEW_DISPOSITION_MISMATCH` / `SPEC_REVIEW_DECISION_REQUIRED` / `SPEC_MATERIALITY_CONTRADICTION`
+
+- **`SPEC_REVIEW_REQUIRED`:** Record an explicit review for each required canonical spec with `decapod govern plan review-spec --path <spec-path> --disposition updated|unchanged-with-reason|requires-decision --reason "<findings>"`.
+- **`SPEC_REVIEW_DISPOSITION_MISMATCH`:** `--disposition updated` was recorded for a spec with no authored prose delta (only generated attestation/fingerprint lines changed). Either make a substantive authored prose update or re-record the review with `--disposition unchanged-with-reason --reason "<substantive rationale>"`.
+- **`SPEC_REVIEW_DECISION_REQUIRED`:** A spec review recorded `requires-decision`; obtain human judgment and record it with `decapod govern plan resolve-spec-review --path <spec-path> --decision-ref <ref> --reason "<accepted rationale>"`.
+- **`SPEC_MATERIALITY_CONTRADICTION`:** Contract-bearing files (e.g., `.decapod/config.toml`, CI/deploy definitions, or public CLI/RPC/schema surfaces) changed while affected specs were marked `unchanged-with-reason` without a resolved human `decision_ref`. Update the affected living spec prose or obtain a human decision reference.
+
+### `FINGERPRINT_ONLY_SPECS` / `REMOTE_FINGERPRINT_ONLY_SPECS` / `STALE_SPECS_MANIFEST`
+
+- **`FINGERPRINT_ONLY_SPECS` / `REMOTE_FINGERPRINT_ONLY_SPECS`:** Only generated attestation/fingerprint blocks changed in `.decapod/managed/specs/*.md`. Author a material living-spec update (or record honest reviewed `unchanged-with-reason` attestations where applicable), refresh specs (`decapod rpc --op specs.refresh`), checkpoint, commit, and revalidate.
+- **`STALE_SPECS_MANIFEST`:** `.decapod/managed/specs/manifest.json` does not match the current repository fingerprint. Run `decapod rpc --op specs.refresh` (or `decapod validate --refresh-specs`), update/review specs, checkpoint, commit, and revalidate.
+
+### `PROOF_PROFILE_RECONCILIATION_REQUIRED` / `STALE_COMMAND_CONTRACT`
+
+- **`PROOF_PROFILE_RECONCILIATION_REQUIRED`:** The candidate's source inventory changed relative to `proof.required_profile.reviewed_sources_digest` in `.decapod/config.toml`. Inspect the offending `changed_paths`, `declared_reviewed_sources_digest`, and `observed_sources_digest` printed by `decapod validate -v` (or `decapod rpc --op agent.init`), review the changed inventory files, update `reviewed_sources_digest`, checkpoint, commit, and revalidate.
+- **`STALE_COMMAND_CONTRACT`:** `proof.repository_contract.reviewed_commands_digest` does not match the declared `proof.commands` / `executions` / `source_coverage`. Review the command declarations, update `reviewed_commands_digest` to `observed_commands_digest`, checkpoint, commit, and revalidate.
+
+### `LOCAL_VALIDATION_REQUIRED_BEFORE_PR` / `PUBLICATION_NOT_READY` / `PUBLICATION_WORKBRANCH_REQUIRED`
+
+- **`LOCAL_VALIDATION_REQUIRED_BEFORE_PR`:** Decapod refuses to submit a GitHub PR while local validation fails (regardless of whether remote CI preflights are also configured). Fix the reported local validation failures, checkpoint, commit, confirm `decapod validate` passes green, and retry `decapod workspace publish`. Projects that explicitly wish to allow unvalidated/broken PR submissions may commit `skip_validation = true` in the accepted base `.decapod/config.toml`.
+- **`PUBLICATION_NOT_READY`:** Complete exact-candidate readiness proof has not passed for the current committed `HEAD` and accepted base. Repair every reported blocker on the work branch, commit, and rerun `decapod validate`.
+- **`PUBLICATION_WORKBRANCH_REQUIRED`:** Full validation and publication must run inside an isolated non-protected feature worktree created by `decapod workspace ensure`, never on `main`/`master`.
+
+### `POLICY_SELF_AUTHORIZATION_REJECTED`
+
+The candidate branch attempted to widen accepted repository policy in `.decapod/config.toml` (such as enabling `skip_validation = true`, `governance.main_merge = true`, `governance.standing_pr_merge = true`, or weakening security mediation) beyond the accepted base branch. Revert the policy widening on the candidate branch, or have a human maintainer review and merge the policy change on the accepted target branch first.
+
+### `BROKER_UNKNOWN` / `NEEDS_PLAN_APPROVAL` / `CONTROLLER_CONTRACT_UNSUPPORTED` / `CANCELLED_UNCERTAIN_EFFECT` / `REMOTE_BRANCH_DIVERGED`
+
+- **`BROKER_UNKNOWN`:** Acknowledgement was lost under datastore broker contention. Inspect state (`decapod todo list` / `decapod data broker verify`) or retrieve the original request ID; never blindly replay a non-idempotent mutation under a new request ID. Under heavy workstation contention, raise `DECAPOD_GROUP_BROKER_REQUEST_BUDGET_MS`.
+- **`NEEDS_PLAN_APPROVAL`:** The governed plan in `.decapod/governance.json` is missing or still in `DRAFT`. Converge scope/intent and run `decapod govern plan approve` before validation or completion.
+- **`CONTROLLER_CONTRACT_UNSUPPORTED`:** The configured remote source-CI carrier, protocol, or executor is unsupported by this Decapod binary. Do not repin config or run a manual build as a substitute; use an independently supported controller or preserve the blocker for human input.
+- **`CANCELLED_UNCERTAIN_EFFECT`:** A supervised validation worker was interrupted by caller cancellation. Inspect workspace and datastore state before retrying `decapod validate`.
+- **`REMOTE_BRANCH_DIVERGED`:** The remote branch tip is not an ancestor of local `HEAD`. Never force-push; fetch and reconcile divergence inside the isolated workspace (`decapod workspace reconcile`), revalidate, and retry publication.

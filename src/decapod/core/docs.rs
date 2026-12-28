@@ -221,12 +221,19 @@ pub fn resolve_scoped_context(
         .filter(|term| term.len() <= 64)
         .take(32)
         .collect::<Vec<_>>();
+    let exact_tokens = query
+        .map(extract_exact_tokens)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|token| token.len() <= 128)
+        .take(16)
+        .collect::<Vec<_>>();
 
     let mut candidate_paths = BTreeSet::new();
     for path in reasons.keys() {
         candidate_paths.insert(path.clone());
     }
-    if !terms.is_empty() {
+    if !terms.is_empty() || !exact_tokens.is_empty() {
         for path in crate::core::constitution_provider::list_doc_ids_for_repo(repo_root)
             .unwrap_or_else(|_| assets::list_docs())
         {
@@ -334,21 +341,70 @@ pub fn resolve_scoped_context(
             tokenize(&format!("{path} {} {}", node["title"], node["terms"]))
                 .into_iter()
                 .collect();
+        let content_exact_tokens: BTreeSet<_> = if exact_tokens.is_empty() {
+            BTreeSet::new()
+        } else {
+            extract_exact_tokens(&content).into_iter().collect()
+        };
+        let heading_exact_tokens: BTreeSet<_> = if exact_tokens.is_empty() {
+            BTreeSet::new()
+        } else {
+            let headings = content
+                .lines()
+                .filter(|line| line.starts_with('#'))
+                .collect::<Vec<_>>()
+                .join("\n");
+            extract_exact_tokens(&format!(
+                "{path} {} {} {}",
+                node["title"], node["terms"], headings
+            ))
+            .into_iter()
+            .collect()
+        };
         let matched: Vec<_> = terms
             .iter()
             .filter(|term| content_terms.contains(*term) || metadata_terms.contains(*term))
             .collect();
-        // Presence/coverage, never raw frequency or document size.
-        let score = matched
+        let matched_exact: Vec<_> = exact_tokens
             .iter()
-            .map(|term| if metadata_terms.contains(*term) { 4 } else { 1 })
+            .filter(|token| {
+                content_exact_tokens.contains(*token) || heading_exact_tokens.contains(*token)
+            })
+            .collect();
+        // Presence/coverage, never raw frequency or document size. Exact-token
+        // identifier matches (e.g., VALIDATE_TIMEOUT_OR_LOCK) strictly outrank
+        // split sub-word overlap (#2762).
+        let exact_score = matched_exact
+            .iter()
+            .map(|token| {
+                if heading_exact_tokens.contains(*token) {
+                    1000
+                } else {
+                    200
+                }
+            })
             .sum::<usize>();
+        let score = exact_score
+            + matched
+                .iter()
+                .map(|term| if metadata_terms.contains(*term) { 4 } else { 1 })
+                .sum::<usize>();
         if !bound && score == 0 && overlay_record.is_none() {
             *selection
                 .excluded_counts
                 .entry("no_relevant_advisory_fragment".into())
                 .or_default() += 1;
             continue;
+        }
+        if !matched_exact.is_empty() {
+            node_reasons.insert(format!(
+                "exact_tokens:{}",
+                matched_exact
+                    .iter()
+                    .map(|s| s.as_str())
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ));
         }
         if !matched.is_empty() {
             node_reasons.insert(format!(
@@ -371,8 +427,8 @@ pub fn resolve_scoped_context(
         } else if let Some(anchor) = preferred_anchors.get(&path) {
             get_fragment(repo_root, &path, Some(anchor))
                 .or_else(|| get_fragment(repo_root, &path, None))
-        } else if !terms.is_empty() {
-            get_best_fragment_for_terms(&path, &content, &terms)
+        } else if !terms.is_empty() || !exact_tokens.is_empty() {
+            get_best_fragment_for_terms_and_exact(&path, &content, &terms, &exact_tokens)
                 .or_else(|| get_fragment(repo_root, &path, None))
         } else {
             get_fragment(repo_root, &path, None)
@@ -834,6 +890,34 @@ fn tokenize(input: &str) -> Vec<String> {
     tokens
 }
 
+/// Extract exact compound identifier tokens (preserving `_`, `-`, `.`) such as
+/// error codes (`VALIDATE_TIMEOUT_OR_LOCK`), rule IDs (`decapod.policy.accepted_repository_contract`),
+/// and CLI flags (`refresh-specs`) so exact matches outrank split sub-word hits (#2762).
+fn extract_exact_tokens(input: &str) -> Vec<String> {
+    let mut tokens = Vec::new();
+    let mut current = String::new();
+    for ch in input.chars() {
+        if ch.is_ascii_alphanumeric() || matches!(ch, '_' | '-' | '.') {
+            current.push(ch.to_ascii_lowercase());
+        } else if !current.is_empty() {
+            let trimmed = current.trim_matches(|c| matches!(c, '_' | '-' | '.'));
+            if trimmed.len() >= 3 && trimmed.contains(['_', '-', '.']) {
+                tokens.push(trimmed.to_string());
+            }
+            current.clear();
+        }
+    }
+    if !current.is_empty() {
+        let trimmed = current.trim_matches(|c| matches!(c, '_' | '-' | '.'));
+        if trimmed.len() >= 3 && trimmed.contains(['_', '-', '.']) {
+            tokens.push(trimmed.to_string());
+        }
+    }
+    tokens.sort();
+    tokens.dedup();
+    tokens
+}
+
 fn count_occurrences(haystack: &str, needle: &str) -> usize {
     if needle.is_empty() {
         return 0;
@@ -841,7 +925,17 @@ fn count_occurrences(haystack: &str, needle: &str) -> usize {
     usize::from(tokenize(haystack).iter().any(|term| term == needle))
 }
 
+#[cfg(test)]
 fn get_best_fragment_for_terms(path: &str, content: &str, terms: &[String]) -> Option<DocFragment> {
+    get_best_fragment_for_terms_and_exact(path, content, terms, &[])
+}
+
+fn get_best_fragment_for_terms_and_exact(
+    path: &str,
+    content: &str,
+    terms: &[String],
+    exact_tokens: &[String],
+) -> Option<DocFragment> {
     let mut current_title: Option<String> = None;
     let mut current_lines: Vec<String> = Vec::new();
     let mut sections: Vec<(String, String)> = Vec::new();
@@ -874,6 +968,17 @@ fn get_best_fragment_for_terms(path: &str, content: &str, terms: &[String]) -> O
     for (title, section) in sections {
         let lc = section.to_lowercase();
         let mut score = 0_i64;
+        if !exact_tokens.is_empty() {
+            let title_exact: BTreeSet<_> = extract_exact_tokens(&title).into_iter().collect();
+            let body_exact: BTreeSet<_> = extract_exact_tokens(&section).into_iter().collect();
+            for token in exact_tokens {
+                if title_exact.contains(token) {
+                    score += 1000;
+                } else if body_exact.contains(token) {
+                    score += 200;
+                }
+            }
+        }
         for term in terms {
             score += count_occurrences(&lc, term) as i64;
         }

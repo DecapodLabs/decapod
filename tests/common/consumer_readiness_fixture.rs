@@ -222,6 +222,7 @@ impl Fixture {
             rust_workers: None,
             ci_attested: None,
             carrier: None,
+            skip_validation: false,
             commands,
         };
         let fixture = Self {

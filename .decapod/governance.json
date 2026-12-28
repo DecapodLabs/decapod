@@ -1424,6 +1424,11 @@
       "id": "chk_wave2b_bazel_lock_v02050_reviews",
       "summary": "Bind canonical spec reviews after MODULE.bazel.lock update",
       "input_digest": "sha256:5cb63f7c46d70a503f282142141d18c469578d5e300a60afbc86f8c3d0f7b292"
+    },
+    {
+      "id": "chk_wave2b_merge_7ddfba360",
+      "summary": "Merge origin/master (7ddfba360 / #2791 DX validation fixes), resolve config-schema/cli/docs conflicts, refresh candidate manifest",
+      "input_digest": "sha256:0bb6f80712ca01fdf1fc7d18cf399b80a95e55e1a2572a7e25dabb55368a82be"
     }
   ],
   "intents": {

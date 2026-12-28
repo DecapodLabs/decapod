@@ -736,6 +736,22 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::constitution_provider::ConstitutionProviderConfig::is_default"
     )]
     pub constitution: crate::core::constitution_provider::ConstitutionProviderConfig,
+    /// Optional top-level shorthand for `[proof].skip_validation`.
+    /// Defaults to false (fail-closed): Decapod-managed repos refuse to submit
+    /// GitHub PRs until local validation passes green. Setting `skip_validation = true`
+    /// in the accepted base `.decapod/config.toml` explicitly opts in to allowing
+    /// unvalidated/broken PR submissions; candidate branches cannot self-authorize it.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub skip_validation: bool,
+}
+
+impl DecapodProjectConfig {
+    /// Effective repository opt-in to skip local validation before GitHub PR submission.
+    /// Accepts top-level `skip_validation`, `[proof].skip_validation`, or
+    /// `[governance].skip_validation` (all default to `false`).
+    pub fn effective_skip_validation(&self) -> bool {
+        self.skip_validation || self.proof.skip_validation || self.governance.skip_validation
+    }
 }
 
 pub const DEFAULT_ORCHESTRATOR_POLICY: &str = "primary_first";
@@ -1131,6 +1147,10 @@ pub struct GovernanceConfig {
     /// checks and approvals are green (#1983). Defaults to false (fail-closed).
     #[serde(default, skip_serializing_if = "is_false")]
     pub standing_pr_merge: bool,
+    /// Optional `[governance]` alias for `skip_validation` (see `[proof].skip_validation`).
+    /// Defaults to false (fail-closed) and cannot be self-authorized by a candidate branch.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub skip_validation: bool,
     /// Human-authored, fail-closed role grants for exceptional operations.
     #[serde(default, skip_serializing_if = "GovernanceRbac::is_default")]
     pub rbac: GovernanceRbac,
@@ -1605,6 +1625,7 @@ impl Default for DecapodProjectConfig {
             agent: AgentConfig::default(),
             state: crate::core::state_backend::StateRepoConfig::default(),
             constitution: crate::core::constitution_provider::ConstitutionProviderConfig::default(),
+            skip_validation: false,
         }
     }
 }
@@ -2338,6 +2359,9 @@ pub(crate) enum SetupCommand {
         /// Install Rust pre-commit hook (fmt + clippy)
         #[clap(long)]
         pre_commit: bool,
+        /// Install pre-push hook requiring local `decapod validate` green unless `skip_validation = true` in `.decapod/config.toml`
+        #[clap(long)]
+        pre_push: bool,
         /// Remove installed hooks
         #[clap(long)]
         uninstall: bool,
