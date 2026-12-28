@@ -1374,6 +1374,11 @@
       "id": "chk_decapod_2801_02060",
       "summary": "Refresh managed projections under decapod 0.206.0",
       "input_digest": "sha256:364cb5e482ada7fb98081688fe85b059f2cabeda0637df98a90827a4f55868fa"
+    },
+    {
+      "id": "chk_decapod_2801_02060_reviews",
+      "summary": "Bind canonical spec reviews under decapod 0.206.0",
+      "input_digest": "sha256:8d569a8747f01ad895be9ef7db234b231eb369b318d8deb2d9d7dc8e76513069"
     }
   ],
   "intents": {
@@ -1417,33 +1422,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md to document automatic provisional lease cleanup on RemoteCasAuthoritative claim/release (#2801) and compute_diff_fingerprint lockfile exclusion plus STALE_SPEC_REVIEW base_ref/head_ref diagnostics (#2658).",
+          "reason": "Updated ARCHITECTURE.md with #2801 provisional lease reconciliation and auto-cleanup.",
           "reviewed_code_fingerprint": "39144f6f978a2335585089c140215fcb3e527dfb720ce4a4bdf1b2c560fda182",
-          "reviewed_diff_fingerprint": "759c375241734facf9079dd75a378e7e65503489f790528cdc2fc0cd199af79f",
+          "reviewed_diff_fingerprint": "d0729e32f939cd140a38c560285fdba148aff12ca204c26a11011744ec90377f",
           "spec_material_hash": "922caad3200c202d2f690952f742bf4e688ffb95e72379c5660ce9155b5787b9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md to document the new decapod state reconcile-leases CLI contract, PROVISIONAL_LEASE_UNRECONCILED recovery guidance (#2801), and STALE_SPEC_REVIEW base_ref/head_ref diagnostic payload (#2658).",
+          "reason": "Updated INTERFACES.md with decapod state reconcile-leases CLI contract.",
           "reviewed_code_fingerprint": "39144f6f978a2335585089c140215fcb3e527dfb720ce4a4bdf1b2c560fda182",
-          "reviewed_diff_fingerprint": "759c375241734facf9079dd75a378e7e65503489f790528cdc2fc0cd199af79f",
+          "reviewed_diff_fingerprint": "d0729e32f939cd140a38c560285fdba148aff12ca204c26a11011744ec90377f",
           "spec_material_hash": "2fe93ed3a7870f7be01dd44a0cbcfd7eb746c3382dc4edf321fb3ac6934b09bb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md against #2801 and #2658 changes: no deployment topology, CI workflow, or operational runbook procedures changed; decapod state reconcile-leases is documented in INTERFACES.md and surfaced by validate guidance.",
+          "reason": "Operational procedures preserved; reconcile-leases recovery is documented in INTERFACES.md and validate.rs.",
           "reviewed_code_fingerprint": "39144f6f978a2335585089c140215fcb3e527dfb720ce4a4bdf1b2c560fda182",
-          "reviewed_diff_fingerprint": "759c375241734facf9079dd75a378e7e65503489f790528cdc2fc0cd199af79f",
+          "reviewed_diff_fingerprint": "d0729e32f939cd140a38c560285fdba148aff12ca204c26a11011744ec90377f",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md against #2801 and #2658 changes: deleting local provisional refs only after RemoteCasAuthoritative CAS succeeds preserves fail-closed custody boundaries, and excluding governance lockfiles from diff fingerprinting does not weaken spec materiality or trust boundaries.",
+          "reason": "Security boundaries unchanged; online RemoteCasAuthoritative reconciliation preserves fail-closed lease custody.",
           "reviewed_code_fingerprint": "39144f6f978a2335585089c140215fcb3e527dfb720ce4a4bdf1b2c560fda182",
-          "reviewed_diff_fingerprint": "759c375241734facf9079dd75a378e7e65503489f790528cdc2fc0cd199af79f",
+          "reviewed_diff_fingerprint": "d0729e32f939cd140a38c560285fdba148aff12ca204c26a11011744ec90377f",
           "spec_material_hash": "6076848261618cc9b1768e57f7e263b7836091edcb1b1fb4caf17a126d6bda6a"
         }
       ],
@@ -1455,7 +1460,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798438725Z"
+      "updated_at": "1798439683Z"
     },
     "trajectory": {
       "active_boundaries": [
