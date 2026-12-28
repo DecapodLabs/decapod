@@ -2,6 +2,10 @@
 
 Check the accepted base configuration and the forge rules for the current PR head and target. When all required checks and approvals are satisfied, use the protected merge route and read back the accepted result. If the accepted repository sets `[governance].require_human_pr_review = true`, stop for that review. Revalidate when either revision changes. If the provider response is lost, query the PR and target before another merge attempt.
 
+## Git discovery during journal updates (#2805)
+
+Discovery checks the filesystem on every call. Initializing a parent repository or attaching a worktree takes effect on the next lookup. Concurrent journal attachment checks compare every submitted reference and verify the nine journal records for initialization plus eight updates.
+
 ## Operating Local Pre-PR Validation, `skip_validation` Opt-In & Validation DX Recovery (#2758–#2763)
 
 - **Preventing broken GitHub PRs locally**: By default (`skip_validation = false`), `decapod workspace publish` requires local validation to pass green on the exact candidate commit before submitting a GitHub PR—even on repositories with `[proof].validation_github_actions_preflights = true` or `[proof].validation_buildkite_preflights = true`. Teams that also want standalone `git push` gated locally can install the managed pre-push hook with `decapod setup hook --pre-push` (and remove it cleanly with `decapod setup hook --pre-push --uninstall`).
@@ -871,7 +875,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0449f728664fb69f5bc9baf4774318841948455012b1289bf4bdff4a119903fe`
+- Repository signal fingerprint: `223f510812de7d74bf8cc612737610a8ac503761afbe946406eb7a3522c59d22`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

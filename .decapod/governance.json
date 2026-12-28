@@ -1407,6 +1407,14 @@
       "proof_refs": [
         ".decapod/managed/Dockerfile.decapod"
       ]
+    },
+    {
+      "id": "secu_01matrgf1cdf3e7x-journal05",
+      "summary": "Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
+      "input_digest": "sha256:b1581ad27b93a9719ee4373b44d1fb83161cd19ff5e9be48c1e2b57f10b14001",
+      "proof_refs": [
+        "tests/unit/plan_governance_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1450,34 +1458,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Resolve and hash one accepted policy for each delivery decision. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
-          "reviewed_code_fingerprint": "0449f728664fb69f5bc9baf4774318841948455012b1289bf4bdff4a119903fe",
-          "reviewed_diff_fingerprint": "c5434988fcbf2bf08352fc70e3753d8820443cd01abe36cc399444bb0760f83a",
-          "spec_material_hash": "9ddb6b92e8afa77f5f306815e7543495b56710076f85c66885f4a83290f597eb"
+          "reason": "Resolve and hash one accepted policy for each delivery decision. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
+          "reviewed_code_fingerprint": "223f510812de7d74bf8cc612737610a8ac503761afbe946406eb7a3522c59d22",
+          "reviewed_diff_fingerprint": "d425a5e9607e1c63997688ef52b69e05d6b7998bc7e04d89d33ee8e1c9d8bf25",
+          "spec_material_hash": "74f3b2cd6bc05deb95aebafbd43698c8af1307c1bd4e7d38086d85b56a8025d1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Define the opt-in flag and distinguish review decisions from GitHub rules. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
-          "reviewed_code_fingerprint": "0449f728664fb69f5bc9baf4774318841948455012b1289bf4bdff4a119903fe",
-          "reviewed_diff_fingerprint": "c5434988fcbf2bf08352fc70e3753d8820443cd01abe36cc399444bb0760f83a",
-          "spec_material_hash": "acf122cdbbce922d60fb2253b62c60034bc554d79d57a2245abb0f0b14a8db83"
+          "reason": "Define the opt-in flag and distinguish review decisions from GitHub rules. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
+          "reviewed_code_fingerprint": "223f510812de7d74bf8cc612737610a8ac503761afbe946406eb7a3522c59d22",
+          "reviewed_diff_fingerprint": "d425a5e9607e1c63997688ef52b69e05d6b7998bc7e04d89d33ee8e1c9d8bf25",
+          "spec_material_hash": "cfe45e9e384719266c2d995b8d02400ff58c8cd037302aa91c89e3d43ecc8d19"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Explain head and target checks, approval readback and recovery. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
-          "reviewed_code_fingerprint": "0449f728664fb69f5bc9baf4774318841948455012b1289bf4bdff4a119903fe",
-          "reviewed_diff_fingerprint": "c5434988fcbf2bf08352fc70e3753d8820443cd01abe36cc399444bb0760f83a",
-          "spec_material_hash": "3a3a30aa48b1f7c4de7990dbe14cb5ddc888e58b9dcc060dba389a6cfa40613d"
+          "reason": "Explain head and target checks, approval readback and recovery. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
+          "reviewed_code_fingerprint": "223f510812de7d74bf8cc612737610a8ac503761afbe946406eb7a3522c59d22",
+          "reviewed_diff_fingerprint": "d425a5e9607e1c63997688ef52b69e05d6b7998bc7e04d89d33ee8e1c9d8bf25",
+          "spec_material_hash": "024a723e81534ae7a7aa1748bdcb786f2b1b9faed238dcbfd4ae8d52148baddd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reject candidate attempts to drop mandatory review while retaining existing grants and release gates. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
-          "reviewed_code_fingerprint": "0449f728664fb69f5bc9baf4774318841948455012b1289bf4bdff4a119903fe",
-          "reviewed_diff_fingerprint": "c5434988fcbf2bf08352fc70e3753d8820443cd01abe36cc399444bb0760f83a",
-          "spec_material_hash": "1722fa9bfc193ba8144ae7a83e0f3f63a93e92522893cf6e7e1a3bbcf3a9da7d"
+          "reason": "Reject candidate attempts to drop mandatory review while retaining existing grants and release gates. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
+          "reviewed_code_fingerprint": "223f510812de7d74bf8cc612737610a8ac503761afbe946406eb7a3522c59d22",
+          "reviewed_diff_fingerprint": "d425a5e9607e1c63997688ef52b69e05d6b7998bc7e04d89d33ee8e1c9d8bf25",
+          "spec_material_hash": "6a5547d6cab6a49a292b0df314e53f65439f7f218dae1a78393663d617687f9d"
         }
       ],
       "state": "APPROVED",
@@ -1488,14 +1496,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798437324Z"
+      "updated_at": "1798449428Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve required checks, author identity, protected targets, direct merge authority and explicit user restrictions."
       ],
-      "artifact_hash": "sha256:9e8ecaa322edd76e3c5e69052b1d70e005fc4046ca99a58e21d5cb11d8180ca5",
+      "artifact_hash": "sha256:44366461808051527fca1304627aaccaf7afd1e9ecc28866122ab6f3321a8668",
       "checks": [
         {
           "name": "candidate_source_preservation",
@@ -1685,10 +1693,17 @@
             "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
             "kind": "trajectory_step_recorded",
             "sequence": 18
+          },
+          {
+            "detail": "trajectory:branch_01MATS36542HA3CSCNDQWD0TB6",
+            "event_id": "event:19",
+            "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 19
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 18,
+        "next_sequence": 19,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATS36542HA3CSCNDQWD0TB6": {
@@ -2086,6 +2101,51 @@
                 ],
                 "sequence": 18,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge --no-commit --no-ff 17c5432c20605a81701879dbe831525f187e55f1",
+                "custody_event_id": "event:19",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "docs/agent/config-schema.md",
+                  "docs/agent/repository-readiness.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/external_config.rs",
+                  "src/decapod/core/professional_defaults.rs",
+                  "src/decapod/core/state_migrate.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/plan_governance.rs",
+                  "tests/professional_defaults_1981_1983.rs",
+                  "tests/professional_outcome_delivery_1981_1983.rs",
+                  "tests/state_backend_e2e.rs",
+                  "tests/unit/cli_tests.rs",
+                  "tests/unit/core/workunit_journal_tests.rs",
+                  "tests/unit/plan_governance_tests.rs",
+                  "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target."
+                ],
+                "proof_refs": [
+                  "integrated-diff",
+                  "current-spec-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 19,
+                "validation_findings": []
               }
             ]
           }
@@ -2105,8 +2165,10 @@
         "decapod validate",
         "decapod workspace reconcile --base-branch master --json",
         "git diff --check",
+        "git diff --check \"$ref\"",
         "git diff --check MERGE_HEAD",
         "git diff --stat",
+        "git merge --no-commit --no-ff 17c5432c20605a81701879dbe831525f187e55f1",
         "git merge --no-commit --no-ff 7ddfba36002c4e073675d3bee232e9db64834b69",
         "git merge --no-commit --no-ff 8ffea344cca1085f43192ad008be2921b3cd6bdf",
         "git merge --no-commit --no-ff a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d",
@@ -2125,6 +2187,7 @@
         "Issue #2783. PR workflow selection currently marks every PR as requiring review. Approval rules of the forge stay independent.",
         "Retain signed history and reconcile against 7ddfba36002c4e073675d3bee232e9db64834b69. Keep the accepted target's review policy and the forge requirements intact on v0.205.0. Preserve the independent accepted validation setting from #2791. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against 8ffea344cca1085f43192ad008be2921b3cd6bdf. Keep the accepted target's review policy and the forge requirements intact on v0.205.0. Full validation requires this candidate and the accepted target.",
+        "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21. Keep the accepted target's review policy and the forge requirements intact on v0.205.0. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Full validation requires this candidate and the accepted target.",
         "Signed merge preserved both parents. The reviewed diff fingerprint changed when Git recorded the new merge base. Bind all four reviews again over the committed merge.",
@@ -2163,12 +2226,16 @@
         "src/decapod/core/effective_grant.rs",
         "src/decapod/core/external_config.rs",
         "src/decapod/core/professional_defaults.rs",
+        "src/decapod/core/state_migrate.rs",
         "src/decapod/core/validate.rs",
+        "src/decapod/core/workspace.rs",
         "src/decapod/lib.rs",
         "src/decapod/plan_governance.rs",
         "tests/professional_defaults_1981_1983.rs",
         "tests/professional_outcome_delivery_1981_1983.rs",
+        "tests/state_backend_e2e.rs",
         "tests/unit/cli_tests.rs",
+        "tests/unit/core/workunit_journal_tests.rs",
         "tests/unit/plan_governance_tests.rs"
       ],
       "next_transitions": [
