@@ -1375,6 +1375,14 @@
       "proof_refs": [
         "tests/unit/plan_governance_tests.rs"
       ]
+    },
+    {
+      "id": "secu_01matrgf1cdf3e7x-bound290",
+      "summary": "Bind review evidence to the committed integration for #2783",
+      "input_digest": "sha256:e56bebfe3bf5c89d85732c856822eaa4b4345e7e60d03e1f7745e3bb2a04dc0e",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -1418,33 +1426,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Resolve and hash one accepted policy for each delivery decision. Keep the accepted target's review policy and the forge requirements intact on v0.205.0. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791.",
+          "reason": "Resolve and hash one accepted policy for each delivery decision. Keep the accepted target's review policy and the forge requirements intact on v0.205.0. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge c36c20a7c.",
           "reviewed_code_fingerprint": "a2d008cb049d98a8e663358687dd4af1fc913b677e2c1c615ee1fd54f987429d",
-          "reviewed_diff_fingerprint": "786e64695af800095bdd47b8e94d985498ee27fe42ccbd4fa7ef2858b6c84f62",
+          "reviewed_diff_fingerprint": "1489e0070942f352f2acf110e2b0860f347fb3dda8a5fd32ea00e8baf002b141",
           "spec_material_hash": "9ddb6b92e8afa77f5f306815e7543495b56710076f85c66885f4a83290f597eb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Define the opt-in flag and distinguish review decisions from GitHub rules. Keep the accepted target's review policy and the forge requirements intact on v0.205.0. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791.",
+          "reason": "Define the opt-in flag and distinguish review decisions from GitHub rules. Keep the accepted target's review policy and the forge requirements intact on v0.205.0. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge c36c20a7c.",
           "reviewed_code_fingerprint": "a2d008cb049d98a8e663358687dd4af1fc913b677e2c1c615ee1fd54f987429d",
-          "reviewed_diff_fingerprint": "786e64695af800095bdd47b8e94d985498ee27fe42ccbd4fa7ef2858b6c84f62",
+          "reviewed_diff_fingerprint": "1489e0070942f352f2acf110e2b0860f347fb3dda8a5fd32ea00e8baf002b141",
           "spec_material_hash": "acf122cdbbce922d60fb2253b62c60034bc554d79d57a2245abb0f0b14a8db83"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Explain head and target checks, approval readback and recovery. Keep the accepted target's review policy and the forge requirements intact on v0.205.0. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791.",
+          "reason": "Explain head and target checks, approval readback and recovery. Keep the accepted target's review policy and the forge requirements intact on v0.205.0. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge c36c20a7c.",
           "reviewed_code_fingerprint": "a2d008cb049d98a8e663358687dd4af1fc913b677e2c1c615ee1fd54f987429d",
-          "reviewed_diff_fingerprint": "786e64695af800095bdd47b8e94d985498ee27fe42ccbd4fa7ef2858b6c84f62",
+          "reviewed_diff_fingerprint": "1489e0070942f352f2acf110e2b0860f347fb3dda8a5fd32ea00e8baf002b141",
           "spec_material_hash": "3a3a30aa48b1f7c4de7990dbe14cb5ddc888e58b9dcc060dba389a6cfa40613d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reject candidate attempts to drop mandatory review while retaining existing grants and release gates. Keep the accepted target's review policy and the forge requirements intact on v0.205.0. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791.",
+          "reason": "Reject candidate attempts to drop mandatory review while retaining existing grants and release gates. Keep the accepted target's review policy and the forge requirements intact on v0.205.0. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge c36c20a7c.",
           "reviewed_code_fingerprint": "a2d008cb049d98a8e663358687dd4af1fc913b677e2c1c615ee1fd54f987429d",
-          "reviewed_diff_fingerprint": "786e64695af800095bdd47b8e94d985498ee27fe42ccbd4fa7ef2858b6c84f62",
+          "reviewed_diff_fingerprint": "1489e0070942f352f2acf110e2b0860f347fb3dda8a5fd32ea00e8baf002b141",
           "spec_material_hash": "1722fa9bfc193ba8144ae7a83e0f3f63a93e92522893cf6e7e1a3bbcf3a9da7d"
         }
       ],
@@ -1456,14 +1464,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798428082Z"
+      "updated_at": "1798428123Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve required checks, author identity, protected targets, direct merge authority and explicit user restrictions."
       ],
-      "artifact_hash": "sha256:49257a7609de8de2c158ecd3c0c8b9411eee17ecc0d205ff1ac7c514433ea934",
+      "artifact_hash": "sha256:611d287d8fc4339564396f5f7cff21476e8ba62f6328a097d3ea4aeccbeb30a2",
       "checks": [
         {
           "name": "candidate_source_preservation",
@@ -1621,10 +1629,17 @@
             "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
             "kind": "trajectory_step_recorded",
             "sequence": 14
+          },
+          {
+            "detail": "trajectory:branch_01MATS36542HA3CSCNDQWD0TB6",
+            "event_id": "event:15",
+            "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 15
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 14,
+        "next_sequence": 15,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATS36542HA3CSCNDQWD0TB6": {
@@ -1931,6 +1946,22 @@
                 ],
                 "sequence": 14,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern plan review-spec",
+                "custody_event_id": "event:15",
+                "observations": [
+                  "Bound all four spec reviews to signed merge c36c20a7ce42fc3bc5f760ef4dde651d42ac01db. The pre-commit comparison used the earlier base."
+                ],
+                "proof_refs": [
+                  "merged-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 15,
+                "validation_findings": []
               }
             ]
           }
@@ -1960,6 +1991,7 @@
       "destination": "pull request",
       "evidence": [
         "Bound all four spec reviews to signed merge 0539e44f582143d1af9581e554e8ef75aac6f790. The pre-commit comparison used the earlier base.",
+        "Bound all four spec reviews to signed merge c36c20a7ce42fc3bc5f760ef4dde651d42ac01db. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge fabd626ccb310cd3978db6051ca7ad307aafcafe. The pre-commit comparison used the earlier base.",
         "Delivery policy, configuration round trips and regression controls are staged for exact-candidate validation. Validation remains outstanding until the signed candidate is checked.",
         "Hosted validation rejected the previous base. Both signed source lineages remain unchanged. Preserved both authored specs, regenerated managed projections and reviewed the policy after integrating #2786.",
