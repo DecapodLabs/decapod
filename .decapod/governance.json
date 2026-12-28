@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "34da9d80ee2d2ad9f9b25730c0947e4f8e578922",
+    "accepted_commit": "a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1324,131 +1324,32 @@
     }
   },
   "change": {
-    "id": "change_01MAVHK02KWTP09MFM88FJY9N4",
-    "base_commit": "34da9d80ee2d2ad9f9b25730c0947e4f8e578922",
+    "id": "change_01MAXRMB30ND71TFWTWGKH0EB4",
+    "base_commit": "a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:local-sidecar-2773-and-security-hardening": {
-      "statement": "Local sidecar mode routes host custody to sibling <parent>/<project>.decapod/.local/witnesses.db (<=3 files) with zero <project>/.decapod/data creation, supports staged non-rewind multi-machine sync, read-only legacy cutover and decapod state finalize, offline Ed25519/P-256 plugin provenance verification, confined delegation ceiling re-enforcement, and fail-closed observation opt-out queue purge.",
-      "falsifier": "Any test failure in tests/arch_2773_local_sidecar_qualification.rs, tests/action_admission_2031.rs, tests/cloud_observation_2405.rs, tests/workunit_cli.rs, tests/cli_contracts.rs, or any GitHub Actions source-CI gate.",
-      "status": "supported",
+    "journal-progress-2805": {
+      "statement": "Eight writers retain all attachments with the existing document lock deadline and repository authority.",
+      "falsifier": "Any lost attachment, hidden parent repository, stale authority or increase in lock deadline.",
+      "status": "open",
       "proof_refs": [
-        "tests/action_admission_2031.rs",
-        "tests/arch_2773_local_sidecar_qualification.rs",
-        "tests/cloud_observation_2405.rs"
+        "tests/unit/core/workunit_journal_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_decapod_v2_main",
-      "summary": "Clean squashed commit on origin/master (34da9d80e) for #2773 local sidecar architecture, state finalize, and security hardening",
-      "input_digest": "sha256:aa8c9583b0160271a4a80c3a3ccb20759434c837c9f9f78516695c236c873b79"
-    },
-    {
-      "id": "chk_decapod_v2_reviews",
-      "summary": "Bind all 4 canonical spec reviews to clean squashed commit",
-      "input_digest": "sha256:8b3aec993dbcd55e6f84dbbf92f3df294876ef350133736b7aa0fed65d6fc3a1"
-    },
-    {
-      "id": "chk_decapod_v2_privacy",
-      "summary": "Scrub non-public issue references from public specs, comments, and test names",
-      "input_digest": "sha256:5f6835d10ab1de4e23b378662329627b8d9518e345070518391092b44d3e7062"
-    },
-    {
-      "id": "chk_decapod_v2_final",
-      "summary": "Bind canonical spec reviews after privacy scrub",
-      "input_digest": "sha256:37bdf70aa2b8419fce79d56121ce061c182ff4c44b9ad99cef19da0812030374"
-    },
-    {
-      "id": "chk_scrub_cloud_client",
-      "summary": "Remove non-public issue ref from cloud_client.rs doc comment",
-      "input_digest": "sha256:37bdf70aa2b8419fce79d56121ce061c182ff4c44b9ad99cef19da0812030374"
-    },
-    {
-      "id": "chk_decapod_merge_144df59a6",
-      "summary": "Merged origin/master (144df59a6 / PR #2729) with reconcile-merge and refreshed specs",
-      "input_digest": "sha256:0aebe672e968183fefc1981fa2c5f168de23b285cd280cdfd0142b34a5f3c92e"
-    },
-    {
-      "id": "chk_decapod_v2_reviews_144df59a6",
-      "summary": "Bind canonical spec reviews after 144df59a6 merge",
-      "input_digest": "sha256:1772c5d13c5085bfbaa27846b3a6182976eb49c3958fa7507767b1dfd11b81dc"
-    },
-    {
-      "id": "chk_decapod_merge_b166fd1d2",
-      "summary": "Merged origin/master (b166fd1d2 / PR #2792) with reconcile-merge and refreshed specs",
-      "input_digest": "sha256:44ee57a136f3c3812928c25faa671476f5d18570827699afe8028c8d094b3082"
-    },
-    {
-      "id": "chk_decapod_v2_reviews_b166fd1d2",
-      "summary": "Bind canonical spec reviews after b166fd1d2 merge",
-      "input_digest": "sha256:b68a94b5adcf06d9d701047b43383f6d9bc8adf3e43deb0a75e79cd41678b81a"
-    },
-    {
-      "id": "chk_decapod_merge_541712643",
-      "summary": "Merged origin/master (541712643 / PR #2793) with reconcile-merge and refreshed specs",
-      "input_digest": "sha256:1ff7086c506a55739f81b106767812c0e5f4224cf6feaaa2c16c900dfe2767dc"
-    },
-    {
-      "id": "chk_decapod_v2_reviews_541712643",
-      "summary": "Bind canonical spec reviews after 541712643 merge",
-      "input_digest": "sha256:8895b488b4aa992bc094b945c699d296ae48583e3c9160b535ce17a83d947ff3"
-    },
-    {
-      "id": "chk_decapod_cloud_sync_field",
-      "summary": "Initialize sync_interval_secs in SidecarStateRepo::open_cloud after #2792 merge",
-      "input_digest": "sha256:87014f449ff92669b101a0999a739b9369c513d5cea85aa940847c8f8e3f6751"
-    },
-    {
-      "id": "chk_decapod_reviews_post_cloud_fix",
-      "summary": "Bind canonical spec reviews after open_cloud sync_interval_secs fix",
-      "input_digest": "sha256:b953a736ab56673c1e3ea7ca1f6faf4349788c7f45b32b3710e4cca1ac8e0036"
-    },
-    {
-      "id": "chk_decapod_merge_b13b7243c",
-      "summary": "Merged origin/master (b13b7243c / PR #2794 deps cascade) with reconcile-merge and refreshed specs",
-      "input_digest": "sha256:b7edc0061515b9fdcdc321113cb74eb7cf8b9fc6d4714c0213a9065250520210"
-    },
-    {
-      "id": "chk_decapod_v2_reviews_b13b7243c",
-      "summary": "Bind canonical spec reviews after b13b7243c merge",
-      "input_digest": "sha256:99c2149ccc2ee395a68692a59faba704027f84ea92b11646b9921b5f4d9d15cc"
-    },
-    {
-      "id": "chk_decapod_merge_8ffea344c",
-      "summary": "Merged origin/master (8ffea344c / release v0.205.0) with zero conflicts",
-      "input_digest": "sha256:4755ba6f1ee46a2969693b1e22307e9336a353bc57f0e670a69b0947468ca3c0"
-    },
-    {
-      "id": "chk_decapod_v2_reviews_8ffea344c",
-      "summary": "Bind canonical spec reviews after 8ffea344c merge",
-      "input_digest": "sha256:d1147fe9a4850f5f82ae59661f32e3b4b54cbb55a1b7b24fa7927c4a7cf98b2a"
-    },
-    {
-      "id": "chk_decapod_02050",
-      "summary": "Refresh projections under decapod 0.205.0 after v0.205.0 release",
-      "input_digest": "sha256:914805944ace115ead952eef0ea621edf4f539bc584a693a950f77ca0fd8ec40"
-    },
-    {
-      "id": "chk_decapod_02050_reviews",
-      "summary": "Bind canonical spec reviews under decapod 0.205.0",
-      "input_digest": "sha256:88a7553887bcb2af9c552b2202183e5d2316122b3692005c2c2ac299e2c89fb8"
-    },
-    {
-      "id": "chk_decapod_merge_7ddfba360",
-      "summary": "Merged origin/master (7ddfba360 / PR #2791) with zero code conflicts and refreshed v0.205.0 specs",
-      "input_digest": "sha256:0f46caf6d80a69913644b4185ef0abbb8c886dfe7494cfe32a33012040b10d69"
-    },
-    {
-      "id": "chk_decapod_reviews_7ddfba360",
-      "summary": "Bind canonical spec reviews after origin/master 7ddfba360 merge",
-      "input_digest": "sha256:de115cef2d852bf8b0fc6766aac7331bbf0c82f9ce1765b0989ea9e808f3e6b4"
+      "id": "test_01maxrhwpescd2sz-discovery2805",
+      "summary": "Avoid redundant discovery outside repositories while retaining Git authority when a marker or ambiguity exists. Preserve bounded locks and validate all eight attachments.",
+      "input_digest": "sha256:1094b1113454fd4304482128f731e87f29ea70e8cad2ccc5dd016d8783b885c9",
+      "proof_refs": [
+        "tests/unit/core/workunit_journal_tests.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MAVHK02KWTP09MFM88FJY9N4": {
+    "intent:change_01MAXRMB30ND71TFWTWGKH0EB4": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1458,14 +1359,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAVHK02KWTP09MFM88FJY9N4",
+      "id": "intent:change_01MAXRMB30ND71TFWTWGKH0EB4",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Execute #2773 iron-solid local Memoria sidecar, eliminate .decapod/data/, multi-machine sync, #2770 cutover & state finalize",
-      "refined_intent": "Execute #2773 iron-solid local Memoria sidecar, eliminate .decapod/data/, multi-machine sync, #2770 cutover & state finalize",
+      "raw_intent": "Preserve bounded workunit attachment concurrency and avoid redundant Git discovery (#2805)",
+      "refined_intent": "Preserve bounded workunit attachment concurrency and avoid redundant Git discovery (#2805)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1478,70 +1379,68 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Converge local sidecar mode onto <parent>/<project>.decapod/.local/witnesses.db (<=3 files, zero <project>/.decapod/data creation), add staged non-rewind multi-machine sync, read-only legacy SQLite cutover, decapod state finalize, offline Ed25519/P-256 plugin provenance verification, confined delegation ceiling re-enforcement, and fail-closed observation opt-out queue purge.",
+      "intent": "Preserve bounded workunit attachment concurrency and avoid redundant Git discovery (#2805)",
       "phases": [],
-      "proof_hooks": [],
+      "proof_hooks": [
+        "decapod validate"
+      ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with #2773 local sidecar host store, non-rewind sync, read-only cutover, state finalize, and offline plugin provenance while preserving #2791.",
-          "reviewed_code_fingerprint": "c90e3c76ee017f1be9b8947f778f399643a3ad2aeac98a0d99ccbf2bce7d61a7",
-          "reviewed_diff_fingerprint": "d7554d1977be303a21948eac9f798f057970b84b25bf47027c2549ab3571de94",
-          "spec_material_hash": "acda10823415c5772b607dd34483e320df1b3798c1aefa99e6cc9be2cdf884a5"
+          "reason": "Share a conservative negative Git discovery check across host root and state target resolution.",
+          "reviewed_code_fingerprint": "b5e76c70b0a248f2dc8fd51e5a33cf12deaf36ca9d0a6b9b3454a501f84c9a61",
+          "reviewed_diff_fingerprint": "942753b3b584cd56bbcd8f3bb3924ba257ecaef93227fd5e6551a65b4446577d",
+          "spec_material_hash": "477b749e1d966a0bc12563a35a869a595674f153b21c962b52c11407a4f9a96e"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Core RPC and CLI wire contracts preserved; decapod state finalize added alongside existing state subcommands.",
-          "reviewed_code_fingerprint": "c90e3c76ee017f1be9b8947f778f399643a3ad2aeac98a0d99ccbf2bce7d61a7",
-          "reviewed_diff_fingerprint": "d7554d1977be303a21948eac9f798f057970b84b25bf47027c2549ab3571de94",
-          "spec_material_hash": "ccb1ad304975291b48c20992435b9ee67c4ade40c64348be01cc7df01b6331c8"
+          "reason": "Retain the existing no-repository result and explicit state target configuration.",
+          "reviewed_code_fingerprint": "b5e76c70b0a248f2dc8fd51e5a33cf12deaf36ca9d0a6b9b3454a501f84c9a61",
+          "reviewed_diff_fingerprint": "942753b3b584cd56bbcd8f3bb3924ba257ecaef93227fd5e6551a65b4446577d",
+          "spec_material_hash": "b0d0447991f3134005027660f1e1aae974ec0de99b9e86b1ea720abb56191b3b"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational procedures preserved; state finalize documents retirement flow in ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "c90e3c76ee017f1be9b8947f778f399643a3ad2aeac98a0d99ccbf2bce7d61a7",
-          "reviewed_diff_fingerprint": "d7554d1977be303a21948eac9f798f057970b84b25bf47027c2549ab3571de94",
-          "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
+          "reason": "Observe later parent initialization and worktree attachment without restarting.",
+          "reviewed_code_fingerprint": "b5e76c70b0a248f2dc8fd51e5a33cf12deaf36ca9d0a6b9b3454a501f84c9a61",
+          "reviewed_diff_fingerprint": "942753b3b584cd56bbcd8f3bb3924ba257ecaef93227fd5e6551a65b4446577d",
+          "spec_material_hash": "77b474777ce0f862d2d43c46ab41a151c2275d00a86f10a8d4ab80b0982bcf80"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md with offline plugin provenance verification, confined delegation ceiling re-enforcement, and fail-closed observation opt-out.",
-          "reviewed_code_fingerprint": "c90e3c76ee017f1be9b8947f778f399643a3ad2aeac98a0d99ccbf2bce7d61a7",
-          "reviewed_diff_fingerprint": "d7554d1977be303a21948eac9f798f057970b84b25bf47027c2549ab3571de94",
-          "spec_material_hash": "6076848261618cc9b1768e57f7e263b7836091edcb1b1fb4caf17a126d6bda6a"
+          "reason": "Defer all ambiguous discovery to Git and preserve the document lock deadline.",
+          "reviewed_code_fingerprint": "b5e76c70b0a248f2dc8fd51e5a33cf12deaf36ca9d0a6b9b3454a501f84c9a61",
+          "reviewed_diff_fingerprint": "942753b3b584cd56bbcd8f3bb3924ba257ecaef93227fd5e6551a65b4446577d",
+          "spec_material_hash": "3f04e6d1bfdc6ac06af8ea5401aeee877de2504f813b7dca77d00b1013366cbb"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Implement #2773 local sidecar host store, non-rewind sync, read-only cutover, state finalize, and security hardening",
+      "title": "Preserve bounded workunit attachment concurrency and avoid redundant Git discovery (#2805)",
       "todo_ids": [
-        "code_01mattkn4vxhjjxw"
+        "test_01maxrhwpescd2sz"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798419012Z"
+      "updated_at": "1798443491Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:03c42a642423e0f6855b98e7a5f629e5e6e8da57384ef5ac4081ae4f7d64cdb5",
+      "artifact_hash": "sha256:deb5eaf8f4f344577f792d8cc9422987b7b1eb1df8151da93dc0a0a4542dfa39",
       "checks": [
         {
-          "name": "arch_2773_local_sidecar_qualification",
+          "name": "current-spec-review",
           "status": "passed"
         },
         {
-          "name": "cli_contracts",
-          "status": "passed"
-        },
-        {
-          "name": "workunit_cli",
+          "name": "journal-fencing-and-concurrency",
           "status": "passed"
         }
       ],
@@ -1550,20 +1449,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAVHK02KWTP09MFM88FJY9N4",
+            "intent_id": "intent:change_01MAXRMB30ND71TFWTWGKH0EB4",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAVHK02KWTP09MFM88FJY9N4",
+            "intent_id": "intent:change_01MAXRMB30ND71TFWTWGKH0EB4",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAVHK05ZE6EKYDHC5K45KDMF",
+            "detail": "trajectory:branch_01MAXRMB7YAKXP458CQNQGNY7Y",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAVHK02KWTP09MFM88FJY9N4",
+            "intent_id": "intent:change_01MAXRMB30ND71TFWTWGKH0EB4",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1572,34 +1471,35 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAVHK05ZE6EKYDHC5K45KDMF": {
+          "branch_01MAXRMB7YAKXP458CQNQGNY7Y": {
             "evidence_only": true,
-            "id": "branch_01MAVHK05ZE6EKYDHC5K45KDMF",
-            "intent_id": "intent:change_01MAVHK02KWTP09MFM88FJY9N4",
+            "id": "branch_01MAXRMB7YAKXP458CQNQGNY7Y",
+            "intent_id": "intent:change_01MAXRMB30ND71TFWTWGKH0EB4",
             "steps": [
               {
                 "action": "trajectory.record",
+                "command": "cargo test --locked --offline --lib core::workunit::journal_tests::",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/witness_store.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/plugin_release_verification.rs",
-                  "src/decapod/core/action_admission.rs",
-                  "src/decapod/core/cloud_observation.rs",
-                  "src/decapod/core/witness_store.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/plugin_release_verification.rs",
-                  "src/decapod/core/action_admission.rs",
-                  "src/decapod/core/cloud_observation.rs",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
                   ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/SECURITY.md"
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/state_migrate.rs",
+                  "src/decapod/core/workspace.rs",
+                  "tests/state_backend_e2e.rs",
+                  "tests/unit/core/workunit_journal_tests.rs",
+                  "Before the change the journal suite failed with GOVERNANCE_LOCK_BUSY, including in isolation at 6.51s with 569 Git launches. Afterward all 33 journal tests passed and eight isolated runs completed in 0.55 to 0.60s with one Git launch each. Parent initialization and linked checkout test passed. Isolated task store. Hosted validation pending."
                 ],
                 "proof_refs": [
-                  "arch_2773_local_sidecar_qualification",
-                  "workunit_cli",
-                  "cli_contracts"
+                  "journal-fencing-and-concurrency",
+                  "current-spec-review"
                 ],
                 "scope": [
                   "root"
@@ -1611,27 +1511,33 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/action_admission.rs",
-        "src/decapod/core/cloud_observation.rs",
-        "src/decapod/core/plugin_release_verification.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/core/witness_store.rs"
+      "declared_commands": [
+        "cargo test --locked --offline --lib core::workunit::journal_tests::",
+        "cargo test --locked --offline --test state_backend_e2e standalone_target_observes_later_parent_init_and_linked_worktree -- --exact",
+        "decapod rpc --op specs.refresh",
+        "git diff --check"
       ],
-      "intent_id": "intent:change_01MAVHK02KWTP09MFM88FJY9N4",
+      "destination": "pull request",
+      "evidence": [
+        "Before the change the journal suite failed with GOVERNANCE_LOCK_BUSY, including in isolation at 6.51s with 569 Git launches. Afterward all 33 journal tests passed and eight isolated runs completed in 0.55 to 0.60s with one Git launch each. Parent initialization and linked checkout test passed. Isolated task store. Hosted validation pending."
+      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAXRMB30ND71TFWTWGKH0EB4",
       "modified_files": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/README.md",
         ".decapod/managed/specs/SECURITY.md",
-        "src/decapod/core/action_admission.rs",
-        "src/decapod/core/cloud_observation.rs",
-        "src/decapod/core/plugin_release_verification.rs",
-        "src/decapod/core/sidecar_state.rs",
+        ".decapod/managed/specs/SEMANTICS.md",
+        ".decapod/managed/specs/VALIDATION.md",
         "src/decapod/core/state_migrate.rs",
-        "src/decapod/core/witness_store.rs"
+        "src/decapod/core/workspace.rs",
+        "tests/state_backend_e2e.rs",
+        "tests/unit/core/workunit_journal_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1639,10 +1545,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAVHK05ZE6EKYDHC5K45KDMF",
+      "run_id": "branch_01MAXRMB7YAKXP458CQNQGNY7Y",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mattkn4vxhjjxw",
+      "task_id": "test_01maxrhwpescd2sz",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
