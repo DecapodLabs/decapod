@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.206.0](https://github.com/DecapodLabs/decapod/compare/v0.205.0...v0.206.0) - 2026-12-28
+
+### Added
+
+- *(sidecar,security)* converge local sidecar host store, non-rewind sync, state finalize, and security hardening ([#2773](https://github.com/DecapodLabs/decapod/pull/2773))
+
+### Fixed
+
+- *(sidecar)* initialize sync_interval_secs in SidecarStateRepo::open_cloud
+- *(test)* satisfy clippy::cloned_ref_to_slice_refs in dx_validation_2758_2763
+- *(ci)* inline pre-push hook for Bazel and repair 4 CI regressions
+- *(validate)* resolve #2758-#2763 DX issues and enforce local pre-PR validation
+
+### Other
+
+- Merge remote-tracking branch 'origin/master' into agent/agy-arch-2773/code_01mattkn4vxhjjxw-local-sidecar-2773-v2
+- sync origin/master (8ffea344c, v0.205.0) and refresh v0.205.0 projections
+- Merge remote-tracking branch 'origin/master' into agent/agy-arch-2773/code_01mattkn4vxhjjxw-local-sidecar-2773-v2
+- sync origin/master (b13b7243c, #2794) and refresh living specs
+- Merge remote-tracking branch 'origin/master' into agent/agy-arch-2773/code_01mattkn4vxhjjxw-local-sidecar-2773-v2
+- sync origin/master (541712643, #2793) and refresh living specs
+- Merge remote-tracking branch 'origin/master' into agent/agy-arch-2773/code_01mattkn4vxhjjxw-local-sidecar-2773-v2
+- Merge remote-tracking branch 'origin/master' into agent/agy-arch-2773/code_01mattkn4vxhjjxw-local-sidecar-2773-v2
+- sync origin/master (b166fd1d2, #2792) and refresh living specs
+- Merge remote-tracking branch 'origin/master' into agent/agy-arch-2773/code_01mattkn4vxhjjxw-local-sidecar-2773-v2
+- sync origin/master (144df59a6, #2729) and rebind living specs
+- *(docs,test)* scrub non-public issue references from public specs and tests
+- sync origin/master (34da9d80e, #2784) and rebind living specs
+- sync origin/master (642fe469d, v0.204.2) and refresh v0.204.2 projections
+- sync origin/master (309e07356, #2786) and rebind living specs
+- sync origin/master (dad61577d, v0.204.1)
+- sync origin/master (b79eb28c7) and rebind living specs
+- *(governance)* sync generated config-schema and record PR claims
+
 ## [0.205.0](https://github.com/DecapodLabs/decapod/compare/v0.204.2...v0.205.0) - 2026-12-27
 
 ### Added
