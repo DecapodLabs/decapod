@@ -1,3 +1,7 @@
+## Local setup and lease handoff (#2755, #2589, #2780)
+
+`fleet handoff-compile` and `fleet handoff-verify` return `HANDOFF_LEASE_FENCE_INVALID` for zero or exhausted source generations. The last valid transition ends at 4294967295. `init with --dry-run` reports planned .bak paths without claiming initialization. Reconcile an existing backup before replacing that entrypoint.
+
 ## Cloud Crate-Graph Inversion & Unified Memoria Cloud Interfaces (`#2725` Part 2)
 
 - **Dependency & re-export boundary (`Cargo.toml`, `src/decapod/lib.rs`, `assets/tools/cascade-upgrade-deps.py`, `tests/release_dependency_policy.rs`)**:
@@ -3959,7 +3963,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff`
+- Repository signal fingerprint: `79cae2279941fd117b56121a1c6579b2d3fe1bc32b5ced613f1c58bd66ac89db`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

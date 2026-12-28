@@ -1,3 +1,7 @@
+## Local setup and lease handoff (#2755, #2589, #2780)
+
+In `core/fleet_workforce.rs`, the compiler and verifier share one checked successor calculation. In `run_init_apply_with_verbosity`, both setup modes inspect the same selected entrypoints before moving files. A pre-existing backup stops replacement. The configuration reference describes the reserve applied by `core/workspace_capacity.rs` to a new workspace.
+
 ## Cloud Crate-Graph Inversion & Unified Memoria Cloud Architecture (`#2725` Part 2)
 
 - **Single-hop inverted crate graph (`Cargo.toml`, `Cargo.lock`, `src/decapod/lib.rs`, `assets/tools/cascade-upgrade-deps.py`, `tests/release_dependency_policy.rs`)**:
@@ -3167,7 +3171,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff`
+- Repository signal fingerprint: `79cae2279941fd117b56121a1c6579b2d3fe1bc32b5ced613f1c58bd66ac89db`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

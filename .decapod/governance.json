@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "5417126434c424fcbe75e6f5d864e6a8e556d22a",
+    "accepted_commit": "8ffea344cca1085f43192ad008be2921b3cd6bdf",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -207,6 +207,15 @@
           "tests/unit/core/validate_tests.rs"
         ],
         "statement": "Optional [agent.routing] schema in .decapod/config.toml parses omitted defaults cleanly without warnings, validates canonical and extensible lowercase ASCII harness slugs and orchestrator_policy values, and rejects malformed routes or unknown keys fail-closed with INVALID_CONFIG_SCHEMA.",
+        "status": "open"
+      },
+      "claim:claim:cascade-deps-0.5.3-0.30.2": {
+        "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "tests/release_dependency_policy.rs"
+        ],
+        "statement": "Lockstep cascade upgrade pins memoria-core=0.5.3 and its declared dactyl-db=0.30.2 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
         "status": "open"
       },
       "claim:claim:cascade-v2-step1-memoria-driver": {
@@ -1315,34 +1324,31 @@
     }
   },
   "change": {
-    "id": "change_01MAW98VQQHN2S8G4CBHK15C4G",
-    "base_commit": "5417126434c424fcbe75e6f5d864e6a8e556d22a",
+    "id": "change_01MAX0RRY2TKYHA2B7VDAAG776",
+    "base_commit": "8ffea344cca1085f43192ad008be2921b3cd6bdf",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:cascade-deps-0.5.3-0.30.2": {
-      "statement": "Lockstep cascade upgrade pins memoria-core=0.5.3 and its declared dactyl-db=0.30.2 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
-      "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
-      "status": "open",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
-      ]
+    "lease-successor": {
+      "statement": "Compiled and received handoffs require a representable, strictly greater successor generation.",
+      "falsifier": "Either path accepts the maximum generation as its own successor or rejects the last valid transition.",
+      "status": "open"
+    },
+    "setup-accuracy": {
+      "statement": "A preview predicts legacy entrypoint backups without modifying files. Existing backups survive.",
+      "falsifier": "Reported backup count differs from apply, a preview writes, or an existing backup is overwritten.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "cp-cascade-52141500887",
-      "summary": "fix(deps): cascade upgrade (dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3)",
-      "input_digest": "sha256:4d353526fffbd20379eeef86dd1ce770ef1386e966d1e6cf575b1a87199a0e56",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
-      ]
+      "id": "handoff-and-setup",
+      "summary": "Reject non-advancing handoffs, preview entrypoint backups before replacement, and document the workspace capacity floor.",
+      "input_digest": "sha256:a0bc8197f8434fcda6c421d78ef20817f99faa3cc70230189c2561957538bab0"
     }
   ],
   "intents": {
-    "intent:change_01MAW98VQQHN2S8G4CBHK15C4G": {
+    "intent:change_01MAX0RRY2TKYHA2B7VDAAG776": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1352,14 +1358,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
+      "id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "fix(deps): cascade upgrade (dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3)",
-      "refined_intent": "fix(deps): cascade upgrade (dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3)",
+      "raw_intent": "Preserve custody on exhausted lease generations and qualify read-only local setup",
+      "refined_intent": "Preserve custody on exhausted lease generations and qualify read-only local setup",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1372,158 +1378,163 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Synchronize Decapod crates.io registry pins with memoria-core 0.5.3 and its declared dactyl-db 0.30.2",
+      "intent": "Require a strictly newer lease generation for handoff. Match local setup previews to actual entrypoint backups and preserve pre-existing backups. Correct disk floor guidance with measured admission behavior.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; architecture unchanged",
-          "reviewed_code_fingerprint": "b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff",
-          "reviewed_diff_fingerprint": "64a9605560033174029e9926f40ea8da51cb7a1401a82937dc4410658a395baa",
-          "spec_material_hash": "001655ae0f53ded721f6c6861b4797b429d8c12275ac378f175db56767e5f27d"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated bounded upstream dependency pin block in INTERFACES.md for dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3",
-          "reviewed_code_fingerprint": "b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff",
-          "reviewed_diff_fingerprint": "64a9605560033174029e9926f40ea8da51cb7a1401a82937dc4410658a395baa",
-          "spec_material_hash": "ca06583caf840793b96e5290448b09e3a1fd52984f5a958b21a0550c3702f579"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; operations unchanged",
-          "reviewed_code_fingerprint": "b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff",
-          "reviewed_diff_fingerprint": "64a9605560033174029e9926f40ea8da51cb7a1401a82937dc4410658a395baa",
-          "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; security boundaries unchanged",
-          "reviewed_code_fingerprint": "b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff",
-          "reviewed_diff_fingerprint": "64a9605560033174029e9926f40ea8da51cb7a1401a82937dc4410658a395baa",
-          "spec_material_hash": "67b046bc8e2f348a318f278ac4d8db9da51f81b94577e21b60eaa61242ca2aea"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "fix(deps): cascade upgrade (dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3)",
+      "title": "Preserve custody on exhausted lease generations and qualify read-only local setup",
       "todo_ids": [
-        "bugs_01maw98st160jc6h"
+        "code_01max0pf5k062am1"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798393071Z"
+      "updated_at": "1798418323Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Read-only preview, immutable prior backups, no authority from a packet."
       ],
-      "artifact_hash": "sha256:d93a396591dac52ecbc914ad0d2633258e20a02f19c79816f54fbc4ffba9d280",
+      "artifact_hash": "sha256:e4425e19452ee622f91aca9b844c8cba53034d5b98b16b1aba3bd4a280994b33",
       "checks": [
         {
-          "name": "cargo_check_all_features_tests",
+          "name": "formatting",
           "status": "passed"
         },
         {
-          "name": "cascade_upgrade_deps_unittest",
+          "name": "generation exhaustion",
+          "status": "failed"
+        },
+        {
+          "name": "preview backup count",
+          "status": "failed"
+        },
+        {
+          "name": "preview writes",
           "status": "passed"
         },
         {
-          "name": "release_dependency_policy",
+          "name": "whitespace",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAW98VS0GGDV4R9XA3THSPG6",
+            "detail": "trajectory:branch_01MAX0RSFGCHFBCT1B3T9GC24P",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAX0RSFGCHFBCT1B3T9GC24P",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAW98VS0GGDV4R9XA3THSPG6": {
+          "branch_01MAX0RSFGCHFBCT1B3T9GC24P": {
             "evidence_only": true,
-            "id": "branch_01MAW98VS0GGDV4R9XA3THSPG6",
-            "intent_id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
+            "id": "branch_01MAX0RSFGCHFBCT1B3T9GC24P",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "implementation",
+                "command": "decapod init with --dry-run --backend local",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md"
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/scaffold.rs",
+                  "src/decapod/core/fleet_workforce.rs",
+                  "src/decapod/core/workspace_capacity.rs",
+                  "0.204.2 in isolated local fixture. No writes in preview but reported no backups before replacing and backing up authored instructions. Verification accepted a repeated maximum generation."
                 ],
                 "proof_refs": [
-                  "cascade_upgrade_deps_unittest",
-                  "release_dependency_policy",
-                  "cargo_check_all_features_tests"
+                  "preview writes",
+                  "preview backup count",
+                  "generation exhaustion"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "rustfmt --check",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/fleet_workforce.rs",
+                  "src/decapod/core/scaffold.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "docs/agent/config-schema.md",
+                  "tests/init_config_behavior.rs",
+                  "Added serialized generation exhaustion, targeted entrypoint preview and backup conflict regression cases. No public branch submission requested."
+                ],
+                "proof_refs": [
+                  "formatting",
+                  "whitespace"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
+      "declared_commands": [
+        "decapod fleet handoff-compile and handoff-verify",
+        "decapod init with --dry-run --backend local",
+        "git diff --check",
+        "rustfmt --check"
       ],
-      "intent_id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
+      "destination": "pull request",
+      "evidence": [
+        "0.204.2 in isolated local fixture. No writes in preview but reported no backups before replacing and backing up authored instructions. Verification accepted a repeated maximum generation.",
+        "Added serialized generation exhaustion, targeted entrypoint preview and backup conflict regression cases. No public branch submission requested."
+      ],
+      "inspected_files": [
+        "src/decapod/core/fleet_workforce.rs",
+        "src/decapod/core/scaffold.rs",
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/lib.rs"
+      ],
+      "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
       "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
+        "docs/agent/config-schema.md",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/fleet_workforce.rs",
+        "src/decapod/core/scaffold.rs",
+        "src/decapod/lib.rs",
+        "tests/init_config_behavior.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1531,10 +1542,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAW98VS0GGDV4R9XA3THSPG6",
+      "run_id": "branch_01MAX0RSFGCHFBCT1B3T9GC24P",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01maw98st160jc6h",
+      "task_id": "code_01max0pf5k062am1",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

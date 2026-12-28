@@ -786,6 +786,14 @@ pub struct HandoffVerificationResult {
     pub envelope_sha256: String,
 }
 
+fn handoff_successor(source: u32) -> Result<u32, DecapodError> {
+    source.checked_add(1).filter(|_| source != 0).ok_or_else(|| {
+        DecapodError::ValidationError(format!(
+            "HANDOFF_LEASE_FENCE_INVALID: generation {source} must be positive and have a representable successor"
+        ))
+    })
+}
+
 /// Compile a bounded (`<= 256 KiB`), zero-transcript `decapod.handoff-envelope.v2` packet
 /// enforcing atomic `Yielded` lease fencing and strict `DelegationGrant` narrowing.
 pub fn compile_handoff_envelope_v2(
@@ -804,7 +812,7 @@ pub fn compile_handoff_envelope_v2(
         to_principal_id: req.to_principal_id,
         source_lease_lifecycle: req.source_lease_lifecycle,
         source_lease_generation: req.source_lease_generation,
-        next_minimum_lease_generation: req.source_lease_generation.saturating_add(1),
+        next_minimum_lease_generation: handoff_successor(req.source_lease_generation)?,
         delegation_grant: req.delegation_grant,
         intent_anchor: req.intent_anchor,
         consumed_capsule_digests: req.consumed_capsule_digests,
@@ -864,9 +872,8 @@ pub fn verify_handoff_envelope_v2(
             envelope.source_lease_lifecycle.as_str()
         )));
     }
-    if envelope.source_lease_generation == 0
-        || envelope.next_minimum_lease_generation
-            != envelope.source_lease_generation.saturating_add(1)
+    if envelope.next_minimum_lease_generation
+        != handoff_successor(envelope.source_lease_generation)?
     {
         return Err(DecapodError::ValidationError(format!(
             "HANDOFF_LEASE_FENCE_INVALID: source_lease_generation={} must be >= 1 and next_minimum_lease_generation={} must equal source+1",
@@ -1434,6 +1441,43 @@ mod tests {
             FleetDisputeStatus::ResolvedByIndependentExecution
         );
         assert_eq!(resolved.positions.len(), 2);
+    }
+
+    #[test]
+    fn handoff_requires_a_representable_successor_on_both_paths() {
+        let now = 1_700_000_000;
+        let mut request = sample_handoff_request();
+        request.source_lease_generation = u32::MAX - 1;
+        let packet = compile_handoff_envelope_v2(request, now).unwrap();
+        assert_eq!(
+            verify_handoff_envelope_v2(&packet, now)
+                .unwrap()
+                .next_minimum_lease_generation,
+            u32::MAX
+        );
+
+        for source in [0, u32::MAX] {
+            let mut request = sample_handoff_request();
+            request.source_lease_generation = source;
+            assert!(
+                compile_handoff_envelope_v2(request, now)
+                    .unwrap_err()
+                    .to_string()
+                    .contains("HANDOFF_LEASE_FENCE_INVALID")
+            );
+
+            // A correctly digested packet from an older producer must fail independently.
+            let mut received = packet.clone();
+            received.source_lease_generation = source;
+            received.next_minimum_lease_generation = source.saturating_add(1);
+            received.envelope_sha256 = compute_handoff_digest(&received).unwrap();
+            assert!(
+                verify_handoff_envelope_v2(&received, now)
+                    .unwrap_err()
+                    .to_string()
+                    .contains("HANDOFF_LEASE_FENCE_INVALID")
+            );
+        }
     }
 
     #[test]
