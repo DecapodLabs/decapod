@@ -1385,6 +1385,11 @@
       "id": "chk_2803_v02061_ci_fixes_reconciled",
       "summary": "Reconcile reviewed_sources_digest for v0.206.1 + #2806 merge",
       "input_digest": "sha256:ed0268318800cfea2fc277866c592211798057115d3274d738ceabf686c338d1"
+    },
+    {
+      "id": "chk_2803_v02062_sync",
+      "summary": "Reconcile reviewed_sources_digest and managed specs for v0.206.2",
+      "input_digest": "sha256:6713339dbad56c49a57fdb57b0f77e860fdd083f5ec1528d99498d564f4f566a"
     }
   ],
   "intents": {
