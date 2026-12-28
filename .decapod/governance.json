@@ -1484,6 +1484,11 @@
       "id": "chk_wave2b_merge_91d283d09_reviews",
       "summary": "Bind canonical spec reviews to committed merge 91d283d09 (v0.206.1)",
       "input_digest": "sha256:526f39d8c83b6b997afc7fac1f72ac76215478332d361bcfd27fec1e10128a4a"
+    },
+    {
+      "id": "chk_wave2b_merge_05d1a5efb",
+      "summary": "Merge origin/master (05d1a5efb / #2806 sidecar lease conflict & journal lock fix) cleanly with zero source conflicts",
+      "input_digest": "sha256:a7de054c15461a2b522e776eaef58d8d6734f1dcac260267e1211d8eb1b7f4d8"
     }
   ],
   "intents": {
