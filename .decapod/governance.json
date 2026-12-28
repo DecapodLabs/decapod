@@ -1460,6 +1460,14 @@
       "proof_refs": [
         "tests/unit/plugins/container_tests.rs"
       ]
+    },
+    {
+      "id": "code_01mattztqbgbk10q-bound314",
+      "summary": "Bind review evidence to the committed integration for #2785",
+      "input_digest": "sha256:18d876f4aecfb1c2653dc6b4b43fce838e0dd41b1ba56bd4ba92ebe997a6d4dd",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -1503,33 +1511,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Derive both roots of the same accepted policy view from the configured target and the captured base. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2.",
+          "reason": "Derive both roots of the same accepted policy view from the configured target and the captured base. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge d45708fbd.",
           "reviewed_code_fingerprint": "59345aaaa4b30a95954fdf3f2f193e4a865519628f3abc7529037a28ab86f090",
-          "reviewed_diff_fingerprint": "2e5e2cfcafe1f2cec636f137a0c54b184c7001673ff09ad60662b5eaf6d27552",
+          "reviewed_diff_fingerprint": "88fab9a15f6380b7aabb95d818c40d10ad3b04906f6828b3ecf2dbf93838bde9",
           "spec_material_hash": "d50df51990d999b4b78ef5c26ec50d621297fab6b77629ec904bf62379bd55bc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document canonical Git reads and the local and remote-tracking names in the policy view. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2.",
+          "reason": "Document canonical Git reads and the local and remote-tracking names in the policy view. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge d45708fbd.",
           "reviewed_code_fingerprint": "59345aaaa4b30a95954fdf3f2f193e4a865519628f3abc7529037a28ab86f090",
-          "reviewed_diff_fingerprint": "2e5e2cfcafe1f2cec636f137a0c54b184c7001673ff09ad60662b5eaf6d27552",
+          "reviewed_diff_fingerprint": "88fab9a15f6380b7aabb95d818c40d10ad3b04906f6828b3ecf2dbf93838bde9",
           "spec_material_hash": "81011028b2cd145c12a6ebc5b79c73d325eff8700cdd748069c5bf365bfce7f5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Explain diagnostics for missing names and safe recovery on base movement. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2.",
+          "reason": "Explain diagnostics for missing names and safe recovery on base movement. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge d45708fbd.",
           "reviewed_code_fingerprint": "59345aaaa4b30a95954fdf3f2f193e4a865519628f3abc7529037a28ab86f090",
-          "reviewed_diff_fingerprint": "2e5e2cfcafe1f2cec636f137a0c54b184c7001673ff09ad60662b5eaf6d27552",
+          "reviewed_diff_fingerprint": "88fab9a15f6380b7aabb95d818c40d10ad3b04906f6828b3ecf2dbf93838bde9",
           "spec_material_hash": "6b5b6ae9b9450f718f6b5020796c3012fd6f3c3f2ebe0d611f839d4353e6e3d9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Keep both names pinned, detach HEAD and isolate unrelated host history and configuration. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2.",
+          "reason": "Keep both names pinned, detach HEAD and isolate unrelated host history and configuration. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge d45708fbd.",
           "reviewed_code_fingerprint": "59345aaaa4b30a95954fdf3f2f193e4a865519628f3abc7529037a28ab86f090",
-          "reviewed_diff_fingerprint": "2e5e2cfcafe1f2cec636f137a0c54b184c7001673ff09ad60662b5eaf6d27552",
+          "reviewed_diff_fingerprint": "88fab9a15f6380b7aabb95d818c40d10ad3b04906f6828b3ecf2dbf93838bde9",
           "spec_material_hash": "1130f793d09a9ecb8bce61225d272671d1d5f83857c877755e0f921c87f3f2e8"
         }
       ],
@@ -1541,14 +1549,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798498158Z"
+      "updated_at": "1798498310Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve Git object isolation, detached HEAD, policy authority and exact base identity in the read-only view."
       ],
-      "artifact_hash": "sha256:55f3a615a32d6fb7a0e761ad99db75a58ef531aa6003dc646873d696fe419aff",
+      "artifact_hash": "sha256:bb0d53195622c32891f07cedbb3af6f5c74b8359f34b1a8e7f9794d135891f92",
       "checks": [
         {
           "name": "candidate_source_preservation",
@@ -1779,10 +1787,17 @@
             "intent_id": "intent:change_01MATV0H9THXEZMP4JJT09075S",
             "kind": "trajectory_step_recorded",
             "sequence": 25
+          },
+          {
+            "detail": "trajectory:branch_01MATV0HKHJB7AEP1XQ85YT0H3",
+            "event_id": "event:26",
+            "intent_id": "intent:change_01MATV0H9THXEZMP4JJT09075S",
+            "kind": "trajectory_step_recorded",
+            "sequence": 26
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 25,
+        "next_sequence": 26,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATV0HKHJB7AEP1XQ85YT0H3": {
@@ -2294,6 +2309,22 @@
                 ],
                 "sequence": 25,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern plan review-spec",
+                "custody_event_id": "event:26",
+                "observations": [
+                  "Bound all four spec reviews to signed merge d45708fbd269f6bbfb6f7089be0df7180ce6c68c. The pre-commit comparison used the earlier base."
+                ],
+                "proof_refs": [
+                  "merged-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 26,
+                "validation_findings": []
               }
             ]
           }
@@ -2335,6 +2366,7 @@
         "Bound all four spec reviews to signed merge 768ae1ee1e3f2e6364badc4fb27109034995990d. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge bef1469199a67c92307a5a2bc285427fcb145760. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge c02c26ab73679a98d3701a76ebe2deb79b4e0378. The pre-commit comparison used the earlier base.",
+        "Bound all four spec reviews to signed merge d45708fbd269f6bbfb6f7089be0df7180ce6c68c. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge e7526b65cfcfa10a4514ef6ac4353411c1877dcc. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge f9646f5b5fca24da9f675e51b9f9bd545172ff9c. The pre-commit comparison used the earlier base.",
         "Hosted validation rejected the previous base. Both signed source lineages remain unchanged. Preserved both authored specs, regenerated managed projections and reviewed the policy after integrating #2786.",
