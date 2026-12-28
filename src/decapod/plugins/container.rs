@@ -2281,7 +2281,7 @@ fn build_docker_spec(
     let is_cloud = crate::core::cloud_workspace::is_cloud_project(repo_root);
     let is_state = crate::core::state_runtime::is_state_project(repo_root);
     let decapod_dir = repo_root.join(".decapod/data");
-    if !is_cloud {
+    if !is_cloud && !is_state {
         crate::core::fs_permissions::ensure_storage_dir(&decapod_dir)
             .map_err(error::DecapodError::IoError)?;
     }
@@ -2295,7 +2295,7 @@ fn build_docker_spec(
     // caller before the engine can create daemon-owned mountpoints there.
     // Preserve the datastore's explicit trusted-group policy for these leaves.
     let workspace_data = workspace.join(".decapod/data");
-    if !is_cloud {
+    if !is_cloud && !is_state {
         crate::core::fs_permissions::ensure_storage_dir(&workspace_data)
             .map_err(error::DecapodError::IoError)?;
     }
@@ -2372,11 +2372,15 @@ fn build_docker_spec(
             "DECAPOD_LOCAL_ONLY=1".to_string(),
             "-v".to_string(),
             format!("{state_repo_str}:{state_repo_str}"),
-            "-v".to_string(),
-            format!("{}:{}", decapod_dir_str, workspace_decapod_mount),
-            "-v".to_string(),
-            format!("{decapod_dir_str}:{decapod_dir_str}"),
         ]);
+        if decapod_dir.is_dir() {
+            args.extend([
+                "-v".to_string(),
+                format!("{}:{}", decapod_dir_str, workspace_decapod_mount),
+                "-v".to_string(),
+                format!("{decapod_dir_str}:{decapod_dir_str}"),
+            ]);
+        }
     } else {
         args.extend([
             "-e".to_string(),

@@ -1345,6 +1345,11 @@
       "id": "chk_decapod2778_7ddfba360_reviews",
       "summary": "Bind canonical spec reviews to committed merge 7ddfba360 (#2778)",
       "input_digest": "sha256:7a9242dcc787732ad6f1ed9aa9af61d4d16357661632e7ab3ea4f2df24692d48"
+    },
+    {
+      "id": "chk_decapod2778_ee4e3c823_merge",
+      "summary": "Merged origin/master ee4e3c823 (#2790) into #2778",
+      "input_digest": "sha256:709f4cf845db1dad8df0bc6c870d0a907c65bdb905ab4267a5fa077a0f2c7f14"
     }
   ],
   "intents": {
