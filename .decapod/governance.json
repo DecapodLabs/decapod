@@ -1408,6 +1408,11 @@
       "id": "ckpt-spec-review-698603e5e",
       "summary": "Bind canonical spec reviews to merge 698603e5e",
       "input_digest": "sha256:73e63bb2860f4f3390b7a7525f0cabbca27cab5a717498d23c567937157a4c3a"
+    },
+    {
+      "id": "ckpt-merge-a94e084e0",
+      "summary": "Reconcile origin/master a94e084e0 and refresh specs for PR #2808",
+      "input_digest": "sha256:31725888a1214134dd2dd0521b8b353e255f82c612869299f1f433bd3354ee4a"
     }
   ],
   "intents": {
