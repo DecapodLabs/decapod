@@ -578,7 +578,7 @@ fn managed_project_fixture() -> ManagedProjectFixture {
             || fixture.endpoint.starts_with("http://[::1]:"),
         "this profile is confined to literal loopback services"
     );
-    dactyl_db::CloudConnector::validate_origin(&fixture.endpoint).unwrap();
+    memoria_core::data_handler::CloudConnector::validate_origin(&fixture.endpoint).unwrap();
     assert!(fixture.client_root.is_absolute() && fixture.client_root.is_dir());
     assert!(fixture.receipt_path.is_absolute());
     assert!(

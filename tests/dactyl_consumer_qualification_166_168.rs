@@ -15,10 +15,6 @@
 //! - Pending live hosted deployment: live hosted Decapod Cloud / Propodus remote
 //!   `/batch`, cursor, snapshot, and reference round-trips are NOT fabricated here.
 
-use dactyl_db::{
-    AccessMode, AdapterErrorKind, DactylError, Operation, OperationKind, Parameter,
-    ServiceOutcomeClass,
-};
 use decapod::core::cloud_client::transport_error_for_operation;
 use decapod::core::dactyl::DactylBridge;
 use decapod::core::db::Connection;
@@ -31,6 +27,10 @@ use decapod::core::schemas;
 use decapod::core::storage_scope;
 use decapod::core::todo;
 use decapod::plugins::{decide, federation, health, policy};
+use memoria_core::data_handler::{
+    AccessMode, AdapterErrorKind, DactylError, Operation, OperationKind, Parameter,
+    ServiceOutcomeClass,
+};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::fs;
@@ -618,13 +618,13 @@ fn read_only_atomic_snapshot_coherence_under_concurrent_decapod_mutations() {
         {
             assert_eq!(batch.results.len(), 2);
             let task_count = match &batch.results[0] {
-                dactyl_db::OperationResult::Rows(rows) => {
+                memoria_core::data_handler::OperationResult::Rows(rows) => {
                     rows.as_slice()[0].get::<_, i64>("count").unwrap()
                 }
                 other => panic!("expected read result, got {other:?}"),
             };
             let node_count = match &batch.results[1] {
-                dactyl_db::OperationResult::Rows(rows) => {
+                memoria_core::data_handler::OperationResult::Rows(rows) => {
                     rows.as_slice()[0].get::<_, i64>("count").unwrap()
                 }
                 other => panic!("expected read result, got {other:?}"),
@@ -652,13 +652,13 @@ fn read_only_atomic_snapshot_coherence_under_concurrent_decapod_mutations() {
         ])
         .unwrap();
     let final_tasks = match &final_batch.results[0] {
-        dactyl_db::OperationResult::Rows(rows) => {
+        memoria_core::data_handler::OperationResult::Rows(rows) => {
             rows.as_slice()[0].get::<_, i64>("count").unwrap()
         }
         _ => unreachable!(),
     };
     let final_nodes = match &final_batch.results[1] {
-        dactyl_db::OperationResult::Rows(rows) => {
+        memoria_core::data_handler::OperationResult::Rows(rows) => {
             rows.as_slice()[0].get::<_, i64>("count").unwrap()
         }
         _ => unreachable!(),

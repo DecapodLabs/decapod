@@ -35,7 +35,7 @@ pub fn db_connect(db_path: &str) -> Result<Connection, error::DecapodError> {
     let db_path = Path::new(db_path);
     if let Some(conn) = owner_connection(
         db_path,
-        dactyl_db::AccessMode::ReadWrite,
+        memoria_core::data_handler::AccessMode::ReadWrite,
         Duration::from_secs(5),
     )? {
         return Ok(conn);
@@ -58,7 +58,7 @@ pub(crate) fn db_connect_owner(db_path: &Path) -> Result<Connection, error::Deca
             )?;
             Connection::open_with_options_and_storage_lock(
                 db_path,
-                dactyl_db::AccessMode::ReadWrite,
+                memoria_core::data_handler::AccessMode::ReadWrite,
                 connection_lock_timeout(Duration::from_secs(5)),
                 Some(storage_lock),
             )
@@ -73,7 +73,7 @@ pub fn db_connect_for_validate(db_path: &str) -> Result<Connection, error::Decap
     let db_path = Path::new(db_path);
     if let Some(conn) = owner_connection(
         db_path,
-        dactyl_db::AccessMode::ReadOnly,
+        memoria_core::data_handler::AccessMode::ReadOnly,
         Duration::from_secs(2),
     )? {
         return Ok(conn);
@@ -89,7 +89,7 @@ pub fn db_connect_for_validate(db_path: &str) -> Result<Connection, error::Decap
             )?;
             Connection::open_with_options_and_storage_lock(
                 db_path,
-                dactyl_db::AccessMode::ReadOnly,
+                memoria_core::data_handler::AccessMode::ReadOnly,
                 connection_lock_timeout(Duration::from_secs(2)),
                 Some(storage_lock),
             )
@@ -108,7 +108,7 @@ pub fn db_connect_pooled(
     let db_path = Path::new(db_path);
     if let Some(conn) = owner_connection(
         db_path,
-        dactyl_db::AccessMode::ReadWrite,
+        memoria_core::data_handler::AccessMode::ReadWrite,
         Duration::from_secs(busy_timeout_secs as u64),
     )? {
         return Ok(conn);
@@ -126,7 +126,7 @@ pub fn db_connect_pooled(
             )?;
             Connection::open_with_options_and_storage_lock(
                 db_path,
-                dactyl_db::AccessMode::ReadWrite,
+                memoria_core::data_handler::AccessMode::ReadWrite,
                 connection_lock_timeout(Duration::from_secs(busy_timeout_secs as u64)),
                 Some(storage_lock),
             )
@@ -144,7 +144,7 @@ pub fn db_connect_read_pooled(
     let db_path = Path::new(db_path);
     if let Some(conn) = owner_connection(
         db_path,
-        dactyl_db::AccessMode::ReadOnly,
+        memoria_core::data_handler::AccessMode::ReadOnly,
         Duration::from_secs(busy_timeout_secs as u64),
     )? {
         return Ok(conn);
@@ -160,7 +160,7 @@ pub fn db_connect_read_pooled(
             )?;
             Connection::open_with_options_and_storage_lock(
                 db_path,
-                dactyl_db::AccessMode::ReadOnly,
+                memoria_core::data_handler::AccessMode::ReadOnly,
                 connection_lock_timeout(Duration::from_secs(busy_timeout_secs as u64)),
                 Some(storage_lock),
             )
@@ -184,14 +184,18 @@ pub fn db_connect_readonly_bounded(
 ) -> Result<Connection, error::DecapodError> {
     let db_path = Path::new(db_path);
     let bounded = timeout.max(Duration::from_millis(1));
-    if let Some(conn) = owner_connection(db_path, dactyl_db::AccessMode::ReadOnly, bounded)? {
+    if let Some(conn) = owner_connection(
+        db_path,
+        memoria_core::data_handler::AccessMode::ReadOnly,
+        bounded,
+    )? {
         return Ok(conn);
     }
     storage_preflight_for_db(db_path, false)?;
     let storage_lock = StorageLock::acquire(db_path, StorageLockMode::Shared, bounded)?;
     Connection::open_with_options_and_storage_lock(
         db_path,
-        dactyl_db::AccessMode::ReadOnly,
+        memoria_core::data_handler::AccessMode::ReadOnly,
         bounded,
         Some(storage_lock),
     )
@@ -288,7 +292,7 @@ pub fn db_connect_readonly_snapshot_bounded(
         // journal frames are visible without touching any repository file.
         let rw_conn = Connection::open_with_options_and_storage_lock(
             &tmp_db,
-            dactyl_db::AccessMode::ReadWrite,
+            memoria_core::data_handler::AccessMode::ReadWrite,
             bounded,
             None,
         )
@@ -303,7 +307,7 @@ pub fn db_connect_readonly_snapshot_bounded(
 
     let conn = Connection::open_with_options_and_storage_lock(
         &tmp_db,
-        dactyl_db::AccessMode::ReadOnly,
+        memoria_core::data_handler::AccessMode::ReadOnly,
         bounded,
         None,
     )
@@ -382,7 +386,7 @@ where
 /// Transport errors never fall through to another local execution attempt.
 fn owner_connection(
     path: &Path,
-    access_mode: dactyl_db::AccessMode,
+    access_mode: memoria_core::data_handler::AccessMode,
     timeout: Duration,
 ) -> Result<Option<Connection>, error::DecapodError> {
     #[cfg(unix)]
@@ -840,7 +844,7 @@ mod storage_filesystem_tests {
             assert!(
                 super::owner_connection(
                     &database,
-                    dactyl_db::AccessMode::ReadWrite,
+                    memoria_core::data_handler::AccessMode::ReadWrite,
                     std::time::Duration::from_secs(1),
                 )
                 .unwrap()

@@ -111,12 +111,15 @@ fn diagnostic(
 ///
 /// Only provably read-only operations retry under this policy; mutating and
 /// non-idempotent operations never replay automatically.
-pub fn cloud_read_retry_budget() -> dactyl_db::ResourceBudget {
-    dactyl_db::ResourceBudget::v1().with_read_retry_policy(dactyl_db::ReadRetryPolicy::bounded())
+pub fn cloud_read_retry_budget() -> memoria_core::data_handler::ResourceBudget {
+    memoria_core::data_handler::ResourceBudget::v1()
+        .with_read_retry_policy(memoria_core::data_handler::ReadRetryPolicy::bounded())
 }
 
 #[cfg(feature = "supabase-cloud")]
-fn attach_read_retry_budget(connector: dactyl_db::CloudConnector) -> dactyl_db::CloudConnector {
+fn attach_read_retry_budget(
+    connector: memoria_core::data_handler::CloudConnector,
+) -> memoria_core::data_handler::CloudConnector {
     connector
         .with_http_budget(cloud_read_retry_budget())
         .expect("bounded read retry policy is valid")
@@ -139,17 +142,18 @@ fn restart_required() -> DecapodError {
 /// Default traffic remains on `DEFAULT_CLOUD_ORIGIN` until custom-domain cutover
 /// is explicitly opted into via `DECAPOD_CLOUD_FIRST_PARTY_ORIGIN=1`.
 #[cfg(feature = "supabase-cloud")]
-pub const FIRST_PARTY_CLOUD_ORIGIN: &str = dactyl_db::FIRST_PARTY_CLOUD_ORIGIN;
+pub const FIRST_PARTY_CLOUD_ORIGIN: &str = memoria_core::data_handler::FIRST_PARTY_CLOUD_ORIGIN;
 #[cfg(not(feature = "supabase-cloud"))]
 pub const FIRST_PARTY_CLOUD_ORIGIN: &str = "https://api.decapodlabs.ai";
 
 #[cfg(feature = "supabase-cloud")]
-pub const FIRST_PARTY_AUTH_PATH: &str = dactyl_db::FIRST_PARTY_AUTH_PATH;
+pub const FIRST_PARTY_AUTH_PATH: &str = memoria_core::data_handler::FIRST_PARTY_AUTH_PATH;
 #[cfg(not(feature = "supabase-cloud"))]
 pub const FIRST_PARTY_AUTH_PATH: &str = "/auth";
 
 #[cfg(feature = "supabase-cloud")]
-pub const FIRST_PARTY_REPO_PATH_PREFIX: &str = dactyl_db::FIRST_PARTY_REPO_PATH_PREFIX;
+pub const FIRST_PARTY_REPO_PATH_PREFIX: &str =
+    memoria_core::data_handler::FIRST_PARTY_REPO_PATH_PREFIX;
 #[cfg(not(feature = "supabase-cloud"))]
 pub const FIRST_PARTY_REPO_PATH_PREFIX: &str = "/decapod";
 
@@ -163,7 +167,9 @@ pub fn first_party_origin_opted_in() -> bool {
 /// Build the canonical `/auth` application URL bound strictly to `connector`'s
 /// verified origin (`dactyl-db 0.19.0` `#138`).
 #[cfg(feature = "supabase-cloud")]
-pub fn canonical_auth_url(connector: &dactyl_db::CloudConnector) -> Result<String, DecapodError> {
+pub fn canonical_auth_url(
+    connector: &memoria_core::data_handler::CloudConnector,
+) -> Result<String, DecapodError> {
     connector.canonical_auth_url().map_err(transport_error)
 }
 
@@ -171,7 +177,7 @@ pub fn canonical_auth_url(connector: &dactyl_db::CloudConnector) -> Result<Strin
 /// to `connector`'s verified origin (`dactyl-db 0.19.0` `#138`).
 #[cfg(feature = "supabase-cloud")]
 pub fn canonical_repository_url(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     identity: &RepositoryIdentity,
 ) -> Result<String, DecapodError> {
     let Some((org, repo)) = identity.canonical_name.split_once('/') else {
@@ -200,7 +206,7 @@ pub fn selected_origin() -> Result<String, DecapodError> {
             .map_err(|_| DecapodError::Config("Invalid cloud fixture origin".into()))?;
         // Dactyl owns URL parsing and transport policy. Restrict this CLI-only
         // fixture seam before any credential can be loaded or transmitted.
-        dactyl_db::CloudConnector::validate_origin(&origin)?;
+        memoria_core::data_handler::CloudConnector::validate_origin(&origin)?;
         if !(origin.starts_with("http://127.0.0.1:") || origin.starts_with("http://[::1]:")) {
             return Err(DecapodError::Config(
                 "The cloud fixture origin must use a literal loopback address".into(),
@@ -211,7 +217,7 @@ pub fn selected_origin() -> Result<String, DecapodError> {
     if first_party_origin_opted_in() {
         return Ok(FIRST_PARTY_CLOUD_ORIGIN.to_owned());
     }
-    Ok(dactyl_db::CloudConnector::default_origin())
+    Ok(memoria_core::data_handler::CloudConnector::default_origin())
 }
 
 #[cfg(not(feature = "supabase-cloud"))]
@@ -751,8 +757,8 @@ pub(crate) fn diagnostic_for_status_code(
 
 fn enrich_diagnostic_from_disposition(
     mut diag: CloudAuthDiagnostic,
-    disposition: &dactyl_db::OperationalDisposition,
-    operation_kind: dactyl_db::OperationKind,
+    disposition: &memoria_core::data_handler::OperationalDisposition,
+    operation_kind: memoria_core::data_handler::OperationKind,
 ) -> CloudAuthDiagnostic {
     if let Some(secs) = disposition.retry_after_seconds() {
         diag = diag.with_retry_after_seconds(secs);
@@ -770,8 +776,9 @@ fn enrich_diagnostic_from_disposition(
     {
         diag = diag.with_request_id(req_id);
     }
-    if operation_kind == dactyl_db::OperationKind::Read
-        && disposition.outcome_class() == dactyl_db::ServiceOutcomeClass::TransientUnavailable
+    if operation_kind == memoria_core::data_handler::OperationKind::Read
+        && disposition.outcome_class()
+            == memoria_core::data_handler::ServiceOutcomeClass::TransientUnavailable
         && diag.failure_class == Some(CloudFailureClass::ServiceUnavailable)
     {
         diag = diag.with_failure_class(CloudFailureClass::RetryableRead);
@@ -779,47 +786,55 @@ fn enrich_diagnostic_from_disposition(
     diag.with_resolved_failure_class()
 }
 
-pub fn transport_error(error: dactyl_db::DactylError) -> DecapodError {
+pub fn transport_error(error: memoria_core::data_handler::DactylError) -> DecapodError {
     transport_error_for_repository(error, None)
 }
 
 pub fn transport_error_for_repository(
-    error: dactyl_db::DactylError,
+    error: memoria_core::data_handler::DactylError,
     repo_slug: Option<&str>,
 ) -> DecapodError {
-    transport_error_for_operation(error, repo_slug, dactyl_db::OperationKind::Write)
+    transport_error_for_operation(
+        error,
+        repo_slug,
+        memoria_core::data_handler::OperationKind::Write,
+    )
 }
 
 pub fn transport_error_for_read(
-    error: dactyl_db::DactylError,
+    error: memoria_core::data_handler::DactylError,
     repo_slug: Option<&str>,
 ) -> DecapodError {
-    transport_error_for_operation(error, repo_slug, dactyl_db::OperationKind::Read)
+    transport_error_for_operation(
+        error,
+        repo_slug,
+        memoria_core::data_handler::OperationKind::Read,
+    )
 }
 
 pub fn transport_error_for_operation(
-    error: dactyl_db::DactylError,
+    error: memoria_core::data_handler::DactylError,
     repo_slug: Option<&str>,
-    operation_kind: dactyl_db::OperationKind,
+    operation_kind: memoria_core::data_handler::OperationKind,
 ) -> DecapodError {
     transport_error_ref_for_operation(&error, repo_slug, operation_kind)
 }
 
 pub fn transport_error_ref_for_operation(
-    error: &dactyl_db::DactylError,
+    error: &memoria_core::data_handler::DactylError,
     repo_slug: Option<&str>,
-    operation_kind: dactyl_db::OperationKind,
+    operation_kind: memoria_core::data_handler::OperationKind,
 ) -> DecapodError {
     transport_error_for_operation_with_metadata(error, repo_slug, operation_kind, None)
 }
 
 pub fn transport_error_for_operation_with_metadata(
-    error: &dactyl_db::DactylError,
+    error: &memoria_core::data_handler::DactylError,
     repo_slug: Option<&str>,
-    operation_kind: dactyl_db::OperationKind,
-    metadata: Option<&dactyl_db::CloudResponseMetadata>,
+    operation_kind: memoria_core::data_handler::OperationKind,
+    metadata: Option<&memoria_core::data_handler::CloudResponseMetadata>,
 ) -> DecapodError {
-    use dactyl_db::{AdapterErrorKind, OperationKind, ServiceOutcomeClass};
+    use memoria_core::data_handler::{AdapterErrorKind, OperationKind, ServiceOutcomeClass};
 
     let disposition = error.operational_disposition_with_context(operation_kind, None, metadata);
     let outcome_class = disposition.outcome_class();
@@ -1041,7 +1056,7 @@ pub fn transport_error_for_operation_with_metadata(
     }
 
     let diag = match error {
-        dactyl_db::DactylError::Adapter {
+        memoria_core::data_handler::DactylError::Adapter {
             kind: AdapterErrorKind::Authentication,
             ..
         } => CloudAuthDiagnostic::new(
@@ -1050,7 +1065,7 @@ pub fn transport_error_for_operation_with_metadata(
             RESTART,
         )
         .with_failure_class(CloudFailureClass::AuthenticationRequired),
-        dactyl_db::DactylError::Adapter {
+        memoria_core::data_handler::DactylError::Adapter {
             kind: AdapterErrorKind::Authorization,
             ..
         } => CloudAuthDiagnostic::new(
@@ -1059,7 +1074,7 @@ pub fn transport_error_for_operation_with_metadata(
             "Ask the account owner or organization administrator to review access, then retry.",
         )
         .with_failure_class(CloudFailureClass::AuthorizationDenied),
-        dactyl_db::DactylError::Adapter {
+        memoria_core::data_handler::DactylError::Adapter {
             kind: AdapterErrorKind::Quota,
             ..
         } => CloudAuthDiagnostic::new(
@@ -1069,7 +1084,7 @@ pub fn transport_error_for_operation_with_metadata(
         )
         .with_error_code(CloudAuthErrorCode::ResourceLimit)
         .with_failure_class(CloudFailureClass::ResourceLimit),
-        dactyl_db::DactylError::Adapter {
+        memoria_core::data_handler::DactylError::Adapter {
             kind: AdapterErrorKind::Timeout | AdapterErrorKind::Transport,
             ..
         } => CloudAuthDiagnostic::new(
@@ -1115,7 +1130,7 @@ fn bearer_aal2_claim(token: &str) -> Option<bool> {
 
 #[cfg(all(test, feature = "supabase-cloud"))]
 pub(crate) fn admin_transport_error(
-    error: dactyl_db::DactylError,
+    error: memoria_core::data_handler::DactylError,
     repo_slug: Option<&str>,
     mutating: bool,
     aal2_gated: bool,
@@ -1126,14 +1141,16 @@ pub(crate) fn admin_transport_error(
 
 #[cfg(feature = "supabase-cloud")]
 pub(crate) fn admin_transport_error_with_metadata(
-    error: dactyl_db::DactylError,
+    error: memoria_core::data_handler::DactylError,
     repo_slug: Option<&str>,
     mutating: bool,
     aal2_gated: bool,
     bearer: Option<&str>,
-    metadata: Option<&dactyl_db::CloudResponseMetadata>,
+    metadata: Option<&memoria_core::data_handler::CloudResponseMetadata>,
 ) -> DecapodError {
-    use dactyl_db::{AdapterErrorKind, MutationOutcome, OperationKind, ServiceOutcomeClass};
+    use memoria_core::data_handler::{
+        AdapterErrorKind, MutationOutcome, OperationKind, ServiceOutcomeClass,
+    };
 
     let op_kind = if mutating {
         OperationKind::Write
@@ -1281,7 +1298,9 @@ pub(crate) fn admin_transport_error_with_metadata(
 }
 
 #[cfg(feature = "supabase-cloud")]
-fn secrets(bootstrap: &Bootstrap) -> Result<dactyl_db::AuthenticationSecrets, DecapodError> {
+fn secrets(
+    bootstrap: &Bootstrap,
+) -> Result<memoria_core::data_handler::AuthenticationSecrets, DecapodError> {
     // The registry API supports private persistence through its Serde contract.
     // Restore the caller-owned record; Dactyl validates it before transport.
     serde_json::from_value(serde_json::json!({
@@ -1295,17 +1314,23 @@ fn secrets(bootstrap: &Bootstrap) -> Result<dactyl_db::AuthenticationSecrets, De
 /// before consuming the one-time token (pre-dispatch connect failure or
 /// explicit temporary service unavailability / maintenance / rate limit).
 #[cfg(feature = "supabase-cloud")]
-fn is_transient_unconsumed_auth_error(error: &dactyl_db::DactylError) -> bool {
+fn is_transient_unconsumed_auth_error(error: &memoria_core::data_handler::DactylError) -> bool {
     if error.adapter_code() == Some("outcome_unknown") {
         return false;
     }
-    let disposition = error.operational_disposition(dactyl_db::OperationKind::Write);
-    disposition.outcome_class() == dactyl_db::ServiceOutcomeClass::TransientUnavailable
-        && disposition.mutation_outcome() == Some(dactyl_db::MutationOutcome::NotAttempted)
+    let disposition =
+        error.operational_disposition(memoria_core::data_handler::OperationKind::Write);
+    disposition.outcome_class()
+        == memoria_core::data_handler::ServiceOutcomeClass::TransientUnavailable
+        && disposition.mutation_outcome()
+            == Some(memoria_core::data_handler::MutationOutcome::NotAttempted)
 }
 
 #[cfg(feature = "supabase-cloud")]
-fn one_time_error(error: dactyl_db::DactylError, repo_slug: Option<&str>) -> DecapodError {
+fn one_time_error(
+    error: memoria_core::data_handler::DactylError,
+    repo_slug: Option<&str>,
+) -> DecapodError {
     if is_transient_unconsumed_auth_error(&error) {
         let diag = CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderUnavailable,
@@ -1314,20 +1339,21 @@ fn one_time_error(error: dactyl_db::DactylError, repo_slug: Option<&str>) -> Dec
         )
         .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
         .with_failure_class(CloudFailureClass::ServiceUnavailable);
-        let disposition = error.operational_disposition(dactyl_db::OperationKind::Write);
+        let disposition =
+            error.operational_disposition(memoria_core::data_handler::OperationKind::Write);
         return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
             diag,
             &disposition,
-            dactyl_db::OperationKind::Write,
+            memoria_core::data_handler::OperationKind::Write,
         ));
     }
     if matches!(
         error.adapter_kind(),
         Some(
-            dactyl_db::AdapterErrorKind::Transport
-                | dactyl_db::AdapterErrorKind::Timeout
-                | dactyl_db::AdapterErrorKind::Protocol
-                | dactyl_db::AdapterErrorKind::Unavailable
+            memoria_core::data_handler::AdapterErrorKind::Transport
+                | memoria_core::data_handler::AdapterErrorKind::Timeout
+                | memoria_core::data_handler::AdapterErrorKind::Protocol
+                | memoria_core::data_handler::AdapterErrorKind::Unavailable
         )
     ) {
         restart_required()
@@ -1342,7 +1368,9 @@ fn now() -> i64 {
 }
 
 #[cfg(feature = "supabase-cloud")]
-fn managed_session(session: dactyl_db::UserSession) -> Result<Session, DecapodError> {
+fn managed_session(
+    session: memoria_core::data_handler::UserSession,
+) -> Result<Session, DecapodError> {
     let expires_at = i64::try_from(session.expires_at_unix).map_err(|_| {
         diagnostic(
             CloudAuthStatus::ProviderUnavailable,
@@ -1422,8 +1450,8 @@ fn persist_restart(guard: &mut SessionGuard, mut state: SessionState) -> Result<
 }
 
 #[cfg(feature = "supabase-cloud")]
-fn terminal_session_error(error: &dactyl_db::DactylError) -> bool {
-    error.adapter_kind() == Some(dactyl_db::AdapterErrorKind::Authentication)
+fn terminal_session_error(error: &memoria_core::data_handler::DactylError) -> bool {
+    error.adapter_kind() == Some(memoria_core::data_handler::AdapterErrorKind::Authentication)
         || matches!(
             error.adapter_code(),
             Some("flow_expired" | "flow_not_found" | "invalid_flow_state")
@@ -1446,7 +1474,32 @@ pub fn record_rejected_credential(
     let Some(rejected) = context.bearer() else {
         return Ok(());
     };
-    let store = SessionStore::for_project(origin, &identity.canonical_name, project_root)?;
+    let routed = match context.route() {
+        crate::core::backend::BackendRoute::Cloud { repository, .. } => {
+            repository.canonical_name.as_str()
+        }
+        _ => identity.canonical_name.as_str(),
+    };
+    record_rejected_credential_for_identity(
+        project_root,
+        origin,
+        &identity.canonical_name,
+        routed,
+        rejected,
+    )
+}
+
+/// Mark a rejected credential `RestartRequired` for an explicit checkout identity
+/// and routed project scope (used by unified Memoria Cloud transport without
+/// imposing a Git remote gate).
+pub fn record_rejected_credential_for_identity(
+    project_root: &Path,
+    origin: &str,
+    identity_canonical: &str,
+    routed_canonical: &str,
+    rejected: &str,
+) -> Result<(), DecapodError> {
+    let store = SessionStore::for_project(origin, identity_canonical, project_root)?;
     let mut guard = store.lock(LOCK_TIMEOUT)?;
     let mut state = guard.state().clone();
     if state
@@ -1458,21 +1511,17 @@ pub fn record_rejected_credential(
         state.phase = crate::core::cloud_session::Phase::RestartRequired;
         guard.replace(state)?;
     }
+    #[cfg(not(feature = "supabase-cloud"))]
+    let _ = routed_canonical;
     #[cfg(feature = "supabase-cloud")]
     {
         let matched_repo = guard
-            .device_session(&identity.canonical_name)?
+            .device_session(identity_canonical)?
             .is_some_and(|session| session.access_token == rejected);
-        let matched_routed = match context.route() {
-            BackendRoute::Cloud { repository, .. }
-                if repository.canonical_name != identity.canonical_name =>
-            {
-                guard
-                    .device_session(&repository.canonical_name)?
-                    .is_some_and(|session| session.access_token == rejected)
-            }
-            _ => false,
-        };
+        let matched_routed = routed_canonical != identity_canonical
+            && guard
+                .device_session(routed_canonical)?
+                .is_some_and(|session| session.access_token == rejected);
         if matched_repo || matched_routed {
             guard.clear_device_session()?;
         }
@@ -1488,7 +1537,7 @@ fn acquire(
     project_root: &Path,
     identity: &RepositoryIdentity,
     restart: bool,
-) -> Result<(dactyl_db::CloudConnector, SessionGuard), DecapodError> {
+) -> Result<(memoria_core::data_handler::CloudConnector, SessionGuard), DecapodError> {
     let (connector, guard, _meta) = acquire_with_metadata(project_root, identity, restart)?;
     Ok((connector, guard))
 }
@@ -1500,9 +1549,9 @@ fn acquire_with_metadata(
     restart: bool,
 ) -> Result<
     (
-        dactyl_db::CloudConnector,
+        memoria_core::data_handler::CloudConnector,
         SessionGuard,
-        dactyl_db::CloudResponseMetadata,
+        memoria_core::data_handler::CloudResponseMetadata,
     ),
     DecapodError,
 > {
@@ -1532,9 +1581,9 @@ fn acquire_for_journey(
     contributor: bool,
 ) -> Result<
     (
-        dactyl_db::CloudConnector,
+        memoria_core::data_handler::CloudConnector,
         SessionGuard,
-        dactyl_db::CloudResponseMetadata,
+        memoria_core::data_handler::CloudResponseMetadata,
         bool,
     ),
     DecapodError,
@@ -1542,7 +1591,7 @@ fn acquire_for_journey(
     let mut freshly_exchanged = false;
     let selected = selected_origin()?;
     let (connector, discover_meta) =
-        dactyl_db::CloudConnector::discover_with_metadata(&selected)
+        memoria_core::data_handler::CloudConnector::discover_with_metadata(&selected)
             .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
     let mut connector = attach_read_retry_budget(connector);
     if let Some(signer) = crate::core::cloud_dpop::active_request_proof_signer(
@@ -1776,9 +1825,9 @@ fn acquire_for_journey(
                     || matches!(
                         error.adapter_kind(),
                         Some(
-                            dactyl_db::AdapterErrorKind::Transport
-                                | dactyl_db::AdapterErrorKind::Timeout
-                                | dactyl_db::AdapterErrorKind::Unavailable
+                            memoria_core::data_handler::AdapterErrorKind::Transport
+                                | memoria_core::data_handler::AdapterErrorKind::Timeout
+                                | memoria_core::data_handler::AdapterErrorKind::Unavailable
                         )
                     )
                 {
@@ -1861,10 +1910,10 @@ pub fn local_session_ready_for_workspace(_project_root: &Path) -> Result<bool, D
 /// Ed25519 key without writing an unenrolled key into `DeviceKeyStore`.
 #[cfg(feature = "supabase-cloud")]
 fn attach_account_request_proof_signer(
-    connector: dactyl_db::CloudConnector,
+    connector: memoria_core::data_handler::CloudConnector,
     project_root: &Path,
     scope: &str,
-) -> Result<dactyl_db::CloudConnector, DecapodError> {
+) -> Result<memoria_core::data_handler::CloudConnector, DecapodError> {
     let connector = connector.with_device_gateway();
     if !connector.requires_request_proof() {
         return Ok(connector);
@@ -1881,7 +1930,7 @@ fn attach_account_request_proof_signer(
                 .map(|s| s.trim().to_string())
                 .filter(|s| !s.is_empty())
                 .unwrap_or_else(|| "container".to_string());
-            let signer: std::sync::Arc<dyn dactyl_db::RequestProofSigner> =
+            let signer: std::sync::Arc<dyn memoria_core::data_handler::RequestProofSigner> =
                 std::sync::Arc::new(crate::core::cloud_dpop::ContainerBrokerDpopSigner::new(
                     std::path::PathBuf::from(trimmed),
                     repo,
@@ -1901,18 +1950,18 @@ fn attach_account_request_proof_signer(
             crate::core::cloud_dpop::DeviceKeyStorageBackend::PrivateFile0600,
         )?,
     };
-    let signer: std::sync::Arc<dyn dactyl_db::RequestProofSigner> =
+    let signer: std::sync::Arc<dyn memoria_core::data_handler::RequestProofSigner> =
         std::sync::Arc::new(crate::core::cloud_dpop::DeviceDpopSigner::new(key));
     Ok(connector.with_proof_signer(signer))
 }
 
 #[cfg(feature = "supabase-cloud")]
 fn attach_account_request_proof_signer_for_guard(
-    connector: dactyl_db::CloudConnector,
+    connector: memoria_core::data_handler::CloudConnector,
     project_root: &Path,
     guard: &SessionGuard,
     identity: &RepositoryIdentity,
-) -> Result<dactyl_db::CloudConnector, DecapodError> {
+) -> Result<memoria_core::data_handler::CloudConnector, DecapodError> {
     let scope = guard
         .device_session_repository()
         .ok()
@@ -1929,7 +1978,7 @@ pub(crate) fn with_admin_session<T, F>(
 ) -> Result<T, DecapodError>
 where
     F: FnOnce(
-        &dactyl_db::CloudConnector,
+        &memoria_core::data_handler::CloudConnector,
         &SessionGuard,
         &str,
         Vec<crate::core::propodus::CloudMetadataWarning>,
@@ -1978,7 +2027,7 @@ pub(crate) fn connect_for_setup(
 
 #[cfg(feature = "supabase-cloud")]
 fn refresh_human_session_for_mfa_step_up(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     project_root: &Path,
     guard: &mut SessionGuard,
     identity: &RepositoryIdentity,
@@ -2042,14 +2091,14 @@ fn refresh_human_session_for_mfa_step_up(
 
 #[cfg(feature = "supabase-cloud")]
 fn resolve_operational_session_with_mfa_refresh(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     guard: &mut SessionGuard,
     project_root: &Path,
     identity: &RepositoryIdentity,
     human_session: &Session,
     routed: &RepositoryIdentity,
     freshly_exchanged: bool,
-) -> Result<(dactyl_db::CloudConnector, Session, Session), DecapodError> {
+) -> Result<(memoria_core::data_handler::CloudConnector, Session, Session), DecapodError> {
     match resolve_operational_session(connector, guard, project_root, human_session, routed) {
         Ok((active_connector, active_session)) => {
             Ok((active_connector, active_session, human_session.clone()))
@@ -2154,7 +2203,7 @@ fn connect_for_journey(
 
 #[cfg(feature = "supabase-cloud")]
 fn route_project(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     guard: &SessionGuard,
     bearer: &str,
     identity: &RepositoryIdentity,
@@ -2296,7 +2345,7 @@ pub fn status_live(
     project_root: &Path,
     identity: &RepositoryIdentity,
 ) -> Result<serde_json::Value, DecapodError> {
-    use dactyl_db::{AccountOperation, CloudConnector, CloudResponseMetadata};
+    use memoria_core::data_handler::{AccountOperation, CloudConnector, CloudResponseMetadata};
 
     let origin = selected_origin()?;
     let store = SessionStore::for_project(&origin, &identity.canonical_name, project_root)?;
@@ -2345,7 +2394,7 @@ pub fn status_live(
             transport_error_for_operation_with_metadata(
                 &error,
                 Some(&selected.canonical_name),
-                dactyl_db::OperationKind::Read,
+                memoria_core::data_handler::OperationKind::Read,
                 Some(&req_meta),
             )
         })?;
@@ -2411,7 +2460,7 @@ pub fn devices(
     let mut warnings: Vec<crate::core::propodus::CloudMetadataWarning> = Vec::new();
     #[cfg(feature = "supabase-cloud")]
     let target_scope = if live {
-        use dactyl_db::{AccountOperation, CloudConnector, CloudResponseMetadata};
+        use memoria_core::data_handler::{AccountOperation, CloudConnector, CloudResponseMetadata};
 
         let session = state
             .session
@@ -2457,7 +2506,7 @@ pub fn devices(
                 transport_error_for_operation_with_metadata(
                     &error,
                     Some(&selected.canonical_name),
-                    dactyl_db::OperationKind::Read,
+                    memoria_core::data_handler::OperationKind::Read,
                     Some(&req_meta),
                 )
             })?;
@@ -2516,7 +2565,7 @@ pub fn logout(
 
 #[cfg(feature = "supabase-cloud")]
 enum DpopStepError {
-    Dactyl(dactyl_db::DactylError),
+    Dactyl(memoria_core::data_handler::DactylError),
     Decapod(DecapodError),
 }
 
@@ -2601,7 +2650,7 @@ fn parse_device_session_response(response: &serde_json::Value) -> Result<Session
 
 #[cfg(feature = "supabase-cloud")]
 fn enroll_device_raw(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     bearer: &str,
     project_root: &Path,
     identity: &RepositoryIdentity,
@@ -2615,7 +2664,7 @@ fn enroll_device_raw(
     .map_err(DpopStepError::Decapod)?;
     let challenge = challenge_connector
         .account_request(
-            dactyl_db::AccountOperation::DeviceChallenge,
+            memoria_core::data_handler::AccountOperation::DeviceChallenge,
             &serde_json::json!({
                 "version": 1,
                 "project_id": identity.canonical_name,
@@ -2665,7 +2714,7 @@ fn enroll_device_raw(
         )
         .map_err(DpopStepError::Decapod)?,
     );
-    dactyl_db::RequestProofSigner::observe_nonce(signer.as_ref(), "", nonce);
+    memoria_core::data_handler::RequestProofSigner::observe_nonce(signer.as_ref(), "", nonce);
 
     let mut enroll_body = serde_json::json!({
         "version": 1,
@@ -2683,7 +2732,7 @@ fn enroll_device_raw(
         .with_strict_request_proof()
         .with_proof_signer(signer)
         .account_request(
-            dactyl_db::AccountOperation::DeviceEnroll,
+            memoria_core::data_handler::AccountOperation::DeviceEnroll,
             &enroll_body,
             bearer,
             None,
@@ -2706,7 +2755,7 @@ fn enroll_device_raw(
 
 #[cfg(feature = "supabase-cloud")]
 fn exchange_device_session_raw(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     bearer: &str,
     key: std::sync::Arc<crate::core::cloud_dpop::DeviceKeyMaterial>,
     identity: &RepositoryIdentity,
@@ -2727,7 +2776,7 @@ fn exchange_device_session_raw(
         .with_strict_request_proof()
         .with_proof_signer(signer)
         .account_request(
-            dactyl_db::AccountOperation::DeviceSession,
+            memoria_core::data_handler::AccountOperation::DeviceSession,
             &serde_json::json!({
                 "version": 1,
                 "project_id": identity.canonical_name,
@@ -2747,7 +2796,7 @@ fn exchange_device_session_raw(
 
 #[cfg(feature = "supabase-cloud")]
 fn refresh_device_session_with_connector(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     project_root: &Path,
     identity: &RepositoryIdentity,
     current_access_token: &str,
@@ -2785,7 +2834,7 @@ fn refresh_device_session_with_connector(
         .with_strict_request_proof()
         .with_proof_signer(signer)
         .account_request(
-            dactyl_db::AccountOperation::DeviceRefresh,
+            memoria_core::data_handler::AccountOperation::DeviceRefresh,
             &serde_json::json!({
                 "version": 1,
                 "refresh_token": refresh_token,
@@ -2800,12 +2849,12 @@ fn refresh_device_session_with_connector(
 
 #[cfg(feature = "supabase-cloud")]
 fn resolve_operational_session(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     guard: &mut SessionGuard,
     project_root: &Path,
     human_session: &Session,
     routed: &RepositoryIdentity,
-) -> Result<(dactyl_db::CloudConnector, Session), DecapodError> {
+) -> Result<(memoria_core::data_handler::CloudConnector, Session), DecapodError> {
     if std::env::var("DECAPOD_CONTAINER_SIGNER_SOCKET")
         .ok()
         .is_some_and(|s| !s.trim().is_empty())
@@ -3003,7 +3052,8 @@ fn resolve_operational_session(
                     Some("device_not_enrolled" | "device_key_not_found" | "invalid_dpop_proof")
                 );
                 if !is_unenrolled_device_error
-                    && err.adapter_kind() == Some(dactyl_db::AdapterErrorKind::NotFound)
+                    && err.adapter_kind()
+                        == Some(memoria_core::data_handler::AdapterErrorKind::NotFound)
                     && !strict_dpop
                 {
                     return Ok((connector.clone(), human_session.clone()));
@@ -3028,7 +3078,9 @@ fn resolve_operational_session(
     ) {
         Ok(_) => (),
         Err(DpopStepError::Dactyl(err)) => {
-            if err.adapter_kind() == Some(dactyl_db::AdapterErrorKind::NotFound) && !strict_dpop {
+            if err.adapter_kind() == Some(memoria_core::data_handler::AdapterErrorKind::NotFound)
+                && !strict_dpop
+            {
                 return Ok((connector.clone(), human_session.clone()));
             }
             return Err(transport_error_for_repository(
@@ -3083,7 +3135,7 @@ fn resolve_operational_session(
 /// `AccountOperation::DeviceKeys` (`#133`).
 #[cfg(feature = "supabase-cloud")]
 pub fn list_device_keys_with_connector(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     bearer: &str,
     identity: &RepositoryIdentity,
 ) -> Result<serde_json::Value, DecapodError> {
@@ -3091,7 +3143,7 @@ pub fn list_device_keys_with_connector(
         .clone()
         .with_device_gateway()
         .account_request(
-            dactyl_db::AccountOperation::DeviceKeys,
+            memoria_core::data_handler::AccountOperation::DeviceKeys,
             &serde_json::json!({
                 "version": 1,
                 "project_id": identity.canonical_name,
@@ -3106,7 +3158,7 @@ pub fn list_device_keys_with_connector(
 /// `AccountOperation::DeviceSessions` (`#133`).
 #[cfg(feature = "supabase-cloud")]
 pub fn list_device_sessions_with_connector(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     bearer: &str,
     identity: &RepositoryIdentity,
 ) -> Result<serde_json::Value, DecapodError> {
@@ -3114,7 +3166,7 @@ pub fn list_device_sessions_with_connector(
         .clone()
         .with_device_gateway()
         .account_request(
-            dactyl_db::AccountOperation::DeviceSessions,
+            memoria_core::data_handler::AccountOperation::DeviceSessions,
             &serde_json::json!({
                 "version": 1,
                 "project_id": identity.canonical_name,
@@ -3132,7 +3184,14 @@ pub fn list_device_sessions_with_connector(
 pub fn connect_control(
     project_root: &Path,
     identity: &RepositoryIdentity,
-) -> Result<(dactyl_db::CloudConnector, RepositoryIdentity, String), DecapodError> {
+) -> Result<
+    (
+        memoria_core::data_handler::CloudConnector,
+        RepositoryIdentity,
+        String,
+    ),
+    DecapodError,
+> {
     let contributor = uses_contributor_admission(project_root);
     let (connector, mut guard, _, freshly_exchanged) =
         acquire_for_journey(project_root, identity, false, contributor)?;
@@ -3175,7 +3234,7 @@ pub fn connect_control(
 pub(crate) fn connect_existing_read_only(
     project_root: &Path,
     identity: &RepositoryIdentity,
-) -> Result<(dactyl_db::CloudConnector, StorageContext), DecapodError> {
+) -> Result<(memoria_core::data_handler::CloudConnector, StorageContext), DecapodError> {
     let selected = selected_origin()?;
     let probe_store = SessionStore::for_project(&selected, &identity.canonical_name, project_root)?;
     let has_project_session = probe_store
@@ -3195,8 +3254,9 @@ pub(crate) fn connect_existing_read_only(
         ));
     }
 
-    let (connector, _) = dactyl_db::CloudConnector::discover_with_metadata(&selected)
-        .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
+    let (connector, _) =
+        memoria_core::data_handler::CloudConnector::discover_with_metadata(&selected)
+            .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
     let mut connector = attach_read_retry_budget(connector);
     if let Some(signer) = crate::core::cloud_dpop::active_request_proof_signer(
         connector.origin(),
@@ -3321,7 +3381,7 @@ pub(crate) fn connect_existing_read_only(
 /// `AccountOperation::{DeviceChallenge, DeviceEnroll}` (`#1778`, `#1878`).
 #[cfg(feature = "supabase-cloud")]
 pub fn enroll_device_with_connector(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     bearer: &str,
     project_root: &Path,
     identity: &RepositoryIdentity,
@@ -3339,7 +3399,7 @@ pub fn enroll_device_with_connector(
 /// `AccountOperation::DeviceStepUp` (`#1778`).
 #[cfg(feature = "supabase-cloud")]
 pub fn request_mfa_step_up(
-    connector: &dactyl_db::CloudConnector,
+    connector: &memoria_core::data_handler::CloudConnector,
     bearer: &str,
     project_root: &Path,
     identity: &RepositoryIdentity,
@@ -3351,7 +3411,7 @@ pub fn request_mfa_step_up(
     )?;
     connector
         .account_request(
-            dactyl_db::AccountOperation::DeviceStepUp,
+            memoria_core::data_handler::AccountOperation::DeviceStepUp,
             &serde_json::json!({
                 "version": 1,
                 "project_id": identity.canonical_name,
@@ -3457,7 +3517,7 @@ pub fn revoke(
 
     #[cfg(feature = "supabase-cloud")]
     if guard.state().session.is_some() || sidecar_dpop.is_some() {
-        use dactyl_db::{AccountOperation, CloudResponseMetadata};
+        use memoria_core::data_handler::{AccountOperation, CloudResponseMetadata};
 
         let state_session = guard.state().session.clone();
         let is_dpop_session_token = state_session
@@ -3468,8 +3528,9 @@ pub fn revoke(
                 && !all
                 && requested_device_id.is_none());
 
-        let (connector, discover_meta) = dactyl_db::CloudConnector::discover_with_metadata(&origin)
-            .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
+        let (connector, discover_meta) =
+            memoria_core::data_handler::CloudConnector::discover_with_metadata(&origin)
+                .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
         let mut connector = attach_read_retry_budget(connector);
         warnings.extend(crate::core::propodus::warnings_from_cloud_metadata(
             &discover_meta,
@@ -3637,7 +3698,7 @@ pub fn revoke(
 #[cfg(all(test, feature = "supabase-cloud"))]
 mod cloud_admin_client_tests {
     use super::*;
-    use dactyl_db::{AdapterErrorKind, DactylError};
+    use memoria_core::data_handler::{AdapterErrorKind, DactylError};
 
     fn fake_jwt(payload_json: serde_json::Value) -> String {
         let header = crate::core::cloud_dpop::base64url_encode(br#"{"alg":"HS256","typ":"JWT"}"#);
@@ -3792,9 +3853,12 @@ mod cloud_admin_client_tests {
         assert_eq!(FIRST_PARTY_AUTH_PATH, "/auth");
         assert_eq!(FIRST_PARTY_REPO_PATH_PREFIX, "/decapod");
 
-        let cfg =
-            dactyl_db::SupabaseRpcConfig::v1(FIRST_PARTY_CLOUD_ORIGIN, "sb_publishable_fixture");
-        let connector = dactyl_db::CloudConnector::with_config(cfg).expect("connector");
+        let cfg = memoria_core::data_handler::SupabaseRpcConfig::v1(
+            FIRST_PARTY_CLOUD_ORIGIN,
+            "sb_publishable_fixture",
+        );
+        let connector =
+            memoria_core::data_handler::CloudConnector::with_config(cfg).expect("connector");
         assert_eq!(
             canonical_auth_url(&connector).expect("auth url"),
             "https://api.decapodlabs.ai/auth"
@@ -3936,14 +4000,14 @@ mod cloud_admin_client_tests {
         };
         assert_eq!(
             read_timeout
-                .operational_disposition(dactyl_db::OperationKind::Read)
+                .operational_disposition(memoria_core::data_handler::OperationKind::Read)
                 .action(),
-            dactyl_db::OperationalAction::Retry
+            memoria_core::data_handler::OperationalAction::Retry
         );
         match transport_error_for_operation(
             read_timeout,
             Some("DecapodLabs/decapod"),
-            dactyl_db::OperationKind::Read,
+            memoria_core::data_handler::OperationKind::Read,
         ) {
             DecapodError::CloudAuth(diag) => {
                 assert_eq!(diag.status, CloudAuthStatus::Offline);
@@ -3959,14 +4023,14 @@ mod cloud_admin_client_tests {
         };
         assert_eq!(
             conflict_err
-                .operational_disposition(dactyl_db::OperationKind::Write)
+                .operational_disposition(memoria_core::data_handler::OperationKind::Write)
                 .action(),
-            dactyl_db::OperationalAction::InspectAndDecide
+            memoria_core::data_handler::OperationalAction::InspectAndDecide
         );
         match transport_error_for_operation(
             conflict_err,
             Some("DecapodLabs/decapod"),
-            dactyl_db::OperationKind::Write,
+            memoria_core::data_handler::OperationKind::Write,
         ) {
             DecapodError::CloudAuth(diag) => {
                 assert_eq!(diag.status, CloudAuthStatus::ActionRequired);
@@ -3983,14 +4047,14 @@ mod cloud_admin_client_tests {
         };
         assert_eq!(
             denied_err
-                .operational_disposition(dactyl_db::OperationKind::Write)
+                .operational_disposition(memoria_core::data_handler::OperationKind::Write)
                 .action(),
-            dactyl_db::OperationalAction::Stop
+            memoria_core::data_handler::OperationalAction::Stop
         );
         match transport_error_for_operation(
             denied_err,
             Some("DecapodLabs/decapod"),
-            dactyl_db::OperationKind::Write,
+            memoria_core::data_handler::OperationKind::Write,
         ) {
             DecapodError::CloudAuth(diag) => {
                 assert_eq!(diag.status, CloudAuthStatus::RepositoryDenied);
@@ -4205,9 +4269,12 @@ mod cloud_admin_client_tests {
 
         // First-party origin defaults to strict request proof and attaches an
         // ephemeral signer without writing an unenrolled key to DeviceKeyStore.
-        let cfg =
-            dactyl_db::SupabaseRpcConfig::v1(FIRST_PARTY_CLOUD_ORIGIN, "sb_publishable_fixture");
-        let first_party = dactyl_db::CloudConnector::with_config(cfg).expect("connector");
+        let cfg = memoria_core::data_handler::SupabaseRpcConfig::v1(
+            FIRST_PARTY_CLOUD_ORIGIN,
+            "sb_publishable_fixture",
+        );
+        let first_party =
+            memoria_core::data_handler::CloudConnector::with_config(cfg).expect("connector");
         assert!(first_party.requires_request_proof());
         let attached =
             attach_account_request_proof_signer(first_party, &repo_root, "DecapodLabs/decapod")
@@ -4555,8 +4622,9 @@ mod cloud_admin_client_tests {
             canonical_name: REPO.to_string(),
             remote_url: "https://github.com/DecapodLabs/strict-proof-fixture.git".to_string(),
         };
-        let cfg = dactyl_db::SupabaseRpcConfig::v1(&origin, "sb_publishable_fixture");
-        let connector = dactyl_db::CloudConnector::with_config(cfg)
+        let cfg =
+            memoria_core::data_handler::SupabaseRpcConfig::v1(&origin, "sb_publishable_fixture");
+        let connector = memoria_core::data_handler::CloudConnector::with_config(cfg)
             .expect("connector")
             .with_strict_request_proof();
         assert!(connector.requires_request_proof());
@@ -4634,7 +4702,7 @@ mod cloud_admin_client_tests {
             .expect("attach revoke signer");
         let revoke_resp = revoke_conn
             .account_request(
-                dactyl_db::AccountOperation::DeviceRevoke,
+                memoria_core::data_handler::AccountOperation::DeviceRevoke,
                 &serde_json::json!({"version": 1, "project_id": REPO, "action": "revoke_all", "revoke_all": true}),
                 &human_jwt,
                 None,
@@ -4678,10 +4746,9 @@ mod cloud_admin_client_tests {
         state.lock().unwrap().enrolled_jkt = None;
         state.lock().unwrap().require_dpop_on_account_ops = false;
         guard.clear_device_session().expect("clear sidecar");
-        let non_strict = dactyl_db::CloudConnector::with_config(dactyl_db::SupabaseRpcConfig::v1(
-            &origin,
-            "sb_publishable_fixture",
-        ))
+        let non_strict = memoria_core::data_handler::CloudConnector::with_config(
+            memoria_core::data_handler::SupabaseRpcConfig::v1(&origin, "sb_publishable_fixture"),
+        )
         .expect("non-strict connector");
         assert!(!non_strict.requires_request_proof());
         unsafe {

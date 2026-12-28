@@ -1173,13 +1173,17 @@ esac
             rpc_op: &str,
             payload: &Value,
         ) -> Result<Value, decapod::core::error::DecapodError> {
-            let connector = dactyl_db::CloudConnector::discover(&self.origin)
+            let connector = memoria_core::data_handler::CloudConnector::discover(&self.origin)
                 .map_err(decapod::core::cloud_client::transport_error)?;
             let kind = match operation {
                 ContainerRelayOperation::DactylQuery
-                | ContainerRelayOperation::ProofControlRead => dactyl_db::OperationKind::Read,
+                | ContainerRelayOperation::ProofControlRead => {
+                    memoria_core::data_handler::OperationKind::Read
+                }
                 ContainerRelayOperation::DactylBatch
-                | ContainerRelayOperation::ProofControlWrite => dactyl_db::OperationKind::Write,
+                | ContainerRelayOperation::ProofControlWrite => {
+                    memoria_core::data_handler::OperationKind::Write
+                }
             };
             connector
                 .control_request(
@@ -1187,7 +1191,7 @@ esac
                     payload,
                     Some(&self.bearer),
                     kind,
-                    dactyl_db::ResourceBudget::default(),
+                    memoria_core::data_handler::ResourceBudget::default(),
                 )
                 .map_err(decapod::core::cloud_client::transport_error)
         }
@@ -1688,13 +1692,17 @@ fn accepted_cloud_workspace_ensure_non_ci_validate_policy_approve_and_container_
             rpc_op: &str,
             payload: &Value,
         ) -> Result<Value, decapod::core::error::DecapodError> {
-            let connector = dactyl_db::CloudConnector::discover(&self.origin)
+            let connector = memoria_core::data_handler::CloudConnector::discover(&self.origin)
                 .map_err(decapod::core::cloud_client::transport_error)?;
             let kind = match operation {
                 ContainerRelayOperation::DactylQuery
-                | ContainerRelayOperation::ProofControlRead => dactyl_db::OperationKind::Read,
+                | ContainerRelayOperation::ProofControlRead => {
+                    memoria_core::data_handler::OperationKind::Read
+                }
                 ContainerRelayOperation::DactylBatch
-                | ContainerRelayOperation::ProofControlWrite => dactyl_db::OperationKind::Write,
+                | ContainerRelayOperation::ProofControlWrite => {
+                    memoria_core::data_handler::OperationKind::Write
+                }
             };
             connector
                 .control_request(
@@ -1702,7 +1710,7 @@ fn accepted_cloud_workspace_ensure_non_ci_validate_policy_approve_and_container_
                     payload,
                     Some(managed::ACCESS),
                     kind,
-                    dactyl_db::ResourceBudget::default(),
+                    memoria_core::data_handler::ResourceBudget::default(),
                 )
                 .map_err(decapod::core::cloud_client::transport_error)
         }

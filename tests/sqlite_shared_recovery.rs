@@ -1,9 +1,9 @@
 //! Consumer proof for the released secure recovery primitive. No live datastore
 //! or global umask is changed: permissive creation runs only in a child process.
 #![cfg(any(target_os = "linux", target_os = "android"))]
-use dactyl_db::{AccessMode, AdapterErrorKind};
 use decapod::core::dactyl::DactylBridge;
 use decapod::core::error::DecapodError;
+use memoria_core::data_handler::{AccessMode, AdapterErrorKind};
 use std::fs;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::Path;
@@ -74,7 +74,7 @@ fn shared_recovery_preserves_group_mode_original_and_no_clobber_under_umask_zero
         let recovered = db.recover_from_dump_reload(&archive).unwrap();
         assert_eq!(
             recovered.journal_mode,
-            dactyl_db::RecoveryJournalMode::Delete
+            memoria_core::data_handler::RecoveryJournalMode::Delete
         );
         assert_eq!(mode(temp.path()), 0o2770);
         for path in [&source, &archive] {

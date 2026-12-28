@@ -38,7 +38,7 @@ fn retry_after_header_bounds_and_malformed_rejection() {
     assert_eq!(parse_bounded_retry_after_seconds("30"), Some(30));
     assert_eq!(
         parse_bounded_retry_after_seconds("999999"),
-        Some(dactyl_db::MAX_RETRY_AFTER_SECONDS)
+        Some(memoria_core::data_handler::MAX_RETRY_AFTER_SECONDS)
     );
     assert_eq!(parse_bounded_retry_after_seconds("0"), None);
     assert_eq!(parse_bounded_retry_after_seconds("-5"), None);
@@ -59,7 +59,9 @@ fn retry_after_header_bounds_and_malformed_rejection() {
 
 #[test]
 fn uncertain_mutations_require_readback_for_transient_service_statuses() {
-    use dactyl_db::{AdapterErrorKind, DactylError, OperationKind, ServiceOutcomeClass};
+    use memoria_core::data_handler::{
+        AdapterErrorKind, DactylError, OperationKind, ServiceOutcomeClass,
+    };
 
     for operation in [OperationKind::Write, OperationKind::Schema] {
         for status in ["maintenance", "service_unavailable"] {
@@ -91,7 +93,7 @@ fn uncertain_mutations_require_readback_for_transient_service_statuses() {
 
 #[test]
 fn transport_and_rpc_error_classification_parity_across_all_six_classes() {
-    use dactyl_db::{AdapterErrorKind, DactylError, OperationKind};
+    use memoria_core::data_handler::{AdapterErrorKind, DactylError, OperationKind};
 
     // 1. Resource limit (quota/capacity): never blind retry.
     let resource_limit = transport_error_for_operation(
@@ -803,7 +805,7 @@ mod cloud_resilience_e2e {
         assert_eq!(maint_json["failure_class"], "maintenance");
         assert_eq!(
             maint_json["retry_after_seconds"],
-            json!(dactyl_db::MAX_RETRY_AFTER_SECONDS)
+            json!(memoria_core::data_handler::MAX_RETRY_AFTER_SECONDS)
         );
         assert!(maint_json.get("enrollment_url").is_none());
         assert!(maint_json.get("authorization_url").is_none());
@@ -1059,7 +1061,7 @@ mod cloud_resilience_e2e {
             }
         });
 
-        let connector = dactyl_db::CloudConnector::discover(&server.origin)
+        let connector = memoria_core::data_handler::CloudConnector::discover(&server.origin)
             .unwrap()
             .with_http_budget(decapod::core::cloud_client::cloud_read_retry_budget())
             .unwrap();

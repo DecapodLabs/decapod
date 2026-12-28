@@ -36,15 +36,16 @@ fn local_store() -> Option<(DactylTodoStore, tempfile::TempDir)> {
     let tempdir = tempfile::tempdir().expect("Dactyl tempdir");
     let path = tempdir.path().join("tasks.db");
     std::fs::File::create(&path).expect("Dactyl SQLite file");
-    let bridge = match DactylBridge::open_local(&path, dactyl_db::AccessMode::ReadWrite) {
-        Ok(bridge) => bridge,
-        Err(crate::core::error::DecapodError::DactylError(error))
-            if error.adapter_code() == Some("sqlite_runtime_unavailable") =>
-        {
-            return None;
-        }
-        Err(error) => panic!("Dactyl file bridge: {error}"),
-    };
+    let bridge =
+        match DactylBridge::open_local(&path, memoria_core::data_handler::AccessMode::ReadWrite) {
+            Ok(bridge) => bridge,
+            Err(crate::core::error::DecapodError::DactylError(error))
+                if error.adapter_code() == Some("sqlite_runtime_unavailable") =>
+            {
+                return None;
+            }
+            Err(error) => panic!("Dactyl file bridge: {error}"),
+        };
     bridge
             .write(
                 "CREATE TABLE tasks (repo_id TEXT NOT NULL DEFAULT 'DecapodLabs/decapod', id TEXT PRIMARY KEY, hash TEXT NOT NULL, title TEXT NOT NULL, description TEXT, status TEXT NOT NULL, assigned_to TEXT, scope TEXT NOT NULL, dir_path TEXT NOT NULL, priority TEXT NOT NULL, category TEXT NOT NULL, tags TEXT, \"ref\" TEXT DEFAULT '', component TEXT DEFAULT '', depends_on TEXT DEFAULT '', blocks TEXT DEFAULT '', intent_anchor TEXT DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, version INTEGER NOT NULL DEFAULT 1, owner TEXT, assigned_at TEXT, completed_at TEXT)",
