@@ -1253,7 +1253,7 @@ impl SidecarStateRepo {
     }
 
     /// List all per-repository machine descriptors across `refs/decapod/machines/*`.
-    pub fn list_machines(&self) -> Result<Vec<MachineDescriptor>, DecapodError> {
+    pub fn list_machine_descriptors(&self) -> Result<Vec<MachineDescriptor>, DecapodError> {
         if self.remote.is_some() {
             let _ = self.sync_machine_refs();
         }

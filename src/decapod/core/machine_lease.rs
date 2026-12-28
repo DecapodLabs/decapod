@@ -694,7 +694,7 @@ pub fn inspect_machines_status(
     let (repo_slug, git_host) = parse_repo_slug_and_host(remote_url.as_deref(), project_root);
 
     let machines = sidecar
-        .list_machines()
+        .list_machine_descriptors()
         .map_err(|e| format!("MACHINES_LIST_FAILED: {e}"))?;
     let active_machines = machines
         .iter()

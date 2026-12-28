@@ -1345,6 +1345,17 @@
         "src/decapod/core/mod.rs",
         "src/decapod/core/sidecar_state.rs"
       ]
+    },
+    {
+      "id": "chk-wave2a-v3-disambiguate-list-machines",
+      "summary": "Disambiguate Wave 2A SidecarStateRepo::list_machine_descriptors from PR #2790 SidecarStateRepo::list_machines; verify clean compilation across lib, bins, Wave 2A tests, and #2773 local sidecar qualification tests.",
+      "input_digest": "sha256:2eaa6db466b17e3911a6faef1e6a41870638592bfb1d498b4ddf0b53b9a465c8",
+      "proof_refs": [
+        "src/decapod/core/machine_lease.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/lib.rs",
+        "tests/wave2a_marketplace_plugin_machines.rs"
+      ]
     }
   ],
   "intents": {
@@ -1388,33 +1399,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound after merging origin/master (#2790 local sidecar) alongside Wave 2A and #2782 architecture.",
-          "reviewed_code_fingerprint": "ab094a72f6e9c0f05cd27ecc69e06463a2e9c5f9c350a9047ce109a6ffce43d9",
-          "reviewed_diff_fingerprint": "7732452ce8d3a58cdf0b8088a83d955d84ff80eed6ca689f93bf21f02f8290d5",
+          "reason": "Rebound after disambiguating SidecarStateRepo::list_machine_descriptors from PR #2790 SidecarStateRepo::list_machines alongside Wave 2A architecture.",
+          "reviewed_code_fingerprint": "a82330f858650b6f0b378235372ee506b9f6469b9d98515c490eae27e3576171",
+          "reviewed_diff_fingerprint": "66ddb072eed1bb94addd9fbf20748e582691a4fbf9aa0c4fbffce422a5a9daf1",
           "spec_material_hash": "8c213542003d3d4d22698fed6bf94c06574c55f9e0146023fdc53d368178dde2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound after merging origin/master (#2790 local sidecar) alongside Wave 2A CLI/RPC/schema interfaces.",
-          "reviewed_code_fingerprint": "ab094a72f6e9c0f05cd27ecc69e06463a2e9c5f9c350a9047ce109a6ffce43d9",
-          "reviewed_diff_fingerprint": "7732452ce8d3a58cdf0b8088a83d955d84ff80eed6ca689f93bf21f02f8290d5",
+          "reason": "Rebound after disambiguating SidecarStateRepo::list_machine_descriptors from PR #2790 SidecarStateRepo::list_machines alongside Wave 2A CLI/RPC interfaces.",
+          "reviewed_code_fingerprint": "a82330f858650b6f0b378235372ee506b9f6469b9d98515c490eae27e3576171",
+          "reviewed_diff_fingerprint": "66ddb072eed1bb94addd9fbf20748e582691a4fbf9aa0c4fbffce422a5a9daf1",
           "spec_material_hash": "c3a96876b26ffe217e97ec9fa44e5d50acdaf1337045dc67cafc395d587de0dd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Wave 2A operational behaviors are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; origin/master #2790 merge requires no OPERATIONS.md prose change.",
-          "reviewed_code_fingerprint": "ab094a72f6e9c0f05cd27ecc69e06463a2e9c5f9c350a9047ce109a6ffce43d9",
-          "reviewed_diff_fingerprint": "7732452ce8d3a58cdf0b8088a83d955d84ff80eed6ca689f93bf21f02f8290d5",
+          "reason": "Wave 2A operational behaviors are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; internal Rust method disambiguation requires no OPERATIONS.md prose change.",
+          "reviewed_code_fingerprint": "a82330f858650b6f0b378235372ee506b9f6469b9d98515c490eae27e3576171",
+          "reviewed_diff_fingerprint": "66ddb072eed1bb94addd9fbf20748e582691a4fbf9aa0c4fbffce422a5a9daf1",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound after merging origin/master (#2790 local sidecar) alongside Wave 2A admission and egress boundaries.",
-          "reviewed_code_fingerprint": "ab094a72f6e9c0f05cd27ecc69e06463a2e9c5f9c350a9047ce109a6ffce43d9",
-          "reviewed_diff_fingerprint": "7732452ce8d3a58cdf0b8088a83d955d84ff80eed6ca689f93bf21f02f8290d5",
+          "reason": "Rebound after disambiguating SidecarStateRepo::list_machine_descriptors from PR #2790 SidecarStateRepo::list_machines alongside Wave 2A security boundaries.",
+          "reviewed_code_fingerprint": "a82330f858650b6f0b378235372ee506b9f6469b9d98515c490eae27e3576171",
+          "reviewed_diff_fingerprint": "66ddb072eed1bb94addd9fbf20748e582691a4fbf9aa0c4fbffce422a5a9daf1",
           "spec_material_hash": "06e0257c59c6e10fbcc7e5d2d4d7d40fc58356c561c6947513a646307aafd6bd"
         }
       ],
@@ -1426,7 +1437,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798427993Z"
+      "updated_at": "1798429308Z"
     },
     "trajectory": {
       "active_boundaries": [

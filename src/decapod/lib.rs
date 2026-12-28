@@ -18101,7 +18101,7 @@ fn run_machines_command(cli: MachinesCli) -> Result<(), error::DecapodError> {
             };
             let root = find_decapod_project_root(&target_dir).unwrap_or(target_dir);
             let sidecar = core::state_runtime::open_sidecar_for_project(&root)?;
-            let mut machines = sidecar.list_machines()?;
+            let mut machines = sidecar.list_machine_descriptors()?;
             if !include_retired {
                 machines.retain(|m| m.status == core::sidecar_state::MachineStatus::Active);
             }
@@ -25558,7 +25558,7 @@ mod rpc_handlers {
                     .map(PathBuf::from)
                     .unwrap_or_else(|| ctx.project_root.to_path_buf());
                 let sidecar = crate::core::state_runtime::open_sidecar_for_project(&root)?;
-                let mut machines = sidecar.list_machines()?;
+                let mut machines = sidecar.list_machine_descriptors()?;
                 if !p.include_retired {
                     machines
                         .retain(|m| m.status == crate::core::sidecar_state::MachineStatus::Active);
