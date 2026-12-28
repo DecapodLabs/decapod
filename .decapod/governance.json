@@ -1399,6 +1399,11 @@
       "id": "qualify-admission-fixtures",
       "summary": "Exercise the real config loader, independent custom branch trust and exact attachment set after bounded concurrent admission.",
       "input_digest": "sha256:0929aeaff21f7b9bf9008044ab2befed063a539d345d9084c4594c73a3ff6ce4"
+    },
+    {
+      "id": "reconcile-release-0206",
+      "summary": "merge: reconcile origin/master (a72d9e2e5cad) managed spec projections and governance journal",
+      "input_digest": "sha256:59059631d64c379490c4b2bde4e62f347f6067b183e573a4f7089e89088f3759"
     }
   ],
   "intents": {
