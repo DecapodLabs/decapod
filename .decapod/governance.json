@@ -1347,11 +1347,30 @@
     "base_commit": "91d283d099aad4e055dbbe486edb30031b696b3e",
     "target_base": "origin/master"
   },
+  "claims": {
+    "docker-timeout-2642": {
+      "statement": "Only the reviewed Docker timeout change is newly admitted on the CI path and retains the complete separate proof catalogs.",
+      "falsifier": "Another path or timeout is admitted, a required check changes or disappears, or the workflow is activated in the controller phase.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/source_ci_profile_policy.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "docs_01mayx2nh6p2ej6e-reviewed2642",
       "summary": "Admit only the exact Docker timeout successor and preserve separate consumer and library proof",
       "input_digest": "sha256:443d08f6a6aee240eb7ec81ace0f59da08b1fc2d486ca27811d10faf32a6977c",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
+    },
+    {
+      "id": "docs_01mayx2nh6p2ej6e-claim2642",
+      "summary": "Bind exact workflow and proof catalog invariants to the publication claim",
+      "input_digest": "sha256:b607b6562334025e4b839cfecb876fe7b376a74bd571749c3eeda9744d05ee83",
       "proof_refs": [
         "src/decapod/core/readiness_profile/tests.rs"
       ]
