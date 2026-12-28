@@ -2081,6 +2081,14 @@ fn relative_depth_under_roots(path: &str, roots: &BTreeSet<&str>) -> Option<usiz
     best
 }
 
+/// Compute the committed Git tree source-inventory digest at `rev` for
+/// transition diagnostics (`#2760`).
+pub(crate) fn compute_git_tree_sources_digest(checkout_root: &Path, rev: &str) -> Option<String> {
+    let mut blob_cache = BTreeMap::new();
+    let tree = compute_git_tree_source_inventory(checkout_root, rev, &mut blob_cache)?;
+    tree.inventory.digest().ok()
+}
+
 fn compute_git_tree_source_inventory(
     checkout_root: &Path,
     rev: &str,
