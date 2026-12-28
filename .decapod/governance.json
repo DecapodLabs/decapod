@@ -1391,6 +1391,14 @@
       "proof_refs": [
         "tests/unit/plan_governance_tests.rs"
       ]
+    },
+    {
+      "id": "secu_01matrgf1cdf3e7x-bound296",
+      "summary": "Bind review evidence to the committed integration for #2783",
+      "input_digest": "sha256:e93dc4d9648f77618dd99ef3a7ee970ba40279363f85ea4a73a61f504f09e0d6",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -1434,33 +1442,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Resolve and hash one accepted policy for each delivery decision. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796.",
+          "reason": "Resolve and hash one accepted policy for each delivery decision. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge d7141208e.",
           "reviewed_code_fingerprint": "0449f728664fb69f5bc9baf4774318841948455012b1289bf4bdff4a119903fe",
-          "reviewed_diff_fingerprint": "caa815b2044e749a38d54e449d8227ceaff86c0f54db77a0f3dc19c22d3a2fd2",
+          "reviewed_diff_fingerprint": "082efc732b475846de7b1575c71750562048d26c7be359b6dff1232ac806514f",
           "spec_material_hash": "9ddb6b92e8afa77f5f306815e7543495b56710076f85c66885f4a83290f597eb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Define the opt-in flag and distinguish review decisions from GitHub rules. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796.",
+          "reason": "Define the opt-in flag and distinguish review decisions from GitHub rules. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge d7141208e.",
           "reviewed_code_fingerprint": "0449f728664fb69f5bc9baf4774318841948455012b1289bf4bdff4a119903fe",
-          "reviewed_diff_fingerprint": "caa815b2044e749a38d54e449d8227ceaff86c0f54db77a0f3dc19c22d3a2fd2",
+          "reviewed_diff_fingerprint": "082efc732b475846de7b1575c71750562048d26c7be359b6dff1232ac806514f",
           "spec_material_hash": "acf122cdbbce922d60fb2253b62c60034bc554d79d57a2245abb0f0b14a8db83"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Explain head and target checks, approval readback and recovery. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796.",
+          "reason": "Explain head and target checks, approval readback and recovery. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge d7141208e.",
           "reviewed_code_fingerprint": "0449f728664fb69f5bc9baf4774318841948455012b1289bf4bdff4a119903fe",
-          "reviewed_diff_fingerprint": "caa815b2044e749a38d54e449d8227ceaff86c0f54db77a0f3dc19c22d3a2fd2",
+          "reviewed_diff_fingerprint": "082efc732b475846de7b1575c71750562048d26c7be359b6dff1232ac806514f",
           "spec_material_hash": "3a3a30aa48b1f7c4de7990dbe14cb5ddc888e58b9dcc060dba389a6cfa40613d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reject candidate attempts to drop mandatory review while retaining existing grants and release gates. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796.",
+          "reason": "Reject candidate attempts to drop mandatory review while retaining existing grants and release gates. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge d7141208e.",
           "reviewed_code_fingerprint": "0449f728664fb69f5bc9baf4774318841948455012b1289bf4bdff4a119903fe",
-          "reviewed_diff_fingerprint": "caa815b2044e749a38d54e449d8227ceaff86c0f54db77a0f3dc19c22d3a2fd2",
+          "reviewed_diff_fingerprint": "082efc732b475846de7b1575c71750562048d26c7be359b6dff1232ac806514f",
           "spec_material_hash": "1722fa9bfc193ba8144ae7a83e0f3f63a93e92522893cf6e7e1a3bbcf3a9da7d"
         }
       ],
@@ -1472,14 +1480,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798435211Z"
+      "updated_at": "1798435274Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve required checks, author identity, protected targets, direct merge authority and explicit user restrictions."
       ],
-      "artifact_hash": "sha256:41a06a3535f3afe858bd86097a80caf43a3b3a69e8bb6f8ca3e13138616e37bd",
+      "artifact_hash": "sha256:2c7970db3df2e6b8c08a63b20c9dfcd34e142a96ee77b483eff68be4bc01c338",
       "checks": [
         {
           "name": "candidate_source_preservation",
@@ -1651,10 +1659,17 @@
             "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
             "kind": "trajectory_step_recorded",
             "sequence": 16
+          },
+          {
+            "detail": "trajectory:branch_01MATS36542HA3CSCNDQWD0TB6",
+            "event_id": "event:17",
+            "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 17
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 16,
+        "next_sequence": 17,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATS36542HA3CSCNDQWD0TB6": {
@@ -2017,6 +2032,22 @@
                 ],
                 "sequence": 16,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern plan review-spec",
+                "custody_event_id": "event:17",
+                "observations": [
+                  "Bound all four spec reviews to signed merge d7141208e6facc39645fa8ef1d1f25f79c399f6d. The pre-commit comparison used the earlier base."
+                ],
+                "proof_refs": [
+                  "merged-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 17,
+                "validation_findings": []
               }
             ]
           }
@@ -2048,6 +2079,7 @@
       "evidence": [
         "Bound all four spec reviews to signed merge 0539e44f582143d1af9581e554e8ef75aac6f790. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge c36c20a7ce42fc3bc5f760ef4dde651d42ac01db. The pre-commit comparison used the earlier base.",
+        "Bound all four spec reviews to signed merge d7141208e6facc39645fa8ef1d1f25f79c399f6d. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge fabd626ccb310cd3978db6051ca7ad307aafcafe. The pre-commit comparison used the earlier base.",
         "Delivery policy, configuration round trips and regression controls are staged for exact-candidate validation. Validation remains outstanding until the signed candidate is checked.",
         "Hosted validation rejected the previous base. Both signed source lineages remain unchanged. Preserved both authored specs, regenerated managed projections and reviewed the policy after integrating #2786.",
