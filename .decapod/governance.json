@@ -1345,6 +1345,11 @@
       "id": "handoff-and-setup",
       "summary": "Reject non-advancing handoffs, preview entrypoint backups before replacement, and document the workspace capacity floor.",
       "input_digest": "sha256:a0bc8197f8434fcda6c421d78ef20817f99faa3cc70230189c2561957538bab0"
+    },
+    {
+      "id": "release-alignment",
+      "summary": "Use the 0.205.0 projections and record current source and spec reviews.",
+      "input_digest": "sha256:51990844bc8c7c98eba2140dfe56dd66a8f733a667584e5e1c0a6b9506e361d2"
     }
   ],
   "intents": {
@@ -1384,6 +1389,32 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing fleet compiler and verifier now use one handoff_successor calculation. Reviewed the shared entrypoint scan, scaffold summary and capacity rule against workspace_capacity.rs.",
+          "reviewed_code_fingerprint": "79cae2279941fd117b56121a1c6579b2d3fe1bc32b5ced613f1c58bd66ac89db",
+          "reviewed_diff_fingerprint": "c7f4dffe0c9bc6fe6a69f61859c775e72ce225cc099e68eef4bee3a7dc0e2c7f",
+          "spec_material_hash": "14f92631e2d7a65d37a43e6c83e99b33daddacfb8db41e49a3814aec1304ba62"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Compared fleet handoff-compile and handoff-verify rejection behavior with fleet_workforce.rs and the dry-run summary with run_init_apply_with_verbosity. The generation bound and .bak conflict are observable.",
+          "reviewed_code_fingerprint": "79cae2279941fd117b56121a1c6579b2d3fe1bc32b5ced613f1c58bd66ac89db",
+          "reviewed_diff_fingerprint": "c7f4dffe0c9bc6fe6a69f61859c775e72ce225cc099e68eef4bee3a7dc0e2c7f",
+          "spec_material_hash": "dfe361e1ad8b8c6a027bdb1cfcbaddde6764cfbc21e85ed89b61a10eeb1182b2"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed current lease fencing and preservation of user-authored files. The maximum generation check and refusing existing backup destinations enforce the existing custody and preservation requirements. No new principal, trust grant, external input or channel is introduced.",
+          "reviewed_code_fingerprint": "79cae2279941fd117b56121a1c6579b2d3fe1bc32b5ced613f1c58bd66ac89db",
+          "reviewed_diff_fingerprint": "c7f4dffe0c9bc6fe6a69f61859c775e72ce225cc099e68eef4bee3a7dc0e2c7f",
+          "spec_material_hash": "67b046bc8e2f348a318f278ac4d8db9da51f81b94577e21b60eaa61242ca2aea"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve custody on exhausted lease generations and qualify read-only local setup",
@@ -1392,15 +1423,19 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798418323Z"
+      "updated_at": "1798418694Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only preview, immutable prior backups, no authority from a packet."
       ],
-      "artifact_hash": "sha256:e4425e19452ee622f91aca9b844c8cba53034d5b98b16b1aba3bd4a280994b33",
+      "artifact_hash": "sha256:d3f711e307df097ee8592ef7d3f31c392b34fe55e7e9456127e80e5f31bd85c6",
       "checks": [
+        {
+          "name": "first readiness attempt",
+          "status": "failed"
+        },
         {
           "name": "formatting",
           "status": "passed"
@@ -1415,6 +1450,10 @@
         },
         {
           "name": "preview writes",
+          "status": "passed"
+        },
+        {
+          "name": "release alignment",
           "status": "passed"
         },
         {
@@ -1450,10 +1489,17 @@
             "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAX0RSFGCHFBCT1B3T9GC24P",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAX0RSFGCHFBCT1B3T9GC24P": {
@@ -1505,6 +1551,22 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Used the verified 0.205.0 release for the matching Cargo version. The host project check regenerated two projections but requires container validation. Next check is a private source snapshot."
+                ],
+                "proof_refs": [
+                  "release alignment",
+                  "first readiness attempt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1519,7 +1581,8 @@
       "destination": "pull request",
       "evidence": [
         "0.204.2 in isolated local fixture. No writes in preview but reported no backups before replacing and backing up authored instructions. Verification accepted a repeated maximum generation.",
-        "Added serialized generation exhaustion, targeted entrypoint preview and backup conflict regression cases. No public branch submission requested."
+        "Added serialized generation exhaustion, targeted entrypoint preview and backup conflict regression cases. No public branch submission requested.",
+        "Used the verified 0.205.0 release for the matching Cargo version. The host project check regenerated two projections but requires container validation. Next check is a private source snapshot."
       ],
       "inspected_files": [
         "src/decapod/core/fleet_workforce.rs",
