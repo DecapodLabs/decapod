@@ -1402,6 +1402,11 @@
       "id": "cp-rebind-specs-dac388167",
       "summary": "Bind all 4 canonical spec reviews to v0.205.0 projections commit dac388167 against origin/master 8ffea344c.",
       "input_digest": "sha256:a9ab106a8901222570117843cb7eafcd9fe16c4697d05da8409f4930262339be"
+    },
+    {
+      "id": "cp-merge-2791-7ddfba360",
+      "summary": "Merge origin/master (7ddfba360 / PR #2791 DX validation fixes) cleanly into #2764 candidate and refresh v0.205.0 managed specs and manifest.",
+      "input_digest": "sha256:08c208c7b1f702910377986c1df6f984272824394e6e3aceae9f4f41b734e86e"
     }
   ],
   "intents": {
