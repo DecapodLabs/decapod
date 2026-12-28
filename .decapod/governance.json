@@ -1366,6 +1366,11 @@
       "id": "chk-decapod-docs-v02061-6",
       "summary": "Merge origin/master 05d1a5efb, refresh v0.206.1 projections, and record canonical spec reviews",
       "input_digest": "sha256:db27cb5fb67d469d771ad9abc756117dadf65745d3f7470032d127d352773326"
+    },
+    {
+      "id": "chk-reconcile-a94e084e0f04",
+      "summary": "merge: reconcile origin/master (a94e084e0f04) managed spec projections and governance journal",
+      "input_digest": "sha256:681aa216fe1e5da953cd5d9d521d4abcc2099cb9ae7da5af6a9d630616ff2be9"
     }
   ],
   "intents": {
