@@ -412,12 +412,31 @@ always stops at a decision gate; Decapod never force-pushes silently.
 - `decapod secret ref list|inspect|drift` (RPC: `secret.ref.list`, `secret.ref.inspect`, `secret.ref.drift`) operate strictly read-only on metadata and classify all 7 drift states (`undeclared`, `orphaned`, `missing_in_target`, `unrotated`, `expired`, `over_scoped`, `auth_unavailable`).
 
 ## `decapod ext`
-- **Intent:** Universal Extension SDK manifest verification and provider-neutral infra catalog (#2450)
+- **Intent:** Universal Extension SDK manifest verification, author SDK, simulator & runtime admission (#2450, #2764, #2765)
 
-### Universal Extension SDK & Target Infrastructure Taxonomy (`decapod ext ...`, `#2450`)
+### Universal Extension SDK, Author Simulator & Runtime Admission (`decapod ext ...`, `#2450`, `#2764`, `#2765`)
 
-- `decapod ext verify --manifest <PATH> [--artifact <PATH>]` (RPC: `ext.verify`) runs the adversarial conformance harness enforcing `grants_readiness: false`, `wasm32-wasip2` / scrubbed stdio JSON-RPC (`decapod.plugin.rpc.v1`) confinement bounds, default-deny HTTPS egress (SSRF/IP-literal/IMDS/redirect negative vectors), secret-canary redaction, and deterministic canonical digests.
+- Explicit machine-readable stage separation: `author_lint` (`decapod ext lint`, RPC `ext.lint`), `conformance` (`decapod ext verify --manifest <PATH> [--artifact <PATH>]`, RPC `ext.verify` with optional `artifact_path`/`artifact_hex`), offline simulation (`decapod ext simulate`), immutable packaging (`decapod ext package`), and `runtime_admission` (`decapod ext admit`, RPC `ext.admit`, schema `decapod.marketplace-admission.v1`). Every stage unconditionally enforces `grants_readiness: false`.
+- `decapod ext init <DIR> --name <ID> --carrier <stdio|wasm> [--license <open|closed>]` scaffolds a deterministic starter plugin, manifest, capability declaration, and `decapod.plugin.rpc.v1` fixture.
+- `decapod ext simulate` executes strictly offline with scrubbed environment, ephemeral working directory, zero host credentials, zero project writes, and zero trust-root bypass.
 - `decapod ext providers` lists the open-source Tier-1 and Tier-2 read-only reference infrastructure providers anchored to `decapod.infra.graph.v1`.
+
+## `decapod marketplace`
+- **Intent:** Public Marketplace plugin client & verified outside-repo binary installer (#2768)
+
+### Public Marketplace Client & Verified Binary Installer (`decapod marketplace ...`, `#2768`)
+
+- Commands & RPC parity: `search`, `inspect`, `login`, `library`, `restore`, `install`, `update`, `pin`, `status`, `rollback`, `remove`, `logout` (`marketplace.*`).
+- Downloaded binaries live strictly outside the source repository and outside `<project>.decapod` sidecars (XDG user data dir or `DECAPOD_MARKETPLACE_HOME`), staged non-executably with bounded transfers and exact length + SHA-256 + dual-root admission verification before atomic promotion.
+- Failed, corrupt, truncated, or unauthorized updates abort in staging and preserve the prior admissible version; independent offline install receipts remain replayable after `remove`.
+
+## `decapod machines`
+- **Intent:** Per-repository <project>.decapod machine registration & cached offline lease status (#2775)
+
+### Per-Repository Machine Registration & Offline Signed Leases (`decapod machines ...`, `#2775`)
+
+- `decapod machines status|list|retire` (RPC: `machines.status`, `machines.list`, `machines.retire`) inspects and manages disjoint per-machine descriptors (`refs/decapod/machines/<machine_id>`) using privacy-preserving domain-separated SHA-256 host IDs, debounced host-locally under `<project>.decapod/.local/`.
+- Optional Ed25519 signed offline leases (`<project>.decapod/.local/lease.json`) and offline signed Site License bundles verify completely offline; read-only CI validation and offline receipt replay remain unconditionally permitted even on `slot_limit_reached`.
 
 ## `decapod crypto`
 - **Intent:** Post-Quantum crypto-agility descriptors and zero-write repository CBOM scanner (#2454)
@@ -594,6 +613,16 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ### Operation: `SecretRefInspect`
 ### Operation: `SecretRefDrift`
 ### Operation: `ExtVerify`
+### Operation: `ExtLint`
+### Operation: `ExtAdmit`
+### Operation: `MarketplaceSearch`
+### Operation: `MarketplaceInspect`
+### Operation: `MarketplaceLogin`
+### Operation: `MarketplaceInstall`
+### Operation: `MarketplacePin`
+### Operation: `MarketplaceListing`
+### Operation: `MachinesQuery`
+### Operation: `MachinesRetire`
 ### Operation: `CryptoCbom`
 ### Operation: `ComplianceCheck`
 ### Operation: `ComplianceVerifyPack`

@@ -3976,8 +3976,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `496e927dd3a691427531333e06ddb9c1b2ca792e274929ffb421f038c64f6fe2`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
+- Repository signal fingerprint: `5ecb48a608f4ad27d469c130289c19e3723b64cbce4b777767b4abc83157b0e1`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (392 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -4300,9 +4300,16 @@ Workspace status returns cloud_auth_required as the first blocker for a signed-o
 
 ## Secret Reference, Extension Verification, PQC CBOM, and Merkle Compliance CLI/RPC Contracts (#2449, #2450, #2454)
 
+The Rust helper `extension_sdk::marketplace::verify` takes a host request, manifest, actual artifact bytes and detached proof. It returns `MARKET_ROOTS_UNPROVISIONED` while platform trust roots are absent. Existing `ext verify` and `ext.verify` report SDK conformance only. Neither installs nor invokes a plugin. Manifest-only CLI and RPC inspections emit `artifact.sha256_format`. Only the CLI with `--artifact` also emits `artifact.sha256_integrity`. Supplying an empty artifact fails even if the digest matches. Check identifiers and outcomes contribute to the report digest. Recheck older reports with the file present before relying on a byte match.
+
 - **CLI surfaces (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/docs_cli.rs`, `docs/agent/command-contracts.md`)**:
   - `decapod secret ref list --registry <PATH> [--format json|text]` / `inspect --registry <PATH> --id <ID>` / `drift --registry <PATH> [--observations <PATH>] [--referenced <ID>...]`: Strictly read-only, sessionless metadata operations enforcing `INV-ZERO-PLAINTEXT-SECRETS` and returning `decapod.secret.ref.v1` or `decapod.secret.drift.v1` JSON.
-  - `decapod ext verify --manifest <PATH> [--artifact <PATH>] [--format json|text]` / `decapod ext providers [--format json|text]`: Executes the adversarial conformance harness (`decapod.ext-verify-report.v1`, nonzero exit on any failed check) and exposes the open Tier-1/Tier-2 read-only reference provider catalog (`grants_readiness: false`).
+  - `decapod ext {init, lint, verify, simulate, package, admit, providers}` (`#2450`, `#2764`, `#2765`, `#2782`): Scaffolds open/closed starter plugins (`init`), runs author-lint (`lint`, `stage=author_lint`), runs adversarial conformance (`verify --manifest [--artifact]`, `stage=conformance`), runs the offline scrubbed-env sandbox simulator (`simulate --manifest --executable --fixture`, validating strict `decapod.plugin.rpc.v1` and `observe_delta` continuation contracts), packages immutable `decapod.plugin-release.v1` bundles (`package`), evaluates fail-closed runtime admission (`admit`, `decapod.marketplace-admission.v1`), and lists open reference providers (`providers`).
+  - `decapod marketplace {search, inspect, login, library, restore, install, update, pin, status, rollback, remove, logout}` (`#2768`): Public Marketplace client and verified outside-repo binary installer with matching `marketplace.*` RPC operations.
+  - `decapod machines {status, list, retire}` (`#2775`): Per-repository `<project>.decapod` machine registration (`refs/decapod/machines/*`), cached Ed25519 offline lease inspection, and monotonic slot retirement with matching `machines.*` RPC operations.
+  - `decapod capabilities [--include-optional] [dismiss|undismiss <ID>]` (`#2769`): Opt-in, user/project-dismissible bounded optional capability hints in `CapabilitiesReport.optional_capabilities` and `DiscoverReport.optional_capability_hints`.
+  - `decapod ext verify` RPC (`ext.verify`) now also accepts optional `artifact_path` and `artifact_hex`, paired with `ext.lint` and `ext.admit` in `interop::OP_META`, `rpc::static_capabilities()`, and `lib.rs` dispatch.
+  - Published JSON Schemas (`assets/schemas/`): `plugin-rpc-v1.schema.json`, `extension-manifest-v1.schema.json`, `plugin-release-v1.schema.json`, `plugin-capabilities-v1.schema.json`, `marketplace-admission-v1.schema.json`, `continuation-observation-v1.schema.json`, `continuation-proposal-v1.schema.json`, and `examples/continuation-observe-delta-v1.example.json`.
   - `decapod crypto cbom [--path <DIR>] [--max-files <N>] [--format json|text]`: Deterministic zero-write repository CBOM scan emitting `decapod.cbom.v1`.
   - `decapod compliance check --framework <ID> [--evidence <PATH>] [--repo-id <ID>] [--commit-sha <SHA>]` / `compile-pack --framework <ID> [--hash-alg sha256|sha3_256] [--output <PATH>]` / `verify-pack --pack <PATH>`: Evaluates declarative framework controls (`soc2.v1`, `iso27001.v1`, `hipaa.v1`, `dora.v1`, `eu_ai_act.v1`), compiles Merkle-rooted `decapod.compliance_pack.v1` bundles, and verifies them completely offline (exiting nonzero on tampering or verdict fabrication).
 - **RPC & capability discovery (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:

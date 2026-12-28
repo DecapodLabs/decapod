@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://decapod.dev/schemas/plugin-release-v1.schema.json",
+  "title": "Decapod Multi-Target Immutable Plugin Release Package (decapod.plugin-release.v1)",
+  "description": "Immutable multi-target release descriptor and offline review evidence bundle produced by `decapod ext package`. Never carries self-issued platform admission or grants_readiness authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "release_id",
+    "extension_id",
+    "version",
+    "license_model",
+    "grants_readiness",
+    "platform_signed",
+    "manifest_digest_sha256",
+    "targets",
+    "review_evidence_bundle"
+  ],
+  "properties": {
+    "schema": { "const": "decapod.plugin-release.v1" },
+    "release_id": { "type": "string", "minLength": 3, "maxLength": 192 },
+    "extension_id": { "type": "string", "minLength": 3, "maxLength": 128 },
+    "version": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "license_model": {
+      "type": "string",
+      "enum": ["open_source", "closed_source_binary"]
+    },
+    "grants_readiness": { "const": false },
+    "platform_signed": { "type": "boolean" },
+    "manifest_digest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/target_build" }
+    },
+    "review_evidence_bundle": { "$ref": "#/$defs/review_evidence_bundle" }
+  },
+  "$defs": {
+    "target_build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "arch",
+        "abi",
+        "carrier",
+        "min_runtime",
+        "api_range",
+        "size",
+        "artifact_sha256",
+        "resource_digests"
+      ],
+      "properties": {
+        "target": { "type": "string", "minLength": 3, "maxLength": 96 },
+        "arch": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "abi": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "carrier": {
+          "type": "string",
+          "enum": ["wasm_component_wasip2", "scrubbed_stdio_json_rpc"]
+        },
+        "min_runtime": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "api_range": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "size": { "type": "integer", "minimum": 1 },
+        "artifact_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "resource_digests": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "review_evidence_bundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conformance_report_schema",
+        "conformance_passed",
+        "conformance_report_digest_sha256",
+        "authorizes_runtime",
+        "grants_readiness",
+        "bundle_digest_sha256"
+      ],
+      "properties": {
+        "conformance_report_schema": { "const": "decapod.ext-verify-report.v1" },
+        "conformance_passed": { "type": "boolean" },
+        "conformance_report_digest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "authorizes_runtime": { "const": false },
+        "grants_readiness": { "const": false },
+        "bundle_digest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

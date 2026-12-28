@@ -757,6 +757,7 @@ fn whole_src_outbound_network_and_telemetry_sinks_are_inventoried_and_fail_close
             "src/decapod/core/agent_interop/a2a.rs",
             "src/decapod/core/agent_interop/a2a.rs",
         ),
+        ("src/decapod/core/marketplace.rs", "marketplace.rs"),
         ("src/decapod/core/model_assets.rs", "model_assets.rs"),
         ("src/decapod/core/propodus.rs", "propodus.rs"),
         ("src/decapod/core/rpc.rs", "src/decapod/core/rpc.rs"),
