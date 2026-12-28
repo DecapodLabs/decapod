@@ -1469,6 +1469,11 @@
       "id": "chk_wave2b_merge_87e37df1f",
       "summary": "Merge origin/master (87e37df1f / #2809 sidecar claim conflict fix) cleanly with zero source conflicts",
       "input_digest": "sha256:9141024291c34c017e0b42dba277f8725cada9bed77d3901aed40144a52e91ec"
+    },
+    {
+      "id": "chk_wave2b_merge_87e37df1f_reviews",
+      "summary": "Bind canonical spec reviews to committed merge 87e37df1f (#2809)",
+      "input_digest": "sha256:2c0e7497541a64e0b59abc48ac6064d775400a859082d597e74370027d43272a"
     }
   ],
   "intents": {
@@ -1512,33 +1517,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound after v0.206.0 candidate manifest refresh.",
-          "reviewed_code_fingerprint": "be3f31223c03b487561556e1252f201e8cc3d40a4c50cccdde4b0c5a24eeb968",
-          "reviewed_diff_fingerprint": "b82a701646a8f0ef2d3d78040a0471a4a530408f2c991da2f9275432a680027e",
+          "reason": "Rebound after merging origin/master 87e37df1f (#2809).",
+          "reviewed_code_fingerprint": "7763a7faf94db8b0d009f43c2542c369562ebba7167d1f29a2a24cb44672504b",
+          "reviewed_diff_fingerprint": "a0c90a1bbd7c6360e0a2f5c073aa350aa95a329f21c5a2c6a107e2fcb431b9e9",
           "spec_material_hash": "6ff7f165095df5bc4b8f0319c81ff91f4b713c2005cce865365ff8d7c7128998"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound after v0.206.0 candidate manifest refresh.",
-          "reviewed_code_fingerprint": "be3f31223c03b487561556e1252f201e8cc3d40a4c50cccdde4b0c5a24eeb968",
-          "reviewed_diff_fingerprint": "b82a701646a8f0ef2d3d78040a0471a4a530408f2c991da2f9275432a680027e",
+          "reason": "Rebound after merging origin/master 87e37df1f (#2809).",
+          "reviewed_code_fingerprint": "7763a7faf94db8b0d009f43c2542c369562ebba7167d1f29a2a24cb44672504b",
+          "reviewed_diff_fingerprint": "a0c90a1bbd7c6360e0a2f5c073aa350aa95a329f21c5a2c6a107e2fcb431b9e9",
           "spec_material_hash": "e49a1aa884d1ee7005cec65160ccb53a31a4a3c5e73ef3fac55ae8ce01634249"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound after v0.206.0 candidate manifest refresh.",
-          "reviewed_code_fingerprint": "be3f31223c03b487561556e1252f201e8cc3d40a4c50cccdde4b0c5a24eeb968",
-          "reviewed_diff_fingerprint": "b82a701646a8f0ef2d3d78040a0471a4a530408f2c991da2f9275432a680027e",
+          "reason": "Rebound after merging origin/master 87e37df1f (#2809).",
+          "reviewed_code_fingerprint": "7763a7faf94db8b0d009f43c2542c369562ebba7167d1f29a2a24cb44672504b",
+          "reviewed_diff_fingerprint": "a0c90a1bbd7c6360e0a2f5c073aa350aa95a329f21c5a2c6a107e2fcb431b9e9",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound after v0.206.0 candidate manifest refresh.",
-          "reviewed_code_fingerprint": "be3f31223c03b487561556e1252f201e8cc3d40a4c50cccdde4b0c5a24eeb968",
-          "reviewed_diff_fingerprint": "b82a701646a8f0ef2d3d78040a0471a4a530408f2c991da2f9275432a680027e",
+          "reason": "Rebound after merging origin/master 87e37df1f (#2809).",
+          "reviewed_code_fingerprint": "7763a7faf94db8b0d009f43c2542c369562ebba7167d1f29a2a24cb44672504b",
+          "reviewed_diff_fingerprint": "a0c90a1bbd7c6360e0a2f5c073aa350aa95a329f21c5a2c6a107e2fcb431b9e9",
           "spec_material_hash": "eb4d8cc95767372f0cde05dd0e35bd20e44c554d16954cbcec2e7866e7f9f825"
         }
       ],
@@ -1550,7 +1555,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798439025Z"
+      "updated_at": "1798455796Z"
     },
     "trajectory": {
       "active_boundaries": [
