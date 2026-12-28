@@ -1350,6 +1350,11 @@
       "id": "cp-approve-plan-and-claim",
       "summary": "Record falsifiable claim:sidecar-claim-conflict-assigned-to and approve governed plan.",
       "input_digest": "sha256:a164c11ce31a11d1fcd2f9ea0a426bae3f5f80cc8cfdf781c766f8e76712c395"
+    },
+    {
+      "id": "cp-merge-7ddfba360-2791",
+      "summary": "Merge origin/master 7ddfba360 (#2791 DX validation fixes) and refresh v0.205.0 specs and manifest.",
+      "input_digest": "sha256:4e20a103d245ca75c9f660f92d178b557389b6329c99c6cc0a74caf69e076f57"
     }
   ],
   "intents": {
