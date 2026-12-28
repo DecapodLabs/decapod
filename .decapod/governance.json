@@ -1364,6 +1364,11 @@
       "id": "cp-impl-2801-2658-v2",
       "summary": "Implement #2801 provisional lease reconciliation and auto-cleanup and #2658 diff fingerprint/STALE_SPEC_REVIEW diagnostics",
       "input_digest": "sha256:869adaf3c3d3eb385e39f6a2c703b8eb56ee36ab59680abaf05352086a1dfb7c"
+    },
+    {
+      "id": "cp-spec-reviews-2801-2658-v2",
+      "summary": "Bind canonical spec reviews for #2801 and #2658",
+      "input_digest": "sha256:f3f9e3b49cd4b0081d71013caa270081ace8e399157e33b2bd6f84b4be12135c"
     }
   ],
   "intents": {
@@ -1445,7 +1450,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798438649Z"
+      "updated_at": "1798438725Z"
     },
     "trajectory": {
       "active_boundaries": [
