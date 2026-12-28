@@ -1,3 +1,13 @@
+## Anti-Self-Authorization for `skip_validation`, Non-Fabricated Publication & Process-Group Isolation Boundaries (#2758–#2763)
+
+- **No candidate self-authorization of `skip_validation` (`src/decapod/lib.rs::resolve_accepted_skip_validation`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/external_config.rs`, `src/decapod/lib.rs::run_hook_install`)**:
+  - Enabling `skip_validation = true` in a candidate worktree when the accepted base branch (`origin/<base_branch>`) has `skip_validation = false` (or omitted) fails closed with `POLICY_SELF_AUTHORIZATION_REJECTED` (`CandidatePolicyWideningRejected`).
+  - External config overlays under `[external_configs]` are strictly forbidden from setting `skip_validation`.
+  - The managed `.git/hooks/pre-push` script evaluates `git show origin/<base_branch>:.decapod/config.toml` (falling back to `<base_branch>`) rather than the candidate working tree so unmerged branches cannot bypass local push validation.
+  - Even when accepted base policy enables `skip_validation = true`, `publish_workspace_with_options` and `ensure_and_verify_pr_for_target` pass `readiness = None` and emit an explicit warning—never fabricating or signing a passing validation receipt.
+- **No `'unknown'` session creation on explicit-actor commands (`#2761`, `src/decapod/lib.rs::command_requires_explicit_actor_without_override`, `src/decapod/core/authoring.rs::authoring_actor_required_error_for_checkout`)**: Commands requiring a non-`'unknown'` actor fail closed before auto-acquiring any session file, while exposing only local worktree `task_id` and `lease_owner` custody metadata without granting impersonation authority.
+- **Race-free Unix process-group containment (`#2763`, `src/decapod/core/bounded_process.rs`, `src/decapod/core/validate.rs`, `src/decapod/lib.rs`)**: Proof, migration, and validation worker processes are isolated into fresh Unix process groups (`process_group(0)`) and terminated via `killpg(pgid, SIGTERM)` -> bounded grace -> `killpg(pgid, SIGKILL)` strictly while the leader PID remains unreaped (`WNOWAIT`), eliminating both orphaned background helpers and PID-reuse signal races.
+
 ## Cloud Crate-Graph Inversion & Unified Memoria Cloud Security Boundaries (`#2725` Part 2)
 
 - **Fail-closed authentication, session revocation & origin URI hygiene (`src/decapod/core/memoria_cloud.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/container_signer.rs`)**:
@@ -2096,8 +2106,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `79cae2279941fd117b56121a1c6579b2d3fe1bc32b5ced613f1c58bd66ac89db`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
+- Repository signal fingerprint: `a075ed82a616023a834e26c82a90f88db9b46c1f9734169eb336bd6bed3395a4`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

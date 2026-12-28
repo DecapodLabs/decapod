@@ -561,11 +561,31 @@ pub fn execute(
 ) -> Result<Output, error::DecapodError> {
     authorize(store_root, capability, scope, command)?;
 
-    let output = Command::new(command)
-        .args(args)
-        .current_dir(cwd)
-        .output()
+    let mut cmd = Command::new(command);
+    cmd.args(args).current_dir(cwd);
+    #[cfg(unix)]
+    let output = if capability == ExternalCapability::ProofExec {
+        use crate::core::bounded_process::{
+            Cancellation, ProcessLimits, bounded_capture_with_group_grace,
+        };
+        use std::time::Duration;
+        let capture = bounded_capture_with_group_grace(
+            &mut cmd,
+            ProcessLimits {
+                timeout: Duration::from_secs(3600),
+                max_output_bytes: 64 * 1024 * 1024,
+            },
+            &Cancellation::default(),
+            Duration::from_millis(200),
+            None,
+        )
         .map_err(error::DecapodError::IoError)?;
+        capture.output
+    } else {
+        cmd.output().map_err(error::DecapodError::IoError)?
+    };
+    #[cfg(not(unix))]
+    let output = cmd.output().map_err(error::DecapodError::IoError)?;
 
     let event = ExternalActionEvent {
         ts: now_iso(),

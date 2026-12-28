@@ -1350,6 +1350,11 @@
       "id": "release-alignment",
       "summary": "Use the 0.205.0 projections and record current source and spec reviews.",
       "input_digest": "sha256:51990844bc8c7c98eba2140dfe56dd66a8f733a667584e5e1c0a6b9506e361d2"
+    },
+    {
+      "id": "local-setup-205-merged",
+      "summary": "Preserve current setup and handoff contract on updated accepted base",
+      "input_digest": "sha256:66af6ac0e3b43ffb7ea954f101f47e616bf5e75621d233d2dcd83739feb03f89"
     }
   ],
   "intents": {
@@ -1394,25 +1399,25 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The existing fleet compiler and verifier now use one handoff_successor calculation. Reviewed the shared entrypoint scan, scaffold summary and capacity rule against workspace_capacity.rs.",
-          "reviewed_code_fingerprint": "79cae2279941fd117b56121a1c6579b2d3fe1bc32b5ced613f1c58bd66ac89db",
-          "reviewed_diff_fingerprint": "c7f4dffe0c9bc6fe6a69f61859c775e72ce225cc099e68eef4bee3a7dc0e2c7f",
-          "spec_material_hash": "14f92631e2d7a65d37a43e6c83e99b33daddacfb8db41e49a3814aec1304ba62"
+          "reviewed_code_fingerprint": "a075ed82a616023a834e26c82a90f88db9b46c1f9734169eb336bd6bed3395a4",
+          "reviewed_diff_fingerprint": "113283cf4e9d267676b22e0d84c447988283e91779efe6f0dcc3bc59cc7af5c9",
+          "spec_material_hash": "421b76ba1ae13f6359f912483349eeda7f72cf7be9f45443a5d9dcdabba0c4a4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Compared fleet handoff-compile and handoff-verify rejection behavior with fleet_workforce.rs and the dry-run summary with run_init_apply_with_verbosity. The generation bound and .bak conflict are observable.",
-          "reviewed_code_fingerprint": "79cae2279941fd117b56121a1c6579b2d3fe1bc32b5ced613f1c58bd66ac89db",
-          "reviewed_diff_fingerprint": "c7f4dffe0c9bc6fe6a69f61859c775e72ce225cc099e68eef4bee3a7dc0e2c7f",
-          "spec_material_hash": "dfe361e1ad8b8c6a027bdb1cfcbaddde6764cfbc21e85ed89b61a10eeb1182b2"
+          "reviewed_code_fingerprint": "a075ed82a616023a834e26c82a90f88db9b46c1f9734169eb336bd6bed3395a4",
+          "reviewed_diff_fingerprint": "113283cf4e9d267676b22e0d84c447988283e91779efe6f0dcc3bc59cc7af5c9",
+          "spec_material_hash": "b03fd5077db8c3a849ab8bbd8f136bbcf5b1c8232dc3c9f601f49b460f8270c1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Reviewed current lease fencing and preservation of user-authored files. The maximum generation check and refusing existing backup destinations enforce the existing custody and preservation requirements. No new principal, trust grant, external input or channel is introduced.",
-          "reviewed_code_fingerprint": "79cae2279941fd117b56121a1c6579b2d3fe1bc32b5ced613f1c58bd66ac89db",
-          "reviewed_diff_fingerprint": "c7f4dffe0c9bc6fe6a69f61859c775e72ce225cc099e68eef4bee3a7dc0e2c7f",
-          "spec_material_hash": "67b046bc8e2f348a318f278ac4d8db9da51f81b94577e21b60eaa61242ca2aea"
+          "reviewed_code_fingerprint": "a075ed82a616023a834e26c82a90f88db9b46c1f9734169eb336bd6bed3395a4",
+          "reviewed_diff_fingerprint": "113283cf4e9d267676b22e0d84c447988283e91779efe6f0dcc3bc59cc7af5c9",
+          "spec_material_hash": "a9eaff6be56ea41851cdc4b66b1f82b3ca99f88d9858bf7257b3b12f48f0936d"
         }
       ],
       "state": "APPROVED",
@@ -1423,14 +1428,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798418694Z"
+      "updated_at": "1798418930Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only preview, immutable prior backups, no authority from a packet."
       ],
-      "artifact_hash": "sha256:d3f711e307df097ee8592ef7d3f31c392b34fe55e7e9456127e80e5f31bd85c6",
+      "artifact_hash": "sha256:ad8b06c2194be1b8a7f4b707a37072ac7aff5996abc22c2cc12739a561c2cc7d",
       "checks": [
         {
           "name": "first readiness attempt",
@@ -1454,6 +1459,10 @@
         },
         {
           "name": "release alignment",
+          "status": "passed"
+        },
+        {
+          "name": "source-diff",
           "status": "passed"
         },
         {
@@ -1496,10 +1505,17 @@
             "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MAX0RSFGCHFBCT1B3T9GC24P",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAX0RSFGCHFBCT1B3T9GC24P": {
@@ -1567,6 +1583,21 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Incorporated accepted base 7ddfba360 including structural validation checks from #2791. Reviewed local setup and transfer against the updated base."
+                ],
+                "proof_refs": [
+                  "source-diff"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1582,6 +1613,7 @@
       "evidence": [
         "0.204.2 in isolated local fixture. No writes in preview but reported no backups before replacing and backing up authored instructions. Verification accepted a repeated maximum generation.",
         "Added serialized generation exhaustion, targeted entrypoint preview and backup conflict regression cases. No public branch submission requested.",
+        "Incorporated accepted base 7ddfba360 including structural validation checks from #2791. Reviewed local setup and transfer against the updated base.",
         "Used the verified 0.205.0 release for the matching Cargo version. The host project check regenerated two projections but requires container validation. Next check is a private source snapshot."
       ],
       "inspected_files": [
