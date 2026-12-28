@@ -30,10 +30,13 @@ struct Receipt {
     producer_lease: bool,
 }
 
+const LIFECYCLE_CUSTODY_KIND: &str = "lifecycle_receipt";
+
 #[derive(Debug)]
 pub struct OwnedWorkspace {
     root: PathBuf,
     cloud_mode: bool,
+    state_mode: bool,
     receipt: Receipt,
     _lease: WorkspaceLease,
     _directory: File,
@@ -50,7 +53,9 @@ impl OwnedWorkspace {
     }
     pub fn remove_empty(self) -> Result<(), DecapodError> {
         self.verify()?;
-        fs::remove_dir(self.path()).map_err(DecapodError::IoError)
+        fs::remove_dir(self.path()).map_err(DecapodError::IoError)?;
+        self.prune_state_custody();
+        Ok(())
     }
     pub fn is_ready(&self) -> bool {
         self.receipt.ready
@@ -130,21 +135,53 @@ impl OwnedWorkspace {
     }
     pub fn remove(self) -> Result<(), DecapodError> {
         if !self.path().exists() {
+            self.prune_state_custody();
             return Ok(());
         }
         self.verify()?;
-        fs::remove_dir_all(self.path()).map_err(DecapodError::IoError)
+        fs::remove_dir_all(self.path()).map_err(DecapodError::IoError)?;
+        self.prune_state_custody();
+        Ok(())
+    }
+    fn prune_state_custody(&self) {
+        if !self.state_mode {
+            return;
+        }
+        let store_root = self.root.join(".decapod/data");
+        let db_path = crate::core::state_runtime::witness_db_path_for_store(&store_root);
+        if let Ok(Some(ws)) =
+            crate::core::witness_store::HostWitnessStore::open_isolated_if_exists(&db_path)
+        {
+            let _ = ws.remove_workspace_custody(LIFECYCLE_CUSTODY_KIND, &self.receipt.event_type);
+        }
     }
     fn persist(&mut self) -> Result<(), DecapodError> {
         self.receipt.event_id = crate::core::ulid::new_ulid();
         self.receipt.ts = time::now_epoch_z();
-        if self.cloud_mode || is_non_sqlite_workspace_target(&self.root, &self.receipt.path) {
+        if self.cloud_mode
+            || is_cloud_workspace_root(&self.root)
+            || is_cloud_workspace_root(&self.receipt.path)
+        {
             let dir = cloud_lifecycle_dir(&self.root)?;
             fs_permissions::ensure_private_dir(&dir)?;
             let path = dir.join(format!("{}.receipt.json", key(&self.receipt.path)));
             let bytes =
                 serde_json::to_vec_pretty(&self.receipt).map_err(|e| failure(&e.to_string()))?;
             return fs_permissions::write_private(&path, bytes).map_err(DecapodError::IoError);
+        }
+        if self.state_mode
+            || is_state_workspace_root(&self.root)
+            || is_state_workspace_root(&self.receipt.path)
+        {
+            let store_root = self.root.join(".decapod/data");
+            let ws = crate::core::witness_store::HostWitnessStore::open_for_store(&store_root)?;
+            let encoded =
+                serde_json::to_string(&self.receipt).map_err(|e| failure(&e.to_string()))?;
+            return ws.upsert_workspace_custody(
+                LIFECYCLE_CUSTODY_KIND,
+                &self.receipt.event_type,
+                &encoded,
+            );
         }
         events::append(
             &self.root.join(".decapod/data"),
@@ -196,11 +233,24 @@ pub(crate) fn is_state_workspace_root(root: &Path) -> bool {
     crate::core::state_runtime::is_state_project(root)
 }
 
-fn is_non_sqlite_workspace_target(root: &Path, target: &Path) -> bool {
-    is_cloud_workspace_root(root)
-        || is_cloud_workspace_root(target)
-        || is_state_workspace_root(root)
-        || is_state_workspace_root(target)
+fn is_cloud_workspace_target(root: &Path, target: &Path) -> bool {
+    is_cloud_workspace_root(root) || is_cloud_workspace_root(target)
+}
+
+fn is_state_workspace_target(root: &Path, target: &Path) -> bool {
+    !is_cloud_workspace_target(root, target)
+        && (is_state_workspace_root(root) || is_state_workspace_root(target))
+}
+
+pub(crate) fn state_temp_locks_dir(root: &Path) -> Result<PathBuf, DecapodError> {
+    let canonical = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    let repo_hash = format!(
+        "{:x}",
+        Sha256::digest(canonical.as_os_str().as_encoded_bytes())
+    );
+    Ok(std::env::temp_dir()
+        .join("decapod-locks")
+        .join(&repo_hash[..24]))
 }
 
 pub(crate) fn cloud_lifecycle_dir(root: &Path) -> Result<PathBuf, DecapodError> {
@@ -251,8 +301,10 @@ pub(crate) fn acquire_admission_lease(repo: &Path) -> Result<ResourceLease, Deca
 
 pub fn acquire_named_lease(repo: &Path, lease_name: &str) -> Result<ResourceLease, DecapodError> {
     let root = repo.canonicalize().unwrap_or_else(|_| repo.to_path_buf());
-    let locks = if is_cloud_workspace_root(&root) || is_state_workspace_root(&root) {
+    let locks = if is_cloud_workspace_root(&root) {
         cloud_lifecycle_dir(&root)?.join("leases")
+    } else if is_state_workspace_root(&root) {
+        state_temp_locks_dir(&root)?
     } else {
         root.join(".decapod/data/workspace-leases")
     };
@@ -316,8 +368,10 @@ fn lease_with_mode(
     target: &Path,
     cloud_mode: bool,
 ) -> Result<WorkspaceLease, DecapodError> {
-    let locks = if cloud_mode || is_non_sqlite_workspace_target(root, target) {
+    let locks = if cloud_mode || is_cloud_workspace_target(root, target) {
         cloud_lifecycle_dir(root)?.join("leases")
+    } else if is_state_workspace_target(root, target) {
+        state_temp_locks_dir(root)?
     } else {
         root.join(".decapod/data/workspace-leases")
     };
@@ -344,7 +398,7 @@ fn lookup_with_mode(
     target: &Path,
     cloud_mode: bool,
 ) -> Result<Option<Receipt>, DecapodError> {
-    if cloud_mode || is_non_sqlite_workspace_target(root, target) {
+    if cloud_mode || is_cloud_workspace_target(root, target) {
         let dir = cloud_lifecycle_dir(root)?;
         let path = dir.join(format!("{}.receipt.json", key(target)));
         if !path.exists() {
@@ -352,6 +406,21 @@ fn lookup_with_mode(
         }
         let bytes = fs::read(&path)?;
         let receipt: Receipt = serde_json::from_slice(&bytes)
+            .map_err(|e| failure(&format!("invalid ownership receipt: {e}")))?;
+        return Ok(Some(receipt));
+    }
+    if is_state_workspace_target(root, target) {
+        let store_root = root.join(".decapod/data");
+        let db_path = crate::core::state_runtime::witness_db_path_for_store(&store_root);
+        let Some(ws) =
+            crate::core::witness_store::HostWitnessStore::open_isolated_if_exists(&db_path)?
+        else {
+            return Ok(None);
+        };
+        let Some(rec) = ws.get_workspace_custody(LIFECYCLE_CUSTODY_KIND, &key(target))? else {
+            return Ok(None);
+        };
+        let receipt: Receipt = serde_json::from_str(&rec.payload_json)
             .map_err(|e| failure(&format!("invalid ownership receipt: {e}")))?;
         return Ok(Some(receipt));
     }
@@ -529,7 +598,8 @@ pub fn reserve_with_backend(
     cloud_mode: bool,
 ) -> Result<OwnedWorkspace, DecapodError> {
     let (root, target) = canonical_target(repo, target)?;
-    let effective_cloud = cloud_mode || is_non_sqlite_workspace_target(&root, &target);
+    let effective_cloud = cloud_mode || is_cloud_workspace_target(&root, &target);
+    let state_mode = !effective_cloud && is_state_workspace_target(&root, &target);
     let lease = lease_with_mode(&root, &target, effective_cloud)?;
     if fs::symlink_metadata(&target).is_ok() {
         return Err(failure("target already exists; refusing adoption"));
@@ -544,6 +614,7 @@ pub fn reserve_with_backend(
         return Ok(OwnedWorkspace {
             root,
             cloud_mode: effective_cloud,
+            state_mode,
             receipt,
             _directory: File::open(&target)?,
             _lease: lease,
@@ -576,6 +647,7 @@ pub fn reserve_with_backend(
     let mut owned = OwnedWorkspace {
         root,
         cloud_mode: effective_cloud,
+        state_mode,
         receipt,
         _lease: lease,
         _directory: File::open(stage.path())?,
@@ -598,10 +670,12 @@ pub fn acquire(repo: &Path, target: &Path) -> Result<Option<OwnedWorkspace>, Dec
     if receipt.path != target || !matches_identity(&target, &receipt) {
         return Ok(None);
     }
-    let cloud_mode = is_non_sqlite_workspace_target(&root, &target);
+    let cloud_mode = is_cloud_workspace_target(&root, &target);
+    let state_mode = !cloud_mode && is_state_workspace_target(&root, &target);
     Ok(Some(OwnedWorkspace {
         root,
         cloud_mode,
+        state_mode,
         receipt,
         _directory: File::open(&target)?,
         _lease: lease,
@@ -613,7 +687,8 @@ pub fn acquire_registered(repo: &Path, target: &Path) -> Result<OwnedWorkspace, 
     use crate::core::bounded_process::{BoundedCommand, CONTROL_TIMEOUT};
     let (root, target) = canonical_target(repo, target)?;
     let lease = lease(&root, &target)?;
-    let cloud_mode = is_non_sqlite_workspace_target(&root, &target);
+    let cloud_mode = is_cloud_workspace_target(&root, &target);
+    let state_mode = !cloud_mode && is_state_workspace_target(&root, &target);
     if let Some(receipt) = lookup_with_mode(&root, &target, cloud_mode)?
         && receipt.path == target
         && matches_identity(&target, &receipt)
@@ -621,6 +696,7 @@ pub fn acquire_registered(repo: &Path, target: &Path) -> Result<OwnedWorkspace, 
         return Ok(OwnedWorkspace {
             root,
             cloud_mode,
+            state_mode,
             receipt,
             _directory: File::open(&target)?,
             _lease: lease,
@@ -671,6 +747,7 @@ pub fn acquire_registered(repo: &Path, target: &Path) -> Result<OwnedWorkspace, 
     let mut owned = OwnedWorkspace {
         root,
         cloud_mode,
+        state_mode,
         _directory: File::open(&receipt.path)?,
         receipt,
         _lease: lease,
