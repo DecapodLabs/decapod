@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.206.2](https://github.com/DecapodLabs/decapod/compare/v0.206.1...v0.206.2) - 2026-12-28
+
+### Fixed
+
+- *(workspace)* avoid redundant Git discovery during standalone journal writes ([#2805](https://github.com/DecapodLabs/decapod/pull/2805))
+- *(todo)* report the observed holder on sidecar claim conflict ([#2799](https://github.com/DecapodLabs/decapod/pull/2799))
+
+### Other
+
+- Integrate the signed journal contention repair from #2805 ([#2799](https://github.com/DecapodLabs/decapod/pull/2799))
+- Integrate current master and reconcile reviewed obligations ([#2799](https://github.com/DecapodLabs/decapod/pull/2799))
+- Integrate current master and reconcile reviewed obligations ([#2799](https://github.com/DecapodLabs/decapod/pull/2799))
+- Integrate current master and reconcile reviewed obligations ([#2799](https://github.com/DecapodLabs/decapod/pull/2799))
+
 ## [0.206.1](https://github.com/DecapodLabs/decapod/compare/v0.206.0...v0.206.1) - 2026-12-28
 
 ### Fixed
