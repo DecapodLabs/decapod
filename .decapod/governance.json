@@ -1393,6 +1393,11 @@
       "id": "ckpt-merge-v02061",
       "summary": "Reconcile origin/master v0.206.1 (#2809) and refresh specs for PR #2808",
       "input_digest": "sha256:edbecd51988fdc217c66e98c2483ae9784511af6803c3ab84fdd8e0bbdc6b57d"
+    },
+    {
+      "id": "ckpt-spec-review-a7087800d",
+      "summary": "Bind canonical spec reviews to merge a7087800d",
+      "input_digest": "sha256:40c405d56a109b96653561ae7bea52b323482398c8f7ae50584613ca9615b795"
     }
   ],
   "intents": {
@@ -1436,33 +1441,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with #2801 provisional lease reconciliation and auto-cleanup.",
-          "reviewed_code_fingerprint": "39144f6f978a2335585089c140215fcb3e527dfb720ce4a4bdf1b2c560fda182",
-          "reviewed_diff_fingerprint": "d0729e32f939cd140a38c560285fdba148aff12ca204c26a11011744ec90377f",
-          "spec_material_hash": "922caad3200c202d2f690952f742bf4e688ffb95e72379c5660ce9155b5787b9"
+          "reason": "Updated ARCHITECTURE.md for #2801 provisional lease reconciliation, #2658 spec-review fingerprint exclusions, and merged #2809 v0.206.1",
+          "reviewed_code_fingerprint": "6d7d289b338361b0cd925148a23a1195bf028ee9fae5c55ef3248fe16446549d",
+          "reviewed_diff_fingerprint": "96518bcd4d17c9e4571b4c5c1039940d540c4f5f2e0cc10742cc3137d4cef690",
+          "spec_material_hash": "e107bd3a71d1acf89e12f2849816a0775c0c02264039a839062074a0f72df477"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with decapod state reconcile-leases CLI contract.",
-          "reviewed_code_fingerprint": "39144f6f978a2335585089c140215fcb3e527dfb720ce4a4bdf1b2c560fda182",
-          "reviewed_diff_fingerprint": "d0729e32f939cd140a38c560285fdba148aff12ca204c26a11011744ec90377f",
-          "spec_material_hash": "2fe93ed3a7870f7be01dd44a0cbcfd7eb746c3382dc4edf321fb3ac6934b09bb"
+          "reason": "Updated INTERFACES.md for decapod state reconcile-leases CLI contract and merged #2809 v0.206.1",
+          "reviewed_code_fingerprint": "6d7d289b338361b0cd925148a23a1195bf028ee9fae5c55ef3248fe16446549d",
+          "reviewed_diff_fingerprint": "96518bcd4d17c9e4571b4c5c1039940d540c4f5f2e0cc10742cc3137d4cef690",
+          "spec_material_hash": "64dbf5dbc36c8171b0ea955ba076198a4406829671be97d9bf1156ecfeb5a5c4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational procedures preserved; reconcile-leases recovery is documented in INTERFACES.md and validate.rs.",
-          "reviewed_code_fingerprint": "39144f6f978a2335585089c140215fcb3e527dfb720ce4a4bdf1b2c560fda182",
-          "reviewed_diff_fingerprint": "d0729e32f939cd140a38c560285fdba148aff12ca204c26a11011744ec90377f",
+          "reason": "Reviewed OPERATIONS.md against merge a7087800d: reconcile-leases and validation hint fit existing sidecar ops model",
+          "reviewed_code_fingerprint": "6d7d289b338361b0cd925148a23a1195bf028ee9fae5c55ef3248fe16446549d",
+          "reviewed_diff_fingerprint": "96518bcd4d17c9e4571b4c5c1039940d540c4f5f2e0cc10742cc3137d4cef690",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security boundaries unchanged; online RemoteCasAuthoritative reconciliation preserves fail-closed lease custody.",
-          "reviewed_code_fingerprint": "39144f6f978a2335585089c140215fcb3e527dfb720ce4a4bdf1b2c560fda182",
-          "reviewed_diff_fingerprint": "d0729e32f939cd140a38c560285fdba148aff12ca204c26a11011744ec90377f",
+          "reason": "Reviewed SECURITY.md against merge a7087800d: authoritative remote CAS and provisional lease cleanup preserve fail-closed custody",
+          "reviewed_code_fingerprint": "6d7d289b338361b0cd925148a23a1195bf028ee9fae5c55ef3248fe16446549d",
+          "reviewed_diff_fingerprint": "96518bcd4d17c9e4571b4c5c1039940d540c4f5f2e0cc10742cc3137d4cef690",
           "spec_material_hash": "6076848261618cc9b1768e57f7e263b7836091edcb1b1fb4caf17a126d6bda6a"
         }
       ],
@@ -1474,7 +1479,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798439683Z"
+      "updated_at": "1798490779Z"
     },
     "trajectory": {
       "active_boundaries": [
