@@ -1562,6 +1562,11 @@ fn run_cloud_projection_command(
                     "OBSERVATION_LOCAL_BACKEND_DENIED: repository backend is 'local'; hosted observation publication is refused with zero network egress. Configure [repo] backend = \"cloud\" or pass --dry-run for local bundle validation.".into(),
                 ));
             }
+            if !dry_run && !obs_cfg.enabled {
+                return Err(error::DecapodError::ValidationError(
+                    "OBSERVATION_PUBLICATION_DISABLED: [repo.observation_publication].enabled is false; hosted observation publication is refused with zero network egress.".into(),
+                ));
+            }
             let raw = if stdin {
                 use std::io::Read;
                 let mut buf = String::new();
@@ -1651,6 +1656,11 @@ fn run_cloud_projection_command(
             if !is_cloud {
                 return Err(error::DecapodError::ValidationError(
                     "OBSERVATION_LOCAL_BACKEND_DENIED: repository backend is 'local'; hosted observation recovery is refused with zero network egress.".into(),
+                ));
+            }
+            if !obs_cfg.enabled {
+                return Err(error::DecapodError::ValidationError(
+                    "OBSERVATION_PUBLICATION_DISABLED: [repo.observation_publication].enabled is false; queued observation obligation recovery is refused with zero network egress.".into(),
                 ));
             }
             #[cfg(feature = "supabase-cloud")]
@@ -5492,8 +5502,7 @@ pub fn run() -> Result<(), error::DecapodError> {
             let local_sqlite_startup = core::state_runtime::is_sqlite_project(&workspace_root)
                 && !cloud_todo_command
                 && !cloud_memoria_command;
-            let local_data_dir_startup =
-                !configured_backend.is_cloud() && !cloud_todo_command && !cloud_memoria_command;
+            let local_data_dir_startup = local_sqlite_startup;
             if local_sqlite_startup {
                 core::dactyl::ensure_local_sqlite_runtime()?;
             }
@@ -7979,12 +7988,18 @@ fn ensure_session_valid_in_dir(
         }
     };
     let strict_no_auto = !allow_process_cache || no_auto_acquire;
+    let is_sqlite = !is_cloud && core::state_runtime::is_sqlite_project(project_root);
     let expired_local_agents = if is_cloud {
         cleanup_expired_sessions(project_root, None)?
-    } else {
+    } else if is_sqlite {
         core::fs_permissions::ensure_storage_dir(&store_root)
             .map_err(error::DecapodError::IoError)?;
         cleanup_expired_sessions(project_root, Some(&store_root))?
+    } else {
+        cleanup_expired_sessions(
+            project_root,
+            store_root.is_dir().then_some(store_root.as_path()),
+        )?
     };
 
     let session_lookup = if expired_local_agents.iter().any(|id| id == agent_id) {
@@ -8403,10 +8418,11 @@ fn run_session_command(session_cli: SessionCli) -> Result<(), error::DecapodErro
     let project_root = find_decapod_project_root(&current_dir)?;
     let project_config = cli::DecapodProjectConfig::load(&project_root)?;
     let cloud_backend = project_config.repo.effective_backend().is_cloud();
+    let sqlite_backend = !cloud_backend && core::state_runtime::is_sqlite_project(&project_root);
     let store_root = find_governance_root(&project_root)
         .join(".decapod")
         .join("data");
-    if !cloud_backend {
+    if sqlite_backend {
         core::fs_permissions::ensure_storage_dir(&store_root)
             .map_err(error::DecapodError::IoError)?;
     }
@@ -8414,7 +8430,7 @@ fn run_session_command(session_cli: SessionCli) -> Result<(), error::DecapodErro
     if !is_renew {
         let _ = cleanup_expired_sessions(
             &project_root,
-            (!cloud_backend).then_some(store_root.as_path()),
+            (sqlite_backend || store_root.is_dir()).then_some(store_root.as_path()),
         )?;
     }
 
@@ -19400,8 +19416,9 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
     use crate::core::sidecar_state::SidecarStateRepo;
     use crate::core::state_backend::StateRepoConfig;
     use crate::core::state_migrate::{
-        MigrationOptions, dry_run_migration, load_migration_receipt, migrate_sqlite_to_sidecar,
-        resolve_project_state_target, rollback_migration, verify_migration,
+        MigrationOptions, dry_run_migration, finalize_migration, load_migration_receipt,
+        migrate_sqlite_to_sidecar, resolve_project_state_target, rollback_migration,
+        verify_migration,
     };
     use crate::core::witness_store::{HostWitnessStore, WitnessStore};
 
@@ -19461,10 +19478,19 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
             let data_dir = project_root.join(".decapod").join("data");
             let sqlite_db = data_dir.join(core::schemas::LOCAL_DB_NAME);
             let sqlite_bytes = std::fs::metadata(&sqlite_db).map(|m| m.len()).ok();
-            let witness_count = HostWitnessStore::open_for_store(&data_dir)
-                .ok()
-                .and_then(|w| w.count().ok())
-                .unwrap_or(0);
+            let witness_count = if core::state_runtime::is_state_project(&project_root) {
+                let db_path = core::state_runtime::witness_db_path_for_store(&data_dir);
+                HostWitnessStore::open_isolated_if_exists(&db_path)
+                    .ok()
+                    .flatten()
+                    .and_then(|w| w.count().ok())
+                    .unwrap_or(0)
+            } else {
+                HostWitnessStore::open_for_store(&data_dir)
+                    .ok()
+                    .and_then(|w| w.count().ok())
+                    .unwrap_or(0)
+            };
             let active_repo_backend = DecapodProjectConfig::load(&project_root)
                 .map(|c| c.repo.effective_backend().as_str().to_string())
                 .unwrap_or_else(|_| "local".to_string());
@@ -19667,6 +19693,46 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
                     report.rolled_back_to_backend.as_str(),
                     report.matches_pre_migration_backup,
                     report.preserved_sidecar_repo.display()
+                );
+            }
+            Ok(())
+        }
+        StateCommand::Finalize {
+            dir,
+            dry_run,
+            confirm,
+            format,
+        } => {
+            let project_root = resolve_root(dir)?;
+            let report = finalize_migration(&project_root, dry_run, confirm)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else if report.dry_run {
+                println!(
+                    "Finalize dry-run: proof_status={} | eligible_paths={} | reclaimable_bytes={} | blockers={}",
+                    report.proof_status,
+                    report.eligible_paths.len(),
+                    report.reclaimable_bytes,
+                    report.blockers.len()
+                );
+                for path in &report.eligible_paths {
+                    println!("  eligible: {}", path.display());
+                }
+                for blocker in &report.blockers {
+                    println!("  blocker: {blocker}");
+                }
+                println!("Warning: {}", report.rollback_loss_warning);
+            } else {
+                println!(
+                    "Migration finalized: backup_retired={} | rollback_disabled={} | reclaimed_bytes={} | removed_paths={}",
+                    report.backup_retired,
+                    report.rollback_disabled,
+                    report.reclaimed_bytes,
+                    report.removed_paths.len()
                 );
             }
             Ok(())
@@ -26833,6 +26899,11 @@ fn execute_cloud_admin_rpc(
                     .as_ref()
                     .and_then(|c| c.repo.observation_publication.clone())
                     .unwrap_or_default();
+                if !dry_run && !obs_cfg.enabled {
+                    return Err(error::DecapodError::ValidationError(
+                        "OBSERVATION_PUBLICATION_DISABLED: [repo.observation_publication].enabled is false; hosted observation publication is refused with zero network egress.".into(),
+                    ));
+                }
                 let base_branch = project_cfg
                     .as_ref()
                     .and_then(|c| c.repo.base_branch.clone())
@@ -28420,9 +28491,9 @@ fn initialize_project_library_inner(
     seed_init_generated_state_with_verbosity(&target_dir, init_with.dry_run, false, true)?;
     if !init_with.dry_run {
         let data_root = target_dir.join(".decapod").join("data");
-        core::fs_permissions::ensure_storage_dir(&data_root)
-            .map_err(error::DecapodError::IoError)?;
         if core::state_runtime::is_sqlite_project(&target_dir) {
+            core::fs_permissions::ensure_storage_dir(&data_root)
+                .map_err(error::DecapodError::IoError)?;
             subsystems::initialize_all_dbs(&data_root)?;
         } else if core::state_runtime::is_state_project(&target_dir) {
             let _ = core::state_runtime::open_sidecar_for_project(&target_dir)?;
@@ -28611,10 +28682,14 @@ fn acquire_session_library_inner(
     })?;
 
     let store_root = governance_root.join(".decapod").join("data");
-    core::fs_permissions::ensure_storage_dir(&store_root).map_err(error::DecapodError::IoError)?;
-    let _ = cleanup_expired_sessions(&project_root, Some(&store_root))?;
+    if core::state_runtime::is_sqlite_project(&governance_root) {
+        core::fs_permissions::ensure_storage_dir(&store_root)
+            .map_err(error::DecapodError::IoError)?;
+    }
+    let cleanup_store = store_root.is_dir().then_some(store_root.as_path());
+    let _ = cleanup_expired_sessions(&project_root, cleanup_store)?;
     if governance_root != project_root {
-        let _ = cleanup_expired_sessions(&governance_root, Some(&store_root))?;
+        let _ = cleanup_expired_sessions(&governance_root, cleanup_store)?;
     }
 
     let backend = crate::cli::BackendType::Local;

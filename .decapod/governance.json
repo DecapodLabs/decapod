@@ -1371,6 +1371,14 @@
       "proof_refs": [
         "src/decapod/core/cloud_client.rs"
       ]
+    },
+    {
+      "id": "code_01max0smbn6ggtqg-current290",
+      "summary": "Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791.",
+      "input_digest": "sha256:8026063a5fbc1d862a32e5e396b8c4a1a1764c5f91437bbf28962130f4eef98c",
+      "proof_refs": [
+        "tests/unit/cli_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1414,34 +1422,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Use one existing managed read context and the Memoria object store with a single exact ref request. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73.",
-          "reviewed_code_fingerprint": "dfcd2a8320a88223c8be619d83c897530a23c19d32a4eac7ae62e4014a6285ab",
-          "reviewed_diff_fingerprint": "1253d9ab5271e8edb09886f26884c80aba16dbee8f6baa555b85d4e696f6a68d",
-          "spec_material_hash": "4ba71b006809a295ea5e78c672320857e6771e7eb718ffd9e0b3696d76f75ec8"
+          "reason": "Use one existing managed read context and the Memoria object store with a single exact ref request. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791.",
+          "reviewed_code_fingerprint": "2dc2dded81626cc7888b866e3e03489941e93fd104d37b3ccf3a03a0d6666b66",
+          "reviewed_diff_fingerprint": "b4dd433cd4f81ca7dadd30edf3061278436611ee7d429d6b9152b105d6bcdaf8",
+          "spec_material_hash": "1b00a834c969c89043acd3cf9202f13be4b5a06f66eae26e56bd3a813ce59d6e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document typed branch and tag selections and the minimal JSON result. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73.",
-          "reviewed_code_fingerprint": "dfcd2a8320a88223c8be619d83c897530a23c19d32a4eac7ae62e4014a6285ab",
-          "reviewed_diff_fingerprint": "1253d9ab5271e8edb09886f26884c80aba16dbee8f6baa555b85d4e696f6a68d",
+          "reason": "Document typed branch and tag selections and the minimal JSON result. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791.",
+          "reviewed_code_fingerprint": "2dc2dded81626cc7888b866e3e03489941e93fd104d37b3ccf3a03a0d6666b66",
+          "reviewed_diff_fingerprint": "b4dd433cd4f81ca7dadd30edf3061278436611ee7d429d6b9152b105d6bcdaf8",
           "spec_material_hash": "e3180ab0f76d919472064e45aa36f5d2238e39b9430eb38204ad37c21a90615d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Keep failed lookups distinct from local state and use both revision and generation for continuity. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73.",
-          "reviewed_code_fingerprint": "dfcd2a8320a88223c8be619d83c897530a23c19d32a4eac7ae62e4014a6285ab",
-          "reviewed_diff_fingerprint": "1253d9ab5271e8edb09886f26884c80aba16dbee8f6baa555b85d4e696f6a68d",
+          "reason": "Keep failed lookups distinct from local state and use both revision and generation for continuity. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791.",
+          "reviewed_code_fingerprint": "2dc2dded81626cc7888b866e3e03489941e93fd104d37b3ccf3a03a0d6666b66",
+          "reviewed_diff_fingerprint": "b4dd433cd4f81ca7dadd30edf3061278436611ee7d429d6b9152b105d6bcdaf8",
           "spec_material_hash": "b84a52a0091b455973cdddd045e3b21db640653f7ed0b925c2a53d30af5df1f6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reject invalid names, wrong or duplicate refs, zero generations and malformed targets. Exclude session and updater details. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73.",
-          "reviewed_code_fingerprint": "dfcd2a8320a88223c8be619d83c897530a23c19d32a4eac7ae62e4014a6285ab",
-          "reviewed_diff_fingerprint": "1253d9ab5271e8edb09886f26884c80aba16dbee8f6baa555b85d4e696f6a68d",
-          "spec_material_hash": "c518ba4d0a454903c1b82bc20c785e317902e42f6c2240d65807475c0d2f8607"
+          "reason": "Reject invalid names, wrong or duplicate refs, zero generations and malformed targets. Exclude session and updater details. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791.",
+          "reviewed_code_fingerprint": "2dc2dded81626cc7888b866e3e03489941e93fd104d37b3ccf3a03a0d6666b66",
+          "reviewed_diff_fingerprint": "b4dd433cd4f81ca7dadd30edf3061278436611ee7d429d6b9152b105d6bcdaf8",
+          "spec_material_hash": "04b0e5963180d47b91a08ad3177c8cdd1f078b5a1ec924c9b92c5553893e8a9a"
         }
       ],
       "state": "APPROVED",
@@ -1452,13 +1460,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798418895Z"
+      "updated_at": "1798428074Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1646a0b6b6a48ca1a71d232a25bcb37a14826876f468839d16570a1bd8158a99",
+      "artifact_hash": "sha256:390f6998f1298f00de189db694f5e5c3778d7f2fce2c1a1d08412717d99be7a6",
       "checks": [
         {
           "name": "current-spec-review",
@@ -1527,10 +1535,17 @@
             "intent_id": "intent:change_01MAX0V0DPPJKSXKPVYYZ21X9Q",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MAX0V0Z3S8BDJZJJE9GM0CBV",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MAX0V0DPPJKSXKPVYYZ21X9Q",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAX0V0Z3S8BDJZJJE9GM0CBV": {
@@ -1636,6 +1651,38 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge --no-commit --no-ff ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21",
+                "custody_event_id": "event:8",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "docs/agent/command-contracts.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/cli_tests.rs",
+                  "Retain signed history and reconcile against ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Full validation requires this candidate and the accepted target."
+                ],
+                "proof_refs": [
+                  "integrated-diff",
+                  "current-spec-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1648,13 +1695,15 @@
         "decapod govern plan review-spec",
         "decapod rpc --op specs.refresh",
         "git diff --check MERGE_HEAD",
-        "git merge --no-commit --no-ff 7ddfba36002c4e073675d3bee232e9db64834b69"
+        "git merge --no-commit --no-ff 7ddfba36002c4e073675d3bee232e9db64834b69",
+        "git merge --no-commit --no-ff ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21"
       ],
       "destination": "pull request",
       "evidence": [
         "Bound all four spec reviews to signed merge 2b7027d73f4409fcbe2c0c207b58d9c14afa28ad. The pre-commit comparison used the earlier base.",
         "Reproduced the missing claim from Actions job 161412550995 and verified the same structural gate after recording the claim. Runtime and hosted checks remain separate.",
         "Retain signed history and reconcile against 7ddfba36002c4e073675d3bee232e9db64834b69. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Full validation requires this candidate and the accepted target.",
+        "Retain signed history and reconcile against ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Full validation requires this candidate and the accepted target.",
         "v0.205.0 rejects the command. Exact response tests include absence, duplicate and mismatched names, zero generations, invalid OIDs and both supported Git hash formats. Full validation is pending."
       ],
       "inspected_files": [

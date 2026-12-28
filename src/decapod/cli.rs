@@ -4099,6 +4099,21 @@ pub(crate) enum StateCommand {
         #[clap(long, default_value = "text", value_parser = ["text", "json"])]
         format: String,
     },
+    /// Permanently retire legacy pre-v1 SQLite backup (`decapod.db.pre-v1-backup`) and empty `.decapod/data/` after verifying cutover parity (disables SQLite rollback).
+    Finalize {
+        /// Project repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Preview eligible paths, reclaimable bytes, proof status, active blockers, and rollback loss without deleting anything.
+        #[clap(long = "dry-run")]
+        dry_run: bool,
+        /// Explicit confirmation required to permanently delete the legacy SQLite backup and disable SQLite rollback.
+        #[clap(long = "confirm")]
+        confirm: bool,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
 }
 
 #[derive(clap::Args, Debug)]
