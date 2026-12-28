@@ -1418,6 +1418,11 @@
       "id": "ckpt-spec-review-e0ab3259c",
       "summary": "Bind canonical spec reviews to merge e0ab3259c",
       "input_digest": "sha256:527d6b4a1ae9eda9540e0833a2408bd6d8c749e4c1d59c6f5125e3049b14022b"
+    },
+    {
+      "id": "ckpt-refresh-02062",
+      "summary": "Refresh 0.206.2 managed projections (.manifest.json, Dockerfile.decapod, specs) for PR #2808",
+      "input_digest": "sha256:424295319f10e356d16d2214cbf7b572fd47fd1b511c74e7c81b38ea45859677"
     }
   ],
   "intents": {
