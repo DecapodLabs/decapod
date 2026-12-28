@@ -1328,6 +1328,16 @@
     "base_commit": "8ffea344cca1085f43192ad008be2921b3cd6bdf",
     "target_base": "origin/master"
   },
+  "claims": {
+    "knowledge-ref-2795": {
+      "statement": "The cloud knowledge-ref command requests one exact branch or tag from the configured cloud repository and reports its remote object and generation only on a matching response.",
+      "falsifier": "An unauthorized, absent, ambiguous or mismatched response succeeds, the command silently reads a local ref, or the reported generation or object differs from the remote result.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/cloud_client.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "code_01max0smbn6ggtqg-ref",
@@ -1352,6 +1362,14 @@
       "input_digest": "sha256:716a7497bbfccc226828f34df5305b0591e2e2f7125b9d702add0f96bbc89985",
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
+      ]
+    },
+    {
+      "id": "code_01max0smbn6ggtqg-claim28",
+      "summary": "Record the missing cloud knowledge ref claim and keep its runtime qualification open.",
+      "input_digest": "sha256:b0b45980206526f3ac4bee066fbd0a3fcff733ca3e73c9312edc8747da717a2c",
+      "proof_refs": [
+        "src/decapod/core/cloud_client.rs"
       ]
     }
   ],
@@ -1440,7 +1458,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e0fa04992da843ef568ea7418f803d9562c8c7317b401e3e7daec5f17ee85380",
+      "artifact_hash": "sha256:1646a0b6b6a48ca1a71d232a25bcb37a14826876f468839d16570a1bd8158a99",
       "checks": [
         {
           "name": "current-spec-review",
@@ -1452,6 +1470,10 @@
         },
         {
           "name": "merged-review",
+          "status": "passed"
+        },
+        {
+          "name": "pre-build-validate",
           "status": "passed"
         },
         {
@@ -1498,10 +1520,17 @@
             "intent_id": "intent:change_01MAX0V0DPPJKSXKPVYYZ21X9Q",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MAX0V0Z3S8BDJZJJE9GM0CBV",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MAX0V0DPPJKSXKPVYYZ21X9Q",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAX0V0Z3S8BDJZJJE9GM0CBV": {
@@ -1591,12 +1620,29 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "bash assets/tools/source_ci/pre-build-validate.sh",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Reproduced the missing claim from Actions job 161412550995 and verified the same structural gate after recording the claim. Runtime and hosted checks remain separate."
+                ],
+                "proof_refs": [
+                  "pre-build-validate"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "bash assets/tools/source_ci/pre-build-validate.sh",
         "cargo test --locked --lib knowledge_ref",
         "decapod cloud knowledge-ref --help",
         "decapod govern plan review-spec",
@@ -1607,6 +1653,7 @@
       "destination": "pull request",
       "evidence": [
         "Bound all four spec reviews to signed merge 2b7027d73f4409fcbe2c0c207b58d9c14afa28ad. The pre-commit comparison used the earlier base.",
+        "Reproduced the missing claim from Actions job 161412550995 and verified the same structural gate after recording the claim. Runtime and hosted checks remain separate.",
         "Retain signed history and reconcile against 7ddfba36002c4e073675d3bee232e9db64834b69. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Full validation requires this candidate and the accepted target.",
         "v0.205.0 rejects the command. Exact response tests include absence, duplicate and mismatched names, zero generations, invalid OIDs and both supported Git hash formats. Full validation is pending."
       ],
