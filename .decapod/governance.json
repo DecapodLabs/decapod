@@ -1459,6 +1459,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "code_01max0smbn6ggtqg-journal05",
+      "summary": "Keep the exact-ref response and non-interactive refusal semantics after the validation update. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
+      "input_digest": "sha256:dbd1ea7f73f262adfd92827ba8b61091cfaf9c2c0dda557555bba991d47b683a",
+      "proof_refs": [
+        "tests/unit/cli_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1502,34 +1510,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Use one existing managed read context and the Memoria object store with a single exact ref request. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Reviewed the three dependency inputs and verified all 120 source inventory entries. No workflow, command or proof obligation changed. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 13b031a9e. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 4ad8d7159.",
-          "reviewed_code_fingerprint": "1dd428ac8822bd43ab43647f698284107816ecbf03310be9b192054aadd5d255",
-          "reviewed_diff_fingerprint": "6a13037f7591df2c2237b64ab279093bbb6c2973685c9e514b919d9ac18cf050",
-          "spec_material_hash": "3f459416f3b10501ebafab8b3e7c6ba5fea749708f484f0ffbfa4538ad5efae8"
+          "reason": "Use one existing managed read context and the Memoria object store with a single exact ref request. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Reviewed the three dependency inputs and verified all 120 source inventory entries. No workflow, command or proof obligation changed. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 13b031a9e. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 4ad8d7159. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
+          "reviewed_code_fingerprint": "a12b2b15d7131f726b6b595572673771bc12731b131ddedd82d8f802f829fff5",
+          "reviewed_diff_fingerprint": "94401bc864f46ff6fe758ec247e9abb32fd4b0773fb4631b078c5dbc31cd66e4",
+          "spec_material_hash": "910bb4a998e150a9d6e96697cb55047cc71464e20909dcb141b6a83360b78a33"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document typed branch and tag selections and the minimal JSON result. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Reviewed the three dependency inputs and verified all 120 source inventory entries. No workflow, command or proof obligation changed. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 13b031a9e. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 4ad8d7159.",
-          "reviewed_code_fingerprint": "1dd428ac8822bd43ab43647f698284107816ecbf03310be9b192054aadd5d255",
-          "reviewed_diff_fingerprint": "6a13037f7591df2c2237b64ab279093bbb6c2973685c9e514b919d9ac18cf050",
-          "spec_material_hash": "150e753b73dfa7b4cc460601a0331b41ea205fb3bebaf56702d8559ffe8bb709"
+          "reason": "Document typed branch and tag selections and the minimal JSON result. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Reviewed the three dependency inputs and verified all 120 source inventory entries. No workflow, command or proof obligation changed. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 13b031a9e. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 4ad8d7159. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
+          "reviewed_code_fingerprint": "a12b2b15d7131f726b6b595572673771bc12731b131ddedd82d8f802f829fff5",
+          "reviewed_diff_fingerprint": "94401bc864f46ff6fe758ec247e9abb32fd4b0773fb4631b078c5dbc31cd66e4",
+          "spec_material_hash": "0279b6ce6478f65947867bb6c6e6e1fcbf5bd59225d6ce009e49735217dd8abb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Keep failed lookups distinct from local state and use both revision and generation for continuity. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Reviewed the three dependency inputs and verified all 120 source inventory entries. No workflow, command or proof obligation changed. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 13b031a9e. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 4ad8d7159.",
-          "reviewed_code_fingerprint": "1dd428ac8822bd43ab43647f698284107816ecbf03310be9b192054aadd5d255",
-          "reviewed_diff_fingerprint": "6a13037f7591df2c2237b64ab279093bbb6c2973685c9e514b919d9ac18cf050",
-          "spec_material_hash": "b84a52a0091b455973cdddd045e3b21db640653f7ed0b925c2a53d30af5df1f6"
+          "reason": "Keep failed lookups distinct from local state and use both revision and generation for continuity. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Reviewed the three dependency inputs and verified all 120 source inventory entries. No workflow, command or proof obligation changed. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 13b031a9e. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 4ad8d7159. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
+          "reviewed_code_fingerprint": "a12b2b15d7131f726b6b595572673771bc12731b131ddedd82d8f802f829fff5",
+          "reviewed_diff_fingerprint": "94401bc864f46ff6fe758ec247e9abb32fd4b0773fb4631b078c5dbc31cd66e4",
+          "spec_material_hash": "6eccf68e97a59882817317391e838316ebe2fac147856ac77cb79bc0101240bf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reject invalid names, wrong or duplicate refs, zero generations and malformed targets. Exclude session and updater details. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Reviewed the three dependency inputs and verified all 120 source inventory entries. No workflow, command or proof obligation changed. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 13b031a9e. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 4ad8d7159.",
-          "reviewed_code_fingerprint": "1dd428ac8822bd43ab43647f698284107816ecbf03310be9b192054aadd5d255",
-          "reviewed_diff_fingerprint": "6a13037f7591df2c2237b64ab279093bbb6c2973685c9e514b919d9ac18cf050",
-          "spec_material_hash": "04b0e5963180d47b91a08ad3177c8cdd1f078b5a1ec924c9b92c5553893e8a9a"
+          "reason": "Reject invalid names, wrong or duplicate refs, zero generations and malformed targets. Exclude session and updater details. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Reviewed the three dependency inputs and verified all 120 source inventory entries. No workflow, command or proof obligation changed. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 13b031a9e. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 4ad8d7159. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
+          "reviewed_code_fingerprint": "a12b2b15d7131f726b6b595572673771bc12731b131ddedd82d8f802f829fff5",
+          "reviewed_diff_fingerprint": "94401bc864f46ff6fe758ec247e9abb32fd4b0773fb4631b078c5dbc31cd66e4",
+          "spec_material_hash": "b0099270f09590bc9963831b42a1b6eb4eb9c05bb42f382e051701d4f9665ce8"
         }
       ],
       "state": "APPROVED",
@@ -1540,13 +1548,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798462035Z"
+      "updated_at": "1798462125Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f79fcd2df03cfe51523648cacd060d9deaa8de028df6257520838b4285548a80",
+      "artifact_hash": "sha256:c0d648bcb87ad43f92578959f0cd068fbab10060f248b277436cdb74b93a95dd",
       "checks": [
         {
           "name": "current-spec-review",
@@ -1705,10 +1713,17 @@
             "intent_id": "intent:change_01MAX0V0DPPJKSXKPVYYZ21X9Q",
             "kind": "trajectory_step_recorded",
             "sequence": 17
+          },
+          {
+            "detail": "trajectory:branch_01MAX0V0Z3S8BDJZJJE9GM0CBV",
+            "event_id": "event:18",
+            "intent_id": "intent:change_01MAX0V0DPPJKSXKPVYYZ21X9Q",
+            "kind": "trajectory_step_recorded",
+            "sequence": 18
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 17,
+        "next_sequence": 18,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAX0V0Z3S8BDJZJJE9GM0CBV": {
@@ -2060,6 +2075,48 @@
                 ],
                 "sequence": 17,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge --no-commit --no-ff 17c5432c20605a81701879dbe831525f187e55f1",
+                "custody_event_id": "event:18",
+                "observations": [
+                  ".decapod/config.toml",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Cargo.lock",
+                  "Cargo.toml",
+                  "MODULE.bazel.lock",
+                  "docs/agent/command-contracts.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/core/state_migrate.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/lib.rs",
+                  "tests/release_dependency_policy.rs",
+                  "tests/state_backend_e2e.rs",
+                  "tests/unit/cli_tests.rs",
+                  "tests/unit/core/workunit_journal_tests.rs",
+                  "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target."
+                ],
+                "proof_refs": [
+                  "integrated-diff",
+                  "current-spec-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 18,
+                "validation_findings": []
               }
             ]
           }
@@ -2079,7 +2136,9 @@
         "decapod rpc --op agent.init",
         "decapod rpc --op specs.refresh",
         "git diff --check",
+        "git diff --check \"$ref\"",
         "git diff --check MERGE_HEAD",
+        "git merge --no-commit --no-ff 17c5432c20605a81701879dbe831525f187e55f1",
         "git merge --no-commit --no-ff 7ddfba36002c4e073675d3bee232e9db64834b69",
         "git merge --no-commit --no-ff 87e37df1f1511cad3723147f13238b208cbe1ca7",
         "git merge --no-commit --no-ff 91d283d099aad4e055dbbe486edb30031b696b3e",
@@ -2098,6 +2157,7 @@
         "Retain signed history and reconcile against 7ddfba36002c4e073675d3bee232e9db64834b69. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against 87e37df1f1511cad3723147f13238b208cbe1ca7. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Keep the exact-ref contract, 0.5.5 Memoria dependency and all 120 reviewed build inputs. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Full validation requires this candidate and the accepted target.",
+        "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Full validation requires this candidate and the accepted target.",
         "The controller built from the same tree as tag v0.206.0 generated the two managed files. Host prerequisite checks require container execution and a committed publication bundle. Full provider validation pending.",
@@ -2127,9 +2187,13 @@
         "src/decapod/cli.rs",
         "src/decapod/core/cloud_client.rs",
         "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/state_migrate.rs",
+        "src/decapod/core/workspace.rs",
         "src/decapod/lib.rs",
         "tests/release_dependency_policy.rs",
-        "tests/unit/cli_tests.rs"
+        "tests/state_backend_e2e.rs",
+        "tests/unit/cli_tests.rs",
+        "tests/unit/core/workunit_journal_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"

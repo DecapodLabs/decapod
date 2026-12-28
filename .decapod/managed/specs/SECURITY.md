@@ -2,6 +2,10 @@
 
 Reject invalid names before connecting. Require exactly one matching ref with a positive generation and a non-null Git object ID. Never include raw provider responses, session material or updater metadata in the answer. An unavailable transport or missing cloud feature must fail without changing authority.
 
+## Git discovery during journal updates (#2805)
+
+An explicit Git directory, common directory or worktree, a bare HEAD, a gitfile, or an uncertain filesystem result retains Git discovery. Canonical workspace host resolution runs first. The five-second governance lock deadline, journal lock and generation preconditions remain unchanged.
+
 ## Anti-Self-Authorization for `skip_validation`, Non-Fabricated Publication & Process-Group Isolation Boundaries (#2758–#2763)
 
 - **No candidate self-authorization of `skip_validation` (`src/decapod/lib.rs::resolve_accepted_skip_validation`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/external_config.rs`, `src/decapod/lib.rs::run_hook_install`)**:
@@ -2120,7 +2124,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1dd428ac8822bd43ab43647f698284107816ecbf03310be9b192054aadd5d255`
+- Repository signal fingerprint: `a12b2b15d7131f726b6b595572673771bc12731b131ddedd82d8f802f829fff5`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
