@@ -1459,6 +1459,11 @@
       "id": "conflict-custody-2806",
       "summary": "Distinguish refusal evidence from later context after #2806",
       "input_digest": "sha256:7eb3a6afd6c08c8511a7655ba366d6619493603ea6323c777115bbfe85fb448e"
+    },
+    {
+      "id": "chk-reconcile-a94e084e0f04",
+      "summary": "merge: reconcile origin/master (a94e084e0f04) managed spec projections and governance journal",
+      "input_digest": "sha256:09ab31528d4ac569d3513794b37b454751e69e4bfb496ba3aebec37796c62839"
     }
   ],
   "intents": {
