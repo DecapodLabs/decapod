@@ -20,9 +20,12 @@
 
 #![forbid(unsafe_code)]
 
+use crate::core::admission_receipt::ED25519_SPKI_DER_PREFIX;
+use crate::core::crypto_agility::decode_hex;
 use crate::core::error::DecapodError;
+use ring::signature::{ED25519, UnparsedPublicKey};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 /// Default suffix appended to the project repository name to form the sibling state repository.
@@ -591,6 +594,186 @@ pub struct PresenceRecord {
     pub updated_at: String,
     #[serde(default)]
     pub recorded_at_secs: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_pushed_at_secs: Option<u64>,
+}
+
+/// Disjoint per-machine registration record persisted at `refs/decapod/machines/<machine-id>`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MachineRegistrationRecord {
+    pub schema_version: String,
+    pub machine_id: String,
+    pub hostname: String,
+    pub os: String,
+    pub arch: String,
+    pub last_seen_secs: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_pushed_at_secs: Option<u64>,
+}
+
+/// Cross-machine mirrored task flow taint record persisted at `refs/decapod/taints/<task-scope-hash>`.
+///
+/// Only bounded task-level provenance taint labels are mirrored across machines (union-merged
+/// monotonically so taints can never be stripped); `AuthoringBinding`, nonces, and
+/// `WorktreeFlowTaint` remain strictly host-local in Plane 4 `witnesses.db`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MirroredTaskFlowTaint {
+    pub schema_version: String,
+    pub task_scope_hash: String,
+    pub org_id: String,
+    pub repo_id: String,
+    pub labels: BTreeSet<String>,
+    pub source_operation_ids: Vec<String>,
+    pub updated_at_epoch: u64,
+    pub plane: AuthorityPlane,
+}
+
+/// Schema identifier for cached offline Ed25519 task leases (`#2775`).
+pub const CACHED_OFFLINE_LEASE_SCHEMA: &str = "decapod.cached-offline-lease.v1";
+
+/// Domain separator prefixed before canonical JSON bytes when signing/verifying offline leases.
+pub const CACHED_OFFLINE_LEASE_DOMAIN_SEPARATOR: &str = "decapod.cached-offline-lease.v1\n";
+
+/// Canonical payload for a cached offline Ed25519 lease (`#2775`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CachedOfflineLeasePayload {
+    pub schema: String,
+    pub lease_id: String,
+    pub task_id: String,
+    pub agent_id: String,
+    pub repo_id: String,
+    pub lease_generation: u64,
+    pub issued_at_secs: u64,
+    pub expires_at_secs: u64,
+    pub key_id: String,
+}
+
+impl CachedOfflineLeasePayload {
+    /// Deterministic compact JSON serialization with lexicographically sorted ASCII keys.
+    pub fn canonical_bytes(&self) -> Result<Vec<u8>, DecapodError> {
+        let mut map = BTreeMap::<&'static str, serde_json::Value>::new();
+        map.insert("agent_id", serde_json::Value::String(self.agent_id.clone()));
+        map.insert(
+            "expires_at_secs",
+            serde_json::Value::from(self.expires_at_secs),
+        );
+        map.insert(
+            "issued_at_secs",
+            serde_json::Value::from(self.issued_at_secs),
+        );
+        map.insert("key_id", serde_json::Value::String(self.key_id.clone()));
+        map.insert(
+            "lease_generation",
+            serde_json::Value::from(self.lease_generation),
+        );
+        map.insert("lease_id", serde_json::Value::String(self.lease_id.clone()));
+        map.insert("repo_id", serde_json::Value::String(self.repo_id.clone()));
+        map.insert("schema", serde_json::Value::String(self.schema.clone()));
+        map.insert("task_id", serde_json::Value::String(self.task_id.clone()));
+        serde_json::to_vec(&map).map_err(|e| {
+            DecapodError::ValidationError(format!(
+                "OFFLINE_LEASE_CANONICALIZATION_FAILED: failed to serialize offline lease payload: {e}"
+            ))
+        })
+    }
+
+    /// Domain-separated signing transcript (`CACHED_OFFLINE_LEASE_DOMAIN_SEPARATOR || canonical_bytes`).
+    pub fn signing_input(&self) -> Result<Vec<u8>, DecapodError> {
+        let canonical = self.canonical_bytes()?;
+        let mut out =
+            Vec::with_capacity(CACHED_OFFLINE_LEASE_DOMAIN_SEPARATOR.len() + canonical.len());
+        out.extend_from_slice(CACHED_OFFLINE_LEASE_DOMAIN_SEPARATOR.as_bytes());
+        out.extend_from_slice(&canonical);
+        Ok(out)
+    }
+}
+
+/// Signed cached offline Ed25519 lease verified locally with zero outbound HTTP calls (`#2775`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CachedOfflineLease {
+    pub payload: CachedOfflineLeasePayload,
+    pub signature_hex: String,
+}
+
+/// Verify a cached offline Ed25519 lease locally via `ring::signature::ED25519`.
+///
+/// Performs zero outbound network/HTTP calls, completes in sub-millisecond time,
+/// enforces domain-separated canonical JSON, verifies raw 32-byte or RFC 8410 SPKI DER
+/// Ed25519 public key bytes, binds `task_id` and `agent_id`, and fails closed on expiry.
+pub fn verify_offline_ed25519_lease(
+    lease: &CachedOfflineLease,
+    public_key_bytes: &[u8],
+    expected_task_id: &str,
+    expected_agent_id: &str,
+    now_secs: u64,
+) -> Result<(), DecapodError> {
+    let p = &lease.payload;
+    if p.schema != CACHED_OFFLINE_LEASE_SCHEMA {
+        return Err(DecapodError::ValidationError(format!(
+            "OFFLINE_LEASE_INVALID_SCHEMA: expected `{CACHED_OFFLINE_LEASE_SCHEMA}`, got `{}`",
+            p.schema
+        )));
+    }
+    if p.lease_id.trim().is_empty() || p.key_id.trim().is_empty() || p.repo_id.trim().is_empty() {
+        return Err(DecapodError::ValidationError(
+            "OFFLINE_LEASE_INVALID_FIELDS: lease_id, key_id, and repo_id must be non-empty"
+                .to_string(),
+        ));
+    }
+    if p.task_id != expected_task_id {
+        return Err(DecapodError::ValidationError(format!(
+            "OFFLINE_LEASE_TASK_MISMATCH: expected task `{expected_task_id}`, got `{}`",
+            p.task_id
+        )));
+    }
+    if p.agent_id != expected_agent_id {
+        return Err(DecapodError::ValidationError(format!(
+            "OFFLINE_LEASE_AGENT_MISMATCH: expected agent `{expected_agent_id}`, got `{}`",
+            p.agent_id
+        )));
+    }
+    if p.issued_at_secs > p.expires_at_secs || now_secs >= p.expires_at_secs {
+        return Err(DecapodError::ValidationError(format!(
+            "OFFLINE_LEASE_EXPIRED: lease `{}` expired at {} (now={now_secs})",
+            p.lease_id, p.expires_at_secs
+        )));
+    }
+
+    let raw_pk: &[u8] = if public_key_bytes.len() == 32 {
+        public_key_bytes
+    } else if public_key_bytes.len() == ED25519_SPKI_DER_PREFIX.len() + 32
+        && public_key_bytes.starts_with(&ED25519_SPKI_DER_PREFIX)
+    {
+        &public_key_bytes[ED25519_SPKI_DER_PREFIX.len()..]
+    } else {
+        return Err(DecapodError::ValidationError(format!(
+            "OFFLINE_LEASE_INVALID_PUBLIC_KEY: expected 32-byte raw Ed25519 or 44-byte RFC 8410 SPKI DER key, got {} bytes",
+            public_key_bytes.len()
+        )));
+    };
+
+    let sig_bytes = decode_hex(&lease.signature_hex).map_err(|err| {
+        DecapodError::ValidationError(format!(
+            "OFFLINE_LEASE_SIGNATURE_INVALID: invalid hex signature: {err}"
+        ))
+    })?;
+    if sig_bytes.len() != 64 {
+        return Err(DecapodError::ValidationError(format!(
+            "OFFLINE_LEASE_SIGNATURE_INVALID: Ed25519 signature must be 64 bytes, got {}",
+            sig_bytes.len()
+        )));
+    }
+
+    let signing_input = p.signing_input()?;
+    UnparsedPublicKey::new(&ED25519, raw_pk)
+        .verify(&signing_input, &sig_bytes)
+        .map_err(|_| {
+            DecapodError::ValidationError(
+                "OFFLINE_LEASE_SIGNATURE_INVALID: Ed25519 verification failed".to_string(),
+            )
+        })
 }
 
 /// Rich Decapod knowledge metadata stored alongside Glacier v2 advisory payloads.
