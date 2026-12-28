@@ -7,6 +7,10 @@ The real Docker lifecycle check runs in one hosted job. A cold build of the test
 - **Post-contention lease readback without altering CAS semantics**: `SidecarStateRepo::claim_task` and `release_task_by_actor` retain their exact fail-closed multi-ref CAS enforcement (`TASK_LEASE_HELD:`, `RESOURCE_LOCK_HELD:`, `CAS_CONFLICT:`). In the CLI/JSON adapter layer (`todo_state::{claim_task_state, release_task_state}`), conflict responses re-read the overlaid `FrontierTask` via `sidecar.get_task(id)` (with an explicit `fetch_control_refs()` refresh on remote `CAS_CONFLICT:` races and a `TASK_LEASE_HELD:` holder-name fallback) so downstream sidecar consumers observe exact `assigned_to` and active-lease metadata parity with legacy SQLite without introducing any local SQLite fallback.
 - **Remote-tracking CAS expectation alignment (`SidecarStateRepo::align_op_for_remote_cas`, `to_remote_tracking_ops`, `execute_multi_ref_cas`)**: Because `#2786`'s staged `fetch_control_refs` intentionally preserves local `refs/decapod/*` across unseeded or behind remotes under `refs/remotes/<remote>/decapod/*`, `execute_multi_ref_cas` aligns each remote push CAS `expected_old_oid` with the actual remote-tracking ref when the remote is unseeded (`None`) or a strict ancestor of local (`is_commit_ancestor`), and mirrors successful remote pushes back into `refs/remotes/<remote>/decapod/*` without weakening remote CAS exclusivity.
 
+## Git discovery during journal updates (#2805)
+
+Workunit journal updates repeatedly resolve the main workspace and state target. Both paths inspect the canonical directory and its ancestors for Git markers before launching subprocesses. A standalone directory with no markers uses the existing non-repository result.
+
 ## Validation Watchdog, Fast Pre-Suite Structural Gate, Process-Group Reaping & Local PR-Readiness Architecture (#2758–#2763)
 
 - **Config-derived watchdog & live command telemetry (`#2758`, `src/decapod/lib.rs`, `src/decapod/core/validate.rs`, `src/decapod/core/native_proof.rs`, `src/decapod/core/proof.rs`)**:
@@ -3208,7 +3212,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `65c2cf978973c4b65180a56ab3b4784aeb4762381f19253567326fb121e28f76`
+- Repository signal fingerprint: `479e823b99b5dc92ea7c1a84df74150a1f50312efdb3939b8a6f90463579a12b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

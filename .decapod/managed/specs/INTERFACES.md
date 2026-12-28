@@ -9,6 +9,10 @@ The workspace-lifecycle-docker job retains the same check identifier and invokes
   - When a non-holder invokes `decapod todo release --id <id> --format json` against an actively leased sidecar task (`TASK_LEASE_HELD:`), `release_task_state` likewise populates `result.assigned_to` alongside `status = "conflict"` and `reason = "not_assignee"`.
   - Verified end-to-end by `tests/state_backend_e2e.rs::sidecar_competing_todo_claim_conflict_reports_assigned_to_and_lease_metadata`.
 
+## Git discovery during journal updates (#2805)
+
+Outside a Git repository, main-root discovery reports the existing repository error. State target resolution still validates the configured path and remote with no inferred origin. Linked worktrees and subdirectories resolve through Git.
+
 ## Validation DX, Error-Code Search, Local PR-Gate & `skip_validation` Contracts (#2758–#2763)
 
 - **Configuration schema (`src/decapod/cli.rs`, `src/decapod/core/proof.rs`, `docs/agent/config-schema.md`, `src/decapod/core/docs_cli.rs`)**:
@@ -3987,7 +3991,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `65c2cf978973c4b65180a56ab3b4784aeb4762381f19253567326fb121e28f76`
+- Repository signal fingerprint: `479e823b99b5dc92ea7c1a84df74150a1f50312efdb3939b8a6f90463579a12b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
