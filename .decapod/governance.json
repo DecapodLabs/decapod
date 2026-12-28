@@ -1384,6 +1384,11 @@
       "id": "cp-rebind-specs-post-merge-2790",
       "summary": "Bind all 4 canonical spec reviews to committed merge da71ed28c against origin/master ee4e3c823",
       "input_digest": "sha256:1ae45fb144803981688dd592fcbb479c5e82cd11ac3772a40788e72cbe68b8cf"
+    },
+    {
+      "id": "cp-merge-v02060",
+      "summary": "Merge origin/master v0.206.0 release bump (a72d9e2e5) and refresh v0.206.0 managed projections and specs manifest",
+      "input_digest": "sha256:991f972fbeec4e9c150569c1cab16b64c3652ce93b5120d12f23053400bfcdfd"
     }
   ],
   "intents": {
