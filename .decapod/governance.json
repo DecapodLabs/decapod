@@ -1422,6 +1422,11 @@
       "id": "cp-rebind-specs-post-merge-f574172f2",
       "summary": "Bind all 4 canonical spec reviews to committed #2790 merge f574172f2 diff fingerprint against origin/master ee4e3c823.",
       "input_digest": "sha256:25fac1cbbafe607a5223f608f8b4d25097bb0d897c68e1ff9ef0d150862ad7df"
+    },
+    {
+      "id": "cp-merge-2796-a72d9e2e5",
+      "summary": "Merge origin/master (a72d9e2e5 / PR #2796 release v0.206.0) cleanly into #2764 candidate and refresh v0.206.0 managed Dockerfile, specs, and manifest.",
+      "input_digest": "sha256:02a02ad944249c2fc0be1e6d331c8db41fad98996c34b2d4d69f7a75032b9b63"
     }
   ],
   "intents": {
