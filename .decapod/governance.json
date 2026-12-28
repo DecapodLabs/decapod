@@ -1411,6 +1411,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "code_01max0smbn6ggtqg-release206",
+      "summary": "Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
+      "input_digest": "sha256:f816d68393f6e4ff112f2b14b045cd4970b1a7bbcf0f02ffa877ea3f1f4a0606",
+      "proof_refs": [
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     }
   ],
   "intents": {
@@ -1454,33 +1462,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Use one existing managed read context and the Memoria object store with a single exact ref request. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6.",
+          "reason": "Use one existing managed read context and the Memoria object store with a single exact ref request. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
           "reviewed_code_fingerprint": "d014701b4ce1265a3b4ba7b08938c56872ea11975efdb3edf46bf8c5012c8fc8",
-          "reviewed_diff_fingerprint": "26467a64280121c339ed1ddb460ff31bb1de0443527f88925e4dad7fc79c60bf",
+          "reviewed_diff_fingerprint": "7f74a2938a487aa794df47346a2e734a40035f310e3b7bce09fd1538ae6da6e6",
           "spec_material_hash": "e65466196761396b302093f4824f4fe5331d6dfdeffe6eaa97b360f690f2eda4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document typed branch and tag selections and the minimal JSON result. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6.",
+          "reason": "Document typed branch and tag selections and the minimal JSON result. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
           "reviewed_code_fingerprint": "d014701b4ce1265a3b4ba7b08938c56872ea11975efdb3edf46bf8c5012c8fc8",
-          "reviewed_diff_fingerprint": "26467a64280121c339ed1ddb460ff31bb1de0443527f88925e4dad7fc79c60bf",
+          "reviewed_diff_fingerprint": "7f74a2938a487aa794df47346a2e734a40035f310e3b7bce09fd1538ae6da6e6",
           "spec_material_hash": "b3a4edbf9d392fdadc651fa745c2f721a692bd07bdd4fdb5bd278e1d60c2902f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Keep failed lookups distinct from local state and use both revision and generation for continuity. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6.",
+          "reason": "Keep failed lookups distinct from local state and use both revision and generation for continuity. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
           "reviewed_code_fingerprint": "d014701b4ce1265a3b4ba7b08938c56872ea11975efdb3edf46bf8c5012c8fc8",
-          "reviewed_diff_fingerprint": "26467a64280121c339ed1ddb460ff31bb1de0443527f88925e4dad7fc79c60bf",
+          "reviewed_diff_fingerprint": "7f74a2938a487aa794df47346a2e734a40035f310e3b7bce09fd1538ae6da6e6",
           "spec_material_hash": "b84a52a0091b455973cdddd045e3b21db640653f7ed0b925c2a53d30af5df1f6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reject invalid names, wrong or duplicate refs, zero generations and malformed targets. Exclude session and updater details. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6.",
+          "reason": "Reject invalid names, wrong or duplicate refs, zero generations and malformed targets. Exclude session and updater details. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Reviewed against signed merge 2b7027d73. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Reviewed against signed merge dd389c3ac. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 75bf214a6. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
           "reviewed_code_fingerprint": "d014701b4ce1265a3b4ba7b08938c56872ea11975efdb3edf46bf8c5012c8fc8",
-          "reviewed_diff_fingerprint": "26467a64280121c339ed1ddb460ff31bb1de0443527f88925e4dad7fc79c60bf",
+          "reviewed_diff_fingerprint": "7f74a2938a487aa794df47346a2e734a40035f310e3b7bce09fd1538ae6da6e6",
           "spec_material_hash": "04b0e5963180d47b91a08ad3177c8cdd1f078b5a1ec924c9b92c5553893e8a9a"
         }
       ],
@@ -1492,17 +1500,21 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798435364Z"
+      "updated_at": "1798437272Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3d9f6986cb3f7c2d3a2e3b67b4fceef27331391d1374dfc7f9bf0b33d19b5b3c",
+      "artifact_hash": "sha256:f0471ed87dfbe47f7344c8302fbb0a32142eea56e19a73aabdf6eb63ae327126",
       "checks": [
         {
           "name": "current-spec-review",
           "status": "passed"
+        },
+        {
+          "name": "host-project-check",
+          "status": "failed"
         },
         {
           "name": "integrated-diff",
@@ -1518,6 +1530,10 @@
         },
         {
           "name": "release-pins",
+          "status": "passed"
+        },
+        {
+          "name": "release-projection-refresh",
           "status": "passed"
         },
         {
@@ -1599,10 +1615,17 @@
             "intent_id": "intent:change_01MAX0V0DPPJKSXKPVYYZ21X9Q",
             "kind": "trajectory_step_recorded",
             "sequence": 11
+          },
+          {
+            "detail": "trajectory:branch_01MAX0V0Z3S8BDJZJJE9GM0CBV",
+            "event_id": "event:12",
+            "intent_id": "intent:change_01MAX0V0DPPJKSXKPVYYZ21X9Q",
+            "kind": "trajectory_step_recorded",
+            "sequence": 12
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 11,
+        "next_sequence": 12,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAX0V0Z3S8BDJZJJE9GM0CBV": {
@@ -1809,6 +1832,25 @@
                 ],
                 "sequence": 11,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern project-check --refresh-specs --format json",
+                "custody_event_id": "event:12",
+                "observations": [
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/.manifest.json",
+                  "The controller built from the same tree as tag v0.206.0 generated the two managed files. Host prerequisite checks require container execution and a committed publication bundle. Full provider validation pending."
+                ],
+                "proof_refs": [
+                  "release-projection-refresh",
+                  "host-project-check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 12,
+                "validation_findings": []
               }
             ]
           }
@@ -1822,7 +1864,9 @@
         "cargo update -p memoria-core --precise 0.5.5",
         "decapod cloud knowledge-ref --help",
         "decapod govern plan review-spec",
+        "decapod govern project-check --refresh-specs --format json",
         "decapod rpc --op specs.refresh",
+        "git diff --check",
         "git diff --check MERGE_HEAD",
         "git merge --no-commit --no-ff 7ddfba36002c4e073675d3bee232e9db64834b69",
         "git merge --no-commit --no-ff a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d",
@@ -1837,6 +1881,7 @@
         "Retain signed history and reconcile against 7ddfba36002c4e073675d3bee232e9db64834b69. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the independent accepted validation setting from #2791. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Verify the exact-ref response and noninteractive refusal path with published memoria-core 0.5.5 and transitive dactyl-db 0.30.3. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21. Keep the exact-ref response and non-interactive refusal semantics after the validation update. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Full validation requires this candidate and the accepted target.",
+        "The controller built from the same tree as tag v0.206.0 generated the two managed files. Host prerequisite checks require container execution and a committed publication bundle. Full provider validation pending.",
         "v0.205.0 rejects the command. Exact response tests include absence, duplicate and mismatched names, zero generations, invalid OIDs and both supported Git hash formats. Full validation is pending."
       ],
       "inspected_files": [
