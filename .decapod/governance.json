@@ -227,6 +227,15 @@
         "statement": "assets/tools/cascade-upgrade-deps.py enforces DecapodLabs/memoria (memoria-core) as canonical upstream driver deriving exact dactyl-db =X.Y.Z with crates.io/GitHub parity, optional Bazel lock sync, and bounded INTERFACES.md pin-block sync; src/decapod/core/readiness_profile.rs admits exact SHA-256 digests of staged v2 cascade workflows (per-target emit tokens, fix(deps):, Bazelisk v1.26.0, pinned decapod governance/specs/digest reconciliation, GraphQL createCommitOnBranch signed commits) without modifying .github/workflows/ in Step-1 v2.",
         "status": "open"
       },
+      "claim:claim:cascade-v2-step2-live-activation": {
+        "falsifier": "Any live-vs-fixture byte drift, pull_request trigger introduction, CONTROLLER_CONTRACT_UNSUPPORTED under v0.204.1, source_ci_profile_policy failure, or failed decapod validate.",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "tests/source_ci_profile_policy.rs"
+        ],
+        "statement": "Step-2 live activation copies tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml byte-for-byte into .github/workflows/ matching v0.204.1 readiness_profile.rs SHA-256 digests (402ef104..., 4c1d9b62...), registers both non-PR workflows in tests/source_ci_profile_policy.rs and assets/tools/test_cascade_upgrade_deps.py, reconciles reviewed_sources_digest, and passes full v0.204.1 decapod validate without altering PR readiness obligations.",
+        "status": "open"
+      },
       "claim:claim:container-work-preservation": {
         "falsifier": "A failed or interrupted command, local-only history, dirty tracked or untracked work, or unreadable Git status is deleted automatically; or eligible clean successful work cannot be removed.",
         "proof_refs": [
@@ -1365,6 +1374,11 @@
       "id": "cp-restore-v02050-dockerfile-pin",
       "summary": "Restore v0.205.0 managed Dockerfile pin from origin/master (undoing accidental downgrade from host decapod 0.204.2 workspace attach) and rebind canonical spec reviews.",
       "input_digest": "sha256:d9ae4f65c03bc99156298b242a84f4f8717387353b270a3b10c18bece87036ec"
+    },
+    {
+      "id": "cp-merge-2790",
+      "summary": "Merge origin/master (#2790 ee4e3c823), compose remote-tracking CAS alignment with #2790 access-denied fallback, align state_backend_e2e with #2790 host witness store and unpublished local lease preservation (15/15 state_backend_e2e + 5/5 arch_2773 PASS), and refresh v0.205.0 specs",
+      "input_digest": "sha256:efe5fe548911baa968897fb7ad35f49a02df249c699a3b558bc0a9a141732016"
     }
   ],
   "intents": {
@@ -1453,10 +1467,18 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:05780dc4fc4f086d9e77839de932e927a0ba24f1174743f16ac0fe15a6afc579",
+      "artifact_hash": "sha256:1160adaead8d9e063ff28587694f9bb3b50e2d6feaaac7f60f1b311f01f045ee",
       "checks": [
         {
+          "name": "arch_2773_local_sidecar_qualification_5_of_5",
+          "status": "passed"
+        },
+        {
           "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "python_cascade_tests_11_of_11",
           "status": "passed"
         },
         {
@@ -1485,10 +1507,17 @@
             "intent_id": "intent:change_01MAWTD940QFFBEP8BWPTZP364",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAWTD97MNH91R5N7TH3MJ4WJ",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAWTD940QFFBEP8BWPTZP364",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAWTD97MNH91R5N7TH3MJ4WJ": {
@@ -1523,6 +1552,28 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/sidecar_state.rs",
+                  "tests/state_backend_e2e.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Merged origin/master ee4e3c823 (#2790), composed align_op_for_remote_cas + to_remote_tracking_ops with #2790 remote access-denied LocalSingleHost fallback, aligned state_backend_e2e migration witness-store and lease-pruning assertions with #2790, verified cargo fmt PASS, python cascade tests 11/11 PASS, arch_2773_local_sidecar_qualification 5/5 PASS, and state_backend_e2e 15/15 PASS under decapod 0.205.0."
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "python_cascade_tests_11_of_11",
+                  "arch_2773_local_sidecar_qualification_5_of_5",
+                  "state_backend_e2e_15_of_15"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1531,6 +1582,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Merged origin/master ee4e3c823 (#2790), composed align_op_for_remote_cas + to_remote_tracking_ops with #2790 remote access-denied LocalSingleHost fallback, aligned state_backend_e2e migration witness-store and lease-pruning assertions with #2790, verified cargo fmt PASS, python cascade tests 11/11 PASS, arch_2773_local_sidecar_qualification 5/5 PASS, and state_backend_e2e 15/15 PASS under decapod 0.205.0.",
         "cargo fmt --check PASS; cargo test --locked --test state_backend_e2e 15/15 PASS including sidecar_competing_todo_claim_conflict_reports_assigned_to_and_lease_metadata, sidecar_fleet_health_uses_single_frontier_snapshot_with_dependencies, state_external_non_coding_memoria_agent_live_recall_across_context_lessons_and_orientation, and state_multi_agent_concurrent_bare_remote_cas_and_knowledge_sync; v0.205.0 Dockerfile/manifest projections and reviewed_sources_digest reconciled."
       ],
       "inspected_files": [

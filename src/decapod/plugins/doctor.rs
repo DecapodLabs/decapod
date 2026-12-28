@@ -250,6 +250,13 @@ fn check_decapod_dir_for_store(project_root: &Path, store_root: &Path) -> CheckR
                 status: CheckStatus::Pass,
                 message,
             }
+        } else if crate::core::state_runtime::is_state_project(project_root) {
+            CheckResult {
+                name: ".decapod".to_string(),
+                status: CheckStatus::Pass,
+                message: "Local sidecar mode active (.decapod/data absent; state stored in sibling <project>.decapod)"
+                    .to_string(),
+            }
         } else {
             CheckResult {
                 name: ".decapod".to_string(),
@@ -329,6 +336,22 @@ fn check_migrations(
 }
 
 fn check_databases(data_root: &Path) -> Vec<CheckResult> {
+    if crate::core::state_runtime::is_state_store_root(data_root) {
+        let witness_db = crate::core::state_runtime::witness_db_path_for_store(data_root);
+        let msg = if witness_db.is_file() {
+            format!(
+                "Local sidecar mode active (host witness store present at {})",
+                witness_db.display()
+            )
+        } else {
+            "Local sidecar mode active (no legacy decapod.db required)".to_string()
+        };
+        return vec![CheckResult {
+            name: "DB: local-sidecar".to_string(),
+            status: CheckStatus::Pass,
+            message: msg,
+        }];
+    }
     let expected_dbs = [("decapod.db", true)];
 
     expected_dbs
