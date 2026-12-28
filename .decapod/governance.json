@@ -1435,6 +1435,11 @@
       "id": "chk_decapod_02050_reviews",
       "summary": "Bind canonical spec reviews under decapod 0.205.0",
       "input_digest": "sha256:88a7553887bcb2af9c552b2202183e5d2316122b3692005c2c2ac299e2c89fb8"
+    },
+    {
+      "id": "chk_decapod_merge_7ddfba360",
+      "summary": "Merged origin/master (7ddfba360 / PR #2791) with zero code conflicts and refreshed v0.205.0 specs",
+      "input_digest": "sha256:0f46caf6d80a69913644b4185ef0abbb8c886dfe7494cfe32a33012040b10d69"
     }
   ],
   "intents": {

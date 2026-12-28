@@ -1,3 +1,17 @@
+## Validation DX Hardening (#2758–#2763), Mandatory Local Validation Before GitHub PR Submission & Accepted `skip_validation` Opt-In
+
+Eliminates six high-friction validation, custody, CLI, and process-hygiene defects filed in DecapodLabs/decapod `#2758`–`#2763` and closes the remote-preflight PR submission gap where Decapod-managed repositories could submit GitHub PRs before local validation passed green, while adding an explicit accepted-base `skip_validation` opt-in for teams that intentionally permit unvalidated PRs:
+
+- **Config-aware outer validation watchdog & active command diagnostics (`#2758`, `src/decapod/lib.rs`, `src/decapod/core/validate.rs`, `src/decapod/core/native_proof.rs`, `src/decapod/core/proof.rs`)**: Extends `derive_validate_timeout_secs_from_config` to sum `[repo.migration_validation].timeout_seconds` alongside `[proof.repository_contract.executions.*].timeout_seconds`, computes `max(accepted, candidate)` bounded at `3600s` (`MAX_DERIVED_VALIDATE_TIMEOUT_SECS`) in `validate_timeout_secs_for_workspace`, and records `started_at_epoch_ms`, `active_command`, and `active_command_started_at_epoch_ms` via `ActiveValidationCommandGuard` so `VALIDATE_TIMEOUT_OR_LOCK` always surfaces both active gate elapsed seconds and the active proof command name and duration.
+- **Fast structural pre-checks before multi-minute proof suites (`#2759`, `src/decapod/core/workspace.rs`, `src/decapod/lib.rs`)**: Runs deterministic `<50ms` structural readiness checks (`verify_fast_structural_readiness_prerequisites` covering `STALE_SPEC_REVIEW`, `SPEC_REVIEW_DISPOSITION_MISMATCH`, `STALE_SPECS_MANIFEST`, and checkpoint coverage) ahead of spawning proof or validation worker suites so broken metadata fails immediately without burning minutes of build/test time.
+- **Untruncated policy-transition diagnostics & `validate -v` output (`#2760`, `src/decapod/core/validation_rules.rs`, `src/decapod/core/validate.rs`, `src/decapod/core/repository_profile.rs`)**: Prints every validation failure completely untruncated under `decapod validate -v`, preserves full diagnostics for `decapod.policy.accepted_repository_contract`, `PROOF_PROFILE_RECONCILIATION_REQUIRED`, `STALE_COMMAND_CONTRACT`, and `POLICY_TRANSITION_DECISION_REQUIRED`, and embeds explicit classification (`unreviewed_source_inventory_change` vs `stale_command_contract_digest` vs `obligation_weakening_or_boundary_violation`), contract field, declared vs observed digests, and offending changed paths directly in `RuleEvaluationResult.message`.
+- **Explicit actor enforcement without `'unknown'` auto-session & custody hints (`#2761`, `src/decapod/lib.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/workspace.rs`)**: Stops auto-acquiring throwaway `'unknown'` sessions on commands that require an explicit non-`'unknown'` actor (`validate`, `workspace ensure/attach/detach/publish/reconcile`, `todo claim/renew/yield/release/handoff/done/archive`) and enriches `AUTHORING_ACTOR_REQUIRED` errors and `workspace status` `resolve_hint` with the worktree's recorded `task_id` and `lease_owner`.
+- **Standard CLI version flags & indexed error-code search (`#2762`, `src/decapod/core/docs.rs`, `docs/agent/error-recovery.md`)**: Preserves zero-side-effect `--version` / `-V` / `version` outside `.decapod` repos, adds a dedicated `
+
+## Kernel Error Code Index` to `docs/agent/error-recovery.md` covering `VALIDATE_TIMEOUT_OR_LOCK`, `AUTHORING_ACTOR_REQUIRED`, `STALE_SPEC_REVIEW`, `LOCAL_VALIDATION_REQUIRED_BEFORE_PR`, and sibling kernel error codes, and boosts boolean exact-token matches (`extract_exact_tokens`) so exact error-code queries rank `#1` in `decapod docs search`.
+- **Unix process-group reaping on proof and validation exit/timeout (`#2763`, `src/decapod/core/bounded_process.rs`, `src/decapod/core/native_proof.rs`, `src/decapod/core/external_action.rs`, `src/decapod/core/validate.rs`, `src/decapod/lib.rs`)**: Runs `native_proof`, legacy `ProofExec`, migration validation, and validation worker subprocesses in dedicated Unix process groups (`process_group(0)`) and reaps the entire process group with `SIGTERM` -> bounded grace -> `SIGKILL` (`killpg`) while the leader PID is zombie-pinned (`WNOWAIT`), preventing leaked `decapod-readiness-*` descendants.
+- **Mandatory local validation before GitHub PR submission & accepted `skip_validation` opt-in (`src/decapod/cli.rs`, `src/decapod/core/proof.rs`, `src/decapod/lib.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/workspace_publication.rs`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/external_config.rs`, `src/decapod/core/integration_removal.rs`, `docs/agent/config-schema.md`)**: Enforces local validation inside `enforce_workbranch_readiness_before_push` before submitting any GitHub PR via `decapod workspace publish`—even when remote preflights (`validation_github_actions_preflights` or `validation_buildkite_preflights`) are enabled—failing closed with `LOCAL_VALIDATION_REQUIRED_BEFORE_PR` unless accepted base `.decapod/config.toml` explicitly enables `skip_validation = true` (rejecting candidate self-authorization with `POLICY_SELF_AUTHORIZATION_REJECTED`), and adds an opt-in `decapod setup hook --pre-push` git hook honoring the same accepted policy.
+
 ## Cloud Crate-Graph Inversion & Unified Memoria Cloud Backend (`#2725` Part 2)
 
 Completes Part 2 of `#2725` by inverting Decapod's datastore dependency graph (`decapod -> memoria-core = "=0.5.0" -> dactyl-db = "=0.30.0" -> propodus`) and unifying hosted `[repo].backend = "darkmatter"` (and accepted alias `"cloud"`) onto `memoria-core`'s S3-style cloud object/ledger/archive/CAS-ref storage backend while keeping Part 1's free offline `[repo].backend = "local"` (`<parent>/<project>.decapod` Memoria sidecar) and legacy SQLite compatibility 100% intact:
@@ -2068,16 +2082,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 860 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (388), `tests/` (393)
-- Core modules: 236 | Workflows: 12 | Integration targets: 266
+- Tracked significant codebase files: 861 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (388), `tests/` (394)
+- Core modules: 236 | Workflows: 12 | Integration targets: 267
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4695a95074c48df6f52905b1cd5f1c8b16920e795e91c17976bb23373ccf62e2`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (393 files)
+- Repository signal fingerprint: `c90e3c76ee017f1be9b8947f778f399643a3ad2aeac98a0d99ccbf2bce7d61a7`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

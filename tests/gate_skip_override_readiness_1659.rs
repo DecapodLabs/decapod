@@ -256,6 +256,7 @@ fn write_canonical_local_config(repo: &Path) {
         repository_contract: Some(contract),
         rust_workers: None,
         carrier: None,
+        skip_validation: false,
         commands,
     };
 
