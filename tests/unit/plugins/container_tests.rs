@@ -2431,6 +2431,31 @@ fn prepare_container_signer_server_splices_flags_before_image_arg() {
 }
 
 #[test]
+fn local_policy_view_pins_a_non_default_branch_across_host_movement() {
+    let temp = tempdir().unwrap();
+    let repo = temp.path();
+    git(repo, &["init", "-b", "base/stable"]);
+    fs::create_dir(repo.join(".decapod")).unwrap();
+    let accepted = "schema_version = \"1.0.0\"\n[repo]\nbase_branch = \"base/stable\"\n";
+    commit_workspace_file(repo, ".decapod/config.toml", accepted);
+    let base = git_value(repo, &["rev-parse", "HEAD"]);
+    let view = policy_view::prepare(repo, &base).unwrap();
+    commit_workspace_file(repo, "later.txt", "later");
+    assert_eq!(
+        git_value(view.path(), &["rev-parse", "refs/heads/base/stable"]),
+        base
+    );
+    assert_eq!(
+        git_value(
+            view.path(),
+            &["show", "refs/heads/base/stable:.decapod/config.toml"]
+        ),
+        accepted.trim()
+    );
+    assert!(policy_view::prepare(repo, &base).is_err());
+}
+
+#[test]
 fn container_policy_view_pins_the_accepted_commit_without_host_git_state() {
     let temp = tempdir().unwrap();
     let repo = temp.path();
@@ -2453,6 +2478,25 @@ fn container_policy_view_pins_the_accepted_commit_without_host_git_state() {
     let view = policy_view::prepare(repo, &base).unwrap();
     let root = view.path();
     fs::create_dir(root.join(".decapod")).unwrap();
+    assert_eq!(
+        git_value(root, &["rev-parse", "--verify", "refs/heads/main^{commit}"]),
+        base
+    );
+    assert_eq!(
+        git_value(
+            root,
+            &["rev-parse", "--verify", "refs/remotes/origin/main^{commit}"]
+        ),
+        base
+    );
+    assert_eq!(
+        git_value(root, &["show", "refs/heads/main:.decapod/config.toml"]),
+        accepted.trim()
+    );
+    assert_eq!(
+        git_value(root, &["rev-parse", "--abbrev-ref", "HEAD"]),
+        "HEAD"
+    );
     // Even if the local configuration changes, the immutable Git view decides.
     fs::write(
         root.join(config),

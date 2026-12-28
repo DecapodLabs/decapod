@@ -312,6 +312,7 @@ pub fn review_spec(
                 "Initialize the governed plan before recording spec reviews.".into(),
             )
         })?;
+        crate::core::project_specs::check_review_projections(project_root)?;
         let body =
             fs::read_to_string(project_root.join(path)).map_err(error::DecapodError::IoError)?;
         let hash = crate::core::project_specs::material_spec_body_hash(&body);
@@ -377,6 +378,7 @@ pub fn resolve_spec_review(
                     "No pending spec decision exists for this path.".into(),
                 )
             })?;
+        crate::core::project_specs::check_review_projections(project_root)?;
         let body =
             fs::read_to_string(project_root.join(path)).map_err(error::DecapodError::IoError)?;
         let current_diff_fp =

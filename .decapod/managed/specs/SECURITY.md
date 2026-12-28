@@ -1,3 +1,7 @@
+## Immutable local container policy (#2785)
+
+`plugins/container/policy_view.rs` binds the configured local branch inside the temporary Git view only when its host tip matches the captured accepted commit. A canonical local target with no matching local tip fails closed. The detached HEAD, limited policy objects and read-only mount remain in force. This grants no forge or publishing authority.
+
 ## Anti-Self-Authorization for `skip_validation`, Non-Fabricated Publication & Process-Group Isolation Boundaries (#2758–#2763)
 
 - **No candidate self-authorization of `skip_validation` (`src/decapod/lib.rs::resolve_accepted_skip_validation`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/external_config.rs`, `src/decapod/lib.rs::run_hook_install`)**:
@@ -2106,7 +2110,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a075ed82a616023a834e26c82a90f88db9b46c1f9734169eb336bd6bed3395a4`
+- Repository signal fingerprint: `a83395439317244991c7fbd05c1776c4097efab40be3300d282126f7129c338c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

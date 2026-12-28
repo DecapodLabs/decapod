@@ -1,6 +1,6 @@
 ## Local setup and lease handoff (#2755, #2589, #2780)
 
-A receiving agent needs a strictly later lease generation. A project owner can preview the selected setup changes and preserve existing instructions and backups. Neither a preview nor a handoff packet grants permission to act.
+A receiving agent needs a strictly later lease generation. A project owner can preview the selected setup changes and preserve existing instructions and backups. Neither a preview nor a handoff packet grants permission to act. Reviewers should see release mismatches before recording a decision. Local container proofs must be able to read the same accepted policy at the same branch as the host (#2774, #2785).
 
 ## Validation DX Hardening (#2758–#2763), Mandatory Local Validation Before GitHub PR Submission & Accepted `skip_validation` Opt-In
 
@@ -2094,7 +2094,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a075ed82a616023a834e26c82a90f88db9b46c1f9734169eb336bd6bed3395a4`
+- Repository signal fingerprint: `a83395439317244991c7fbd05c1776c4097efab40be3300d282126f7129c338c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1423,6 +1423,22 @@ fn targeted_init_only_backs_up_selected_entrypoints() {
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn setup_refuses_redirected_entrypoints_before_scaffolding() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let outside = root.join("other");
+    std::os::unix::fs::symlink(&outside, root.join("AGENTS.md")).unwrap();
+    for mode in ["--dry-run", "--force"] {
+        let result = run_decapod(root, &["init", "with", "--agents", "--no-git", mode]);
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("regular entrypoint"));
+        assert!(!outside.exists());
+        assert!(root.join("AGENTS.md").is_symlink());
+    }
+}
+
 #[test]
 fn conflicting_backup_preserves_all_selected_entrypoints() {
     let dir = tempdir().unwrap();

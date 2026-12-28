@@ -1,6 +1,6 @@
 ## Local setup and lease handoff (#2755, #2589, #2780)
 
-`fleet handoff-compile` and `fleet handoff-verify` return `HANDOFF_LEASE_FENCE_INVALID` for zero or exhausted source generations. The last valid transition ends at 4294967295. `init with --dry-run` reports planned .bak paths without claiming initialization. Reconcile an existing backup before replacing that entrypoint.
+`fleet handoff-compile` and `fleet handoff-verify` return `HANDOFF_LEASE_FENCE_INVALID` for zero or exhausted source generations. The last valid transition ends at 4294967295. `init with --dry-run` reports planned .bak paths without claiming initialization. Reconcile an existing backup before replacing that entrypoint. Setup refuses non-regular entrypoints. `workspace storage --json` includes `disk_floor` with the base commit, source, floor and available bytes, or null when unavailable.
 
 ## Validation DX, Error-Code Search, Local PR-Gate & `skip_validation` Contracts (#2758–#2763)
 
@@ -3980,7 +3980,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a075ed82a616023a834e26c82a90f88db9b46c1f9734169eb336bd6bed3395a4`
+- Repository signal fingerprint: `a83395439317244991c7fbd05c1776c4097efab40be3300d282126f7129c338c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

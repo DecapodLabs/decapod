@@ -4142,8 +4142,16 @@ fn run_init_apply_with_verbosity(
     let mut preserved_agent_content = Vec::new();
     for file in &agent_files_to_generate {
         let path = target_dir.join(file);
-        if !path.try_exists()? {
-            continue;
+        match fs::symlink_metadata(&path) {
+            Ok(meta) if !meta.is_file() => {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "Expected a regular entrypoint at {}",
+                    path.display()
+                )));
+            }
+            Err(err) if err.kind() == io::ErrorKind::NotFound => continue,
+            Err(err) => return Err(err.into()),
+            Ok(_) => {}
         }
         let existing = fs::read_to_string(&path)?;
         if core::assets::get_template(file).as_deref() == Some(existing.as_str()) {
@@ -20697,6 +20705,16 @@ fn run_workspace_command(
                     report.totals.uncertain_bytes,
                     report.amplification_ratio,
                 );
+                match report.disk_floor {
+                    Some(floor) => println!(
+                        "Disk floor ({} at {}): {} bytes, {} available",
+                        floor.source,
+                        floor.base_commit,
+                        floor.min_free_bytes,
+                        floor.available_bytes
+                    ),
+                    None => println!("Disk floor unknown"),
+                }
             }
         }
         WorkspaceCommand::Reconcile {

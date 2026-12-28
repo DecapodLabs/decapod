@@ -1,6 +1,6 @@
 ## Local setup and lease handoff (#2755, #2589, #2780)
 
-In `core/fleet_workforce.rs`, the compiler and verifier share one checked successor calculation. In `run_init_apply_with_verbosity`, both setup modes inspect the same selected entrypoints before moving files. A pre-existing backup stops replacement. The configuration reference describes the reserve applied by `core/workspace_capacity.rs` to a new workspace.
+In `core/fleet_workforce.rs`, the compiler and verifier share one checked successor calculation. In `run_init_apply_with_verbosity`, both setup modes inspect the same selected entrypoints before moving files. A pre-existing backup stops replacement. The configuration reference describes the reserve applied by `core/workspace_capacity.rs` to a new workspace. Storage feedback uses the last locally resolved default base and the existing disk floor calculation. Allocation separately checks the selected commit.
 
 ## Validation Watchdog, Fast Pre-Suite Structural Gate, Process-Group Reaping & Local PR-Readiness Architecture (#2758–#2763)
 
@@ -3190,7 +3190,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a075ed82a616023a834e26c82a90f88db9b46c1f9734169eb336bd6bed3395a4`
+- Repository signal fingerprint: `a83395439317244991c7fbd05c1776c4097efab40be3300d282126f7129c338c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

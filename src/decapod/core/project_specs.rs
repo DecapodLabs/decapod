@@ -1702,6 +1702,70 @@ pub fn current_workspace_diff_fingerprint(
     compute_diff_fingerprint(repo_root, &base_ref, None).map(Some)
 }
 
+pub(crate) fn projection_matches_release(path: &str, content: &str, release: &str) -> bool {
+    match path {
+        crate::plugins::container::MANAGED_DOCKERFILE_REL_PATH => {
+            crate::plugins::container::managed_dockerfile_matches_release(content, release).is_ok()
+        }
+        LOCAL_PROJECT_SPECS_MANIFEST => serde_json::from_str::<serde_json::Value>(content)
+            .is_ok_and(|manifest| manifest["decapod_release"].as_str() == Some(release)),
+        _ => false,
+    }
+}
+
+/// Give the author a chance to refresh before binding a review to the diff.
+/// Publication independently reads committed objects and checks release cuts.
+pub(crate) fn check_review_projections(root: &Path) -> Result<(), error::DecapodError> {
+    let cargo_path = root.join("Cargo.toml");
+    if !cargo_path.symlink_metadata().is_ok_and(|m| m.is_file()) {
+        return Ok(());
+    }
+    let Some(cargo) = fs::read_to_string(cargo_path)
+        .ok()
+        .and_then(|s| toml::from_str::<toml::Table>(&s).ok())
+    else {
+        return Ok(());
+    };
+    let Some(package) = cargo.get("package").and_then(toml::Value::as_table) else {
+        return Ok(());
+    };
+    if package.get("name").and_then(toml::Value::as_str) != Some("decapod")
+        || !crate::cli::DecapodProjectConfig::load(root)?
+            .proof
+            .validation_github_actions_preflights
+    {
+        return Ok(());
+    }
+    let Some(release) = package.get("version").and_then(toml::Value::as_str) else {
+        return Ok(());
+    };
+    let mut stale = Vec::new();
+    for path in [
+        LOCAL_PROJECT_SPECS_MANIFEST,
+        crate::plugins::container::MANAGED_DOCKERFILE_REL_PATH,
+    ] {
+        let file = root.join(path);
+        match file.symlink_metadata() {
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(err) => return Err(err.into()),
+            Ok(meta)
+                if meta.is_file()
+                    && projection_matches_release(path, &fs::read_to_string(&file)?, release) =>
+            {
+                continue;
+            }
+            Ok(_) => stale.push(path),
+        }
+    }
+    if !stale.is_empty() {
+        return Err(error::DecapodError::ValidationError(format!(
+            "RELEASE_PROJECTION_DRIFT: {} must match Decapod {release}. Run `decapod govern project-check --refresh-specs` with that release, review the refreshed diff, then checkpoint and commit. No review was recorded.",
+            stale.join(", ")
+        )));
+    }
+    Ok(())
+}
+
 fn read_text_at_ref_or_disk(
     repo_root: &Path,
     git_ref: Option<&str>,

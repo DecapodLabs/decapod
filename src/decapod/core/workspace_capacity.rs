@@ -29,6 +29,46 @@ fn default_host_reserve(total_bytes: u64) -> u64 {
     (total_bytes / 20).clamp(GIB / 2, 32 * GIB)
 }
 
+/// A point-in-time observation of the locally resolved base. Admission rechecks
+/// the exact selected commit and the destination filesystem after any fetch.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DiskFloor {
+    pub base_commit: String,
+    pub min_free_bytes: u64,
+    pub available_bytes: u64,
+    pub source: String,
+}
+
+pub(crate) fn preview_disk_floor(repo: &Path) -> Option<DiskFloor> {
+    let branch = crate::core::workspace::resolve_base_branch(repo, None);
+    let reference = crate::core::workspace::base_ref_for_branch(repo, &branch)?;
+    let resolved = history_git(
+        repo,
+        &["rev-parse", "--verify", &format!("{reference}^{{commit}}")],
+    )?;
+    if !resolved.status.success() {
+        return None;
+    }
+    let base_commit = String::from_utf8(resolved.stdout).ok()?.trim().to_owned();
+    let policy = load_committed_workspace_policy(repo, &base_commit).ok()?;
+    let parent = repo.join(".decapod/workspaces");
+    if parent.is_symlink() || repo.join(".decapod").is_symlink() {
+        return None;
+    }
+    let path = parent.ancestors().find(|path| path.is_dir())?;
+    Some(DiskFloor {
+        base_commit,
+        min_free_bytes: effective_disk_floor(&policy, path).ok()?,
+        available_bytes: fs2::available_space(path).ok()?,
+        source: if policy.min_free_bytes.is_some() {
+            "committed"
+        } else {
+            "default"
+        }
+        .into(),
+    })
+}
+
 /// Explicit outcome of the bounded GC pass attempted during capacity admission (#2319).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -653,7 +693,9 @@ fn classify_retry_disposition(
             ),
         ),
         AdmissionGcOutcome::NoEligibleWork => {
-            let guidance = if gc_skipped_reasons.is_empty() {
+            let guidance = if gc_evaluated_candidates == 0 {
+                    format!("Bounded GC evaluated no candidates ({gc_elapsed_ms}ms, skipped={gc_skipped_count}). Reclaimable capacity is unknown. Inspect workspace storage before retrying.")
+                } else if gc_skipped_reasons.is_empty() {
                 format!(
                     "Bounded GC completed within budget ({gc_elapsed_ms}ms, evaluated={gc_evaluated_candidates}, skipped={gc_skipped_count}) with no eligible reclaimable work; merge/complete live workspaces or adjust committed capacity policy."
                 )
@@ -887,6 +929,28 @@ mod host_reserve_tests {
         assert_eq!(default_host_reserve(4 * GIB), GIB / 2);
         assert_eq!(default_host_reserve(100 * GIB), 5 * GIB);
         assert_eq!(default_host_reserve(1024 * GIB), 32 * GIB);
+    }
+
+    #[test]
+    fn capacity_pressure_uses_the_floor_and_does_not_infer_reclaimable_space() {
+        let policy = WorkspaceConfigSection {
+            min_free_bytes: Some(default_host_reserve(100 * GIB)),
+            ..Default::default()
+        };
+        assert!(pressure_exceeds_policy(&policy, 4 * GIB, 1, 0, 0, 0));
+        assert!(!pressure_exceeds_policy(&policy, 6 * GIB, 1, 0, 0, 0));
+        let (_, guidance) = classify_retry_disposition(
+            false,
+            AdmissionGcOutcome::NoEligibleWork,
+            0,
+            0,
+            0,
+            0,
+            0,
+            &[],
+            0,
+        );
+        assert!(guidance.contains("unknown"));
     }
 
     #[test]

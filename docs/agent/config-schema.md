@@ -91,6 +91,11 @@ clamped between 512 MiB and 32 GiB. A 100 GiB volume therefore requires 5 GiB
 free. An explicit positive value sets the floor in bytes. An explicit zero
 disables this floor. Other configured budgets still apply.
 
+Use `decapod workspace storage --json` for the local default base's
+`disk_floor` observation (base_commit, min_free_bytes, available_bytes and
+source, either committed or default). Null means unknown. This read does
+not fetch or allocate. A different base or a later fetch can change the floor.
+
 Admission refuses allocation below the floor or when it cannot measure the
 required space. Reuse of a registered worktree does not allocate another
 checkout. This point-in-time check does not reserve filesystem space.

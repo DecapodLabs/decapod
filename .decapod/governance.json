@@ -1355,6 +1355,11 @@
       "id": "local-setup-205-merged",
       "summary": "Preserve current setup and handoff contract on updated accepted base",
       "input_digest": "sha256:66af6ac0e3b43ffb7ea954f101f47e616bf5e75621d233d2dcd83739feb03f89"
+    },
+    {
+      "id": "immutable-local-capacity",
+      "summary": "Expose workspace floor, pin the verified local policy branch and precheck review projections",
+      "input_digest": "sha256:0a4358f382f6b14474e3a34f824324926059fd0f3d3a7cd0f5961b58625bd9f3"
     }
   ],
   "intents": {
@@ -1388,7 +1393,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Require a strictly newer lease generation for handoff. Match local setup previews to actual entrypoint backups and preserve pre-existing backups. Correct disk floor guidance with measured admission behavior.",
+      "intent": "Require positive representable handoff generation succession and accurate local setup previews. Refuse entrypoint conflicts and redirects. Show the actual workspace disk floor without allocation. Resolve #2785 by projecting only verified accepted policy into a detached temporary view. Detect #2774 projection drift before review without granting approval or changing proof.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1398,26 +1403,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing fleet compiler and verifier now use one handoff_successor calculation. Reviewed the shared entrypoint scan, scaffold summary and capacity rule against workspace_capacity.rs.",
-          "reviewed_code_fingerprint": "a075ed82a616023a834e26c82a90f88db9b46c1f9734169eb336bd6bed3395a4",
-          "reviewed_diff_fingerprint": "113283cf4e9d267676b22e0d84c447988283e91779efe6f0dcc3bc59cc7af5c9",
-          "spec_material_hash": "421b76ba1ae13f6359f912483349eeda7f72cf7be9f45443a5d9dcdabba0c4a4"
+          "reason": "Reviewed the shared successor predicate, workspace_capacity floor computation, release projection checks and the confined policy view against their callers.",
+          "reviewed_code_fingerprint": "a83395439317244991c7fbd05c1776c4097efab40be3300d282126f7129c338c",
+          "reviewed_diff_fingerprint": "bdd1f121b143c87944cefbb24f6d5755264e6c908a0e531ebb2895b835932614",
+          "spec_material_hash": "e76f0977b65609d381e91dc683a2851d37ad8d1a6f829b25766f6e45560d4db4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared fleet handoff-compile and handoff-verify rejection behavior with fleet_workforce.rs and the dry-run summary with run_init_apply_with_verbosity. The generation bound and .bak conflict are observable.",
-          "reviewed_code_fingerprint": "a075ed82a616023a834e26c82a90f88db9b46c1f9734169eb336bd6bed3395a4",
-          "reviewed_diff_fingerprint": "113283cf4e9d267676b22e0d84c447988283e91779efe6f0dcc3bc59cc7af5c9",
-          "spec_material_hash": "b03fd5077db8c3a849ab8bbd8f136bbcf5b1c8232dc3c9f601f49b460f8270c1"
+          "reason": "Reviewed fleet transfer, setup preview, disk_floor observations, snapshot and review refusal messages. They expose measurable bounds without conferring proof.",
+          "reviewed_code_fingerprint": "a83395439317244991c7fbd05c1776c4097efab40be3300d282126f7129c338c",
+          "reviewed_diff_fingerprint": "bdd1f121b143c87944cefbb24f6d5755264e6c908a0e531ebb2895b835932614",
+          "spec_material_hash": "357b394939b9815a32839481b32091970860571d22719ead7acf0e1c6617c0aa"
         },
         {
           "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Reviewed the existing operating sequence for setup, storage, release refresh and verification. The early drift diagnostic uses the existing project-check operation. Workspace admission and the proof sequence still require the selected base and the same published CI jobs.",
+          "reviewed_code_fingerprint": "a83395439317244991c7fbd05c1776c4097efab40be3300d282126f7129c338c",
+          "reviewed_diff_fingerprint": "bdd1f121b143c87944cefbb24f6d5755264e6c908a0e531ebb2895b835932614",
+          "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
+        },
+        {
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed current lease fencing and preservation of user-authored files. The maximum generation check and refusing existing backup destinations enforce the existing custody and preservation requirements. No new principal, trust grant, external input or channel is introduced.",
-          "reviewed_code_fingerprint": "a075ed82a616023a834e26c82a90f88db9b46c1f9734169eb336bd6bed3395a4",
-          "reviewed_diff_fingerprint": "113283cf4e9d267676b22e0d84c447988283e91779efe6f0dcc3bc59cc7af5c9",
-          "spec_material_hash": "a9eaff6be56ea41851cdc4b66b1f82b3ca99f88d9858bf7257b3b12f48f0936d"
+          "reason": "Compared immutable local policy branch resolution with worktree admission and the fixed object list. Refuse a mismatching canonical local tip and preserve existing mounts and authority.",
+          "reviewed_code_fingerprint": "a83395439317244991c7fbd05c1776c4097efab40be3300d282126f7129c338c",
+          "reviewed_diff_fingerprint": "bdd1f121b143c87944cefbb24f6d5755264e6c908a0e531ebb2895b835932614",
+          "spec_material_hash": "364c3665bb055cd90b32ea48c42beabeb0a6b572de4fbfded909ae6404fa776b"
         }
       ],
       "state": "APPROVED",
@@ -1428,14 +1441,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798418930Z"
+      "updated_at": "1798419768Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only preview, immutable prior backups, no authority from a packet."
       ],
-      "artifact_hash": "sha256:ad8b06c2194be1b8a7f4b707a37072ac7aff5996abc22c2cc12739a561c2cc7d",
+      "artifact_hash": "sha256:c84f209087cbe3905422b0055ea4a1ac984b4d4d518f202b74bdda007f12a930",
       "checks": [
         {
           "name": "first readiness attempt",
@@ -1450,6 +1463,10 @@
           "status": "failed"
         },
         {
+          "name": "git-diff",
+          "status": "passed"
+        },
+        {
           "name": "preview backup count",
           "status": "failed"
         },
@@ -1459,6 +1476,10 @@
         },
         {
           "name": "release alignment",
+          "status": "passed"
+        },
+        {
+          "name": "rustfmt",
           "status": "passed"
         },
         {
@@ -1512,10 +1533,17 @@
             "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MAX0RSFGCHFBCT1B3T9GC24P",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAX0RSFGCHFBCT1B3T9GC24P": {
@@ -1598,6 +1626,29 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "src/decapod/core/workspace_storage.rs",
+                  "src/decapod/core/workspace_capacity.rs",
+                  "src/decapod/plugins/container/policy_view.rs",
+                  "src/decapod/plan_governance.rs",
+                  "src/decapod/core/project_specs.rs",
+                  "src/decapod/core/validation_runtime/snapshot.rs",
+                  "tests/unit/plugins/container_tests.rs",
+                  "Observed stale managed projections during source preparation and a missing configured local ref in a detached container policy view. Added policy readback, host movement, floor, preview conflict and release regressions. Authenticated provider checks remain necessary."
+                ],
+                "proof_refs": [
+                  "rustfmt",
+                  "git-diff"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1614,6 +1665,7 @@
         "0.204.2 in isolated local fixture. No writes in preview but reported no backups before replacing and backing up authored instructions. Verification accepted a repeated maximum generation.",
         "Added serialized generation exhaustion, targeted entrypoint preview and backup conflict regression cases. No public branch submission requested.",
         "Incorporated accepted base 7ddfba360 including structural validation checks from #2791. Reviewed local setup and transfer against the updated base.",
+        "Observed stale managed projections during source preparation and a missing configured local ref in a detached container policy view. Added policy readback, host movement, floor, preview conflict and release regressions. Authenticated provider checks remain necessary.",
         "Used the verified 0.205.0 release for the matching Cargo version. The host project check regenerated two projections but requires container validation. Next check is a private source snapshot."
       ],
       "inspected_files": [
@@ -1627,9 +1679,16 @@
         "docs/agent/config-schema.md",
         "src/decapod/core/docs_cli.rs",
         "src/decapod/core/fleet_workforce.rs",
+        "src/decapod/core/project_specs.rs",
         "src/decapod/core/scaffold.rs",
+        "src/decapod/core/validation_runtime/snapshot.rs",
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/core/workspace_storage.rs",
         "src/decapod/lib.rs",
-        "tests/init_config_behavior.rs"
+        "src/decapod/plan_governance.rs",
+        "src/decapod/plugins/container/policy_view.rs",
+        "tests/init_config_behavior.rs",
+        "tests/unit/plugins/container_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
