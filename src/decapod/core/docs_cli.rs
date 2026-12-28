@@ -1161,6 +1161,21 @@ separate effect on autonomous hook permissions.
 For `govern plan advance-delivery`, pass `--pr-reviews-satisfied` when the
 forge confirms all applicable reviews are satisfied, including a confirmed
 empty set of required reviews. Unknown or pending requirements block merge.
+## Local validation before GitHub PR submission (`skip_validation`)
+
+By default (`skip_validation = false`), Decapod-managed repositories refuse to
+submit GitHub PRs via `decapod workspace publish` (and `decapod setup hook --pre-push`)
+until local validation passes green (`LOCAL_VALIDATION_REQUIRED_BEFORE_PR`), even
+when remote CI preflights (`validation_github_actions_preflights` or
+`validation_buildkite_preflights`) are also configured.
+
+Projects that explicitly want to allow unvalidated or broken PR submissions may
+opt in by committing `skip_validation = true` (at the top level, under `[proof]`,
+or under `[governance]`) in the accepted base branch's `.decapod/config.toml`.
+Candidate branches cannot self-authorize `skip_validation = true` beyond the
+accepted base policy (`POLICY_SELF_AUTHORIZATION_REJECTED`). When active,
+`workspace publish` emits an explicit warning and never fabricates a passing
+validation proof.
 
 ## Cooperative shared-claim policy
 

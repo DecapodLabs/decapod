@@ -309,3 +309,40 @@ fn issue_2522_scoped_context_path_bindings_reject_traversal_globs_and_sibling_su
         );
     }
 }
+
+#[test]
+fn issue_2762_exact_error_codes_rank_error_recovery_first() {
+    let root = tempfile::tempdir().unwrap();
+    for code in [
+        "VALIDATE_TIMEOUT_OR_LOCK",
+        "AUTHORING_ACTOR_REQUIRED",
+        "STALE_SPEC_REVIEW",
+        "LOCAL_VALIDATION_REQUIRED_BEFORE_PR",
+        "POLICY_SELF_AUTHORIZATION_REJECTED",
+    ] {
+        let ctx = resolve_scoped_context(
+            root.path(),
+            Some(code),
+            None,
+            &[],
+            &[],
+            5,
+            Some("docs/agent"),
+        );
+        assert!(
+            !ctx.selection.selected.is_empty(),
+            "expected docs/agent search match for error code {code}"
+        );
+        assert_eq!(
+            ctx.selection.selected[0].node_id, "docs/agent/error-recovery.md",
+            "exact error code {code} must rank docs/agent/error-recovery.md #1, got {:?}",
+            ctx.selection.selected
+        );
+        assert!(
+            ctx.fragments[0].excerpt.contains(code) || ctx.fragments[0].title.contains(code),
+            "top fragment for {code} must surface the exact error code, got title={:?} excerpt={:?}",
+            ctx.fragments[0].title,
+            ctx.fragments[0].excerpt
+        );
+    }
+}

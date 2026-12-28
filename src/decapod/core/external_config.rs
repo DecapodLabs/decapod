@@ -54,6 +54,7 @@ const FORBIDDEN_AUTHORITY_KEYS: &[&str] = &[
     "main_merge",
     "standing_pr_merge",
     "require_human_pr_review",
+    "skip_validation",
     "container_workspaces",
     "isolation",
 ];

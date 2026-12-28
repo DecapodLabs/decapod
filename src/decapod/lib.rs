@@ -3475,6 +3475,7 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
     approval_categories.sort();
     DecapodProjectConfig {
         schema_version: "1.0.0".to_string(),
+        skip_validation: false,
         init: InitConfigSection {
             specs: init.specs,
             ci: init.ci,
@@ -3493,6 +3494,7 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
             rbac: init.existing_rbac.clone(),
             db_maintenance: init.existing_db_maintenance.clone(),
             publication_deny_identifiers: init.existing_publication_deny_identifiers.clone(),
+            skip_validation: false,
         },
         proof: proof::ProjectProofConfig {
             selected_work: init.existing_selected_work.clone(),
@@ -3504,6 +3506,7 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
             ci_attested: init.existing_ci_attested.clone(),
             carrier: init.existing_carrier.clone(),
             validation_github_actions_preflights: init.existing_github_actions_preflights,
+            skip_validation: false,
             commands: proof_commands,
         },
         custody: CustodyConfig {
@@ -5433,9 +5436,10 @@ pub fn run() -> Result<(), error::DecapodError> {
             SetupCommand::Hook {
                 commit_msg,
                 pre_commit,
+                pre_push,
                 uninstall,
             } => {
-                run_hook_install(commit_msg, pre_commit, uninstall)?;
+                run_hook_install(commit_msg, pre_commit, pre_push, uninstall)?;
             }
         },
         _ => {
@@ -5484,7 +5488,16 @@ pub fn run() -> Result<(), error::DecapodError> {
             }
             // Cloud/Darkmatter todo & Memoria knowledge operations authenticate through
             // Darkmatter control-plane sessions and never open `.decapod/data/decapod.db`.
-            if requires_session_token(&cli.command) && !cloud_todo_command && !cloud_memoria_command
+            // Commands that require an explicit non-'unknown' authoring actor
+            // must not auto-acquire a throwaway session for 'unknown' before
+            // failing closed with AUTHORING_ACTOR_REQUIRED (#2761).
+            let skip_unknown_session_auto_acquire =
+                command_requires_explicit_actor_without_override(&cli.command, &workspace_root)
+                    && todo::is_missing_or_unknown_actor(&current_agent_id());
+            if requires_session_token(&cli.command)
+                && !cloud_todo_command
+                && !cloud_memoria_command
+                && !skip_unknown_session_auto_acquire
             {
                 ensure_session_valid()?;
             }
@@ -5860,6 +5873,34 @@ fn is_project_validation_command(command: &Command) -> bool {
                 command: GovernCommand::ProjectCheck(_)
             })
     )
+}
+
+/// Returns `true` when `command` enforces an explicit non-`'unknown'` actor
+/// (and does not supply an explicit `--agent <actor>` CLI override), so the
+/// dispatcher skips auto-acquiring a throwaway session for `'unknown'` before
+/// rejecting with `AUTHORING_ACTOR_REQUIRED` (#2761).
+fn command_requires_explicit_actor_without_override(
+    command: &Command,
+    workspace_root: &Path,
+) -> bool {
+    match command {
+        Command::Validate(validate_cli) => {
+            !validate_cli.clarity
+                && !validate_cli.pre_build
+                && is_git_repository(workspace_root)
+                && std::env::var("DECAPOD_VALIDATE_SKIP_GIT_GATES").is_err()
+        }
+        Command::Workspace(workspace_cli) => matches!(
+            workspace_cli.command,
+            WorkspaceCommand::Ensure { .. }
+                | WorkspaceCommand::Attach { .. }
+                | WorkspaceCommand::Detach
+                | WorkspaceCommand::Publish { .. }
+                | WorkspaceCommand::Reconcile { .. }
+        ),
+        Command::Todo(todo_cli) => todo_cli.requires_explicit_actor_without_override(),
+        _ => false,
+    }
 }
 
 fn should_auto_clock_in(command: &Command) -> bool {
@@ -10225,8 +10266,21 @@ struct ValidationTimeoutSnapshot {
     state: Option<String>,
     #[serde(default)]
     elapsed_ms: Option<u64>,
+    #[serde(default)]
+    started_at_epoch_ms: Option<u64>,
+    #[serde(default)]
+    active_command: Option<String>,
+    #[serde(default)]
+    active_command_started_at_epoch_ms: Option<u64>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     completed_actions: Vec<ValidationHealAction>,
+}
+
+fn current_epoch_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64
 }
 
 fn read_validation_progress_snapshot(progress_path: &Path) -> Option<ValidationTimeoutSnapshot> {
@@ -10234,18 +10288,53 @@ fn read_validation_progress_snapshot(progress_path: &Path) -> Option<ValidationT
     serde_json::from_str::<ValidationTimeoutSnapshot>(&raw).ok()
 }
 
+fn snapshot_gate_elapsed_ms(snapshot: &ValidationTimeoutSnapshot, now_ms: u64) -> Option<u64> {
+    snapshot.elapsed_ms.or_else(|| {
+        snapshot
+            .started_at_epoch_ms
+            .map(|started| now_ms.saturating_sub(started))
+    })
+}
+
+fn snapshot_command_elapsed_ms(snapshot: &ValidationTimeoutSnapshot, now_ms: u64) -> Option<u64> {
+    snapshot
+        .active_command_started_at_epoch_ms
+        .map(|started| now_ms.saturating_sub(started))
+}
+
 fn format_validation_progress_hint(snapshot: Option<&ValidationTimeoutSnapshot>) -> String {
+    format_validation_progress_hint_at(snapshot, current_epoch_ms())
+}
+
+fn format_validation_progress_hint_at(
+    snapshot: Option<&ValidationTimeoutSnapshot>,
+    now_ms: u64,
+) -> String {
     let Some(snapshot) = snapshot else {
         return String::new();
     };
     let (Some(gate), Some(state)) = (snapshot.gate.as_deref(), snapshot.state.as_deref()) else {
         return String::new();
     };
-    let elapsed = snapshot
-        .elapsed_ms
-        .map(|ms| format!(", elapsed {ms}ms"))
+    let elapsed = if let Some(ms) = snapshot.elapsed_ms {
+        format!(", elapsed {ms}ms")
+    } else if let Some(started) = snapshot.started_at_epoch_ms {
+        let ms = now_ms.saturating_sub(started);
+        format!(", elapsed {:.1}s ({ms}ms)", ms as f64 / 1000.0)
+    } else {
+        String::new()
+    };
+    let command_hint = snapshot
+        .active_command
+        .as_deref()
+        .map(|cmd| {
+            let cmd_elapsed = snapshot_command_elapsed_ms(snapshot, now_ms)
+                .map(|ms| format!(" (elapsed {:.1}s)", ms as f64 / 1000.0))
+                .unwrap_or_default();
+            format!(" Active proof command: {cmd}{cmd_elapsed}.")
+        })
         .unwrap_or_default();
-    format!(" Active gate: {gate} ({state}{elapsed}).")
+    format!(" Active gate: {gate} ({state}{elapsed}).{command_hint}")
 }
 
 fn emit_validation_timeout_json_if_applicable(
@@ -10278,6 +10367,9 @@ fn emit_validation_timeout_json_if_applicable(
     let forge = resolved_repo
         .as_ref()
         .and_then(|repo| repo.forge.as_deref());
+    let now_ms = current_epoch_ms();
+    let active_gate_elapsed_ms = snapshot_gate_elapsed_ms(snapshot, now_ms);
+    let active_command_elapsed_ms = snapshot_command_elapsed_ms(snapshot, now_ms);
     let payload = serde_json::json!({
         "status": "fail",
         "scope": scope.label(),
@@ -10292,7 +10384,11 @@ fn emit_validation_timeout_json_if_applicable(
         "timeout_secs": validate_timeout_secs_for_workspace(workspace_root),
         "active_gate": snapshot.gate,
         "active_gate_state": snapshot.state,
-        "active_gate_elapsed_ms": snapshot.elapsed_ms,
+        "active_gate_elapsed_ms": active_gate_elapsed_ms,
+        "active_gate_elapsed_secs": active_gate_elapsed_ms.map(|ms| ms as f64 / 1000.0),
+        "active_command": snapshot.active_command,
+        "active_command_elapsed_ms": active_command_elapsed_ms,
+        "active_command_elapsed_secs": active_command_elapsed_ms.map(|ms| ms as f64 / 1000.0),
         "self_heal": heal_actions,
         "report": serde_json::Value::Null,
     });
@@ -10902,6 +10998,7 @@ fn run_validate_command(
         return Ok(());
     }
     let candidate_cfg = crate::cli::DecapodProjectConfig::load(workspace_root)?;
+    let _ = resolve_accepted_skip_validation(workspace_root)?;
     let accepted = crate::core::db_maintenance::resolve_accepted_project_config(workspace_root);
     match &accepted {
         Ok((_, accepted_cfg, _)) => {
@@ -11080,6 +11177,62 @@ fn run_validate_command_local(
                 eprintln!("  next: {}", blocker.resolve_hint);
             }
 
+            std::process::exit(1);
+        }
+
+        // Fast (<50ms) deterministic structural checks (`STALE_SPEC_REVIEW`,
+        // `SPEC_REVIEW_DISPOSITION_MISMATCH`, checkpoint coverage, manifest freshness)
+        // run BEFORE spawning multi-minute validation/proof suites (#2759).
+        if scope.requires_publication_proof()
+            && let Err(fast_err) = workspace::verify_fast_structural_readiness_prerequisites(
+                workspace_root,
+                !validate_cli.refresh_specs,
+            )
+        {
+            let err_msg = fast_err.to_string();
+            let blocker_line = format!("publication_readiness: READINESS_BLOCKED: {err_msg}");
+            if validate_cli.format == "json" {
+                let resolved_repo =
+                    core::workspace::resolve_readiness_repository(workspace_root).ok();
+                let delivery_tier = resolved_repo
+                    .as_ref()
+                    .map(|repo| repo.delivery_tier)
+                    .unwrap_or(core::workspace::DeliveryTier::LocalVerified);
+                let forge = resolved_repo
+                    .as_ref()
+                    .and_then(|repo| repo.forge.as_deref());
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&serde_json::json!({
+                        "status": "fail",
+                        "scope": scope.label(),
+                        "delivery_tier": delivery_tier,
+                        "forge": forge,
+                        "publication_ready": false,
+                        "git_published": false,
+                        "forge_admitted": false,
+                        "fast_fail_structural_gate": true,
+                        "error": err_msg,
+                        "failures": [blocker_line],
+                        "readiness": {
+                            "ready": false,
+                            "publication_ready": false,
+                            "blockers": [{
+                                "code": "READINESS_BLOCKED",
+                                "detail": err_msg,
+                            }],
+                        },
+                        "report": serde_json::Value::Null,
+                    }))
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                eprintln!("validation failed fast (structural pre-check before proof suite):");
+                eprintln!("  issues {blocker_line}");
+                eprintln!(
+                    "  next: fix the reported structural/spec-review issue, commit, and rerun `decapod validate`."
+                );
+            }
             std::process::exit(1);
         }
     }
@@ -12107,6 +12260,40 @@ pub(crate) fn archive_workbranch_readiness_with_session(
     }
 }
 
+/// Resolve effective `skip_validation` opt-in against the accepted base repository
+/// `.decapod/config.toml`. Fails closed with `POLICY_SELF_AUTHORIZATION_REJECTED`
+/// if a candidate branch enables `skip_validation = true` beyond accepted policy.
+pub(crate) fn resolve_accepted_skip_validation(
+    workspace_root: &Path,
+) -> Result<bool, error::DecapodError> {
+    let candidate_cfg = match crate::cli::DecapodProjectConfig::load(workspace_root) {
+        Ok(cfg) => cfg,
+        Err(error::DecapodError::NotFound(_)) => return Ok(false),
+        Err(err) => return Err(err),
+    };
+    let candidate_skip = candidate_cfg.effective_skip_validation();
+    match crate::core::db_maintenance::resolve_accepted_project_config(workspace_root) {
+        Ok((_, accepted_cfg, _)) => {
+            let accepted_skip = accepted_cfg.effective_skip_validation();
+            if candidate_skip && !accepted_skip {
+                return Err(error::DecapodError::ValidationError(
+                    "POLICY_SELF_AUTHORIZATION_REJECTED: candidate .decapod/config.toml cannot enable skip_validation = true beyond accepted base policy; commit skip_validation = true on the accepted target branch to allow unvalidated PR submissions".to_string(),
+                ));
+            }
+            Ok(accepted_skip && candidate_skip)
+        }
+        Err((code, msg)) => {
+            if candidate_skip {
+                Err(error::DecapodError::ValidationError(format!(
+                    "POLICY_SELF_AUTHORIZATION_REJECTED: cannot verify accepted base policy for skip_validation opt-in ({code}: {msg})"
+                )))
+            } else {
+                Ok(false)
+            }
+        }
+    }
+}
+
 pub(crate) fn enforce_workbranch_readiness_before_push(
     workspace_root: &Path,
     invocation: &ReadinessInvocation,
@@ -12132,10 +12319,10 @@ pub(crate) fn enforce_workbranch_readiness_before_push(
         }
         error::DecapodError::ValidationError(reason)
     };
-    if !crate::cli::DecapodProjectConfig::load(workspace_root)?
-        .proof
-        .uses_remote_preflight()
-    {
+    // Always enforce local validation green before GitHub PR submission unless
+    // accepted `.decapod/config.toml` explicitly opted into `skip_validation = true`,
+    // regardless of whether remote preflight CI is also configured.
+    if !resolve_accepted_skip_validation(workspace_root)? {
         let actor = invocation.resolved_agent_id();
         let project = run_validation_bounded_with_receipt_for_actor(
             &store,
@@ -12150,7 +12337,15 @@ pub(crate) fn enforce_workbranch_readiness_before_push(
             None,
         )?;
         if project.fail_count != 0 {
-            return Err(publication_failure("PUBLICATION_NOT_READY: project prerequisite checks failed; continue working on the branch".into()));
+            let failure_summary = if project.failures.is_empty() {
+                format!("{} failure(s)", project.fail_count)
+            } else {
+                project.failures.join(" | ")
+            };
+            return Err(publication_failure(format!(
+                "PUBLICATION_NOT_READY: LOCAL_VALIDATION_REQUIRED_BEFORE_PR: local validation failed ({} failure(s)); refusing to submit GitHub PR until local validation passes green (or set `skip_validation = true` in accepted `.decapod/config.toml`). Failures: {failure_summary}",
+                project.fail_count
+            )));
         }
     }
     if core::workspace::resolve_readiness_repository(workspace_root)?
@@ -12231,10 +12426,16 @@ fn derive_validate_timeout_secs_from_config(config: &cli::DecapodProjectConfig) 
                 .fold(0u64, |acc, exec| acc.saturating_add(exec.timeout_seconds))
         })
         .unwrap_or(0);
-    if proof_budget == 0 {
+    let migration_budget: u64 = config
+        .repo
+        .migration_validation
+        .as_ref()
+        .map_or(0, |mv| mv.timeout_seconds);
+    let total_budget = proof_budget.saturating_add(migration_budget);
+    if total_budget == 0 {
         DEFAULT_VALIDATE_TIMEOUT_SECS
     } else {
-        proof_budget
+        total_budget
             .saturating_add(VALIDATE_PROOF_TIMEOUT_OVERHEAD_SECS)
             .clamp(
                 DEFAULT_VALIDATE_TIMEOUT_SECS,
@@ -12247,14 +12448,18 @@ fn validate_timeout_secs_for_workspace(workspace_root: &Path) -> u64 {
     if let Some(explicit) = validate_timeout_secs_from_env() {
         return explicit;
     }
-    let config = core::db_maintenance::resolve_accepted_project_config(workspace_root)
+    let accepted = core::db_maintenance::resolve_accepted_project_config(workspace_root)
         .ok()
-        .map(|(_, cfg, _)| cfg)
-        .or_else(|| cli::DecapodProjectConfig::load(workspace_root).ok());
-    config
-        .as_ref()
-        .map(derive_validate_timeout_secs_from_config)
-        .unwrap_or(DEFAULT_VALIDATE_TIMEOUT_SECS)
+        .map(|(_, cfg, _)| derive_validate_timeout_secs_from_config(&cfg));
+    let candidate = cli::DecapodProjectConfig::load(workspace_root)
+        .ok()
+        .map(|cfg| derive_validate_timeout_secs_from_config(&cfg));
+    match (accepted, candidate) {
+        (Some(a), Some(c)) => a.max(c).min(MAX_DERIVED_VALIDATE_TIMEOUT_SECS),
+        (Some(a), None) => a,
+        (None, Some(c)) => c,
+        (None, None) => DEFAULT_VALIDATE_TIMEOUT_SECS,
+    }
 }
 
 fn validate_diagnostics_enabled() -> bool {
@@ -12415,30 +12620,6 @@ where
 
 fn is_transient_storage_error(err: &error::DecapodError) -> bool {
     err.storage_failure_kind().is_retryable()
-}
-
-// Legacy project-prerequisite receipts are preparation evidence only. Full
-// publication readiness remains external to the frozen candidate so a receipt
-// cannot change the material that it claims to prove.
-fn run_validation_bounded_with_receipt(
-    store: &Store,
-    governance_root: &Path,
-    workspace_root: &Path,
-    verbose: bool,
-    refresh_specs: bool,
-    projections: bool,
-    record_receipt: bool,
-) -> Result<validate::ValidationReport, error::DecapodError> {
-    run_validation_bounded_with_receipt_and_snapshot(
-        store,
-        governance_root,
-        workspace_root,
-        verbose,
-        refresh_specs,
-        projections,
-        record_receipt,
-        None,
-    )
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -12681,6 +12862,11 @@ fn build_validation_worker_command(
     if projections {
         command.arg("--projections");
     }
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        command.process_group(0);
+    }
     command
 }
 
@@ -12818,6 +13004,35 @@ fn supervise_piped_child(
     supervise_piped_child_with_cancellation(child, timeout, None)
 }
 
+fn terminate_child_process_group(child: &mut std::process::Child, grace: std::time::Duration) {
+    #[cfg(unix)]
+    {
+        let pgid = child.id() as libc::pid_t;
+        if pgid > 0 {
+            unsafe {
+                libc::killpg(pgid, libc::SIGTERM);
+            }
+            if !grace.is_zero() {
+                let deadline = std::time::Instant::now() + grace;
+                while std::time::Instant::now() < deadline {
+                    if matches!(child.try_wait(), Ok(Some(_))) {
+                        unsafe {
+                            libc::killpg(pgid, libc::SIGKILL);
+                        }
+                        return;
+                    }
+                    thread::sleep(std::time::Duration::from_millis(10));
+                }
+            }
+            unsafe {
+                libc::killpg(pgid, libc::SIGKILL);
+            }
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
 fn supervise_piped_child_with_cancellation(
     mut child: std::process::Child,
     timeout: std::time::Duration,
@@ -12847,6 +13062,17 @@ fn supervise_piped_child_with_cancellation(
     loop {
         let status = child.try_wait().map_err(error::DecapodError::IoError)?;
         if status.is_some() {
+            // Sweep any leaked process-group descendants after worker exit (#2763).
+            #[cfg(unix)]
+            {
+                let pgid = child.id() as libc::pid_t;
+                if pgid > 0 {
+                    unsafe {
+                        libc::killpg(pgid, libc::SIGTERM);
+                        libc::killpg(pgid, libc::SIGKILL);
+                    }
+                }
+            }
             // Child has exited; join reader threads to get complete output.
             // A reader failure means the captured stream may be truncated;
             // surface it instead of decoding silently truncated bytes.
@@ -12880,15 +13106,13 @@ fn supervise_piped_child_with_cancellation(
             });
         }
         if cancelled.is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Acquire)) {
-            let _ = child.kill();
-            let _ = child.wait();
+            terminate_child_process_group(&mut child, std::time::Duration::from_millis(200));
             let _ = stdout_handle.join();
             let _ = stderr_handle.join();
             return Ok(PipedChildOutput::Cancelled);
         }
         if std::time::Instant::now() >= deadline {
-            let _ = child.kill();
-            let _ = child.wait();
+            terminate_child_process_group(&mut child, std::time::Duration::from_millis(200));
             // Join reader threads so no reader is left running after the
             // child's pipes are closed by kill/reap.
             let _ = stdout_handle.join();
@@ -19861,6 +20085,7 @@ fn run_harness_integration_command(cli: HarnessCli) -> Result<(), error::Decapod
 fn run_hook_install(
     commit_msg: bool,
     pre_commit: bool,
+    pre_push: bool,
     uninstall: bool,
 ) -> Result<(), error::DecapodError> {
     let git_dir_output = std::process::Command::new("git")
@@ -19890,6 +20115,7 @@ fn run_hook_install(
     if uninstall {
         let commit_msg_path = hooks_dir.join("commit-msg");
         let pre_commit_path = hooks_dir.join("pre-commit");
+        let pre_push_path = hooks_dir.join("pre-push");
         let mut removed_any = false;
 
         if commit_msg_path.exists() {
@@ -19912,6 +20138,17 @@ fn run_hook_install(
                 false,
             );
             println!("✓ Removed pre-commit hook");
+            removed_any = true;
+        }
+        if pre_push_path.exists() {
+            fs::remove_file(&pre_push_path).map_err(error::DecapodError::IoError)?;
+            let _ = core::integration_removal::record_hook_ownership(
+                &repo_root,
+                "pre-push",
+                &pre_push_path,
+                false,
+            );
+            println!("✓ Removed pre-push hook");
             removed_any = true;
         }
         if !removed_any {
@@ -19972,8 +20209,72 @@ cargo clippy --all-targets --all-features -- -D warnings
         println!("✓ Installed pre-commit hook (fmt + clippy)");
     }
 
-    if !commit_msg && !pre_commit {
-        println!("No hooks specified. Use --commit-msg and/or --pre-commit");
+    if pre_push {
+        let hook_content = r#"#!/bin/sh
+set -e
+
+if [ "${DECAPOD_PRE_PUSH_HOOK_ACTIVE:-0}" = "1" ]; then
+  exit 0
+fi
+export DECAPOD_PRE_PUSH_HOOK_ACTIVE=1
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+CONFIG_PATH="$REPO_ROOT/.decapod/config.toml"
+
+if [ ! -f "$CONFIG_PATH" ]; then
+  exit 0
+fi
+
+# Respect explicit accepted `skip_validation = true` opt-in in `.decapod/config.toml`
+# (checks committed base branch when available so candidate branches cannot self-authorize).
+BASE_BRANCH="$(awk -F= '/^[[:space:]]*base_branch[[:space:]]*=/{gsub(/[[:space:]"'\'']/, "", $2); print $2; exit}' "$CONFIG_PATH" 2>/dev/null || true)"
+if [ -z "$BASE_BRANCH" ]; then
+  BASE_BRANCH="main"
+fi
+
+CHECK_CFG=""
+if git -C "$REPO_ROOT" rev-parse --verify "origin/$BASE_BRANCH" >/dev/null 2>&1; then
+  CHECK_CFG="$(git -C "$REPO_ROOT" show "origin/$BASE_BRANCH:.decapod/config.toml" 2>/dev/null || true)"
+elif git -C "$REPO_ROOT" rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+  CHECK_CFG="$(git -C "$REPO_ROOT" show "$BASE_BRANCH:.decapod/config.toml" 2>/dev/null || true)"
+fi
+
+if [ -n "$CHECK_CFG" ] && printf '%s\n' "$CHECK_CFG" | grep -Eq '^[[:space:]]*skip_validation[[:space:]]*=[[:space:]]*true([[:space:]]*(#.*)?)?$'; then
+  echo "pre-push hook: skip_validation = true is enabled in accepted .decapod/config.toml; bypassing local validation."
+  exit 0
+fi
+
+if ! command -v decapod >/dev/null 2>&1; then
+  echo "pre-push hook: decapod binary not found on PATH; cannot verify local validation before push." >&2
+  exit 1
+fi
+
+echo "pre-push hook: running local decapod validate before push..."
+decapod validate
+"#;
+        let hook_path = hooks_dir.join("pre-push");
+        let mut file = fs::File::create(&hook_path).map_err(error::DecapodError::IoError)?;
+        file.write_all(hook_content.as_bytes())
+            .map_err(error::DecapodError::IoError)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mut perms = fs::metadata(&hook_path)
+                .map_err(error::DecapodError::IoError)?
+                .permissions();
+            perms.set_mode(0o755);
+            fs::set_permissions(&hook_path, perms).map_err(error::DecapodError::IoError)?;
+        }
+        let _ = core::integration_removal::record_hook_ownership(
+            &repo_root, "pre-push", &hook_path, true,
+        );
+        println!(
+            "✓ Installed pre-push hook (local decapod validation before push; respects skip_validation)"
+        );
+    }
+
+    if !commit_msg && !pre_commit && !pre_push {
+        println!("No hooks specified. Use --commit-msg, --pre-commit, and/or --pre-push");
     }
 
     Ok(())
@@ -20213,34 +20514,7 @@ fn run_workspace_command(
                 return Ok(());
             }
             core::validation_runtime::require_full_readiness_environment()?;
-            if !crate::cli::DecapodProjectConfig::load(workspace_root)?
-                .proof
-                .uses_remote_preflight()
-            {
-                let governance_root = find_governance_root(project_root);
-                let project_store = Store {
-                    kind: StoreKind::Repo,
-                    root: governance_root.join(".decapod").join("data"),
-                };
-                let report = run_validation_bounded_with_receipt(
-                    &project_store,
-                    &governance_root,
-                    workspace_root,
-                    false,
-                    true,
-                    false,
-                    false,
-                )?;
-                if report.fail_count > 0 {
-                    for failure in &report.failures {
-                        eprintln!("Publish validation failure: {failure}");
-                    }
-                    return Err(error::DecapodError::ValidationError(format!(
-                        "{} test(s) failed before workspace publish.",
-                        report.fail_count
-                    )));
-                }
-            }
+            let _ = resolve_accepted_skip_validation(workspace_root)?;
             let invocation = ReadinessInvocation {
                 snapshot_prepare: false,
                 snapshot_resume,
@@ -30615,5 +30889,80 @@ mod validate_timeout_tests {
             derive_validate_timeout_secs_from_config(&huge),
             MAX_DERIVED_VALIDATE_TIMEOUT_SECS
         );
+    }
+
+    #[test]
+    fn validate_timeout_scales_with_migration_validation_budget() {
+        let mut cfg = config_with_executions(&[("cargo-test", 300)]);
+        cfg.repo.migration_validation = Some(cli::MigrationValidationConfig {
+            command: "true".to_string(),
+            args: Vec::new(),
+            working_directory: None,
+            timeout_seconds: 240,
+            expected_exit_code: 0,
+            evidence_path: None,
+        });
+        assert_eq!(
+            derive_validate_timeout_secs_from_config(&cfg),
+            300 + 240 + VALIDATE_PROOF_TIMEOUT_OVERHEAD_SECS
+        );
+    }
+
+    #[test]
+    fn validation_progress_hint_reports_active_proof_command_and_elapsed_secs() {
+        let snapshot = ValidationTimeoutSnapshot {
+            gate: Some("proof_gates".to_string()),
+            state: Some("running".to_string()),
+            elapsed_ms: None,
+            started_at_epoch_ms: Some(1_000_000),
+            active_command: Some("native_proof:cargo-test".to_string()),
+            active_command_started_at_epoch_ms: Some(1_005_000),
+            completed_actions: Vec::new(),
+        };
+        let hint = format_validation_progress_hint_at(Some(&snapshot), 1_047_500);
+        assert!(
+            hint.contains("Active gate: proof_gates (running, elapsed 47.5s (47500ms))."),
+            "unexpected gate elapsed hint: {hint}"
+        );
+        assert!(
+            hint.contains("Active proof command: native_proof:cargo-test (elapsed 42.5s)."),
+            "unexpected active proof command hint: {hint}"
+        );
+    }
+
+    #[test]
+    fn skip_validation_config_defaults_false_and_parses_all_sections() {
+        let default_cfg = cli::DecapodProjectConfig::default();
+        assert!(!default_cfg.effective_skip_validation());
+        let toml_out = toml::to_string_pretty(&default_cfg).unwrap();
+        assert!(!toml_out.contains("skip_validation"));
+
+        let base = r#"[init]
+specs = true
+ci = false
+diagram_style = "mermaid"
+entrypoints = ["AGENTS.md"]
+
+[repo]
+product_name = "skip-test"
+product_summary = "Test repository"
+architecture_direction = "cli"
+done_criteria = "Tests pass"
+base_branch = "master"
+primary_languages = ["Rust"]
+detected_surfaces = ["cargo"]
+"#;
+        let top =
+            cli::DecapodProjectConfig::parse(&format!("skip_validation = true\n{base}")).unwrap();
+        assert!(top.effective_skip_validation());
+        let proof =
+            cli::DecapodProjectConfig::parse(&format!("{base}\n[proof]\nskip_validation = true\n"))
+                .unwrap();
+        assert!(proof.effective_skip_validation());
+        let gov = cli::DecapodProjectConfig::parse(&format!(
+            "{base}\n[governance]\nskip_validation = true\n"
+        ))
+        .unwrap();
+        assert!(gov.effective_skip_validation());
     }
 }

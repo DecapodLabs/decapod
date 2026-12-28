@@ -1,3 +1,20 @@
+## Validation DX, Error-Code Search, Local PR-Gate & `skip_validation` Contracts (#2758–#2763)
+
+- **Configuration schema (`src/decapod/cli.rs`, `src/decapod/core/proof.rs`, `docs/agent/config-schema.md`, `src/decapod/core/docs_cli.rs`)**:
+  - Adds optional `skip_validation: bool` (default `false`, omitted when serialized as `false`) at top-level `.decapod/config.toml`, `[proof].skip_validation`, and `[governance].skip_validation`, resolved uniformly via `DecapodProjectConfig::effective_skip_validation()`. Forbidden in external configs (`src/decapod/core/external_config.rs`) and enforced against candidate self-authorization (`src/decapod/core/effective_grant.rs`, `POLICY_SELF_AUTHORIZATION_REJECTED`).
+  - `proof::schema()` exposes `skip_validation` alongside existing proof configuration fields.
+- **CLI & Git hook contracts (`src/decapod/cli.rs::SetupCommand::Hook`, `src/decapod/lib.rs::run_hook_install`, `src/decapod/core/integration_removal.rs`)**:
+  - `decapod setup hook --pre-push [--uninstall]` installs or removes a managed `.git/hooks/pre-push` hook that runs `decapod validate` (guarded against recursion by `DECAPOD_PRE_PUSH_HOOK_ACTIVE`) unless accepted base `.decapod/config.toml` sets `skip_validation = true`.
+  - `decapod workspace publish` requires green local validation on the exact candidate commit even when remote CI preflights are configured, failing with `PUBLICATION_NOT_READY: LOCAL_VALIDATION_REQUIRED_BEFORE_PR: ...` unless accepted base policy enables `skip_validation = true` (which publishes with an explicit warning and `readiness = None` rather than fabricating a proof).
+  - `decapod validate -v` prints every validation failure completely untruncated; `decapod validate` timeout output (`VALIDATE_TIMEOUT_OR_LOCK`) includes active gate elapsed seconds and `Active proof command: <cmd> (elapsed <secs>s).` in both text and JSON (`active_command`, `active_command_elapsed_secs`).
+  - `decapod --version`, `decapod -V`, and `decapod version` exit `0` outside `.decapod` repos without side effects; `decapod docs search --query <ERROR_CODE>` ranks `docs/agent/error-recovery.md` `#1` for indexed kernel error codes (`VALIDATE_TIMEOUT_OR_LOCK`, `AUTHORING_ACTOR_REQUIRED`, `STALE_SPEC_REVIEW`, `SPEC_REVIEW_DISPOSITION_MISMATCH`, `STALE_SPECS_MANIFEST`, `LOCAL_VALIDATION_REQUIRED_BEFORE_PR`, `POLICY_SELF_AUTHORIZATION_REJECTED`, `PROOF_PROFILE_RECONCILIATION_REQUIRED`, `STALE_COMMAND_CONTRACT`, `POLICY_TRANSITION_DECISION_REQUIRED`).
+- **Internal crate interfaces**:
+  - `core::bounded_process::bounded_capture_with_group_grace` exposes process-group `SIGTERM -> grace -> SIGKILL` capture for proof execution.
+  - `core::validate::ActiveValidationCommandGuard` records active proof/migration/tooling command telemetry into validation progress state.
+  - `core::repository_profile::compute_git_tree_sources_digest` computes candidate tree source inventory digests for `decapod.policy.accepted_repository_contract` diagnostics.
+  - `core::workspace::verify_fast_structural_readiness_prerequisites` runs fast pre-suite structural readiness checks (`#2759`).
+  - `core::authoring::authoring_actor_required_error_for_checkout` enriches `AUTHORING_ACTOR_REQUIRED` with recorded `task_id` and `lease_owner` (`#2761`).
+
 ## Cloud Crate-Graph Inversion & Unified Memoria Cloud Interfaces (`#2725` Part 2)
 
 - **Dependency & re-export boundary (`Cargo.toml`, `src/decapod/lib.rs`, `assets/tools/cascade-upgrade-deps.py`, `tests/release_dependency_policy.rs`)**:
@@ -3959,8 +3976,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1af5002d1a64dbf34fc50487f5348fa70842fbdb8a5741027c019a6033f8f494`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
+- Repository signal fingerprint: `85c86284d250e6efb0591b5fc4a11715ecdea4d5249a8f0d29e45afdbfd00939`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
