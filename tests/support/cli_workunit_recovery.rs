@@ -78,7 +78,19 @@ fn workunit_projection_recovery_is_idempotent_through_real_cli() {
     let projection = root
         .join(".decapod/data/workunits")
         .join(format!("{task}.json"));
-    fs::remove_file(&projection).unwrap();
+    let sidecar_mode = !projection.exists();
+    if sidecar_mode {
+        let store_root = root.join(".decapod/data");
+        let ws = decapod::core::witness_store::HostWitnessStore::open_for_store(&store_root)
+            .expect("open sidecar witness store");
+        assert!(
+            ws.delete_host_meta("workunit_projection", task)
+                .expect("delete sidecar workunit projection"),
+            "sidecar workunit projection should exist before deletion"
+        );
+    } else {
+        fs::remove_file(&projection).unwrap();
+    }
     assert!(
         !run(root, &["govern", "workunit", "get", "--task-id", task])
             .status
@@ -88,7 +100,17 @@ fn workunit_projection_recovery_is_idempotent_through_real_cli() {
         root,
         &["govern", "workunit", "recover", "--task-id", task],
     ));
-    let restored = fs::read(&projection).unwrap();
+    let restored = if sidecar_mode {
+        let store_root = root.join(".decapod/data");
+        let ws = decapod::core::witness_store::HostWitnessStore::open_for_store(&store_root)
+            .expect("open sidecar witness store");
+        ws.read_host_meta("workunit_projection", task)
+            .expect("read restored sidecar workunit projection")
+            .expect("restored sidecar workunit projection should exist")
+            .into_bytes()
+    } else {
+        fs::read(&projection).unwrap()
+    };
     assert_eq!(
         success(run(root, &["govern", "workunit", "get", "--task-id", task])),
         original
@@ -97,7 +119,18 @@ fn workunit_projection_recovery_is_idempotent_through_real_cli() {
         root,
         &["govern", "workunit", "recover", "--task-id", task],
     ));
-    assert_eq!(fs::read(&projection).unwrap(), restored);
+    let restored_again = if sidecar_mode {
+        let store_root = root.join(".decapod/data");
+        let ws = decapod::core::witness_store::HostWitnessStore::open_for_store(&store_root)
+            .expect("open sidecar witness store");
+        ws.read_host_meta("workunit_projection", task)
+            .expect("read idempotent sidecar workunit projection")
+            .expect("idempotent sidecar workunit projection should exist")
+            .into_bytes()
+    } else {
+        fs::read(&projection).unwrap()
+    };
+    assert_eq!(restored_again, restored);
     assert_eq!(
         success(run(
             root,

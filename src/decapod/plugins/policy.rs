@@ -551,6 +551,9 @@ pub fn run_policy_cli_as(
                             },
                         ],
                     };
+                    if let Some(parent) = risk_map_path.parent() {
+                        std::fs::create_dir_all(parent)?;
+                    }
                     std::fs::write(
                         &risk_map_path,
                         serde_json::to_string_pretty(&default_map).unwrap(),
