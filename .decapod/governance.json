@@ -227,6 +227,15 @@
         "statement": "assets/tools/cascade-upgrade-deps.py enforces DecapodLabs/memoria (memoria-core) as canonical upstream driver deriving exact dactyl-db =X.Y.Z with crates.io/GitHub parity, optional Bazel lock sync, and bounded INTERFACES.md pin-block sync; src/decapod/core/readiness_profile.rs admits exact SHA-256 digests of staged v2 cascade workflows (per-target emit tokens, fix(deps):, Bazelisk v1.26.0, pinned decapod governance/specs/digest reconciliation, GraphQL createCommitOnBranch signed commits) without modifying .github/workflows/ in Step-1 v2.",
         "status": "open"
       },
+      "claim:claim:cascade-v2-step2-live-activation": {
+        "falsifier": "Any live-vs-fixture byte drift, pull_request trigger introduction, CONTROLLER_CONTRACT_UNSUPPORTED under v0.204.1, source_ci_profile_policy failure, or failed decapod validate.",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "tests/source_ci_profile_policy.rs"
+        ],
+        "statement": "Step-2 live activation copies tests/fixtures/{emit-release-cascade,cascade-upgrade}.yml byte-for-byte into .github/workflows/ matching v0.204.1 readiness_profile.rs SHA-256 digests (402ef104..., 4c1d9b62...), registers both non-PR workflows in tests/source_ci_profile_policy.rs and assets/tools/test_cascade_upgrade_deps.py, reconciles reviewed_sources_digest, and passes full v0.204.1 decapod validate without altering PR readiness obligations.",
+        "status": "open"
+      },
       "claim:claim:container-work-preservation": {
         "falsifier": "A failed or interrupted command, local-only history, dirty tracked or untracked work, or unreadable Git status is deleted automatically; or eligible clean successful work cannot be removed.",
         "proof_refs": [
@@ -1375,6 +1384,11 @@
       "id": "single-frontier-proof",
       "summary": "Read prerequisites with the observed task and preserve the public storage report",
       "input_digest": "sha256:61af002a0107d6e375dc0692f8e5ee4ff02ce8fb5733da3ed3ba36e5205033ba"
+    },
+    {
+      "id": "integrate-2790",
+      "summary": "Integrate accepted #2790 sidecar reads with one frontier observation and regenerate the merged capability inventory.",
+      "input_digest": "sha256:f49fd2562f7bd755b9df0d0797dc560071910d9d51ec0c2d6f20f09f93421b50"
     }
   ],
   "intents": {
@@ -1463,7 +1477,7 @@
         "Current claimed task and isolated work branch",
         "Read-only preview, immutable prior backups, no authority from a packet."
       ],
-      "artifact_hash": "sha256:61e271ac6d272bf0f19425982883a5b86e48ed47cd70854948c8eff5c090fe21",
+      "artifact_hash": "sha256:d0ffc36f6e45ea620c9608ca679d48539a29b246b046e442efb468934174f2a8",
       "checks": [
         {
           "name": "first readiness attempt",
@@ -1479,6 +1493,10 @@
         },
         {
           "name": "git-diff",
+          "status": "passed"
+        },
+        {
+          "name": "merge-material",
           "status": "passed"
         },
         {
@@ -1583,10 +1601,17 @@
             "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
             "kind": "trajectory_step_recorded",
             "sequence": 12
+          },
+          {
+            "detail": "trajectory:branch_01MAX0RSFGCHFBCT1B3T9GC24P",
+            "event_id": "event:13",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
+            "kind": "trajectory_step_recorded",
+            "sequence": 13
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 12,
+        "next_sequence": 13,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAX0RSFGCHFBCT1B3T9GC24P": {
@@ -1782,6 +1807,23 @@
                 ],
                 "sequence": 12,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:13",
+                "observations": [
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/lib.rs",
+                  "Source preflight stopped at STALE_ACCEPTED_BASE after #2790. Preserved staged control-ref reads, both authored spec sections and all existing checks. Generated inventory refreshed, Git whitespace clean. Fresh source proof required."
+                ],
+                "proof_refs": [
+                  "merge-material"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 13,
+                "validation_findings": []
               }
             ]
           }
@@ -1802,6 +1844,7 @@
         "Observed stale managed projections during source preparation and a missing configured local ref in a detached container policy view. Added policy readback, host movement, floor, preview conflict and release regressions. Authenticated provider checks remain necessary.",
         "On a bound volume, registration recovery enumerates the full list from each checkout. Inspect physical identities once before any full match, preserve fail-closed semantics on uncertainty.",
         "One inventory per registration check. A matching directory retains Git identity verification. Covered aliases, replacements and Git failures. Remote validation of previous head required authenticated source upload.",
+        "Source preflight stopped at STALE_ACCEPTED_BASE after #2790. Preserved staged control-ref reads, both authored spec sections and all existing checks. Generated inventory refreshed, Git whitespace clean. Fresh source proof required.",
         "Used the verified 0.205.0 release for the matching Cargo version. The host project check regenerated two projections but requires container validation. Next check is a private source snapshot.",
         "Version 0.205.0 on two disposable local and state repositories moved a dependent claim from waiting to ready and reported verified after a plain CLAIMED result. Live stale reflection readback reported execution_blocked=false. Added lifecycle, archive, unavailable graph and custody regressions. Candidate compilation requires remote proof."
       ],
@@ -1809,6 +1852,7 @@
         "src/decapod/core/authoring.rs",
         "src/decapod/core/fleet_workforce.rs",
         "src/decapod/core/scaffold.rs",
+        "src/decapod/core/sidecar_state.rs",
         "src/decapod/core/workspace.rs",
         "src/decapod/core/workspace_capacity.rs",
         "src/decapod/lib.rs"

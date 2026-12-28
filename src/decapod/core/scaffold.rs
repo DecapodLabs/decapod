@@ -1771,8 +1771,14 @@ pub fn scaffold_project_entrypoints(
 
     let data_dir_rel = ".decapod/data";
 
-    // Ensure .decapod/data directory exists (constitution is embedded, not scaffolded)
+    // Only create `.decapod/data` when legacy/explicit SQLite mode is active; local sidecar
+    // mode keeps host-local state bounded under `<parent>/<project>.decapod/.local/`.
+    let needs_sqlite_data_dir =
+        crate::core::state_runtime::has_legacy_unmigrated_sqlite_db(&opts.target_dir)
+            || (opts.target_dir.join(".decapod/config.toml").is_file()
+                && crate::core::state_runtime::is_sqlite_project(&opts.target_dir));
     if !opts.dry_run
+        && needs_sqlite_data_dir
         && let Err(e) =
             crate::core::fs_permissions::ensure_storage_dir(&opts.target_dir.join(data_dir_rel))
     {
