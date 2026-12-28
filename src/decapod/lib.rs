@@ -20688,10 +20688,15 @@ fn run_workspace_command(
         }
         WorkspaceCommand::Storage { json } => {
             let report = core::workspace_storage::measure_repo_storage(project_root)?;
+            let floor = core::workspace_capacity::preview_disk_floor(std::path::Path::new(
+                &report.repo_root,
+            ));
             if json {
+                let mut output = serde_json::to_value(&report).map_err(io::Error::other)?;
+                output["disk_floor"] = serde_json::to_value(floor).map_err(io::Error::other)?;
                 println!(
                     "{}",
-                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                    serde_json::to_string_pretty(&output).map_err(io::Error::other)?
                 );
             } else {
                 println!(
@@ -20705,7 +20710,7 @@ fn run_workspace_command(
                     report.totals.uncertain_bytes,
                     report.amplification_ratio,
                 );
-                match report.disk_floor {
+                match floor {
                     Some(floor) => println!(
                         "Disk floor ({} at {}): {} bytes, {} available",
                         floor.source,

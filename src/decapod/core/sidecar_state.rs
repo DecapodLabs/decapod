@@ -736,6 +736,30 @@ impl SidecarStateRepo {
         self.load_frontier_raw()
     }
 
+    /// Read a single lease overlay and keep its observed task and prerequisite graph together.
+    pub(crate) fn task_with_frontier(
+        &self,
+        task_id: &str,
+    ) -> Result<(ActiveFrontierState, Option<FrontierTask>), DecapodError> {
+        let frontier = self.load_frontier_state()?;
+        let Some(mut task) = frontier.tasks.get(task_id).cloned() else {
+            return Ok((frontier, None));
+        };
+        let lease_ref = task_lease_ref(task_id);
+        if let Some((_, lease)) = self.read_lease_ref(&lease_ref)? {
+            task.assigned_to = Some(lease.agent_id);
+            task.lease_generation = lease.lease_generation;
+            task.lease_expires_at = Some(lease.lease_expires_at);
+            task.lease_authority = Some(lease.authority);
+            task.resource_locks = lease.resource_locks;
+            task.revision = task.revision.max(lease.revision);
+            if task.status == "open" {
+                task.status = "in_progress".to_string();
+            }
+        }
+        Ok((frontier, Some(task)))
+    }
+
     /// Read one coherent active frontier snapshot plus lease-overlaid active tasks using
     /// at most one remote control-ref fetch (prevents N+1 SSH fetch storms in `todo fleet`).
     pub fn load_active_frontier_snapshot(
@@ -2899,26 +2923,7 @@ impl FrontierTodoStore for SidecarStateRepo {
     }
 
     fn get_task(&self, task_id: &str) -> Result<Option<FrontierTask>, DecapodError> {
-        if self.remote.is_some() {
-            let _ = self.fetch_control_refs_for_read();
-        }
-        let frontier = self.load_frontier_raw()?;
-        let Some(mut task) = frontier.tasks.get(task_id).cloned() else {
-            return Ok(None);
-        };
-        let lease_ref = task_lease_ref(task_id);
-        if let Some((_, lease)) = self.read_lease_ref(&lease_ref)? {
-            task.assigned_to = Some(lease.agent_id);
-            task.lease_generation = lease.lease_generation;
-            task.lease_expires_at = Some(lease.lease_expires_at);
-            task.lease_authority = Some(lease.authority);
-            task.resource_locks = lease.resource_locks;
-            task.revision = task.revision.max(lease.revision);
-            if task.status == "open" {
-                task.status = "in_progress".to_string();
-            }
-        }
-        Ok(Some(task))
+        Ok(self.task_with_frontier(task_id)?.1)
     }
 
     fn add_task(&self, mut task: FrontierTask) -> Result<FrontierTask, DecapodError> {

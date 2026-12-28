@@ -1370,6 +1370,11 @@
       "id": "independent-completion-proof",
       "summary": "Keep task state separate from proof and block stale resume",
       "input_digest": "sha256:910dfe9588db8494e96ed6354ae853da2c9fb2628ffe5de3876736b66742d4bf"
+    },
+    {
+      "id": "single-frontier-proof",
+      "summary": "Read prerequisites with the observed task and preserve the public storage report",
+      "input_digest": "sha256:61af002a0107d6e375dc0692f8e5ee4ff02ce8fb5733da3ed3ba36e5205033ba"
     }
   ],
   "intents": {
@@ -1403,7 +1408,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Require strictly advancing custody and faithful offline setup previews. Show the effective workspace reserve. Preserve exact Git and release inputs under container and review, avoid repeated inventories, and prevent state completion or stale reflection from implying independently verified progress without canonical proof.",
+      "intent": "Require advancing custody, truthful offline setup, live resume and independent proof. Bind Git and release inputs, use one inventory and one observed frontier for related facts, align unread dependency status with #2482. Show the effective workspace reserve without breaking public storage report construction.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1413,34 +1418,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The state adapter projects lifecycle only. The existing fleet evaluator checks proof. Active readers provide the graph explicitly. No separate verifier or witness store is introduced.",
-          "reviewed_code_fingerprint": "6bb461280ab88b4b52d2e122366e26708845257a0f8307dca96783494405da25",
-          "reviewed_diff_fingerprint": "acfffa95a5e9f7840c2401c5cd646b779378964ff9bbd1ea130b5d31002ab8ed",
-          "spec_material_hash": "d68f5500ca370b864526646738e3ec05bb8ab35cd4a13875bad236c517e672ae"
+          "reason": "Reviewed task_with_frontier against get_task. A single lease overlay and the same source graph serve work claims and execution custody. The work claim never consumes comment bodies, so the read avoids the unrelated comment query.",
+          "reviewed_code_fingerprint": "4213897033d40e43ad348a657e170d27a677c7bd19ab4847bfbb40568f550355",
+          "reviewed_diff_fingerprint": "e5750085d019706a6c0e98f2a5109c10bd3f5193c6d308f0a7f9d1ccc8483e2f",
+          "spec_material_hash": "abaebd42099b118d50e599ade3005042021cb47bcc7db9bbb7e349c8d19b1195"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Checked command flags for state completion, both terminal spellings, the unavailable graph state and proof-blocked dependency readback. The same local and state CLI probes showed the false verified status.",
-          "reviewed_code_fingerprint": "6bb461280ab88b4b52d2e122366e26708845257a0f8307dca96783494405da25",
-          "reviewed_diff_fingerprint": "acfffa95a5e9f7840c2401c5cd646b779378964ff9bbd1ea130b5d31002ab8ed",
-          "spec_material_hash": "d63f0e71c4e9ec49b52db6674b0a4b0b141b961c1fcd60d2e88790bc3957e796"
+          "reason": "Compared task-only status with the existing #2482 proposal. Match its unobserved state on the wire and require an explicit ready judgment. The CLI retains disk_floor without changing public StorageReport construction.",
+          "reviewed_code_fingerprint": "4213897033d40e43ad348a657e170d27a677c7bd19ab4847bfbb40568f550355",
+          "reviewed_diff_fingerprint": "e5750085d019706a6c0e98f2a5109c10bd3f5193c6d308f0a7f9d1ccc8483e2f",
+          "spec_material_hash": "281a1863a0dd883275919ac294447ef5cdec5149381342e767618da3b7b8d656"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed approved setup, recovery, verification and publication procedures. Checked that the candidate introduces no new operator approval, proof command or publication path. Unsupported proof requests preserve the task for recovery.",
-          "reviewed_code_fingerprint": "6bb461280ab88b4b52d2e122366e26708845257a0f8307dca96783494405da25",
-          "reviewed_diff_fingerprint": "acfffa95a5e9f7840c2401c5cd646b779378964ff9bbd1ea130b5d31002ab8ed",
+          "reason": "Checked existing command, recovery, custody and proof steps. Reading the workspace disk reserve remains an offline observation. A single frontier read and an explicit unobserved result require no new command or grants.",
+          "reviewed_code_fingerprint": "4213897033d40e43ad348a657e170d27a677c7bd19ab4847bfbb40568f550355",
+          "reviewed_diff_fingerprint": "e5750085d019706a6c0e98f2a5109c10bd3f5193c6d308f0a7f9d1ccc8483e2f",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Inspected custody readback against the live lease check and source digests. Unavailable and stale results block execution. Verification flags cannot replace canonical evidence or retire the task on refusal.",
-          "reviewed_code_fingerprint": "6bb461280ab88b4b52d2e122366e26708845257a0f8307dca96783494405da25",
-          "reviewed_diff_fingerprint": "acfffa95a5e9f7840c2401c5cd646b779378964ff9bbd1ea130b5d31002ab8ed",
-          "spec_material_hash": "a458e9813aa50e1eee8823d33d36b2abd792402345e8199947844817bdfd3e88"
+          "reason": "Observed that plain completion produced a stale task proof status and a ready graph. Omitted or unread graph data is unobserved, including an archived task without edges. Explicitly read empty graphs retain ready status.",
+          "reviewed_code_fingerprint": "4213897033d40e43ad348a657e170d27a677c7bd19ab4847bfbb40568f550355",
+          "reviewed_diff_fingerprint": "e5750085d019706a6c0e98f2a5109c10bd3f5193c6d308f0a7f9d1ccc8483e2f",
+          "spec_material_hash": "f998427a87c9b697be7ab7f9bf38ed83937ce5422b8743d704ff46d7b54c9b6e"
         }
       ],
       "state": "APPROVED",
@@ -1451,14 +1456,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798421216Z"
+      "updated_at": "1798421728Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only preview, immutable prior backups, no authority from a packet."
       ],
-      "artifact_hash": "sha256:411aa806b4896b500963dbe7e290324af387bd5fc63625e7b772de48aebd0e20",
+      "artifact_hash": "sha256:61e271ac6d272bf0f19425982883a5b86e48ed47cd70854948c8eff5c090fe21",
       "checks": [
         {
           "name": "first readiness attempt",
@@ -1571,10 +1576,17 @@
             "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
             "kind": "trajectory_step_recorded",
             "sequence": 11
+          },
+          {
+            "detail": "trajectory:branch_01MAX0RSFGCHFBCT1B3T9GC24P",
+            "event_id": "event:12",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
+            "kind": "trajectory_step_recorded",
+            "sequence": 12
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 11,
+        "next_sequence": 12,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAX0RSFGCHFBCT1B3T9GC24P": {
@@ -1745,6 +1757,31 @@
                 ],
                 "sequence": 11,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:12",
+                "observations": [
+                  "src/decapod/core/fleet_coord.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "src/decapod/core/work_claim.rs",
+                  "src/decapod/core/workspace_capacity.rs",
+                  "src/decapod/core/workspace_storage.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/core/work_claim_tests.rs",
+                  "tests/state_backend_e2e.rs",
+                  "Cold work-claim read in an isolated state repository returned blocked with stale verification and ready prerequisites for a plain completed task. Added missing evidence and unobserved prerequisite regression. Read one frontier for subject and prerequisites. Aligned graph status with #2482. Kept the public Rust StorageReport shape unchanged."
+                ],
+                "proof_refs": [
+                  "rustfmt",
+                  "git-diff"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 12,
+                "validation_findings": []
               }
             ]
           }
@@ -1760,6 +1797,7 @@
       "evidence": [
         "0.204.2 in isolated local fixture. No writes in preview but reported no backups before replacing and backing up authored instructions. Verification accepted a repeated maximum generation.",
         "Added serialized generation exhaustion, targeted entrypoint preview and backup conflict regression cases. No public branch submission requested.",
+        "Cold work-claim read in an isolated state repository returned blocked with stale verification and ready prerequisites for a plain completed task. Added missing evidence and unobserved prerequisite regression. Read one frontier for subject and prerequisites. Aligned graph status with #2482. Kept the public Rust StorageReport shape unchanged.",
         "Incorporated accepted base 7ddfba360 including structural validation checks from #2791. Reviewed local setup and transfer against the updated base.",
         "Observed stale managed projections during source preparation and a missing configured local ref in a detached container policy view. Added policy readback, host movement, floor, preview conflict and release regressions. Authenticated provider checks remain necessary.",
         "On a bound volume, registration recovery enumerates the full list from each checkout. Inspect physical identities once before any full match, preserve fail-closed semantics on uncertainty.",
@@ -1784,6 +1822,7 @@
         "src/decapod/core/headless.rs",
         "src/decapod/core/project_specs.rs",
         "src/decapod/core/scaffold.rs",
+        "src/decapod/core/sidecar_state.rs",
         "src/decapod/core/todo.rs",
         "src/decapod/core/todo_state.rs",
         "src/decapod/core/validation_runtime/snapshot.rs",

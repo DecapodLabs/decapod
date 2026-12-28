@@ -60,7 +60,7 @@ pub struct WorkClaim {
     pub proof_refs: Vec<String>,
     pub validation_status: WorkClaimValidationStatus,
     /// Typed prerequisite and proof compatibility gate from the TODO graph.
-    #[serde(default = "DependencyReadiness::unavailable")]
+    #[serde(default)]
     pub dependency_readiness: DependencyReadiness,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub external_ref: Option<String>,
@@ -146,7 +146,7 @@ pub fn from_todo_with_lease(
         status,
         proof_refs: proof_refs(&task.id, verification.verification_artifacts.as_ref()),
         validation_status,
-        dependency_readiness: DependencyReadiness::unavailable(),
+        dependency_readiness: DependencyReadiness::default(),
         external_ref: (!task.r#ref.is_empty()).then(|| task.r#ref.clone()),
         lease_expires_at,
         lease_state,

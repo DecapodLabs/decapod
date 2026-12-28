@@ -1,6 +1,6 @@
 ## Completion, proof and current custody (#2479, #2781, #2596)
 
-`todo done` on the state backend records a claim. Explicit proof requests (`--validated`, `--commit`, `--artifact`) return `VALIDATION_HISTORY_BACKEND_UNSUPPORTED` without completing the task. A completed ID without proof yields `proof_blocked` for a dependent task. A work claim without an observed graph reports dependency readiness `unavailable`. Both `done` and `completed` require applicable proof for a complete claim.
+`todo done` on the state backend records a claim. Explicit proof requests (`--validated`, `--commit`, `--artifact`) return `VALIDATION_HISTORY_BACKEND_UNSUPPORTED` without completing the task. A completed ID without proof yields `proof_blocked` for a dependent task. A work claim without an observed graph reports dependency readiness `unobserved` (#2482). Rust consumers matching all states must handle that case. This is also the default for omitted graph data. Both `done` and `completed` require applicable proof for a complete claim.
 
 ## Local setup and lease handoff (#2755, #2589, #2780)
 
@@ -3984,7 +3984,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6bb461280ab88b4b52d2e122366e26708845257a0f8307dca96783494405da25`
+- Repository signal fingerprint: `4213897033d40e43ad348a657e170d27a677c7bd19ab4847bfbb40568f550355`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

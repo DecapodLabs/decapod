@@ -310,6 +310,9 @@ fn terminal_assignment_and_an_unread_graph_never_imply_execution() {
             .remove("dependency_readiness");
         claim = serde_json::from_value(omitted).unwrap();
         assert!(!claim.dependency_readiness.is_ready());
+        let unread: DependencyReadiness = serde_json::from_str("{}").unwrap();
+        assert!(!unread.is_ready());
+        assert!(DependencyReadiness::ready().is_ready());
         row.status = "completed".into();
         assert_eq!(
             from_todo(&row, &bound_verification(&row), None).status,

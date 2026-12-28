@@ -167,7 +167,7 @@ pub(super) fn dependency_readiness_from_frontier(
     task_id: &str,
 ) -> DependencyReadiness {
     let Some(task) = frontier.tasks.get(task_id) else {
-        return DependencyReadiness::unavailable();
+        return DependencyReadiness::default();
     };
     if task.depends_on.is_empty() {
         return DependencyReadiness::ready();
@@ -494,9 +494,9 @@ pub(super) fn get_work_claim_state(
     id: &str,
 ) -> Result<Option<work_claim::WorkClaim>, error::DecapodError> {
     let ts = now_iso();
-    if let Some(active) = sidecar.get_task(id)? {
-        let comments = load_comments_for_task(sidecar, id);
-        let task = frontier_task_to_todo_task(&active, comments);
+    let (frontier, active) = sidecar.task_with_frontier(id)?;
+    if let Some(active) = active {
+        let task = frontier_task_to_todo_task(&active, Vec::new());
         let lease_expires_at = active.lease_expires_at.map(format_epoch_z);
         let mut claim = work_claim::from_todo_with_lease(
             &task,
@@ -505,13 +505,12 @@ pub(super) fn get_work_claim_state(
             lease_expires_at,
             Some(&ts),
         );
-        let readiness = dependency_readiness_state(sidecar, id)?;
+        let readiness = dependency_readiness_from_frontier(&frontier, id);
         work_claim::apply_dependency_readiness(&mut claim, readiness);
         return Ok(Some(claim));
     }
     if let Some(done) = sidecar.get_completed_task(id)? {
-        let comments = load_comments_for_task(sidecar, id);
-        let task = completed_receipt_to_todo_task(&done, comments);
+        let task = completed_receipt_to_todo_task(&done, Vec::new());
         let claim = work_claim::from_todo_with_lease(
             &task,
             &WorkClaimVerification::default(),
@@ -1175,7 +1174,8 @@ pub(super) fn capture_execution_custody_state(
     task_id: &str,
     actor: &str,
 ) -> Result<JsonValue, error::DecapodError> {
-    let task = sidecar.get_task(task_id)?.ok_or_else(|| {
+    let (frontier, task) = sidecar.task_with_frontier(task_id)?;
+    let task = task.ok_or_else(|| {
         error::DecapodError::ValidationError("EXECUTION_CUSTODY_MISSING: task is absent".into())
     })?;
     let now_secs = now_unix_secs();
@@ -1191,7 +1191,7 @@ pub(super) fn capture_execution_custody_state(
             "EXECUTION_CUSTODY_STALE: task requires the requesting actor's current active authoritative exclusive lease".into(),
         ));
     }
-    let dependencies = dependency_readiness_state(sidecar, task_id)?;
+    let dependencies = dependency_readiness_from_frontier(&frontier, task_id);
     if !dependencies.is_ready() {
         return Err(error::DecapodError::ValidationError(format!(
             "EXECUTION_DEPENDENCIES_BLOCKED: {}",

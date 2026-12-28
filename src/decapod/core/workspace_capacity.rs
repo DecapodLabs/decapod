@@ -31,8 +31,8 @@ fn default_host_reserve(total_bytes: u64) -> u64 {
 
 /// A point-in-time observation of the locally resolved base. Admission rechecks
 /// the exact selected commit and the destination filesystem after any fetch.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DiskFloor {
+#[derive(Serialize)]
+pub(crate) struct DiskFloor {
     pub base_commit: String,
     pub min_free_bytes: u64,
     pub available_bytes: u64,

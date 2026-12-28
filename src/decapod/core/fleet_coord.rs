@@ -171,14 +171,14 @@ pub struct FleetHealthProjection {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DependencyReadinessState {
+    /// No graph was observed for this task revision.
     #[default]
+    Unobserved,
     Ready,
     Waiting,
     Missing,
     ProofBlocked,
     Cycle,
-    /// No graph was observed for this task revision.
-    Unavailable,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -215,15 +215,11 @@ pub struct DependencyReadiness {
 }
 
 impl DependencyReadiness {
-    pub(crate) fn unavailable() -> Self {
+    pub fn ready() -> Self {
         Self {
-            state: DependencyReadinessState::Unavailable,
+            state: DependencyReadinessState::Ready,
             ..Self::default()
         }
-    }
-
-    pub fn ready() -> Self {
-        Self::default()
     }
 
     pub fn is_ready(&self) -> bool {

@@ -226,8 +226,6 @@ pub struct StorageReport {
     pub backend_mode: String,
     pub cow_measurement_mode: String,
     pub filesystem: FilesystemStats,
-    #[serde(default)]
-    pub disk_floor: Option<crate::core::workspace_capacity::DiskFloor>,
     pub totals: StorageTotals,
     pub categories: StorageCategoryBreakdown,
     pub workspaces: Vec<WorkspaceStorageSummary>,
@@ -923,10 +921,7 @@ pub fn measure_checkout_breakdown(
 /// Measure full #2035 storage report across the canonical repo, all managed
 /// workspaces under `.decapod/workspaces/`, and registered build scratch directories.
 pub fn measure_repo_storage(repo_root: &Path) -> Result<StorageReport, DecapodError> {
-    let mut report = measure_repo_storage_for_backend(repo_root, false)?;
-    report.disk_floor =
-        crate::core::workspace_capacity::preview_disk_floor(Path::new(&report.repo_root));
-    Ok(report)
+    measure_repo_storage_for_backend(repo_root, false)
 }
 
 pub(crate) fn measure_repo_storage_for_backend(
@@ -1133,7 +1128,6 @@ pub(crate) fn measure_repo_storage_for_backend(
             "exact_inode_dedup".to_string()
         },
         filesystem: fs_stats,
-        disk_floor: None,
         totals: StorageTotals {
             apparent_bytes: total_apparent,
             physical_bytes: total_physical,
@@ -1257,11 +1251,11 @@ mod lifecycle_inventory_tests {
             "[repo]\nbase_branch = \"main\"\n[workspace]\nmin_free_bytes = 0\n",
         )
         .unwrap();
-        let floor = measure_repo_storage(root).unwrap().disk_floor.unwrap();
+        let floor = crate::core::workspace_capacity::preview_disk_floor(root).unwrap();
         assert_eq!(floor.source, "default");
         assert!(floor.min_free_bytes > 0);
         git(&["commit", "-qam", "explicit"]);
-        let zero = measure_repo_storage(root).unwrap().disk_floor.unwrap();
+        let zero = crate::core::workspace_capacity::preview_disk_floor(root).unwrap();
         assert_eq!(zero.source, "committed");
         assert_eq!(zero.min_free_bytes, 0);
         assert_ne!(floor.base_commit, zero.base_commit);

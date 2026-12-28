@@ -592,6 +592,19 @@ fn state_init_full_cli_and_rpc_lifecycle_creates_zero_decapod_db() {
     assert_eq!(done["status"], "ok");
     assert_eq!(done["verification_status"], "CLAIMED");
     assert_eq!(done["lease_generation"], 2);
+    let archived = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "work-claim", "--id", &task_id, "--format", "json"],
+    ));
+    assert_eq!(archived["item"]["status"], "blocked");
+    assert_eq!(archived["item"]["validation_status"], "missing");
+    assert_eq!(
+        archived["item"]["dependency_readiness"]["state"],
+        "unobserved"
+    );
 
     let list_done = parse_json_output(&run_decapod_ok(
         &repo,

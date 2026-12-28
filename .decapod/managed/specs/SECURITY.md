@@ -1,6 +1,6 @@
 ## Completion, proof and current custody (#2479, #2781, #2596)
 
-A stale or unreadable custody or source check cannot authorize resumption of a prior proceed decision. `core/headless.rs` marks execution blocked in either case. A read leaves the journal intact. Explicit proof requests on the state backend fail before the archive write and lease retirement. The CLI cannot certify its own claim.
+A stale or unreadable custody or source check cannot authorize resumption of a prior proceed decision. `core/headless.rs` marks execution blocked in either case. A read leaves the journal intact. Explicit proof requests on the state backend fail before the archive write and lease retirement. The CLI cannot certify its own claim. Omitted prerequisite evidence cannot silently deserialize as ready.
 
 ## Immutable local container policy (#2785)
 
@@ -2114,7 +2114,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6bb461280ab88b4b52d2e122366e26708845257a0f8307dca96783494405da25`
+- Repository signal fingerprint: `4213897033d40e43ad348a657e170d27a677c7bd19ab4847bfbb40568f550355`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
