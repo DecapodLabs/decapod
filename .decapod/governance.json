@@ -1395,6 +1395,11 @@
       "id": "chk_decapod2778_05d1a5efb_reviews",
       "summary": "Bind canonical spec reviews to committed merge 05d1a5efb (#2778)",
       "input_digest": "sha256:9281f1e1844d6ed15ee983eb2f5d849b4359208c5876ee2b501eaf99351632c0"
+    },
+    {
+      "id": "chk_decapod2778_a94e084e0_merge",
+      "summary": "Merged origin/master a94e084e0 (v0.206.2) and refreshed 0.206.2 projections (#2778)",
+      "input_digest": "sha256:dba57e1f4197906bf4a52a03daca54d403ccb599d60a69c55402d670df86bc79"
     }
   ],
   "intents": {
