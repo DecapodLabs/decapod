@@ -1409,6 +1409,11 @@
       "id": "reviewed-2796",
       "summary": "Bind the four canonical reviews to the merged source and current accepted target.",
       "input_digest": "sha256:ef9957a511dc2e9a48e01d1475585665e8cebc2376d7a517c2c67a7b1e379bec"
+    },
+    {
+      "id": "refresh-0206",
+      "summary": "Bind the four canonical reviews to the merged source and current accepted target.",
+      "input_digest": "sha256:260e2c062a60b91c496256c5fe821094310326d26e6b27cbbf61988586b03c2c"
     }
   ],
   "intents": {
@@ -1454,7 +1459,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "One inventory for checkout recognition and one frontier for task reads preserve the accepted staged sidecar synchronization and offline policy.",
           "reviewed_code_fingerprint": "ef15ed06397fddec6b4c3157f9ae5728a9b6dd877e835b44ccf5b141f98d2d26",
-          "reviewed_diff_fingerprint": "221d69a895a863c11c05dde9fd7f5b424513eb90f6557db5b6d4135db5190f75",
+          "reviewed_diff_fingerprint": "360bb201cb282a6e6d89bd282368222b37cd0a9e9e13a50d7d6f35186f79a729",
           "spec_material_hash": "f4e260a655553e40a517f3fbb20a4186d78463adad9984887a4e16859377f0c0"
         },
         {
@@ -1462,7 +1467,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The merged CLI handoff generation and unsupported-history results remain explicit. Unobserved prerequisite evidence stays distinct from an observed empty graph.",
           "reviewed_code_fingerprint": "ef15ed06397fddec6b4c3157f9ae5728a9b6dd877e835b44ccf5b141f98d2d26",
-          "reviewed_diff_fingerprint": "221d69a895a863c11c05dde9fd7f5b424513eb90f6557db5b6d4135db5190f75",
+          "reviewed_diff_fingerprint": "360bb201cb282a6e6d89bd282368222b37cd0a9e9e13a50d7d6f35186f79a729",
           "spec_material_hash": "281a1863a0dd883275919ac294447ef5cdec5149381342e767618da3b7b8d656"
         },
         {
@@ -1470,7 +1475,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Existing operational instructions still apply after the sidecar merge. Only the generated source fingerprint changed. No extra service or operator step is required.",
           "reviewed_code_fingerprint": "ef15ed06397fddec6b4c3157f9ae5728a9b6dd877e835b44ccf5b141f98d2d26",
-          "reviewed_diff_fingerprint": "221d69a895a863c11c05dde9fd7f5b424513eb90f6557db5b6d4135db5190f75",
+          "reviewed_diff_fingerprint": "360bb201cb282a6e6d89bd282368222b37cd0a9e9e13a50d7d6f35186f79a729",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
@@ -1478,7 +1483,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Retains accepted sidecar and offline verification boundaries. Resumption needs current custody and the temporary Git view only admits the captured local branch.",
           "reviewed_code_fingerprint": "ef15ed06397fddec6b4c3157f9ae5728a9b6dd877e835b44ccf5b141f98d2d26",
-          "reviewed_diff_fingerprint": "221d69a895a863c11c05dde9fd7f5b424513eb90f6557db5b6d4135db5190f75",
+          "reviewed_diff_fingerprint": "360bb201cb282a6e6d89bd282368222b37cd0a9e9e13a50d7d6f35186f79a729",
           "spec_material_hash": "9d929bf2fe9f1a32250d0586f7fd45d40a8e638e78ff45f45c99a812bb525d05"
         }
       ],
@@ -1490,14 +1495,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798434911Z"
+      "updated_at": "1798438841Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only preview, immutable prior backups, no authority from a packet."
       ],
-      "artifact_hash": "sha256:3d35864b64b943c8bd0372c085ee25c5b6fe134dcd83b755e27e9a9922d595af",
+      "artifact_hash": "sha256:d20b268b8427b71bfdf57acc7034fc1b910a04d38180e82b3e59491f0e02d730",
       "checks": [
         {
           "name": "ci-161477894483",
@@ -1530,6 +1535,10 @@
         {
           "name": "preview writes",
           "status": "passed"
+        },
+        {
+          "name": "projection-currency",
+          "status": "failed"
         },
         {
           "name": "release alignment",
@@ -1639,10 +1648,17 @@
             "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
             "kind": "trajectory_step_recorded",
             "sequence": 14
+          },
+          {
+            "detail": "trajectory:branch_01MAX0RSFGCHFBCT1B3T9GC24P",
+            "event_id": "event:15",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
+            "kind": "trajectory_step_recorded",
+            "sequence": 15
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 14,
+        "next_sequence": 15,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAX0RSFGCHFBCT1B3T9GC24P": {
@@ -1876,6 +1892,21 @@
                 ],
                 "sequence": 14,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:15",
+                "observations": [
+                  "Target advanced to #2796. Released 0.206.0 refreshed the manifest and managed Dockerfile. Earlier source proof was for the superseded base. Container ownership recovery was refused after the controller transition. Validate the committed snapshot independently."
+                ],
+                "proof_refs": [
+                  "projection-currency"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 15,
+                "validation_findings": []
               }
             ]
           }
@@ -1898,6 +1929,7 @@
         "On a bound volume, registration recovery enumerates the full list from each checkout. Inspect physical identities once before any full match, preserve fail-closed semantics on uncertainty.",
         "One inventory per registration check. A matching directory retains Git identity verification. Covered aliases, replacements and Git failures. Remote validation of previous head required authenticated source upload.",
         "Source preflight stopped at STALE_ACCEPTED_BASE after #2790. Preserved staged control-ref reads, both authored spec sections and all existing checks. Generated inventory refreshed, Git whitespace clean. Fresh source proof required.",
+        "Target advanced to #2796. Released 0.206.0 refreshed the manifest and managed Dockerfile. Earlier source proof was for the superseded base. Container ownership recovery was refused after the controller transition. Validate the committed snapshot independently.",
         "Used the verified 0.205.0 release for the matching Cargo version. The host project check regenerated two projections but requires container validation. Next check is a private source snapshot.",
         "Version 0.205.0 on two disposable local and state repositories moved a dependent claim from waiting to ready and reported verified after a plain CLAIMED result. Live stale reflection readback reported execution_blocked=false. Added lifecycle, archive, unavailable graph and custody regressions. Candidate compilation requires remote proof."
       ],
