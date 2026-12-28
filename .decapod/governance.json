@@ -1404,6 +1404,14 @@
       "proof_refs": [
         "tests/unit/plugins/container_tests.rs"
       ]
+    },
+    {
+      "id": "code_01mattztqbgbk10q-bound309",
+      "summary": "Bind review evidence to the committed integration for #2785",
+      "input_digest": "sha256:5443e55ac6e55a144897878f672204578ade97f9311efacbe9eb5bd816adfc42",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -1447,33 +1455,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Derive both roots of the same accepted policy view from the configured target and the captured base. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking.",
+          "reason": "Derive both roots of the same accepted policy view from the configured target and the captured base. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 09aecb025.",
           "reviewed_code_fingerprint": "a3b20d6abdbba64dbd14ead40e2a47d472a9308cacc1e399da9defd2caa9611c",
-          "reviewed_diff_fingerprint": "10e8c860654f47f90144fb90c39b1d619d2b188bbf2df8ab9c8b8319c4a605b6",
+          "reviewed_diff_fingerprint": "f3b74694a1430909cc1d7eda54744938a9627e8676a72b06b3cfed6c157e3f3e",
           "spec_material_hash": "7a85c83612ea2b9291b97869a0024aa3b1718a0eab8635f1cf02e635d0a36f90"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document canonical Git reads and the local and remote-tracking names in the policy view. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking.",
+          "reason": "Document canonical Git reads and the local and remote-tracking names in the policy view. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 09aecb025.",
           "reviewed_code_fingerprint": "a3b20d6abdbba64dbd14ead40e2a47d472a9308cacc1e399da9defd2caa9611c",
-          "reviewed_diff_fingerprint": "10e8c860654f47f90144fb90c39b1d619d2b188bbf2df8ab9c8b8319c4a605b6",
+          "reviewed_diff_fingerprint": "f3b74694a1430909cc1d7eda54744938a9627e8676a72b06b3cfed6c157e3f3e",
           "spec_material_hash": "09b8287e935a00c5e9f56c46b88ea4af0810f60b3e026c40592f08f7f0c3cd96"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Explain diagnostics for missing names and safe recovery on base movement. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking.",
+          "reason": "Explain diagnostics for missing names and safe recovery on base movement. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 09aecb025.",
           "reviewed_code_fingerprint": "a3b20d6abdbba64dbd14ead40e2a47d472a9308cacc1e399da9defd2caa9611c",
-          "reviewed_diff_fingerprint": "10e8c860654f47f90144fb90c39b1d619d2b188bbf2df8ab9c8b8319c4a605b6",
+          "reviewed_diff_fingerprint": "f3b74694a1430909cc1d7eda54744938a9627e8676a72b06b3cfed6c157e3f3e",
           "spec_material_hash": "581eae7a21f521a2ef1f760dd94543f82cbae3dbe8526565c8176ae009649a6c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Keep both names pinned, detach HEAD and isolate unrelated host history and configuration. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking.",
+          "reason": "Keep both names pinned, detach HEAD and isolate unrelated host history and configuration. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 09aecb025.",
           "reviewed_code_fingerprint": "a3b20d6abdbba64dbd14ead40e2a47d472a9308cacc1e399da9defd2caa9611c",
-          "reviewed_diff_fingerprint": "10e8c860654f47f90144fb90c39b1d619d2b188bbf2df8ab9c8b8319c4a605b6",
+          "reviewed_diff_fingerprint": "f3b74694a1430909cc1d7eda54744938a9627e8676a72b06b3cfed6c157e3f3e",
           "spec_material_hash": "c704c1adde18324c2a0416fd9c2a21fd24c380b4e9d7b32486ac5680b89870f3"
         }
       ],
@@ -1485,14 +1493,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798455881Z"
+      "updated_at": "1798455924Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve Git object isolation, detached HEAD, policy authority and exact base identity in the read-only view."
       ],
-      "artifact_hash": "sha256:3bac05f515bd0b78778f6b56588b1835e494d8349d9b222e90ea8e6ce808df93",
+      "artifact_hash": "sha256:b0b4a8922855d7c99553a0d4c2b8f8606c33e030e0f45070e29a017da32c8d02",
       "checks": [
         {
           "name": "candidate_source_preservation",
@@ -1674,10 +1682,17 @@
             "intent_id": "intent:change_01MATV0H9THXEZMP4JJT09075S",
             "kind": "trajectory_step_recorded",
             "sequence": 18
+          },
+          {
+            "detail": "trajectory:branch_01MATV0HKHJB7AEP1XQ85YT0H3",
+            "event_id": "event:19",
+            "intent_id": "intent:change_01MATV0H9THXEZMP4JJT09075S",
+            "kind": "trajectory_step_recorded",
+            "sequence": 19
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 18,
+        "next_sequence": 19,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATV0HKHJB7AEP1XQ85YT0H3": {
@@ -2019,6 +2034,22 @@
                 ],
                 "sequence": 18,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern plan review-spec",
+                "custody_event_id": "event:19",
+                "observations": [
+                  "Bound all four spec reviews to signed merge 09aecb0258bdb0c5e4b02d1ac70faed7a38d9d70. The pre-commit comparison used the earlier base."
+                ],
+                "proof_refs": [
+                  "merged-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 19,
+                "validation_findings": []
               }
             ]
           }
@@ -2050,6 +2081,7 @@
       "destination": "pull request",
       "evidence": [
         "A four-object temporary view of the accepted repository reproduced the missing local name. Adding only the pinned local ref allowed byte-identical config and exact commit readback. HEAD remained detached and no parent, unrelated Cargo.toml blob or remote was exposed. Hosted execution remains pending.",
+        "Bound all four spec reviews to signed merge 09aecb0258bdb0c5e4b02d1ac70faed7a38d9d70. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge 39ba10f73f7813b51b4025027753c9151a52edf8. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge 768ae1ee1e3f2e6364badc4fb27109034995990d. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge bef1469199a67c92307a5a2bc285427fcb145760. The pre-commit comparison used the earlier base.",
