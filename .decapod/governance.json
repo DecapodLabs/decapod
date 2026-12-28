@@ -1360,6 +1360,11 @@
       "id": "cp-rebind-specs-post-merge-7ddfba360",
       "summary": "Bind all 4 canonical spec reviews to committed merge 1a0d9a937 against origin/master 7ddfba36002c4e073675d3bee232e9db64834b69.",
       "input_digest": "sha256:6d4d1601f16d67e2be6beafab82c664edcf85acbf8f8abaac4bb444be3ccf512"
+    },
+    {
+      "id": "cp-restore-v02050-dockerfile-pin",
+      "summary": "Restore v0.205.0 managed Dockerfile pin from origin/master (undoing accidental downgrade from host decapod 0.204.2 workspace attach) and rebind canonical spec reviews.",
+      "input_digest": "sha256:d9ae4f65c03bc99156298b242a84f4f8717387353b270a3b10c18bece87036ec"
     }
   ],
   "intents": {
@@ -1404,33 +1409,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bind canonical spec review post-merge (1a0d9a937) for sidecar todo.claim/release conflict readback and remote-tracking CAS alignment.",
+          "reason": "Preserve v0.205.0 managed Dockerfile pin from origin/master alongside sidecar todo.claim/release conflict readback and remote-tracking CAS alignment.",
           "reviewed_code_fingerprint": "c49a8b09ed26441938656924e6a1c2fc50fe36ec7db5bab67b63504ed380c88c",
-          "reviewed_diff_fingerprint": "9ba1c4aa22a4959288f8ee974dd96735ed995dd6d22098332a05a3d6b64c9e0e",
+          "reviewed_diff_fingerprint": "0d034f4ccd919eaba75458dac864a801d42edda42ae29b2d933ba098bf0c752f",
           "spec_material_hash": "03f48c1ba53664c0ab4668c052b8de941abdd691fea1ada1fe1d6c6101b5c356"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bind canonical spec review post-merge (1a0d9a937) for sidecar todo.claim/release conflict JSON contract parity.",
+          "reason": "Preserve v0.205.0 managed Dockerfile pin from origin/master alongside sidecar todo.claim/release conflict JSON contract parity.",
           "reviewed_code_fingerprint": "c49a8b09ed26441938656924e6a1c2fc50fe36ec7db5bab67b63504ed380c88c",
-          "reviewed_diff_fingerprint": "9ba1c4aa22a4959288f8ee974dd96735ed995dd6d22098332a05a3d6b64c9e0e",
+          "reviewed_diff_fingerprint": "0d034f4ccd919eaba75458dac864a801d42edda42ae29b2d933ba098bf0c752f",
           "spec_material_hash": "f4ff82975aa65f4c10c009163bfe8c22097590cf3e3dbadff30d2af1cba184d5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational CLI flag or runbook procedure change; restores legacy JSON conflict field parity for sidecar consumers.",
+          "reason": "No operational CLI flag or runbook procedure change.",
           "reviewed_code_fingerprint": "c49a8b09ed26441938656924e6a1c2fc50fe36ec7db5bab67b63504ed380c88c",
-          "reviewed_diff_fingerprint": "9ba1c4aa22a4959288f8ee974dd96735ed995dd6d22098332a05a3d6b64c9e0e",
+          "reviewed_diff_fingerprint": "0d034f4ccd919eaba75458dac864a801d42edda42ae29b2d933ba098bf0c752f",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No trust boundary, auth, or authority relaxation introduced by sidecar claim conflict metadata parity or remote-tracking CAS alignment.",
+          "reason": "No trust boundary, auth, or authority relaxation introduced.",
           "reviewed_code_fingerprint": "c49a8b09ed26441938656924e6a1c2fc50fe36ec7db5bab67b63504ed380c88c",
-          "reviewed_diff_fingerprint": "9ba1c4aa22a4959288f8ee974dd96735ed995dd6d22098332a05a3d6b64c9e0e",
+          "reviewed_diff_fingerprint": "0d034f4ccd919eaba75458dac864a801d42edda42ae29b2d933ba098bf0c752f",
           "spec_material_hash": "a9eaff6be56ea41851cdc4b66b1f82b3ca99f88d9858bf7257b3b12f48f0936d"
         }
       ],
@@ -1442,7 +1447,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798420847Z"
+      "updated_at": "1798420963Z"
     },
     "trajectory": {
       "active_boundaries": [
