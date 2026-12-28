@@ -1459,6 +1459,11 @@
       "id": "chk_wave2b_manifest_02060",
       "summary": "Refresh .decapod/managed/.manifest.json with v0.206.0 candidate binary (decapod_release=0.206.0 + Wave 2B entrypoint template hashes)",
       "input_digest": "sha256:95580197e8c89f5f12ef2476e8d631a4a299082169a1d88cb861b2196bc82029"
+    },
+    {
+      "id": "chk_wave2b_manifest_02060_reviews",
+      "summary": "Rebind canonical spec reviews after v0.206.0 candidate manifest refresh",
+      "input_digest": "sha256:d8e98e4cf11b8d7bb5ccbddf67acac43e472599dcb4588f3e1c1fc0ea639c73f"
     }
   ],
   "intents": {
@@ -1502,7 +1507,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound after merging origin/master a72d9e2e5 (v0.206.0).",
+          "reason": "Rebound after v0.206.0 candidate manifest refresh.",
           "reviewed_code_fingerprint": "be3f31223c03b487561556e1252f201e8cc3d40a4c50cccdde4b0c5a24eeb968",
           "reviewed_diff_fingerprint": "b82a701646a8f0ef2d3d78040a0471a4a530408f2c991da2f9275432a680027e",
           "spec_material_hash": "6ff7f165095df5bc4b8f0319c81ff91f4b713c2005cce865365ff8d7c7128998"
@@ -1510,7 +1515,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound after merging origin/master a72d9e2e5 (v0.206.0) and refreshing 0.206.0 projections.",
+          "reason": "Rebound after v0.206.0 candidate manifest refresh.",
           "reviewed_code_fingerprint": "be3f31223c03b487561556e1252f201e8cc3d40a4c50cccdde4b0c5a24eeb968",
           "reviewed_diff_fingerprint": "b82a701646a8f0ef2d3d78040a0471a4a530408f2c991da2f9275432a680027e",
           "spec_material_hash": "e49a1aa884d1ee7005cec65160ccb53a31a4a3c5e73ef3fac55ae8ce01634249"
@@ -1518,7 +1523,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound after merging origin/master a72d9e2e5 (v0.206.0).",
+          "reason": "Rebound after v0.206.0 candidate manifest refresh.",
           "reviewed_code_fingerprint": "be3f31223c03b487561556e1252f201e8cc3d40a4c50cccdde4b0c5a24eeb968",
           "reviewed_diff_fingerprint": "b82a701646a8f0ef2d3d78040a0471a4a530408f2c991da2f9275432a680027e",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
@@ -1526,7 +1531,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound after merging origin/master a72d9e2e5 (v0.206.0).",
+          "reason": "Rebound after v0.206.0 candidate manifest refresh.",
           "reviewed_code_fingerprint": "be3f31223c03b487561556e1252f201e8cc3d40a4c50cccdde4b0c5a24eeb968",
           "reviewed_diff_fingerprint": "b82a701646a8f0ef2d3d78040a0471a4a530408f2c991da2f9275432a680027e",
           "spec_material_hash": "eb4d8cc95767372f0cde05dd0e35bd20e44c554d16954cbcec2e7866e7f9f825"
@@ -1540,7 +1545,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798438320Z"
+      "updated_at": "1798439025Z"
     },
     "trajectory": {
       "active_boundaries": [
