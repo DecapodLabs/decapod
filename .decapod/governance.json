@@ -1424,6 +1424,11 @@
       "id": "post-merge-holder",
       "summary": "Confirm review against the new accepted sidecar merge base",
       "input_digest": "sha256:18d673030afd64ae8bc779e51e01d859007896390b7b4cb92c140d5e40f720c2"
+    },
+    {
+      "id": "chk-reconcile-91d283d099aa",
+      "summary": "merge: reconcile origin/master (91d283d099aa) managed spec projections and governance journal",
+      "input_digest": "sha256:1470b3fca1837a0b4611d4ff67838d4c3b336090769750aa29a92e8527501eb4"
     }
   ],
   "intents": {
