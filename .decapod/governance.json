@@ -1464,6 +1464,11 @@
       "id": "chk_wave2b_manifest_02060_reviews",
       "summary": "Rebind canonical spec reviews after v0.206.0 candidate manifest refresh",
       "input_digest": "sha256:d8e98e4cf11b8d7bb5ccbddf67acac43e472599dcb4588f3e1c1fc0ea639c73f"
+    },
+    {
+      "id": "chk_wave2b_merge_87e37df1f",
+      "summary": "Merge origin/master (87e37df1f / #2809 sidecar claim conflict fix) cleanly with zero source conflicts",
+      "input_digest": "sha256:9141024291c34c017e0b42dba277f8725cada9bed77d3901aed40144a52e91ec"
     }
   ],
   "intents": {
