@@ -1412,6 +1412,11 @@
       "id": "cp-rebind-specs-post-merge-63cd12e5d",
       "summary": "Bind all 4 canonical spec reviews to committed #2791 merge 63cd12e5d diff fingerprint against origin/master 7ddfba360.",
       "input_digest": "sha256:dbb1d6222975bf67aac9be05a4149edcbb1e07bb437dfccb287053d23f8c1ec9"
+    },
+    {
+      "id": "cp-merge-2790-ee4e3c823",
+      "summary": "Merge origin/master (ee4e3c823 / PR #2790 local sidecar & security hardening) cleanly into #2764 candidate and refresh v0.205.0 managed specs and manifest.",
+      "input_digest": "sha256:e2280b4907cfcfb66e0a7215b4c1d41d2dd1d08048a16ab9b3f45729d1aa9b4f"
     }
   ],
   "intents": {
