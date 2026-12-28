@@ -1394,6 +1394,11 @@
       "id": "reviewed-2790",
       "summary": "Bind the four canonical reviews to the merged source and current accepted target.",
       "input_digest": "sha256:714c113cd8d2588bbf10d8f28ddf00e8db952cc8b9b4f91b685e49982c4266d3"
+    },
+    {
+      "id": "qualify-admission-fixtures",
+      "summary": "Exercise the real config loader, independent custom branch trust and exact attachment set after bounded concurrent admission.",
+      "input_digest": "sha256:0929aeaff21f7b9bf9008044ab2befed063a539d345d9084c4594c73a3ff6ce4"
     }
   ],
   "intents": {
@@ -1427,7 +1432,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Require advancing custody, truthful offline setup, live resume and independent proof. Bind Git and release inputs, use one inventory and one observed frontier for related facts, align unread dependency status with #2482. Show the effective workspace reserve without breaking public storage report construction.",
+      "intent": "Require advancing custody, truthful offline setup, live resume and independent proof. Bind Git and release inputs, use one inventory and one observed frontier for related facts, align unread dependency status with #2482. Show the effective workspace reserve without breaking public storage report construction. Exercise valid repository policy and independently identified Git defaults. Preserve every concurrent attachment under bounded document locking.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1438,32 +1443,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "One inventory for checkout recognition and one frontier for task reads preserve the accepted staged sidecar synchronization and offline policy.",
-          "reviewed_code_fingerprint": "5fe6867a6755450a5be152dc54c9f61d74d0e853eb14b574e4517a3158335998",
-          "reviewed_diff_fingerprint": "e7e14b5f3c2e5bbdd32b94d6e37e4846f8c4cbede6974a536f0f783b21dacc75",
+          "reviewed_code_fingerprint": "acd025c127ae98244cb102220367c98248771b7298c3110f4b3645759ab4da51",
+          "reviewed_diff_fingerprint": "82a56522145a39f98118f8503efc537d17fc6c50c695c93adca2c41ad7ac37da",
           "spec_material_hash": "f4e260a655553e40a517f3fbb20a4186d78463adad9984887a4e16859377f0c0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The merged CLI handoff generation and unsupported-history results remain explicit. Unobserved prerequisite evidence stays distinct from an observed empty graph.",
-          "reviewed_code_fingerprint": "5fe6867a6755450a5be152dc54c9f61d74d0e853eb14b574e4517a3158335998",
-          "reviewed_diff_fingerprint": "e7e14b5f3c2e5bbdd32b94d6e37e4846f8c4cbede6974a536f0f783b21dacc75",
+          "reviewed_code_fingerprint": "acd025c127ae98244cb102220367c98248771b7298c3110f4b3645759ab4da51",
+          "reviewed_diff_fingerprint": "82a56522145a39f98118f8503efc537d17fc6c50c695c93adca2c41ad7ac37da",
           "spec_material_hash": "281a1863a0dd883275919ac294447ef5cdec5149381342e767618da3b7b8d656"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Existing operational instructions still apply after the sidecar merge. Only the generated source fingerprint changed. No extra service or operator step is required.",
-          "reviewed_code_fingerprint": "5fe6867a6755450a5be152dc54c9f61d74d0e853eb14b574e4517a3158335998",
-          "reviewed_diff_fingerprint": "e7e14b5f3c2e5bbdd32b94d6e37e4846f8c4cbede6974a536f0f783b21dacc75",
+          "reviewed_code_fingerprint": "acd025c127ae98244cb102220367c98248771b7298c3110f4b3645759ab4da51",
+          "reviewed_diff_fingerprint": "82a56522145a39f98118f8503efc537d17fc6c50c695c93adca2c41ad7ac37da",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Retains accepted sidecar and offline verification boundaries. Resumption needs current custody and the temporary Git view only admits the captured local branch.",
-          "reviewed_code_fingerprint": "5fe6867a6755450a5be152dc54c9f61d74d0e853eb14b574e4517a3158335998",
-          "reviewed_diff_fingerprint": "e7e14b5f3c2e5bbdd32b94d6e37e4846f8c4cbede6974a536f0f783b21dacc75",
+          "reviewed_code_fingerprint": "acd025c127ae98244cb102220367c98248771b7298c3110f4b3645759ab4da51",
+          "reviewed_diff_fingerprint": "82a56522145a39f98118f8503efc537d17fc6c50c695c93adca2c41ad7ac37da",
           "spec_material_hash": "9d929bf2fe9f1a32250d0586f7fd45d40a8e638e78ff45f45c99a812bb525d05"
         }
       ],
@@ -1475,15 +1480,19 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798428290Z"
+      "updated_at": "1798431733Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only preview, immutable prior backups, no authority from a packet."
       ],
-      "artifact_hash": "sha256:d0ffc36f6e45ea620c9608ca679d48539a29b246b046e442efb468934174f2a8",
+      "artifact_hash": "sha256:3d35864b64b943c8bd0372c085ee25c5b6fe134dcd83b755e27e9a9922d595af",
       "checks": [
+        {
+          "name": "ci-161477894483",
+          "status": "failed"
+        },
         {
           "name": "first readiness attempt",
           "status": "failed"
@@ -1613,10 +1622,17 @@
             "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
             "kind": "trajectory_step_recorded",
             "sequence": 13
+          },
+          {
+            "detail": "trajectory:branch_01MAX0RSFGCHFBCT1B3T9GC24P",
+            "event_id": "event:14",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
+            "kind": "trajectory_step_recorded",
+            "sequence": 14
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 13,
+        "next_sequence": 14,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAX0RSFGCHFBCT1B3T9GC24P": {
@@ -1829,6 +1845,27 @@
                 ],
                 "sequence": 13,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:14",
+                "observations": [
+                  "src/decapod/core/db_maintenance.rs",
+                  "src/decapod/core/governance_document.rs",
+                  "tests/unit/core/workunit_journal_tests.rs",
+                  "tests/unit/plugins/container_tests.rs",
+                  "src/decapod/core/validation_runtime/snapshot.rs",
+                  "2468 passed, 3 failed, 8 ignored. The release test lacked required repo config. The custom branch needed an independent remote default. The eight concurrent writers hit pre-mutation lock contention. Retry only pre-admission refusal with a fixed bound and verify exact records. Rerun hosted validation."
+                ],
+                "proof_refs": [
+                  "ci-161477894483",
+                  "rustfmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 14,
+                "validation_findings": []
               }
             ]
           }
@@ -1843,6 +1880,7 @@
       "destination": "pull request",
       "evidence": [
         "0.204.2 in isolated local fixture. No writes in preview but reported no backups before replacing and backing up authored instructions. Verification accepted a repeated maximum generation.",
+        "2468 passed, 3 failed, 8 ignored. The release test lacked required repo config. The custom branch needed an independent remote default. The eight concurrent writers hit pre-mutation lock contention. Retry only pre-admission refusal with a fixed bound and verify exact records. Rerun hosted validation.",
         "Added serialized generation exhaustion, targeted entrypoint preview and backup conflict regression cases. No public branch submission requested.",
         "Cold work-claim read in an isolated state repository returned blocked with stale verification and ready prerequisites for a plain completed task. Added missing evidence and unobserved prerequisite regression. Read one frontier for subject and prerequisites. Aligned graph status with #2482. Kept the public Rust StorageReport shape unchanged.",
         "Incorporated accepted base 7ddfba360 including structural validation checks from #2791. Reviewed local setup and transfer against the updated base.",
@@ -1855,7 +1893,9 @@
       ],
       "inspected_files": [
         "src/decapod/core/authoring.rs",
+        "src/decapod/core/db_maintenance.rs",
         "src/decapod/core/fleet_workforce.rs",
+        "src/decapod/core/governance_document.rs",
         "src/decapod/core/scaffold.rs",
         "src/decapod/core/sidecar_state.rs",
         "src/decapod/core/workspace.rs",
@@ -1888,6 +1928,7 @@
         "tests/unit/core/reflection_tests.rs",
         "tests/unit/core/work_claim_tests.rs",
         "tests/unit/core/workspace_tests.rs",
+        "tests/unit/core/workunit_journal_tests.rs",
         "tests/unit/plugins/container_tests.rs"
       ],
       "next_transitions": [

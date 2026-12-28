@@ -2439,6 +2439,11 @@ fn local_policy_view_pins_a_non_default_branch_across_host_movement() {
     let accepted = "schema_version = \"1.0.0\"\n[repo]\nbase_branch = \"base/stable\"\n";
     commit_workspace_file(repo, ".decapod/config.toml", accepted);
     let base = git_value(repo, &["rev-parse", "HEAD"]);
+    // A proposed config cannot establish its own nonstandard default.
+    assert!(policy_view::prepare(repo, &base).is_err());
+    let remote = "refs/remotes/origin/base/stable";
+    git(repo, &["update-ref", remote, &base]);
+    git(repo, &["symbolic-ref", "refs/remotes/origin/HEAD", remote]);
     let view = policy_view::prepare(repo, &base).unwrap();
     commit_workspace_file(repo, "later.txt", "later");
     assert_eq!(

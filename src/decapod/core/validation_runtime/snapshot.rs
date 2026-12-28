@@ -1569,7 +1569,7 @@ mod tests {
             )
             .unwrap();
         };
-        fs::write(root.join(CONFIG), "[proof]\nvalidation_github_actions_preflights = true\nvalidation_buildkite_preflights = false\n").unwrap();
+        fs::write(root.join(CONFIG), "[repo]\nbase_branch = \"master\"\n[proof]\nvalidation_github_actions_preflights = true\nvalidation_buildkite_preflights = false\n").unwrap();
         fs::write(root.join(GOVERNANCE), "{}\n").unwrap();
         fs::write(root.join("source"), "base").unwrap();
         write_release("1.2.3");
@@ -1651,7 +1651,10 @@ mod tests {
         let error = crate::core::project_specs::check_review_projections(&root)
             .unwrap_err()
             .to_string();
-        assert!(error.contains("RELEASE_PROJECTION_DRIFT") && error.contains("1.2.4"));
+        assert!(
+            error.contains("RELEASE_PROJECTION_DRIFT") && error.contains("1.2.4"),
+            "{error}"
+        );
         assert!(
             error.contains(LOCAL_PROJECT_SPECS_MANIFEST)
                 && error.contains(MANAGED_DOCKERFILE_REL_PATH)
