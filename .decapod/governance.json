@@ -1362,6 +1362,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "code_01maxevtx2zpf6dn-release206",
+      "summary": "Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
+      "input_digest": "sha256:475a4dffec9e1c065b58e532f1757f4f00712f8f303b33f7a222167c99c814d2",
+      "proof_refs": [
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     }
   ],
   "intents": {
@@ -1405,33 +1413,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Separate the local parent from the remote expectation on first publication. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16.",
+          "reason": "Separate the local parent from the remote expectation on first publication. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
           "reviewed_code_fingerprint": "9b6ce5da21f68c26576fad4226d37c9fb02194d7569924e85dd5201f3085bb5b",
-          "reviewed_diff_fingerprint": "96353bdf415740eddab8579afdc0c680d798cae6932c354b48dd4a23dca7f145",
+          "reviewed_diff_fingerprint": "70130f8059c409506a597f8e6618063206a119388d6dcab3de1aed9c83d42a5e",
           "spec_material_hash": "d8f5cbabd5ea21d253e1068cd32d3f3ed17bd13c03e80f8950e6a69151a42b05"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refresh explicitly requested completion receipts after a racing claim. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16.",
+          "reason": "Refresh explicitly requested completion receipts after a racing claim. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
           "reviewed_code_fingerprint": "9b6ce5da21f68c26576fad4226d37c9fb02194d7569924e85dd5201f3085bb5b",
-          "reviewed_diff_fingerprint": "96353bdf415740eddab8579afdc0c680d798cae6932c354b48dd4a23dca7f145",
+          "reviewed_diff_fingerprint": "70130f8059c409506a597f8e6618063206a119388d6dcab3de1aed9c83d42a5e",
           "spec_material_hash": "2bc558a0a9ef3a522f11dd8a87be57d7f2ff52e82a795b122410b139032faa4f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Distinguish first publication from migration of existing history. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16.",
+          "reason": "Distinguish first publication from migration of existing history. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
           "reviewed_code_fingerprint": "9b6ce5da21f68c26576fad4226d37c9fb02194d7569924e85dd5201f3085bb5b",
-          "reviewed_diff_fingerprint": "96353bdf415740eddab8579afdc0c680d798cae6932c354b48dd4a23dca7f145",
+          "reviewed_diff_fingerprint": "70130f8059c409506a597f8e6618063206a119388d6dcab3de1aed9c83d42a5e",
           "spec_material_hash": "5ba3f729e39b4bd171c6aef1c0894db54a9b38db23444da9d85f4cda35a9168b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bind create-only CAS to an observed empty remote and the same virgin local root. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16.",
+          "reason": "Bind create-only CAS to an observed empty remote and the same virgin local root. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
           "reviewed_code_fingerprint": "9b6ce5da21f68c26576fad4226d37c9fb02194d7569924e85dd5201f3085bb5b",
-          "reviewed_diff_fingerprint": "96353bdf415740eddab8579afdc0c680d798cae6932c354b48dd4a23dca7f145",
+          "reviewed_diff_fingerprint": "70130f8059c409506a597f8e6618063206a119388d6dcab3de1aed9c83d42a5e",
           "spec_material_hash": "9f949eed8a42ecf909a41544c3e5c55f57080527858293d937108cb3a48740d1"
         }
       ],
@@ -1443,13 +1451,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798435249Z"
+      "updated_at": "1798437261Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:af575774ca056e4bff914768f95163f6dc1596a75b5903576aec5ec4c5068399",
+      "artifact_hash": "sha256:a80199dd69f4c571231c36e1d3381b0fe31f2429c792ae67441466ce9e1b2e08",
       "checks": [
         {
           "name": "current-spec-review",
@@ -1460,11 +1468,19 @@
           "status": "passed"
         },
         {
+          "name": "host-project-check",
+          "status": "failed"
+        },
+        {
           "name": "integrated-diff",
           "status": "passed"
         },
         {
           "name": "merged-review",
+          "status": "passed"
+        },
+        {
+          "name": "release-projection-refresh",
           "status": "passed"
         }
       ],
@@ -1503,10 +1519,17 @@
             "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAXEWNA00CRQBDQP79BNHSFR": {
@@ -1587,6 +1610,25 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern project-check --refresh-specs --format json",
+                "custody_event_id": "event:7",
+                "observations": [
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/.manifest.json",
+                  "The controller built from the same tree as tag v0.206.0 generated the two managed files. Host prerequisite checks require container execution and a committed publication bundle. Full provider validation pending."
+                ],
+                "proof_refs": [
+                  "release-projection-refresh",
+                  "host-project-check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1597,6 +1639,7 @@
         "cargo test --locked --offline --test state_backend_e2e state_external_non_coding_memoria_agent_live_recall_across_context_lessons_and_orientation -- --exact",
         "cargo test --locked --offline --test state_backend_e2e state_multi_agent_concurrent_bare_remote_cas_and_knowledge_sync -- --exact",
         "decapod govern plan review-spec",
+        "decapod govern project-check --refresh-specs --format json",
         "decapod rpc --op specs.refresh",
         "git diff --check",
         "git diff --check MERGE_HEAD",
@@ -1606,12 +1649,14 @@
       "evidence": [
         "Bound all four spec reviews to signed merge a89f86b169148356e50dd928866a05388eaba049. The pre-commit comparison used the earlier base.",
         "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Full validation requires this candidate and the accepted target.",
+        "The controller built from the same tree as tag v0.206.0 generated the two managed files. Host prerequisite checks require container execution and a committed publication bundle. Full provider validation pending.",
         "Unmodified ee4e3c82 rejected the first task on an empty remote. Verified retained parent, matching tips, missing established tip rejection, one claim winner, completion visibility and external knowledge recall. Isolated task store. Hosted validation pending."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
       "modified_files": [
         ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
