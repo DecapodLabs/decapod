@@ -1454,6 +1454,11 @@
       "id": "chk_wave2b_merge_a72d9e2e5_reviews",
       "summary": "Bind canonical spec reviews to committed merge a72d9e2e5 (v0.206.0)",
       "input_digest": "sha256:9d4e79f501e0943d5e28898339c300dcf5175dd102280ab36b015fb2991f3cc0"
+    },
+    {
+      "id": "chk_wave2b_manifest_02060",
+      "summary": "Refresh .decapod/managed/.manifest.json with v0.206.0 candidate binary (decapod_release=0.206.0 + Wave 2B entrypoint template hashes)",
+      "input_digest": "sha256:95580197e8c89f5f12ef2476e8d631a4a299082169a1d88cb861b2196bc82029"
     }
   ],
   "intents": {
