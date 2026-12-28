@@ -3142,6 +3142,56 @@ pub fn validate_repo_contract_boundary(
     Ok(Some(report))
 }
 
+/// Boundary attestation proving optional capability discovery hints (`#2769`)
+/// remain strictly non-authoritative and separate from composed capability
+/// contracts, policy decisions, proof verdicts, and validation readiness.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OptionalCapabilityBoundary {
+    pub schema: String,
+    pub boundary_preserved: bool,
+    pub affects_policy: bool,
+    pub affects_proof: bool,
+    pub affects_validation: bool,
+    pub grants_readiness: bool,
+    pub hints_evaluated: usize,
+    pub reason: String,
+}
+
+/// Verify that an `OptionalCapabilityDiscoveryReport` upholds strict
+/// non-authority invariants (`affects_policy=false`, `affects_proof=false`,
+/// `affects_validation=false`, `grants_readiness=false`, bounded count).
+pub fn validate_optional_hints_non_authoritative(
+    report: &crate::core::optional_capabilities::OptionalCapabilityDiscoveryReport,
+) -> Result<OptionalCapabilityBoundary, DecapodError> {
+    if report.affects_policy
+        || report.affects_proof
+        || report.affects_validation
+        || report.grants_readiness
+        || report.hints.iter().any(|h| h.grants_readiness)
+    {
+        return Err(DecapodError::ValidationError(
+            "OPTIONAL_CAPABILITY_AUTHORITY_VIOLATION: optional capability hints may never claim policy, proof, validation, or readiness authority".to_string(),
+        ));
+    }
+    if report.hints.len() > crate::core::optional_capabilities::HARD_MAX_OPTIONAL_HINTS {
+        return Err(DecapodError::ValidationError(format!(
+            "OPTIONAL_CAPABILITY_BOUND_EXCEEDED: {} hints exceeds hard cap {}",
+            report.hints.len(),
+            crate::core::optional_capabilities::HARD_MAX_OPTIONAL_HINTS
+        )));
+    }
+    Ok(OptionalCapabilityBoundary {
+        schema: "decapod.optional-capability-boundary.v1".to_string(),
+        boundary_preserved: true,
+        affects_policy: false,
+        affects_proof: false,
+        affects_validation: false,
+        grants_readiness: false,
+        hints_evaluated: report.hints.len(),
+        reason: "optional capability hints are bounded, sanitized, and strictly isolated from policy/proof/validation authority".to_string(),
+    })
+}
+
 #[cfg(test)]
 #[path = "../../../tests/unit/core/capability_contract_tests.rs"]
 mod tests;

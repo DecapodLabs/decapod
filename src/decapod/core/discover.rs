@@ -256,6 +256,9 @@ pub struct DiscoverReport {
     pub cbom_algorithms: Vec<CbomAlgorithmEntry>,
     pub bootstrap_suggestion: BootstrapSuggestion,
     pub causal_graph_seed: CausalGraphSeed,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub optional_capability_hints:
+        Option<crate::core::optional_capabilities::OptionalCapabilityDiscoveryReport>,
     pub discovery_digest: String,
 }
 
@@ -1577,6 +1580,13 @@ pub fn discover_repository(
         &cbom_algorithms,
     );
 
+    let optional_capability_hints = build_discover_optional_capability_hints(
+        &target,
+        &ci_workflows,
+        &iac_definitions,
+        &api_specs,
+    );
+
     let mut report = DiscoverReport {
         schema_version: DISCOVER_SCHEMA_VERSION.to_string(),
         operation_class: OperationClass::AnalyzeReadOnly.as_str().to_string(),
@@ -1608,11 +1618,66 @@ pub fn discover_repository(
         cbom_algorithms,
         bootstrap_suggestion,
         causal_graph_seed,
+        optional_capability_hints,
         discovery_digest: String::new(),
     };
     let canonical_bytes = serde_json::to_vec(&report).unwrap_or_default();
     report.discovery_digest = format!("sha256:{:x}", Sha256::digest(&canonical_bytes));
     Ok(report)
+}
+
+fn build_discover_optional_capability_hints(
+    repo_root: &Path,
+    ci_workflows: &[CiWorkflowEntry],
+    iac_definitions: &[IacDefinitionEntry],
+    api_specs: &[ApiSpecEntry],
+) -> Option<crate::core::optional_capabilities::OptionalCapabilityDiscoveryReport> {
+    let project_cfg = crate::cli::DecapodProjectConfig::load(repo_root)
+        .ok()
+        .map(|c| c.capabilities);
+    let store_root = crate::core::marketplace::resolve_marketplace_home(Some(repo_root), None).ok();
+    let mut ctx = crate::core::optional_capabilities::OptionalDiscoveryContext::from_env_and_config(
+        project_cfg.as_ref(),
+        false,
+        store_root.as_deref(),
+    );
+    // `decapod discover` is unconditionally zero-egress; keep hints strictly offline.
+    ctx.offline_mode = true;
+    if !ctx.opt_in_enabled || ctx.is_ci || ctx.is_noninteractive {
+        return None;
+    }
+
+    let mut signals = BTreeSet::new();
+    for iac in iac_definitions {
+        signals.insert(iac.kind.to_ascii_lowercase());
+    }
+    for ci in ci_workflows {
+        signals.insert(ci.provider.to_ascii_lowercase());
+    }
+    for api in api_specs {
+        signals.insert(api.kind.to_ascii_lowercase());
+    }
+
+    let installed = store_root
+        .and_then(|root| {
+            crate::core::marketplace::MarketplaceClient::new(
+                crate::core::marketplace::MarketplaceConfig {
+                    store_root: root,
+                    endpoint: None,
+                    allow_loopback_http: false,
+                    max_artifact_bytes: crate::core::marketplace::DEFAULT_MAX_ARTIFACT_BYTES,
+                    host_api: "v1".to_string(),
+                    pins: None,
+                },
+            )
+            .ok()
+        })
+        .map(|c| c.load_installed_plugins())
+        .unwrap_or_default();
+
+    let candidates =
+        crate::core::optional_capabilities::build_local_signal_candidates(&installed, &signals);
+    Some(crate::core::optional_capabilities::evaluate_optional_capabilities(&ctx, &candidates))
 }
 
 /// Project committed-tree discovery inside the `decapod.observe.v1` envelope for
