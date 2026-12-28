@@ -1355,6 +1355,11 @@
       "id": "cp-merge-7ddfba360-2791",
       "summary": "Merge origin/master 7ddfba360 (#2791 DX validation fixes) and refresh v0.205.0 specs and manifest.",
       "input_digest": "sha256:4e20a103d245ca75c9f660f92d178b557389b6329c99c6cc0a74caf69e076f57"
+    },
+    {
+      "id": "cp-rebind-specs-post-merge-7ddfba360",
+      "summary": "Bind all 4 canonical spec reviews to committed merge 1a0d9a937 against origin/master 7ddfba36002c4e073675d3bee232e9db64834b69.",
+      "input_digest": "sha256:6d4d1601f16d67e2be6beafab82c664edcf85acbf8f8abaac4bb444be3ccf512"
     }
   ],
   "intents": {
@@ -1399,34 +1404,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented post-contention lease readback in todo_state.rs and remote-tracking CAS alignment in sidecar_state.rs.",
-          "reviewed_code_fingerprint": "f393498785de7b31294720c2a078455c11ced4113f436ade3ab5d0fffac74443",
-          "reviewed_diff_fingerprint": "a44b06d5332a07bf559b9a82da22f1146e6d48562c863b36edd160a4d779c231",
-          "spec_material_hash": "4cc1095652a05f6de7709e85cf50b0ab3edcfc97ccece63d2004d11352b221d6"
+          "reason": "Bind canonical spec review post-merge (1a0d9a937) for sidecar todo.claim/release conflict readback and remote-tracking CAS alignment.",
+          "reviewed_code_fingerprint": "c49a8b09ed26441938656924e6a1c2fc50fe36ec7db5bab67b63504ed380c88c",
+          "reviewed_diff_fingerprint": "9ba1c4aa22a4959288f8ee974dd96735ed995dd6d22098332a05a3d6b64c9e0e",
+          "spec_material_hash": "03f48c1ba53664c0ab4668c052b8de941abdd691fea1ada1fe1d6c6101b5c356"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented sidecar todo.claim and todo.release conflict payload fields (assigned_to, conflict_class, authority_granted, lease_expires_at, lease_state, lease_generation) and regression proof.",
-          "reviewed_code_fingerprint": "f393498785de7b31294720c2a078455c11ced4113f436ade3ab5d0fffac74443",
-          "reviewed_diff_fingerprint": "a44b06d5332a07bf559b9a82da22f1146e6d48562c863b36edd160a4d779c231",
-          "spec_material_hash": "c1014b43bf08a68e496f05562caac25f3d2d5ddd6758bc30d4ccdff46662ba2d"
+          "reason": "Bind canonical spec review post-merge (1a0d9a937) for sidecar todo.claim/release conflict JSON contract parity.",
+          "reviewed_code_fingerprint": "c49a8b09ed26441938656924e6a1c2fc50fe36ec7db5bab67b63504ed380c88c",
+          "reviewed_diff_fingerprint": "9ba1c4aa22a4959288f8ee974dd96735ed995dd6d22098332a05a3d6b64c9e0e",
+          "spec_material_hash": "f4ff82975aa65f4c10c009163bfe8c22097590cf3e3dbadff30d2af1cba184d5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational CLI flag, deployment, or runbook procedure change; restores legacy JSON conflict field parity for existing sidecar consumers.",
-          "reviewed_code_fingerprint": "f393498785de7b31294720c2a078455c11ced4113f436ade3ab5d0fffac74443",
-          "reviewed_diff_fingerprint": "a44b06d5332a07bf559b9a82da22f1146e6d48562c863b36edd160a4d779c231",
-          "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
+          "reason": "No operational CLI flag or runbook procedure change; restores legacy JSON conflict field parity for sidecar consumers.",
+          "reviewed_code_fingerprint": "c49a8b09ed26441938656924e6a1c2fc50fe36ec7db5bab67b63504ed380c88c",
+          "reviewed_diff_fingerprint": "9ba1c4aa22a4959288f8ee974dd96735ed995dd6d22098332a05a3d6b64c9e0e",
+          "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No trust boundary, auth, or authority relaxation; fail-closed multi-ref CAS exclusivity and actor enforcement remain unchanged.",
-          "reviewed_code_fingerprint": "f393498785de7b31294720c2a078455c11ced4113f436ade3ab5d0fffac74443",
-          "reviewed_diff_fingerprint": "a44b06d5332a07bf559b9a82da22f1146e6d48562c863b36edd160a4d779c231",
-          "spec_material_hash": "67b046bc8e2f348a318f278ac4d8db9da51f81b94577e21b60eaa61242ca2aea"
+          "reason": "No trust boundary, auth, or authority relaxation introduced by sidecar claim conflict metadata parity or remote-tracking CAS alignment.",
+          "reviewed_code_fingerprint": "c49a8b09ed26441938656924e6a1c2fc50fe36ec7db5bab67b63504ed380c88c",
+          "reviewed_diff_fingerprint": "9ba1c4aa22a4959288f8ee974dd96735ed995dd6d22098332a05a3d6b64c9e0e",
+          "spec_material_hash": "a9eaff6be56ea41851cdc4b66b1f82b3ca99f88d9858bf7257b3b12f48f0936d"
         }
       ],
       "state": "APPROVED",
@@ -1437,7 +1442,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798412487Z"
+      "updated_at": "1798420847Z"
     },
     "trajectory": {
       "active_boundaries": [
