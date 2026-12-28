@@ -1365,6 +1365,11 @@
       "id": "chk_2767_merge_2791",
       "summary": "Merge origin/master (7ddfba360, PR #2791) and refresh 0.205.0 specs/manifest",
       "input_digest": "sha256:ee7b827deb4599539226fe61995922078eb04c16d91689c95210145ae1859c2f"
+    },
+    {
+      "id": "chk_2767_merge_2790",
+      "summary": "Resolved origin/master (#2790) merge with Wave2A/Wave2B/#2767, disambiguated list_machine_descriptors vs list_machines, refreshed living specs, verified cargo fmt and constitution_memoria_qualification_2767 (4/4 pass)",
+      "input_digest": "sha256:aca3e9a0a37cb3bb3ce4470b139ea18c3f530bb23b288db973e0a053de84fefa"
     }
   ],
   "intents": {

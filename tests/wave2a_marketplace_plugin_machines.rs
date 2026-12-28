@@ -1436,7 +1436,7 @@ fn wave2a_2775_sidecar_machines_registration_debouncing_minimal_auth_and_offline
         true,
     )
     .unwrap();
-    let listed_b = sidecar_b.list_machines().unwrap();
+    let listed_b = sidecar_b.list_machine_descriptors().unwrap();
     assert_eq!(listed_b.len(), 1);
     assert_eq!(listed_b[0].machine_id, first.machine_id);
     assert!(REF_MACHINES_PREFIX == "refs/decapod/machines");
@@ -1448,7 +1448,7 @@ fn wave2a_2775_sidecar_machines_registration_debouncing_minimal_auth_and_offline
     assert_eq!(retired.status, MachineStatus::Retired);
     assert_eq!(retired.retired_by.as_deref(), Some("admin-op"));
 
-    let listed_b_after = sidecar_b.list_machines().unwrap();
+    let listed_b_after = sidecar_b.list_machine_descriptors().unwrap();
     assert_eq!(listed_b_after[0].status, MachineStatus::Retired);
 
     // Minimal license-authorization loopback HTTP server verifying ONLY 8 fields are sent,
