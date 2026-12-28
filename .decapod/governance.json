@@ -1454,6 +1454,11 @@
       "id": "chk-reconcile-05d1a5efb5e9",
       "summary": "merge: reconcile origin/master (05d1a5efb5e9) managed spec projections and governance journal",
       "input_digest": "sha256:f7d0777e6dcbdbce139fd8e81cb7fd06487b95df06498846901224453c204fea"
+    },
+    {
+      "id": "conflict-custody-2806",
+      "summary": "Distinguish refusal evidence from later context after #2806",
+      "input_digest": "sha256:7eb3a6afd6c08c8511a7655ba366d6619493603ea6323c777115bbfe85fb448e"
     }
   ],
   "intents": {
@@ -1497,34 +1502,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reading prerequisites at one frontier composes with the new post-conflict holder lookup. Remote CAS tracking remains unchanged from the accepted target.",
-          "reviewed_code_fingerprint": "81f24bbd0fcc5b291ef3efd0b4532a6517d0c8637fe3cb71cf46ae98b3abacef",
-          "reviewed_diff_fingerprint": "453dd0684b1b960a09cd324e1dcce67356ebfc8c4e3d123056fcd8f58f69013d",
-          "spec_material_hash": "a66ccd86fc70a816c5d664467735b224dcfb1209234a5778442816d12c338e15"
+          "reason": "A held lease carries the deciding observation. Only fallback conflict handling refreshes task context. Prerequisite observations and proof remain separate.",
+          "reviewed_code_fingerprint": "2f0aa688a7701775b62d335a6b8ad9e897701b4e1f7c49fd921000cd0108d121",
+          "reviewed_diff_fingerprint": "4711cf20de8b7dab131aed81f2189eab2d3a457260f65089844828342383ca6d",
+          "spec_material_hash": "60e010053d0204fb1be442044ad144888893e17692b5fa8f56c08f900de83f41"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Preserve the typed conflict with observed holder metadata and the waiting state for active prerequisites. Completion without proof remains proof-blocked.",
-          "reviewed_code_fingerprint": "81f24bbd0fcc5b291ef3efd0b4532a6517d0c8637fe3cb71cf46ae98b3abacef",
-          "reviewed_diff_fingerprint": "453dd0684b1b960a09cd324e1dcce67356ebfc8c4e3d123056fcd8f58f69013d",
-          "spec_material_hash": "88a0e0411ac8b649fcf47e3d19cea308d3878088e6e21d83c35a108d083c49a8"
+          "reviewed_code_fingerprint": "2f0aa688a7701775b62d335a6b8ad9e897701b4e1f7c49fd921000cd0108d121",
+          "reviewed_diff_fingerprint": "4711cf20de8b7dab131aed81f2189eab2d3a457260f65089844828342383ca6d",
+          "spec_material_hash": "bf6b256af018e15d13ba560cbad96cbfe5f95184b655dcf1d1161c448297471e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The merge preserves current operational procedures and only updates the generated source fingerprint here.",
-          "reviewed_code_fingerprint": "81f24bbd0fcc5b291ef3efd0b4532a6517d0c8637fe3cb71cf46ae98b3abacef",
-          "reviewed_diff_fingerprint": "453dd0684b1b960a09cd324e1dcce67356ebfc8c4e3d123056fcd8f58f69013d",
-          "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
+          "reviewed_code_fingerprint": "2f0aa688a7701775b62d335a6b8ad9e897701b4e1f7c49fd921000cd0108d121",
+          "reviewed_diff_fingerprint": "4711cf20de8b7dab131aed81f2189eab2d3a457260f65089844828342383ca6d",
+          "spec_material_hash": "09997c81e3a8a8682c35a2fa6592f3cc381a4ec6b5e8986bdeca31f13bdc2f24"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Observed holder data grants no authority. A current lease and independent proof remain necessary after the sidecar conflict changes.",
-          "reviewed_code_fingerprint": "81f24bbd0fcc5b291ef3efd0b4532a6517d0c8637fe3cb71cf46ae98b3abacef",
-          "reviewed_diff_fingerprint": "453dd0684b1b960a09cd324e1dcce67356ebfc8c4e3d123056fcd8f58f69013d",
-          "spec_material_hash": "9d929bf2fe9f1a32250d0586f7fd45d40a8e638e78ff45f45c99a812bb525d05"
+          "reviewed_code_fingerprint": "2f0aa688a7701775b62d335a6b8ad9e897701b4e1f7c49fd921000cd0108d121",
+          "reviewed_diff_fingerprint": "4711cf20de8b7dab131aed81f2189eab2d3a457260f65089844828342383ca6d",
+          "spec_material_hash": "905024b19112ff67b9defa5fd830c3c623f9e69295aeeb77ccf9d4c24dd4f92d"
         }
       ],
       "state": "APPROVED",
@@ -1535,7 +1540,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798463145Z"
+      "updated_at": "1798492894Z"
     },
     "trajectory": {
       "active_boundaries": [
