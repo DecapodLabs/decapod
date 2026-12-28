@@ -1382,6 +1382,14 @@
       "proof_refs": [
         "src/decapod/core/readiness_profile/tests.rs"
       ]
+    },
+    {
+      "id": "docs_01mayx2nh6p2ej6e-current313",
+      "summary": "Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+      "input_digest": "sha256:58dbfb1c5b167455564e5ffb87c92998c0e0de555bd1964c53410c1c1c70cd30",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1425,34 +1433,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
-          "reviewed_code_fingerprint": "479e823b99b5dc92ea7c1a84df74150a1f50312efdb3939b8a6f90463579a12b",
-          "reviewed_diff_fingerprint": "a5b7910afdab268de3e54874e3b43b1c2773e84264f5ce3330ee616acd61a5a4",
-          "spec_material_hash": "83d1f2ee0963c06f644373c711604ff04b7e3afdfde50d6dbd49ae0250df8b5a"
+          "reason": "The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+          "reviewed_code_fingerprint": "d2ce59d2b079ed867e8d6e8158a56b288f5a4ec45c6aa961017553b95daa1912",
+          "reviewed_diff_fingerprint": "ad23842d617f4e4e21ed6ead8fd448a5b4d722d99f715309d68d697015bf03e0",
+          "spec_material_hash": "0c1e811cf580e31986936b0c4ae3076df2475e72cb48be2e2a8426b8f1df0d22"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
-          "reviewed_code_fingerprint": "479e823b99b5dc92ea7c1a84df74150a1f50312efdb3939b8a6f90463579a12b",
-          "reviewed_diff_fingerprint": "a5b7910afdab268de3e54874e3b43b1c2773e84264f5ce3330ee616acd61a5a4",
-          "spec_material_hash": "9d71deb073c59e0bc6c2f4272464a60de02b7ae3705696e99af8e685e85053a1"
+          "reason": "The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+          "reviewed_code_fingerprint": "d2ce59d2b079ed867e8d6e8158a56b288f5a4ec45c6aa961017553b95daa1912",
+          "reviewed_diff_fingerprint": "ad23842d617f4e4e21ed6ead8fd448a5b4d722d99f715309d68d697015bf03e0",
+          "spec_material_hash": "c6e3219b7e5407596795b6d60292f18e681ea08ce01ea656bc1213be33d82da5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
-          "reviewed_code_fingerprint": "479e823b99b5dc92ea7c1a84df74150a1f50312efdb3939b8a6f90463579a12b",
-          "reviewed_diff_fingerprint": "a5b7910afdab268de3e54874e3b43b1c2773e84264f5ce3330ee616acd61a5a4",
-          "spec_material_hash": "f4e1e1fb9845c94e9c354de09ee2c323a5f51ce222ff3cac1d7022c5196bf1ff"
+          "reason": "The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+          "reviewed_code_fingerprint": "d2ce59d2b079ed867e8d6e8158a56b288f5a4ec45c6aa961017553b95daa1912",
+          "reviewed_diff_fingerprint": "ad23842d617f4e4e21ed6ead8fd448a5b4d722d99f715309d68d697015bf03e0",
+          "spec_material_hash": "fd50659329ca4780e69de0520880fa7098d5aec909c25312126101604e75fb5f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "A longer build allowance gives no permission to accept missing evidence. Interrupted jobs still fail closed, and all required custody records must belong to the current execution. The controller binds the new digest to its workflow path. Reject a different timeout or a replay under a different workflow path. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
-          "reviewed_code_fingerprint": "479e823b99b5dc92ea7c1a84df74150a1f50312efdb3939b8a6f90463579a12b",
-          "reviewed_diff_fingerprint": "a5b7910afdab268de3e54874e3b43b1c2773e84264f5ce3330ee616acd61a5a4",
-          "spec_material_hash": "6a5806f842f5f5548494c7cf8b2c2cf00e33ac35042dc7debea849595497bf40"
+          "reason": "A longer build allowance gives no permission to accept missing evidence. Interrupted jobs still fail closed, and all required custody records must belong to the current execution. The controller binds the new digest to its workflow path. Reject a different timeout or a replay under a different workflow path. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+          "reviewed_code_fingerprint": "d2ce59d2b079ed867e8d6e8158a56b288f5a4ec45c6aa961017553b95daa1912",
+          "reviewed_diff_fingerprint": "ad23842d617f4e4e21ed6ead8fd448a5b4d722d99f715309d68d697015bf03e0",
+          "spec_material_hash": "2c418413dbbc8df26196fd5891c7f302c39f1dfa4934f1b9246aa7ad53527e38"
         }
       ],
       "state": "APPROVED",
@@ -1463,13 +1471,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798485875Z"
+      "updated_at": "1798490770Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:86b9aa6d5f467a6d8a8c2681fc050d65c64703b7b1194e812e9f3a19cb600413",
+      "artifact_hash": "sha256:41495aba8198bcf3103c4c8cd51d8f03cb9eda54b81ce658d311c73b056f982f",
       "checks": [
         {
           "name": "catalog-equivalence",
@@ -1516,10 +1524,17 @@
             "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAYX39AHFCC0XXBTKTAAH2S9",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAYX39AHFCC0XXBTKTAAH2S9": {
@@ -1590,6 +1605,35 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge --no-commit --no-ff 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e",
+                "custody_event_id": "event:6",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "tests/source_ci_profile_policy.rs",
+                  "Retain signed history and reconcile against 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Full validation requires this candidate and the accepted target."
+                ],
+                "proof_refs": [
+                  "integrated-diff",
+                  "current-spec-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1600,11 +1644,14 @@
         "cargo test --locked --offline --test release_metadata_policy --test source_ci_profile_policy --test integration_custody_policy",
         "decapod rpc --op specs.refresh",
         "git diff --check \"$ref\"",
+        "git diff --check MERGE_HEAD",
+        "git merge --no-commit --no-ff 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e",
         "git merge --no-commit --no-ff 17c5432c20605a81701879dbe831525f187e55f1"
       ],
       "destination": "pull request",
       "evidence": [
         "Exact 15 to 25 minute successor digest only. YAML comparison showed one scalar change across 30 jobs. Unadmitted trial detected test-core-library drift. Controller review preserves split proofs on both catalogs. Current workflow bytes unchanged. 49 readiness tests and 112 policy tests passed with one ignored. Activate only after controller release.",
+        "Retain signed history and reconcile against 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target."
       ],
       "inspected_files": [],
