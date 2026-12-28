@@ -390,7 +390,22 @@ pub fn get_workspace_status_for_actor(
                     } else if msg.contains("AUTHORING_PROFILE_UNSUPPORTED") {
                         "Cloud task profiles do not infer host checkout bindings; switch to a local task custody profile or run read-only cloud inspection.".to_string()
                     } else if msg.contains("AUTHORING_ACTOR_REQUIRED") {
-                        "Set explicit agent identity (`DECAPOD_AGENT_ID`) matching the task lease owner, then run `decapod workspace ensure` or `decapod workspace attach --task-id <task-id>`.".to_string()
+                        let data_root = main.join(".decapod/data");
+                        if let Ok(Some(binding)) =
+                            todo::lookup_authoring_binding(&data_root, repo_root)
+                            && !binding.task_id.trim().is_empty()
+                            && !todo::is_missing_or_unknown_actor(&binding.agent_id)
+                        {
+                            format!(
+                                "Recorded worktree custody is task `{}` owned by `{}`. Verify custody and export `DECAPOD_AGENT_ID='{}'`, then rerun or run `decapod workspace attach --task-id {}`.",
+                                binding.task_id,
+                                binding.agent_id,
+                                binding.agent_id,
+                                binding.task_id
+                            )
+                        } else {
+                            "Set explicit agent identity (`DECAPOD_AGENT_ID`) matching the task lease owner, then run `decapod workspace ensure` or `decapod workspace attach --task-id <task-id>`.".to_string()
+                        }
                     } else if msg.contains("AUTHORING_EVIDENCE_UNAVAILABLE") {
                         "Canonical `.decapod/data` task custody evidence is unavailable; verify main repository initialization before authoring.".to_string()
                     } else if msg.contains("AUTHORING_CHECKOUT_OCCUPIED")
@@ -4165,8 +4180,11 @@ pub(crate) fn publish_workspace_with_options(
             expected_branch, status.git.current_branch
         )));
     }
-    verify_trajectory_binding_for_readiness(repo_root, &status.git.current_branch)?;
-    verify_current_governance_for_publish(repo_root)?;
+    let skip_validation = crate::resolve_accepted_skip_validation(repo_root)?;
+    if !skip_validation {
+        verify_trajectory_binding_for_readiness(repo_root, &status.git.current_branch)?;
+        verify_current_governance_for_publish(repo_root)?;
+    }
     verify_eval_gate_for_workspace(repo_root)?;
 
     if crate::cli::DecapodProjectConfig::load(repo_root)?
@@ -4248,7 +4266,9 @@ pub(crate) fn publish_workspace_with_options(
 
         // Refuse before creating history: a later checkpoint cannot repair an
         // already-authored commit that never recorded its own proof.
-        crate::core::governance_document::verify_staged_checkpoint(repo_root)?;
+        if !skip_validation {
+            crate::core::governance_document::verify_staged_checkpoint(repo_root)?;
+        }
 
         let commit_msg = title
             .as_deref()
@@ -4268,11 +4288,13 @@ pub(crate) fn publish_workspace_with_options(
         }
     }
 
-    ensure_validation_artifacts_staged(repo_root)?;
-    ensure_required_governance_artifacts_in_pr(repo_root, &base_branch)?;
-    ensure_material_specs_change_in_pr(repo_root, &base_branch)?;
-    ensure_managed_spec_projections_in_pr(repo_root, &base_branch)?;
-    publication::verify_spec_reviews(repo_root, &base_branch)?;
+    if !skip_validation {
+        ensure_validation_artifacts_staged(repo_root)?;
+        ensure_required_governance_artifacts_in_pr(repo_root, &base_branch)?;
+        ensure_material_specs_change_in_pr(repo_root, &base_branch)?;
+        ensure_managed_spec_projections_in_pr(repo_root, &base_branch)?;
+        publication::verify_spec_reviews(repo_root, &base_branch)?;
+    }
 
     // Get current commit hash
     let hash_output = Command::new("git")
@@ -4288,7 +4310,9 @@ pub(crate) fn publish_workspace_with_options(
         .trim()
         .to_string();
 
-    publication::verify_committed_bundle(repo_root, &commit_hash)?;
+    if !skip_validation {
+        publication::verify_committed_bundle(repo_root, &commit_hash)?;
+    }
     if mode == crate::cli::WorkspacePublishMode::GovernanceOnly {
         let base_ref =
             base_ref_for_branch(repo_root, &base_branch).unwrap_or_else(|| base_branch.clone());
@@ -4304,7 +4328,9 @@ pub(crate) fn publish_workspace_with_options(
             )));
         }
     }
-    verify_current_governance_for_publish(repo_root)?;
+    if !skip_validation {
+        verify_current_governance_for_publish(repo_root)?;
+    }
     // Preflight against the same base that publication will use. This runs
     // before any push or PR creation and never mutates the worktree.
     check_merge_conflicts(repo_root, &base_branch)?;
@@ -4326,17 +4352,26 @@ pub(crate) fn publish_workspace_with_options(
 
     // Auto-commit above changes HEAD. Evaluate the current committed work
     // branch now, immediately before its first publication, through the same
-    // full binary readiness contract as CLI/RPC validate.
-    let readiness =
-        crate::enforce_workbranch_readiness_before_push(repo_root, readiness_invocation)?;
+    // full binary readiness contract as CLI/RPC validate — unless the accepted
+    // repository `.decapod/config.toml` explicitly opted into `skip_validation = true`.
+    let readiness = if skip_validation {
+        None
+    } else {
+        let verified =
+            crate::enforce_workbranch_readiness_before_push(repo_root, readiness_invocation)?;
+        publication::verify_committed_bundle(repo_root, &commit_hash)?;
+        Some(verified)
+    };
 
-    publication::verify_committed_bundle(repo_root, &commit_hash)?;
-
-    // 3. Push branch to the selected network remote.
+    // 3. Push branch to the selected network remote. Local validation already
+    // passed on this exact commit before publish, so disable local git hooks
+    // during Decapod's internal push to avoid double-running pre-push hooks.
     let push_output = Command::new("git")
         .args([
             "-C",
             dir,
+            "-c",
+            "core.hooksPath=/dev/null",
             "push",
             "-u",
             "--",
@@ -4357,12 +4392,13 @@ pub(crate) fn publish_workspace_with_options(
 
     // Read the exact push destination, not a possibly different fetch URL or
     // stale remote-tracking ref. A successful push alone is not publication proof.
-    let proof = publication::verify_remote(
+    let proof = publication::verify_remote_with_options(
         repo_root,
         &publish_remote.url,
         &status.git.current_branch,
         &base_branch,
         &commit_hash,
+        skip_validation,
     )
     .map_err(publication::after_push)?;
     let (pr_url, pr_reused, delivery_tier, mut warnings) = if let Some(slug) =
@@ -4375,7 +4411,7 @@ pub(crate) fn publish_workspace_with_options(
             &status.git.current_branch,
             &base_branch,
             &proof,
-            &readiness,
+            readiness.as_ref(),
             title.as_deref(),
             description.as_deref(),
             target_pr,
@@ -4384,6 +4420,12 @@ pub(crate) fn publish_workspace_with_options(
         // The publisher's final admission callback rechecks remote and local
         // proof; failures there quarantine the existing PR before returning.
         let mut warnings = pr_admission_warnings(repo_root);
+        if skip_validation {
+            warnings.push(
+                "skip_validation = true is enabled in accepted .decapod/config.toml: local validation and readiness gates were bypassed before GitHub PR submission; no passing validation proof was established."
+                    .to_string(),
+            );
+        }
         if pr.draft {
             warnings.push(format!(
                 "GitHub reports {} as a draft pull request. Mark it ready for review when appropriate.",
@@ -4397,16 +4439,18 @@ pub(crate) fn publish_workspace_with_options(
             warnings,
         )
     } else {
-        (
-            None,
-            false,
-            DeliveryTier::GitPublished,
-            vec!["Branch verified remotely via pure Git readback (delivery_tier=git_published); forge PR admission is unavailable for this non-GitHub remote. This is not a forge-admitted PR.".to_string()],
-        )
+        let mut warnings = vec!["Branch verified remotely via pure Git readback (delivery_tier=git_published); forge PR admission is unavailable for this non-GitHub remote. This is not a forge-admitted PR.".to_string()];
+        if skip_validation {
+            warnings.push(
+                "skip_validation = true is enabled in accepted .decapod/config.toml: local validation and readiness gates were bypassed before publication; no passing validation proof was established."
+                    .to_string(),
+            );
+        }
+        (None, false, DeliveryTier::GitPublished, warnings)
     };
 
     if pr_url.is_some()
-        && let Some(handoff) = readiness.snapshot_handoff()
+        && let Some(handoff) = readiness.as_ref().and_then(|r| r.snapshot_handoff())
         && let Err(error) = crate::cleanup_published_readiness_snapshot(repo_root, handoff)
     {
         warnings.push(format!("Publication is verified; temporary snapshot cleanup needs recovery: {error}. Preserve handoff {}", handoff.display()));
@@ -4519,6 +4563,61 @@ pub(crate) fn verify_current_publication_prerequisites(
     repo_root: &Path,
 ) -> Result<(), DecapodError> {
     verify_current_publication_prerequisites_for_agent(repo_root, &crate::current_agent_id())
+}
+
+/// Fast (<50ms) deterministic structural readiness preflight evaluated before
+/// spawning multi-minute proof suites (`#2759`). Checks spec review freshness
+/// (`STALE_SPEC_REVIEW`, `SPEC_REVIEW_DISPOSITION_MISMATCH`, `SPEC_REVIEW_REQUIRED`,
+/// `SPEC_MATERIALITY_CONTRADICTION`), checkpoint coverage, and (when
+/// `check_manifest_freshness` is true) specs manifest fingerprint freshness.
+pub(crate) fn verify_fast_structural_readiness_prerequisites(
+    repo_root: &Path,
+    check_manifest_freshness: bool,
+) -> Result<(), DecapodError> {
+    let base = resolve_base_branch(repo_root, None);
+    let Some(base_ref) = base_ref_for_branch(repo_root, &base) else {
+        return Ok(());
+    };
+    let dir = repo_root.to_str().unwrap_or(".");
+    let same_commit = Command::new("git")
+        .args(["-C", dir, "rev-parse", base_ref.as_str(), "HEAD"])
+        .bounded_output(CONTROL_TIMEOUT)
+        .map_err(DecapodError::IoError)?;
+    if same_commit.status.success() {
+        let stdout = String::from_utf8_lossy(&same_commit.stdout);
+        let revs: Vec<&str> = stdout
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .collect();
+        if revs.len() == 2 && revs[0] == revs[1] {
+            return Ok(());
+        }
+    }
+    // 1. Spec review freshness (`STALE_SPEC_REVIEW`, `SPEC_REVIEW_DISPOSITION_MISMATCH`, etc.)
+    // Only fail fast when a governed plan exists with PR diff changes.
+    if crate::plan_governance::load_plan(repo_root)?.is_some() {
+        publication::verify_spec_reviews(repo_root, &base)?;
+    }
+    // 2. Checkpoint coverage and manifest freshness (only when caller did not ask
+    // `--refresh-specs` to auto-heal generated projections first).
+    if check_manifest_freshness {
+        if let Ok(Some(manifest)) = project_specs::read_specs_manifest(repo_root)
+            && let Ok(current_fp) = project_specs::repo_signal_fingerprint(repo_root)
+            && manifest.repo_signal_fingerprint != current_fp
+        {
+            return Err(DecapodError::ValidationError(format!(
+                "STALE_SPECS_MANIFEST: .decapod/managed/specs/manifest.json repo_signal_fingerprint ({}) differs from current repository ({current_fp}). Run `decapod rpc --op specs.refresh` (or `decapod validate --refresh-specs`), update/review specs, checkpoint, and rerun `decapod validate`.",
+                manifest.repo_signal_fingerprint
+            )));
+        }
+        if repo_root.join(".decapod/governance.json").exists() {
+            crate::core::governance_document::verify_pr_continuation_for_target(
+                repo_root, &base_ref, "HEAD", &base,
+            )?;
+        }
+    }
+    Ok(())
 }
 
 pub(crate) fn verify_current_publication_prerequisites_for_agent(

@@ -263,7 +263,17 @@ struct ValidationProgressState {
     gate: Option<String>,
     state: Option<String>,
     elapsed_ms: Option<u64>,
+    started_at_epoch_ms: Option<u64>,
+    active_command: Option<String>,
+    active_command_started_at_epoch_ms: Option<u64>,
     completed_actions: Vec<serde_json::Value>,
+}
+
+fn now_epoch_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64
 }
 
 fn validation_progress_state() -> &'static Mutex<ValidationProgressState> {
@@ -274,6 +284,44 @@ fn validation_progress_state() -> &'static Mutex<ValidationProgressState> {
 fn reset_validation_progress_state() {
     if let Ok(mut guard) = validation_progress_state().lock() {
         *guard = ValidationProgressState::default();
+    }
+}
+
+/// RAII progress guard recording the currently executing proof/tooling/migration
+/// command inside the validation progress file so `VALIDATE_TIMEOUT_OR_LOCK`
+/// reports the active command name and elapsed seconds (#2758).
+pub(crate) struct ActiveValidationCommandGuard {
+    previous_command: Option<String>,
+    previous_started_at_epoch_ms: Option<u64>,
+}
+
+impl ActiveValidationCommandGuard {
+    pub(crate) fn enter(command_name: impl Into<String>) -> Self {
+        let name = command_name.into();
+        let now = now_epoch_ms();
+        let (previous_command, previous_started_at_epoch_ms) =
+            if let Ok(mut guard) = validation_progress_state().lock() {
+                let prev_cmd = guard.active_command.replace(name);
+                let prev_started = guard.active_command_started_at_epoch_ms.replace(now);
+                flush_validation_progress_state(&guard);
+                (prev_cmd, prev_started)
+            } else {
+                (None, None)
+            };
+        Self {
+            previous_command,
+            previous_started_at_epoch_ms,
+        }
+    }
+}
+
+impl Drop for ActiveValidationCommandGuard {
+    fn drop(&mut self) {
+        if let Ok(mut guard) = validation_progress_state().lock() {
+            guard.active_command = self.previous_command.take();
+            guard.active_command_started_at_epoch_ms = self.previous_started_at_epoch_ms.take();
+            flush_validation_progress_state(&guard);
+        }
     }
 }
 
@@ -313,6 +361,9 @@ fn flush_validation_progress_state(guard: &ValidationProgressState) {
         "gate": guard.gate,
         "state": guard.state,
         "elapsed_ms": guard.elapsed_ms,
+        "started_at_epoch_ms": guard.started_at_epoch_ms,
+        "active_command": guard.active_command,
+        "active_command_started_at_epoch_ms": guard.active_command_started_at_epoch_ms,
         "completed_actions": guard.completed_actions,
     });
     // This is best-effort observability for the parent timeout supervisor. A
@@ -328,6 +379,12 @@ fn record_validation_gate_progress(name: &str, state: &str, elapsed_ms: Option<u
         guard.gate = Some(name.to_string());
         guard.state = Some(state.to_string());
         guard.elapsed_ms = elapsed_ms;
+        if state == "running" {
+            guard.started_at_epoch_ms = Some(now_epoch_ms());
+        } else {
+            guard.active_command = None;
+            guard.active_command_started_at_epoch_ms = None;
+        }
         flush_validation_progress_state(&guard);
     }
 }
@@ -7039,6 +7096,8 @@ fn run_migration_validation(
         ));
     }
 
+    let _active_cmd_guard =
+        ActiveValidationCommandGuard::enter(format!("migration_validation:{}", config.command));
     let started = Instant::now();
     let mut command = std::process::Command::new(&config.command);
     command
@@ -7046,6 +7105,11 @@ fn run_migration_validation(
         .current_dir(&working_path)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        command.process_group(0);
+    }
     crate::core::bounded_process::configure_child_nofile_limit(&mut command);
     let mut child = command
         .spawn()
@@ -7064,6 +7128,72 @@ fn run_migration_validation(
     });
     let timeout = Duration::from_secs(config.timeout_seconds);
     let status = loop {
+        #[cfg(unix)]
+        let exited_unreaped = {
+            let mut info = std::mem::MaybeUninit::<libc::siginfo_t>::zeroed();
+            let rc = unsafe {
+                libc::waitid(
+                    libc::P_PID,
+                    child.id(),
+                    info.as_mut_ptr(),
+                    libc::WEXITED | libc::WNOHANG | libc::WNOWAIT,
+                )
+            };
+            if rc == 0 {
+                unsafe { info.assume_init().si_pid() != 0 }
+            } else {
+                let err = std::io::Error::last_os_error();
+                if err.kind() == std::io::ErrorKind::Interrupted {
+                    continue;
+                }
+                return Err(format!("could not monitor command: {err}"));
+            }
+        };
+        #[cfg(unix)]
+        if exited_unreaped {
+            // Leader PID is zombie-pinned via WNOWAIT until `child.wait()` below,
+            // so `killpg` targets only our owned process group with zero PID-reuse race.
+            let pgid = child.id() as libc::pid_t;
+            if pgid > 0 {
+                unsafe {
+                    libc::killpg(pgid, libc::SIGTERM);
+                }
+                std::thread::sleep(Duration::from_millis(50));
+                unsafe {
+                    libc::killpg(pgid, libc::SIGKILL);
+                }
+            }
+            break child
+                .wait()
+                .map_err(|err| format!("could not reap command: {err}"))?;
+        }
+        #[cfg(unix)]
+        if started.elapsed() >= timeout {
+            let pgid = child.id() as libc::pid_t;
+            if pgid > 0 {
+                unsafe {
+                    libc::killpg(pgid, libc::SIGTERM);
+                }
+                std::thread::sleep(Duration::from_millis(200));
+                unsafe {
+                    libc::killpg(pgid, libc::SIGKILL);
+                }
+            }
+            let _ = child.kill();
+            let _ = child.wait();
+            let _ = stdout_thread.join();
+            let _ = stderr_thread.join();
+            return Err(format!(
+                "command timed out after {} seconds",
+                config.timeout_seconds
+            ));
+        }
+        #[cfg(unix)]
+        {
+            std::thread::sleep(Duration::from_millis(10));
+            continue;
+        }
+        #[cfg(not(unix))]
         match child.try_wait() {
             Ok(Some(status)) => break status,
             Ok(None) if started.elapsed() >= timeout => {
@@ -8426,6 +8556,7 @@ fn validate_tooling_gate(
             has_failures = true;
         }
 
+        let _active_tooling_guard = ActiveValidationCommandGuard::enter("tooling:cargo_fmt_clippy");
         let fmt_handle = fmt_available.then(|| {
             let root_fmt = repo_root.to_path_buf();
             std::thread::spawn(move || {
@@ -9992,7 +10123,13 @@ pub fn predict_ci_outcome(
 pub(crate) fn untruncated_policy_transition_failures(failures: &[String]) -> Vec<&str> {
     failures
         .iter()
-        .filter(|failure| failure.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"))
+        .filter(|failure| {
+            failure.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+                || failure.contains("decapod.policy.accepted_repository_contract")
+                || failure.contains("PROOF_PROFILE_RECONCILIATION_REQUIRED")
+                || failure.contains("STALE_COMMAND_CONTRACT")
+                || failure.contains("POLICY_TRANSITION_DECISION_REQUIRED")
+        })
         .map(String::as_str)
         .collect()
 }
@@ -10087,11 +10224,9 @@ pub fn render_validation_report(report: &ValidationReport, verbose: bool) {
     }
 
     if !report.failures.is_empty() && verbose {
-        println!(
-            "  {} {}",
-            "issues".bright_red().bold(),
-            output::preview_messages(&report.failures, 10, 160)
-        );
+        for failure in &report.failures {
+            println!("  {} {}", "issues".bright_red().bold(), failure);
+        }
     } else if let Some(first_failure) = report.failures.first() {
         println!(
             "  {} {} found; first item: {}",
@@ -10104,12 +10239,14 @@ pub fn render_validation_report(report: &ValidationReport, verbose: bool) {
             "details".bright_blue().bold()
         );
     }
-    for transition_failure in untruncated_policy_transition_failures(&report.failures) {
-        println!(
-            "  {} {}",
-            "transition".bright_red().bold(),
-            transition_failure
-        );
+    if !verbose {
+        for transition_failure in untruncated_policy_transition_failures(&report.failures) {
+            println!(
+                "  {} {}",
+                "transition".bright_red().bold(),
+                transition_failure
+            );
+        }
     }
 
     if !report.warnings.is_empty() && verbose {

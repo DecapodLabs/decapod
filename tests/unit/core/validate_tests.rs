@@ -2074,6 +2074,33 @@ fn untruncated_policy_transition_failures_preserve_full_diagnostic_line() {
     assert!(extracted[0].contains(&old_src) && extracted[0].contains(&new_src));
     assert!(extracted[0].contains("[\"pyproject.toml\", \"scripts/check_source.py\"]"));
     assert!(!extracted[0].contains("decapod govern policy approve"));
+
+    // #2760: Rule decapod.policy.accepted_repository_contract, PROOF_PROFILE_RECONCILIATION_REQUIRED,
+    // STALE_COMMAND_CONTRACT, and POLICY_TRANSITION_DECISION_REQUIRED must also never be truncated.
+    let reconciliation_failure = format!(
+        "Rule decapod.policy.accepted_repository_contract: Rule violated: Unreviewed source-inventory change — PROOF_PROFILE_RECONCILIATION_REQUIRED (classification=unreviewed_source_inventory_change, contract_field=proof.required_profile.reviewed_sources_digest, declared_reviewed_sources_digest={old_src}, observed_sources_digest={new_src}, changed_paths=[\"scripts/check.py\"])"
+    );
+    let stale_cmd_failure = format!(
+        "Rule decapod.policy.accepted_repository_contract: STALE_COMMAND_CONTRACT (declared_reviewed_commands_digest={old_cmd}, observed_commands_digest={new_cmd})"
+    );
+    let decision_failure = format!(
+        "POLICY_TRANSITION_DECISION_REQUIRED: transition_id={tid} changed_paths=[\".decapod/config.toml\"]"
+    );
+    let expanded_failures = vec![
+        "plain warning".to_string(),
+        reconciliation_failure.clone(),
+        stale_cmd_failure.clone(),
+        decision_failure.clone(),
+    ];
+    let extracted_expanded = super::untruncated_policy_transition_failures(&expanded_failures);
+    assert_eq!(
+        extracted_expanded,
+        vec![
+            reconciliation_failure.as_str(),
+            stale_cmd_failure.as_str(),
+            decision_failure.as_str(),
+        ]
+    );
 }
 
 #[test]
