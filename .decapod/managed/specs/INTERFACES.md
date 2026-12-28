@@ -5,14 +5,6 @@
   - When a non-holder invokes `decapod todo release --id <id> --format json` against an actively leased sidecar task (`TASK_LEASE_HELD:`), `release_task_state` likewise populates `result.assigned_to` alongside `status = "conflict"` and `reason = "not_assignee"`.
   - Verified end-to-end by `tests/state_backend_e2e.rs::sidecar_competing_todo_claim_conflict_reports_assigned_to_and_lease_metadata`.
 
-## Completion, proof and current custody (#2479, #2781, #2596)
-
-`todo done` on the state backend records a claim. Explicit proof requests (`--validated`, `--commit`, `--artifact`) return `VALIDATION_HISTORY_BACKEND_UNSUPPORTED` without completing the task. A completed ID without proof yields `proof_blocked` for a dependent task. A work claim without an observed graph reports dependency readiness `unobserved` (#2482). Rust consumers matching all states must handle that case. This is also the default for omitted graph data. Both `done` and `completed` require applicable proof for a complete claim.
-
-## Local setup and lease handoff (#2755, #2589, #2780)
-
-`fleet handoff-compile` and `fleet handoff-verify` return `HANDOFF_LEASE_FENCE_INVALID` for zero or exhausted source generations. The last valid transition ends at 4294967295. `init with --dry-run` reports planned .bak paths without claiming initialization. Reconcile an existing backup before replacing that entrypoint. Setup refuses non-regular entrypoints. `workspace storage --json` includes `disk_floor` with the base commit, source, floor and available bytes, or null when unavailable.
-
 ## Validation DX, Error-Code Search, Local PR-Gate & `skip_validation` Contracts (#2758–#2763)
 
 - **Configuration schema (`src/decapod/cli.rs`, `src/decapod/core/proof.rs`, `docs/agent/config-schema.md`, `src/decapod/core/docs_cli.rs`)**:
@@ -29,6 +21,14 @@
   - `core::repository_profile::compute_git_tree_sources_digest` computes candidate tree source inventory digests for `decapod.policy.accepted_repository_contract` diagnostics.
   - `core::workspace::verify_fast_structural_readiness_prerequisites` runs fast pre-suite structural readiness checks (`#2759`).
   - `core::authoring::authoring_actor_required_error_for_checkout` enriches `AUTHORING_ACTOR_REQUIRED` with recorded `task_id` and `lease_owner` (`#2761`).
+
+## Completion, proof and current custody (#2479, #2781, #2596)
+
+`todo done` on the state backend records a claim. Explicit proof requests (`--validated`, `--commit`, `--artifact`) return `VALIDATION_HISTORY_BACKEND_UNSUPPORTED` without completing the task. A completed ID without proof yields `proof_blocked` for a dependent task. A work claim without an observed graph reports dependency readiness `unobserved` (#2482). Rust consumers matching all states must handle that case. This is also the default for omitted graph data. Both `done` and `completed` require applicable proof for a complete claim.
+
+## Local setup and lease handoff (#2755, #2589, #2780)
+
+`fleet handoff-compile` and `fleet handoff-verify` return `HANDOFF_LEASE_FENCE_INVALID` for zero or exhausted source generations. The last valid transition ends at 4294967295. `init with --dry-run` reports planned .bak paths without claiming initialization. Reconcile an existing backup before replacing that entrypoint. Setup refuses non-regular entrypoints. `workspace storage --json` includes `disk_floor` with the base commit, source, floor and available bytes, or null when unavailable.
 
 ## Cloud Crate-Graph Inversion & Unified Memoria Cloud Interfaces (`#2725` Part 2)
 

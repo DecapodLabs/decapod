@@ -1439,6 +1439,11 @@
       "id": "adopt-journal-2805",
       "summary": "Retire redundant retry and keep the accepted one-attempt concurrency test from #2805",
       "input_digest": "sha256:bd77219d91ed1b80def14062a4659c605860f5aff5da6731803b73a7f9adfaee"
+    },
+    {
+      "id": "isolate-reviewed-sections",
+      "summary": "Keep completion and custody requirements separate from accepted lease conflict and journal sections",
+      "input_digest": "sha256:481a0f83f507761f60d6cd4f8089180f8ba510541497f6dbc39284aa273e5716"
     }
   ],
   "intents": {
