@@ -1400,6 +1400,11 @@
       "id": "chk_decapod2779_a94e084e0_merge",
       "summary": "Merged origin/master a94e084e0 (v0.206.2) and refreshed 0.206.2 projections (#2779)",
       "input_digest": "sha256:c5a4adc01ae217e93f2dd7acb7984a75e235b76cbddf17f9dcc862908d225448"
+    },
+    {
+      "id": "chk_decapod2779_a94e084e0_reviews",
+      "summary": "Bind canonical spec reviews to committed merge a94e084e0 (#2779)",
+      "input_digest": "sha256:71e57ba7e76642452729253409016ca4dab49ca204d9bd75f1478dda9e564b16"
     }
   ],
   "intents": {
@@ -1443,33 +1448,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Architecture unchanged relative to origin/master 05d1a5efb (#2779).",
-          "reviewed_code_fingerprint": "72ff9403c58fb9453d352ab0be17f01032a3a6c73542b7ed2764f192ad68ecf7",
-          "reviewed_diff_fingerprint": "f8b67c7a3604fef10eaa67eb083d7fa40be9961544b786b2ba394392233550be",
+          "reason": "Architecture unchanged relative to origin/master a94e084e0 (#2779).",
+          "reviewed_code_fingerprint": "e10e0f5fd543ae0aef413db2f0ec319e9ff0e4cd78e5ec71dbd297be882db8f3",
+          "reviewed_diff_fingerprint": "cb86aa62a5b06f5b08577cd8133397ec33d48b9d94c7814fc53a98bf40a9270c",
           "spec_material_hash": "f1ad618189e3920ddc47c71d9fc46a3dcee1eceb58f7eda57b06cb4083ccec02"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound canonical spec review to committed origin/master 05d1a5efb (#2806) merge (#2779).",
-          "reviewed_code_fingerprint": "72ff9403c58fb9453d352ab0be17f01032a3a6c73542b7ed2764f192ad68ecf7",
-          "reviewed_diff_fingerprint": "f8b67c7a3604fef10eaa67eb083d7fa40be9961544b786b2ba394392233550be",
+          "reason": "Bound canonical spec review to committed origin/master a94e084e0 (v0.206.2) merge (#2779).",
+          "reviewed_code_fingerprint": "e10e0f5fd543ae0aef413db2f0ec319e9ff0e4cd78e5ec71dbd297be882db8f3",
+          "reviewed_diff_fingerprint": "cb86aa62a5b06f5b08577cd8133397ec33d48b9d94c7814fc53a98bf40a9270c",
           "spec_material_hash": "4252505ce3684ec63ae6e666397ee0eb3c4e70193bc4bd9a5f98e92f3dac1b01"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operations unchanged relative to origin/master 05d1a5efb (#2779).",
-          "reviewed_code_fingerprint": "72ff9403c58fb9453d352ab0be17f01032a3a6c73542b7ed2764f192ad68ecf7",
-          "reviewed_diff_fingerprint": "f8b67c7a3604fef10eaa67eb083d7fa40be9961544b786b2ba394392233550be",
+          "reason": "Operations unchanged relative to origin/master a94e084e0 (#2779).",
+          "reviewed_code_fingerprint": "e10e0f5fd543ae0aef413db2f0ec319e9ff0e4cd78e5ec71dbd297be882db8f3",
+          "reviewed_diff_fingerprint": "cb86aa62a5b06f5b08577cd8133397ec33d48b9d94c7814fc53a98bf40a9270c",
           "spec_material_hash": "09997c81e3a8a8682c35a2fa6592f3cc381a4ec6b5e8986bdeca31f13bdc2f24"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security invariants unchanged relative to origin/master 05d1a5efb (#2779).",
-          "reviewed_code_fingerprint": "72ff9403c58fb9453d352ab0be17f01032a3a6c73542b7ed2764f192ad68ecf7",
-          "reviewed_diff_fingerprint": "f8b67c7a3604fef10eaa67eb083d7fa40be9961544b786b2ba394392233550be",
+          "reason": "Security invariants unchanged relative to origin/master a94e084e0 (#2779).",
+          "reviewed_code_fingerprint": "e10e0f5fd543ae0aef413db2f0ec319e9ff0e4cd78e5ec71dbd297be882db8f3",
+          "reviewed_diff_fingerprint": "cb86aa62a5b06f5b08577cd8133397ec33d48b9d94c7814fc53a98bf40a9270c",
           "spec_material_hash": "26e8080120a073defaef70e34c8f5881a4de844f32ee8188ec003c545c8e4185"
         }
       ],
@@ -1481,7 +1486,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798490690Z"
+      "updated_at": "1798501447Z"
     },
     "trajectory": {
       "active_boundaries": [
