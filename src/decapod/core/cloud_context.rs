@@ -1,4 +1,7 @@
-//! Repository operational context over the existing Dactyl storage route.
+//! Repository operational context over the legacy Dactyl SQL storage route
+//! (retained for unit/reason compatibility while `[repo] backend = "darkmatter"` / `"cloud"`
+//! executes natively over Memoria Cloud via `memoria-core`).
+#![allow(dead_code)]
 use crate::cli::KnowledgeCommand;
 use crate::core::backend::StorageContext;
 use crate::core::dactyl::DactylBridge;
@@ -6,7 +9,7 @@ use crate::core::error::DecapodError;
 use crate::plugins::knowledge::{
     ClaimEvolutionKind, KnowledgeContext, KnowledgeContextRecord, TemporalFacets, TemporalPrecision,
 };
-use dactyl_db::{AccessMode, MutationOutcome, Operation, OperationResult};
+use memoria_core::data_handler::{AccessMode, MutationOutcome, Operation, OperationResult};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sha2::{Digest, Sha256};

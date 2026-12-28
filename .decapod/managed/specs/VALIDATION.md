@@ -57,7 +57,7 @@ Qualify v0.201.0 against the accepted master that includes #2685. Verify both Ca
   - `state_multi_agent_concurrent_bare_remote_cas_and_knowledge_sync`: runs two independent clones wired via `[state].remote_url` to a shared bare `<repo>.decapod` remote; verifies Agent B reads Agent A's task and knowledge via remote fetch, races both agents behind a barrier on `todo claim` asserting exactly one atomic CAS winner and zero `decapod.db` in either clone, and verifies the loser observes the winner's `todo done` completion via remote governance archive.
   - `state_sqlite_only_commands_fail_closed_without_creating_decapod_db`: verifies `todo rebuild` and `todo journal verify` fail cleanly with `STATE_SQLITE_COMMAND_UNSUPPORTED` without creating `decapod.db`.
 - **Publishable dependency & packaging gate (`tests/release_dependency_policy.rs`, `#2675`)**:
-  - `memoria_core_release_uses_registry_version_and_matching_lockfile`: asserts `memoria-core` is pinned to `"=0.2.0"` with zero `git`/`rev`/`branch`/`tag`/`path` overrides and matches the exact crates.io source and 64-hex SHA-256 checksum in `Cargo.lock`.
+  - `memoria_core_release_uses_registry_version_and_matching_lockfile`: asserts `memoria-core` is pinned to `"=0.5.0"` with zero `git`/`rev`/`branch`/`tag`/`path` overrides and matches the exact crates.io source and 64-hex SHA-256 checksum in `Cargo.lock`.
   - `publishable_dependencies_have_no_git_or_path_overrides`: fails closed if any `[dependencies]` or `[build-dependencies]` entry uses Git/path overrides or lacks a registry version, or if any external locked package in `Cargo.lock` lacks a `registry+` source and 64-hex checksum (preventing Cargo publish, Nix `buildRustPackage`, and GHCR release breakage before merge).
 - **Non-regression coverage**: Preserves 100% pass rate across existing `local` and `darkmatter` suites (`ecdysis_v1_sidecar_empirical_eval`, `todo`, `backend`, `effective_grant`, `peer_collaboration_2681`, `workspace`, and all CI conformance targets).
 
@@ -69,9 +69,9 @@ Exercise default denial, explicit exclusion, allowed backup and repeated headles
 
 Keep the mandatory documentation build in the source catalog under docs_sync.yml alongside sync-docs. The reviewed 115-file inventory now includes the released workflow and its source_ci_profile.rs mapping plus the 0.198.3 Cargo manifest and lockfile. The shared PATH fix still requires all applicable provider checks and measured artifacts for the exact candidate.
 
-## Measured tool lookup in shared installations (#2645)
+## Measured tool lookup in shared installations (#2645, #2776)
 
-Exercise mixed_path_excludes_siblings_and_rechecks_names_without_skipping_shadows for platform selection, alias drift, missing files and shadow order. A byte change to a declared helper at the same path must change the measured toolchain digest. Updating an excluded sibling must leave it stable. Resolve each changed search path independently to cover both measured-first and unmeasured-first collisions. In tests/consumer_readiness.rs run a child through a measured alias and verify the unrelated executable is absent from PATH. Remove the scratch link in a successful child and require validation to fail while the original installation remains intact.
+Exercise `mixed_path_excludes_siblings_and_rechecks_names_without_skipping_shadows` for platform selection, alias drift, missing files and shadow order. A byte change to a declared helper at the same path must change the measured toolchain digest. Updating an excluded sibling must leave it stable. Resolve each changed search path independently to cover both measured-first and unmeasured-first collisions. In `src/decapod/core/native_proof.rs::tests::capture_diagnostic_materializes_and_verifies_measured_path` and `tests/consumer_readiness.rs::{native_check_can_spawn_measured_helper_from_a_shared_installation, dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776}`, preserve the reviewed executable's real basename (avoiding macOS system launcher `argv[0]` exit-72 failures without expanding the measured directory), verify the unrelated executable stays absent from `PATH` across both Dual-Root Pass 1 (`execute_dual_root_base_verifiers` -> `capture_diagnostic`) and Pass 2 (`run_native_controlled`), require removing or retargeting the scratch link in a zero-exit child to fail closed while retaining the failed `dual-root-base-*.diagnostic.json` bound by command identity and leaving the original installation intact, and preserve the negative control rejecting broken candidate code paired with a weakened candidate verifier script (`ACCEPTED_BASE_VERIFIER_FAILED`).
 
 ## Repository Knowledge Migration, Ambient Learning & Outcome Measurement Verification (#2608, #2609, #2610)
 
@@ -3336,16 +3336,16 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (263): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, `tests/canonical_evidence_gate.rs`, (+247 more)
+- CI workflows (12): `.github/workflows/cascade-upgrade.yml`, `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/emit-release-cascade.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
+- Integration test targets (265): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, `tests/canonical_evidence_gate.rs`, (+249 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `55b1e9c1e81ce601653737cc1522b624b15409909fb5e874b4884076ed69466d`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (385 files), `tests/` (390 files)
+- Repository signal fingerprint: `1af5002d1a64dbf34fc50487f5348fa70842fbdb8a5741027c019a6033f8f494`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

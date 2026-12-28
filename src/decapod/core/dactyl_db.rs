@@ -5,7 +5,7 @@
 //! retry policy, and domain semantics; Dactyl owns physical execution,
 //! binding, access mode, atomicity, and normalized results.
 
-use dactyl_db::{AccessMode, DactylError, DatastoreRoute, OpenOptions, Parameter};
+use memoria_core::data_handler::{AccessMode, DactylError, DatastoreRoute, OpenOptions, Parameter};
 use serde_json::Value as JsonValue;
 use std::borrow::Cow;
 use std::cell::Cell;
@@ -347,7 +347,7 @@ impl std::ops::BitOr for OpenFlags {
 }
 
 enum Driver {
-    Local(Box<dactyl_db::Connection>),
+    Local(Box<memoria_core::data_handler::Connection>),
     #[cfg(unix)]
     Owner(crate::core::storage_owner::Proxy),
 }
@@ -361,7 +361,7 @@ impl Driver {
         }
     }
 
-    fn read(&self, sql: &str, params: &[Parameter]) -> Result<dactyl_db::Rows> {
+    fn read(&self, sql: &str, params: &[Parameter]) -> Result<memoria_core::data_handler::Rows> {
         match self {
             Self::Local(driver) => Ok(driver.read(sql, params)?),
             #[cfg(unix)]
@@ -377,7 +377,7 @@ impl Driver {
         }
     }
 
-    fn inspect_schema(&self) -> Result<dactyl_db::StoreSchema> {
+    fn inspect_schema(&self) -> Result<memoria_core::data_handler::StoreSchema> {
         match self {
             Self::Local(driver) => Ok(driver.inspect_schema()?),
             #[cfg(unix)]
@@ -413,7 +413,11 @@ impl Connection {
     }
 
     #[cfg(unix)]
-    pub(crate) fn owner_read(&self, sql: &str, params: &[Parameter]) -> Result<dactyl_db::Rows> {
+    pub(crate) fn owner_read(
+        &self,
+        sql: &str,
+        params: &[Parameter],
+    ) -> Result<memoria_core::data_handler::Rows> {
         self.driver.read(sql, params)
     }
 
@@ -472,14 +476,14 @@ impl Connection {
         let compatibility_bytes = 8 * 1024 * 1024;
         let parameter_bytes = 2 * compatibility_bytes;
         let result_bytes = 32 * compatibility_bytes + parameter_bytes;
-        let driver = dactyl_db::Connection::open_with_budget(
+        let driver = memoria_core::data_handler::Connection::open_with_budget(
             DatastoreRoute::sqlite(path.as_ref().to_string_lossy().into_owned()),
             OpenOptions {
                 access_mode,
                 lock_timeout,
             },
             None,
-            dactyl_db::ResourceBudget::v1()
+            memoria_core::data_handler::ResourceBudget::v1()
                 .with_max_cell_bytes(compatibility_bytes)
                 .with_max_param_bytes(parameter_bytes)
                 .with_max_result_bytes(result_bytes),
@@ -562,7 +566,7 @@ impl Connection {
         !self.is_in_transaction()
     }
 
-    pub fn inspect_schema(&self) -> Result<dactyl_db::StoreSchema> {
+    pub fn inspect_schema(&self) -> Result<memoria_core::data_handler::StoreSchema> {
         self.driver.inspect_schema()
     }
 
@@ -704,7 +708,7 @@ pub struct Rows {
 }
 
 impl Rows {
-    fn new(rows: dactyl_db::Rows) -> Self {
+    fn new(rows: memoria_core::data_handler::Rows) -> Self {
         Self {
             rows: rows.0.into_iter().map(OwnedRow).collect(),
             position: 0,
@@ -721,10 +725,10 @@ impl Rows {
     }
 }
 
-struct OwnedRow(dactyl_db::Row);
+struct OwnedRow(memoria_core::data_handler::Row);
 
 pub struct Row<'row> {
-    row: &'row dactyl_db::Row,
+    row: &'row memoria_core::data_handler::Row,
 }
 
 impl<'row> Row<'row> {
@@ -763,11 +767,17 @@ fn value_to_parameter(value: &JsonValue) -> Parameter {
 }
 
 pub trait RowIndex {
-    fn value<'row>(&self, row: &'row dactyl_db::Row) -> Result<(usize, &'row JsonValue)>;
+    fn value<'row>(
+        &self,
+        row: &'row memoria_core::data_handler::Row,
+    ) -> Result<(usize, &'row JsonValue)>;
 }
 
 impl RowIndex for usize {
-    fn value<'row>(&self, row: &'row dactyl_db::Row) -> Result<(usize, &'row JsonValue)> {
+    fn value<'row>(
+        &self,
+        row: &'row memoria_core::data_handler::Row,
+    ) -> Result<(usize, &'row JsonValue)> {
         row.values
             .get(*self)
             .map(|value| (*self, value))
@@ -776,7 +786,10 @@ impl RowIndex for usize {
 }
 
 impl RowIndex for &str {
-    fn value<'row>(&self, row: &'row dactyl_db::Row) -> Result<(usize, &'row JsonValue)> {
+    fn value<'row>(
+        &self,
+        row: &'row memoria_core::data_handler::Row,
+    ) -> Result<(usize, &'row JsonValue)> {
         let index = row
             .columns
             .iter()
@@ -787,7 +800,10 @@ impl RowIndex for &str {
 }
 
 impl RowIndex for String {
-    fn value<'row>(&self, row: &'row dactyl_db::Row) -> Result<(usize, &'row JsonValue)> {
+    fn value<'row>(
+        &self,
+        row: &'row memoria_core::data_handler::Row,
+    ) -> Result<(usize, &'row JsonValue)> {
         self.as_str().value(row)
     }
 }

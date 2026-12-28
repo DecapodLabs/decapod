@@ -7,14 +7,10 @@ fn manifest() -> toml::Value {
 #[test]
 fn dactyl_release_uses_registry_version_and_matching_lockfile() {
     let manifest = manifest();
-    let dependency = &manifest["dependencies"]["dactyl-db"];
-    assert_eq!(dependency["version"].as_str(), Some("=0.29.0"));
-    for source in ["git", "rev", "branch", "tag", "path"] {
-        assert!(
-            dependency.get(source).is_none(),
-            "unexpected {source} override"
-        );
-    }
+    assert!(
+        manifest["dependencies"].get("dactyl-db").is_none(),
+        "decapod must not directly depend on dactyl-db; route strictly through memoria-core (#2725)"
+    );
 
     let lock: toml::Value =
         toml::from_str(include_str!("../Cargo.lock")).expect("valid Cargo lockfile");
@@ -23,15 +19,34 @@ fn dactyl_release_uses_registry_version_and_matching_lockfile() {
         .iter()
         .filter(|package| package["name"].as_str() == Some("dactyl-db"))
         .collect();
-    assert_eq!(dactyl.len(), 1, "one canonical Dactyl dependency");
-    assert_eq!(dactyl[0]["version"].as_str(), Some("0.29.0"));
+    assert_eq!(
+        dactyl.len(),
+        1,
+        "one canonical transitive Dactyl dependency"
+    );
+    assert_eq!(dactyl[0]["version"].as_str(), Some("0.30.2"));
     assert_eq!(
         dactyl[0]["source"].as_str(),
         Some("registry+https://github.com/rust-lang/crates.io-index")
     );
     assert_eq!(
         dactyl[0]["checksum"].as_str(),
-        Some("212dd32b6f43ba9c496a2350a271950cfccb329b6d4a5372a8f13f88acb3c460")
+        Some("e2d3c2962fad11c3f4cfb8de6a9f6f7fb5dc2d344ed5aa54c0fa157526465a1f")
+    );
+
+    let memoria: Vec<_> = packages
+        .iter()
+        .filter(|package| package["name"].as_str() == Some("memoria-core"))
+        .collect();
+    assert_eq!(memoria.len(), 1, "one canonical memoria-core dependency");
+    let memoria_deps = memoria[0]["dependencies"]
+        .as_array()
+        .expect("memoria-core locked dependencies");
+    assert!(
+        memoria_deps
+            .iter()
+            .any(|dep| dep.as_str() == Some("dactyl-db")),
+        "dactyl-db must be pulled transitively through memoria-core (#2725)"
     );
 }
 
@@ -42,7 +57,7 @@ fn memoria_core_release_uses_registry_version_and_matching_lockfile() {
     let version = dependency
         .as_str()
         .or_else(|| dependency.get("version").and_then(|v| v.as_str()));
-    assert_eq!(version, Some("=0.2.0"));
+    assert_eq!(version, Some("=0.5.3"));
     if let Some(table) = dependency.as_table() {
         for source in ["git", "rev", "branch", "tag", "path"] {
             assert!(
@@ -60,14 +75,14 @@ fn memoria_core_release_uses_registry_version_and_matching_lockfile() {
         .filter(|package| package["name"].as_str() == Some("memoria-core"))
         .collect();
     assert_eq!(memoria.len(), 1, "one canonical memoria-core dependency");
-    assert_eq!(memoria[0]["version"].as_str(), Some("0.2.0"));
+    assert_eq!(memoria[0]["version"].as_str(), Some("0.5.3"));
     assert_eq!(
         memoria[0]["source"].as_str(),
         Some("registry+https://github.com/rust-lang/crates.io-index")
     );
     assert_eq!(
         memoria[0]["checksum"].as_str(),
-        Some("76e322b6415aa19541a6b264bccc05a47e2fc41058f6385bb1f860351dd5ee9c")
+        Some("27c9193b297ce89b431a0ba2ef0f099e7016bfe93f74dade8bc4f0c71d95e7b6")
     );
 }
 
@@ -192,11 +207,14 @@ fn locked_quinn_udp_and_rustix_preserve_patched_floors_including_inactive_entrie
 #[test]
 fn dactyl_release_preserves_sqlite_neon_and_default_supabase_features() {
     let manifest = manifest();
-    let features = manifest["dependencies"]["dactyl-db"]["features"]
+    let features = manifest["dependencies"]["memoria-core"]["features"]
         .as_array()
-        .expect("Dactyl features");
-    for feature in ["sqlite", "neon"] {
-        assert!(features.iter().any(|value| value.as_str() == Some(feature)));
+        .expect("Memoria data-handler features");
+    for feature in ["cloud-dactyl", "data-handler-sqlite", "data-handler-neon"] {
+        assert!(
+            features.iter().any(|value| value.as_str() == Some(feature)),
+            "memoria-core must enable {feature} (#2725)"
+        );
     }
     assert!(
         manifest["features"]["default"]
@@ -210,7 +228,7 @@ fn dactyl_release_preserves_sqlite_neon_and_default_supabase_features() {
             .as_array()
             .expect("Supabase feature forwarding")
             .iter()
-            .any(|value| value.as_str() == Some("dactyl-db/supabase"))
+            .any(|value| value.as_str() == Some("memoria-core/data-handler-supabase"))
     );
 }
 
@@ -255,10 +273,12 @@ fn local_sdk_budget_preserves_large_compatible_values_and_rejects_overflow_befor
     assert!(
         matches!(
             error,
-            decapod::core::dactyl_db::Error::Dactyl(dactyl_db::DactylError::Adapter {
-                kind: dactyl_db::AdapterErrorKind::Quota,
-                ..
-            })
+            decapod::core::dactyl_db::Error::Dactyl(
+                memoria_core::data_handler::DactylError::Adapter {
+                    kind: memoria_core::data_handler::AdapterErrorKind::Quota,
+                    ..
+                }
+            )
         ),
         "{error}"
     );
@@ -377,8 +397,8 @@ fn converged_fixture(version: &str) -> serde_json::Value {
             "max_version": version,
             "versions": [{"vers": version, "yanked": false}],
             "dependencies": [
-                {"name": "memoria-core", "version": "0.2.0", "git_or_path": false, "published": true},
-                {"name": "dactyl-db", "version": "0.29.0", "git_or_path": false, "published": true}
+                {"name": "memoria-core", "version": "0.5.0", "git_or_path": false, "published": true},
+                {"name": "dactyl-db", "version": "0.30.0", "git_or_path": false, "published": true}
             ]
         },
         "github_releases": {

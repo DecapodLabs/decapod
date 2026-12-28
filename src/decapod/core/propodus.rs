@@ -144,7 +144,7 @@ pub fn parse_bounded_retry_after_seconds(raw: &str) -> Option<u64> {
     if parsed == 0 {
         return None;
     }
-    Some(parsed.min(dactyl_db::MAX_RETRY_AFTER_SECONDS))
+    Some(parsed.min(memoria_core::data_handler::MAX_RETRY_AFTER_SECONDS))
 }
 
 fn sanitize_diagnostic_header_value(raw: &str) -> Option<String> {
@@ -438,7 +438,7 @@ impl PropodusTransport for CurlTransport {
         body: Option<&[u8]>,
     ) -> Result<(PropodusHttpResponse, CloudDiagnosticHeaders), PropodusClientError> {
         #[cfg(feature = "supabase-cloud")]
-        let default_origin = Some(dactyl_db::CloudConnector::default_origin());
+        let default_origin = Some(memoria_core::data_handler::CloudConnector::default_origin());
         #[cfg(not(feature = "supabase-cloud"))]
         let default_origin: Option<String> = None;
         let default_host = default_origin
@@ -756,7 +756,7 @@ pub fn ensure_cloud_session_for_datastore(
         .map_err(|error| PropodusClientError::Configuration(error.to_string()))?;
     #[cfg(feature = "supabase-cloud")]
     if datastore == crate::core::backend::CloudDatastore::Supabase {
-        dactyl_db::DatastoreRoute::supabase(&config.api_url, None)
+        memoria_core::data_handler::DatastoreRoute::supabase(&config.api_url, None)
             .validate()
             .map_err(|error| PropodusClientError::Configuration(error.to_string()))?;
     }
@@ -1414,7 +1414,7 @@ impl<T: PropodusTransport> PropodusClient<T> {
         body: Option<&[u8]>,
     ) -> Result<(PropodusHttpResponse, CloudDiagnosticHeaders), PropodusClientError> {
         let is_safe_read = method.eq_ignore_ascii_case("GET");
-        let policy = dactyl_db::ReadRetryPolicy::bounded();
+        let policy = memoria_core::data_handler::ReadRetryPolicy::bounded();
         let max_attempts = if is_safe_read && policy.is_enabled() {
             usize::from(policy.max_retries()).saturating_add(1)
         } else {
@@ -1793,7 +1793,7 @@ pub struct CloudMetadataWarning {
 
 #[cfg(feature = "supabase-cloud")]
 pub fn warnings_from_cloud_metadata(
-    metadata: &dactyl_db::CloudResponseMetadata,
+    metadata: &memoria_core::data_handler::CloudResponseMetadata,
 ) -> Vec<CloudMetadataWarning> {
     const MAX_WARNINGS: usize = 8;
     let mut pairs: Vec<(&str, &str)> = Vec::new();

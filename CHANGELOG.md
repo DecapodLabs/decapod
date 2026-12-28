@@ -7,6 +7,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.205.0](https://github.com/DecapodLabs/decapod/compare/v0.204.2...v0.205.0) - 2026-12-27
+
+### Added
+
+- *(cloud)* invert crate graph via memoria-core 0.5.0 and unify Darkmatter onto Memoria Cloud ([#2725](https://github.com/DecapodLabs/decapod/pull/2725))
+- *(memoria)* embed decapod memoria CLI, expose version/capabilities, and pin memoria-core = "=0.3.0"
+
+### Fixed
+
+- *(deps)* cascade upgrade (dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3)
+- *(gatekeeper)* recognize inverted memoria_core::data_handler SQL sinks
+- *(native-proof)* materialize and verify measured PATH in execute_commands ([#2776](https://github.com/DecapodLabs/decapod/pull/2776))
+- *(docs)* align docs_cli db_maintenance contract with #2720 command-contracts
+
+### Other
+
+- sync origin/master ([#2792](https://github.com/DecapodLabs/decapod/pull/2792)) and refresh specs for #2776
+- reconcile origin/master (#2729 embedded decapod memoria CLI)
+- sync origin/master ([#2729](https://github.com/DecapodLabs/decapod/pull/2729)) and refresh specs for #2776
+- reconcile origin/master (#2786, v0.204.2, #2784) and refresh v0.204.2 projections
+- *(merge)* sync origin/master (34da9d80e / PR #2784 cascade v2) with memoria-core 0.5.0
+- sync origin/master ([#2784](https://github.com/DecapodLabs/decapod/pull/2784)) and refresh specs/reviews for #2776
+- *(merge)* sync origin/master (642fe469d / v0.204.2) with memoria-core 0.5.0
+- sync origin/master (#2787 v0.204.2) into Step-2 v2 cascade activation
+- *(merge)* sync origin/master (309e07356 / PR #2786 sidecar cutover) with memoria-core 0.5.0
+- sync origin/master ([#2786](https://github.com/DecapodLabs/decapod/pull/2786)) into Step-2 v2 cascade activation
+- *(release)* activate v2 cross-repo release cascade workflows
+- *(merge)* sync origin/master (dad61577d / v0.204.1) and refresh v0.204.1 projections
+- reconcile origin/master (#2741 v2 cascade upgrader) with #2725 Part 2 crate-graph inversion
+- *(merge)* sync origin/master (b79eb28c7 / PR #2741) and reconcile digest
+- *(merge)* sync origin/master (ca18cbc71 / v0.204.0) and refresh v0.204.0 projections
+- *(merge)* sync origin/master (edbfeff8f / PR #2742 local-memoria) with memoria-core 0.4.0
+- *(merge)* sync origin/master (6d6193074 / v0.203.5) and pin memoria-core = "=0.4.0"
+- *(merge)* sync origin/master (55ef4d914 / PR #2730) and wire Command::Version
+- *(merge)* sync origin/master (668912ada / v0.203.2) and refresh projections
+- *(merge)* sync origin/master (c1f8537ae / PR #2726) and refresh v0.203.1 projections
+
+## [0.204.2](https://github.com/DecapodLabs/decapod/compare/v0.204.1...v0.204.2) - 2026-12-27
+
+### Fixed
+
+- *(sidecar)* guard partial-remote prune & non-rewind frontier ancestry and clean ARCHITECTURE.md ([#2772](https://github.com/DecapodLabs/decapod/pull/2772))
+- *(sidecar)* prevent empty-remote prune wipe & N+1 fleet fetch storm, and pin #2736 [state] config
+
+### Other
+
+- sync origin/master (#2777 v0.204.1) and refresh specs for #2736/#2772
+- sync origin/master ([#2741](https://github.com/DecapodLabs/decapod/pull/2741)) and refresh specs for #2736/#2772
+
 ## [0.204.1](https://github.com/DecapodLabs/decapod/compare/v0.204.0...v0.204.1) - 2026-12-26
 
 ### Fixed
