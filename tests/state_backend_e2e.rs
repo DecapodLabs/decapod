@@ -329,6 +329,46 @@ fn state_init_full_cli_and_rpc_lifecycle_creates_zero_decapod_db() {
     assert_eq!(claim1["status"], "ok");
     assert_eq!(claim1["result"]["lease_generation"], 1);
 
+    let challenger = "agent-state-e2e-challenger";
+    let other_pw = acquire_session(&repo, challenger);
+    let refusal = parse_json_output(&run_decapod_ok(
+        &repo,
+        challenger,
+        Some(&other_pw),
+        &[],
+        &["todo", "claim", "--id", &task_id, "--format", "json"],
+    ));
+    assert_eq!(refusal["status"], "conflict");
+    let blocked = &refusal["result"];
+    assert_eq!(blocked["status"], "conflict");
+    assert_eq!(blocked["blocking"], true);
+    assert_eq!(blocked["authority_granted"], false);
+    assert_eq!(blocked["assigned_to"], agent);
+    assert_eq!(blocked["lease_generation"], 1);
+    assert_eq!(blocked["task_id"], task_id);
+    assert_eq!(blocked["conflict_class"], "exclusive_task");
+    assert_eq!(blocked["lease_state"], "active");
+    assert!(blocked["lease_expires_at"].is_string());
+    assert_eq!(
+        blocked["lease_expires_at"],
+        claim1["result"]["lease_expires_at"]
+    );
+    assert!(
+        blocked["message"]
+            .as_str()
+            .unwrap()
+            .starts_with("TASK_LEASE_HELD:")
+    );
+    let retained = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "claim-status", "--id", &task_id, "--format", "json"],
+    ));
+    assert_eq!(retained["claim_status"]["assigned_to"], agent);
+    assert_eq!(retained["claim_status"]["lease_generation"], 1);
+
     // Critical invariant: `--status open` still returns claimed (`in_progress`) active frontier tasks.
     let list_open_after_claim = parse_json_output(&run_decapod_ok(
         &repo,

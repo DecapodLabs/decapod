@@ -2,6 +2,10 @@
 
 Use the saved session of the selected repository. Treat a failed read as unknown. Check the repository, access and ref name before retrying. Compare both generation and target so a delete and recreate cannot be mistaken for continuity.
 
+## Sidecar task lease conflicts (#2799)
+
+After a blocked claim, use `todo claim-status` to inspect current custody. The reported owner or generation may have changed since the refusal. After release or expiry, obtain a successful claim before beginning work.
+
 ## Git discovery during journal updates (#2805)
 
 Discovery checks the filesystem on every call. Initializing a parent repository or attaching a worktree takes effect on the next lookup. Concurrent journal attachment checks compare every submitted reference and verify the nine journal records for initialization plus eight updates.
@@ -875,7 +879,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a12b2b15d7131f726b6b595572673771bc12731b131ddedd82d8f802f829fff5`
+- Repository signal fingerprint: `6df16a1b780cfe6091fea1238e0eda6847af190c552e21f8880a78d0e31bf626`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
