@@ -1452,6 +1452,11 @@
       "id": "cp-rebind-specs-post-merge-66a0b7b6e",
       "summary": "Bind all 4 canonical spec reviews to committed #2810 v0.206.1 merge 66a0b7b6e diff fingerprint against origin/master 91d283d09.",
       "input_digest": "sha256:6b49382f566bb112f382109e8f37efddd5c66bd4692517f3c44e2f7d4d8490ef"
+    },
+    {
+      "id": "cp-merge-2806-05d1a5efb",
+      "summary": "Merge origin/master (05d1a5efb / PR #2806 lease conflict + #2805 journal lock fix) cleanly into #2764 candidate and refresh v0.206.1 managed specs and manifest.",
+      "input_digest": "sha256:9191420164a78244d462154a6ce306e917133c28162fbbee2ca8cb7a52ac5928"
     }
   ],
   "intents": {
