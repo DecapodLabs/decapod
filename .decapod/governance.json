@@ -1447,6 +1447,11 @@
       "id": "cp-merge-2810-91d283d09",
       "summary": "Merge origin/master (91d283d09 / PR #2810 release v0.206.1) cleanly into #2764 candidate and refresh v0.206.1 managed Dockerfile, specs, and manifest.",
       "input_digest": "sha256:3c42cda3f457ec44036be56082288f581293934fe5cacbd113c4cf1fd1bc9aff"
+    },
+    {
+      "id": "cp-rebind-specs-post-merge-66a0b7b6e",
+      "summary": "Bind all 4 canonical spec reviews to committed #2810 v0.206.1 merge 66a0b7b6e diff fingerprint against origin/master 91d283d09.",
+      "input_digest": "sha256:6b49382f566bb112f382109e8f37efddd5c66bd4692517f3c44e2f7d4d8490ef"
     }
   ],
   "intents": {
@@ -1528,33 +1533,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bind canonical spec review to committed #2809 merge (0598d8e64) and current diff fingerprint against origin/master (87e37df1f).",
-          "reviewed_code_fingerprint": "37635718f8ef4040a78248f24e3265e294249558277221de1d385f07f8e26584",
-          "reviewed_diff_fingerprint": "135c16acedae658f22d9ff9c00b93790b171e0c4cb479afa58ee48a3d3afc5f1",
+          "reason": "Bind canonical spec review to committed #2810 v0.206.1 merge (66a0b7b6e) and current diff fingerprint against origin/master (91d283d09).",
+          "reviewed_code_fingerprint": "b5fb1981c38de173e98243bbe6ca45846bc43537a9297183f09b57a0430b4dc2",
+          "reviewed_diff_fingerprint": "13f81c356049b3cfcd660ba0b9981260c413d5c207bb673658d1aa2f977ab736",
           "spec_material_hash": "a045d18d813e9113c09547f3457ed5579c063a13dc6efe746f709bbd7880b607"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bind canonical spec review to committed #2809 merge (0598d8e64) and current diff fingerprint against origin/master (87e37df1f).",
-          "reviewed_code_fingerprint": "37635718f8ef4040a78248f24e3265e294249558277221de1d385f07f8e26584",
-          "reviewed_diff_fingerprint": "135c16acedae658f22d9ff9c00b93790b171e0c4cb479afa58ee48a3d3afc5f1",
+          "reason": "Bind canonical spec review to committed #2810 v0.206.1 merge (66a0b7b6e) and current diff fingerprint against origin/master (91d283d09).",
+          "reviewed_code_fingerprint": "b5fb1981c38de173e98243bbe6ca45846bc43537a9297183f09b57a0430b4dc2",
+          "reviewed_diff_fingerprint": "13f81c356049b3cfcd660ba0b9981260c413d5c207bb673658d1aa2f977ab736",
           "spec_material_hash": "fdf14f67de0badb494c11a655c63e19c3ab67e7e0ee7f67ba2df5d0889277516"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bind canonical spec review to committed #2809 merge (0598d8e64); OPERATIONS.md remains unchanged for #2764.",
-          "reviewed_code_fingerprint": "37635718f8ef4040a78248f24e3265e294249558277221de1d385f07f8e26584",
-          "reviewed_diff_fingerprint": "135c16acedae658f22d9ff9c00b93790b171e0c4cb479afa58ee48a3d3afc5f1",
+          "reason": "Bind canonical spec review to committed #2810 v0.206.1 merge (66a0b7b6e); OPERATIONS.md remains unchanged for #2764.",
+          "reviewed_code_fingerprint": "b5fb1981c38de173e98243bbe6ca45846bc43537a9297183f09b57a0430b4dc2",
+          "reviewed_diff_fingerprint": "13f81c356049b3cfcd660ba0b9981260c413d5c207bb673658d1aa2f977ab736",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bind canonical spec review to committed #2809 merge (0598d8e64) and current diff fingerprint against origin/master (87e37df1f).",
-          "reviewed_code_fingerprint": "37635718f8ef4040a78248f24e3265e294249558277221de1d385f07f8e26584",
-          "reviewed_diff_fingerprint": "135c16acedae658f22d9ff9c00b93790b171e0c4cb479afa58ee48a3d3afc5f1",
+          "reason": "Bind canonical spec review to committed #2810 v0.206.1 merge (66a0b7b6e) and current diff fingerprint against origin/master (91d283d09).",
+          "reviewed_code_fingerprint": "b5fb1981c38de173e98243bbe6ca45846bc43537a9297183f09b57a0430b4dc2",
+          "reviewed_diff_fingerprint": "13f81c356049b3cfcd660ba0b9981260c413d5c207bb673658d1aa2f977ab736",
           "spec_material_hash": "fd48b663de556db3e9dca9cf47bf174afe3e8028dfab9fc47440063c6a5d817b"
         }
       ],
@@ -1566,7 +1571,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798455816Z"
+      "updated_at": "1798463421Z"
     },
     "trajectory": {
       "active_boundaries": [
