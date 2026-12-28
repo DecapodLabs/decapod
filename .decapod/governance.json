@@ -1419,6 +1419,11 @@
       "id": "sidecar-holder-integration",
       "summary": "Preserve conflict holder readback and remote tracking alongside prerequisite proof checks",
       "input_digest": "sha256:c2275df7468e63e47432f6a9b0260a855e54582bb89fc9d30d37c188edfb4567"
+    },
+    {
+      "id": "post-merge-holder",
+      "summary": "Confirm review against the new accepted sidecar merge base",
+      "input_digest": "sha256:18d673030afd64ae8bc779e51e01d859007896390b7b4cb92c140d5e40f720c2"
     }
   ],
   "intents": {
@@ -1464,7 +1469,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Reading prerequisites at one frontier composes with the new post-conflict holder lookup. Remote CAS tracking remains unchanged from the accepted target.",
           "reviewed_code_fingerprint": "1ab7f79592d8e88a3554a0e0935100e87c620d30596f909af19e6339dc466b42",
-          "reviewed_diff_fingerprint": "8e39c3ff46095370aaf99b6ec2fea562350643eaca6500180ce13e2c11e8baaa",
+          "reviewed_diff_fingerprint": "6d609f928f81edf045577aaa242c298bba76b7f0258d4cee4153665a3d09f698",
           "spec_material_hash": "a66ccd86fc70a816c5d664467735b224dcfb1209234a5778442816d12c338e15"
         },
         {
@@ -1472,7 +1477,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Preserve the typed conflict with observed holder metadata and the waiting state for active prerequisites. Completion without proof remains proof-blocked.",
           "reviewed_code_fingerprint": "1ab7f79592d8e88a3554a0e0935100e87c620d30596f909af19e6339dc466b42",
-          "reviewed_diff_fingerprint": "8e39c3ff46095370aaf99b6ec2fea562350643eaca6500180ce13e2c11e8baaa",
+          "reviewed_diff_fingerprint": "6d609f928f81edf045577aaa242c298bba76b7f0258d4cee4153665a3d09f698",
           "spec_material_hash": "88a0e0411ac8b649fcf47e3d19cea308d3878088e6e21d83c35a108d083c49a8"
         },
         {
@@ -1480,7 +1485,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The merge preserves current operational procedures and only updates the generated source fingerprint here.",
           "reviewed_code_fingerprint": "1ab7f79592d8e88a3554a0e0935100e87c620d30596f909af19e6339dc466b42",
-          "reviewed_diff_fingerprint": "8e39c3ff46095370aaf99b6ec2fea562350643eaca6500180ce13e2c11e8baaa",
+          "reviewed_diff_fingerprint": "6d609f928f81edf045577aaa242c298bba76b7f0258d4cee4153665a3d09f698",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
@@ -1488,7 +1493,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Observed holder data grants no authority. A current lease and independent proof remain necessary after the sidecar conflict changes.",
           "reviewed_code_fingerprint": "1ab7f79592d8e88a3554a0e0935100e87c620d30596f909af19e6339dc466b42",
-          "reviewed_diff_fingerprint": "8e39c3ff46095370aaf99b6ec2fea562350643eaca6500180ce13e2c11e8baaa",
+          "reviewed_diff_fingerprint": "6d609f928f81edf045577aaa242c298bba76b7f0258d4cee4153665a3d09f698",
           "spec_material_hash": "9d929bf2fe9f1a32250d0586f7fd45d40a8e638e78ff45f45c99a812bb525d05"
         }
       ],
@@ -1500,7 +1505,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798456178Z"
+      "updated_at": "1798456245Z"
     },
     "trajectory": {
       "active_boundaries": [
