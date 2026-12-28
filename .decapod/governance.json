@@ -1360,6 +1360,11 @@
       "id": "chk_2767_manifest_02050_final",
       "summary": "Commit refreshed .manifest.json after MODULE.bazel.lock and config.toml update",
       "input_digest": "sha256:8214d4b1e4e990828934695cb7e1256945fdd930463487c0db33179f0d71cdad"
+    },
+    {
+      "id": "chk_2767_merge_2791",
+      "summary": "Merge origin/master (7ddfba360, PR #2791) and refresh 0.205.0 specs/manifest",
+      "input_digest": "sha256:ee7b827deb4599539226fe61995922078eb04c16d91689c95210145ae1859c2f"
     }
   ],
   "intents": {
