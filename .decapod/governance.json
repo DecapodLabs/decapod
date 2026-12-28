@@ -1378,6 +1378,14 @@
       "proof_refs": [
         "tests/state_backend_e2e.rs"
       ]
+    },
+    {
+      "id": "code_01maxe8ddp0xwnja-bound309",
+      "summary": "Bind review evidence to the committed integration for #2799",
+      "input_digest": "sha256:2966ac632d6fc5d873ced2f487a56c79af78a962ba66106c1bfd8f71c812ef58",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -1421,33 +1429,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Keep the refusal and holder in a single sidecar lease decision. Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 03488ef2e. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking.",
+          "reason": "Keep the refusal and holder in a single sidecar lease decision. Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 03488ef2e. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 2c13de6bd.",
           "reviewed_code_fingerprint": "39536e14f214679729c3645d748cb51a2d748951be016ebc814372cafa7423f6",
-          "reviewed_diff_fingerprint": "f9d38f1b6aa5bb17fc6b92a6317e41863bba7ef9b94de1a395ff4b6dd1a00aae",
+          "reviewed_diff_fingerprint": "cbdccd2c76d77865721a9af538e213eca6fc93f4fc200495ccf1f93fa8d96ff6",
           "spec_material_hash": "3563f87e83030b450ed9f016e6116da9ed2f7cf65b4d73d9a4d3638e9e44f850"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Specify the blocked claim response and observed generation. Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 03488ef2e. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking.",
+          "reason": "Specify the blocked claim response and observed generation. Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 03488ef2e. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 2c13de6bd.",
           "reviewed_code_fingerprint": "39536e14f214679729c3645d748cb51a2d748951be016ebc814372cafa7423f6",
-          "reviewed_diff_fingerprint": "f9d38f1b6aa5bb17fc6b92a6317e41863bba7ef9b94de1a395ff4b6dd1a00aae",
+          "reviewed_diff_fingerprint": "cbdccd2c76d77865721a9af538e213eca6fc93f4fc200495ccf1f93fa8d96ff6",
           "spec_material_hash": "44c212a759c05eb9316c7f5b6f572fb295984261d623fbdaf855cdbfb54b963a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Require a fresh claim after a release or expiry. Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 03488ef2e. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking.",
+          "reason": "Require a fresh claim after a release or expiry. Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 03488ef2e. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 2c13de6bd.",
           "reviewed_code_fingerprint": "39536e14f214679729c3645d748cb51a2d748951be016ebc814372cafa7423f6",
-          "reviewed_diff_fingerprint": "f9d38f1b6aa5bb17fc6b92a6317e41863bba7ef9b94de1a395ff4b6dd1a00aae",
+          "reviewed_diff_fingerprint": "cbdccd2c76d77865721a9af538e213eca6fc93f4fc200495ccf1f93fa8d96ff6",
           "spec_material_hash": "0439294806f63ca4e1fa88fdeaa1dc6b408399365b1f4de52a268932e382f891"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Prevent observed holder metadata from conveying authority. Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 03488ef2e. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking.",
+          "reason": "Prevent observed holder metadata from conveying authority. Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 03488ef2e. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 2c13de6bd.",
           "reviewed_code_fingerprint": "39536e14f214679729c3645d748cb51a2d748951be016ebc814372cafa7423f6",
-          "reviewed_diff_fingerprint": "f9d38f1b6aa5bb17fc6b92a6317e41863bba7ef9b94de1a395ff4b6dd1a00aae",
+          "reviewed_diff_fingerprint": "cbdccd2c76d77865721a9af538e213eca6fc93f4fc200495ccf1f93fa8d96ff6",
           "spec_material_hash": "85ace5be5e3860bae8f97a88c4232d151db591754a1ee360f1c66a637f331ee2"
         }
       ],
@@ -1459,13 +1467,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798456131Z"
+      "updated_at": "1798456153Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7a3d0a4ef27517279da1ea6ad57bd5f77eb87f7cc2a3ba26c76517fdad391d4d",
+      "artifact_hash": "sha256:febc21dca47779f65e636be02e3adfd84eaf238233cf9a1f0a933bf06f5a7c4e",
       "checks": [
         {
           "name": "blocked-claim-custody",
@@ -1541,10 +1549,17 @@
             "intent_id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01MAXE8SG18BFHSFS9E9H442TY",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAXE8SG18BFHSFS9E9H442TY": {
@@ -1673,6 +1688,22 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern plan review-spec",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "Bound all four spec reviews to signed merge 2c13de6bdba97ae4ba76c08f842dee73d7aad32a. The pre-commit comparison used the earlier base."
+                ],
+                "proof_refs": [
+                  "merged-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -1691,6 +1722,7 @@
       "destination": "pull request",
       "evidence": [
         "Bound all four spec reviews to signed merge 03488ef2e76fb02022c04da8a243bd00edb407d4. The pre-commit comparison used the earlier base.",
+        "Bound all four spec reviews to signed merge 2c13de6bdba97ae4ba76c08f842dee73d7aad32a. The pre-commit comparison used the earlier base.",
         "Previously the state backend emitted the lease holder only in the conflict message. Two sessions now verify structured refusal, no grant, retained holder and generation, then release and reclaim in the CLI lifecycle. Isolated task store. Hosted validation pending.",
         "Retain signed history and reconcile against 87e37df1f1511cad3723147f13238b208cbe1ca7. Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Full validation requires this candidate and the accepted target.",
