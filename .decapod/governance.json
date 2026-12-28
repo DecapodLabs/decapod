@@ -1432,6 +1432,11 @@
       "id": "cp-rebind-specs-post-merge-f0bc2912d",
       "summary": "Bind all 4 canonical spec reviews to committed #2796 v0.206.0 merge f0bc2912d diff fingerprint against origin/master a72d9e2e5.",
       "input_digest": "sha256:19f13f6768d32ac5e510cebc009175f62d77911c8a548654714c996d7b635737"
+    },
+    {
+      "id": "cp-merge-2809-87e37df1f",
+      "summary": "Merge origin/master (87e37df1f / PR #2809 sidecar claim conflict fix) cleanly into #2764 candidate and refresh v0.206.0 managed specs and manifest.",
+      "input_digest": "sha256:da328e27e6e0f915378c4bc416c2791c986f097500729ebcb45459d4897e99a9"
     }
   ],
   "intents": {
