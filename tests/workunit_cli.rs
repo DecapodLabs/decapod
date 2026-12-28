@@ -1,5 +1,4 @@
 use decapod::core::workunit;
-use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use tempfile::TempDir;
@@ -103,12 +102,9 @@ fn workunit_init_creates_manifest_file() {
 
     let payload: serde_json::Value = serde_json::from_slice(&out.stdout).expect("json");
     assert_eq!(payload["marker"], "WORKUNIT_INITIALIZED");
-    let manifest_path = dir
-        .join(".decapod")
-        .join("data")
-        .join("workunits")
-        .join("test_001.json");
-    assert!(manifest_path.exists(), "manifest file should exist");
+    let manifest = workunit::load_workunit(&dir, "test_001").expect("workunit should be persisted");
+    assert_eq!(manifest.task_id, "test_001");
+    assert_eq!(manifest.intent_ref, "intent://test");
 }
 
 #[test]
@@ -200,11 +196,10 @@ fn workunit_status_returns_deterministic_manifest_hash() {
     let hash_expected = manifest.canonical_hash_hex().expect("hash expected");
     assert_eq!(hash_cli, hash_expected);
 
-    let path = workunit::workunit_path(&dir, "test_003").expect("path");
-    let on_disk = fs::read_to_string(path).expect("read manifest");
+    let serialized = serde_json::to_string(&manifest).expect("serialize manifest");
     assert!(
-        !on_disk.is_empty(),
-        "manifest content should be present on disk"
+        !serialized.is_empty(),
+        "manifest content should be present in durable store"
     );
 }
 

@@ -17,6 +17,19 @@
   - `enforce_workbranch_readiness_before_push` unconditionally requires local validation to pass on the exact candidate commit (`run_validation_bounded_with_receipt_for_actor`) before PR publication even when `config.proof.uses_remote_preflight()` is true, unless `resolve_accepted_skip_validation` confirms `skip_validation = true` on the accepted base (rejecting candidate-only widening with `POLICY_SELF_AUTHORIZATION_REJECTED`).
   - `publish_workspace_with_options` disables local git hooks (`-c core.hooksPath=/dev/null`) on its post-validation push to avoid duplicate execution when `decapod setup hook --pre-push` is installed, while standalone `git push` triggers `.git/hooks/pre-push` (`decapod validate` unless accepted base sets `skip_validation = true`).
 
+## Local Sidecar Consolidation, Bounded Host-Local Footprint, Staged Multi-Machine Sync & Offline Plugin Provenance (#2773, #2648, #2770, #2772, #2775)
+
+- **Zero-`.decapod/data/` local sidecar consolidation & O(1) `.local/` footprint (`src/decapod/core/witness_store.rs`, `src/decapod/core/trace.rs`, `src/decapod/core/detector_qualification.rs`, `src/decapod/core/workunit.rs`, `src/decapod/core/workspace_lifecycle.rs`, `src/decapod/core/workspace_ledger.rs`, `src/decapod/core/authoring.rs`, `#2773`, `#2648`)**:
+  - Routes host-local traces (`host_kv_meta` namespace `trace_ring`), detector qualification cache (`detector_qualification`), workunit projections (`workunit_projection`), live workspace custody (`workspace_custody` reservations/leases/ledger), and authoring bindings (`WitnessKind::AuthoringBinding`) into `<parent>/<project>.decapod/.local/witnesses.db`, eliminating `.decapod/data/` creation on fresh local sidecar repositories and capping `<project>.decapod/.local/` to `<= 3` ordinary files (`witnesses.db`, optional `-wal`, optional `-shm`).
+  - Prunes `workspace_custody` rows atomically on workspace release and reclaim (`remove_workspace_custody`) so 10,000+ workspace lifecycles converge to `0` idle live rows and O(1) disk footprint.
+- **Staged multi-machine Git sync, coalesced reads, debounced presence & OSS fork fallback (`src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_backend.rs`, `#2772`, `#2775`)**:
+  - `SidecarStateRepo::sync_control_refs` stages fetches under `refs/remotes/<remote>/decapod/*` before promoting local `refs/decapod/*`: empty or partial remotes never prune local `frontier/active` or unpublished local claims (`LocalSingleHost` / `LocalProvisionalOffline`), stale remotes never rewind ahead-of-remote local durable refs, and divergent durable refs fail closed with `SIDECAR_REF_DIVERGED`.
+  - Coalesces non-forced reads within `sync_interval_secs` via Git's `FETCH_HEAD` mtime (zero `last_fetch` sidecar file), debounces unchanged `record_presence` pushes within `sync_interval_secs`, registers hosts on disjoint `refs/decapod/machines/<machine-id>` (`register_machine` / `list_machines`), mirrors bounded task flow taint across machines via monotonic union-merge on `refs/decapod/taints/<task-scope-hash>` (`mirror_task_flow_taint` / `read_mirrored_task_flow_taint`), falls back cleanly to `LeaseAuthority::LocalSingleHost` when a private remote returns 403/unreachable for OSS fork contributors, and verifies cached offline Ed25519 task leases (`verify_offline_ed25519_lease`) with zero network calls.
+- **Read-only dry-run migration, `authoring_bindings` parity & governed backup finalization (`src/decapod/core/state_migrate.rs`, `#2770`, `#2773`)**:
+  - `dry_run_migration` opens legacy `decapod.db` strictly read-only (`db_connect_readonly_bounded`) leaving source bytes SHA-256 identical; `migrate_sqlite_to_sidecar` lifts `authoring_bindings` rows into `<project>.decapod/.local/witnesses.db` and verifies `authoring_bindings_parity` in `verify_migration`; `finalize_migration` supports preview (`dry_run = true`) and explicit retirement (`dry_run = false, confirm = true`) removing only `decapod.db.pre-v1-backup` and empty `.decapod/data/`, recording `backup_retired = true` in `host_kv_meta`, and permanently disabling SQLite rollback (`ROLLBACK_DISABLED_AFTER_FINALIZE`).
+- **Offline plugin release provenance verification (`src/decapod/core/plugin_release_verification.rs`)**:
+  - Implements strictly offline `verify_plugin_release_provenance` and transactional `verify_and_stage_plugin_install` over `decapod.plugin-release-provenance.v1` / `decapod.plugin-release-envelope.v1` using `ring` Ed25519 and ECDSA P-256 (`raw` and SPKI DER keys), verifying full provenance tuples and staging into content-addressed directories only after every check passes.
+
 ## Cloud Crate-Graph Inversion & Unified Memoria Cloud Architecture (`#2725` Part 2)
 
 - **Single-hop inverted crate graph (`Cargo.toml`, `Cargo.lock`, `src/decapod/lib.rs`, `assets/tools/cascade-upgrade-deps.py`, `tests/release_dependency_policy.rs`)**:
@@ -3192,7 +3205,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (240): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+224 more)
+- Core modules (241): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+225 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3201,8 +3214,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5ecb48a608f4ad27d469c130289c19e3723b64cbce4b777767b4abc83157b0e1`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (392 files), `tests/` (395 files)
+- Repository signal fingerprint: `ab094a72f6e9c0f05cd27ecc69e06463a2e9c5f9c350a9047ce109a6ffce43d9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (393 files), `tests/` (396 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

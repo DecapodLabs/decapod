@@ -1332,6 +1332,19 @@
         "src/decapod/core/plugin_sdk.rs",
         "tests/wave2a_marketplace_plugin_machines.rs"
       ]
+    },
+    {
+      "id": "chk-wave2a-v3-merge-2790",
+      "summary": "Merge origin/master (#2790 local sidecar ee4e3c823), refresh v0.205.0 specs/projections, and bind canonical spec reviews.",
+      "input_digest": "sha256:6eacc4e888b2e942fbccaa83a9930f343c560d10d76ba07b4a5c0206ea64c550",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/sidecar_state.rs"
+      ]
     }
   ],
   "intents": {
@@ -1375,34 +1388,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated with Decapod Wave 2A architecture (Marketplace client, Plugin SDK/simulator, runtime admission, optional capabilities, machine registration/offline leases, #2782 continuation proposals) on top of origin/master 7ddfba360.",
-          "reviewed_code_fingerprint": "5ecb48a608f4ad27d469c130289c19e3723b64cbce4b777767b4abc83157b0e1",
-          "reviewed_diff_fingerprint": "43e28847eeb1199eeec9bb0e1b04b4920512e5b315bfc8057bae8a51166a1c8f",
-          "spec_material_hash": "47620be0cd5afb46d8b3c42a8968ef203ef84463516817f6148c98432b1eec07"
+          "reason": "Rebound after merging origin/master (#2790 local sidecar) alongside Wave 2A and #2782 architecture.",
+          "reviewed_code_fingerprint": "ab094a72f6e9c0f05cd27ecc69e06463a2e9c5f9c350a9047ce109a6ffce43d9",
+          "reviewed_diff_fingerprint": "7732452ce8d3a58cdf0b8088a83d955d84ff80eed6ca689f93bf21f02f8290d5",
+          "spec_material_hash": "8c213542003d3d4d22698fed6bf94c06574c55f9e0146023fdc53d368178dde2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated with Decapod Wave 2A CLI, RPC, config, and JSON schema interfaces (#2764, #2765, #2768, #2769, #2775, #2782) on top of origin/master 7ddfba360.",
-          "reviewed_code_fingerprint": "5ecb48a608f4ad27d469c130289c19e3723b64cbce4b777767b4abc83157b0e1",
-          "reviewed_diff_fingerprint": "43e28847eeb1199eeec9bb0e1b04b4920512e5b315bfc8057bae8a51166a1c8f",
+          "reason": "Rebound after merging origin/master (#2790 local sidecar) alongside Wave 2A CLI/RPC/schema interfaces.",
+          "reviewed_code_fingerprint": "ab094a72f6e9c0f05cd27ecc69e06463a2e9c5f9c350a9047ce109a6ffce43d9",
+          "reviewed_diff_fingerprint": "7732452ce8d3a58cdf0b8088a83d955d84ff80eed6ca689f93bf21f02f8290d5",
           "spec_material_hash": "c3a96876b26ffe217e97ec9fa44e5d50acdaf1337045dc67cafc395d587de0dd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Wave 2A operational behaviors (outside-repo marketplace store, debounced sidecar machine refs, offline leases) are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; OPERATIONS.md prose requires no change relative to origin/master.",
-          "reviewed_code_fingerprint": "5ecb48a608f4ad27d469c130289c19e3723b64cbce4b777767b4abc83157b0e1",
-          "reviewed_diff_fingerprint": "43e28847eeb1199eeec9bb0e1b04b4920512e5b315bfc8057bae8a51166a1c8f",
+          "reason": "Wave 2A operational behaviors are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; origin/master #2790 merge requires no OPERATIONS.md prose change.",
+          "reviewed_code_fingerprint": "ab094a72f6e9c0f05cd27ecc69e06463a2e9c5f9c350a9047ce109a6ffce43d9",
+          "reviewed_diff_fingerprint": "7732452ce8d3a58cdf0b8088a83d955d84ff80eed6ca689f93bf21f02f8290d5",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated with Decapod Wave 2A dual-root admission, scrubbed-env simulator, 8-field license egress boundary, and privacy-preserving host_identity guarantees on top of origin/master 7ddfba360.",
-          "reviewed_code_fingerprint": "5ecb48a608f4ad27d469c130289c19e3723b64cbce4b777767b4abc83157b0e1",
-          "reviewed_diff_fingerprint": "43e28847eeb1199eeec9bb0e1b04b4920512e5b315bfc8057bae8a51166a1c8f",
-          "spec_material_hash": "caeb416dde37b51aaac5afd525a1b9f4a05d921af99e2f5d78a81a512802152e"
+          "reason": "Rebound after merging origin/master (#2790 local sidecar) alongside Wave 2A admission and egress boundaries.",
+          "reviewed_code_fingerprint": "ab094a72f6e9c0f05cd27ecc69e06463a2e9c5f9c350a9047ce109a6ffce43d9",
+          "reviewed_diff_fingerprint": "7732452ce8d3a58cdf0b8088a83d955d84ff80eed6ca689f93bf21f02f8290d5",
+          "spec_material_hash": "06e0257c59c6e10fbcc7e5d2d4d7d40fc58356c561c6947513a646307aafd6bd"
         }
       ],
       "state": "DRAFT",
@@ -1413,7 +1426,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798419658Z"
+      "updated_at": "1798427993Z"
     },
     "trajectory": {
       "active_boundaries": [

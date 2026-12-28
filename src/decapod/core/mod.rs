@@ -119,6 +119,7 @@ pub mod org_overlay;
 pub mod output;
 pub mod path_policy;
 pub mod peer_collaboration;
+pub mod plugin_release_verification;
 pub mod plugin_sdk;
 pub mod pool;
 pub mod pq_archival_seal;
