@@ -1434,6 +1434,11 @@
       "id": "release-02061",
       "summary": "Review conflict and frontier contracts against the 0.206.1 release",
       "input_digest": "sha256:2fd9f2f9357da5909fe47857a6eeed40e6ec27c50d509e86fc76307144ad4ec4"
+    },
+    {
+      "id": "adopt-journal-2805",
+      "summary": "Retire redundant retry and keep the accepted one-attempt concurrency test from #2805",
+      "input_digest": "sha256:bd77219d91ed1b80def14062a4659c605860f5aff5da6731803b73a7f9adfaee"
     }
   ],
   "intents": {
@@ -1522,7 +1527,7 @@
         "Current claimed task and isolated work branch",
         "Read-only preview, immutable prior backups, no authority from a packet."
       ],
-      "artifact_hash": "sha256:7fda1b77d3b6efd981cde6caded490c6ff9de950bfa6aafad16144478ec5aba8",
+      "artifact_hash": "sha256:2c293c7196b4f9716d565d5a96525bcf71f2943cbe96c6df0f9888162c88d90c",
       "checks": [
         {
           "name": "ci-161477894483",
@@ -1690,10 +1695,17 @@
             "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
             "kind": "trajectory_step_recorded",
             "sequence": 16
+          },
+          {
+            "detail": "trajectory:branch_01MAX0RSFGCHFBCT1B3T9GC24P",
+            "event_id": "event:17",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
+            "kind": "trajectory_step_recorded",
+            "sequence": 17
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 16,
+        "next_sequence": 17,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAX0RSFGCHFBCT1B3T9GC24P": {
@@ -1961,6 +1973,24 @@
                 ],
                 "sequence": 16,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "cargo fmt --all -- --check",
+                "custody_event_id": "event:17",
+                "observations": [
+                  "src/decapod/core/workspace.rs",
+                  "tests/unit/core/workunit_journal_tests.rs",
+                  "tests/unit/core/workunit_journal_tests.rs"
+                ],
+                "proof_refs": [
+                  "format"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 17,
+                "validation_findings": []
               }
             ]
           }
@@ -1998,7 +2028,8 @@
         "src/decapod/core/todo_state.rs",
         "src/decapod/core/workspace.rs",
         "src/decapod/core/workspace_capacity.rs",
-        "src/decapod/lib.rs"
+        "src/decapod/lib.rs",
+        "tests/unit/core/workunit_journal_tests.rs"
       ],
       "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
       "modified_files": [

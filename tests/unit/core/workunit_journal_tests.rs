@@ -170,28 +170,16 @@ fn concurrent_read_modify_write_preserves_every_attachment() {
         let barrier = barrier.clone();
         threads.push(std::thread::spawn(move || {
             barrier.wait();
-            let state_ref = format!("state:{index}");
-            // The outer document lock can refuse admission before any mutation.
-            // Never retry a journal or write error, whose effect could be unknown.
-            let mut retries = 2;
-            loop {
-                match add_state_ref(&path, "task_test", &state_ref) {
-                    Ok(_) => break,
-                    Err(error::DecapodError::ValidationError(msg))
-                        if retries > 0 && msg.starts_with("GOVERNANCE_LOCK_BUSY:") =>
-                    {
-                        retries -= 1;
-                    }
-                    Err(err) => panic!("{state_ref}: {err}"),
-                }
-            }
+            add_state_ref(&path, "task_test", &format!("state:{index}")).unwrap();
         }));
     }
     for thread in threads {
         thread.join().unwrap();
     }
+    let mut refs = load_workunit(root.path(), "task_test").unwrap().state_refs;
+    refs.sort();
     assert_eq!(
-        load_workunit(root.path(), "task_test").unwrap().state_refs,
+        refs,
         (0..8).map(|i| format!("state:{i}")).collect::<Vec<_>>()
     );
     assert_eq!(journal_records(root.path(), "task_test").unwrap().len(), 9);
