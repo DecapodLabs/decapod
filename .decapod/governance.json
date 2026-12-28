@@ -1355,6 +1355,11 @@
       "id": "chk_2767_v02050_projections",
       "summary": "Commit Decapod 0.205.0 refreshed .manifest.json and Dockerfile.decapod projections",
       "input_digest": "sha256:0c70913f5db2f9b044d513df28da809f581d925adc694bec5fa9434cfe98afc7"
+    },
+    {
+      "id": "chk_2767_manifest_02050_final",
+      "summary": "Commit refreshed .manifest.json after MODULE.bazel.lock and config.toml update",
+      "input_digest": "sha256:8214d4b1e4e990828934695cb7e1256945fdd930463487c0db33179f0d71cdad"
     }
   ],
   "intents": {
