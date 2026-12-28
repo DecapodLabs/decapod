@@ -176,12 +176,11 @@ fn concurrent_read_modify_write_preserves_every_attachment() {
     for thread in threads {
         thread.join().unwrap();
     }
+    let mut refs = load_workunit(root.path(), "task_test").unwrap().state_refs;
+    refs.sort();
     assert_eq!(
-        load_workunit(root.path(), "task_test")
-            .unwrap()
-            .state_refs
-            .len(),
-        8
+        refs,
+        (0..8).map(|i| format!("state:{i}")).collect::<Vec<_>>()
     );
     assert_eq!(journal_records(root.path(), "task_test").unwrap().len(), 9);
 }

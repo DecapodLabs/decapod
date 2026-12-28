@@ -1391,6 +1391,9 @@ pub fn resolve_project_state_target(
     project_root: &Path,
     state_cfg: &StateRepoConfig,
 ) -> Result<ResolvedStateRepoTarget, DecapodError> {
+    if !crate::core::workspace::git_discovery_needed(project_root) {
+        return state_cfg.resolve_target(project_root, None);
+    }
     let canonical_repo_root = memoria_core::git_transport::git_in_dir(
         project_root,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
