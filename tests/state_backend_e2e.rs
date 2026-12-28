@@ -171,6 +171,7 @@ fn set_state_remote_url_for_test(repo: &Path, remote_url: &str) {
         "remote_url".to_string(),
         toml::Value::String(remote_url.to_string()),
     );
+    state_tbl.insert("sync_interval_secs".to_string(), toml::Value::Integer(0));
     fs::write(&cfg_path, toml::to_string_pretty(&parsed).unwrap()).unwrap();
 }
 
@@ -2020,8 +2021,8 @@ fn lift_and_shift_etl_legacy_local_sqlite_cutover_verify_and_rollback() {
         "active decapod.db must be retired after cutover"
     );
     assert!(
-        repo.join(".decapod/data/migration_receipt.json").is_file(),
-        "migration_receipt.json must be persisted"
+        decapod::core::state_migrate::has_migration_receipt(&repo),
+        "migration receipt must be persisted in host witness store"
     );
     let backup_path = repo.join(".decapod/data/decapod.db.pre-v1-backup");
     assert_eq!(sha256_file(&backup_path), pre_migration_sha);
@@ -2235,7 +2236,7 @@ fn compatible_aliases_state_sidecar_and_cloud_darkmatter_route_cleanly() {
 fn interrupted_migration_blocks_concurrent_writers_and_resumes_cleanly() {
     use decapod::core::state_backend::{StateBackendKind, StateRepoConfig};
     use decapod::core::state_migrate::{
-        MIGRATION_CHECKPOINT_FILE, MIGRATION_RECEIPT_FILE, MigrationOptions, MigrationWriterLock,
+        MigrationOptions, MigrationWriterLock, has_migration_checkpoint, has_migration_receipt,
         is_migration_in_progress, migrate_sqlite_to_sidecar, verify_migration,
     };
     use decapod::core::state_runtime::{
@@ -2303,11 +2304,11 @@ fn interrupted_migration_blocks_concurrent_writers_and_resumes_cleanly() {
     );
 
     // 2. Verify NO two-writer split-brain after cold crash:
-    //    - `migration_checkpoint.json` exists, `migration_receipt.json` does NOT exist
+    //    - migration checkpoint exists in host witness store, migration receipt does NOT exist
     //    - `<project>.decapod` exists (partially seeded), YET repo stays protected (does NOT flip to active sidecar)
     //    - Both SQLite runtime writes AND Sidecar runtime opens fail closed with `MIGRATION_IN_PROGRESS`
-    assert!(data_dir.join(MIGRATION_CHECKPOINT_FILE).is_file());
-    assert!(!data_dir.join(MIGRATION_RECEIPT_FILE).exists());
+    assert!(has_migration_checkpoint(&repo));
+    assert!(!has_migration_receipt(&repo));
     assert!(sidecar_dir.is_dir());
     assert!(is_migration_in_progress(&data_dir));
     assert!(has_legacy_unmigrated_sqlite_db(&repo));
@@ -2385,12 +2386,12 @@ fn interrupted_migration_blocks_concurrent_writers_and_resumes_cleanly() {
         );
     }
 
-    // 4. Cold restart: resume migration cleanly from `migration_checkpoint.json` -> completes with 0 duplicates!
+    // 4. Cold restart: resume migration cleanly from persisted checkpoint -> completes with 0 duplicates!
     let receipt = migrate_sqlite_to_sidecar(&repo, &state_cfg, None, &MigrationOptions::default())
         .expect("resumed migration must succeed cleanly");
     assert!(receipt.verified_parity);
-    assert!(!data_dir.join(MIGRATION_CHECKPOINT_FILE).exists());
-    assert!(data_dir.join(MIGRATION_RECEIPT_FILE).is_file());
+    assert!(!has_migration_checkpoint(&repo));
+    assert!(has_migration_receipt(&repo));
     assert!(!data_dir.join("decapod.db").exists());
     assert!(!is_migration_in_progress(&data_dir));
 
@@ -2435,7 +2436,7 @@ fn interrupted_migration_blocks_concurrent_writers_and_resumes_cleanly() {
 fn interrupted_migration_can_safely_rollback_to_legacy_sqlite() {
     use decapod::core::state_backend::{StateBackendKind, StateRepoConfig};
     use decapod::core::state_migrate::{
-        MIGRATION_CHECKPOINT_FILE, MigrationOptions, is_migration_in_progress,
+        MigrationOptions, has_migration_checkpoint, is_migration_in_progress,
         migrate_sqlite_to_sidecar,
     };
 
@@ -2480,7 +2481,7 @@ fn interrupted_migration_can_safely_rollback_to_legacy_sqlite() {
         },
     )
     .expect_err("simulated crash");
-    assert!(data_dir.join(MIGRATION_CHECKPOINT_FILE).is_file());
+    assert!(has_migration_checkpoint(&repo));
     assert!(is_migration_in_progress(&data_dir));
 
     // Rollback cleans up checkpoint, verifies backup SHA-256, preserves sidecar, and restores SQLite writes.
@@ -2492,7 +2493,7 @@ fn interrupted_migration_can_safely_rollback_to_legacy_sqlite() {
         &["state", "rollback", "--format", "json"],
     ));
     assert_eq!(rb["matches_pre_migration_backup"], JsonValue::Bool(true));
-    assert!(!data_dir.join(MIGRATION_CHECKPOINT_FILE).exists());
+    assert!(!has_migration_checkpoint(&repo));
     assert!(!is_migration_in_progress(&data_dir));
     assert!(sidecar_dir.is_dir());
     assert_eq!(sha256_file(&data_dir.join("decapod.db")), pre_sha);
@@ -2749,9 +2750,11 @@ fn sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases() {
         "stale remote holding ancestor commit must NEVER rewind strictly-ahead local frontier"
     );
 
-    // 4. Delete ONLY the lease on the seeded remote: seeded remote pruning MUST remove the
-    //    deleted remote lease while keeping the strictly-ahead frontier intact.
-    let del = Command::new("git")
+    // 4. Delete the raw-pushed LocalSingleHost lease on the seeded remote: staged sync MUST
+    //    preserve unpublished local claims (`LocalSingleHost`) while keeping the strictly-ahead
+    //    frontier intact. Then acquire a RemoteCasAuthoritative lease and delete it on the remote:
+    //    seeded remote pruning MUST remove the deleted RemoteCasAuthoritative lease locally.
+    let del_local_pushed = Command::new("git")
         .args([
             "update-ref",
             "-d",
@@ -2760,7 +2763,7 @@ fn sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases() {
         .current_dir(&empty_remote)
         .status()
         .unwrap();
-    assert!(del.success());
+    assert!(del_local_pushed.success());
 
     remote_sidecar.fetch_control_refs().unwrap();
     assert_eq!(
@@ -2769,8 +2772,56 @@ fn sidecar_empty_remote_fetch_never_wipes_local_frontier_or_leases() {
         "frontier must remain intact after seeded remote lease prune"
     );
     assert!(
-        remote_sidecar.list_active_leases().unwrap().is_empty(),
-        "seeded remote fetch must prune deleted remote lease ref locally"
+        remote_sidecar
+            .list_active_leases()
+            .unwrap()
+            .iter()
+            .any(|l| l.task_id == "bugs_01emptyremoteguard"),
+        "seeded remote fetch must NEVER erase unpublished LocalSingleHost lease"
+    );
+
+    let remote_lease = remote_sidecar
+        .claim_task(
+            "bugs_01localaheadtask",
+            "agent-remote-seeded",
+            3600,
+            &[],
+            now,
+        )
+        .unwrap();
+    assert_eq!(
+        remote_lease.authority,
+        decapod::core::state_backend::LeaseAuthority::RemoteCasAuthoritative
+    );
+    let del_remote_auth = Command::new("git")
+        .args([
+            "update-ref",
+            "-d",
+            "refs/decapod/leases/bugs_01localaheadtask",
+        ])
+        .current_dir(&empty_remote)
+        .status()
+        .unwrap();
+    assert!(del_remote_auth.success());
+
+    remote_sidecar.fetch_control_refs().unwrap();
+    assert_eq!(
+        remote_sidecar.list_active().unwrap().len(),
+        2,
+        "frontier must remain intact after RemoteCasAuthoritative lease prune"
+    );
+    let remaining_leases = remote_sidecar.list_active_leases().unwrap();
+    assert!(
+        !remaining_leases
+            .iter()
+            .any(|l| l.task_id == "bugs_01localaheadtask"),
+        "seeded remote fetch must prune deleted RemoteCasAuthoritative lease ref locally"
+    );
+    assert!(
+        remaining_leases
+            .iter()
+            .any(|l| l.task_id == "bugs_01emptyremoteguard"),
+        "unpublished LocalSingleHost lease must remain intact alongside RemoteCasAuthoritative prune"
     );
 }
 
@@ -2875,6 +2926,156 @@ fn sidecar_fleet_health_uses_single_frontier_snapshot_with_dependencies() {
         readiness["dependencies"][0]
             .get("validation_status")
             .is_none()
+    );
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+}
+
+#[test]
+fn sidecar_competing_todo_claim_conflict_reports_assigned_to_and_lease_metadata() {
+    let parent = tempfile::tempdir().unwrap();
+    let repo = parent.path().join("claim-conflict-repo");
+    init_git_repo(&repo);
+    let holder = "host-alpha-claude";
+    let competitor = "host-beta-gemini";
+
+    let _ = run_decapod_ok(&repo, holder, None, &[], &["init", "--backend", "local"]);
+    let pw_holder = acquire_session(&repo, holder);
+    let pw_competitor = acquire_session(&repo, competitor);
+
+    let added = parse_json_output(&run_decapod_ok(
+        &repo,
+        holder,
+        Some(&pw_holder),
+        &[],
+        &[
+            "todo",
+            "add",
+            "Contended sidecar task for conflict parity",
+            "--format",
+            "json",
+        ],
+    ));
+    let task_id = added["id"].as_str().unwrap().to_string();
+
+    let claimed = parse_json_output(&run_decapod_ok(
+        &repo,
+        holder,
+        Some(&pw_holder),
+        &[],
+        &["todo", "claim", "--id", &task_id, "--format", "json"],
+    ));
+    assert_eq!(claimed["status"].as_str(), Some("ok"), "{claimed}");
+    assert_eq!(
+        claimed["result"]["assigned_to"].as_str(),
+        Some(holder),
+        "{claimed}"
+    );
+
+    // Competing agent claim must return a conflict payload preserving legacy SQLite parity:
+    // `assigned_to`, `blocking`, `authority_granted`, `conflict_class`, and lease metadata.
+    let compete_out = run_decapod(
+        &repo,
+        competitor,
+        Some(&pw_competitor),
+        &[],
+        &["todo", "claim", "--id", &task_id, "--format", "json"],
+    );
+    let compete_stdout = String::from_utf8_lossy(&compete_out.stdout);
+    let compete = parse_json_output(&compete_stdout);
+    assert_eq!(compete["status"].as_str(), Some("conflict"), "{compete}");
+    assert_eq!(compete["backend"].as_str(), Some("state"), "{compete}");
+    assert_eq!(
+        compete["result"]["status"].as_str(),
+        Some("conflict"),
+        "{compete}"
+    );
+    assert_eq!(
+        compete["result"]["blocking"].as_bool(),
+        Some(true),
+        "{compete}"
+    );
+    assert_eq!(
+        compete["result"]["authority_granted"].as_bool(),
+        Some(false),
+        "{compete}"
+    );
+    assert_eq!(
+        compete["result"]["conflict_class"].as_str(),
+        Some("exclusive_task"),
+        "{compete}"
+    );
+    assert_eq!(
+        compete["result"]["assigned_to"].as_str(),
+        Some(holder),
+        "sidecar claim conflict must populate result.assigned_to with active lease holder: {compete}"
+    );
+    assert_eq!(
+        compete["result"]["lease_state"].as_str(),
+        Some("active"),
+        "{compete}"
+    );
+    assert!(
+        compete["result"]["lease_expires_at"]
+            .as_str()
+            .is_some_and(|s| s.ends_with('Z')),
+        "expected non-empty lease_expires_at timestamp: {compete}"
+    );
+    assert_eq!(
+        compete["result"]["lease_generation"].as_u64(),
+        Some(1),
+        "{compete}"
+    );
+    assert!(
+        compete["result"]["message"]
+            .as_str()
+            .is_some_and(|m| m.starts_with("TASK_LEASE_HELD:")),
+        "expected TASK_LEASE_HELD message: {compete}"
+    );
+
+    // Competing release must also report conflict with current `assigned_to`.
+    let release_compete_out = run_decapod(
+        &repo,
+        competitor,
+        Some(&pw_competitor),
+        &[],
+        &["todo", "release", "--id", &task_id, "--format", "json"],
+    );
+    let release_compete = parse_json_output(&String::from_utf8_lossy(&release_compete_out.stdout));
+    assert_eq!(
+        release_compete["status"].as_str(),
+        Some("conflict"),
+        "{release_compete}"
+    );
+    assert_eq!(
+        release_compete["result"]["assigned_to"].as_str(),
+        Some(holder),
+        "sidecar release conflict must populate result.assigned_to: {release_compete}"
+    );
+
+    // Holder releases; competitor can then acquire cleanly.
+    let _ = run_decapod_ok(
+        &repo,
+        holder,
+        Some(&pw_holder),
+        &[],
+        &["todo", "release", "--id", &task_id, "--format", "json"],
+    );
+    let handoff_claim = parse_json_output(&run_decapod_ok(
+        &repo,
+        competitor,
+        Some(&pw_competitor),
+        &[],
+        &["todo", "claim", "--id", &task_id, "--format", "json"],
+    ));
+    assert_eq!(
+        handoff_claim["status"].as_str(),
+        Some("ok"),
+        "{handoff_claim}"
+    );
+    assert_eq!(
+        handoff_claim["result"]["assigned_to"].as_str(),
+        Some(competitor),
+        "{handoff_claim}"
     );
     assert!(!repo.join(".decapod/data/decapod.db").exists());
 }

@@ -1,3 +1,10 @@
+## Sidecar `todo.claim` & `todo.release` Conflict Payload Parity (`src/decapod/core/todo_state.rs`, `tests/state_backend_e2e.rs`)
+
+- **Legacy SQLite conflict-envelope parity (`claim_task_state`, `release_task_state`)**:
+  - When a competing agent invokes `decapod todo claim --id <id> --format json` in sidecar/cloud state mode and hits `TASK_LEASE_HELD:`, `RESOURCE_LOCK_HELD:`, or `CAS_CONFLICT:`, `claim_task_state` re-reads live task/lease state (`sidecar.get_task(id)`, refreshing control refs first on remote `CAS_CONFLICT:`) and emits `status = "conflict"` with `result` carrying `status = "conflict"`, `mode`, `conflict_class` (`"exclusive_task"` or `"shared_resource"`), `blocking = true`, `authority_granted = false`, `task_id`, `task_status`, `scope`, `message`, and — whenever an active lease holder exists — `assigned_to`, `lease_expires_at`, `lease_state = "active"`, and `lease_generation`.
+  - When a non-holder invokes `decapod todo release --id <id> --format json` against an actively leased sidecar task (`TASK_LEASE_HELD:`), `release_task_state` likewise populates `result.assigned_to` alongside `status = "conflict"` and `reason = "not_assignee"`.
+  - Verified end-to-end by `tests/state_backend_e2e.rs::sidecar_competing_todo_claim_conflict_reports_assigned_to_and_lease_metadata`.
+
 ## Completion, proof and current custody (#2479, #2781, #2596)
 
 `todo done` on the state backend records a claim. Explicit proof requests (`--validated`, `--commit`, `--artifact`) return `VALIDATION_HISTORY_BACKEND_UNSUPPORTED` without completing the task. A completed ID without proof yields `proof_blocked` for a dependent task. A work claim without an observed graph reports dependency readiness `unobserved` (#2482). Rust consumers matching all states must handle that case. This is also the default for omitted graph data. Both `done` and `completed` require applicable proof for a complete claim.
@@ -3984,7 +3991,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ef15ed06397fddec6b4c3157f9ae5728a9b6dd877e835b44ccf5b141f98d2d26`
+- Repository signal fingerprint: `1ab7f79592d8e88a3554a0e0935100e87c620d30596f909af19e6339dc466b42`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

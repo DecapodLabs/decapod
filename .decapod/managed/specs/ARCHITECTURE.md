@@ -1,3 +1,8 @@
+## Sidecar `todo.claim` / `todo.release` Conflict Context Resolution & Remote-Tracking CAS Alignment (`src/decapod/core/todo_state.rs`, `src/decapod/core/sidecar_state.rs`)
+
+- **Post-contention lease readback without altering CAS semantics**: `SidecarStateRepo::claim_task` and `release_task_by_actor` retain their exact fail-closed multi-ref CAS enforcement (`TASK_LEASE_HELD:`, `RESOURCE_LOCK_HELD:`, `CAS_CONFLICT:`). In the CLI/JSON adapter layer (`todo_state::{claim_task_state, release_task_state}`), conflict responses re-read the overlaid `FrontierTask` via `sidecar.get_task(id)` (with an explicit `fetch_control_refs()` refresh on remote `CAS_CONFLICT:` races and a `TASK_LEASE_HELD:` holder-name fallback) so downstream sidecar consumers observe exact `assigned_to` and active-lease metadata parity with legacy SQLite without introducing any local SQLite fallback.
+- **Remote-tracking CAS expectation alignment (`SidecarStateRepo::align_op_for_remote_cas`, `to_remote_tracking_ops`, `execute_multi_ref_cas`)**: Because `#2786`'s staged `fetch_control_refs` intentionally preserves local `refs/decapod/*` across unseeded or behind remotes under `refs/remotes/<remote>/decapod/*`, `execute_multi_ref_cas` aligns each remote push CAS `expected_old_oid` with the actual remote-tracking ref when the remote is unseeded (`None`) or a strict ancestor of local (`is_commit_ancestor`), and mirrors successful remote pushes back into `refs/remotes/<remote>/decapod/*` without weakening remote CAS exclusivity.
+
 ## Completion, proof and current custody (#2479, #2781, #2596)
 
 `core/todo_state.rs` projects lifecycle from the frontier and uses the shared dependency evaluator. A completion ID carries no revision-bound verification. `core/work_claim.rs` leaves prerequisite state unavailable until a reader supplies a graph result. The task and its dependency edges use the same frontier in `sidecar_state.rs::task_with_frontier`, including the read for execution custody. Only that task needs a lease lookup. No additional proof store is created. The CLI adds the disk observation when formatting storage output, preserving the Rust storage report shape.
@@ -3211,7 +3216,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ef15ed06397fddec6b4c3157f9ae5728a9b6dd877e835b44ccf5b141f98d2d26`
+- Repository signal fingerprint: `1ab7f79592d8e88a3554a0e0935100e87c620d30596f909af19e6339dc466b42`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

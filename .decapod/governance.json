@@ -1414,6 +1414,11 @@
       "id": "refresh-0206",
       "summary": "Bind the four canonical reviews to the merged source and current accepted target.",
       "input_digest": "sha256:260e2c062a60b91c496256c5fe821094310326d26e6b27cbbf61988586b03c2c"
+    },
+    {
+      "id": "sidecar-holder-integration",
+      "summary": "Preserve conflict holder readback and remote tracking alongside prerequisite proof checks",
+      "input_digest": "sha256:c2275df7468e63e47432f6a9b0260a855e54582bb89fc9d30d37c188edfb4567"
     }
   ],
   "intents": {
@@ -1457,33 +1462,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "One inventory for checkout recognition and one frontier for task reads preserve the accepted staged sidecar synchronization and offline policy.",
-          "reviewed_code_fingerprint": "ef15ed06397fddec6b4c3157f9ae5728a9b6dd877e835b44ccf5b141f98d2d26",
-          "reviewed_diff_fingerprint": "360bb201cb282a6e6d89bd282368222b37cd0a9e9e13a50d7d6f35186f79a729",
-          "spec_material_hash": "f4e260a655553e40a517f3fbb20a4186d78463adad9984887a4e16859377f0c0"
+          "reason": "Reading prerequisites at one frontier composes with the new post-conflict holder lookup. Remote CAS tracking remains unchanged from the accepted target.",
+          "reviewed_code_fingerprint": "1ab7f79592d8e88a3554a0e0935100e87c620d30596f909af19e6339dc466b42",
+          "reviewed_diff_fingerprint": "8e39c3ff46095370aaf99b6ec2fea562350643eaca6500180ce13e2c11e8baaa",
+          "spec_material_hash": "a66ccd86fc70a816c5d664467735b224dcfb1209234a5778442816d12c338e15"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The merged CLI handoff generation and unsupported-history results remain explicit. Unobserved prerequisite evidence stays distinct from an observed empty graph.",
-          "reviewed_code_fingerprint": "ef15ed06397fddec6b4c3157f9ae5728a9b6dd877e835b44ccf5b141f98d2d26",
-          "reviewed_diff_fingerprint": "360bb201cb282a6e6d89bd282368222b37cd0a9e9e13a50d7d6f35186f79a729",
-          "spec_material_hash": "281a1863a0dd883275919ac294447ef5cdec5149381342e767618da3b7b8d656"
+          "reason": "Preserve the typed conflict with observed holder metadata and the waiting state for active prerequisites. Completion without proof remains proof-blocked.",
+          "reviewed_code_fingerprint": "1ab7f79592d8e88a3554a0e0935100e87c620d30596f909af19e6339dc466b42",
+          "reviewed_diff_fingerprint": "8e39c3ff46095370aaf99b6ec2fea562350643eaca6500180ce13e2c11e8baaa",
+          "spec_material_hash": "88a0e0411ac8b649fcf47e3d19cea308d3878088e6e21d83c35a108d083c49a8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Existing operational instructions still apply after the sidecar merge. Only the generated source fingerprint changed. No extra service or operator step is required.",
-          "reviewed_code_fingerprint": "ef15ed06397fddec6b4c3157f9ae5728a9b6dd877e835b44ccf5b141f98d2d26",
-          "reviewed_diff_fingerprint": "360bb201cb282a6e6d89bd282368222b37cd0a9e9e13a50d7d6f35186f79a729",
+          "reason": "The merge preserves current operational procedures and only updates the generated source fingerprint here.",
+          "reviewed_code_fingerprint": "1ab7f79592d8e88a3554a0e0935100e87c620d30596f909af19e6339dc466b42",
+          "reviewed_diff_fingerprint": "8e39c3ff46095370aaf99b6ec2fea562350643eaca6500180ce13e2c11e8baaa",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Retains accepted sidecar and offline verification boundaries. Resumption needs current custody and the temporary Git view only admits the captured local branch.",
-          "reviewed_code_fingerprint": "ef15ed06397fddec6b4c3157f9ae5728a9b6dd877e835b44ccf5b141f98d2d26",
-          "reviewed_diff_fingerprint": "360bb201cb282a6e6d89bd282368222b37cd0a9e9e13a50d7d6f35186f79a729",
+          "reason": "Observed holder data grants no authority. A current lease and independent proof remain necessary after the sidecar conflict changes.",
+          "reviewed_code_fingerprint": "1ab7f79592d8e88a3554a0e0935100e87c620d30596f909af19e6339dc466b42",
+          "reviewed_diff_fingerprint": "8e39c3ff46095370aaf99b6ec2fea562350643eaca6500180ce13e2c11e8baaa",
           "spec_material_hash": "9d929bf2fe9f1a32250d0586f7fd45d40a8e638e78ff45f45c99a812bb525d05"
         }
       ],
@@ -1495,14 +1500,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798438841Z"
+      "updated_at": "1798456178Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read-only preview, immutable prior backups, no authority from a packet."
       ],
-      "artifact_hash": "sha256:d20b268b8427b71bfdf57acc7034fc1b910a04d38180e82b3e59491f0e02d730",
+      "artifact_hash": "sha256:7fda1b77d3b6efd981cde6caded490c6ff9de950bfa6aafad16144478ec5aba8",
       "checks": [
         {
           "name": "ci-161477894483",
@@ -1511,6 +1516,10 @@
         {
           "name": "first readiness attempt",
           "status": "failed"
+        },
+        {
+          "name": "format",
+          "status": "passed"
         },
         {
           "name": "formatting",
@@ -1535,6 +1544,10 @@
         {
           "name": "preview writes",
           "status": "passed"
+        },
+        {
+          "name": "prior-docker",
+          "status": "unavailable"
         },
         {
           "name": "projection-currency",
@@ -1655,10 +1668,17 @@
             "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
             "kind": "trajectory_step_recorded",
             "sequence": 15
+          },
+          {
+            "detail": "trajectory:branch_01MAX0RSFGCHFBCT1B3T9GC24P",
+            "event_id": "event:16",
+            "intent_id": "intent:change_01MAX0RRY2TKYHA2B7VDAAG776",
+            "kind": "trajectory_step_recorded",
+            "sequence": 16
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 15,
+        "next_sequence": 16,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAX0RSFGCHFBCT1B3T9GC24P": {
@@ -1907,12 +1927,32 @@
                 ],
                 "sequence": 15,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "cargo fmt --all -- --check",
+                "custody_event_id": "event:16",
+                "observations": [
+                  "src/decapod/core/todo_state.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "tests/state_backend_e2e.rs"
+                ],
+                "proof_refs": [
+                  "format",
+                  "prior-docker"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 16,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "cargo fmt --all -- --check",
         "decapod fleet handoff-compile and handoff-verify",
         "decapod init with --dry-run --backend local",
         "git diff --check",
@@ -1940,6 +1980,7 @@
         "src/decapod/core/governance_document.rs",
         "src/decapod/core/scaffold.rs",
         "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/todo_state.rs",
         "src/decapod/core/workspace.rs",
         "src/decapod/core/workspace_capacity.rs",
         "src/decapod/lib.rs"
