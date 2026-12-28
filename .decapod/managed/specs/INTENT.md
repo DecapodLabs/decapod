@@ -1,3 +1,7 @@
+## Remote knowledge revision (#2795)
+
+A disconnected checkout can point at a different commit from the accepted branch. A consumer needs to ask for the hosted revision explicitly before comparing its local knowledge, even when both clients use the same branch name.
+
 ## Cloud Crate-Graph Inversion & Unified Memoria Cloud Backend (`#2725` Part 2)
 
 Completes Part 2 of `#2725` by inverting Decapod's datastore dependency graph (`decapod -> memoria-core = "=0.5.0" -> dactyl-db = "=0.30.0" -> propodus`) and unifying hosted `[repo].backend = "darkmatter"` (and accepted alias `"cloud"`) onto `memoria-core`'s S3-style cloud object/ledger/archive/CAS-ref storage backend while keeping Part 1's free offline `[repo].backend = "local"` (`<parent>/<project>.decapod` Memoria sidecar) and legacy SQLite compatibility 100% intact:
@@ -2076,7 +2080,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff`
+- Repository signal fingerprint: `66f40556833e5fcae438a30af78bfe72d2fb6a34fbba7f74a8b5a9f04478eccd`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

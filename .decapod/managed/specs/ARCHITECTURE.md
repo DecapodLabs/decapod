@@ -1,3 +1,7 @@
+## Remote knowledge revision (#2795)
+
+The cloud command resolves repository identity and uses the existing noninteractive read path in `src/decapod/core/cloud_client.rs`. Memoria requests one exact ref through its configured transport. The command never publishes or updates a local ref.
+
 ## Cloud Crate-Graph Inversion & Unified Memoria Cloud Architecture (`#2725` Part 2)
 
 - **Single-hop inverted crate graph (`Cargo.toml`, `Cargo.lock`, `src/decapod/lib.rs`, `assets/tools/cascade-upgrade-deps.py`, `tests/release_dependency_policy.rs`)**:
@@ -3167,7 +3171,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff`
+- Repository signal fingerprint: `66f40556833e5fcae438a30af78bfe72d2fb6a34fbba7f74a8b5a9f04478eccd`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

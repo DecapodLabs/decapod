@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "5417126434c424fcbe75e6f5d864e6a8e556d22a",
+    "accepted_commit": "8ffea344cca1085f43192ad008be2921b3cd6bdf",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -207,6 +207,15 @@
           "tests/unit/core/validate_tests.rs"
         ],
         "statement": "Optional [agent.routing] schema in .decapod/config.toml parses omitted defaults cleanly without warnings, validates canonical and extensible lowercase ASCII harness slugs and orchestrator_policy values, and rejects malformed routes or unknown keys fail-closed with INVALID_CONFIG_SCHEMA.",
+        "status": "open"
+      },
+      "claim:claim:cascade-deps-0.5.3-0.30.2": {
+        "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "tests/release_dependency_policy.rs"
+        ],
+        "statement": "Lockstep cascade upgrade pins memoria-core=0.5.3 and its declared dactyl-db=0.30.2 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
         "status": "open"
       },
       "claim:claim:cascade-v2-step1-memoria-driver": {
@@ -1315,34 +1324,23 @@
     }
   },
   "change": {
-    "id": "change_01MAW98VQQHN2S8G4CBHK15C4G",
-    "base_commit": "5417126434c424fcbe75e6f5d864e6a8e556d22a",
+    "id": "change_01MAX0V0DPPJKSXKPVYYZ21X9Q",
+    "base_commit": "8ffea344cca1085f43192ad008be2921b3cd6bdf",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "claim:cascade-deps-0.5.3-0.30.2": {
-      "statement": "Lockstep cascade upgrade pins memoria-core=0.5.3 and its declared dactyl-db=0.30.2 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
-      "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
-      "status": "open",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "cp-cascade-52141500887",
-      "summary": "fix(deps): cascade upgrade (dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3)",
-      "input_digest": "sha256:4d353526fffbd20379eeef86dd1ce770ef1386e966d1e6cf575b1a87199a0e56",
+      "id": "code_01max0smbn6ggtqg-ref",
+      "summary": "Resolve exactly one remote knowledge ref through the selected session and reject inconsistent replies",
+      "input_digest": "sha256:c7b43f36f231ca94a3e27b4e94f03f792ee9bd6b760485d5f6f56cc206e8bff7",
       "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
+        "src/decapod/core/cloud_client.rs",
+        "tests/unit/cli_tests.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAW98VQQHN2S8G4CBHK15C4G": {
+    "intent:change_01MAX0V0DPPJKSXKPVYYZ21X9Q": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1352,14 +1350,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
+      "id": "intent:change_01MAX0V0DPPJKSXKPVYYZ21X9Q",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "fix(deps): cascade upgrade (dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3)",
-      "refined_intent": "fix(deps): cascade upgrade (dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3)",
+      "raw_intent": "Resolve a remote knowledge ref through the existing managed session (#2795)\n\nExpose a strictly read-only CLI with canonical repository identity, ref, Git OID and generation, fail-closed resolution, no new auth flow and no fallback. Prove packaged interoperability.",
+      "refined_intent": "Resolve a remote knowledge ref through the existing managed session (#2795)\n\nExpose a strictly read-only CLI with canonical repository identity, ref, Git OID and generation, fail-closed resolution, no new auth flow and no fallback. Prove packaged interoperability.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1372,7 +1370,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Synchronize Decapod crates.io registry pins with memoria-core 0.5.3 and its declared dactyl-db 0.30.2",
+      "intent": "Resolve a remote knowledge ref through the existing managed session (#2795)\n\nExpose a strictly read-only CLI with canonical repository identity, ref, Git OID and generation, fail-closed resolution, no new auth flow and no fallback. Prove packaged interoperability.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1380,65 +1378,61 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; architecture unchanged",
-          "reviewed_code_fingerprint": "b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff",
-          "reviewed_diff_fingerprint": "64a9605560033174029e9926f40ea8da51cb7a1401a82937dc4410658a395baa",
-          "spec_material_hash": "001655ae0f53ded721f6c6861b4797b429d8c12275ac378f175db56767e5f27d"
+          "reason": "Use one existing managed read context and the Memoria object store with a single exact ref request.",
+          "reviewed_code_fingerprint": "66f40556833e5fcae438a30af78bfe72d2fb6a34fbba7f74a8b5a9f04478eccd",
+          "reviewed_diff_fingerprint": "c0b3c09e256e6f2cbf2b625ac91104d86ab7d09c9b82849c35ccb69df3824c57",
+          "spec_material_hash": "eab2611bea6a66dde2bad083d42c70c994a35e167d84e59170ba0ac000d93705"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated bounded upstream dependency pin block in INTERFACES.md for dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3",
-          "reviewed_code_fingerprint": "b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff",
-          "reviewed_diff_fingerprint": "64a9605560033174029e9926f40ea8da51cb7a1401a82937dc4410658a395baa",
-          "spec_material_hash": "ca06583caf840793b96e5290448b09e3a1fd52984f5a958b21a0550c3702f579"
+          "reason": "Document typed branch and tag selections and the minimal JSON result.",
+          "reviewed_code_fingerprint": "66f40556833e5fcae438a30af78bfe72d2fb6a34fbba7f74a8b5a9f04478eccd",
+          "reviewed_diff_fingerprint": "c0b3c09e256e6f2cbf2b625ac91104d86ab7d09c9b82849c35ccb69df3824c57",
+          "spec_material_hash": "f6b24da6ababd153643026f4bfe14d48502d2027b2f0fe51de36b737619e4292"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; operations unchanged",
-          "reviewed_code_fingerprint": "b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff",
-          "reviewed_diff_fingerprint": "64a9605560033174029e9926f40ea8da51cb7a1401a82937dc4410658a395baa",
-          "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
+          "reason": "Keep failed lookups distinct from local state and use both revision and generation for continuity.",
+          "reviewed_code_fingerprint": "66f40556833e5fcae438a30af78bfe72d2fb6a34fbba7f74a8b5a9f04478eccd",
+          "reviewed_diff_fingerprint": "c0b3c09e256e6f2cbf2b625ac91104d86ab7d09c9b82849c35ccb69df3824c57",
+          "spec_material_hash": "c02c49af62d3e8ffbeccca57083b5be97d79ee33979e2664d6a4231cc77c61ac"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; security boundaries unchanged",
-          "reviewed_code_fingerprint": "b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff",
-          "reviewed_diff_fingerprint": "64a9605560033174029e9926f40ea8da51cb7a1401a82937dc4410658a395baa",
-          "spec_material_hash": "67b046bc8e2f348a318f278ac4d8db9da51f81b94577e21b60eaa61242ca2aea"
+          "reason": "Reject invalid names, wrong or duplicate refs, zero generations and malformed targets. Exclude session and updater details.",
+          "reviewed_code_fingerprint": "66f40556833e5fcae438a30af78bfe72d2fb6a34fbba7f74a8b5a9f04478eccd",
+          "reviewed_diff_fingerprint": "c0b3c09e256e6f2cbf2b625ac91104d86ab7d09c9b82849c35ccb69df3824c57",
+          "spec_material_hash": "b25d752bd215a174b09af0090686815cce2b8da0bdf8abdcc787aef0d98bdf70"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "fix(deps): cascade upgrade (dactyl-db 0.30.0->0.30.2, memoria-core 0.5.0->0.5.3)",
+      "title": "Resolve a remote knowledge ref through the existing managed session (#2795)",
       "todo_ids": [
-        "bugs_01maw98st160jc6h"
+        "code_01max0smbn6ggtqg"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798393071Z"
+      "updated_at": "1798418111Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d93a396591dac52ecbc914ad0d2633258e20a02f19c79816f54fbc4ffba9d280",
+      "artifact_hash": "sha256:d075c3c9de5c43bd195fa68dfd1843d6f89968db8f8e6d7d0556824947950f5f",
       "checks": [
         {
-          "name": "cargo_check_all_features_tests",
+          "name": "source-whitespace",
           "status": "passed"
         },
         {
-          "name": "cascade_upgrade_deps_unittest",
-          "status": "passed"
-        },
-        {
-          "name": "release_dependency_policy",
-          "status": "passed"
+          "name": "v205-cli-surface",
+          "status": "failed"
         }
       ],
       "current_phase": "intent",
@@ -1446,20 +1440,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
+            "intent_id": "intent:change_01MAX0V0DPPJKSXKPVYYZ21X9Q",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
+            "intent_id": "intent:change_01MAX0V0DPPJKSXKPVYYZ21X9Q",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAW98VS0GGDV4R9XA3THSPG6",
+            "detail": "trajectory:branch_01MAX0V0Z3S8BDJZJJE9GM0CBV",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
+            "intent_id": "intent:change_01MAX0V0DPPJKSXKPVYYZ21X9Q",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1468,32 +1462,39 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAW98VS0GGDV4R9XA3THSPG6": {
+          "branch_01MAX0V0Z3S8BDJZJJE9GM0CBV": {
             "evidence_only": true,
-            "id": "branch_01MAW98VS0GGDV4R9XA3THSPG6",
-            "intent_id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
+            "id": "branch_01MAX0V0Z3S8BDJZJJE9GM0CBV",
+            "intent_id": "intent:change_01MAX0V0DPPJKSXKPVYYZ21X9Q",
             "steps": [
               {
                 "action": "trajectory.record",
+                "command": "decapod cloud knowledge-ref --help",
                 "custody_event_id": "event:4",
                 "observations": [
                   "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
+                  "src/decapod/core/cloud_client.rs",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md"
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "docs/agent/command-contracts.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/cli_tests.rs",
+                  "v0.205.0 rejects the command. Exact response tests include absence, duplicate and mismatched names, zero generations, invalid OIDs and both supported Git hash formats. Full validation is pending."
                 ],
                 "proof_refs": [
-                  "cascade_upgrade_deps_unittest",
-                  "release_dependency_policy",
-                  "cargo_check_all_features_tests"
+                  "v205-cli-surface",
+                  "source-whitespace"
                 ],
                 "scope": [
                   "root"
@@ -1505,25 +1506,37 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
+      "declared_commands": [
+        "cargo test --locked --lib knowledge_ref",
+        "decapod cloud knowledge-ref --help",
+        "decapod rpc --op specs.refresh"
       ],
-      "intent_id": "intent:change_01MAW98VQQHN2S8G4CBHK15C4G",
-      "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
+      "destination": "pull request",
+      "evidence": [
+        "v0.205.0 rejects the command. Exact response tests include absence, duplicate and mismatched names, zero generations, invalid OIDs and both supported Git hash formats. Full validation is pending."
+      ],
+      "inspected_files": [
         "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
+        "src/decapod/core/cloud_client.rs"
+      ],
+      "intent_id": "intent:change_01MAX0V0DPPJKSXKPVYYZ21X9Q",
+      "modified_files": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/README.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/SEMANTICS.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "docs/agent/command-contracts.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/lib.rs",
+        "tests/unit/cli_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1531,10 +1544,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAW98VS0GGDV4R9XA3THSPG6",
+      "run_id": "branch_01MAX0V0Z3S8BDJZJJE9GM0CBV",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01maw98st160jc6h",
+      "task_id": "code_01max0smbn6ggtqg",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

@@ -1,3 +1,7 @@
+## Remote knowledge revision (#2795)
+
+Reject invalid names before connecting. Require exactly one matching ref with a positive generation and a non-null Git object ID. Never include raw provider responses, session material or updater metadata in the answer. An unavailable transport or missing cloud feature must fail without changing authority.
+
 ## Cloud Crate-Graph Inversion & Unified Memoria Cloud Security Boundaries (`#2725` Part 2)
 
 - **Fail-closed authentication, session revocation & origin URI hygiene (`src/decapod/core/memoria_cloud.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/container_signer.rs`)**:
@@ -2096,7 +2100,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b6ce86b7e4071a52d8354c6b6acccd05e6bc4cdc78eeafadea4023bbd21ec9ff`
+- Repository signal fingerprint: `66f40556833e5fcae438a30af78bfe72d2fb6a34fbba7f74a8b5a9f04478eccd`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
