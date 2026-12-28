@@ -66,6 +66,11 @@ pub struct ProjectProofConfig {
     /// Authoritative only when identically accepted on the target base commit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub carrier: Option<crate::core::proof_carrier::ProofCarrierConfig>,
+    /// Explicit repository opt-in allowing GitHub PR submission without passing
+    /// local validation first. Defaults to false (fail-closed) and cannot be
+    /// self-authorized by a candidate branch beyond accepted base policy.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub skip_validation: bool,
     #[serde(default)]
     pub commands: Vec<ProofDef>,
 }
@@ -599,6 +604,9 @@ pub fn run_proofs(
         let command_surface = proof_command_surface(proof_def);
 
         // Execute against the project root, not the store root.
+        let _active_proof_guard = crate::core::validate::ActiveValidationCommandGuard::enter(
+            format!("proof:{}", proof_def.name),
+        );
         let mut result = run_single_proof(
             proof_def,
             &project_root,
@@ -1107,6 +1115,7 @@ pub fn schema() -> serde_json::Value {
                 },
                 "validation_buildkite_preflights": "bool (default: false; false = native Decapod full required proof when no remote carrier is selected, true = Buildkite temporary-snapshot full required proof; neither disables proof)",
                 "validation_github_actions_preflights": "bool (default: false; selects authenticated GitHub Actions full strict source proof only when independently accepted; mutually exclusive with Buildkite)",
+                "skip_validation": "bool (default: false; explicit repository opt-in in accepted .decapod/config.toml allowing GitHub PR submission without passing local validation first; cannot be self-authorized by a candidate branch)",
                 "carrier": {
                     "schema": "string (decapod.proof-carrier.v1)",
                     "forge": "github | forgejo | gitea | gitlab | self_hosted_git | local_git",

@@ -1,3 +1,15 @@
+## Operating Local Pre-PR Validation, `skip_validation` Opt-In & Validation DX Recovery (#2758–#2763)
+
+- **Preventing broken GitHub PRs locally**: By default (`skip_validation = false`), `decapod workspace publish` requires local validation to pass green on the exact candidate commit before submitting a GitHub PR—even on repositories with `[proof].validation_github_actions_preflights = true` or `[proof].validation_buildkite_preflights = true`. Teams that also want standalone `git push` gated locally can install the managed pre-push hook with `decapod setup hook --pre-push` (and remove it cleanly with `decapod setup hook --pre-push --uninstall`).
+- **Explicitly opting in to allow unvalidated/broken PRs**: Maintainers who deliberately want to allow PR creation without passing local validation must commit `skip_validation = true` (top-level, under `[proof]`, or under `[governance]`) to the repository's accepted base branch (e.g., `origin/master` or `origin/main`). Candidate branches attempting to add `skip_validation = true` themselves are rejected fail-closed with `POLICY_SELF_AUTHORIZATION_REJECTED`. When accepted, `workspace publish` logs an explicit warning and omits fabricated readiness proofs.
+- **Triaging validation timeouts, fast structural blocks, contract drift, and actor custody**:
+  - **Timeouts (`#2758`)**: Check `Active gate:` and `Active proof command:` in `VALIDATE_TIMEOUT_OR_LOCK` diagnostics; the outer watchdog automatically incorporates `[proof.repository_contract.executions.*].timeout_seconds` and `[repo.migration_validation].timeout_seconds` up to `3600s` (or set `DECAPOD_VALIDATE_TIMEOUT_SECS`).
+  - **Fast pre-suite blocks (`#2759`)**: Resolve reported `STALE_SPEC_REVIEW`, `SPEC_REVIEW_DISPOSITION_MISMATCH`, `STALE_SPECS_MANIFEST`, or checkpoint errors before re-running `decapod validate`; multi-minute proof suites will not launch until structural prerequisites are clean.
+  - **Contract drift (`#2760`)**: Run `decapod validate -v` for completely untruncated failure lines and inspect `classification`, `contract_field`, declared/observed digests, and `changed_paths` to distinguish unreviewed source-inventory updates from obligation weakenings.
+  - **Missing actor (`#2761`)**: On `AUTHORING_ACTOR_REQUIRED`, read the reported `task_id` and `lease_owner`, verify custody, export `DECAPOD_AGENT_ID`, acquire a session, and retry—no throwaway `'unknown'` session is created.
+  - **Error-code lookup (`#2762`)**: Run `decapod docs search --query "<ERROR_CODE>"` to retrieve exact remediation guidance from `docs/agent/error-recovery.md`.
+  - **Subprocess cleanup (`#2763`)**: Process-group `SIGTERM -> grace -> SIGKILL` reaping runs automatically on `native_proof`, legacy `ProofExec`, migration validation, and validation worker termination so no orphaned `decapod-readiness-*` processes persist.
+
 ## Operating Unified Darkmatter / Memoria Cloud Repositories & Inverted Dependency Cascades (`#2725` Part 2)
 
 - **Operating `[repo].backend = "darkmatter"` (alias `"cloud"`) via Memoria Cloud**:
@@ -80,7 +92,7 @@ For v0.201.0, verify the merged Cargo version and tag target before native publi
 - **Post-migration cutover operation**: After `decapod state migrate` switches `[repo].backend = "state"`, the frozen pre-migration `.decapod/data/decapod.db` is never opened or written by ordinary CLI, RPC, workspace, container, or validation runs (remaining byte-for-byte identical for instant non-destructive `decapod state rollback` if ever needed).
 - **Multi-agent bare/remote sidecar collaboration**: Set `[state] remote_url = "<remote-url>"` in `.decapod/config.toml` across clones sharing a remote `<repo>.decapod` repository. Reads (`todo list/get`, `data knowledge search/show`, `todo presence`, `policy list`) automatically perform best-effort remote fetches across `frontier/*`, `leases/*`, `resources/*`, `policy/*`, `governance/*`, `presence/*`, and `writers/*`, while claims race cleanly over atomic multi-ref CAS with exactly one winner and zero `decapod.db` contention.
 - **Container execution without SQLite backups**: In `state` mode, container workspaces (`workspace::container_workspace_launch_command` and `plugins/container.rs::build_docker_spec`) bind-mount `<parent>/<repo>.decapod` directly and never require `[governance.db_maintenance]` `db.backup` authority or a `decapod.db` snapshot copy.
-- **Registry-pinned release packaging (`#2675`)**: `Cargo.toml` pins `memoria-core = "=0.5.0"` from crates.io with matching `Cargo.lock` registry checksum and synced `MODULE.bazel.lock`, keeping `cargo package --locked --no-verify`, Nix `buildRustPackage` (`flake.nix` `cargoLock.lockFile` without Git `outputHashes`), and GHCR release workflows green without Git-only dependency blockers. `.config/build/bazelrc` mirrors `.cargo/config.toml`'s `[profile.dev]` `-Copt-level=1` setting so Bazel-compiled `decapod` CI binaries stay well below the 128 MiB custody artifact member bound (`~76 MiB` vs `134,217,728` B) while preserving dev assertions.
+- **Registry-pinned release packaging (`#2675`)**: `Cargo.toml` pins `memoria-core = "=0.2.0"` from crates.io with matching `Cargo.lock` registry checksum and synced `MODULE.bazel.lock`, keeping `cargo package --locked --no-verify`, Nix `buildRustPackage` (`flake.nix` `cargoLock.lockFile` without Git `outputHashes`), and GHCR release workflows green without Git-only dependency blockers. `.config/build/bazelrc` mirrors `.cargo/config.toml`'s `[profile.dev]` `-Copt-level=1` setting so Bazel-compiled `decapod` CI binaries stay well below the 128 MiB custody artifact member bound (`~76 MiB` vs `134,217,728` B) while preserving dev assertions.
 
 ## Local container validation without database backup (#2592, #2641)
 
@@ -855,8 +867,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `abd45a0997facaf48e02d94f96b5edee2f92c94f23a13deb8af1145d628176df`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
+- Repository signal fingerprint: `43c5b01c87cc095495d5e010fb55f807b4c9a00dd51322a84398a7ddc7a2d299`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
