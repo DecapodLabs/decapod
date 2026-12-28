@@ -1424,6 +1424,16 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "chk-wave2a-v3-merge-2806",
+      "summary": "Merge origin/master (#2806 lease conflict + #2805 journal lock repair, 05d1a5efb) and refresh v0.206.1 managed specs.",
+      "input_digest": "sha256:7a0934d03d6047cc0ddef4170826eabd91f1babad8bbef999eab31a9103693cf",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        "src/decapod/core/workspace.rs",
+        "tests/unit/core/workunit_journal_tests.rs"
+      ]
     }
   ],
   "intents": {

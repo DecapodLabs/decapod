@@ -1,9 +1,17 @@
+## Sidecar task lease conflicts (#2799)
+
+When another agent holds an active task lease, the state backend returns `status: conflict` for `todo claim --format json`. The result includes `blocking: true`, `authority_granted: false`, `assigned_to`, `lease_generation` and the existing `TASK_LEASE_HELD` message. Clients can read the owner without parsing the message.
+
 ## Sidecar `todo.claim` & `todo.release` Conflict Payload Parity (`src/decapod/core/todo_state.rs`, `tests/state_backend_e2e.rs`)
 
 - **Legacy SQLite conflict-envelope parity (`claim_task_state`, `release_task_state`)**:
   - When a competing agent invokes `decapod todo claim --id <id> --format json` in sidecar/cloud state mode and hits `TASK_LEASE_HELD:`, `RESOURCE_LOCK_HELD:`, or `CAS_CONFLICT:`, `claim_task_state` re-reads live task/lease state (`sidecar.get_task(id)`, refreshing control refs first on remote `CAS_CONFLICT:`) and emits `status = "conflict"` with `result` carrying `status = "conflict"`, `mode`, `conflict_class` (`"exclusive_task"` or `"shared_resource"`), `blocking = true`, `authority_granted = false`, `task_id`, `task_status`, `scope`, `message`, and — whenever an active lease holder exists — `assigned_to`, `lease_expires_at`, `lease_state = "active"`, and `lease_generation`.
   - When a non-holder invokes `decapod todo release --id <id> --format json` against an actively leased sidecar task (`TASK_LEASE_HELD:`), `release_task_state` likewise populates `result.assigned_to` alongside `status = "conflict"` and `reason = "not_assignee"`.
   - Verified end-to-end by `tests/state_backend_e2e.rs::sidecar_competing_todo_claim_conflict_reports_assigned_to_and_lease_metadata`.
+
+## Git discovery during journal updates (#2805)
+
+Outside a Git repository, main-root discovery reports the existing repository error. State target resolution still validates the configured path and remote with no inferred origin. Linked worktrees and subdirectories resolve through Git.
 
 ## Validation DX, Error-Code Search, Local PR-Gate & `skip_validation` Contracts (#2758–#2763)
 
@@ -3983,7 +3991,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `93b6100adc7a6b3d85076641ab3ecaf6da862dbb2be7a9c442158123893ba289`
+- Repository signal fingerprint: `791ca3d0dfc5b22af640231fc62f35d0e8ad1b3617be614f5e4c6c74b58da053`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (393 files), `tests/` (396 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
