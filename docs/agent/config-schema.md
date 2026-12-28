@@ -90,6 +90,13 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::constitution_provider::ConstitutionProviderConfig::is_default"
     )]
     pub constitution: crate::core::constitution_provider::ConstitutionProviderConfig,
+    /// Optional top-level shorthand for `[proof].skip_validation`.
+    /// Defaults to false (fail-closed): Decapod-managed repos refuse to submit
+    /// GitHub PRs until local validation passes green. Setting `skip_validation = true`
+    /// in the accepted base `.decapod/config.toml` explicitly opts in to allowing
+    /// unvalidated/broken PR submissions; candidate branches cannot self-authorize it.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub skip_validation: bool,
 }
 ```
 
@@ -175,6 +182,22 @@ full validation passes by setting `main_merge = true` in the accepted base
 repository's `.decapod/config.toml`. A candidate workbranch cannot self-authorize
 `main_merge = true` beyond accepted policy (`POLICY_SELF_AUTHORIZATION_REJECTED`),
 and direct merge always fails closed if the target base moves after validation.
+
+## Local validation before GitHub PR submission (`skip_validation`)
+
+By default (`skip_validation = false`), Decapod-managed repositories refuse to
+submit GitHub PRs via `decapod workspace publish` (and `decapod setup hook --pre-push`)
+until local validation passes green (`LOCAL_VALIDATION_REQUIRED_BEFORE_PR`), even
+when remote CI preflights (`validation_github_actions_preflights` or
+`validation_buildkite_preflights`) are also configured.
+
+Projects that explicitly want to allow unvalidated or broken PR submissions may
+opt in by committing `skip_validation = true` (at the top level, under `[proof]`,
+or under `[governance]`) in the accepted base branch's `.decapod/config.toml`.
+Candidate branches cannot self-authorize `skip_validation = true` beyond the
+accepted base policy (`POLICY_SELF_AUTHORIZATION_REJECTED`). When active,
+`workspace publish` emits an explicit warning and never fabricates a passing
+validation proof.
 
 ## Cooperative shared-claim policy
 
