@@ -1380,6 +1380,14 @@
       "proof_refs": [
         "tests/unit/plugins/container_tests.rs"
       ]
+    },
+    {
+      "id": "code_01mattztqbgbk10q-bound296",
+      "summary": "Bind review evidence to the committed integration for #2785",
+      "input_digest": "sha256:a2c9a18d430ab8758aa8aafd4e9eaaa058c3423b18c5a0bd9aef7a380525330f",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -1423,33 +1431,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Derive both roots of the same accepted policy view from the configured target and the captured base. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796.",
+          "reason": "Derive both roots of the same accepted policy view from the configured target and the captured base. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge bef146919.",
           "reviewed_code_fingerprint": "b4e7eb85ed47cbb7ddab35ed28b2bd7f530e55c2c42990366ef78f93b32ba152",
-          "reviewed_diff_fingerprint": "8ced69b4873ce85417d9ecb1ae434b45e3340001ef99de7a0cde876c4b85be22",
+          "reviewed_diff_fingerprint": "509480bf8005e217b8a68e9a4f97201f5527bae1daaab15d80796a12a95da115",
           "spec_material_hash": "eb7f04f836c65fc5fd17c44230bf757e1c02cbbbcb8606010b248ea9beabea9c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document canonical Git reads and the local and remote-tracking names in the policy view. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796.",
+          "reason": "Document canonical Git reads and the local and remote-tracking names in the policy view. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge bef146919.",
           "reviewed_code_fingerprint": "b4e7eb85ed47cbb7ddab35ed28b2bd7f530e55c2c42990366ef78f93b32ba152",
-          "reviewed_diff_fingerprint": "8ced69b4873ce85417d9ecb1ae434b45e3340001ef99de7a0cde876c4b85be22",
+          "reviewed_diff_fingerprint": "509480bf8005e217b8a68e9a4f97201f5527bae1daaab15d80796a12a95da115",
           "spec_material_hash": "713461a35874b362e68616e245a574c798a4f35b0c04c0d1610cf01a4271ee2e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Explain diagnostics for missing names and safe recovery on base movement. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796.",
+          "reason": "Explain diagnostics for missing names and safe recovery on base movement. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge bef146919.",
           "reviewed_code_fingerprint": "b4e7eb85ed47cbb7ddab35ed28b2bd7f530e55c2c42990366ef78f93b32ba152",
-          "reviewed_diff_fingerprint": "8ced69b4873ce85417d9ecb1ae434b45e3340001ef99de7a0cde876c4b85be22",
+          "reviewed_diff_fingerprint": "509480bf8005e217b8a68e9a4f97201f5527bae1daaab15d80796a12a95da115",
           "spec_material_hash": "581eae7a21f521a2ef1f760dd94543f82cbae3dbe8526565c8176ae009649a6c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Keep both names pinned, detach HEAD and isolate unrelated host history and configuration. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796.",
+          "reason": "Keep both names pinned, detach HEAD and isolate unrelated host history and configuration. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge bef146919.",
           "reviewed_code_fingerprint": "b4e7eb85ed47cbb7ddab35ed28b2bd7f530e55c2c42990366ef78f93b32ba152",
-          "reviewed_diff_fingerprint": "8ced69b4873ce85417d9ecb1ae434b45e3340001ef99de7a0cde876c4b85be22",
+          "reviewed_diff_fingerprint": "509480bf8005e217b8a68e9a4f97201f5527bae1daaab15d80796a12a95da115",
           "spec_material_hash": "c704c1adde18324c2a0416fd9c2a21fd24c380b4e9d7b32486ac5680b89870f3"
         }
       ],
@@ -1461,14 +1469,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798435206Z"
+      "updated_at": "1798435266Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve Git object isolation, detached HEAD, policy authority and exact base identity in the read-only view."
       ],
-      "artifact_hash": "sha256:4ee3cb7e9b69b302cd07b49e0b6ce6c4110a7e0091a439b811bda470281ea2bd",
+      "artifact_hash": "sha256:60489cc67a5c39a9267b492db5dc468d4db3e81f642a61b87893d1bbe88f4f5a",
       "checks": [
         {
           "name": "candidate_source_preservation",
@@ -1625,10 +1633,17 @@
             "intent_id": "intent:change_01MATV0H9THXEZMP4JJT09075S",
             "kind": "trajectory_step_recorded",
             "sequence": 15
+          },
+          {
+            "detail": "trajectory:branch_01MATV0HKHJB7AEP1XQ85YT0H3",
+            "event_id": "event:16",
+            "intent_id": "intent:change_01MATV0H9THXEZMP4JJT09075S",
+            "kind": "trajectory_step_recorded",
+            "sequence": 16
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 15,
+        "next_sequence": 16,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATV0HKHJB7AEP1XQ85YT0H3": {
@@ -1907,6 +1922,22 @@
                 ],
                 "sequence": 15,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern plan review-spec",
+                "custody_event_id": "event:16",
+                "observations": [
+                  "Bound all four spec reviews to signed merge bef1469199a67c92307a5a2bc285427fcb145760. The pre-commit comparison used the earlier base."
+                ],
+                "proof_refs": [
+                  "merged-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 16,
+                "validation_findings": []
               }
             ]
           }
@@ -1938,6 +1969,7 @@
         "A four-object temporary view of the accepted repository reproduced the missing local name. Adding only the pinned local ref allowed byte-identical config and exact commit readback. HEAD remained detached and no parent, unrelated Cargo.toml blob or remote was exposed. Hosted execution remains pending.",
         "Bound all four spec reviews to signed merge 39ba10f73f7813b51b4025027753c9151a52edf8. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge 768ae1ee1e3f2e6364badc4fb27109034995990d. The pre-commit comparison used the earlier base.",
+        "Bound all four spec reviews to signed merge bef1469199a67c92307a5a2bc285427fcb145760. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge f9646f5b5fca24da9f675e51b9f9bd545172ff9c. The pre-commit comparison used the earlier base.",
         "Hosted validation rejected the previous base. Both signed source lineages remain unchanged. Preserved both authored specs, regenerated managed projections and reviewed the policy after integrating #2786.",
         "Retain signed history and reconcile against 7ddfba36002c4e073675d3bee232e9db64834b69. Retain both local and remote Git names on the v0.205.0 target. Preserve the independent accepted validation setting from #2791. Full validation requires this candidate and the accepted target.",
