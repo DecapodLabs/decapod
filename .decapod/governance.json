@@ -1404,6 +1404,11 @@
       "id": "reconcile-release-0206",
       "summary": "merge: reconcile origin/master (a72d9e2e5cad) managed spec projections and governance journal",
       "input_digest": "sha256:59059631d64c379490c4b2bde4e62f347f6067b183e573a4f7089e89088f3759"
+    },
+    {
+      "id": "reviewed-2796",
+      "summary": "Bind the four canonical reviews to the merged source and current accepted target.",
+      "input_digest": "sha256:ef9957a511dc2e9a48e01d1475585665e8cebc2376d7a517c2c67a7b1e379bec"
     }
   ],
   "intents": {
@@ -1448,32 +1453,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "One inventory for checkout recognition and one frontier for task reads preserve the accepted staged sidecar synchronization and offline policy.",
-          "reviewed_code_fingerprint": "acd025c127ae98244cb102220367c98248771b7298c3110f4b3645759ab4da51",
-          "reviewed_diff_fingerprint": "82a56522145a39f98118f8503efc537d17fc6c50c695c93adca2c41ad7ac37da",
+          "reviewed_code_fingerprint": "ef15ed06397fddec6b4c3157f9ae5728a9b6dd877e835b44ccf5b141f98d2d26",
+          "reviewed_diff_fingerprint": "221d69a895a863c11c05dde9fd7f5b424513eb90f6557db5b6d4135db5190f75",
           "spec_material_hash": "f4e260a655553e40a517f3fbb20a4186d78463adad9984887a4e16859377f0c0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The merged CLI handoff generation and unsupported-history results remain explicit. Unobserved prerequisite evidence stays distinct from an observed empty graph.",
-          "reviewed_code_fingerprint": "acd025c127ae98244cb102220367c98248771b7298c3110f4b3645759ab4da51",
-          "reviewed_diff_fingerprint": "82a56522145a39f98118f8503efc537d17fc6c50c695c93adca2c41ad7ac37da",
+          "reviewed_code_fingerprint": "ef15ed06397fddec6b4c3157f9ae5728a9b6dd877e835b44ccf5b141f98d2d26",
+          "reviewed_diff_fingerprint": "221d69a895a863c11c05dde9fd7f5b424513eb90f6557db5b6d4135db5190f75",
           "spec_material_hash": "281a1863a0dd883275919ac294447ef5cdec5149381342e767618da3b7b8d656"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Existing operational instructions still apply after the sidecar merge. Only the generated source fingerprint changed. No extra service or operator step is required.",
-          "reviewed_code_fingerprint": "acd025c127ae98244cb102220367c98248771b7298c3110f4b3645759ab4da51",
-          "reviewed_diff_fingerprint": "82a56522145a39f98118f8503efc537d17fc6c50c695c93adca2c41ad7ac37da",
+          "reviewed_code_fingerprint": "ef15ed06397fddec6b4c3157f9ae5728a9b6dd877e835b44ccf5b141f98d2d26",
+          "reviewed_diff_fingerprint": "221d69a895a863c11c05dde9fd7f5b424513eb90f6557db5b6d4135db5190f75",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Retains accepted sidecar and offline verification boundaries. Resumption needs current custody and the temporary Git view only admits the captured local branch.",
-          "reviewed_code_fingerprint": "acd025c127ae98244cb102220367c98248771b7298c3110f4b3645759ab4da51",
-          "reviewed_diff_fingerprint": "82a56522145a39f98118f8503efc537d17fc6c50c695c93adca2c41ad7ac37da",
+          "reviewed_code_fingerprint": "ef15ed06397fddec6b4c3157f9ae5728a9b6dd877e835b44ccf5b141f98d2d26",
+          "reviewed_diff_fingerprint": "221d69a895a863c11c05dde9fd7f5b424513eb90f6557db5b6d4135db5190f75",
           "spec_material_hash": "9d929bf2fe9f1a32250d0586f7fd45d40a8e638e78ff45f45c99a812bb525d05"
         }
       ],
@@ -1485,7 +1490,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798431733Z"
+      "updated_at": "1798434911Z"
     },
     "trajectory": {
       "active_boundaries": [
