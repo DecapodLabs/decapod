@@ -1335,6 +1335,11 @@
       "id": "chk_decapod2779_02050_reviews",
       "summary": "Bind canonical spec reviews after 0.205.0 projection refresh (#2779)",
       "input_digest": "sha256:432ca37d170dff12b227c8b4ff001a11b432dc8035a94ef4808fddb16cd9e605"
+    },
+    {
+      "id": "chk_decapod2779_7ddfba360_merge",
+      "summary": "Merged origin/master 7ddfba360 (#2791) into #2779",
+      "input_digest": "sha256:272d650af65a406c070524dab61d5fe0d3608ad0803b76dff988599072fcbc2a"
     }
   ],
   "intents": {
