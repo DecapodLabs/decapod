@@ -2,6 +2,10 @@
 
 When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
 
+## Git discovery during journal updates (#2805)
+
+Workunit journal updates repeatedly resolve the main workspace and state target. Both paths inspect the canonical directory and its ancestors for Git markers before launching subprocesses. A standalone directory with no markers uses the existing non-repository result.
+
 ## Validation Watchdog, Fast Pre-Suite Structural Gate, Process-Group Reaping & Local PR-Readiness Architecture (#2758–#2763)
 
 - **Config-derived watchdog & live command telemetry (`#2758`, `src/decapod/lib.rs`, `src/decapod/core/validate.rs`, `src/decapod/core/native_proof.rs`, `src/decapod/core/proof.rs`)**:
@@ -3203,7 +3207,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9b6ce5da21f68c26576fad4226d37c9fb02194d7569924e85dd5201f3085bb5b`
+- Repository signal fingerprint: `d615d5ab033f635315da03ffdd1ee752362fa0d5ca162c971af400d692c9cada`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -2,6 +2,10 @@
 
 A newly initialized store can publish its first task to an empty bare sidecar. Attaching an empty replacement to an established local frontier requires explicit recovery or migration. Preserve the local tip and investigate the missing remote history before retrying.
 
+## Git discovery during journal updates (#2805)
+
+Discovery checks the filesystem on every call. Initializing a parent repository or attaching a worktree takes effect on the next lookup. Concurrent journal attachment checks compare every submitted reference and verify the nine journal records for initialization plus eight updates.
+
 ## Operating Local Pre-PR Validation, `skip_validation` Opt-In & Validation DX Recovery (#2758–#2763)
 
 - **Preventing broken GitHub PRs locally**: By default (`skip_validation = false`), `decapod workspace publish` requires local validation to pass green on the exact candidate commit before submitting a GitHub PR—even on repositories with `[proof].validation_github_actions_preflights = true` or `[proof].validation_buildkite_preflights = true`. Teams that also want standalone `git push` gated locally can install the managed pre-push hook with `decapod setup hook --pre-push` (and remove it cleanly with `decapod setup hook --pre-push --uninstall`).
@@ -871,7 +875,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9b6ce5da21f68c26576fad4226d37c9fb02194d7569924e85dd5201f3085bb5b`
+- Repository signal fingerprint: `d615d5ab033f635315da03ffdd1ee752362fa0d5ca162c971af400d692c9cada`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
