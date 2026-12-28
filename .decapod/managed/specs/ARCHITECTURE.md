@@ -4,6 +4,11 @@ The cloud command resolves repository identity and uses the existing noninteract
 
 The packaged command uses the registry release of `memoria-core` 0.5.5. Only Memoria depends on `dactyl-db` 0.30.3. Cargo and Bazel must resolve the same archives. The `supabase-cloud` feature enables the provider through Memoria. A successful read establishes ref identity only. Reconstruct and verify the graph separately before admitting a revision.
 
+## Sidecar `todo.claim` / `todo.release` Conflict Context Resolution & Remote-Tracking CAS Alignment (`src/decapod/core/todo_state.rs`, `src/decapod/core/sidecar_state.rs`)
+
+- **Post-contention lease readback without altering CAS semantics**: `SidecarStateRepo::claim_task` and `release_task_by_actor` retain their exact fail-closed multi-ref CAS enforcement (`TASK_LEASE_HELD:`, `RESOURCE_LOCK_HELD:`, `CAS_CONFLICT:`). In the CLI/JSON adapter layer (`todo_state::{claim_task_state, release_task_state}`), conflict responses re-read the overlaid `FrontierTask` via `sidecar.get_task(id)` (with an explicit `fetch_control_refs()` refresh on remote `CAS_CONFLICT:` races and a `TASK_LEASE_HELD:` holder-name fallback) so downstream sidecar consumers observe exact `assigned_to` and active-lease metadata parity with legacy SQLite without introducing any local SQLite fallback.
+- **Remote-tracking CAS expectation alignment (`SidecarStateRepo::align_op_for_remote_cas`, `to_remote_tracking_ops`, `execute_multi_ref_cas`)**: Because `#2786`'s staged `fetch_control_refs` intentionally preserves local `refs/decapod/*` across unseeded or behind remotes under `refs/remotes/<remote>/decapod/*`, `execute_multi_ref_cas` aligns each remote push CAS `expected_old_oid` with the actual remote-tracking ref when the remote is unseeded (`None`) or a strict ancestor of local (`is_commit_ancestor`), and mirrors successful remote pushes back into `refs/remotes/<remote>/decapod/*` without weakening remote CAS exclusivity.
+
 ## Validation Watchdog, Fast Pre-Suite Structural Gate, Process-Group Reaping & Local PR-Readiness Architecture (#2758–#2763)
 
 - **Config-derived watchdog & live command telemetry (`#2758`, `src/decapod/lib.rs`, `src/decapod/core/validate.rs`, `src/decapod/core/native_proof.rs`, `src/decapod/core/proof.rs`)**:
@@ -3205,7 +3210,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d014701b4ce1265a3b4ba7b08938c56872ea11975efdb3edf46bf8c5012c8fc8`
+- Repository signal fingerprint: `66a88bbcd30f6a2ad49d0574ef79a305e7a9c4d736d54a69840e032d4054bf23`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
