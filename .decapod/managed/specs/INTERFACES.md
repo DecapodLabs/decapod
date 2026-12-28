@@ -1,3 +1,7 @@
+## Context selection under a token limit
+
+When context.resolve receives advisory_token_budget as a nonnegative integer, selection.advisory_tokens reports encoding, policy, budget, used and by_fragment. It counts each selected advisory excerpt once, even when the response includes copies. The resolver skips whole excerpts that exceed the remaining allowance and records advisory_token_budget in excluded_counts. Omit the parameter to preserve the original wire format.
+
 ## Validation DX, Error-Code Search, Local PR-Gate & `skip_validation` Contracts (#2758–#2763)
 
 - **Configuration schema (`src/decapod/cli.rs`, `src/decapod/core/proof.rs`, `docs/agent/config-schema.md`, `src/decapod/core/docs_cli.rs`)**:
@@ -3976,7 +3980,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `496e927dd3a691427531333e06ddb9c1b2ca792e274929ffb421f038c64f6fe2`
+- Repository signal fingerprint: `268f2430e7693132fcd7d079f00b8e8289243ca4976ab936d8cc92d4c01a9797`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

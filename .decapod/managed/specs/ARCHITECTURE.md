@@ -1,3 +1,7 @@
+## Advisory excerpt accounting
+
+The RPC applies an optional token limit after resolution and before projecting fragments into the standard, minimal and full results. Whole excerpts preserve source identity and resolver order. The embedded cl100k_base counter encodes each excerpt as ordinary text. Binding fragments, mandates and the separate governance and repository summaries stay outside this limit. The existing byte and envelope limits still apply.
+
 ## Validation Watchdog, Fast Pre-Suite Structural Gate, Process-Group Reaping & Local PR-Readiness Architecture (#2758–#2763)
 
 - **Config-derived watchdog & live command telemetry (`#2758`, `src/decapod/lib.rs`, `src/decapod/core/validate.rs`, `src/decapod/core/native_proof.rs`, `src/decapod/core/proof.rs`)**:
@@ -3186,7 +3190,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `496e927dd3a691427531333e06ddb9c1b2ca792e274929ffb421f038c64f6fe2`
+- Repository signal fingerprint: `268f2430e7693132fcd7d079f00b8e8289243ca4976ab936d8cc92d4c01a9797`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
