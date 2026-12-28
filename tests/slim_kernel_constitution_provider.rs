@@ -83,6 +83,7 @@ fn extract_password(output: &str) -> String {
 
 /// Provision a real standalone native Rust executable speaking `decapod.plugin.rpc.v1`
 /// over scrubbed stdio JSON-RPC 2.0 (using `tests/fixtures/constitution_provider_fixture.rs`).
+#[allow(clippy::too_many_arguments)]
 fn compile_stdio_constitution_provider_binary(
     out_dir: &Path,
     bin_name: &str,

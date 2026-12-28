@@ -87,7 +87,7 @@ fn context_capsule_query_is_deterministic() {
             "--topic",
             "validation liveness",
             "--scope",
-            "interfaces",
+            "core",
             "--task-id",
             "test_42",
             "--limit",
@@ -114,7 +114,7 @@ fn context_capsule_query_is_deterministic() {
             "--topic",
             "validation liveness",
             "--scope",
-            "interfaces",
+            "core",
             "--task-id",
             "test_42",
             "--limit",
@@ -141,7 +141,7 @@ fn context_capsule_query_is_deterministic() {
 
     let payload: Value = serde_json::from_str(&first_out).expect("parse output json");
     assert_eq!(payload["topic"], "validation liveness");
-    assert_eq!(payload["scope"], "interfaces");
+    assert_eq!(payload["scope"], "core");
     assert!(
         !payload["capsule_hash"]
             .as_str()
@@ -161,7 +161,7 @@ fn context_capsule_query_is_deterministic() {
     for source in sources {
         let path = source["path"].as_str().unwrap_or_default();
         assert!(
-            path.starts_with("interfaces/"),
+            path.starts_with("core/"),
             "scope filter violated, got source path: {path}"
         );
     }

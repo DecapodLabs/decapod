@@ -9,7 +9,7 @@ use decapod::core::{
     action_admission, events, obligation, schemas, storage_contracts, storage_inventory,
     storage_scope, todo,
 };
-use decapod::plugins::{federation, health, policy};
+use decapod::plugins::{federation, health};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::path::Path;
@@ -563,8 +563,6 @@ fn cycles_in_obligation_edges_and_node_edges_are_admitted_without_elevating_advi
             .all(|o| o.status == obligation::ObligationStatus::Open)
     );
 }
-
-/// 7. Revoked or expired approvals and superseded decisions never confer active proof or authorization.
 
 /// 8. Legacy record missing provenance is preserved losslessly without fabricating synthetic history.
 #[test]

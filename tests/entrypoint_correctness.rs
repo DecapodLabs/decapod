@@ -70,7 +70,7 @@ fn generated_entrypoints_distinguish_authored_specs_from_machine_state() {
         assert!(
             content.contains(
                 "Agents may read and edit authored semantic prose in `.decapod/managed/specs/*.md`"
-            ),
+            ) || content.contains("edit authored prose in `.decapod/managed/specs/*.md`"),
             "{file} must document the authored living-spec exception"
         );
         assert!(

@@ -1,3 +1,11 @@
+## Sidecar task lease conflicts (#2799)
+
+After a blocked claim, use `todo claim-status` to inspect current custody. The reported owner or generation may have changed since the refusal. After release or expiry, obtain a successful claim before beginning work.
+
+## Git discovery during journal updates (#2805)
+
+Discovery checks the filesystem on every call. Initializing a parent repository or attaching a worktree takes effect on the next lookup. Concurrent journal attachment checks compare every submitted reference and verify the nine journal records for initialization plus eight updates.
+
 ## Operating the Immutable, Signed, Revision-Pinned Memoria Constitution Store (#2767, #2766)
 
 - **Zero-plugin offline default**: Slim Decapod binaries operate completely offline using `core/KERNEL_ORIENTATION` and embedded `docs/agent/*.md` with zero plugins and zero Constitution Memoria store required (`decapod constitution provider status` reports `KernelOnly`).
@@ -862,7 +870,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `65eadeee2d9bca75be3ed9a4f9ae59e4c45c1c304f8800a6294c3086912fabdc`
+- Repository signal fingerprint: `ae76cfef0a1a9262585fde5d7f704c4f52baf1ee46728ae7b958c419624c0ed2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (378 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

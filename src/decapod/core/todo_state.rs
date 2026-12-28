@@ -6,7 +6,7 @@
 //! with zero `.decapod/data/decapod.db` access.
 
 use super::*;
-use crate::core::sidecar_state::SidecarStateRepo;
+use crate::core::sidecar_state::{ClaimDecision, SidecarStateRepo};
 use crate::core::state_backend::{
     FrontierTask, FrontierTodoStore, LeaseAuthority, TaskCompletionReceipt,
 };
@@ -584,8 +584,36 @@ pub(super) fn claim_task_state(
             }
         });
 
-    match sidecar.claim_task(id, agent_id, lease_secs, &resource_locks, now_secs) {
-        Ok(receipt) => {
+    match sidecar.decide_claim(id, agent_id, lease_secs, &resource_locks, now_secs) {
+        Ok(ClaimDecision::Held {
+            assigned_to,
+            generation,
+            expires_at,
+            message,
+        }) => Ok(serde_json::json!({
+            "ts": ts,
+            "cmd": "todo.claim",
+            "status": "conflict",
+            "backend": "state",
+            "root": root.to_string_lossy(),
+            "id": id,
+            "result": {
+                "status": "conflict",
+                "blocking": true,
+                "authority_granted": false,
+                "assigned_to": assigned_to,
+                "lease_generation": generation,
+                "lease_expires_at": format_epoch_z(expires_at),
+                "lease_state": "active",
+                "mode": match mode { ClaimMode::Exclusive => "exclusive", ClaimMode::Shared => "shared" },
+                "conflict_class": "exclusive_task",
+                "task_id": id,
+                "task_status": task.status,
+                "scope": task.scope,
+                "message": message
+            }
+        })),
+        Ok(ClaimDecision::Granted(receipt)) => {
             let expires_z = format_epoch_z(receipt.lease_expires_at);
             let readiness = dependency_readiness_state(sidecar, id)?;
             Ok(serde_json::json!({
@@ -635,6 +663,59 @@ pub(super) fn claim_task_state(
                 || msg.starts_with("RESOURCE_LOCK_HELD:")
                 || msg.starts_with("CAS_CONFLICT:") =>
         {
+            if msg.starts_with("CAS_CONFLICT:") && sidecar.remote_name().is_some() {
+                let _ = sidecar.fetch_control_refs();
+            }
+            let current = sidecar.get_task(id).ok().flatten();
+            let assigned_to = current
+                .as_ref()
+                .and_then(|t| t.assigned_to.clone())
+                .filter(|s| !s.trim().is_empty())
+                .or_else(|| task.assigned_to.clone().filter(|s| !s.trim().is_empty()))
+                .or_else(|| extract_active_lease_holder(&msg));
+            let lease_expires_at = current
+                .as_ref()
+                .and_then(|t| t.lease_expires_at)
+                .or(task.lease_expires_at)
+                .map(format_epoch_z);
+            let lease_generation = current
+                .as_ref()
+                .map(|t| t.lease_generation)
+                .unwrap_or(task.lease_generation);
+            let task_status = current
+                .as_ref()
+                .map(|t| t.status.as_str())
+                .unwrap_or(task.status.as_str());
+            let task_scope = current
+                .as_ref()
+                .map(|t| t.scope.as_str())
+                .unwrap_or(task.scope.as_str());
+            let conflict_class = if msg.starts_with("RESOURCE_LOCK_HELD:") {
+                "shared_resource"
+            } else {
+                "exclusive_task"
+            };
+            let mut result = serde_json::json!({
+                "status": "conflict",
+                "mode": match mode { ClaimMode::Exclusive => "exclusive", ClaimMode::Shared => "shared" },
+                "conflict_class": conflict_class,
+                "blocking": true,
+                "authority_granted": false,
+                "task_id": id,
+                "task_status": task_status,
+                "scope": task_scope,
+                "message": msg
+            });
+            if let Some(holder) = assigned_to {
+                result["assigned_to"] = serde_json::json!(holder);
+            }
+            if let Some(exp) = lease_expires_at {
+                result["lease_expires_at"] = serde_json::json!(exp);
+                result["lease_state"] = serde_json::json!("active");
+            }
+            if lease_generation > 0 {
+                result["lease_generation"] = serde_json::json!(lease_generation);
+            }
             Ok(serde_json::json!({
                 "ts": ts,
                 "cmd": "todo.claim",
@@ -642,14 +723,24 @@ pub(super) fn claim_task_state(
                 "backend": "state",
                 "root": root.to_string_lossy(),
                 "id": id,
-                "result": {
-                    "status": "conflict",
-                    "blocking": true,
-                    "message": msg
-                }
+                "result": result
             }))
         }
         Err(err) => Err(err),
+    }
+}
+
+fn extract_active_lease_holder(msg: &str) -> Option<String> {
+    if !msg.starts_with("TASK_LEASE_HELD:") {
+        return None;
+    }
+    let marker = "is actively leased by '";
+    let rest = msg.split_once(marker)?.1;
+    let holder = rest.split_once('\'')?.0.trim();
+    if holder.is_empty() {
+        None
+    } else {
+        Some(holder.to_string())
     }
 }
 
@@ -858,6 +949,20 @@ pub(super) fn release_task_state(
             }
         })),
         Err(error::DecapodError::ValidationError(msg)) if msg.starts_with("TASK_LEASE_HELD:") => {
+            let current = sidecar.get_task(id).ok().flatten();
+            let assigned_to = current
+                .as_ref()
+                .and_then(|t| t.assigned_to.clone())
+                .filter(|s| !s.trim().is_empty())
+                .or_else(|| extract_active_lease_holder(&msg));
+            let mut result = serde_json::json!({
+                "status": "conflict",
+                "reason": "not_assignee",
+                "message": msg
+            });
+            if let Some(holder) = assigned_to {
+                result["assigned_to"] = serde_json::json!(holder);
+            }
             Ok(serde_json::json!({
                 "ts": ts,
                 "cmd": "todo.release",
@@ -865,11 +970,7 @@ pub(super) fn release_task_state(
                 "backend": "state",
                 "root": root.to_string_lossy(),
                 "id": id,
-                "result": {
-                    "status": "conflict",
-                    "reason": "not_assignee",
-                    "message": msg
-                }
+                "result": result
             }))
         }
         Err(err) => Err(err),

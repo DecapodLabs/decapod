@@ -1080,14 +1080,3 @@ fn t288_health_claim_missing_fields() {
 // ---------------------------------------------------------------------------
 // 14. Decide
 // ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// Helper: extract a ULID from text output (26-char uppercase alphanumeric)
-// ---------------------------------------------------------------------------
-
-fn extract_ulid_from(text: &str) -> String {
-    let re = regex::Regex::new(r"[0-9A-Z]{26}").unwrap();
-    re.find(text)
-        .map(|m| m.as_str().to_string())
-        .unwrap_or_else(|| panic!("no ULID found in output:\n{text}"))
-}

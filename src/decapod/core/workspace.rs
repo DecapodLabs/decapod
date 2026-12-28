@@ -2187,9 +2187,36 @@ pub fn observe_checkout(path: &Path) -> CheckoutIdentity {
     }
 }
 
+// Avoid two Git subprocesses per backend check in standalone projects.
+// Recheck on every call so a later init or worktree attachment is visible.
+// A gitfile, bare repository, explicit Git environment or uncertain filesystem
+// result must still go through Git's own discovery.
+pub(crate) fn git_discovery_needed(root: &Path) -> bool {
+    if root.to_str().is_none()
+        || ["GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE"]
+            .iter()
+            .any(|key| std::env::var_os(key).is_some())
+    {
+        return true;
+    }
+    let Ok(root) = root.canonicalize() else {
+        return true;
+    };
+    root.ancestors().any(|dir| {
+        [".git", "HEAD"].iter().any(|marker| {
+            !matches!(std::fs::symlink_metadata(dir.join(marker)), Err(err) if err.kind() == std::io::ErrorKind::NotFound)
+        })
+    })
+}
+
 pub fn get_main_repo_root(current_dir: &Path) -> Result<PathBuf, DecapodError> {
     if let Some(host) = host_repo_from_canonical_workspace(current_dir) {
         return Ok(host);
+    }
+    if !git_discovery_needed(current_dir) {
+        return Err(DecapodError::ValidationError(
+            "Not in a git repository".to_string(),
+        ));
     }
     let output = Command::new("git")
         .args([

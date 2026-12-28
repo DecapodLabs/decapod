@@ -1,3 +1,11 @@
+## Sidecar task lease conflicts (#2799)
+
+A blocked claim leaves the lease and resource refs unchanged. The observed agent ID and generation do not authorize a write, release or takeover. A resource conflict alone cannot establish who owns a task.
+
+## Git discovery during journal updates (#2805)
+
+An explicit Git directory, common directory or worktree, a bare HEAD, a gitfile, or an uncertain filesystem result retains Git discovery. Canonical workspace host resolution runs first. The five-second governance lock deadline, journal lock and generation preconditions remain unchanged.
+
 ## Immutable Memoria Constitution Store Security & Isolation Boundaries (`src/decapod/core/constitution_memoria.rs`, #2767)
 
 - **Strict outside-repo & outside-sidecar custody (`resolve_constitution_store_home`)**: Validates `$DECAPOD_CONSTITUTION_HOME` / `$HOME/.local/decapod/constitution` via `marketplace::validate_store_outside_repo_and_sidecar`, rejecting paths inside the source repository, `.decapod/`, or `<repo>.decapod` sidecars so multi-store local `u32` node IDs never collide or pollute governed project state.
@@ -2110,7 +2118,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `65eadeee2d9bca75be3ed9a4f9ae59e4c45c1c304f8800a6294c3086912fabdc`
+- Repository signal fingerprint: `ae76cfef0a1a9262585fde5d7f704c4f52baf1ee46728ae7b958c419624c0ed2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (378 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

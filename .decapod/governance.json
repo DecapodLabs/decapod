@@ -1375,6 +1375,11 @@
       "id": "chk_2803_tier1_ripout",
       "summary": "Permanently rip out 18 legacy bundled plugin modules (-20,504 LOC / -770.5 KB), tiktoken-rs, and legacy-bundled-plugins / bundled-constitution Cargo features (#2803)",
       "input_digest": "sha256:00c4515ba25dea0c3a9fa2dd85b87d0a4aae449d19b27164babf3b6fd81d8b2a"
+    },
+    {
+      "id": "chk_2803_v02061_ci_fixes",
+      "summary": "Fix entrypoint_correctness and context_capsule_cli assertions plus clippy lints (semantic_inventory_conformance_2277, slim_kernel_constitution_provider, gatling); sync origin/master (v0.206.1 + #2806) and refresh specs",
+      "input_digest": "sha256:6e476b69373f35726ab854d7b5f2fb8877a7fe9040e243aa507b6852ee89edba"
     }
   ],
   "intents": {
