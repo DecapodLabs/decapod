@@ -113,7 +113,9 @@ pub fn redact(value: Value) -> Value {
     }
 }
 
-const STATE_TRACES_FILE: &str = "state-traces.jsonl";
+const TRACE_RING_META_NS: &str = "trace_ring";
+const TRACE_RING_META_KEY: &str = "recent";
+const MAX_STATE_TRACE_RING: usize = 256;
 
 pub fn append_trace(project_root: &Path, event: TraceEvent) -> Result<(), DecapodError> {
     if crate::core::cloud_workspace::is_cloud_project(project_root) {
@@ -129,20 +131,22 @@ pub fn append_trace(project_root: &Path, event: TraceEvent) -> Result<(), Decapo
     };
 
     if crate::core::state_runtime::is_state_project(project_root) {
-        use fs2::FileExt;
-        use std::io::Write;
-        let data_dir = project_root.join(".decapod/data");
-        crate::core::fs_permissions::ensure_storage_dir(&data_dir)?;
-        let trace_path = data_dir.join(STATE_TRACES_FILE);
-        let mut opts = std::fs::OpenOptions::new();
-        opts.create(true).append(true).read(true);
-        let mut file = crate::core::fs_permissions::open_storage_file(&trace_path, &mut opts)?;
-        file.lock_exclusive()?;
+        let store_root = project_root.join(".decapod/data");
+        let ws = crate::core::witness_store::HostWitnessStore::open_for_store(&store_root)?;
         let line = serde_json::to_string(&redacted_event)
             .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-        let write_res = writeln!(file, "{line}").and_then(|()| file.flush());
-        let _ = file.unlock();
-        write_res?;
+        let mut ring: Vec<String> = ws
+            .read_host_meta(TRACE_RING_META_NS, TRACE_RING_META_KEY)?
+            .and_then(|raw| serde_json::from_str::<Vec<String>>(&raw).ok())
+            .unwrap_or_default();
+        ring.push(line);
+        if ring.len() > MAX_STATE_TRACE_RING {
+            let drain_n = ring.len() - MAX_STATE_TRACE_RING;
+            ring.drain(0..drain_n);
+        }
+        let encoded = serde_json::to_string(&ring)
+            .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        ws.write_host_meta(TRACE_RING_META_NS, TRACE_RING_META_KEY, &encoded)?;
         return Ok(());
     }
 
@@ -158,16 +162,17 @@ pub fn get_last_traces(project_root: &Path, n: usize) -> Result<Vec<String>, Dec
         return Ok(vec![]);
     }
     if crate::core::state_runtime::is_state_project(project_root) {
-        let trace_path = project_root.join(".decapod/data").join(STATE_TRACES_FILE);
-        if !trace_path.is_file() {
+        let store_root = project_root.join(".decapod/data");
+        let db_path = crate::core::state_runtime::witness_db_path_for_store(&store_root);
+        let Some(ws) =
+            crate::core::witness_store::HostWitnessStore::open_isolated_if_exists(&db_path)?
+        else {
             return Ok(vec![]);
-        }
-        let raw = std::fs::read_to_string(&trace_path)?;
-        let mut lines: Vec<String> = raw
-            .lines()
-            .filter(|line| !line.trim().is_empty())
-            .map(ToString::to_string)
-            .collect();
+        };
+        let mut lines: Vec<String> = ws
+            .read_host_meta(TRACE_RING_META_NS, TRACE_RING_META_KEY)?
+            .and_then(|raw| serde_json::from_str::<Vec<String>>(&raw).ok())
+            .unwrap_or_default();
         if lines.len() > n {
             lines = lines.split_off(lines.len() - n);
         }

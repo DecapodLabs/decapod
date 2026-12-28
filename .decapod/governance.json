@@ -1434,6 +1434,11 @@
       "id": "chk_wave2b_merge_7ddfba360_reviews",
       "summary": "Bind canonical spec reviews to committed merge of origin/master 7ddfba360",
       "input_digest": "sha256:175fe666cd1ffbe496be34905505c99cd08916de6cc64f27a6fbd10c9da45197"
+    },
+    {
+      "id": "chk_wave2b_merge_ee4e3c823",
+      "summary": "Merge origin/master (ee4e3c823 / #2790 local sidecar & security hardening) cleanly with zero source conflicts",
+      "input_digest": "sha256:a424e18bbe8e6aa986cbe8e8e9a1e9b3ed746f764821e1093ac6c798fe92a7bb"
     }
   ],
   "intents": {

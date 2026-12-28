@@ -582,6 +582,12 @@ fn fault_injection_unknown_denied_unavailable_unsupported_readback_and_validatio
 fn workspace_retirement_guard_fresh_process_recovery_and_local_zero_egress() {
     let tmp = tempfile::tempdir().unwrap();
     let repo = tmp.path();
+    let init_out = Command::new("git")
+        .current_dir(repo)
+        .args(["init", "-q", "-b", "main"])
+        .output()
+        .unwrap();
+    assert!(init_out.status.success(), "git init failed");
     let decapod_root = repo.join(".decapod");
     std::fs::create_dir_all(&decapod_root).unwrap();
 
@@ -732,4 +738,200 @@ print(json.dumps(bundle))
         ledger_after.last_verified_tree_sha.as_deref(),
         Some(tree.as_str())
     );
+}
+
+#[test]
+fn observation_optout_disabled_observation_publication_never_dispatches_queued_obligations() {
+    let tmp = tempfile::tempdir().unwrap();
+    let repo = tmp.path();
+    let init_out = Command::new("git")
+        .current_dir(repo)
+        .args(["init", "-q", "-b", "main"])
+        .output()
+        .unwrap();
+    assert!(init_out.status.success(), "git init failed");
+    let decapod_root = repo.join(".decapod");
+    std::fs::create_dir_all(&decapod_root).unwrap();
+
+    // Seed a real git commit and queue a pending obligation while enabled = true.
+    let run_git = |args: &[&str]| {
+        let out = Command::new("git")
+            .current_dir(repo)
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(out.status.success());
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    };
+    run_git(&["init", "-b", "main"]);
+    run_git(&["config", "user.name", "Test"]);
+    run_git(&["config", "user.email", "test@example.com"]);
+    std::fs::write(repo.join("README.md"), "hello 1096\n").unwrap();
+    run_git(&["add", "README.md"]);
+    run_git(&["commit", "-m", "init"]);
+    let head = run_git(&["rev-parse", "HEAD"]);
+    let tree = run_git(&["rev-parse", "HEAD^{tree}"]);
+
+    let enabled_cfg = ObservationPublicationConfig {
+        enabled: true,
+        ..Default::default()
+    };
+    let ob = record_accepted_revision_obligation(
+        repo,
+        &decapod_root,
+        "org/repo",
+        true,
+        Some(&enabled_cfg),
+        "origin/main",
+        &head,
+    )
+    .unwrap();
+    assert!(ob.is_some());
+
+    // Toggle [repo.observation_publication].enabled = false and attempt recover & publish.
+    let disabled_cfg = ObservationPublicationConfig {
+        enabled: false,
+        ..Default::default()
+    };
+    let transport = MockObservationTransport::default();
+
+    let recover_err = recover_pending_obligations(
+        repo,
+        &decapod_root,
+        "org/repo",
+        &disabled_cfg,
+        true,
+        &transport,
+    )
+    .unwrap_err();
+    assert!(
+        recover_err
+            .to_string()
+            .contains("OBSERVATION_PUBLICATION_DISABLED"),
+        "unexpected recover error: {recover_err}"
+    );
+
+    let raw_bundle = make_bundle_json(
+        &head,
+        &tree,
+        None,
+        vec![make_unit(
+            "overview",
+            "overview",
+            &head,
+            &tree,
+            None,
+            json!({"head": head}),
+        )],
+    );
+    let (bundle, digest) = parse_and_validate_bundle(&raw_bundle, Some("first_parent")).unwrap();
+    let publish_err = publish_observation_bundle(
+        &decapod_root,
+        "org/repo",
+        "origin/main",
+        &disabled_cfg,
+        &bundle,
+        &digest,
+        Some("op-1096-disabled"),
+        true,
+        false,
+        &transport,
+    )
+    .unwrap_err();
+    assert!(
+        publish_err
+            .to_string()
+            .contains("OBSERVATION_PUBLICATION_DISABLED"),
+        "unexpected publish error: {publish_err}"
+    );
+
+    // Zero transport deliveries must have occurred.
+    assert_eq!(transport.state.lock().unwrap().publish_calls, 0);
+}
+
+#[test]
+fn observation_optout_logout_and_consent_revocation_purge_pending_disk_queues() {
+    use decapod::core::cloud_backend::init_registration_outbox_path;
+    use decapod::core::cloud_client;
+    use decapod::core::repo_identity::RepositoryIdentity;
+    use decapod::core::trust_egress::ConsentRevocationState;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let repo = tmp.path();
+    let init_out = Command::new("git")
+        .current_dir(repo)
+        .args(["init", "-q", "-b", "main"])
+        .output()
+        .unwrap();
+    assert!(init_out.status.success(), "git init failed");
+    let decapod_root = repo.join(".decapod");
+    let obligations_path = ObservationObligationLedger::ledger_path(&decapod_root);
+    let init_reg_path = init_registration_outbox_path(repo);
+
+    let seed_queues = || {
+        let mut ledger = ObservationObligationLedger::new("org/repo-1096");
+        ledger.record_required_revision(
+            "origin/main",
+            REV1,
+            TREE1,
+            None,
+            "first_parent",
+            DEFAULT_OBSERVATION_BUNDLE_SCHEMA,
+            "2026-12-27T00:00:00Z",
+        );
+        ledger.save_atomic(&decapod_root).unwrap();
+        std::fs::create_dir_all(init_reg_path.parent().unwrap()).unwrap();
+        std::fs::write(&init_reg_path, r#"{"pending":"registration"}"#).unwrap();
+        assert!(obligations_path.exists());
+        assert!(init_reg_path.exists());
+    };
+
+    // 1. cloud_client::logout() purges both pending disk queues.
+    seed_queues();
+    let identity = RepositoryIdentity {
+        canonical_name: "org/repo-1096".to_string(),
+        owner: "org".to_string(),
+        repository: "repo-1096".to_string(),
+        remote_url: "https://github.com/org/repo-1096.git".to_string(),
+    };
+    let logout_out = cloud_client::logout(repo, &identity).unwrap();
+    assert_eq!(logout_out["status"], "logged_out");
+    assert_eq!(
+        logout_out["queues_purged"]["observation_obligations_purged"],
+        true
+    );
+    assert_eq!(
+        logout_out["queues_purged"]["observation_obligations_removed_count"],
+        1
+    );
+    assert_eq!(
+        logout_out["queues_purged"]["init_registration_purged"],
+        true
+    );
+    assert!(
+        !obligations_path.exists(),
+        "logout must purge observation-obligations.json"
+    );
+    assert!(
+        !init_reg_path.exists(),
+        "logout must purge init-registration.json"
+    );
+
+    // 2. ConsentRevocationState::revoke_all_and_purge_disk_queues() revokes state and purges both queues.
+    seed_queues();
+    let mut consent = ConsentRevocationState {
+        schema_version: "1.0.0".to_string(),
+        cloud_enabled: true,
+        session_auto_update_enabled: true,
+        queued_outbound_events: 2,
+    };
+    let purge_report = consent.revoke_all_and_purge_disk_queues(repo).unwrap();
+    assert!(!consent.allows_cloud_egress());
+    assert!(!consent.allows_update_egress());
+    assert_eq!(consent.queued_outbound_events, 0);
+    assert!(purge_report.observation_obligations_purged);
+    assert_eq!(purge_report.observation_obligations_removed_count, 1);
+    assert!(purge_report.init_registration_purged);
+    assert!(!obligations_path.exists());
+    assert!(!init_reg_path.exists());
 }
