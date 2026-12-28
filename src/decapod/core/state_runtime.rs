@@ -108,17 +108,19 @@ pub fn has_legacy_unmigrated_sqlite_db(project_root: &Path) -> bool {
         return false;
     }
 
-    let receipt_rel = ".decapod/data/migration_receipt.json";
-    if has_file_in_project_or_main(&project, &main_root, receipt_rel) {
+    if crate::core::state_migrate::has_migration_receipt(&project)
+        || (main_root != project && crate::core::state_migrate::has_migration_receipt(&main_root))
+    {
         return false;
     }
 
     let db_rel = format!(".decapod/data/{}", schemas::LOCAL_DB_NAME);
-    let checkpoint_rel = ".decapod/data/migration_checkpoint.json";
     // Cold-interrupted migration guard: a partially seeded `<parent>/<project>.decapod`
     // created before crash/completion MUST NEVER flip the repository into active sidecar
-    // mode ahead of verified `migration_receipt.json` + atomic config cutover.
-    if has_file_in_project_or_main(&project, &main_root, checkpoint_rel)
+    // mode ahead of verified migration receipt + atomic config cutover.
+    if (crate::core::state_migrate::has_migration_checkpoint(&project)
+        || (main_root != project
+            && crate::core::state_migrate::has_migration_checkpoint(&main_root)))
         && has_file_in_project_or_main(&project, &main_root, &db_rel)
     {
         return true;
@@ -243,16 +245,14 @@ pub fn effective_state_backend_for_project(project_root: &Path) -> StateBackendK
 
     // 4. Migrated receipt or initialized sibling `<parent>/<project>.decapod`.
     let db_rel = format!(".decapod/data/{}", schemas::LOCAL_DB_NAME);
-    let has_receipt =
-        has_file_in_project_or_main(&project, &main_root, ".decapod/data/migration_receipt.json");
+    let has_receipt = crate::core::state_migrate::has_migration_receipt(&project)
+        || (main_root != project && crate::core::state_migrate::has_migration_receipt(&main_root));
     if has_receipt {
         return StateBackendKind::Sidecar;
     }
-    let has_interrupted_checkpoint = has_file_in_project_or_main(
-        &project,
-        &main_root,
-        ".decapod/data/migration_checkpoint.json",
-    );
+    let has_interrupted_checkpoint = crate::core::state_migrate::has_migration_checkpoint(&project)
+        || (main_root != project
+            && crate::core::state_migrate::has_migration_checkpoint(&main_root));
     if has_interrupted_checkpoint && has_file_in_project_or_main(&project, &main_root, &db_rel) {
         // Keep legacy detection stable until `decapod state migrate` resumes or
         // `decapod state rollback` cleans up; mutators remain fenced by `MIGRATION_IN_PROGRESS`.
@@ -436,7 +436,8 @@ pub fn open_memoria_state_for_project(
         SidecarStateRepo::open(&target.local_state_dir)?
     } else {
         SidecarStateRepo::init_or_open(&target.local_state_dir, &target.project_repo_name, true)?
-    };
+    }
+    .with_sync_interval_secs(state_cfg.sync_interval_secs);
 
     if let Some(url) = explicit_remote {
         let current_url = repo.remote_name().and_then(|r| {
@@ -478,11 +479,32 @@ pub fn open_sidecar_for_store(store_root: &Path) -> Result<SidecarStateRepo, Dec
     open_memoria_state_for_store(store_root)
 }
 
+/// Resolve the bounded host-local state directory `<parent>/<project>.decapod/.local`
+/// for `project_root`. Contains at most 3 ordinary files (`witnesses.db`, `-wal`, `-shm`).
+pub fn sidecar_local_dir_for_project(project_root: &Path) -> Result<PathBuf, DecapodError> {
+    let target = resolve_target_for_project(project_root)?;
+    Ok(target.local_state_dir.join(".local"))
+}
+
+/// Resolve the canonical `witnesses.db` path for `store_root`:
+/// - In local sidecar mode: `<parent>/<project>.decapod/.local/witnesses.db`.
+/// - In explicit legacy SQLite mode: `<store_root>/witnesses.db`.
+pub fn witness_db_path_for_store(store_root: &Path) -> PathBuf {
+    if is_state_store_root(store_root) {
+        let project_root = project_root_from_store_root(store_root);
+        if let Ok(local_dir) = sidecar_local_dir_for_project(&project_root) {
+            return local_dir.join(WITNESS_DB_NAME);
+        }
+    }
+    store_root.join(WITNESS_DB_NAME)
+}
+
 /// Open the Plane 4 host-local `HostWitnessStore` for `store_root`, enforcing
-/// strict isolation (`open_isolated`, zero `decapod.db` fallback) in Memoria modes.
+/// strict isolation (`open_isolated`, zero `decapod.db` fallback) in Memoria modes
+/// at `<parent>/<project>.decapod/.local/witnesses.db`.
 pub fn open_witness_store_for_store(store_root: &Path) -> Result<HostWitnessStore, DecapodError> {
     if is_memoria_backed_store_root(store_root) {
-        HostWitnessStore::open_isolated(&store_root.join(WITNESS_DB_NAME))
+        HostWitnessStore::open_isolated(&witness_db_path_for_store(store_root))
     } else {
         HostWitnessStore::open(store_root)
     }
