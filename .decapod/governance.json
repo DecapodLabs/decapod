@@ -1399,6 +1399,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "secu_01matrgf1cdf3e7x-release206",
+      "summary": "Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
+      "input_digest": "sha256:1e30361b05a46370783a8e784e1e2bd7c16799b17b858af614d98ca20fd9db75",
+      "proof_refs": [
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     }
   ],
   "intents": {
@@ -1442,33 +1450,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Resolve and hash one accepted policy for each delivery decision. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge d7141208e.",
+          "reason": "Resolve and hash one accepted policy for each delivery decision. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
           "reviewed_code_fingerprint": "0449f728664fb69f5bc9baf4774318841948455012b1289bf4bdff4a119903fe",
-          "reviewed_diff_fingerprint": "082efc732b475846de7b1575c71750562048d26c7be359b6dff1232ac806514f",
+          "reviewed_diff_fingerprint": "c5434988fcbf2bf08352fc70e3753d8820443cd01abe36cc399444bb0760f83a",
           "spec_material_hash": "9ddb6b92e8afa77f5f306815e7543495b56710076f85c66885f4a83290f597eb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Define the opt-in flag and distinguish review decisions from GitHub rules. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge d7141208e.",
+          "reason": "Define the opt-in flag and distinguish review decisions from GitHub rules. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
           "reviewed_code_fingerprint": "0449f728664fb69f5bc9baf4774318841948455012b1289bf4bdff4a119903fe",
-          "reviewed_diff_fingerprint": "082efc732b475846de7b1575c71750562048d26c7be359b6dff1232ac806514f",
+          "reviewed_diff_fingerprint": "c5434988fcbf2bf08352fc70e3753d8820443cd01abe36cc399444bb0760f83a",
           "spec_material_hash": "acf122cdbbce922d60fb2253b62c60034bc554d79d57a2245abb0f0b14a8db83"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Explain head and target checks, approval readback and recovery. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge d7141208e.",
+          "reason": "Explain head and target checks, approval readback and recovery. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
           "reviewed_code_fingerprint": "0449f728664fb69f5bc9baf4774318841948455012b1289bf4bdff4a119903fe",
-          "reviewed_diff_fingerprint": "082efc732b475846de7b1575c71750562048d26c7be359b6dff1232ac806514f",
+          "reviewed_diff_fingerprint": "c5434988fcbf2bf08352fc70e3753d8820443cd01abe36cc399444bb0760f83a",
           "spec_material_hash": "3a3a30aa48b1f7c4de7990dbe14cb5ddc888e58b9dcc060dba389a6cfa40613d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reject candidate attempts to drop mandatory review while retaining existing grants and release gates. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge d7141208e.",
+          "reason": "Reject candidate attempts to drop mandatory review while retaining existing grants and release gates. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
           "reviewed_code_fingerprint": "0449f728664fb69f5bc9baf4774318841948455012b1289bf4bdff4a119903fe",
-          "reviewed_diff_fingerprint": "082efc732b475846de7b1575c71750562048d26c7be359b6dff1232ac806514f",
+          "reviewed_diff_fingerprint": "c5434988fcbf2bf08352fc70e3753d8820443cd01abe36cc399444bb0760f83a",
           "spec_material_hash": "1722fa9bfc193ba8144ae7a83e0f3f63a93e92522893cf6e7e1a3bbcf3a9da7d"
         }
       ],
@@ -1480,14 +1488,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798435274Z"
+      "updated_at": "1798437324Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve required checks, author identity, protected targets, direct merge authority and explicit user restrictions."
       ],
-      "artifact_hash": "sha256:2c7970db3df2e6b8c08a63b20c9dfcd34e142a96ee77b483eff68be4bc01c338",
+      "artifact_hash": "sha256:9e8ecaa322edd76e3c5e69052b1d70e005fc4046ca99a58e21d5cb11d8180ca5",
       "checks": [
         {
           "name": "candidate_source_preservation",
@@ -1535,6 +1543,10 @@
         },
         {
           "name": "release-projection",
+          "status": "passed"
+        },
+        {
+          "name": "release-projection-refresh",
           "status": "passed"
         },
         {
@@ -1666,10 +1678,17 @@
             "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
             "kind": "trajectory_step_recorded",
             "sequence": 17
+          },
+          {
+            "detail": "trajectory:branch_01MATS36542HA3CSCNDQWD0TB6",
+            "event_id": "event:18",
+            "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 18
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 17,
+        "next_sequence": 18,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATS36542HA3CSCNDQWD0TB6": {
@@ -2048,6 +2067,25 @@
                 ],
                 "sequence": 17,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern project-check --refresh-specs --format json",
+                "custody_event_id": "event:18",
+                "observations": [
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/.manifest.json",
+                  "The controller built from the same tree as tag v0.206.0 generated the two managed files. Host prerequisite checks require container execution and a committed publication bundle. Full provider validation pending."
+                ],
+                "proof_refs": [
+                  "release-projection-refresh",
+                  "host-project-check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 18,
+                "validation_findings": []
               }
             ]
           }
@@ -2060,6 +2098,7 @@
         "decapod govern plan check-execute",
         "decapod govern plan review-spec",
         "decapod govern project-check --refresh-specs",
+        "decapod govern project-check --refresh-specs --format json",
         "decapod infer orientation",
         "decapod rpc --op context.resolve",
         "decapod rpc --op specs.refresh",
@@ -2089,6 +2128,7 @@
         "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21. Keep the accepted target's review policy and the forge requirements intact on v0.205.0. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Full validation requires this candidate and the accepted target.",
         "Signed merge preserved both parents. The reviewed diff fingerprint changed when Git recorded the new merge base. Bind all four reviews again over the committed merge.",
+        "The controller built from the same tree as tag v0.206.0 generated the two managed files. Host prerequisite checks require container execution and a committed publication bundle. Full provider validation pending.",
         "The official 0.205.0 CLI generated a matching image and version. Project check reported two failures including container_workspace_required. Full hosted validation remains required.",
         "The signed candidate passed checkpoint verification. GitHub Actions job 160949593929 rejected a missing active claim before compilation. Recorded the falsifiable claim as open pending exact validation on the successor."
       ],
