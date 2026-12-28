@@ -1,3 +1,11 @@
+## Sidecar task lease conflicts (#2799)
+
+A blocked claim leaves the lease and resource refs unchanged. The observed agent ID and generation do not authorize a write, release or takeover. A resource conflict alone cannot establish who owns a task.
+
+## Git discovery during journal updates (#2805)
+
+An explicit Git directory, common directory or worktree, a bare HEAD, a gitfile, or an uncertain filesystem result retains Git discovery. Canonical workspace host resolution runs first. The five-second governance lock deadline, journal lock and generation preconditions remain unchanged.
+
 ## Anti-Self-Authorization for `skip_validation`, Non-Fabricated Publication & Process-Group Isolation Boundaries (#2758–#2763)
 
 - **No candidate self-authorization of `skip_validation` (`src/decapod/lib.rs::resolve_accepted_skip_validation`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/external_config.rs`, `src/decapod/lib.rs::run_hook_install`)**:
@@ -2116,7 +2124,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d7d289b338361b0cd925148a23a1195bf028ee9fae5c55ef3248fe16446549d`
+- Repository signal fingerprint: `3b5a33a2e97ff3eba02cd0512b972ea55e0c0db8ca3a36e348f2f3b1c1a46e3f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

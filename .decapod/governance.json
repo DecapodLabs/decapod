@@ -1398,6 +1398,11 @@
       "id": "ckpt-spec-review-a7087800d",
       "summary": "Bind canonical spec reviews to merge a7087800d",
       "input_digest": "sha256:40c405d56a109b96653561ae7bea52b323482398c8f7ae50584613ca9615b795"
+    },
+    {
+      "id": "ckpt-merge-05d1a5efb",
+      "summary": "Reconcile origin/master 05d1a5efb (#2806) with #2801 provisional lease cleanup inside decide_claim and refresh specs",
+      "input_digest": "sha256:63c13e3b0eece2fbf8e79b9523acf1e6a23f4cf1a8e8e68079d15611f94f86c1"
     }
   ],
   "intents": {
