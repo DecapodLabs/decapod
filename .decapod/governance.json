@@ -1389,6 +1389,11 @@
       "id": "integrate-2790",
       "summary": "Integrate accepted #2790 sidecar reads with one frontier observation and regenerate the merged capability inventory.",
       "input_digest": "sha256:f49fd2562f7bd755b9df0d0797dc560071910d9d51ec0c2d6f20f09f93421b50"
+    },
+    {
+      "id": "reviewed-2790",
+      "summary": "Bind the four canonical reviews to the merged source and current accepted target.",
+      "input_digest": "sha256:714c113cd8d2588bbf10d8f28ddf00e8db952cc8b9b4f91b685e49982c4266d3"
     }
   ],
   "intents": {
@@ -1432,34 +1437,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed task_with_frontier against get_task. A single lease overlay and the same source graph serve work claims and execution custody. The work claim never consumes comment bodies, so the read avoids the unrelated comment query.",
-          "reviewed_code_fingerprint": "4213897033d40e43ad348a657e170d27a677c7bd19ab4847bfbb40568f550355",
-          "reviewed_diff_fingerprint": "e5750085d019706a6c0e98f2a5109c10bd3f5193c6d308f0a7f9d1ccc8483e2f",
-          "spec_material_hash": "abaebd42099b118d50e599ade3005042021cb47bcc7db9bbb7e349c8d19b1195"
+          "reason": "One inventory for checkout recognition and one frontier for task reads preserve the accepted staged sidecar synchronization and offline policy.",
+          "reviewed_code_fingerprint": "5fe6867a6755450a5be152dc54c9f61d74d0e853eb14b574e4517a3158335998",
+          "reviewed_diff_fingerprint": "e7e14b5f3c2e5bbdd32b94d6e37e4846f8c4cbede6974a536f0f783b21dacc75",
+          "spec_material_hash": "f4e260a655553e40a517f3fbb20a4186d78463adad9984887a4e16859377f0c0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared task-only status with the existing #2482 proposal. Match its unobserved state on the wire and require an explicit ready judgment. The CLI retains disk_floor without changing public StorageReport construction.",
-          "reviewed_code_fingerprint": "4213897033d40e43ad348a657e170d27a677c7bd19ab4847bfbb40568f550355",
-          "reviewed_diff_fingerprint": "e5750085d019706a6c0e98f2a5109c10bd3f5193c6d308f0a7f9d1ccc8483e2f",
+          "reason": "The merged CLI handoff generation and unsupported-history results remain explicit. Unobserved prerequisite evidence stays distinct from an observed empty graph.",
+          "reviewed_code_fingerprint": "5fe6867a6755450a5be152dc54c9f61d74d0e853eb14b574e4517a3158335998",
+          "reviewed_diff_fingerprint": "e7e14b5f3c2e5bbdd32b94d6e37e4846f8c4cbede6974a536f0f783b21dacc75",
           "spec_material_hash": "281a1863a0dd883275919ac294447ef5cdec5149381342e767618da3b7b8d656"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Checked existing command, recovery, custody and proof steps. Reading the workspace disk reserve remains an offline observation. A single frontier read and an explicit unobserved result require no new command or grants.",
-          "reviewed_code_fingerprint": "4213897033d40e43ad348a657e170d27a677c7bd19ab4847bfbb40568f550355",
-          "reviewed_diff_fingerprint": "e5750085d019706a6c0e98f2a5109c10bd3f5193c6d308f0a7f9d1ccc8483e2f",
+          "reason": "Existing operational instructions still apply after the sidecar merge. Only the generated source fingerprint changed. No extra service or operator step is required.",
+          "reviewed_code_fingerprint": "5fe6867a6755450a5be152dc54c9f61d74d0e853eb14b574e4517a3158335998",
+          "reviewed_diff_fingerprint": "e7e14b5f3c2e5bbdd32b94d6e37e4846f8c4cbede6974a536f0f783b21dacc75",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Observed that plain completion produced a stale task proof status and a ready graph. Omitted or unread graph data is unobserved, including an archived task without edges. Explicitly read empty graphs retain ready status.",
-          "reviewed_code_fingerprint": "4213897033d40e43ad348a657e170d27a677c7bd19ab4847bfbb40568f550355",
-          "reviewed_diff_fingerprint": "e5750085d019706a6c0e98f2a5109c10bd3f5193c6d308f0a7f9d1ccc8483e2f",
-          "spec_material_hash": "f998427a87c9b697be7ab7f9bf38ed83937ce5422b8743d704ff46d7b54c9b6e"
+          "reason": "Retains accepted sidecar and offline verification boundaries. Resumption needs current custody and the temporary Git view only admits the captured local branch.",
+          "reviewed_code_fingerprint": "5fe6867a6755450a5be152dc54c9f61d74d0e853eb14b574e4517a3158335998",
+          "reviewed_diff_fingerprint": "e7e14b5f3c2e5bbdd32b94d6e37e4846f8c4cbede6974a536f0f783b21dacc75",
+          "spec_material_hash": "9d929bf2fe9f1a32250d0586f7fd45d40a8e638e78ff45f45c99a812bb525d05"
         }
       ],
       "state": "APPROVED",
@@ -1470,7 +1475,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798421728Z"
+      "updated_at": "1798428290Z"
     },
     "trajectory": {
       "active_boundaries": [
