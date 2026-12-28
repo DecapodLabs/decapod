@@ -2,6 +2,10 @@
 
 Check the accepted base configuration and the forge rules for the current PR head and target. When all required checks and approvals are satisfied, use the protected merge route and read back the accepted result. If the accepted repository sets `[governance].require_human_pr_review = true`, stop for that review. Revalidate when either revision changes. If the provider response is lost, query the PR and target before another merge attempt.
 
+## Sidecar task lease conflicts (#2799)
+
+After a blocked claim, use `todo claim-status` to inspect current custody. The reported owner or generation may have changed since the refusal. After release or expiry, obtain a successful claim before beginning work.
+
 ## Git discovery during journal updates (#2805)
 
 Discovery checks the filesystem on every call. Initializing a parent repository or attaching a worktree takes effect on the next lookup. Concurrent journal attachment checks compare every submitted reference and verify the nine journal records for initialization plus eight updates.
@@ -875,7 +879,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7838d6894f7d89354fe8c3f3a7afe784c14721857b11edf869218a45f1604801`
+- Repository signal fingerprint: `8340565405a3bb0000d2296525ced354e2bb78567324ec30f0a4c81c92932170`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
