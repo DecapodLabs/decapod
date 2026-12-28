@@ -3430,12 +3430,277 @@ impl SidecarStateRepo {
         }
         Ok(out)
     }
+
+    /// Atomically acquire exclusive task lease + all requested shared resource locks in ONE
+    /// multi-ref CAS transaction (`refs/decapod/leases/<task>` + `refs/decapod/resources/<hash>`).
+    ///
+    /// Guarantees exact single-winner semantics across concurrent racing agents and zero
+    /// contention between agents claiming disjoint tasks/resources.
+    pub(crate) fn decide_claim(
+        &self,
+        task_id: &str,
+        agent_id: &str,
+        lease_secs: u64,
+        resource_locks: &[String],
+        now_secs: u64,
+    ) -> Result<ClaimDecision, DecapodError> {
+        if agent_id.trim().is_empty() {
+            return Err(DecapodError::ValidationError(
+                "claim_task requires non-empty agent_id".to_string(),
+            ));
+        }
+        let (remote_reachable, remote_access_denied) = if self.remote.is_some() {
+            match self.sync_control_refs(true) {
+                Ok(()) => (true, false),
+                Err(err) if is_remote_access_denied_error(&err.to_string()) => (false, true),
+                Err(_) => (false, false),
+            }
+        } else {
+            (false, false)
+        };
+
+        let frontier = self.load_frontier_raw()?;
+        let Some(task) = frontier.tasks.get(task_id) else {
+            return Err(DecapodError::NotFound(format!(
+                "task '{task_id}' not found in active frontier"
+            )));
+        };
+
+        // Check existing task lease ref (fail-closed if active and held by another agent).
+        let lease_ref = task_lease_ref(task_id);
+        let existing_lease = self.read_lease_ref(&lease_ref)?;
+        let (expected_lease_oid, next_generation, next_revision) = match existing_lease {
+            Some((oid, cur)) => {
+                if cur.lease_expires_at > now_secs && cur.agent_id != agent_id {
+                    let message = format!(
+                        "TASK_LEASE_HELD: task '{task_id}' is actively leased by '{}' (gen={}, expires_at={})",
+                        cur.agent_id, cur.lease_generation, cur.lease_expires_at
+                    );
+                    return Ok(ClaimDecision::Held {
+                        assigned_to: cur.agent_id,
+                        generation: cur.lease_generation,
+                        expires_at: cur.lease_expires_at,
+                        message,
+                    });
+                }
+                (
+                    Some(oid),
+                    cur.lease_generation + 1,
+                    cur.revision.max(task.revision) + 1,
+                )
+            }
+            None => (None, task.lease_generation + 1, task.revision + 1),
+        };
+
+        // Canonical deduplicated resource lock set.
+        let mut sorted_resources: Vec<String> = resource_locks
+            .iter()
+            .map(|r| r.trim().to_string())
+            .filter(|r| !r.is_empty())
+            .collect();
+        sorted_resources.sort();
+        sorted_resources.dedup();
+
+        // Check all requested resource locks before building atomic multi-ref CAS ops.
+        let mut resource_expectations: Vec<(String, String, Option<String>)> =
+            Vec::with_capacity(sorted_resources.len());
+        for res_key in &sorted_resources {
+            let res_ref = resource_lock_ref(res_key);
+            let existing = self.read_resource_ref(&res_ref)?;
+            let expected_oid = match existing {
+                Some((oid, cur)) => {
+                    if cur.lease_expires_at > now_secs
+                        && (cur.agent_id != agent_id || cur.task_id != task_id)
+                    {
+                        return Err(DecapodError::ValidationError(format!(
+                            "RESOURCE_LOCK_HELD: resource '{res_key}' is actively locked by '{}' on task '{}' (expires_at={})",
+                            cur.agent_id, cur.task_id, cur.lease_expires_at
+                        )));
+                    }
+                    Some(oid)
+                }
+                None => None,
+            };
+            resource_expectations.push((res_key.clone(), res_ref, expected_oid));
+        }
+
+        let lease_expires_at = now_secs.saturating_add(lease_secs.max(1));
+        let intended_authority = if self.is_cloud_memoria() {
+            LeaseAuthority::RemoteCasAuthoritative
+        } else if self.remote.is_some() {
+            if remote_reachable {
+                LeaseAuthority::RemoteCasAuthoritative
+            } else if remote_access_denied {
+                // External OSS fork contributor without access to private maintainer sidecar:
+                // cleanly operate in LocalSingleHost mode (never trapped in PROVISIONAL_LEASE_UNRECONCILED).
+                LeaseAuthority::LocalSingleHost
+            } else {
+                LeaseAuthority::LocalProvisionalOffline
+            }
+        } else {
+            LeaseAuthority::LocalSingleHost
+        };
+
+        // Explicit offline provisional fallback when a remote is configured but unreachable.
+        if intended_authority == LeaseAuthority::LocalProvisionalOffline {
+            if !self.allow_offline_provisional {
+                return Err(DecapodError::ValidationError(
+                    "REMOTE_UNREACHABLE: remote CAS unavailable and offline provisional leases are disabled"
+                        .to_string(),
+                ));
+            }
+            let prov_ref = format!(
+                "{REF_PROVISIONAL_LEASES_PREFIX}/{}",
+                sanitize_ref_segment(task_id)
+            );
+            let existing_prov = resolve_ref_opt(&self.repo_root, &prov_ref)
+                .map_err(DecapodError::ValidationError)?;
+            let state = LeaseRefState {
+                schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
+                task_id: task_id.to_string(),
+                agent_id: agent_id.to_string(),
+                lease_generation: next_generation,
+                revision: next_revision,
+                lease_expires_at,
+                acquired_at: now_secs,
+                authority: LeaseAuthority::LocalProvisionalOffline,
+                resource_locks: sorted_resources.clone(),
+                plane: AuthorityPlane::ControlPlane,
+            };
+            let bytes = serde_json::to_vec(&state)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let new_oid = self.create_unattached_commit(
+                existing_prov.as_deref(),
+                &[("lease.json".to_string(), bytes)],
+                &format!("provisional.claim {task_id} by {agent_id} (offline)"),
+            )?;
+            atomic_update_refs_local(
+                &self.repo_root,
+                &[RefCasOp::Update {
+                    ref_name: prov_ref.clone(),
+                    new_oid,
+                    expected_old_oid: existing_prov,
+                }],
+            )
+            .map_err(DecapodError::ValidationError)?;
+            return Ok(ClaimDecision::Granted(LeaseReceipt {
+                task_id: task_id.to_string(),
+                agent_id: agent_id.to_string(),
+                lease_generation: next_generation,
+                revision: next_revision,
+                lease_expires_at,
+                authority: LeaseAuthority::LocalProvisionalOffline,
+                resource_locks: sorted_resources,
+                lease_ref: prov_ref,
+            }));
+        }
+
+        let lease_state = LeaseRefState {
+            schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
+            task_id: task_id.to_string(),
+            agent_id: agent_id.to_string(),
+            lease_generation: next_generation,
+            revision: next_revision,
+            lease_expires_at,
+            acquired_at: now_secs,
+            authority: intended_authority,
+            resource_locks: sorted_resources.clone(),
+            plane: AuthorityPlane::ControlPlane,
+        };
+        let lease_bytes = serde_json::to_vec(&lease_state)
+            .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        let lease_files = vec![("lease.json".to_string(), lease_bytes)];
+        let lease_msg = format!("lease.claim {task_id} by {agent_id} gen={next_generation}");
+
+        let mut res_specs: Vec<PendingResourceCommit> =
+            Vec::with_capacity(resource_expectations.len());
+        for (res_key, res_ref, expected_res_oid) in resource_expectations {
+            let rstate = ResourceLockState {
+                resource_key: res_key.clone(),
+                task_id: task_id.to_string(),
+                agent_id: agent_id.to_string(),
+                lease_generation: next_generation,
+                lease_expires_at,
+                plane: AuthorityPlane::ControlPlane,
+            };
+            let rbytes = serde_json::to_vec(&rstate)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            res_specs.push(PendingResourceCommit {
+                res_ref,
+                expected_oid: expected_res_oid,
+                files: vec![("resource.json".to_string(), rbytes)],
+                message: format!("resource.lock {res_key} for {task_id} by {agent_id}"),
+            });
+        }
+
+        let mut batch_specs: Vec<UnattachedCommitSpec<'_>> =
+            Vec::with_capacity(1 + res_specs.len());
+        batch_specs.push((
+            expected_lease_oid.as_deref(),
+            &lease_files,
+            lease_msg.as_str(),
+        ));
+        for spec in &res_specs {
+            batch_specs.push((
+                spec.expected_oid.as_deref(),
+                spec.files.as_slice(),
+                spec.message.as_str(),
+            ));
+        }
+        let commit_oids = self.create_unattached_commits_batch(&batch_specs)?;
+
+        let mut ops = Vec::with_capacity(1 + res_specs.len());
+        ops.push(RefCasOp::Update {
+            ref_name: lease_ref.clone(),
+            new_oid: commit_oids[0].clone(),
+            expected_old_oid: expected_lease_oid,
+        });
+        for (idx, spec) in res_specs.into_iter().enumerate() {
+            ops.push(RefCasOp::Update {
+                ref_name: spec.res_ref,
+                new_oid: commit_oids[idx + 1].clone(),
+                expected_old_oid: spec.expected_oid,
+            });
+        }
+
+        let authority = if remote_access_denied {
+            let _local_cas_lock = acquire_local_sidecar_ref_lock(&self.repo_root, "local-cas")?;
+            atomic_update_refs_local(&self.repo_root, &ops)
+                .map_err(|e| DecapodError::ValidationError(format!("CAS_CONFLICT: {e}")))?;
+            self.register_current_machine_best_effort();
+            LeaseAuthority::LocalSingleHost
+        } else {
+            self.execute_multi_ref_cas(&ops)?
+        };
+        Ok(ClaimDecision::Granted(LeaseReceipt {
+            task_id: task_id.to_string(),
+            agent_id: agent_id.to_string(),
+            lease_generation: next_generation,
+            revision: next_revision,
+            lease_expires_at,
+            authority,
+            resource_locks: sorted_resources,
+            lease_ref,
+        }))
+    }
 }
 
 // ============================================================================
 // Trait Implementations: FrontierTodoStore, KnowledgePlaneStore,
 // AuditDatasetLog, PolicyGrantStore
 // ============================================================================
+
+/// Carry the same lease observation that caused the refusal. A later read can
+/// see a release or takeover and must not be attributed to this decision.
+pub(crate) enum ClaimDecision {
+    Granted(LeaseReceipt),
+    Held {
+        assigned_to: String,
+        generation: u64,
+        expires_at: u64,
+        message: String,
+    },
+}
 
 impl FrontierTodoStore for SidecarStateRepo {
     /// O(|active_tasks| + |active_leases|) live frontier listing — NEVER scans
@@ -3540,238 +3805,10 @@ impl FrontierTodoStore for SidecarStateRepo {
         resource_locks: &[String],
         now_secs: u64,
     ) -> Result<LeaseReceipt, DecapodError> {
-        if agent_id.trim().is_empty() {
-            return Err(DecapodError::ValidationError(
-                "claim_task requires non-empty agent_id".to_string(),
-            ));
+        match self.decide_claim(task_id, agent_id, lease_secs, resource_locks, now_secs)? {
+            ClaimDecision::Granted(receipt) => Ok(receipt),
+            ClaimDecision::Held { message, .. } => Err(DecapodError::ValidationError(message)),
         }
-        let (remote_reachable, remote_access_denied) = if self.remote.is_some() {
-            match self.sync_control_refs(true) {
-                Ok(()) => (true, false),
-                Err(err) if is_remote_access_denied_error(&err.to_string()) => (false, true),
-                Err(_) => (false, false),
-            }
-        } else {
-            (false, false)
-        };
-
-        let frontier = self.load_frontier_raw()?;
-        let Some(task) = frontier.tasks.get(task_id) else {
-            return Err(DecapodError::NotFound(format!(
-                "task '{task_id}' not found in active frontier"
-            )));
-        };
-
-        // Check existing task lease ref (fail-closed if active and held by another agent).
-        let lease_ref = task_lease_ref(task_id);
-        let existing_lease = self.read_lease_ref(&lease_ref)?;
-        let (expected_lease_oid, next_generation, next_revision) = match existing_lease {
-            Some((oid, cur)) => {
-                if cur.lease_expires_at > now_secs && cur.agent_id != agent_id {
-                    return Err(DecapodError::ValidationError(format!(
-                        "TASK_LEASE_HELD: task '{task_id}' is actively leased by '{}' (gen={}, expires_at={})",
-                        cur.agent_id, cur.lease_generation, cur.lease_expires_at
-                    )));
-                }
-                (
-                    Some(oid),
-                    cur.lease_generation + 1,
-                    cur.revision.max(task.revision) + 1,
-                )
-            }
-            None => (None, task.lease_generation + 1, task.revision + 1),
-        };
-
-        // Canonical deduplicated resource lock set.
-        let mut sorted_resources: Vec<String> = resource_locks
-            .iter()
-            .map(|r| r.trim().to_string())
-            .filter(|r| !r.is_empty())
-            .collect();
-        sorted_resources.sort();
-        sorted_resources.dedup();
-
-        // Check all requested resource locks before building atomic multi-ref CAS ops.
-        let mut resource_expectations: Vec<(String, String, Option<String>)> =
-            Vec::with_capacity(sorted_resources.len());
-        for res_key in &sorted_resources {
-            let res_ref = resource_lock_ref(res_key);
-            let existing = self.read_resource_ref(&res_ref)?;
-            let expected_oid = match existing {
-                Some((oid, cur)) => {
-                    if cur.lease_expires_at > now_secs
-                        && (cur.agent_id != agent_id || cur.task_id != task_id)
-                    {
-                        return Err(DecapodError::ValidationError(format!(
-                            "RESOURCE_LOCK_HELD: resource '{res_key}' is actively locked by '{}' on task '{}' (expires_at={})",
-                            cur.agent_id, cur.task_id, cur.lease_expires_at
-                        )));
-                    }
-                    Some(oid)
-                }
-                None => None,
-            };
-            resource_expectations.push((res_key.clone(), res_ref, expected_oid));
-        }
-
-        let lease_expires_at = now_secs.saturating_add(lease_secs.max(1));
-        let intended_authority = if self.is_cloud_memoria() {
-            LeaseAuthority::RemoteCasAuthoritative
-        } else if self.remote.is_some() {
-            if remote_reachable {
-                LeaseAuthority::RemoteCasAuthoritative
-            } else if remote_access_denied {
-                // External OSS fork contributor without access to private maintainer sidecar:
-                // cleanly operate in LocalSingleHost mode (never trapped in PROVISIONAL_LEASE_UNRECONCILED).
-                LeaseAuthority::LocalSingleHost
-            } else {
-                LeaseAuthority::LocalProvisionalOffline
-            }
-        } else {
-            LeaseAuthority::LocalSingleHost
-        };
-
-        // Explicit offline provisional fallback when a remote is configured but unreachable.
-        if intended_authority == LeaseAuthority::LocalProvisionalOffline {
-            if !self.allow_offline_provisional {
-                return Err(DecapodError::ValidationError(
-                    "REMOTE_UNREACHABLE: remote CAS unavailable and offline provisional leases are disabled"
-                        .to_string(),
-                ));
-            }
-            let prov_ref = format!(
-                "{REF_PROVISIONAL_LEASES_PREFIX}/{}",
-                sanitize_ref_segment(task_id)
-            );
-            let existing_prov = resolve_ref_opt(&self.repo_root, &prov_ref)
-                .map_err(DecapodError::ValidationError)?;
-            let state = LeaseRefState {
-                schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
-                task_id: task_id.to_string(),
-                agent_id: agent_id.to_string(),
-                lease_generation: next_generation,
-                revision: next_revision,
-                lease_expires_at,
-                acquired_at: now_secs,
-                authority: LeaseAuthority::LocalProvisionalOffline,
-                resource_locks: sorted_resources.clone(),
-                plane: AuthorityPlane::ControlPlane,
-            };
-            let bytes = serde_json::to_vec(&state)
-                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-            let new_oid = self.create_unattached_commit(
-                existing_prov.as_deref(),
-                &[("lease.json".to_string(), bytes)],
-                &format!("provisional.claim {task_id} by {agent_id} (offline)"),
-            )?;
-            atomic_update_refs_local(
-                &self.repo_root,
-                &[RefCasOp::Update {
-                    ref_name: prov_ref.clone(),
-                    new_oid,
-                    expected_old_oid: existing_prov,
-                }],
-            )
-            .map_err(DecapodError::ValidationError)?;
-            return Ok(LeaseReceipt {
-                task_id: task_id.to_string(),
-                agent_id: agent_id.to_string(),
-                lease_generation: next_generation,
-                revision: next_revision,
-                lease_expires_at,
-                authority: LeaseAuthority::LocalProvisionalOffline,
-                resource_locks: sorted_resources,
-                lease_ref: prov_ref,
-            });
-        }
-
-        let lease_state = LeaseRefState {
-            schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
-            task_id: task_id.to_string(),
-            agent_id: agent_id.to_string(),
-            lease_generation: next_generation,
-            revision: next_revision,
-            lease_expires_at,
-            acquired_at: now_secs,
-            authority: intended_authority,
-            resource_locks: sorted_resources.clone(),
-            plane: AuthorityPlane::ControlPlane,
-        };
-        let lease_bytes = serde_json::to_vec(&lease_state)
-            .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-        let lease_files = vec![("lease.json".to_string(), lease_bytes)];
-        let lease_msg = format!("lease.claim {task_id} by {agent_id} gen={next_generation}");
-
-        let mut res_specs: Vec<PendingResourceCommit> =
-            Vec::with_capacity(resource_expectations.len());
-        for (res_key, res_ref, expected_res_oid) in resource_expectations {
-            let rstate = ResourceLockState {
-                resource_key: res_key.clone(),
-                task_id: task_id.to_string(),
-                agent_id: agent_id.to_string(),
-                lease_generation: next_generation,
-                lease_expires_at,
-                plane: AuthorityPlane::ControlPlane,
-            };
-            let rbytes = serde_json::to_vec(&rstate)
-                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-            res_specs.push(PendingResourceCommit {
-                res_ref,
-                expected_oid: expected_res_oid,
-                files: vec![("resource.json".to_string(), rbytes)],
-                message: format!("resource.lock {res_key} for {task_id} by {agent_id}"),
-            });
-        }
-
-        let mut batch_specs: Vec<UnattachedCommitSpec<'_>> =
-            Vec::with_capacity(1 + res_specs.len());
-        batch_specs.push((
-            expected_lease_oid.as_deref(),
-            &lease_files,
-            lease_msg.as_str(),
-        ));
-        for spec in &res_specs {
-            batch_specs.push((
-                spec.expected_oid.as_deref(),
-                spec.files.as_slice(),
-                spec.message.as_str(),
-            ));
-        }
-        let commit_oids = self.create_unattached_commits_batch(&batch_specs)?;
-
-        let mut ops = Vec::with_capacity(1 + res_specs.len());
-        ops.push(RefCasOp::Update {
-            ref_name: lease_ref.clone(),
-            new_oid: commit_oids[0].clone(),
-            expected_old_oid: expected_lease_oid,
-        });
-        for (idx, spec) in res_specs.into_iter().enumerate() {
-            ops.push(RefCasOp::Update {
-                ref_name: spec.res_ref,
-                new_oid: commit_oids[idx + 1].clone(),
-                expected_old_oid: spec.expected_oid,
-            });
-        }
-
-        let authority = if remote_access_denied {
-            let _local_cas_lock = acquire_local_sidecar_ref_lock(&self.repo_root, "local-cas")?;
-            atomic_update_refs_local(&self.repo_root, &ops)
-                .map_err(|e| DecapodError::ValidationError(format!("CAS_CONFLICT: {e}")))?;
-            self.register_current_machine_best_effort();
-            LeaseAuthority::LocalSingleHost
-        } else {
-            self.execute_multi_ref_cas(&ops)?
-        };
-        Ok(LeaseReceipt {
-            task_id: task_id.to_string(),
-            agent_id: agent_id.to_string(),
-            lease_generation: next_generation,
-            revision: next_revision,
-            lease_expires_at,
-            authority,
-            resource_locks: sorted_resources,
-            lease_ref,
-        })
     }
 
     /// Extend an active lease's TTL under strict same-holder + same-generation CAS fencing.

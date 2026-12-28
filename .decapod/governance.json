@@ -1449,6 +1449,11 @@
       "id": "accept-architecture-2806",
       "summary": "Stage accepted architecture before combining same-observation conflict and completion sections",
       "input_digest": "sha256:2f03909e5c1e45a4355906e4b81ea0c832e7a3a9a3be70b8e78d070b4544cbe1"
+    },
+    {
+      "id": "chk-reconcile-05d1a5efb5e9",
+      "summary": "merge: reconcile origin/master (05d1a5efb5e9) managed spec projections and governance journal",
+      "input_digest": "sha256:f7d0777e6dcbdbce139fd8e81cb7fd06487b95df06498846901224453c204fea"
     }
   ],
   "intents": {
