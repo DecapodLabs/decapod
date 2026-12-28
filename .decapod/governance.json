@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "34da9d80ee2d2ad9f9b25730c0947e4f8e578922",
+    "accepted_commit": "ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1324,131 +1324,50 @@
     }
   },
   "change": {
-    "id": "change_01MAVHK02KWTP09MFM88FJY9N4",
-    "base_commit": "34da9d80ee2d2ad9f9b25730c0947e4f8e578922",
+    "id": "change_01MAXFPJ98TVBEYD8DCFW4K3Y3",
+    "base_commit": "ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:local-sidecar-2773-and-security-hardening": {
-      "statement": "Local sidecar mode routes host custody to sibling <parent>/<project>.decapod/.local/witnesses.db (<=3 files) with zero <project>/.decapod/data creation, supports staged non-rewind multi-machine sync, read-only legacy cutover and decapod state finalize, offline Ed25519/P-256 plugin provenance verification, confined delegation ceiling re-enforcement, and fail-closed observation opt-out queue purge.",
-      "falsifier": "Any test failure in tests/arch_2773_local_sidecar_qualification.rs, tests/action_admission_2031.rs, tests/cloud_observation_2405.rs, tests/workunit_cli.rs, tests/cli_contracts.rs, or any GitHub Actions source-CI gate.",
+    "claim-2801-2658": {
+      "statement": "Online RemoteCasAuthoritative claim/release auto-cleans local provisional lease refs, decapod state reconcile-leases reconciles offline provisional leases with actionable validate guidance, and compute_diff_fingerprint/STALE_SPEC_REVIEW ignore governance lockfiles while reporting base_ref and head_ref.",
+      "falsifier": "Any unit test in sidecar_state or project_specs fails, or pre-build-validate/decapod validate rejects the candidate.",
       "status": "supported",
       "proof_refs": [
-        "tests/action_admission_2031.rs",
-        "tests/arch_2773_local_sidecar_qualification.rs",
-        "tests/cloud_observation_2405.rs"
+        "tests/unit/core/project_specs_tests.rs",
+        "tests/unit/core/sidecar_state_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_decapod_v2_main",
-      "summary": "Clean squashed commit on origin/master (34da9d80e) for #2773 local sidecar architecture, state finalize, and security hardening",
-      "input_digest": "sha256:aa8c9583b0160271a4a80c3a3ccb20759434c837c9f9f78516695c236c873b79"
+      "id": "cp-impl-2801-2658",
+      "summary": "Stage refreshed living spec projections and commit #2801 and #2658 implementation",
+      "input_digest": "sha256:5243eef1d040fa92f3dbaa9d620a3749510f31e8df4253eb4a523cd64e9aff1a"
     },
     {
-      "id": "chk_decapod_v2_reviews",
-      "summary": "Bind all 4 canonical spec reviews to clean squashed commit",
-      "input_digest": "sha256:8b3aec993dbcd55e6f84dbbf92f3df294876ef350133736b7aa0fed65d6fc3a1"
+      "id": "cp-spec-reviews-2801-2658",
+      "summary": "Bind canonical spec reviews for ARCHITECTURE.md, INTERFACES.md, SECURITY.md, and OPERATIONS.md",
+      "input_digest": "sha256:12d57025c1ca9ddd3ef0f2d5f6d09110f4f6c60e22022a58ef7338cc26606838"
     },
     {
-      "id": "chk_decapod_v2_privacy",
-      "summary": "Scrub non-public issue references from public specs, comments, and test names",
-      "input_digest": "sha256:5f6835d10ab1de4e23b378662329627b8d9518e345070518391092b44d3e7062"
+      "id": "cp-merge-origin-master",
+      "summary": "Reconcile origin/master v0.206.0 and refresh managed spec projections",
+      "input_digest": "sha256:3e334985e1ccb472c10761fe36c6da47f805271ecbf8019339e177c7dc0b501d"
     },
     {
-      "id": "chk_decapod_v2_final",
-      "summary": "Bind canonical spec reviews after privacy scrub",
-      "input_digest": "sha256:37bdf70aa2b8419fce79d56121ce061c182ff4c44b9ad99cef19da0812030374"
+      "id": "cp-spec-reviews-post-merge",
+      "summary": "Bind canonical spec reviews against origin/master a72d9e2e5 for #2801 and #2658",
+      "input_digest": "sha256:869adaf3c3d3eb385e39f6a2c703b8eb56ee36ab59680abaf05352086a1dfb7c"
     },
     {
-      "id": "chk_scrub_cloud_client",
-      "summary": "Remove non-public issue ref from cloud_client.rs doc comment",
-      "input_digest": "sha256:37bdf70aa2b8419fce79d56121ce061c182ff4c44b9ad99cef19da0812030374"
-    },
-    {
-      "id": "chk_decapod_merge_144df59a6",
-      "summary": "Merged origin/master (144df59a6 / PR #2729) with reconcile-merge and refreshed specs",
-      "input_digest": "sha256:0aebe672e968183fefc1981fa2c5f168de23b285cd280cdfd0142b34a5f3c92e"
-    },
-    {
-      "id": "chk_decapod_v2_reviews_144df59a6",
-      "summary": "Bind canonical spec reviews after 144df59a6 merge",
-      "input_digest": "sha256:1772c5d13c5085bfbaa27846b3a6182976eb49c3958fa7507767b1dfd11b81dc"
-    },
-    {
-      "id": "chk_decapod_merge_b166fd1d2",
-      "summary": "Merged origin/master (b166fd1d2 / PR #2792) with reconcile-merge and refreshed specs",
-      "input_digest": "sha256:44ee57a136f3c3812928c25faa671476f5d18570827699afe8028c8d094b3082"
-    },
-    {
-      "id": "chk_decapod_v2_reviews_b166fd1d2",
-      "summary": "Bind canonical spec reviews after b166fd1d2 merge",
-      "input_digest": "sha256:b68a94b5adcf06d9d701047b43383f6d9bc8adf3e43deb0a75e79cd41678b81a"
-    },
-    {
-      "id": "chk_decapod_merge_541712643",
-      "summary": "Merged origin/master (541712643 / PR #2793) with reconcile-merge and refreshed specs",
-      "input_digest": "sha256:1ff7086c506a55739f81b106767812c0e5f4224cf6feaaa2c16c900dfe2767dc"
-    },
-    {
-      "id": "chk_decapod_v2_reviews_541712643",
-      "summary": "Bind canonical spec reviews after 541712643 merge",
-      "input_digest": "sha256:8895b488b4aa992bc094b945c699d296ae48583e3c9160b535ce17a83d947ff3"
-    },
-    {
-      "id": "chk_decapod_cloud_sync_field",
-      "summary": "Initialize sync_interval_secs in SidecarStateRepo::open_cloud after #2792 merge",
-      "input_digest": "sha256:87014f449ff92669b101a0999a739b9369c513d5cea85aa940847c8f8e3f6751"
-    },
-    {
-      "id": "chk_decapod_reviews_post_cloud_fix",
-      "summary": "Bind canonical spec reviews after open_cloud sync_interval_secs fix",
-      "input_digest": "sha256:b953a736ab56673c1e3ea7ca1f6faf4349788c7f45b32b3710e4cca1ac8e0036"
-    },
-    {
-      "id": "chk_decapod_merge_b13b7243c",
-      "summary": "Merged origin/master (b13b7243c / PR #2794 deps cascade) with reconcile-merge and refreshed specs",
-      "input_digest": "sha256:b7edc0061515b9fdcdc321113cb74eb7cf8b9fc6d4714c0213a9065250520210"
-    },
-    {
-      "id": "chk_decapod_v2_reviews_b13b7243c",
-      "summary": "Bind canonical spec reviews after b13b7243c merge",
-      "input_digest": "sha256:99c2149ccc2ee395a68692a59faba704027f84ea92b11646b9921b5f4d9d15cc"
-    },
-    {
-      "id": "chk_decapod_merge_8ffea344c",
-      "summary": "Merged origin/master (8ffea344c / release v0.205.0) with zero conflicts",
-      "input_digest": "sha256:4755ba6f1ee46a2969693b1e22307e9336a353bc57f0e670a69b0947468ca3c0"
-    },
-    {
-      "id": "chk_decapod_v2_reviews_8ffea344c",
-      "summary": "Bind canonical spec reviews after 8ffea344c merge",
-      "input_digest": "sha256:d1147fe9a4850f5f82ae59661f32e3b4b54cbb55a1b7b24fa7927c4a7cf98b2a"
-    },
-    {
-      "id": "chk_decapod_02050",
-      "summary": "Refresh projections under decapod 0.205.0 after v0.205.0 release",
-      "input_digest": "sha256:914805944ace115ead952eef0ea621edf4f539bc584a693a950f77ca0fd8ec40"
-    },
-    {
-      "id": "chk_decapod_02050_reviews",
-      "summary": "Bind canonical spec reviews under decapod 0.205.0",
-      "input_digest": "sha256:88a7553887bcb2af9c552b2202183e5d2316122b3692005c2c2ac299e2c89fb8"
-    },
-    {
-      "id": "chk_decapod_merge_7ddfba360",
-      "summary": "Merged origin/master (7ddfba360 / PR #2791) with zero code conflicts and refreshed v0.205.0 specs",
-      "input_digest": "sha256:0f46caf6d80a69913644b4185ef0abbb8c886dfe7494cfe32a33012040b10d69"
-    },
-    {
-      "id": "chk_decapod_reviews_7ddfba360",
-      "summary": "Bind canonical spec reviews after origin/master 7ddfba360 merge",
-      "input_digest": "sha256:de115cef2d852bf8b0fc6766aac7331bbf0c82f9ce1765b0989ea9e808f3e6b4"
+      "id": "cp-impl-2801-2658-v2",
+      "summary": "Implement #2801 provisional lease reconciliation and auto-cleanup and #2658 diff fingerprint/STALE_SPEC_REVIEW diagnostics",
+      "input_digest": "sha256:869adaf3c3d3eb385e39f6a2c703b8eb56ee36ab59680abaf05352086a1dfb7c"
     }
   ],
   "intents": {
-    "intent:change_01MAVHK02KWTP09MFM88FJY9N4": {
+    "intent:change_01MAXFPJ98TVBEYD8DCFW4K3Y3": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1458,14 +1377,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAVHK02KWTP09MFM88FJY9N4",
+      "id": "intent:change_01MAXFPJ98TVBEYD8DCFW4K3Y3",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Execute #2773 iron-solid local Memoria sidecar, eliminate .decapod/data/, multi-machine sync, #2770 cutover & state finalize",
-      "refined_intent": "Execute #2773 iron-solid local Memoria sidecar, eliminate .decapod/data/, multi-machine sync, #2770 cutover & state finalize",
+      "raw_intent": "Fix #2801 provisional lease reconciliation and #2658 stale spec review fingerprint",
+      "refined_intent": "Fix #2801 provisional lease reconciliation and #2658 stale spec review fingerprint",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1478,92 +1397,90 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Converge local sidecar mode onto <parent>/<project>.decapod/.local/witnesses.db (<=3 files, zero <project>/.decapod/data creation), add staged non-rewind multi-machine sync, read-only legacy SQLite cutover, decapod state finalize, offline Ed25519/P-256 plugin provenance verification, confined delegation ceiling re-enforcement, and fail-closed observation opt-out queue purge.",
+      "intent": "Fix #2801 provisional lease reconciliation and #2658 stale spec review fingerprint",
       "phases": [],
-      "proof_hooks": [],
+      "proof_hooks": [
+        "decapod validate"
+      ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with #2773 local sidecar host store, non-rewind sync, read-only cutover, state finalize, and offline plugin provenance while preserving #2791.",
-          "reviewed_code_fingerprint": "c90e3c76ee017f1be9b8947f778f399643a3ad2aeac98a0d99ccbf2bce7d61a7",
-          "reviewed_diff_fingerprint": "d7554d1977be303a21948eac9f798f057970b84b25bf47027c2549ab3571de94",
-          "spec_material_hash": "acda10823415c5772b607dd34483e320df1b3798c1aefa99e6cc9be2cdf884a5"
+          "reason": "Updated ARCHITECTURE.md to document automatic provisional lease cleanup on RemoteCasAuthoritative claim/release (#2801) and compute_diff_fingerprint lockfile exclusion plus STALE_SPEC_REVIEW base_ref/head_ref diagnostics (#2658).",
+          "reviewed_code_fingerprint": "39144f6f978a2335585089c140215fcb3e527dfb720ce4a4bdf1b2c560fda182",
+          "reviewed_diff_fingerprint": "759c375241734facf9079dd75a378e7e65503489f790528cdc2fc0cd199af79f",
+          "spec_material_hash": "922caad3200c202d2f690952f742bf4e688ffb95e72379c5660ce9155b5787b9"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Core RPC and CLI wire contracts preserved; decapod state finalize added alongside existing state subcommands.",
-          "reviewed_code_fingerprint": "c90e3c76ee017f1be9b8947f778f399643a3ad2aeac98a0d99ccbf2bce7d61a7",
-          "reviewed_diff_fingerprint": "d7554d1977be303a21948eac9f798f057970b84b25bf47027c2549ab3571de94",
-          "spec_material_hash": "ccb1ad304975291b48c20992435b9ee67c4ade40c64348be01cc7df01b6331c8"
+          "reason": "Updated INTERFACES.md to document the new decapod state reconcile-leases CLI contract, PROVISIONAL_LEASE_UNRECONCILED recovery guidance (#2801), and STALE_SPEC_REVIEW base_ref/head_ref diagnostic payload (#2658).",
+          "reviewed_code_fingerprint": "39144f6f978a2335585089c140215fcb3e527dfb720ce4a4bdf1b2c560fda182",
+          "reviewed_diff_fingerprint": "759c375241734facf9079dd75a378e7e65503489f790528cdc2fc0cd199af79f",
+          "spec_material_hash": "2fe93ed3a7870f7be01dd44a0cbcfd7eb746c3382dc4edf321fb3ac6934b09bb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational procedures preserved; state finalize documents retirement flow in ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "c90e3c76ee017f1be9b8947f778f399643a3ad2aeac98a0d99ccbf2bce7d61a7",
-          "reviewed_diff_fingerprint": "d7554d1977be303a21948eac9f798f057970b84b25bf47027c2549ab3571de94",
+          "reason": "Reviewed OPERATIONS.md against #2801 and #2658 changes: no deployment topology, CI workflow, or operational runbook procedures changed; decapod state reconcile-leases is documented in INTERFACES.md and surfaced by validate guidance.",
+          "reviewed_code_fingerprint": "39144f6f978a2335585089c140215fcb3e527dfb720ce4a4bdf1b2c560fda182",
+          "reviewed_diff_fingerprint": "759c375241734facf9079dd75a378e7e65503489f790528cdc2fc0cd199af79f",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md with offline plugin provenance verification, confined delegation ceiling re-enforcement, and fail-closed observation opt-out.",
-          "reviewed_code_fingerprint": "c90e3c76ee017f1be9b8947f778f399643a3ad2aeac98a0d99ccbf2bce7d61a7",
-          "reviewed_diff_fingerprint": "d7554d1977be303a21948eac9f798f057970b84b25bf47027c2549ab3571de94",
+          "reason": "Reviewed SECURITY.md against #2801 and #2658 changes: deleting local provisional refs only after RemoteCasAuthoritative CAS succeeds preserves fail-closed custody boundaries, and excluding governance lockfiles from diff fingerprinting does not weaken spec materiality or trust boundaries.",
+          "reviewed_code_fingerprint": "39144f6f978a2335585089c140215fcb3e527dfb720ce4a4bdf1b2c560fda182",
+          "reviewed_diff_fingerprint": "759c375241734facf9079dd75a378e7e65503489f790528cdc2fc0cd199af79f",
           "spec_material_hash": "6076848261618cc9b1768e57f7e263b7836091edcb1b1fb4caf17a126d6bda6a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Implement #2773 local sidecar host store, non-rewind sync, read-only cutover, state finalize, and security hardening",
+      "title": "Fix #2801 provisional lease reconciliation and #2658 stale spec review fingerprint",
       "todo_ids": [
-        "code_01mattkn4vxhjjxw"
+        "bugs_01maxfmky3nbjbn7"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798419012Z"
+      "updated_at": "1798438649Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:03c42a642423e0f6855b98e7a5f629e5e6e8da57384ef5ac4081ae4f7d64cdb5",
+      "artifact_hash": "sha256:0353ba220fc4c9a5a696b6bdd2b6fdf7935b44033fa7dbdc29d74e0275f4b3c1",
       "checks": [
         {
-          "name": "arch_2773_local_sidecar_qualification",
+          "name": "cargo_test_project_specs",
           "status": "passed"
         },
         {
-          "name": "cli_contracts",
-          "status": "passed"
-        },
-        {
-          "name": "workunit_cli",
+          "name": "cargo_test_sidecar_state",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAVHK02KWTP09MFM88FJY9N4",
+            "intent_id": "intent:change_01MAXFPJ98TVBEYD8DCFW4K3Y3",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAVHK02KWTP09MFM88FJY9N4",
+            "intent_id": "intent:change_01MAXFPJ98TVBEYD8DCFW4K3Y3",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAVHK05ZE6EKYDHC5K45KDMF",
+            "detail": "trajectory:branch_01MAXFPJRMMSS69GEW6VQ71YKZ",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAVHK02KWTP09MFM88FJY9N4",
+            "intent_id": "intent:change_01MAXFPJ98TVBEYD8DCFW4K3Y3",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1572,34 +1489,34 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAVHK05ZE6EKYDHC5K45KDMF": {
+          "branch_01MAXFPJRMMSS69GEW6VQ71YKZ": {
             "evidence_only": true,
-            "id": "branch_01MAVHK05ZE6EKYDHC5K45KDMF",
-            "intent_id": "intent:change_01MAVHK02KWTP09MFM88FJY9N4",
+            "id": "branch_01MAXFPJRMMSS69GEW6VQ71YKZ",
+            "intent_id": "intent:change_01MAXFPJ98TVBEYD8DCFW4K3Y3",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/witness_store.rs",
                   "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/plugin_release_verification.rs",
-                  "src/decapod/core/action_admission.rs",
-                  "src/decapod/core/cloud_observation.rs",
-                  "src/decapod/core/witness_store.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/project_specs.rs",
                   "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/plugin_release_verification.rs",
-                  "src/decapod/core/action_admission.rs",
-                  "src/decapod/core/cloud_observation.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/project_specs.rs",
+                  "tests/unit/core/sidecar_state_tests.rs",
+                  "tests/unit/core/project_specs_tests.rs",
                   ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/SECURITY.md"
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "cargo test --lib sidecar_state (3/3 passed) and cargo test --lib project_specs (28/28 passed)"
                 ],
                 "proof_refs": [
-                  "arch_2773_local_sidecar_qualification",
-                  "workunit_cli",
-                  "cli_contracts"
+                  "cargo_test_sidecar_state",
+                  "cargo_test_project_specs"
                 ],
                 "scope": [
                   "root"
@@ -1613,25 +1530,27 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/action_admission.rs",
-        "src/decapod/core/cloud_observation.rs",
-        "src/decapod/core/plugin_release_verification.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/core/witness_store.rs"
+      "evidence": [
+        "cargo test --lib sidecar_state (3/3 passed) and cargo test --lib project_specs (28/28 passed)"
       ],
-      "intent_id": "intent:change_01MAVHK02KWTP09MFM88FJY9N4",
+      "inspected_files": [
+        "src/decapod/cli.rs",
+        "src/decapod/core/project_specs.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/lib.rs"
+      ],
+      "intent_id": "intent:change_01MAXFPJ98TVBEYD8DCFW4K3Y3",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "src/decapod/core/action_admission.rs",
-        "src/decapod/core/cloud_observation.rs",
-        "src/decapod/core/plugin_release_verification.rs",
+        ".decapod/managed/specs/INTERFACES.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/project_specs.rs",
         "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/core/witness_store.rs"
+        "src/decapod/core/validate.rs",
+        "src/decapod/lib.rs",
+        "tests/unit/core/project_specs_tests.rs",
+        "tests/unit/core/sidecar_state_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1639,10 +1558,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAVHK05ZE6EKYDHC5K45KDMF",
+      "run_id": "branch_01MAXFPJRMMSS69GEW6VQ71YKZ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mattkn4vxhjjxw",
+      "task_id": "bugs_01maxfmky3nbjbn7",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

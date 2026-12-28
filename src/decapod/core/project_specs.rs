@@ -1408,6 +1408,8 @@ fn is_self_referential_governance_or_spec_meta_path(path: &str) -> bool {
         || path.starts_with(".decapod/managed/migrations/")
         || path.starts_with(".decapod/managed/policy/")
         || path.starts_with(".decapod/managed/sessions/")
+        || path.starts_with(".decapod/generated/")
+        || path == ".decapod/managed/governance-document.lock"
         || path == ".decapod/managed/version_counter.json"
 }
 
@@ -2067,10 +2069,12 @@ Update the relevant living spec prose OR, for routine behavior-preserving change
         {
             return Err(error::DecapodError::ValidationError(format!(
                 "STALE_SPEC_REVIEW: {req_path}, code, or base changed after review \
-(observed_diff_fingerprint={current_diff_fp}; reviewed_diff_fingerprint={}; \
+(base_ref={base_ref}; head_ref={}; \
+observed_diff_fingerprint={current_diff_fp}; reviewed_diff_fingerprint={}; \
 observed_code_fingerprint={current_code_fp}; reviewed_code_fingerprint={}; \
 observed_spec_hash={observed_spec_hash}; reviewed_spec_hash={}). \
 Re-review current bytes through `decapod govern plan review-spec`, refresh projections, and validate.",
+                head_ref.unwrap_or("WORKTREE"),
                 review
                     .reviewed_diff_fingerprint
                     .as_deref()
@@ -2191,7 +2195,8 @@ pub fn verify_publication_spec_reviews(
             || diff_stale
         {
             return Err(error::DecapodError::ValidationError(format!(
-                "STALE_SPEC_REVIEW: {path} or code changed after review (observed_code_fingerprint={fingerprint}; reviewed_code_fingerprint={}; observed_spec_hash={hash}; reviewed_spec_hash={}; observed_diff_fingerprint={current_diff_fp}; reviewed_diff_fingerprint={}). Re-review current bytes through `decapod govern plan review-spec`, refresh projections, and validate.",
+                "STALE_SPEC_REVIEW: {path} or code changed after review (base_ref={base_ref}; head_ref={}; observed_code_fingerprint={fingerprint}; reviewed_code_fingerprint={}; observed_spec_hash={hash}; reviewed_spec_hash={}; observed_diff_fingerprint={current_diff_fp}; reviewed_diff_fingerprint={}). Re-review current bytes through `decapod govern plan review-spec`, refresh projections, and validate.",
+                head_ref.unwrap_or("WORKTREE"),
                 review.reviewed_code_fingerprint,
                 review.spec_material_hash,
                 review

@@ -19722,6 +19722,49 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
             }
             Ok(())
         }
+        StateCommand::ReconcileLeases { dir, format } => {
+            let project_root = resolve_root(dir)?;
+            let state_cfg = load_state_cfg(&project_root);
+            let target = resolve_project_state_target(&project_root, &state_cfg)?;
+            let sidecar = SidecarStateRepo::open(&target.local_state_dir)?;
+            let now_secs = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs();
+            let report = sidecar.reconcile_provisional_leases(now_secs)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Provisional lease reconciliation: promoted={} | conflicts={}",
+                    report.promoted.len(),
+                    report.conflicts.len()
+                );
+                for receipt in &report.promoted {
+                    println!(
+                        "  promoted: {} (agent={}, gen={}, authority={:?})",
+                        receipt.task_id,
+                        receipt.agent_id,
+                        receipt.lease_generation,
+                        receipt.authority
+                    );
+                }
+                for conflict in &report.conflicts {
+                    println!(
+                        "  conflict: {} (provisional_agent={}, authoritative_holder={}): {}",
+                        conflict.task_id,
+                        conflict.provisional_agent,
+                        conflict.authoritative_holder.as_deref().unwrap_or("none"),
+                        conflict.reason
+                    );
+                }
+            }
+            Ok(())
+        }
     }
 }
 

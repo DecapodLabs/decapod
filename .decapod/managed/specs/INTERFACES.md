@@ -1,3 +1,13 @@
+## Provisional Lease Reconciliation CLI & Spec-Review Diagnostic Contracts (#2801, #2658)
+
+- **`decapod state reconcile-leases [--dir <DIR>] [--format {text,json}]` (`src/decapod/cli.rs::StateCommand::ReconcileLeases`, `src/decapod/lib.rs`, `src/decapod/core/sidecar_state.rs::SidecarStateRepo::reconcile_provisional_leases`)**:
+  - Reconciles all local `refs/decapod/provisional/leases/*` refs against the configured remote CAS, promoting winners to `LeaseAuthority::RemoteCasAuthoritative`, deleting reconciled provisional refs, and returning a structured `ProvisionalReconcileReport` (`promoted`, `conflicts`) in JSON or human-readable text.
+  - Authoritative online `claim_task` and `release_lease` / `release_task_by_actor` (`LeaseAuthority::RemoteCasAuthoritative`) automatically delete any stale local `refs/decapod/provisional/leases/<task-id>` ref for the same task.
+  - `PROVISIONAL_LEASE_UNRECONCILED` errors in `src/decapod/core/validate.rs` and `src/decapod/core/sidecar_state.rs` direct operators to run `decapod state reconcile-leases`.
+- **`STALE_SPEC_REVIEW` diagnostic payload (`src/decapod/core/project_specs.rs::{evaluate_spec_materiality, verify_publication_spec_reviews, compute_diff_fingerprint}`)**:
+  - `STALE_SPEC_REVIEW` error strings include `base_ref=<ref>; head_ref=<ref|WORKTREE>` alongside `observed_diff_fingerprint`, `reviewed_diff_fingerprint`, `observed_code_fingerprint`, `reviewed_code_fingerprint`, `observed_spec_hash`, and `reviewed_spec_hash`.
+  - `compute_diff_fingerprint` excludes `.decapod/managed/governance-document.lock` and `.decapod/generated/` in addition to `.decapod/governance.json`, `.decapod/managed/.manifest.json`, and `.decapod/managed/specs/*`.
+
 ## Validation DX, Error-Code Search, Local PR-Gate & `skip_validation` Contracts (#2758–#2763)
 
 - **Configuration schema (`src/decapod/cli.rs`, `src/decapod/core/proof.rs`, `docs/agent/config-schema.md`, `src/decapod/core/docs_cli.rs`)**:
@@ -3976,8 +3986,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c90e3c76ee017f1be9b8947f778f399643a3ad2aeac98a0d99ccbf2bce7d61a7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `39144f6f978a2335585089c140215fcb3e527dfb720ce4a4bdf1b2c560fda182`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

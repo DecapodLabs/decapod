@@ -1,3 +1,12 @@
+## Provisional Offline Lease Reconciliation & Spec-Review Fingerprint Diagnostics (#2801, #2658)
+
+- **Automatic provisional lease cleanup on authoritative remote CAS (`#2801`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/validate.rs`)**:
+  - `SidecarStateRepo::clear_provisional_lease_if_present` atomically deletes any local `refs/decapod/provisional/leases/<task-id>` ref via `atomic_update_refs_local` whenever `claim_task` or `release_lease` succeeds with `LeaseAuthority::RemoteCasAuthoritative` (and when `release_task_by_actor` releases an offline-only provisional lease while online), preventing stale local provisional refs from blocking publication after connectivity returns.
+  - `validate.rs` and `sidecar_state.rs` emit actionable `PROVISIONAL_LEASE_UNRECONCILED` recovery guidance pointing directly to `decapod state reconcile-leases`.
+- **Self-referential metadata exclusion & `STALE_SPEC_REVIEW` diagnostics (`#2658`, `src/decapod/core/project_specs.rs`)**:
+  - `is_self_referential_governance_or_spec_meta_path` excludes `.decapod/managed/governance-document.lock` and `.decapod/generated/` alongside `.decapod/governance.json`, `.decapod/managed/.manifest.json`, and `.decapod/managed/specs/*`, keeping `compute_diff_fingerprint` invariant across governance lockfile and metadata updates between working-tree (`None`) and committed (`Some("HEAD")`) evaluations.
+  - Both `evaluate_spec_materiality` and `verify_publication_spec_reviews` include `base_ref` and `head_ref` (`WORKTREE` when `None`) in `STALE_SPEC_REVIEW` error messages for immediate root-cause diagnosis.
+
 ## Validation Watchdog, Fast Pre-Suite Structural Gate, Process-Group Reaping & Local PR-Readiness Architecture (#2758–#2763)
 
 - **Config-derived watchdog & live command telemetry (`#2758`, `src/decapod/lib.rs`, `src/decapod/core/validate.rs`, `src/decapod/core/native_proof.rs`, `src/decapod/core/proof.rs`)**:
@@ -3199,8 +3208,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c90e3c76ee017f1be9b8947f778f399643a3ad2aeac98a0d99ccbf2bce7d61a7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `39144f6f978a2335585089c140215fcb3e527dfb720ce4a4bdf1b2c560fda182`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
