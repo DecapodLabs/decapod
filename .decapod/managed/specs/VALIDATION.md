@@ -1,3 +1,7 @@
+### Docker lifecycle build time (#2642)
+
+Compare the complete parsed workflow against the accepted workflow after changing only the Docker job timeout from 15 to 25 minutes. Verify that the recovery assertions and inner deadlines remain unchanged and require a complete hosted run. Check both source catalogs against the original catalog. Prove that the new digest rejects a one-minute variation and cannot admit another workflow path.
+
 ## Validation DX Hardening (#2758–#2763), Local Pre-PR Gate & `skip_validation` Verification
 
 - **Compiled-binary integration regression suite (`tests/dx_validation_2758_2763.rs`, `5/5` passed)**:
@@ -3354,7 +3358,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2945a7d18ba83e0a31370d76935d2bf05295309a140da6896fcbc6bbea9ca1b1`
+- Repository signal fingerprint: `65c2cf978973c4b65180a56ab3b4784aeb4762381f19253567326fb121e28f76`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

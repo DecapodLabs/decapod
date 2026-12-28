@@ -1,3 +1,7 @@
+### Docker lifecycle build time (#2642)
+
+The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change.
+
 ## Sidecar `todo.claim` & `todo.release` Conflict Payload Parity (`src/decapod/core/todo_state.rs`, `tests/state_backend_e2e.rs`)
 
 - **Legacy SQLite conflict-envelope parity (`claim_task_state`, `release_task_state`)**:
@@ -3983,7 +3987,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2945a7d18ba83e0a31370d76935d2bf05295309a140da6896fcbc6bbea9ca1b1`
+- Repository signal fingerprint: `65c2cf978973c4b65180a56ab3b4784aeb4762381f19253567326fb121e28f76`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
