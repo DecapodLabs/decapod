@@ -3,6 +3,19 @@
 - **Interface-only hosted boundary in public docs (`docs/datastore-v2/{production-readiness-v0.137.0,relational-compaction,architecture,cloud-parity-and-boundaries,compaction-benchmarks-v0.141.0}.md`, `docs/encoding-compatibility.md`, `docs/security-assurance-matrix.md`, `docs/architecture/{governance-liveness-audit,darkmatter-readonly-contract}.md`, `docs/cloud-repository-billing.md`, `docs/book/src/reference/propodus.md`)**: Separates public client/wire contracts and truthful offline assurance classifications from private hosted implementation internals (Go/SQL source paths, internal migration numbers, private repo slugs/issues, and internal tracker numbers) with zero runtime code or dependency changes.
 - **Automated selective-disclosure regression guard (`tests/doc_alignment.rs`, `tests/datastore_encoding_compat_1937.rs`)**: `find_public_doc_disclosure_violations` and `test_public_docs_selective_disclosure_boundary` recursively traverse public markdown surfaces and verify both synthetic restricted negative controls and legitimate public technical positive controls so future edits cannot reintroduce restricted private references.
 
+## Sidecar task lease conflicts (#2799)
+
+The sidecar decides a claim from the task lease ref. When another agent holds an active lease, the decision carries that observation’s holder and generation to the CLI. A second read could describe a later lease. The storage trait continues to return a validation error for this refusal.
+
+## Sidecar `todo.claim` / `todo.release` Conflict Context Resolution & Remote-Tracking CAS Alignment (`src/decapod/core/todo_state.rs`, `src/decapod/core/sidecar_state.rs`)
+
+- **Post-contention lease readback without altering CAS semantics**: `SidecarStateRepo::claim_task` and `release_task_by_actor` retain their exact fail-closed multi-ref CAS enforcement (`TASK_LEASE_HELD:`, `RESOURCE_LOCK_HELD:`, `CAS_CONFLICT:`). In the CLI/JSON adapter layer (`todo_state::{claim_task_state, release_task_state}`), conflict responses re-read the overlaid `FrontierTask` via `sidecar.get_task(id)` (with an explicit `fetch_control_refs()` refresh on remote `CAS_CONFLICT:` races and a `TASK_LEASE_HELD:` holder-name fallback) so downstream sidecar consumers observe exact `assigned_to` and active-lease metadata parity with legacy SQLite without introducing any local SQLite fallback.
+- **Remote-tracking CAS expectation alignment (`SidecarStateRepo::align_op_for_remote_cas`, `to_remote_tracking_ops`, `execute_multi_ref_cas`)**: Because `#2786`'s staged `fetch_control_refs` intentionally preserves local `refs/decapod/*` across unseeded or behind remotes under `refs/remotes/<remote>/decapod/*`, `execute_multi_ref_cas` aligns each remote push CAS `expected_old_oid` with the actual remote-tracking ref when the remote is unseeded (`None`) or a strict ancestor of local (`is_commit_ancestor`), and mirrors successful remote pushes back into `refs/remotes/<remote>/decapod/*` without weakening remote CAS exclusivity.
+
+## Git discovery during journal updates (#2805)
+
+Workunit journal updates repeatedly resolve the main workspace and state target. Both paths inspect the canonical directory and its ancestors for Git markers before launching subprocesses. A standalone directory with no markers uses the existing non-repository result.
+
 ## Validation Watchdog, Fast Pre-Suite Structural Gate, Process-Group Reaping & Local PR-Readiness Architecture (#2758–#2763)
 
 - **Config-derived watchdog & live command telemetry (`#2758`, `src/decapod/lib.rs`, `src/decapod/core/validate.rs`, `src/decapod/core/native_proof.rs`, `src/decapod/core/proof.rs`)**:
@@ -3204,7 +3217,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0b8beca593da153c4b896eae20de7c35ec4e19dedc765df0dd2e98b4a98d021e`
+- Repository signal fingerprint: `01bfed338829a0303e40a9464d411661312136ec495400ba1eed84139ec73dc7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
