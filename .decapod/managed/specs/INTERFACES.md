@@ -1,3 +1,10 @@
+## Sidecar `todo.claim` & `todo.release` Conflict Payload Parity (`src/decapod/core/todo_state.rs`, `tests/state_backend_e2e.rs`)
+
+- **Legacy SQLite conflict-envelope parity (`claim_task_state`, `release_task_state`)**:
+  - When a competing agent invokes `decapod todo claim --id <id> --format json` in sidecar/cloud state mode and hits `TASK_LEASE_HELD:`, `RESOURCE_LOCK_HELD:`, or `CAS_CONFLICT:`, `claim_task_state` re-reads live task/lease state (`sidecar.get_task(id)`, refreshing control refs first on remote `CAS_CONFLICT:`) and emits `status = "conflict"` with `result` carrying `status = "conflict"`, `mode`, `conflict_class` (`"exclusive_task"` or `"shared_resource"`), `blocking = true`, `authority_granted = false`, `task_id`, `task_status`, `scope`, `message`, and — whenever an active lease holder exists — `assigned_to`, `lease_expires_at`, `lease_state = "active"`, and `lease_generation`.
+  - When a non-holder invokes `decapod todo release --id <id> --format json` against an actively leased sidecar task (`TASK_LEASE_HELD:`), `release_task_state` likewise populates `result.assigned_to` alongside `status = "conflict"` and `reason = "not_assignee"`.
+  - Verified end-to-end by `tests/state_backend_e2e.rs::sidecar_competing_todo_claim_conflict_reports_assigned_to_and_lease_metadata`.
+
 ## Validation DX, Error-Code Search, Local PR-Gate & `skip_validation` Contracts (#2758–#2763)
 
 - **Configuration schema (`src/decapod/cli.rs`, `src/decapod/core/proof.rs`, `docs/agent/config-schema.md`, `src/decapod/core/docs_cli.rs`)**:
@@ -3976,7 +3983,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d0f1b49789bcf92bb80199f75f5c04189f42bb1fe6c00badc5e0881ef4ebbd44`
+- Repository signal fingerprint: `2328e09a3af7166f6e5c1ff54e1a49ea0d5a2269f134c9cfcb9a054a774196df`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (393 files), `tests/` (396 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

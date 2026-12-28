@@ -1381,6 +1381,17 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "chk-wave2a-v3-merge-2809",
+      "summary": "Merge origin/master (#2809 sidecar claim conflict fix, 87e37df1f) and refresh v0.206.0 managed specs.",
+      "input_digest": "sha256:1a219f28decea1f685d2675aa217411e46b39a4c63d2ab068a75c93e5f2c896b",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/todo_state.rs",
+        "tests/state_backend_e2e.rs"
+      ]
     }
   ],
   "intents": {
