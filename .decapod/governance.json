@@ -1379,6 +1379,11 @@
       "id": "cp-merge-2790",
       "summary": "Merge origin/master (#2790 ee4e3c823), compose remote-tracking CAS alignment with #2790 access-denied fallback, align state_backend_e2e with #2790 host witness store and unpublished local lease preservation (15/15 state_backend_e2e + 5/5 arch_2773 PASS), and refresh v0.205.0 specs",
       "input_digest": "sha256:efe5fe548911baa968897fb7ad35f49a02df249c699a3b558bc0a9a141732016"
+    },
+    {
+      "id": "cp-rebind-specs-post-merge-2790",
+      "summary": "Bind all 4 canonical spec reviews to committed merge da71ed28c against origin/master ee4e3c823",
+      "input_digest": "sha256:1ae45fb144803981688dd592fcbb479c5e82cd11ac3772a40788e72cbe68b8cf"
     }
   ],
   "intents": {
@@ -1423,34 +1428,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserve v0.205.0 managed Dockerfile pin from origin/master alongside sidecar todo.claim/release conflict readback and remote-tracking CAS alignment.",
-          "reviewed_code_fingerprint": "c49a8b09ed26441938656924e6a1c2fc50fe36ec7db5bab67b63504ed380c88c",
-          "reviewed_diff_fingerprint": "0d034f4ccd919eaba75458dac864a801d42edda42ae29b2d933ba098bf0c752f",
-          "spec_material_hash": "03f48c1ba53664c0ab4668c052b8de941abdd691fea1ada1fe1d6c6101b5c356"
+          "reason": "Updated sidecar todo.claim/release post-contention lease readback and remote-tracking CAS alignment architecture atop #2790.",
+          "reviewed_code_fingerprint": "47486d10b3883495c08933f88d7e38fd475aadfbe2ccd986c6af198dbbf1f681",
+          "reviewed_diff_fingerprint": "e482325a03a171c3d8f6faced39767c48ced31232a07c4830d6f6ab608b5b4eb",
+          "spec_material_hash": "8103fe8507f6f83d2b0c6d2ef0014612144f4746f423289eab299dbfc888f437"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserve v0.205.0 managed Dockerfile pin from origin/master alongside sidecar todo.claim/release conflict JSON contract parity.",
-          "reviewed_code_fingerprint": "c49a8b09ed26441938656924e6a1c2fc50fe36ec7db5bab67b63504ed380c88c",
-          "reviewed_diff_fingerprint": "0d034f4ccd919eaba75458dac864a801d42edda42ae29b2d933ba098bf0c752f",
+          "reason": "Documented sidecar todo.claim/release conflict payload parity fields (assigned_to, conflict_class, authority_granted, lease_expires_at, lease_state, lease_generation) atop #2790.",
+          "reviewed_code_fingerprint": "47486d10b3883495c08933f88d7e38fd475aadfbe2ccd986c6af198dbbf1f681",
+          "reviewed_diff_fingerprint": "e482325a03a171c3d8f6faced39767c48ced31232a07c4830d6f6ab608b5b4eb",
           "spec_material_hash": "f4ff82975aa65f4c10c009163bfe8c22097590cf3e3dbadff30d2af1cba184d5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational CLI flag or runbook procedure change.",
-          "reviewed_code_fingerprint": "c49a8b09ed26441938656924e6a1c2fc50fe36ec7db5bab67b63504ed380c88c",
-          "reviewed_diff_fingerprint": "0d034f4ccd919eaba75458dac864a801d42edda42ae29b2d933ba098bf0c752f",
+          "reason": "No operational runbook, migration CLI, or deployment workflow changes.",
+          "reviewed_code_fingerprint": "47486d10b3883495c08933f88d7e38fd475aadfbe2ccd986c6af198dbbf1f681",
+          "reviewed_diff_fingerprint": "e482325a03a171c3d8f6faced39767c48ced31232a07c4830d6f6ab608b5b4eb",
           "spec_material_hash": "ec939e452b51132182cddc44fceb34aa23f60163ecfffbe0901cdb545f1c4e50"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No trust boundary, auth, or authority relaxation introduced.",
-          "reviewed_code_fingerprint": "c49a8b09ed26441938656924e6a1c2fc50fe36ec7db5bab67b63504ed380c88c",
-          "reviewed_diff_fingerprint": "0d034f4ccd919eaba75458dac864a801d42edda42ae29b2d933ba098bf0c752f",
-          "spec_material_hash": "a9eaff6be56ea41851cdc4b66b1f82b3ca99f88d9858bf7257b3b12f48f0936d"
+          "reason": "No trust boundary, credential, or authority expansion; fail-closed CAS and lease conflict enforcement unchanged.",
+          "reviewed_code_fingerprint": "47486d10b3883495c08933f88d7e38fd475aadfbe2ccd986c6af198dbbf1f681",
+          "reviewed_diff_fingerprint": "e482325a03a171c3d8f6faced39767c48ced31232a07c4830d6f6ab608b5b4eb",
+          "spec_material_hash": "6076848261618cc9b1768e57f7e263b7836091edcb1b1fb4caf17a126d6bda6a"
         }
       ],
       "state": "APPROVED",
@@ -1461,7 +1466,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798420963Z"
+      "updated_at": "1798430680Z"
     },
     "trajectory": {
       "active_boundaries": [
