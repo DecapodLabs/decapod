@@ -1414,6 +1414,11 @@
       "id": "chk_wave2b_candidate_manifest_reviews",
       "summary": "Rebind canonical spec reviews after candidate manifest alignment",
       "input_digest": "sha256:2425034e724d394d2f68e38498fd5f7c054a0554215b95544b125e2056aaf25f"
+    },
+    {
+      "id": "chk_wave2b_bazel_lock_v02050_clean",
+      "summary": "Update MODULE.bazel.lock for v0.205.0 and reconcile reviewed_sources_digest on fresh branch from checkpointed 87489656b",
+      "input_digest": "sha256:804bb1a0c2abc6450a952712c69f67a4353a1321bd4d70a9255f01484e366fa7"
     }
   ],
   "intents": {
