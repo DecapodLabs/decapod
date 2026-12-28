@@ -1463,6 +1463,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "secu_01matrgf1cdf3e7x-current314",
+      "summary": "Keep the accepted target's review policy and the forge requirements intact on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2.",
+      "input_digest": "sha256:b0c682a526133f1bff77275e530964a7550331c1e49f2598e24209c2c6c3f4ac",
+      "proof_refs": [
+        "tests/unit/plan_governance_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1506,33 +1514,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Resolve and hash one accepted policy for each delivery decision. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge 77920d137.",
-          "reviewed_code_fingerprint": "8340565405a3bb0000d2296525ced354e2bb78567324ec30f0a4c81c92932170",
-          "reviewed_diff_fingerprint": "7df34f617f3a69f37f9a67fbb613ece0a69ba2a628ca87625a4a09da842a59c0",
+          "reason": "Resolve and hash one accepted policy for each delivery decision. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2.",
+          "reviewed_code_fingerprint": "28c2449061319c5933b6e9f920b7952d817d35eec8bb2146c012c14eee9bca85",
+          "reviewed_diff_fingerprint": "8c03ab782879e5b11de28cb155eefa5360a9889a9069ef1a4a1e84eeb67e4066",
           "spec_material_hash": "0a3d3464dd0b6aed94d6bd653a628e54842dde07efa170a2c65bf843e82d2eab"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Define the opt-in flag and distinguish review decisions from GitHub rules. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge 77920d137.",
-          "reviewed_code_fingerprint": "8340565405a3bb0000d2296525ced354e2bb78567324ec30f0a4c81c92932170",
-          "reviewed_diff_fingerprint": "7df34f617f3a69f37f9a67fbb613ece0a69ba2a628ca87625a4a09da842a59c0",
+          "reason": "Define the opt-in flag and distinguish review decisions from GitHub rules. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2.",
+          "reviewed_code_fingerprint": "28c2449061319c5933b6e9f920b7952d817d35eec8bb2146c012c14eee9bca85",
+          "reviewed_diff_fingerprint": "8c03ab782879e5b11de28cb155eefa5360a9889a9069ef1a4a1e84eeb67e4066",
           "spec_material_hash": "8e089dc0d46ad12616c6a37f34b57037c61bbf434a4be6310b488c5fd8d188f8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Explain head and target checks, approval readback and recovery. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge 77920d137.",
-          "reviewed_code_fingerprint": "8340565405a3bb0000d2296525ced354e2bb78567324ec30f0a4c81c92932170",
-          "reviewed_diff_fingerprint": "7df34f617f3a69f37f9a67fbb613ece0a69ba2a628ca87625a4a09da842a59c0",
+          "reason": "Explain head and target checks, approval readback and recovery. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2.",
+          "reviewed_code_fingerprint": "28c2449061319c5933b6e9f920b7952d817d35eec8bb2146c012c14eee9bca85",
+          "reviewed_diff_fingerprint": "8c03ab782879e5b11de28cb155eefa5360a9889a9069ef1a4a1e84eeb67e4066",
           "spec_material_hash": "25fd8964f2eae7a6fadcb7814d22d1edb37d5c3955ab6e0e2057aa279ea355db"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reject candidate attempts to drop mandatory review while retaining existing grants and release gates. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge 77920d137.",
-          "reviewed_code_fingerprint": "8340565405a3bb0000d2296525ced354e2bb78567324ec30f0a4c81c92932170",
-          "reviewed_diff_fingerprint": "7df34f617f3a69f37f9a67fbb613ece0a69ba2a628ca87625a4a09da842a59c0",
+          "reason": "Reject candidate attempts to drop mandatory review while retaining existing grants and release gates. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2.",
+          "reviewed_code_fingerprint": "28c2449061319c5933b6e9f920b7952d817d35eec8bb2146c012c14eee9bca85",
+          "reviewed_diff_fingerprint": "8c03ab782879e5b11de28cb155eefa5360a9889a9069ef1a4a1e84eeb67e4066",
           "spec_material_hash": "bcdefda3b199f1218cdde1668f95478f8450c83ea67d1defba192b1ed890001a"
         }
       ],
@@ -1544,14 +1552,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798490981Z"
+      "updated_at": "1798498174Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve required checks, author identity, protected targets, direct merge authority and explicit user restrictions."
       ],
-      "artifact_hash": "sha256:670d570fe3125790cd50edc3cc95fec955159e68fc9f05d75e4907f064e016ce",
+      "artifact_hash": "sha256:5daf5d296520b6c32ed8f7c169938e0e1f45a601e2022b4c6e6417d7e4468778",
       "checks": [
         {
           "name": "candidate_source_preservation",
@@ -1790,10 +1798,17 @@
             "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
             "kind": "trajectory_step_recorded",
             "sequence": 25
+          },
+          {
+            "detail": "trajectory:branch_01MATS36542HA3CSCNDQWD0TB6",
+            "event_id": "event:26",
+            "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 26
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 25,
+        "next_sequence": 26,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATS36542HA3CSCNDQWD0TB6": {
@@ -2413,6 +2428,47 @@
                 ],
                 "sequence": 25,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge --no-commit --no-ff a94e084e0f04d5a492734e3681932d2d1936b5bd",
+                "custody_event_id": "event:26",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "docs/agent/config-schema.md",
+                  "docs/agent/repository-readiness.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/external_config.rs",
+                  "src/decapod/core/professional_defaults.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/plan_governance.rs",
+                  "tests/professional_defaults_1981_1983.rs",
+                  "tests/professional_outcome_delivery_1981_1983.rs",
+                  "tests/unit/cli_tests.rs",
+                  "tests/unit/plan_governance_tests.rs",
+                  "Retain signed history and reconcile against a94e084e0f04d5a492734e3681932d2d1936b5bd. Keep the accepted target's review policy and the forge requirements intact on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Full validation requires this candidate and the accepted target."
+                ],
+                "proof_refs": [
+                  "integrated-diff",
+                  "current-spec-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 26,
+                "validation_findings": []
               }
             ]
           }
@@ -2442,6 +2498,7 @@
         "git merge --no-commit --no-ff 8ffea344cca1085f43192ad008be2921b3cd6bdf",
         "git merge --no-commit --no-ff 91d283d099aad4e055dbbe486edb30031b696b3e",
         "git merge --no-commit --no-ff a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d",
+        "git merge --no-commit --no-ff a94e084e0f04d5a492734e3681932d2d1936b5bd",
         "git merge --no-commit --no-ff ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21",
         "git merge --no-commit --no-ff origin/master",
         "rustfmt --edition 2024 --check"
@@ -2465,6 +2522,7 @@
         "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Keep the accepted target's review policy and the forge requirements intact on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Keep the accepted target's review policy and the forge requirements intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Full validation requires this candidate and the accepted target.",
+        "Retain signed history and reconcile against a94e084e0f04d5a492734e3681932d2d1936b5bd. Keep the accepted target's review policy and the forge requirements intact on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21. Keep the accepted target's review policy and the forge requirements intact on v0.205.0. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Full validation requires this candidate and the accepted target.",
         "Signed merge preserved both parents. The reviewed diff fingerprint changed when Git recorded the new merge base. Bind all four reviews again over the committed merge.",
         "The controller built from the same tree as tag v0.206.0 generated the two managed files. Host prerequisite checks require container execution and a committed publication bundle. Full provider validation pending.",
