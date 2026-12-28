@@ -1444,6 +1444,11 @@
       "id": "isolate-reviewed-sections",
       "summary": "Keep completion and custody requirements separate from accepted lease conflict and journal sections",
       "input_digest": "sha256:481a0f83f507761f60d6cd4f8089180f8ba510541497f6dbc39284aa273e5716"
+    },
+    {
+      "id": "accept-architecture-2806",
+      "summary": "Stage accepted architecture before combining same-observation conflict and completion sections",
+      "input_digest": "sha256:2f03909e5c1e45a4355906e4b81ea0c832e7a3a9a3be70b8e78d070b4544cbe1"
     }
   ],
   "intents": {
