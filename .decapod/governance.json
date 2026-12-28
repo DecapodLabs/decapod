@@ -1369,6 +1369,11 @@
       "id": "cp-spec-reviews-2801-2658-v2",
       "summary": "Bind canonical spec reviews for #2801 and #2658",
       "input_digest": "sha256:f3f9e3b49cd4b0081d71013caa270081ace8e399157e33b2bd6f84b4be12135c"
+    },
+    {
+      "id": "chk_decapod_2801_02060",
+      "summary": "Refresh managed projections under decapod 0.206.0",
+      "input_digest": "sha256:364cb5e482ada7fb98081688fe85b059f2cabeda0637df98a90827a4f55868fa"
     }
   ],
   "intents": {
