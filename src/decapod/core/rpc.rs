@@ -42,10 +42,6 @@ pub struct OrientationPacket {
     pub delivery_endpoint: Option<crate::core::professional_defaults::ResolvedDeliveryContract>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub security: Option<crate::core::action_admission::SecurityOrientationSummary>,
-    #[cfg(feature = "legacy-bundled-plugins")]
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub knowledge: Option<crate::plugins::ambient_learning::AmbientKnowledgePacket>,
-    #[cfg(not(feature = "legacy-bundled-plugins"))]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub knowledge: Option<serde_json::Value>,
 }
@@ -2793,14 +2789,6 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 stability: "stable".to_string(),
                 cost: "medium".to_string(),
             },
-            #[cfg(feature = "legacy-bundled-plugins")]
-            Capability {
-                name: "eval.gate".to_string(),
-                description: "Run variance-aware statistical promotion gate over eval aggregates"
-                    .to_string(),
-                stability: "beta".to_string(),
-                cost: "medium".to_string(),
-            },
             Capability {
                 name: "constitution.kernel_orientation".to_string(),
                 description: "Embedded offline Kernel Minimum Orientation (`core/KERNEL_ORIENTATION`) with versioned policy digest"
@@ -3397,43 +3385,6 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 name: "federation".to_string(),
                 status: "active".to_string(),
                 ops: vec!["add".to_string(), "get".to_string(), "graph".to_string()],
-            },
-            #[cfg(feature = "legacy-bundled-plugins")]
-            SubsystemInfo {
-                name: "lcm".to_string(),
-                status: "active".to_string(),
-                ops: vec![
-                    "ingest".to_string(),
-                    "list".to_string(),
-                    "show".to_string(),
-                    "summarize".to_string(),
-                    "summary".to_string(),
-                    "schema".to_string(),
-                    "rebuild".to_string(),
-                ],
-            },
-            #[cfg(feature = "legacy-bundled-plugins")]
-            SubsystemInfo {
-                name: "map".to_string(),
-                status: "active".to_string(),
-                ops: vec![
-                    "llm".to_string(),
-                    "agentic".to_string(),
-                    "schema".to_string(),
-                ],
-            },
-            #[cfg(feature = "legacy-bundled-plugins")]
-            SubsystemInfo {
-                name: "eval".to_string(),
-                status: "active".to_string(),
-                ops: vec![
-                    "plan".to_string(),
-                    "ingest-run".to_string(),
-                    "judge".to_string(),
-                    "aggregate".to_string(),
-                    "gate".to_string(),
-                    "bucket-failures".to_string(),
-                ],
             },
             SubsystemInfo {
                 name: "infer".to_string(),

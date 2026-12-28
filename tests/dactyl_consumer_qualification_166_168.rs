@@ -26,8 +26,6 @@ use decapod::core::rpc;
 use decapod::core::schemas;
 use decapod::core::storage_scope;
 use decapod::core::todo;
-#[cfg(feature = "legacy-bundled-plugins")]
-use decapod::plugins::decide;
 use decapod::plugins::{federation, health, policy};
 use memoria_core::data_handler::{
     AccessMode, AdapterErrorKind, DactylError, Operation, OperationKind, Parameter,
@@ -115,8 +113,6 @@ impl CliFixture {
         todo::initialize_todo_db(&data).unwrap();
         health::initialize_health_db(&data).unwrap();
         federation::initialize_federation_db(&data).unwrap();
-        #[cfg(feature = "legacy-bundled-plugins")]
-        decide::initialize_decide_db(&data).unwrap();
         policy::initialize_policy_db(&data).unwrap();
         obligation::initialize_obligation_db(&data).unwrap();
         let conn = Connection::open(data.join(schemas::LOCAL_DB_NAME)).unwrap();

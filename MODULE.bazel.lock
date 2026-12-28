@@ -500,8 +500,8 @@
           "REPO_MAPPING:rules_rust+,bazel_skylib bazel_skylib+",
           "REPO_MAPPING:rules_rust+,bazel_tools bazel_tools",
           "REPO_MAPPING:rules_rust+,rules_cc rules_cc+",
-          "FILE:@@+cargo_inputs+decapod_cargo_inputs//Cargo.lock 9b0884b518d81c3147d9ddb5bc07f5e192b0ed6ce1484fdf9fb42209258bdc09",
-          "FILE:@@+cargo_inputs+decapod_cargo_inputs//Cargo.toml 5b0fb55f28410dfec1c7121faa79a842fbc38a06456884c9a9c6d4be92811df4"
+          "FILE:@@+cargo_inputs+decapod_cargo_inputs//Cargo.lock 9c975ce005b4c3f0da0ab764054e73478490e4eb1d956b9c828acd64c7defca2",
+          "FILE:@@+cargo_inputs+decapod_cargo_inputs//Cargo.toml 54bbccfc8d054697866b5a86991dd10b4b7e23d7541ec153d11e3e5c16fcf5ec"
         ],
         "generatedRepoSpecs": {
           "crates": {

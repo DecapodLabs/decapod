@@ -128,7 +128,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "eval",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.eval"),
         summary: "Variance-aware QA evaluation harness (`decapod qa eval`). Distinct from mandatory prompt safety `decapod eval`.",
     },
@@ -136,7 +136,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "decide",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.decide"),
         summary: "Interactive decision trees (`decapod decide`); historical records remain readable offline via `core::decide_compat`.",
     },
@@ -144,7 +144,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "aptitude",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.aptitude"),
         summary: "Agent skills, preferences, and behavioral observations (`decapod data aptitude`).",
     },
@@ -152,7 +152,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "ambient_learning",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.ambient-learning"),
         summary: "Optional ambient lesson capture and orientation enrichment packets.",
     },
@@ -160,7 +160,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "internalize",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.internalize"),
         summary: "Internalized context adapter mounts (`decapod context internalize`).",
     },
@@ -168,7 +168,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "reflex",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.reflex"),
         summary: "Event-driven reflex automation rules (`decapod auto reflex`).",
     },
@@ -176,7 +176,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "lcm",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.lcm"),
         summary: "Lossless Context Management transcript ledger (`decapod context lcm`).",
     },
@@ -184,7 +184,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "cron",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.cron"),
         summary: "Scheduled job registry (`decapod auto cron`).",
     },
@@ -192,7 +192,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "primitives",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.primitives"),
         summary: "Markdown primitive export and round-trip tooling (`decapod data primitives`).",
     },
@@ -200,7 +200,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "selective_test",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.selective-test"),
         summary: "Selective test runner (`decapod qa selective-test`).",
     },
@@ -208,7 +208,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "knowledge_outcome",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.knowledge-outcome"),
         summary: "Knowledge outcome attribution replay engine.",
     },
@@ -216,7 +216,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "map_ops",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.map-ops"),
         summary: "LLM and agentic map operator pipelines (`decapod data map`).",
     },
@@ -224,7 +224,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "context",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.context-pack"),
         summary: "BPE token-budget context packer (`decapod data context`; drops `tiktoken-rs` from default slim kernel).",
     },
@@ -232,7 +232,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "workflow",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.workflow"),
         summary: "Multi-step workflow orchestrator (`decapod auto workflow`).",
     },
@@ -240,7 +240,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "watcher",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.watcher"),
         summary: "Filesystem watcher sweep (`decapod govern watcher`).",
     },
@@ -248,7 +248,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "archive",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.archive"),
         summary: "Session archive manager (`decapod data archive`).",
     },
@@ -256,7 +256,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "feedback",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.feedback"),
         summary: "Operator feedback preferences collector (`decapod govern feedback`).",
     },
@@ -264,7 +264,7 @@ pub const PLUGIN_MODULE_CLASSIFICATION: &[ModuleClassification] = &[
         module_name: "gatling",
         classification: KernelModuleClass::SeparableOptionalPlugin,
         compiled_in_slim_kernel: false,
-        cargo_feature: Some("legacy-bundled-plugins"),
+        cargo_feature: None,
         plugin_id: Some("decapod.plugin.gatling"),
         summary: "Developer CLI gatling smoke wrapper (`decapod qa gatling`).",
     },
@@ -401,23 +401,6 @@ const EXTRACTED_CLI_RULES: &[ExtractedCommandRule] = &[
 /// a typed diagnostic when the user invoked an extracted optional plugin command
 /// on a slim-kernel build.
 pub fn diagnose_extracted_cli_args(args: &[String]) -> Option<ExtractedPluginDiagnostic> {
-    if cfg!(feature = "legacy-bundled-plugins") {
-        // Still diagnose deleted `heartbeat` even with legacy plugins enabled.
-        let non_flags: Vec<&str> = args
-            .iter()
-            .skip(1)
-            .filter(|a| !a.starts_with('-'))
-            .map(String::as_str)
-            .collect();
-        if non_flags.first().copied() == Some("heartbeat") {
-            let rule = EXTRACTED_CLI_RULES
-                .iter()
-                .find(|r| r.module_name == "heartbeat")?;
-            return Some(build_diagnostic(rule, "decapod heartbeat"));
-        }
-        return None;
-    }
-
     let non_flags: Vec<&str> = args
         .iter()
         .skip(1)
@@ -437,9 +420,6 @@ pub fn diagnose_extracted_cli_args(args: &[String]) -> Option<ExtractedPluginDia
 /// Diagnose an RPC operation belonging to an extracted optional plugin when
 /// invoked on a slim-kernel build.
 pub fn diagnose_extracted_rpc_op(op: &str) -> Option<ExtractedPluginDiagnostic> {
-    if cfg!(feature = "legacy-bundled-plugins") {
-        return None;
-    }
     let (module_name, plugin_id, summary) = if op.starts_with("eval.") {
         (
             "eval",
@@ -528,9 +508,8 @@ pub fn diagnose_extracted_rpc_op(op: &str) -> Option<ExtractedPluginDiagnostic> 
         migration_steps: vec![
             format!("Install the verified compiled plugin `{plugin_id}` via Decapod's admitted plugin contract (`decapod.plugin.rpc.v1`)."),
             "Ordinary governed work (intent, worktree custody, local Memoria sidecar, prompt safety, policy, validation, receipts, replay, export, recovery) works offline in the slim kernel without this plugin.".to_string(),
-            "For reversible legacy rollback during transition, rebuild from source with `--features legacy-bundled-plugins`.".to_string(),
         ],
-        rollback_command: "cargo build --release --features legacy-bundled-plugins".to_string(),
+        rollback_command: format!("decapod plugin install {plugin_id}"),
     })
 }
 
@@ -552,7 +531,6 @@ fn build_diagnostic(rule: &ExtractedCommandRule, surface: &str) -> ExtractedPlug
                 rule.plugin_id
             ),
             "Existing historical records in `.decapod/` remain preserved and readable for offline replay and audit.".to_string(),
-            "For reversible legacy rollback during transition, build with `cargo build --release --features legacy-bundled-plugins`.".to_string(),
         ]
     };
 
@@ -570,7 +548,7 @@ fn build_diagnostic(rule: &ExtractedCommandRule, surface: &str) -> ExtractedPlug
         historical_data_preserved: true,
         summary: rule.summary.to_string(),
         migration_steps,
-        rollback_command: "cargo build --release --features legacy-bundled-plugins".to_string(),
+        rollback_command: format!("decapod plugin install {}", rule.plugin_id),
     }
 }
 
@@ -580,11 +558,11 @@ pub fn format_extracted_diagnostic_error(diag: &ExtractedPluginDiagnostic) -> St
 }
 
 pub fn is_legacy_bundled_plugins_enabled() -> bool {
-    cfg!(feature = "legacy-bundled-plugins")
+    false
 }
 
 pub fn is_bundled_constitution_enabled() -> bool {
-    cfg!(feature = "bundled-constitution")
+    false
 }
 
 #[cfg(test)]
@@ -613,26 +591,24 @@ mod tests {
 
     #[test]
     fn extracted_cli_diagnostics_return_typed_migration_guidance() {
-        if !cfg!(feature = "legacy-bundled-plugins") {
-            let args: Vec<String> = ["decapod", "qa", "eval", "status"]
-                .iter()
-                .map(|s| s.to_string())
-                .collect();
-            let diag = diagnose_extracted_cli_args(&args).expect("qa eval diagnostic");
-            assert_eq!(diag.code, "OPTIONAL_PLUGIN_NOT_INSTALLED");
-            assert_eq!(diag.plugin_id, "decapod.plugin.eval");
-            assert!(diag.historical_data_preserved);
+        let args: Vec<String> = ["decapod", "qa", "eval", "status"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        let diag = diagnose_extracted_cli_args(&args).expect("qa eval diagnostic");
+        assert_eq!(diag.code, "OPTIONAL_PLUGIN_NOT_INSTALLED");
+        assert_eq!(diag.plugin_id, "decapod.plugin.eval");
+        assert!(diag.historical_data_preserved);
 
-            let decide_args: Vec<String> = ["decapod", "decide", "list"]
-                .iter()
-                .map(|s| s.to_string())
-                .collect();
-            let decide_diag = diagnose_extracted_cli_args(&decide_args).expect("decide diagnostic");
-            assert_eq!(decide_diag.plugin_id, "decapod.plugin.decide");
+        let decide_args: Vec<String> = ["decapod", "decide", "list"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        let decide_diag = diagnose_extracted_cli_args(&decide_args).expect("decide diagnostic");
+        assert_eq!(decide_diag.plugin_id, "decapod.plugin.decide");
 
-            let rpc_diag = diagnose_extracted_rpc_op("lcm.ingest").expect("lcm rpc diagnostic");
-            assert_eq!(rpc_diag.code, "OPTIONAL_PLUGIN_NOT_INSTALLED");
-            assert_eq!(rpc_diag.plugin_id, "decapod.plugin.lcm");
-        }
+        let rpc_diag = diagnose_extracted_rpc_op("lcm.ingest").expect("lcm rpc diagnostic");
+        assert_eq!(rpc_diag.code, "OPTIONAL_PLUGIN_NOT_INSTALLED");
+        assert_eq!(rpc_diag.plugin_id, "decapod.plugin.lcm");
     }
 }

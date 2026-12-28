@@ -17,8 +17,6 @@ use crate::core::schemas; // Import the new schemas module
 use crate::core::storage::{Task as StorageTask, TodoStore};
 use crate::core::store::Store;
 use crate::core::work_claim;
-#[cfg(feature = "legacy-bundled-plugins")]
-use crate::plugins::aptitude;
 use crate::plugins::container;
 use crate::plugins::federation;
 use crate::plugins::knowledge;
@@ -2759,30 +2757,8 @@ fn summarize_task_context(
     store: &Store,
     task: &Task,
 ) -> Result<serde_json::Value, error::DecapodError> {
-    #[cfg(feature = "legacy-bundled-plugins")]
-    let ambient = {
-        let repo_root = crate::plugins::memoria_bridge::repo_root_from_store(store)
-            .unwrap_or_else(|| store.root.clone());
-        let target_scopes = if task.scope.trim().is_empty() {
-            Vec::new()
-        } else {
-            crate::core::fleet_coord::parse_scope_entries(&task.scope).unwrap_or_default()
-        };
-        serde_json::to_value(
-            crate::plugins::ambient_learning::resolve_orientation_knowledge(
-                &repo_root,
-                Some(&task.title),
-                Some(&task.id),
-                &target_scopes,
-            ),
-        )
-        .unwrap_or(serde_json::Value::Null)
-    };
-    #[cfg(not(feature = "legacy-bundled-plugins"))]
-    let ambient = {
-        let _ = store;
-        serde_json::Value::Null
-    };
+    let _ = store;
+    let ambient = serde_json::Value::Null;
 
     Ok(serde_json::json!({
         "task_id": task.id,
@@ -7547,11 +7523,6 @@ fn handoff_task_impl(
                 "warning: failed to persist handoff knowledge '{}' for task '{}': {e}",
                 knowledge_id, id
             );
-        }
-        #[cfg(feature = "legacy-bundled-plugins")]
-        {
-            let obs = format!("Task {id} handoff to {to}: {summary}");
-            let _ = aptitude::record_observation(store, &obs, Some("multi_agent"));
         }
 
         // Attempt cross-branch reconciliation: commit current changes and mirror to target agent branch.

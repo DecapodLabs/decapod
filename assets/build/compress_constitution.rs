@@ -7,8 +7,6 @@ use std::fs::{self, File};
 use std::io::Write;
 use std::path::Path;
 
-mod constitution_admission;
-
 // Every map here is a BTreeMap, not a HashMap. serde writes these maps into the
 // JSON that the binary embeds, and HashMap iteration order changes from build to
 // build, so identical inputs would give different binaries (#1176).
@@ -51,17 +49,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("cargo:rerun-if-changed=CHANGELOG.md");
     println!("cargo:rerun-if-changed=docs/agent/");
     println!("cargo:rerun-if-changed=assets/build/compress_constitution.rs");
-    println!("cargo:rerun-if-changed=assets/build/constitution_admission.rs");
 
     let manifest_dir = env::var("CARGO_MANIFEST_DIR")?;
     let out_dir = env::var("OUT_DIR")?;
     let manifest_root = Path::new(&manifest_dir);
-    let include_bundled_constitution = env::var_os("CARGO_FEATURE_BUNDLED_CONSTITUTION").is_some();
 
     let mut graph = ConstitutionGraph {
         nodes: BTreeMap::new(),
     };
-    let mut bundled_constitution_node_count = 0usize;
 
     // 1. Always embed the tiny Kernel Minimum Orientation (`core/KERNEL_ORIENTATION`, ~3 KB).
     let kernel_orientation_path = manifest_root.join("assets/kernel_orientation.json");
@@ -77,26 +72,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         kernel_orientation_node,
     );
 
-    // 2. Optionally embed the full legacy `assets/constitution.json` corpus ONLY when
-    //    `--features bundled-constitution` is explicitly enabled (#2767).
-    if include_bundled_constitution {
-        println!("cargo:rerun-if-changed=assets/constitution.json");
-        let json_path = manifest_root.join("assets/constitution.json");
-        assert!(
-            json_path.exists(),
-            "assets/constitution.json not found at {}",
-            json_path.display()
-        );
-        let json_content = fs::read_to_string(&json_path)?;
-        constitution_admission::validate(&serde_json::from_str(&json_content)?)?;
-        let bundled: ConstitutionGraph = serde_json::from_str(&json_content)?;
-        bundled_constitution_node_count = bundled.nodes.len();
-        for (id, node) in bundled.nodes {
-            graph.nodes.insert(id, node);
-        }
-    }
-
-    // 3. Always ingest working agent API documentation from `docs/agent/*.md`.
+    // 2. Always ingest working agent API documentation from `docs/agent/*.md`.
     let docs_root = manifest_root.join("docs");
     let agent_docs_dir = docs_root.join("agent");
     if agent_docs_dir.exists() {
@@ -120,8 +96,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &graph,
         &changelog_slice,
         &historical_directive_ids,
-        include_bundled_constitution,
-        bundled_constitution_node_count,
         Path::new(&out_dir),
     )?;
 
@@ -197,8 +171,6 @@ fn generate_rust_module(
     graph: &ConstitutionGraph,
     changelog_slice: &str,
     historical_directive_ids: &[String],
-    include_bundled_constitution: bool,
-    bundled_constitution_node_count: usize,
     out_dir: &Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let out_path = out_dir.join("constitution_compressed.rs");
@@ -215,19 +187,19 @@ fn generate_rust_module(
     writeln!(file)?;
     writeln!(
         file,
-        "/// Whether the full legacy `assets/constitution.json` corpus was embedded at compile time."
+        "/// Whether the full legacy `assets/constitution.json` corpus was embedded at compile time (permanently false after #2803)."
     )?;
     writeln!(
         file,
-        "pub const BUNDLED_CONSTITUTION_INCLUDED: bool = {include_bundled_constitution};"
+        "pub const BUNDLED_CONSTITUTION_INCLUDED: bool = false;"
     )?;
     writeln!(
         file,
-        "/// Number of doctrine nodes embedded from `assets/constitution.json` (0 in default slim kernel)."
+        "/// Number of doctrine nodes embedded from `assets/constitution.json` (permanently 0 after #2803)."
     )?;
     writeln!(
         file,
-        "pub const BUNDLED_CONSTITUTION_NODE_COUNT: usize = {bundled_constitution_node_count};"
+        "pub const BUNDLED_CONSTITUTION_NODE_COUNT: usize = 0;"
     )?;
     writeln!(file)?;
     writeln!(

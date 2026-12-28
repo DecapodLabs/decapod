@@ -38,11 +38,6 @@ use core::{
     store::{Store, StoreKind, find_decapod_project_root, find_governance_root},
     todo, trace, validate, workspace,
 };
-#[cfg(feature = "legacy-bundled-plugins")]
-use plugins::{
-    aptitude, archive, context, cron, decide, eval, feedback, internalize, lcm, map_ops,
-    primitives, reflex, watcher, workflow,
-};
 use plugins::{container, doctor, federation, health, knowledge, policy, verify};
 
 use clap::{CommandFactory, FromArgMatches};
@@ -5799,8 +5794,6 @@ pub fn run() -> Result<(), error::DecapodError> {
                 }
                 Command::Auto(auto_cli) => run_auto_command(auto_cli, &project_store)?,
                 Command::Qa(qa_cli) => run_qa_command(qa_cli, &project_store, &workspace_root)?,
-                #[cfg(feature = "legacy-bundled-plugins")]
-                Command::Decide(decide_cli) => decide::run_decide_cli(&project_store, decide_cli)?,
                 Command::Workspace(workspace_cli) => {
                     run_workspace_command(workspace_cli, &workspace_root)?;
                 }
@@ -5841,8 +5834,6 @@ fn should_route_via_group_broker(command: &Command, argv: &[String]) -> bool {
     }
     match command {
         Command::Todo(_) => todo_argv_is_mutating(argv),
-        #[cfg(feature = "legacy-bundled-plugins")]
-        Command::Decide(decide_cli) => decide_command_is_mutating(decide_cli),
         Command::Data(data_cli) => match &data_cli.command {
             DataCommand::Federation(_) => federation_argv_is_mutating(argv),
             DataCommand::Knowledge(_) => knowledge_argv_is_mutating(argv),
@@ -5875,17 +5866,6 @@ fn todo_argv_is_mutating(argv: &[String]) -> bool {
             | "presence"
             | "list-owners"
             | "expertise"
-    )
-}
-
-#[cfg(feature = "legacy-bundled-plugins")]
-fn decide_command_is_mutating(decide_cli: &decide::DecideCli) -> bool {
-    matches!(
-        decide_cli.command,
-        decide::DecideCommand::Start { .. }
-            | decide::DecideCommand::Record { .. }
-            | decide::DecideCommand::Complete { .. }
-            | decide::DecideCommand::Init
     )
 }
 
@@ -13972,32 +13952,6 @@ fn run_govern_command(
         }
         GovernCommand::Health(health_cli) => health::run_health_cli(project_store, health_cli)?,
         GovernCommand::Proof(proof_cli) => proof::execute_proof_cli(&proof_cli, store_root)?,
-        #[cfg(feature = "legacy-bundled-plugins")]
-        GovernCommand::Watcher(watcher_cli) => match watcher_cli.command {
-            WatcherCommand::Run => {
-                let report = watcher::run_watcher(project_store)?;
-                println!("{}", serde_json::to_string_pretty(&report).unwrap());
-            }
-        },
-        #[cfg(feature = "legacy-bundled-plugins")]
-        GovernCommand::Feedback(feedback_cli) => {
-            feedback::initialize_feedback_db(store_root)?;
-            match feedback_cli.command {
-                FeedbackCommand::Add {
-                    source,
-                    text,
-                    links,
-                } => {
-                    let id =
-                        feedback::add_feedback(project_store, &source, &text, links.as_deref())?;
-                    println!("Feedback recorded: {id}");
-                }
-                FeedbackCommand::Propose => {
-                    let proposal = feedback::propose_prefs(project_store)?;
-                    println!("{proposal}");
-                }
-            }
-        }
         GovernCommand::Gatekeeper(gk_cli) => match gk_cli.command {
             GatekeeperCommand::Check {
                 paths,
@@ -15374,27 +15328,6 @@ fn run_data_command(
     store_root: &Path,
 ) -> Result<(), error::DecapodError> {
     match data_cli.command {
-        #[cfg(feature = "legacy-bundled-plugins")]
-        DataCommand::Archive(archive_cli) => {
-            archive::initialize_archive_db(store_root)?;
-            match archive_cli.command {
-                ArchiveCommand::List => {
-                    let items = archive::list_archives(project_store)?;
-                    println!("{}", serde_json::to_string_pretty(&items).unwrap());
-                }
-                ArchiveCommand::Verify => {
-                    let failures = archive::verify_archives(project_store)?;
-                    if failures.is_empty() {
-                        println!("All archives verified successfully.");
-                    } else {
-                        println!("Archive verification failed:");
-                        for f in failures {
-                            println!("- {f}");
-                        }
-                    }
-                }
-            }
-        }
         DataCommand::Knowledge(knowledge_cli) => {
             if core::broker::DbBroker::new(store_root).is_sqlite() {
                 db::initialize_knowledge_db(store_root)?;
@@ -15489,52 +15422,6 @@ fn run_data_command(
                 }
             }
         }
-        #[cfg(feature = "legacy-bundled-plugins")]
-        DataCommand::Context(context_cli) => {
-            let manager = context::ContextManager::new(store_root)?;
-            match context_cli.command {
-                ContextCommand::Audit { profile, files } => {
-                    let total = manager.audit_session(&files)?;
-                    match manager.get_profile(&profile) {
-                        Some(p) => {
-                            println!(
-                                "Total tokens for profile '{}': {} / {} (budget)",
-                                profile, total, p.budget_tokens
-                            );
-                            if total > p.budget_tokens {
-                                println!("⚠ OVER BUDGET");
-                            }
-                        }
-                        None => {
-                            println!("Total tokens: {total} (Profile '{profile}' not found)");
-                        }
-                    }
-                }
-                ContextCommand::Pack { path, summary } => {
-                    let archive_path = manager
-                        .pack_and_archive(project_store, &path, &summary)
-                        .map_err(|err| match err {
-                            error::DecapodError::ContextPackError(msg) => {
-                                error::DecapodError::ContextPackError(format!(
-                                    "Context pack failed: {msg}"
-                                ))
-                            }
-                            other => other,
-                        })?;
-                    println!("Session archived to: {}", archive_path.display());
-                }
-                ContextCommand::Restore {
-                    id,
-                    profile,
-                    current_files,
-                } => {
-                    let content = manager.restore_archive(&id, &profile, &current_files)?;
-                    println!(
-                        "--- RESTORED CONTENT (Archive: {id}) ---\n{content}\n--- END RESTORED ---"
-                    );
-                }
-            }
-        }
         DataCommand::Schema(schema_cli) => run_schema_command(schema_cli)?,
         DataCommand::Repo(repo_cli) => match repo_cli.command {
             RepoCommand::Map => {
@@ -15614,20 +15501,8 @@ fn run_data_command(
                 ..
             } => recover_database_with_dactyl(store_root, &preserve_original_at)?,
         },
-        #[cfg(feature = "legacy-bundled-plugins")]
-        DataCommand::Aptitude(aptitude_cli) => {
-            aptitude::run_aptitude_cli(project_store, aptitude_cli)?;
-        }
         DataCommand::Federation(federation_cli) => {
             federation::run_federation_cli(project_store, federation_cli)?;
-        }
-        #[cfg(feature = "legacy-bundled-plugins")]
-        DataCommand::Primitives(primitives_cli) => {
-            primitives::run_primitives_cli(project_store, primitives_cli)?;
-        }
-        #[cfg(feature = "legacy-bundled-plugins")]
-        DataCommand::Map(map_cli) => {
-            map_ops::run_map_cli(project_store, map_cli)?;
         }
     }
 
@@ -17196,47 +17071,17 @@ fn run_schema_command(schema_cli: SchemaCli) -> Result<(), error::DecapodError> 
 fn schema_catalog() -> std::collections::BTreeMap<&'static str, serde_json::Value> {
     let mut schemas = std::collections::BTreeMap::new();
     schemas.insert("todo", todo::schema());
-    #[cfg(feature = "legacy-bundled-plugins")]
-    schemas.insert("cron", cron::schema());
-    #[cfg(feature = "legacy-bundled-plugins")]
-    schemas.insert("reflex", reflex::schema());
-    #[cfg(feature = "legacy-bundled-plugins")]
-    schemas.insert("workflow", workflow::schema());
     schemas.insert("container", container::schema());
     schemas.insert("health", health::health_schema());
     schemas.insert("broker", core::broker::schema());
     schemas.insert("external_action", core::external_action::schema());
-    #[cfg(feature = "legacy-bundled-plugins")]
-    schemas.insert("context", context::schema());
     schemas.insert("policy", policy::schema());
     schemas.insert("knowledge", knowledge::schema());
     schemas.insert("repomap", repomap::schema());
-    #[cfg(feature = "legacy-bundled-plugins")]
-    schemas.insert("watcher", watcher::schema());
-    #[cfg(feature = "legacy-bundled-plugins")]
-    schemas.insert("archive", archive::schema());
-    #[cfg(feature = "legacy-bundled-plugins")]
-    schemas.insert("feedback", feedback::schema());
-    #[cfg(feature = "legacy-bundled-plugins")]
-    schemas.insert("aptitude", aptitude::schema());
-    #[cfg(feature = "legacy-bundled-plugins")]
-    schemas.insert("memory", aptitude::schema());
     schemas.insert("federation", federation::schema());
-    #[cfg(feature = "legacy-bundled-plugins")]
-    schemas.insert("primitives", primitives::schema());
-    #[cfg(feature = "legacy-bundled-plugins")]
-    schemas.insert("decide", decide::schema());
     schemas.insert("docs", docs_cli::schema());
     schemas.insert("prompt_eval", core::agent_eval::schema());
     schemas.insert("deprecations", deprecation_metadata());
-    #[cfg(feature = "legacy-bundled-plugins")]
-    schemas.insert("lcm", lcm::schema());
-    #[cfg(feature = "legacy-bundled-plugins")]
-    schemas.insert("map", map_ops::schema());
-    #[cfg(feature = "legacy-bundled-plugins")]
-    schemas.insert("eval", eval::schema());
-    #[cfg(feature = "legacy-bundled-plugins")]
-    schemas.insert("internalize", internalize::schema());
     schemas.insert(
         "command_registry",
         serde_json::json!({
@@ -17351,14 +17196,6 @@ fn command_to_registry(command: &clap::Command) -> serde_json::Value {
 
 fn run_auto_command(auto_cli: AutoCli, project_store: &Store) -> Result<(), error::DecapodError> {
     match auto_cli.command {
-        #[cfg(feature = "legacy-bundled-plugins")]
-        AutoCommand::Cron(cron_cli) => cron::run_cron_cli(project_store, cron_cli)?,
-        #[cfg(feature = "legacy-bundled-plugins")]
-        AutoCommand::Reflex(reflex_cli) => reflex::run_reflex_cli(project_store, reflex_cli),
-        #[cfg(feature = "legacy-bundled-plugins")]
-        AutoCommand::Workflow(workflow_cli) => {
-            workflow::run_workflow_cli(project_store, workflow_cli)?
-        }
         AutoCommand::Container(container_cli) => {
             container::run_container_cli(project_store, container_cli)?
         }
@@ -17384,16 +17221,6 @@ fn run_qa_command(
             commands,
             all,
         } => run_check(crate_description, commands, all)?,
-        #[cfg(feature = "legacy-bundled-plugins")]
-        QaCommand::Gatling(ref gatling_cli) => plugins::gatling::run_gatling_cli(gatling_cli)?,
-        #[cfg(feature = "legacy-bundled-plugins")]
-        QaCommand::SelectiveTest(selective_test_cli) => {
-            plugins::selective_test::run_selective_test_cli(selective_test_cli)?;
-        }
-        #[cfg(feature = "legacy-bundled-plugins")]
-        QaCommand::Eval(eval_cli) => {
-            eval::run_eval_cli(project_store, *eval_cli)?;
-        }
         QaCommand::Demo(demo_cli) => {
             run_demo_command(demo_cli, workspace_root)?;
         }
@@ -31213,12 +31040,6 @@ fn run_context_command(
 ) -> Result<(), error::DecapodError> {
     match cli.command {
         ContextGroupCommand::Infer(infer_cli) => run_infer_command(infer_cli, project_root),
-        #[cfg(feature = "legacy-bundled-plugins")]
-        ContextGroupCommand::Lcm(lcm_cli) => lcm::run_lcm_cli(project_store, lcm_cli),
-        #[cfg(feature = "legacy-bundled-plugins")]
-        ContextGroupCommand::Internalize(internalize_cli) => {
-            internalize::run_internalize_cli(project_store, &project_store.root, internalize_cli)
-        }
         ContextGroupCommand::Preflight(preflight_cli) => {
             let _ = project_store;
             run_preflight_command(preflight_cli, project_root)
@@ -31671,25 +31492,6 @@ fn run_infer_orientation(
                     .map_err(error::DecapodError::ValidationError)?;
             }
         }
-    }
-
-    // Resolve bounded project-scoped ambient knowledge from `<repo>/.decapod/memoria/` (#2625)
-    // when the optional `ambient_learning` plugin is bundled.
-    #[cfg(feature = "legacy-bundled-plugins")]
-    {
-        let orientation_query = cli
-            .intent
-            .as_deref()
-            .or(task_title.as_deref())
-            .or(task_description.as_deref());
-        packet.knowledge = Some(
-            crate::plugins::ambient_learning::resolve_orientation_knowledge(
-                project_root,
-                orientation_query,
-                cli.task_id.as_deref(),
-                &packet.allowed_scope,
-            ),
-        );
     }
 
     let plan = &packet.governed_plan;

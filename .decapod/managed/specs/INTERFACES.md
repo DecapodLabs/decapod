@@ -1,3 +1,13 @@
+## Tier 1 Legacy Rip-Out Interface Contracts (#2803)
+
+- **Cargo features & dependencies (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`)**:
+  - `legacy-bundled-plugins`, `bundled-constitution`, and `tiktoken-rs` are permanently removed from `Cargo.toml` (only `default = ["supabase-cloud"]`, `build-tools = []`, `cloud = []`, and `supabase-cloud = ["memoria-core/data-handler-supabase"]` remain).
+- **Build-time & runtime constants (`assets/build/compress_constitution.rs`, `src/decapod/core/extracted_plugins.rs`)**:
+  - `BUNDLED_CONSTITUTION_INCLUDED` is permanently `false` and `BUNDLED_CONSTITUTION_NODE_COUNT` is permanently `0`.
+  - `extracted_plugins::is_legacy_bundled_plugins_enabled()` and `extracted_plugins::is_bundled_constitution_enabled()` permanently return `false`; `diagnose_extracted_cli_args` and `diagnose_extracted_rpc_op` unconditionally return typed `OPTIONAL_PLUGIN_NOT_INSTALLED` diagnostics with `rollback_command = "decapod plugin install <plugin_id>"` and `cargo_feature: None` across all 18 extracted modules.
+- **Retained Bazel `selective-plugins` test targets (`tests/plugins/{aptitude,decide,internalize}.rs`)**:
+  - Verified without feature flags against `decapod::core::extracted_plugins::diagnose_extracted_cli_args` (`code == "OPTIONAL_PLUGIN_NOT_INSTALLED"`, `historical_data_preserved == true`).
+
 ## Immutable Memoria Constitution Provider Interfaces (`src/decapod/core/constitution_memoria.rs`, #2767)
 
 - **Environment & host-local path contract**:
@@ -3990,8 +4000,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `81c07dd449d887f617e71fef87dde9d345b5e98907a58dc657a8fdd05e7666b8`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (396 files), `tests/` (399 files)
+- Repository signal fingerprint: `65eadeee2d9bca75be3ed9a4f9ae59e4c45c1c304f8800a6294c3086912fabdc`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (378 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

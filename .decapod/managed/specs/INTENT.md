@@ -1,3 +1,11 @@
+## Tier 1 Legacy Rip-Out: Permanent Removal of 18 Bundled Plugins, `tiktoken-rs` & `bundled-constitution` (#2803)
+
+Permanently removes the 18 extracted legacy bundled plugin modules (`-770.5 KB` / `-20,504 LOC`), the `tiktoken-rs` optional dependency (`-5` Cargo crates), and both transition rollback Cargo features (`legacy-bundled-plugins` and `bundled-constitution`) now that all 12 Official Plugins and `$HOME/.local/decapod/constitution` are compiled, signed, verified, and enabled:
+
+- **Permanent 18-module plugin deletion (`src/decapod/plugins/{eval,decide,aptitude,ambient_learning,reflex,internalize,lcm,cron,primitives,selective_test,knowledge_outcome,map_ops,context,watcher,workflow,archive,feedback,gatling}.rs`)**: Deletes all 18 legacy source files (`20,504 LOC`, `770,500 B`) and all dead `#[cfg(feature = "legacy-bundled-plugins")]` blocks across `src/decapod/{plugins/mod.rs,subsystems.rs,cli.rs,lib.rs,constitution/methodology.rs,core/{rpc,validate,todo,workspace,docs_cli,inquisition/impact,extracted_plugins}.rs}` while strictly preserving all 9 Ring-0 retained plugins (`container`, `doctor`, `federation`, `federation_ext`, `health`, `knowledge`, `memoria_bridge`, `policy`, `verify`), read-only historical decision replay (`src/decapod/core/decide_compat.rs`), and typed `OPTIONAL_PLUGIN_NOT_INSTALLED` guidance (`src/decapod/core/extracted_plugins.rs`) pointing to `decapod plugin install <plugin_id>`.
+- **`tiktoken-rs` and legacy Cargo feature removal (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`, `assets/build/compress_constitution.rs`)**: Permanently removes `tiktoken-rs`, `legacy-bundled-plugins`, and `bundled-constitution` from `Cargo.toml`, synchronizes `Cargo.lock` and `MODULE.bazel.lock`, and removes the `CARGO_FEATURE_BUNDLED_CONSTITUTION` build-time embedding branch from `assets/build/compress_constitution.rs` (`BUNDLED_CONSTITUTION_INCLUDED = false`, `BUNDLED_CONSTITUTION_NODE_COUNT = 0`) while keeping `assets/constitution.json` on disk (excluded from crate packaging) for `.github/workflows/constitution-sync.yml` (`constitution-schema`) and 241-node Memoria equivalence tests (`tests/constitution_memoria_qualification_2767.rs`).
+- **Legacy test suite cleanup (`tests/`)**: Deletes 8 legacy-only integration test files (`tests/{eval_kernel,lcm_determinism,ambient_learning_e2e_2625,epistemic_history_conflict_2626,outcome_attribution_replay_2627,decision_version_trace_2494,causal_graph_inquisition_2446_2447,regression_fixture_qualification_2696}.rs`), converts `tests/plugins/{aptitude,decide,internalize}.rs` into slim extracted-plugin contract tests (preserving Bazel `selective-plugins` target compatibility), and strips dead `#[cfg(feature = "legacy-bundled-plugins" | "bundled-constitution")]` blocks across 13 remaining test suites.
+
 ## Wave 2A/2B Reconciliation & Immutable, Signed, Revision-Pinned Memoria Constitution Provider (#2767, #2766)
 
 Reconciles Wave 2A (`#2764`, `#2765`, `#2768`, `#2769`, `#2775`, `#2782` — public marketplace installer, plugin SDK/simulator, sidecar machine leases, bounded optional discovery, and interrupted-work continuation) with Wave 2B (`#2766`, `#2767` — slim local kernel and decoupled Constitution provider) on top of `origin/master`, and delivers the immutable, Ed25519-signed, revision-pinned Git-backed Memoria Constitution provider strictly outside repositories and `<repo>.decapod` sidecars:
@@ -2083,16 +2091,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 874 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (396), `tests/` (399)
-- Core modules: 245 | Workflows: 12 | Integration targets: 272
+- Tracked significant codebase files: 848 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (378), `tests/` (391)
+- Core modules: 245 | Workflows: 12 | Integration targets: 264
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `81c07dd449d887f617e71fef87dde9d345b5e98907a58dc657a8fdd05e7666b8`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (396 files), `tests/` (399 files)
+- Repository signal fingerprint: `65eadeee2d9bca75be3ed9a4f9ae59e4c45c1c304f8800a6294c3086912fabdc`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (378 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

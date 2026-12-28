@@ -45,16 +45,6 @@ fn initialize_full_runtime_catalog(scratch_root: &std::path::Path) -> std::path:
     todo::initialize_todo_db(&data).unwrap();
     decapod::plugins::health::initialize_health_db(&data).unwrap();
     decapod::plugins::federation::initialize_federation_db(&data).unwrap();
-    #[cfg(feature = "legacy-bundled-plugins")]
-    {
-        decapod::plugins::decide::initialize_decide_db(&data).unwrap();
-        decapod::plugins::cron::initialize_cron_db(&data).unwrap();
-        decapod::plugins::reflex::initialize_reflex_db(&data).unwrap();
-        decapod::plugins::lcm::initialize_lcm_db(&data).unwrap();
-        decapod::plugins::aptitude::initialize_aptitude_db(&data).unwrap();
-        decapod::plugins::archive::initialize_archive_db(&data).unwrap();
-        decapod::plugins::feedback::initialize_feedback_db(&data).unwrap();
-    }
     decapod::plugins::policy::initialize_policy_db(&data).unwrap();
     obligation::initialize_obligation_db(&data).unwrap();
     db::initialize_knowledge_db(&data).unwrap();
@@ -385,12 +375,6 @@ fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
             .collect::<Result<_, _>>()
             .unwrap()
     };
-    #[cfg(feature = "legacy-bundled-plugins")]
-    assert_eq!(
-        runtime_tables, contract_names,
-        "live initialized SQLite table catalog must match logical_contract_v1.json exactly"
-    );
-    #[cfg(not(feature = "legacy-bundled-plugins"))]
     {
         assert!(
             runtime_tables.is_subset(&contract_names),
@@ -416,7 +400,6 @@ fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
 
     for table in tables {
         let name = table["logical_name"].as_str().unwrap();
-        #[cfg(not(feature = "legacy-bundled-plugins"))]
         if !runtime_tables.contains(name) {
             continue;
         }
@@ -947,15 +930,11 @@ fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
 #[test]
 fn write_admission_enforces_utf8_byte_bounds_nul_freedom_json_depth_and_collection_limits() {
     use decapod::core::{events, storage_contracts};
-    #[cfg(feature = "legacy-bundled-plugins")]
-    use decapod::plugins::aptitude;
     use serde_json::json;
 
     let scratch = tempfile::tempdir().unwrap();
     let data = scratch.path().join("data");
     todo::initialize_todo_db(&data).unwrap();
-    #[cfg(feature = "legacy-bundled-plugins")]
-    aptitude::initialize_aptitude_db(&data).unwrap();
 
     // 1. Multi-byte UTF-8 boundary: 256 4-byte scalars = 1024 UTF-8 bytes (exact MAX_TITLE_BYTES)
     let exact_title = "🦀".repeat(256);
@@ -1055,17 +1034,6 @@ fn write_admission_enforces_utf8_byte_bounds_nul_freedom_json_depth_and_collecti
     )
     .unwrap_err();
     assert!(nul_key_err.to_string().contains("NUL"));
-
-    #[cfg(feature = "legacy-bundled-plugins")]
-    {
-        let store = decapod::core::store::Store {
-            kind: decapod::core::store::StoreKind::Repo,
-            root: data.clone(),
-        };
-        let nul_prompt_err =
-            aptitude::add_agent_prompt(&store, "git_commit", "prompt\0body", Some(50)).unwrap_err();
-        assert!(nul_prompt_err.to_string().contains("NUL"));
-    }
 
     // 3. JSON nesting depth > MAX_JSON_DEPTH rejected in verification and event append.
     let mut deep = json!("leaf");
@@ -1459,264 +1427,5 @@ fn events_read_and_write_paths_enforce_storage_format_compatibility_boundaries()
         .unwrap_err()
         .to_string()
         .contains("STORAGE_FORMAT_INCOMPATIBLE")
-    );
-}
-
-#[cfg(feature = "legacy-bundled-plugins")]
-#[test]
-fn non_task_plugin_stores_enforce_utf8_byte_and_collection_bounds() {
-    use decapod::core::{
-        storage_contracts,
-        store::{Store, StoreKind},
-    };
-    use decapod::plugins::{
-        aptitude, archive, cron, decide, federation, feedback, health, knowledge, lcm,
-    };
-
-    let scratch = tempfile::tempdir().unwrap();
-    let data = scratch.path().join("data");
-    todo::initialize_todo_db(&data).unwrap();
-    health::initialize_health_db(&data).unwrap();
-    federation::initialize_federation_db(&data).unwrap();
-    decide::initialize_decide_db(&data).unwrap();
-    cron::initialize_cron_db(&data).unwrap();
-    archive::initialize_archive_db(&data).unwrap();
-    aptitude::initialize_aptitude_db(&data).unwrap();
-    lcm::initialize_lcm_db(&data).unwrap();
-
-    let store = Store {
-        kind: StoreKind::Repo,
-        root: data.clone(),
-    };
-
-    let over_title = format!("{}a", "🦀".repeat(256)); // 1025 UTF-8 bytes
-    let over_id = "x".repeat(storage_contracts::MAX_ID_BYTES + 1);
-    let over_body = "b".repeat(storage_contracts::MAX_BODY_PROSE_BYTES + 1);
-    let over_ref = "r".repeat(storage_contracts::MAX_PATH_OR_REF_BYTES + 1);
-    let over_desc = "d".repeat(storage_contracts::MAX_DESCRIPTION_BYTES + 1);
-
-    // 1. knowledge write + promotion evidence ref bounds
-    let k_err = knowledge::add_scoped_knowledge(
-        &store,
-        knowledge::AddKnowledgeParams {
-            id: "k_ok",
-            title: &over_title,
-            content: "valid",
-            provenance: "docs/a.md",
-            claim_id: None,
-            merge_key: None,
-            conflict_policy: knowledge::KnowledgeConflictPolicy::Merge,
-            status: "active",
-            ttl_policy: "none",
-            expires_ts: None,
-        },
-        "root",
-    )
-    .unwrap_err();
-    assert!(
-        k_err.to_string().contains("STORAGE_CONTRACT_VIOLATION"),
-        "{k_err}"
-    );
-
-    let too_many_refs: Vec<String> = (0..=storage_contracts::MAX_EVIDENCE_REFS_PER_RECORD)
-        .map(|i| format!("ref-{i}"))
-        .collect();
-    let promo_err = knowledge::record_promotion_event(
-        &store,
-        knowledge::KnowledgePromotionEventInput {
-            source_entry_id: "k_src",
-            evidence_refs: &too_many_refs,
-            approved_by: "reviewer",
-            actor: "tester",
-            reason: "excess refs boundary check",
-        },
-    )
-    .unwrap_err();
-    assert!(
-        promo_err.to_string().contains("STORAGE_CONTRACT_VIOLATION"),
-        "{promo_err}"
-    );
-
-    // 2. federation node + edge bounds (UTF-8 title + NUL rejection + sources collection cap)
-    let fed_err = federation::add_node(
-        &store,
-        &over_title,
-        "decision",
-        "notable",
-        "agent_inferred",
-        "body",
-        "",
-        "",
-        "repo",
-        None,
-        "tester",
-    )
-    .unwrap_err();
-    assert!(
-        fed_err.to_string().contains("STORAGE_CONTRACT_VIOLATION"),
-        "{fed_err}"
-    );
-
-    let edge_err = federation::add_edge(&store, "n\0src", "n_dst", "depends_on").unwrap_err();
-    assert!(edge_err.to_string().contains("NUL"), "{edge_err}");
-
-    // 3. health claim + proof bounds
-    let hc_err = health::add_claim(&store, &over_id, "subj", "assertion", "prov").unwrap_err();
-    assert!(
-        hc_err.to_string().contains("STORAGE_CONTRACT_VIOLATION"),
-        "{hc_err}"
-    );
-    let hp_err = health::record_proof(&store, "claim-1", "surface", "bad\0result", 60).unwrap_err();
-    assert!(hp_err.to_string().contains("NUL"), "{hp_err}");
-
-    // 4. decide session + decision bounds
-    let ds_err = decide::start_session(&store, "tree", &over_title, "desc", "tester").unwrap_err();
-    assert!(
-        ds_err.to_string().contains("STORAGE_CONTRACT_VIOLATION"),
-        "{ds_err}"
-    );
-    let dd_err =
-        decide::record_decision(&store, "sess-1", "q1", "opt", &over_desc, "tester").unwrap_err();
-    assert!(
-        dd_err.to_string().contains("STORAGE_CONTRACT_VIOLATION"),
-        "{dd_err}"
-    );
-
-    // 5. cron write bounds: run_cron_cli logs and rejects write (0 rows inserted); validator fails closed.
-    cron::run_cron_cli(
-        &store,
-        cron::CronCli {
-            command: cron::CronCommand::Add {
-                name: over_title.clone(),
-                description: "desc".into(),
-                schedule: "* * * * *".into(),
-                command: "echo ok".into(),
-                status: "active".into(),
-                tags: String::new(),
-                dir: Some(scratch.path().to_string_lossy().into_owned()),
-            },
-        },
-    )
-    .unwrap();
-    let conn = Connection::open(data.join(schemas::LOCAL_DB_NAME)).unwrap();
-    let cron_count: i64 = conn
-        .query_row("SELECT COUNT(*) FROM cron_jobs", [], |r| r.get(0))
-        .unwrap();
-    assert_eq!(cron_count, 0, "oversized cron write must not persist");
-    let cron_err = storage_contracts::validate_cron_write(
-        Some(&over_title),
-        Some("desc"),
-        Some("* * * * *"),
-        Some("echo ok"),
-        Some("active"),
-        Some(""),
-        None,
-        None,
-    )
-    .unwrap_err();
-    assert!(
-        cron_err.to_string().contains("STORAGE_CONTRACT_VIOLATION"),
-        "{cron_err}"
-    );
-
-    // 6. reflex contract validator (direct validator parity for private add_reflex/update_reflex)
-    storage_contracts::validate_reflex_write(
-        Some("reflex-name"),
-        Some("Command reflex"),
-        Some("event"),
-        Some("{}"),
-        Some("command"),
-        Some("echo done"),
-        Some("active"),
-        Some(""),
-    )
-    .expect("command-style action_config string should be admitted when bounded");
-    let reflex_err = storage_contracts::validate_reflex_write(
-        Some("reflex-name"),
-        Some(&over_desc),
-        Some("event"),
-        Some("{}"),
-        Some("command"),
-        Some("{}"),
-        Some("active"),
-        Some(""),
-    )
-    .unwrap_err();
-    assert!(
-        reflex_err
-            .to_string()
-            .contains("STORAGE_CONTRACT_VIOLATION"),
-        "{reflex_err}"
-    );
-    let over_cfg = "x".repeat(storage_contracts::MAX_PROOF_PLAN_BYTES + 1);
-    let reflex_cfg_err = storage_contracts::validate_reflex_write(
-        Some("reflex-name"),
-        Some("desc"),
-        Some("event"),
-        Some("{}"),
-        Some("command"),
-        Some(&over_cfg),
-        Some("active"),
-        Some(""),
-    )
-    .unwrap_err();
-    assert!(
-        reflex_cfg_err
-            .to_string()
-            .contains("STORAGE_CONTRACT_VIOLATION"),
-        "{reflex_cfg_err}"
-    );
-
-    // 7. feedback + archive + aptitude + lcm bounds
-    let fb_err = feedback::add_feedback(&store, "user", &over_desc, None).unwrap_err();
-    assert!(
-        fb_err.to_string().contains("STORAGE_CONTRACT_VIOLATION"),
-        "{fb_err}"
-    );
-
-    let arch_err = archive::register_archive(
-        &store,
-        "arch-1",
-        std::path::Path::new(&over_ref),
-        "content",
-        "summary",
-    )
-    .unwrap_err();
-    assert!(
-        arch_err.to_string().contains("STORAGE_CONTRACT_VIOLATION"),
-        "{arch_err}"
-    );
-
-    let apt_pat_err = aptitude::add_pattern(
-        &store,
-        aptitude::PatternInput {
-            name: over_title.clone(),
-            category: "cli".into(),
-            regex_pattern: "git .*".into(),
-            preference_category: None,
-            preference_key: None,
-            description: None,
-        },
-    )
-    .unwrap_err();
-    assert!(
-        apt_pat_err
-            .to_string()
-            .contains("STORAGE_CONTRACT_VIOLATION"),
-        "{apt_pat_err}"
-    );
-
-    let apt_obs_err = aptitude::record_observation(&store, &over_desc, None).unwrap_err();
-    assert!(
-        apt_obs_err
-            .to_string()
-            .contains("STORAGE_CONTRACT_VIOLATION"),
-        "{apt_obs_err}"
-    );
-
-    let lcm_err = lcm::ingest(&store, &over_body, "event", "tester", None, None).unwrap_err();
-    assert!(
-        lcm_err.to_string().contains("STORAGE_CONTRACT_VIOLATION"),
-        "{lcm_err}"
     );
 }

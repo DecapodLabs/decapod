@@ -1370,6 +1370,11 @@
       "id": "chk_2767_merge_2790",
       "summary": "Resolved origin/master (#2790) merge with Wave2A/Wave2B/#2767, disambiguated list_machine_descriptors vs list_machines, refreshed living specs, verified cargo fmt and constitution_memoria_qualification_2767 (4/4 pass)",
       "input_digest": "sha256:aca3e9a0a37cb3bb3ce4470b139ea18c3f530bb23b288db973e0a053de84fefa"
+    },
+    {
+      "id": "chk_2803_tier1_ripout",
+      "summary": "Permanently rip out 18 legacy bundled plugin modules (-20,504 LOC / -770.5 KB), tiktoken-rs, and legacy-bundled-plugins / bundled-constitution Cargo features (#2803)",
+      "input_digest": "sha256:00c4515ba25dea0c3a9fa2dd85b87d0a4aae449d19b27164babf3b6fd81d8b2a"
     }
   ],
   "intents": {

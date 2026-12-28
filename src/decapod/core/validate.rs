@@ -29,10 +29,6 @@ use crate::core::validation_rules::{
 };
 use crate::core::workunit::{self, WorkUnitManifest, WorkUnitStatus};
 use crate::plan_governance;
-#[cfg(feature = "legacy-bundled-plugins")]
-use crate::plugins::internalize::{self, DeterminismClass, InternalizationManifest, ReplayClass};
-#[cfg(feature = "legacy-bundled-plugins")]
-use crate::primitives;
 use crate::{db, todo, workspace};
 use fancy_regex::Regex;
 use serde::{Deserialize, Serialize};
@@ -5472,229 +5468,43 @@ fn validate_internalization_artifacts_if_present(
         return Ok(());
     }
 
-    #[cfg(not(feature = "legacy-bundled-plugins"))]
-    {
-        let mut files = 0usize;
-        for entry in fs::read_dir(&artifacts_dir).map_err(error::DecapodError::IoError)? {
-            let entry = entry.map_err(error::DecapodError::IoError)?;
-            let path = entry.path();
-            if !path.is_dir() {
-                continue;
-            }
-            let manifest_path = path.join("manifest.json");
-            if !manifest_path.exists() {
-                fail(
-                    &format!(
-                        "Internalization artifact is missing manifest.json ({})",
-                        path.display()
-                    ),
-                    ctx,
-                );
-                continue;
-            }
-            files += 1;
-            let raw = fs::read_to_string(&manifest_path).map_err(error::DecapodError::IoError)?;
-            if serde_json::from_str::<serde_json::Value>(&raw).is_err() {
-                fail(
-                    &format!(
-                        "Internalization artifact has invalid JSON manifest ({})",
-                        manifest_path.display()
-                    ),
-                    ctx,
-                );
-            }
+    let mut files = 0usize;
+    for entry in fs::read_dir(&artifacts_dir).map_err(error::DecapodError::IoError)? {
+        let entry = entry.map_err(error::DecapodError::IoError)?;
+        let path = entry.path();
+        if !path.is_dir() {
+            continue;
         }
-        pass(
-            &format!(
-                "Internalization lightweight manifest check passed for {files} artifact(s) (install decapod.plugin.internalize for deep adapter verification)"
-            ),
-            ctx,
-        );
-        return Ok(());
+        let manifest_path = path.join("manifest.json");
+        if !manifest_path.exists() {
+            fail(
+                &format!(
+                    "Internalization artifact is missing manifest.json ({})",
+                    path.display()
+                ),
+                ctx,
+            );
+            continue;
+        }
+        files += 1;
+        let raw = fs::read_to_string(&manifest_path).map_err(error::DecapodError::IoError)?;
+        if serde_json::from_str::<serde_json::Value>(&raw).is_err() {
+            fail(
+                &format!(
+                    "Internalization artifact has invalid JSON manifest ({})",
+                    manifest_path.display()
+                ),
+                ctx,
+            );
+        }
     }
-
-    #[cfg(feature = "legacy-bundled-plugins")]
-    {
-        let mut files = 0usize;
-        for entry in fs::read_dir(&artifacts_dir).map_err(error::DecapodError::IoError)? {
-            let entry = entry.map_err(error::DecapodError::IoError)?;
-            let path = entry.path();
-            if !path.is_dir() {
-                continue;
-            }
-            let manifest_path = path.join("manifest.json");
-            if !manifest_path.exists() {
-                fail(
-                    &format!(
-                        "Internalization artifact is missing manifest.json ({})",
-                        path.display()
-                    ),
-                    ctx,
-                );
-                continue;
-            }
-
-            files += 1;
-            let raw = fs::read_to_string(&manifest_path).map_err(error::DecapodError::IoError)?;
-            let manifest: InternalizationManifest = serde_json::from_str(&raw).map_err(|e| {
-                error::DecapodError::ValidationError(format!(
-                    "invalid internalization manifest {}: {}",
-                    manifest_path.display(),
-                    e
-                ))
-            })?;
-
-            if manifest.schema_version != internalize::SCHEMA_VERSION {
-                fail(
-                    &format!(
-                        "Internalization manifest schema mismatch in {} (actual={}, expected={})",
-                        manifest_path.display(),
-                        manifest.schema_version,
-                        internalize::SCHEMA_VERSION
-                    ),
-                    ctx,
-                );
-            }
-            if manifest.base_model_id.trim().is_empty() {
-                fail(
-                    &format!(
-                        "Internalization manifest missing base_model_id ({})",
-                        manifest_path.display()
-                    ),
-                    ctx,
-                );
-            }
-            if manifest.capabilities_contract.permitted_tools.is_empty() {
-                fail(
-                    &format!(
-                        "Internalization manifest must declare permitted_tools ({})",
-                        manifest_path.display()
-                    ),
-                    ctx,
-                );
-            }
-            if manifest.replay_recipe.mode == ReplayClass::Replayable
-                && manifest.determinism_class != DeterminismClass::Deterministic
-            {
-                fail(
-                    &format!(
-                        "Internalization manifest claims replayable despite non-deterministic profile ({})",
-                        manifest_path.display()
-                    ),
-                    ctx,
-                );
-            }
-            if manifest.determinism_class == DeterminismClass::BestEffort
-                && (manifest.binary_hash.trim().is_empty()
-                    || manifest.runtime_fingerprint.trim().is_empty())
-            {
-                fail(
-                    &format!(
-                        "Best-effort internalization manifest must include binary_hash and runtime_fingerprint ({})",
-                        manifest_path.display()
-                    ),
-                    ctx,
-                );
-            }
-
-            let inspect =
-                internalize::inspect_internalization(&repo_root.join(".decapod"), &manifest.id)
-                    .map_err(|e| {
-                        error::DecapodError::ValidationError(format!(
-                            "internalization inspect failed for {}: {}",
-                            manifest_path.display(),
-                            e
-                        ))
-                    })?;
-            if !inspect.integrity.adapter_hash_valid {
-                fail(
-                    &format!(
-                        "Internalization adapter hash mismatch ({})",
-                        manifest_path.display()
-                    ),
-                    ctx,
-                );
-            }
-            if inspect.integrity.source_verification == "mismatch" {
-                fail(
-                    &format!(
-                        "Internalization source hash mismatch ({})",
-                        manifest_path.display()
-                    ),
-                    ctx,
-                );
-            }
-            if !inspect.integrity.replayable_claim_valid {
-                fail(
-                    &format!(
-                        "Internalization replay metadata is inconsistent ({})",
-                        manifest_path.display()
-                    ),
-                    ctx,
-                );
-            }
-        }
-
-        let sessions_dir = validation_sessions_dir(repo_root);
-        if sessions_dir.exists() {
-            for session_entry in
-                fs::read_dir(&sessions_dir).map_err(error::DecapodError::IoError)?
-            {
-                let session_entry = session_entry.map_err(error::DecapodError::IoError)?;
-                let mounts_dir = session_entry.path().join("internalize_mounts");
-                if !mounts_dir.exists() {
-                    continue;
-                }
-                for mount_entry in
-                    fs::read_dir(&mounts_dir).map_err(error::DecapodError::IoError)?
-                {
-                    let mount_entry = mount_entry.map_err(error::DecapodError::IoError)?;
-                    let mount_path = mount_entry.path();
-                    if mount_path.extension().and_then(|s| s.to_str()) != Some("json") {
-                        continue;
-                    }
-                    let raw =
-                        fs::read_to_string(&mount_path).map_err(error::DecapodError::IoError)?;
-                    let mount: serde_json::Value = serde_json::from_str(&raw).map_err(|e| {
-                        error::DecapodError::ValidationError(format!(
-                            "invalid internalization mount lease {}: {}",
-                            mount_path.display(),
-                            e
-                        ))
-                    })?;
-                    let lease_expires_at = mount
-                        .get("lease_expires_at")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("");
-                    if lease_expires_at.is_empty() {
-                        fail(
-                            &format!(
-                                "Internalization mount missing lease_expires_at ({})",
-                                mount_path.display()
-                            ),
-                            ctx,
-                        );
-                        continue;
-                    }
-                    if lease_expires_at < internalize::now_iso8601().as_str() {
-                        fail(
-                            &format!(
-                                "Internalization mount lease expired but still present ({})",
-                                mount_path.display()
-                            ),
-                            ctx,
-                        );
-                    }
-                }
-            }
-        }
-
-        pass(
-            &format!("Internalization artifact contract checked for {files} artifact(s)"),
-            ctx,
-        );
-        Ok(())
-    }
+    pass(
+        &format!(
+            "Internalization lightweight manifest check passed for {files} artifact(s) (install decapod.plugin.internalize for deep adapter verification)"
+        ),
+        ctx,
+    );
+    Ok(())
 }
 
 fn validate_schema_determinism(
@@ -5793,25 +5603,11 @@ fn validate_eval_gate_if_required(
     ctx: &ValidationContext,
 ) -> Result<(), error::DecapodError> {
     info("Eval Gate Requirement", ctx);
-    #[cfg(feature = "legacy-bundled-plugins")]
-    {
-        let failures = crate::plugins::eval::validate_eval_gate_if_required(&store.root)?;
-        if failures.is_empty() {
-            pass("Eval gate requirement satisfied or not configured", ctx);
-        } else {
-            for failure in failures {
-                fail(&failure, ctx);
-            }
-        }
-    }
-    #[cfg(not(feature = "legacy-bundled-plugins"))]
-    {
-        let _ = store;
-        skip(
-            "Optional QA eval plugin not bundled in slim kernel; skipping optional eval gate",
-            ctx,
-        );
-    }
+    let _ = store;
+    skip(
+        "Optional QA eval plugin not bundled in slim kernel; skipping optional eval gate",
+        ctx,
+    );
     Ok(())
 }
 
@@ -5926,34 +5722,6 @@ fn validate_policy_integrity(
     }
 
     Ok(())
-}
-
-#[cfg(feature = "legacy-bundled-plugins")]
-fn validation_sessions_dir(repo_root: &Path) -> PathBuf {
-    machine_validation_sessions_dir(repo_root)
-        .unwrap_or_else(|| repo_root.join(".decapod").join("managed").join("sessions"))
-}
-
-#[cfg(feature = "legacy-bundled-plugins")]
-fn machine_validation_sessions_dir(repo_root: &Path) -> Option<PathBuf> {
-    let config_root = std::env::var("XDG_CONFIG_HOME")
-        .ok()
-        .map(|v| PathBuf::from(v.trim()).join("decapod"))
-        .or_else(|| {
-            std::env::var("HOME")
-                .ok()
-                .map(|v| PathBuf::from(v).join(".config").join("decapod"))
-        })?;
-
-    let canonical = fs::canonicalize(repo_root).unwrap_or_else(|_| repo_root.to_path_buf());
-    let mut hasher = Sha256::new();
-    hasher.update(canonical.to_string_lossy().as_bytes());
-    let digest = hasher.finalize();
-    let mut scope = String::with_capacity(digest.len() * 2);
-    for b in digest {
-        scope.push_str(&format!("{b:02x}"));
-    }
-    Some(config_root.join("sessions").join(scope))
 }
 
 #[derive(Debug, Deserialize)]
@@ -6635,30 +6403,11 @@ fn validate_archive_integrity(
         return Ok(());
     }
 
-    #[cfg(feature = "legacy-bundled-plugins")]
-    {
-        use crate::archive;
-        let failures = archive::verify_archives(store)?;
-        if failures.is_empty() {
-            pass(
-                "All session archives verified (content and hash match)",
-                ctx,
-            );
-        } else {
-            fail(
-                &format!("Archive integrity failures detected: {failures:?}"),
-                ctx,
-            );
-        }
-    }
-    #[cfg(not(feature = "legacy-bundled-plugins"))]
-    {
-        let _ = store;
-        skip(
-            "Optional archive plugin not bundled in slim kernel; skipping session archive check",
-            ctx,
-        );
-    }
+    let _ = store;
+    skip(
+        "Optional archive plugin not bundled in slim kernel; skipping session archive check",
+        ctx,
+    );
     Ok(())
 }
 
@@ -6909,28 +6658,11 @@ fn validate_markdown_primitives_roundtrip_gate(
         );
         return Ok(());
     }
-    #[cfg(feature = "legacy-bundled-plugins")]
-    {
-        match primitives::validate_roundtrip_gate(store) {
-            Ok(()) => {
-                pass(
-                    "Markdown primitives export and round-trip validation pass",
-                    ctx,
-                );
-            }
-            Err(err) => {
-                fail(&format!("Markdown primitive round-trip failed: {err}"), ctx);
-            }
-        }
-    }
-    #[cfg(not(feature = "legacy-bundled-plugins"))]
-    {
-        let _ = store;
-        skip(
-            "Optional markdown primitives plugin not bundled in slim kernel; skipping round-trip gate",
-            ctx,
-        );
-    }
+    let _ = store;
+    skip(
+        "Optional markdown primitives plugin not bundled in slim kernel; skipping round-trip gate",
+        ctx,
+    );
     Ok(())
 }
 
@@ -9281,27 +9013,10 @@ fn validate_lcm_immutability(
         return Ok(());
     }
 
-    #[cfg(feature = "legacy-bundled-plugins")]
-    {
-        let failures = crate::plugins::lcm::validate_ledger_integrity(&store.root)?;
-        if failures.is_empty() {
-            pass(
-                "LCM ledger integrity verified (decapod.db events stream=lcm)",
-                ctx,
-            );
-        } else {
-            for f in &failures {
-                fail(&format!("LCM immutability: {f}"), ctx);
-            }
-        }
-    }
-    #[cfg(not(feature = "legacy-bundled-plugins"))]
-    {
-        advisory(
-            "Historical LCM events present; install optional `decapod.plugin.lcm` plugin for deep LCM ledger verification",
-            ctx,
-        );
-    }
+    advisory(
+        "Historical LCM events present; install optional `decapod.plugin.lcm` plugin for deep LCM ledger verification",
+        ctx,
+    );
     Ok(())
 }
 
@@ -9325,33 +9040,11 @@ fn validate_lcm_rebuild_gate(
         return Ok(());
     }
 
-    #[cfg(feature = "legacy-bundled-plugins")]
-    {
-        let result = crate::plugins::lcm::rebuild_index(store, true)?;
-        if result.get("status").and_then(|v| v.as_str()) == Some("success") {
-            pass("LCM index rebuild successful from events table", ctx);
-        } else {
-            let errors = result
-                .get("errors")
-                .and_then(|v| v.as_array())
-                .map(|a| {
-                    a.iter()
-                        .filter_map(|e| e.as_str())
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                })
-                .unwrap_or_default();
-            fail(&format!("LCM rebuild failed: {errors}"), ctx);
-        }
-    }
-    #[cfg(not(feature = "legacy-bundled-plugins"))]
-    {
-        let _ = store;
-        advisory(
-            "Historical LCM events present; install optional `decapod.plugin.lcm` plugin for LCM index rebuild",
-            ctx,
-        );
-    }
+    let _ = store;
+    advisory(
+        "Historical LCM events present; install optional `decapod.plugin.lcm` plugin for LCM index rebuild",
+        ctx,
+    );
     Ok(())
 }
 

@@ -1,4 +1,4 @@
-// Mandatory kernel modules (always compiled in the default slim local kernel, #2766).
+// Mandatory kernel modules (Ring-0 slim local kernel; 18 optional plugins permanently extracted in #2803).
 pub mod container;
 pub mod doctor;
 pub mod federation;
@@ -8,41 +8,3 @@ pub mod knowledge;
 pub mod memoria_bridge;
 pub mod policy;
 pub mod verify;
-
-// Extractable optional plugin modules (gated behind `legacy-bundled-plugins`, default OFF, #2766).
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod ambient_learning;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod aptitude;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod archive;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod context;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod cron;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod decide;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod eval;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod feedback;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod gatling;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod internalize;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod knowledge_outcome;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod lcm;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod map_ops;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod primitives;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod reflex;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod selective_test;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod watcher;
-#[cfg(feature = "legacy-bundled-plugins")]
-pub mod workflow;

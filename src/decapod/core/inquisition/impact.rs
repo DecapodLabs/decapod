@@ -18,10 +18,7 @@ use crate::core::inquisition::{
     finalize_inquisition_receipt,
 };
 use crate::core::observability_projections::snapshot::run_git_stdout_trimmed;
-#[cfg(feature = "legacy-bundled-plugins")]
-use crate::plugins::selective_test::map_path_to_selective_tests;
 
-#[cfg(not(feature = "legacy-bundled-plugins"))]
 fn map_path_to_selective_tests(path: &str) -> Vec<String> {
     match path {
         "src/decapod/core/todo.rs" => vec!["todo_enforcement".into(), "todo_rebuild_compat".into()],

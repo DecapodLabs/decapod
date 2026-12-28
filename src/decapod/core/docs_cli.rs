@@ -673,9 +673,6 @@ fn build_docs(touched: Vec<PathBuf>) -> Result<(), error::DecapodError> {
                 continue;
             }
             let name = sub.get_name();
-            // Exclude opt-in legacy-bundled-plugins root commands so `docs build`
-            // produces identical slim-kernel command contracts under both default
-            // features and `--all-features` (#2766).
             if name == "decide" {
                 continue;
             }
