@@ -1403,6 +1403,16 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "chk-wave2a-v3-merge-v02061",
+      "summary": "Merge origin/master (#2810 release v0.206.1, 91d283d09), refresh v0.206.1 projections (.manifest.json, Dockerfile.decapod, specs), and reconcile reviewed_sources_digest.",
+      "input_digest": "sha256:e5aa4b5192209d769f8ca2903e4d1d9174e2f1b326bc5e0ff7643da585ac039c",
+      "proof_refs": [
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     }
   ],
   "intents": {
