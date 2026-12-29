@@ -7,6 +7,10 @@
   - `is_self_referential_governance_or_spec_meta_path` excludes `.decapod/managed/governance-document.lock` and `.decapod/generated/` alongside `.decapod/governance.json`, `.decapod/managed/.manifest.json`, and `.decapod/managed/specs/*`, keeping `compute_diff_fingerprint` invariant across governance lockfile and metadata updates between working-tree (`None`) and committed (`Some("HEAD")`) evaluations.
   - Both `evaluate_spec_materiality` and `verify_publication_spec_reviews` include `base_ref` and `head_ref` (`WORKTREE` when `None`) in `STALE_SPEC_REVIEW` error messages for immediate root-cause diagnosis.
 
+## First sidecar publication and completion reads (#2800)
+
+When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
+
 ## Sidecar task lease conflicts (#2799)
 
 The sidecar decides a claim from the task lease ref. When another agent holds an active lease, the decision carries that observation’s holder and generation to the CLI. A second read could describe a later lease. The storage trait continues to return a validation error for this refusal.
@@ -3221,7 +3225,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ed8c6ede5e7476c5393923f9f7b9442ac0653f837e74e643da07e1d3e9de3948`
+- Repository signal fingerprint: `08ed0e19f98708733ad2428ef94421f20664706c899236674205dc50d58f2b81`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

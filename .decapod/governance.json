@@ -1428,6 +1428,11 @@
       "id": "ckpt-spec-review-c08ae650b",
       "summary": "Bind canonical spec reviews to 0.206.2 refresh c08ae650b",
       "input_digest": "sha256:8cb28861542e1e61e1613fe8b5cf467a8d46c85deac1e43070dff37658d61dd5"
+    },
+    {
+      "id": "ckpt-merge-c5faa7c18",
+      "summary": "Reconcile origin/master c5faa7c18 (#2819) and refresh 0.206.2 specs for PR #2808",
+      "input_digest": "sha256:b103a15a2bbb46048a9081472f54cb8d4a374a8bb3976c7c815311a4350a51e5"
     }
   ],
   "intents": {
