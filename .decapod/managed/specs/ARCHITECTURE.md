@@ -1,6 +1,18 @@
 ### Intent-First Engineering, Clean-Clone Continuity & Everyday Prompt Documentation Architecture (#2668, #2828)
 
-Aligns the public documentation surface (`README.md` and `docs/book/src/`) strictly with Decapod's architectural boundary: humans express intent through everyday prompts, install the binary once, and inspect committed repository state (Git, PRs, living specs, `.decapod/governance.json`, or Darkmatter), while coding agents autonomously drive Decapod's CLI, structured RPC, and transport adapters (`docs/agent/*.md`, `AGENTS.md`). Documents the complementary durable boundaries between authorized knowledge stores (informing intent without authority/proof), optional external issue trackers (intake/context only), and Decapod's repository-owned custody (`.decapod/governance.json` `raw_intent` vs `refined_intent`, constraints, decisions, trajectories, and commit-bound validation receipts), makes **The right to leave** concrete via plain-file clean-clone recovery grounded in `tests/replacement_agent_continuity_2619.rs`, and provides a plain-English FAQ (`docs/book/src/concepts/faq.md`) separating free offline core from opt-in extensions without altering any runtime behavior or storage schemas.
+Aligns the public documentation surface (`README.md` and `docs/book/src/`) strictly with Decapod's architectural boundary: humans express intent through everyday prompts, install the binary once, and inspect committed repository state (Git, PRs, living specs, `.decapod/governance.json`, or Darkmatter), while coding agents autonomously drive Decapod's CLI, structured RPC, and transport adapters (`docs/agent/*.md`, `AGENTS.md`). Documents the complementary durable boundaries between Personal Memoria / authorized knowledge stores (informing intent without authority/proof), optional external issue trackers (intake/context only), and Decapod's repository-owned custody (`.decapod/governance.json` `raw_intent` vs `refined_intent`, constraints, decisions, trajectories, and commit-bound validation receipts), makes **The right to leave** concrete via plain-file clean-clone recovery grounded in `tests/replacement_agent_continuity_2619.rs`, and provides a plain-English FAQ (`docs/book/src/concepts/faq.md`) separating free offline core from opt-in extensions without altering any runtime behavior or storage schemas.
+
+## Sidecar Post-Transition Version Recording & Fail-Closed Migration Diagnostics (`#2725`, `src/decapod/core/migration.rs`, `src/decapod/lib.rs`, `src/decapod/core/todo.rs`)
+
+- **Non-SQLite sidecar version-transition path (`migration::record_sidecar_version_transition`, `lib.rs::should_record_sidecar_version_transition`, `todo::is_mutating_command`)**:
+  - Sidecar-backed repositories (`!local_sqlite_startup && !configured_backend.is_cloud() && state_runtime::is_state_project(&workspace_root)`) record binary version transitions in `.decapod/managed/version_counter.json` on `decapod activate`, existing-project `decapod init` refresh, and eligible mutating governed commands without calling `ensure_local_sqlite_runtime`, `initialize_all_dbs`, or creating `.decapod/data/decapod.db`.
+  - Read-only commands (`system migrations`, `state status`, `validate`, `version`, `eval`, `workspace status`, `todo list`/`get`/`show`/`claim-status`/`work-claim`/`fleet`/`presence`) never write `version_counter.json` or initialize storage.
+- **Fail-closed migration artifact custody (`migration::{validate_managed_migration_ledgers_readonly, touch_generated_version_counter, load_applied_migrations}`)**:
+  - All write paths validate `version_counter.json`, `applied.json`, and `catalog.json` via `read_json_artifact_readonly` (checking regular-file non-symlink metadata, size bounds, and valid JSON) before mutating any file, failing closed with `VERSION_COUNTER_INVALID`/`VERSION_COUNTER_UNAVAILABLE`, `APPLIED_LEDGER_INVALID`/`APPLIED_LEDGER_UNAVAILABLE`, or `MIGRATION_CATALOG_INVALID`/`MIGRATION_CATALOG_UNAVAILABLE` rather than overwriting corrupt state.
+  - At steady state (`last_seen_version == DECAPOD_VERSION`), `touch_generated_version_counter` is an idempotent no-op that preserves `version_count` and on-disk bytes.
+- **Truthful sidecar read-only inspection (`migration::inspect_migration_state_at`)**:
+  - When `state_runtime::is_state_project(governance_root)` is active with zero `.decapod/data/decapod.db`, zero `LEGACY_LOCAL_DATABASES`, and no pending legacy todo reconciliation, absent SQLite-only `applied.json`/`catalog.json` ledgers do not fabricate `APPLIED_LEDGER_ABSENT`, `CATALOG_ABSENT`, or `MIGRATIONS_PENDING` debt.
+  - Genuine legacy SQLite database artifacts (including unretired `decapod.db` or any `LEGACY_LOCAL_DATABASES` entry alongside a sidecar) still emit `LEGACY_DATABASES_PRESENT` with `action_required = true`, and corrupt/unreadable migration artifacts always preserve their blocking error codes.
 
 ### Docker lifecycle build time (#2642)
 
@@ -3224,7 +3236,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `425696096edec5875f5c646d61d37130999c1ca9ce70bac6de476be150b621c9`
+- Repository signal fingerprint: `22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
