@@ -6005,7 +6005,13 @@ fn is_workspace_file_operation(
                     | PlanCommand::CheckExecute { .. }
                     | PlanCommand::Status,
             }) | GovernCommand::Policy(policy::PolicyCli {
-                command: policy::PolicyCommand::Grant { .. } | policy::PolicyCommand::Eval { .. },
+                command: policy::PolicyCommand::Grant { .. }
+                    | policy::PolicyCommand::Eval { .. }
+                    | policy::PolicyCommand::ContractTransition {
+                        command: policy::ContractTransitionSubcommand::Prepare { .. }
+                            | policy::ContractTransitionSubcommand::Sign { .. }
+                            | policy::ContractTransitionSubcommand::Status { .. },
+                    },
             }),
         })
     ) || matches!(command, Command::Todo(todo_cli) if todo::is_readonly_claim_command(todo_cli))

@@ -1381,6 +1381,11 @@
       "id": "cp-2668-2828-single",
       "summary": "Establish canonical intent-first engineering definition, The right to leave (#2668), everyday prompt workflow, 6 copyable prompts, Personal Memoria vs shared knowledge, OSS privacy, plain-English FAQ (#2828), and unmistakable agent-interface boundary.",
       "input_digest": "sha256:ce7c4a9219b17a801bac4cb9c3cf7c62c12a4abc57ebde742677434ac6ef5af4"
+    },
+    {
+      "id": "cp-merge-4dc3c6e12",
+      "summary": "Integrate origin/master (4dc3c6e12) and reconcile spec projections (#2668, #2828).",
+      "input_digest": "sha256:0e3975c883130cb38238aa1ab303266e1da8f3231fcd7257de424684d1138cfa"
     }
   ],
   "intents": {

@@ -17,6 +17,13 @@ use std::path::{Component, Path};
 #[path = "repository_policy_approval.rs"]
 pub(crate) mod transition_approval;
 
+pub use transition_approval::{
+    CONTRACT_TRANSITION_APPROVAL_ENV, CONTRACT_TRANSITION_APPROVAL_SCHEMA,
+    CONTRACT_TRANSITION_SCHEMA, CONTRACT_TRANSITION_SCOPE, DualRootContractTransitionPayload,
+    PreparedContractTransitionSubject, RetiredVerifierEntry, SignedContractTransitionApproval,
+    VerifiedContractTransition,
+};
+
 pub const REQUIRED_PROFILE: &str = "repo.pr-readiness.v1";
 pub const POLICY_TRANSITION_SCOPE: &str = REQUIRED_PROFILE;
 pub const READINESS_SCOPE: &str = "repository_local_readiness";
@@ -1490,10 +1497,38 @@ struct TransitionDecisionRequest<'a> {
     resume: &'static str,
 }
 
+/// Recognize Go recursive package selectors (`...`, `./...`, `<dir>/...`,
+/// `./<dir>/...`, or `<dir>/.../<suffix>`) so they are not misclassified as
+/// missing literal file paths (#2821). Returns `Some(None)` for root-level
+/// selectors (`...`, `./...`) and `Some(Some(prefix))` when a relative prefix
+/// directory should still exist at `accepted_base_sha`.
+fn go_recursive_package_selector_root(token: &str) -> Option<Option<&str>> {
+    let trimmed = token.trim();
+    if trimmed == "..." || trimmed == "./..." {
+        return Some(None);
+    }
+    let without_dot = trimmed.strip_prefix("./").unwrap_or(trimmed);
+    if let Some(prefix) = without_dot.strip_suffix("/...") {
+        let prefix = prefix.trim_end_matches('/');
+        if prefix.is_empty() || prefix == "." {
+            return Some(None);
+        }
+        return Some(Some(prefix));
+    }
+    if let Some((prefix, _)) = without_dot.split_once("/.../") {
+        let prefix = prefix.trim_end_matches('/');
+        if prefix.is_empty() || prefix == "." {
+            return Some(None);
+        }
+        return Some(Some(prefix));
+    }
+    None
+}
+
 /// Relative file paths an accepted command invokes (program or arguments) that
-/// do not exist as regular blobs or trees at the accepted base (#2594, #2587).
-/// Glob/wildcard patterns (for example `-p test_*.py`) are matcher arguments,
-/// never literal repository paths, and are ignored.
+/// do not exist as regular blobs or trees at the accepted base (#2594, #2587, #2821).
+/// Glob/wildcard patterns (for example `-p test_*.py` or Go `./...`) are matcher
+/// arguments, never literal repository paths.
 fn missing_legacy_runner_entries(
     checkout_root: &Path,
     accepted_base_sha: &str,
@@ -1518,6 +1553,15 @@ fn missing_legacy_runner_entries(
         for token in
             std::iter::once(command.command.as_str()).chain(command.args.iter().map(String::as_str))
         {
+            if let Some(prefix) = go_recursive_package_selector_root(token) {
+                if let Some(dir) = prefix
+                    && relative(dir)
+                    && !git_entry_exists_at_rev(checkout_root, accepted_base_sha, dir)
+                {
+                    missing.insert((command.name.clone(), dir.to_string()));
+                }
+                continue;
+            }
             if !looks_like_path(token) {
                 continue;
             }
@@ -1564,6 +1608,441 @@ fn missing_legacy_runner_commands(
         .into_iter()
         .map(|(name, _)| name)
         .collect()
+}
+
+/// Resolved Layer B dual-root contract-transition state for a validation run (#2818).
+#[derive(Debug, Clone)]
+pub(crate) struct ResolvedDualRootContractTransitions {
+    pub original_base_verifier_paths: BTreeSet<String>,
+    pub effective_base_verifier_paths: BTreeSet<String>,
+    pub retired_verifier_paths: BTreeSet<String>,
+    pub applied_transitions: Vec<transition_approval::VerifiedContractTransition>,
+    pub rejected_transitions: Vec<String>,
+}
+
+/// Inspect and fail-closed re-verify persisted Layer B contract-transition receipts
+/// stored in `.decapod/data/decapod.db` or `<repo>.decapod` sidecar state against
+/// the live `(accepted_base_sha, candidate_head_sha)` commits (#2818).
+pub(crate) fn inspect_persisted_contract_transitions(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    candidate_head_sha: &str,
+) -> (
+    Vec<transition_approval::VerifiedContractTransition>,
+    Vec<String>,
+) {
+    let mut verified = Vec::new();
+    let mut rejected = Vec::new();
+    let Ok(main_root) = super::workspace::get_main_repo_root(checkout_root) else {
+        return (verified, rejected);
+    };
+    let (active_pairs, receipts) = if crate::core::state_runtime::is_state_project(checkout_root)
+        || crate::core::state_runtime::is_state_project(&main_root)
+    {
+        let data_root = main_root.join(".decapod").join("data");
+        let Ok(active_pairs) = crate::plugins::policy::live_approvals_for_scope_state(
+            &data_root,
+            transition_approval::CONTRACT_TRANSITION_SCOPE,
+        ) else {
+            return (verified, rejected);
+        };
+        if active_pairs.is_empty() {
+            return (verified, rejected);
+        }
+        let mut all_receipts = Vec::new();
+        let mut seen_tids = BTreeSet::new();
+        for (_, tid) in &active_pairs {
+            if seen_tids.insert(tid.clone())
+                && let Ok(batch) =
+                    crate::plugins::policy::consumed_transition_receipts_state(&data_root, tid)
+            {
+                all_receipts.extend(batch);
+            }
+        }
+        (active_pairs, all_receipts)
+    } else {
+        let db_path =
+            crate::plugins::policy::policy_db_path(&main_root.join(".decapod").join("data"));
+        match std::fs::symlink_metadata(&db_path) {
+            Ok(meta) if meta.is_file() && !meta.file_type().is_symlink() => {}
+            _ => return (verified, rejected),
+        }
+        if [checkout_root, main_root.as_path()]
+            .into_iter()
+            .any(|root| {
+                transition_approval::git_object(root, &["ls-files", "-z", "--", ".decapod/data"])
+                    .map_or(true, |tracked| !tracked.is_empty())
+            })
+        {
+            rejected.push(
+                "CONTRACT_TRANSITION_STORE_UNSAFE: .decapod/data must not be tracked in Git"
+                    .to_string(),
+            );
+            return (verified, rejected);
+        }
+        let Some(db_str) = db_path.to_str() else {
+            return (verified, rejected);
+        };
+        let Ok(conn) = super::db::db_connect_for_validate(db_str) else {
+            return (verified, rejected);
+        };
+        let Ok(active_pairs) = crate::plugins::policy::live_approvals_for_scope_on_conn(
+            &conn,
+            transition_approval::CONTRACT_TRANSITION_SCOPE,
+        ) else {
+            return (verified, rejected);
+        };
+        if active_pairs.is_empty() {
+            return (verified, rejected);
+        }
+        let mut all_receipts = Vec::new();
+        let mut seen_tids = BTreeSet::new();
+        for (_, tid) in &active_pairs {
+            if seen_tids.insert(tid.clone())
+                && let Ok(batch) =
+                    crate::plugins::policy::consumed_transition_receipts_on_conn(&conn, tid)
+            {
+                all_receipts.extend(batch);
+            }
+        }
+        (active_pairs, all_receipts)
+    };
+
+    let active_ids: BTreeSet<String> = active_pairs.into_iter().map(|(id, _)| id).collect();
+    let now = time::OffsetDateTime::now_utc().unix_timestamp();
+    let active_caller = crate::current_agent_id();
+    let active_caller_opt = (!active_caller.trim().is_empty()
+        && !active_caller.trim().eq_ignore_ascii_case("unknown"))
+    .then_some(active_caller.as_str());
+    let mut seen_digests = BTreeSet::new();
+
+    for receipt in receipts
+        .into_iter()
+        .filter(|r| active_ids.contains(&r.approval_id))
+    {
+        if !seen_digests.insert(receipt.receipt_digest.clone()) {
+            continue;
+        }
+        if receipt.decision_subject.scope != transition_approval::CONTRACT_TRANSITION_SCOPE {
+            continue;
+        }
+        let Some(payload) = receipt.contract_transition.as_ref() else {
+            rejected.push(format!(
+                "CONTRACT_TRANSITION_PAYLOAD_MISSING: receipt '{}' lacks contract_transition payload",
+                receipt.approval_id
+            ));
+            continue;
+        };
+        if let Err(err) = transition_approval::validate_human_authorizing_principal(
+            &receipt.human_decision_maker,
+            &receipt.authority_basis,
+            Some(&receipt.requesting_agent),
+        ) {
+            rejected.push(format!("{err}"));
+            continue;
+        }
+        if let Some(caller) = active_caller_opt
+            && let Err(err) = transition_approval::validate_human_authorizing_principal(
+                &receipt.human_decision_maker,
+                &receipt.authority_basis,
+                Some(caller),
+            )
+        {
+            rejected.push(format!("{err}"));
+            continue;
+        }
+        if !payload
+            .accepted_base_sha
+            .eq_ignore_ascii_case(accepted_base_sha)
+        {
+            rejected.push(format!(
+                "CONTRACT_TRANSITION_BASE_MISMATCH: persisted transition '{}' bound to base '{}' != current accepted base '{accepted_base_sha}'",
+                receipt.decision_subject.transition_id, payload.accepted_base_sha
+            ));
+            continue;
+        }
+        let expected_tid = match transition_approval::compute_contract_transition_id(
+            &payload.accepted_base_sha,
+            &payload.retired_verifiers,
+            &payload.reason,
+        ) {
+            Ok(tid) => tid,
+            Err(err) => {
+                rejected.push(format!("{err}"));
+                continue;
+            }
+        };
+        if !receipt
+            .decision_subject
+            .transition_id
+            .eq_ignore_ascii_case(&expected_tid)
+        {
+            rejected.push(format!(
+                "CONTRACT_TRANSITION_ID_MISMATCH: persisted receipt '{}' transition_id mismatch",
+                receipt.approval_id
+            ));
+            continue;
+        }
+
+        let live_verified: Result<(), crate::core::error::DecapodError> = match receipt
+            .authority_basis
+            .as_str()
+        {
+            "ed25519_signed_receipt" => match receipt.signed_envelope_json.as_deref() {
+                Some(envelope) => {
+                    match transition_approval::verify_signed_contract_transition_envelope(
+                        checkout_root,
+                        accepted_base_sha,
+                        candidate_head_sha,
+                        envelope.as_bytes(),
+                        Some(&receipt.requesting_agent),
+                        false,
+                        now,
+                    ) {
+                        Ok((live_details, live_payload))
+                            if live_details.receipt_digest == receipt.receipt_digest
+                                && live_payload == *payload =>
+                        {
+                            Ok(())
+                        }
+                        Ok(_) => Err(crate::core::error::DecapodError::ValidationError(
+                            "CONTRACT_TRANSITION_RECEIPT_MISMATCH: re-verified envelope differs from persisted receipt".into(),
+                        )),
+                        Err(err) => Err(err),
+                    }
+                }
+                None => Err(crate::core::error::DecapodError::ValidationError(
+                    "CONTRACT_TRANSITION_ENVELOPE_MISSING: persisted Ed25519 receipt lacks signed_envelope_json".into(),
+                )),
+            },
+            "github_pr_review" | "cloud_governance_decision" => {
+                // Verify every retired verifier digest against live candidate HEAD first.
+                let mut digest_ok = Ok(());
+                for entry in &payload.retired_verifiers {
+                    match transition_approval::committed_blob_sha256(
+                        checkout_root,
+                        candidate_head_sha,
+                        &entry.path,
+                    ) {
+                        Ok(actual) if actual == entry.candidate_sha256 => {}
+                        Ok(actual) => {
+                            digest_ok = Err(crate::core::error::DecapodError::ValidationError(
+                                format!(
+                                    "CONTRACT_TRANSITION_DIGEST_MISMATCH: candidate replacement '{}' sha256 '{}' != approved '{}'",
+                                    entry.path, actual, entry.candidate_sha256
+                                ),
+                            ));
+                            break;
+                        }
+                        Err(err) => {
+                            digest_ok = Err(err);
+                            break;
+                        }
+                    }
+                }
+                if let Err(err) = digest_ok {
+                    Err(err)
+                } else {
+                    let head_tree = transition_approval::git_rev_text(
+                        checkout_root,
+                        &[
+                            "rev-parse",
+                            "--verify",
+                            &format!("{candidate_head_sha}^{{tree}}"),
+                        ],
+                    );
+                    match head_tree {
+                        Err(err) => Err(err),
+                        Ok(tree_oid)
+                            if receipt
+                                .decision_subject
+                                .head_sha
+                                .eq_ignore_ascii_case(candidate_head_sha)
+                                && receipt
+                                    .decision_subject
+                                    .tree_oid
+                                    .eq_ignore_ascii_case(&tree_oid) =>
+                        {
+                            let resolved = transition_approval::ResolvedTransitionSubject {
+                                repo: receipt.decision_subject.repo.clone(),
+                                base_sha: accepted_base_sha.to_string(),
+                                head_sha: candidate_head_sha.to_string(),
+                                tree_oid,
+                                transition_id: expected_tid.clone(),
+                            };
+                            if receipt.authority_basis == "github_pr_review" {
+                                match receipt.github_pr_number.zip(receipt.github_review_id) {
+                                    Some((pr, review_id)) => {
+                                        transition_approval::verify_github_pr_review(
+                                            checkout_root,
+                                            &resolved,
+                                            transition_approval::CONTRACT_TRANSITION_SCOPE,
+                                            pr,
+                                            Some(review_id),
+                                        )
+                                        .and_then(|live| {
+                                            if live.receipt_digest == receipt.receipt_digest {
+                                                Ok(())
+                                            } else {
+                                                Err(crate::core::error::DecapodError::ValidationError(
+                                                    "CONTRACT_TRANSITION_RECEIPT_MISMATCH: live GitHub PR review digest changed".into(),
+                                                ))
+                                            }
+                                        })
+                                    }
+                                    None => Err(crate::core::error::DecapodError::ValidationError(
+                                        "CONTRACT_TRANSITION_GITHUB_METADATA_MISSING".into(),
+                                    )),
+                                }
+                            } else {
+                                match receipt.cloud_decision_id.as_deref() {
+                                    Some(id) => transition_approval::verify_cloud_receipt(
+                                        checkout_root,
+                                        &resolved,
+                                        transition_approval::CONTRACT_TRANSITION_SCOPE,
+                                        Some(id),
+                                    )
+                                    .and_then(|live| {
+                                        if live.receipt_digest == receipt.receipt_digest {
+                                            Ok(())
+                                        } else {
+                                            Err(crate::core::error::DecapodError::ValidationError(
+                                                "CONTRACT_TRANSITION_RECEIPT_MISMATCH: live Cloud decision digest changed".into(),
+                                            ))
+                                        }
+                                    }),
+                                    None => Err(crate::core::error::DecapodError::ValidationError(
+                                        "CONTRACT_TRANSITION_CLOUD_METADATA_MISSING".into(),
+                                    )),
+                                }
+                            }
+                        }
+                        Ok(_) => Err(crate::core::error::DecapodError::ValidationError(
+                            "CONTRACT_TRANSITION_HEAD_MISMATCH: GitHub/Cloud transition receipt head_sha/tree_oid does not match current HEAD".into(),
+                        )),
+                    }
+                }
+            }
+            other => Err(crate::core::error::DecapodError::ValidationError(format!(
+                "CONTRACT_TRANSITION_AUTHORITY_INVALID: unsupported authority_basis '{other}'"
+            ))),
+        };
+
+        match live_verified {
+            Ok(()) => {
+                verified.push(transition_approval::VerifiedContractTransition {
+                    schema: transition_approval::CONTRACT_TRANSITION_SCHEMA.to_string(),
+                    transition_id: expected_tid,
+                    accepted_base_sha: payload.accepted_base_sha.to_ascii_lowercase(),
+                    retired_verifiers: payload.retired_verifiers.clone(),
+                    authorizing_principal: receipt.human_decision_maker.clone(),
+                    authority_basis: receipt.authority_basis.clone(),
+                    requesting_agent: receipt.requesting_agent.clone(),
+                    reason: payload.reason.clone(),
+                    issued_at: receipt.issued_at.clone(),
+                    expires_at: receipt.expires_at.clone(),
+                    receipt_digest: receipt.receipt_digest.clone(),
+                });
+            }
+            Err(err) => {
+                rejected.push(format!("{err}"));
+            }
+        }
+    }
+
+    (verified, rejected)
+}
+
+/// Resolve owner-authorized Layer B contract transitions for `base_verifier_paths`
+/// (#2818). Fails closed on any invalid explicit `DECAPOD_CONTRACT_TRANSITION_APPROVAL`
+/// envelope, and leaves ALL unlisted modified verifier paths overlaid in Pass 1.
+pub(crate) fn resolve_dual_root_contract_transitions(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    candidate_head_sha: &str,
+    base_verifier_paths: &BTreeSet<String>,
+    ci_local: bool,
+    env_envelope: Option<&std::ffi::OsStr>,
+) -> Result<ResolvedDualRootContractTransitions, crate::core::error::DecapodError> {
+    let mut candidate_transitions = Vec::new();
+    let mut rejected_transitions = Vec::new();
+    let mut seen_digests = BTreeSet::new();
+
+    if let Some(raw) = env_envelope.filter(|v| !v.is_empty()) {
+        let text = raw.to_str().ok_or_else(|| {
+            crate::core::error::DecapodError::ValidationError(
+                "CONTRACT_TRANSITION_ENVELOPE_INVALID: DECAPOD_CONTRACT_TRANSITION_APPROVAL is not valid UTF-8".into(),
+            )
+        })?;
+        let active_caller = crate::current_agent_id();
+        let active_caller_opt = (!active_caller.trim().is_empty()
+            && !active_caller.trim().eq_ignore_ascii_case("unknown"))
+        .then_some(active_caller.as_str());
+        let (details, payload) = transition_approval::verify_signed_contract_transition_input(
+            checkout_root,
+            accepted_base_sha,
+            candidate_head_sha,
+            text,
+            active_caller_opt,
+            ci_local,
+        )?;
+        seen_digests.insert(details.receipt_digest.clone());
+        candidate_transitions.push(transition_approval::VerifiedContractTransition {
+            schema: transition_approval::CONTRACT_TRANSITION_SCHEMA.to_string(),
+            transition_id: details.transition_id,
+            accepted_base_sha: payload.accepted_base_sha,
+            retired_verifiers: payload.retired_verifiers,
+            authorizing_principal: details.human_decision_maker,
+            authority_basis: details.authority_basis,
+            requesting_agent: active_caller_opt.unwrap_or("env").to_string(),
+            reason: payload.reason,
+            issued_at: format!("{}Z", details.issued_at_epoch),
+            expires_at: format!("{}Z", details.expires_at_epoch),
+            receipt_digest: details.receipt_digest,
+        });
+    }
+
+    if !ci_local {
+        let (persisted, rejected) = inspect_persisted_contract_transitions(
+            checkout_root,
+            accepted_base_sha,
+            candidate_head_sha,
+        );
+        rejected_transitions.extend(rejected);
+        for item in persisted {
+            if seen_digests.insert(item.receipt_digest.clone()) {
+                candidate_transitions.push(item);
+            }
+        }
+    }
+
+    let mut retired_verifier_paths = BTreeSet::new();
+    let mut applied_transitions = Vec::new();
+    for transition in candidate_transitions {
+        let mut matched_any = false;
+        for entry in &transition.retired_verifiers {
+            if base_verifier_paths.contains(&entry.path) {
+                retired_verifier_paths.insert(entry.path.clone());
+                matched_any = true;
+            }
+        }
+        if matched_any {
+            applied_transitions.push(transition);
+        }
+    }
+
+    let effective_base_verifier_paths: BTreeSet<String> = base_verifier_paths
+        .difference(&retired_verifier_paths)
+        .cloned()
+        .collect();
+
+    Ok(ResolvedDualRootContractTransitions {
+        original_base_verifier_paths: base_verifier_paths.clone(),
+        effective_base_verifier_paths,
+        retired_verifier_paths,
+        applied_transitions,
+        rejected_transitions,
+    })
 }
 
 /// Independently verified decision admitting a non-monotonic transition for the
@@ -3205,8 +3684,10 @@ fn is_test_suite_file_path(path: &str) -> bool {
     let lower = path.to_ascii_lowercase();
     if lower.starts_with("tests/")
         || lower.starts_with("test/")
+        || lower.starts_with("testdata/")
         || lower.contains("/tests/")
         || lower.contains("/__tests__/")
+        || lower.contains("/testdata/")
     {
         return true;
     }
@@ -3259,15 +3740,17 @@ fn collect_suite_runner_changed_test_paths(
                 continue;
             }
             let lower = token.to_ascii_lowercase();
-            let dir_is_verifier = is_suite
-                || lower == "tests"
+            let dir_is_dedicated_verifier = lower == "tests"
                 || lower == "test"
                 || lower.starts_with("tests/")
                 || lower.starts_with("test/")
+                || lower.contains("/tests/")
+                || lower.contains("/__tests__/")
                 || lower.starts_with("scripts/")
                 || lower == "scripts"
+                || lower == "tools"
                 || lower.starts_with("tools/");
-            if !dir_is_verifier {
+            if !dir_is_dedicated_verifier && !is_suite {
                 continue;
             }
             for path in git_diff_changed_paths(
@@ -3277,6 +3760,13 @@ fn collect_suite_runner_changed_test_paths(
                 Some(&token),
             ) {
                 if is_exempt(&path) {
+                    continue;
+                }
+                // For mixed package/source directories passed to generic suite runners
+                // (for example `go test ./internal/backend`), overlay ONLY verifier/test
+                // files (`*_test.go`, `testdata/*`, `*.test.*`, etc.) and never revert
+                // candidate production implementation files back to accepted_base_sha (#2821).
+                if !dir_is_dedicated_verifier && !is_test_suite_file_path(&path) {
                     continue;
                 }
                 if git_blob_entry_at_rev(checkout_root, accepted_base_sha, &path).is_some() {
@@ -3367,7 +3857,11 @@ fn candidate_command_path_tokens(
 ) -> BTreeSet<String> {
     let mut paths = BTreeSet::new();
     let mut push_token = |raw: &str, dir: Option<&str>| {
-        let clean = raw.trim().strip_prefix("./").unwrap_or(raw.trim());
+        let clean = match go_recursive_package_selector_root(raw) {
+            Some(Some(prefix)) => prefix,
+            Some(None) => return,
+            None => raw.trim().strip_prefix("./").unwrap_or(raw.trim()),
+        };
         if clean.is_empty() || clean.starts_with('-') || clean.starts_with('/') {
             return;
         }
