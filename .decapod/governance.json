@@ -1366,6 +1366,11 @@
       "id": "chk_bind_spec_reviews_health_sh",
       "summary": "Bind canonical spec reviews to restored health.sh commit",
       "input_digest": "sha256:9ff33714e6e7a37160db0b79c09b44da40db56564f5ac23372861cd54a35a8cd"
+    },
+    {
+      "id": "chk_reconcile_reviewed_sources_digest",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml to sha256:89330856339fe1ec4f9b8f435b994756ae95e919571bba40136d49a9c6312e86 after restoring health.sh and registering skill_author_conformance fixture in decapod.BUILD.bzl",
+      "input_digest": "sha256:cf440fff9de7c992cfdaab09e7863b72191a1d82ede4b109a1d774356e216620"
     }
   ],
   "intents": {
