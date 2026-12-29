@@ -1376,6 +1376,11 @@
       "id": "ckpt-consolidate-open-prs-2",
       "summary": "Bump capture_diagnostic_materializes_and_verifies_measured_path max_hashed_bytes from 512 MiB to 2 GiB for Linux CI debug test binary",
       "input_digest": "sha256:25ab54676c2f76259415b65e6a2b1e60e6fcbd9a2af97b4898c1674832d7ac3f"
+    },
+    {
+      "id": "ckpt-consolidate-open-prs-3",
+      "summary": "Refresh specs and bind canonical spec reviews after merging origin/master 05cd2b5d4 (#2839)",
+      "input_digest": "sha256:e1f97055b636a87fbbeeeb3e3726941512235a0d52ee78f780eea1de170f22c8"
     }
   ],
   "intents": {
@@ -1419,33 +1424,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound after bumping native_proof unit test max_hashed_bytes from 512 MiB to 2 GiB to fit debug test binary + toolchain recapture on Linux CI; architectural, interface, operational, and security semantics remain accurately captured.",
-          "reviewed_code_fingerprint": "4c919066c5c8e0a060fded2d3247fcee3c485bb829f6289e8d6ec4029ea12536",
-          "reviewed_diff_fingerprint": "4ce0d3aa076e797c3db6a66ce13dda94fe5ee3367c749b77c8b15a75ca530e58",
-          "spec_material_hash": "34333dfaf4fd970579af4319a067676771b0007228ff4c89a52ca1fc24b80f2d"
+          "reason": "Rebound canonical spec review after merging origin/master 05cd2b5d4 (#2839 sidecar version transition) into the 9-PR consolidated rollup; both #2839 and consolidated rollup architecture/interfaces/operations/security prose are preserved and verified.",
+          "reviewed_code_fingerprint": "beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52",
+          "reviewed_diff_fingerprint": "0138a1fe01d7d7f5033ffaac47a3972c8dbe7f869f2933c783a2527f3d66b67e",
+          "spec_material_hash": "3fc95b40965a878975167e15ce13cbc78f3a7bb314a8167556ad8f7a6a3e6a95"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound after bumping native_proof unit test max_hashed_bytes from 512 MiB to 2 GiB to fit debug test binary + toolchain recapture on Linux CI; architectural, interface, operational, and security semantics remain accurately captured.",
-          "reviewed_code_fingerprint": "4c919066c5c8e0a060fded2d3247fcee3c485bb829f6289e8d6ec4029ea12536",
-          "reviewed_diff_fingerprint": "4ce0d3aa076e797c3db6a66ce13dda94fe5ee3367c749b77c8b15a75ca530e58",
-          "spec_material_hash": "8ce60fd5d4c85f9c5f8b73e57ee57eaf3ce8b2ee00192f6d2aa8a928c3affffb"
+          "reason": "Rebound canonical spec review after merging origin/master 05cd2b5d4 (#2839 sidecar version transition) into the 9-PR consolidated rollup; both #2839 and consolidated rollup architecture/interfaces/operations/security prose are preserved and verified.",
+          "reviewed_code_fingerprint": "beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52",
+          "reviewed_diff_fingerprint": "0138a1fe01d7d7f5033ffaac47a3972c8dbe7f869f2933c783a2527f3d66b67e",
+          "spec_material_hash": "19d9338563c36258f9efc3d6e7563f4ca7b5d179c9ad29dd6ef0ed3835036585"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound after bumping native_proof unit test max_hashed_bytes from 512 MiB to 2 GiB to fit debug test binary + toolchain recapture on Linux CI; architectural, interface, operational, and security semantics remain accurately captured.",
-          "reviewed_code_fingerprint": "4c919066c5c8e0a060fded2d3247fcee3c485bb829f6289e8d6ec4029ea12536",
-          "reviewed_diff_fingerprint": "4ce0d3aa076e797c3db6a66ce13dda94fe5ee3367c749b77c8b15a75ca530e58",
+          "reason": "Rebound canonical spec review after merging origin/master 05cd2b5d4 (#2839 sidecar version transition) into the 9-PR consolidated rollup; both #2839 and consolidated rollup architecture/interfaces/operations/security prose are preserved and verified.",
+          "reviewed_code_fingerprint": "beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52",
+          "reviewed_diff_fingerprint": "0138a1fe01d7d7f5033ffaac47a3972c8dbe7f869f2933c783a2527f3d66b67e",
           "spec_material_hash": "65f3956935a46fa073ead982b6425582ba69c86c2cf68f0daa4d423cdbda55e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound after bumping native_proof unit test max_hashed_bytes from 512 MiB to 2 GiB to fit debug test binary + toolchain recapture on Linux CI; architectural, interface, operational, and security semantics remain accurately captured.",
-          "reviewed_code_fingerprint": "4c919066c5c8e0a060fded2d3247fcee3c485bb829f6289e8d6ec4029ea12536",
-          "reviewed_diff_fingerprint": "4ce0d3aa076e797c3db6a66ce13dda94fe5ee3367c749b77c8b15a75ca530e58",
+          "reason": "Rebound canonical spec review after merging origin/master 05cd2b5d4 (#2839 sidecar version transition) into the 9-PR consolidated rollup; both #2839 and consolidated rollup architecture/interfaces/operations/security prose are preserved and verified.",
+          "reviewed_code_fingerprint": "beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52",
+          "reviewed_diff_fingerprint": "0138a1fe01d7d7f5033ffaac47a3972c8dbe7f869f2933c783a2527f3d66b67e",
           "spec_material_hash": "2cd69b9948e6ca2daeffff791bbbd3a5466fabd5b82525020793f10a9383f081"
         }
       ],
@@ -1457,17 +1462,21 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798549677Z"
+      "updated_at": "1798552592Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1781f9f7213ed7216210f70d83d971a96cb556192cb47a1d4e9680cebdcf6e4f",
+      "artifact_hash": "sha256:ab14f39a5c226aea8c3fe1fefdb88a09961a789d876aa9be374824750177b9ee",
       "checks": [
         {
           "name": "ci_52485856593_diagnostics",
           "status": "failed"
+        },
+        {
+          "name": "pre_build_validate",
+          "status": "passed"
         }
       ],
       "current_phase": "intent",
@@ -1491,10 +1500,17 @@
             "intent_id": "intent:change_01MB0DVXVTGCV1QPNR76JZJXCA",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB0DVY5ZJ0EHXYDSZWCGGJ18",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB0DVXVTGCV1QPNR76JZJXCA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB0DVY5ZJ0EHXYDSZWCGGJ18": {
@@ -1518,21 +1534,43 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge origin/master (05cd2b5d4, #2839) + specs.refresh + review-spec",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Merged origin/master 05cd2b5d4 (#2839) with zero Rust conflicts, preserved both #2839 and consolidated rollup spec sections, refreshed specs, and rebound all 4 canonical spec reviews."
+                ],
+                "proof_refs": [
+                  "pre_build_validate"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
-        "gh run view 52485856593 + edit src/decapod/core/native_proof.rs"
+        "gh run view 52485856593 + edit src/decapod/core/native_proof.rs",
+        "git merge origin/master (05cd2b5d4, #2839) + specs.refresh + review-spec"
       ],
       "destination": "pull request",
       "evidence": [
+        "Merged origin/master 05cd2b5d4 (#2839) with zero Rust conflicts, preserved both #2839 and consolidated rollup spec sections, refreshed specs, and rebound all 4 canonical spec reviews.",
         "Tests (Rust library) passed 2479/2480; capture_diagnostic_materializes_and_verifies_measured_path hit 512 MiB max_hashed_bytes due to debug test binary size on Linux x86_64. Bumped test budget to 2 GiB matching validation_history tests."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01MB0DVXVTGCV1QPNR76JZJXCA",
       "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
         "src/decapod/core/native_proof.rs"
       ],
       "next_transitions": [
