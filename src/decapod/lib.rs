@@ -4098,19 +4098,26 @@ fn run_init_apply_with_verbosity(
         if !init_with.dry_run
             && !init_with.backend.is_cloud()
             && !core::cloud_workspace::is_cloud_project(&target_dir)
-            && !core::state_runtime::is_state_project(&target_dir)
             && !repo_ctx.effective_backend().is_cloud()
         {
-            // Existing projects upgrade autonomously on the same path as normal
-            // governed commands. Legacy event files remain recovery inputs while
-            // every runtime reader observes the reconciled canonical datastore.
-            core::assets::validate_override_structure(&target_dir)?;
-            let migration_report = migration::check_and_migrate_with_backup_report(
-                &setup_decapod_root,
-                subsystems::initialize_all_dbs,
-            )?;
-            if !quiet {
-                announce_migration_notice(&migration_report);
+            if core::state_runtime::is_state_project(&target_dir) {
+                let migration_report =
+                    migration::record_sidecar_version_transition(&setup_decapod_root)?;
+                if !quiet {
+                    announce_migration_notice(&migration_report);
+                }
+            } else {
+                // Existing projects upgrade autonomously on the same path as normal
+                // governed commands. Legacy event files remain recovery inputs while
+                // every runtime reader observes the reconciled canonical datastore.
+                core::assets::validate_override_structure(&target_dir)?;
+                let migration_report = migration::check_and_migrate_with_backup_report(
+                    &setup_decapod_root,
+                    subsystems::initialize_all_dbs,
+                )?;
+                if !quiet {
+                    announce_migration_notice(&migration_report);
+                }
             }
         }
     }
@@ -5675,6 +5682,9 @@ pub fn run() -> Result<(), error::DecapodError> {
             let startup_writes = local_sqlite_startup
                 && !is_storage_independent_command(&cli.command)
                 && !workspace_file_operation;
+            let sidecar_startup = !local_sqlite_startup
+                && !configured_backend.is_cloud()
+                && core::state_runtime::is_state_project(&workspace_root);
             // Backups are auto-created in .decapod/data only when schema upgrades are pending.
             if startup_writes
                 && !is_validate_cmd
@@ -5688,6 +5698,16 @@ pub fn run() -> Result<(), error::DecapodError> {
                     Ok(report) => announce_migration_notice(&report),
                     Err(e) => return Err(e),
                 }
+            } else if sidecar_startup
+                && !is_validate_cmd
+                && should_record_sidecar_version_transition(
+                    &cli.command,
+                    &argv,
+                    predecoded_rpc_request.as_ref(),
+                )
+            {
+                let report = migration::record_sidecar_version_transition(&decapod_root_path)?;
+                announce_migration_notice(&report);
             }
 
             // Best-effort hygiene: routinely scrub stale git worktree metadata/config.
@@ -5848,6 +5868,38 @@ fn enforce_route_strict_mode() -> bool {
         .ok()
         .map(|v| v == "1")
         .unwrap_or(false)
+}
+
+fn should_record_sidecar_version_transition(
+    command: &Command,
+    argv: &[String],
+    predecoded_rpc: Option<&core::rpc::RpcRequest>,
+) -> bool {
+    if is_storage_independent_command(command)
+        || is_workspace_file_operation(command, predecoded_rpc)
+        || is_project_validation_command(command)
+    {
+        return false;
+    }
+    match command {
+        Command::Activate => true,
+        Command::Todo(todo_cli) => todo::is_mutating_command(todo_cli),
+        Command::Workspace(ws_cli) => matches!(
+            ws_cli.command,
+            WorkspaceCommand::Ensure { .. }
+                | WorkspaceCommand::Attach { .. }
+                | WorkspaceCommand::Detach
+                | WorkspaceCommand::Prune { .. }
+                | WorkspaceCommand::Gc { .. }
+        ),
+        Command::Data(data_cli) => match &data_cli.command {
+            DataCommand::Knowledge(_) => knowledge_argv_is_mutating(argv),
+            DataCommand::Federation(_) => federation_argv_is_mutating(argv),
+            _ => false,
+        },
+        Command::Decide(decide_cli) => decide_command_is_mutating(decide_cli),
+        _ => false,
+    }
 }
 
 fn todo_argv_is_mutating(argv: &[String]) -> bool {
