@@ -2875,10 +2875,10 @@ pub(crate) fn build_dual_root_base_verification(
     configuration: &ProofConfiguration,
     repository_local: bool,
 ) -> io::Result<Option<DualRootBaseVerification>> {
-    if !accepted
+    if accepted
         .required_profile
         .as_ref()
-        .is_some_and(|p| p.id == super::repository_profile::REQUIRED_PROFILE)
+        .is_none_or(|p| p.id != super::repository_profile::REQUIRED_PROFILE)
     {
         return Ok(None);
     }

@@ -1373,6 +1373,11 @@
       "id": "chk-2818-contract-transitions",
       "summary": "Implement #2818 auditable owner-authorized Layer B decapod.contract-transition.v1 retirements, fail-closed negative controls, docs sync, and living specs",
       "input_digest": "sha256:6883e6175659d5085cce52a05bdeaef4d4846786b4786b39b9920cbed9c595fe"
+    },
+    {
+      "id": "chk-2818-clippy-fix",
+      "summary": "Simplify nonminimal_bool in build_dual_root_base_verification and verify rustc 1.96.1 clippy --all-targets --all-features -D warnings passes cleanly (#2818)",
+      "input_digest": "sha256:93e9644cd23be2727cec979d8b6434c60796e9f4b4063b11df6e9cf2dade4d67"
     }
   ],
   "intents": {
@@ -1416,33 +1421,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2818 single-source contract-transition resolution, accepted-base trust roots, Pass 1 scoped exclusion, and audit provenance",
-          "reviewed_code_fingerprint": "c268d3701f23a36f5697cb344103f7d3fa3f3c689fa332d00a5820cd94f8dd98",
-          "reviewed_diff_fingerprint": "7bc473c5bfd395c28119d4c4902101d726c06e7818ef7c57b376edcd510f9adc",
+          "reason": "Re-bound #2818 ARCHITECTURE spec review after clippy::nonminimal_bool fix in build_dual_root_base_verification",
+          "reviewed_code_fingerprint": "746d7a12250718f8364fdeda7af4052137e7551c8c69080ab0d8f0c9a1317b81",
+          "reviewed_diff_fingerprint": "3d3cafe39ab9f673717e61d73651f93fcbf56a0ac2f64100d638159e32484682",
           "spec_material_hash": "6bcb2a099ebd4f96b70b0b2eed1baace3b0e480172657878b8ca4ab0bbfa1a38"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2818 ProofContractTransition, AppliedContractTransition, [proof].contract_transition_owner_keys, [[proof.contract_transitions]], canonical signing payload, and error sub-codes",
-          "reviewed_code_fingerprint": "c268d3701f23a36f5697cb344103f7d3fa3f3c689fa332d00a5820cd94f8dd98",
-          "reviewed_diff_fingerprint": "7bc473c5bfd395c28119d4c4902101d726c06e7818ef7c57b376edcd510f9adc",
+          "reason": "Re-bound #2818 INTERFACES spec review after clippy::nonminimal_bool fix in build_dual_root_base_verification",
+          "reviewed_code_fingerprint": "746d7a12250718f8364fdeda7af4052137e7551c8c69080ab0d8f0c9a1317b81",
+          "reviewed_diff_fingerprint": "3d3cafe39ab9f673717e61d73651f93fcbf56a0ac2f64100d638159e32484682",
           "spec_material_hash": "d46ab09a2c369d81e4e88e378ffd47c022570e77c95f8f517c36a0e5143a7f8c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2818 owner-Ed25519-signed and accepted-base-declared Layer B contract transition workflows and audit receipt inspection",
-          "reviewed_code_fingerprint": "c268d3701f23a36f5697cb344103f7d3fa3f3c689fa332d00a5820cd94f8dd98",
-          "reviewed_diff_fingerprint": "7bc473c5bfd395c28119d4c4902101d726c06e7818ef7c57b376edcd510f9adc",
+          "reason": "Re-bound #2818 OPERATIONS spec review after clippy::nonminimal_bool fix in build_dual_root_base_verification",
+          "reviewed_code_fingerprint": "746d7a12250718f8364fdeda7af4052137e7551c8c69080ab0d8f0c9a1317b81",
+          "reviewed_diff_fingerprint": "3d3cafe39ab9f673717e61d73651f93fcbf56a0ac2f64100d638159e32484682",
           "spec_material_hash": "13b98324e36cc835546fdac960170eb7f6b9765333e9832b853cb884400236aa"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2818 Layer B fail-closed defaults, accepted-base trust roots, anti-self-authorization, auto-expiry, and sibling verifier isolation boundaries",
-          "reviewed_code_fingerprint": "c268d3701f23a36f5697cb344103f7d3fa3f3c689fa332d00a5820cd94f8dd98",
-          "reviewed_diff_fingerprint": "7bc473c5bfd395c28119d4c4902101d726c06e7818ef7c57b376edcd510f9adc",
+          "reason": "Re-bound #2818 SECURITY spec review after clippy::nonminimal_bool fix in build_dual_root_base_verification",
+          "reviewed_code_fingerprint": "746d7a12250718f8364fdeda7af4052137e7551c8c69080ab0d8f0c9a1317b81",
+          "reviewed_diff_fingerprint": "3d3cafe39ab9f673717e61d73651f93fcbf56a0ac2f64100d638159e32484682",
           "spec_material_hash": "c6caed7c8a6508c710e5288f6baad367ebb2c17c991ad47b02d4f7ab1d0d9ec2"
         }
       ],
@@ -1454,16 +1459,24 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798538201Z"
+      "updated_at": "1798553402Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:91e73354a12f885229cd2abae36df4d0331cab08e089a87e852ff4dcdf2c2348",
+      "artifact_hash": "sha256:519ed8d8bd4fa989eb179aaf6d7cf960f635fb431338c9c3875416bb051a15af",
       "checks": [
         {
+          "name": "cargo_clippy_all_targets_all_features_1_96_1",
+          "status": "passed"
+        },
+        {
           "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "consumer_readiness_2818",
           "status": "passed"
         },
         {
@@ -1500,10 +1513,17 @@
             "intent_id": "intent:change_01MB081S6M6WCG706BE3EJVVYA",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB081SJQKKG0F8MNWQ2H7M2N",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB081S6M6WCG706BE3EJVVYA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB081SJQKKG0F8MNWQ2H7M2N": {
@@ -1545,6 +1565,24 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/validation_runtime.rs",
+                  "Fixed clippy::nonminimal_bool at src/decapod/core/validation_runtime.rs:2878; verified cargo fmt --check, 3/3 issue_2818_contract_transitions unit tests, 2/2 consumer_readiness 2818 E2E tests, and rustc 1.96.1 CLIPPY_CONF_DIR=.config cargo clippy --all-targets --all-features -- -D warnings with 0 warnings."
+                ],
+                "proof_refs": [
+                  "cargo_clippy_all_targets_all_features_1_96_1",
+                  "issue_2818_unit_tests",
+                  "consumer_readiness_2818"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1553,6 +1591,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Fixed clippy::nonminimal_bool at src/decapod/core/validation_runtime.rs:2878; verified cargo fmt --check, 3/3 issue_2818_contract_transitions unit tests, 2/2 consumer_readiness 2818 E2E tests, and rustc 1.96.1 CLIPPY_CONF_DIR=.config cargo clippy --all-targets --all-features -- -D warnings with 0 warnings.",
         "Unit tests 3/3 passed (issue_2818_contract_transitions), existing transition tests 11/11 passed, validation_runtime tests 48/48 passed, consumer_readiness dual_root integration tests 5/5 passed (including 2 new #2818 E2E positive+negative control tests), doc_alignment 6/6 passed, cargo fmt clean."
       ],
       "inspected_files": [
