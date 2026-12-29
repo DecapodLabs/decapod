@@ -6,6 +6,10 @@ link supplies its own accessible name, so the adjacent icon has an empty alt.
 The README and `docs/book/src/index.md` identify the company as Decapod Labs.
 Product artwork, public chapter links and existing wordmarks keep their roles.
 
+### Docker lifecycle build time (#2642)
+
+The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change.
+
 ## First sidecar publication and completion reads (#2800)
 
 An explicit `todo list` filter for done, completed or archived tasks refreshes remote control refs before reading completion receipts. A prior claim may have populated the read cache just before another client completed the task. Ordinary frontier reads retain the configured coalescing interval.
@@ -4003,7 +4007,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7c38cb721c22c182c08efd2bd0d0a128cafe88a43f3b28d5412245b18b0f3a87`
+- Repository signal fingerprint: `0414736063866a9053284286c556a9ba5fe19189bf7b831057fe06597ce3a78c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
