@@ -1377,6 +1377,11 @@
       "id": "cp-merge-03b9168d0",
       "summary": "Merge origin/master 03b9168d0 (#2823) cleanly with reconciled governance journal and refreshed specs",
       "input_digest": "sha256:1925952d11199d8ae0a1fa1fef1680b61e9fbd80d2d71ac340c2db5439aef35c"
+    },
+    {
+      "id": "cp-spec-reviews-03b9168d0",
+      "summary": "Bind canonical spec reviews to merged commit a9d7b2ec8 atop origin/master 03b9168d0",
+      "input_digest": "sha256:1f4756ced381c50201ecc545c725eb2f480f86bd068460536f1162e87b6985c1"
     }
   ],
   "intents": {
@@ -1423,34 +1428,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented sidecar non-SQLite version-transition recording, fail-closed migration artifact custody, and sidecar-aware inspect_migration_state_at.",
-          "reviewed_code_fingerprint": "d533f46dfcd7d09e4c8eafb98e09637d95858428bf8d5aa718f141c77d7e5432",
-          "reviewed_diff_fingerprint": "b7ee4060f291d975832b5e57de55d4ec136e1d2255394a95fee986f2a9c2f2c8",
-          "spec_material_hash": "fdf2293469d3715c445e47523d1e078ddc6305e0e341ec22f19b3dad53ac59b5"
+          "reason": "Updated ARCHITECTURE.md with sidecar post-transition non-SQLite version recording, fail-closed migration artifact validation, and truthful sidecar inspection while preserving merged #2642 Docker lifecycle documentation.",
+          "reviewed_code_fingerprint": "22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279",
+          "reviewed_diff_fingerprint": "1c3568421d0d8e5beccb02073c6306ee7d16599287da2493252502b82967ba41",
+          "spec_material_hash": "7dbac7f745eeda6f6039b9812d1441c68291cc06e08c0537d06942f86ed12d63"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented decapod activate and system migrations sidecar contract, record_sidecar_version_transition public API, and qualification test coverage.",
-          "reviewed_code_fingerprint": "d533f46dfcd7d09e4c8eafb98e09637d95858428bf8d5aa718f141c77d7e5432",
-          "reviewed_diff_fingerprint": "b7ee4060f291d975832b5e57de55d4ec136e1d2255394a95fee986f2a9c2f2c8",
-          "spec_material_hash": "d727844d9c68455dfbe99b4f637352958ca95f51d9de9ee941d08257ccf288d4"
+          "reason": "Updated INTERFACES.md with decapod activate and system migrations sidecar contracts, record_sidecar_version_transition / is_mutating_command interfaces, and test proof while preserving merged #2642 interface documentation.",
+          "reviewed_code_fingerprint": "22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279",
+          "reviewed_diff_fingerprint": "1c3568421d0d8e5beccb02073c6306ee7d16599287da2493252502b82967ba41",
+          "spec_material_hash": "db307b4345b06ab9752f63d53d2e24707c21b0d1df2b9ad0658d9da5217b2b52"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment workflow, backup retention, or runbook procedure changes; existing decapod activate remediation now completes cleanly on sidecar repos.",
-          "reviewed_code_fingerprint": "d533f46dfcd7d09e4c8eafb98e09637d95858428bf8d5aa718f141c77d7e5432",
-          "reviewed_diff_fingerprint": "b7ee4060f291d975832b5e57de55d4ec136e1d2255394a95fee986f2a9c2f2c8",
-          "spec_material_hash": "ebe143dfda8796e3f48f9aaaa749fd29de4c0d29f69baecff6addab1e405159a"
+          "reason": "Existing decapod activate and system migrations operational commands retain their runbook surface while eliminating the sidecar diagnostic loop; merged #2642 operational prose is preserved verbatim.",
+          "reviewed_code_fingerprint": "22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279",
+          "reviewed_diff_fingerprint": "1c3568421d0d8e5beccb02073c6306ee7d16599287da2493252502b82967ba41",
+          "spec_material_hash": "cc2006d18c756f8b8d78a6a8303694b485e0f734d1b984df7d72a2f3427c2f7b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Fail-closed artifact validation tightens corruption and symlink handling without altering trust boundaries, authentication, or authorization policy.",
-          "reviewed_code_fingerprint": "d533f46dfcd7d09e4c8eafb98e09637d95858428bf8d5aa718f141c77d7e5432",
-          "reviewed_diff_fingerprint": "b7ee4060f291d975832b5e57de55d4ec136e1d2255394a95fee986f2a9c2f2c8",
-          "spec_material_hash": "20e1ff1fa24421b810ad4b0f718e6291c2f76db45918feaa4c57bcb8a4743815"
+          "reason": "Fail-closed migration artifact checks strengthen custody without expanding permissions, weakening isolation, or changing trust/auth boundaries; merged #2642 security prose is preserved verbatim.",
+          "reviewed_code_fingerprint": "22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279",
+          "reviewed_diff_fingerprint": "1c3568421d0d8e5beccb02073c6306ee7d16599287da2493252502b82967ba41",
+          "spec_material_hash": "8a219efe1ad5566cbca01f413da2efa1672274f841ea7100944f04e82f154c02"
         }
       ],
       "state": "APPROVED",
@@ -1461,7 +1466,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798514011Z"
+      "updated_at": "1798529983Z"
     },
     "trajectory": {
       "active_boundaries": [
