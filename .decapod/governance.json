@@ -1381,6 +1381,11 @@
       "id": "chk_refresh_manifest_candidate_bin",
       "summary": "Refresh .decapod/managed/.manifest.json entrypoint template_hash and fingerprint from candidate binary (fixing Decapod Validate 52473739699 drift)",
       "input_digest": "sha256:2ac97c649707b6f7db3545587dddcfd2998ced99a8442cefd86db61b1f027b41"
+    },
+    {
+      "id": "chk_bind_spec_reviews_manifest",
+      "summary": "Bind canonical spec reviews after refreshing candidate .manifest.json",
+      "input_digest": "sha256:bbb47f4a7c9c6729fb79de3dbc0733ced684a3c27856b228a4ff84db96238b71"
     }
   ],
   "intents": {
@@ -1424,7 +1429,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled #2642 Docker lifecycle build time, restored Ring-0 watcher health check, reviewed_sources_digest, and #2765/#2768/#2816/#1141/#1082 host marketplace and canonical route table architecture.",
+          "reason": "Reconciled #2642 Docker lifecycle build time, restored Ring-0 watcher health check, refreshed candidate manifest, and #2765/#2768/#2816/#1141/#1082 host marketplace and canonical route table architecture.",
           "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
           "reviewed_diff_fingerprint": "2d9970a6316450536dc4a34ab57fc62e1f0b36fa88c6ae6543dec8e30e4439ba",
           "spec_material_hash": "f7e9fb72b80df93c99366e089d7a3c54f451852f88eb4af910d1449ef996170a"
@@ -1432,7 +1437,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled #2642 Docker workflow interface and reviewed_sources_digest with decapod ext skill-preview, decapod plugin/plugins aliases, [plugins] config schema, sync/run/verify-receipt, and canonical CLI/RPC routing.",
+          "reason": "Reconciled #2642 Docker workflow interface and refreshed candidate manifest with decapod ext skill-preview, decapod plugin/plugins aliases, [plugins] config schema, sync/run/verify-receipt, and canonical CLI/RPC routing.",
           "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
           "reviewed_diff_fingerprint": "2d9970a6316450536dc4a34ab57fc62e1f0b36fa88c6ae6543dec8e30e4439ba",
           "spec_material_hash": "6a02681c8267e2d95626f95672f07c6b68035b86b078c3913e3665cc31aeefd3"
@@ -1440,7 +1445,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled #2642 Docker build timeout operations, Ring-0 watcher CI health check, and reviewed_sources_digest with skill-preview, declarative plugin sync, governed live execution, emergency security hold handling, and offline receipt verification.",
+          "reason": "Reconciled #2642 Docker build timeout operations, Ring-0 watcher CI health check, and refreshed candidate manifest with skill-preview, declarative plugin sync, governed live execution, emergency security hold handling, and offline receipt verification.",
           "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
           "reviewed_diff_fingerprint": "2d9970a6316450536dc4a34ab57fc62e1f0b36fa88c6ae6543dec8e30e4439ba",
           "spec_material_hash": "b8ddde84a83632f3a82258f18600997e8a6f13a3434136ee0917c5bfa2626a0a"
@@ -1448,7 +1453,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled #2642 Docker digest binding and reviewed_sources_digest with MARKET_ROOTS_UNPROVISIONED negative control, TOCTOU-proof 0500 launch, pre-delivery hold/refund gate, rollback-to-held refusal, project-scoped auto-routing, and offline exposure disclosure.",
+          "reason": "Reconciled #2642 Docker digest binding and refreshed candidate manifest with MARKET_ROOTS_UNPROVISIONED negative control, TOCTOU-proof 0500 launch, pre-delivery hold/refund gate, rollback-to-held refusal, project-scoped auto-routing, and offline exposure disclosure.",
           "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
           "reviewed_diff_fingerprint": "2d9970a6316450536dc4a34ab57fc62e1f0b36fa88c6ae6543dec8e30e4439ba",
           "spec_material_hash": "3e13fe6f8fa69a418f93db152a29e07d6399dc8088d3c8a5e7b0ccc5c15f59d9"
@@ -1462,7 +1467,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798529385Z"
+      "updated_at": "1798534985Z"
     },
     "trajectory": {
       "active_boundaries": [
