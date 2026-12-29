@@ -1371,6 +1371,11 @@
       "id": "ckpt-consolidate-open-prs-1",
       "summary": "Consolidate #2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, and #2482 into a single governed PR",
       "input_digest": "sha256:caa8406b4ee9261197a79aed45d69911f7cacd9f03a52c6a42df254e66de4eae"
+    },
+    {
+      "id": "ckpt-consolidate-open-prs-2",
+      "summary": "Bump capture_diagnostic_materializes_and_verifies_measured_path max_hashed_bytes from 512 MiB to 2 GiB for Linux CI debug test binary",
+      "input_digest": "sha256:25ab54676c2f76259415b65e6a2b1e60e6fcbd9a2af97b4898c1674832d7ac3f"
     }
   ],
   "intents": {
@@ -1414,33 +1419,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated living spec for consolidated rollup of #2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, and #2482.",
-          "reviewed_code_fingerprint": "95296c36d98b898554a63c7149dd1bd1286387ac4f0e7c8a0b9dbe62fe217bf7",
-          "reviewed_diff_fingerprint": "79a0b26b5599fcf5a90bbacb2d9e3ff969a651bf6983b586df50b50f374aabb7",
+          "reason": "Rebound after bumping native_proof unit test max_hashed_bytes from 512 MiB to 2 GiB to fit debug test binary + toolchain recapture on Linux CI; architectural, interface, operational, and security semantics remain accurately captured.",
+          "reviewed_code_fingerprint": "4c919066c5c8e0a060fded2d3247fcee3c485bb829f6289e8d6ec4029ea12536",
+          "reviewed_diff_fingerprint": "4ce0d3aa076e797c3db6a66ce13dda94fe5ee3367c749b77c8b15a75ca530e58",
           "spec_material_hash": "34333dfaf4fd970579af4319a067676771b0007228ff4c89a52ca1fc24b80f2d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated living spec for consolidated rollup of #2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, and #2482.",
-          "reviewed_code_fingerprint": "95296c36d98b898554a63c7149dd1bd1286387ac4f0e7c8a0b9dbe62fe217bf7",
-          "reviewed_diff_fingerprint": "79a0b26b5599fcf5a90bbacb2d9e3ff969a651bf6983b586df50b50f374aabb7",
+          "reason": "Rebound after bumping native_proof unit test max_hashed_bytes from 512 MiB to 2 GiB to fit debug test binary + toolchain recapture on Linux CI; architectural, interface, operational, and security semantics remain accurately captured.",
+          "reviewed_code_fingerprint": "4c919066c5c8e0a060fded2d3247fcee3c485bb829f6289e8d6ec4029ea12536",
+          "reviewed_diff_fingerprint": "4ce0d3aa076e797c3db6a66ce13dda94fe5ee3367c749b77c8b15a75ca530e58",
           "spec_material_hash": "8ce60fd5d4c85f9c5f8b73e57ee57eaf3ce8b2ee00192f6d2aa8a928c3affffb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated living spec for consolidated rollup of #2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, and #2482.",
-          "reviewed_code_fingerprint": "95296c36d98b898554a63c7149dd1bd1286387ac4f0e7c8a0b9dbe62fe217bf7",
-          "reviewed_diff_fingerprint": "79a0b26b5599fcf5a90bbacb2d9e3ff969a651bf6983b586df50b50f374aabb7",
+          "reason": "Rebound after bumping native_proof unit test max_hashed_bytes from 512 MiB to 2 GiB to fit debug test binary + toolchain recapture on Linux CI; architectural, interface, operational, and security semantics remain accurately captured.",
+          "reviewed_code_fingerprint": "4c919066c5c8e0a060fded2d3247fcee3c485bb829f6289e8d6ec4029ea12536",
+          "reviewed_diff_fingerprint": "4ce0d3aa076e797c3db6a66ce13dda94fe5ee3367c749b77c8b15a75ca530e58",
           "spec_material_hash": "65f3956935a46fa073ead982b6425582ba69c86c2cf68f0daa4d423cdbda55e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated living spec for consolidated rollup of #2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, and #2482.",
-          "reviewed_code_fingerprint": "95296c36d98b898554a63c7149dd1bd1286387ac4f0e7c8a0b9dbe62fe217bf7",
-          "reviewed_diff_fingerprint": "79a0b26b5599fcf5a90bbacb2d9e3ff969a651bf6983b586df50b50f374aabb7",
+          "reason": "Rebound after bumping native_proof unit test max_hashed_bytes from 512 MiB to 2 GiB to fit debug test binary + toolchain recapture on Linux CI; architectural, interface, operational, and security semantics remain accurately captured.",
+          "reviewed_code_fingerprint": "4c919066c5c8e0a060fded2d3247fcee3c485bb829f6289e8d6ec4029ea12536",
+          "reviewed_diff_fingerprint": "4ce0d3aa076e797c3db6a66ce13dda94fe5ee3367c749b77c8b15a75ca530e58",
           "spec_material_hash": "2cd69b9948e6ca2daeffff791bbbd3a5466fabd5b82525020793f10a9383f081"
         }
       ],
@@ -1452,14 +1457,19 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798534374Z"
+      "updated_at": "1798549677Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:573e73e01be8176727790215b6f8e6f1a03ac354c2068a29986ac7e62128f7c9",
-      "checks": [],
+      "artifact_hash": "sha256:1781f9f7213ed7216210f70d83d971a96cb556192cb47a1d4e9680cebdcf6e4f",
+      "checks": [
+        {
+          "name": "ci_52485856593_diagnostics",
+          "status": "failed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1474,19 +1484,57 @@
             "intent_id": "intent:change_01MB0DVXVTGCV1QPNR76JZJXCA",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MB0DVY5ZJ0EHXYDSZWCGGJ18",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MB0DVXVTGCV1QPNR76JZJXCA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MB0DVY5ZJ0EHXYDSZWCGGJ18": {
+            "evidence_only": true,
+            "id": "branch_01MB0DVY5ZJ0EHXYDSZWCGGJ18",
+            "intent_id": "intent:change_01MB0DVXVTGCV1QPNR76JZJXCA",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "command": "gh run view 52485856593 + edit src/decapod/core/native_proof.rs",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/native_proof.rs",
+                  "Tests (Rust library) passed 2479/2480; capture_diagnostic_materializes_and_verifies_measured_path hit 512 MiB max_hashed_bytes due to debug test binary size on Linux x86_64. Bumped test budget to 2 GiB matching validation_history tests."
+                ],
+                "proof_refs": [
+                  "ci_52485856593_diagnostics"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "gh run view 52485856593 + edit src/decapod/core/native_proof.rs"
+      ],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "Tests (Rust library) passed 2479/2480; capture_diagnostic_materializes_and_verifies_measured_path hit 512 MiB max_hashed_bytes due to debug test binary size on Linux x86_64. Bumped test budget to 2 GiB matching validation_history tests."
+      ],
       "inspected_files": [],
       "intent_id": "intent:change_01MB0DVXVTGCV1QPNR76JZJXCA",
-      "modified_files": [],
+      "modified_files": [
+        "src/decapod/core/native_proof.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
