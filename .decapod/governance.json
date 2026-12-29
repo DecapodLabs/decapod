@@ -1403,6 +1403,11 @@
       "id": "chk_add_claims_and_native_proof_2gib",
       "summary": "Add falsifiable PR claim for pre-build-validate gate and raise native_proof test max_hashed_bytes to 2 GiB for Linux CI",
       "input_digest": "sha256:bd607fcc415c2d4fcc95f5f28a1cb092eb5af3c07f69e9fdb45ab848d5d58607"
+    },
+    {
+      "id": "chk_bind_spec_reviews_claims",
+      "summary": "Bind canonical spec reviews to PR claim and native_proof 2 GiB Linux CI hash budget commit",
+      "input_digest": "sha256:34872826067cf7656aa1f4f886ad62c6f7cd8925f73045593d74e273a053ed49"
     }
   ],
   "intents": {
@@ -1446,33 +1451,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled #2642 Docker lifecycle build time, restored Ring-0 watcher health check, refreshed candidate manifest, and #2765/#2768/#2816/#1141/#1082 host marketplace and canonical route table architecture.",
-          "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
-          "reviewed_diff_fingerprint": "2d9970a6316450536dc4a34ab57fc62e1f0b36fa88c6ae6543dec8e30e4439ba",
+          "reason": "Architecture spec reflects offline SKILL.md preview (#2765), time-at-admission single-flight marketplace installation (#2768), governed live plugin RPC host with TOCTOU-proof launch, mid-run refund and emergency security hold isolation (#2816, #1141, #1144), canonical replacement routes (#1082), Ring-0 watcher, and origin/master Docker lifecycle timeout merge; native_proof test hash budget bump and PR claim do not alter architecture.",
+          "reviewed_code_fingerprint": "e8673376c081f85cfb073f5f4ff6c4100300c0609f2887564648eaffb4d689ba",
+          "reviewed_diff_fingerprint": "b0a2931f3f12497ff7e25652ab90d53ebfb3d88bc42eacebbec57df1671cb6ff",
           "spec_material_hash": "f7e9fb72b80df93c99366e089d7a3c54f451852f88eb4af910d1449ef996170a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled #2642 Docker workflow interface and refreshed candidate manifest with decapod ext skill-preview, decapod plugin/plugins aliases, [plugins] config schema, sync/run/verify-receipt, and canonical CLI/RPC routing.",
-          "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
-          "reviewed_diff_fingerprint": "2d9970a6316450536dc4a34ab57fc62e1f0b36fa88c6ae6543dec8e30e4439ba",
+          "reason": "Interfaces spec documents ext skill-preview, plugin/plugins aliases, secret-free [plugins] config, plugin sync/run/verify-receipt, emergency security hold error codes, canonical route table, and Ring-0 watcher; native_proof test hash budget bump and PR claim do not alter interfaces.",
+          "reviewed_code_fingerprint": "e8673376c081f85cfb073f5f4ff6c4100300c0609f2887564648eaffb4d689ba",
+          "reviewed_diff_fingerprint": "b0a2931f3f12497ff7e25652ab90d53ebfb3d88bc42eacebbec57df1671cb6ff",
           "spec_material_hash": "6a02681c8267e2d95626f95672f07c6b68035b86b078c3913e3665cc31aeefd3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled #2642 Docker build timeout operations, Ring-0 watcher CI health check, and refreshed candidate manifest with skill-preview, declarative plugin sync, governed live execution, emergency security hold handling, and offline receipt verification.",
-          "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
-          "reviewed_diff_fingerprint": "2d9970a6316450536dc4a34ab57fc62e1f0b36fa88c6ae6543dec8e30e4439ba",
+          "reason": "Operations spec documents offline preview, clean-client acquisition/restore, two-device emergency security hold enforcement and offline exposure disclosure, and Ring-0 watcher health check; native_proof test hash budget bump and PR claim do not alter operational contracts.",
+          "reviewed_code_fingerprint": "e8673376c081f85cfb073f5f4ff6c4100300c0609f2887564648eaffb4d689ba",
+          "reviewed_diff_fingerprint": "b0a2931f3f12497ff7e25652ab90d53ebfb3d88bc42eacebbec57df1671cb6ff",
           "spec_material_hash": "b8ddde84a83632f3a82258f18600997e8a6f13a3434136ee0917c5bfa2626a0a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled #2642 Docker digest binding and refreshed candidate manifest with MARKET_ROOTS_UNPROVISIONED negative control, TOCTOU-proof 0500 launch, pre-delivery hold/refund gate, rollback-to-held refusal, project-scoped auto-routing, and offline exposure disclosure.",
-          "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
-          "reviewed_diff_fingerprint": "2d9970a6316450536dc4a34ab57fc62e1f0b36fa88c6ae6543dec8e30e4439ba",
+          "reason": "Security spec documents fail-closed MARKET_ROOTS_UNPROVISIONED, grants_readiness=false, TOCTOU-proof staging, scrubbed env, zero egress, pre-delivery hold/refund gate, and forbidden rollback to held bytes; native_proof test hash budget bump and PR claim preserve security guarantees.",
+          "reviewed_code_fingerprint": "e8673376c081f85cfb073f5f4ff6c4100300c0609f2887564648eaffb4d689ba",
+          "reviewed_diff_fingerprint": "b0a2931f3f12497ff7e25652ab90d53ebfb3d88bc42eacebbec57df1671cb6ff",
           "spec_material_hash": "3e13fe6f8fa69a418f93db152a29e07d6399dc8088d3c8a5e7b0ccc5c15f59d9"
         }
       ],
@@ -1484,7 +1489,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798534985Z"
+      "updated_at": "1798549348Z"
     },
     "trajectory": {
       "active_boundaries": [
