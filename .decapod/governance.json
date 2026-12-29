@@ -1354,6 +1354,14 @@
       "proof_refs": [
         "tests/unit/core/gatekeeper_tests.rs"
       ]
+    },
+    {
+      "id": "code_01mazdjnhy01m3d8-current315",
+      "summary": "Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+      "input_digest": "sha256:7db559b0be951f4df1dce3df6fb8290da136bb668ea92c0c9fa1e44967bd773a",
+      "proof_refs": [
+        "tests/unit/core/gatekeeper_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1543,34 +1551,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Gatekeeper locates typed password declarations with a linear scan across the entire file. It checks each initializer at the end of the matching declaration prefix, preserving multiline matches. The prefix and both initializer patterns participate in the detector fingerprint.",
-          "reviewed_code_fingerprint": "83447ce6fc4e13a97bb08d581108d558536c18d77eefe0f475e3d2b4719eae7c",
-          "reviewed_diff_fingerprint": "dc41290e0cb2bc50e870374671ab3c02474c4fb5a85fe3fe9e2ff33958581257",
-          "spec_material_hash": "8e4325a5b3e994b228efee38bdbfb4eebcf4bb8f0dbb937de147aa31c44af2d9"
+          "reason": "Gatekeeper locates typed password declarations with a linear scan across the entire file. It checks each initializer at the end of the matching declaration prefix, preserving multiline matches. The prefix and both initializer patterns participate in the detector fingerprint. Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+          "reviewed_code_fingerprint": "3d4dbe12b266fa192b4419117e707c134e86d31868408bf3e63d79626c75cf28",
+          "reviewed_diff_fingerprint": "fcb6e64f8c0cf26c0bc9a57d801aaadefc49194424e597bdb69329893ad67030",
+          "spec_material_hash": "6660767622dd5bddc8a1f1cabfa1124c5a61a26ed8966a0ae7d085cf4ca8b7dd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Gatekeeper reports the line of the initializer value in the original file. It measures offsets in bytes so that Unicode text before a declaration does not shift source attribution.",
-          "reviewed_code_fingerprint": "83447ce6fc4e13a97bb08d581108d558536c18d77eefe0f475e3d2b4719eae7c",
-          "reviewed_diff_fingerprint": "dc41290e0cb2bc50e870374671ab3c02474c4fb5a85fe3fe9e2ff33958581257",
-          "spec_material_hash": "6a6f1acfcf15bd076bc94a4a8df6495230e52feed56f08d5fb5023a42c5f3a08"
+          "reason": "Gatekeeper reports the line of the initializer value in the original file. It measures offsets in bytes so that Unicode text before a declaration does not shift source attribution. Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+          "reviewed_code_fingerprint": "3d4dbe12b266fa192b4419117e707c134e86d31868408bf3e63d79626c75cf28",
+          "reviewed_diff_fingerprint": "fcb6e64f8c0cf26c0bc9a57d801aaadefc49194424e597bdb69329893ad67030",
+          "spec_material_hash": "eb2c892843ddce4c975a43f0b2e1fafeb988761951cb95cb16327cab4d01c95c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "An incomplete typed binding check still blocks validation. Recheck the complete file with the updated detector. A large release changelog must scan successfully when it contains no findings.",
-          "reviewed_code_fingerprint": "83447ce6fc4e13a97bb08d581108d558536c18d77eefe0f475e3d2b4719eae7c",
-          "reviewed_diff_fingerprint": "dc41290e0cb2bc50e870374671ab3c02474c4fb5a85fe3fe9e2ff33958581257",
-          "spec_material_hash": "04b5dd7a7e7b6cb58742ae8b70b9dddc8e7e9800848760b6b2250fad871cc5f8"
+          "reason": "An incomplete typed binding check still blocks validation. Recheck the complete file with the updated detector. A large release changelog must scan successfully when it contains no findings. Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+          "reviewed_code_fingerprint": "3d4dbe12b266fa192b4419117e707c134e86d31868408bf3e63d79626c75cf28",
+          "reviewed_diff_fingerprint": "fcb6e64f8c0cf26c0bc9a57d801aaadefc49194424e597bdb69329893ad67030",
+          "spec_material_hash": "d0caa73e0f485ae7daad79dac7d3a5c88c62bd284b1230c99b2e0f7a8e734cd3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Typed binding checks cover every file extension. Only a runtime source established for the exact initializer may discharge a finding. Failure to evaluate an initializer remains a blocking finding.",
-          "reviewed_code_fingerprint": "83447ce6fc4e13a97bb08d581108d558536c18d77eefe0f475e3d2b4719eae7c",
-          "reviewed_diff_fingerprint": "dc41290e0cb2bc50e870374671ab3c02474c4fb5a85fe3fe9e2ff33958581257",
-          "spec_material_hash": "f02b1605f30fce24b0ddbd9bf97791d7c5d75dffe12042fbbaba61a4a451a2c7"
+          "reason": "Typed binding checks cover every file extension. Only a runtime source established for the exact initializer may discharge a finding. Failure to evaluate an initializer remains a blocking finding. Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+          "reviewed_code_fingerprint": "3d4dbe12b266fa192b4419117e707c134e86d31868408bf3e63d79626c75cf28",
+          "reviewed_diff_fingerprint": "fcb6e64f8c0cf26c0bc9a57d801aaadefc49194424e597bdb69329893ad67030",
+          "spec_material_hash": "6bf93a2564a4274848ba0fe2339187b678a96a3d0d1dc7c86aa693a38cd67cf8"
         }
       ],
       "state": "APPROVED",
@@ -1583,16 +1591,24 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798504481Z"
+      "updated_at": "1798508012Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4b0f594120a6436751d6f23e11f23352159426b3ae2a1bad9c5260d33e35b1c2",
+      "artifact_hash": "sha256:01cbdda6e789262ca2d587b3bc70043365da76080be8f2f91cf564f4bdc1b611",
       "checks": [
         {
+          "name": "current-spec-review",
+          "status": "passed"
+        },
+        {
           "name": "gatekeeper",
+          "status": "passed"
+        },
+        {
+          "name": "integrated-diff",
           "status": "passed"
         },
         {
@@ -1621,10 +1637,17 @@
             "intent_id": "intent:change_01MAZDPCPJFRWW64DZAQ8MBSTY",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAZDPD943SYAPJJ3CJF6ZRDG",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAZDPCPJFRWW64DZAQ8MBSTY",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAZDPD943SYAPJJ3CJF6ZRDG": {
@@ -1660,6 +1683,34 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge --no-commit --no-ff c5faa7c1867cabc79de3fff4bb872a2164d8af59",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/gatekeeper.rs",
+                  "tests/unit/core/gatekeeper_tests.rs",
+                  "Retain signed history and reconcile against c5faa7c1867cabc79de3fff4bb872a2164d8af59. Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Full validation requires this candidate and the accepted target."
+                ],
+                "proof_refs": [
+                  "integrated-diff",
+                  "current-spec-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1668,11 +1719,15 @@
       "declared_commands": [
         "cargo build --locked --offline --bin decapod",
         "cargo test --locked --offline --lib gatekeeper",
-        "decapod govern gatekeeper check --paths CHANGELOG.md --paths Cargo.toml --paths Cargo.lock --paths .decapod/config.toml --format json"
+        "decapod govern gatekeeper check --paths CHANGELOG.md --paths Cargo.toml --paths Cargo.lock --paths .decapod/config.toml --format json",
+        "decapod rpc --op specs.refresh",
+        "git diff --check MERGE_HEAD",
+        "git merge --no-commit --no-ff c5faa7c1867cabc79de3fff4bb872a2164d8af59"
       ],
       "destination": "pull request",
       "evidence": [
-        "Accepted 0.206.2 fails both typed scans of CHANGELOG.md. The candidate passes all 87 gatekeeper tests including Unicode line attribution in 30000 neutral lines. The rebuilt CLI completes all four release input scans with no findings."
+        "Accepted 0.206.2 fails both typed scans of CHANGELOG.md. The candidate passes all 87 gatekeeper tests including Unicode line attribution in 30000 neutral lines. The rebuilt CLI completes all four release input scans with no findings.",
+        "Retain signed history and reconcile against c5faa7c1867cabc79de3fff4bb872a2164d8af59. Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Full validation requires this candidate and the accepted target."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01MAZDPCPJFRWW64DZAQ8MBSTY",
