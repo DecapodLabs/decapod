@@ -1408,6 +1408,11 @@
       "id": "chk_bind_spec_reviews_claims",
       "summary": "Bind canonical spec reviews to PR claim and native_proof 2 GiB Linux CI hash budget commit",
       "input_digest": "sha256:34872826067cf7656aa1f4f886ad62c6f7cd8925f73045593d74e273a053ed49"
+    },
+    {
+      "id": "chk_merge_origin_master_05cd2b5d4",
+      "summary": "Merge origin/master 05cd2b5d4 (#2839 sidecar version transitions), drop slim-kernel-extracted Command::Decide match arm in lib.rs, reconcile ARCHITECTURE/INTERFACES specs, and refresh candidate manifest",
+      "input_digest": "sha256:24902a2ee9c5c6632bee78ee269d06b2ccc2f034ccb497abf546b678f40dc729"
     }
   ],
   "intents": {

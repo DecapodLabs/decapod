@@ -12750,6 +12750,29 @@ pub(crate) fn is_readonly_claim_command(cli: &TodoCli) -> bool {
         TodoCommand::WorkClaim { .. } | TodoCommand::ClaimStatus { .. }
     )
 }
+
+pub(crate) fn is_mutating_command(cli: &TodoCli) -> bool {
+    matches!(
+        cli.command,
+        TodoCommand::Add { .. }
+            | TodoCommand::Done { .. }
+            | TodoCommand::Archive { .. }
+            | TodoCommand::Comment { .. }
+            | TodoCommand::Edit { .. }
+            | TodoCommand::Claim { .. }
+            | TodoCommand::Renew { .. }
+            | TodoCommand::Yield { .. }
+            | TodoCommand::Delegate { .. }
+            | TodoCommand::Release { .. }
+            | TodoCommand::Rebuild
+            | TodoCommand::RegisterAgent { .. }
+            | TodoCommand::Heartbeat { .. }
+            | TodoCommand::Handoff { .. }
+            | TodoCommand::AddOwner { .. }
+            | TodoCommand::RemoveOwner { .. }
+            | TodoCommand::RegisterExpertise { .. }
+    )
+}
 /// Machine-local operation inspection must not initialize or repair task state.
 pub fn is_operation_inspection(cli: &TodoCli) -> bool {
     matches!(
