@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.206.3](https://github.com/DecapodLabs/decapod/compare/v0.206.2...v0.206.3) - 2026-12-29
+
+### Fixed
+
+- *(state)* create the first remote frontier and refresh completion queries ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+
+### Other
+
+- Integrate current master and reconcile reviewed obligations ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- Integrate current master and reconcile reviewed obligations ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- Integrate current master and reconcile reviewed obligations ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- Integrate current master and reconcile reviewed obligations ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- Integrate the signed journal contention repair from #2805 ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- Integrate current master and reconcile reviewed obligations ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+
 ## [0.206.2](https://github.com/DecapodLabs/decapod/compare/v0.206.1...v0.206.2) - 2026-12-28
 
 ### Fixed
