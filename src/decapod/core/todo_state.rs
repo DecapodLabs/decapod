@@ -6,11 +6,14 @@
 //! with zero `.decapod/data/decapod.db` access.
 
 use super::*;
-use crate::core::sidecar_state::{ClaimDecision, SidecarStateRepo};
+use crate::core::sidecar_state::{
+    ActiveFrontierState, ClaimDecision, SidecarStateRepo, TaskCompletionProvenance,
+};
 use crate::core::state_backend::{
-    FrontierTask, FrontierTodoStore, LeaseAuthority, TaskCompletionReceipt,
+    FrontierTask, FrontierTodoStore, LeaseAuthority, TaskCompletionReceipt, TaskRequirementSelector,
 };
 use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
 
 pub(super) fn state_runtime_for_project(
     project_root: &Path,
@@ -162,29 +165,150 @@ fn load_comments_for_task(sidecar: &SidecarStateRepo, task_id: &str) -> Vec<Task
         .collect()
 }
 
-pub(super) fn dependency_readiness_from_frontier(
-    frontier: &crate::core::sidecar_state::ActiveFrontierState,
+fn expected_repository_for_store_root(root: &Path) -> Option<String> {
+    let project = crate::core::state_runtime::project_root_from_store_root(root);
+    crate::core::validation_history::canonical_repository_identity_opt(&project)
+}
+
+fn task_contract_digest(task: &FrontierTask) -> String {
+    let mut deps = task.depends_on.clone();
+    deps.sort();
+    deps.dedup();
+    let mut tags = task.tags.clone();
+    tags.sort();
+    tags.dedup();
+    let contract_payload = serde_json::json!({
+        "id": task.id,
+        "title": task.title,
+        "description": task.description,
+        "scope": task.scope,
+        "depends_on": deps,
+        "tags": tags,
+        "revision": task.revision,
+    });
+    format!(
+        "sha256:{:x}",
+        Sha256::digest(contract_payload.to_string().as_bytes())
+    )
+}
+
+fn receipt_verification_projection(
+    receipt: &TaskCompletionReceipt,
+    proof_status: &crate::core::validation_history::SidecarProofStatus,
+) -> WorkClaimVerification {
+    use crate::core::validation_history::SidecarProofStatus;
+    match proof_status {
+        SidecarProofStatus::Applicable {
+            record_id,
+            record_digest,
+            ..
+        } => WorkClaimVerification {
+            last_verified_status: Some("verified".to_string()),
+            verification_artifacts: Some(serde_json::json!({
+                "task_id": receipt.task_id,
+                "task_revision": receipt.final_revision as i64,
+                "proof_plan_results": [{
+                    "proof_gate": "validated_commit",
+                    "status": "pass",
+                    "run_id": record_id,
+                    "output_hash": record_digest,
+                }],
+            })),
+        },
+        SidecarProofStatus::Archived => WorkClaimVerification::default(),
+        SidecarProofStatus::ClaimedOnly => WorkClaimVerification {
+            last_verified_status: Some("claimed".to_string()),
+            verification_artifacts: None,
+        },
+        SidecarProofStatus::Missing { .. } => WorkClaimVerification {
+            last_verified_status: None,
+            verification_artifacts: None,
+        },
+        SidecarProofStatus::Invalid { .. } => WorkClaimVerification {
+            last_verified_status: Some("failed".to_string()),
+            verification_artifacts: None,
+        },
+        SidecarProofStatus::Revoked { .. } => WorkClaimVerification {
+            last_verified_status: Some("revoked".to_string()),
+            verification_artifacts: None,
+        },
+        SidecarProofStatus::Superseded { .. } => WorkClaimVerification {
+            last_verified_status: Some("superseded".to_string()),
+            verification_artifacts: None,
+        },
+        SidecarProofStatus::RequirementStale { .. } => WorkClaimVerification {
+            last_verified_status: Some("stale".to_string()),
+            verification_artifacts: None,
+        },
+        SidecarProofStatus::RequirementUnknown { .. } => WorkClaimVerification {
+            last_verified_status: Some("unknown".to_string()),
+            verification_artifacts: None,
+        },
+    }
+}
+
+pub(super) fn dependency_readiness_from_snapshot(
+    local_sidecar: &SidecarStateRepo,
+    expected_repository: Option<&str>,
+    frontier: &ActiveFrontierState,
+    receipts: &BTreeMap<String, TaskCompletionReceipt>,
     task_id: &str,
-) -> DependencyReadiness {
-    let Some(task) = frontier.tasks.get(task_id) else {
-        return DependencyReadiness::ready();
-    };
+) -> Result<DependencyReadiness, error::DecapodError> {
+    let task = frontier.tasks.get(task_id).ok_or_else(|| {
+        error::DecapodError::NotFound(format!("task '{task_id}' absent from active frontier"))
+    })?;
     if task.depends_on.is_empty() {
-        return DependencyReadiness::ready();
+        return Ok(DependencyReadiness::ready());
     }
     let mut deps = Vec::with_capacity(task.depends_on.len());
     for dep_id in &task.depends_on {
-        if frontier.completed_ids.contains(dep_id) {
-            deps.push(DependencyNodeView {
-                task_id: dep_id.clone(),
-                status: "done".to_string(),
-                validation_status: Some("verified".to_string()),
-                proof_refs: Vec::new(),
-            });
-        } else if let Some(active_dep) = frontier.tasks.get(dep_id) {
+        if let Some(active_dep) = frontier.tasks.get(dep_id) {
             deps.push(DependencyNodeView {
                 task_id: dep_id.clone(),
                 status: active_dep.status.clone(),
+                validation_status: None,
+                proof_refs: Vec::new(),
+            });
+        } else if let Some(receipt) = receipts.get(dep_id) {
+            if receipt.is_archived() {
+                deps.push(DependencyNodeView {
+                    task_id: dep_id.clone(),
+                    status: "archived".to_string(),
+                    validation_status: None,
+                    proof_refs: Vec::new(),
+                });
+            } else {
+                let proof_status =
+                    crate::core::validation_history::evaluate_receipt_proof_applicability_local(
+                        local_sidecar,
+                        expected_repository,
+                        receipt,
+                    )?;
+                let status_str = if receipt.status.trim().is_empty() {
+                    "done".to_string()
+                } else {
+                    receipt.status.clone()
+                };
+                deps.push(DependencyNodeView {
+                    task_id: dep_id.clone(),
+                    status: status_str,
+                    validation_status: proof_status.validation_status_label().map(str::to_string),
+                    proof_refs: proof_status.proof_refs(),
+                });
+            }
+        } else if frontier.archived_ids.contains(dep_id) {
+            deps.push(DependencyNodeView {
+                task_id: dep_id.clone(),
+                status: "archived".to_string(),
+                validation_status: None,
+                proof_refs: Vec::new(),
+            });
+        } else if frontier.completed_ids.contains(dep_id) {
+            // A bare migrated/legacy ID without a verifiable receipt leaves the exact
+            // disposition unknown and must NEVER satisfy a proof-bearing prerequisite.
+            deps.push(DependencyNodeView {
+                task_id: dep_id.clone(),
+                status: "unknown".to_string(),
                 validation_status: None,
                 proof_refs: Vec::new(),
             });
@@ -203,15 +327,30 @@ pub(super) fn dependency_readiness_from_frontier(
             edges.push((tid.clone(), dep.clone()));
         }
     }
-    fleet_coord::evaluate_dependency_readiness(task_id, deps, &edges)
+    Ok(fleet_coord::evaluate_dependency_readiness(
+        task_id, deps, &edges,
+    ))
+}
+
+pub(super) fn dependency_readiness_state_for_repo(
+    sidecar: &SidecarStateRepo,
+    expected_repository: Option<&str>,
+    task_id: &str,
+) -> Result<DependencyReadiness, error::DecapodError> {
+    if sidecar.remote_name().is_some() {
+        sidecar.fetch_control_refs()?;
+    }
+    let local = sidecar.clone().local_only();
+    let (_, frontier) = local.load_frontier_with_oid()?;
+    let receipts = local.load_completed_tasks_map_local()?;
+    dependency_readiness_from_snapshot(&local, expected_repository, &frontier, &receipts, task_id)
 }
 
 pub(super) fn dependency_readiness_state(
     sidecar: &SidecarStateRepo,
     task_id: &str,
 ) -> Result<DependencyReadiness, error::DecapodError> {
-    let frontier = sidecar.load_frontier_state()?;
-    Ok(dependency_readiness_from_frontier(&frontier, task_id))
+    dependency_readiness_state_for_repo(sidecar, None, task_id)
 }
 
 pub(super) fn add_task_state(
@@ -493,13 +632,46 @@ pub(super) fn get_task_state(
     Ok(None)
 }
 
-pub(super) fn get_work_claim_state(
+pub(super) fn get_work_claim_state_for_root(
     sidecar: &SidecarStateRepo,
+    store_root: Option<&Path>,
     id: &str,
 ) -> Result<Option<work_claim::WorkClaim>, error::DecapodError> {
     let ts = now_iso();
-    if let Some(active) = sidecar.get_task(id)? {
-        let comments = load_comments_for_task(sidecar, id);
+    // Refresh once. An unavailable configured remote cannot certify a cached
+    // dependency set; explicit local-only stores operate cleanly offline.
+    sidecar.fetch_control_refs()?;
+    let local = sidecar.clone().local_only();
+    let expected_repo = store_root.and_then(expected_repository_for_store_root);
+
+    let (frontier_oid, frontier) = local.load_frontier_with_oid()?;
+    let tasks_oid = local.resolve_governance_ref_oid("tasks")?;
+    let verification_oid = local.resolve_governance_ref_oid("verification")?;
+    let requirements_oid = local.resolve_governance_ref_oid("requirements")?;
+    let receipts = local.load_completed_tasks_map_at_oid(tasks_oid.as_deref())?;
+
+    if let Some(active) =
+        local.task_from_frontier_checked(frontier_oid.as_deref(), &frontier, id)?
+    {
+        let readiness = dependency_readiness_from_snapshot(
+            &local,
+            expected_repo.as_deref(),
+            &frontier,
+            &receipts,
+            id,
+        )?;
+        // Verify none of the governance refs moved while computing readiness.
+        if local.resolve_ref_fast(crate::core::sidecar_state::REF_FRONTIER_ACTIVE)? != frontier_oid
+            || local.resolve_governance_ref_oid("tasks")? != tasks_oid
+            || local.resolve_governance_ref_oid("verification")? != verification_oid
+            || local.resolve_governance_ref_oid("requirements")? != requirements_oid
+        {
+            return Err(error::DecapodError::ValidationError(
+                "WORK_CLAIM_OBSERVATION_CHANGED: sidecar state changed during work-claim observation; retry the read"
+                    .to_string(),
+            ));
+        }
+        let comments = load_comments_for_task(&local, id);
         let task = frontier_task_to_todo_task(&active, comments);
         let lease_expires_at = active.lease_expires_at.map(format_epoch_z);
         let mut claim = work_claim::from_todo_with_lease(
@@ -509,26 +681,47 @@ pub(super) fn get_work_claim_state(
             lease_expires_at,
             Some(&ts),
         );
-        let readiness = dependency_readiness_state(sidecar, id)?;
+        claim.lease_generation = (active.lease_generation > 0)
+            .then(|| u32::try_from(active.lease_generation).ok())
+            .flatten();
+        claim.lease_lifecycle = active
+            .assigned_to
+            .as_ref()
+            .filter(|a| !a.trim().is_empty())
+            .map(|_| LeaseLifecycle::Claimed);
         work_claim::apply_dependency_readiness(&mut claim, readiness);
         return Ok(Some(claim));
     }
-    if let Some(done) = sidecar.get_completed_task(id)? {
-        let comments = load_comments_for_task(sidecar, id);
-        let task = completed_receipt_to_todo_task(&done, comments);
-        let claim = work_claim::from_todo_with_lease(
-            &task,
-            &WorkClaimVerification {
-                last_verified_status: Some("verified".to_string()),
-                verification_artifacts: None,
-            },
-            None,
-            None,
-            Some(&ts),
-        );
+
+    if let Some(done) = receipts.get(id) {
+        let proof_status =
+            crate::core::validation_history::evaluate_receipt_proof_applicability_local(
+                &local,
+                expected_repo.as_deref(),
+                done,
+            )?;
+        let verification = receipt_verification_projection(done, &proof_status);
+        let comments = load_comments_for_task(&local, id);
+        let task = completed_receipt_to_todo_task(done, comments);
+        let mut claim =
+            work_claim::from_todo_with_lease(&task, &verification, None, None, Some(&ts));
+        claim.lease_generation = (done.lease_generation > 0)
+            .then(|| u32::try_from(done.lease_generation).ok())
+            .flatten();
+        // Terminal archived/completed receipts do not carry an observed active dependency
+        // graph; preserve unobserved readiness instead of fabricating ready.
         return Ok(Some(claim));
     }
+
     Ok(None)
+}
+
+#[allow(dead_code)]
+pub(super) fn get_work_claim_state(
+    sidecar: &SidecarStateRepo,
+    id: &str,
+) -> Result<Option<work_claim::WorkClaim>, error::DecapodError> {
+    get_work_claim_state_for_root(sidecar, None, id)
 }
 
 fn resource_locks_from_scope(scope: &str) -> Vec<String> {
@@ -1019,18 +1212,28 @@ pub(super) fn handoff_task_state(
 #[allow(clippy::too_many_arguments)]
 pub(super) fn complete_task_state(
     sidecar: &SidecarStateRepo,
-    root: &Path,
+    store: &Store,
+    workspace_root: &Path,
     actor: &str,
     task_id: &str,
     validated: bool,
+    commit: Option<&str>,
+    artifact: &[String],
     expected_revision: Option<i64>,
 ) -> Result<JsonValue, error::DecapodError> {
+    let root = &store.root;
     if let Some(exp) = expected_revision
         && exp < 0
     {
         return Err(error::DecapodError::ValidationError(format!(
             "expected_revision must be >= 0, got {exp}"
         )));
+    }
+    if commit.is_some() && (!validated || !artifact.is_empty()) {
+        return Err(error::DecapodError::ValidationError(
+            "Historical completion requires --validated and cannot capture replacement --artifact inputs"
+                .into(),
+        ));
     }
     let now_secs = now_unix_secs();
     let ts = format_epoch_z(now_secs);
@@ -1039,19 +1242,89 @@ pub(super) fn complete_task_state(
     } else {
         actor
     };
-    let proof_digest = if validated {
-        format!("sha256:state-validated:{task_id}:{now_secs}")
-    } else {
-        format!("cli:claimed:{task_id}:{now_secs}")
+    let expected_repo = expected_repository_for_store_root(root).or_else(|| {
+        crate::core::validation_history::canonical_repository_identity_opt(workspace_root)
+    });
+
+    if validated {
+        crate::core::validation_runtime::require_full_readiness_environment()?;
+        let sha = commit.ok_or_else(|| {
+            error::DecapodError::ValidationError(
+                "VALIDATION_HISTORY_MISSING: state backend validated completion requires `--validated --commit <full-sha>` backed by canonical validation proof in `refs/decapod/governance/verification` (run `decapod validate` on the candidate commit first; generic flags never grant proof)"
+                    .into(),
+            )
+        })?;
+        let proof = crate::core::validation_history::lookup(workspace_root, store, sha)?;
+        if proof.task_binding().task_id != task_id {
+            return Err(error::DecapodError::ValidationError(
+                "VALIDATION_HISTORY_TASK_MISMATCH: commit validation belongs to another task"
+                    .into(),
+            ));
+        }
+        if proof.task_binding().assignee != effective_actor {
+            return Err(error::DecapodError::ValidationError(
+                "VALIDATION_HISTORY_OWNER_MISMATCH: historical completion requires the recorded task owner"
+                    .into(),
+            ));
+        }
+        let _integration = proof.verify_integration(workspace_root)?;
+        return complete_task_state_from_verified_proof(
+            sidecar,
+            root,
+            expected_repo.as_deref(),
+            effective_actor,
+            task_id,
+            &proof,
+            expected_revision,
+            now_secs,
+        );
+    }
+
+    // Plain (unvalidated) `todo done`: still enforces proof-verified prerequisite readiness
+    // inside the atomic CAS loop and records completion honestly as CLAIMED (never VERIFIED).
+    let proof_digest = format!("cli:claimed:{task_id}:{now_secs}");
+    let provenance = TaskCompletionProvenance {
+        verification_status: Some("CLAIMED".to_string()),
+        ..TaskCompletionProvenance::default()
     };
-    let receipt = sidecar.complete_task_for_cli(
+    let local_check = sidecar.clone().local_only();
+    let receipt = sidecar.complete_task_with_provenance(
         task_id,
         effective_actor,
         &proof_digest,
+        &provenance,
         expected_revision.map(|v| v as u64),
         now_secs,
+        |frontier, receipts| {
+            let readiness = dependency_readiness_from_snapshot(
+                &local_check,
+                expected_repo.as_deref(),
+                frontier,
+                receipts,
+                task_id,
+            )?;
+            if !readiness.is_ready() {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "VALIDATION_HISTORY_DEPENDENCIES_BLOCKED: task '{task_id}' cannot complete until every dependency has applicable verified proof: {}",
+                    serde_json::to_string(&readiness)
+                        .unwrap_or_else(|_| format!("{:?}", readiness.state))
+                )));
+            }
+            Ok(())
+        },
     )?;
     let _ = authoring::retire_state_task_bindings(root, task_id);
+    let remediation = if let Some(sha) =
+        crate::core::validation_history::latest_candidate_for_task(store, task_id)
+    {
+        format!(
+            "Task closed without --validated (status=CLAIMED); recover with `decapod todo done {task_id} --validated --commit {sha}` once integrated into the accepted branch."
+        )
+    } else {
+        format!(
+            "Task closed without --validated (status=CLAIMED); run `decapod validate` on the candidate commit and complete with `decapod todo done {task_id} --validated --commit <sha>`."
+        )
+    };
     Ok(serde_json::json!({
         "ts": ts,
         "cmd": "todo.done",
@@ -1063,12 +1336,218 @@ pub(super) fn complete_task_state(
         "lease_generation": receipt.lease_generation,
         "archive_ref": receipt.archive_ref,
         "proof_digest": receipt.proof_digest,
-        "verification_status": if validated { "VERIFIED" } else { "CLAIMED" },
+        "verification_status": "CLAIMED",
+        "remediation": remediation,
         "result": {
             "status": "ok",
             "id": task_id,
             "revision": receipt.final_revision,
             "completed_by": receipt.completed_by,
+        }
+    }))
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn complete_task_state_from_verified_proof(
+    sidecar: &SidecarStateRepo,
+    root: &Path,
+    expected_repository: Option<&str>,
+    effective_actor: &str,
+    task_id: &str,
+    proof: &crate::core::validation_history::HistoricalValidationProof,
+    expected_revision: Option<i64>,
+    now_secs: u64,
+) -> Result<JsonValue, error::DecapodError> {
+    let ts = format_epoch_z(now_secs);
+    if proof.task_binding().task_id != task_id {
+        return Err(error::DecapodError::ValidationError(
+            "VALIDATION_HISTORY_TASK_MISMATCH: commit validation belongs to another task".into(),
+        ));
+    }
+    if proof.task_binding().assignee != effective_actor {
+        return Err(error::DecapodError::ValidationError(
+            "VALIDATION_HISTORY_OWNER_MISMATCH: historical completion requires the recorded task owner"
+                .into(),
+        ));
+    }
+    if let Some(expected) = expected_repository
+        && proof.repository() != expected
+    {
+        return Err(error::DecapodError::ValidationError(format!(
+            "VALIDATION_HISTORY_BINDING_MISMATCH: proof belongs to repository '{}', not '{expected}'",
+            proof.repository()
+        )));
+    }
+    if sidecar.remote_name().is_some() {
+        sidecar.fetch_control_refs()?;
+    }
+    let local_check = sidecar.clone().local_only();
+    let (_, frontier_snap) = local_check.load_frontier_with_oid()?;
+
+    if let Some(active) = frontier_snap.tasks.get(task_id) {
+        let current_binding = proof.task_binding();
+        if task_contract_digest(active) != current_binding.contract_digest {
+            return Err(error::DecapodError::ValidationError(
+                "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task contract, dependencies, tags or revision changed after validation"
+                    .into(),
+            ));
+        }
+        let active_with_lease = sidecar.get_task(task_id)?.ok_or_else(|| {
+            error::DecapodError::NotFound(format!("task '{task_id}' not found in active frontier"))
+        })?;
+        if active_with_lease.lease_generation > 0
+            && (active_with_lease.lease_generation as i64 != current_binding.lease_generation
+                || active_with_lease.assigned_to.as_deref()
+                    != Some(current_binding.assignee.as_str()))
+        {
+            return Err(error::DecapodError::ValidationError(
+                "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task lease generation or holder changed after validation"
+                    .into(),
+            ));
+        }
+        let bound_req =
+            crate::core::validation_history::check_sidecar_proof_applicable_for_completion(
+                &local_check,
+                proof,
+                &active.tags,
+                proof.requirement_binding(),
+            )?;
+        let provenance = TaskCompletionProvenance {
+            verification_status: Some("VERIFIED".to_string()),
+            validated_commit_sha: Some(proof.candidate_sha().to_string()),
+            validation_record_id: Some(proof.record_id().to_string()),
+            validation_record_digest: Some(proof.record_digest().to_string()),
+            repository_identity: Some(proof.repository().to_string()),
+            requirement_rule_id: bound_req.as_ref().map(|(r, _)| r.clone()),
+            requirement_version_id: bound_req.as_ref().map(|(_, v)| v.clone()),
+        };
+        let receipt = sidecar.complete_task_with_provenance(
+            task_id,
+            effective_actor,
+            proof.record_digest(),
+            &provenance,
+            expected_revision.map(|v| v as u64),
+            now_secs,
+            |frontier, receipts| {
+                let current_task = frontier.tasks.get(task_id).ok_or_else(|| {
+                    error::DecapodError::ValidationError(
+                        "VALIDATION_HISTORY_TASK_STALE: task disappeared before completion commit"
+                            .into(),
+                    )
+                })?;
+                if task_contract_digest(current_task) != current_binding.contract_digest {
+                    return Err(error::DecapodError::ValidationError(
+                        "VALIDATION_HISTORY_TASK_STALE: task contract changed between check and commit"
+                            .into(),
+                    ));
+                }
+                let readiness = dependency_readiness_from_snapshot(
+                    &local_check,
+                    expected_repository,
+                    frontier,
+                    receipts,
+                    task_id,
+                )?;
+                if !readiness.is_ready() {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "VALIDATION_HISTORY_DEPENDENCIES_BLOCKED: current task dependencies must have applicable verified proof: {}",
+                        serde_json::to_string(&readiness)
+                            .unwrap_or_else(|_| format!("{:?}", readiness.state))
+                    )));
+                }
+                let _ = crate::core::validation_history::check_sidecar_proof_applicable_for_completion(
+                    &local_check,
+                    proof,
+                    &current_task.tags,
+                    proof.requirement_binding(),
+                )?;
+                Ok(())
+            },
+        )?;
+        let _ = authoring::retire_state_task_bindings(root, task_id);
+        return Ok(serde_json::json!({
+            "ts": ts,
+            "cmd": "todo.done",
+            "status": "ok",
+            "backend": "state",
+            "root": root.to_string_lossy(),
+            "id": task_id,
+            "revision": receipt.final_revision,
+            "lease_generation": receipt.lease_generation,
+            "archive_ref": receipt.archive_ref,
+            "proof_digest": receipt.proof_digest,
+            "verification_status": "VERIFIED",
+            "completion": "historical_validation",
+            "publication_ready": false,
+            "candidate_sha": proof.candidate_sha(),
+            "record_id": proof.record_id(),
+            "record_digest": proof.record_digest(),
+            "result": {
+                "status": "ok",
+                "id": task_id,
+                "revision": receipt.final_revision,
+                "completed_by": receipt.completed_by,
+            }
+        }));
+    }
+
+    // Already terminal: allow proof repair for a CLAIMED `done` task while rejecting archived tasks.
+    let receipts = local_check.load_completed_tasks_map_local()?;
+    let Some(existing) = receipts.get(task_id) else {
+        return Err(error::DecapodError::NotFound(format!(
+            "task '{task_id}' not found in sidecar state"
+        )));
+    };
+    if existing.is_archived() {
+        return Err(error::DecapodError::ValidationError(
+            "VALIDATION_HISTORY_TASK_STALE: TASK_ARCHIVED_REQUIRES_HISTORY: archived tasks require their existing completion history"
+                .into(),
+        ));
+    }
+    let bound_req = crate::core::validation_history::check_sidecar_proof_applicable_for_completion(
+        &local_check,
+        proof,
+        &existing.tags,
+        proof.requirement_binding(),
+    )?;
+    let provenance = TaskCompletionProvenance {
+        verification_status: Some("VERIFIED".to_string()),
+        validated_commit_sha: Some(proof.candidate_sha().to_string()),
+        validation_record_id: Some(proof.record_id().to_string()),
+        validation_record_digest: Some(proof.record_digest().to_string()),
+        repository_identity: Some(proof.repository().to_string()),
+        requirement_rule_id: bound_req.as_ref().map(|(r, _)| r.clone()),
+        requirement_version_id: bound_req.as_ref().map(|(_, v)| v.clone()),
+    };
+    let repaired = sidecar.repair_completed_task_proof(
+        task_id,
+        effective_actor,
+        proof.record_digest(),
+        &provenance,
+        expected_revision.map(|v| v as u64),
+    )?;
+    Ok(serde_json::json!({
+        "ts": ts,
+        "cmd": "todo.done",
+        "status": "ok",
+        "backend": "state",
+        "root": root.to_string_lossy(),
+        "id": task_id,
+        "revision": repaired.final_revision,
+        "lease_generation": repaired.lease_generation,
+        "archive_ref": repaired.archive_ref,
+        "proof_digest": repaired.proof_digest,
+        "verification_status": "VERIFIED",
+        "completion": "historical_validation",
+        "publication_ready": false,
+        "candidate_sha": proof.candidate_sha(),
+        "record_id": proof.record_id(),
+        "record_digest": proof.record_digest(),
+        "result": {
+            "status": "ok",
+            "id": task_id,
+            "revision": repaired.final_revision,
+            "completed_by": repaired.completed_by,
         }
     }))
 }
@@ -1236,6 +1715,9 @@ pub(super) fn fleet_health_state(
 ) -> Result<JsonValue, error::DecapodError> {
     let ts = now_iso();
     let (frontier, active) = sidecar.load_active_frontier_snapshot()?;
+    let local = sidecar.clone().local_only();
+    let receipts = local.load_completed_tasks_map_local()?;
+    let expected_repo = expected_repository_for_store_root(root);
     let mut claims = Vec::new();
     for task in active {
         let Some(ref agent_id) = task.assigned_to else {
@@ -1249,7 +1731,13 @@ pub(super) fn fleet_health_state(
         }
         let lease_expires_at = task.lease_expires_at.map(format_epoch_z);
         let lease_state = fleet_coord::lease_state(lease_expires_at.as_deref(), &ts);
-        let readiness = dependency_readiness_from_frontier(&frontier, &task.id);
+        let readiness = dependency_readiness_from_snapshot(
+            &local,
+            expected_repo.as_deref(),
+            &frontier,
+            &receipts,
+            &task.id,
+        )?;
         claims.push(ActiveClaimView {
             task_id: task.id.clone(),
             agent_id: agent_id.clone(),
@@ -1330,20 +1818,43 @@ pub(super) fn capture_validation_binding_state(
     sidecar: &SidecarStateRepo,
     task_id: &str,
 ) -> Result<HistoricalTaskBinding, error::DecapodError> {
-    let task = sidecar.get_task(task_id)?.ok_or_else(|| {
-        error::DecapodError::NotFound(format!("task '{task_id}' not found in sidecar frontier"))
+    if sidecar.remote_name().is_some() {
+        sidecar.fetch_control_refs().map_err(|err| {
+            error::DecapodError::ValidationError(format!(
+                "VALIDATION_HISTORY_TASK_UNBOUND: DETACHED_VALIDATION_AUTHORITY: cannot reach canonical sidecar authority before validation ({err}); repository readiness cannot supply commit-bound task completion proof in a detached environment—attach or sync the canonical '<repo>.decapod' state repository and retry (never copy local databases or pass arbitrary receipts)"
+            ))
+        })?;
+    }
+    let local = sidecar.clone().local_only();
+    let (frontier_oid, frontier) = local.load_frontier_with_oid()?;
+    let raw_task = frontier.tasks.get(task_id).ok_or_else(|| {
+        error::DecapodError::ValidationError(format!(
+            "VALIDATION_HISTORY_TASK_UNBOUND: DETACHED_VALIDATION_AUTHORITY: task '{task_id}' is absent from the active sidecar frontier; repository readiness is distinct from commit-bound task-completion proof—commission validation with the canonical '<repo>.decapod' state repository attached/synced so proof persists in refs/decapod/governance/verification"
+        ))
     })?;
-    let contract_payload = serde_json::json!({
-        "id": task.id,
-        "title": task.title,
-        "description": task.description,
-        "scope": task.scope,
-        "revision": task.revision,
-    });
-    let contract_digest = format!(
-        "sha256:{:x}",
-        Sha256::digest(contract_payload.to_string().as_bytes())
-    );
+    let task = local
+        .task_from_frontier_checked(frontier_oid.as_deref(), &frontier, task_id)?
+        .ok_or_else(|| {
+            error::DecapodError::ValidationError(format!(
+                "VALIDATION_HISTORY_TASK_UNBOUND: task '{task_id}' disappeared during validation binding capture"
+            ))
+        })?;
+    let now_secs = now_unix_secs();
+    let assignee = task.assigned_to.clone().unwrap_or_default();
+    let caller = crate::current_agent_id();
+    if assignee.is_empty()
+        || assignee != caller
+        || task.lease_generation == 0
+        || task.lease_expires_at.is_none_or(|exp| exp <= now_secs)
+        || task.lease_authority == Some(LeaseAuthority::LocalProvisionalOffline)
+        || !matches!(task.status.as_str(), "open" | "in_progress")
+    {
+        return Err(error::DecapodError::ValidationError(
+            "VALIDATION_HISTORY_TASK_UNBOUND: TASK_EXCLUSIVE_CUSTODY_REQUIRED: validation requires the caller's current active authoritative exclusive task lease"
+                .into(),
+        ));
+    }
+    let contract_digest = task_contract_digest(raw_task);
     let checkpoint_payload = serde_json::json!({
         "contract_digest": contract_digest,
         "lease_generation": task.lease_generation,
@@ -1359,9 +1870,109 @@ pub(super) fn capture_validation_binding_state(
         status: task.status,
         contract_digest,
         checkpoint_digest,
-        assignee: task.assigned_to.unwrap_or_default(),
+        assignee,
         lease_generation: task.lease_generation as i64,
     })
+}
+
+pub(super) fn check_validation_binding_state(
+    sidecar: &SidecarStateRepo,
+    binding: &HistoricalTaskBinding,
+    allow_lifecycle_progress: bool,
+) -> Result<(), error::DecapodError> {
+    if sidecar.remote_name().is_some() {
+        sidecar.fetch_control_refs()?;
+    }
+    let local = sidecar.clone().local_only();
+    let (frontier_oid, frontier) = local.load_frontier_with_oid()?;
+    if let Some(raw_task) = frontier.tasks.get(&binding.task_id) {
+        let task = local
+            .task_from_frontier_checked(frontier_oid.as_deref(), &frontier, &binding.task_id)?
+            .ok_or_else(|| {
+                error::DecapodError::ValidationError(
+                    "VALIDATION_HISTORY_TASK_STALE: task disappeared from active frontier".into(),
+                )
+            })?;
+        if task_contract_digest(raw_task) != binding.contract_digest {
+            return Err(error::DecapodError::ValidationError(
+                "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task contract changed after validation capture"
+                    .into(),
+            ));
+        }
+        let now_secs = now_unix_secs();
+        if !allow_lifecycle_progress {
+            if task.assigned_to.as_deref() != Some(binding.assignee.as_str())
+                || task.lease_generation as i64 != binding.lease_generation
+                || task.lease_expires_at.is_none_or(|exp| exp <= now_secs)
+                || task.lease_authority == Some(LeaseAuthority::LocalProvisionalOffline)
+                || !matches!(task.status.as_str(), "open" | "in_progress")
+            {
+                return Err(error::DecapodError::ValidationError(
+                    "VALIDATION_HISTORY_TASK_STALE: TASK_LEASE_EXPIRED_OR_RELEASED: live validation custody expired, was released, or changed before archival"
+                        .into(),
+                ));
+            }
+        } else if task.lease_generation > 0
+            && (task.lease_generation as i64 != binding.lease_generation
+                || task.assigned_to.as_deref() != Some(binding.assignee.as_str()))
+        {
+            return Err(error::DecapodError::ValidationError(
+                "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: lease custody changed"
+                    .into(),
+            ));
+        }
+        return Ok(());
+    }
+    if allow_lifecycle_progress {
+        let receipts = local.load_completed_tasks_map_local()?;
+        if let Some(receipt) = receipts.get(&binding.task_id) {
+            if receipt.is_archived() {
+                return Err(error::DecapodError::ValidationError(
+                    "VALIDATION_HISTORY_TASK_STALE: TASK_ARCHIVED_REQUIRES_HISTORY: archived tasks cannot claim active validation binding"
+                        .into(),
+                ));
+            }
+            if receipt.completed_by == binding.assignee
+                && receipt.lease_generation as i64 == binding.lease_generation
+            {
+                return Ok(());
+            }
+        }
+    }
+    Err(error::DecapodError::ValidationError(
+        "VALIDATION_HISTORY_TASK_STALE: TASK_MISSING: task is absent from active sidecar frontier"
+            .into(),
+    ))
+}
+
+pub(super) fn capture_requirement_binding_state(
+    sidecar: &SidecarStateRepo,
+    task_id: &str,
+) -> Result<Option<(String, String)>, error::DecapodError> {
+    let local = sidecar.clone().local_only();
+    let (_, frontier) = local.load_frontier_with_oid()?;
+    let Some(task) = frontier.tasks.get(task_id) else {
+        return Ok(None);
+    };
+    let Some(selector) = TaskRequirementSelector::from_tags(&task.tags) else {
+        return Ok(None);
+    };
+    match selector {
+        TaskRequirementSelector::PinnedVersion {
+            rule_id,
+            version_id,
+        } => Ok(Some((rule_id, version_id))),
+        TaskRequirementSelector::InForceRule { rule_id } => {
+            let effective = sidecar
+                .effective_requirement_version(&rule_id)?
+                .ok_or_else(|| {
+                    error::DecapodError::ValidationError(format!(
+                        "VALIDATION_HISTORY_REQUIREMENT_UNKNOWN: task '{task_id}' requires in-force rule '{rule_id}', which has no active effective version"
+                    ))
+                })?;
+            Ok(Some((rule_id, effective.version_id)))
+        }
+    }
 }
 
 pub(super) fn ensure_validation_lease_ttl_state(
@@ -1371,13 +1982,31 @@ pub(super) fn ensure_validation_lease_ttl_state(
     min_remaining_secs: u64,
     mode: ValidationLeaseTtlMode,
 ) -> Result<ValidationLeaseTtl, error::DecapodError> {
+    if sidecar.remote_name().is_some() {
+        sidecar.fetch_control_refs().map_err(|err| {
+            error::DecapodError::ValidationError(format!(
+                "VALIDATION_HISTORY_TASK_UNBOUND: DETACHED_VALIDATION_AUTHORITY: cannot reach canonical sidecar authority before validation ({err}); attach or sync the canonical '<repo>.decapod' state repository before validating so commit-bound proof is retained"
+            ))
+        })?;
+    }
     let now_secs = now_unix_secs();
     let required_secs = min_remaining_secs.clamp(1, MAX_CLAIM_LEASE_SECS);
     let task = sidecar.get_task(task_id)?.ok_or_else(|| {
         error::DecapodError::ValidationError(format!(
-            "VALIDATION_HISTORY_TASK_MISSING: task '{task_id}' not found in active frontier"
+            "VALIDATION_HISTORY_TASK_UNBOUND: DETACHED_VALIDATION_AUTHORITY: task '{task_id}' not found in active sidecar frontier; repository readiness is distinct from commit-bound task proof—commission validation against the canonical '<repo>.decapod' state repository"
         ))
     })?;
+    if task.assigned_to.as_deref() != Some(agent_id)
+        || task.lease_generation == 0
+        || task.lease_expires_at.is_none_or(|exp| exp <= now_secs)
+        || task.lease_authority == Some(LeaseAuthority::LocalProvisionalOffline)
+        || !matches!(task.status.as_str(), "open" | "in_progress")
+    {
+        return Err(error::DecapodError::ValidationError(
+            "VALIDATION_HISTORY_TASK_UNBOUND: TASK_EXCLUSIVE_CUSTODY_REQUIRED: validation requires the caller's current active authoritative exclusive task lease"
+                .into(),
+        ));
+    }
     let remaining_secs = task
         .lease_expires_at
         .map(|exp| exp.saturating_sub(now_secs))
@@ -1564,7 +2193,7 @@ pub(super) fn run_state_todo_command(
         }
         TodoCommand::ClaimStatus { id } => claim_status_state(sidecar, root, id),
         TodoCommand::WorkClaim { id } => {
-            let claim = get_work_claim_state(sidecar, id)?;
+            let claim = get_work_claim_state_for_root(sidecar, Some(root), id)?;
             Ok(serde_json::json!({
                 "ts": ts,
                 "cmd": "todo.work-claim",
@@ -1604,13 +2233,23 @@ pub(super) fn run_state_todo_command(
             id,
             id_positional,
             validated,
-            commit: _,
-            artifact: _,
+            commit,
+            artifact,
             expected_revision,
         } => {
             let task_id = resolve_task_id_arg(id, id_positional, "todo done")?;
             let actor = crate::current_agent_id();
-            complete_task_state(sidecar, root, &actor, &task_id, *validated, *expected_revision)
+            complete_task_state(
+                sidecar,
+                store,
+                workspace_root,
+                &actor,
+                &task_id,
+                *validated,
+                commit.as_deref(),
+                artifact,
+                *expected_revision,
+            )
         }
         TodoCommand::Archive {
             id,
@@ -1941,5 +2580,1242 @@ pub(super) fn run_state_todo_command(
                 "STATE_SQLITE_COMMAND_UNSUPPORTED: `todo rebuild`, `todo journal`, and `todo transfer` operate only on legacy SQLite (`[repo] backend = \"sqlite\"`); `[repo] backend = \"local\"` stores canonical tasks in the Git-native `<repo>.decapod` Memoria sidecar (inspect with `decapod state status`)".into(),
             ))
         }
+    }
+}
+
+#[cfg(test)]
+mod qualification_2479_2781 {
+    use super::*;
+    use crate::core::readiness_evidence::MaterialIdentity;
+    use crate::core::state_backend::{RequirementVersionRecord, RequirementVersionStatus};
+    use crate::core::store::{Store, StoreKind};
+    use crate::core::validation_history;
+    use crate::core::work_claim::{WorkClaimStatus, WorkClaimValidationStatus};
+    use std::fs;
+    use std::process::Command;
+
+    fn git(root: &Path, args: &[&str]) -> String {
+        let out = Command::new("git")
+            .args([
+                "-c",
+                "user.name=Qualification Test",
+                "-c",
+                "user.email=qual@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+                "-c",
+                "core.hooksPath=/dev/null",
+            ])
+            .args(args)
+            .current_dir(root)
+            .env_remove("GIT_DIR")
+            .env_remove("GIT_WORK_TREE")
+            .env_remove("GIT_INDEX_FILE")
+            .output()
+            .expect("git");
+        assert!(
+            out.status.success(),
+            "git {args:?}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    }
+
+    fn make_task(id: &str, tags: &[&str]) -> FrontierTask {
+        serde_json::from_value(serde_json::json!({
+            "id": id,
+            "title": format!("Task {id}"),
+            "status": "open",
+            "tags": tags,
+            "created_at": 100,
+            "updated_at": 100,
+            "revision": 1,
+            "intent_anchor": format!("intent:todo:{id}")
+        }))
+        .unwrap()
+    }
+
+    struct StateProjectFixture {
+        _temp: tempfile::TempDir,
+        repo: PathBuf,
+        store: Store,
+        sidecar: SidecarStateRepo,
+        base_sha: String,
+        candidate_sha: String,
+        repo_name: String,
+    }
+
+    fn make_state_project(slug: &str) -> StateProjectFixture {
+        let temp = tempfile::tempdir().unwrap();
+        let repo = temp.path().join(slug);
+        fs::create_dir_all(repo.join(".decapod/data")).unwrap();
+        git(&repo, &["init", "--initial-branch=master"]);
+        git(
+            &repo,
+            &[
+                "remote",
+                "add",
+                "origin",
+                &format!("https://github.com/example/{slug}.git"),
+            ],
+        );
+        let cfg = r#"schema_version = "1.0.0"
+
+[repo]
+backend = "local"
+base_branch = "master"
+
+[state]
+backend = "sidecar"
+private_only = true
+"#;
+        fs::write(repo.join(".decapod/config.toml"), cfg).unwrap();
+        fs::write(repo.join("tracked.txt"), "base\n").unwrap();
+        git(&repo, &["add", "."]);
+        git(&repo, &["commit", "-m", "base"]);
+        let base_sha = git(&repo, &["rev-parse", "HEAD"]);
+        fs::write(repo.join("tracked.txt"), "candidate\n").unwrap();
+        git(&repo, &["add", "tracked.txt"]);
+        git(&repo, &["commit", "-m", "candidate"]);
+        let candidate_sha = git(&repo, &["rev-parse", "HEAD"]);
+        let sidecar_dir = temp.path().join(format!("{slug}.decapod"));
+        let sidecar = SidecarStateRepo::init_or_open(&sidecar_dir, slug, true)
+            .unwrap()
+            .local_only();
+        let store = Store {
+            kind: StoreKind::Repo,
+            root: repo.join(".decapod/data"),
+        };
+        StateProjectFixture {
+            _temp: temp,
+            repo,
+            store,
+            sidecar,
+            base_sha,
+            candidate_sha,
+            repo_name: format!("example/{slug}"),
+        }
+    }
+
+    fn material_for(
+        fixture: &StateProjectFixture,
+        repo_override: Option<&str>,
+    ) -> MaterialIdentity {
+        let h = format!("sha256:{}", "a".repeat(64));
+        MaterialIdentity {
+            repository: repo_override.unwrap_or(&fixture.repo_name).to_string(),
+            work_branch: "agent/test/work".to_string(),
+            head_revision: fixture.candidate_sha.clone(),
+            base_branch: "master".to_string(),
+            accepted_base_revision: fixture.base_sha.clone(),
+            history_digest: h.clone(),
+            tree_digest: h.clone(),
+            configuration_digest: h.clone(),
+            workflow_digest: h.clone(),
+            toolchain_digest: h.clone(),
+            candidate_digest: h,
+        }
+    }
+
+    #[test]
+    fn intervening_archive_and_torn_lease_observation_are_rejected() {
+        let dir = tempfile::tempdir().unwrap();
+        let reader = SidecarStateRepo::init_or_open(&dir.path().join("isolated"), "isolated", true)
+            .unwrap()
+            .local_only();
+        for id in ["dep", "subject", "unrelated"] {
+            reader.add_task(make_task(id, &[])).unwrap();
+        }
+        reader.add_dependency("subject", "dep").unwrap();
+        let (pinned_oid, pinned) = reader.load_frontier_with_oid().unwrap();
+        let pinned_receipts = reader.load_completed_tasks_map_local().unwrap();
+        let claim = get_work_claim_state(&reader, "subject").unwrap().unwrap();
+        assert!(!claim.dependency_readiness.is_ready());
+
+        // Second writer edits subject AND advances its lease between frontier read and lease read.
+        let writer = SidecarStateRepo::open(reader.repo_root())
+            .unwrap()
+            .local_only();
+        writer
+            .edit_task(
+                "subject",
+                Some("Updated subject"),
+                None,
+                None,
+                None,
+                None,
+                101,
+            )
+            .unwrap();
+        writer
+            .claim_task("subject", "agent-writer", 600, &[], 101)
+            .unwrap();
+        let torn = reader
+            .task_from_frontier_checked(pinned_oid.as_deref(), &pinned, "subject")
+            .unwrap_err();
+        assert!(
+            torn.to_string().contains("WORK_CLAIM_OBSERVATION_CHANGED"),
+            "torn frontier + lease observation must be rejected: {torn}"
+        );
+
+        // Second writer archives subject: pinned frontier retains original blocker,
+        // fresh lookup returns NotFound (never Ready).
+        writer
+            .archive_task("subject", "agent-writer", None, 102)
+            .unwrap();
+        assert!(reader.get_task("subject").unwrap().is_none());
+        assert_eq!(
+            dependency_readiness_from_snapshot(&reader, None, &pinned, &pinned_receipts, "subject")
+                .unwrap(),
+            claim.dependency_readiness
+        );
+        assert!(matches!(
+            dependency_readiness_state(&reader, "subject"),
+            Err(error::DecapodError::NotFound(_))
+        ));
+
+        // Observed empty prerequisite set stays Ready locally.
+        assert!(
+            get_work_claim_state(&reader, "unrelated")
+                .unwrap()
+                .unwrap()
+                .dependency_readiness
+                .is_ready()
+        );
+        // Configured unreachable remote aborts work-claim read.
+        let disconnected = reader
+            .clone()
+            .with_remote(dir.path().join("absent").display().to_string());
+        assert!(get_work_claim_state(&disconnected, "unrelated").is_err());
+    }
+
+    #[test]
+    fn fleet_pair_full_lifecycle_archival_claim_proof_and_loss_of_applicability() {
+        let _actor = crate::core::todo::test_current_agent_id_guard("agent-owner");
+        let f = make_state_project("fleet-lifecycle");
+        let now = now_unix_secs();
+
+        // Observed empty prerequisite positive control.
+        f.sidecar.add_task(make_task("task_empty", &[])).unwrap();
+        f.sidecar
+            .claim_task("task_empty", "agent-owner", 3600, &[], now)
+            .unwrap();
+        assert!(
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "task_empty")
+                .unwrap()
+                .unwrap()
+                .dependency_readiness
+                .is_ready()
+        );
+
+        // (a) Active prerequisite -> B waiting, leased + unleased completion rejected.
+        f.sidecar.add_task(make_task("dep_arch", &[])).unwrap();
+        f.sidecar.add_task(make_task("b_leased", &[])).unwrap();
+        f.sidecar.add_task(make_task("b_unleased", &[])).unwrap();
+        f.sidecar.add_dependency("b_leased", "dep_arch").unwrap();
+        f.sidecar.add_dependency("b_unleased", "dep_arch").unwrap();
+        f.sidecar
+            .claim_task("b_leased", "agent-owner", 3600, &[], now)
+            .unwrap();
+
+        // (b) Archive unfinished dep_arch -> archived_ids only, never completed_ids,
+        //     readback = archived/Abandoned, B = Waiting (never done/verified), both
+        //     leased and unleased completion of B rejected!
+        let arch = f
+            .sidecar
+            .archive_task("dep_arch", "agent-owner", None, now + 1)
+            .unwrap();
+        assert_eq!(arch.status, "archived");
+        let frontier = f.sidecar.load_frontier_state().unwrap();
+        assert!(!frontier.completed_ids.contains("dep_arch"));
+        assert!(frontier.archived_ids.contains("dep_arch"));
+        let task_arch = get_task_state(&f.sidecar, "dep_arch").unwrap().unwrap();
+        assert_eq!(task_arch.status, "archived");
+        let claim_arch = get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "dep_arch")
+            .unwrap()
+            .unwrap();
+        assert_eq!(claim_arch.status, WorkClaimStatus::Abandoned);
+        assert_ne!(
+            claim_arch.validation_status,
+            WorkClaimValidationStatus::Passed
+        );
+        let claim_b = get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "b_leased")
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            claim_b.dependency_readiness.state,
+            fleet_coord::DependencyReadinessState::Waiting
+        );
+        assert_eq!(
+            claim_b.dependency_readiness.dependencies[0].status,
+            "archived"
+        );
+        let fleet = fleet_health_state(&f.sidecar, &f.store.root, None).unwrap();
+        assert_eq!(fleet["fleet"]["dependency_blocked_count"], 1);
+        for target in ["b_leased", "b_unleased"] {
+            assert!(
+                complete_task_state(
+                    &f.sidecar,
+                    &f.store,
+                    &f.repo,
+                    "agent-owner",
+                    target,
+                    false,
+                    None,
+                    &[],
+                    None,
+                )
+                .is_err(),
+                "{target} must not complete when prerequisite was archived unfinished"
+            );
+        }
+
+        // (c) Claimed-only completion of A -> B is ProofBlocked; leased & unleased rejected.
+        f.sidecar.add_task(make_task("dep_a", &[])).unwrap();
+        f.sidecar.add_task(make_task("dep_b_leased", &[])).unwrap();
+        f.sidecar
+            .add_task(make_task("dep_b_unleased", &[]))
+            .unwrap();
+        f.sidecar.add_dependency("dep_b_leased", "dep_a").unwrap();
+        f.sidecar.add_dependency("dep_b_unleased", "dep_a").unwrap();
+        f.sidecar
+            .claim_task("dep_a", "agent-owner", 3600, &[], now + 2)
+            .unwrap();
+        f.sidecar
+            .claim_task("dep_b_leased", "agent-owner", 3600, &[], now + 2)
+            .unwrap();
+        let binding_a = capture_validation_binding_state(&f.sidecar, "dep_a").unwrap();
+        let epoch =
+            crate::core::validation_epoch::active_validation_epoch_bounded(&f.repo).unwrap();
+
+        let claimed_out = complete_task_state(
+            &f.sidecar,
+            &f.store,
+            &f.repo,
+            "agent-owner",
+            "dep_a",
+            false,
+            None,
+            &[],
+            None,
+        )
+        .unwrap();
+        assert_eq!(claimed_out["verification_status"], "CLAIMED");
+        let claim_a = get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "dep_a")
+            .unwrap()
+            .unwrap();
+        assert_eq!(claim_a.status, WorkClaimStatus::Blocked);
+        assert_eq!(
+            claim_a.validation_status,
+            WorkClaimValidationStatus::Pending
+        );
+        let claim_bl =
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "dep_b_leased")
+                .unwrap()
+                .unwrap();
+        assert_eq!(
+            claim_bl.dependency_readiness.state,
+            fleet_coord::DependencyReadinessState::ProofBlocked
+        );
+        for target in ["dep_b_leased", "dep_b_unleased"] {
+            assert!(
+                complete_task_state(
+                    &f.sidecar,
+                    &f.store,
+                    &f.repo,
+                    "agent-owner",
+                    target,
+                    false,
+                    None,
+                    &[],
+                    None,
+                )
+                .is_err(),
+                "{target} must not complete when dep_a is claimed-only"
+            );
+        }
+
+        // (d) Independent commit-bound proof recorded in refs/decapod/governance/verification:
+        //     validation_history::lookup works on sidecar (no VALIDATION_HISTORY_BACKEND_UNSUPPORTED!)
+        //     and proof repair makes dep_a VERIFIED and both B tasks Ready!
+        let proof_a = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            binding_a,
+            epoch,
+            None,
+            now + 3,
+        )
+        .unwrap();
+        let looked_up = validation_history::lookup(&f.repo, &f.store, &f.candidate_sha).unwrap();
+        assert_eq!(looked_up.record_id(), proof_a.record_id());
+        assert_eq!(looked_up.record_digest(), proof_a.record_digest());
+
+        let repaired = complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-owner",
+            "dep_a",
+            &looked_up,
+            None,
+            now + 4,
+        )
+        .unwrap();
+        assert_eq!(repaired["verification_status"], "VERIFIED");
+
+        let claim_a_verified =
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "dep_a")
+                .unwrap()
+                .unwrap();
+        assert_eq!(claim_a_verified.status, WorkClaimStatus::Complete);
+        assert_eq!(
+            claim_a_verified.validation_status,
+            WorkClaimValidationStatus::Passed
+        );
+        assert!(!claim_a_verified.proof_refs.is_empty());
+
+        // Pure read invariance check before & after repeated observations.
+        let before_refs = (
+            f.sidecar
+                .resolve_ref_fast(crate::core::sidecar_state::REF_FRONTIER_ACTIVE)
+                .unwrap(),
+            f.sidecar.resolve_governance_ref_oid("tasks").unwrap(),
+            f.sidecar
+                .resolve_governance_ref_oid("verification")
+                .unwrap(),
+        );
+        let claim_bl_ready =
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "dep_b_leased")
+                .unwrap()
+                .unwrap();
+        assert!(claim_bl_ready.dependency_readiness.is_ready());
+        let claim_bu_ready =
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "dep_b_unleased")
+                .unwrap()
+                .unwrap();
+        assert!(claim_bu_ready.dependency_readiness.is_ready());
+        let after_refs = (
+            f.sidecar
+                .resolve_ref_fast(crate::core::sidecar_state::REF_FRONTIER_ACTIVE)
+                .unwrap(),
+            f.sidecar.resolve_governance_ref_oid("tasks").unwrap(),
+            f.sidecar
+                .resolve_governance_ref_oid("verification")
+                .unwrap(),
+        );
+        assert_eq!(
+            before_refs, after_refs,
+            "pure reads must never mutate sidecar refs"
+        );
+
+        // (e) Subsequent loss of applicability via revocation: historical record remains
+        //     preserved while readiness immediately reflects loss of applicability and both
+        //     leased and unleased completion of B are rejected without mutating B!
+        validation_history::revoke_sidecar_validation_proof(
+            &f.sidecar,
+            &validation_history::SidecarProofDispositionInput {
+                target_record_id: proof_a.record_id(),
+                target_record_digest: proof_a.record_digest(),
+                target_task_id: "dep_a",
+                candidate_sha: proof_a.candidate_sha(),
+                actor: "agent-owner",
+                reason: "post-verification defect discovered",
+                now_secs: now + 5,
+            },
+        )
+        .unwrap();
+        // Original historical receipt is still preserved!
+        assert_eq!(
+            validation_history::lookup(&f.repo, &f.store, &f.candidate_sha)
+                .unwrap()
+                .record_id(),
+            proof_a.record_id()
+        );
+        let claim_a_revoked =
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "dep_a")
+                .unwrap()
+                .unwrap();
+        assert_eq!(claim_a_revoked.status, WorkClaimStatus::Blocked);
+        assert_eq!(
+            claim_a_revoked.validation_status,
+            WorkClaimValidationStatus::Stale
+        );
+        let claim_bl_revoked =
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "dep_b_leased")
+                .unwrap()
+                .unwrap();
+        assert_eq!(
+            claim_bl_revoked.dependency_readiness.state,
+            fleet_coord::DependencyReadinessState::ProofBlocked
+        );
+        assert_eq!(
+            claim_bl_revoked.dependency_readiness.dependencies[0]
+                .validation_status
+                .as_deref(),
+            Some("revoked")
+        );
+        let lease_before = f.sidecar.get_task("dep_b_leased").unwrap().unwrap();
+        for target in ["dep_b_leased", "dep_b_unleased"] {
+            assert!(
+                complete_task_state(
+                    &f.sidecar,
+                    &f.store,
+                    &f.repo,
+                    "agent-owner",
+                    target,
+                    false,
+                    None,
+                    &[],
+                    None,
+                )
+                .is_err(),
+                "{target} must reject completion after prerequisite proof revocation"
+            );
+        }
+        assert_eq!(
+            f.sidecar.get_task("dep_b_leased").unwrap().unwrap(),
+            lease_before,
+            "rejected completion must leave B and its lease unchanged"
+        );
+
+        // Supersession negative control: a second verified task whose proof is superseded
+        // also blocks its dependent with validation_status = "superseded".
+        f.sidecar.add_task(make_task("dep_sup_a", &[])).unwrap();
+        f.sidecar.add_task(make_task("dep_sup_b", &[])).unwrap();
+        f.sidecar.add_dependency("dep_sup_b", "dep_sup_a").unwrap();
+        f.sidecar
+            .claim_task("dep_sup_a", "agent-owner", 3600, &[], now + 6)
+            .unwrap();
+        let bind_sup = capture_validation_binding_state(&f.sidecar, "dep_sup_a").unwrap();
+        let epoch_sup =
+            crate::core::validation_epoch::active_validation_epoch_bounded(&f.repo).unwrap();
+        let proof_sup = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            bind_sup,
+            epoch_sup,
+            None,
+            now + 6,
+        )
+        .unwrap();
+        complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-owner",
+            "dep_sup_a",
+            &proof_sup,
+            None,
+            now + 7,
+        )
+        .unwrap();
+        assert!(
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "dep_sup_b")
+                .unwrap()
+                .unwrap()
+                .dependency_readiness
+                .is_ready()
+        );
+        validation_history::supersede_sidecar_validation_proof(
+            &f.sidecar,
+            &validation_history::SidecarProofDispositionInput {
+                target_record_id: proof_sup.record_id(),
+                target_record_digest: proof_sup.record_digest(),
+                target_task_id: "dep_sup_a",
+                candidate_sha: proof_sup.candidate_sha(),
+                actor: "agent-owner",
+                reason: "superseded by newer candidate proof",
+                now_secs: now + 8,
+            },
+            Some("replacement-record-id"),
+        )
+        .unwrap();
+        let sup_b = get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "dep_sup_b")
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            sup_b.dependency_readiness.state,
+            fleet_coord::DependencyReadinessState::ProofBlocked
+        );
+        assert_eq!(
+            sup_b.dependency_readiness.dependencies[0]
+                .validation_status
+                .as_deref(),
+            Some("superseded")
+        );
+        assert!(
+            complete_task_state(
+                &f.sidecar,
+                &f.store,
+                &f.repo,
+                "agent-owner",
+                "dep_sup_b",
+                false,
+                None,
+                &[],
+                None,
+            )
+            .is_err()
+        );
+
+        // Migrated bare terminal ID with no proof must stay unknown/Waiting (never done/Ready).
+        f.sidecar
+            .seed_migrated_completed_ids(&["migrated_bare_id".to_string()])
+            .unwrap();
+        f.sidecar
+            .add_task(make_task("dep_on_migrated", &[]))
+            .unwrap();
+        f.sidecar
+            .add_dependency("dep_on_migrated", "migrated_bare_id")
+            .unwrap();
+        let mig_claim =
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "dep_on_migrated")
+                .unwrap()
+                .unwrap();
+        assert!(!mig_claim.dependency_readiness.is_ready());
+        assert_eq!(
+            mig_claim.dependency_readiness.dependencies[0].status,
+            "unknown"
+        );
+        assert!(
+            complete_task_state(
+                &f.sidecar,
+                &f.store,
+                &f.repo,
+                "agent-owner",
+                "dep_on_migrated",
+                false,
+                None,
+                &[],
+                None,
+            )
+            .is_err(),
+            "migrated bare ID without proof must not allow governed dependent completion"
+        );
+    }
+
+    #[test]
+    fn isolated_environment_proof_round_trip_duplicate_lost_ack_and_rejections() {
+        let _actor = crate::core::todo::test_current_agent_id_guard("agent-workstation");
+        let temp = tempfile::tempdir().unwrap();
+        let now = now_unix_secs();
+
+        // Bare shared sidecar remote representing `<org>/<repo>.decapod`.
+        let bare_remote = temp.path().join("remote-shared.decapod.git");
+        fs::create_dir_all(&bare_remote).unwrap();
+        git(&bare_remote, &["init", "--bare"]);
+
+        // Workstation repo + synced sidecar.
+        let ws_repo = temp.path().join("ws-app");
+        fs::create_dir_all(ws_repo.join(".decapod/data")).unwrap();
+        git(&ws_repo, &["init", "--initial-branch=master"]);
+        git(
+            &ws_repo,
+            &[
+                "remote",
+                "add",
+                "origin",
+                "https://github.com/example/shared-app.git",
+            ],
+        );
+        let cfg = format!(
+            "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[state]\nbackend = \"sidecar\"\nprivate_only = true\nremote_url = \"{}\"\n",
+            bare_remote.display()
+        );
+        fs::write(ws_repo.join(".decapod/config.toml"), &cfg).unwrap();
+        fs::write(ws_repo.join("lib.rs"), "pub fn v() -> u32 { 1 }\n").unwrap();
+        git(&ws_repo, &["add", "."]);
+        git(&ws_repo, &["commit", "-m", "base"]);
+        let base_sha = git(&ws_repo, &["rev-parse", "HEAD"]);
+        fs::write(ws_repo.join("lib.rs"), "pub fn v() -> u32 { 2 }\n").unwrap();
+        git(&ws_repo, &["add", "lib.rs"]);
+        git(&ws_repo, &["commit", "-m", "candidate"]);
+        let cand_sha = git(&ws_repo, &["rev-parse", "HEAD"]);
+
+        let ws_sidecar_dir = temp.path().join("ws-app.decapod");
+        let mut ws_sidecar =
+            SidecarStateRepo::init_or_open(&ws_sidecar_dir, "ws-app", true).unwrap();
+        ws_sidecar
+            .attach_remote_url(&bare_remote.display().to_string())
+            .unwrap();
+        ws_sidecar.push_bootstrap_refs().unwrap();
+
+        // Workstation creates tasks A and B (B depends on A), claims A and B.
+        ws_sidecar.add_task(make_task("task_iso_a", &[])).unwrap();
+        ws_sidecar
+            .add_task(make_task("task_iso_b_leased", &[]))
+            .unwrap();
+        ws_sidecar
+            .add_task(make_task("task_iso_b_unleased", &[]))
+            .unwrap();
+        ws_sidecar
+            .add_dependency("task_iso_b_leased", "task_iso_a")
+            .unwrap();
+        ws_sidecar
+            .add_dependency("task_iso_b_unleased", "task_iso_a")
+            .unwrap();
+        ws_sidecar
+            .claim_task("task_iso_a", "agent-workstation", 3600, &[], now)
+            .unwrap();
+        ws_sidecar
+            .claim_task("task_iso_b_leased", "agent-workstation", 3600, &[], now)
+            .unwrap();
+
+        // Detached-environment negative control: separate local sidecar lacks task_iso_a ->
+        // diagnosed BEFORE expensive validation with DETACHED_VALIDATION_AUTHORITY!
+        let detached_sidecar =
+            SidecarStateRepo::init_or_open(&temp.path().join("detached.decapod"), "detached", true)
+                .unwrap()
+                .local_only();
+        let detached_err = capture_validation_binding_state(&detached_sidecar, "task_iso_a")
+            .unwrap_err()
+            .to_string();
+        assert!(
+            detached_err.contains("DETACHED_VALIDATION_AUTHORITY"),
+            "detached environment must diagnose before expensive validation: {detached_err}"
+        );
+        let detached_ttl_err = ensure_validation_lease_ttl_state(
+            &detached_sidecar,
+            "task_iso_a",
+            "agent-workstation",
+            600,
+            ValidationLeaseTtlMode::Warn,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            detached_ttl_err.contains("DETACHED_VALIDATION_AUTHORITY"),
+            "lease TTL guard must also diagnose detached authority: {detached_ttl_err}"
+        );
+
+        // Isolated environment clones/syncs the same shared sidecar remote, captures binding,
+        // validates candidate, and persists canonical proof to refs/decapod/governance/verification.
+        let iso_sidecar_dir = temp.path().join("iso-env.decapod");
+        let mut iso_sidecar =
+            SidecarStateRepo::init_or_open(&iso_sidecar_dir, "ws-app", true).unwrap();
+        iso_sidecar
+            .attach_remote_url(&bare_remote.display().to_string())
+            .unwrap();
+        iso_sidecar.fetch_control_refs().unwrap();
+
+        let iso_binding = capture_validation_binding_state(&iso_sidecar, "task_iso_a").unwrap();
+        let epoch =
+            crate::core::validation_epoch::active_validation_epoch_bounded(&ws_repo).unwrap();
+        let h = format!("sha256:{}", "b".repeat(64));
+        let mat = MaterialIdentity {
+            repository: "example/shared-app".to_string(),
+            work_branch: "agent/ws/iso".to_string(),
+            head_revision: cand_sha.clone(),
+            base_branch: "master".to_string(),
+            accepted_base_revision: base_sha,
+            history_digest: h.clone(),
+            tree_digest: h.clone(),
+            configuration_digest: h.clone(),
+            workflow_digest: h.clone(),
+            toolchain_digest: h.clone(),
+            candidate_digest: h,
+        };
+        let ws_store = Store {
+            kind: StoreKind::Repo,
+            root: ws_repo.join(".decapod/data"),
+        };
+
+        // Simulate lost-ack push failure first (pointing at non-existent remote) -> returns error
+        // while retaining local immutable record; then restore real remote and deliver cleanly!
+        let broken_iso = iso_sidecar
+            .clone()
+            .with_remote(temp.path().join("missing-remote.git").display().to_string());
+        assert!(
+            validation_history::test_fixture::persist_sidecar(
+                &broken_iso,
+                &ws_store.root,
+                mat.clone(),
+                iso_binding.clone(),
+                epoch.clone(),
+                None,
+                now + 1,
+            )
+            .is_err(),
+            "lost remote ack must fail closed instead of silently claiming remote delivery"
+        );
+
+        let proof = validation_history::test_fixture::persist_sidecar(
+            &iso_sidecar,
+            &ws_store.root,
+            mat,
+            iso_binding,
+            epoch,
+            None,
+            now + 2,
+        )
+        .unwrap();
+
+        // Duplicate delivery of exact same (event_id, record_digest, payload) is idempotent!
+        let raw_events = iso_sidecar.list_validation_history_events_local().unwrap();
+        let persisted_ev = raw_events
+            .iter()
+            .find(|e| e.event_id == proof.record_id())
+            .unwrap();
+        iso_sidecar
+            .append_validation_history_event(
+                &persisted_ev.event_id,
+                &persisted_ev.actor,
+                &cand_sha,
+                &persisted_ev.op,
+                proof.record_digest(),
+                &persisted_ev.payload_json,
+                now + 3,
+            )
+            .unwrap();
+        assert_eq!(
+            iso_sidecar
+                .list_validation_history_events_local()
+                .unwrap()
+                .iter()
+                .filter(|e| e.event_id == proof.record_id())
+                .count(),
+            1,
+            "duplicate delivery must remain idempotent"
+        );
+        // Conflicting duplicate (same event_id, different digest) is rejected fail-closed!
+        assert!(
+            iso_sidecar
+                .append_validation_history_event(
+                    &persisted_ev.event_id,
+                    &persisted_ev.actor,
+                    &cand_sha,
+                    &persisted_ev.op,
+                    "sha256:forged",
+                    "{}",
+                    now + 4,
+                )
+                .is_err(),
+            "tampered duplicate event_id must fail closed"
+        );
+
+        // Workstation syncs from shared bare remote and independently verifies the exact commit!
+        let ws_lookup = validation_history::lookup(&ws_repo, &ws_store, &cand_sha).unwrap();
+        assert_eq!(ws_lookup.record_id(), proof.record_id());
+        assert_eq!(ws_lookup.record_digest(), proof.record_digest());
+
+        // Adversarial rejections BEFORE completion (none mutate task_iso_a or erase proof):
+        // 1. Generic `--validated` without `--commit` fails (never fabricates sha256:state-validated).
+        assert!(
+            complete_task_state(
+                &ws_sidecar,
+                &ws_store,
+                &ws_repo,
+                "agent-workstation",
+                "task_iso_a",
+                true,
+                None,
+                &[],
+                None,
+            )
+            .is_err()
+        );
+        // 2. Wrong task ID rejected.
+        assert!(
+            complete_task_state_from_verified_proof(
+                &ws_sidecar,
+                &ws_store.root,
+                Some("example/shared-app"),
+                "agent-workstation",
+                "task_iso_b_leased",
+                &ws_lookup,
+                None,
+                now + 5,
+            )
+            .unwrap_err()
+            .to_string()
+            .contains("VALIDATION_HISTORY_TASK_MISMATCH")
+        );
+        // 3. Wrong owner rejected.
+        assert!(
+            complete_task_state_from_verified_proof(
+                &ws_sidecar,
+                &ws_store.root,
+                Some("example/shared-app"),
+                "agent-intruder",
+                "task_iso_a",
+                &ws_lookup,
+                None,
+                now + 5,
+            )
+            .unwrap_err()
+            .to_string()
+            .contains("VALIDATION_HISTORY_OWNER_MISMATCH")
+        );
+        // 4. Foreign repository identity rejected (prevents cross-repo ID collision / copied receipt).
+        assert!(
+            complete_task_state_from_verified_proof(
+                &ws_sidecar,
+                &ws_store.root,
+                Some("example/other-repo"),
+                "agent-workstation",
+                "task_iso_a",
+                &ws_lookup,
+                None,
+                now + 5,
+            )
+            .unwrap_err()
+            .to_string()
+            .contains("VALIDATION_HISTORY_BINDING_MISMATCH")
+        );
+        // Original task and proof remain untouched after all rejected attempts.
+        assert!(ws_sidecar.get_task("task_iso_a").unwrap().is_some());
+        assert_eq!(
+            validation_history::lookup(&ws_repo, &ws_store, &cand_sha)
+                .unwrap()
+                .record_id(),
+            proof.record_id()
+        );
+
+        // Positive round-trip: workstation completes A with verified commit-bound proof,
+        // then completes B through BOTH leased AND unleased paths cleanly!
+        let done_a = complete_task_state_from_verified_proof(
+            &ws_sidecar,
+            &ws_store.root,
+            Some("example/shared-app"),
+            "agent-workstation",
+            "task_iso_a",
+            &ws_lookup,
+            None,
+            now + 6,
+        )
+        .unwrap();
+        assert_eq!(done_a["verification_status"], "VERIFIED");
+
+        let done_b_leased = complete_task_state(
+            &ws_sidecar,
+            &ws_store,
+            &ws_repo,
+            "agent-workstation",
+            "task_iso_b_leased",
+            false,
+            None,
+            &[],
+            None,
+        )
+        .unwrap();
+        assert_eq!(done_b_leased["status"], "ok");
+
+        let done_b_unleased = complete_task_state(
+            &ws_sidecar,
+            &ws_store,
+            &ws_repo,
+            "agent-workstation",
+            "task_iso_b_unleased",
+            false,
+            None,
+            &[],
+            None,
+        )
+        .unwrap();
+        assert_eq!(done_b_unleased["status"], "ok");
+    }
+
+    #[test]
+    fn binding_requirement_draft_replacement_and_wording_reversion_semantics() {
+        let _actor = crate::core::todo::test_current_agent_id_guard("agent-rules");
+        let f = make_state_project("rule-applicability");
+        let now = now_unix_secs();
+        let epoch =
+            crate::core::validation_epoch::active_validation_epoch_bounded(&f.repo).unwrap();
+
+        // Unknown rule negative control before any effective version exists.
+        f.sidecar
+            .add_task(make_task(
+                "task_unknown_rule",
+                &["req:in_force:unknown_rule"],
+            ))
+            .unwrap();
+        assert!(
+            capture_requirement_binding_state(&f.sidecar, "task_unknown_rule")
+                .unwrap_err()
+                .to_string()
+                .contains("VALIDATION_HISTORY_REQUIREMENT_UNKNOWN")
+        );
+
+        // Adopt effective v1 of `eligibility`.
+        f.sidecar
+            .record_requirement_version(&RequirementVersionRecord {
+                rule_id: "eligibility".into(),
+                version_id: "v1".into(),
+                content_digest: "sha256:wording_30_days".into(),
+                status: RequirementVersionStatus::Effective,
+                supersedes_version_id: None,
+                actor: "agent-rules".into(),
+                recorded_at_secs: now,
+            })
+            .unwrap();
+
+        // Create in-force task, historically pinned task, and dependent task B.
+        f.sidecar
+            .add_task(make_task("task_in_force", &["req:in_force:eligibility"]))
+            .unwrap();
+        f.sidecar
+            .add_task(make_task("task_pinned", &["req:pinned:eligibility@v1"]))
+            .unwrap();
+        f.sidecar.add_task(make_task("task_dep_b", &[])).unwrap();
+        f.sidecar
+            .add_dependency("task_dep_b", "task_in_force")
+            .unwrap();
+        f.sidecar
+            .claim_task("task_in_force", "agent-rules", 3600, &[], now + 1)
+            .unwrap();
+        f.sidecar
+            .claim_task("task_pinned", "agent-rules", 3600, &[], now + 1)
+            .unwrap();
+
+        let bind_if = capture_validation_binding_state(&f.sidecar, "task_in_force").unwrap();
+        let req_if = capture_requirement_binding_state(&f.sidecar, "task_in_force").unwrap();
+        assert_eq!(req_if, Some(("eligibility".into(), "v1".into())));
+
+        let bind_pin = capture_validation_binding_state(&f.sidecar, "task_pinned").unwrap();
+        let req_pin = capture_requirement_binding_state(&f.sidecar, "task_pinned").unwrap();
+        assert_eq!(req_pin, Some(("eligibility".into(), "v1".into())));
+
+        let proof_if_v1 = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            bind_if,
+            epoch.clone(),
+            req_if,
+            now + 2,
+        )
+        .unwrap();
+        let proof_pin_v1 = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            bind_pin,
+            epoch.clone(),
+            req_pin,
+            now + 2,
+        )
+        .unwrap();
+
+        complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-rules",
+            "task_in_force",
+            &proof_if_v1,
+            None,
+            now + 3,
+        )
+        .unwrap();
+        complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-rules",
+            "task_pinned",
+            &proof_pin_v1,
+            None,
+            now + 3,
+        )
+        .unwrap();
+        assert!(
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "task_dep_b")
+                .unwrap()
+                .unwrap()
+                .dependency_readiness
+                .is_ready()
+        );
+
+        // 1. Draft (pending reversal) changes NOTHING.
+        f.sidecar
+            .record_requirement_version(&RequirementVersionRecord {
+                rule_id: "eligibility".into(),
+                version_id: "v2-draft".into(),
+                content_digest: "sha256:wording_7_days".into(),
+                status: RequirementVersionStatus::Draft,
+                supersedes_version_id: Some("v1".into()),
+                actor: "agent-rules".into(),
+                recorded_at_secs: now + 4,
+            })
+            .unwrap();
+        assert!(
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "task_dep_b")
+                .unwrap()
+                .unwrap()
+                .dependency_readiness
+                .is_ready()
+        );
+
+        // 2. Unrelated effective rule change affects NOTHING.
+        f.sidecar
+            .record_requirement_version(&RequirementVersionRecord {
+                rule_id: "unrelated_rule".into(),
+                version_id: "v2".into(),
+                content_digest: "sha256:unrelated".into(),
+                status: RequirementVersionStatus::Effective,
+                supersedes_version_id: None,
+                actor: "agent-rules".into(),
+                recorded_at_secs: now + 5,
+            })
+            .unwrap();
+        assert!(
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "task_dep_b")
+                .unwrap()
+                .unwrap()
+                .dependency_readiness
+                .is_ready()
+        );
+
+        // 3. Effective replacement v2 (candidate tree held fixed!):
+        //    - Historical v1 record is preserved.
+        //    - Historically pinned task_pinned stays Complete/Passed.
+        //    - In-force task_in_force loses applicability -> Stale; task_dep_b becomes ProofBlocked!
+        f.sidecar
+            .record_requirement_version(&RequirementVersionRecord {
+                rule_id: "eligibility".into(),
+                version_id: "v2".into(),
+                content_digest: "sha256:wording_7_days".into(),
+                status: RequirementVersionStatus::Effective,
+                supersedes_version_id: Some("v1".into()),
+                actor: "agent-rules".into(),
+                recorded_at_secs: now + 6,
+            })
+            .unwrap();
+        assert_eq!(
+            validation_history::lookup_record(
+                &f.repo,
+                &f.store,
+                &f.candidate_sha,
+                proof_if_v1.record_id()
+            )
+            .unwrap()
+            .record_digest(),
+            proof_if_v1.record_digest()
+        );
+        let pinned_claim =
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "task_pinned")
+                .unwrap()
+                .unwrap();
+        assert_eq!(pinned_claim.status, WorkClaimStatus::Complete);
+        assert_eq!(
+            pinned_claim.validation_status,
+            WorkClaimValidationStatus::Passed
+        );
+        let in_force_claim =
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "task_in_force")
+                .unwrap()
+                .unwrap();
+        assert_eq!(in_force_claim.status, WorkClaimStatus::Blocked);
+        assert_eq!(
+            in_force_claim.validation_status,
+            WorkClaimValidationStatus::Stale
+        );
+        let dep_claim =
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "task_dep_b")
+                .unwrap()
+                .unwrap();
+        assert_eq!(
+            dep_claim.dependency_readiness.state,
+            fleet_coord::DependencyReadinessState::ProofBlocked
+        );
+        assert!(
+            complete_task_state(
+                &f.sidecar,
+                &f.store,
+                &f.repo,
+                "agent-rules",
+                "task_dep_b",
+                false,
+                None,
+                &[],
+                None,
+            )
+            .is_err()
+        );
+
+        // 4. Reverting to the EXACT v1 wording as v3 CANNOT revive v1 approval!
+        f.sidecar
+            .record_requirement_version(&RequirementVersionRecord {
+                rule_id: "eligibility".into(),
+                version_id: "v3".into(),
+                content_digest: "sha256:wording_30_days".into(),
+                status: RequirementVersionStatus::Effective,
+                supersedes_version_id: Some("v2".into()),
+                actor: "agent-rules".into(),
+                recorded_at_secs: now + 7,
+            })
+            .unwrap();
+        let dep_after_revert =
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "task_dep_b")
+                .unwrap()
+                .unwrap();
+        assert_eq!(
+            dep_after_revert.dependency_readiness.state,
+            fleet_coord::DependencyReadinessState::ProofBlocked,
+            "reverting to old wording must NOT revive superseded v1 approval"
+        );
+        assert!(
+            complete_task_state_from_verified_proof(
+                &f.sidecar,
+                &f.store.root,
+                Some(&f.repo_name),
+                "agent-rules",
+                "task_in_force",
+                &proof_if_v1,
+                None,
+                now + 8,
+            )
+            .unwrap_err()
+            .to_string()
+            .contains("VALIDATION_HISTORY_REQUIREMENT_SUPERSEDED")
+        );
+
+        // 5. Positive recovery: fresh valid recheck bound to v3 restores applicability and
+        //    allows task_dep_b to complete cleanly!
+        let proof_if_v3 = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            proof_if_v1.task_binding().clone(),
+            epoch,
+            Some(("eligibility".into(), "v3".into())),
+            now + 9,
+        )
+        .unwrap();
+        complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-rules",
+            "task_in_force",
+            &proof_if_v3,
+            None,
+            now + 10,
+        )
+        .unwrap();
+        assert!(
+            get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "task_dep_b")
+                .unwrap()
+                .unwrap()
+                .dependency_readiness
+                .is_ready()
+        );
+        let done_b = complete_task_state(
+            &f.sidecar,
+            &f.store,
+            &f.repo,
+            "agent-rules",
+            "task_dep_b",
+            false,
+            None,
+            &[],
+            None,
+        )
+        .unwrap();
+        assert_eq!(done_b["status"], "ok");
     }
 }

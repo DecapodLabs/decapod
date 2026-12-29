@@ -1379,6 +1379,14 @@
       "proof_refs": [
         "tests/ecdysis_v1_sidecar_empirical_eval.rs"
       ]
+    },
+    {
+      "id": "chk-2833-merge-2840",
+      "summary": "Integrate origin/master (9485e27bd, #2840) while preserving #2833 ecdysis eval_07/07b witnesses.db checkpoint assertions and Living Specs",
+      "input_digest": "sha256:663647904ee4e86cb9b033e6fb99b5ac57e5d0d4fed38abd6b6f7a88ff350c1d",
+      "proof_refs": [
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs"
+      ]
     }
   ],
   "intents": {
