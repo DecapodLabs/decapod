@@ -3,6 +3,10 @@
 - **Interface-only hosted boundary in public docs (`docs/datastore-v2/{production-readiness-v0.137.0,relational-compaction,architecture,cloud-parity-and-boundaries,compaction-benchmarks-v0.141.0}.md`, `docs/encoding-compatibility.md`, `docs/security-assurance-matrix.md`, `docs/architecture/{governance-liveness-audit,darkmatter-readonly-contract}.md`, `docs/cloud-repository-billing.md`, `docs/book/src/reference/propodus.md`)**: Separates public client/wire contracts and truthful offline assurance classifications from private hosted implementation internals (Go/SQL source paths, internal migration numbers, private repo slugs/issues, and internal tracker numbers) with zero runtime code or dependency changes.
 - **Automated selective-disclosure regression guard (`tests/doc_alignment.rs`, `tests/datastore_encoding_compat_1937.rs`)**: `find_public_doc_disclosure_violations` and `test_public_docs_selective_disclosure_boundary` recursively traverse public markdown surfaces and verify both synthetic restricted negative controls and legitimate public technical positive controls so future edits cannot reintroduce restricted private references.
 
+### Docker lifecycle build time (#2642)
+
+The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs.
+
 ## First sidecar publication and completion reads (#2800)
 
 When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
@@ -3221,7 +3225,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `566d5fc524434b59d49848c869b8ccad410995b57b280ca4593a180ad23e7eaa`
+- Repository signal fingerprint: `5b9931659bfa3268576f1015ca247eecb8cedb39b167ae138fc57bf0fd7c809d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

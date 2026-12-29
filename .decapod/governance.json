@@ -1381,6 +1381,11 @@
       "id": "chk-decapod-docs-c5faa7c18-8",
       "summary": "Merge origin/master c5faa7c18, refresh v0.206.2 projections, and re-review canonical specs",
       "input_digest": "sha256:1c076802a2de67806b7292f63b4da41ce13357b740be8c2f4c4e936b6cfbeddb"
+    },
+    {
+      "id": "chk-decapod-docs-03b9168d0-9",
+      "summary": "Merge origin/master 03b9168d0, refresh v0.206.2 projections, and re-review canonical specs",
+      "input_digest": "sha256:334b22a19b23b5212a5b2eb76fdda057da9268fa1859a83aa18caa02d9b40f5e"
     }
   ],
   "intents": {
@@ -1424,34 +1429,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/master c5faa7c18 and refreshed v0.206.2 projections; authored selective-disclosure boundary preserved",
-          "reviewed_code_fingerprint": "566d5fc524434b59d49848c869b8ccad410995b57b280ca4593a180ad23e7eaa",
-          "reviewed_diff_fingerprint": "9f9ff6f1f6dbe4a8a6334366575588b3c831d73d3bd5d34bacba1ca1aa6d9cfa",
-          "spec_material_hash": "8af71d148764afbe8542729fa32629646b48965134154dde0bd9b6bd3d72af95"
+          "reason": "Merged origin/master 03b9168d0 and refreshed v0.206.2 projections; authored selective-disclosure boundary preserved",
+          "reviewed_code_fingerprint": "5b9931659bfa3268576f1015ca247eecb8cedb39b167ae138fc57bf0fd7c809d",
+          "reviewed_diff_fingerprint": "896a4ce432547364a3c12f97ace82126ae7bcc40fb3a62f8d42a76e747d38904",
+          "spec_material_hash": "c81a822f1d75541205f9fcb48f9ad9a6e70b38a2c26dfca8119e22c8d63b2bd9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master c5faa7c18 and refreshed v0.206.2 projections; authored selective-disclosure test contract preserved",
-          "reviewed_code_fingerprint": "566d5fc524434b59d49848c869b8ccad410995b57b280ca4593a180ad23e7eaa",
-          "reviewed_diff_fingerprint": "9f9ff6f1f6dbe4a8a6334366575588b3c831d73d3bd5d34bacba1ca1aa6d9cfa",
-          "spec_material_hash": "3db46f60439b7f168014e4536c86af92ad0d2f2a1f74c2d82b8debdadeb5e35a"
+          "reason": "Merged origin/master 03b9168d0 and refreshed v0.206.2 projections; authored selective-disclosure test contract preserved",
+          "reviewed_code_fingerprint": "5b9931659bfa3268576f1015ca247eecb8cedb39b167ae138fc57bf0fd7c809d",
+          "reviewed_diff_fingerprint": "896a4ce432547364a3c12f97ace82126ae7bcc40fb3a62f8d42a76e747d38904",
+          "spec_material_hash": "5bae7356e52f24d672686751dc85e824a23c0f2053b70aea694a0e1876c43e6d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Merged origin/master c5faa7c18 and refreshed v0.206.2 projections; no operational boundary changes",
-          "reviewed_code_fingerprint": "566d5fc524434b59d49848c869b8ccad410995b57b280ca4593a180ad23e7eaa",
-          "reviewed_diff_fingerprint": "9f9ff6f1f6dbe4a8a6334366575588b3c831d73d3bd5d34bacba1ca1aa6d9cfa",
-          "spec_material_hash": "ebe143dfda8796e3f48f9aaaa749fd29de4c0d29f69baecff6addab1e405159a"
+          "reason": "Merged origin/master 03b9168d0 and refreshed v0.206.2 projections; no operational boundary changes",
+          "reviewed_code_fingerprint": "5b9931659bfa3268576f1015ca247eecb8cedb39b167ae138fc57bf0fd7c809d",
+          "reviewed_diff_fingerprint": "896a4ce432547364a3c12f97ace82126ae7bcc40fb3a62f8d42a76e747d38904",
+          "spec_material_hash": "cc2006d18c756f8b8d78a6a8303694b485e0f734d1b984df7d72a2f3427c2f7b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Merged origin/master c5faa7c18 and refreshed v0.206.2 projections; no security boundary changes",
-          "reviewed_code_fingerprint": "566d5fc524434b59d49848c869b8ccad410995b57b280ca4593a180ad23e7eaa",
-          "reviewed_diff_fingerprint": "9f9ff6f1f6dbe4a8a6334366575588b3c831d73d3bd5d34bacba1ca1aa6d9cfa",
-          "spec_material_hash": "20e1ff1fa24421b810ad4b0f718e6291c2f76db45918feaa4c57bcb8a4743815"
+          "reason": "Merged origin/master 03b9168d0 and refreshed v0.206.2 projections; no security boundary changes",
+          "reviewed_code_fingerprint": "5b9931659bfa3268576f1015ca247eecb8cedb39b167ae138fc57bf0fd7c809d",
+          "reviewed_diff_fingerprint": "896a4ce432547364a3c12f97ace82126ae7bcc40fb3a62f8d42a76e747d38904",
+          "spec_material_hash": "8a219efe1ad5566cbca01f413da2efa1672274f841ea7100944f04e82f154c02"
         }
       ],
       "state": "APPROVED",
@@ -1462,7 +1467,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798508319Z"
+      "updated_at": "1798525265Z"
     },
     "trajectory": {
       "active_boundaries": [
