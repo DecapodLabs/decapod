@@ -1371,6 +1371,11 @@
       "id": "chk_2803_merge_2823",
       "summary": "Merge origin/master (#2823, 03b9168d0) and refresh managed specs",
       "input_digest": "sha256:9f474e4961f5c9658943c4e87116705c42ad85a955c1b89e42052f8796bd6801"
+    },
+    {
+      "id": "chk_2803_bind_reviews_2823",
+      "summary": "Bind canonical spec reviews to #2823 merge",
+      "input_digest": "sha256:488bfabd29f90824981ceeca1c5e4d230e848a3dc07481b96fb691a7cb9b5f67"
     }
   ],
   "intents": {
@@ -1414,34 +1419,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed mandatory offline one-shot core watcher (src/decapod/core/watcher.rs), unchanged source_ci/health.sh, extracted extended watcher commands, and watcher_core_2803 tests",
-          "reviewed_code_fingerprint": "dea0f67033d3991ec94f12f15137e9397deefa2aa4632b59fa968e1847ee9d56",
-          "reviewed_diff_fingerprint": "fcaf9f3e01b4fdbd38571c3ca4b5760cf0f7d5dfdff6a0229361ac4386fc67d1",
-          "spec_material_hash": "26fca32c4158c10a2b791d962f67e1572bab74f9ad3b0e69b4ab99051a491f9e"
+          "reason": "Bind canonical spec review to merged #2823 (03b9168d0) tree for #2766/#2767/#2803",
+          "reviewed_code_fingerprint": "bb511a8bfc24f5b6c0bef55b866f9b6f7214b11eaae0a402a65956beb0b3ddf3",
+          "reviewed_diff_fingerprint": "19c5a3fa0a3aefb864f98a3f6afb2fec2fd497b4ea81ca15aaac3e8018edc24d",
+          "spec_material_hash": "9c4e799490606fc5a2cd3aa7fd70b04c2232ebd80bcfcf2d9658a1c79293ec37"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed mandatory offline one-shot core watcher (src/decapod/core/watcher.rs), unchanged source_ci/health.sh, extracted extended watcher commands, and watcher_core_2803 tests",
-          "reviewed_code_fingerprint": "dea0f67033d3991ec94f12f15137e9397deefa2aa4632b59fa968e1847ee9d56",
-          "reviewed_diff_fingerprint": "fcaf9f3e01b4fdbd38571c3ca4b5760cf0f7d5dfdff6a0229361ac4386fc67d1",
-          "spec_material_hash": "1295d64a135188e10aaaa5491ae13ac008e341d8510a1d4eafcd5ca07dc09db4"
+          "reason": "Bind canonical spec review to merged #2823 (03b9168d0) tree for #2766/#2767/#2803",
+          "reviewed_code_fingerprint": "bb511a8bfc24f5b6c0bef55b866f9b6f7214b11eaae0a402a65956beb0b3ddf3",
+          "reviewed_diff_fingerprint": "19c5a3fa0a3aefb864f98a3f6afb2fec2fd497b4ea81ca15aaac3e8018edc24d",
+          "spec_material_hash": "07822bc3771f51698611e6b1a9938c926db3f298c7583ef1090f3a5ed40dc966"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed mandatory offline one-shot core watcher (src/decapod/core/watcher.rs), unchanged source_ci/health.sh, extracted extended watcher commands, and watcher_core_2803 tests",
-          "reviewed_code_fingerprint": "dea0f67033d3991ec94f12f15137e9397deefa2aa4632b59fa968e1847ee9d56",
-          "reviewed_diff_fingerprint": "fcaf9f3e01b4fdbd38571c3ca4b5760cf0f7d5dfdff6a0229361ac4386fc67d1",
-          "spec_material_hash": "92dbfd50d23e866ababf2c0230b23f45c4b6b0f21f43b0b3c30981b6d1f984ab"
+          "reason": "Bind canonical spec review to merged #2823 (03b9168d0) tree for #2766/#2767/#2803",
+          "reviewed_code_fingerprint": "bb511a8bfc24f5b6c0bef55b866f9b6f7214b11eaae0a402a65956beb0b3ddf3",
+          "reviewed_diff_fingerprint": "19c5a3fa0a3aefb864f98a3f6afb2fec2fd497b4ea81ca15aaac3e8018edc24d",
+          "spec_material_hash": "9e8a79ec8c4127c1542189c39da668648d718783992cc6d531dec90da442ac3a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed mandatory offline one-shot core watcher (src/decapod/core/watcher.rs), unchanged source_ci/health.sh, extracted extended watcher commands, and watcher_core_2803 tests",
-          "reviewed_code_fingerprint": "dea0f67033d3991ec94f12f15137e9397deefa2aa4632b59fa968e1847ee9d56",
-          "reviewed_diff_fingerprint": "fcaf9f3e01b4fdbd38571c3ca4b5760cf0f7d5dfdff6a0229361ac4386fc67d1",
-          "spec_material_hash": "4ba336ddee6cb37ce16e4318a35da07a7bc73fc7c34836e495cebb82d3e540a8"
+          "reason": "Bind canonical spec review to merged #2823 (03b9168d0) tree for #2766/#2767/#2803",
+          "reviewed_code_fingerprint": "bb511a8bfc24f5b6c0bef55b866f9b6f7214b11eaae0a402a65956beb0b3ddf3",
+          "reviewed_diff_fingerprint": "19c5a3fa0a3aefb864f98a3f6afb2fec2fd497b4ea81ca15aaac3e8018edc24d",
+          "spec_material_hash": "ae285a37afc065e9173718c781d5f5aadc64a88c4cad7e0e64dd72e334f5a7cb"
         }
       ],
       "state": "APPROVED",
@@ -1452,7 +1457,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798515232Z"
+      "updated_at": "1798525340Z"
     },
     "trajectory": {
       "active_boundaries": [
