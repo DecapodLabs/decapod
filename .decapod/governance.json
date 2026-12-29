@@ -1474,6 +1474,11 @@
       "id": "projection-02062",
       "summary": "Refresh the managed image and manifest with released Decapod 0.206.2",
       "input_digest": "sha256:c50c1e74fac38cc3cc0a574e682f25846891d8522e56c052bfe4aa9d83f60400"
+    },
+    {
+      "id": "accept-architecture-2819",
+      "summary": "Stage accepted architecture before combining create-only publication and completion sections",
+      "input_digest": "sha256:c7a795d1e20a4c2853809acead3ab2e435f667a121f4dc7a869cf9604d0c6b88"
     }
   ],
   "intents": {
