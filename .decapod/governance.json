@@ -1414,6 +1414,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "docs_01mayx2nh6p2ej6e-current315",
+      "summary": "Admit the exact Docker timeout successor without modifying CI in this step. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+      "input_digest": "sha256:2a5d6ef184658349f36ea7353da6e16a2940dc4db35c70b809a0441d005a6b61",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1457,34 +1465,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge f9983eeb9. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 925639e3e.",
-          "reviewed_code_fingerprint": "ccf4e262baf8d5faa46f0d04df16f79155db8d9fb39928f36107788a3d660a02",
-          "reviewed_diff_fingerprint": "849e30377754a7f1131b7981cb9b9ab215c3a311a4f1c6fd3067f181c9de6f78",
-          "spec_material_hash": "0c1e811cf580e31986936b0c4ae3076df2475e72cb48be2e2a8426b8f1df0d22"
+          "reason": "The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge f9983eeb9. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 925639e3e. Admit the exact Docker timeout successor without modifying CI in this step. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+          "reviewed_code_fingerprint": "317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded",
+          "reviewed_diff_fingerprint": "b3a6eebaa505fbeecf2b84e97045a9389858b5947bd8df23d391fff144a49421",
+          "spec_material_hash": "f887088e47166bdc29f45128a0220d9375bad0eb012e0b6387897070240f865c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge f9983eeb9. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 925639e3e.",
-          "reviewed_code_fingerprint": "ccf4e262baf8d5faa46f0d04df16f79155db8d9fb39928f36107788a3d660a02",
-          "reviewed_diff_fingerprint": "849e30377754a7f1131b7981cb9b9ab215c3a311a4f1c6fd3067f181c9de6f78",
-          "spec_material_hash": "c6e3219b7e5407596795b6d60292f18e681ea08ce01ea656bc1213be33d82da5"
+          "reason": "The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge f9983eeb9. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 925639e3e. Admit the exact Docker timeout successor without modifying CI in this step. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+          "reviewed_code_fingerprint": "317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded",
+          "reviewed_diff_fingerprint": "b3a6eebaa505fbeecf2b84e97045a9389858b5947bd8df23d391fff144a49421",
+          "spec_material_hash": "67e9a10a0fbd837a95840b45363075cbc2b74a5eb8967e34a44a77a422578f68"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge f9983eeb9. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 925639e3e.",
-          "reviewed_code_fingerprint": "ccf4e262baf8d5faa46f0d04df16f79155db8d9fb39928f36107788a3d660a02",
-          "reviewed_diff_fingerprint": "849e30377754a7f1131b7981cb9b9ab215c3a311a4f1c6fd3067f181c9de6f78",
-          "spec_material_hash": "fd50659329ca4780e69de0520880fa7098d5aec909c25312126101604e75fb5f"
+          "reason": "The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge f9983eeb9. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 925639e3e. Admit the exact Docker timeout successor without modifying CI in this step. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+          "reviewed_code_fingerprint": "317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded",
+          "reviewed_diff_fingerprint": "b3a6eebaa505fbeecf2b84e97045a9389858b5947bd8df23d391fff144a49421",
+          "spec_material_hash": "cc2006d18c756f8b8d78a6a8303694b485e0f734d1b984df7d72a2f3427c2f7b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "A longer build allowance gives no permission to accept missing evidence. Interrupted jobs still fail closed, and all required custody records must belong to the current execution. The controller binds the new digest to its workflow path. Reject a different timeout or a replay under a different workflow path. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge f9983eeb9. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 925639e3e.",
-          "reviewed_code_fingerprint": "ccf4e262baf8d5faa46f0d04df16f79155db8d9fb39928f36107788a3d660a02",
-          "reviewed_diff_fingerprint": "849e30377754a7f1131b7981cb9b9ab215c3a311a4f1c6fd3067f181c9de6f78",
-          "spec_material_hash": "2c418413dbbc8df26196fd5891c7f302c39f1dfa4934f1b9246aa7ad53527e38"
+          "reason": "A longer build allowance gives no permission to accept missing evidence. Interrupted jobs still fail closed, and all required custody records must belong to the current execution. The controller binds the new digest to its workflow path. Reject a different timeout or a replay under a different workflow path. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge f9983eeb9. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 925639e3e. Admit the exact Docker timeout successor without modifying CI in this step. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+          "reviewed_code_fingerprint": "317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded",
+          "reviewed_diff_fingerprint": "b3a6eebaa505fbeecf2b84e97045a9389858b5947bd8df23d391fff144a49421",
+          "spec_material_hash": "8a219efe1ad5566cbca01f413da2efa1672274f841ea7100944f04e82f154c02"
         }
       ],
       "state": "APPROVED",
@@ -1495,13 +1503,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798498210Z"
+      "updated_at": "1798508013Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e4b6d10d62d74611fe4ad79f4e92d77152a1aaf2060ad2c45e2fbe21abaa6ea3",
+      "artifact_hash": "sha256:1f35d25ae1e57915d2e07a555ba75937791d4c07c7d0d1b7434a7573a4f64b1f",
       "checks": [
         {
           "name": "catalog-equivalence",
@@ -1580,10 +1588,17 @@
             "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
             "kind": "trajectory_step_recorded",
             "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01MAYX39AHFCC0XXBTKTAAH2S9",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 9,
+        "next_sequence": 10,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAYX39AHFCC0XXBTKTAAH2S9": {
@@ -1745,6 +1760,35 @@
                 ],
                 "sequence": 9,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge --no-commit --no-ff c5faa7c1867cabc79de3fff4bb872a2164d8af59",
+                "custody_event_id": "event:10",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "tests/source_ci_profile_policy.rs",
+                  "Retain signed history and reconcile against c5faa7c1867cabc79de3fff4bb872a2164d8af59. Admit the exact Docker timeout successor without modifying CI in this step. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Full validation requires this candidate and the accepted target."
+                ],
+                "proof_refs": [
+                  "integrated-diff",
+                  "current-spec-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 10,
+                "validation_findings": []
               }
             ]
           }
@@ -1759,7 +1803,8 @@
         "git diff --check MERGE_HEAD",
         "git merge --no-commit --no-ff 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e",
         "git merge --no-commit --no-ff 17c5432c20605a81701879dbe831525f187e55f1",
-        "git merge --no-commit --no-ff a94e084e0f04d5a492734e3681932d2d1936b5bd"
+        "git merge --no-commit --no-ff a94e084e0f04d5a492734e3681932d2d1936b5bd",
+        "git merge --no-commit --no-ff c5faa7c1867cabc79de3fff4bb872a2164d8af59"
       ],
       "destination": "pull request",
       "evidence": [
@@ -1768,7 +1813,8 @@
         "Exact 15 to 25 minute successor digest only. YAML comparison showed one scalar change across 30 jobs. Unadmitted trial detected test-core-library drift. Controller review preserves split proofs on both catalogs. Current workflow bytes unchanged. 49 readiness tests and 112 policy tests passed with one ignored. Activate only after controller release.",
         "Retain signed history and reconcile against 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target.",
-        "Retain signed history and reconcile against a94e084e0f04d5a492734e3681932d2d1936b5bd. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Full validation requires this candidate and the accepted target."
+        "Retain signed history and reconcile against a94e084e0f04d5a492734e3681932d2d1936b5bd. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Full validation requires this candidate and the accepted target.",
+        "Retain signed history and reconcile against c5faa7c1867cabc79de3fff4bb872a2164d8af59. Admit the exact Docker timeout successor without modifying CI in this step. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Full validation requires this candidate and the accepted target."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
