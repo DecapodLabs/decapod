@@ -207,21 +207,21 @@ fn sign_manifest(
 
 #[test]
 fn slim_kernel_feature_and_surface_invariants() {
-    // Verify complete 28-module accounting.
+    // Verify complete 28-module accounting (9 original Ring-0 + offline one-shot `watcher` = 10).
     assert_eq!(PLUGIN_MODULE_CLASSIFICATION.len(), 28);
     assert_eq!(
         PLUGIN_MODULE_CLASSIFICATION
             .iter()
             .filter(|m| m.compiled_in_slim_kernel)
             .count(),
-        9
+        10
     );
     assert_eq!(
         PLUGIN_MODULE_CLASSIFICATION
             .iter()
             .filter(|m| m.classification == KernelModuleClass::SeparableOptionalPlugin)
             .count(),
-        18
+        17
     );
     assert_eq!(
         PLUGIN_MODULE_CLASSIFICATION

@@ -38,7 +38,7 @@ use core::{
     store::{Store, StoreKind, find_decapod_project_root, find_governance_root},
     todo, trace, validate, workspace,
 };
-use plugins::{container, doctor, federation, health, knowledge, policy, verify};
+use plugins::{container, doctor, federation, health, knowledge, policy, verify, watcher};
 
 use clap::{CommandFactory, FromArgMatches};
 use serde::{Deserialize, Serialize};
@@ -3558,6 +3558,7 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
         capabilities: Default::default(),
         machines: Default::default(),
         constitution: Default::default(),
+        plugins: Default::default(),
     }
 }
 
@@ -4382,11 +4383,74 @@ pub fn run() -> Result<(), error::DecapodError> {
                 clap::error::ErrorKind::InvalidSubcommand
                     | clap::error::ErrorKind::UnknownArgument
                     | clap::error::ErrorKind::DisplayHelpOnMissingArgumentOrSubcommand
-            ) && let Some(diag) = core::extracted_plugins::diagnose_extracted_cli_args(&raw_args)
-            {
-                return Err(error::DecapodError::ValidationError(
-                    core::extracted_plugins::format_extracted_diagnostic_error(&diag),
-                ));
+            ) {
+                let cwd = std::env::current_dir().ok();
+                let repo_root = cwd
+                    .as_deref()
+                    .and_then(|d| find_decapod_project_root(d).ok())
+                    .or_else(|| core::workspace::discover_repo_root(None).ok());
+                let project_plugins = repo_root
+                    .as_deref()
+                    .and_then(|root| DecapodProjectConfig::load(root).ok())
+                    .map(|cfg| cfg.plugins)
+                    .unwrap_or_default();
+                let is_help_query = raw_args.iter().any(|a| a == "--help" || a == "-h");
+                if let Some(route) = core::extracted_plugins::resolve_canonical_cli_route(
+                    &raw_args,
+                    &project_plugins.provider_overrides,
+                ) {
+                    if !is_help_query
+                        && route.disposition
+                            == core::extracted_plugins::ReplacementDisposition::OfficialPlugin
+                        && let Some(ref pid) = route.official_plugin_id
+                        && project_plugins.allows_auto_route(pid)
+                        && let Ok(client) = build_marketplace_client_for_cwd(repo_root.as_deref())
+                        && client.load_installed_plugin(pid).is_some()
+                    {
+                        let method = route
+                            .rpc_method
+                            .clone()
+                            .unwrap_or_else(|| "observe_delta".to_string());
+                        let params =
+                            core::extracted_plugins::adapt_cli_args_to_plugin_rpc_params(
+                                &route, &raw_args,
+                            )
+                            .map_err(error::DecapodError::ValidationError)?;
+                        let worktree = repo_root
+                            .or(cwd)
+                            .unwrap_or_else(|| PathBuf::from("."));
+                        let outcome = client
+                            .run_plugin(
+                                pid,
+                                core::marketplace::PluginRunOptions {
+                                    worktree_path: worktree,
+                                    method,
+                                    params,
+                                    operation: route.operation.clone(),
+                                    timeout_ms: None,
+                                    cancel: None,
+                                    on_after_spawn: None,
+                                },
+                            )
+                            .map_err(error::DecapodError::ValidationError)?;
+                        let envelope = serde_json::json!({
+                            "routed_via": "decapod.plugin.rpc.v1",
+                            "route": route,
+                            "outcome": outcome,
+                            "grants_readiness": false,
+                        });
+                        println!(
+                            "{}",
+                            serde_json::to_string_pretty(&envelope)
+                                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                        );
+                        return Ok(());
+                    }
+                    let diag = core::extracted_plugins::build_diagnostic_from_route(&route);
+                    return Err(error::DecapodError::ValidationError(
+                        core::extracted_plugins::format_extracted_diagnostic_error(&diag),
+                    ));
+                }
             }
             err.exit();
         }
@@ -4771,26 +4835,108 @@ pub fn run() -> Result<(), error::DecapodError> {
     if let Some(request) = predecoded_rpc_request.as_ref()
         && !core::interop::RPC_OPS.contains(&request.op.as_str())
     {
+        // Check explicit Canonical Replacement Route Table before returning unknown_op;
+        // if an admitted Official Plugin is installed for the mapped route, dispatch
+        // through the single governed `decapod.plugin.rpc.v1` host (#2816, #1082).
+        let cwd = std::env::current_dir().ok();
+        let repo_root = cwd
+            .as_deref()
+            .and_then(|d| find_decapod_project_root(d).ok())
+            .or_else(|| core::workspace::discover_repo_root(None).ok());
+        let project_plugins = repo_root
+            .as_deref()
+            .and_then(|root| DecapodProjectConfig::load(root).ok())
+            .map(|cfg| cfg.plugins)
+            .unwrap_or_default();
+        if let Some(route) = core::extracted_plugins::resolve_canonical_rpc_route(
+            &request.op,
+            &project_plugins.provider_overrides,
+        ) {
+            if route.disposition == core::extracted_plugins::ReplacementDisposition::OfficialPlugin
+                && let Some(ref pid) = route.official_plugin_id
+                && project_plugins.allows_auto_route(pid)
+                && let Ok(client) = build_marketplace_client_for_cwd(repo_root.as_deref())
+                && client.load_installed_plugin(pid).is_some()
+            {
+                let method = route
+                    .rpc_method
+                    .clone()
+                    .unwrap_or_else(|| "observe_delta".to_string());
+                let adapted = core::extracted_plugins::adapt_legacy_rpc_to_plugin_rpc_params(
+                    &route,
+                    &request.params,
+                );
+                let worktree = repo_root.or(cwd).unwrap_or_else(|| PathBuf::from("."));
+                let run_res = adapted.and_then(|params| {
+                    client.run_plugin(
+                        pid,
+                        core::marketplace::PluginRunOptions {
+                            worktree_path: worktree,
+                            method,
+                            params,
+                            operation: route.operation.clone(),
+                            timeout_ms: None,
+                            cancel: None,
+                            on_after_spawn: None,
+                        },
+                    )
+                });
+                let response = match run_res {
+                    Ok(outcome) => core::rpc::success_response(
+                        request.id.clone(),
+                        request.op.clone(),
+                        request.params.clone(),
+                        Some(serde_json::json!({
+                            "routed_via": "decapod.plugin.rpc.v1",
+                            "route": route,
+                            "outcome": outcome,
+                            "grants_readiness": false,
+                        })),
+                        vec![],
+                        None,
+                        vec![],
+                        vec![],
+                    ),
+                    Err(err_msg) => core::rpc::error_response(
+                        request.id.clone(),
+                        request.op.clone(),
+                        request.params.clone(),
+                        "MARKET_PLUGIN_ROUTE_FAILED".to_string(),
+                        err_msg,
+                        None,
+                        vec![],
+                    ),
+                };
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&response).map_err(io::Error::other)?
+                );
+                return rpc_validation_exit_status(&request.op, response.success);
+            }
+            let diag = core::extracted_plugins::build_diagnostic_from_route(&route);
+            let response = core::rpc::error_response(
+                request.id.clone(),
+                request.op.clone(),
+                request.params.clone(),
+                diag.code.clone(),
+                core::extracted_plugins::format_extracted_diagnostic_error(&diag),
+                None,
+                vec![],
+            );
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&response).map_err(io::Error::other)?
+            );
+            return rpc_validation_exit_status(&request.op, response.success);
+        }
         // A handler cannot become a callable, undiscoverable operation. This
         // registration check grants no session, custody or policy authority.
-        let (code, message) =
-            if let Some(diag) = core::extracted_plugins::diagnose_extracted_rpc_op(&request.op) {
-                (
-                    diag.code.clone(),
-                    core::extracted_plugins::format_extracted_diagnostic_error(&diag),
-                )
-            } else {
-                (
-                    "unknown_op".to_string(),
-                    format!("Unknown operation: {}", request.op),
-                )
-            };
         let response = core::rpc::error_response(
             request.id.clone(),
             request.op.clone(),
             request.params.clone(),
-            code,
-            message,
+            "unknown_op".to_string(),
+            format!("Unknown operation: {}", request.op),
             None,
             vec![],
         );
@@ -13952,6 +14098,16 @@ fn run_govern_command(
         }
         GovernCommand::Health(health_cli) => health::run_health_cli(project_store, health_cli)?,
         GovernCommand::Proof(proof_cli) => proof::execute_proof_cli(&proof_cli, store_root)?,
+        GovernCommand::Watcher(watcher_cli) => match watcher_cli.command {
+            WatcherCommand::Run => {
+                let report = watcher::run_watcher(project_store)?;
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            }
+        },
         GovernCommand::Gatekeeper(gk_cli) => match gk_cli.command {
             GatekeeperCommand::Check {
                 paths,
@@ -17696,6 +17852,38 @@ fn run_ext_command(cli: ExtCli) -> Result<(), error::DecapodError> {
             }
             Ok(())
         }
+        ExtCommand::SkillPreview { path, format } => {
+            let report = core::plugin_sdk::preview_skill_markdown(&path)
+                .map_err(error::DecapodError::ValidationError)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Skill Preview: passed={} state={:?} sha256={} capabilities={} errors={} grants_readiness={}",
+                    report.passed,
+                    report.artifact_state,
+                    report.content_sha256,
+                    report.requested_capabilities.join(","),
+                    report.errors.len(),
+                    report.grants_readiness
+                );
+                for err in &report.errors {
+                    println!("  - [{}] {}: {}", err.code, err.message, err.remediation);
+                }
+            }
+            if !report.passed {
+                let codes: Vec<&str> = report.errors.iter().map(|e| e.code.as_str()).collect();
+                return Err(error::DecapodError::ValidationError(format!(
+                    "SKILL_PREVIEW_FAILED: [{}]",
+                    codes.join(", ")
+                )));
+            }
+            Ok(())
+        }
     }
 }
 
@@ -17989,6 +18177,116 @@ fn run_marketplace_command(cli: MarketplaceCli) -> Result<(), error::DecapodErro
                 .map_err(error::DecapodError::ValidationError)?;
             let out = serde_json::json!({ "logged_out": true, "session_cleared": cleared });
             print_marketplace_output(&out, &format, "Marketplace session cleared")
+        }
+        MarketplaceCommand::Sync {
+            repo: _repo,
+            target,
+            format,
+        } => {
+            let cwd = std::env::current_dir().map_err(error::DecapodError::IoError)?;
+            let project_root = find_decapod_project_root(&cwd)
+                .ok()
+                .or(repo_root)
+                .ok_or_else(|| {
+                    error::DecapodError::ValidationError(
+                        "MARKET_SYNC_NO_PROJECT_CONFIG: run inside a Decapod repository with `.decapod/config.toml`".to_string(),
+                    )
+                })?;
+            let cfg = DecapodProjectConfig::load(&project_root)?;
+            let spec = cfg.plugins.to_sync_spec();
+            let report = client
+                .sync_project_plugins(&spec, target.as_deref())
+                .map_err(error::DecapodError::ValidationError)?;
+            print_marketplace_output(
+                &report,
+                &format,
+                &format!(
+                    "Marketplace sync: ok={} entries={} downloads={} state_digest={}",
+                    report.synced_ok,
+                    report.entries.len(),
+                    report.downloads_performed,
+                    report.state_digest_sha256
+                ),
+            )?;
+            if !report.synced_ok {
+                return Err(error::DecapodError::ValidationError(
+                    "MARKET_SYNC_INCOMPLETE: one or more pinned plugins reported conflicts, incompatible targets, unavailable versions, or missing authorization".to_string(),
+                ));
+            }
+            Ok(())
+        }
+        MarketplaceCommand::Run {
+            listing_id,
+            method,
+            params,
+            operation,
+            worktree,
+            timeout_ms,
+            format,
+        } => {
+            let cwd = std::env::current_dir().map_err(error::DecapodError::IoError)?;
+            let selected_worktree = worktree
+                .or(repo_root)
+                .unwrap_or(cwd);
+            let parsed_params: serde_json::Value = match params {
+                Some(raw) => serde_json::from_str(&raw).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "MARKET_RUN_INVALID_PARAMS_JSON: {e}"
+                    ))
+                })?,
+                None => serde_json::json!({}),
+            };
+            let outcome = client
+                .run_plugin(
+                    &listing_id,
+                    core::marketplace::PluginRunOptions {
+                        worktree_path: selected_worktree,
+                        method,
+                        params: parsed_params,
+                        operation,
+                        timeout_ms,
+                        cancel: None,
+                        on_after_spawn: None,
+                    },
+                )
+                .map_err(error::DecapodError::ValidationError)?;
+            print_marketplace_output(
+                &outcome,
+                &format,
+                &format!(
+                    "Plugin run OK: {}@{} method={} receipt={} launched_sha256={} grants_readiness={}",
+                    outcome.listing_id,
+                    outcome.version,
+                    outcome.method,
+                    outcome.receipt_id,
+                    outcome.launched_bytes_sha256,
+                    outcome.grants_readiness
+                ),
+            )
+        }
+        MarketplaceCommand::VerifyReceipt { receipt_id, format } => {
+            let report = client
+                .verify_receipt_offline(&receipt_id)
+                .map_err(error::DecapodError::ValidationError)?;
+            print_marketplace_output(
+                &report,
+                &format,
+                &format!(
+                    "Offline receipt verify: id={} kind={} valid={} installed={} revoked={} execs=0 net=0 mutated=false",
+                    report.receipt_id,
+                    report.receipt_kind,
+                    report.valid,
+                    report.binary_still_installed,
+                    report.plugin_currently_revoked
+                ),
+            )?;
+            if !report.valid {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "MARKET_RECEIPT_INVALID: {}",
+                    report.reason
+                )));
+            }
+            Ok(())
         }
     }
 }

@@ -305,6 +305,8 @@ fn handle_mock_marketplace_conn<S: Read + Write>(
                     targets: vec![latest.target.clone()],
                     listing_url: Some(format!("https://marketplace.example.org/listings/{id}")),
                     withdrawn: latest.withdrawn,
+                    held: false,
+                    hold_reason: None,
                 })
             })
             .collect();
@@ -367,11 +369,16 @@ fn handle_mock_marketplace_conn<S: Read + Write>(
                     rel.version,
                     rel.target
                 ),
+                resources: Vec::new(),
             }],
             listing_url: Some(format!(
                 "https://marketplace.example.org/listings/{listing_id}"
             )),
             withdrawn: rel.withdrawn,
+            held: false,
+            quarantined: false,
+            hold_reason: None,
+            held_releases: Vec::new(),
             revoked_digests: rel.revoked_digests.clone(),
         };
         write_http(
@@ -447,6 +454,8 @@ fn handle_mock_marketplace_conn<S: Read + Write>(
                     listing_revision: latest.listing_revision,
                     restorable: !latest.withdrawn,
                     withdrawn: latest.withdrawn,
+                    held: false,
+                    hold_reason: None,
                     listing_url: Some(format!("https://marketplace.example.org/listings/{id}")),
                 })
             })
@@ -483,6 +492,10 @@ fn handle_mock_marketplace_conn<S: Read + Write>(
                 expires_at: 0,
                 policy_epoch: st.policy_epoch,
                 policy_expires_at: 0,
+                held: false,
+                quarantined: false,
+                hold_reason: None,
+                held_releases: Vec::new(),
             };
             write_http(
                 stream,
@@ -524,6 +537,10 @@ fn handle_mock_marketplace_conn<S: Read + Write>(
                 expires_at: 0,
                 policy_epoch: st.policy_epoch,
                 policy_expires_at: 0,
+                held: false,
+                quarantined: false,
+                hold_reason: None,
+                held_releases: Vec::new(),
             };
             write_http(
                 stream,
@@ -583,6 +600,10 @@ fn handle_mock_marketplace_conn<S: Read + Write>(
             expires_at: proof.expires_at,
             policy_epoch: st.policy_epoch,
             policy_expires_at: now + 3600,
+            held: false,
+            quarantined: false,
+            hold_reason: None,
+            held_releases: Vec::new(),
         };
         write_http(
             stream,

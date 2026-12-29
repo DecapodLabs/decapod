@@ -1,3 +1,16 @@
+## Host Marketplace, `SKILL.md` Preview, Governed Plugin Host & `#1082` Route Table Interfaces (#2765, #2768, #2816, #1082)
+
+- **`decapod ext skill-preview <PATH> [--format json|text]` (`src/decapod/core/plugin_sdk.rs`, `#2765`)**:
+  - Exports `EXT_SKILL_PREVIEW_SCHEMA = "decapod.skill-preview.v1"`, `SKILL_DOCUMENT_SCHEMA = "decapod.skill.v1"`, `PluginArtifactState::{ValidAuthorDraft, ConformingDevBuild, AdmittedInstalledRelease}`, `SkillPreviewReport`, `preview_skill_markdown`, `evaluate_readonly_skill_rpc`, and reproducible fixture `assets/fixtures/skill_author_conformance/{SKILL.md,expected_preview.json,expected_rpc_capabilities.json}`.
+- **CLI alias, declarative `[plugins]` config, sync, live run & offline receipt verification (`src/decapod/cli.rs`, `src/decapod/core/marketplace.rs`, `#2768`, `#2816`)**:
+  - `Command::Marketplace` exposes `visible_aliases = ["plugin", "plugins"]` supporting `search`, `inspect`, `login`, `library`, `restore`, `install`, `update`, `pin`, `status`, `rollback`, `remove`, `logout`, `sync [--repo] [--target <TRIPLE>]`, `run <LISTING_ID> <METHOD> [--params <JSON>] [--operation <OP>] [--worktree <DIR>] [--timeout-ms <MS>]`, and `verify-receipt <RECEIPT_ID>`.
+  - `.decapod/config.toml` adds optional `[plugins]` (`ProjectPluginsConfig`: `enabled: Vec<String>`, `pins: BTreeMap<String, String>`, `provider_overrides: BTreeMap<String, String>`, `#[serde(deny_unknown_fields)]`, zero secrets/tokens).
+  - Exports `MARKETPLACE_TRUST_ROOTS_FILE_ENV = "DECAPOD_MARKETPLACE_TRUST_ROOTS_FILE"` (optional out-of-repo verifier file; default remains `marketplace::platform_pins() == None` -> `MARKET_ROOTS_UNPROVISIONED`), `PLUGIN_RUN_RECEIPT_SCHEMA = "decapod.plugin-run-receipt.v1"`, `MARKETPLACE_SYNC_SCHEMA = "decapod.marketplace-sync-report.v1"`, `TargetResourceDescriptor`, `OfflinePluginRunReceipt`, `RunReceiptVerificationReport`, `PluginRunOptions`, `PluginRunOutcome`, `MarketplaceSyncReport`, `MarketplaceClient::{install_with_cancel, sync_project_plugins, run_plugin, verify_receipt_offline}`, and `verify_receipt_offline_in_store`.
+- **Canonical `#1082` Operation-to-Replacement Route Table & Ring-0 `govern watcher run` (`src/decapod/core/extracted_plugins.rs`, `src/decapod/plugins/watcher.rs`)**:
+  - Restores Ring-0 CLI `decapod govern watcher run` (`GovernCommand::Watcher(WatcherCli)`).
+  - Exports `CANONICAL_ROUTE_TABLE_SCHEMA = "decapod.canonical-replacement-routes.v1"`, `ReplacementDisposition::{Ring0Kernel, OfficialPlugin, ExplicitlyRetired}`, `CanonicalReplacementRoute`, `AlternatePluginRoute`, `ResolvedPluginRoute`, `CANONICAL_REPLACEMENT_ROUTES` (19 audited rows: 10 Ring-0 + 17 extracted + 1 deleted in `PLUGIN_MODULE_CLASSIFICATION`), `resolve_canonical_cli_route`, `resolve_canonical_rpc_route`, `adapt_cli_args_to_plugin_rpc_params`, and `adapt_legacy_rpc_to_plugin_rpc_params`.
+  - Explicitly resolves `qa.selective_test_plan` (`official.qa-suite@1.0.0`, default for `decapod qa selective-test`) vs `fleet.plan_selective_tests` (`official.fleet-ops@1.0.0`, selectable via `[plugins.provider_overrides]`), and eliminates all legacy `decapod.plugin.*` hints.
+
 ## First sidecar publication and completion reads (#2800)
 
 An explicit `todo list` filter for done, completed or archived tasks refreshes remote control refs before reading completion receipts. A prior claim may have populated the read cache just before another client completed the task. Ordinary frontier reads retain the configured coalescing interval.
@@ -4019,8 +4032,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `015ec501f3cb65dfe68b637b1e2ec1147e18011946c497ba3d517cfcbd7ad744`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (378 files), `tests/` (391 files)
+- Repository signal fingerprint: `badade5f6d8fc3e2e22ec91c51358f1688124f047fac3919ab22dba2ee4c1d20`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

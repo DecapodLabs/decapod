@@ -2157,6 +2157,7 @@ pub fn generate_capabilities_with_optional(explicit_opt_in: bool) -> Capabilitie
                         max_artifact_bytes: crate::core::marketplace::DEFAULT_MAX_ARTIFACT_BYTES,
                         host_api: "v1".to_string(),
                         pins: None,
+                        clock: None,
                     },
                 )
                 .ok()

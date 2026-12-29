@@ -1341,6 +1341,11 @@
       "id": "chk_base_stack_69242e5f2",
       "summary": "Merge foundation stack 69242e5f2 (#2764/#2765/#2766/#2767/#2768/#2769/#2803) onto master c5faa7c18",
       "input_digest": "sha256:e95127978080dc57d6a7a681420463796bd1a38babefcf2f198d2b35fb3969ea"
+    },
+    {
+      "id": "chk_host_2765_2768_2816_impl",
+      "summary": "Implemented #2765 SKILL.md offline preview & conformance fixture, #2768 time-at-admission/single-flight/rollback, #2816 declarative [plugins] sync & governed live plugin host with mid-run refund isolation, #1141/#1144 emergency security hold enforcement & offline exposure disclosure, and #1082 canonical replacement route table with Ring-0 watcher",
+      "input_digest": "sha256:f7852e8b5e59652ad7acb490da013403f606eb2be1d0c3d2ffe98e2fe3998d37"
     }
   ],
   "intents": {
@@ -1368,26 +1373,102 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Decapod #2765/#2768/#2816: SKILL.md author conformance, clean-client acquisition/restore, governed live plugin execution, and #1082 canonical route table",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented single admitted decapod.plugin.rpc.v1 execution host, Ring-0 watcher restoration, canonical route table architecture, and outside-repo marketplace custody.",
+          "reviewed_code_fingerprint": "badade5f6d8fc3e2e22ec91c51358f1688124f047fac3919ab22dba2ee4c1d20",
+          "reviewed_diff_fingerprint": "73e2e3d802ba5752e4d81f5c2e15391465db353a9517e128d05d9c20098ebd20",
+          "spec_material_hash": "7f93781db71172c6a65c53911d3a68232af74a8d5f6a20262e6526b6292760c9"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented decapod ext skill-preview, decapod plugin/plugins aliases, [plugins] config schema, decapod plugin sync/run/verify-receipt, and canonical CLI/RPC replacement routing.",
+          "reviewed_code_fingerprint": "badade5f6d8fc3e2e22ec91c51358f1688124f047fac3919ab22dba2ee4c1d20",
+          "reviewed_diff_fingerprint": "73e2e3d802ba5752e4d81f5c2e15391465db353a9517e128d05d9c20098ebd20",
+          "spec_material_hash": "16db0ad5db1ea32a3a1cf6880ea698f6c0f42daa6e52d5244ed6c0f29d622471"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented operational workflows and verification suites for skill-preview, declarative plugin sync, governed live execution, emergency security hold handling, and offline receipt verification.",
+          "reviewed_code_fingerprint": "badade5f6d8fc3e2e22ec91c51358f1688124f047fac3919ab22dba2ee4c1d20",
+          "reviewed_diff_fingerprint": "73e2e3d802ba5752e4d81f5c2e15391465db353a9517e128d05d9c20098ebd20",
+          "spec_material_hash": "bfd4c6153870c26e3612b46c5811a80591f7fc3269718f2c8d43c80fc09a3364"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented preserved MARKET_ROOTS_UNPROVISIONED negative control, TOCTOU-proof 0500 ephemeral launch, pre-delivery hold/refund withholding, rollback-to-held refusal, project-scoped auto-routing opt-in, and explicit offline exposure disclosure.",
+          "reviewed_code_fingerprint": "badade5f6d8fc3e2e22ec91c51358f1688124f047fac3919ab22dba2ee4c1d20",
+          "reviewed_diff_fingerprint": "73e2e3d802ba5752e4d81f5c2e15391465db353a9517e128d05d9c20098ebd20",
+          "spec_material_hash": "b0d29fb6471c6432c1c08394b2a13c52839f46c34522300893e5474e9768a07e"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Decapod #2765/#2768/#2816: SKILL.md author conformance, clean-client acquisition/restore, governed live plugin execution, and #1082 canonical route table",
       "todo_ids": [
         "refa_01maztm8kw7hkhk7"
       ],
-      "updated_at": "1798512133Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1798525391Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a0f6f325f7dd7bc1e4f10761c35965eb0a6de5e57753c9f0a47e899da4aab4d3",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:a5d4d93d29170f49ba57677ae07c6b9b4ab12333f179a1fe60c94b82cd401d0c",
+      "checks": [
+        {
+          "name": "cli_contract_selective_test",
+          "status": "passed"
+        },
+        {
+          "name": "clippy_touched_targets",
+          "status": "passed"
+        },
+        {
+          "name": "docs_alignment_manifest_specs_refresh",
+          "status": "passed"
+        },
+        {
+          "name": "host_marketplace_live_execution_2765_2768_2816",
+          "status": "passed"
+        },
+        {
+          "name": "lib_unit_extracted_plugin_sdk_marketplace",
+          "status": "passed"
+        },
+        {
+          "name": "plugins_aptitude_decide_internalize",
+          "status": "passed"
+        },
+        {
+          "name": "slim_kernel_constitution_provider",
+          "status": "passed"
+        },
+        {
+          "name": "wave2a_marketplace_plugin_machines",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "implementation_verified",
       "custody": {
         "events": [
           {
@@ -1401,19 +1482,123 @@
             "intent_id": "intent:change_01MAZTTH4C687HVTDXGFM09N43",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MAZTTHKM5VQ4VMVCP35D2NMH",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MAZTTH4C687HVTDXGFM09N43",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MAZTTHKM5VQ4VMVCP35D2NMH": {
+            "evidence_only": true,
+            "id": "branch_01MAZTTHKM5VQ4VMVCP35D2NMH",
+            "intent_id": "intent:change_01MAZTTH4C687HVTDXGFM09N43",
+            "steps": [
+              {
+                "action": "implementation_verified",
+                "command": "cargo test --test host_marketplace_live_execution_2765_2768_2816",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/marketplace.rs",
+                  "src/decapod/core/plugin_sdk.rs",
+                  "src/decapod/core/extracted_plugins.rs",
+                  "src/decapod/plugins/watcher.rs",
+                  "src/decapod/plugins/mod.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/discover.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "docs/agent/command-contracts.md",
+                  "docs/agent/config-schema.md",
+                  ".config/build/decapod.BUILD.bzl",
+                  "assets/fixtures/skill_author_conformance/SKILL.md",
+                  "assets/fixtures/skill_author_conformance/expected_preview.json",
+                  "assets/fixtures/skill_author_conformance/expected_rpc_capabilities.json",
+                  "tests/host_marketplace_live_execution_2765_2768_2816.rs",
+                  "tests/wave2a_marketplace_plugin_machines.rs",
+                  "tests/slim_kernel_constitution_provider.rs",
+                  "tests/plugins/aptitude.rs",
+                  "tests/plugins/decide.rs",
+                  "tests/plugins/internalize.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "6/6 host_marketplace_live_execution_2765_2768_2816 passed (including real official.handoff@1.0.0 sha256:59f2ac43e9077040b7318d7491fd5e6b26d34da65d2b9077506cb95f3e2add9f E2E + Device 2 restore, 12-binary Official Plugin probe, mid-run refund isolation, and #1141/#1144 emergency security hold pre-delivery gate across 2 devices + rollback refusal + post-shutdown offline receipt verification); 8/8 wave2a; 3/3 slim_kernel; 3/3 plugins_*; 6/6 doc_alignment; 7/7 specs_refresh_docs; 1/1 docs_manifest_parity; 1/1 cli_contract_enforcement::test_selective_test_command_structure; 7/7 lib unit tests; 0 clippy warnings in touched code; decapod docs build parity verified."
+                ],
+                "proof_refs": [
+                  "host_marketplace_live_execution_2765_2768_2816",
+                  "wave2a_marketplace_plugin_machines",
+                  "slim_kernel_constitution_provider",
+                  "plugins_aptitude_decide_internalize",
+                  "docs_alignment_manifest_specs_refresh",
+                  "cli_contract_selective_test",
+                  "lib_unit_extracted_plugin_sdk_marketplace",
+                  "clippy_touched_targets"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": [
+                  "Branch stacks cleanly on Tier 1 foundation 69242e5f2 merged at 5dcb7e217; will fast-forward reconcile onto origin/master after Tier 1 merges before full decapod validate & PR publication."
+                ]
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "./target/debug/decapod docs build",
+        "CLIPPY_CONF_DIR=.config cargo clippy --lib --bins --test host_marketplace_live_execution_2765_2768_2816 --test wave2a_marketplace_plugin_machines --test slim_kernel_constitution_provider --test plugins_aptitude_tests --test plugins_decide_tests --test plugins_internalize_tests -- -D warnings",
+        "cargo test --lib -- core::extracted_plugins core::plugin_sdk core::marketplace",
+        "cargo test --test cli_contract_enforcement test_selective_test_command_structure",
+        "cargo test --test host_marketplace_live_execution_2765_2768_2816",
+        "cargo test --test wave2a_marketplace_plugin_machines --test slim_kernel_constitution_provider --test doc_alignment --test specs_refresh_docs --test docs_manifest_parity --test plugins_aptitude_tests --test plugins_decide_tests --test plugins_internalize_tests"
+      ],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "6/6 host_marketplace_live_execution_2765_2768_2816 passed (including real official.handoff@1.0.0 sha256:59f2ac43e9077040b7318d7491fd5e6b26d34da65d2b9077506cb95f3e2add9f E2E + Device 2 restore, 12-binary Official Plugin probe, mid-run refund isolation, and #1141/#1144 emergency security hold pre-delivery gate across 2 devices + rollback refusal + post-shutdown offline receipt verification); 8/8 wave2a; 3/3 slim_kernel; 3/3 plugins_*; 6/6 doc_alignment; 7/7 specs_refresh_docs; 1/1 docs_manifest_parity; 1/1 cli_contract_enforcement::test_selective_test_command_structure; 7/7 lib unit tests; 0 clippy warnings in touched code; decapod docs build parity verified."
+      ],
       "inspected_files": [],
       "intent_id": "intent:change_01MAZTTH4C687HVTDXGFM09N43",
-      "modified_files": [],
+      "modified_files": [
+        ".config/build/decapod.BUILD.bzl",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "assets/fixtures/skill_author_conformance/SKILL.md",
+        "assets/fixtures/skill_author_conformance/expected_preview.json",
+        "assets/fixtures/skill_author_conformance/expected_rpc_capabilities.json",
+        "docs/agent/command-contracts.md",
+        "docs/agent/config-schema.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/discover.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/extracted_plugins.rs",
+        "src/decapod/core/marketplace.rs",
+        "src/decapod/core/plugin_sdk.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/mod.rs",
+        "src/decapod/plugins/watcher.rs",
+        "tests/host_marketplace_live_execution_2765_2768_2816.rs",
+        "tests/plugins/aptitude.rs",
+        "tests/plugins/decide.rs",
+        "tests/plugins/internalize.rs",
+        "tests/slim_kernel_constitution_provider.rs",
+        "tests/wave2a_marketplace_plugin_machines.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
@@ -1425,7 +1610,9 @@
       "shortcut_risk_signals": [],
       "task_id": "refa_01maztm8kw7hkhk7",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Branch stacks cleanly on Tier 1 foundation 69242e5f2 merged at 5dcb7e217; will fast-forward reconcile onto origin/master after Tier 1 merges before full decapod validate & PR publication."
+      ]
     }
   },
   "legacy_digests": {

@@ -1,3 +1,18 @@
+## Host Marketplace, Governed `decapod.plugin.rpc.v1` Execution & Canonical Replacement Architecture (#2765, #2768, #2816, #1082)
+
+- **Three-state artifact provenance & offline `SKILL.md` conformance (`src/decapod/core/plugin_sdk.rs`)**:
+  - Introduces `PluginArtifactState::{ValidAuthorDraft, ConformingDevBuild, AdmittedInstalledRelease}` stamped across `SkillPreviewReport`, `ExtensionLintReport`, `ExtensionSimulateReport`, `PluginReleasePackage::artifact_state()`, `InstallOperationResult`, `OfflineInstallReceipt`, and `OfflinePluginRunReceipt`, guaranteeing that local author/dev tooling never fabricates `admitted_installed_release`.
+  - `preview_skill_markdown` parses strictly single-file UTF-8 `SKILL.md` frontmatter + body offline, rejecting directories (`SKILL_MULTI_FILE_PACKAGE_FORBIDDEN`), non-skill/script files (`SKILL_UNSUPPORTED_FILE`), local dependency links (`SKILL_LOCAL_DEPENDENCY_FORBIDDEN`), undeclared resources (`SKILL_UNDECLARED_RESOURCE_FORBIDDEN`), embedded scripts (`SKILL_SCRIPT_ARTIFACT_FORBIDDEN`), duplicate/ambiguous metadata (`SKILL_AMBIGUOUS_METADATA`), unsupported frontmatter keys (`SKILL_UNSUPPORTED_FRONTMATTER_KEY`), `grants_readiness: true` (`SKILL_GRANTS_READINESS_FORBIDDEN`), and secrets, while `evaluate_readonly_skill_rpc` exercises verified digests (`SKILL_DIGEST_MISMATCH` on change) through `decapod.plugin-capabilities.v1`, `decapod.plugin.rpc.v1`, and `#2782` inert continuation evaluation with zero command execution.
+- **Single-flight, time-at-admission, cancellable acquisition (`src/decapod/core/marketplace.rs`)**:
+  - `MarketplaceClient::acquire_listing_lock` serializes concurrent operations per listing via exclusive `fs2` locks under `<store_root>/locks/<listing>.lock`, allowing `install_internal` to deduplicate concurrent requests for the exact same `(version, target, account, device)` after on-disk SHA-256 verification with zero duplicate download.
+  - Chunked loopback transfers poll cooperative `AtomicBool` cancellation (`MARKET_OPERATION_CANCELLED`), verify exact length + SHA-256 of both binary and declared `TargetResourceDescriptor` files in isolated staging dirs using monotonic `TMP_FILE_COUNTER` atomic temp files, and **re-sample `admission_now = self.now_secs()` after download completes** before dual-root `marketplace::admit_with_pins` so grants expiring mid-transfer fail closed while valid post-start grants succeed.
+- **Single governed execution host & TOCTOU-proof mid-run refund isolation (`src/decapod/core/marketplace.rs::run_plugin`, `sync_project_plugins`, `verify_receipt_offline_in_store`)**:
+  - Snapshots verified `artifact.bin`, `manifest.json`, and `resources/*` under listing lock, verifies pre-execution `Operation::Run` grant over exact bytes, stages an immutable `0500` ephemeral copy under `<store_root>/runtime-exec/exec-<pid>-<nonce>/plugin.bin` (re-hashing immediately before spawn so concurrent `update`/`remove` cannot swap launched bytes), executes with `.env_clear()`, minimal scrubbed env, zero-egress proxy/env markers, bounded concurrent stdout/stderr reader threads, wall-time kill, cooperative cancellation, and nested self-authorization/readiness rejection.
+  - Performs a **post-execution revocation & fresh runtime-grant recheck** (`phase: "post_exec"`) BEFORE accepting results or persisting `OfflinePluginRunReceipt` (`decapod.plugin-run-receipt.v1` under `<store_root>/run-receipts/`), withholding results (`MARKET_RUN_REVOKED_MID_FLIGHT`) on mid-flight refunds/revocations while preserving unrelated creator plugins and enabling zero-execution, zero-network, zero-mutation offline verification (`verify_receipt_offline_in_store`) after uninstall.
+- **Canonical `#1082` route table & Ring-0 `watcher` restoration (`src/decapod/core/extracted_plugins.rs`, `src/decapod/plugins/watcher.rs`, `src/decapod/lib.rs`)**:
+  - Restores `src/decapod/plugins/watcher.rs` as the 10th compiled Ring-0 kernel module (`decapod govern watcher run`), preserving `derived_release_candidate.rs` / `derived_release_evidence.rs` offline checks with zero optional binaries.
+  - Replaces legacy `decapod.plugin.*` hints with `CANONICAL_REPLACEMENT_ROUTES` (19 audited entries covering all 18 baseline optional modules + `heartbeat`, 16 CLI prefixes, 12 RPC prefixes, and `ambient_learning`/`knowledge_outcome`), and wires `lib.rs` extracted CLI & RPC interceptors through `MarketplaceClient::run_plugin` honoring `.decapod/config.toml` `[plugins.provider_overrides]` with zero prefix-coincidence routing.
+
 ## First sidecar publication and completion reads (#2800)
 
 When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
@@ -3210,7 +3225,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - Core modules (245): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+229 more)
-- Plugin/extension modules (9): `container`, `doctor`, `federation`, `federation_ext`, `health`, `knowledge`, `memoria_bridge`, `policy`, `verify`
+- Plugin/extension modules (10): `container`, `doctor`, `federation`, `federation_ext`, `health`, `knowledge`, `memoria_bridge`, `policy`, `verify`, `watcher`
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
 
@@ -3218,8 +3233,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `015ec501f3cb65dfe68b637b1e2ec1147e18011946c497ba3d517cfcbd7ad744`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (378 files), `tests/` (391 files)
+- Repository signal fingerprint: `badade5f6d8fc3e2e22ec91c51358f1688124f047fac3919ab22dba2ee4c1d20`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
