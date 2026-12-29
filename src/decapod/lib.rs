@@ -4418,14 +4418,11 @@ pub fn run() -> Result<(), error::DecapodError> {
                             .rpc_method
                             .clone()
                             .unwrap_or_else(|| "observe_delta".to_string());
-                        let params =
-                            core::extracted_plugins::adapt_cli_args_to_plugin_rpc_params(
-                                &route, &raw_args,
-                            )
-                            .map_err(error::DecapodError::ValidationError)?;
-                        let worktree = repo_root
-                            .or(cwd)
-                            .unwrap_or_else(|| PathBuf::from("."));
+                        let params = core::extracted_plugins::adapt_cli_args_to_plugin_rpc_params(
+                            &route, &raw_args,
+                        )
+                        .map_err(error::DecapodError::ValidationError)?;
+                        let worktree = repo_root.or(cwd).unwrap_or_else(|| PathBuf::from("."));
                         let outcome = client
                             .run_plugin(
                                 pid,
@@ -18276,9 +18273,7 @@ fn run_marketplace_command(cli: MarketplaceCli) -> Result<(), error::DecapodErro
             format,
         } => {
             let cwd = std::env::current_dir().map_err(error::DecapodError::IoError)?;
-            let selected_worktree = worktree
-                .or(repo_root)
-                .unwrap_or(cwd);
+            let selected_worktree = worktree.or(repo_root).unwrap_or(cwd);
             let parsed_params: serde_json::Value = match params {
                 Some(raw) => serde_json::from_str(&raw).map_err(|e| {
                     error::DecapodError::ValidationError(format!(

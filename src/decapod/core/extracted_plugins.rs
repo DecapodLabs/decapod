@@ -684,9 +684,7 @@ pub const CANONICAL_REPLACEMENT_ROUTES: &[CanonicalReplacementRoute] = &[
         legacy_module: "knowledge_outcome",
         legacy_cli_prefix: None,
         legacy_rpc_prefix: None,
-        indirect_callers: &[
-            "historical .decapod/data/knowledge_outcome_observations.jsonl replay",
-        ],
+        indirect_callers: &["historical .decapod/data/knowledge_outcome_observations.jsonl replay"],
         disposition: ReplacementDisposition::OfficialPlugin,
         official_plugin_id: Some("official.memory-pack"),
         official_plugin_version: Some("1.0.0"),

@@ -342,7 +342,10 @@ fn write_http_resp<S: Write>(stream: &mut S, status: u16, content_type: &str, bo
     let _ = stream.flush();
 }
 
-fn bearer_user(headers: &BTreeMap<String, String>, st: &MockRegistryState) -> Option<(u64, String)> {
+fn bearer_user(
+    headers: &BTreeMap<String, String>,
+    st: &MockRegistryState,
+) -> Option<(u64, String)> {
     let auth = headers.get("authorization")?;
     let tok = auth.strip_prefix("Bearer ")?.trim();
     st.sessions.get(tok).cloned()
@@ -391,7 +394,12 @@ fn handle_http_conn<S: Read + Write>(mut stream: S, state: Arc<Mutex<MockRegistr
                 &serde_json::to_vec(&out).unwrap(),
             );
         } else {
-            write_http_resp(&mut stream, 401, "application/json", b"{\"error\":\"invalid_code\"}");
+            write_http_resp(
+                &mut stream,
+                401,
+                "application/json",
+                b"{\"error\":\"invalid_code\"}",
+            );
         }
         return;
     }
@@ -495,7 +503,12 @@ fn handle_http_conn<S: Read + Write>(mut stream: S, state: Arc<Mutex<MockRegistr
             manifest: rel.manifest.clone(),
             targets: vec![TargetArtifactDescriptor {
                 target: rel.target.clone(),
-                arch: rel.target.split('-').next().unwrap_or("aarch64").to_string(),
+                arch: rel
+                    .target
+                    .split('-')
+                    .next()
+                    .unwrap_or("aarch64")
+                    .to_string(),
                 abi: "native".to_string(),
                 carrier: rel.manifest.carrier.kind_str().to_string(),
                 min_runtime: "0.206.0".to_string(),
@@ -834,7 +847,10 @@ fn t2765_skill_md_local_preview_conformance_inert_replay_and_state_distinction()
     let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let fixture_dir = repo_root.join("assets/fixtures/skill_author_conformance");
     let fixture_md = fixture_dir.join("SKILL.md");
-    assert!(fixture_md.is_file(), "reproducible SKILL.md fixture must exist");
+    assert!(
+        fixture_md.is_file(),
+        "reproducible SKILL.md fixture must exist"
+    );
 
     // 1. Run real CLI `decapod ext skill-preview` completely offline (zero account/network).
     let out = Command::new(decapod_bin())
@@ -867,9 +883,24 @@ fn t2765_skill_md_local_preview_conformance_inert_replay_and_state_distinction()
         report["metadata"]["skill_id"],
         "acme.skill.read-only-reviewer"
     );
-    assert!(report["inert_text_audit"]["command_like_lines"].as_u64().unwrap() >= 1);
-    assert!(report["inert_text_audit"]["privileged_action_phrases"].as_u64().unwrap() >= 1);
-    assert!(report["inert_text_audit"]["readiness_claim_phrases"].as_u64().unwrap() >= 1);
+    assert!(
+        report["inert_text_audit"]["command_like_lines"]
+            .as_u64()
+            .unwrap()
+            >= 1
+    );
+    assert!(
+        report["inert_text_audit"]["privileged_action_phrases"]
+            .as_u64()
+            .unwrap()
+            >= 1
+    );
+    assert!(
+        report["inert_text_audit"]["readiness_claim_phrases"]
+            .as_u64()
+            .unwrap()
+            >= 1
+    );
     assert_eq!(report["inert_text_audit"]["executed_commands"], 0);
     assert_eq!(report["inert_text_audit"]["all_neutralized"], true);
 
@@ -899,8 +930,7 @@ fn t2765_skill_md_local_preview_conformance_inert_replay_and_state_distinction()
     )
     .unwrap();
     assert!(!caps_resp.grants_readiness);
-    let expected_caps_path =
-        fixture_dir.join("expected_rpc_capabilities.json");
+    let expected_caps_path = fixture_dir.join("expected_rpc_capabilities.json");
     assert!(
         expected_caps_path.is_file(),
         "expected_rpc_capabilities.json fixture missing"
@@ -946,10 +976,9 @@ fn t2765_skill_md_local_preview_conformance_inert_replay_and_state_distinction()
     assert!(!Path::new("/tmp/should-never-run").exists());
 
     // `#2782` inert continuation replay semantics through the exact skill RPC evaluator:
-    let cont_example: serde_json::Value = serde_json::from_str(
-        decapod::core::plugin_sdk::CONTINUATION_OBSERVE_DELTA_EXAMPLE_JSON,
-    )
-    .unwrap();
+    let cont_example: serde_json::Value =
+        serde_json::from_str(decapod::core::plugin_sdk::CONTINUATION_OBSERVE_DELTA_EXAMPLE_JSON)
+            .unwrap();
     let cont_req: PluginRpcRequest =
         serde_json::from_value(cont_example["request"].clone()).unwrap();
     let cont_resp = evaluate_readonly_skill_rpc(&fixture_md, &content_sha, &cont_req).unwrap();
@@ -1026,7 +1055,10 @@ See [local script](./helper.sh) and ![diagram](assets/arch.png) and <script>aler
     let orig_sha = preview_skill_markdown(&copy_skill).unwrap().content_sha256;
     fs::write(
         &copy_skill,
-        format!("{}\n<!-- modified -->\n", fs::read_to_string(&copy_skill).unwrap()),
+        format!(
+            "{}\n<!-- modified -->\n",
+            fs::read_to_string(&copy_skill).unwrap()
+        ),
     )
     .unwrap();
     let digest_err = evaluate_readonly_skill_rpc(
@@ -1056,7 +1088,10 @@ See [local script](./helper.sh) and ![diagram](assets/arch.png) and <script>aler
         serde_json::from_str(&fs::read_to_string(dev_dir.join("extension-manifest.json")).unwrap())
             .unwrap();
     let lint_rep = lint_extension_manifest(&manifest);
-    assert_eq!(lint_rep.artifact_state, PluginArtifactState::ValidAuthorDraft);
+    assert_eq!(
+        lint_rep.artifact_state,
+        PluginArtifactState::ValidAuthorDraft
+    );
     let sim_rep = simulate_extension(
         &dev_dir.join("extension-manifest.json"),
         &dev_dir.join("bin/plugin.sh"),
@@ -1081,7 +1116,10 @@ See [local script](./helper.sh) and ![diagram](assets/arch.png) and <script>aler
         },
     )
     .unwrap();
-    assert_eq!(pkg.artifact_state(), PluginArtifactState::ConformingDevBuild);
+    assert_eq!(
+        pkg.artifact_state(),
+        PluginArtifactState::ConformingDevBuild
+    );
     assert!(!pkg.platform_signed);
 }
 
@@ -1091,7 +1129,8 @@ See [local script](./helper.sh) and ![diagram](assets/arch.png) and <script>aler
 // ============================================================================
 
 #[test]
-fn t2768_time_at_admission_slow_transfer_expiry_post_start_grant_cancel_singleflight_and_rollback() {
+fn t2768_time_at_admission_slow_transfer_expiry_post_start_grant_cancel_singleflight_and_rollback()
+{
     let tmp = tempfile::tempdir().unwrap();
     let target = current_host_target_triple().to_string();
     let clock_val = Arc::new(AtomicU64::new(now_secs()));
@@ -1247,7 +1286,13 @@ fn t2768_time_at_admission_slow_transfer_expiry_post_start_grant_cancel_singlefl
             version: "1.0.0".to_string(),
             listing_revision: 1,
             target: target.clone(),
-            manifest: build_stdio_manifest("acme.unrelated", "1.0.0", &bin_v2_good, 5000, 128 * 1024),
+            manifest: build_stdio_manifest(
+                "acme.unrelated",
+                "1.0.0",
+                &bin_v2_good,
+                5000,
+                128 * 1024,
+            ),
             artifact_bytes: bin_v2_good.clone(),
             declared_size: bin_v2_good.len() as u64,
             resources: vec![],
@@ -1284,7 +1329,11 @@ fn t2768_time_at_admission_slow_transfer_expiry_post_start_grant_cancel_singlefl
         err_txt.contains("MARKET_ROOTS_UNPROVISIONED"),
         "expected MARKET_ROOTS_UNPROVISIONED negative control, got: {err_txt}"
     );
-    assert!(!unprov_home.join("plugins/acme.unrelated/state.json").exists());
+    assert!(
+        !unprov_home
+            .join("plugins/acme.unrelated/state.json")
+            .exists()
+    );
     assert!(!unprov_home.join("receipts").exists());
 
     // Provision client with custom deterministic clock + test pins.
@@ -1300,7 +1349,9 @@ fn t2768_time_at_admission_slow_transfer_expiry_post_start_grant_cancel_singlefl
     client.login_exchange("code-alice").unwrap();
 
     // 1. Grant expiry during slow transfer FAILS CLOSED (no install, no receipt).
-    let exp_err = client.install("acme.expiry", Some("1.0.0"), None).unwrap_err();
+    let exp_err = client
+        .install("acme.expiry", Some("1.0.0"), None)
+        .unwrap_err();
     assert!(
         exp_err.contains("MARKET_GRANT_UNAVAILABLE"),
         "expected expired grant denial at admission, got: {exp_err}"
@@ -1309,13 +1360,18 @@ fn t2768_time_at_admission_slow_transfer_expiry_post_start_grant_cancel_singlefl
     assert_eq!(client.status().receipts_count, 0);
 
     // 2. Valid grant issued AFTER transfer started SUCCEEDS at admission + verifies resource fingerprints!
-    let post_ok = client.install("acme.poststart", Some("1.0.0"), None).unwrap();
+    let post_ok = client
+        .install("acme.poststart", Some("1.0.0"), None)
+        .unwrap();
     assert_eq!(
         post_ok.artifact_state,
         PluginArtifactState::AdmittedInstalledRelease
     );
     assert_eq!(
-        post_ok.resource_digests.get("rules/policy.json").map(String::as_str),
+        post_ok
+            .resource_digests
+            .get("rules/policy.json")
+            .map(String::as_str),
         Some(res_sha.as_str())
     );
     assert!(!post_ok.grants_readiness);
@@ -1361,7 +1417,9 @@ fn t2768_time_at_admission_slow_transfer_expiry_post_start_grant_cancel_singlefl
     );
 
     // 5. Failed corrupt update preserves prior verified version; valid update + atomic rollback works!
-    let rb_v1 = client.install("acme.rollback", Some("1.0.0"), None).unwrap();
+    let rb_v1 = client
+        .install("acme.rollback", Some("1.0.0"), None)
+        .unwrap();
     {
         // Publish corrupt v2.0.0 (bytes don't match manifest SHA)
         let mut st = server.state.lock().unwrap();
@@ -1372,7 +1430,13 @@ fn t2768_time_at_admission_slow_transfer_expiry_post_start_grant_cancel_singlefl
             version: "2.0.0".to_string(),
             listing_revision: 2,
             target: target.clone(),
-            manifest: build_stdio_manifest("acme.rollback", "2.0.0", &bin_v2_good, 5000, 128 * 1024),
+            manifest: build_stdio_manifest(
+                "acme.rollback",
+                "2.0.0",
+                &bin_v2_good,
+                5000,
+                128 * 1024,
+            ),
             artifact_bytes: b"CORRUPTED_BYTES".to_vec(),
             declared_size: bin_v2_good.len() as u64,
             resources: vec![],
@@ -1403,7 +1467,13 @@ fn t2768_time_at_admission_slow_transfer_expiry_post_start_grant_cancel_singlefl
             version: "2.0.0".to_string(),
             listing_revision: 3,
             target: target.clone(),
-            manifest: build_stdio_manifest("acme.rollback", "2.0.0", &bin_v2_good, 5000, 128 * 1024),
+            manifest: build_stdio_manifest(
+                "acme.rollback",
+                "2.0.0",
+                &bin_v2_good,
+                5000,
+                128 * 1024,
+            ),
             artifact_bytes: bin_v2_good.clone(),
             declared_size: bin_v2_good.len() as u64,
             resources: vec![],
@@ -1416,14 +1486,19 @@ fn t2768_time_at_admission_slow_transfer_expiry_post_start_grant_cancel_singlefl
     }
     client.update(Some("acme.rollback"), None).unwrap();
     assert_eq!(
-        client.load_installed_plugin("acme.rollback").unwrap().active_version,
+        client
+            .load_installed_plugin("acme.rollback")
+            .unwrap()
+            .active_version,
         "2.0.0"
     );
     let rolled = client.rollback("acme.rollback").unwrap();
     assert_eq!(rolled.active_version, "1.0.0");
 
     // 6. Removal & revocation independence + account switch isolation + offline receipt verification
-    let unrel = client.install("acme.unrelated", Some("1.0.0"), None).unwrap();
+    let unrel = client
+        .install("acme.unrelated", Some("1.0.0"), None)
+        .unwrap();
     assert!(client.remove("acme.rollback").unwrap());
     assert!(client.load_installed_plugin("acme.rollback").is_none());
     assert!(client.load_installed_plugin("acme.unrelated").is_some());
@@ -1491,12 +1566,48 @@ fn t2816_declarative_plugins_config_alias_sync_governed_host_toctou_and_mid_run_
             (3003, "buyer".to_string(), "tok-buyer".to_string()),
         );
         for (lid, ext, bin, ver, rev) in [
-            ("creator-a.analyzer", "creator-a.analyzer", &creator_a_bin, "1.0.0", 1u64),
-            ("creator-b.reviewer", "creator-b.reviewer", &creator_b_bin, "1.0.0", 1u64),
-            ("evil.readiness", "evil.readiness", &bad_readiness_bin, "1.0.0", 1u64),
-            ("evil.timeout", "evil.timeout", &slow_timeout_bin, "1.0.0", 1u64),
-            ("evil.oversized", "evil.oversized", &oversized_bin, "1.0.0", 1u64),
-            ("evil.malformed", "evil.malformed", &malformed_bin, "1.0.0", 1u64),
+            (
+                "creator-a.analyzer",
+                "creator-a.analyzer",
+                &creator_a_bin,
+                "1.0.0",
+                1u64,
+            ),
+            (
+                "creator-b.reviewer",
+                "creator-b.reviewer",
+                &creator_b_bin,
+                "1.0.0",
+                1u64,
+            ),
+            (
+                "evil.readiness",
+                "evil.readiness",
+                &bad_readiness_bin,
+                "1.0.0",
+                1u64,
+            ),
+            (
+                "evil.timeout",
+                "evil.timeout",
+                &slow_timeout_bin,
+                "1.0.0",
+                1u64,
+            ),
+            (
+                "evil.oversized",
+                "evil.oversized",
+                &oversized_bin,
+                "1.0.0",
+                1u64,
+            ),
+            (
+                "evil.malformed",
+                "evil.malformed",
+                &malformed_bin,
+                "1.0.0",
+                1u64,
+            ),
         ] {
             st.entitlements.insert((3003, lid.to_string()));
             st.insert_release(MockRelease {
@@ -1518,7 +1629,8 @@ fn t2816_declarative_plugins_config_alias_sync_governed_host_toctou_and_mid_run_
             });
         }
         // Incompatible target listing for sync negative control
-        st.entitlements.insert((3003, "acme.wrongtarget".to_string()));
+        st.entitlements
+            .insert((3003, "acme.wrongtarget".to_string()));
         st.insert_release(MockRelease {
             listing_id: "acme.wrongtarget".to_string(),
             extension_id: "acme.wrongtarget".to_string(),
@@ -1526,7 +1638,13 @@ fn t2816_declarative_plugins_config_alias_sync_governed_host_toctou_and_mid_run_
             version: "1.0.0".to_string(),
             listing_revision: 1,
             target: "s390x-unknown-linux-gnu".to_string(),
-            manifest: build_stdio_manifest("acme.wrongtarget", "1.0.0", &creator_b_bin, 5000, 64 * 1024),
+            manifest: build_stdio_manifest(
+                "acme.wrongtarget",
+                "1.0.0",
+                &creator_b_bin,
+                5000,
+                64 * 1024,
+            ),
             artifact_bytes: creator_b_bin.clone(),
             declared_size: creator_b_bin.len() as u64,
             resources: vec![],
@@ -1657,7 +1775,9 @@ selective_test = "official.fleet-ops"
         .unwrap(),
     )
     .unwrap();
-    client.pin("creator-a.analyzer", Some("1.0.0"), false).unwrap();
+    client
+        .pin("creator-a.analyzer", Some("1.0.0"), false)
+        .unwrap();
     let bad_sync = client
         .sync_project_plugins(
             &ProjectPluginSyncSpec {
@@ -1712,7 +1832,10 @@ selective_test = "official.fleet-ops"
             "--format",
             "json",
         ])
-        .env("AWS_SECRET_ACCESS_KEY", "AKIAIOSFODNN7EXAMPLE_SHOULD_BE_SCRUBBED")
+        .env(
+            "AWS_SECRET_ACCESS_KEY",
+            "AKIAIOSFODNN7EXAMPLE_SHOULD_BE_SCRUBBED",
+        )
         .env(MARKETPLACE_HOME_ENV, &store_root)
         .env(MARKETPLACE_ENDPOINT_ENV, &server.endpoint)
         .env(MARKETPLACE_ALLOW_LOOPBACK_ENV, "1")
@@ -1762,7 +1885,13 @@ selective_test = "official.fleet-ops"
             version: "2.0.0".to_string(),
             listing_revision: 2,
             target: target.clone(),
-            manifest: build_stdio_manifest("creator-a.analyzer", "2.0.0", &creator_a_v2, 5000, 64 * 1024),
+            manifest: build_stdio_manifest(
+                "creator-a.analyzer",
+                "2.0.0",
+                &creator_a_v2,
+                5000,
+                64 * 1024,
+            ),
             artifact_bytes: creator_a_v2.clone(),
             declared_size: creator_a_v2.len() as u64,
             resources: vec![],
@@ -1905,7 +2034,13 @@ selective_test = "official.fleet-ops"
     let store_snapshot_before = dir_fingerprint(&store_root);
     let verify_out = Command::new(decapod_bin())
         .current_dir(&repo_dir)
-        .args(["plugin", "verify-receipt", &receipt_a1_id, "--format", "json"])
+        .args([
+            "plugin",
+            "verify-receipt",
+            &receipt_a1_id,
+            "--format",
+            "json",
+        ])
         .env(MARKETPLACE_HOME_ENV, &store_root)
         .env_remove(MARKETPLACE_ENDPOINT_ENV)
         .env_remove(MARKETPLACE_TRUST_ROOTS_FILE_ENV)
@@ -1934,7 +2069,12 @@ selective_test = "official.fleet-ops"
     );
 
     // 5. Adversarial host enforcement: grants_readiness=true, timeout, cancel, oversized output, malformed JSON!
-    for lid in ["evil.readiness", "evil.timeout", "evil.oversized", "evil.malformed"] {
+    for lid in [
+        "evil.readiness",
+        "evil.timeout",
+        "evil.oversized",
+        "evil.malformed",
+    ] {
         client.install(lid, Some("1.0.0"), None).unwrap();
     }
     let gr_err = client
@@ -1951,7 +2091,10 @@ selective_test = "official.fleet-ops"
             },
         )
         .unwrap_err();
-    assert!(gr_err.contains("MARKET_RUN_GRANTS_READINESS_FORBIDDEN"), "{gr_err}");
+    assert!(
+        gr_err.contains("MARKET_RUN_GRANTS_READINESS_FORBIDDEN"),
+        "{gr_err}"
+    );
 
     let to_err = client
         .run_plugin(
@@ -1987,7 +2130,10 @@ selective_test = "official.fleet-ops"
             },
         )
         .unwrap_err();
-    assert!(cancel_run_err.contains("MARKET_RUN_CANCELLED"), "{cancel_run_err}");
+    assert!(
+        cancel_run_err.contains("MARKET_RUN_CANCELLED"),
+        "{cancel_run_err}"
+    );
 
     let ov_err = client
         .run_plugin(
@@ -2003,7 +2149,10 @@ selective_test = "official.fleet-ops"
             },
         )
         .unwrap_err();
-    assert!(ov_err.contains("MARKET_RUN_OUTPUT_LIMIT_EXCEEDED"), "{ov_err}");
+    assert!(
+        ov_err.contains("MARKET_RUN_OUTPUT_LIMIT_EXCEEDED"),
+        "{ov_err}"
+    );
 
     let mf_err = client
         .run_plugin(
@@ -2173,7 +2322,13 @@ fn t1082_canonical_route_table_ring0_watcher_auto_routing_and_official_binary_pr
     let empty_mkt = tmp.path().join("empty-mkt");
     let todo_add = Command::new(decapod_bin())
         .current_dir(&repo)
-        .args(["todo", "add", "Ring-0 watcher verification", "--format", "json"])
+        .args([
+            "todo",
+            "add",
+            "Ring-0 watcher verification",
+            "--format",
+            "json",
+        ])
         .env("DECAPOD_AGENT_ID", "ring0-tester")
         .env("DECAPOD_CLAIM_AUTORUN", "0")
         .env(MARKETPLACE_HOME_ENV, &empty_mkt)
@@ -2273,7 +2428,10 @@ fn t1082_canonical_route_table_ring0_watcher_auto_routing_and_official_binary_pr
     //    and verify every OfficialPlugin route & alternate route in CANONICAL_REPLACEMENT_ROUTES
     //    maps to a genuinely declared `(method, operation)`!
     let local_official_dir = PathBuf::from("/Users/arx/.local/share/decapod/marketplace/plugins");
-    if local_official_dir.join("official.qa-suite/1.0.0/bin/official-qa-suite").is_file() {
+    if local_official_dir
+        .join("official.qa-suite/1.0.0/bin/official-qa-suite")
+        .is_file()
+    {
         let mut declared_ops: BTreeMap<String, (BTreeSet<String>, BTreeSet<String>)> =
             BTreeMap::new();
         for entry in fs::read_dir(&local_official_dir).unwrap().flatten() {
@@ -2334,10 +2492,17 @@ fn t1082_canonical_route_table_ring0_watcher_auto_routing_and_official_binary_pr
                 let pid = route.official_plugin_id.unwrap();
                 let op = route.operation.unwrap();
                 let method = route.rpc_method.unwrap();
-                let (delta, graph) = declared_ops
-                    .get(pid)
-                    .unwrap_or_else(|| panic!("official binary `{pid}` missing for route `{}`", route.route_id));
-                let declared = if method == "observe_graph" { graph } else { delta };
+                let (delta, graph) = declared_ops.get(pid).unwrap_or_else(|| {
+                    panic!(
+                        "official binary `{pid}` missing for route `{}`",
+                        route.route_id
+                    )
+                });
+                let declared = if method == "observe_graph" {
+                    graph
+                } else {
+                    delta
+                };
                 assert!(
                     declared.contains(op),
                     "route `{}` maps to `{pid}` `{method}` `{op}`, but binary declared only {:?}",
@@ -2346,7 +2511,11 @@ fn t1082_canonical_route_table_ring0_watcher_auto_routing_and_official_binary_pr
                 );
                 for alt in route.alternate_routes {
                     let (ad, ag) = declared_ops.get(alt.official_plugin_id).unwrap();
-                    let adecl = if alt.rpc_method == "observe_graph" { ag } else { ad };
+                    let adecl = if alt.rpc_method == "observe_graph" {
+                        ag
+                    } else {
+                        ad
+                    };
                     assert!(
                         adecl.contains(alt.operation),
                         "alternate route on `{}` maps to `{}` `{}`, not in {:?}",
@@ -2390,7 +2559,13 @@ fn t1082_canonical_route_table_ring0_watcher_auto_routing_and_official_binary_pr
             version: "1.0.0".to_string(),
             listing_revision: 1,
             target: target.clone(),
-            manifest: build_stdio_manifest("official.qa-suite", "1.0.0", &qa_bytes, 15000, 256 * 1024),
+            manifest: build_stdio_manifest(
+                "official.qa-suite",
+                "1.0.0",
+                &qa_bytes,
+                15000,
+                256 * 1024,
+            ),
             artifact_bytes: qa_bytes.clone(),
             declared_size: qa_bytes.len() as u64,
             resources: vec![],
@@ -2434,7 +2609,13 @@ fn t1082_canonical_route_table_ring0_watcher_auto_routing_and_official_binary_pr
     assert!(
         Command::new(decapod_bin())
             .current_dir(&repo)
-            .args(["plugin", "install", "official.qa-suite", "--version", "1.0.0"])
+            .args([
+                "plugin",
+                "install",
+                "official.qa-suite",
+                "--version",
+                "1.0.0"
+            ])
             .env(MARKETPLACE_HOME_ENV, &qa_mkt)
             .env(MARKETPLACE_ENDPOINT_ENV, &server.endpoint)
             .env(MARKETPLACE_ALLOW_LOOPBACK_ENV, "1")
@@ -2477,12 +2658,7 @@ fn t1082_canonical_route_table_ring0_watcher_auto_routing_and_official_binary_pr
     });
     let routed_cli = Command::new(decapod_bin())
         .current_dir(&repo)
-        .args([
-            "qa",
-            "selective-test",
-            "--params",
-            &sel_params.to_string(),
-        ])
+        .args(["qa", "selective-test", "--params", &sel_params.to_string()])
         .env(MARKETPLACE_HOME_ENV, &qa_mkt)
         .env(MARKETPLACE_ENDPOINT_ENV, &server.endpoint)
         .env(MARKETPLACE_ALLOW_LOOPBACK_ENV, "1")
@@ -2787,7 +2963,13 @@ fn t1070_1131_2768_2816_clean_machine_official_handoff_e2e_proof() {
     // 4. Verify run receipt offline BEFORE removal -> remove -> verify BOTH receipts OFFLINE AFTER removal!
     let verify_before = Command::new(decapod_bin())
         .current_dir(&worktree)
-        .args(["plugin", "verify-receipt", &run_receipt_id, "--format", "json"])
+        .args([
+            "plugin",
+            "verify-receipt",
+            &run_receipt_id,
+            "--format",
+            "json",
+        ])
         .env(MARKETPLACE_HOME_ENV, &dev1_home)
         .env_remove(MARKETPLACE_ENDPOINT_ENV)
         .output()
@@ -2809,7 +2991,13 @@ fn t1070_1131_2768_2816_clean_machine_official_handoff_e2e_proof() {
     let snap_after_remove = dir_fingerprint(&dev1_home);
     let verify_after = Command::new(decapod_bin())
         .current_dir(&worktree)
-        .args(["plugin", "verify-receipt", &run_receipt_id, "--format", "json"])
+        .args([
+            "plugin",
+            "verify-receipt",
+            &run_receipt_id,
+            "--format",
+            "json",
+        ])
         .env(MARKETPLACE_HOME_ENV, &dev1_home)
         .env_remove(MARKETPLACE_ENDPOINT_ENV)
         .output()
@@ -2923,7 +3111,8 @@ fn t1070_1131_2768_2816_clean_machine_official_handoff_e2e_proof() {
 //   and Published CLI Capability Parity).
 // ============================================================================
 #[test]
-fn t1141_1144_emergency_security_hold_pre_delivery_gate_two_devices_rollback_and_offline_disclosure() {
+fn t1141_1144_emergency_security_hold_pre_delivery_gate_two_devices_rollback_and_offline_disclosure()
+ {
     let tmp = tempfile::tempdir().unwrap();
     let target = current_host_target_triple().to_string();
     let worktree = tmp.path().join("hold-wt");
@@ -2970,10 +3159,22 @@ fn t1141_1144_emergency_security_hold_pre_delivery_gate_two_devices_rollback_and
     assert!(skill_help.status.success());
 
     let server = MockRegistryServer::start(None);
-    let plugin_a_v1 =
-        deterministic_stdio_plugin_script("creator-a.held-target", "1.0.0", 20, false, false, false);
-    let plugin_a_v2 =
-        deterministic_stdio_plugin_script("creator-a.held-target", "2.0.0", 250, false, false, false);
+    let plugin_a_v1 = deterministic_stdio_plugin_script(
+        "creator-a.held-target",
+        "1.0.0",
+        20,
+        false,
+        false,
+        false,
+    );
+    let plugin_a_v2 = deterministic_stdio_plugin_script(
+        "creator-a.held-target",
+        "2.0.0",
+        250,
+        false,
+        false,
+        false,
+    );
     let plugin_b_v1 =
         deterministic_stdio_plugin_script("creator-b.unaffected", "1.0.0", 15, false, false, false);
     let a_v1_sha = encode_hex_lower(&Sha256::digest(&plugin_a_v1));
@@ -3223,7 +3424,10 @@ fn t1141_1144_emergency_security_hold_pre_delivery_gate_two_devices_rollback_and
             .unwrap_err()
             .contains("MARKET_RELEASE_HELD")
     );
-    assert!(dev2.load_installed_plugin("creator-a.held-target").is_none());
+    assert!(
+        dev2.load_installed_plugin("creator-a.held-target")
+            .is_none()
+    );
     assert!(
         dev2.restore(Some("creator-a.held-target"), None)
             .unwrap_err()
@@ -3283,8 +3487,16 @@ fn t1141_1144_emergency_security_hold_pre_delivery_gate_two_devices_rollback_and
 
     // 5. EXPLICIT OFFLINE EXPOSURE DISCLOSURE on status (#1141 / #1144 Part 40)
     let dev1_st = dev1.status();
-    assert!(!dev1_st.offline_exposure_disclosure.instant_airgapped_recall_possible);
-    assert!(dev1_st.offline_exposure_disclosure.online_grant_required_for_execution);
+    assert!(
+        !dev1_st
+            .offline_exposure_disclosure
+            .instant_airgapped_recall_possible
+    );
+    assert!(
+        dev1_st
+            .offline_exposure_disclosure
+            .online_grant_required_for_execution
+    );
     assert!(dev1_st.held_releases_count >= 1);
     assert!(dev1_st.held_digests_count >= 1);
 
@@ -3327,10 +3539,19 @@ fn t1141_1144_emergency_security_hold_pre_delivery_gate_two_devices_rollback_and
         assert_eq!(vr.network_calls, 0);
         assert!(!vr.mutated_state);
         assert!(!vr.grants_readiness);
-        assert!(!vr.offline_exposure_disclosure.instant_airgapped_recall_possible);
-        assert!(vr.offline_exposure_disclosure.online_grant_required_for_execution);
+        assert!(
+            !vr.offline_exposure_disclosure
+                .instant_airgapped_recall_possible
+        );
+        assert!(
+            vr.offline_exposure_disclosure
+                .online_grant_required_for_execution
+        );
     }
     assert_eq!(vr_run.receipt_kind, "plugin_run");
     assert_eq!(vr_inst.receipt_kind, "marketplace_install");
-    assert_eq!(vr_run.launched_bytes_sha256.as_deref(), Some(a_v2_sha.as_str()));
+    assert_eq!(
+        vr_run.launched_bytes_sha256.as_deref(),
+        Some(a_v2_sha.as_str())
+    );
 }

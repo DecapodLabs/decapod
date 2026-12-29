@@ -79,8 +79,8 @@ fn load_operator_trust_roots_file(
     validate_store_outside_repo_and_sidecar(path, current_repo_root, sidecar_root)?;
     let raw = fs::read_to_string(path)
         .map_err(|e| format!("MARKET_TRUST_ROOTS_FILE_READ_FAILED: {e}"))?;
-    let parsed: OperatorTrustRootsFile = serde_json::from_str(&raw)
-        .map_err(|e| format!("MARKET_TRUST_ROOTS_FILE_INVALID: {e}"))?;
+    let parsed: OperatorTrustRootsFile =
+        serde_json::from_str(&raw).map_err(|e| format!("MARKET_TRUST_ROOTS_FILE_INVALID: {e}"))?;
     let rel_vec = decode_hex(parsed.release_public_key_hex.trim())
         .map_err(|_| "MARKET_INVALID_PINS".to_string())?;
     let grant_vec = decode_hex(parsed.grant_public_key_hex.trim())
@@ -2099,9 +2099,7 @@ impl MarketplaceClient {
                 .as_ref()
                 .and_then(|p| p.reason_code.clone())
                 .unwrap_or_else(|| "authorization_required".to_string());
-            let is_hold = parsed
-                .as_ref()
-                .is_some_and(|p| p.held || p.quarantined)
+            let is_hold = parsed.as_ref().is_some_and(|p| p.held || p.quarantined)
                 || reason_indicates_hold(&code);
             if is_hold {
                 if let Some(ref p) = parsed {
@@ -3029,7 +3027,9 @@ impl MarketplaceClient {
                     downloaded: false,
                     artifact_sha256: Some(rec.artifact_sha256),
                     receipt_id: Some(rec.receipt_id),
-                    detail: "exact pinned version already installed and verified on disk (0 downloads)".to_string(),
+                    detail:
+                        "exact pinned version already installed and verified on disk (0 downloads)"
+                            .to_string(),
                 });
                 continue;
             }
@@ -3204,9 +3204,7 @@ impl MarketplaceClient {
                 .as_ref()
                 .and_then(|p| p.reason_code.clone())
                 .unwrap_or_else(|| "authorization_required".to_string());
-            let is_hold = parsed
-                .as_ref()
-                .is_some_and(|p| p.held || p.quarantined)
+            let is_hold = parsed.as_ref().is_some_and(|p| p.held || p.quarantined)
                 || reason_indicates_hold(&code);
             if is_hold {
                 if let Some(ref p) = parsed {
@@ -3577,8 +3575,8 @@ impl MarketplaceClient {
             params: effective_params,
         };
         rpc_request.validate()?;
-        let req_bytes = serde_json::to_vec(&rpc_request)
-            .map_err(|e| format!("MARKET_RUN_REQ_ENCODE: {e}"))?;
+        let req_bytes =
+            serde_json::to_vec(&rpc_request).map_err(|e| format!("MARKET_RUN_REQ_ENCODE: {e}"))?;
         let req_str = String::from_utf8_lossy(&req_bytes);
         detect_plaintext_secret_violation("plugin_run_request", &req_str)
             .map_err(|e| format!("MARKET_RUN_REQUEST_SECRET_LEAK: {e}"))?;
@@ -3610,8 +3608,8 @@ impl MarketplaceClient {
 
         let exec_bin = exec_dir.join("plugin.bin");
         {
-            let mut f = fs::File::create(&exec_bin)
-                .map_err(|e| format!("MARKET_RUN_EXEC_CREATE: {e}"))?;
+            let mut f =
+                fs::File::create(&exec_bin).map_err(|e| format!("MARKET_RUN_EXEC_CREATE: {e}"))?;
             f.write_all(&artifact_bytes)
                 .map_err(|e| format!("MARKET_RUN_EXEC_WRITE: {e}"))?;
             let _ = f.sync_all();
@@ -4122,9 +4120,7 @@ pub fn verify_receipt_offline_in_store(
             .join(sanitize_path_id(&receipt.version)?)
             .join("artifact.bin")
             .is_file();
-        let plugin_currently_revoked = policy_state
-            .revoked_listings
-            .contains(&receipt.listing_id)
+        let plugin_currently_revoked = policy_state.revoked_listings.contains(&receipt.listing_id)
             || policy_state
                 .revoked_digests
                 .contains(&receipt.artifact_sha256);

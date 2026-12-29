@@ -1324,7 +1324,10 @@ fn parse_skill_frontmatter(
             push_skill_err(
                 errors,
                 "SKILL_UNSUPPORTED_FRONTMATTER_KEY",
-                format!("Nested object key `{}` at line {line_no} is unsupported", raw_k.trim()),
+                format!(
+                    "Nested object key `{}` at line {line_no} is unsupported",
+                    raw_k.trim()
+                ),
                 "Flatten metadata to top-level supported `SKILL.md` frontmatter keys.",
             );
             continue;
@@ -1396,7 +1399,13 @@ fn parse_skill_frontmatter(
             let inner = &val[1..val.len() - 1];
             let items: Vec<String> = inner
                 .split(',')
-                .map(|s| s.trim().trim_matches('"').trim_matches('\'').trim().to_string())
+                .map(|s| {
+                    s.trim()
+                        .trim_matches('"')
+                        .trim_matches('\'')
+                        .trim()
+                        .to_string()
+                })
                 .filter(|s| !s.is_empty())
                 .collect();
             lists.insert(key, items);
@@ -1445,23 +1454,28 @@ fn scan_markdown_for_forbidden_dependencies(body: &str, errors: &mut Vec<SkillVa
                     .trim_matches('>');
                 let target_lower = target_clean.to_ascii_lowercase();
                 let is_anchor = target_clean.starts_with('#');
-                let is_http = target_lower.starts_with("https://")
-                    || target_lower.starts_with("http://");
-                let is_image = i > 0 && body[..i].rfind('!').is_some_and(|bang| {
-                    body[bang..i].contains('[') && !body[bang..i].contains('\n')
-                });
+                let is_http =
+                    target_lower.starts_with("https://") || target_lower.starts_with("http://");
+                let is_image = i > 0
+                    && body[..i].rfind('!').is_some_and(|bang| {
+                        body[bang..i].contains('[') && !body[bang..i].contains('\n')
+                    });
                 if is_image {
                     push_skill_err(
                         errors,
                         "SKILL_UNDECLARED_RESOURCE_FORBIDDEN",
-                        format!("Embedded image/resource reference `({target_clean})` is forbidden in single-file `SKILL.md`"),
+                        format!(
+                            "Embedded image/resource reference `({target_clean})` is forbidden in single-file `SKILL.md`"
+                        ),
                         "Remove embedded external or local resource references.",
                     );
                 } else if !is_anchor && !is_http && !target_clean.is_empty() {
                     push_skill_err(
                         errors,
                         "SKILL_LOCAL_DEPENDENCY_FORBIDDEN",
-                        format!("Local/relative dependency link `({target_clean})` is forbidden in single-file `SKILL.md`"),
+                        format!(
+                            "Local/relative dependency link `({target_clean})` is forbidden in single-file `SKILL.md`"
+                        ),
                         "Remove links to local files, scripts, or sibling artifacts; `SKILL.md` must be completely self-contained.",
                     );
                 } else if is_http
@@ -1476,7 +1490,9 @@ fn scan_markdown_for_forbidden_dependencies(body: &str, errors: &mut Vec<SkillVa
                     push_skill_err(
                         errors,
                         "SKILL_UNDECLARED_RESOURCE_FORBIDDEN",
-                        format!("External executable/archive resource link `({target_clean})` is forbidden in single-file `SKILL.md`"),
+                        format!(
+                            "External executable/archive resource link `({target_clean})` is forbidden in single-file `SKILL.md`"
+                        ),
                         "Do not reference downloadable scripts, binaries, or archives from `SKILL.md`.",
                     );
                 }
@@ -1644,7 +1660,9 @@ pub fn preview_skill_markdown(path: &Path) -> Result<SkillPreviewReport, String>
         push_skill_err(
             &mut errors,
             "SKILL_UNSUPPORTED_SCHEMA",
-            format!("Unsupported skill schema `{skill_schema}`; expected `{SKILL_DOCUMENT_SCHEMA}`"),
+            format!(
+                "Unsupported skill schema `{skill_schema}`; expected `{SKILL_DOCUMENT_SCHEMA}`"
+            ),
             format!("Set `schema: {SKILL_DOCUMENT_SCHEMA}` in frontmatter."),
         );
     }
@@ -1708,7 +1726,9 @@ pub fn preview_skill_markdown(path: &Path) -> Result<SkillPreviewReport, String>
         push_skill_err(
             &mut errors,
             "SKILL_GRANTS_READINESS_FORBIDDEN",
-            format!("Frontmatter `grants_readiness: {gr}` is forbidden; skills must declare `grants_readiness: false`"),
+            format!(
+                "Frontmatter `grants_readiness: {gr}` is forbidden; skills must declare `grants_readiness: false`"
+            ),
             "Set `grants_readiness: false` (skills never confer readiness or validation authority).",
         );
     }

@@ -1418,6 +1418,11 @@
       "id": "chk_bind_spec_reviews_05cd2b5d4",
       "summary": "Bind canonical spec reviews to merged origin/master 05cd2b5d4",
       "input_digest": "sha256:89a2d0a42fea0e836bda4e041b8e0f5bf15886cbd114e4839d631acbb926939c"
+    },
+    {
+      "id": "chk_cargo_fmt_all",
+      "summary": "Apply rustfmt across touched host marketplace, plugin SDK, canonical routes, and test files to satisfy CI Lint (fmt)",
+      "input_digest": "sha256:27dc6df372c8a6bef947a9d58aee9b0991154552bac2c7efafeec0df035ad3b5"
     }
   ],
   "intents": {
