@@ -1,3 +1,7 @@
+## First sidecar publication and completion reads (#2800)
+
+When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
+
 ## Sidecar task lease conflicts (#2799)
 
 The sidecar decides a claim from the task lease ref. When another agent holds an active lease, the decision carries that observation’s holder and generation to the CLI. A second read could describe a later lease. The storage trait continues to return a validation error for this refusal.
@@ -3212,7 +3216,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `afd71499b06630c81975a4956536f3910d9775e5de74a63ee4e3eed34827a62c`
+- Repository signal fingerprint: `041c76772247e42a500b9da7cf0bda6e14472bd5e0eea07f47813c611119dfef`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
