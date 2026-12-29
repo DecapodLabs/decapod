@@ -43,7 +43,7 @@ pub struct OrientationPacket {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub security: Option<crate::core::action_admission::SecurityOrientationSummary>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub knowledge: Option<crate::plugins::ambient_learning::AmbientKnowledgePacket>,
+    pub knowledge: Option<serde_json::Value>,
 }
 
 /// The plan context agents must see before selecting an implementation path.
@@ -825,11 +825,143 @@ pub struct SecretRefDriftParams {
     pub now_epoch: Option<u64>,
 }
 
-/// Parameters for `ext.verify` (`#2450`).
+/// Parameters for `ext.verify` (`#2450`, `#2764`).
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ExtVerifyParams {
     pub manifest: crate::core::extension_sdk::ExtensionManifest,
+    /// Optional path to artifact bytes (`--artifact` parity in RPC).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artifact_path: Option<String>,
+    /// Optional lowercase hex-encoded artifact bytes (`--artifact` parity without disk path).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artifact_hex: Option<String>,
+}
+
+/// Parameters for `ext.lint` (`#2765`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExtLintParams {
+    pub manifest: crate::core::extension_sdk::ExtensionManifest,
+}
+
+/// Parameters for `ext.admit` (`#2764`).
+/// Deliberately excludes platform trust root keys; caller/request can never supply trust roots.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExtAdmitParams {
+    pub manifest: crate::core::extension_sdk::ExtensionManifest,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artifact_path: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artifact_hex: Option<String>,
+    pub target: String,
+    #[serde(default = "default_ext_admit_operation")]
+    pub operation: crate::core::extension_sdk::marketplace::Operation,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active_listing: Option<String>,
+    #[serde(default)]
+    pub listing_revision: u64,
+    #[serde(default)]
+    pub publisher_id: String,
+    #[serde(default = "default_ext_host_api")]
+    pub host_api: String,
+    #[serde(default)]
+    pub policy_epoch: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proof: Option<crate::core::extension_sdk::marketplace::ProofEnvelope>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub policy: Option<crate::core::extension_sdk::marketplace::AdmissionPolicy>,
+}
+
+fn default_ext_admit_operation() -> crate::core::extension_sdk::marketplace::Operation {
+    crate::core::extension_sdk::marketplace::Operation::Run
+}
+
+fn default_ext_host_api() -> String {
+    "v1".to_string()
+}
+
+/// Parameters for `marketplace.search` (`#2768`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MarketplaceSearchParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub query: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub carrier: Option<String>,
+    #[serde(default = "default_marketplace_search_limit")]
+    pub limit: usize,
+}
+
+fn default_marketplace_search_limit() -> usize {
+    20
+}
+
+/// Parameters for `marketplace.inspect` (`#2768`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MarketplaceInspectParams {
+    pub listing_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
+}
+
+/// Parameters for `marketplace.login` (`#2768`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MarketplaceLoginParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub device_code: Option<String>,
+}
+
+/// Parameters for `marketplace.install`, `marketplace.restore`, `marketplace.update` (`#2768`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MarketplaceInstallParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub listing_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target: Option<String>,
+}
+
+/// Parameters for `marketplace.pin` (`#2768`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MarketplacePinParams {
+    pub listing_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
+    #[serde(default)]
+    pub unpin: bool,
+}
+
+/// Parameters for `marketplace.rollback` and `marketplace.remove` (`#2768`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MarketplaceListingParams {
+    pub listing_id: String,
+}
+
+/// Parameters for `machines.status` and `machines.list` (`#2775`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MachinesQueryParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dir: Option<String>,
+    #[serde(default)]
+    pub include_retired: bool,
+}
+
+/// Parameters for `machines.retire` (`#2775`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct MachinesRetireParams {
+    pub machine_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dir: Option<String>,
 }
 
 /// Parameters for `crypto.cbom` (`#2454`).
@@ -1812,6 +1944,11 @@ pub struct CapabilitiesReport {
     pub latest_version: Option<String>,
     /// Outcome of the crates.io reachability check
     pub version_check: VersionCheckStatus,
+    /// Bounded, opt-in/dismissible optional capability hints (#2769).
+    /// Strictly non-authoritative: never affects policy, proof, or validation readiness.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub optional_capabilities:
+        Option<crate::core::optional_capabilities::OptionalCapabilityDiscoveryReport>,
 }
 
 /// Outcome of the crates.io version check (#1533). `Unavailable` means the
@@ -1965,12 +2102,19 @@ pub struct Attestation {
 
 /// Generate capabilities report
 pub fn generate_capabilities() -> CapabilitiesReport {
+    generate_capabilities_with_optional(false)
+}
+
+/// Generate capabilities report with explicit opt-in override for bounded
+/// optional capability hints (`#2769`).
+pub fn generate_capabilities_with_optional(explicit_opt_in: bool) -> CapabilitiesReport {
     let mut report = static_capabilities();
     report.memoria = Some(crate::core::memoria_cli::runtime_embedded_memoria_info());
     report.workspace.docker_available = container_runtime::container_runtime_available();
-    report.config = crate::core::workspace::discover_repo_root(None)
-        .ok()
-        .and_then(|root| crate::cli::DecapodProjectConfig::load(&root).ok());
+    let repo_root = crate::core::workspace::discover_repo_root(None).ok();
+    report.config = repo_root
+        .as_ref()
+        .and_then(|root| crate::cli::DecapodProjectConfig::load(root).ok());
 
     let (version_check, latest_version) =
         if std::env::var("DECAPOD_CHECK_LATEST").as_deref() == Ok("1") {
@@ -1990,6 +2134,43 @@ pub fn generate_capabilities() -> CapabilitiesReport {
     );
     report.latest_version = latest_version;
     report.version_check = version_check;
+
+    // #2769: Bounded, opt-in/dismissible optional capability hints.
+    // Never injected when opt-in is off unless explicitly requested; strictly
+    // suppressed in CI / headless / noninteractive environments.
+    let project_opt_cfg = report.config.as_ref().map(|c| &c.capabilities);
+    let store_root =
+        crate::core::marketplace::resolve_marketplace_home(repo_root.as_deref(), None).ok();
+    let ctx = crate::core::optional_capabilities::OptionalDiscoveryContext::from_env_and_config(
+        project_opt_cfg,
+        explicit_opt_in,
+        store_root.as_deref(),
+    );
+    if explicit_opt_in || ctx.opt_in_enabled {
+        let installed = store_root
+            .and_then(|root| {
+                crate::core::marketplace::MarketplaceClient::new(
+                    crate::core::marketplace::MarketplaceConfig {
+                        store_root: root,
+                        endpoint: None,
+                        allow_loopback_http: false,
+                        max_artifact_bytes: crate::core::marketplace::DEFAULT_MAX_ARTIFACT_BYTES,
+                        host_api: "v1".to_string(),
+                        pins: None,
+                    },
+                )
+                .ok()
+            })
+            .map(|c| c.load_installed_plugins())
+            .unwrap_or_default();
+        let signals = std::collections::BTreeSet::new();
+        let candidates =
+            crate::core::optional_capabilities::build_local_signal_candidates(&installed, &signals);
+        report.optional_capabilities = Some(
+            crate::core::optional_capabilities::evaluate_optional_capabilities(&ctx, &candidates),
+        );
+    }
+
     report
 }
 
@@ -2305,7 +2486,109 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             },
             Capability {
                 name: "ext.verify".to_string(),
-                description: "Verify decapod.extension-manifest.v1 manifests against adversarial SSRF, canary, and grants_readiness invariants (#2450)".to_string(),
+                description: "Verify decapod.extension-manifest.v1 manifests (with optional artifact bytes) against adversarial SSRF, canary, and grants_readiness invariants (#2450, #2764)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "ext.lint".to_string(),
+                description: "Run author-lint stage only against decapod.extension-manifest.v1 (grants_readiness=false, authorizes_runtime=false, #2765)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "ext.admit".to_string(),
+                description: "Evaluate fail-closed marketplace runtime admission (decapod.marketplace-admission.v1) checking carrier/target match, declared permissions, policy epoch, and pinned platform roots (#2764)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "marketplace.search".to_string(),
+                description: "Search configured public Marketplace listings (#2768)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "marketplace.inspect".to_string(),
+                description: "Inspect Marketplace listing targets, manifest, and verified listing link (#2768)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "marketplace.login".to_string(),
+                description: "Start or complete Marketplace browser/device authentication exchange (#2768)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "marketplace.library".to_string(),
+                description: "List previously acquired Marketplace plugins for the active account (#2768)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "marketplace.restore".to_string(),
+                description: "Restore previously acquired plugins onto a device with fresh device-bound verification (#2768)".to_string(),
+                stability: "beta".to_string(),
+                cost: "medium".to_string(),
+            },
+            Capability {
+                name: "marketplace.install".to_string(),
+                description: "Stage, verify (length + SHA-256 + dual-root admission), and atomically install a Marketplace plugin outside the repository (#2768)".to_string(),
+                stability: "beta".to_string(),
+                cost: "medium".to_string(),
+            },
+            Capability {
+                name: "marketplace.update".to_string(),
+                description: "Update installed Marketplace plugins with atomic staging rollback on corrupt or unauthorized releases (#2768)".to_string(),
+                stability: "beta".to_string(),
+                cost: "medium".to_string(),
+            },
+            Capability {
+                name: "marketplace.pin".to_string(),
+                description: "Pin or unpin an installed Marketplace plugin version (#2768)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "marketplace.status".to_string(),
+                description: "Inspect outside-repo Marketplace store state, installed versions, pins, and receipts (#2768)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "marketplace.rollback".to_string(),
+                description: "Atomically roll back an installed Marketplace plugin to its prior verified version (#2768)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "marketplace.remove".to_string(),
+                description: "Remove an installed Marketplace plugin binary while retaining independent offline install receipts (#2768)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "marketplace.logout".to_string(),
+                description: "Clear local Marketplace account session custody (#2768)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "machines.status".to_string(),
+                description: "Inspect per-repository machine registration, cached Ed25519 offline lease, and site license status (#2775)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "machines.list".to_string(),
+                description: "List disjoint per-machine descriptors from <project>.decapod refs/decapod/machines/* (#2775)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "machines.retire".to_string(),
+                description: "Monotonically retire a registered machine slot in <project>.decapod (#2775)".to_string(),
                 stability: "beta".to_string(),
                 cost: "low".to_string(),
             },
@@ -2507,11 +2790,18 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "medium".to_string(),
             },
             Capability {
-                name: "eval.gate".to_string(),
-                description: "Run variance-aware statistical promotion gate over eval aggregates"
+                name: "constitution.kernel_orientation".to_string(),
+                description: "Embedded offline Kernel Minimum Orientation (`core/KERNEL_ORIENTATION`) with versioned policy digest"
                     .to_string(),
-                stability: "beta".to_string(),
-                cost: "medium".to_string(),
+                stability: "stable".to_string(),
+                cost: "none".to_string(),
+            },
+            Capability {
+                name: "constitution.provider.status".to_string(),
+                description: "Inspect versioned Constitution content provider admission, pin, and digest status (`decapod.plugin.rpc.v1`)"
+                    .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
             },
             Capability {
                 name: "preflight.check".to_string(),
@@ -3097,40 +3387,6 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 ops: vec!["add".to_string(), "get".to_string(), "graph".to_string()],
             },
             SubsystemInfo {
-                name: "lcm".to_string(),
-                status: "active".to_string(),
-                ops: vec![
-                    "ingest".to_string(),
-                    "list".to_string(),
-                    "show".to_string(),
-                    "summarize".to_string(),
-                    "summary".to_string(),
-                    "schema".to_string(),
-                    "rebuild".to_string(),
-                ],
-            },
-            SubsystemInfo {
-                name: "map".to_string(),
-                status: "active".to_string(),
-                ops: vec![
-                    "llm".to_string(),
-                    "agentic".to_string(),
-                    "schema".to_string(),
-                ],
-            },
-            SubsystemInfo {
-                name: "eval".to_string(),
-                status: "active".to_string(),
-                ops: vec![
-                    "plan".to_string(),
-                    "ingest-run".to_string(),
-                    "judge".to_string(),
-                    "aggregate".to_string(),
-                    "gate".to_string(),
-                    "bucket-failures".to_string(),
-                ],
-            },
-            SubsystemInfo {
                 name: "infer".to_string(),
                 status: "active".to_string(),
                 ops: vec![
@@ -3223,6 +3479,7 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
         is_latest: false,
         latest_version: None,
         version_check: VersionCheckStatus::Unavailable,
+        optional_capabilities: None,
     }
 }
 
@@ -3685,6 +3942,7 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "constitution.links.query"
                 | "constitution.links.navigate"
                 | "constitution.overlay.status"
+                | "constitution.provider.status"
                 | "schema.get"
                 | "store.query"
                 | "data.database.inspect"
@@ -3712,6 +3970,14 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "secret.ref.inspect"
                 | "secret.ref.drift"
                 | "ext.verify"
+                | "ext.lint"
+                | "ext.admit"
+                | "marketplace.search"
+                | "marketplace.inspect"
+                | "marketplace.library"
+                | "marketplace.status"
+                | "machines.status"
+                | "machines.list"
                 | "crypto.cbom"
                 | "compliance.check"
                 | "compliance.verify_pack"
@@ -3902,7 +4168,7 @@ pub fn derive_failure_recovery(
                 vec![
                     AllowedOp {
                         op: "constitution.get".to_string(),
-                        reason: "Ingest core/DECAPOD constitution before mutating operations"
+                        reason: "Ingest core/KERNEL_ORIENTATION (or pinned Constitution provider) before mutating operations"
                             .to_string(),
                         required_params: vec!["section".to_string()],
                     },

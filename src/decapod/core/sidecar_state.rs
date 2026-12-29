@@ -72,11 +72,49 @@ pub const REF_GOVERNANCE_PREFIX: &str = "refs/decapod/governance";
 pub const REF_PRESENCE_PREFIX: &str = "refs/decapod/presence";
 pub const REF_MACHINES_PREFIX: &str = "refs/decapod/machines";
 pub const REF_TAINTS_PREFIX: &str = "refs/decapod/taints";
+pub const MACHINE_DESCRIPTOR_SCHEMA: &str = "decapod.machine-descriptor.v1";
+pub const DEFAULT_MACHINE_HEARTBEAT_DEBOUNCE_SECS: u64 = 300;
 
 const MAX_FRONTIER_CAS_RETRIES: usize = 12;
 const MAX_POOLED_BATCH_READERS: usize = 6;
 static STAGING_COMMIT_SEQ: AtomicU64 = AtomicU64::new(1);
 static OPEN_POOLED_BATCH_READERS: AtomicUsize = AtomicUsize::new(0);
+
+/// Lifecycle status of a registered per-repository machine descriptor (`#2775`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MachineStatus {
+    Active,
+    Retired,
+}
+
+/// Disjoint per-machine descriptor persisted at
+/// `refs/decapod/machines/<machine-id>:machine.json` (`#2775`).
+///
+/// Stores ONLY privacy-preserving domain-separated SHA-256 `machine_id`,
+/// `os_arch`, `client_version`, lifecycle timestamps, and retirement status.
+/// Never stores raw OS hardware UUIDs, secrets, or source code.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MachineDescriptor {
+    pub schema_version: String,
+    pub machine_id: String,
+    pub os_arch: String,
+    pub client_version: String,
+    pub identity_source: String,
+    pub first_seen_secs: u64,
+    pub last_seen_secs: u64,
+    pub status: MachineStatus,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub retired_at_secs: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub retired_by: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct LocalMachineHeartbeat {
+    machine_id: String,
+    last_recorded_secs: u64,
+}
 
 /// Manifest persisted at `refs/decapod/meta/manifest:manifest.json`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1092,7 +1130,218 @@ impl SidecarStateRepo {
         if should_push {
             let _ = self.push_ref_best_effort(&pref);
         }
+        self.record_machine_activity_best_effort();
         Ok(rec)
+    }
+
+    /// Fetch disjoint per-machine descriptors (`refs/decapod/machines/*`) from
+    /// remote WITHOUT `--prune` so locally registered offline machines are never
+    /// discarded before syncing.
+    pub fn sync_machine_refs(&self) -> Result<(), DecapodError> {
+        let Some(ref remote) = self.remote else {
+            return Ok(());
+        };
+        let _remote_guard = acquire_local_remote_lock(&self.repo_root, remote, false)?;
+        let _ = git_in_dir(
+            &self.repo_root,
+            &[
+                "fetch",
+                "--no-tags",
+                remote.as_str(),
+                "+refs/decapod/machines/*:refs/decapod/machines/*",
+            ],
+            &[],
+        );
+        Ok(())
+    }
+
+    /// Record or heartbeat the current host on its disjoint ref
+    /// `refs/decapod/machines/<machine_id>`, debounced host-locally under
+    /// `<project>.decapod/.local/machine-heartbeat.json` (`#2775`).
+    pub fn record_machine_activity_debounced(
+        &self,
+        debounce_secs: u64,
+        now_secs: u64,
+    ) -> Result<Option<MachineDescriptor>, DecapodError> {
+        let local_dir = self.repo_root.join(".local");
+        let fallback_path = local_dir.join("host-fallback-id");
+        let identity =
+            crate::core::host_identity::resolve_host_identity(Some(&fallback_path), None)
+                .map_err(DecapodError::ValidationError)?;
+        let mref = format!(
+            "{REF_MACHINES_PREFIX}/{}",
+            sanitize_ref_segment(&identity.machine_id)
+        );
+        let heartbeat_path = local_dir.join("machine-heartbeat.json");
+
+        // Check host-local debounce watermark before touching Git refs.
+        if debounce_secs > 0
+            && let Ok(raw) = fs::read(&heartbeat_path)
+            && let Ok(hb) = serde_json::from_slice::<LocalMachineHeartbeat>(&raw)
+            && hb.machine_id == identity.machine_id
+            && now_secs.saturating_sub(hb.last_recorded_secs) < debounce_secs
+            && resolve_ref_opt(&self.repo_root, &mref)
+                .ok()
+                .flatten()
+                .is_some()
+        {
+            return Ok(None);
+        }
+
+        let existing = self.read_machine_descriptor(&mref)?;
+        let first_seen_secs = existing
+            .as_ref()
+            .map(|e| e.first_seen_secs)
+            .unwrap_or(now_secs);
+        let desc = MachineDescriptor {
+            schema_version: MACHINE_DESCRIPTOR_SCHEMA.to_string(),
+            machine_id: identity.machine_id.clone(),
+            os_arch: identity.os_arch,
+            client_version: env!("CARGO_PKG_VERSION").to_string(),
+            identity_source: identity.source.as_str().to_string(),
+            first_seen_secs,
+            last_seen_secs: now_secs,
+            status: MachineStatus::Active,
+            retired_at_secs: None,
+            retired_by: None,
+        };
+        let bytes =
+            serde_json::to_vec(&desc).map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        {
+            let _ref_lock = acquire_local_sidecar_ref_lock(
+                &self.repo_root,
+                &format!("machine-{}", sanitize_ref_segment(&identity.machine_id)),
+            )?;
+            let _ = commit_files_to_writer_ref(
+                &self.repo_root,
+                &mref,
+                &[("machine.json".to_string(), bytes)],
+                &format!("machine: active {}", &identity.machine_id[..12]),
+            )
+            .map_err(DecapodError::ValidationError)?;
+        }
+        if self.remote.is_some() {
+            let _ = self.push_ref_best_effort(&mref);
+        }
+        let _ = fs::create_dir_all(&local_dir);
+        if let Ok(hb_bytes) = serde_json::to_vec(&LocalMachineHeartbeat {
+            machine_id: identity.machine_id,
+            last_recorded_secs: now_secs,
+        }) {
+            let tmp = heartbeat_path.with_extension(format!("tmp-{}", std::process::id()));
+            if fs::write(&tmp, hb_bytes).is_ok() {
+                let _ = fs::rename(&tmp, &heartbeat_path);
+            }
+        }
+        Ok(Some(desc))
+    }
+
+    fn record_machine_activity_best_effort(&self) {
+        if std::env::var("DECAPOD_DISABLE_MACHINE_REGISTRATION").as_deref() == Ok("1") {
+            return;
+        }
+        let _ = self.record_machine_activity_debounced(
+            DEFAULT_MACHINE_HEARTBEAT_DEBOUNCE_SECS,
+            now_unix_secs(),
+        );
+    }
+
+    fn read_machine_descriptor(
+        &self,
+        ref_name: &str,
+    ) -> Result<Option<MachineDescriptor>, DecapodError> {
+        let Some(oid) =
+            resolve_ref_opt(&self.repo_root, ref_name).map_err(DecapodError::ValidationError)?
+        else {
+            return Ok(None);
+        };
+        let mut reader =
+            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        let Some(bytes) = reader
+            .read_blob(&oid, "machine.json")
+            .map_err(DecapodError::ValidationError)?
+        else {
+            return Ok(None);
+        };
+        Ok(serde_json::from_slice(&bytes).ok())
+    }
+
+    /// List all per-repository machine descriptors across `refs/decapod/machines/*`.
+    pub fn list_machine_descriptors(&self) -> Result<Vec<MachineDescriptor>, DecapodError> {
+        if self.remote.is_some() {
+            let _ = self.sync_machine_refs();
+        }
+        let mut reader =
+            GitBatchReader::open(&self.repo_root).map_err(DecapodError::ValidationError)?;
+        let mut out = Vec::new();
+        for (_, oid) in self.list_refs_with_oids(REF_MACHINES_PREFIX)? {
+            if let Some(bytes) = reader
+                .read_blob(&oid, "machine.json")
+                .map_err(DecapodError::ValidationError)?
+                && let Ok(desc) = serde_json::from_slice::<MachineDescriptor>(&bytes)
+            {
+                out.push(desc);
+            }
+        }
+        out.sort_by(|a, b| {
+            b.last_seen_secs
+                .cmp(&a.last_seen_secs)
+                .then_with(|| a.machine_id.cmp(&b.machine_id))
+        });
+        Ok(out)
+    }
+
+    /// Retire a machine descriptor monotonically by committing `status = retired`
+    /// onto `refs/decapod/machines/<machine_id>` and syncing best-effort to remote.
+    pub fn retire_machine(
+        &self,
+        machine_id: &str,
+        retired_by: &str,
+        now_secs: u64,
+    ) -> Result<MachineDescriptor, DecapodError> {
+        let id = machine_id.trim();
+        if id.is_empty() {
+            return Err(DecapodError::ValidationError(
+                "retire_machine requires non-empty machine_id".to_string(),
+            ));
+        }
+        if self.remote.is_some() {
+            let _ = self.sync_machine_refs();
+        }
+        let mref = format!("{REF_MACHINES_PREFIX}/{}", sanitize_ref_segment(id));
+        let mut desc = self.read_machine_descriptor(&mref)?.ok_or_else(|| {
+            DecapodError::NotFound(format!("machine descriptor '{id}' not found in sidecar"))
+        })?;
+        desc.status = MachineStatus::Retired;
+        desc.retired_at_secs = Some(now_secs);
+        desc.retired_by = Some(retired_by.trim().to_string());
+        let bytes =
+            serde_json::to_vec(&desc).map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        {
+            let _ref_lock = acquire_local_sidecar_ref_lock(
+                &self.repo_root,
+                &format!("machine-{}", sanitize_ref_segment(id)),
+            )?;
+            let _ = commit_files_to_writer_ref(
+                &self.repo_root,
+                &mref,
+                &[("machine.json".to_string(), bytes)],
+                &format!("machine: retire {}", &id[..id.len().min(12)]),
+            )
+            .map_err(DecapodError::ValidationError)?;
+        }
+        if self.remote.is_some() {
+            let _ = self.push_ref_best_effort(&mref);
+        }
+        // Clear host-local heartbeat if retiring current machine so future writes re-evaluate cleanly.
+        let hb_path = self.repo_root.join(".local").join("machine-heartbeat.json");
+        if let Ok(raw) = fs::read(&hb_path)
+            && let Ok(hb) = serde_json::from_slice::<LocalMachineHeartbeat>(&raw)
+            && hb.machine_id == id
+        {
+            let _ = fs::remove_file(&hb_path);
+        }
+        Ok(desc)
     }
 
     /// List recorded agent presence across all disjoint `refs/decapod/presence/*` refs.
@@ -1556,6 +1805,7 @@ impl SidecarStateRepo {
             let _ = self.push_writer_ref(&writer_slug)?;
         }
 
+        self.record_machine_activity_best_effort();
         Ok((record_id.to_hex(), commit_oid))
     }
 
@@ -3311,7 +3561,10 @@ impl SidecarStateRepo {
                 std::slice::from_ref(remote_op),
                 std::slice::from_ref(&op),
             ) {
-                Ok(_) => return Ok(result),
+                Ok(_) => {
+                    self.record_machine_activity_best_effort();
+                    return Ok(result);
+                }
                 Err(DecapodError::ValidationError(msg))
                     if msg.starts_with("CAS_CONFLICT:")
                         && attempt + 1 < MAX_FRONTIER_CAS_RETRIES =>

@@ -234,7 +234,9 @@ pub fn resolve_scoped_context(
         candidate_paths.insert(path.clone());
     }
     if !terms.is_empty() || !exact_tokens.is_empty() {
-        for path in assets::list_docs() {
+        for path in crate::core::constitution_provider::list_doc_ids_for_repo(repo_root)
+            .unwrap_or_else(|_| assets::list_docs())
+        {
             candidate_paths.insert(path);
         }
     }
@@ -274,11 +276,43 @@ pub fn resolve_scoped_context(
         if scope.is_some_and(|prefix| !path.starts_with(&format!("{prefix}/"))) {
             continue;
         }
-        let Some(raw) = assets::get_embedded_doc(&path) else {
-            continue;
-        };
-        let Ok(node) = serde_json::from_str::<serde_json::Value>(&raw) else {
-            continue;
+        let effective_overlay_body = authority_result.effective_bodies.get(&path);
+        let overlay_record = directive_records.get(path.as_str()).copied();
+        let resolved_doc =
+            crate::core::constitution_provider::resolve_doc_for_repo(repo_root, &path)
+                .ok()
+                .flatten();
+        let raw_opt = resolved_doc
+            .as_ref()
+            .map(|d| d.raw_json.clone())
+            .or_else(|| assets::get_embedded_doc(&path));
+        let (raw, node, base_source_layer) = match raw_opt {
+            Some(raw) => {
+                let Ok(node) = serde_json::from_str::<serde_json::Value>(&raw) else {
+                    continue;
+                };
+                let layer = resolved_doc
+                    .as_ref()
+                    .map(|d| match d.provenance.source {
+                        crate::core::constitution_provider::ConstitutionContentSource::AdmittedProvider => "constitution_provider",
+                        crate::core::constitution_provider::ConstitutionContentSource::KernelMinimumOrientation => "kernel_minimum_orientation",
+                        _ => "binary_embedded",
+                    })
+                    .unwrap_or("binary_embedded");
+                (raw, node, layer)
+            }
+            None if effective_overlay_body.is_some() => {
+                let synth = serde_json::json!({
+                    "id": path,
+                    "title": path,
+                    "authority": "override",
+                    "binding": "binding",
+                    "status": "active",
+                    "terms": []
+                });
+                (synth.to_string(), synth, "repository_project_override")
+            }
+            None => continue,
         };
         let status = node["status"].as_str().unwrap_or("active");
         if status != "active" {
@@ -287,8 +321,6 @@ pub fn resolve_scoped_context(
                 .insert(path, format!("inactive:{status}"));
             continue;
         }
-        let effective_overlay_body = authority_result.effective_bodies.get(&path);
-        let overlay_record = directive_records.get(path.as_str()).copied();
         let section_heading = match overlay_record.map(|r| r.effective_layer.as_str()) {
             Some("organization_overlay") => "Organization Authority",
             Some("organization_plus_project_extension") => {
@@ -415,7 +447,7 @@ pub fn resolve_scoped_context(
                 ),
                 None => (
                     node["authority"].as_str().unwrap_or("unknown").to_string(),
-                    "binary_embedded".to_string(),
+                    base_source_layer.to_string(),
                     format!("{:x}", Sha256::digest(raw.as_bytes())),
                 ),
             };
@@ -639,10 +671,24 @@ pub fn get_bindings(_repo_root: &Path) -> Bindings {
     );
 
     let mut paths = std::collections::HashMap::new();
-    paths.insert("rpc".to_string(), "interfaces/CONTROL_PLANE".to_string());
+    paths.insert(
+        "rpc".to_string(),
+        if assets::get_embedded_doc("interfaces/CONTROL_PLANE").is_some() {
+            "interfaces/CONTROL_PLANE".to_string()
+        } else {
+            "docs/agent/api-index.md".to_string()
+        },
+    );
 
     let mut tags = std::collections::HashMap::new();
-    tags.insert("security".to_string(), "specs/SECURITY".to_string());
+    tags.insert(
+        "security".to_string(),
+        if assets::get_embedded_doc("specs/SECURITY").is_some() {
+            "specs/SECURITY".to_string()
+        } else {
+            assets::KERNEL_ORIENTATION_ID.to_string()
+        },
+    );
 
     let mut mandates = std::collections::HashMap::new();
     mandates.insert(

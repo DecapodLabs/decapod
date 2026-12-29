@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://decapod.dev/schemas/continuation-observation-v1.schema.json",
+  "title": "Decapod Interrupted Work Continuation Observation (decapod.continuation-observation.v1)",
+  "description": "Versioned observation payload carried inside `observe_delta` params of `decapod.plugin.rpc.v1`. Supplies opaque host references for interrupted work so a plugin may propose an inert next action. Retry-survival semantics: `project_ref`, `task_ref`, `run_ref`, `logical_step_ref`, and `input_revision` survive retries of the same logical step; `attempt_ref` and `current_generation` change on retry or ownership transfer. Missing fields MUST remain null/absent and be recorded in `unknown_fields` rather than fabricated.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "project_ref",
+    "task_ref",
+    "run_ref",
+    "run_status",
+    "prior_steps",
+    "unknown_fields",
+    "unavailable_observations"
+  ],
+  "properties": {
+    "schema": { "const": "decapod.continuation-observation.v1" },
+    "project_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Opaque project identifier (survives retry)."
+    },
+    "task_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Opaque admitted task identifier (survives retry)."
+    },
+    "run_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Opaque execution run identifier (survives retry)."
+    },
+    "run_status": {
+      "type": "string",
+      "enum": ["active", "interrupted", "cancelled", "completed", "unknown"]
+    },
+    "logical_step_ref": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Stable opaque logical step identifier (survives retry; null when unknown)."
+    },
+    "attempt_ref": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Opaque attempt identifier (changes on every retry; null when unknown)."
+    },
+    "current_generation": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Monotonic ownership fencing generation (changes on ownership transfer; null when unknown)."
+    },
+    "input_revision": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Opaque digest or revision of logical step inputs (survives identical retries; change invalidates prior attempt frontier)."
+    },
+    "evidence_cursor": {
+      "oneOf": [
+        { "$ref": "#/$defs/evidence_cursor" },
+        { "type": "null" }
+      ]
+    },
+    "prior_steps": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "$ref": "#/$defs/step_attempt_observation" }
+    },
+    "unknown_fields": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "type": "string", "minLength": 1, "maxLength": 64 },
+      "description": "Field names intentionally unknown to the host; plugins MUST NOT fabricate values for them."
+    },
+    "unavailable_observations": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "type": "string", "minLength": 1, "maxLength": 96 },
+      "description": "Observation categories unavailable at the time of inspection."
+    }
+  },
+  "$defs": {
+    "evidence_cursor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cursor_id", "sequence", "expires_at_secs", "expired", "ordered_event_refs"],
+      "properties": {
+        "cursor_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "expires_at_secs": { "type": "integer", "minimum": 0 },
+        "expired": { "type": "boolean" },
+        "ordered_event_refs": {
+          "type": "array",
+          "maxItems": 256,
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+        }
+      }
+    },
+    "step_attempt_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "logical_step_ref",
+        "attempt_ref",
+        "generation",
+        "input_revision",
+        "state",
+        "sequence",
+        "evidence_refs"
+      ],
+      "properties": {
+        "logical_step_ref": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "attempt_ref": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "generation": { "type": "integer", "minimum": 0 },
+        "input_revision": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "state": {
+          "type": "string",
+          "enum": ["verified", "dispatched_reply_missing", "failed", "conflicting", "unknown"]
+        },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "evidence_refs": {
+          "type": "array",
+          "maxItems": 32,
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+        },
+        "result_digest": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "schema": "decapod.continuation-observation.v1",
+      "project_ref": "proj_opaque_01",
+      "task_ref": "task_opaque_42",
+      "run_ref": "run_opaque_09",
+      "run_status": "interrupted",
+      "logical_step_ref": "step_b",
+      "attempt_ref": "att_b_1",
+      "current_generation": 3,
+      "input_revision": "sha256:rev_b_1",
+      "evidence_cursor": {
+        "cursor_id": "cur_09_2",
+        "sequence": 2,
+        "expires_at_secs": 1800000000,
+        "expired": false,
+        "ordered_event_refs": ["ev_1", "ev_2"]
+      },
+      "prior_steps": [
+        {
+          "logical_step_ref": "step_a",
+          "attempt_ref": "att_a_1",
+          "generation": 3,
+          "input_revision": "sha256:rev_a_1",
+          "state": "verified",
+          "sequence": 1,
+          "evidence_refs": ["ev_1"],
+          "result_digest": "sha256:res_a_ok"
+        },
+        {
+          "logical_step_ref": "step_b",
+          "attempt_ref": "att_b_1",
+          "generation": 3,
+          "input_revision": "sha256:rev_b_1",
+          "state": "dispatched_reply_missing",
+          "sequence": 2,
+          "evidence_refs": ["ev_2"],
+          "result_digest": null
+        }
+      ],
+      "unknown_fields": [],
+      "unavailable_observations": ["remote_executor_reply"]
+    }
+  ]
+}

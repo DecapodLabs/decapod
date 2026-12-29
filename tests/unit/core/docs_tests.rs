@@ -138,45 +138,6 @@ fn keyword_stuffing_cannot_displace_explicit_operation() {
 }
 
 #[test]
-fn advisory_research_remains_queryable_with_source_identity_and_bounded_text() {
-    let root = tempfile::tempdir().unwrap();
-    let query = || {
-        resolve_scoped_context(
-            root.path(),
-            Some("adam optimizer"),
-            None,
-            &[],
-            &[],
-            usize::MAX,
-            Some("research"),
-        )
-    };
-    let first = query();
-    assert!(
-        first
-            .selection
-            .selected
-            .iter()
-            .any(|s| s.node_id == "research/ADAM_2014")
-    );
-    assert!(
-        first
-            .selection
-            .selected
-            .iter()
-            .all(|s| s.binding == "advisory"
-                && s.authority == "doctrine"
-                && s.source_hash.len() == 64)
-    );
-    assert!(first.fragments.len() <= MAX_CONTEXT_FRAGMENTS);
-    assert!(first.selection.context_bytes <= MAX_CONTEXT_BYTES);
-    assert_eq!(
-        serde_json::to_vec(&first).unwrap(),
-        serde_json::to_vec(&query()).unwrap()
-    );
-}
-
-#[test]
 fn overrides_replace_active_projection_and_invalidate_source_identity() {
     let root = tempfile::tempdir().unwrap();
     std::fs::create_dir(root.path().join(".decapod")).unwrap();

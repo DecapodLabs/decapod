@@ -31,7 +31,7 @@ effective server context. A cursor is valid only for its selection and budget
 in the same initialized session. Every call still passes its existing session,
 checkout, and tool authorization checks.
 
-## Bounded tools (11) and redacted resources (4)
+## Bounded tools (11) and redacted resources (5)
 
 Read-only tools (available in default read-only transport mode):
 1. `decapod_interop_manifest` — Return Decapod's interoperability manifest (optional schema validation).
@@ -50,9 +50,10 @@ Guarded mutating tool:
 
 Redacted read-only resources (`resources/read` blocks path traversal, non-`decapod://` URIs, hidden rubrics, secrets, `.env`, `.db`/SQLite files, and tokens with `resource_denied`):
 1. `decapod://manifest` (`application/json`)
-2. `decapod://constitution/core/DECAPOD` (`text/markdown`)
-3. `decapod://rules/taxonomy` (`application/json`)
-4. `decapod://harness/matrix` (`application/json`)
+2. `decapod://constitution/core/KERNEL_ORIENTATION` (`application/json`)
+3. `decapod://constitution/core/DECAPOD` (`text/markdown`, resolves via installed Constitution provider or falls back to kernel orientation)
+4. `decapod://rules/taxonomy` (`application/json`)
+5. `decapod://harness/matrix` (`application/json`)
 
 ## Authority boundary and non-goals
 

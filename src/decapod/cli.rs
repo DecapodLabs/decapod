@@ -4,10 +4,7 @@
 
 use crate::core::{constitution_cli, docs_cli, flight_recorder, obligation, todo, workunit};
 use crate::plan_governance;
-use crate::plugins::{
-    aptitude, container, cron, decide, doctor, eval, federation, health, internalize, lcm, map_ops,
-    policy, primitives, reflex, selective_test, verify, workflow,
-};
+use crate::plugins::{container, doctor, federation, health, policy, verify};
 
 use clap::{Parser, Subcommand};
 use serde::{Deserialize, Serialize};
@@ -108,6 +105,9 @@ pub(crate) struct CapabilitiesCli {
     /// Output format: 'json' or 'text'.
     #[clap(long, default_value = "text")]
     pub format: String,
+    /// Opt in to bounded optional capability hints (#2769; suppressed in CI/headless).
+    #[clap(long = "include-optional")]
+    pub include_optional: bool,
     /// Optional capability contract inspection subcommands.
     #[clap(subcommand)]
     pub command: Option<CapabilitiesCommand>,
@@ -115,6 +115,22 @@ pub(crate) struct CapabilitiesCli {
 
 #[derive(Subcommand, Debug)]
 pub(crate) enum CapabilitiesCommand {
+    /// Dismiss an optional capability hint for the current user (`*` dismisses all, #2769).
+    Dismiss {
+        /// Capability ID to dismiss (or `*` for all hints).
+        capability_id: String,
+        /// Output format: 'text' or 'json'.
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Restore a previously dismissed optional capability hint for the current user (#2769).
+    Undismiss {
+        /// Capability ID to restore.
+        capability_id: String,
+        /// Output format: 'text' or 'json'.
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
     /// Inspect composed service capability contracts for drift without mutating repository state.
     Contracts {
         /// Include the multi-repository Decapod -> Dactyl -> Propodus compatibility fixture and traces.
@@ -728,6 +744,24 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::state_backend::StateRepoConfig::is_default"
     )]
     pub state: crate::core::state_backend::StateRepoConfig,
+    /// Opt-in bounded optional capability discovery preferences (#2769).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::optional_capabilities::OptionalDiscoveryConfig::is_default"
+    )]
+    pub capabilities: crate::core::optional_capabilities::OptionalDiscoveryConfig,
+    /// Optional per-repository machine registration and offline lease preferences (#2775).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::machine_lease::MachinesConfig::is_default"
+    )]
+    pub machines: crate::core::machine_lease::MachinesConfig,
+    /// Optional versioned Constitution content provider pin (`decapod.plugin.rpc.v1`, #2767).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::constitution_provider::ConstitutionProviderConfig::is_default"
+    )]
+    pub constitution: crate::core::constitution_provider::ConstitutionProviderConfig,
     /// Optional top-level shorthand for `[proof].skip_validation`.
     /// Defaults to false (fail-closed): Decapod-managed repos refuse to submit
     /// GitHub PRs until local validation passes green. Setting `skip_validation = true`
@@ -1616,6 +1650,9 @@ impl Default for DecapodProjectConfig {
             external_configs: Vec::new(),
             agent: AgentConfig::default(),
             state: crate::core::state_backend::StateRepoConfig::default(),
+            capabilities: crate::core::optional_capabilities::OptionalDiscoveryConfig::default(),
+            machines: crate::core::machine_lease::MachinesConfig::default(),
+            constitution: crate::core::constitution_provider::ConstitutionProviderConfig::default(),
             skip_validation: false,
         }
     }
@@ -2379,12 +2416,6 @@ pub(crate) enum GovernCommand {
 
     /// Execute verification proofs
     Proof(ProofCommandCli),
-
-    /// Run integrity watchlist checks
-    Watcher(WatcherCli),
-
-    /// Operator feedback and preferences
-    Feedback(FeedbackCli),
 
     /// Workspace safety gates: path blocklist, diff size, secret scan, dangerous patterns
     Gatekeeper(GatekeeperCli),
@@ -3223,14 +3254,8 @@ pub(crate) struct DataCli {
 
 #[derive(Subcommand, Debug)]
 pub(crate) enum DataCommand {
-    /// Session archives (MOVE-not-TRIM)
-    Archive(ArchiveCli),
-
     /// Repository knowledge base
     Knowledge(KnowledgeCli),
-
-    /// Token budgets and context packing
-    Context(ContextCli),
 
     /// Subsystem schemas and discovery
     Schema(SchemaCli),
@@ -3258,18 +3283,8 @@ pub(crate) enum DataCommand {
         format: String,
     },
 
-    /// Aptitude memory and preferences
-    #[clap(aliases = ["memory"])]
-    Aptitude(aptitude::AptitudeCli),
-
     /// Governed agent memory — typed knowledge graph
     Federation(federation::FederationCli),
-
-    /// Markdown-native primitive layer
-    Primitives(primitives::PrimitivesCli),
-
-    /// Deterministic map operators — structured parallel processing
-    Map(map_ops::MapCli),
 }
 
 #[derive(clap::Args, Debug)]
@@ -3534,15 +3549,6 @@ pub(crate) struct AutoCli {
 
 #[derive(Subcommand, Debug)]
 pub(crate) enum AutoCommand {
-    /// Scheduled tasks (time-based)
-    Cron(cron::CronCli),
-
-    /// Event-driven automation
-    Reflex(reflex::ReflexCli),
-
-    /// Workflow automation and discovery
-    Workflow(workflow::WorkflowCli),
-
     /// Ephemeral isolated container execution
     Container(container::ContainerCli),
 }
@@ -3573,15 +3579,6 @@ pub(crate) enum QaCommand {
         #[clap(long)]
         all: bool,
     },
-
-    /// Run gatling regression test across all CLI code paths
-    Gatling(crate::plugins::gatling::GatlingCli),
-
-    /// Run only the integration tests affected by changed files.
-    SelectiveTest(selective_test::SelectiveTestCli),
-
-    /// Variance-aware evaluation artifacts and promotion gates
-    Eval(Box<eval::EvalCli>),
 
     /// Run demonstrations of Decapod features
     Demo(DemoCli),
@@ -3672,10 +3669,6 @@ pub(crate) struct ContextGroupCli {
 pub(crate) enum ContextGroupCommand {
     /// Inference governance: shape context before model, validate after
     Infer(InferCli),
-    /// Lossless Context Management — immutable originals + deterministic summaries
-    Lcm(lcm::LcmCli),
-    /// Internalized context artifacts: create, attach, and inspect context adapters
-    Internalize(internalize::InternalizeCli),
     /// Preflight check: before any operation, predict what will fail
     Preflight(PreflightCli),
     /// Impact analysis: predict validation outcomes for changed files
@@ -3752,21 +3745,17 @@ pub(crate) enum Command {
     #[clap(name = "govern", visible_alias = "g")]
     Govern(GovernCli),
 
-    /// Data: archives, knowledge, context, schemas
+    /// Data: knowledge, schemas, repo, broker, database, federation
     #[clap(name = "data")]
     Data(DataCli),
 
-    /// Automation: scheduled and event-driven
+    /// Automation: ephemeral container execution
     #[clap(name = "auto", visible_alias = "a")]
     Auto(AutoCli),
 
     /// Quality assurance: verification and checks
     #[clap(name = "qa", visible_alias = "q")]
     Qa(QaCli),
-
-    /// Architecture decision prompting
-    #[clap(name = "decide")]
-    Decide(decide::DecideCli),
 
     /// Agent workspace management
     #[clap(name = "workspace", visible_alias = "w")]
@@ -3796,7 +3785,7 @@ pub(crate) enum Command {
     #[clap(name = "system")]
     System(SystemCli),
 
-    /// Context: infer, lcm, internalize, preflight, impact
+    /// Context: infer, preflight, impact
     #[clap(name = "context")]
     Context(ContextGroupCli),
 
@@ -3840,9 +3829,17 @@ pub(crate) enum Command {
     #[clap(name = "secret")]
     Secret(SecretCli),
 
-    /// Universal Extension SDK manifest verification and provider-neutral infra catalog (#2450)
+    /// Universal Extension SDK manifest verification, author SDK, simulator & runtime admission (#2450, #2764, #2765)
     #[clap(name = "ext")]
     Ext(ExtCli),
+
+    /// Public Marketplace plugin client & verified outside-repo binary installer (#2768)
+    #[clap(name = "marketplace")]
+    Marketplace(MarketplaceCli),
+
+    /// Per-repository <project>.decapod machine registration & cached offline lease status (#2775)
+    #[clap(name = "machines")]
+    Machines(MachinesCli),
 
     /// Post-Quantum crypto-agility descriptors and zero-write repository CBOM scanner (#2454)
     #[clap(name = "crypto")]
@@ -4584,6 +4581,32 @@ pub(crate) struct ExtCli {
 
 #[derive(Subcommand, Debug)]
 pub(crate) enum ExtCommand {
+    /// Scaffold a deterministic starter plugin with manifest and sample RPC fixture (#2765).
+    Init {
+        /// Destination directory for the starter plugin.
+        dir: PathBuf,
+        /// Extension identifier (e.g. `acme.ext.observer`).
+        #[clap(long)]
+        name: String,
+        /// Confinement carrier: `stdio` or `wasm`.
+        #[clap(long, value_parser = ["stdio", "wasm"])]
+        carrier: String,
+        /// Packaging model: `open` (open source) or `closed` (closed-source compiled binary).
+        #[clap(long, default_value = "open", value_parser = ["open", "closed"])]
+        license: String,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Run author-lint checks only against a `decapod.extension-manifest.v1` file (`grants_readiness: false`, #2765).
+    Lint {
+        /// Path to a `decapod.extension-manifest.v1` JSON manifest.
+        #[clap(long)]
+        manifest: PathBuf,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
     /// Run the adversarial conformance harness against a `decapod.extension-manifest.v1` file.
     Verify {
         /// Path to a `decapod.extension-manifest.v1` JSON manifest.
@@ -4596,9 +4619,231 @@ pub(crate) enum ExtCommand {
         #[clap(long, default_value = "json", value_parser = ["json", "text"])]
         format: String,
     },
+    /// Run the sandboxed offline simulator exercising `decapod.plugin.rpc.v1` against a sample fixture (#2765).
+    Simulate {
+        /// Path to a `decapod.extension-manifest.v1` JSON manifest.
+        #[clap(long)]
+        manifest: PathBuf,
+        /// Path to the local plugin executable or WASM component artifact.
+        #[clap(long)]
+        executable: PathBuf,
+        /// Path to a `decapod.plugin.rpc.v1` sample JSON request fixture.
+        #[clap(long)]
+        fixture: PathBuf,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Build an immutable `decapod.plugin-release.v1` package and offline review evidence bundle (#2765).
+    Package {
+        /// Path to a `decapod.extension-manifest.v1` JSON manifest.
+        #[clap(long)]
+        manifest: PathBuf,
+        /// Path to the compiled artifact bytes.
+        #[clap(long)]
+        artifact: PathBuf,
+        /// Target triple (e.g. `wasm32-wasip2`, `aarch64-apple-darwin`, `x86_64-unknown-linux-gnu`).
+        #[clap(long)]
+        target: String,
+        /// Output path for the release package JSON or bundle directory.
+        #[clap(long)]
+        out: PathBuf,
+        /// Optional architecture override.
+        #[clap(long)]
+        arch: Option<String>,
+        /// Optional ABI override.
+        #[clap(long)]
+        abi: Option<String>,
+        /// Minimum Decapod runtime version required.
+        #[clap(long, default_value = env!("CARGO_PKG_VERSION"))]
+        min_runtime: String,
+        /// Compatible plugin API version range.
+        #[clap(long, default_value = "^1.0")]
+        api_range: String,
+        /// License packaging model: `open` or `closed`.
+        #[clap(long, default_value = "open", value_parser = ["open", "closed"])]
+        license: String,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Evaluate fail-closed Marketplace runtime admission (`decapod.marketplace-admission.v1`, #2764).
+    Admit {
+        /// Path to a `decapod.extension-manifest.v1` JSON manifest.
+        #[clap(long)]
+        manifest: PathBuf,
+        /// Path to the extension artifact bytes.
+        #[clap(long)]
+        artifact: PathBuf,
+        /// Target triple to cross-check against manifest carrier.
+        #[clap(long)]
+        target: String,
+        /// Operation class: `install` or `run`.
+        #[clap(long, default_value = "run", value_parser = ["install", "run"])]
+        operation: String,
+        /// Active Marketplace listing identifier.
+        #[clap(long)]
+        listing: Option<String>,
+        /// Listing revision number.
+        #[clap(long, default_value_t = 0)]
+        listing_revision: u64,
+        /// Publisher identifier.
+        #[clap(long, default_value = "")]
+        publisher_id: String,
+        /// Host plugin API version.
+        #[clap(long, default_value = "v1")]
+        host_api: String,
+        /// Monotonic policy epoch.
+        #[clap(long, default_value_t = 0)]
+        policy_epoch: u64,
+        /// Optional JSON file containing platform release/grant signature proof envelope.
+        #[clap(long)]
+        proof: Option<PathBuf>,
+        /// Optional JSON file containing revocation/permission admission policy.
+        #[clap(long)]
+        policy: Option<PathBuf>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
     /// List open-source Tier-1 and Tier-2 reference read-only infrastructure providers.
     Providers {
         /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct MarketplaceCli {
+    #[clap(subcommand)]
+    pub command: MarketplaceCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum MarketplaceCommand {
+    /// Search public Marketplace listings.
+    Search {
+        #[clap(long)]
+        query: Option<String>,
+        #[clap(long)]
+        carrier: Option<String>,
+        #[clap(long, default_value_t = 20)]
+        limit: usize,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Inspect a Marketplace listing's compatible targets, carrier, and manifest.
+    Inspect {
+        listing_id: String,
+        #[clap(long)]
+        version: Option<String>,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Start or complete Marketplace browser/device authentication exchange.
+    Login {
+        /// Complete exchange using a previously issued device_code.
+        #[clap(long)]
+        device_code: Option<String>,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// List previously acquired Marketplace plugins for the active account.
+    Library {
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Restore previously acquired plugins onto this device without re-acquiring.
+    Restore {
+        listing_id: Option<String>,
+        #[clap(long)]
+        target: Option<String>,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Download to staging, verify length/SHA-256/dual-root admission, and atomically install outside repo.
+    Install {
+        listing_id: String,
+        #[clap(long)]
+        version: Option<String>,
+        #[clap(long)]
+        target: Option<String>,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Stage and verify updates, preserving the prior admissible version on failure.
+    Update {
+        listing_id: Option<String>,
+        #[clap(long)]
+        target: Option<String>,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Pin or unpin an installed Marketplace plugin version.
+    Pin {
+        listing_id: String,
+        #[clap(long)]
+        version: Option<String>,
+        #[clap(long)]
+        unpin: bool,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Inspect local outside-repo Marketplace store state, installed versions, pins, and receipts.
+    Status {
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Atomically switch an installed plugin back to its prior verified version.
+    Rollback {
+        listing_id: String,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Remove an installed plugin binary while preserving independent offline install receipts.
+    Remove {
+        listing_id: String,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Clear local Marketplace session credentials.
+    Logout {
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct MachinesCli {
+    #[clap(subcommand)]
+    pub command: MachinesCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum MachinesCommand {
+    /// Inspect current host's derived machine_id, registered slots, and offline lease status.
+    Status {
+        #[clap(long)]
+        dir: Option<PathBuf>,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// List registered machines from `<project>.decapod` `refs/decapod/machines/*`.
+    List {
+        #[clap(long)]
+        dir: Option<PathBuf>,
+        #[clap(long)]
+        include_retired: bool,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Monotonically retire a registered machine slot in `<project>.decapod`.
+    Retire {
+        #[clap(long = "machine-id")]
+        machine_id: String,
+        #[clap(long)]
+        dir: Option<PathBuf>,
         #[clap(long, default_value = "json", value_parser = ["json", "text"])]
         format: String,
     },
@@ -5519,53 +5764,6 @@ pub(crate) enum RepoCommand {
 }
 
 #[derive(clap::Args, Debug)]
-pub(crate) struct WatcherCli {
-    #[clap(subcommand)]
-    pub command: WatcherCommand,
-}
-
-#[derive(Subcommand, Debug)]
-pub(crate) enum WatcherCommand {
-    /// Run all checks in the watchlist
-    Run,
-}
-
-#[derive(clap::Args, Debug)]
-pub(crate) struct ArchiveCli {
-    #[clap(subcommand)]
-    pub command: ArchiveCommand,
-}
-
-#[derive(Subcommand, Debug)]
-pub(crate) enum ArchiveCommand {
-    /// List all session archives
-    List,
-    /// Verify archive integrity (hashes and presence)
-    Verify,
-}
-
-#[derive(clap::Args, Debug)]
-pub(crate) struct FeedbackCli {
-    #[clap(subcommand)]
-    pub command: FeedbackCommand,
-}
-
-#[derive(Subcommand, Debug)]
-pub(crate) enum FeedbackCommand {
-    /// Add operator feedback to the ledger
-    Add {
-        #[clap(long)]
-        source: String,
-        #[clap(long)]
-        text: String,
-        #[clap(long)]
-        links: Option<String>,
-    },
-    /// Propose preference updates based on feedback
-    Propose,
-}
-
-#[derive(clap::Args, Debug)]
 pub(crate) struct GatekeeperCli {
     #[clap(subcommand)]
     pub command: GatekeeperCommand,
@@ -5615,39 +5813,6 @@ pub enum ProofSubCommand {
         /// Optional specific operation/event ID to reconcile
         #[clap(long)]
         operation_id: Option<String>,
-    },
-}
-
-#[derive(clap::Args, Debug)]
-pub(crate) struct ContextCli {
-    #[clap(subcommand)]
-    pub command: ContextCommand,
-}
-
-#[derive(Subcommand, Debug)]
-pub(crate) enum ContextCommand {
-    /// Audit current session token usage against profiles.
-    Audit {
-        #[clap(long)]
-        profile: String,
-        #[clap(long)]
-        files: Vec<PathBuf>,
-    },
-    /// Perform MOVE-not-TRIM archival of a session file.
-    Pack {
-        #[clap(long)]
-        path: PathBuf,
-        #[clap(long)]
-        summary: String,
-    },
-    /// Restore content from an archive (budget-gated)
-    Restore {
-        #[clap(long)]
-        id: String,
-        #[clap(long, default_value = "main")]
-        profile: String,
-        #[clap(long)]
-        current_files: Vec<PathBuf>,
     },
 }
 
