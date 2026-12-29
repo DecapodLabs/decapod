@@ -2,6 +2,10 @@
 
 The professional delivery tests exercise a green workflow without a standing grant and a repository that explicitly requires human review. Policy fixtures bind the decision to committed bytes and cover omitted and false review settings on a candidate. Progression must reject red checks, unknown forge approvals, a changed target and missing commit identities. Exercise unknown remote outcomes with the existing operation identifier before retrying.
 
+### Docker lifecycle build time (#2642)
+
+Compare the complete parsed workflow against the accepted workflow after changing only the Docker job timeout from 15 to 25 minutes. Verify that the recovery assertions and inner deadlines remain unchanged and require a complete hosted run. Check both source catalogs against the original catalog. Prove that the new digest rejects a one-minute variation and cannot admit another workflow path.
+
 ## Validation DX Hardening (#2758–#2763), Local Pre-PR Gate & `skip_validation` Verification
 
 - **Compiled-binary integration regression suite (`tests/dx_validation_2758_2763.rs`, `5/5` passed)**:
@@ -3358,7 +3362,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b742d82d3d20a4ee9e35a67a5852658a83e04f5fe3a66842b144aefff064e8f1`
+- Repository signal fingerprint: `2fdb3ca1e29c9b23929704ded24a1075a239bcfb89a3256c92352478a7cb817e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
