@@ -1391,6 +1391,11 @@
       "id": "cp-bind-4dc3c6e12",
       "summary": "Bind canonical spec reviews to committed master integration (4dc3c6e12) (#2668, #2828).",
       "input_digest": "sha256:b8ffd47f17b96d94fb3fafac48df61feda3c5d1f663351b701ad330280ad2617"
+    },
+    {
+      "id": "cp-merge-9485e27bd",
+      "summary": "Integrate origin/master (9485e27bd) and reconcile spec projections (#2668, #2828).",
+      "input_digest": "sha256:2f136a456ca9c0a4a5ae5ba08661a9822a90a4677772709f2f4f0e43ec9fee51"
     }
   ],
   "intents": {

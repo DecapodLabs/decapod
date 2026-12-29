@@ -1,3 +1,17 @@
+## Completion/Archival Semantics & Isolated Sidecar Proof Qualification (#2479, #2781)
+
+- **Red-before-green integration regression suite (`tests/completion_and_proof_2479_2781.rs`, `4/4` passed)**:
+  - `red_baseline_2479_completed_spelling_and_deserialization_controls`: failed on base `a94e084e0f` (`Active` instead of `Blocked` for `"completed"` without proof) and now proves `"completed"`/`"done"` parity, rejected omitted-state `DependencyReadiness` deserialization, and default `DependencyReadinessState::Unobserved`.
+  - `red_baseline_2479_unfinished_archive_and_claimed_done_must_not_satisfy_prerequisites`: failed on base `a94e084e0f` (archiving unfinished task inserted its ID into `completed_ids`) and now proves unfinished archival lands exclusively in `archived_ids`, leaves dependent `dependency_readiness` blocked (`status = "archived"`), and blocks dependent completion.
+  - `red_baseline_2479_claimed_only_completion_must_leave_dependent_proof_blocked`: failed on base `a94e084e0f` (`todo_state` hardcoded `Some("verified")` with `None` artifacts and projected `completed_ids` membership as verified) and now proves claimed-only completion leaves dependent readiness waiting and claim status blocked.
+  - `cross_repo_identical_task_ids_and_migrated_bare_ids_never_satisfy_prerequisites`: negative control verifying proofs bound to another canonical repository identity and bare migrated IDs without receipts never satisfy dependent readiness.
+- **Unit & full-lifecycle sidecar qualification suites (`24/24` passed)**:
+  - `tests/unit/core/fleet_coord_tests.rs`: `prerequisite_state_must_be_explicit_and_consistent` and `conflicting_prerequisite_observations_are_order_independent`.
+  - `tests/unit/core/work_claim_tests.rs`: `completed_is_terminal_and_an_unobserved_graph_cannot_be_ready` and `distinguish_recorded_runs_without_changing_reference_identity`.
+  - `tests/unit/core/dactyl_todo_tests.rs` & `tests/unit/core/todo_tests.rs`: task-only cloud claim projection, absent-subject `Unobserved` readiness, and SQLite mid-read reassignment rejection (`work_claim_reassignment_between_task_and_graph_reads_rejects_the_tuple`).
+  - `src/decapod/core/todo_state.rs::qualification_2479_2781` (`4/4` passed): `intervening_archive_and_torn_lease_observation_are_rejected`, `fleet_pair_full_lifecycle_archival_claim_proof_and_loss_of_applicability` (exercising unfinished archival -> claim -> independent commit-bound proof -> revocation/supersession loss of applicability -> repair), `isolated_environment_proof_round_trip_duplicate_lost_ack_and_rejections` (isolated clone -> bare remote -> main clone retention, idempotent lost-ack retry, tampered-duplicate conflict rejection, detached authority rejection, unreachable remote fail-closed rejection, archived repair refusal), and `binding_requirement_draft_replacement_and_wording_reversion_semantics` (`Draft` isolation, `Effective` replacement withdrawing `in_force` readiness while preserving `pinned` readiness, wording reversion requiring fresh proof, and deterministic `proof_revision` repair ordering).
+- **Documented scope boundaries**: Hosted Darkmatter/Cloud validation history remains explicitly fail-closed (`VALIDATION_HISTORY_BACKEND_UNSUPPORTED`) rather than falling back locally; cold-archive lookup beyond the active window is tracked separately (`#2811`).
+
 ## Multi-GiB Snapshot Budgets (#2817), Dual-Root Contract Transitions (#2818) & Go Verifier Scoping (#2821) Verification
 
 - **Unit suites (`cargo test --lib`, `23/23` passed)**:
@@ -3362,15 +3376,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (12): `.github/workflows/cascade-upgrade.yml`, `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/emit-release-cascade.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (267): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+251 more)
+- Integration test targets (268): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+252 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b2ce8fa8a5616b86499f879b1e10294d07109cb70465f79246effa683c5f4d20`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `2d19ced115ea9a23e78dc255c8686abdf381389102e779730995b358be9cc49a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
