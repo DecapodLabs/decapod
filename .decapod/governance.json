@@ -1361,6 +1361,11 @@
       "id": "chk_2803_bind_reviews_2819",
       "summary": "Bind canonical spec reviews to merged #2819 commit",
       "input_digest": "sha256:511bf08ac3c96d837de371f04cbda41c575c7d0210835533d261b56460f68f5f"
+    },
+    {
+      "id": "chk_2803_core_watcher_restored",
+      "summary": "Restore mandatory offline one-shot govern watcher run in slim kernel, keep source_ci/health.sh unchanged from origin/master, add watcher_core_2803 tests, and bind canonical spec reviews",
+      "input_digest": "sha256:0e796a68d2b675fc8165dfa98d63b86ca45deaf75a8f549ced238e259c3032ae"
     }
   ],
   "intents": {
@@ -1404,33 +1409,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bind canonical spec review to merged #2819 (c5faa7c18) tree for #2766/#2767/#2803",
-          "reviewed_code_fingerprint": "015ec501f3cb65dfe68b637b1e2ec1147e18011946c497ba3d517cfcbd7ad744",
-          "reviewed_diff_fingerprint": "b28912b2607138b66e7ae85ac99c2d55dcc8b746a44164d0bc444685d977b9da",
-          "spec_material_hash": "50111ed803e8d3e250f6d929bd998ba7445e6e5e9132ea645cf4f208c25e5ef6"
+          "reason": "Reviewed mandatory offline one-shot core watcher (src/decapod/core/watcher.rs), unchanged source_ci/health.sh, extracted extended watcher commands, and watcher_core_2803 tests",
+          "reviewed_code_fingerprint": "dea0f67033d3991ec94f12f15137e9397deefa2aa4632b59fa968e1847ee9d56",
+          "reviewed_diff_fingerprint": "fcaf9f3e01b4fdbd38571c3ca4b5760cf0f7d5dfdff6a0229361ac4386fc67d1",
+          "spec_material_hash": "26fca32c4158c10a2b791d962f67e1572bab74f9ad3b0e69b4ab99051a491f9e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bind canonical spec review to merged #2819 (c5faa7c18) tree for #2766/#2767/#2803",
-          "reviewed_code_fingerprint": "015ec501f3cb65dfe68b637b1e2ec1147e18011946c497ba3d517cfcbd7ad744",
-          "reviewed_diff_fingerprint": "b28912b2607138b66e7ae85ac99c2d55dcc8b746a44164d0bc444685d977b9da",
-          "spec_material_hash": "7df0c7d7dc713710aaa24637c2e778407ca4c949e0bf4d18e64ee079e546ea9e"
+          "reason": "Reviewed mandatory offline one-shot core watcher (src/decapod/core/watcher.rs), unchanged source_ci/health.sh, extracted extended watcher commands, and watcher_core_2803 tests",
+          "reviewed_code_fingerprint": "dea0f67033d3991ec94f12f15137e9397deefa2aa4632b59fa968e1847ee9d56",
+          "reviewed_diff_fingerprint": "fcaf9f3e01b4fdbd38571c3ca4b5760cf0f7d5dfdff6a0229361ac4386fc67d1",
+          "spec_material_hash": "1295d64a135188e10aaaa5491ae13ac008e341d8510a1d4eafcd5ca07dc09db4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bind canonical spec review to merged #2819 (c5faa7c18) tree for #2766/#2767/#2803",
-          "reviewed_code_fingerprint": "015ec501f3cb65dfe68b637b1e2ec1147e18011946c497ba3d517cfcbd7ad744",
-          "reviewed_diff_fingerprint": "b28912b2607138b66e7ae85ac99c2d55dcc8b746a44164d0bc444685d977b9da",
+          "reason": "Reviewed mandatory offline one-shot core watcher (src/decapod/core/watcher.rs), unchanged source_ci/health.sh, extracted extended watcher commands, and watcher_core_2803 tests",
+          "reviewed_code_fingerprint": "dea0f67033d3991ec94f12f15137e9397deefa2aa4632b59fa968e1847ee9d56",
+          "reviewed_diff_fingerprint": "fcaf9f3e01b4fdbd38571c3ca4b5760cf0f7d5dfdff6a0229361ac4386fc67d1",
           "spec_material_hash": "92dbfd50d23e866ababf2c0230b23f45c4b6b0f21f43b0b3c30981b6d1f984ab"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bind canonical spec review to merged #2819 (c5faa7c18) tree for #2766/#2767/#2803",
-          "reviewed_code_fingerprint": "015ec501f3cb65dfe68b637b1e2ec1147e18011946c497ba3d517cfcbd7ad744",
-          "reviewed_diff_fingerprint": "b28912b2607138b66e7ae85ac99c2d55dcc8b746a44164d0bc444685d977b9da",
+          "reason": "Reviewed mandatory offline one-shot core watcher (src/decapod/core/watcher.rs), unchanged source_ci/health.sh, extracted extended watcher commands, and watcher_core_2803 tests",
+          "reviewed_code_fingerprint": "dea0f67033d3991ec94f12f15137e9397deefa2aa4632b59fa968e1847ee9d56",
+          "reviewed_diff_fingerprint": "fcaf9f3e01b4fdbd38571c3ca4b5760cf0f7d5dfdff6a0229361ac4386fc67d1",
           "spec_material_hash": "4ba336ddee6cb37ce16e4318a35da07a7bc73fc7c34836e495cebb82d3e540a8"
         }
       ],
@@ -1442,13 +1447,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798508716Z"
+      "updated_at": "1798515232Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5392c7b145e7ab591992a0f931165a661eb4b5e67489d67b59bb98334742b162",
+      "artifact_hash": "sha256:2f576ed80ba0df675d855e610cf0a685c507709ae64ae8a607902943024b9120",
       "checks": [
         {
           "name": "clippy_1_96_1",
@@ -1460,6 +1465,18 @@
         },
         {
           "name": "entrypoint_correctness",
+          "status": "passed"
+        },
+        {
+          "name": "extracted_plugins_unit",
+          "status": "passed"
+        },
+        {
+          "name": "rustfmt",
+          "status": "passed"
+        },
+        {
+          "name": "watcher_core_2803",
           "status": "passed"
         }
       ],
@@ -1484,10 +1501,17 @@
             "intent_id": "intent:change_01MAZPCVKFCFGHY9TV56BN0VK7",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAZPCVTKDNJ72VN0XDHGY17H",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAZPCVKFCFGHY9TV56BN0VK7",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAZPCVTKDNJ72VN0XDHGY17H": {
@@ -1514,6 +1538,27 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/watcher.rs",
+                  "src/decapod/core/extracted_plugins.rs",
+                  "assets/tools/source_ci/health.sh",
+                  "tests/watcher_core_2803.rs"
+                ],
+                "proof_refs": [
+                  "watcher_core_2803",
+                  "extracted_plugins_unit",
+                  "clippy_1_96_1",
+                  "rustfmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1524,9 +1569,12 @@
       "evidence": [],
       "inspected_files": [
         "assets/tools/source_ci/health.sh",
+        "src/decapod/core/extracted_plugins.rs",
+        "src/decapod/core/watcher.rs",
         "tests/context_capsule_cli.rs",
         "tests/entrypoint_correctness.rs",
-        "tests/semantic_inventory_conformance_2277.rs"
+        "tests/semantic_inventory_conformance_2277.rs",
+        "tests/watcher_core_2803.rs"
       ],
       "intent_id": "intent:change_01MAZPCVKFCFGHY9TV56BN0VK7",
       "modified_files": [],

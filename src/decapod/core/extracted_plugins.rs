@@ -375,7 +375,7 @@ const EXTRACTED_CLI_RULES: &[ExtractedCommandRule] = &[
         tokens: &["govern", "watcher"],
         module_name: "watcher",
         plugin_id: "decapod.plugin.watcher",
-        summary: "`decapod govern watcher` was extracted from the slim kernel.",
+        summary: "Extended `decapod govern watcher` subcommands were extracted from the slim kernel (one-shot `decapod govern watcher run` remains built-in).",
     },
     ExtractedCommandRule {
         tokens: &["context", "lcm"],
@@ -410,6 +410,15 @@ pub fn diagnose_extracted_cli_args(args: &[String]) -> Option<ExtractedPluginDia
 
     for rule in EXTRACTED_CLI_RULES {
         if non_flags.len() >= rule.tokens.len() && non_flags[..rule.tokens.len()] == *rule.tokens {
+            // Mandatory offline one-shot `decapod govern watcher run` (and help) stays in the slim kernel (#2803);
+            // only extended watcher subcommands route to the optional `decapod.plugin.watcher` plugin.
+            if rule.module_name == "watcher" {
+                let is_builtin_oneshot = non_flags.get(2).copied() == Some("run")
+                    || (non_flags.len() == 2 && args.iter().any(|a| a == "-h" || a == "--help"));
+                if is_builtin_oneshot {
+                    continue;
+                }
+            }
             let surface = format!("decapod {}", rule.tokens.join(" "));
             return Some(build_diagnostic(rule, &surface));
         }
@@ -610,5 +619,23 @@ mod tests {
         let rpc_diag = diagnose_extracted_rpc_op("lcm.ingest").expect("lcm rpc diagnostic");
         assert_eq!(rpc_diag.code, "OPTIONAL_PLUGIN_NOT_INSTALLED");
         assert_eq!(rpc_diag.plugin_id, "decapod.plugin.lcm");
+
+        let watcher_run_args: Vec<String> = ["decapod", "govern", "watcher", "run"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        assert!(
+            diagnose_extracted_cli_args(&watcher_run_args).is_none(),
+            "mandatory offline one-shot `govern watcher run` must remain in the slim kernel"
+        );
+
+        let watcher_ext_args: Vec<String> = ["decapod", "govern", "watcher", "daemon"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        let watcher_diag = diagnose_extracted_cli_args(&watcher_ext_args)
+            .expect("extended watcher subcommand must route to optional plugin");
+        assert_eq!(watcher_diag.code, "OPTIONAL_PLUGIN_NOT_INSTALLED");
+        assert_eq!(watcher_diag.plugin_id, "decapod.plugin.watcher");
     }
 }

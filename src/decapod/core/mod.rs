@@ -242,3 +242,4 @@ pub mod pushed_work_recovery;
 pub mod runtime_budget;
 pub mod source_merge_verdict;
 pub mod supabase_connection_modes;
+pub mod watcher;

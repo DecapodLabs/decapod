@@ -13952,6 +13952,12 @@ fn run_govern_command(
         }
         GovernCommand::Health(health_cli) => health::run_health_cli(project_store, health_cli)?,
         GovernCommand::Proof(proof_cli) => proof::execute_proof_cli(&proof_cli, store_root)?,
+        GovernCommand::Watcher(watcher_cli) => match watcher_cli.command {
+            WatcherCommand::Run => {
+                let report = core::watcher::run_watcher_in_repo(project_store, workspace_root)?;
+                println!("{}", serde_json::to_string_pretty(&report).unwrap());
+            }
+        },
         GovernCommand::Gatekeeper(gk_cli) => match gk_cli.command {
             GatekeeperCommand::Check {
                 paths,

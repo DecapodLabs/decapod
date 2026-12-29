@@ -2417,6 +2417,9 @@ pub(crate) enum GovernCommand {
     /// Execute verification proofs
     Proof(ProofCommandCli),
 
+    /// Run mandatory offline one-shot watcher observation
+    Watcher(WatcherCli),
+
     /// Workspace safety gates: path blocklist, diff size, secret scan, dangerous patterns
     Gatekeeper(GatekeeperCli),
 
@@ -5465,6 +5468,18 @@ pub(crate) enum InquisitionCommand {
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
     },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct WatcherCli {
+    #[clap(subcommand)]
+    pub command: WatcherCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum WatcherCommand {
+    /// Execute read-only one-shot watchlist probes and emit canonical watcher observation
+    Run,
 }
 
 #[derive(clap::Args, Debug)]

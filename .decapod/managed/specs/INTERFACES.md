@@ -24,6 +24,9 @@ Outside a Git repository, main-root discovery reports the existing repository er
 - **Build-time & runtime constants (`assets/build/compress_constitution.rs`, `src/decapod/core/extracted_plugins.rs`)**:
   - `BUNDLED_CONSTITUTION_INCLUDED` is permanently `false` and `BUNDLED_CONSTITUTION_NODE_COUNT` is permanently `0`.
   - `extracted_plugins::is_legacy_bundled_plugins_enabled()` and `extracted_plugins::is_bundled_constitution_enabled()` permanently return `false`; `diagnose_extracted_cli_args` and `diagnose_extracted_rpc_op` unconditionally return typed `OPTIONAL_PLUGIN_NOT_INSTALLED` diagnostics with `rollback_command = "decapod plugin install <plugin_id>"` and `cargo_feature: None` across all 18 extracted modules.
+- **Mandatory offline one-shot watcher observation vs extracted extended watcher commands (`src/decapod/core/watcher.rs`, `src/decapod/core/extracted_plugins.rs`, `tests/watcher_core_2803.rs`)**:
+  - `decapod govern watcher run` remains built into the slim kernel on plugin-free installations, executing read-only VCS/health/archive probes against clean repos, linked worktrees, and detached HEADs, failing closed (`WATCHER_PROBE_FAILED`) on real probe errors without fabricating events, and emitting the canonical `watcher.run` event so `decapod govern health summary` reports `"watcher_stale": false` against unchanged `assets/tools/source_ci/health.sh`.
+  - Extended `decapod govern watcher <subcommand>` invocations (anything other than `run` / `--help`) continue to return `OPTIONAL_PLUGIN_NOT_INSTALLED` for `decapod.plugin.watcher` without disabling core validation.
 - **Retained Bazel `selective-plugins` test targets (`tests/plugins/{aptitude,decide,internalize}.rs`)**:
   - Verified without feature flags against `decapod::core::extracted_plugins::diagnose_extracted_cli_args` (`code == "OPTIONAL_PLUGIN_NOT_INSTALLED"`, `historical_data_preserved == true`).
 
@@ -4019,8 +4022,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `015ec501f3cb65dfe68b637b1e2ec1147e18011946c497ba3d517cfcbd7ad744`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (378 files), `tests/` (391 files)
+- Repository signal fingerprint: `dea0f67033d3991ec94f12f15137e9397deefa2aa4632b59fa968e1847ee9d56`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

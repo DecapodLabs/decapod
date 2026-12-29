@@ -19,7 +19,7 @@ Workunit journal updates repeatedly resolve the main workspace and state target.
 
 - **Irreversible slim-kernel plugin boundary (`src/decapod/plugins/mod.rs`, `src/decapod/subsystems.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/{rpc,validate,todo,workspace,inquisition/impact,extracted_plugins}.rs`)**:
   - Physically deletes all 18 legacy bundled plugin modules (`eval`, `decide`, `aptitude`, `ambient_learning`, `reflex`, `internalize`, `lcm`, `cron`, `primitives`, `selective_test`, `knowledge_outcome`, `map_ops`, `context`, `watcher`, `workflow`, `archive`, `feedback`, `gatling`; `20,504 LOC`, `770,500 B`) and removes every `#[cfg(feature = "legacy-bundled-plugins")]` dispatch arm, subsystem initializer, schema catalog entry, and validation hook.
-  - Retains unconditionally: the 9 Ring-0 kernel plugins (`container`, `doctor`, `federation`, `federation_ext`, `health`, `knowledge`, `memoria_bridge`, `policy`, `verify`), `core/decide_compat.rs` (read-only historical replay), and `core/extracted_plugins.rs` (unconditional `OPTIONAL_PLUGIN_NOT_INSTALLED` / `DEPRECATED_COMMAND_REMOVED` interception with `decapod plugin install <plugin_id>` remediation).
+  - Retains unconditionally: the 9 Ring-0 kernel plugins (`container`, `doctor`, `federation`, `federation_ext`, `health`, `knowledge`, `memoria_bridge`, `policy`, `verify`), `core/decide_compat.rs` (read-only historical replay), `core/watcher.rs` (mandatory offline one-shot `decapod govern watcher run` observation emitting the canonical `watcher.run` event so `assets/tools/source_ci/health.sh` and `decapod govern health summary` work on plugin-free installations without silently swallowing real probe failures), and `core/extracted_plugins.rs` (unconditional `OPTIONAL_PLUGIN_NOT_INSTALLED` / `DEPRECATED_COMMAND_REMOVED` interception for extracted optional plugins and extended `govern watcher <subcommand>` commands with `decapod plugin install <plugin_id>` remediation).
 - **Dependency & build-script simplification (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`, `assets/build/compress_constitution.rs`)**:
   - Deletes `tiktoken-rs`, `legacy-bundled-plugins`, and `bundled-constitution` from `Cargo.toml` and resynchronizes `Cargo.lock` and `MODULE.bazel.lock`.
   - `assets/build/compress_constitution.rs` unconditionally embeds only `assets/kernel_orientation.json` (`core/KERNEL_ORIENTATION`), `docs/agent/*.md`, `assets/constitution_directive_ids.json`, and bounded `CHANGELOG.md`, emitting constant `BUNDLED_CONSTITUTION_INCLUDED = false` and `BUNDLED_CONSTITUTION_NODE_COUNT = 0`. `assets/constitution.json` stays on disk (excluded from `Cargo.toml` `include`) solely for `.github/workflows/constitution-sync.yml` (`constitution-schema`) and `tests/constitution_memoria_qualification_2767.rs`.
@@ -3209,7 +3209,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (245): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+229 more)
+- Core modules (246): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+230 more)
 - Plugin/extension modules (9): `container`, `doctor`, `federation`, `federation_ext`, `health`, `knowledge`, `memoria_bridge`, `policy`, `verify`
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3218,8 +3218,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `015ec501f3cb65dfe68b637b1e2ec1147e18011946c497ba3d517cfcbd7ad744`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (378 files), `tests/` (391 files)
+- Repository signal fingerprint: `dea0f67033d3991ec94f12f15137e9397deefa2aa4632b59fa968e1847ee9d56`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
