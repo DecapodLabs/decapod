@@ -1361,6 +1361,11 @@
       "id": "chk_restore_health_sh_watcher",
       "summary": "Restore Ring-0 govern watcher run in assets/tools/source_ci/health.sh matching accepted reviewed_sources_digest",
       "input_digest": "sha256:5e88b86c15fed6efc1891bcaef63cffed09c8026e097013490f9d23939f1bf34"
+    },
+    {
+      "id": "chk_bind_spec_reviews_health_sh",
+      "summary": "Bind canonical spec reviews to restored health.sh commit",
+      "input_digest": "sha256:9ff33714e6e7a37160db0b79c09b44da40db56564f5ac23372861cd54a35a8cd"
     }
   ],
   "intents": {
@@ -1404,9 +1409,9 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled #2642 Docker lifecycle build time with #2765/#2768/#2816/#1141/#1082 host marketplace, Ring-0 watcher, and canonical route table architecture.",
+          "reason": "Reconciled #2642 Docker lifecycle build time, restored Ring-0 watcher health check, and #2765/#2768/#2816/#1141/#1082 host marketplace and canonical route table architecture.",
           "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
-          "reviewed_diff_fingerprint": "0eb3f8cd31ccad23b0b9071e1a5cddeb500f5253fc4f03ed09724393bab39c29",
+          "reviewed_diff_fingerprint": "950f0f016f6448c9f72b555bd626c4dff66fbdb839270e9161ad53e8bf1b3993",
           "spec_material_hash": "f7e9fb72b80df93c99366e089d7a3c54f451852f88eb4af910d1449ef996170a"
         },
         {
@@ -1414,15 +1419,15 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Reconciled #2642 Docker workflow interface with decapod ext skill-preview, decapod plugin/plugins aliases, [plugins] config schema, sync/run/verify-receipt, and canonical CLI/RPC routing.",
           "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
-          "reviewed_diff_fingerprint": "0eb3f8cd31ccad23b0b9071e1a5cddeb500f5253fc4f03ed09724393bab39c29",
+          "reviewed_diff_fingerprint": "950f0f016f6448c9f72b555bd626c4dff66fbdb839270e9161ad53e8bf1b3993",
           "spec_material_hash": "6a02681c8267e2d95626f95672f07c6b68035b86b078c3913e3665cc31aeefd3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled #2642 Docker build timeout operations with skill-preview, declarative plugin sync, governed live execution, emergency security hold handling, and offline receipt verification.",
+          "reason": "Reconciled #2642 Docker build timeout operations and Ring-0 watcher CI health check with skill-preview, declarative plugin sync, governed live execution, emergency security hold handling, and offline receipt verification.",
           "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
-          "reviewed_diff_fingerprint": "0eb3f8cd31ccad23b0b9071e1a5cddeb500f5253fc4f03ed09724393bab39c29",
+          "reviewed_diff_fingerprint": "950f0f016f6448c9f72b555bd626c4dff66fbdb839270e9161ad53e8bf1b3993",
           "spec_material_hash": "b8ddde84a83632f3a82258f18600997e8a6f13a3434136ee0917c5bfa2626a0a"
         },
         {
@@ -1430,7 +1435,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Reconciled #2642 Docker digest binding with MARKET_ROOTS_UNPROVISIONED negative control, TOCTOU-proof 0500 launch, pre-delivery hold/refund gate, rollback-to-held refusal, project-scoped auto-routing, and offline exposure disclosure.",
           "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
-          "reviewed_diff_fingerprint": "0eb3f8cd31ccad23b0b9071e1a5cddeb500f5253fc4f03ed09724393bab39c29",
+          "reviewed_diff_fingerprint": "950f0f016f6448c9f72b555bd626c4dff66fbdb839270e9161ad53e8bf1b3993",
           "spec_material_hash": "3e13fe6f8fa69a418f93db152a29e07d6399dc8088d3c8a5e7b0ccc5c15f59d9"
         }
       ],
@@ -1442,7 +1447,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798528629Z"
+      "updated_at": "1798528947Z"
     },
     "trajectory": {
       "active_boundaries": [
