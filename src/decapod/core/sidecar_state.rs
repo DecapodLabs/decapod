@@ -2870,10 +2870,10 @@ impl SidecarStateRepo {
                     )));
                 }
                 if lease.lease_expires_at <= now_secs
-                    && !provenance
+                    && provenance
                         .validated_commit_sha
                         .as_deref()
-                        .is_some_and(|s| !s.is_empty())
+                        .is_none_or(|s| s.is_empty())
                 {
                     return Err(DecapodError::ValidationError(format!(
                         "LEASE_EXPIRED: lease for '{task_id}' expired at {}",

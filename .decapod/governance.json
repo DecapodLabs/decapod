@@ -1382,6 +1382,11 @@
       "id": "cp-2479-2781-post-merge-review",
       "summary": "Bind specification reviews to post-merge candidate against origin/master",
       "input_digest": "sha256:72487332d4cfb0ec8b3fb018e1b59312b4a16ab1b2af0b515334002589e1343b"
+    },
+    {
+      "id": "cp-2479-2781-clippy",
+      "summary": "Fix CI clippy warnings in sidecar_state and validation_history and refresh spec bindings",
+      "input_digest": "sha256:382996b23ecec7dfa952a4c798b6cb51a2bbf07ec3867369e7e2c457ec1589b1"
     }
   ],
   "intents": {
@@ -1426,32 +1431,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented separated archived_ids frontier, deterministic proof_revision receipt ordering, single-snapshot coherent work-claim reads, and Glacier ControlPlane verification/requirements streams alongside #2800.",
-          "reviewed_code_fingerprint": "e7690783b2bfe62fcf2574845e3af1f3d8b76ebdcaec5faf6ea2e4a3ab80dd8c",
-          "reviewed_diff_fingerprint": "3061179efe99007631aefb21ded6215b11b3db35696c29d3fa81d45205190e3b",
+          "reviewed_code_fingerprint": "122e552b41645545e3f2a68aef07df1ea67f595d6a8a8de460d7f248da9f6a0f",
+          "reviewed_diff_fingerprint": "ee86351c9ea9e043222310ef155a7fefaaa6c0437c13a758cf9b715ff9913e2f",
           "spec_material_hash": "069b19561da08bb81674087c55a4ca370e0cea1d0fd8250d9f177e14d22c2342"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented DependencyReadinessState::Unobserved, WorkClaimStatus::Unknown, TaskCompletionReceipt provenance fields, TaskRequirementSelector, and sidecar validation_history/todo_state contracts alongside #2800.",
-          "reviewed_code_fingerprint": "e7690783b2bfe62fcf2574845e3af1f3d8b76ebdcaec5faf6ea2e4a3ab80dd8c",
-          "reviewed_diff_fingerprint": "3061179efe99007631aefb21ded6215b11b3db35696c29d3fa81d45205190e3b",
-          "spec_material_hash": "04ceb220046799f48660ff770f3bd568b279c3191ce57bb766cd07482bba7971"
+          "reason": "Documented DependencyReadinessState::Unobserved, WorkClaimStatus::Unknown, TaskCompletionReceipt provenance fields, TaskRequirementSelector, SidecarProofDispositionInput, and sidecar validation_history/todo_state contracts alongside #2800.",
+          "reviewed_code_fingerprint": "122e552b41645545e3f2a68aef07df1ea67f595d6a8a8de460d7f248da9f6a0f",
+          "reviewed_diff_fingerprint": "ee86351c9ea9e043222310ef155a7fefaaa6c0437c13a758cf9b715ff9913e2f",
+          "spec_material_hash": "43ff35d242a808fe8bf8e342c60daff0fa011ceb5d30d37af6478b5ac095ad39"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Operator CLI commands remain existing decapod todo, workspace, and validate surfaces; #2800 operations note preserved.",
-          "reviewed_code_fingerprint": "e7690783b2bfe62fcf2574845e3af1f3d8b76ebdcaec5faf6ea2e4a3ab80dd8c",
-          "reviewed_diff_fingerprint": "3061179efe99007631aefb21ded6215b11b3db35696c29d3fa81d45205190e3b",
+          "reviewed_code_fingerprint": "122e552b41645545e3f2a68aef07df1ea67f595d6a8a8de460d7f248da9f6a0f",
+          "reviewed_diff_fingerprint": "ee86351c9ea9e043222310ef155a7fefaaa6c0437c13a758cf9b715ff9913e2f",
           "spec_material_hash": "ebe143dfda8796e3f48f9aaaa749fd29de4c0d29f69baecff6addab1e405159a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented fail-closed proof provenance, detached-authority enforcement, remote push failure propagation, command redaction, and torn-read rejection alongside #2800.",
-          "reviewed_code_fingerprint": "e7690783b2bfe62fcf2574845e3af1f3d8b76ebdcaec5faf6ea2e4a3ab80dd8c",
-          "reviewed_diff_fingerprint": "3061179efe99007631aefb21ded6215b11b3db35696c29d3fa81d45205190e3b",
+          "reviewed_code_fingerprint": "122e552b41645545e3f2a68aef07df1ea67f595d6a8a8de460d7f248da9f6a0f",
+          "reviewed_diff_fingerprint": "ee86351c9ea9e043222310ef155a7fefaaa6c0437c13a758cf9b715ff9913e2f",
           "spec_material_hash": "b62064687ab07d2a9722f1b1a507756a9f8dd10ef25505d0cca12d7e398b2be0"
         }
       ],
@@ -1463,16 +1468,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798508287Z"
+      "updated_at": "1798520696Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c0b2c79193ed319091693f04cad9fb1bf97e5496295f96bb1b868909487c73e5",
+      "artifact_hash": "sha256:1db5bdbdee9465439c166dd2fcd8755033cbd2cb5bb2756a4db128d6ec1fd17f",
       "checks": [
         {
           "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "clippy_lib_and_tests_all_features",
           "status": "passed"
         },
         {
@@ -1509,10 +1518,17 @@
             "intent_id": "intent:change_01MAZCQV65WTA3P04P4VQTZ17T",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAZCQVRT102034BCV3Y9HJ4C",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAZCQV65WTA3P04P4VQTZ17T",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAZCQVRT102034BCV3Y9HJ4C": {
@@ -1563,18 +1579,44 @@
                 "validation_findings": [
                   "Full repository CI and migration validation will execute inside plain decapod validate against origin/master."
                 ]
+              },
+              {
+                "action": "verification",
+                "command": "cargo clippy --locked --offline --lib --test completion_and_proof_2479_2781 --all-features -- -D warnings",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/validation_history.rs",
+                  "src/decapod/core/todo_state.rs",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Fixed clippy::nonminimal_bool in sidecar_state.rs and grouped revoke/supersede disposition args into SidecarProofDispositionInput in validation_history.rs; 0 clippy warnings across all modified lib, unit-test, and integration-test files."
+                ],
+                "proof_refs": [
+                  "clippy_lib_and_tests_all_features"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "root",
+                  "src/decapod/core",
+                  "tests"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "cargo clippy --locked --offline --lib --test completion_and_proof_2479_2781 --all-features -- -D warnings",
+        "cargo clippy --locked --offline --profile test --lib --all-features -- -D warnings",
         "cargo fmt --check",
         "cargo test --locked --offline --lib -- qualification_2479_2781 work_claim dependency_readiness prerequisite_state_must_be_explicit_and_consistent conflicting_prerequisite_observations_are_order_independent mutations_use_dactyl_atomic_write_and_observation work_claim_reassignment verify_historical",
         "cargo test --locked --offline --test completion_and_proof_2479_2781"
       ],
       "destination": "pull request",
       "evidence": [
+        "Fixed clippy::nonminimal_bool in sidecar_state.rs and grouped revoke/supersede disposition args into SidecarProofDispositionInput in validation_history.rs; 0 clippy warnings across all modified lib, unit-test, and integration-test files.",
         "Red-before-green baseline on a94e084e0f failed 3/3 in tests/completion_and_proof_2479_2781.rs; post-fix run passed 4/4.",
         "Targeted lib unit & sidecar qualification suite passed 24/24 (0 failed, 0 new warnings).",
         "cargo fmt --check exited 0; public-repo privacy audit returned clean."
@@ -1591,6 +1633,7 @@
       ],
       "intent_id": "intent:change_01MAZCQV65WTA3P04P4VQTZ17T",
       "modified_files": [
+        ".decapod/managed/specs/INTERFACES.md",
         "src/decapod/core/fleet_coord.rs",
         "src/decapod/core/sidecar_state.rs",
         "src/decapod/core/state_backend.rs",
@@ -1607,7 +1650,8 @@
       ],
       "next_transitions": [
         "Checkpoint staged candidate, commit, and run full plain decapod validate",
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Run plain decapod validate on clippy-clean candidate"
       ],
       "repo_scope": [
         ".decapod/managed/specs",

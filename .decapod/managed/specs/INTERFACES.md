@@ -9,7 +9,7 @@
   - `TaskRequirementSelector::from_tags` parses `req:in_force:<rule_id>` and `req:pinned:<rule_id>@<version_id>` tags; `RequirementVersionRecord` (`RequirementVersionStatus::{Draft, Effective, Superseded, Revoked}`) records requirement transitions on `refs/decapod/governance/requirements`.
   - `SidecarStateRepo` exposes `push_governance_stream`, `append_validation_history_event`, `list_validation_history_events`, `record_requirement_version`, `effective_requirement_version`, `seed_migrated_archived_ids`, and crate-internal coherent snapshot/CAS helpers (`load_frontier_with_oid`, `task_from_frontier_checked`, `complete_task_with_provenance`, `repair_completed_task_proof`).
 - **Sidecar validation history & governed completion custody (`src/decapod/core/validation_history.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/todo.rs`)**:
-  - `validation_history::{finish_archive, verify_task_binding_current, lookup, lookup_record, latest_candidate_for_task, latest_integrated_candidate_for_task}` support sidecar repositories (`history_uses_sidecar`), alongside `ValidationProofDisposition`, `SidecarProofStatus`, `revoke_sidecar_validation_proof`, `supersede_sidecar_validation_proof`, `evaluate_receipt_proof_applicability_local`, and `check_sidecar_proof_applicable_for_completion`.
+  - `validation_history::{finish_archive, verify_task_binding_current, lookup, lookup_record, latest_candidate_for_task, latest_integrated_candidate_for_task}` support sidecar repositories (`history_uses_sidecar`), alongside `ValidationProofDisposition`, `SidecarProofDispositionInput`, `SidecarProofStatus`, `revoke_sidecar_validation_proof`, `supersede_sidecar_validation_proof`, `evaluate_receipt_proof_applicability_local`, and `check_sidecar_proof_applicable_for_completion`.
   - `todo_state::{capture_validation_binding_state, check_validation_binding_state, capture_requirement_binding_state, ensure_validation_lease_ttl_state}` enforce active authoritative exclusive lease custody and fail fast with `DETACHED_VALIDATION_AUTHORITY` when lease authority is detached.
   - `todo_state::complete_task_state` (invoked by both CLI `todo done` and RPC `complete_task_for_rpc`) requires `--validated --commit <full-40-hex-sha>` backed by verified canonical validation history (`VALIDATION_HISTORY_TASK_STALE` / `COMMIT_PROOF_REQUIRED` on missing/mismatched/revoked/superseded/cross-repo proof, `TASK_ARCHIVED_REQUIRES_HISTORY` on archived repair), checks prerequisite readiness inside atomic CAS, and never fabricates synthetic `"sha256:state-validated:..."` digests.
 
@@ -4010,7 +4010,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e7690783b2bfe62fcf2574845e3af1f3d8b76ebdcaec5faf6ea2e4a3ab80dd8c`
+- Repository signal fingerprint: `122e552b41645545e3f2a68aef07df1ea67f595d6a8a8de460d7f248da9f6a0f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

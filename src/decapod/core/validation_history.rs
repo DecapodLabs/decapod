@@ -1269,85 +1269,85 @@ fn check_sidecar_disposition(
     None
 }
 
+/// Input parameters for recording an immutable revocation or supersession disposition
+/// against an existing sidecar validation proof record (#2781).
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) struct SidecarProofDispositionInput<'a> {
+    pub(crate) target_record_id: &'a str,
+    pub(crate) target_record_digest: &'a str,
+    pub(crate) target_task_id: &'a str,
+    pub(crate) candidate_sha: &'a str,
+    pub(crate) actor: &'a str,
+    pub(crate) reason: &'a str,
+    pub(crate) now_secs: u64,
+}
+
 /// Append an explicit immutable revocation event targeting an existing validation proof
 /// record in `refs/decapod/governance/verification`. Preserves the original historical
 /// `CompletionRecord` intact while withdrawing its ongoing applicability (#2781).
 #[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn revoke_sidecar_validation_proof(
     sidecar: &super::sidecar_state::SidecarStateRepo,
-    target_record_id: &str,
-    target_record_digest: &str,
-    target_task_id: &str,
-    candidate_sha: &str,
-    actor: &str,
-    reason: &str,
-    now_secs: u64,
+    input: &SidecarProofDispositionInput<'_>,
 ) -> Result<(), DecapodError> {
-    require_sha(candidate_sha)?;
+    require_sha(input.candidate_sha)?;
     let disp = ValidationProofDisposition {
         schema: DISPOSITION_SCHEMA.to_string(),
-        target_record_id: target_record_id.to_string(),
-        target_record_digest: target_record_digest.to_string(),
-        target_task_id: target_task_id.to_string(),
-        candidate_sha: candidate_sha.to_string(),
+        target_record_id: input.target_record_id.to_string(),
+        target_record_digest: input.target_record_digest.to_string(),
+        target_task_id: input.target_task_id.to_string(),
+        candidate_sha: input.candidate_sha.to_string(),
         superseded_by_record_id: None,
-        reason: reason.to_string(),
-        actor: actor.to_string(),
-        ts: format!("{now_secs}Z"),
+        reason: input.reason.to_string(),
+        actor: input.actor.to_string(),
+        ts: format!("{}Z", input.now_secs),
     };
     let disp_digest = digest(&disp)?;
     let payload_json = serde_json::to_string(&disp).map_err(invalid)?;
-    let event_id = format!("revoke:{target_record_id}:{disp_digest}");
+    let event_id = format!("revoke:{}:{disp_digest}", input.target_record_id);
     sidecar.append_validation_history_event(
         &event_id,
-        actor,
-        candidate_sha,
+        input.actor,
+        input.candidate_sha,
         REVOKED_EVENT_TYPE,
         &disp_digest,
         &payload_json,
-        now_secs,
+        input.now_secs,
     )
 }
 
 /// Append an explicit immutable supersession event targeting an existing validation proof
 /// record in `refs/decapod/governance/verification`. Preserves the original historical
 /// `CompletionRecord` intact while marking it superseded (#2781).
-#[allow(clippy::too_many_arguments)]
 #[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn supersede_sidecar_validation_proof(
     sidecar: &super::sidecar_state::SidecarStateRepo,
-    target_record_id: &str,
-    target_record_digest: &str,
-    target_task_id: &str,
-    candidate_sha: &str,
+    input: &SidecarProofDispositionInput<'_>,
     superseded_by_record_id: Option<&str>,
-    actor: &str,
-    reason: &str,
-    now_secs: u64,
 ) -> Result<(), DecapodError> {
-    require_sha(candidate_sha)?;
+    require_sha(input.candidate_sha)?;
     let disp = ValidationProofDisposition {
         schema: DISPOSITION_SCHEMA.to_string(),
-        target_record_id: target_record_id.to_string(),
-        target_record_digest: target_record_digest.to_string(),
-        target_task_id: target_task_id.to_string(),
-        candidate_sha: candidate_sha.to_string(),
+        target_record_id: input.target_record_id.to_string(),
+        target_record_digest: input.target_record_digest.to_string(),
+        target_task_id: input.target_task_id.to_string(),
+        candidate_sha: input.candidate_sha.to_string(),
         superseded_by_record_id: superseded_by_record_id.map(str::to_string),
-        reason: reason.to_string(),
-        actor: actor.to_string(),
-        ts: format!("{now_secs}Z"),
+        reason: input.reason.to_string(),
+        actor: input.actor.to_string(),
+        ts: format!("{}Z", input.now_secs),
     };
     let disp_digest = digest(&disp)?;
     let payload_json = serde_json::to_string(&disp).map_err(invalid)?;
-    let event_id = format!("supersede:{target_record_id}:{disp_digest}");
+    let event_id = format!("supersede:{}:{disp_digest}", input.target_record_id);
     sidecar.append_validation_history_event(
         &event_id,
-        actor,
-        candidate_sha,
+        input.actor,
+        input.candidate_sha,
         SUPERSEDED_EVENT_TYPE,
         &disp_digest,
         &payload_json,
-        now_secs,
+        input.now_secs,
     )
 }
 

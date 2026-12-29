@@ -3015,13 +3015,15 @@ private_only = true
         //     leased and unleased completion of B are rejected without mutating B!
         validation_history::revoke_sidecar_validation_proof(
             &f.sidecar,
-            proof_a.record_id(),
-            proof_a.record_digest(),
-            "dep_a",
-            proof_a.candidate_sha(),
-            "agent-owner",
-            "post-verification defect discovered",
-            now + 5,
+            &validation_history::SidecarProofDispositionInput {
+                target_record_id: proof_a.record_id(),
+                target_record_digest: proof_a.record_digest(),
+                target_task_id: "dep_a",
+                candidate_sha: proof_a.candidate_sha(),
+                actor: "agent-owner",
+                reason: "post-verification defect discovered",
+                now_secs: now + 5,
+            },
         )
         .unwrap();
         // Original historical receipt is still preserved!
@@ -3119,14 +3121,16 @@ private_only = true
         );
         validation_history::supersede_sidecar_validation_proof(
             &f.sidecar,
-            proof_sup.record_id(),
-            proof_sup.record_digest(),
-            "dep_sup_a",
-            proof_sup.candidate_sha(),
+            &validation_history::SidecarProofDispositionInput {
+                target_record_id: proof_sup.record_id(),
+                target_record_digest: proof_sup.record_digest(),
+                target_task_id: "dep_sup_a",
+                candidate_sha: proof_sup.candidate_sha(),
+                actor: "agent-owner",
+                reason: "superseded by newer candidate proof",
+                now_secs: now + 8,
+            },
             Some("replacement-record-id"),
-            "agent-owner",
-            "superseded by newer candidate proof",
-            now + 8,
         )
         .unwrap();
         let sup_b = get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "dep_sup_b")
