@@ -1387,6 +1387,14 @@
         "tests/plugins/policy.rs",
         "tests/unit/core/repository_profile_tests.rs"
       ]
+    },
+    {
+      "id": "chk-2817-2818-2821-bound",
+      "summary": "Bind canonical specification reviews to committed master integration (3e55e5383) for #2817, #2818, #2821",
+      "input_digest": "sha256:147ef7d6f442258729356a86aed38376044a42d0fc5e56223eb26259a4e82a5d",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -1430,34 +1438,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Budget GitQueryClass timeouts (#2817), exact-tuple Layer B contract-transition resolution/evidence (#2818), and Go recursive selector/mixed-dir verifier filtering (#2821)",
-          "reviewed_code_fingerprint": "1dfcfc12cd00466d1d0007eb90d26b0e390a4976f4e8e8fa05ed5437d5e7734b",
-          "reviewed_diff_fingerprint": "f18ac44095b7f76ad5464fa8d4ba25f0172c360c34af7ab37512ff195838f3d7",
-          "spec_material_hash": "766ea37dacd35554ce6dd9ebe00ffc6c620041bbf070aeff5c693632d9903b82"
+          "reason": "Documented Budget GitQueryClass timeouts (#2817), exact-tuple Layer B contract-transition resolution/evidence (#2818), and Go recursive selector/mixed-dir verifier filtering (#2821). Reconciled with master merge 3e55e5383 (#2823).",
+          "reviewed_code_fingerprint": "b70b1bd8460921f83e41dabbfab7234bc35d398c10f1792a23c9050c63decfb2",
+          "reviewed_diff_fingerprint": "03906c3cb97361d70d5a37043eae7f9bd91f6de246e94f79c642de0652189729",
+          "spec_material_hash": "93c18acf6db56713174aca93a949c0cc45c06549d4854c3ebc63a621e2baade5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2817 diagnostics, #2818 CLI subcommands/schemas/error codes, and #2821 Go package-selector contracts",
-          "reviewed_code_fingerprint": "1dfcfc12cd00466d1d0007eb90d26b0e390a4976f4e8e8fa05ed5437d5e7734b",
-          "reviewed_diff_fingerprint": "f18ac44095b7f76ad5464fa8d4ba25f0172c360c34af7ab37512ff195838f3d7",
-          "spec_material_hash": "7cc27ef6116a1d8f345359390e3f4dbcc047ebb49fab16e6c3cfcf4bf0dfc30d"
+          "reason": "Documented #2817 diagnostics, #2818 CLI subcommands/schemas/error codes, and #2821 Go package-selector contracts. Reconciled with master merge 3e55e5383 (#2823).",
+          "reviewed_code_fingerprint": "b70b1bd8460921f83e41dabbfab7234bc35d398c10f1792a23c9050c63decfb2",
+          "reviewed_diff_fingerprint": "03906c3cb97361d70d5a37043eae7f9bd91f6de246e94f79c642de0652189729",
+          "spec_material_hash": "98f53c625903cf8e77c9ad19fa59382d2d6f33b0bd1374513eaf17f64afbf6ee"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented owner-authorized contract-transition prepare/sign/consume/status/revoke workflow, #2817 timeout triage, and #2821 Go repo operations",
-          "reviewed_code_fingerprint": "1dfcfc12cd00466d1d0007eb90d26b0e390a4976f4e8e8fa05ed5437d5e7734b",
-          "reviewed_diff_fingerprint": "f18ac44095b7f76ad5464fa8d4ba25f0172c360c34af7ab37512ff195838f3d7",
-          "spec_material_hash": "2cfbe51735ddf2a96348bd02b5da5dd3cc577193476aff81ca0dfb22bd283a29"
+          "reason": "Documented owner-authorized contract-transition prepare/sign/consume/status/revoke workflow, #2817 timeout triage, and #2821 Go repo operations. Reconciled with master merge 3e55e5383 (#2823).",
+          "reviewed_code_fingerprint": "b70b1bd8460921f83e41dabbfab7234bc35d398c10f1792a23c9050c63decfb2",
+          "reviewed_diff_fingerprint": "03906c3cb97361d70d5a37043eae7f9bd91f6de246e94f79c642de0652189729",
+          "spec_material_hash": "a00762bf7d8089b46255fbb84654068902e3fa455de5d48e60764d6e56b5bfe3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed anti-self-approval, accepted-base trust roots, domain separation, forbidden paths, SHA-256 verification, and bounded timeout invariants",
-          "reviewed_code_fingerprint": "1dfcfc12cd00466d1d0007eb90d26b0e390a4976f4e8e8fa05ed5437d5e7734b",
-          "reviewed_diff_fingerprint": "f18ac44095b7f76ad5464fa8d4ba25f0172c360c34af7ab37512ff195838f3d7",
-          "spec_material_hash": "13067cff95585820ef649ae875231bc35a25f0466583bde5bd9d10423f975306"
+          "reason": "Documented fail-closed anti-self-approval, accepted-base trust roots, domain separation, forbidden paths, SHA-256 verification, and bounded timeout invariants. Reconciled with master merge 3e55e5383 (#2823).",
+          "reviewed_code_fingerprint": "b70b1bd8460921f83e41dabbfab7234bc35d398c10f1792a23c9050c63decfb2",
+          "reviewed_diff_fingerprint": "03906c3cb97361d70d5a37043eae7f9bd91f6de246e94f79c642de0652189729",
+          "spec_material_hash": "a01d3678185f8e62f0f5ea19ac9c0ff2f9bdf770307b5eb5837b78bf78541228"
         }
       ],
       "state": "APPROVED",
@@ -1468,7 +1476,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798528683Z"
+      "updated_at": "1798529012Z"
     },
     "trajectory": {
       "active_boundaries": [
