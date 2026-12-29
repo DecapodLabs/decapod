@@ -1405,6 +1405,11 @@
       "id": "chk_decapod2779_a94e084e0_reviews",
       "summary": "Bind canonical spec reviews to committed merge a94e084e0 (#2779)",
       "input_digest": "sha256:71e57ba7e76642452729253409016ca4dab49ca204d9bd75f1478dda9e564b16"
+    },
+    {
+      "id": "chk_decapod2779_c5faa7c18_merge",
+      "summary": "Merged origin/master c5faa7c18 (#2819) into #2779",
+      "input_digest": "sha256:53f481506e238da8002b3ac52b45dbb8c09c71312178d70ff0a9e3b8c1fd3f38"
     }
   ],
   "intents": {

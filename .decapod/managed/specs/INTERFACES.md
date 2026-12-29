@@ -9,6 +9,10 @@
   - `preview_harness_repair` emits read-only `HarnessRepairPreview` (`Write | Noop | ConflictPreserve`) per surface; `install_harness_package` / `update_harness_package` recheck observed digests before writing and preserve locally edited files, same-name foreign entries, and unrelated user config keys.
   - `rollback_harness_package` and `remove_harness_package` preserve post-install local edits and files of unknown ownership while recording `preserved_local_edits` and `conflicts`; `record_verified_harness_round_trip` records separately qualified host round-trip receipts.
 
+## First sidecar publication and completion reads (#2800)
+
+An explicit `todo list` filter for done, completed or archived tasks refreshes remote control refs before reading completion receipts. A prior claim may have populated the read cache just before another client completed the task. Ordinary frontier reads retain the configured coalescing interval.
+
 ## Sidecar task lease conflicts (#2799)
 
 When another agent holds an active task lease, the state backend returns `status: conflict` for `todo claim --format json`. The result includes `blocking: true`, `authority_granted: false`, `assigned_to`, `lease_generation` and the existing `TASK_LEASE_HELD` message. Clients can read the owner without parsing the message.
@@ -4002,7 +4006,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e10e0f5fd543ae0aef413db2f0ec319e9ff0e4cd78e5ec71dbd297be882db8f3`
+- Repository signal fingerprint: `0aa0d2efdbb3c52c42ad1952d0b511cc9cdbe83c54dda9758889e78d316d19b8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
