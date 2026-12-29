@@ -1389,6 +1389,14 @@
       "proof_refs": [
         "tests/doc_alignment.rs#approved_company_mark_reaches_readme_and_book_without_a_remote_mascot"
       ]
+    },
+    {
+      "id": "company-symbol-projections",
+      "summary": "Align the managed Dockerfile and manifest with the repository package version 0.206.2 for #2825.",
+      "input_digest": "sha256:e826aa16a7479b87bde97052b80b3f048f962be5fd2880d781caa75f4bf4e852",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
@@ -1435,7 +1443,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The local manual and README share a reviewed symbol. The accepted Docker lifecycle policy remains intact.",
           "reviewed_code_fingerprint": "0414736063866a9053284286c556a9ba5fe19189bf7b831057fe06597ce3a78c",
-          "reviewed_diff_fingerprint": "824a4931dd6bb9c413163bf02cfef6233d7857cb8993bb0b3b74dbdae5cdd3d5",
+          "reviewed_diff_fingerprint": "481f31f7a77ac378e52611ddffe3ef49b659072e52bb4ecf491ca693dca0a5fb",
           "spec_material_hash": "d371ce58d511720374b7fbe21313dca0fcb005f4f788311cfb819f4333722e07"
         },
         {
@@ -1443,7 +1451,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The stable showcase URL and the manual carry the same symbol without any Docker interface changes.",
           "reviewed_code_fingerprint": "0414736063866a9053284286c556a9ba5fe19189bf7b831057fe06597ce3a78c",
-          "reviewed_diff_fingerprint": "824a4931dd6bb9c413163bf02cfef6233d7857cb8993bb0b3b74dbdae5cdd3d5",
+          "reviewed_diff_fingerprint": "481f31f7a77ac378e52611ddffe3ef49b659072e52bb4ecf491ca693dca0a5fb",
           "spec_material_hash": "de5b3cf457db5dbe4756dc211948fcc3d4ea961e085597494ae51b53ee172d74"
         },
         {
@@ -1451,7 +1459,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The accepted timeout is preserved, the existing mdBook publishing workflow has no new service or renderer.",
           "reviewed_code_fingerprint": "0414736063866a9053284286c556a9ba5fe19189bf7b831057fe06597ce3a78c",
-          "reviewed_diff_fingerprint": "824a4931dd6bb9c413163bf02cfef6233d7857cb8993bb0b3b74dbdae5cdd3d5",
+          "reviewed_diff_fingerprint": "481f31f7a77ac378e52611ddffe3ef49b659072e52bb4ecf491ca693dca0a5fb",
           "spec_material_hash": "cc2006d18c756f8b8d78a6a8303694b485e0f734d1b984df7d72a2f3427c2f7b"
         },
         {
@@ -1459,7 +1467,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The accepted timeout and custody policy remain unchanged. SVG paths add no remote access or authority.",
           "reviewed_code_fingerprint": "0414736063866a9053284286c556a9ba5fe19189bf7b831057fe06597ce3a78c",
-          "reviewed_diff_fingerprint": "824a4931dd6bb9c413163bf02cfef6233d7857cb8993bb0b3b74dbdae5cdd3d5",
+          "reviewed_diff_fingerprint": "481f31f7a77ac378e52611ddffe3ef49b659072e52bb4ecf491ca693dca0a5fb",
           "spec_material_hash": "8a219efe1ad5566cbca01f413da2efa1672274f841ea7100944f04e82f154c02"
         }
       ],
@@ -1471,18 +1479,22 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798525081Z"
+      "updated_at": "1798525282Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve existing wordmarks and all character art, keep the showcase URL stable and use only local copies of the reviewed mark."
       ],
-      "artifact_hash": "sha256:fffdbea25e79e461f627513891463d09a7ffe2d6228ee6d0f861fa427870bb71",
+      "artifact_hash": "sha256:cd88903ef53b7c08a52ccef9adde457c86e0d0e72164d0e9fd4fda3a7d6d42a7",
       "checks": [
         {
           "name": "checkpoint-history",
           "status": "passed"
+        },
+        {
+          "name": "container-prerequisite",
+          "status": "unavailable"
         },
         {
           "name": "mdbook",
@@ -1495,6 +1507,10 @@
         {
           "name": "original-publication-material",
           "status": "failed"
+        },
+        {
+          "name": "release-projections",
+          "status": "passed"
         },
         {
           "name": "responsive-manual",
@@ -1544,10 +1560,17 @@
             "intent_id": "intent:change_01MB06H3YHNQJKKZKRD286E7SC",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MB06H3ZVTF4CNHA2HERV94VY",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MB06H3YHNQJKKZKRD286E7SC",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB06H3ZVTF4CNHA2HERV94VY": {
@@ -1635,6 +1658,23 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "decapod govern project-check --refresh-specs",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Validation requested the package version 0.206.2. Verified the Linux release against its SHA-256 checksum, then refreshed its manifest and managed Dockerfile. Project check reported missing container custody. The host lacks Docker and Podman. Full configured validation will determine publication readiness."
+                ],
+                "proof_refs": [
+                  "release-projections",
+                  "container-prerequisite"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1643,7 +1683,9 @@
       "declared_commands": [
         "decapod govern artifacts reconcile-merge",
         "decapod govern artifacts verify-checkpoints --publication-material",
+        "decapod govern project-check --refresh-specs",
         "decapod rpc --op specs.refresh",
+        "decapod workspace ensure --container",
         "mdbook build docs/book",
         "rustfmt --edition 2024 --check tests/doc_alignment.rs"
       ],
@@ -1651,7 +1693,8 @@
       "evidence": [
         "Checkpoint history proved both original commits. Publication material reported STALE_SPEC_REVIEW due to a new diff fingerprint after merging master. Refreshed the specifications and repeated all four reviews against the integrated branch.",
         "Retained the accepted Docker lifecycle updates from #2823 alongside the new symbol documentation for #2825. Regenerated the spec manifest and reran the focused symbol regression.",
-        "The standalone Rust symbol regression failed on the previous mark and passed on the replacement. mdBook 0.4.40 produced 36 HTML pages with local symbol paths. Eight browser checks verified square images on landing and nested pages. No full validation claim."
+        "The standalone Rust symbol regression failed on the previous mark and passed on the replacement. mdBook 0.4.40 produced 36 HTML pages with local symbol paths. Eight browser checks verified square images on landing and nested pages. No full validation claim.",
+        "Validation requested the package version 0.206.2. Verified the Linux release against its SHA-256 checksum, then refreshed its manifest and managed Dockerfile. Project check reported missing container custody. The host lacks Docker and Podman. Full configured validation will determine publication readiness."
       ],
       "inspected_files": [
         ".github/workflows/docs.yml",
