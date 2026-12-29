@@ -1432,6 +1432,16 @@
         "src/decapod/core/context_display.rs",
         "tests/context_resolve_display_2822.rs"
       ]
+    },
+    {
+      "id": "chk_2822_post_merge_9485e27bd",
+      "summary": "Refresh specs/manifest and bind all 4 canonical spec reviews after merging origin/master 9485e27bd (#2822)",
+      "input_digest": "sha256:620152932c7cdc74416e32af2b3c439b98d08acb183171f65c8aa50bf538940d",
+      "proof_refs": [
+        "src/decapod/core/context_display.rs",
+        "tests/context_resolve_display_2822.rs",
+        "tests/contract_conformance.rs"
+      ]
     }
   ],
   "intents": {
@@ -1475,34 +1485,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Post-merge review (4dc3c6e12): verified #2822 opt-in display projection architecture (src/decapod/core/context_display.rs) and merged origin/master prose remain cleanly preserved.",
-          "reviewed_code_fingerprint": "5cb6db23a15c17e90a7465e76f61caf38debf66ea634a9a19bd1d1b4db8bad81",
-          "reviewed_diff_fingerprint": "71c9dfac11c5dc14248a19c1aff13aec6ed8660ca9080176da54845844a66fc1",
-          "spec_material_hash": "42951cc50503d4240cc7f2cac2c1fe7d41571be438b4e9dbfd74841b38038b29"
+          "reason": "Post-merge review (9485e27bd): verified #2822 opt-in display projection architecture (src/decapod/core/context_display.rs) and merged origin/master prose remain cleanly preserved.",
+          "reviewed_code_fingerprint": "9922c2d65ada1932300f1e86e55b753263f2a1d5f124a66aebe1351262726ed5",
+          "reviewed_diff_fingerprint": "f783546922061d5c0278ac40fa9b466eaf1c1a0b0fe60624841acb5b5600d851",
+          "spec_material_hash": "98346448086c637dcb9ae0418604eb79028b2becdd100efc025a6da06580f8ae"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Post-merge review (4dc3c6e12): verified #2822 ContextDisplayMode, public reader/verifier APIs, CONTEXT_DISPLAY_NOT_AUTHORITATIVE stdin guard, and merged origin/master prose.",
-          "reviewed_code_fingerprint": "5cb6db23a15c17e90a7465e76f61caf38debf66ea634a9a19bd1d1b4db8bad81",
-          "reviewed_diff_fingerprint": "71c9dfac11c5dc14248a19c1aff13aec6ed8660ca9080176da54845844a66fc1",
-          "spec_material_hash": "55542bef5c0857d2afd649ad4462b609b6a8d8b69fbb38172232e6146bb69a8e"
+          "reason": "Post-merge review (9485e27bd): verified #2822 ContextDisplayMode, public reader/verifier APIs, CONTEXT_DISPLAY_NOT_AUTHORITATIVE stdin guard, and merged origin/master prose.",
+          "reviewed_code_fingerprint": "9922c2d65ada1932300f1e86e55b753263f2a1d5f124a66aebe1351262726ed5",
+          "reviewed_diff_fingerprint": "f783546922061d5c0278ac40fa9b466eaf1c1a0b0fe60624841acb5b5600d851",
+          "spec_material_hash": "75565d07d72b80724c5d49e8c0c41da206ec2031d416c8e558082802f3901fa3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Post-merge review (4dc3c6e12): verified #2822 opt-in usage, automatic fallback, rollback instructions, offline #2766 verification, and merged origin/master prose.",
-          "reviewed_code_fingerprint": "5cb6db23a15c17e90a7465e76f61caf38debf66ea634a9a19bd1d1b4db8bad81",
-          "reviewed_diff_fingerprint": "71c9dfac11c5dc14248a19c1aff13aec6ed8660ca9080176da54845844a66fc1",
+          "reason": "Post-merge review (9485e27bd): verified #2822 opt-in usage, automatic fallback, rollback instructions, offline #2766 verification, and merged origin/master prose.",
+          "reviewed_code_fingerprint": "9922c2d65ada1932300f1e86e55b753263f2a1d5f124a66aebe1351262726ed5",
+          "reviewed_diff_fingerprint": "f783546922061d5c0278ac40fa9b466eaf1c1a0b0fe60624841acb5b5600d851",
           "spec_material_hash": "8f2a93fc21ce93785118d6b10300dcda5c968edb314fabf631ab88863cac55db"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Post-merge review (4dc3c6e12): verified #2822 display_only non-authority, receipt isolation, code-owned allowlist without $ref interpretation, duplicate-key rejection, and merged origin/master prose.",
-          "reviewed_code_fingerprint": "5cb6db23a15c17e90a7465e76f61caf38debf66ea634a9a19bd1d1b4db8bad81",
-          "reviewed_diff_fingerprint": "71c9dfac11c5dc14248a19c1aff13aec6ed8660ca9080176da54845844a66fc1",
-          "spec_material_hash": "6a0bf7fcc2b82f72ed3bb03d87afd583d110e2c1ff5454c531b4a197d9af4203"
+          "reason": "Post-merge review (9485e27bd): verified #2822 display_only non-authority, receipt isolation, code-owned allowlist without $ref interpretation, duplicate-key rejection, and merged origin/master prose.",
+          "reviewed_code_fingerprint": "9922c2d65ada1932300f1e86e55b753263f2a1d5f124a66aebe1351262726ed5",
+          "reviewed_diff_fingerprint": "f783546922061d5c0278ac40fa9b466eaf1c1a0b0fe60624841acb5b5600d851",
+          "spec_material_hash": "f0cd7f68daf8e5d49877fa44f2b3ef65249d8ca285b2daa794e202c76a648c27"
         }
       ],
       "state": "APPROVED",
@@ -1513,7 +1523,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798573026Z"
+      "updated_at": "1798578664Z"
     },
     "trajectory": {
       "active_boundaries": [
