@@ -6,7 +6,7 @@
 //! with zero `.decapod/data/decapod.db` access.
 
 use super::*;
-use crate::core::sidecar_state::{ClaimDecision, SidecarStateRepo};
+use crate::core::sidecar_state::{ActiveFrontierState, ClaimDecision, SidecarStateRepo};
 use crate::core::state_backend::{
     FrontierTask, FrontierTodoStore, LeaseAuthority, TaskCompletionReceipt,
 };
@@ -166,11 +166,18 @@ pub(super) fn dependency_readiness_from_frontier(
     frontier: &crate::core::sidecar_state::ActiveFrontierState,
     task_id: &str,
 ) -> DependencyReadiness {
-    let Some(task) = frontier.tasks.get(task_id) else {
-        return DependencyReadiness::ready();
-    };
+    readiness_from_frontier(frontier, task_id).unwrap_or_else(|_| DependencyReadiness::ready())
+}
+
+fn readiness_from_frontier(
+    frontier: &ActiveFrontierState,
+    task_id: &str,
+) -> Result<DependencyReadiness, error::DecapodError> {
+    let task = frontier.tasks.get(task_id).ok_or_else(|| {
+        error::DecapodError::NotFound(format!("task '{task_id}' absent from active frontier"))
+    })?;
     if task.depends_on.is_empty() {
-        return DependencyReadiness::ready();
+        return Ok(DependencyReadiness::ready());
     }
     let mut deps = Vec::with_capacity(task.depends_on.len());
     for dep_id in &task.depends_on {
@@ -203,7 +210,9 @@ pub(super) fn dependency_readiness_from_frontier(
             edges.push((tid.clone(), dep.clone()));
         }
     }
-    fleet_coord::evaluate_dependency_readiness(task_id, deps, &edges)
+    Ok(fleet_coord::evaluate_dependency_readiness(
+        task_id, deps, &edges,
+    ))
 }
 
 pub(super) fn dependency_readiness_state(
@@ -211,7 +220,7 @@ pub(super) fn dependency_readiness_state(
     task_id: &str,
 ) -> Result<DependencyReadiness, error::DecapodError> {
     let frontier = sidecar.load_frontier_state()?;
-    Ok(dependency_readiness_from_frontier(&frontier, task_id))
+    readiness_from_frontier(&frontier, task_id)
 }
 
 pub(super) fn add_task_state(
@@ -498,8 +507,13 @@ pub(super) fn get_work_claim_state(
     id: &str,
 ) -> Result<Option<work_claim::WorkClaim>, error::DecapodError> {
     let ts = now_iso();
-    if let Some(active) = sidecar.get_task(id)? {
-        let comments = load_comments_for_task(sidecar, id);
+    // Refresh once. An unavailable remote cannot certify a cached dependency
+    // set. Explicit local-only stores need no network access.
+    sidecar.fetch_control_refs()?;
+    let local = sidecar.clone().local_only();
+    let frontier = local.load_frontier_state()?;
+    if let Some(active) = local.task_from_frontier(&frontier, id)? {
+        let comments = load_comments_for_task(&local, id);
         let task = frontier_task_to_todo_task(&active, comments);
         let lease_expires_at = active.lease_expires_at.map(format_epoch_z);
         let mut claim = work_claim::from_todo_with_lease(
@@ -509,12 +523,12 @@ pub(super) fn get_work_claim_state(
             lease_expires_at,
             Some(&ts),
         );
-        let readiness = dependency_readiness_state(sidecar, id)?;
+        let readiness = readiness_from_frontier(&frontier, id)?;
         work_claim::apply_dependency_readiness(&mut claim, readiness);
         return Ok(Some(claim));
     }
-    if let Some(done) = sidecar.get_completed_task(id)? {
-        let comments = load_comments_for_task(sidecar, id);
+    if let Some(done) = local.get_completed_task(id)? {
+        let comments = load_comments_for_task(&local, id);
         let task = completed_receipt_to_todo_task(&done, comments);
         let claim = work_claim::from_todo_with_lease(
             &task,
@@ -1941,5 +1955,53 @@ pub(super) fn run_state_todo_command(
                 "STATE_SQLITE_COMMAND_UNSUPPORTED: `todo rebuild`, `todo journal`, and `todo transfer` operate only on legacy SQLite (`[repo] backend = \"sqlite\"`); `[repo] backend = \"local\"` stores canonical tasks in the Git-native `<repo>.decapod` Memoria sidecar (inspect with `decapod state status`)".into(),
             ))
         }
+    }
+}
+
+#[cfg(test)]
+mod qualification_2479 {
+    use super::*;
+
+    #[test]
+    fn intervening_archive_does_not_create_readiness() {
+        let dir = tempfile::tempdir().unwrap();
+        let reader = SidecarStateRepo::init_or_open(&dir.path().join("isolated"), "isolated", true)
+            .unwrap()
+            .local_only();
+        for id in ["dep", "subject", "unrelated"] {
+            reader.add_task(serde_json::from_value(serde_json::json!({
+                "id": id, "title": id, "status": "open", "created_at": 100, "updated_at": 100,
+                "revision": 1, "intent_anchor": format!("intent:todo:{id}")
+            })).unwrap()).unwrap();
+        }
+        reader.add_dependency("subject", "dep").unwrap();
+        let pinned = reader.load_frontier_state().unwrap();
+        let claim = get_work_claim_state(&reader, "subject").unwrap().unwrap();
+        assert!(!claim.dependency_readiness.is_ready());
+
+        let writer = SidecarStateRepo::open(reader.repo_root())
+            .unwrap()
+            .local_only();
+        writer.archive_task("subject", "writer", None, 102).unwrap();
+        assert!(reader.get_task("subject").unwrap().is_none());
+        assert_eq!(
+            readiness_from_frontier(&pinned, "subject").unwrap(),
+            claim.dependency_readiness
+        );
+        assert!(matches!(
+            dependency_readiness_state(&reader, "subject"),
+            Err(error::DecapodError::NotFound(_))
+        ));
+        assert!(
+            get_work_claim_state(&reader, "unrelated")
+                .unwrap()
+                .unwrap()
+                .dependency_readiness
+                .is_ready()
+        );
+        let disconnected = reader
+            .clone()
+            .with_remote(dir.path().join("absent").display().to_string());
+        assert!(get_work_claim_state(&disconnected, "unrelated").is_err());
     }
 }

@@ -638,3 +638,62 @@ fn cloud_proof_capture_request_requires_bound_custody_and_binds_real_record() {
     assert_eq!(req.subject.task_revision, 7);
     assert_eq!(req.subject.fencing_generation, 4);
 }
+
+#[test]
+fn work_claim_reassignment_between_task_and_graph_reads_rejects_the_tuple() {
+    let root = tempfile::tempdir().unwrap();
+    let db = super::todo_db_path(root.path());
+    let writer = crate::core::db::Connection::open(&db).unwrap();
+    writer
+        .execute_batch(crate::core::schemas::TODO_DB_SCHEMA_TASKS)
+        .unwrap();
+    writer.execute("INSERT INTO tasks(id,hash,title,created_at,updated_at,dir_path,scope,assigned_to,revision,lease_generation)
+        VALUES('t','t','test','1Z','1Z','src','repo','a',9,1)",[]).unwrap();
+    let reader = crate::core::db::Connection::open(&db).unwrap();
+    let err = super::stable_claim_observation(&reader, || {
+        let prior = super::load_task_on_conn(&reader, "t")?.unwrap();
+        assert_eq!(
+            (
+                prior.task.assigned_to.as_str(),
+                prior.task.revision,
+                prior.generation
+            ),
+            ("a", 9, Some(1))
+        );
+        // Deterministic barrier between the two reads on the same connection.
+        writer.execute(
+            "UPDATE tasks SET assigned_to='b',revision=10,lease_generation=2 WHERE id='t'",
+            [],
+        )?;
+        super::load_dependency_readiness(&reader, "t")
+    })
+    .unwrap_err();
+    assert!(
+        err.to_string().contains("WORK_CLAIM_OBSERVATION_CHANGED"),
+        "{err}"
+    );
+    let after = super::get_work_claim_local(root.path(), "t")
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        (
+            after.agent.as_deref(),
+            after.task_revision,
+            after.lease_generation
+        ),
+        (Some("b"), Some(10), Some(2))
+    );
+    writer
+        .execute(
+            "UPDATE tasks SET title='Edited',revision=11 WHERE id='t'",
+            [],
+        )
+        .unwrap();
+    let edited = super::get_work_claim_local(root.path(), "t")
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        (edited.task_revision, edited.lease_generation),
+        (Some(11), Some(2))
+    );
+}

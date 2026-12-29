@@ -1,3 +1,11 @@
+## Consolidated Kernel Rollup Interface Contracts (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482)
+
+- **Peer collaboration RPCs (`#2778`, `src/decapod/core/peer_collaboration.rs`, `src/decapod/core/rpc.rs`)**: Extends `peer.request.list` with optional `cursor` (`prc1:<hex>`) + pagination metadata (`PEER_REQUEST_CURSOR_INVALID`, `PEER_REQUEST_CURSOR_SCOPE_MISMATCH`) and adds read-only `peer.request.verify` (`PEER_REQUEST_WITHDRAWN`, `PEER_REQUEST_SUPERSEDED`).
+- **Harness status & repair contracts (`#2779`, `src/decapod/core/agent_interop/registry.rs`)**: Extends `HarnessStatusReport` with `detection_state`, `configured_files`, `executable_availability`, `version_compatibility`, `host_reachability`, `fallback_read_path`, and `conflicts`, plus read-only `preview_harness_repair`.
+- **Cloud knowledge exact-ref CLI/RPC (`#2807`, `src/decapod/cli.rs`, `src/decapod/core/cloud_client.rs`, `docs/agent/command-contracts.md`)**: Exposes exact knowledge ref resolution through Memoria `0.5.6`.
+- **Provisional lease & spec-review diagnostics (`#2808`, `src/decapod/core/project_specs.rs`, `src/decapod/core/sidecar_state.rs`)**: Reconciles offline provisional leases and emits actionable `STALE_SPEC_REVIEW` diagnostics.
+- **Signed action assignments & historical provenance (`#2484`, `#2482`, `#2740`, `#2824`)**: Adds `SignedAssignment` / `execution_ref` to `action.admit`/`action.reconcile`, `DecisionCoverage` / `ReceiptObservation` to `source_provenance`, single-frontier `get_work_claim_state`, and dual accepted-base-ref binding in `container/policy_view.rs`.
+
 ### Docker lifecycle build time (#2642)
 
 The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change.
@@ -87,13 +95,13 @@ Outside a Git repository, main-root discovery reports the existing repository er
 <!-- decapod-upstream-pins:start -->
 ### Upstream Cascade Dependency Pins (`dactyl -> memoria -> decapod`)
 
-- **Canonical Upstream Driver:** `DecapodLabs/memoria` (`memoria-core = "=0.5.3"`, verified against `memoria-ai` crates.io parity and `DecapodLabs/memoria` GitHub Releases)
-- **Declared Transitive Substrate Pin:** `dactyl-db = "=0.30.2"` (transitive via `memoria-core` with zero direct `Cargo.toml` edge, resolved from `memoria-core` crates.io dependency metadata and independently verified against `crates.io` and `DecapodLabs/dactyl` GitHub Releases)
+- **Canonical Upstream Driver:** `DecapodLabs/memoria` (`memoria-core = "=0.5.6"`, verified against `memoria-ai` crates.io parity and `DecapodLabs/memoria` GitHub Releases)
+- **Declared Transitive Substrate Pin:** `dactyl-db = "=0.30.3"` (transitive via `memoria-core` with zero direct `Cargo.toml` edge, resolved from `memoria-core` crates.io dependency metadata and independently verified against `crates.io` and `DecapodLabs/dactyl` GitHub Releases)
 
 | Crate | Upstream Repository | Exact Pin | Verified `Cargo.lock` SHA-256 (`crates.io`) |
 | --- | --- | --- | --- |
-| `memoria-core` | `DecapodLabs/memoria` | `=0.5.3` (direct `Cargo.toml`) | `27c9193b297ce89b431a0ba2ef0f099e7016bfe93f74dade8bc4f0c71d95e7b6` |
-| `dactyl-db` | `DecapodLabs/dactyl` | `=0.30.2` (transitive via `memoria-core`) | `e2d3c2962fad11c3f4cfb8de6a9f6f7fb5dc2d344ed5aa54c0fa157526465a1f` |
+| `memoria-core` | `DecapodLabs/memoria` | `=0.5.6` (direct `Cargo.toml`) | `7a8d73228f03a2d9f6084196712a4b250394fc2c1b2834b4bbc8753a10f8920a` |
+| `dactyl-db` | `DecapodLabs/dactyl` | `=0.30.3` (transitive via `memoria-core`) | `44ccfaa08dc711d27828bbbac93e15fe5fb10fdf636209a5be983997c1d9b152` |
 <!-- decapod-upstream-pins:end -->
 
 ## Canonical `[repo].backend = "local"` (Memoria Sidecar), Legacy SQLite & ETL Cutover Contracts (#2725, #2722)
@@ -3999,8 +4007,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `95296c36d98b898554a63c7149dd1bd1286387ac4f0e7c8a0b9dbe62fe217bf7`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,3 +1,10 @@
+## Consolidated Kernel Rollup Architecture (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482)
+
+- **Sidecar frontier coherence & offline provisional leases (`#2740`, `#2808`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/fleet_coord.rs`)**: Combines single-snapshot `task_from_frontier` and `readiness_from_frontier` prerequisite evaluation with offline provisional lease reconciliation (`refs/decapod/provisional/leases/*`) while keeping `load_active_frontier_snapshot` N+1-free.
+- **Action admission signed assignments (`#2484`, `src/decapod/core/action_admission.rs`, `src/decapod/core/action_admission/assignment.rs`)**: `admit_action_authoritative_with_spec_and_assignment` unifies kernel-verified `.decapod/config.toml` proof reconciliation (`#2594`) with `SignedAssignment` binding (`StoredAdmission`), carrying `execution_ref` through `run_action_store_tx` into `memoria_core::data_handler::ActionReceiptAppendRequest`.
+- **Evidence-bound historical provenance (`#2482`, `src/decapod/core/observability_projections/source_provenance.rs`, `source_provenance/historical.rs`, `checkpoint_history.rs::observed_edit_checkpoints`)**: Isolates historical commit/governance/decision/receipt qualification into `historical::History` alongside `project_decision_version_trace`, preserving strict typed receipt verification (`status_only` vs verified `ValidationReceipt`).
+- **Peer request exact-ID verification, harness staleness & cloud knowledge refs (`#2778`, `#2779`, `#2807`, `#2824`, `#2827`)**: Adds O(1) exact-ID peer request lookup + `prc1:` snapshot-pinned cursors (`peer_collaboration.rs`), project-scoped managed harness digest tracking (`agent_interop/registry.rs`), exact Memoria 0.5.6 cloud knowledge ref lookup (`cloud_client.rs`), dual base-ref container policy binding (`plugins/container/policy_view.rs`), and lockstep `memoria-core = "=0.5.6"` / `dactyl-db = "=0.30.3"` pins.
+
 ### Docker lifecycle build time (#2642)
 
 The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs.
@@ -3220,8 +3227,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `95296c36d98b898554a63c7149dd1bd1286387ac4f0e7c8a0b9dbe62fe217bf7`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

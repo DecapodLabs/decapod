@@ -989,6 +989,30 @@ impl SidecarStateRepo {
         Ok((frontier, overlaid.tasks.into_values().collect()))
     }
 
+    /// Apply the live lease overlay without loading a second task graph.
+    pub(crate) fn task_from_frontier(
+        &self,
+        frontier: &ActiveFrontierState,
+        task_id: &str,
+    ) -> Result<Option<FrontierTask>, DecapodError> {
+        let Some(mut task) = frontier.tasks.get(task_id).cloned() else {
+            return Ok(None);
+        };
+        let lease_ref = task_lease_ref(task_id);
+        if let Some((_, lease)) = self.read_lease_ref(&lease_ref)? {
+            task.assigned_to = Some(lease.agent_id);
+            task.lease_generation = lease.lease_generation;
+            task.lease_expires_at = Some(lease.lease_expires_at);
+            task.lease_authority = Some(lease.authority);
+            task.resource_locks = lease.resource_locks;
+            task.revision = task.revision.max(lease.revision);
+            if task.status == "open" {
+                task.status = "in_progress".to_string();
+            }
+        }
+        Ok(Some(task))
+    }
+
     /// List all live task lease refs (`refs/decapod/leases/*`).
     pub fn list_active_leases(&self) -> Result<Vec<LeaseRefState>, DecapodError> {
         if self.remote.is_some() {
@@ -2053,7 +2077,7 @@ impl SidecarStateRepo {
         actor: &str,
         now_secs: u64,
     ) -> Result<u64, DecapodError> {
-        let _ = self.sync_control_refs_for_write();
+        let sync_ok = self.sync_control_refs_for_write().is_ok();
         let lease_ref = task_lease_ref(task_id);
         match self.read_lease_ref(&lease_ref)? {
             Some((_, cur)) => {
@@ -2075,6 +2099,17 @@ impl SidecarStateRepo {
                         "task '{task_id}' not found in active frontier"
                     )));
                 };
+                if sync_ok && self.remote.is_some() {
+                    let prov_ref = format!(
+                        "{REF_PROVISIONAL_LEASES_PREFIX}/{}",
+                        sanitize_ref_segment(task_id)
+                    );
+                    if let Ok(Some((_, prov))) = self.read_lease_ref(&prov_ref)
+                        && (prov.agent_id == actor || prov.lease_expires_at <= now_secs)
+                    {
+                        self.clear_provisional_lease_if_present(task_id);
+                    }
+                }
                 Ok(task.lease_generation)
             }
         }
@@ -2265,7 +2300,7 @@ impl SidecarStateRepo {
             );
             if self.resolve_ref_fast(&prov_ref)?.is_some() {
                 return Err(DecapodError::ValidationError(format!(
-                    "PROVISIONAL_LEASE_UNRECONCILED: task '{task_id}' holds only an offline local_provisional claim; reconcile against remote CAS before completion"
+                    "PROVISIONAL_LEASE_UNRECONCILED: task '{task_id}' holds only an offline local_provisional claim; run `decapod state reconcile-leases` to reconcile against remote CAS before completion"
                 )));
             }
         }
@@ -3329,6 +3364,24 @@ impl SidecarStateRepo {
         ))
     }
 
+    /// Best-effort atomic deletion of any local offline provisional lease ref for `task_id`
+    /// once an authoritative remote CAS operation (`RemoteCasAuthoritative`) has succeeded.
+    fn clear_provisional_lease_if_present(&self, task_id: &str) {
+        let prov_ref = format!(
+            "{REF_PROVISIONAL_LEASES_PREFIX}/{}",
+            sanitize_ref_segment(task_id)
+        );
+        if let Ok(Some(prov_oid)) = resolve_ref_opt(&self.repo_root, &prov_ref) {
+            let _ = atomic_update_refs_local(
+                &self.repo_root,
+                &[RefCasOp::Delete {
+                    ref_name: prov_ref,
+                    expected_old_oid: prov_oid,
+                }],
+            );
+        }
+    }
+
     /// Reconcile offline `LocalProvisionalOffline` claims against the configured remote
     /// once connectivity returns, promoting winners via remote atomic CAS and reporting
     /// conflicts deterministically when another agent already won remote CAS.
@@ -3708,6 +3761,9 @@ impl SidecarStateRepo {
         } else {
             self.execute_multi_ref_cas(&ops)?
         };
+        if authority == LeaseAuthority::RemoteCasAuthoritative {
+            self.clear_provisional_lease_if_present(task_id);
+        }
         Ok(ClaimDecision::Granted(LeaseReceipt {
             task_id: task_id.to_string(),
             agent_id: agent_id.to_string(),
@@ -3751,22 +3807,7 @@ impl FrontierTodoStore for SidecarStateRepo {
             let _ = self.fetch_control_refs_for_read();
         }
         let frontier = self.load_frontier_raw()?;
-        let Some(mut task) = frontier.tasks.get(task_id).cloned() else {
-            return Ok(None);
-        };
-        let lease_ref = task_lease_ref(task_id);
-        if let Some((_, lease)) = self.read_lease_ref(&lease_ref)? {
-            task.assigned_to = Some(lease.agent_id);
-            task.lease_generation = lease.lease_generation;
-            task.lease_expires_at = Some(lease.lease_expires_at);
-            task.lease_authority = Some(lease.authority);
-            task.resource_locks = lease.resource_locks;
-            task.revision = task.revision.max(lease.revision);
-            if task.status == "open" {
-                task.status = "in_progress".to_string();
-            }
-        }
-        Ok(Some(task))
+        self.task_from_frontier(&frontier, task_id)
     }
 
     fn add_task(&self, mut task: FrontierTask) -> Result<FrontierTask, DecapodError> {
@@ -4022,7 +4063,12 @@ impl FrontierTodoStore for SidecarStateRepo {
                 }
             }
             match self.execute_multi_ref_cas(&ops) {
-                Ok(_) => return Ok(()),
+                Ok(authority) => {
+                    if authority == LeaseAuthority::RemoteCasAuthoritative {
+                        self.clear_provisional_lease_if_present(task_id);
+                    }
+                    return Ok(());
+                }
                 Err(DecapodError::ValidationError(msg))
                     if msg.starts_with("CAS_CONFLICT:")
                         && attempt + 1 < MAX_FRONTIER_CAS_RETRIES =>
@@ -4072,7 +4118,7 @@ impl FrontierTodoStore for SidecarStateRepo {
             );
             if self.resolve_ref_fast(&prov_ref)?.is_some() {
                 return Err(DecapodError::ValidationError(format!(
-                    "PROVISIONAL_LEASE_UNRECONCILED: task '{task_id}' holds only an offline local_provisional claim; reconcile against remote CAS before completion"
+                    "PROVISIONAL_LEASE_UNRECONCILED: task '{task_id}' holds only an offline local_provisional claim; run `decapod state reconcile-leases` to reconcile against remote CAS before completion"
                 )));
             }
         }
@@ -5050,3 +5096,7 @@ fn dir_size_bytes(path: &Path) -> u64 {
     }
     total
 }
+
+#[cfg(test)]
+#[path = "../../../tests/unit/core/sidecar_state_tests.rs"]
+mod tests;

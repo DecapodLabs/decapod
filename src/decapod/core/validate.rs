@@ -1245,7 +1245,7 @@ fn validate_repo_store_dogfood(
                 let ids: Vec<String> = provisional.into_iter().map(|l| l.task_id).collect();
                 fail(
                     &format!(
-                        "PROVISIONAL_LEASE_UNRECONCILED: {} offline provisional lease(s) must be reconciled against remote CAS before publication: {}",
+                        "PROVISIONAL_LEASE_UNRECONCILED: {} offline provisional lease(s) must be reconciled against remote CAS before publication: {}. Run `decapod state reconcile-leases` to promote or clear unreconciled provisional leases.",
                         ids.len(),
                         ids.join(", ")
                     ),

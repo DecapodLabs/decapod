@@ -1676,6 +1676,12 @@ pub(crate) enum CloudCommand {
         #[clap(long)]
         live: bool,
     },
+    /// Resolve an exact remote Git ref using the current managed repository session.
+    KnowledgeRef {
+        /// A branch or a fully qualified branch or tag ref.
+        #[clap(default_value = "refs/heads/main")]
+        reference: String,
+    },
     /// Clear the local repository-scoped cloud session without exposing tokens.
     Logout,
     /// Revoke the enrolled device key or DPoP session and clear local cloud credentials.
@@ -4104,6 +4110,15 @@ pub(crate) enum StateCommand {
         /// Explicit confirmation required to permanently delete the legacy SQLite backup and disable SQLite rollback.
         #[clap(long = "confirm")]
         confirm: bool,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Reconcile local offline provisional lease refs (`refs/decapod/provisional/leases/*`) against remote CAS.
+    ReconcileLeases {
+        /// Project repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
         /// Output format: text or json.
         #[clap(long, default_value = "text", value_parser = ["text", "json"])]
         format: String,

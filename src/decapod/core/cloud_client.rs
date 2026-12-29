@@ -2341,6 +2341,111 @@ fn local_status(
 }
 
 #[cfg(feature = "supabase-cloud")]
+fn knowledge_ref_name(raw: &str) -> Result<String, DecapodError> {
+    use memoria_core::{
+        git_object_store::normalize_git_ref_name, storage_backend::validate_storage_ref_name,
+    };
+    let invalid = || DecapodError::ValidationError("Invalid knowledge ref".into());
+    let name = normalize_git_ref_name(raw).map_err(|_| invalid())?;
+    validate_storage_ref_name(&name).map_err(|_| invalid())?;
+    // Never silently trim the requested name. Git also reserves dot-prefixed
+    // components and lock-file suffixes even within a valid storage key.
+    if raw.trim() != raw
+        || name
+            .split('/')
+            .any(|part| part.starts_with('.') || part.ends_with(".lock"))
+    {
+        return Err(invalid());
+    }
+    Ok(name)
+}
+
+#[cfg(feature = "supabase-cloud")]
+fn exact_knowledge_ref(
+    project: &str,
+    name: &str,
+    rows: &[memoria_core::storage_backend::RefState],
+) -> Result<serde_json::Value, DecapodError> {
+    use memoria_core::git_object_store::validate_git_oid;
+    let row = match rows {
+        [] => {
+            return Err(DecapodError::ValidationError(
+                "Remote knowledge ref is absent".into(),
+            ));
+        }
+        [row]
+            if row.ref_name == name
+                && row.generation > 0
+                && validate_git_oid(&row.target_oid).is_ok()
+                && row.target_oid.bytes().any(|b| b != b'0') =>
+        {
+            row
+        }
+        _ => {
+            return Err(DecapodError::ValidationError(
+                "Remote knowledge ref response is inconsistent".into(),
+            ));
+        }
+    };
+    Ok(serde_json::json!({
+        "project": project,
+        "ref": name,
+        "oid": row.target_oid,
+        "generation": row.generation,
+    }))
+}
+
+/// Query the managed remote without interactive sign-in or local ref fallback.
+#[cfg(feature = "supabase-cloud")]
+pub fn knowledge_ref(
+    project_root: &Path,
+    identity: &RepositoryIdentity,
+    reference: &str,
+) -> Result<serde_json::Value, DecapodError> {
+    use memoria_core::{
+        dactyl_transport::DactylCloudTransport,
+        storage_backend::{CloudObjectStoreBackend, MemoriaStorageBackend, ReadLookupRequest},
+    };
+    let name = knowledge_ref_name(reference)?;
+    // Account routing and operational reads can require different sessions.
+    // Resolve both through the existing managed, noninteractive read path.
+    let (connector, context) = connect_existing_read_only(project_root, identity)?;
+    context.validate()?;
+    let selected = context.route().repository_identity().ok_or_else(|| {
+        DecapodError::ValidationError("Remote repository identity is required".into())
+    })?;
+    let bearer = context.bearer().ok_or_else(restart_required)?;
+    let unavailable = |_| {
+        diagnostic(
+            CloudAuthStatus::ProviderUnavailable,
+            "The authorized knowledge ref could not be verified.",
+            "Check repository access and the current session before retrying.",
+        )
+    };
+    let transport = DactylCloudTransport::new(connector, &selected.canonical_name)
+        .map_err(unavailable)?
+        .with_bearer_token(bearer);
+    let response = CloudObjectStoreBackend::new(transport)
+        .read_batch(&ReadLookupRequest {
+            ref_names: vec![name.clone()],
+            ..Default::default()
+        })
+        .map_err(unavailable)?;
+    exact_knowledge_ref(&selected.canonical_name, &name, &response.refs)
+}
+
+#[cfg(not(feature = "supabase-cloud"))]
+pub fn knowledge_ref(
+    _root: &Path,
+    _identity: &RepositoryIdentity,
+    _reference: &str,
+) -> Result<serde_json::Value, DecapodError> {
+    Err(DecapodError::ValidationError(
+        "Knowledge ref lookup requires supabase-cloud".into(),
+    ))
+}
+
+#[cfg(feature = "supabase-cloud")]
 pub fn status_live(
     project_root: &Path,
     identity: &RepositoryIdentity,
@@ -3702,6 +3807,85 @@ pub fn revoke(
 mod cloud_admin_client_tests {
     use super::*;
     use memoria_core::data_handler::{AdapterErrorKind, DactylError};
+
+    #[test]
+    fn knowledge_refs_are_exact_branches_or_tags() {
+        for (raw, expected) in [
+            ("main", "refs/heads/main"),
+            ("refs/heads/tools/ui", "refs/heads/tools/ui"),
+            ("refs/tags/v1", "refs/tags/v1"),
+        ] {
+            assert_eq!(knowledge_ref_name(raw).unwrap(), expected);
+        }
+        for raw in [
+            "",
+            " main",
+            "main ",
+            "refs/decapod/frontier/active",
+            "refs/heads/",
+            "a//b",
+            "../x",
+            "branch.lock",
+            ".private",
+            "x/.y",
+            "main^",
+            "a:b",
+        ] {
+            assert!(knowledge_ref_name(raw).is_err(), "{raw}");
+        }
+    }
+
+    #[test]
+    fn knowledge_ref_requires_one_bound_non_null_result() {
+        use memoria_core::storage_backend::RefState;
+        let name = "refs/heads/main";
+        let resolve = |refs: &[RefState]| exact_knowledge_ref("owner/project", name, refs);
+        let mut row = RefState {
+            ref_name: name.into(),
+            target_oid: "a".repeat(40),
+            generation: 1,
+            updated_by: "private".into(),
+            updated_at: "private".into(),
+        };
+        for width in [40, 64] {
+            row.target_oid = "a".repeat(width);
+            assert_eq!(
+                resolve(std::slice::from_ref(&row)).unwrap(),
+                serde_json::json!({
+                    "project":"owner/project","ref":name,"generation":1,"oid":row.target_oid
+                })
+            );
+        }
+        assert!(resolve(&[]).is_err());
+        assert!(resolve(&[row.clone(), row.clone()]).is_err());
+        for oid in [
+            "0".repeat(40),
+            "0".repeat(64),
+            "f".repeat(39),
+            "z".repeat(40),
+        ] {
+            let error = resolve(&[RefState {
+                target_oid: oid.clone(),
+                ..row.clone()
+            }])
+            .unwrap_err();
+            assert!(!error.to_string().contains(&oid));
+        }
+        assert!(
+            resolve(&[RefState {
+                generation: 0,
+                ..row.clone()
+            }])
+            .is_err()
+        );
+        assert!(
+            resolve(&[RefState {
+                ref_name: "refs/tags/main".into(),
+                ..row
+            }])
+            .is_err()
+        );
+    }
 
     fn fake_jwt(payload_json: serde_json::Value) -> String {
         let header = crate::core::cloud_dpop::base64url_encode(br#"{"alg":"HS256","typ":"JWT"}"#);
