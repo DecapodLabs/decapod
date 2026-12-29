@@ -881,6 +881,28 @@ pub fn inspect_migration_state_at(
     let mut instructions: Vec<String> = Vec::new();
     let mut action_required = false;
 
+    let data_root = decapod_root.join("data");
+    let database_present = data_root.join(schemas::LOCAL_DB_NAME).exists();
+    let is_sidecar_project = crate::core::state_runtime::is_state_project(governance_root);
+    let mut pending_legacy_databases: Vec<String> = LEGACY_LOCAL_DATABASES
+        .iter()
+        .copied()
+        .filter(|name| legacy_database_artifact_exists(&data_root, name))
+        .map(str::to_string)
+        .collect();
+    if is_sidecar_project && database_present {
+        pending_legacy_databases.push(schemas::LOCAL_DB_NAME.to_string());
+    }
+    let pending_legacy_todo_recovery =
+        match crate::core::todo::guard_pending_legacy_reconciliation(&data_root) {
+            Ok(()) => None,
+            Err(error) => Some(error.to_string()),
+        };
+    let active_sidecar_without_sqlite = is_sidecar_project
+        && !database_present
+        && pending_legacy_databases.is_empty()
+        && pending_legacy_todo_recovery.is_none();
+
     let version_counter_path = decapod_root.join(GENERATED_VERSION_COUNTER);
     let version_counter = match read_json_artifact_readonly::<GeneratedVersionCounter>(
         &version_counter_path,
@@ -912,6 +934,10 @@ pub fn inspect_migration_state_at(
         ArtifactRead::Absent => {
             action_required = true;
             reason_codes.push("VERSION_COUNTER_ABSENT".to_string());
+            instructions.push(format!(
+                "Version counter absent at {}; run `decapod activate` or the next governed command to record Decapod v{DECAPOD_VERSION}.",
+                version_counter_path.display(),
+            ));
             VersionCounterObservation {
                 status: MigrationArtifactStatus::Absent,
                 path: version_counter_path.display().to_string(),
@@ -995,8 +1021,10 @@ pub fn inspect_migration_state_at(
                 )
             }
             ArtifactRead::Absent => {
-                action_required = true;
-                reason_codes.push("APPLIED_LEDGER_ABSENT".to_string());
+                if !active_sidecar_without_sqlite {
+                    action_required = true;
+                    reason_codes.push("APPLIED_LEDGER_ABSENT".to_string());
+                }
                 (
                     true,
                     AppliedLedgerObservation {
@@ -1116,8 +1144,10 @@ pub fn inspect_migration_state_at(
             }
         }
         ArtifactRead::Absent => {
-            action_required = true;
-            reason_codes.push("CATALOG_ABSENT".to_string());
+            if !active_sidecar_without_sqlite {
+                action_required = true;
+                reason_codes.push("CATALOG_ABSENT".to_string());
+            }
             CatalogObservation {
                 status: MigrationArtifactStatus::Absent,
                 path: catalog_path.display().to_string(),
@@ -1170,7 +1200,7 @@ pub fn inspect_migration_state_at(
         }
     };
 
-    let pending_migrations = if applied_ledger_known {
+    let pending_migrations = if applied_ledger_known && !active_sidecar_without_sqlite {
         let applied_ids: HashSet<String> = applied_by_id.keys().cloned().collect();
         plan_pending_migrations(DECAPOD_VERSION, &compiled, &applied_ids)?
             .into_iter()
@@ -1211,48 +1241,49 @@ pub fn inspect_migration_state_at(
         }
     }
 
-    let data_root = decapod_root.join("data");
-    let database_present = data_root.join(schemas::LOCAL_DB_NAME).exists();
-    let pending_legacy_databases: Vec<String> = LEGACY_LOCAL_DATABASES
-        .iter()
-        .copied()
-        .filter(|name| legacy_database_artifact_exists(&data_root, name))
-        .map(str::to_string)
-        .collect();
     if !pending_legacy_databases.is_empty() {
         action_required = true;
         reason_codes.push("LEGACY_DATABASES_PRESENT".to_string());
-        instructions.push(format!(
-            "Legacy database artifact(s) detected in {}: {}; run `decapod activate` or the next governed command to consolidate or guard them.",
-            data_root.display(),
-            pending_legacy_databases.join(", ")
-        ));
+        if is_sidecar_project {
+            instructions.push(format!(
+                "Legacy SQLite database artifact(s) detected in {}: {}; run `decapod state status` or `decapod state migrate` to reconcile or retire them rather than leaving unmigrated SQLite files alongside the sidecar.",
+                data_root.display(),
+                pending_legacy_databases.join(", ")
+            ));
+        } else {
+            instructions.push(format!(
+                "Legacy database artifact(s) detected in {}: {}; run `decapod activate` or the next governed command to consolidate or guard them.",
+                data_root.display(),
+                pending_legacy_databases.join(", ")
+            ));
+        }
     }
 
-    let pending_legacy_todo_recovery =
-        match crate::core::todo::guard_pending_legacy_reconciliation(&data_root) {
-            Ok(()) => None,
-            Err(error) => {
-                action_required = true;
-                reason_codes.push("LEGACY_TODO_RECOVERY_PENDING".to_string());
-                let msg = error.to_string();
-                instructions.push(msg.clone());
-                Some(msg)
-            }
-        };
+    if let Some(msg) = pending_legacy_todo_recovery.as_ref() {
+        action_required = true;
+        reason_codes.push("LEGACY_TODO_RECOVERY_PENDING".to_string());
+        instructions.push(msg.clone());
+    }
 
     if !action_required {
-        instructions.push(format!(
-            "No migration action required: all {} compiled migration(s) for Decapod v{DECAPOD_VERSION} are recorded in {}.",
-            catalog.compiled_count, applied.path
-        ));
-        for entry in &applied.entries {
-            if entry.applied_by_version == DECAPOD_VERSION {
-                let desc = entry.description.as_deref().unwrap_or("Recorded migration");
-                instructions.push(format!(
-                    "Applied under current binary v{DECAPOD_VERSION}: {} (seq={}) — {}",
-                    entry.id, entry.sequence, desc
-                ));
+        if active_sidecar_without_sqlite {
+            instructions.push(format!(
+                "No migration action required: sidecar state backend is active for Decapod v{DECAPOD_VERSION} with no local SQLite database pending migration (version counter recorded at {}).",
+                version_counter.path
+            ));
+        } else {
+            instructions.push(format!(
+                "No migration action required: all {} compiled migration(s) for Decapod v{DECAPOD_VERSION} are recorded in {}.",
+                catalog.compiled_count, applied.path
+            ));
+            for entry in &applied.entries {
+                if entry.applied_by_version == DECAPOD_VERSION {
+                    let desc = entry.description.as_deref().unwrap_or("Recorded migration");
+                    instructions.push(format!(
+                        "Applied under current binary v{DECAPOD_VERSION}: {} (seq={}) — {}",
+                        entry.id, entry.sequence, desc
+                    ));
+                }
             }
         }
     }
@@ -1823,15 +1854,31 @@ fn plan_pending_migrations<'a>(
         .collect())
 }
 
+/// Record the active Decapod binary version transition for a sidecar-backed
+/// repository without initializing SQLite, touching `.decapod/data/decapod.db`,
+/// or silently overwriting corrupt/unreadable migration artifacts.
+pub fn record_sidecar_version_transition(
+    decapod_root: &Path,
+) -> Result<MigrationReport, error::DecapodError> {
+    let data_root = decapod_root.join("data");
+    guard_legacy_todo_before_checkpointing(&data_root)?;
+    validate_managed_migration_ledgers_readonly(decapod_root)?;
+    let (previous_version, version_changed) = touch_generated_version_counter(decapod_root)?;
+    Ok(MigrationReport {
+        decapod_root: decapod_root.to_path_buf(),
+        previous_version,
+        current_version: DECAPOD_VERSION.to_string(),
+        version_changed,
+        applied_migrations: Vec::new(),
+    })
+}
+
 /// Run all idempotent migrations and return the durable transition evidence.
 fn run_migrations(decapod_root: &Path) -> Result<MigrationReport, error::DecapodError> {
     let mut migrations = all_migrations();
     migrations.sort_by_key(|m| m.sequence);
-    let previous_version = load_last_seen_version(decapod_root)?;
-    let version_changed = previous_version
-        .as_deref()
-        .is_some_and(|version| version != DECAPOD_VERSION);
-    touch_generated_version_counter(decapod_root)?;
+    validate_managed_migration_ledgers_readonly(decapod_root)?;
+    let (previous_version, version_changed) = touch_generated_version_counter(decapod_root)?;
     touch_generated_migration_catalog(decapod_root, &migrations)?;
     let mut applied = load_applied_migrations(decapod_root)?;
     let mut applied_ids = applied.applied_ids();
@@ -2073,44 +2120,86 @@ fn version_gte(left: &str, right: &str) -> bool {
     parse_version(left) >= parse_version(right)
 }
 
-fn load_last_seen_version(decapod_root: &Path) -> Result<Option<String>, error::DecapodError> {
-    let path = decapod_root.join(GENERATED_VERSION_COUNTER);
-    if !path.exists() {
-        return Ok(None);
+fn validate_managed_migration_ledgers_readonly(
+    decapod_root: &Path,
+) -> Result<(), error::DecapodError> {
+    let applied_path = decapod_root.join(GENERATED_APPLIED_MIGRATIONS);
+    match read_json_artifact_readonly::<AppliedMigrationLedger>(&applied_path) {
+        ArtifactRead::Observed(_) | ArtifactRead::Absent => {}
+        ArtifactRead::Invalid(detail) => {
+            return Err(error::DecapodError::ValidationError(format!(
+                "APPLIED_LEDGER_INVALID: refusing to modify migration state while applied ledger is invalid: {detail}"
+            )));
+        }
+        ArtifactRead::Unavailable(detail) => {
+            return Err(error::DecapodError::ValidationError(format!(
+                "APPLIED_LEDGER_UNAVAILABLE: refusing to modify migration state while applied ledger is unreadable: {detail}"
+            )));
+        }
     }
-    let raw = fs::read_to_string(path).map_err(error::DecapodError::IoError)?;
-    Ok(serde_json::from_str::<GeneratedVersionCounter>(&raw)
-        .ok()
-        .map(|counter| counter.last_seen_version))
+
+    let catalog_path = decapod_root.join(GENERATED_MIGRATION_CATALOG);
+    match read_json_artifact_readonly::<MigrationCatalog>(&catalog_path) {
+        ArtifactRead::Observed(_) | ArtifactRead::Absent => {}
+        ArtifactRead::Invalid(detail) => {
+            return Err(error::DecapodError::ValidationError(format!(
+                "MIGRATION_CATALOG_INVALID: refusing to modify migration state while migration catalog is invalid: {detail}"
+            )));
+        }
+        ArtifactRead::Unavailable(detail) => {
+            return Err(error::DecapodError::ValidationError(format!(
+                "MIGRATION_CATALOG_UNAVAILABLE: refusing to modify migration state while migration catalog is unreadable: {detail}"
+            )));
+        }
+    }
+    Ok(())
 }
 
-fn touch_generated_version_counter(decapod_root: &Path) -> Result<(), error::DecapodError> {
+fn touch_generated_version_counter(
+    decapod_root: &Path,
+) -> Result<(Option<String>, bool), error::DecapodError> {
     let path = decapod_root.join(GENERATED_VERSION_COUNTER);
+    let now = crate::core::time::now_epoch_z();
+    let (mut counter, previous_version, version_changed, should_write) =
+        match read_json_artifact_readonly::<GeneratedVersionCounter>(&path) {
+            ArtifactRead::Observed(counter) => {
+                let previous = Some(counter.last_seen_version.clone());
+                let changed = counter.last_seen_version != DECAPOD_VERSION;
+                (counter, previous, changed, changed)
+            }
+            ArtifactRead::Absent => (
+                GeneratedVersionCounter {
+                    schema_version: "1.0.0".to_string(),
+                    version_count: 1,
+                    initialized_with_version: DECAPOD_VERSION.to_string(),
+                    last_seen_version: DECAPOD_VERSION.to_string(),
+                    updated_at: now.clone(),
+                },
+                None,
+                false,
+                true,
+            ),
+            ArtifactRead::Invalid(detail) => {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "VERSION_COUNTER_INVALID: refusing to overwrite corrupt version counter: {detail}"
+                )));
+            }
+            ArtifactRead::Unavailable(detail) => {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "VERSION_COUNTER_UNAVAILABLE: refusing to overwrite unreadable version counter: {detail}"
+                )));
+            }
+        };
+
+    if !should_write {
+        return Ok((previous_version, false));
+    }
+
     if let Some(parent) = path.parent() {
         crate::core::fs_permissions::ensure_private_dir(parent)
             .map_err(error::DecapodError::IoError)?;
     }
-    let now = crate::core::time::now_epoch_z();
-    let mut counter = if path.exists() {
-        let raw = fs::read_to_string(&path).map_err(error::DecapodError::IoError)?;
-        serde_json::from_str::<GeneratedVersionCounter>(&raw).unwrap_or(GeneratedVersionCounter {
-            schema_version: "1.0.0".to_string(),
-            version_count: 1,
-            initialized_with_version: DECAPOD_VERSION.to_string(),
-            last_seen_version: DECAPOD_VERSION.to_string(),
-            updated_at: now.clone(),
-        })
-    } else {
-        GeneratedVersionCounter {
-            schema_version: "1.0.0".to_string(),
-            version_count: 1,
-            initialized_with_version: DECAPOD_VERSION.to_string(),
-            last_seen_version: DECAPOD_VERSION.to_string(),
-            updated_at: now.clone(),
-        }
-    };
-
-    if counter.last_seen_version != DECAPOD_VERSION {
+    if version_changed {
         counter.version_count = counter.version_count.saturating_add(1);
         counter.last_seen_version = DECAPOD_VERSION.to_string();
     }
@@ -2119,25 +2208,31 @@ fn touch_generated_version_counter(decapod_root: &Path) -> Result<(), error::Dec
         .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
     crate::core::atomic::write_atomic(&path, body.as_bytes())
         .map_err(error::DecapodError::IoError)?;
-    Ok(())
+    Ok((previous_version, version_changed))
 }
 
 fn load_applied_migrations(
     decapod_root: &Path,
 ) -> Result<AppliedMigrationLedger, error::DecapodError> {
     let path = decapod_root.join(GENERATED_APPLIED_MIGRATIONS);
-    if !path.exists() {
-        return Ok(AppliedMigrationLedger {
+    match read_json_artifact_readonly::<AppliedMigrationLedger>(&path) {
+        ArtifactRead::Absent => Ok(AppliedMigrationLedger {
             schema_version: "1.0.0".to_string(),
             entries: vec![],
-        });
+        }),
+        ArtifactRead::Observed(mut ledger) => {
+            if ledger.schema_version.is_empty() {
+                ledger.schema_version = "1.0.0".to_string();
+            }
+            Ok(ledger)
+        }
+        ArtifactRead::Invalid(detail) => Err(error::DecapodError::ValidationError(format!(
+            "APPLIED_LEDGER_INVALID: {detail}"
+        ))),
+        ArtifactRead::Unavailable(detail) => Err(error::DecapodError::ValidationError(format!(
+            "APPLIED_LEDGER_UNAVAILABLE: {detail}"
+        ))),
     }
-    let raw = fs::read_to_string(path).map_err(error::DecapodError::IoError)?;
-    let mut ledger = serde_json::from_str::<AppliedMigrationLedger>(&raw).unwrap_or_default();
-    if ledger.schema_version.is_empty() {
-        ledger.schema_version = "1.0.0".to_string();
-    }
-    Ok(ledger)
 }
 
 fn store_applied_migrations(

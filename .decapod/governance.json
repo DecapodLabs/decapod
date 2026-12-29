@@ -1395,6 +1395,18 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "chk-2817-2818-2821-merge-2839",
+      "summary": "Integrate origin/master (05cd2b5d4, #2839) while preserving #2817/#2818/#2821 fixes, tests, and Living Specs",
+      "input_digest": "sha256:ca301ef32fa0a0508d8e4effdcefdc544c29851ac60a631863350ea39d2caa15",
+      "proof_refs": [
+        "src/decapod/core/native_proof.rs::tests",
+        "src/decapod/core/repository_policy_approval.rs::tests",
+        "tests/consumer_readiness.rs",
+        "tests/plugins/policy.rs",
+        "tests/unit/core/repository_profile_tests.rs"
+      ]
     }
   ],
   "intents": {
