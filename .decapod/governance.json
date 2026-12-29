@@ -1423,6 +1423,11 @@
       "id": "chk_cargo_fmt_all",
       "summary": "Apply rustfmt across touched host marketplace, plugin SDK, canonical routes, and test files to satisfy CI Lint (fmt)",
       "input_digest": "sha256:27dc6df372c8a6bef947a9d58aee9b0991154552bac2c7efafeec0df035ad3b5"
+    },
+    {
+      "id": "chk_bind_spec_reviews_fmt",
+      "summary": "Bind canonical spec reviews after cargo fmt pass",
+      "input_digest": "sha256:2abe5b7bd7f75c33242b54c10a1933836e179ccc267878470dea9f1e7763be10"
     }
   ],
   "intents": {
@@ -1466,33 +1471,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/master 05cd2b5d4 (#2839 sidecar version transitions) cleanly alongside #2765/#2768/#2816/#1141/#1144/#1082 host marketplace, live governed plugin execution, and canonical replacement routing architecture.",
-          "reviewed_code_fingerprint": "b6fe948656f20a73c361dc343947855025dab7e9621d8910613dc8b32d7a4f85",
-          "reviewed_diff_fingerprint": "aa260e1f5084bcb218761c663c8a1b8fa5a18640a03b5420ff80e0c8edfa365f",
+          "reason": "Formatting-only cargo fmt pass across touched Rust files; architecture spec remains complete and exact.",
+          "reviewed_code_fingerprint": "3f386858a5468274a7168ba82a35d8e17d1fdaa10e73eda546f753d1526615b7",
+          "reviewed_diff_fingerprint": "729a2e1d73d2902a3a30e46ebe11b1f9607a5dfd9523412551be5b09e9cc7261",
           "spec_material_hash": "cab073c416281fabec2e6ea1ec81b28dd3a359ce0dbf808e1425f6f87d541bf8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master 05cd2b5d4 (#2839 sidecar activate and system migrations interfaces) cleanly alongside ext skill-preview, plugin aliases/sync/run/verify-receipt, emergency security hold error codes, canonical route table, and Ring-0 watcher.",
-          "reviewed_code_fingerprint": "b6fe948656f20a73c361dc343947855025dab7e9621d8910613dc8b32d7a4f85",
-          "reviewed_diff_fingerprint": "aa260e1f5084bcb218761c663c8a1b8fa5a18640a03b5420ff80e0c8edfa365f",
+          "reason": "Formatting-only cargo fmt pass across touched Rust files; interfaces spec remains complete and exact.",
+          "reviewed_code_fingerprint": "3f386858a5468274a7168ba82a35d8e17d1fdaa10e73eda546f753d1526615b7",
+          "reviewed_diff_fingerprint": "729a2e1d73d2902a3a30e46ebe11b1f9607a5dfd9523412551be5b09e9cc7261",
           "spec_material_hash": "7b39b242f77af6772303dd88877780957e4a07b111bada7e8fca782381db2cec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operations spec remains accurate after merging #2839 sidecar version transitions atop #2765/#2768/#2816/#1141/#1082 operations.",
-          "reviewed_code_fingerprint": "b6fe948656f20a73c361dc343947855025dab7e9621d8910613dc8b32d7a4f85",
-          "reviewed_diff_fingerprint": "aa260e1f5084bcb218761c663c8a1b8fa5a18640a03b5420ff80e0c8edfa365f",
+          "reason": "Formatting-only cargo fmt pass across touched Rust files; operations spec remains complete and exact.",
+          "reviewed_code_fingerprint": "3f386858a5468274a7168ba82a35d8e17d1fdaa10e73eda546f753d1526615b7",
+          "reviewed_diff_fingerprint": "729a2e1d73d2902a3a30e46ebe11b1f9607a5dfd9523412551be5b09e9cc7261",
           "spec_material_hash": "b8ddde84a83632f3a82258f18600997e8a6f13a3434136ee0917c5bfa2626a0a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security spec preserves fail-closed MARKET_ROOTS_UNPROVISIONED, grants_readiness=false, TOCTOU-proof launch, pre-delivery hold/refund gate, forbidden rollback to held bytes, and #2839 fail-closed migration custody.",
-          "reviewed_code_fingerprint": "b6fe948656f20a73c361dc343947855025dab7e9621d8910613dc8b32d7a4f85",
-          "reviewed_diff_fingerprint": "aa260e1f5084bcb218761c663c8a1b8fa5a18640a03b5420ff80e0c8edfa365f",
+          "reason": "Formatting-only cargo fmt pass across touched Rust files; security spec remains complete and exact.",
+          "reviewed_code_fingerprint": "3f386858a5468274a7168ba82a35d8e17d1fdaa10e73eda546f753d1526615b7",
+          "reviewed_diff_fingerprint": "729a2e1d73d2902a3a30e46ebe11b1f9607a5dfd9523412551be5b09e9cc7261",
           "spec_material_hash": "3e13fe6f8fa69a418f93db152a29e07d6399dc8088d3c8a5e7b0ccc5c15f59d9"
         }
       ],
@@ -1504,7 +1509,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798553401Z"
+      "updated_at": "1798568023Z"
     },
     "trajectory": {
       "active_boundaries": [
