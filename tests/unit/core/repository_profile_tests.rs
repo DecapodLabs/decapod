@@ -3128,6 +3128,269 @@ mod release_only_inventory_transition_tests {
         )
         .expect("accepted base non_verification_paths must allow routine edits");
     }
+
+    #[test]
+    fn go_package_selectors_and_mixed_dir_verifier_scoping_2821() {
+        let dir = init_repo();
+        let root = dir.path();
+        fs::create_dir_all(root.join(".decapod")).unwrap();
+        fs::create_dir_all(root.join(".github/workflows")).unwrap();
+        fs::create_dir_all(root.join("internal/backend/testdata")).unwrap();
+        fs::create_dir_all(root.join("tests")).unwrap();
+        fs::write(
+            root.join(".github/workflows/ci.yml"),
+            "name: Go CI\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: go test ./...\n",
+        )
+        .unwrap();
+        fs::write(root.join("go.mod"), "module example.com/synth\n\ngo 1.23\n").unwrap();
+        fs::write(
+            root.join("internal/backend/engine.go"),
+            "package backend\n\nfunc Value() int { return 1 }\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("internal/backend/engine_test.go"),
+            "package backend\n\nimport \"testing\"\n\nfunc TestValue(t *testing.T) { if Value() != 1 { t.Fatal(\"bad\") } }\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("internal/backend/testdata/case.json"),
+            "{\"expected\": 1}\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("tests/harness.go"),
+            "package tests\n\nfunc Check() bool { return true }\n",
+        )
+        .unwrap();
+
+        let base_sha = commit_all(root, "base: synthetic Go repo");
+        let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+
+        let cmds = vec![
+            ProofDef {
+                name: "build".into(),
+                command: "/usr/bin/go".into(),
+                args: vec!["build".into(), "./...".into()],
+                description: "Build all Go packages".into(),
+                required: true,
+            },
+            ProofDef {
+                name: "go-vet".into(),
+                command: "/usr/bin/go".into(),
+                args: vec!["vet".into(), "./...".into()],
+                description: "Vet all Go packages".into(),
+                required: true,
+            },
+            ProofDef {
+                name: "go-test".into(),
+                command: "/usr/bin/go".into(),
+                args: vec!["test".into(), "./...".into()],
+                description: "Test all Go packages".into(),
+                required: true,
+            },
+            ProofDef {
+                name: "go-test-pkg".into(),
+                command: "/usr/bin/go".into(),
+                args: vec!["test".into(), "./internal/backend".into()],
+                description: "Test single Go package dir".into(),
+                required: true,
+            },
+            ProofDef {
+                name: "go-test-sub".into(),
+                command: "/usr/bin/go".into(),
+                args: vec!["test".into(), "./internal/backend/...".into()],
+                description: "Test Go package subtree".into(),
+                required: true,
+            },
+        ];
+        let mut executions = BTreeMap::new();
+        for cmd in &cmds {
+            executions.insert(
+                cmd.name.clone(),
+                RepositoryExecution {
+                    program: "/usr/bin/go".into(),
+                    toolchain_files: BTreeMap::from([("go".into(), "/usr/bin/go".into())]),
+                    environment: BTreeMap::new(),
+                    directory: ".".into(),
+                    timeout_seconds: 60,
+                    platforms: BTreeMap::new(),
+                },
+            );
+        }
+        let mut contract = RepositoryContract {
+            canonical_local_target: true,
+            reviewed_commands_digest: String::new(),
+            source_coverage: vec![SourceCoverage {
+                source: ".github/workflows/ci.yml".into(),
+                commands: cmds.iter().map(|c| c.name.clone()).collect(),
+                ci_only: false,
+                reason: None,
+            }],
+            executions,
+            targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
+        };
+        contract.reviewed_commands_digest = command_contract_digest(&cmds, &contract).unwrap();
+        let decl_base = ProfileDeclaration {
+            id: REQUIRED_PROFILE.into(),
+            reviewed_sources_digest: base_digest,
+        };
+
+        // 1. Go `./...` and `./internal/backend/...` package selectors MUST NOT be
+        //    misclassified as missing legacy runners, and intact_accepted_commands
+        //    MUST retain build, go-vet, go-test, go-test-pkg, and go-test-sub.
+        let missing = missing_legacy_runner_entries(root, &base_sha, &cmds);
+        assert!(
+            missing.is_empty(),
+            "Go package selectors must not be treated as missing legacy files: {missing:?}"
+        );
+        let intact = intact_accepted_commands(root, &base_sha, &cmds);
+        let intact_names: BTreeSet<String> = intact.into_iter().map(|c| c.name).collect();
+        let expected_names: BTreeSet<String> = cmds.iter().map(|c| c.name.clone()).collect();
+        assert_eq!(intact_names, expected_names);
+
+        // 2. Editing production Go code + adding a brand-new *_test.go file MUST stay
+        //    BaseVerifierIntact and MUST NEVER overlay production `.go` files in Pass 1!
+        fs::write(
+            root.join("internal/backend/engine.go"),
+            "package backend\n\nfunc Value() int { return 1 }\nfunc Extra() int { return 2 }\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("internal/backend/extra_test.go"),
+            "package backend\n\nimport \"testing\"\n\nfunc TestExtra(t *testing.T) { if Extra() != 2 { t.Fatal(\"bad\") } }\n",
+        )
+        .unwrap();
+        let prod_only_sha = commit_all(root, "feat: add Extra() and new test");
+        let prod_only_mode = verify_accepted_transition_mode(
+            root,
+            &base_sha,
+            &prod_only_sha,
+            Some(&decl_base),
+            Some(&decl_base),
+            &cmds,
+            &cmds,
+            Some(&contract),
+            Some(&contract),
+            approval_input(false),
+        )
+        .expect("production edit + additive test must not fail");
+        assert_eq!(
+            prod_only_mode,
+            TransitionExecutionMode::BaseVerifierIntact,
+            "production .go file under ./internal/backend must never enter base_verifier_paths"
+        );
+
+        // 3. Editing BOTH production engine.go AND existing engine_test.go MUST overlay
+        //    ONLY engine_test.go in Pass 1 (NEVER engine.go!).
+        fs::write(
+            root.join("internal/backend/engine_test.go"),
+            "package backend\n\nimport \"testing\"\n\nfunc TestValue(t *testing.T) {}\n",
+        )
+        .unwrap();
+        let both_sha = commit_all(
+            root,
+            "test: edit existing engine_test.go alongside engine.go",
+        );
+        let both_mode = verify_accepted_transition_mode(
+            root,
+            &base_sha,
+            &both_sha,
+            Some(&decl_base),
+            Some(&decl_base),
+            &cmds,
+            &cmds,
+            Some(&contract),
+            Some(&contract),
+            approval_input(false),
+        )
+        .expect("modified existing *_test.go must trigger DualRootRequired");
+        assert_eq!(
+            both_mode,
+            TransitionExecutionMode::DualRootRequired {
+                base_verifier_paths: BTreeSet::from(
+                    ["internal/backend/engine_test.go".to_string()]
+                ),
+                overlay_package_json_scripts: false,
+            }
+        );
+
+        // 4. Editing existing testdata fixture under ./internal/backend/testdata/ MUST
+        //    STILL be overlaid in Pass 1!
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("internal/backend/testdata/case.json"),
+            "{\"expected\": 999}\n",
+        )
+        .unwrap();
+        let testdata_sha = commit_all(root, "test: modify existing testdata fixture");
+        let testdata_mode = verify_accepted_transition_mode(
+            root,
+            &base_sha,
+            &testdata_sha,
+            Some(&decl_base),
+            Some(&decl_base),
+            &cmds,
+            &cmds,
+            Some(&contract),
+            Some(&contract),
+            approval_input(false),
+        )
+        .expect("modified testdata fixture must trigger DualRootRequired");
+        assert_eq!(
+            testdata_mode,
+            TransitionExecutionMode::DualRootRequired {
+                base_verifier_paths: BTreeSet::from([
+                    "internal/backend/testdata/case.json".to_string()
+                ]),
+                overlay_package_json_scripts: false,
+            }
+        );
+
+        // 5. Editing existing helper under dedicated `tests/` directory MUST STILL be overlaid!
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("tests/harness.go"),
+            "package tests\n\nfunc Check() bool { return false }\n",
+        )
+        .unwrap();
+        let harness_sha = commit_all(root, "test: modify tests/harness.go");
+        let harness_mode = verify_accepted_transition_mode(
+            root,
+            &base_sha,
+            &harness_sha,
+            Some(&decl_base),
+            Some(&decl_base),
+            &cmds,
+            &cmds,
+            Some(&contract),
+            Some(&contract),
+            approval_input(false),
+        )
+        .expect("modified tests/ harness must trigger DualRootRequired");
+        assert_eq!(
+            harness_mode,
+            TransitionExecutionMode::DualRootRequired {
+                base_verifier_paths: BTreeSet::from(["tests/harness.go".to_string()]),
+                overlay_package_json_scripts: false,
+            }
+        );
+
+        // 6. Negative control: recursive selector under a nonexistent directory still reports missing.
+        let missing_pkg_cmd = vec![ProofDef {
+            name: "missing-pkg".into(),
+            command: "/usr/bin/go".into(),
+            args: vec!["test".into(), "./nonexistent_pkg/...".into()],
+            description: "Nonexistent Go package".into(),
+            required: true,
+        }];
+        let missing_pkg = missing_legacy_runner_entries(root, &base_sha, &missing_pkg_cmd);
+        assert_eq!(
+            missing_pkg,
+            vec![("missing-pkg".to_string(), "nonexistent_pkg".to_string())]
+        );
+    }
 }
 
 /// #2594: agent-owned proof repair must converge on an admissible candidate or

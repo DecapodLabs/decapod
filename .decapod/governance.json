@@ -1428,6 +1428,11 @@
       "id": "chk_bind_spec_reviews_fmt",
       "summary": "Bind canonical spec reviews after cargo fmt pass",
       "input_digest": "sha256:2abe5b7bd7f75c33242b54c10a1933836e179ccc267878470dea9f1e7763be10"
+    },
+    {
+      "id": "chk_merge_origin_master_4dc3c6e12",
+      "summary": "Merge origin/master 4dc3c6e12 (#2837 multi-GiB snapshot Git timeouts, owner-authorized Layer B contract transitions, Go verifier scoping) and reconcile living specs",
+      "input_digest": "sha256:7f2c45d235c3a99e26ddda34371a9bbdf7ec4770a4d966076987d179e2a71f76"
     }
   ],
   "intents": {

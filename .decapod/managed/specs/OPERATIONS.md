@@ -5,6 +5,20 @@
 - **Governed live invocation, emergency hold handling, Ring-0 `govern watcher run` & offline receipt verification (`#2816`, `#1082`, `#1141`, `#1144`)**: Execute admitted plugins via `decapod plugin run <listing_id> <method> [--operation <op>] [--params <JSON>]` or through project-opted-in routed legacy surfaces (`decapod qa selective-test`, `decapod rpc --op eval.rubric`), while Ring-0 `decapod govern watcher run` and mandatory `decapod eval --stdin --format json` remain offline-native with zero optional binaries. Releases placed on emergency security hold fail closed across install, sync, restore, rollback (`MARKET_ROLLBACK_TARGET_HELD`), and live execution (withholding mid-flight results via `MARKET_RUN_HELD_MID_FLIGHT` with zero receipt) while surfacing honest `offline_exposure_disclosure`. After uninstall, logout, or issuer shutdown, verify historical install (`rcpt-...`) or run (`run-...`) receipts completely offline via `decapod plugin verify-receipt <receipt_id> --format json`.
 - **Verification suite**: Run `cargo test --test host_marketplace_live_execution_2765_2768_2816`, `cargo test --test wave2a_marketplace_plugin_machines`, and `cargo test --test slim_kernel_constitution_provider` to verify `#2765`, `#2768`, `#2816`, `#1082`, `#1141`/`#1144` emergency security holds across two device profiles, mid-run refund isolation, published CLI parity, and clean-machine `official.handoff@1.0.0` end-to-end execution and second-device restore.
 
+## Operating Owner-Authorized Layer B Contract Transitions (#2818), Multi-GiB Snapshot Diagnostics (#2817) & Go Dual-Root Suites (#2821)
+
+- **Authorizing an intentional breaking behavioral contract transition (`#2818`)**:
+  1. Inspect the exact failing verifier path(s) from `ACCEPTED_BASE_VERIFIER_FAILED` and prepare the read-only transition subject:
+     `decapod govern policy contract-transition prepare --path <retired-test-path> --reason "<rationale>" --format json`
+  2. Have a human repository owner/maintainer sign the exact subject using an external Ed25519 PKCS#8 private key whose public key is registered in accepted-base `.decapod/repository-policy-signers.json` (or machine-local `~/.config/decapod/maintainer-signers.json` for local/solo repos):
+     `decapod govern policy contract-transition sign --key-id <owner-key-id> --private-key <external-key.pk8> --path <retired-test-path> --reason "<rationale>" --output /tmp/transition-receipt.json`
+  3. Consume the verified receipt (or verify a live GitHub PR maintainer APPROVED review / Cloud governance decision):
+     `decapod govern policy contract-transition consume --receipt /tmp/transition-receipt.json --format json`
+     (or pass inline via `DECAPOD_CONTRACT_TRANSITION_APPROVAL=<json> decapod validate`).
+  4. Audit active/rejected transitions with `decapod govern policy contract-transition status --format json`, revoke early with `decapod govern policy revoke --id <approval-id>`, and re-run `decapod validate`; any edit to the replacement verifier file or advance of `accepted_base_sha` automatically invalidates the transition and requires fresh owner authorization.
+- **Triaging multi-GiB snapshot materialization timeouts (`#2817`)**: If `decapod validate` reports `bounded material Git query failed: TimedOut`, inspect the emitted `subcommand`, `class` (`metadata` 60s vs `materialization` 300s), `elapsed_ms`, and `timeout_ms` to distinguish host I/O saturation during `bundle create`/`bundle unbundle` from outer `DECAPOD_VALIDATE_TIMEOUT_SECS` exhaustion.
+- **Operating Go repositories under `repo.pr-readiness.v1` (`#2821`)**: Standard Go commands (`go build ./...`, `go vet ./...`, `go test ./...`, `go test ./internal/backend`) remain intact in Pass 1 dual-root verification while keeping candidate production `.go` edits out of Pass 1 overlays and continuing to enforce accepted-base `*_test.go`, `testdata/*`, and dedicated `tests/` files.
+
 ### Docker lifecycle build time (#2642)
 
 The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step.
@@ -885,7 +899,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3f386858a5468274a7168ba82a35d8e17d1fdaa10e73eda546f753d1526615b7`
+- Repository signal fingerprint: `c833ea88141c050caa55e458bf3ab5048339a8607ea18e889ecfab9ff14ba0f0`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
