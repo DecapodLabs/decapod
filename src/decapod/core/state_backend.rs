@@ -545,6 +545,80 @@ fn default_ttl_policy() -> String {
     "persistent".to_string()
 }
 
+/// Binding requirement selector parsed from task metadata/tags (#2479, #2781).
+///
+/// - `InForceRule`: the task requires evidence matching the currently effective
+///   version of `rule_id`. A draft change leaves it intact; an effective replacement
+///   invalidates prior applicability even if a later version repeats the old wording.
+/// - `PinnedVersion`: the task is historically pinned to a specific `(rule_id, version_id)`
+///   and remains distinct from in-force tasks when newer versions take effect.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "mode", rename_all = "snake_case")]
+pub enum TaskRequirementSelector {
+    InForceRule { rule_id: String },
+    PinnedVersion { rule_id: String, version_id: String },
+}
+
+impl TaskRequirementSelector {
+    /// Parse an optional binding requirement selector from task tags:
+    /// - `req:in_force:<rule_id>`
+    /// - `req:pinned:<rule_id>@<version_id>`
+    pub fn from_tags(tags: &[String]) -> Option<Self> {
+        for raw in tags {
+            let tag = raw.trim();
+            if let Some(rule_id) = tag.strip_prefix("req:in_force:") {
+                let rule_id = rule_id.trim();
+                if !rule_id.is_empty() {
+                    return Some(Self::InForceRule {
+                        rule_id: rule_id.to_string(),
+                    });
+                }
+            } else if let Some(rest) = tag.strip_prefix("req:pinned:")
+                && let Some((rule_id, version_id)) = rest.split_once('@')
+            {
+                let rule_id = rule_id.trim();
+                let version_id = version_id.trim();
+                if !rule_id.is_empty() && !version_id.is_empty() {
+                    return Some(Self::PinnedVersion {
+                        rule_id: rule_id.to_string(),
+                        version_id: version_id.to_string(),
+                    });
+                }
+            }
+        }
+        None
+    }
+
+    pub fn rule_id(&self) -> &str {
+        match self {
+            Self::InForceRule { rule_id } | Self::PinnedVersion { rule_id, .. } => rule_id,
+        }
+    }
+}
+
+/// Lifecycle status of a versioned binding requirement recorded in Plane 2 `ControlPlane`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RequirementVersionStatus {
+    Draft,
+    Effective,
+    Superseded,
+    Revoked,
+}
+
+/// Immutable binding requirement version event stored in `refs/decapod/governance/requirements`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RequirementVersionRecord {
+    pub rule_id: String,
+    pub version_id: String,
+    pub content_digest: String,
+    pub status: RequirementVersionStatus,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supersedes_version_id: Option<String>,
+    pub actor: String,
+    pub recorded_at_secs: u64,
+}
+
 /// Immutable completion record archived to Glacier `ControlPlane` on task completion.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TaskCompletionReceipt {
@@ -590,6 +664,78 @@ pub struct TaskCompletionReceipt {
     pub migrated_no_proof: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decision_binding: Option<TaskDecisionBinding>,
+    /// Explicit verification status recorded at completion (`VERIFIED` | `CLAIMED` | `ARCHIVED`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub verification_status: Option<String>,
+    /// Full candidate commit SHA bound by the canonical validation history record.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub validated_commit_sha: Option<String>,
+    /// Canonical validation history record ID (`CompletionRecord.event_id`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub validation_record_id: Option<String>,
+    /// Canonical validation history record digest (`CompletionRecord.record_digest`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub validation_record_digest: Option<String>,
+    /// Canonical repository identity bound by the validation record.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repository_identity: Option<String>,
+    /// Optional binding requirement rule ID observed when proof was verified.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub requirement_rule_id: Option<String>,
+    /// Optional binding requirement version ID observed when proof was verified.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub requirement_version_id: Option<String>,
+    /// Monotonic proof-repair sequence for deterministic same-second receipt ordering
+    /// without altering `completed_at` or `final_revision`.
+    #[serde(default, skip_serializing_if = "is_zero_u64")]
+    pub proof_revision: u64,
+}
+
+fn is_zero_u64(v: &u64) -> bool {
+    *v == 0
+}
+
+impl TaskCompletionReceipt {
+    pub fn is_archived(&self) -> bool {
+        self.status.eq_ignore_ascii_case("archived")
+            || self
+                .verification_status
+                .as_deref()
+                .is_some_and(|s| s.eq_ignore_ascii_case("archived"))
+    }
+
+    pub fn is_claimed_only(&self) -> bool {
+        if self.is_archived() || self.migrated_no_proof {
+            return false;
+        }
+        if let Some(status) = self.verification_status.as_deref() {
+            return status.eq_ignore_ascii_case("claimed")
+                || status.eq_ignore_ascii_case("pending");
+        }
+        let digest = self.proof_digest.trim();
+        digest.is_empty()
+            || digest.starts_with("cli:claimed")
+            || digest.eq_ignore_ascii_case("archived")
+    }
+
+    /// True when the receipt carries explicit commit-bound canonical validation provenance.
+    pub fn has_commit_bound_proof(&self) -> bool {
+        !self.is_archived()
+            && !self.migrated_no_proof
+            && !self.is_claimed_only()
+            && self
+                .validated_commit_sha
+                .as_deref()
+                .is_some_and(|s| !s.trim().is_empty())
+            && self
+                .validation_record_id
+                .as_deref()
+                .is_some_and(|s| !s.trim().is_empty())
+            && self
+                .validation_record_digest
+                .as_deref()
+                .is_some_and(|s| !s.trim().is_empty())
+    }
 }
 
 /// Audit-only comment entry persisted in Plane 2 `ControlPlane` (`task_comments`).

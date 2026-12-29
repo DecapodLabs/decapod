@@ -2305,7 +2305,7 @@ mod tests {
         let limits = SuiteLimits {
             timeout: Duration::from_secs(30),
             max_checks: 16,
-            max_hashed_bytes: 512 * 1024 * 1024,
+            max_hashed_bytes: 2 * 1024 * 1024 * 1024,
             max_output_bytes: 1024 * 1024,
             git_output_limit: 1024 * 1024,
         };

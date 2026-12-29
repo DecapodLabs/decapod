@@ -33,8 +33,8 @@ use crate::core::state_backend::{
     AuthorityPlane, CachedOfflineLease, FrontierTask, FrontierTodoStore, GovernanceAuditRecord,
     KnowledgePlaneStore, LeaseAuthority, LeaseReceipt, MachineRegistrationRecord,
     MirroredTaskFlowTaint, PolicyApprovalRecord, PolicyGrantStore, PolicyTransitionReceiptState,
-    PresenceRecord, ResolvedStateRepoTarget, TaskCommentRecord, TaskCompletionReceipt,
-    TaskDecisionBinding, verify_offline_ed25519_lease,
+    PresenceRecord, RequirementVersionRecord, RequirementVersionStatus, ResolvedStateRepoTarget,
+    TaskCommentRecord, TaskCompletionReceipt, TaskDecisionBinding, verify_offline_ed25519_lease,
 };
 use fs2::FileExt;
 use memoria_core::{
@@ -93,16 +93,21 @@ pub struct SidecarManifest {
 
 /// Hot active frontier state persisted at `refs/decapod/frontier/active:frontier/active.json`.
 ///
-/// Only non-completed tasks live in `tasks`; `completed_ids` stays bounded to completed task IDs
-/// currently referenced by active tasks' `depends_on` edges (plus any legacy unindexed migrated
-/// IDs), while full receipts and O(1) exact task indexes live immutably in Glacier `ControlPlane`
+/// Only non-terminal tasks live in `tasks`; completed (`done`) task IDs live in `completed_ids`
+/// (bounded to IDs referenced by active tasks' `depends_on` edges plus any legacy unindexed
+/// migrated IDs) while unfinished archived task IDs stay strictly separated in `archived_ids`
+/// (similarly bounded to active-referenced edges so archiving unfinished work can never satisfy
+/// completion or prerequisite checks while keeping active frontier size O(|active| + |active_deps|)).
+/// Full receipts and O(1) exact task indexes live immutably in Glacier `ControlPlane`
 /// (`refs/decapod/governance/tasks`). Bulk-seeded Glacier archive counts (`seeded_archive_count`)
-/// are tracked separately from actual task closures (`actual_closed_task_count`) (#2652, #2811).
+/// are tracked separately from actual task closures (`actual_closed_task_count`) (#2479, #2652, #2811).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ActiveFrontierState {
     pub schema_version: String,
     pub tasks: BTreeMap<String, FrontierTask>,
     pub completed_ids: BTreeSet<String>,
+    #[serde(default)]
+    pub archived_ids: BTreeSet<String>,
     pub archived_task_count: u64,
     #[serde(default)]
     pub actual_closed_task_count: u64,
@@ -110,6 +115,19 @@ pub struct ActiveFrontierState {
     pub seeded_archive_count: u64,
     #[serde(default)]
     pub migrated_terminal_count: u64,
+}
+
+/// Optional commit-bound proof and requirement metadata attached to a sidecar
+/// `TaskCompletionReceipt` (#2479, #2781).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TaskCompletionProvenance {
+    pub verification_status: Option<String>,
+    pub validated_commit_sha: Option<String>,
+    pub validation_record_id: Option<String>,
+    pub validation_record_digest: Option<String>,
+    pub repository_identity: Option<String>,
+    pub requirement_rule_id: Option<String>,
+    pub requirement_version_id: Option<String>,
 }
 
 /// Exclusive per-task lease state persisted at `refs/decapod/leases/<task-id>:lease.json`.
@@ -478,6 +496,7 @@ impl SidecarStateRepo {
                 schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
                 tasks: BTreeMap::new(),
                 completed_ids: BTreeSet::new(),
+                archived_ids: BTreeSet::new(),
                 archived_task_count: 0,
                 actual_closed_task_count: 0,
                 seeded_archive_count: 0,
@@ -557,6 +576,7 @@ impl SidecarStateRepo {
                 schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
                 tasks: BTreeMap::new(),
                 completed_ids: BTreeSet::new(),
+                archived_ids: BTreeSet::new(),
                 archived_task_count: 0,
                 actual_closed_task_count: 0,
                 seeded_archive_count: 0,
@@ -833,6 +853,7 @@ impl SidecarStateRepo {
         };
         state.tasks.is_empty()
             && state.completed_ids.is_empty()
+            && state.archived_ids.is_empty()
             && state.archived_task_count == 0
             && state.actual_closed_task_count == 0
             && state.seeded_archive_count == 0
@@ -1110,6 +1131,544 @@ impl SidecarStateRepo {
             let _ = self.fetch_control_refs_for_read();
         }
         self.load_frontier_raw()
+    }
+
+    /// Read the raw hot active frontier state alongside its exact ref OID.
+    pub(crate) fn load_frontier_with_oid(
+        &self,
+    ) -> Result<(Option<String>, ActiveFrontierState), DecapodError> {
+        let oid = self.resolve_ref_fast(REF_FRONTIER_ACTIVE)?;
+        let frontier = self.load_frontier_at_oid(oid.as_deref())?;
+        Ok((oid, frontier))
+    }
+
+    /// Read the hot active frontier blob at an explicit pinned commit OID.
+    pub(crate) fn load_frontier_at_oid(
+        &self,
+        oid: Option<&str>,
+    ) -> Result<ActiveFrontierState, DecapodError> {
+        let Some(oid) = oid else {
+            return Ok(ActiveFrontierState {
+                schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
+                tasks: BTreeMap::new(),
+                completed_ids: BTreeSet::new(),
+                archived_ids: BTreeSet::new(),
+                archived_task_count: 0,
+                actual_closed_task_count: 0,
+                seeded_archive_count: 0,
+                migrated_terminal_count: 0,
+            });
+        };
+        if let Some((cached_oid, cached_state)) = self
+            .batch_reader
+            .frontier_cache
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .as_ref()
+            && cached_oid == oid
+        {
+            return Ok(cached_state.clone());
+        }
+        let Some(bytes) = self.read_blob_pooled(oid, "frontier/active.json")? else {
+            return Ok(ActiveFrontierState {
+                schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
+                tasks: BTreeMap::new(),
+                completed_ids: BTreeSet::new(),
+                archived_ids: BTreeSet::new(),
+                archived_task_count: 0,
+                actual_closed_task_count: 0,
+                seeded_archive_count: 0,
+                migrated_terminal_count: 0,
+            });
+        };
+        let state: ActiveFrontierState = serde_json::from_slice(&bytes).map_err(|e| {
+            DecapodError::ValidationError(format!("corrupt frontier/active.json: {e}"))
+        })?;
+        *self
+            .batch_reader
+            .frontier_cache
+            .lock()
+            .unwrap_or_else(|p| p.into_inner()) = Some((oid.to_string(), state.clone()));
+        Ok(state)
+    }
+
+    /// Overlay the live lease for `task_id` onto an already-loaded frontier while
+    /// proving that neither the active frontier nor the task's lease ref drifted
+    /// between the frontier load and the lease read (#2479).
+    pub(crate) fn task_from_frontier_checked(
+        &self,
+        expected_frontier_oid: Option<&str>,
+        frontier: &ActiveFrontierState,
+        task_id: &str,
+    ) -> Result<Option<FrontierTask>, DecapodError> {
+        let Some(mut task) = frontier.tasks.get(task_id).cloned() else {
+            return Ok(None);
+        };
+        let lease_ref = task_lease_ref(task_id);
+        let lease_entry = self.read_lease_ref(&lease_ref)?;
+        let observed_lease_oid = lease_entry.as_ref().map(|(oid, _)| oid.as_str());
+        let current_frontier_oid = self.resolve_ref_fast(REF_FRONTIER_ACTIVE)?;
+        let current_lease_oid = self.resolve_ref_fast(&lease_ref)?;
+        if current_frontier_oid.as_deref() != expected_frontier_oid
+            || current_lease_oid.as_deref() != observed_lease_oid
+        {
+            return Err(DecapodError::ValidationError(
+                "WORK_CLAIM_OBSERVATION_CHANGED: sidecar frontier or lease changed during observation; retry the read"
+                    .to_string(),
+            ));
+        }
+        if let Some((_, lease)) = lease_entry {
+            if lease.task_id != task_id {
+                return Err(DecapodError::ValidationError(format!(
+                    "WORK_CLAIM_OBSERVATION_CHANGED: lease ref for '{task_id}' belongs to '{}'",
+                    lease.task_id
+                )));
+            }
+            task.assigned_to = Some(lease.agent_id);
+            task.lease_generation = lease.lease_generation;
+            task.lease_expires_at = Some(lease.lease_expires_at);
+            task.lease_authority = Some(lease.authority);
+            task.resource_locks = lease.resource_locks;
+            task.revision = task.revision.max(lease.revision);
+            if task.status == "open" {
+                task.status = "in_progress".to_string();
+            }
+        }
+        Ok(Some(task))
+    }
+
+    /// Resolve the current commit OID of a Plane 2 `ControlPlane` governance stream ref.
+    pub(crate) fn resolve_governance_ref_oid(
+        &self,
+        stream: &str,
+    ) -> Result<Option<String>, DecapodError> {
+        let stream_slug = sanitize_ref_segment(stream);
+        let target_ref = format!("{REF_GOVERNANCE_PREFIX}/{stream_slug}");
+        self.resolve_ref_fast(&target_ref)
+    }
+
+    /// Load all terminal task receipts from an explicit pinned commit OID of
+    /// `refs/decapod/governance/tasks` without triggering extra remote fetches.
+    pub(crate) fn load_completed_tasks_map_at_oid(
+        &self,
+        commit_oid: Option<&str>,
+    ) -> Result<BTreeMap<String, TaskCompletionReceipt>, DecapodError> {
+        let Some(commit_oid) = commit_oid else {
+            return Ok(BTreeMap::new());
+        };
+        let mut by_id: BTreeMap<String, (u64, RecordId, TaskCompletionReceipt)> = BTreeMap::new();
+        let mut ingest_record = |rec: GlacierV2Record| -> Result<(), DecapodError> {
+            if rec.plane != DatagramPlane::ControlPlane {
+                return Ok(());
+            }
+            if let Some(ref sha) = rec.overflow_sha256
+                && sha.len() >= 4
+            {
+                let aux_rel = format!("note-data/aux/{}/{sha}.blob", &sha[..2]);
+                if let Some(blob) = self.read_blob_pooled(commit_oid, &aux_rel)?
+                    && let Ok(parsed) = serde_json::from_slice::<TaskCompletionReceipt>(&blob)
+                {
+                    let recorded_at = rec
+                        .bitemporal
+                        .as_ref()
+                        .map(|b| b.recorded_at_unix)
+                        .unwrap_or(rec.time_unix);
+                    let replace = match by_id.get(&parsed.task_id) {
+                        None => true,
+                        Some((prev_recorded_at, prev_rec_id, prev)) => {
+                            // Deterministic total order: prefer newer completion, higher
+                            // revision, newer proof-repair revision, verified over claimed,
+                            // and newer Glacier recording metadata on exact ties.
+                            (
+                                parsed.completed_at,
+                                parsed.final_revision,
+                                parsed.proof_revision,
+                                parsed.has_commit_bound_proof(),
+                                recorded_at,
+                                rec.record_id,
+                            ) > (
+                                prev.completed_at,
+                                prev.final_revision,
+                                prev.proof_revision,
+                                prev.has_commit_bound_proof(),
+                                *prev_recorded_at,
+                                *prev_rec_id,
+                            )
+                        }
+                    };
+                    if replace {
+                        by_id.insert(parsed.task_id.clone(), (recorded_at, rec.record_id, parsed));
+                    }
+                }
+            }
+            Ok(())
+        };
+        for seg_path in self
+            .list_tree_paths(commit_oid, "note-data/active/writers")?
+            .into_iter()
+            .filter(|p| p.ends_with(".seg"))
+        {
+            if let Some(seg_bytes) = self.read_blob_pooled(commit_oid, &seg_path)? {
+                for rec in decode_v2_records(&seg_bytes).map_err(DecapodError::ValidationError)? {
+                    ingest_record(rec)?;
+                }
+            }
+        }
+        for arch_path in self
+            .list_tree_paths(commit_oid, "note-data/archives")?
+            .into_iter()
+            .filter(|p| p.ends_with(".mba"))
+        {
+            if let Some(arch_bytes) = self.read_blob_pooled(commit_oid, &arch_path)? {
+                for rec in decode_mmba_v2_records(&arch_bytes)? {
+                    ingest_record(rec)?;
+                }
+            }
+        }
+        Ok(by_id
+            .into_iter()
+            .map(|(id, (_, _, receipt))| (id, receipt))
+            .collect())
+    }
+
+    /// Bounded O(|ids|) pinned snapshot lookup of terminal task receipts at `commit_oid`
+    /// using the sharded exact-ID index (`note-data/index/tasks/...`) with automatic
+    /// fallback to `load_completed_tasks_map_at_oid` only when the index manifest is absent
+    /// or incomplete (#2652, #2781, #2811).
+    pub(crate) fn load_completed_tasks_for_ids_at_oid(
+        &self,
+        commit_oid: Option<&str>,
+        ids: &[String],
+    ) -> Result<BTreeMap<String, TaskCompletionReceipt>, DecapodError> {
+        let Some(commit_oid) = commit_oid else {
+            return Ok(BTreeMap::new());
+        };
+        if ids.is_empty() {
+            return Ok(BTreeMap::new());
+        }
+        let unique_ids: BTreeSet<&str> = ids
+            .iter()
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty())
+            .collect();
+        if unique_ids.is_empty() {
+            return Ok(BTreeMap::new());
+        }
+        let mut out: BTreeMap<String, TaskCompletionReceipt> = BTreeMap::new();
+        let mut missing: Vec<&str> = Vec::new();
+        for task_id in unique_ids {
+            let idx_path = task_archive_index_path(task_id);
+            if let Some(idx_bytes) = self.read_blob_pooled(commit_oid, &idx_path)?
+                && let Ok(entry) = serde_json::from_slice::<TaskArchiveIndexEntry>(&idx_bytes)
+                && entry.schema_version == TASK_ARCHIVE_INDEX_SCHEMA_VERSION
+                && entry.task_id == task_id
+                && entry.receipt_sha256.len() >= 4
+            {
+                let aux_rel = format!(
+                    "note-data/aux/{}/{}.blob",
+                    &entry.receipt_sha256[..2],
+                    entry.receipt_sha256
+                );
+                if let Some(blob) = self.read_blob_pooled(commit_oid, &aux_rel)?
+                    && sha256_hex(&blob) == entry.receipt_sha256
+                    && let Ok(receipt) = serde_json::from_slice::<TaskCompletionReceipt>(&blob)
+                    && receipt.task_id == task_id
+                {
+                    out.insert(task_id.to_string(), receipt);
+                    continue;
+                }
+            }
+            missing.push(task_id);
+        }
+        if missing.is_empty() {
+            return Ok(out);
+        }
+        let index_complete = self
+            .read_blob_pooled(commit_oid, TASK_ARCHIVE_INDEX_MANIFEST_PATH)?
+            .and_then(|b| serde_json::from_slice::<TaskArchiveIndexManifest>(&b).ok())
+            .is_some_and(|m| m.schema_version == TASK_ARCHIVE_INDEX_SCHEMA_VERSION && m.complete);
+        if index_complete {
+            return Ok(out);
+        }
+        let full = self.load_completed_tasks_map_at_oid(Some(commit_oid))?;
+        for task_id in missing {
+            if let Some(receipt) = full.get(task_id) {
+                out.insert(task_id.to_string(), receipt.clone());
+            }
+        }
+        Ok(out)
+    }
+
+    /// Load all terminal task receipts currently visible at `refs/decapod/governance/tasks`
+    /// without issuing a remote fetch (caller controls remote refresh coherence).
+    pub(crate) fn load_completed_tasks_map_local(
+        &self,
+    ) -> Result<BTreeMap<String, TaskCompletionReceipt>, DecapodError> {
+        let oid = self.resolve_governance_ref_oid("tasks")?;
+        self.load_completed_tasks_map_at_oid(oid.as_deref())
+    }
+
+    /// Push a specific governance stream ref (`refs/decapod/governance/<stream>`) to the
+    /// configured remote and fail closed on transport / delivery error (no silent drop).
+    pub fn push_governance_stream(&self, stream: &str) -> Result<(), DecapodError> {
+        if self.is_cloud_memoria() {
+            return Ok(());
+        }
+        let Some(ref remote) = self.remote else {
+            return Ok(());
+        };
+        let stream_slug = sanitize_ref_segment(stream);
+        let target_ref = format!("{REF_GOVERNANCE_PREFIX}/{stream_slug}");
+        if self.resolve_ref_fast(&target_ref)?.is_none() {
+            return Ok(());
+        }
+        let _remote_guard = acquire_local_remote_lock(&self.repo_root, remote, true)?;
+        let _ =
+            push_writer_ref_with_retry(&self.repo_root, remote, &target_ref, 4).map_err(|e| {
+                DecapodError::ValidationError(format!("SIDECAR_REMOTE_PUSH_FAILED: {e}"))
+            })?;
+        Ok(())
+    }
+
+    /// Append a canonical validation history or disposition event to
+    /// `refs/decapod/governance/verification` (`DatagramPlane::ControlPlane`) with
+    /// idempotent exact-duplicate delivery and fail-closed conflict detection (#2781).
+    #[allow(clippy::too_many_arguments)]
+    pub fn append_validation_history_event(
+        &self,
+        event_id: &str,
+        actor: &str,
+        candidate_sha: &str,
+        op: &str,
+        record_digest: &str,
+        payload_json: &str,
+        now_secs: u64,
+    ) -> Result<(), DecapodError> {
+        if self.remote.is_some() {
+            self.sync_control_refs(true)?;
+        }
+        let existing = self.list_validation_history_events_local()?;
+        for rec in &existing {
+            if rec.event_id == event_id {
+                let prev_digest = rec.metadata.get("record_digest").map(String::as_str);
+                if prev_digest == Some(record_digest)
+                    && rec.op == op
+                    && rec.subject_id.as_deref() == Some(candidate_sha)
+                    && rec.payload_json == payload_json
+                {
+                    // Idempotent duplicate delivery (e.g., retry after lost acknowledgement).
+                    if self.remote.is_some() {
+                        self.push_governance_stream("verification")?;
+                    }
+                    return Ok(());
+                }
+                return Err(DecapodError::ValidationError(format!(
+                    "VALIDATION_HISTORY: conflicting duplicate validation record for event_id '{event_id}'"
+                )));
+            }
+        }
+        let mut metadata = BTreeMap::new();
+        metadata.insert("record_digest".to_string(), record_digest.to_string());
+        let audit = GovernanceAuditRecord {
+            stream: "verification".to_string(),
+            event_id: event_id.to_string(),
+            actor: actor.to_string(),
+            op: op.to_string(),
+            subject_id: Some(candidate_sha.to_string()),
+            recorded_at_secs: now_secs,
+            payload_json: payload_json.to_string(),
+            metadata,
+        };
+        let _ = self.append_control_record(&audit)?;
+        if self.remote.is_some() {
+            self.push_governance_stream("verification")?;
+        }
+        Ok(())
+    }
+
+    /// List all validation history and disposition events from the local pinned commit
+    /// of `refs/decapod/governance/verification` without issuing a remote fetch.
+    pub(crate) fn list_validation_history_events_local(
+        &self,
+    ) -> Result<Vec<GovernanceAuditRecord>, DecapodError> {
+        let commit_oid = self.resolve_governance_ref_oid("verification")?;
+        self.list_control_records_at_oid(commit_oid.as_deref())
+    }
+
+    /// List all validation history and disposition events from `refs/decapod/governance/verification`,
+    /// propagating any configured remote refresh failure fail-closed (#2781).
+    pub fn list_validation_history_events(
+        &self,
+    ) -> Result<Vec<GovernanceAuditRecord>, DecapodError> {
+        if self.remote.is_some() {
+            self.fetch_control_refs()?;
+        }
+        self.list_validation_history_events_local()
+    }
+
+    /// Record a binding requirement version event (`Draft` | `Effective` | `Superseded` | `Revoked`)
+    /// in `refs/decapod/governance/requirements` (`DatagramPlane::ControlPlane`) (#2479, #2781).
+    pub fn record_requirement_version(
+        &self,
+        record: &RequirementVersionRecord,
+    ) -> Result<String, DecapodError> {
+        if record.rule_id.trim().is_empty() || record.version_id.trim().is_empty() {
+            return Err(DecapodError::ValidationError(
+                "requirement rule_id and version_id must be non-empty".to_string(),
+            ));
+        }
+        let payload_json = serde_json::to_string(record)
+            .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        let mut metadata = BTreeMap::new();
+        metadata.insert("rule_id".to_string(), record.rule_id.clone());
+        metadata.insert("version_id".to_string(), record.version_id.clone());
+        let event_id = format!(
+            "req:{}:{}:{}",
+            record.rule_id,
+            record.version_id,
+            crate::core::ulid::new_ulid()
+        );
+        let audit = GovernanceAuditRecord {
+            stream: "requirements".to_string(),
+            event_id: event_id.clone(),
+            actor: record.actor.clone(),
+            op: format!(
+                "requirement.{}",
+                match record.status {
+                    RequirementVersionStatus::Draft => "draft",
+                    RequirementVersionStatus::Effective => "effective",
+                    RequirementVersionStatus::Superseded => "superseded",
+                    RequirementVersionStatus::Revoked => "revoked",
+                }
+            ),
+            subject_id: Some(record.rule_id.clone()),
+            recorded_at_secs: record.recorded_at_secs,
+            payload_json,
+            metadata,
+        };
+        let _ = self.append_control_record(&audit)?;
+        if self.remote.is_some() {
+            self.push_governance_stream("requirements")?;
+        }
+        Ok(event_id)
+    }
+
+    /// List all binding requirement version records from the local pinned ref without fetching.
+    pub(crate) fn list_requirement_versions_local(
+        &self,
+    ) -> Result<Vec<RequirementVersionRecord>, DecapodError> {
+        let commit_oid = self.resolve_governance_ref_oid("requirements")?;
+        let records = self.list_control_records_at_oid(commit_oid.as_deref())?;
+        let mut out: Vec<(String, RequirementVersionRecord)> = Vec::new();
+        for rec in records {
+            if let Ok(parsed) = serde_json::from_str::<RequirementVersionRecord>(&rec.payload_json)
+            {
+                let order_token = rec
+                    .event_id
+                    .rsplit(':')
+                    .next()
+                    .unwrap_or(&rec.event_id)
+                    .to_string();
+                out.push((order_token, parsed));
+            }
+        }
+        // Deterministic chronological order (oldest first) so effective replacements apply cleanly,
+        // including multiple transitions recorded within the same second.
+        out.sort_by(|(tok_a, a), (tok_b, b)| {
+            a.recorded_at_secs
+                .cmp(&b.recorded_at_secs)
+                .then_with(|| tok_a.cmp(tok_b))
+                .then_with(|| a.rule_id.cmp(&b.rule_id))
+                .then_with(|| a.version_id.cmp(&b.version_id))
+        });
+        Ok(out.into_iter().map(|(_, rec)| rec).collect())
+    }
+
+    /// Resolve the currently effective version for `rule_id` from local pinned governance state.
+    ///
+    /// - `Draft` versions never alter the effective version.
+    /// - `Effective` versions replace any earlier effective version (even if wording repeats).
+    /// - `Revoked` versions clear the effective version if they target the currently effective one.
+    pub(crate) fn effective_requirement_version_local(
+        &self,
+        rule_id: &str,
+    ) -> Result<Option<RequirementVersionRecord>, DecapodError> {
+        let versions = self.list_requirement_versions_local()?;
+        let mut current: Option<RequirementVersionRecord> = None;
+        for ver in versions.into_iter().filter(|v| v.rule_id == rule_id) {
+            match ver.status {
+                RequirementVersionStatus::Draft => {}
+                RequirementVersionStatus::Effective => {
+                    current = Some(ver);
+                }
+                RequirementVersionStatus::Superseded => {
+                    if current
+                        .as_ref()
+                        .is_some_and(|cur| cur.version_id == ver.version_id)
+                    {
+                        current = None;
+                    }
+                }
+                RequirementVersionStatus::Revoked => {
+                    if current
+                        .as_ref()
+                        .is_some_and(|cur| cur.version_id == ver.version_id)
+                    {
+                        current = None;
+                    }
+                }
+            }
+        }
+        Ok(current)
+    }
+
+    /// Resolve the currently effective version for `rule_id`, syncing remote if configured.
+    pub fn effective_requirement_version(
+        &self,
+        rule_id: &str,
+    ) -> Result<Option<RequirementVersionRecord>, DecapodError> {
+        if self.remote.is_some() {
+            self.fetch_control_refs()?;
+        }
+        self.effective_requirement_version_local(rule_id)
+    }
+
+    fn list_control_records_at_oid(
+        &self,
+        commit_oid: Option<&str>,
+    ) -> Result<Vec<GovernanceAuditRecord>, DecapodError> {
+        let Some(commit_oid) = commit_oid else {
+            return Ok(Vec::new());
+        };
+        let mut out = Vec::new();
+        for seg_path in self
+            .list_tree_paths(commit_oid, "note-data/active/writers")?
+            .into_iter()
+            .filter(|p| p.ends_with(".seg"))
+        {
+            if let Some(seg_bytes) = self.read_blob_pooled(commit_oid, &seg_path)? {
+                for rec in decode_v2_records(&seg_bytes).map_err(DecapodError::ValidationError)? {
+                    if rec.plane != DatagramPlane::ControlPlane {
+                        continue;
+                    }
+                    if let Some(ref sha) = rec.overflow_sha256 {
+                        let aux_rel = format!("note-data/aux/{}/{sha}.blob", &sha[..2]);
+                        if let Some(blob) = self.read_blob_pooled(commit_oid, &aux_rel)?
+                            && let Ok(parsed) =
+                                serde_json::from_slice::<GovernanceAuditRecord>(&blob)
+                        {
+                            out.push(parsed);
+                        }
+                    }
+                }
+            }
+        }
+        out.sort_by(|a, b| {
+            a.recorded_at_secs
+                .cmp(&b.recorded_at_secs)
+                .then_with(|| a.event_id.cmp(&b.event_id))
+        });
+        Ok(out)
     }
 
     /// Read one coherent active frontier snapshot plus lease-overlaid active tasks using
@@ -1913,6 +2472,12 @@ impl SidecarStateRepo {
             }
 
             frontier.tasks.remove(task_id);
+            frontier.completed_ids.remove(task_id);
+            if frontier_references_task(&frontier, task_id) {
+                frontier.archived_ids.insert(task_id.to_string());
+            } else {
+                frontier.archived_ids.remove(task_id);
+            }
             frontier.archived_task_count += 1;
             frontier.actual_closed_task_count += 1;
             self.prune_unreferenced_cold_completed_ids(&mut frontier, &task.depends_on);
@@ -1929,6 +2494,10 @@ impl SidecarStateRepo {
                 .map(|(_, l)| l.lease_generation)
                 .unwrap_or(task.lease_generation);
             let final_revision = current_rev + 1;
+            let archive_provenance = TaskCompletionProvenance {
+                verification_status: Some("ARCHIVED".to_string()),
+                ..TaskCompletionProvenance::default()
+            };
             let (archive_ref, archive_base, new_archive_oid, receipt) = self
                 .build_task_archive_commit(
                     &task,
@@ -1937,6 +2506,7 @@ impl SidecarStateRepo {
                     lease_gen,
                     final_revision,
                     "archived",
+                    &archive_provenance,
                     now_secs,
                     None,
                 )?;
@@ -2403,9 +2973,55 @@ impl SidecarStateRepo {
         ))
     }
 
+    /// Check basic sidecar prerequisite completion invariants:
+    /// - A prerequisite archived unfinished (`archived_ids` or receipt `is_archived()`) NEVER satisfies completion.
+    /// - A prerequisite that was only claimed complete (`receipt.is_claimed_only()`) NEVER satisfies completion.
+    /// - Unreferenced closed prerequisites pruned from hot `frontier.completed_ids` (#2652) are resolved
+    ///   through pinned `receipts` (O(|depends_on|)) or exact cold lookup (#2811).
+    fn check_frontier_dependencies_for_completion(
+        &self,
+        frontier: &ActiveFrontierState,
+        receipts: &BTreeMap<String, TaskCompletionReceipt>,
+        task_id: &str,
+        depends_on: &[String],
+    ) -> Result<(), DecapodError> {
+        if depends_on.is_empty() {
+            return Ok(());
+        }
+        for dep in depends_on {
+            if frontier.archived_ids.contains(dep) {
+                return Err(DecapodError::ValidationError(format!(
+                    "UNRESOLVED_DEPENDENCY: task '{task_id}' cannot complete because dependency '{dep}' was archived unfinished"
+                )));
+            }
+            if frontier.tasks.contains_key(dep) {
+                return Err(DecapodError::ValidationError(format!(
+                    "UNRESOLVED_DEPENDENCY: task '{task_id}' cannot complete while dependency '{dep}' is not done"
+                )));
+            }
+            if let Some(receipt) = receipts.get(dep) {
+                if receipt.is_archived() {
+                    return Err(DecapodError::ValidationError(format!(
+                        "UNRESOLVED_DEPENDENCY: task '{task_id}' cannot complete because dependency '{dep}' was archived unfinished"
+                    )));
+                }
+                if receipt.is_claimed_only() {
+                    return Err(DecapodError::ValidationError(format!(
+                        "VALIDATION_HISTORY_DEPENDENCIES_BLOCKED: task '{task_id}' cannot complete because dependency '{dep}' is claimed-only without verified proof"
+                    )));
+                }
+                continue;
+            }
+            if !frontier.completed_ids.contains(dep) {
+                self.ensure_dependency_satisfied_for_completion(frontier, task_id, dep)?;
+            }
+        }
+        Ok(())
+    }
+
     /// CLI completion entry point: enforces revision CAS, dependencies, provisional lease
-    /// reconciliation, and lease fencing (completing via `complete_task` when leased, or
-    /// directly archiving an unclaimed active task if no active lease exists).
+    /// reconciliation, and lease fencing (completing via `complete_task_with_provenance`
+    /// when leased, or directly archiving an unclaimed active task if no active lease exists).
     pub fn complete_task_for_cli(
         &self,
         task_id: &str,
@@ -2414,6 +3030,46 @@ impl SidecarStateRepo {
         expected_revision: Option<u64>,
         now_secs: u64,
     ) -> Result<TaskCompletionReceipt, DecapodError> {
+        let is_claimed =
+            proof_digest.trim().is_empty() || proof_digest.trim().starts_with("cli:claimed");
+        let provenance = TaskCompletionProvenance {
+            verification_status: Some(if is_claimed { "CLAIMED" } else { "VERIFIED" }.to_string()),
+            ..TaskCompletionProvenance::default()
+        };
+        self.complete_task_with_provenance(
+            task_id,
+            actor,
+            proof_digest,
+            &provenance,
+            expected_revision,
+            now_secs,
+            |_frontier, _receipts| Ok(()),
+        )
+    }
+
+    /// Governed atomic task completion supporting both leased and permitted unleased paths.
+    ///
+    /// Executes `verify_prerequisites` inside the atomic CAS retry loop against the exact
+    /// frontier and governance state being committed so any concurrent change between
+    /// checking and publishing rejects stale or incomplete grounds without mutating the
+    /// task, its lease, other tasks, or existing receipts (#2781).
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn complete_task_with_provenance<F>(
+        &self,
+        task_id: &str,
+        actor: &str,
+        proof_digest: &str,
+        provenance: &TaskCompletionProvenance,
+        expected_revision: Option<u64>,
+        now_secs: u64,
+        verify_prerequisites: F,
+    ) -> Result<TaskCompletionReceipt, DecapodError>
+    where
+        F: Fn(
+            &ActiveFrontierState,
+            &BTreeMap<String, TaskCompletionReceipt>,
+        ) -> Result<(), DecapodError>,
+    {
         let effective_proof = if proof_digest.trim().is_empty() {
             "cli:claimed-pending-proof"
         } else {
@@ -2432,15 +3088,24 @@ impl SidecarStateRepo {
             }
         }
 
-        let _ = self.sync_control_refs_for_write();
+        for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
+            if self.remote.is_some() {
+                self.sync_control_refs_for_write()?;
+            }
+            let frontier_oid = self.resolve_ref_fast(REF_FRONTIER_ACTIVE)?;
+            let mut frontier = self.load_frontier_at_oid(frontier_oid.as_deref())?;
+            let Some(task) = frontier.tasks.get(task_id).cloned() else {
+                return Err(DecapodError::NotFound(format!(
+                    "task '{task_id}' not found in active frontier"
+                )));
+            };
+            let lease_ref = task_lease_ref(task_id);
+            let existing_lease = self.read_lease_ref(&lease_ref)?;
+            let current_rev = existing_lease
+                .as_ref()
+                .map(|(_, l)| task.revision.max(l.revision))
+                .unwrap_or(task.revision);
 
-        let lease_ref = task_lease_ref(task_id);
-        if let Some((_, lease)) = self.read_lease_ref(&lease_ref)? {
-            let frontier = self.load_frontier_raw()?;
-            let task = frontier.tasks.get(task_id).ok_or_else(|| {
-                DecapodError::NotFound(format!("task '{task_id}' not found in active frontier"))
-            })?;
-            let current_rev = task.revision.max(lease.revision);
             if let Some(exp) = expected_revision
                 && current_rev != exp
             {
@@ -2451,40 +3116,48 @@ impl SidecarStateRepo {
                     "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
                 ));
             }
-            return self.complete_task(
-                task_id,
-                actor,
-                lease.lease_generation,
-                current_rev,
-                effective_proof,
-                now_secs,
-            );
-        }
 
-        // Unclaimed active task path (still checks revision, dependencies, and atomic frontier CAS).
-        for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
-            let _ = self.sync_control_refs_for_write();
-            let frontier_oid = self.resolve_ref_fast(REF_FRONTIER_ACTIVE)?;
-            let mut frontier = self.load_frontier_raw()?;
-            let Some(task) = frontier.tasks.get(task_id).cloned() else {
-                return Err(DecapodError::NotFound(format!(
-                    "task '{task_id}' not found in active frontier"
-                )));
+            let lease_gen = if let Some((_, ref lease)) = existing_lease {
+                if lease.authority == LeaseAuthority::LocalProvisionalOffline {
+                    return Err(DecapodError::ValidationError(format!(
+                        "PROVISIONAL_LEASE_UNRECONCILED: task '{task_id}' lease is local_provisional"
+                    )));
+                }
+                if lease.agent_id != actor && lease.lease_expires_at > now_secs {
+                    return Err(DecapodError::ValidationError(format!(
+                        "LEASE_FENCING_MISMATCH: expected holder='{actor}', found holder='{}' gen={}",
+                        lease.agent_id, lease.lease_generation
+                    )));
+                }
+                if lease.lease_expires_at <= now_secs
+                    && provenance
+                        .validated_commit_sha
+                        .as_deref()
+                        .is_none_or(|s| s.is_empty())
+                {
+                    return Err(DecapodError::ValidationError(format!(
+                        "LEASE_EXPIRED: lease for '{task_id}' expired at {}",
+                        lease.lease_expires_at
+                    )));
+                }
+                lease.lease_generation
+            } else {
+                task.lease_generation
             };
-            if let Some(exp) = expected_revision
-                && task.revision != exp
-            {
-                return Err(DecapodError::revision_conflict(
-                    task_id,
-                    exp,
-                    task.revision,
-                    "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
-                ));
-            }
-            for dep in &task.depends_on {
-                self.ensure_dependency_satisfied_for_completion(&frontier, task_id, dep)?;
-            }
+
+            let tasks_oid = self.resolve_governance_ref_oid("tasks")?;
+            let receipts =
+                self.load_completed_tasks_for_ids_at_oid(tasks_oid.as_deref(), &task.depends_on)?;
+            self.check_frontier_dependencies_for_completion(
+                &frontier,
+                &receipts,
+                task_id,
+                &task.depends_on,
+            )?;
+            verify_prerequisites(&frontier, &receipts)?;
+
             frontier.tasks.remove(task_id);
+            frontier.archived_ids.remove(task_id);
             if frontier_references_task(&frontier, task_id) {
                 frontier.completed_ids.insert(task_id.to_string());
             } else {
@@ -2495,24 +3168,36 @@ impl SidecarStateRepo {
             self.prune_unreferenced_cold_completed_ids(&mut frontier, &task.depends_on);
             let frontier_bytes = serde_json::to_vec(&frontier)
                 .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-            let new_frontier_oid = self.create_unattached_commit(
-                frontier_oid.as_deref(),
-                &[("frontier/active.json".to_string(), frontier_bytes)],
-                &format!("todo.done {task_id} by {actor}"),
+            let frontier_files = vec![("frontier/active.json".to_string(), frontier_bytes)];
+            let frontier_msg = format!("todo.done {task_id} by {actor} gen={lease_gen}");
+
+            let final_revision = current_rev + 1;
+            let prepared_archive = self.prepare_task_archive_spec(
+                &task,
+                "done",
+                actor,
+                lease_gen,
+                final_revision,
+                effective_proof,
+                provenance,
+                now_secs,
+                None,
             )?;
-            let final_revision = task.revision + 1;
-            let (archive_ref, archive_base, new_archive_oid, receipt) = self
-                .build_task_archive_commit(
-                    &task,
-                    "done",
-                    actor,
-                    task.lease_generation,
-                    final_revision,
-                    effective_proof,
-                    now_secs,
-                    None,
-                )?;
-            let ops = vec![
+            let commit_oids = self.create_unattached_commits_batch(&[
+                (frontier_oid.as_deref(), &frontier_files, &frontier_msg),
+                (
+                    prepared_archive.archive_base.as_deref(),
+                    &prepared_archive.files,
+                    &prepared_archive.message,
+                ),
+            ])?;
+            let new_frontier_oid = commit_oids[0].clone();
+            let new_archive_oid = commit_oids[1].clone();
+            let archive_ref = prepared_archive.archive_ref;
+            let archive_base = prepared_archive.archive_base;
+            let receipt = prepared_archive.receipt;
+
+            let mut ops = vec![
                 RefCasOp::Update {
                     ref_name: REF_FRONTIER_ACTIVE.to_string(),
                     new_oid: new_frontier_oid,
@@ -2524,6 +3209,25 @@ impl SidecarStateRepo {
                     expected_old_oid: archive_base,
                 },
             ];
+            if let Some((lease_oid, lease)) = existing_lease {
+                ops.push(RefCasOp::Delete {
+                    ref_name: lease_ref,
+                    expected_old_oid: lease_oid,
+                });
+                for res_key in &lease.resource_locks {
+                    let res_ref = resource_lock_ref(res_key);
+                    if let Some((res_oid, rstate)) = self.read_resource_ref(&res_ref)?
+                        && rstate.task_id == task_id
+                        && rstate.agent_id == lease.agent_id
+                    {
+                        ops.push(RefCasOp::Delete {
+                            ref_name: res_ref,
+                            expected_old_oid: res_oid,
+                        });
+                    }
+                }
+            }
+
             match self.execute_multi_ref_cas(&ops) {
                 Ok(_) => return Ok(receipt),
                 Err(DecapodError::ValidationError(msg))
@@ -2538,7 +3242,178 @@ impl SidecarStateRepo {
             }
         }
         Err(DecapodError::ValidationError(
-            "CAS_CONFLICT: exceeded retries completing unclaimed task".to_string(),
+            "CAS_CONFLICT: exceeded retries completing task".to_string(),
+        ))
+    }
+
+    /// Upgrade an already-`"done"` claimed-only task receipt with commit-bound verified
+    /// proof without reopening the task or altering `completed_at` / `final_revision`.
+    /// Rejects archived tasks with `TASK_ARCHIVED_REQUIRES_HISTORY` (#2781).
+    pub(crate) fn repair_completed_task_proof(
+        &self,
+        task_id: &str,
+        actor: &str,
+        proof_digest: &str,
+        provenance: &TaskCompletionProvenance,
+        expected_revision: Option<u64>,
+    ) -> Result<TaskCompletionReceipt, DecapodError> {
+        for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
+            if self.remote.is_some() {
+                self.sync_control_refs_for_write()?;
+            }
+            let archive_ref = format!("{REF_GOVERNANCE_PREFIX}/tasks");
+            let archive_base = self.resolve_ref_fast(&archive_ref)?;
+            let prev_manifest = archive_base
+                .as_deref()
+                .and_then(|oid| {
+                    self.read_blob_pooled(oid, TASK_ARCHIVE_INDEX_MANIFEST_PATH)
+                        .ok()
+                        .flatten()
+                })
+                .and_then(|b| serde_json::from_slice::<TaskArchiveIndexManifest>(&b).ok());
+            let index_stays_complete = archive_base.is_none()
+                || prev_manifest.as_ref().is_some_and(|m| {
+                    m.schema_version == TASK_ARCHIVE_INDEX_SCHEMA_VERSION && m.complete
+                });
+            let receipts = self.load_completed_tasks_for_ids_at_oid(
+                archive_base.as_deref(),
+                &[task_id.to_string()],
+            )?;
+            let Some(existing) = receipts.get(task_id).cloned() else {
+                return Err(DecapodError::NotFound(format!(
+                    "completed task '{task_id}' not found in governance archive"
+                )));
+            };
+            if existing.is_archived() {
+                return Err(DecapodError::ValidationError(
+                    "VALIDATION_HISTORY_TASK_STALE: TASK_ARCHIVED_REQUIRES_HISTORY: archived tasks require their existing completion history"
+                        .to_string(),
+                ));
+            }
+            if let Some(exp) = expected_revision
+                && existing.final_revision != exp
+            {
+                return Err(DecapodError::revision_conflict(
+                    task_id,
+                    exp,
+                    existing.final_revision,
+                    "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
+                ));
+            }
+            let mut updated = existing;
+            updated.proof_revision = updated.proof_revision.saturating_add(1);
+            updated.proof_digest = proof_digest.to_string();
+            updated.verification_status = provenance
+                .verification_status
+                .clone()
+                .or_else(|| Some("VERIFIED".to_string()));
+            updated.validated_commit_sha = provenance.validated_commit_sha.clone();
+            updated.validation_record_id = provenance.validation_record_id.clone();
+            updated.validation_record_digest = provenance.validation_record_digest.clone();
+            updated.repository_identity = provenance.repository_identity.clone();
+            updated.requirement_rule_id = provenance.requirement_rule_id.clone();
+            updated.requirement_version_id = provenance.requirement_version_id.clone();
+
+            let receipt_bytes = serde_json::to_vec(&updated)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let receipt_sha = sha256_hex(&receipt_bytes);
+            let rec_id = RecordId::generate("governance-tasks");
+            let rec_hex = rec_id.to_hex();
+            let mut meta = Metadata::default();
+            meta.set(NodeKind::Task);
+            if is_restricted_task_receipt(&updated) {
+                meta.set(Sensitivity::Restricted);
+            } else {
+                meta.set(Sensitivity::Internal);
+            }
+            let glacier_rec = GlacierV2Record {
+                record_id: rec_id,
+                legacy_id: None,
+                plane: DatagramPlane::ControlPlane,
+                metadata_bits: meta.bits(),
+                metadata_present: meta.presence(),
+                time_unix: updated.completed_at,
+                source_id: fnv1a32(actor),
+                labels: vec![fnv1a32("task.completed.verified")],
+                payload: truncate_utf8(
+                    &format!(
+                        "done:{}:gen={}:proof={proof_digest}",
+                        updated.task_id, updated.lease_generation
+                    ),
+                    MAX_DATAGRAM_PAYLOAD_BYTES,
+                ),
+                provenance: format!("decapod:control:todo.done.repair:{actor}"),
+                bitemporal: Some(GlacierBitemporal {
+                    valid_from_unix: Some(updated.completed_at),
+                    valid_until_unix: None,
+                    recorded_at_unix: now_unix_secs(),
+                    status: GlacierBitemporalStatus::Active,
+                    superseded_by: None,
+                }),
+                overflow_sha256: Some(receipt_sha.clone()),
+                overflow_len: receipt_bytes.len() as u64,
+                redacted: false,
+            };
+            let seg_bytes = encode_v2_records(&[glacier_rec]);
+            let idx_entry = build_task_archive_index_entry(&updated, &receipt_sha, &rec_hex);
+            let idx_bytes = serde_json::to_vec(&idx_entry)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let manifest = TaskArchiveIndexManifest {
+                schema_version: TASK_ARCHIVE_INDEX_SCHEMA_VERSION.to_string(),
+                indexed_commit_count: prev_manifest
+                    .as_ref()
+                    .map(|m| m.indexed_commit_count + 1)
+                    .unwrap_or(1),
+                indexed_task_count: prev_manifest
+                    .as_ref()
+                    .map(|m| m.indexed_task_count.max(1))
+                    .unwrap_or(1),
+                complete: index_stays_complete,
+                rebuilt_at_secs: now_unix_secs(),
+                compacted_archive_count: prev_manifest
+                    .as_ref()
+                    .map(|m| m.compacted_archive_count)
+                    .unwrap_or(0),
+            };
+            let manifest_bytes = serde_json::to_vec(&manifest)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let files = vec![
+                (
+                    format!("note-data/active/writers/governance/{rec_hex}.seg"),
+                    seg_bytes,
+                ),
+                (
+                    format!("note-data/aux/{}/{receipt_sha}.blob", &receipt_sha[..2]),
+                    receipt_bytes,
+                ),
+                (task_archive_index_path(&updated.task_id), idx_bytes),
+                (TASK_ARCHIVE_INDEX_MANIFEST_PATH.to_string(), manifest_bytes),
+            ];
+            let new_archive_oid = self.create_unattached_commit(
+                archive_base.as_deref(),
+                &files,
+                &format!("governance.task.verify_repair {}", updated.task_id),
+            )?;
+            let ops = vec![RefCasOp::Update {
+                ref_name: archive_ref,
+                new_oid: new_archive_oid,
+                expected_old_oid: archive_base,
+            }];
+            match self.execute_multi_ref_cas(&ops) {
+                Ok(_) => return Ok(updated),
+                Err(DecapodError::ValidationError(msg))
+                    if msg.starts_with("CAS_CONFLICT:")
+                        && attempt + 1 < MAX_FRONTIER_CAS_RETRIES =>
+                {
+                    let jitter_ms = ((std::process::id() as u64) * 19 + (attempt as u64) * 13) % 25;
+                    std::thread::sleep(std::time::Duration::from_millis(10 + jitter_ms));
+                    continue;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Err(DecapodError::ValidationError(
+            "CAS_CONFLICT: exceeded retries repairing completed task proof".to_string(),
         ))
     }
 
@@ -2576,8 +3451,8 @@ impl SidecarStateRepo {
             return Ok(Vec::new());
         };
         let cap = limit.max(1);
-        // Header-first dedupe: task_id -> (completed_at, record_id_hex, overflow_sha)
-        let mut header_by_id: BTreeMap<String, (u64, String, String)> = BTreeMap::new();
+        // Header-first dedupe: task_id -> (completed_at, recorded_at, record_id, overflow_sha)
+        let mut header_by_id: BTreeMap<String, (u64, u64, RecordId, String)> = BTreeMap::new();
         let mut unparsed_blobs: Vec<String> = Vec::new();
 
         let mut collect_rec = |rec: GlacierV2Record| {
@@ -2588,12 +3463,20 @@ impl SidecarStateRepo {
                 return;
             };
             if let Some(tid) = parse_glacier_task_payload_id(&rec.payload) {
-                let rec_hex = rec.record_id.to_hex();
-                let replace = header_by_id.get(&tid).is_none_or(|(prev_ts, prev_hex, _)| {
-                    rec.time_unix > *prev_ts || (rec.time_unix == *prev_ts && rec_hex >= *prev_hex)
-                });
+                let recorded_at = rec
+                    .bitemporal
+                    .as_ref()
+                    .map(|b| b.recorded_at_unix)
+                    .unwrap_or(rec.time_unix);
+                let replace =
+                    header_by_id
+                        .get(&tid)
+                        .is_none_or(|(prev_ts, prev_recorded_at, prev_id, _)| {
+                            (rec.time_unix, recorded_at, rec.record_id)
+                                >= (*prev_ts, *prev_recorded_at, *prev_id)
+                        });
                 if replace {
-                    header_by_id.insert(tid, (rec.time_unix, rec_hex, sha));
+                    header_by_id.insert(tid, (rec.time_unix, recorded_at, rec.record_id, sha));
                 }
             } else {
                 unparsed_blobs.push(sha);
@@ -2630,7 +3513,7 @@ impl SidecarStateRepo {
 
         let mut ranked: Vec<(String, u64, String)> = header_by_id
             .into_iter()
-            .map(|(tid, (ts, _, sha))| (tid, ts, sha))
+            .map(|(tid, (ts, _, _, sha))| (tid, ts, sha))
             .collect();
         ranked.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
 
@@ -2640,9 +3523,19 @@ impl SidecarStateRepo {
             if let Some(blob) = self.read_blob_pooled(&commit_oid, &aux_rel)?
                 && let Ok(parsed) = serde_json::from_slice::<TaskCompletionReceipt>(&blob)
             {
-                let replace = by_id
-                    .get(&parsed.task_id)
-                    .is_none_or(|prev| parsed.completed_at >= prev.completed_at);
+                let replace = by_id.get(&parsed.task_id).is_none_or(|prev| {
+                    (
+                        parsed.completed_at,
+                        parsed.final_revision,
+                        parsed.proof_revision,
+                        parsed.has_commit_bound_proof(),
+                    ) >= (
+                        prev.completed_at,
+                        prev.final_revision,
+                        prev.proof_revision,
+                        prev.has_commit_bound_proof(),
+                    )
+                });
                 if replace {
                     by_id.insert(parsed.task_id.clone(), parsed);
                 }
@@ -2653,9 +3546,19 @@ impl SidecarStateRepo {
             if let Some(blob) = self.read_blob_pooled(&commit_oid, &aux_rel)?
                 && let Ok(parsed) = serde_json::from_slice::<TaskCompletionReceipt>(&blob)
             {
-                let replace = by_id
-                    .get(&parsed.task_id)
-                    .is_none_or(|prev| parsed.completed_at >= prev.completed_at);
+                let replace = by_id.get(&parsed.task_id).is_none_or(|prev| {
+                    (
+                        parsed.completed_at,
+                        parsed.final_revision,
+                        parsed.proof_revision,
+                        parsed.has_commit_bound_proof(),
+                    ) >= (
+                        prev.completed_at,
+                        prev.final_revision,
+                        prev.proof_revision,
+                        prev.has_commit_bound_proof(),
+                    )
+                });
                 if replace {
                     by_id.insert(parsed.task_id.clone(), parsed);
                 }
@@ -3215,10 +4118,15 @@ impl SidecarStateRepo {
             ExactArchivedTaskOutcome::Found {
                 disposition:
                     ArchivedTaskDisposition::CompletedWithProof
-                    | ArchivedTaskDisposition::CompletedClaimedOnly
                     | ArchivedTaskDisposition::MigratedTerminalNoProof,
                 ..
             } => Ok(()),
+            ExactArchivedTaskOutcome::Found {
+                disposition: ArchivedTaskDisposition::CompletedClaimedOnly,
+                ..
+            } => Err(DecapodError::ValidationError(format!(
+                "VALIDATION_HISTORY_DEPENDENCIES_BLOCKED: task '{task_id}' cannot complete because dependency '{dep}' is claimed-only without verified proof"
+            ))),
             ExactArchivedTaskOutcome::Found {
                 disposition: ArchivedTaskDisposition::ArchivedUnfinished,
                 ..
@@ -3238,14 +4146,16 @@ impl SidecarStateRepo {
         }
     }
 
-    /// Prune any completed IDs from `frontier.completed_ids` that are no longer referenced
+    /// Prune any completed or archived IDs from hot frontier sets that are no longer referenced
     /// by any active task in `frontier.tasks` AND are confirmed present in the cold exact index.
     fn prune_unreferenced_cold_completed_ids(
         &self,
         frontier: &mut ActiveFrontierState,
         candidates: &[String],
     ) {
-        if candidates.is_empty() || frontier.completed_ids.is_empty() {
+        if candidates.is_empty()
+            || (frontier.completed_ids.is_empty() && frontier.archived_ids.is_empty())
+        {
             return;
         }
         let target_ref = format!("{REF_GOVERNANCE_PREFIX}/tasks");
@@ -3253,7 +4163,7 @@ impl SidecarStateRepo {
             return;
         };
         for dep in candidates {
-            if frontier.completed_ids.contains(dep)
+            if (frontier.completed_ids.contains(dep) || frontier.archived_ids.contains(dep))
                 && !frontier_references_task(frontier, dep)
                 && self
                     .read_blob_pooled(&commit_oid, &task_archive_index_path(dep))
@@ -3262,6 +4172,7 @@ impl SidecarStateRepo {
                     .is_some()
             {
                 frontier.completed_ids.remove(dep);
+                frontier.archived_ids.remove(dep);
             }
         }
     }
@@ -3291,54 +4202,62 @@ impl SidecarStateRepo {
                 .filter(|p| p.ends_with(".mba"))
                 .collect();
 
-            let mut best_by_id: BTreeMap<String, (u64, String, TaskArchiveIndexEntry)> =
+            type ReceiptRank = (u64, u64, u64, bool, u64, RecordId);
+            let mut best_by_id: BTreeMap<String, (ReceiptRank, TaskArchiveIndexEntry)> =
                 BTreeMap::new();
             let mut corrupt_entries_skipped = 0usize;
 
-            let mut ingest_records =
-                |recs: Vec<GlacierV2Record>, corrupt: &mut usize| -> Result<(), DecapodError> {
-                    for rec in recs {
-                        if rec.plane != DatagramPlane::ControlPlane {
-                            continue;
-                        }
-                        let Some(ref sha) = rec.overflow_sha256 else {
-                            continue;
-                        };
-                        if sha.len() < 4 {
-                            *corrupt += 1;
-                            continue;
-                        }
-                        let aux_rel = format!("note-data/aux/{}/{sha}.blob", &sha[..2]);
-                        let Some(blob) = self.read_blob_pooled(&base_oid, &aux_rel)? else {
-                            *corrupt += 1;
-                            continue;
-                        };
-                        if sha256_hex(&blob) != *sha {
-                            *corrupt += 1;
-                            continue;
-                        }
-                        let Ok(receipt) = serde_json::from_slice::<TaskCompletionReceipt>(&blob)
-                        else {
-                            *corrupt += 1;
-                            continue;
-                        };
-                        let rec_hex = rec.record_id.to_hex();
-                        let entry = build_task_archive_index_entry(&receipt, sha, &rec_hex);
-                        let replace = best_by_id.get(&receipt.task_id).is_none_or(
-                            |(prev_ts, prev_hex, _)| {
-                                receipt.completed_at > *prev_ts
-                                    || (receipt.completed_at == *prev_ts && rec_hex >= *prev_hex)
-                            },
-                        );
-                        if replace {
-                            best_by_id.insert(
-                                receipt.task_id.clone(),
-                                (receipt.completed_at, rec_hex, entry),
-                            );
-                        }
+            let mut ingest_records = |recs: Vec<GlacierV2Record>,
+                                      corrupt: &mut usize|
+             -> Result<(), DecapodError> {
+                for rec in recs {
+                    if rec.plane != DatagramPlane::ControlPlane {
+                        continue;
                     }
-                    Ok(())
-                };
+                    let Some(ref sha) = rec.overflow_sha256 else {
+                        continue;
+                    };
+                    if sha.len() < 4 {
+                        *corrupt += 1;
+                        continue;
+                    }
+                    let aux_rel = format!("note-data/aux/{}/{sha}.blob", &sha[..2]);
+                    let Some(blob) = self.read_blob_pooled(&base_oid, &aux_rel)? else {
+                        *corrupt += 1;
+                        continue;
+                    };
+                    if sha256_hex(&blob) != *sha {
+                        *corrupt += 1;
+                        continue;
+                    }
+                    let Ok(receipt) = serde_json::from_slice::<TaskCompletionReceipt>(&blob) else {
+                        *corrupt += 1;
+                        continue;
+                    };
+                    let rec_hex = rec.record_id.to_hex();
+                    let recorded_at = rec
+                        .bitemporal
+                        .as_ref()
+                        .map(|b| b.recorded_at_unix)
+                        .unwrap_or(rec.time_unix);
+                    let rank = (
+                        receipt.completed_at,
+                        receipt.final_revision,
+                        receipt.proof_revision,
+                        receipt.has_commit_bound_proof(),
+                        recorded_at,
+                        rec.record_id,
+                    );
+                    let entry = build_task_archive_index_entry(&receipt, sha, &rec_hex);
+                    let replace = best_by_id
+                        .get(&receipt.task_id)
+                        .is_none_or(|(prev_rank, _)| rank >= *prev_rank);
+                    if replace {
+                        best_by_id.insert(receipt.task_id.clone(), (rank, entry));
+                    }
+                }
+                Ok(())
+            };
 
             for seg_path in &seg_paths {
                 let Some(seg_bytes) = self.read_blob_pooled(&base_oid, seg_path)? else {
@@ -3363,7 +4282,7 @@ impl SidecarStateRepo {
 
             let complete = corrupt_entries_skipped == 0;
             let mut files: Vec<CommitFileEntry> = Vec::with_capacity(best_by_id.len() + 1);
-            for (tid, (_, _, entry)) in &best_by_id {
+            for (tid, (_, entry)) in &best_by_id {
                 let bytes = serde_json::to_vec(entry)
                     .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
                 files.push((task_archive_index_path(tid), bytes));
@@ -3841,6 +4760,7 @@ impl SidecarStateRepo {
         lease_generation: u64,
         final_revision: u64,
         proof_digest: &str,
+        provenance: &TaskCompletionProvenance,
         now_secs: u64,
         decision_binding: Option<TaskDecisionBinding>,
     ) -> Result<PreparedArchiveCommit, DecapodError> {
@@ -3858,7 +4778,13 @@ impl SidecarStateRepo {
             || prev_manifest.as_ref().is_some_and(|m| {
                 m.schema_version == TASK_ARCHIVE_INDEX_SCHEMA_VERSION && m.complete
             });
-
+        let default_verification_status = if status == "archived" {
+            Some("ARCHIVED".to_string())
+        } else if proof_digest.trim().is_empty() || proof_digest.trim().starts_with("cli:claimed") {
+            Some("CLAIMED".to_string())
+        } else {
+            None
+        };
         let receipt = TaskCompletionReceipt {
             task_id: task.id.clone(),
             hash: task.hash.clone(),
@@ -3885,6 +4811,17 @@ impl SidecarStateRepo {
             archive_ref: archive_ref.clone(),
             migrated_no_proof: false,
             decision_binding,
+            verification_status: provenance
+                .verification_status
+                .clone()
+                .or(default_verification_status),
+            validated_commit_sha: provenance.validated_commit_sha.clone(),
+            validation_record_id: provenance.validation_record_id.clone(),
+            validation_record_digest: provenance.validation_record_digest.clone(),
+            repository_identity: provenance.repository_identity.clone(),
+            requirement_rule_id: provenance.requirement_rule_id.clone(),
+            requirement_version_id: provenance.requirement_version_id.clone(),
+            proof_revision: 0,
         };
         let receipt_bytes = serde_json::to_vec(&receipt)
             .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
@@ -3988,6 +4925,7 @@ impl SidecarStateRepo {
         lease_generation: u64,
         final_revision: u64,
         proof_digest: &str,
+        provenance: &TaskCompletionProvenance,
         now_secs: u64,
         decision_binding: Option<TaskDecisionBinding>,
     ) -> Result<(String, Option<String>, String, TaskCompletionReceipt), DecapodError> {
@@ -3998,6 +4936,7 @@ impl SidecarStateRepo {
             lease_generation,
             final_revision,
             proof_digest,
+            provenance,
             now_secs,
             decision_binding,
         )?;
@@ -4163,7 +5102,7 @@ impl SidecarStateRepo {
             .map_err(DecapodError::ValidationError)
     }
 
-    fn resolve_ref_fast(&self, ref_name: &str) -> Result<Option<String>, DecapodError> {
+    pub(crate) fn resolve_ref_fast(&self, ref_name: &str) -> Result<Option<String>, DecapodError> {
         if let Some(driver) = &self.cloud {
             return driver.resolve_ref(ref_name);
         }
@@ -4257,51 +5196,12 @@ impl SidecarStateRepo {
     }
 
     fn load_frontier_raw(&self) -> Result<ActiveFrontierState, DecapodError> {
-        let Some(oid) = self.resolve_ref_fast(REF_FRONTIER_ACTIVE)? else {
-            return Ok(ActiveFrontierState {
-                schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
-                tasks: BTreeMap::new(),
-                completed_ids: BTreeSet::new(),
-                archived_task_count: 0,
-                actual_closed_task_count: 0,
-                seeded_archive_count: 0,
-                migrated_terminal_count: 0,
-            });
-        };
-        if let Some((cached_oid, cached_state)) = self
-            .batch_reader
-            .frontier_cache
-            .lock()
-            .unwrap_or_else(|p| p.into_inner())
-            .as_ref()
-            && cached_oid == &oid
-        {
-            return Ok(cached_state.clone());
-        }
-        let Some(bytes) = self.read_blob_pooled(&oid, "frontier/active.json")? else {
-            return Ok(ActiveFrontierState {
-                schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
-                tasks: BTreeMap::new(),
-                completed_ids: BTreeSet::new(),
-                archived_task_count: 0,
-                actual_closed_task_count: 0,
-                seeded_archive_count: 0,
-                migrated_terminal_count: 0,
-            });
-        };
-        let state: ActiveFrontierState = serde_json::from_slice(&bytes).map_err(|e| {
-            DecapodError::ValidationError(format!("corrupt frontier/active.json: {e}"))
-        })?;
-        *self
-            .batch_reader
-            .frontier_cache
-            .lock()
-            .unwrap_or_else(|p| p.into_inner()) = Some((oid, state.clone()));
-        Ok(state)
+        let (_, frontier) = self.load_frontier_with_oid()?;
+        Ok(frontier)
     }
 
     /// Insert a batch of active frontier tasks in ONE atomic frontier CAS commit
-    /// (skips task IDs already present in active or completed sets for idempotent resume).
+    /// (skips task IDs already present in active, completed, or archived sets for idempotent resume).
     pub fn add_tasks_batch(&self, tasks: Vec<FrontierTask>) -> Result<usize, DecapodError> {
         if tasks.is_empty() {
             return Ok(0);
@@ -4316,15 +5216,17 @@ impl SidecarStateRepo {
                     }
                     if frontier.tasks.contains_key(&task.id)
                         || frontier.completed_ids.contains(&task.id)
+                        || frontier.archived_ids.contains(&task.id)
                         || self.has_cold_archived_task_exact(&task.id)?
                     {
                         continue;
                     }
                     task.depends_on.retain(|d| d != &task.id);
-                    // Recover any previously unreferenced closed prerequisite cited by this task (#2652).
+                    // Recover any previously unreferenced closed or archived prerequisite cited by this task (#2479, #2652).
                     for dep in &task.depends_on {
                         if !frontier.tasks.contains_key(dep)
                             && !frontier.completed_ids.contains(dep)
+                            && !frontier.archived_ids.contains(dep)
                         {
                             let cold = self.resolve_archived_task_exact(
                                 dep,
@@ -4336,14 +5238,18 @@ impl SidecarStateRepo {
                             )?;
                             if let ExactArchivedTaskOutcome::Found { disposition, .. } =
                                 cold.outcome
-                                && matches!(
-                                    disposition,
-                                    ArchivedTaskDisposition::CompletedWithProof
-                                        | ArchivedTaskDisposition::CompletedClaimedOnly
-                                        | ArchivedTaskDisposition::MigratedTerminalNoProof
-                                )
                             {
-                                frontier.completed_ids.insert(dep.clone());
+                                match disposition {
+                                    ArchivedTaskDisposition::CompletedWithProof
+                                    | ArchivedTaskDisposition::CompletedClaimedOnly
+                                    | ArchivedTaskDisposition::MigratedTerminalNoProof => {
+                                        frontier.completed_ids.insert(dep.clone());
+                                    }
+                                    ArchivedTaskDisposition::ArchivedUnfinished => {
+                                        frontier.archived_ids.insert(dep.clone());
+                                    }
+                                    ArchivedTaskDisposition::Unknown => {}
+                                }
                             }
                         }
                     }
@@ -4419,6 +5325,14 @@ impl SidecarStateRepo {
                 archive_ref: archive_ref.clone(),
                 migrated_no_proof: true,
                 decision_binding: None,
+                verification_status: None,
+                validated_commit_sha: None,
+                validation_record_id: None,
+                validation_record_digest: None,
+                repository_identity: None,
+                requirement_rule_id: None,
+                requirement_version_id: None,
+                proof_revision: 0,
             });
         }
         let _ = now_secs;
@@ -4426,6 +5340,30 @@ impl SidecarStateRepo {
             return Ok(0);
         }
         self.record_completed_tasks_batch(&unique_new)
+    }
+
+    /// Idempotently seed migrated archived (unfinished) task IDs into `archived_ids`,
+    /// keeping them strictly distinct from `completed_ids` (#2479).
+    pub fn seed_migrated_archived_ids(
+        &self,
+        archived_ids: &[String],
+    ) -> Result<usize, DecapodError> {
+        if archived_ids.is_empty() {
+            return Ok(0);
+        }
+        self.mutate_frontier_cas(
+            &format!("migrate.archived_ids ({} tasks)", archived_ids.len()),
+            |frontier| {
+                let mut added = 0usize;
+                for id in archived_ids {
+                    if !id.trim().is_empty() && frontier.archived_ids.insert(id.clone()) {
+                        frontier.archived_task_count += 1;
+                        added += 1;
+                    }
+                }
+                Ok(added)
+            },
+        )
     }
 
     /// Idempotently seed a live task lease ref (`refs/decapod/leases/<task_id>`) during
@@ -5337,23 +6275,22 @@ impl FrontierTodoStore for SidecarStateRepo {
         if self.remote.is_some() {
             let _ = self.fetch_control_refs_for_read();
         }
-        let frontier = self.load_frontier_raw()?;
-        let Some(mut task) = frontier.tasks.get(task_id).cloned() else {
-            return Ok(None);
-        };
-        let lease_ref = task_lease_ref(task_id);
-        if let Some((_, lease)) = self.read_lease_ref(&lease_ref)? {
-            task.assigned_to = Some(lease.agent_id);
-            task.lease_generation = lease.lease_generation;
-            task.lease_expires_at = Some(lease.lease_expires_at);
-            task.lease_authority = Some(lease.authority);
-            task.resource_locks = lease.resource_locks;
-            task.revision = task.revision.max(lease.revision);
-            if task.status == "open" {
-                task.status = "in_progress".to_string();
+        for _ in 0..3 {
+            let (frontier_oid, frontier) = self.load_frontier_with_oid()?;
+            match self.task_from_frontier_checked(frontier_oid.as_deref(), &frontier, task_id) {
+                Ok(found) => return Ok(found),
+                Err(DecapodError::ValidationError(msg))
+                    if msg.starts_with("WORK_CLAIM_OBSERVATION_CHANGED:") =>
+                {
+                    continue;
+                }
+                Err(err) => return Err(err),
             }
         }
-        Ok(Some(task))
+        Err(DecapodError::ValidationError(
+            "WORK_CLAIM_OBSERVATION_CHANGED: sidecar frontier or lease changed repeatedly during task observation; retry the read"
+                .to_string(),
+        ))
     }
 
     fn add_task(&self, mut task: FrontierTask) -> Result<FrontierTask, DecapodError> {
@@ -5370,6 +6307,7 @@ impl FrontierTodoStore for SidecarStateRepo {
         self.mutate_frontier_cas(&format!("todo.add {}", task.id), |frontier| {
             if frontier.tasks.contains_key(&task.id)
                 || frontier.completed_ids.contains(&task.id)
+                || frontier.archived_ids.contains(&task.id)
                 || self.has_cold_archived_task_exact(&task.id)?
             {
                 return Err(DecapodError::ValidationError(format!(
@@ -5389,8 +6327,10 @@ impl FrontierTodoStore for SidecarStateRepo {
                     if !dep_task.blocks.contains(&task.id) {
                         dep_task.blocks.push(task.id.clone());
                     }
-                } else if !frontier.completed_ids.contains(dep) {
-                    // Recover previously unreferenced closed prerequisite on demand (#2652).
+                } else if !frontier.completed_ids.contains(dep)
+                    && !frontier.archived_ids.contains(dep)
+                {
+                    // Recover previously unreferenced closed or archived prerequisite on demand (#2479, #2652).
                     let cold = self.resolve_archived_task_exact(
                         dep,
                         &ArchivedTaskReadScope {
@@ -5399,15 +6339,18 @@ impl FrontierTodoStore for SidecarStateRepo {
                             max_unindexed_scan_segments: None,
                         },
                     )?;
-                    if let ExactArchivedTaskOutcome::Found { disposition, .. } = cold.outcome
-                        && matches!(
-                            disposition,
+                    if let ExactArchivedTaskOutcome::Found { disposition, .. } = cold.outcome {
+                        match disposition {
                             ArchivedTaskDisposition::CompletedWithProof
-                                | ArchivedTaskDisposition::CompletedClaimedOnly
-                                | ArchivedTaskDisposition::MigratedTerminalNoProof
-                        )
-                    {
-                        frontier.completed_ids.insert(dep.clone());
+                            | ArchivedTaskDisposition::CompletedClaimedOnly
+                            | ArchivedTaskDisposition::MigratedTerminalNoProof => {
+                                frontier.completed_ids.insert(dep.clone());
+                            }
+                            ArchivedTaskDisposition::ArchivedUnfinished => {
+                                frontier.archived_ids.insert(dep.clone());
+                            }
+                            ArchivedTaskDisposition::Unknown => {}
+                        }
                     }
                 }
             }
@@ -5431,6 +6374,7 @@ impl FrontierTodoStore for SidecarStateRepo {
             }
             if !frontier.tasks.contains_key(depends_on)
                 && !frontier.completed_ids.contains(depends_on)
+                && !frontier.archived_ids.contains(depends_on)
             {
                 let cold = self.resolve_archived_task_exact(
                     depends_on,
@@ -5443,14 +6387,17 @@ impl FrontierTodoStore for SidecarStateRepo {
                 match cold.outcome {
                     ExactArchivedTaskOutcome::Found { disposition, .. } => {
                         // Only promote genuinely completed or migrated prerequisites into
-                        // hot `completed_ids`; unfinished archived tasks stay unsatisfied!
-                        if matches!(
-                            disposition,
+                        // hot `completed_ids`; unfinished archived tasks stay in `archived_ids`!
+                        match disposition {
                             ArchivedTaskDisposition::CompletedWithProof
-                                | ArchivedTaskDisposition::CompletedClaimedOnly
-                                | ArchivedTaskDisposition::MigratedTerminalNoProof
-                        ) {
-                            frontier.completed_ids.insert(depends_on.to_string());
+                            | ArchivedTaskDisposition::CompletedClaimedOnly
+                            | ArchivedTaskDisposition::MigratedTerminalNoProof => {
+                                frontier.completed_ids.insert(depends_on.to_string());
+                            }
+                            ArchivedTaskDisposition::ArchivedUnfinished => {
+                                frontier.archived_ids.insert(depends_on.to_string());
+                            }
+                            ArchivedTaskDisposition::Unknown => {}
                         }
                     }
                     ExactArchivedTaskOutcome::IncompleteHistory {
@@ -5787,13 +6734,20 @@ impl SidecarStateRepo {
                     "TASK_REVISION_MISMATCH: expected revision={expected_revision}, actual revision={current_rev}"
                 )));
             }
-            for dep in &task.depends_on {
-                self.ensure_dependency_satisfied_for_completion(&frontier, task_id, dep)?;
-            }
+            let tasks_oid = self.resolve_governance_ref_oid("tasks")?;
+            let receipts =
+                self.load_completed_tasks_for_ids_at_oid(tasks_oid.as_deref(), &task.depends_on)?;
+            self.check_frontier_dependencies_for_completion(
+                &frontier,
+                &receipts,
+                task_id,
+                &task.depends_on,
+            )?;
 
             // Build updated hot frontier (removing completed task and keeping completed_ids
             // bounded to IDs actively referenced by remaining frontier tasks -> O(|active|) invariant!).
             frontier.tasks.remove(task_id);
+            frontier.archived_ids.remove(task_id);
             if frontier_references_task(&frontier, task_id) {
                 frontier.completed_ids.insert(task_id.to_string());
             } else {
@@ -5810,6 +6764,14 @@ impl SidecarStateRepo {
 
             // Build immutable Glacier v2 `ControlPlane` completion receipt + O(1) index entry in the SAME fast-import!
             let final_revision = current_rev + 1;
+            let is_claimed =
+                proof_digest.trim().is_empty() || proof_digest.trim().starts_with("cli:claimed");
+            let provenance = TaskCompletionProvenance {
+                verification_status: Some(
+                    if is_claimed { "CLAIMED" } else { "VERIFIED" }.to_string(),
+                ),
+                ..TaskCompletionProvenance::default()
+            };
             let prepared_archive = self.prepare_task_archive_spec(
                 &task,
                 "done",
@@ -5817,6 +6779,7 @@ impl SidecarStateRepo {
                 expected_generation,
                 final_revision,
                 proof_digest,
+                &provenance,
                 now_secs,
                 decision_binding.clone(),
             )?;
@@ -6754,11 +7717,12 @@ pub fn classify_archived_task_disposition(
     if receipt.migrated_no_proof {
         return ArchivedTaskDisposition::MigratedTerminalNoProof;
     }
+    if receipt.is_archived() {
+        return ArchivedTaskDisposition::ArchivedUnfinished;
+    }
     match receipt.status.trim().to_ascii_lowercase().as_str() {
-        "archived" => ArchivedTaskDisposition::ArchivedUnfinished,
         "done" | "completed" => {
-            let proof = receipt.proof_digest.trim();
-            if proof.is_empty() || proof == "cli:claimed-pending-proof" || proof == "archived" {
+            if receipt.is_claimed_only() {
                 ArchivedTaskDisposition::CompletedClaimedOnly
             } else {
                 ArchivedTaskDisposition::CompletedWithProof

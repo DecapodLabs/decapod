@@ -86,6 +86,14 @@ fn make_unrelated_receipts(
                 archive_ref: archive_ref.clone(),
                 migrated_no_proof: false,
                 decision_binding: None,
+                verification_status: None,
+                validated_commit_sha: None,
+                validation_record_id: None,
+                validation_record_digest: None,
+                repository_identity: None,
+                requirement_rule_id: None,
+                requirement_version_id: None,
+                proof_revision: 0,
             }
         })
         .collect()

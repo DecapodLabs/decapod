@@ -14,6 +14,21 @@
   - Public functions: `compute_decision_proposal_digest`, `submit_decision_proposal`, `reject_decision_proposal`, `accept_governed_decision_adoption`, `record_competing_decision_branch`, `archive_decision_payload_preserving_lineage`, `resolve_governing_decision_readonly`, `explain_decision_lineage_readonly`, `record_adopted_decision_sidecar`, `read_adopted_decisions_sidecar`, `record_decision_check_observation_sidecar`, `read_decision_check_observations_sidecar`, and `source_provenance::project_decision_version_trace_as_of`.
   - Fail-closed codes: `DECISION_TRACE_CONFLICT_UNRESOLVED`, owner-authority refusal, stale predecessor conflict, proposal-digest consent mismatch, reasonless adoption refusal, and replayed decision-ID refusal; verified in `tests/decision_version_trace_2494.rs`.
 
+## Work-Claim, Prerequisite Readiness & Sidecar Commit-Bound Proof Contracts (#2479, #2781)
+
+- **Work-claim & dependency readiness schemas (`src/decapod/core/fleet_coord.rs`, `src/decapod/core/work_claim.rs`)**:
+  - `DependencyReadinessState` adds `Unobserved` (`"unobserved"`), `DependencyReadiness::unobserved()` constructs the non-ready unobserved sentinel, and `DependencyReadiness.state` rejects omitted-state JSON payloads during deserialization.
+  - `WorkClaimStatus` adds `Unknown` (`"unknown"`); `WorkClaim` additively exposes `attempt_known`, `task_revision`, `lease_generation`, `lease_lifecycle`, and bounded `verification_details` (`VerificationDetails`, `RecordedResult`, capped at 32 entries with sensitive command details redacted). Both `"done"` and `"completed"` normalize identically; `"revoked"` and `"superseded"` validation statuses project as `WorkClaimValidationStatus::Stale`.
+  - Torn mid-read observations across SQLite `PRAGMA data_version` or sidecar frontier/lease/governance refs fail closed with `WORK_CLAIM_OBSERVATION_CHANGED`.
+- **Task completion receipt & binding requirement selectors (`src/decapod/core/state_backend.rs`, `src/decapod/core/sidecar_state.rs`)**:
+  - `TaskCompletionReceipt` additively serializes `verification_status`, `validated_commit_sha`, `validation_record_id`, `validation_record_digest`, `repository_identity`, `requirement_rule_id`, `requirement_version_id`, and `proof_revision` (`skip_serializing_if` when absent/zero) with helpers `is_archived()`, `is_claimed_only()`, and `has_commit_bound_proof()`.
+  - `TaskRequirementSelector::from_tags` parses `req:in_force:<rule_id>` and `req:pinned:<rule_id>@<version_id>` tags; `RequirementVersionRecord` (`RequirementVersionStatus::{Draft, Effective, Superseded, Revoked}`) records requirement transitions on `refs/decapod/governance/requirements`.
+  - `SidecarStateRepo` exposes `push_governance_stream`, `append_validation_history_event`, `list_validation_history_events`, `record_requirement_version`, `effective_requirement_version`, `seed_migrated_archived_ids`, and crate-internal coherent snapshot/CAS helpers (`load_frontier_with_oid`, `task_from_frontier_checked`, `load_completed_tasks_for_ids_at_oid`, `complete_task_with_provenance`, `repair_completed_task_proof`).
+- **Sidecar validation history & governed completion custody (`src/decapod/core/validation_history.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/todo.rs`)**:
+  - `validation_history::{finish_archive, verify_task_binding_current, lookup, lookup_record, latest_candidate_for_task, latest_integrated_candidate_for_task}` support sidecar repositories (`history_uses_sidecar`), alongside `ValidationProofDisposition`, `SidecarProofDispositionInput`, `SidecarProofStatus`, `revoke_sidecar_validation_proof`, `supersede_sidecar_validation_proof`, `evaluate_receipt_proof_applicability_local`, and `check_sidecar_proof_applicable_for_completion`.
+  - `todo_state::{capture_validation_binding_state, check_validation_binding_state, capture_requirement_binding_state, ensure_validation_lease_ttl_state}` enforce active authoritative exclusive lease custody and fail fast with `DETACHED_VALIDATION_AUTHORITY` when lease authority is detached.
+  - `todo_state::complete_task_state` (invoked by both CLI `todo done` and RPC `complete_task_for_rpc`) requires `--validated --commit <full-40-hex-sha>` backed by verified canonical validation history (`VALIDATION_HISTORY_TASK_STALE` / `COMMIT_PROOF_REQUIRED` on missing/mismatched/revoked/superseded/cross-repo proof, `TASK_ARCHIVED_REQUIRES_HISTORY` on archived repair), checks prerequisite readiness inside atomic CAS, and never fabricates synthetic `"sha256:state-validated:..."` digests.
+
 ## Bounded Material Git Query Diagnostics (#2817), Layer B Contract-Transition CLI/Schemas (#2818) & Go Verifier Scoping (#2821)
 
 - **Native-proof Git query timeout constants & diagnostics (`#2817`, `src/decapod/core/native_proof.rs`)**:
@@ -4045,8 +4060,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `46821eb7f7427e3f0dc4abeb940595b6b0541396ed3ae9953440db3ba70891a8`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
+- Repository signal fingerprint: `038196d14933c6f9f0659b5136890e618e78651b8c2d65a48af3aa0bed0fc643`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

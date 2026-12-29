@@ -1454,6 +1454,11 @@
       "id": "cp-2811-2737-aba-spec-reviews-2837",
       "summary": "Bind canonical spec reviews to merged origin/master 4dc3c6e12.",
       "input_digest": "sha256:48fee09055a7fb8526acd2977d0eba88d36258825171523ba4975bd360297b47"
+    },
+    {
+      "id": "cp-2811-2737-aba-merge-2840",
+      "summary": "Merged origin/master (#2840: #2479/#2781/#2834) cleanly with #2811/#2652/#2725/#2737/#2494, keeping bounded O(1) cold lookups, repair_completed_task_proof index parity, migrated_no_proof unknown-prereq parity, and verified 14/14 + 4/4 + 17/17 tests green",
+      "input_digest": "sha256:919c024cfc06dde976d3d5ab2dd4e1abc0ac49f51373a5897cfd281207365111"
     }
   ],
   "intents": {
@@ -1533,7 +1538,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a58d21d0676c6ea69955a61c868dc1cb80ace3ad6ac054537a830e536ff2a50d",
+      "artifact_hash": "sha256:05e0e3bd08a1ae666feccd6eb7a3696a040c893762bff13b17f919c416ebd03d",
       "checks": [
         {
           "name": "archived_task_exact_lookup_2811",
@@ -1545,6 +1550,10 @@
         },
         {
           "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "clippy_touched_files",
           "status": "passed"
         },
         {
@@ -1564,6 +1573,10 @@
           "status": "passed"
         },
         {
+          "name": "merge_2840_combined_tests",
+          "status": "passed"
+        },
+        {
           "name": "outcome_attribution_replay_2627",
           "status": "passed"
         },
@@ -1573,6 +1586,14 @@
         },
         {
           "name": "state_backend_e2e",
+          "status": "passed"
+        },
+        {
+          "name": "state_backend_e2e_17_of_17",
+          "status": "passed"
+        },
+        {
+          "name": "todo_state_qualification_2479_2781",
           "status": "passed"
         }
       ],
@@ -1604,10 +1625,17 @@
             "intent_id": "intent:change_01MAZD1419345PKF6RE3QBTC1Y",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAZD14QHDMZCNKY00608VWND",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAZD1419345PKF6RE3QBTC1Y",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAZD14QHDMZCNKY00608VWND": {
@@ -1682,6 +1710,28 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/state_backend.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "src/decapod/core/validation_history.rs",
+                  "tests/archived_task_exact_lookup_2811.rs"
+                ],
+                "proof_refs": [
+                  "merge_2840_combined_tests",
+                  "todo_state_qualification_2479_2781",
+                  "state_backend_e2e_17_of_17",
+                  "clippy_touched_files"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1727,6 +1777,8 @@
         "src/decapod/core/observability_projections/source_provenance/knowledge_trace.rs",
         "src/decapod/core/sidecar_state.rs",
         "src/decapod/core/state_backend.rs",
+        "src/decapod/core/todo_state.rs",
+        "src/decapod/core/validation_history.rs",
         "src/decapod/lib.rs",
         "src/decapod/plugins/decide.rs",
         "src/decapod/plugins/knowledge_outcome.rs",
