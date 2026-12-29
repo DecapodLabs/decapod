@@ -1498,6 +1498,17 @@
         "src/decapod/core/readiness_profile.rs",
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "chk-wave2a-v3-bind-spec-reviews-2823",
+      "summary": "Bind canonical spec reviews to committed origin/master #2823 merge 3813b130c637f5f18c98a403bf0fefbd41c8ea8b.",
+      "input_digest": "sha256:ad4233a3e4d2489584162d2fafeda2f755be8de36e67462419de84dde3f5a112",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1541,34 +1552,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound to committed origin/master #2819 merge fe4724a251e88b4f2fb2179f5b70be619d2a0272 alongside Wave 2A and #2782 architecture.",
-          "reviewed_code_fingerprint": "bb60a3ce5566a581ed5e15111a142ae5e8bc5653983dd1b2902da094d548f0f8",
-          "reviewed_diff_fingerprint": "b3b4e27720da1d0981af772a47198ad689257748dd8a545301b98ca0d57e9078",
-          "spec_material_hash": "d44f7a0a8c812c88b151466ff45206889beb04b14746e8a6b713b9a6858c9f33"
+          "reason": "Bound to committed origin/master #2823 merge 3813b130c637f5f18c98a403bf0fefbd41c8ea8b alongside Wave 2A and #2782 architecture.",
+          "reviewed_code_fingerprint": "a2282fcb211a9c8176299b12e59707c5d00be86fad8b15e5023afcf3be3e9e3d",
+          "reviewed_diff_fingerprint": "a3504b6a728ebdc6477e16d36de6caaa81341e2e8e51294a92d3f9f301406a47",
+          "spec_material_hash": "ce37102287a5481d35db81a811dc50143e5e9cf912c5aeb554a6ac9b89e82414"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound to committed origin/master #2819 merge fe4724a251e88b4f2fb2179f5b70be619d2a0272 alongside Wave 2A CLI/RPC/schema interfaces.",
-          "reviewed_code_fingerprint": "bb60a3ce5566a581ed5e15111a142ae5e8bc5653983dd1b2902da094d548f0f8",
-          "reviewed_diff_fingerprint": "b3b4e27720da1d0981af772a47198ad689257748dd8a545301b98ca0d57e9078",
-          "spec_material_hash": "a3646b9c26e8c24c5663240ea73b5fc52880ecd75087af31dec5ec58a43e6afb"
+          "reason": "Bound to committed origin/master #2823 merge 3813b130c637f5f18c98a403bf0fefbd41c8ea8b alongside Wave 2A CLI/RPC/schema interfaces.",
+          "reviewed_code_fingerprint": "a2282fcb211a9c8176299b12e59707c5d00be86fad8b15e5023afcf3be3e9e3d",
+          "reviewed_diff_fingerprint": "a3504b6a728ebdc6477e16d36de6caaa81341e2e8e51294a92d3f9f301406a47",
+          "spec_material_hash": "9feda41d49afc51fed9ed3bb3d9c69a51284a47e04e9963f4618f5ab26ad52de"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Wave 2A operational behaviors are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; bound to committed origin/master #2819 merge fe4724a251e88b4f2fb2179f5b70be619d2a0272.",
-          "reviewed_code_fingerprint": "bb60a3ce5566a581ed5e15111a142ae5e8bc5653983dd1b2902da094d548f0f8",
-          "reviewed_diff_fingerprint": "b3b4e27720da1d0981af772a47198ad689257748dd8a545301b98ca0d57e9078",
-          "spec_material_hash": "ebe143dfda8796e3f48f9aaaa749fd29de4c0d29f69baecff6addab1e405159a"
+          "reason": "Wave 2A operational behaviors are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; bound to committed origin/master #2823 merge 3813b130c637f5f18c98a403bf0fefbd41c8ea8b.",
+          "reviewed_code_fingerprint": "a2282fcb211a9c8176299b12e59707c5d00be86fad8b15e5023afcf3be3e9e3d",
+          "reviewed_diff_fingerprint": "a3504b6a728ebdc6477e16d36de6caaa81341e2e8e51294a92d3f9f301406a47",
+          "spec_material_hash": "cc2006d18c756f8b8d78a6a8303694b485e0f734d1b984df7d72a2f3427c2f7b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound to committed origin/master #2819 merge fe4724a251e88b4f2fb2179f5b70be619d2a0272 alongside Wave 2A admission and egress boundaries.",
-          "reviewed_code_fingerprint": "bb60a3ce5566a581ed5e15111a142ae5e8bc5653983dd1b2902da094d548f0f8",
-          "reviewed_diff_fingerprint": "b3b4e27720da1d0981af772a47198ad689257748dd8a545301b98ca0d57e9078",
-          "spec_material_hash": "6d8df8d6e0fecab1a4600c35341c81e0d589a52b22a3a7227893e43dc18dd789"
+          "reason": "Bound to committed origin/master #2823 merge 3813b130c637f5f18c98a403bf0fefbd41c8ea8b alongside Wave 2A admission and egress boundaries.",
+          "reviewed_code_fingerprint": "a2282fcb211a9c8176299b12e59707c5d00be86fad8b15e5023afcf3be3e9e3d",
+          "reviewed_diff_fingerprint": "a3504b6a728ebdc6477e16d36de6caaa81341e2e8e51294a92d3f9f301406a47",
+          "spec_material_hash": "af5912404091176280a077884d8474999c63e829123b935f627cba61cca8c034"
         }
       ],
       "state": "DRAFT",
@@ -1579,7 +1590,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798508210Z"
+      "updated_at": "1798525362Z"
     },
     "trajectory": {
       "active_boundaries": [
