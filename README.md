@@ -66,15 +66,27 @@ When a requirement is genuinely ambiguous, a decision crosses a protected bounda
 
 ### How onboarding works
 
-Your coding agent handles repository setup and all Decapod kernel operations automatically: it inspects the repository read-only, preserves existing project instructions and authority (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, and local rules), initializes `.decapod/` when needed without reinitializing existing governed clones, and invokes the kernel at decision, workspace, and validation boundaries. You inspect committed outcomes in Git, pull requests, living specs, `.decapod/governance.json`, or [Darkmatter](https://decapodlabs.ai/darkmatter/).
+Your coding agent handles repository setup and all Decapod kernel operations automatically: it inspects the repository read-only, reconciles and preserves existing Markdown project instructions and authority (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, and local rules) rather than overwriting them, initializes `.decapod/` when needed without reinitializing existing governed clones, and invokes the kernel at decision, workspace, and validation boundaries. You inspect committed outcomes in Git, pull requests, living specs, `.decapod/governance.json`, or [Darkmatter](https://decapodlabs.ai/darkmatter/).
 
-Homebrew installs prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap) with no Rust toolchain required. Local mode (`backend = "local"`) is free, unlimited, offline, and useful on its own with no sign-in or purchase required.
+Homebrew installs prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap) with no Rust toolchain required. Decapod is MIT-licensed, free, local-first open-source software: default local mode (`backend = "local"`) runs offline with no account, no purchase, and no background telemetry or cloud transmission. Network communication occurs only when you explicitly enable a hosted backend (such as Darkmatter) or remote CI preflights.
 
 Alternative package managers:
 
 - **Cargo:** `cargo binstall decapod` (prebuilt binary) or `cargo install decapod --locked` (from source)
 - **Nix:** `nix profile install github:DecapodLabs/decapod`
 - **Darkmatter (optional human inspection & team workspace):** `brew install decapodlabs/tap/darkmatter && darkmatter`
+
+### Personal Memoria vs. shared project knowledge
+
+Decapod keeps personal knowledge and shared repository state cleanly separated:
+
+- **Personal Memoria** is persistent, user-owned knowledge — your coding preferences, style habits, and cross-project lessons — stored strictly under your own control outside project repositories. It is never silently copied into a repository and never acts as repository authority or verification proof.
+- **Shared project knowledge** lives with the repository (`.decapod/memoria/`, living specs, decisions, and `.decapod/governance.json`, or optional Darkmatter for multi-machine teams) so concurrent agents and teammates coordinate from the same project truth.
+
+### Coordinated parallel work & minimal overrides
+
+- **Custody & worktree isolation:** Parallel agents claim scoped task leases, surface scope overlaps before editing, and work in isolated Git worktrees so concurrent changes never collide on uncommitted files or mutate `main`/`master` (see [Multi-Agent Workflow](docs/book/src/workflows/multi-agent.md)).
+- **Minimal project-specific overrides:** Keep `.decapod/OVERRIDE.md` short and focused strictly on genuine project-specific constraints rather than duplicating the embedded Constitution or pasting sprawling instruction blobs.
 
 ## What Decapod governs
 

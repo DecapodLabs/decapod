@@ -1377,6 +1377,11 @@
       "id": "cp-2828-everyday-prompts-faq",
       "summary": "Fold #2828 everyday prompt workflow, 6 copyable user prompts, real change flow, and plain-English FAQ into README, quickstart, and faq; doc_alignment and docs_manifest_parity pass.",
       "input_digest": "sha256:eaa3c102ef2b81f34138c6722c9e3a573cd6bb0a2a65b51268cc8901f95678eb"
+    },
+    {
+      "id": "cp-2828-personal-memoria-privacy",
+      "summary": "Add Personal Memoria vs shared project knowledge, minimal overrides, Markdown instruction reconciliation, parallel custody/worktree isolation, and free local-first OSS privacy disclosures (#2668, #2828).",
+      "input_digest": "sha256:1c97ecb264a713e186fd57cd0c403d2157360e9a63e966f615f7e43a37f0c7ae"
     }
   ],
   "intents": {
@@ -1420,17 +1425,17 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated architecture spec for #2828 everyday prompt workflow and plain-English FAQ alongside #2668.",
-          "reviewed_code_fingerprint": "eae55598ecc12fe9659defc3dce71f75564cecbab208df62569f2b11e792cc64",
-          "reviewed_diff_fingerprint": "93c5693e0954b1957776ad1b43595aa662339404dfe51094edc5dfbe2a6f8f6b",
+          "reason": "Refreshed spec review after adding Personal Memoria vs shared project knowledge, minimal overrides, Markdown reconciliation, and OSS privacy disclosures (#2668, #2828).",
+          "reviewed_code_fingerprint": "425696096edec5875f5c646d61d37130999c1ca9ce70bac6de476be150b621c9",
+          "reviewed_diff_fingerprint": "e80dd5b38cd5c020d3de425dddbbf1e023c91a6f6bc3d46480a7baba3ffaede8",
           "spec_material_hash": "fab270ac517d100ffc1b04b92990d897c1ac68d78956c596240012339643b401"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated interfaces spec for #2828 six copyable everyday user prompts and plain-English FAQ alongside #2668.",
-          "reviewed_code_fingerprint": "eae55598ecc12fe9659defc3dce71f75564cecbab208df62569f2b11e792cc64",
-          "reviewed_diff_fingerprint": "93c5693e0954b1957776ad1b43595aa662339404dfe51094edc5dfbe2a6f8f6b",
+          "reason": "Refreshed spec review after adding Personal Memoria vs shared project knowledge, minimal overrides, Markdown reconciliation, and OSS privacy disclosures (#2668, #2828).",
+          "reviewed_code_fingerprint": "425696096edec5875f5c646d61d37130999c1ca9ce70bac6de476be150b621c9",
+          "reviewed_diff_fingerprint": "e80dd5b38cd5c020d3de425dddbbf1e023c91a6f6bc3d46480a7baba3ffaede8",
           "spec_material_hash": "2296817ee05e0f560e06c6ba0835e59571b65e6f7508191aacb99b5a0299b117"
         }
       ],
@@ -1442,13 +1447,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798535486Z"
+      "updated_at": "1798536862Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:af365038b5858ed1aa68c6856f036a0b1c61502711cdda4a6f6ba211fc933359",
+      "artifact_hash": "sha256:77f62fe044490caa2ce00d48742cfb408219939af3f38dbbe867c0efe13d9b92",
       "checks": [
         {
           "name": "doc_alignment",
@@ -1494,10 +1499,17 @@
             "intent_id": "intent:change_01MB0CZDZSKKMCRN40T0R2ZKZT",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MB0CZEJN5HB5BJQR7PY35QYX",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MB0CZDZSKKMCRN40T0R2ZKZT",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB0CZEJN5HB5BJQR7PY35QYX": {
@@ -1571,6 +1583,24 @@
                   "root"
                 ],
                 "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "README.md",
+                  "docs/book/src/quickstart.md",
+                  "docs/book/src/concepts/faq.md"
+                ],
+                "proof_refs": [
+                  "doc_alignment",
+                  "docs_manifest_parity"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
                 "validation_findings": []
               }
             ]
