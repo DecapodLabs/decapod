@@ -1413,6 +1413,11 @@
       "id": "chk_merge_origin_master_05cd2b5d4",
       "summary": "Merge origin/master 05cd2b5d4 (#2839 sidecar version transitions), drop slim-kernel-extracted Command::Decide match arm in lib.rs, reconcile ARCHITECTURE/INTERFACES specs, and refresh candidate manifest",
       "input_digest": "sha256:24902a2ee9c5c6632bee78ee269d06b2ccc2f034ccb497abf546b678f40dc729"
+    },
+    {
+      "id": "chk_bind_spec_reviews_05cd2b5d4",
+      "summary": "Bind canonical spec reviews to merged origin/master 05cd2b5d4",
+      "input_digest": "sha256:89a2d0a42fea0e836bda4e041b8e0f5bf15886cbd114e4839d631acbb926939c"
     }
   ],
   "intents": {
@@ -1456,33 +1461,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Architecture spec reflects offline SKILL.md preview (#2765), time-at-admission single-flight marketplace installation (#2768), governed live plugin RPC host with TOCTOU-proof launch, mid-run refund and emergency security hold isolation (#2816, #1141, #1144), canonical replacement routes (#1082), Ring-0 watcher, and origin/master Docker lifecycle timeout merge; native_proof test hash budget bump and PR claim do not alter architecture.",
-          "reviewed_code_fingerprint": "e8673376c081f85cfb073f5f4ff6c4100300c0609f2887564648eaffb4d689ba",
-          "reviewed_diff_fingerprint": "b0a2931f3f12497ff7e25652ab90d53ebfb3d88bc42eacebbec57df1671cb6ff",
-          "spec_material_hash": "f7e9fb72b80df93c99366e089d7a3c54f451852f88eb4af910d1449ef996170a"
+          "reason": "Merged origin/master 05cd2b5d4 (#2839 sidecar version transitions) cleanly alongside #2765/#2768/#2816/#1141/#1144/#1082 host marketplace, live governed plugin execution, and canonical replacement routing architecture.",
+          "reviewed_code_fingerprint": "b6fe948656f20a73c361dc343947855025dab7e9621d8910613dc8b32d7a4f85",
+          "reviewed_diff_fingerprint": "aa260e1f5084bcb218761c663c8a1b8fa5a18640a03b5420ff80e0c8edfa365f",
+          "spec_material_hash": "cab073c416281fabec2e6ea1ec81b28dd3a359ce0dbf808e1425f6f87d541bf8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Interfaces spec documents ext skill-preview, plugin/plugins aliases, secret-free [plugins] config, plugin sync/run/verify-receipt, emergency security hold error codes, canonical route table, and Ring-0 watcher; native_proof test hash budget bump and PR claim do not alter interfaces.",
-          "reviewed_code_fingerprint": "e8673376c081f85cfb073f5f4ff6c4100300c0609f2887564648eaffb4d689ba",
-          "reviewed_diff_fingerprint": "b0a2931f3f12497ff7e25652ab90d53ebfb3d88bc42eacebbec57df1671cb6ff",
-          "spec_material_hash": "6a02681c8267e2d95626f95672f07c6b68035b86b078c3913e3665cc31aeefd3"
+          "reason": "Merged origin/master 05cd2b5d4 (#2839 sidecar activate and system migrations interfaces) cleanly alongside ext skill-preview, plugin aliases/sync/run/verify-receipt, emergency security hold error codes, canonical route table, and Ring-0 watcher.",
+          "reviewed_code_fingerprint": "b6fe948656f20a73c361dc343947855025dab7e9621d8910613dc8b32d7a4f85",
+          "reviewed_diff_fingerprint": "aa260e1f5084bcb218761c663c8a1b8fa5a18640a03b5420ff80e0c8edfa365f",
+          "spec_material_hash": "7b39b242f77af6772303dd88877780957e4a07b111bada7e8fca782381db2cec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operations spec documents offline preview, clean-client acquisition/restore, two-device emergency security hold enforcement and offline exposure disclosure, and Ring-0 watcher health check; native_proof test hash budget bump and PR claim do not alter operational contracts.",
-          "reviewed_code_fingerprint": "e8673376c081f85cfb073f5f4ff6c4100300c0609f2887564648eaffb4d689ba",
-          "reviewed_diff_fingerprint": "b0a2931f3f12497ff7e25652ab90d53ebfb3d88bc42eacebbec57df1671cb6ff",
+          "reason": "Operations spec remains accurate after merging #2839 sidecar version transitions atop #2765/#2768/#2816/#1141/#1082 operations.",
+          "reviewed_code_fingerprint": "b6fe948656f20a73c361dc343947855025dab7e9621d8910613dc8b32d7a4f85",
+          "reviewed_diff_fingerprint": "aa260e1f5084bcb218761c663c8a1b8fa5a18640a03b5420ff80e0c8edfa365f",
           "spec_material_hash": "b8ddde84a83632f3a82258f18600997e8a6f13a3434136ee0917c5bfa2626a0a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security spec documents fail-closed MARKET_ROOTS_UNPROVISIONED, grants_readiness=false, TOCTOU-proof staging, scrubbed env, zero egress, pre-delivery hold/refund gate, and forbidden rollback to held bytes; native_proof test hash budget bump and PR claim preserve security guarantees.",
-          "reviewed_code_fingerprint": "e8673376c081f85cfb073f5f4ff6c4100300c0609f2887564648eaffb4d689ba",
-          "reviewed_diff_fingerprint": "b0a2931f3f12497ff7e25652ab90d53ebfb3d88bc42eacebbec57df1671cb6ff",
+          "reason": "Security spec preserves fail-closed MARKET_ROOTS_UNPROVISIONED, grants_readiness=false, TOCTOU-proof launch, pre-delivery hold/refund gate, forbidden rollback to held bytes, and #2839 fail-closed migration custody.",
+          "reviewed_code_fingerprint": "b6fe948656f20a73c361dc343947855025dab7e9621d8910613dc8b32d7a4f85",
+          "reviewed_diff_fingerprint": "aa260e1f5084bcb218761c663c8a1b8fa5a18640a03b5420ff80e0c8edfa365f",
           "spec_material_hash": "3e13fe6f8fa69a418f93db152a29e07d6399dc8088d3c8a5e7b0ccc5c15f59d9"
         }
       ],
@@ -1494,7 +1499,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798549348Z"
+      "updated_at": "1798553401Z"
     },
     "trajectory": {
       "active_boundaries": [
