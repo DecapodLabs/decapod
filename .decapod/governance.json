@@ -1391,6 +1391,11 @@
       "id": "chk_2803_fix_2839_decide_arm",
       "summary": "Remove dead Command::Decide match arm introduced by #2839 merge into slim kernel",
       "input_digest": "sha256:bb2e576628a71762bfa39fe0ea9e095b7e7c57a79e71e1d9ea74e250c2fb9e1b"
+    },
+    {
+      "id": "chk_2803_merge_2837",
+      "summary": "Merge origin/master (#2837, 4dc3c6e12) and refresh managed specs",
+      "input_digest": "sha256:0d3fc9a43f7663124bc4a21d81c4ecb3ebacd31aa28767224caf76d111ed799f"
     }
   ],
   "intents": {
