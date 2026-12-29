@@ -1382,6 +1382,11 @@
       "id": "cp-2828-personal-memoria-privacy",
       "summary": "Add Personal Memoria vs shared project knowledge, minimal overrides, Markdown instruction reconciliation, parallel custody/worktree isolation, and free local-first OSS privacy disclosures (#2668, #2828).",
       "input_digest": "sha256:1c97ecb264a713e186fd57cd0c403d2157360e9a63e966f615f7e43a37f0c7ae"
+    },
+    {
+      "id": "cp-merge-05cd2b5d4",
+      "summary": "Merge origin/master (05cd2b5d4), refresh manifest, and bind canonical spec reviews (#2668, #2828).",
+      "input_digest": "sha256:7a26e551b1c16707060daea11262d4d53f2b1c1d6b0fd31826c471c17f28a828"
     }
   ],
   "intents": {
@@ -1425,18 +1430,18 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed spec review after adding Personal Memoria vs shared project knowledge, minimal overrides, Markdown reconciliation, and OSS privacy disclosures (#2668, #2828).",
-          "reviewed_code_fingerprint": "425696096edec5875f5c646d61d37130999c1ca9ce70bac6de476be150b621c9",
-          "reviewed_diff_fingerprint": "e80dd5b38cd5c020d3de425dddbbf1e023c91a6f6bc3d46480a7baba3ffaede8",
-          "spec_material_hash": "fab270ac517d100ffc1b04b92990d897c1ac68d78956c596240012339643b401"
+          "reason": "Bind architecture spec review to merged origin/master 05cd2b5d4 (#2668, #2828).",
+          "reviewed_code_fingerprint": "e92a6c21cd7015b887836845bfed42783ee1d39087d59d1371bcdb469b928263",
+          "reviewed_diff_fingerprint": "ab3876c8ac0a9c83198376d162dc08a75d8a936beaf0c11cf60e00e327bb465f",
+          "spec_material_hash": "a2eccfb9582e8ae327843c46068f2fd8038ffa9c4751915c06a8eab1d1f8bf87"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed spec review after adding Personal Memoria vs shared project knowledge, minimal overrides, Markdown reconciliation, and OSS privacy disclosures (#2668, #2828).",
-          "reviewed_code_fingerprint": "425696096edec5875f5c646d61d37130999c1ca9ce70bac6de476be150b621c9",
-          "reviewed_diff_fingerprint": "e80dd5b38cd5c020d3de425dddbbf1e023c91a6f6bc3d46480a7baba3ffaede8",
-          "spec_material_hash": "2296817ee05e0f560e06c6ba0835e59571b65e6f7508191aacb99b5a0299b117"
+          "reason": "Bind interfaces spec review to merged origin/master 05cd2b5d4 (#2668, #2828).",
+          "reviewed_code_fingerprint": "e92a6c21cd7015b887836845bfed42783ee1d39087d59d1371bcdb469b928263",
+          "reviewed_diff_fingerprint": "ab3876c8ac0a9c83198376d162dc08a75d8a936beaf0c11cf60e00e327bb465f",
+          "spec_material_hash": "ec8d73b0f30379a8517efde885ba1467cfbc8f45dc3062e83817fdf44f1b6617"
         }
       ],
       "state": "DRAFT",
@@ -1447,7 +1452,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798536862Z"
+      "updated_at": "1798552412Z"
     },
     "trajectory": {
       "active_boundaries": [
