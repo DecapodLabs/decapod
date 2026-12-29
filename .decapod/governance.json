@@ -1376,6 +1376,11 @@
       "id": "chk_bind_spec_reviews_digest",
       "summary": "Bind canonical spec reviews to reconciled reviewed_sources_digest commit",
       "input_digest": "sha256:581e2deeb7d0a4035d6f65c250ebe2a8069cdbfbae9a6417beaf136854f84329"
+    },
+    {
+      "id": "chk_refresh_manifest_candidate_bin",
+      "summary": "Refresh .decapod/managed/.manifest.json entrypoint template_hash and fingerprint from candidate binary (fixing Decapod Validate 52473739699 drift)",
+      "input_digest": "sha256:2ac97c649707b6f7db3545587dddcfd2998ced99a8442cefd86db61b1f027b41"
     }
   ],
   "intents": {
