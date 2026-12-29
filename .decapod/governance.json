@@ -1519,6 +1519,11 @@
       "id": "chk_wave2b_merge_03b9168d0",
       "summary": "Merge origin/master (03b9168d0 / #2823 Docker lifecycle timeout admission) cleanly with zero source conflicts",
       "input_digest": "sha256:02e3faa2d47bbc61b86f845aefac365f7680771897478f838cb4477ec32d4387"
+    },
+    {
+      "id": "chk_wave2b_merge_03b9168d0_reviews",
+      "summary": "Bind canonical spec reviews to committed merge 03b9168d0 (#2823)",
+      "input_digest": "sha256:604ce599a18270283e9f051a36bfd7f5e993eb41e6ad19cec1fa4b4308bbd7f9"
     }
   ],
   "intents": {
@@ -1562,33 +1567,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound after merging origin/master c5faa7c18 (#2819).",
-          "reviewed_code_fingerprint": "d44cdf6df97945485ecbb248c44c0f9e3d75fb16cd97cdfb52b8dc41d92d1b25",
-          "reviewed_diff_fingerprint": "d2b263baebb082a407769d29163c377f7ac0ec984979acb8c6c39e20b92baaee",
+          "reason": "Rebound after merging origin/master 03b9168d0 (#2823).",
+          "reviewed_code_fingerprint": "1c6d2e877e3c6e47b5485ef5b73e0ef870289a89a0b1879b30769348734a88ed",
+          "reviewed_diff_fingerprint": "30ca8c98cc53b76d10c920e77aa4184cdec6993fae716698498f59c65bff7941",
           "spec_material_hash": "6ff7f165095df5bc4b8f0319c81ff91f4b713c2005cce865365ff8d7c7128998"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound after merging origin/master c5faa7c18 (#2819).",
-          "reviewed_code_fingerprint": "d44cdf6df97945485ecbb248c44c0f9e3d75fb16cd97cdfb52b8dc41d92d1b25",
-          "reviewed_diff_fingerprint": "d2b263baebb082a407769d29163c377f7ac0ec984979acb8c6c39e20b92baaee",
+          "reason": "Rebound after merging origin/master 03b9168d0 (#2823).",
+          "reviewed_code_fingerprint": "1c6d2e877e3c6e47b5485ef5b73e0ef870289a89a0b1879b30769348734a88ed",
+          "reviewed_diff_fingerprint": "30ca8c98cc53b76d10c920e77aa4184cdec6993fae716698498f59c65bff7941",
           "spec_material_hash": "e49a1aa884d1ee7005cec65160ccb53a31a4a3c5e73ef3fac55ae8ce01634249"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound after merging origin/master c5faa7c18 (#2819).",
-          "reviewed_code_fingerprint": "d44cdf6df97945485ecbb248c44c0f9e3d75fb16cd97cdfb52b8dc41d92d1b25",
-          "reviewed_diff_fingerprint": "d2b263baebb082a407769d29163c377f7ac0ec984979acb8c6c39e20b92baaee",
+          "reason": "Rebound after merging origin/master 03b9168d0 (#2823).",
+          "reviewed_code_fingerprint": "1c6d2e877e3c6e47b5485ef5b73e0ef870289a89a0b1879b30769348734a88ed",
+          "reviewed_diff_fingerprint": "30ca8c98cc53b76d10c920e77aa4184cdec6993fae716698498f59c65bff7941",
           "spec_material_hash": "ca7a2b8d307650f6218b96dd00362884fdc4d9c8ced6cb3802053730679da4ec"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound after merging origin/master c5faa7c18 (#2819).",
-          "reviewed_code_fingerprint": "d44cdf6df97945485ecbb248c44c0f9e3d75fb16cd97cdfb52b8dc41d92d1b25",
-          "reviewed_diff_fingerprint": "d2b263baebb082a407769d29163c377f7ac0ec984979acb8c6c39e20b92baaee",
+          "reason": "Rebound after merging origin/master 03b9168d0 (#2823).",
+          "reviewed_code_fingerprint": "1c6d2e877e3c6e47b5485ef5b73e0ef870289a89a0b1879b30769348734a88ed",
+          "reviewed_diff_fingerprint": "30ca8c98cc53b76d10c920e77aa4184cdec6993fae716698498f59c65bff7941",
           "spec_material_hash": "eb4d8cc95767372f0cde05dd0e35bd20e44c554d16954cbcec2e7866e7f9f825"
         }
       ],
@@ -1600,7 +1605,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798508142Z"
+      "updated_at": "1798525145Z"
     },
     "trajectory": {
       "active_boundaries": [
