@@ -7,6 +7,10 @@
   - Same-reply sharing is restricted exclusively to a fixed, acyclic, code-owned allowlist of `(destination, source)` pairs and never interprets `$ref` keys or instructions inside caller/user text.
   - Duplicate JSON object keys, excessive nesting depth (`> 64`), oversized payloads (`> 512 KiB`), trailing tokens, extra/missing envelope keys, disallowed or duplicate references, missing/null sources, pre-existing destinations, minimal-tier or error inner replies, and differing citations, revisions, permissions, visibility, staleness, denied status, array order, multiplicity, whitespace, number types, or unknown fields all fail closed or refuse sharing.
 
+### Docker lifecycle build time (#2642)
+
+A longer build allowance gives no permission to accept missing evidence. Interrupted jobs still fail closed, and all required custody records must belong to the current execution. The controller binds the new digest to its workflow path. Reject a different timeout or a replay under a different workflow path.
+
 ## First sidecar publication and completion reads (#2800)
 
 Only a fresh observation of an empty control namespace and the same empty local root allow a create-only frontier update. A cached fetch, a failed fetch or a populated local history cannot establish that precondition. A competing first publication causes the losing writer to resynchronize before retrying.
@@ -2137,8 +2141,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ea7782971cf98dc631d5a39bc776d0f486df85fdedb6a9230c61db723b3d6103`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (395 files)
+- Repository signal fingerprint: `317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
