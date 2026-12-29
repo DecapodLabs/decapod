@@ -1532,6 +1532,11 @@
       "id": "chk-reconcile-05cd2b5d4dc7",
       "summary": "merge: reconcile origin/master (05cd2b5d4dc7) managed spec projections and governance journal",
       "input_digest": "sha256:c240fe46e540cf9af308609a0459ae14cbc051e371f35d6dd805516233737a08"
+    },
+    {
+      "id": "sidecar-activation-2839",
+      "summary": "Keep sidecar observation read-only across activation and custody checks",
+      "input_digest": "sha256:459e3524ce6494d8ac988f0b391cca94bb1771afb510701eb8262279bcca96df"
     }
   ],
   "intents": {
@@ -1575,33 +1580,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted profile recognizes an exact successor digest. Docker recovery proof, the separate consumer and library jobs, and independent completion checks remain required.",
-          "reviewed_code_fingerprint": "b84a420c7de4834ec3d732072d41147543aadf33c50682aa3940a7ceccaf3445",
-          "reviewed_diff_fingerprint": "83c8d6a670679eb4223bad645e73170aa15b3cef47314e811c57e46aec8064b2",
-          "spec_material_hash": "937a2efbad3290afaf20a9f324e214d22be74cd11ba3c61348ea2d60d687b7b9"
+          "reason": "Read-only fleet and claim checks inspect the sidecar without initializing storage or recording transitions. Explicit activation owns version updates. Completion and lease observations confer no proof.",
+          "reviewed_code_fingerprint": "07087cb3f4d3e4bd5f1744f5bc72f6051f3bbb1348ffaa068d0042de999da485",
+          "reviewed_diff_fingerprint": "b1204d5fa9c6ded1fa6fe05468a0a1db13f8b8ec76af7f73ea8cdffe9ada9ea6",
+          "spec_material_hash": "ad4293c9664a3c96dcac18a1fa42884fff759321b1ebe12efc4513b3a9cce316"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Preserve the typed conflict with observed holder metadata and the waiting state for active prerequisites. Completion without proof remains proof-blocked.",
-          "reviewed_code_fingerprint": "b84a420c7de4834ec3d732072d41147543aadf33c50682aa3940a7ceccaf3445",
-          "reviewed_diff_fingerprint": "83c8d6a670679eb4223bad645e73170aa15b3cef47314e811c57e46aec8064b2",
-          "spec_material_hash": "1f2a4a6592449afcd3ec40f02dd08b7d94c0bb13ca43c9d11a23dc17870285fe"
+          "reviewed_code_fingerprint": "07087cb3f4d3e4bd5f1744f5bc72f6051f3bbb1348ffaa068d0042de999da485",
+          "reviewed_diff_fingerprint": "b1204d5fa9c6ded1fa6fe05468a0a1db13f8b8ec76af7f73ea8cdffe9ada9ea6",
+          "spec_material_hash": "48bf38eb793f7ad67a49f80e5fe0044397dff90bfc3ed33ee4f70ef5a58475bf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The workflow still runs under its accepted 15-minute limit. Controller recognition alone does not activate the successor.",
-          "reviewed_code_fingerprint": "b84a420c7de4834ec3d732072d41147543aadf33c50682aa3940a7ceccaf3445",
-          "reviewed_diff_fingerprint": "83c8d6a670679eb4223bad645e73170aa15b3cef47314e811c57e46aec8064b2",
+          "reason": "Retain activation as the supported version transition command. No additional setup or read-only side effects.",
+          "reviewed_code_fingerprint": "07087cb3f4d3e4bd5f1744f5bc72f6051f3bbb1348ffaa068d0042de999da485",
+          "reviewed_diff_fingerprint": "b1204d5fa9c6ded1fa6fe05468a0a1db13f8b8ec76af7f73ea8cdffe9ada9ea6",
           "spec_material_hash": "cc2006d18c756f8b8d78a6a8303694b485e0f734d1b984df7d72a2f3427c2f7b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Observed holder data grants no authority. A current lease and independent proof remain necessary after the sidecar conflict changes.",
-          "reviewed_code_fingerprint": "b84a420c7de4834ec3d732072d41147543aadf33c50682aa3940a7ceccaf3445",
-          "reviewed_diff_fingerprint": "83c8d6a670679eb4223bad645e73170aa15b3cef47314e811c57e46aec8064b2",
+          "reviewed_code_fingerprint": "07087cb3f4d3e4bd5f1744f5bc72f6051f3bbb1348ffaa068d0042de999da485",
+          "reviewed_diff_fingerprint": "b1204d5fa9c6ded1fa6fe05468a0a1db13f8b8ec76af7f73ea8cdffe9ada9ea6",
           "spec_material_hash": "9d066b8d044f748f823154820cd89c1f3ef2000ed6f353d104f86cef3cd500c7"
         }
       ],
@@ -1613,7 +1618,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798525075Z"
+      "updated_at": "1798553283Z"
     },
     "trajectory": {
       "active_boundaries": [
