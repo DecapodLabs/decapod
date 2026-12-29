@@ -1433,6 +1433,11 @@
       "id": "chk_merge_origin_master_4dc3c6e12",
       "summary": "Merge origin/master 4dc3c6e12 (#2837 multi-GiB snapshot Git timeouts, owner-authorized Layer B contract transitions, Go verifier scoping) and reconcile living specs",
       "input_digest": "sha256:7f2c45d235c3a99e26ddda34371a9bbdf7ec4770a4d966076987d179e2a71f76"
+    },
+    {
+      "id": "chk_bind_spec_reviews_4dc3c6e12",
+      "summary": "Bind canonical spec reviews to merged origin/master 4dc3c6e12",
+      "input_digest": "sha256:4153a1a0df218dcec47dc3bf1ed2f40cf5b06fc115ab84792ab5cd08d71433b0"
     }
   ],
   "intents": {
@@ -1476,34 +1481,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Formatting-only cargo fmt pass across touched Rust files; architecture spec remains complete and exact.",
-          "reviewed_code_fingerprint": "3f386858a5468274a7168ba82a35d8e17d1fdaa10e73eda546f753d1526615b7",
-          "reviewed_diff_fingerprint": "729a2e1d73d2902a3a30e46ebe11b1f9607a5dfd9523412551be5b09e9cc7261",
-          "spec_material_hash": "cab073c416281fabec2e6ea1ec81b28dd3a359ce0dbf808e1425f6f87d541bf8"
+          "reason": "Merged origin/master 4dc3c6e12 (#2837 #2817/#2818/#2821) cleanly alongside #2765/#2768/#2816/#1141/#1144/#1082 host marketplace, live governed plugin execution, and canonical replacement routing architecture.",
+          "reviewed_code_fingerprint": "c833ea88141c050caa55e458bf3ab5048339a8607ea18e889ecfab9ff14ba0f0",
+          "reviewed_diff_fingerprint": "28c7af5fa2a909b159aa04c832ae63859cb8fd37caf319107579f0e7eed0951d",
+          "spec_material_hash": "2713268514410413d2a364bb5756af1e55cab6b794cc29faeea18a1aeed9d078"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Formatting-only cargo fmt pass across touched Rust files; interfaces spec remains complete and exact.",
-          "reviewed_code_fingerprint": "3f386858a5468274a7168ba82a35d8e17d1fdaa10e73eda546f753d1526615b7",
-          "reviewed_diff_fingerprint": "729a2e1d73d2902a3a30e46ebe11b1f9607a5dfd9523412551be5b09e9cc7261",
-          "spec_material_hash": "7b39b242f77af6772303dd88877780957e4a07b111bada7e8fca782381db2cec"
+          "reason": "Merged origin/master 4dc3c6e12 (#2837 #2817/#2818/#2821) CLI/schema contracts cleanly alongside ext skill-preview, plugin aliases/sync/run/verify-receipt, emergency security hold error codes, canonical route table, and Ring-0 watcher.",
+          "reviewed_code_fingerprint": "c833ea88141c050caa55e458bf3ab5048339a8607ea18e889ecfab9ff14ba0f0",
+          "reviewed_diff_fingerprint": "28c7af5fa2a909b159aa04c832ae63859cb8fd37caf319107579f0e7eed0951d",
+          "spec_material_hash": "4200a8bf4205e8b36ebf488fccdc7d14865849e2b01089a1b3333fcf47312f21"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Formatting-only cargo fmt pass across touched Rust files; operations spec remains complete and exact.",
-          "reviewed_code_fingerprint": "3f386858a5468274a7168ba82a35d8e17d1fdaa10e73eda546f753d1526615b7",
-          "reviewed_diff_fingerprint": "729a2e1d73d2902a3a30e46ebe11b1f9607a5dfd9523412551be5b09e9cc7261",
-          "spec_material_hash": "b8ddde84a83632f3a82258f18600997e8a6f13a3434136ee0917c5bfa2626a0a"
+          "reason": "Merged origin/master 4dc3c6e12 (#2837) operational guidance cleanly alongside #2765/#2768/#2816/#1141/#1082 operations.",
+          "reviewed_code_fingerprint": "c833ea88141c050caa55e458bf3ab5048339a8607ea18e889ecfab9ff14ba0f0",
+          "reviewed_diff_fingerprint": "28c7af5fa2a909b159aa04c832ae63859cb8fd37caf319107579f0e7eed0951d",
+          "spec_material_hash": "e4ad6c4e73fc069ec188a0266eb02fc72ae11713577c4b2dbd43a2687d72e54e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Formatting-only cargo fmt pass across touched Rust files; security spec remains complete and exact.",
-          "reviewed_code_fingerprint": "3f386858a5468274a7168ba82a35d8e17d1fdaa10e73eda546f753d1526615b7",
-          "reviewed_diff_fingerprint": "729a2e1d73d2902a3a30e46ebe11b1f9607a5dfd9523412551be5b09e9cc7261",
-          "spec_material_hash": "3e13fe6f8fa69a418f93db152a29e07d6399dc8088d3c8a5e7b0ccc5c15f59d9"
+          "reason": "Merged origin/master 4dc3c6e12 (#2837) Layer B contract-transition security boundary cleanly alongside fail-closed MARKET_ROOTS_UNPROVISIONED, grants_readiness=false, TOCTOU-proof launch, pre-delivery hold/refund gate, and forbidden rollback to held bytes.",
+          "reviewed_code_fingerprint": "c833ea88141c050caa55e458bf3ab5048339a8607ea18e889ecfab9ff14ba0f0",
+          "reviewed_diff_fingerprint": "28c7af5fa2a909b159aa04c832ae63859cb8fd37caf319107579f0e7eed0951d",
+          "spec_material_hash": "c03a120814d13fa7748906b33844100b7b868078da346d2fad45fb01400a3609"
         }
       ],
       "state": "DRAFT",
@@ -1514,7 +1519,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798568023Z"
+      "updated_at": "1798569559Z"
     },
     "trajectory": {
       "active_boundaries": [
