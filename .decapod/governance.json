@@ -1494,6 +1494,11 @@
       "id": "chk_wave2b_merge_05d1a5efb_reviews",
       "summary": "Bind canonical spec reviews to committed merge 05d1a5efb (#2806)",
       "input_digest": "sha256:f3b6bf745e644596e44851431a2514fdf63a0ef2db492b8fb00cb4bf6c1288e4"
+    },
+    {
+      "id": "chk_wave2b_merge_a94e084e0",
+      "summary": "Merge origin/master (a94e084e0 / v0.206.2), refresh 0.206.2 projections, reconcile reviewed_sources_digest, and align candidate manifest",
+      "input_digest": "sha256:48a38ee996053454b92edfb0e0d6bef8b67d8b84a29bbd083d01b338ca62abd1"
     }
   ],
   "intents": {
