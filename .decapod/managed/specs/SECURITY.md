@@ -1,3 +1,7 @@
+### Docker lifecycle build time (#2642)
+
+A longer build allowance gives no permission to accept missing evidence. Interrupted jobs still fail closed, and all required custody records must belong to the current execution. The controller binds the new digest to its workflow path. Reject a different timeout or a replay under a different workflow path.
+
 ## First sidecar publication and completion reads (#2800)
 
 Only a fresh observation of an empty control namespace and the same empty local root allow a create-only frontier update. A cached fetch, a failed fetch or a populated local history cannot establish that precondition. A competing first publication causes the losing writer to resynchronize before retrying.
@@ -2128,7 +2132,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `041c76772247e42a500b9da7cf0bda6e14472bd5e0eea07f47813c611119dfef`
+- Repository signal fingerprint: `7e2f3e229aad96c5e505f9dc6ed2cd8470ca5f9a25ea919d75aeac6c2c1f0413`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
