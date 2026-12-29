@@ -10,6 +10,17 @@
   - `accept_governed_decision_adoption` refuses non-owner self-acceptance, draft/rejected proposals, reasonless changes, edited proposals whose content digest disagrees with signed `DecisionConsentAttestation.proposal_digest` (`compute_decision_proposal_digest`), replayed predecessor/prior IDs (e.g., reusing `D1` as `D3`), and stale-predecessor races (`expected_predecessor_record_id` mismatch).
   - Unresolved competing branches (`record_competing_decision_branch`, `superseded_by_children`) are preserved order-independently without clock/arrival/text tie-breaking (`DECISION_TRACE_CONFLICT_UNRESOLVED`); `resolve_governing_decision_readonly` never emits a former or future-effective or retired rule as current (`former_rules_emitted_as_current = false`); and `archive_decision_payload_preserving_lineage` + `explain_decision_lineage_readonly` preserve permitted rationale chains while guaranteeing removed payloads are never recreated to satisfy audit (`payload_recreated_for_audit = false`).
 
+## Layer B Dual-Root Contract-Transition Authority Wall (#2818), Bounded Snapshot Timeouts (#2817) & Verifier-Only Overlay Isolation (#2821)
+
+- **Fail-closed default & anti-self-approval (`#2818`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_runtime.rs`)**:
+  - Without an independently authenticated contract-transition receipt, Layer B dual-root verification remains 100% unchanged and fails closed with `ACCEPTED_BASE_VERIFIER_FAILED` (`OverrideEligibility::NonOverridable`).
+  - Only independently authenticated human authority bases (`ed25519_signed_receipt`, `github_pr_review`, `cloud_governance_decision`) are admitted; `validate_human_authorizing_principal` rejects agent-prefixed/bot/self identities and any principal matching `requesting_agent` or the active `DECAPOD_AGENT_ID` (`CONTRACT_TRANSITION_SELF_APPROVAL_DENIED`).
+  - Trusted Ed25519 maintainer public keys are loaded strictly from `{accepted_base_sha}:.decapod/repository-policy-signers.json` (or machine-local `~/.config/decapod/maintainer-signers.json` outside CI), never from candidate commits or working trees; `sign_contract_transition_envelope` refuses private keys located inside the repository checkout or `.git` directory (`CONTRACT_TRANSITION_UNSAFE_KEY_PATH`).
+  - Domain separation (`decapod.dual-root-contract-transition-approval.v1` vs Layer A `decapod.repository-policy-approval.v1`) prevents cross-layer replay: Layer B transitions can never remove/weaken Layer A required proof commands, can never retire `package.json`/`.decapod/*`/`.git/*`/workflows (`CONTRACT_TRANSITION_FORBIDDEN_PATH`), and never disable `overlay_package_json_scripts`.
+  - Exact-tuple re-verification binds `accepted_base_sha` (`CONTRACT_TRANSITION_BASE_MISMATCH`), every retired replacement verifier's exact committed blob SHA-256 AND on-disk `O_NOFOLLOW` snapshot SHA-256 (`CONTRACT_TRANSITION_DIGEST_MISMATCH`), bounded `<= 86400s` TTL (`CONTRACT_TRANSITION_EXPIRED`), and revocation/replay blocking (`POLICY_APPROVAL_RECEIPT_REVOKED`). Unlisted modified verifier paths remain overlaid in Pass 1.
+- **Strictly bounded Git materialization (`#2817`, `src/decapod/core/native_proof.rs`)**: Heavy Git object-materialization operations (`bundle create|unbundle|verify`, `archive`, `checkout`, `read-tree`, `hash-object`, `index-pack`, `pack-objects`, `unpack-objects`) remain hard-capped at `min(Budget::remaining(), 300s)` and lightweight metadata queries at `min(Budget::remaining(), 60s)`; no unbounded subprocess waits or unvalidated working-tree reads are permitted.
+- **Verifier-scoped Pass 1 overlays (`#2821`, `src/decapod/core/repository_profile.rs`)**: Mixed package directories passed to generic suite runners overlay only verifier/test files (`*_test.go`, `testdata/*`, `*.test.*`, etc.) while keeping modified accepted-base test files and dedicated `tests/`/`scripts/`/`tools/` directories fully enforced.
+
 ### Docker lifecycle build time (#2642)
 
 A longer build allowance gives no permission to accept missing evidence. Interrupted jobs still fail closed, and all required custody records must belong to the current execution. The controller binds the new digest to its workflow path. Reject a different timeout or a replay under a different workflow path.
@@ -2144,7 +2155,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3e1c14400f9ef15b95791a67c557234ed2277ebd60c7b6aa7273201eea5b4d15`
+- Repository signal fingerprint: `46821eb7f7427e3f0dc4abeb940595b6b0541396ed3ae9953440db3ba70891a8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

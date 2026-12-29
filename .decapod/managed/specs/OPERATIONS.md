@@ -1,3 +1,17 @@
+## Operating Owner-Authorized Layer B Contract Transitions (#2818), Multi-GiB Snapshot Diagnostics (#2817) & Go Dual-Root Suites (#2821)
+
+- **Authorizing an intentional breaking behavioral contract transition (`#2818`)**:
+  1. Inspect the exact failing verifier path(s) from `ACCEPTED_BASE_VERIFIER_FAILED` and prepare the read-only transition subject:
+     `decapod govern policy contract-transition prepare --path <retired-test-path> --reason "<rationale>" --format json`
+  2. Have a human repository owner/maintainer sign the exact subject using an external Ed25519 PKCS#8 private key whose public key is registered in accepted-base `.decapod/repository-policy-signers.json` (or machine-local `~/.config/decapod/maintainer-signers.json` for local/solo repos):
+     `decapod govern policy contract-transition sign --key-id <owner-key-id> --private-key <external-key.pk8> --path <retired-test-path> --reason "<rationale>" --output /tmp/transition-receipt.json`
+  3. Consume the verified receipt (or verify a live GitHub PR maintainer APPROVED review / Cloud governance decision):
+     `decapod govern policy contract-transition consume --receipt /tmp/transition-receipt.json --format json`
+     (or pass inline via `DECAPOD_CONTRACT_TRANSITION_APPROVAL=<json> decapod validate`).
+  4. Audit active/rejected transitions with `decapod govern policy contract-transition status --format json`, revoke early with `decapod govern policy revoke --id <approval-id>`, and re-run `decapod validate`; any edit to the replacement verifier file or advance of `accepted_base_sha` automatically invalidates the transition and requires fresh owner authorization.
+- **Triaging multi-GiB snapshot materialization timeouts (`#2817`)**: If `decapod validate` reports `bounded material Git query failed: TimedOut`, inspect the emitted `subcommand`, `class` (`metadata` 60s vs `materialization` 300s), `elapsed_ms`, and `timeout_ms` to distinguish host I/O saturation during `bundle create`/`bundle unbundle` from outer `DECAPOD_VALIDATE_TIMEOUT_SECS` exhaustion.
+- **Operating Go repositories under `repo.pr-readiness.v1` (`#2821`)**: Standard Go commands (`go build ./...`, `go vet ./...`, `go test ./...`, `go test ./internal/backend`) remain intact in Pass 1 dual-root verification while keeping candidate production `.go` edits out of Pass 1 overlays and continuing to enforce accepted-base `*_test.go`, `testdata/*`, and dedicated `tests/` files.
+
 ### Docker lifecycle build time (#2642)
 
 The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step.
@@ -883,7 +897,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3e1c14400f9ef15b95791a67c557234ed2277ebd60c7b6aa7273201eea5b4d15`
+- Repository signal fingerprint: `46821eb7f7427e3f0dc4abeb940595b6b0541396ed3ae9953440db3ba70891a8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1444,6 +1444,11 @@
       "id": "cp-2811-2737-aba-spec-reviews-2839",
       "summary": "Bind canonical spec reviews to merged origin/master 05cd2b5d4.",
       "input_digest": "sha256:c601d3b88e6d32e747b447edd7a5541af40c77d76ba4f8e5d8720f85ab9dbdb1"
+    },
+    {
+      "id": "cp-2811-2737-aba-merge-2837",
+      "summary": "Integrate origin/master (#2837) cleanly and refresh spec projections.",
+      "input_digest": "sha256:8a3b5c1fb261881d159aea0dac9a8d32de1f7dc171dd5f1cf7129bcedb533d50"
     }
   ],
   "intents": {
