@@ -1411,6 +1411,11 @@
       "id": "cp-2479-2781-merge-2823",
       "summary": "Integrate origin/master (#2823) and reconcile governance and spec projections",
       "input_digest": "sha256:fbd52f172053ec17328d688779e0f940dbc1ce9d0f885e224ca06f62187bf351"
+    },
+    {
+      "id": "cp-2479-2781-review-2823",
+      "summary": "Bind specification reviews to post-merge candidate against origin/master (#2823)",
+      "input_digest": "sha256:9a7af9f94549194c1defe2c06597096b17b6704b324ef9a1649dd636ef92e738"
     }
   ],
   "intents": {
@@ -1454,34 +1459,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented separated archived_ids frontier, deterministic proof_revision receipt ordering, single-snapshot coherent work-claim reads, and Glacier ControlPlane verification/requirements streams alongside #2800.",
-          "reviewed_code_fingerprint": "122e552b41645545e3f2a68aef07df1ea67f595d6a8a8de460d7f248da9f6a0f",
-          "reviewed_diff_fingerprint": "ee86351c9ea9e043222310ef155a7fefaaa6c0437c13a758cf9b715ff9913e2f",
-          "spec_material_hash": "069b19561da08bb81674087c55a4ca370e0cea1d0fd8250d9f177e14d22c2342"
+          "reason": "Documented separated archived_ids frontier, deterministic proof_revision receipt ordering, single-snapshot coherent work-claim reads, and Glacier ControlPlane verification/requirements streams alongside #2800 and #2642.",
+          "reviewed_code_fingerprint": "df79b725fab2f472a275889e6aeeb493add3b3180e08217e89ba5fa71de279a9",
+          "reviewed_diff_fingerprint": "77eb56dfd0a64b5eb805b801c3cc1e50096a81f25c137fef35d23edbc3c8debb",
+          "spec_material_hash": "73020e9248b0c6aaf82182a7091a1a6a4a94500db67881207d721f6b9094b443"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented DependencyReadinessState::Unobserved, WorkClaimStatus::Unknown, TaskCompletionReceipt provenance fields, TaskRequirementSelector, SidecarProofDispositionInput, and sidecar validation_history/todo_state contracts alongside #2800.",
-          "reviewed_code_fingerprint": "122e552b41645545e3f2a68aef07df1ea67f595d6a8a8de460d7f248da9f6a0f",
-          "reviewed_diff_fingerprint": "ee86351c9ea9e043222310ef155a7fefaaa6c0437c13a758cf9b715ff9913e2f",
-          "spec_material_hash": "43ff35d242a808fe8bf8e342c60daff0fa011ceb5d30d37af6478b5ac095ad39"
+          "reason": "Documented DependencyReadinessState::Unobserved, WorkClaimStatus::Unknown, TaskCompletionReceipt provenance fields, TaskRequirementSelector, SidecarProofDispositionInput, and sidecar validation_history/todo_state contracts alongside #2800 and #2642.",
+          "reviewed_code_fingerprint": "df79b725fab2f472a275889e6aeeb493add3b3180e08217e89ba5fa71de279a9",
+          "reviewed_diff_fingerprint": "77eb56dfd0a64b5eb805b801c3cc1e50096a81f25c137fef35d23edbc3c8debb",
+          "spec_material_hash": "22ae2ac378e85d179fc056a3544e0836b898e07933314ac4721028084cc36016"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operator CLI commands remain existing decapod todo, workspace, and validate surfaces; #2800 operations note preserved.",
-          "reviewed_code_fingerprint": "122e552b41645545e3f2a68aef07df1ea67f595d6a8a8de460d7f248da9f6a0f",
-          "reviewed_diff_fingerprint": "ee86351c9ea9e043222310ef155a7fefaaa6c0437c13a758cf9b715ff9913e2f",
-          "spec_material_hash": "ebe143dfda8796e3f48f9aaaa749fd29de4c0d29f69baecff6addab1e405159a"
+          "reason": "Operator CLI commands remain existing decapod todo, workspace, and validate surfaces; #2800 and #2642 operations notes preserved.",
+          "reviewed_code_fingerprint": "df79b725fab2f472a275889e6aeeb493add3b3180e08217e89ba5fa71de279a9",
+          "reviewed_diff_fingerprint": "77eb56dfd0a64b5eb805b801c3cc1e50096a81f25c137fef35d23edbc3c8debb",
+          "spec_material_hash": "cc2006d18c756f8b8d78a6a8303694b485e0f734d1b984df7d72a2f3427c2f7b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed proof provenance, detached-authority enforcement, remote push failure propagation, command redaction, and torn-read rejection alongside #2800.",
-          "reviewed_code_fingerprint": "122e552b41645545e3f2a68aef07df1ea67f595d6a8a8de460d7f248da9f6a0f",
-          "reviewed_diff_fingerprint": "ee86351c9ea9e043222310ef155a7fefaaa6c0437c13a758cf9b715ff9913e2f",
-          "spec_material_hash": "b62064687ab07d2a9722f1b1a507756a9f8dd10ef25505d0cca12d7e398b2be0"
+          "reason": "Documented fail-closed proof provenance, detached-authority enforcement, remote push failure propagation, command redaction, and torn-read rejection alongside #2800 and #2642.",
+          "reviewed_code_fingerprint": "df79b725fab2f472a275889e6aeeb493add3b3180e08217e89ba5fa71de279a9",
+          "reviewed_diff_fingerprint": "77eb56dfd0a64b5eb805b801c3cc1e50096a81f25c137fef35d23edbc3c8debb",
+          "spec_material_hash": "6f57f99a6c4821d9102c88f96cb3d409c898242345291ad726a64ddb00e98b68"
         }
       ],
       "state": "APPROVED",
@@ -1492,7 +1497,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798520696Z"
+      "updated_at": "1798525637Z"
     },
     "trajectory": {
       "active_boundaries": [
