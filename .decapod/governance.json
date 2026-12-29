@@ -1386,6 +1386,11 @@
       "id": "cp-merge-4dc3c6e12",
       "summary": "Integrate origin/master (4dc3c6e12) and reconcile spec projections (#2668, #2828).",
       "input_digest": "sha256:0e3975c883130cb38238aa1ab303266e1da8f3231fcd7257de424684d1138cfa"
+    },
+    {
+      "id": "cp-bind-4dc3c6e12",
+      "summary": "Bind canonical spec reviews to committed master integration (4dc3c6e12) (#2668, #2828).",
+      "input_digest": "sha256:b8ffd47f17b96d94fb3fafac48df61feda3c5d1f663351b701ad330280ad2617"
     }
   ],
   "intents": {
@@ -1429,18 +1434,18 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented public documentation human/agent boundary, clean-clone continuity, Personal Memoria vs shared knowledge, and plain-English FAQ (#2668, #2828).",
-          "reviewed_code_fingerprint": "e92a6c21cd7015b887836845bfed42783ee1d39087d59d1371bcdb469b928263",
-          "reviewed_diff_fingerprint": "ab3876c8ac0a9c83198376d162dc08a75d8a936beaf0c11cf60e00e327bb465f",
-          "spec_material_hash": "a2eccfb9582e8ae327843c46068f2fd8038ffa9c4751915c06a8eab1d1f8bf87"
+          "reason": "Bind architecture spec review to committed master integration 4dc3c6e12 (#2668, #2828).",
+          "reviewed_code_fingerprint": "b2ce8fa8a5616b86499f879b1e10294d07109cb70465f79246effa683c5f4d20",
+          "reviewed_diff_fingerprint": "416e6e0c7900479af190a1da0f8b001a5ef275d2f9a8836774c5799b49f82bd7",
+          "spec_material_hash": "73409f17365ed0789a6afde244214a9d7bceb386287ae75ceea6f7a483f82737"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented human-facing vs agent-facing documentation contract, 6 copyable everyday user prompts, and doc_alignment invariants (#2668, #2828).",
-          "reviewed_code_fingerprint": "e92a6c21cd7015b887836845bfed42783ee1d39087d59d1371bcdb469b928263",
-          "reviewed_diff_fingerprint": "ab3876c8ac0a9c83198376d162dc08a75d8a936beaf0c11cf60e00e327bb465f",
-          "spec_material_hash": "ec8d73b0f30379a8517efde885ba1467cfbc8f45dc3062e83817fdf44f1b6617"
+          "reason": "Bind interfaces spec review to committed master integration 4dc3c6e12 (#2668, #2828).",
+          "reviewed_code_fingerprint": "b2ce8fa8a5616b86499f879b1e10294d07109cb70465f79246effa683c5f4d20",
+          "reviewed_diff_fingerprint": "416e6e0c7900479af190a1da0f8b001a5ef275d2f9a8836774c5799b49f82bd7",
+          "spec_material_hash": "40403b6319be7fa3ce2f866956239c06f1fef2eadc10131bed1c9167e8d0c4dd"
         }
       ],
       "state": "DRAFT",
@@ -1451,7 +1456,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798564662Z"
+      "updated_at": "1798569425Z"
     },
     "trajectory": {
       "active_boundaries": [
