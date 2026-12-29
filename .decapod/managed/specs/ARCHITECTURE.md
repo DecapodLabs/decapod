@@ -1,6 +1,6 @@
-### Intent-First Engineering, Clean-Clone Continuity & Human/Agent Documentation Architecture (#2668)
+### Intent-First Engineering, Clean-Clone Continuity & Everyday Prompt Documentation Architecture (#2668, #2828)
 
-Aligns the public documentation surface (`README.md` and `docs/book/src/`) strictly with Decapod's architectural boundary: humans express intent, install the binary once, and inspect committed repository state (Git, PRs, living specs, `.decapod/governance.json`, or Darkmatter), while coding agents autonomously drive Decapod's CLI, structured RPC, and transport adapters (`docs/agent/*.md`, `AGENTS.md`). Documents the complementary durable boundaries between authorized knowledge stores (informing intent without authority/proof), optional external issue trackers (intake/context only), and Decapod's repository-owned custody (`.decapod/governance.json` `raw_intent` vs `refined_intent`, constraints, decisions, trajectories, and commit-bound validation receipts), and makes **The right to leave** concrete via plain-file clean-clone recovery grounded in `tests/replacement_agent_continuity_2619.rs` without altering any runtime behavior or storage schemas.
+Aligns the public documentation surface (`README.md` and `docs/book/src/`) strictly with Decapod's architectural boundary: humans express intent through everyday prompts, install the binary once, and inspect committed repository state (Git, PRs, living specs, `.decapod/governance.json`, or Darkmatter), while coding agents autonomously drive Decapod's CLI, structured RPC, and transport adapters (`docs/agent/*.md`, `AGENTS.md`). Documents the complementary durable boundaries between authorized knowledge stores (informing intent without authority/proof), optional external issue trackers (intake/context only), and Decapod's repository-owned custody (`.decapod/governance.json` `raw_intent` vs `refined_intent`, constraints, decisions, trajectories, and commit-bound validation receipts), makes **The right to leave** concrete via plain-file clean-clone recovery grounded in `tests/replacement_agent_continuity_2619.rs`, and provides a plain-English FAQ (`docs/book/src/concepts/faq.md`) separating free offline core from opt-in extensions without altering any runtime behavior or storage schemas.
 
 ### Docker lifecycle build time (#2642)
 
@@ -3224,7 +3224,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4ebe0488858fabc220faa9a228b8d2f147ac43326643feb1b16221ddf3f723d3`
+- Repository signal fingerprint: `eae55598ecc12fe9659defc3dce71f75564cecbab208df62569f2b11e792cc64`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

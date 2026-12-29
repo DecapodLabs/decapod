@@ -29,7 +29,7 @@
 
 ## Get started
 
-Humans never run Decapod subcommands on the CLI. Install the binary once, then let your coding agent operate Decapod autonomously:
+**Agent governance is about judgment.** Decapod gives your coding agent sensible defaults so it works within your project's intent, constraints, and evidence requirements. You never run Decapod subcommands on the CLI: install the binary once, tell your coding agent `"use decapod in this repo"`, and keep prompting with the agent, harness, and model you already prefer.
 
 ```sh
 brew install DecapodLabs/tap/decapod
@@ -41,7 +41,7 @@ Open your preferred coding agent in the project repository and paste:
 use decapod in this repo
 ```
 
-[Documentation](https://decapodlabs.ai/docs/decapod/)
+[Documentation](https://decapodlabs.ai/docs/decapod/) · [Common Questions](docs/book/src/concepts/faq.md)
 
 <p align="center">
   <a href="assets/showcase/generated/decapod-showcase.mp4"><img src="assets/showcase/generated/decapod-showcase.gif" alt="Decapod governance kernel: persistent state, enforced boundaries, and commit-bound proof." width="760"></a>
@@ -49,18 +49,31 @@ use decapod in this repo
 
 Coding agents write code quickly, but requirements, design constraints, task ownership, and failed test state disappear whenever a session resets or another agent takes over. Decapod keeps all of that inside your repository: your agent checks project intent before editing files, works in an isolated Git worktree, runs your real validation checks against the exact candidate commit, and leaves inspectable proof before opening a pull request.
 
-Under the hood, Decapod is a daemonless, local-first **metacognitive governance kernel**. You express desired outcomes and exercise human judgment on what ships; your coding agent drives the kernel at decision, workspace, and validation boundaries while Decapod tracks what each change must satisfy, enforces scope and custody boundaries, invalidates stale receipts after edits, and carries unresolved obligations forward across handoffs.
+Under the hood, Decapod is a daemonless, local-first **metacognitive governance kernel**. You express desired outcomes and exercise human judgment on what ships; your coding agent drives the kernel autonomously at decision, workspace, and validation boundaries while Decapod tracks what each change must satisfy, enforces scope and custody boundaries, invalidates stale receipts after edits, and carries unresolved obligations forward across handoffs.
+
+### Everyday prompts
+
+Once Decapod is installed, you interact through ordinary prompts to your coding agent rather than learning a CLI:
+
+- **`"use decapod in this repo"`** — Inspects the repository read-only, preserves existing project rules, initializes or resumes `.decapod/`, and binds the agent to your repository's governance contract.
+- **`"what can Decapod do in this repo?"`** — Summarizes active project rules, validation requirements, and verified capabilities available in this repository without changing any files.
+- **`"configure Decapod to respect [project constraint]"`** — Proposes and records a concrete project rule or protected boundary in `.decapod/config.toml` or `.decapod/OVERRIDE.md` for your review.
+- **`"show me what was verified and what remains"`** — Reports which checks actually passed on the exact current commit, which receipts are stale, and which obligations or failures remain unresolved.
+- **`"continue this work with my other agent"`** — Prepares a clean handoff so a replacement coding agent can pick up the recorded intent, constraints, decisions, and unfinished checks without replaying your chat history.
+- **`"if a capability is missing, prepare a reproducible GitHub issue for my review"`** — Drafts a redacted, reproducible issue describing the gap without exposing private code or secrets, leaving publication up to you.
+
+When a requirement is genuinely ambiguous, a decision crosses a protected boundary, or a policy change requires human authority, the agent pauses and asks for your judgment rather than guessing or overriding safeguards.
 
 ### How onboarding works
 
 Your coding agent handles repository setup and all Decapod kernel operations automatically: it inspects the repository read-only, preserves existing project instructions and authority (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, and local rules), initializes `.decapod/` when needed without reinitializing existing governed clones, and invokes the kernel at decision, workspace, and validation boundaries. You inspect committed outcomes in Git, pull requests, living specs, `.decapod/governance.json`, or [Darkmatter](https://decapodlabs.ai/darkmatter/).
 
-Homebrew installs prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap) with no Rust toolchain required. Local mode (`backend = "local"`) is free, unlimited, offline, and requires no account.
+Homebrew installs prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap) with no Rust toolchain required. Local mode (`backend = "local"`) is free, unlimited, offline, and useful on its own with no sign-in or purchase required.
 
 Alternative package managers:
 
 - **Cargo:** `cargo binstall decapod` (prebuilt binary) or `cargo install decapod --locked` (from source)
-- **Nix:** `nix profile install github:DecapodLabs/decapod` (see the [Nix reference](docs/book/src/reference/nix.md))
+- **Nix:** `nix profile install github:DecapodLabs/decapod`
 - **Darkmatter (optional human inspection & team workspace):** `brew install decapodlabs/tap/darkmatter && darkmatter`
 
 ## What Decapod governs
@@ -127,7 +140,7 @@ State lives with the project:
 
 Validation runs locally by default, with optional remote Buildkite or GitHub Actions preflight. The configured checks and recorded evidence define what Decapod can recognize as verified completion.
 
-[Governed execution architecture](docs/architecture/governed-execution.md) · [Intent](docs/book/src/concepts/intent.md) · [BYOA & interoperability](docs/book/src/concepts/interoperability.md) · [Multi-agent concurrency](docs/book/src/workflows/multi-agent.md) · [Configuration reference](docs/book/src/reference/config-toml.md)
+[Governed execution architecture](docs/architecture/governed-execution.md) · [Intent](docs/book/src/concepts/intent.md) · [BYOA & interoperability](docs/book/src/concepts/interoperability.md) · [Multi-agent concurrency](docs/book/src/workflows/multi-agent.md) · [Common Questions](docs/book/src/concepts/faq.md) · [Configuration reference](docs/book/src/reference/config-toml.md)
 
 Both `backend = "local"` (sibling `<project>.decapod` Git-native Memoria sidecar + host-local `witnesses.db`, with verified lift-and-shift migration for existing `.decapod/data/decapod.db` repos) and `backend = "darkmatter"` (shared live task custody through Dactyl, subject to verified repository access) remain repo-native: specs, plans, claims, worktrees, and Git proof live with the repository.
 
@@ -141,7 +154,7 @@ Conflicts that require a decision remain visible so they can be resolved explici
 
 ## Documentation and research
 
-[Documentation](https://decapodlabs.ai/docs/decapod/) · [Empirical assurance report](docs/conformance/empirical-assurance-report-2704.md) · [Agent API](docs/agent/api-index.md) · [Product Field Guide](docs/agent/product-field-guide.md) · [Agent contract](AGENTS.md)
+[Documentation](https://decapodlabs.ai/docs/decapod/) · [Common Questions](docs/book/src/concepts/faq.md) · [Empirical assurance report](docs/conformance/empirical-assurance-report-2704.md) · [Agent API](docs/agent/api-index.md) · [Product Field Guide](docs/agent/product-field-guide.md) · [Agent contract](AGENTS.md)
 
 [Research paper](https://github.com/DecapodLabs/accountable-agentic-execution/blob/main/paper/Accountable_Agentic_Execution.pdf) · [Research site](https://decapodlabs.github.io/accountable-agentic-execution/)
 

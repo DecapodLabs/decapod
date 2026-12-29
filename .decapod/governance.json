@@ -1372,6 +1372,11 @@
       "id": "cp-2668-intent-right-to-leave",
       "summary": "Establish canonical intent-first engineering definition, The right to leave (#2668), and unmistakable agent-interface documentation boundary; doc_alignment and docs_manifest_parity pass.",
       "input_digest": "sha256:696f89e9cd5d4d205213e1fd91f5dea1bb74414b93c40e18eaeabe53130f7f04"
+    },
+    {
+      "id": "cp-2828-everyday-prompts-faq",
+      "summary": "Fold #2828 everyday prompt workflow, 6 copyable user prompts, real change flow, and plain-English FAQ into README, quickstart, and faq; doc_alignment and docs_manifest_parity pass.",
+      "input_digest": "sha256:eaa3c102ef2b81f34138c6722c9e3a573cd6bb0a2a65b51268cc8901f95678eb"
     }
   ],
   "intents": {
@@ -1415,18 +1420,18 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented public documentation human/agent boundary and clean-clone continuity architecture (#2668).",
-          "reviewed_code_fingerprint": "4ebe0488858fabc220faa9a228b8d2f147ac43326643feb1b16221ddf3f723d3",
-          "reviewed_diff_fingerprint": "60ca91d08cff9390d64d6e748ab5e870fa47eb09aaa99ea054fffb5baaf606bc",
-          "spec_material_hash": "036e0a3f7d30970dc4aa0b71cf01da99ca576f5b8b4049e75ba81becc502413c"
+          "reason": "Updated architecture spec for #2828 everyday prompt workflow and plain-English FAQ alongside #2668.",
+          "reviewed_code_fingerprint": "eae55598ecc12fe9659defc3dce71f75564cecbab208df62569f2b11e792cc64",
+          "reviewed_diff_fingerprint": "93c5693e0954b1957776ad1b43595aa662339404dfe51094edc5dfbe2a6f8f6b",
+          "spec_material_hash": "fab270ac517d100ffc1b04b92990d897c1ac68d78956c596240012339643b401"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented human-facing vs agent-facing documentation contract and doc_alignment invariants (#2668).",
-          "reviewed_code_fingerprint": "4ebe0488858fabc220faa9a228b8d2f147ac43326643feb1b16221ddf3f723d3",
-          "reviewed_diff_fingerprint": "60ca91d08cff9390d64d6e748ab5e870fa47eb09aaa99ea054fffb5baaf606bc",
-          "spec_material_hash": "26561cf5ef1cca9428e1a675778657555f260f9ee7c83f2be6a41cdc345d276f"
+          "reason": "Updated interfaces spec for #2828 six copyable everyday user prompts and plain-English FAQ alongside #2668.",
+          "reviewed_code_fingerprint": "eae55598ecc12fe9659defc3dce71f75564cecbab208df62569f2b11e792cc64",
+          "reviewed_diff_fingerprint": "93c5693e0954b1957776ad1b43595aa662339404dfe51094edc5dfbe2a6f8f6b",
+          "spec_material_hash": "2296817ee05e0f560e06c6ba0835e59571b65e6f7508191aacb99b5a0299b117"
         }
       ],
       "state": "DRAFT",
@@ -1437,13 +1442,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798531681Z"
+      "updated_at": "1798535486Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:57e35af66e12d09a84d8a685a278b8b3a3b0798ba658744280e4f0605c09329a",
+      "artifact_hash": "sha256:af365038b5858ed1aa68c6856f036a0b1c61502711cdda4a6f6ba211fc933359",
       "checks": [
         {
           "name": "doc_alignment",
@@ -1482,10 +1487,17 @@
             "intent_id": "intent:change_01MB0CZDZSKKMCRN40T0R2ZKZT",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MB0CZEJN5HB5BJQR7PY35QYX",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MB0CZDZSKKMCRN40T0R2ZKZT",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB0CZEJN5HB5BJQR7PY35QYX": {
@@ -1538,6 +1550,28 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "docs/book/src/concepts/faq.md",
+                  "README.md",
+                  "docs/book/src/quickstart.md",
+                  "docs/book/src/concepts/faq.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md"
+                ],
+                "proof_refs": [
+                  "doc_alignment",
+                  "docs_manifest_parity"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1548,6 +1582,7 @@
       "evidence": [],
       "inspected_files": [
         "README.md",
+        "docs/book/src/concepts/faq.md",
         "docs/book/src/concepts/intent.md",
         "docs/book/src/concepts/interoperability.md",
         "docs/book/src/quickstart.md",
@@ -1561,6 +1596,7 @@
         ".decapod/managed/specs/INTERFACES.md",
         "README.md",
         "docs/book/src/concepts/agent-first.md",
+        "docs/book/src/concepts/faq.md",
         "docs/book/src/concepts/intent.md",
         "docs/book/src/concepts/interoperability.md",
         "docs/book/src/index.md",
