@@ -1433,6 +1433,11 @@
       "id": "ckpt-merge-c5faa7c18",
       "summary": "Reconcile origin/master c5faa7c18 (#2819) and refresh 0.206.2 specs for PR #2808",
       "input_digest": "sha256:b103a15a2bbb46048a9081472f54cb8d4a374a8bb3976c7c815311a4350a51e5"
+    },
+    {
+      "id": "ckpt-spec-review-c8aa4f7bf",
+      "summary": "Bind canonical spec reviews to merge c8aa4f7bf",
+      "input_digest": "sha256:ea6b185f038b795a6c9d3dc5077413c8397c9f2fd95b38b2e686697246ae78c8"
     }
   ],
   "intents": {
@@ -1476,34 +1481,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md against 0.206.2 refresh c08ae650b (#2801, #2658)",
-          "reviewed_code_fingerprint": "ed8c6ede5e7476c5393923f9f7b9442ac0653f837e74e643da07e1d3e9de3948",
-          "reviewed_diff_fingerprint": "e0acdf8204517ff4786917161ab7f17659ec299432f0bc712f6a864d046a5bcb",
-          "spec_material_hash": "80bcd30b53ef31b1e6de3d7253e205f010202dc85db0ac5666e780577f57eda0"
+          "reason": "Updated ARCHITECTURE.md for #2801 provisional lease reconciliation, #2658 spec-review fingerprint exclusions, and merged c5faa7c18 (c8aa4f7bf)",
+          "reviewed_code_fingerprint": "08ed0e19f98708733ad2428ef94421f20664706c899236674205dc50d58f2b81",
+          "reviewed_diff_fingerprint": "d044b88f31b41a5cc8dc10850635d70be347a1aaa5a0982a3645c34c5f98091c",
+          "spec_material_hash": "432da1909d35131686d1a807982f80e3e826216d2a70e2224895b0345d4c55ee"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md against 0.206.2 refresh c08ae650b (#2801, #2658)",
-          "reviewed_code_fingerprint": "ed8c6ede5e7476c5393923f9f7b9442ac0653f837e74e643da07e1d3e9de3948",
-          "reviewed_diff_fingerprint": "e0acdf8204517ff4786917161ab7f17659ec299432f0bc712f6a864d046a5bcb",
-          "spec_material_hash": "e440448837813404a84c23bac1f98aabaecd95ade70680e9a915704181221f1e"
+          "reason": "Updated INTERFACES.md for decapod state reconcile-leases CLI contract and merged c5faa7c18 (c8aa4f7bf)",
+          "reviewed_code_fingerprint": "08ed0e19f98708733ad2428ef94421f20664706c899236674205dc50d58f2b81",
+          "reviewed_diff_fingerprint": "d044b88f31b41a5cc8dc10850635d70be347a1aaa5a0982a3645c34c5f98091c",
+          "spec_material_hash": "7357d7d978954b68872e8aa5db7d701aea7dcb473f811473f7aa2515931f8b5f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md against 0.206.2 refresh c08ae650b",
-          "reviewed_code_fingerprint": "ed8c6ede5e7476c5393923f9f7b9442ac0653f837e74e643da07e1d3e9de3948",
-          "reviewed_diff_fingerprint": "e0acdf8204517ff4786917161ab7f17659ec299432f0bc712f6a864d046a5bcb",
-          "spec_material_hash": "09997c81e3a8a8682c35a2fa6592f3cc381a4ec6b5e8986bdeca31f13bdc2f24"
+          "reason": "Reviewed OPERATIONS.md against merge c8aa4f7bf: reconcile-leases and validation hint fit existing sidecar ops model",
+          "reviewed_code_fingerprint": "08ed0e19f98708733ad2428ef94421f20664706c899236674205dc50d58f2b81",
+          "reviewed_diff_fingerprint": "d044b88f31b41a5cc8dc10850635d70be347a1aaa5a0982a3645c34c5f98091c",
+          "spec_material_hash": "ebe143dfda8796e3f48f9aaaa749fd29de4c0d29f69baecff6addab1e405159a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md against 0.206.2 refresh c08ae650b",
-          "reviewed_code_fingerprint": "ed8c6ede5e7476c5393923f9f7b9442ac0653f837e74e643da07e1d3e9de3948",
-          "reviewed_diff_fingerprint": "e0acdf8204517ff4786917161ab7f17659ec299432f0bc712f6a864d046a5bcb",
-          "spec_material_hash": "26e8080120a073defaef70e34c8f5881a4de844f32ee8188ec003c545c8e4185"
+          "reason": "Reviewed SECURITY.md against merge c8aa4f7bf: authoritative remote CAS and provisional lease cleanup preserve fail-closed custody",
+          "reviewed_code_fingerprint": "08ed0e19f98708733ad2428ef94421f20664706c899236674205dc50d58f2b81",
+          "reviewed_diff_fingerprint": "d044b88f31b41a5cc8dc10850635d70be347a1aaa5a0982a3645c34c5f98091c",
+          "spec_material_hash": "20e1ff1fa24421b810ad4b0f718e6291c2f76db45918feaa4c57bcb8a4743815"
         }
       ],
       "state": "APPROVED",
@@ -1514,7 +1519,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798501901Z"
+      "updated_at": "1798508754Z"
     },
     "trajectory": {
       "active_boundaries": [
