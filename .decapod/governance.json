@@ -415,6 +415,14 @@
         "statement": "Unix atomic artifact publication requires file and containing-directory synchronization; an error after rename reports unconfirmed durability without claiming rollback, and bounded journal admission cannot append an unreadable head.",
         "status": "open"
       },
+      "claim:first-frontier-2800": {
+        "falsifier": "A new remote rejects the first task, or an absent established ref is silently republished, or both racing claims succeed.",
+        "proof_refs": [
+          "tests/state_backend_e2e.rs"
+        ],
+        "statement": "Only a freshly observed unseeded remote and a virgin local root admit initial frontier creation. Existing frontier writes retain their original expected tips.",
+        "status": "open"
+      },
       "claim:fresh-provider-metadata-batching": {
         "falsifier": "An invalid or denied batch falls back to another route, a metadata response is reused across invocations, changed source/provider identity passes, or batching exceeds the existing concurrency/deadline bound.",
         "statement": "Independent current provider metadata reads use bounded authorized batches; all identity, cancellation, output-bound and final freshness checks remain mandatory.",
@@ -1421,6 +1429,11 @@
       "id": "cp-2479-2781-native-proof-budget",
       "summary": "Raise capture_diagnostic unit test max_hashed_bytes from 512 MiB to 2 GiB for Linux debug test binary self-hash",
       "input_digest": "sha256:34bf5121235eddc9097761ec64d289ec802e2f6dad1ce3f44a14cd5f55d97c5a"
+    },
+    {
+      "id": "cp-2479-2781-merge-2839",
+      "summary": "Integrate origin/master (#2839) and reconcile governance and spec projections",
+      "input_digest": "sha256:d89a0bc2c8c19a248df01facfac0fdab696ea996715a7e04cdfa47fc3343b237"
     }
   ],
   "intents": {

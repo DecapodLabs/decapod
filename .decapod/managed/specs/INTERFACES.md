@@ -13,6 +13,17 @@
   - `todo_state::{capture_validation_binding_state, check_validation_binding_state, capture_requirement_binding_state, ensure_validation_lease_ttl_state}` enforce active authoritative exclusive lease custody and fail fast with `DETACHED_VALIDATION_AUTHORITY` when lease authority is detached.
   - `todo_state::complete_task_state` (invoked by both CLI `todo done` and RPC `complete_task_for_rpc`) requires `--validated --commit <full-40-hex-sha>` backed by verified canonical validation history (`VALIDATION_HISTORY_TASK_STALE` / `COMMIT_PROOF_REQUIRED` on missing/mismatched/revoked/superseded/cross-repo proof, `TASK_ARCHIVED_REQUIRES_HISTORY` on archived repair), checks prerequisite readiness inside atomic CAS, and never fabricates synthetic `"sha256:state-validated:..."` digests.
 
+## Sidecar Post-Transition Activation & `system migrations` Contract (`#2725`, `src/decapod/core/migration.rs`, `src/decapod/lib.rs`, `tests/state_backend_e2e.rs`)
+
+- **`decapod activate` & `decapod system migrations --format json` on sidecar repos**:
+  - When a sidecar-backed repository holds a prior-version `.decapod/managed/version_counter.json` (e.g., `"0.205.0"` under a newer Decapod binary), read-only `decapod system migrations --format json` reports `action_required = true`, `reason_codes = ["VERSION_TRANSITION_PENDING"]`, and `database_present = false` without creating `.decapod/data/decapod.db` or modifying `version_counter.json`.
+  - Running `decapod activate` invokes `migration::record_sidecar_version_transition(&decapod_root_path)`, advances `version_counter.json` to `env!("CARGO_PKG_VERSION")` (incrementing `version_count` once), emits `decapod.activate: ok`, creates zero `.decapod/data/decapod.db`, and preserves active task claims and bound worktrees.
+  - Consecutive repeated read-only `decapod system migrations --format json` inspections report `action_required = false`, `status = "ok"`, empty `reason_codes`, stable `version_count`, no `decapod activate` instruction, and zero `decapod.db`.
+  - Presence of any legacy SQLite database (`decapod.db` or `LEGACY_LOCAL_DATABASES` in `.decapod/data/`) continues emitting `LEGACY_DATABASES_PRESENT` with `action_required = true`, and corrupt/symlinked `version_counter.json`, `applied.json`, or `catalog.json` continues emitting `*_INVALID` / `*_UNAVAILABLE` while causing `decapod activate` to fail closed without overwriting corrupt bytes.
+- **Public & crate-internal interfaces**:
+  - Exports `core::migration::record_sidecar_version_transition(decapod_root: &Path) -> Result<MigrationReport, DecapodError>` and crate-internal `core::todo::is_mutating_command(&TodoCli) -> bool`.
+  - Verified by `core::migration::tests::record_sidecar_version_transition_advances_once_without_sqlite_and_fails_closed_on_corruption`, `tests/state_backend_e2e.rs::sidecar_post_transition_activate_clears_version_pending_without_sqlite_and_preserves_warnings`, and `tests/trajectory_cli.rs` (10/10).
+
 ### Docker lifecycle build time (#2642)
 
 The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change.
@@ -4014,7 +4025,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `41735d71f5a0c0b314aa852eba92ef6c3d2c7e9ac3669b48d6ff1796d9a0df5f`
+- Repository signal fingerprint: `dd9137981d745fbc23f3d0486bc3522325477ab983b69bf4502594350f02af7e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

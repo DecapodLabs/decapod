@@ -3082,3 +3082,310 @@ fn sidecar_competing_todo_claim_conflict_reports_assigned_to_and_lease_metadata(
     );
     assert!(!repo.join(".decapod/data/decapod.db").exists());
 }
+
+#[test]
+fn sidecar_post_transition_activate_clears_version_pending_without_sqlite_and_preserves_warnings() {
+    let parent = tempfile::tempdir().unwrap();
+    let repo = parent.path().join("sidecar-version-transition-repo");
+    init_git_repo(&repo);
+    let agent = "agent-sidecar-vtp-qual";
+
+    // (a) Initialize sidecar repo with an active claimed todo, bound workspace, zero `decapod.db`,
+    //     and a prior-version `.decapod/managed/version_counter.json` ("0.205.0").
+    let _ = run_decapod_ok(&repo, agent, None, &[], &["init", "--backend", "local"]);
+    append_workspace_capacity_for_test(&repo);
+    commit_all(&repo, "Commit sidecar project init");
+    let pw = acquire_session(&repo, agent);
+
+    let added = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &[
+            "todo",
+            "add",
+            "Sidecar post-transition qualification task",
+            "--format",
+            "json",
+        ],
+    ));
+    let task_id = added["id"].as_str().expect("task id").to_string();
+    let claimed = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "claim", "--id", &task_id, "--format", "json"],
+    ));
+    assert_eq!(claimed["status"].as_str(), Some("ok"), "{claimed}");
+
+    let branch = format!("agent/{agent}/{task_id}-vtp");
+    let ws = parse_json_output(&run_decapod_ok(
+        &repo,
+        agent,
+        Some(&pw),
+        &[],
+        &["workspace", "ensure", "--branch", &branch],
+    ));
+    let wt_path = PathBuf::from(ws["worktree_path"].as_str().expect("worktree_path"));
+    assert!(wt_path.is_dir(), "bound worktree must exist");
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+    assert!(!wt_path.join(".decapod/data/decapod.db").exists());
+
+    // Seed prior-version `version_counter.json` ("0.205.0") in the resolved main `.decapod/managed/`.
+    let counter_path = repo.join(".decapod/managed/version_counter.json");
+    fs::create_dir_all(counter_path.parent().unwrap()).unwrap();
+    let seeded_counter = serde_json::json!({
+        "schema_version": "1.0.0",
+        "version_count": 1,
+        "initialized_with_version": "0.205.0",
+        "last_seen_version": "0.205.0",
+        "updated_at": "1798400000Z"
+    });
+    fs::write(
+        &counter_path,
+        serde_json::to_string_pretty(&seeded_counter).unwrap(),
+    )
+    .unwrap();
+    let counter_before = fs::read(&counter_path).unwrap();
+
+    // (b) Read-only `decapod system migrations --format json` (from the bound worktree) reports
+    //     `VERSION_TRANSITION_PENDING`, `action_required: true`, creates zero `decapod.db`, and
+    //     leaves `version_counter.json` byte-identical.
+    let inspect_before = parse_json_output(&run_decapod_ok(
+        &wt_path,
+        agent,
+        None,
+        &[],
+        &["system", "migrations", "--format", "json"],
+    ));
+    assert_eq!(
+        inspect_before["action_required"].as_bool(),
+        Some(true),
+        "{inspect_before}"
+    );
+    assert_eq!(
+        inspect_before["database_present"].as_bool(),
+        Some(false),
+        "{inspect_before}"
+    );
+    let reasons_before = inspect_before["reason_codes"]
+        .as_array()
+        .expect("reason_codes array");
+    assert!(
+        reasons_before
+            .iter()
+            .any(|c| c.as_str() == Some("VERSION_TRANSITION_PENDING")),
+        "expected VERSION_TRANSITION_PENDING before activate: {inspect_before}"
+    );
+    assert_eq!(
+        inspect_before["version_counter"]["last_seen_version"].as_str(),
+        Some("0.205.0")
+    );
+    assert_eq!(fs::read(&counter_path).unwrap(), counter_before);
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+    assert!(!wt_path.join(".decapod/data/decapod.db").exists());
+
+    // (c) Run `decapod activate` -> returns `decapod.activate: ok`, creates zero `decapod.db`,
+    //     and advances `version_counter.json` to current `CARGO_PKG_VERSION`.
+    let activate_stdout = run_decapod_ok(&wt_path, agent, Some(&pw), &[], &["activate"]);
+    assert!(
+        activate_stdout.contains("decapod.activate: ok"),
+        "expected decapod.activate: ok, got: {activate_stdout}"
+    );
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+    assert!(!wt_path.join(".decapod/data/decapod.db").exists());
+
+    let updated_counter: JsonValue =
+        serde_json::from_slice(&fs::read(&counter_path).unwrap()).unwrap();
+    assert_eq!(
+        updated_counter["last_seen_version"].as_str(),
+        Some(env!("CARGO_PKG_VERSION"))
+    );
+    assert_eq!(updated_counter["version_count"].as_u64(), Some(2));
+
+    // (d) Repeat read-only `decapod system migrations --format json` TWICE consecutively:
+    //     BOTH inspections must report `action_required: false`, NOT emit `VERSION_TRANSITION_PENDING`,
+    //     NOT prescribe `decapod activate`, NOT create `decapod.db`, and keep `version_count` stable.
+    for pass in 1..=2 {
+        let inspect_after = parse_json_output(&run_decapod_ok(
+            &wt_path,
+            agent,
+            None,
+            &[],
+            &["system", "migrations", "--format", "json"],
+        ));
+        assert_eq!(
+            inspect_after["action_required"].as_bool(),
+            Some(false),
+            "repeat inspection #{pass} must not require action: {inspect_after}"
+        );
+        assert_eq!(
+            inspect_after["status"].as_str(),
+            Some("ok"),
+            "repeat inspection #{pass} status: {inspect_after}"
+        );
+        let reasons_after = inspect_after["reason_codes"]
+            .as_array()
+            .expect("reason_codes array");
+        assert!(
+            reasons_after
+                .iter()
+                .all(|c| c.as_str() != Some("VERSION_TRANSITION_PENDING")),
+            "repeat inspection #{pass} must not emit VERSION_TRANSITION_PENDING: {inspect_after}"
+        );
+        assert!(
+            reasons_after.is_empty(),
+            "repeat inspection #{pass} expected empty reason_codes: {inspect_after}"
+        );
+        let instructions = inspect_after["instructions"]
+            .as_array()
+            .expect("instructions array");
+        assert!(
+            instructions
+                .iter()
+                .all(|i| !i.as_str().unwrap_or("").contains("decapod activate")),
+            "repeat inspection #{pass} must not prescribe decapod activate: {inspect_after}"
+        );
+        assert_eq!(
+            inspect_after["version_counter"]["last_seen_version"].as_str(),
+            Some(env!("CARGO_PKG_VERSION"))
+        );
+        assert_eq!(
+            inspect_after["version_counter"]["version_count"].as_u64(),
+            Some(2),
+            "repeat inspection #{pass} must keep version_count stable"
+        );
+        assert_eq!(inspect_after["database_present"].as_bool(), Some(false));
+        assert!(!repo.join(".decapod/data/decapod.db").exists());
+        assert!(!wt_path.join(".decapod/data/decapod.db").exists());
+    }
+
+    // Active claim and workspace binding must remain intact and usable after activation & repeats.
+    let task_after = parse_json_output(&run_decapod_ok(
+        &wt_path,
+        agent,
+        Some(&pw),
+        &[],
+        &["todo", "get", "--id", &task_id, "--format", "json"],
+    ));
+    assert_eq!(
+        task_after["item"]["assigned_to"].as_str(),
+        Some(agent),
+        "active claim must remain intact after activate: {task_after}"
+    );
+    let ws_status_after = parse_json_output(&run_decapod_ok(
+        &wt_path,
+        agent,
+        Some(&pw),
+        &[],
+        &["workspace", "status"],
+    ));
+    assert_eq!(
+        ws_status_after["workspace"]["can_work"].as_bool(),
+        Some(true),
+        "workspace binding must remain usable after activate: {ws_status_after}"
+    );
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+    assert!(!wt_path.join(".decapod/data/decapod.db").exists());
+
+    // (e) Genuine pending legacy database warnings must be preserved even after sidecar activation.
+    let legacy_data_dir = repo.join(".decapod/data");
+    fs::create_dir_all(&legacy_data_dir).unwrap();
+    let legacy_todo_db = legacy_data_dir.join("todo.db");
+    fs::write(&legacy_todo_db, b"legacy-sqlite-todo-db").unwrap();
+    let inspect_legacy = parse_json_output(&run_decapod_ok(
+        &wt_path,
+        agent,
+        None,
+        &[],
+        &["system", "migrations", "--format", "json"],
+    ));
+    assert_eq!(
+        inspect_legacy["action_required"].as_bool(),
+        Some(true),
+        "legacy DB presence must keep action_required=true: {inspect_legacy}"
+    );
+    assert!(
+        inspect_legacy["reason_codes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c.as_str() == Some("LEGACY_DATABASES_PRESENT")),
+        "expected LEGACY_DATABASES_PRESENT warning: {inspect_legacy}"
+    );
+    assert!(
+        inspect_legacy["pending_legacy_databases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d.as_str() == Some("todo.db")),
+        "expected todo.db in pending_legacy_databases: {inspect_legacy}"
+    );
+    // Clean up legacy fixture before corrupt-state check.
+    fs::remove_dir_all(&legacy_data_dir).unwrap();
+
+    // (f) Unreadable/corrupt migration state warnings must be preserved, and sidecar
+    //     `decapod activate` must fail closed without clobbering corrupt bytes or creating SQLite.
+    let corrupt_bytes = b"{not valid json";
+    fs::write(&counter_path, corrupt_bytes).unwrap();
+    let inspect_corrupt = parse_json_output(&run_decapod_ok(
+        &wt_path,
+        agent,
+        None,
+        &[],
+        &["system", "migrations", "--format", "json"],
+    ));
+    assert_eq!(
+        inspect_corrupt["action_required"].as_bool(),
+        Some(true),
+        "{inspect_corrupt}"
+    );
+    assert!(
+        inspect_corrupt["reason_codes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c.as_str() == Some("VERSION_COUNTER_INVALID")),
+        "expected VERSION_COUNTER_INVALID: {inspect_corrupt}"
+    );
+
+    let failed_activate = run_decapod(&wt_path, agent, Some(&pw), &[], &["activate"]);
+    assert!(
+        !failed_activate.status.success(),
+        "decapod activate must fail closed on corrupt version_counter.json"
+    );
+    let failed_stderr = String::from_utf8_lossy(&failed_activate.stderr);
+    assert!(
+        failed_stderr.contains("VERSION_COUNTER_INVALID"),
+        "expected VERSION_COUNTER_INVALID on activate stderr, got: {failed_stderr}"
+    );
+    assert_eq!(
+        fs::read(&counter_path).unwrap(),
+        corrupt_bytes,
+        "corrupt version_counter.json must never be silently overwritten"
+    );
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+    assert!(!wt_path.join(".decapod/data/decapod.db").exists());
+
+    // Subsequent inspection still reports the exact corrupt warning.
+    let inspect_corrupt_again = parse_json_output(&run_decapod_ok(
+        &wt_path,
+        agent,
+        None,
+        &[],
+        &["system", "migrations", "--format", "json"],
+    ));
+    assert_eq!(
+        inspect_corrupt_again["action_required"].as_bool(),
+        Some(true)
+    );
+    assert!(
+        inspect_corrupt_again["reason_codes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c.as_str() == Some("VERSION_COUNTER_INVALID"))
+    );
+}
