@@ -1439,6 +1439,11 @@
       "id": "cp-2479-2781-review-2839",
       "summary": "Bind specification reviews to post-merge candidate against origin/master (#2839)",
       "input_digest": "sha256:4e3708294d84b19cacb0a85f29bb2d1dfa9e59bc2f45dc7cff3b072480043fce"
+    },
+    {
+      "id": "cp-2479-2781-merge-2837",
+      "summary": "Integrate origin/master (#2837: #2817/#2818/#2821) and reconcile governance and spec projections",
+      "input_digest": "sha256:3942b977d4943007890a770ea00f1215c4ec817caa58b3710a470eac8e889cee"
     }
   ],
   "intents": {

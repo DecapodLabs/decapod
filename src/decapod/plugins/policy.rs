@@ -141,10 +141,85 @@ pub enum PolicyCommand {
         #[clap(long, value_enum, default_value = "text")]
         format: GrantOutputFormat,
     },
+    /// Manage auditable owner-authorized Layer B dual-root contract transitions / verifier retirements (#2818).
+    ContractTransition {
+        #[clap(subcommand)]
+        command: ContractTransitionSubcommand,
+    },
     /// Manage the risk map (blast-radius zones).
     Riskmap {
         #[clap(subcommand)]
         command: RiskmapSubcommand,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum ContractTransitionSubcommand {
+    /// Prepare the read-only exact-tuple subject (`accepted_base_sha`, replacement SHA-256 digests, `transition_id`) for owner review (grants no authority).
+    Prepare {
+        /// Exact repo-relative retired verifier file path(s) (repeatable; never package.json or .decapod/*).
+        #[clap(long = "path", required = true)]
+        paths: Vec<String>,
+        /// Non-empty rationale explaining the intentional breaking behavioral contract transition.
+        #[clap(long)]
+        reason: String,
+        /// Output format (text or json).
+        #[clap(long, value_enum, default_value = "text")]
+        format: GrantOutputFormat,
+    },
+    /// Sign a Layer B contract-transition approval using an external trusted maintainer Ed25519 PKCS#8 private key (strictly rejects agent self-approval and in-repo keys).
+    Sign {
+        /// Maintainer signer key_id registered in accepted-base `.decapod/repository-policy-signers.json` or `~/.config/decapod/maintainer-signers.json`.
+        #[clap(long)]
+        key_id: String,
+        /// Path to the owner's Ed25519 PKCS#8 DER private key file (must reside strictly outside the repository).
+        #[clap(long)]
+        private_key: PathBuf,
+        /// Exact repo-relative retired verifier file path(s) (repeatable).
+        #[clap(long = "path", required = true)]
+        paths: Vec<String>,
+        /// Non-empty rationale explaining the intentional breaking behavioral contract transition.
+        #[clap(long)]
+        reason: String,
+        /// Bounded approval TTL in seconds (60..=86400; defaults to 3600).
+        #[clap(long, default_value_t = 3600)]
+        expires_in_seconds: u64,
+        /// Optional output file path for the signed JSON receipt (prints to stdout when omitted).
+        #[clap(long)]
+        output: Option<PathBuf>,
+        /// Output format when printing to stdout (json or text).
+        #[clap(long, value_enum, default_value = "json")]
+        format: GrantOutputFormat,
+    },
+    /// Consume an independently authenticated owner contract-transition receipt (Ed25519 signed receipt, GitHub PR maintainer review, or Cloud governance decision).
+    Consume {
+        /// Maintainer-signed Ed25519 contract-transition receipt (file path or inline JSON).
+        #[clap(long)]
+        receipt: Option<String>,
+        /// GitHub PR number carrying a live maintainer APPROVED review referencing the exact contract transition_id.
+        #[clap(long)]
+        github_pr: Option<u64>,
+        /// Query Darkmatter governance service for a live exact-subject contract-transition decision.
+        #[clap(long, default_value_t = false)]
+        cloud_lookup: bool,
+        /// Explicit Darkmatter governance decision UUID to verify and consume.
+        #[clap(long)]
+        cloud_decision_id: Option<String>,
+        /// Retired verifier path(s) (required for --github-pr / --cloud-decision-id / --cloud-lookup; derived from --receipt when using Ed25519 receipts).
+        #[clap(long = "path")]
+        paths: Vec<String>,
+        /// Non-empty contract transition rationale (required for --github-pr / --cloud-decision-id / --cloud-lookup).
+        #[clap(long)]
+        reason: Option<String>,
+        /// Output format (text or json).
+        #[clap(long, value_enum, default_value = "text")]
+        format: GrantOutputFormat,
+    },
+    /// Read-only inspection of verified/rejected Layer B contract transitions for the current checkout.
+    Status {
+        /// Output format (text or json).
+        #[clap(long, value_enum, default_value = "text")]
+        format: GrantOutputFormat,
     },
 }
 
@@ -364,6 +439,9 @@ pub(crate) fn run_policy_cli_in_workspace(
         }
         return Ok(());
     }
+    if let PolicyCommand::ContractTransition { command } = cli.command {
+        return run_contract_transition_cli_in_workspace(store, workspace, &caller, command);
+    }
     if let PolicyCommand::Approve {
         id,
         scope,
@@ -533,6 +611,11 @@ pub fn run_policy_cli_as(
                 "POLICY_CONSUME_WORKSPACE_REQUIRED: run `decapod govern policy consume` inside a governed Git repository workspace".into(),
             ));
         }
+        PolicyCommand::ContractTransition { .. } => {
+            return Err(error::DecapodError::ValidationError(
+                "CONTRACT_TRANSITION_WORKSPACE_REQUIRED: run `decapod govern policy contract-transition` inside a governed Git repository workspace".into(),
+            ));
+        }
         PolicyCommand::Riskmap { command } => {
             let risk_map_path = store.root.join("RISKMAP.json");
             match command {
@@ -631,6 +714,11 @@ pub struct ConsumedTransitionReceipt {
     pub github_pr_number: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub github_review_id: Option<u64>,
+    /// Exact-tuple Layer B contract-transition payload when `decision_subject.scope`
+    /// is `repo.pr-readiness.v1.contract-transition` (#2818).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub contract_transition:
+        Option<crate::core::repository_profile::DualRootContractTransitionPayload>,
 }
 
 pub const CONSUMED_RECEIPT_SCHEMA: &str = "decapod.transition-approval-receipt.v1";
@@ -2053,13 +2141,403 @@ pub fn consume_transition_receipt_in_workspace(
         return Ok(receipt);
     }
 
-    persist_verified_transition_receipt(store, caller, caller, &verified)
+    persist_verified_transition_receipt_with_payload(store, caller, caller, &verified, None)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_contract_transition_cli_in_workspace(
+    store: &Store,
+    workspace: &Path,
+    caller: &str,
+    command: ContractTransitionSubcommand,
+) -> Result<(), error::DecapodError> {
+    use crate::core::repository_profile::transition_approval;
+
+    match command {
+        ContractTransitionSubcommand::Prepare {
+            paths,
+            reason,
+            format,
+        } => {
+            let subject = transition_approval::prepare_contract_transition_subject(
+                workspace, &paths, &reason,
+            )?;
+            match format {
+                GrantOutputFormat::Json => {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&subject).map_err(|e| {
+                            error::DecapodError::ValidationError(format!(
+                                "failed serializing contract transition subject: {e}"
+                            ))
+                        })?
+                    );
+                }
+                GrantOutputFormat::Text => {
+                    println!(
+                        "Layer B Contract Transition Subject (read-only; grants no authority)"
+                    );
+                    println!("Scope: {}", subject.scope);
+                    println!("Repository: {}", subject.repo);
+                    println!("Transition ID: {}", subject.transition_id);
+                    println!("Accepted Base SHA: {}", subject.accepted_base_sha);
+                    println!("Candidate Head SHA: {}", subject.candidate_head_sha);
+                    println!("Reason: {}", subject.reason);
+                    println!("Retired Verifiers:");
+                    for entry in &subject.retired_verifiers {
+                        println!("  - {} ({})", entry.path, entry.candidate_sha256);
+                    }
+                }
+            }
+            Ok(())
+        }
+        ContractTransitionSubcommand::Sign {
+            key_id,
+            private_key,
+            paths,
+            reason,
+            expires_in_seconds,
+            output,
+            format,
+        } => {
+            let caller_opt = (!caller.trim().is_empty()
+                && !caller.trim().eq_ignore_ascii_case("unknown"))
+            .then_some(caller);
+            let envelope = transition_approval::sign_contract_transition_envelope(
+                workspace,
+                &key_id,
+                &private_key,
+                &paths,
+                &reason,
+                expires_in_seconds,
+                caller_opt,
+            )?;
+            let serialized = serde_json::to_string_pretty(&envelope).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "failed serializing signed contract transition receipt: {e}"
+                ))
+            })?;
+            if let Some(out_path) = output {
+                if let Some(parent) = out_path.parent()
+                    && !parent.as_os_str().is_empty()
+                {
+                    std::fs::create_dir_all(parent)?;
+                }
+                std::fs::write(&out_path, format!("{serialized}\n"))?;
+                println!(
+                    "Signed contract transition receipt written to {} (transition_id: {})",
+                    out_path.display(),
+                    envelope.transition_id
+                );
+            } else {
+                match format {
+                    GrantOutputFormat::Json => println!("{serialized}"),
+                    GrantOutputFormat::Text => {
+                        println!("Signed Contract Transition Receipt");
+                        println!("Key ID: {}", envelope.key_id);
+                        println!("Transition ID: {}", envelope.transition_id);
+                        println!("Accepted Base SHA: {}", envelope.accepted_base_sha);
+                        println!("Reason: {}", envelope.reason);
+                        println!("{serialized}");
+                    }
+                }
+            }
+            Ok(())
+        }
+        ContractTransitionSubcommand::Consume {
+            receipt,
+            github_pr,
+            cloud_lookup,
+            cloud_decision_id,
+            paths,
+            reason,
+            format,
+        } => {
+            let consumed = consume_contract_transition_receipt_in_workspace(
+                store,
+                workspace,
+                caller,
+                receipt.as_deref(),
+                github_pr,
+                cloud_lookup,
+                cloud_decision_id.as_deref(),
+                &paths,
+                reason.as_deref(),
+            )?;
+            match format {
+                GrantOutputFormat::Json => {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&consumed).map_err(|e| {
+                            error::DecapodError::ValidationError(format!(
+                                "failed serializing consumed contract transition receipt: {e}"
+                            ))
+                        })?
+                    );
+                }
+                GrantOutputFormat::Text => {
+                    println!(
+                        "Contract Transition Receipt Consumed (ID: {})",
+                        consumed.approval_id
+                    );
+                    println!("Requesting Agent: {}", consumed.requesting_agent);
+                    println!("Authorizing Principal: {}", consumed.human_decision_maker);
+                    println!("Authority Basis: {}", consumed.authority_basis);
+                    println!("Transition ID: {}", consumed.decision_subject.transition_id);
+                    println!("Accepted Base SHA: {}", consumed.decision_subject.base_sha);
+                    if let Some(payload) = &consumed.contract_transition {
+                        println!("Reason: {}", payload.reason);
+                        for entry in &payload.retired_verifiers {
+                            println!("  Retired: {} ({})", entry.path, entry.candidate_sha256);
+                        }
+                    }
+                    println!("ExpiresAt: {}", consumed.expires_at);
+                }
+            }
+            Ok(())
+        }
+        ContractTransitionSubcommand::Status { format } => {
+            let branch = crate::core::workspace::resolve_base_branch(workspace, None);
+            let base_ref =
+                crate::core::workspace::base_ref_for_branch(workspace, &branch).ok_or_else(
+                    || {
+                        error::DecapodError::ValidationError(format!(
+                            "POLICY_APPROVAL_BASE_UNAVAILABLE: could not resolve accepted base ref for branch '{branch}'"
+                        ))
+                    },
+                )?;
+            let base_sha = transition_approval::git_rev_text(
+                workspace,
+                &["rev-parse", "--verify", &format!("{base_ref}^{{commit}}")],
+            )?
+            .to_ascii_lowercase();
+            let head_sha = transition_approval::git_rev_text(
+                workspace,
+                &["rev-parse", "--verify", "HEAD^{commit}"],
+            )?
+            .to_ascii_lowercase();
+            let (applied, rejected) =
+                crate::core::repository_profile::inspect_persisted_contract_transitions(
+                    workspace, &base_sha, &head_sha,
+                );
+            let summary = serde_json::json!({
+                "schema": "decapod.contract-transition-status.v1",
+                "scope": transition_approval::CONTRACT_TRANSITION_SCOPE,
+                "accepted_base_sha": base_sha,
+                "candidate_head_sha": head_sha,
+                "active_transitions": applied,
+                "rejected_transitions": rejected,
+            });
+            match format {
+                GrantOutputFormat::Json => {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&summary).map_err(|e| {
+                            error::DecapodError::ValidationError(format!(
+                                "failed serializing contract transition status: {e}"
+                            ))
+                        })?
+                    );
+                }
+                GrantOutputFormat::Text => {
+                    println!("Layer B Contract Transitions (base={base_sha}, head={head_sha})");
+                    println!("Active verified transitions: {}", applied.len());
+                    for t in &applied {
+                        println!(
+                            "  - {} by {} ({}) reason='{}'",
+                            t.transition_id, t.authorizing_principal, t.authority_basis, t.reason
+                        );
+                        for entry in &t.retired_verifiers {
+                            println!("      {} ({})", entry.path, entry.candidate_sha256);
+                        }
+                    }
+                    if !rejected.is_empty() {
+                        println!("Rejected/stale persisted transitions: {}", rejected.len());
+                        for note in &rejected {
+                            println!("  - {note}");
+                        }
+                    }
+                }
+            }
+            Ok(())
+        }
+    }
+}
+
+/// Fail-closed verification & persistence of an independently authenticated owner
+/// Layer B contract-transition decision receipt (#2818).
+#[allow(clippy::too_many_arguments)]
+pub fn consume_contract_transition_receipt_in_workspace(
+    store: &Store,
+    workspace: &Path,
+    requesting_agent: &str,
+    receipt: Option<&str>,
+    github_pr: Option<u64>,
+    cloud_lookup: bool,
+    cloud_decision_id: Option<&str>,
+    paths: &[String],
+    reason: Option<&str>,
+) -> Result<ConsumedTransitionReceipt, error::DecapodError> {
+    use crate::core::repository_profile::transition_approval;
+
+    let caller = requesting_agent.trim();
+    if caller.is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "POLICY_CONSUME_CALLER_INVALID: requesting agent identity must not be empty".into(),
+        ));
+    }
+    let carrier_count = usize::from(receipt.is_some())
+        + usize::from(github_pr.is_some())
+        + usize::from(cloud_lookup)
+        + usize::from(cloud_decision_id.is_some());
+    if carrier_count != 1 {
+        return Err(error::DecapodError::ValidationError(
+            "CONTRACT_TRANSITION_CARRIER_REQUIRED: specify exactly one receipt carrier: --receipt <path-or-json>, --github-pr <number>, --cloud-lookup, or --cloud-decision-id <uuid>".into(),
+        ));
+    }
+
+    let (verified, payload) = if let Some(receipt_arg) = receipt {
+        let branch = crate::core::workspace::resolve_base_branch(workspace, None);
+        let base_ref =
+            crate::core::workspace::base_ref_for_branch(workspace, &branch).ok_or_else(|| {
+                error::DecapodError::ValidationError(format!(
+                    "POLICY_APPROVAL_BASE_UNAVAILABLE: could not resolve accepted base ref for branch '{branch}'"
+                ))
+            })?;
+        let base_sha = transition_approval::git_rev_text(
+            workspace,
+            &["rev-parse", "--verify", &format!("{base_ref}^{{commit}}")],
+        )?
+        .to_ascii_lowercase();
+        let head_sha = transition_approval::git_rev_text(
+            workspace,
+            &["rev-parse", "--verify", "HEAD^{commit}"],
+        )?
+        .to_ascii_lowercase();
+        transition_approval::verify_signed_contract_transition_input(
+            workspace,
+            &base_sha,
+            &head_sha,
+            receipt_arg,
+            Some(caller),
+            false,
+        )?
+    } else {
+        let why = reason.ok_or_else(|| {
+            error::DecapodError::ValidationError(
+                "CONTRACT_TRANSITION_REASON_REQUIRED: --reason and --path are required with --github-pr / --cloud-decision-id / --cloud-lookup".into(),
+            )
+        })?;
+        let prepared =
+            transition_approval::prepare_contract_transition_subject(workspace, paths, why)?;
+        let subject = transition_approval::ResolvedTransitionSubject {
+            repo: prepared.repo.clone(),
+            base_sha: prepared.accepted_base_sha.clone(),
+            head_sha: prepared.candidate_head_sha.clone(),
+            tree_oid: prepared.tree_oid.clone(),
+            transition_id: prepared.transition_id.clone(),
+        };
+        let verified = if let Some(pr_number) = github_pr {
+            transition_approval::verify_github_pr_review(
+                workspace,
+                &subject,
+                transition_approval::CONTRACT_TRANSITION_SCOPE,
+                pr_number,
+                None,
+            )?
+        } else if let Some(decision_id) = cloud_decision_id {
+            transition_approval::verify_cloud_receipt(
+                workspace,
+                &subject,
+                transition_approval::CONTRACT_TRANSITION_SCOPE,
+                Some(decision_id),
+            )?
+        } else {
+            transition_approval::verify_cloud_receipt(
+                workspace,
+                &subject,
+                transition_approval::CONTRACT_TRANSITION_SCOPE,
+                None,
+            )?
+        };
+        transition_approval::validate_human_authorizing_principal(
+            &verified.human_decision_maker,
+            &verified.authority_basis,
+            Some(caller),
+        )?;
+        let payload = transition_approval::DualRootContractTransitionPayload {
+            schema: transition_approval::CONTRACT_TRANSITION_SCHEMA.to_string(),
+            accepted_base_sha: prepared.accepted_base_sha,
+            retired_verifiers: prepared.retired_verifiers,
+            reason: prepared.reason,
+        };
+        (verified, payload)
+    };
+
+    if DbBroker::new(&store.root).is_cloud()
+        && verified.authority_basis == "cloud_governance_decision"
+    {
+        return build_cloud_consumed_receipt_with_payload(caller, caller, &verified, Some(payload));
+    }
+    if DbBroker::new(&store.root).is_memoria_backed() {
+        use crate::core::state_backend::{
+            PolicyApprovalRecord, PolicyGrantStore, PolicyTransitionReceiptState,
+        };
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(&store.root)?;
+        let mut receipt =
+            build_cloud_consumed_receipt_with_payload(caller, caller, &verified, Some(payload))?;
+        receipt.signed_envelope_json = verified.signed_envelope_json.clone();
+        receipt.github_pr_number = verified.github_pr_number;
+        receipt.github_review_id = verified.github_review_id;
+        let normalized_tid = verified.transition_id.trim().to_ascii_lowercase();
+        let rec = PolicyApprovalRecord {
+            approval_id: receipt.approval_id.clone(),
+            action_fingerprint: normalized_tid.clone(),
+            actor: verified.human_decision_maker.clone(),
+            ts: now_iso(),
+            scope: verified.scope.clone(),
+            expires_at: Some(format!("{}Z", verified.expires_at_epoch)),
+        };
+        let receipt_json = serde_json::to_string(&receipt)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        let receipt_state = PolicyTransitionReceiptState {
+            receipt_digest: receipt.receipt_digest.clone(),
+            transition_id: normalized_tid,
+            approval_id: receipt.approval_id.clone(),
+            scope: verified.scope.clone(),
+            single_use: false,
+            consumed_at: now_iso(),
+            revoked_at: None,
+            receipt_json,
+        };
+        sidecar.consume_transition_receipt_cas(&receipt_state, Some(&rec))?;
+        return Ok(receipt);
+    }
+
+    persist_verified_transition_receipt_with_payload(
+        store,
+        caller,
+        caller,
+        &verified,
+        Some(payload),
+    )
 }
 
 fn build_cloud_consumed_receipt(
     requesting_agent: &str,
     executing_principal: &str,
     verified: &crate::core::repository_profile::transition_approval::VerifiedReceiptDetails,
+) -> Result<ConsumedTransitionReceipt, error::DecapodError> {
+    build_cloud_consumed_receipt_with_payload(requesting_agent, executing_principal, verified, None)
+}
+
+fn build_cloud_consumed_receipt_with_payload(
+    requesting_agent: &str,
+    executing_principal: &str,
+    verified: &crate::core::repository_profile::transition_approval::VerifiedReceiptDetails,
+    contract_transition: Option<
+        crate::core::repository_profile::transition_approval::DualRootContractTransitionPayload,
+    >,
 ) -> Result<ConsumedTransitionReceipt, error::DecapodError> {
     let now_secs = time::OffsetDateTime::now_utc().unix_timestamp();
     if verified.expires_at_epoch <= now_secs {
@@ -2082,6 +2560,11 @@ fn build_cloud_consumed_receipt(
         .as_deref()
         .map(|id| format!("cloud:{id}"))
         .unwrap_or_else(crate::core::ulid::new_ulid);
+    let resulting_effect = if contract_transition.is_some() {
+        "dual_root_contract_transition_admitted".to_string()
+    } else {
+        "policy_transition_admitted".to_string()
+    };
     Ok(ConsumedTransitionReceipt {
         schema: CONSUMED_RECEIPT_SCHEMA.to_string(),
         approval_id,
@@ -2097,7 +2580,7 @@ fn build_cloud_consumed_receipt(
             tree_oid: verified.tree_oid.clone(),
             transition_id: verified.transition_id.trim().to_ascii_lowercase(),
         },
-        resulting_effect: "policy_transition_admitted".to_string(),
+        resulting_effect,
         issued_at: format!("{}Z", verified.issued_at_epoch),
         expires_at: format!("{}Z", verified.expires_at_epoch),
         receipt_digest: verified.receipt_digest.clone(),
@@ -2105,17 +2588,21 @@ fn build_cloud_consumed_receipt(
         cloud_decision_id: verified.cloud_decision_id.clone(),
         github_pr_number: None,
         github_review_id: None,
+        contract_transition,
     })
 }
 /// Persist an already-verified transition decision receipt into `.decapod/data/decapod.db`
 /// with strict 5-way separation (`requesting_agent`, `executing_principal`,
 /// `human_decision_maker`, `decision_subject`, `resulting_effect`), rejecting
 /// replay of previously revoked receipts fail-closed.
-fn persist_verified_transition_receipt(
+fn persist_verified_transition_receipt_with_payload(
     store: &Store,
     requesting_agent: &str,
     executing_principal: &str,
     verified: &crate::core::repository_profile::transition_approval::VerifiedReceiptDetails,
+    contract_transition: Option<
+        crate::core::repository_profile::transition_approval::DualRootContractTransitionPayload,
+    >,
 ) -> Result<ConsumedTransitionReceipt, error::DecapodError> {
     let now_secs = time::OffsetDateTime::now_utc().unix_timestamp();
     if verified.expires_at_epoch <= now_secs {
@@ -2174,6 +2661,11 @@ fn persist_verified_transition_receipt(
             }
 
             let approval_id = crate::core::ulid::new_ulid();
+            let resulting_effect = if contract_transition.is_some() {
+                "dual_root_contract_transition_admitted".to_string()
+            } else {
+                "policy_transition_admitted".to_string()
+            };
             let consumed = ConsumedTransitionReceipt {
                 schema: CONSUMED_RECEIPT_SCHEMA.to_string(),
                 approval_id: approval_id.clone(),
@@ -2189,7 +2681,7 @@ fn persist_verified_transition_receipt(
                     tree_oid: verified.tree_oid.clone(),
                     transition_id: normalized_tid.clone(),
                 },
-                resulting_effect: "policy_transition_admitted".to_string(),
+                resulting_effect,
                 issued_at,
                 expires_at: expires_at.clone(),
                 receipt_digest: verified.receipt_digest.clone(),
@@ -2197,6 +2689,7 @@ fn persist_verified_transition_receipt(
                 cloud_decision_id: verified.cloud_decision_id.clone(),
                 github_pr_number: verified.github_pr_number,
                 github_review_id: verified.github_review_id,
+                contract_transition,
             };
 
             conn.execute(
@@ -2227,6 +2720,88 @@ fn persist_verified_transition_receipt(
             Ok(consumed)
         },
     )
+}
+
+/// Return active, non-expired, non-revoked `(approval_id, action_fingerprint)` pairs
+/// for `scope` on a caller-owned read-only connection (bounded to 64 rows).
+pub fn live_approvals_for_scope_on_conn(
+    conn: &Connection,
+    scope: &str,
+) -> Result<Vec<(String, String)>, error::DecapodError> {
+    let table_exists = conn
+        .query_row(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'approvals'",
+            [],
+            |row| row.get::<_, i64>(0),
+        )
+        .optional()?
+        .is_some();
+    if !table_exists {
+        return Ok(Vec::new());
+    }
+    let mut stmt = conn.prepare(
+        "SELECT approval_id, action_fingerprint, actor, expires_at FROM approvals WHERE scope = ?1 ORDER BY ts DESC, approval_id DESC LIMIT 65",
+    )?;
+    let rows = stmt
+        .query_map(params![scope], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, Option<String>>(3)?,
+            ))
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    if rows.len() > 64 {
+        return Err(error::DecapodError::ValidationError(
+            "POLICY_APPROVAL_LIMIT: scoped approval inventory exceeds bound".into(),
+        ));
+    }
+    Ok(rows
+        .into_iter()
+        .filter(|(_, fp, actor, expires_at)| {
+            let actor = actor.trim();
+            fp.len() == 64
+                && fp.bytes().all(|b| b.is_ascii_hexdigit())
+                && !actor.is_empty()
+                && !actor.eq_ignore_ascii_case("unknown")
+                && expires_at
+                    .as_deref()
+                    .is_some_and(|exp| approval_expiry_is_live(Some(exp)))
+        })
+        .map(|(id, fp, _, _)| (id, fp.to_ascii_lowercase()))
+        .collect())
+}
+
+/// Return active, non-expired, non-revoked `(approval_id, action_fingerprint)` pairs
+/// for `scope` from `<repo>.decapod` Plane 3 policy grants (zero SQLite access).
+pub fn live_approvals_for_scope_state(
+    store_root: &Path,
+    scope: &str,
+) -> Result<Vec<(String, String)>, error::DecapodError> {
+    use crate::core::state_backend::PolicyGrantStore;
+    let sidecar = crate::core::state_runtime::open_sidecar_for_store(store_root)?;
+    let approvals = sidecar.list_approvals()?;
+    Ok(approvals
+        .into_iter()
+        .filter(|rec| {
+            let actor = rec.actor.trim();
+            rec.scope == scope
+                && rec.action_fingerprint.len() == 64
+                && rec
+                    .action_fingerprint
+                    .bytes()
+                    .all(|b| b.is_ascii_hexdigit())
+                && !actor.is_empty()
+                && !actor.eq_ignore_ascii_case("unknown")
+                && rec
+                    .expires_at
+                    .as_deref()
+                    .is_some_and(|exp| approval_expiry_is_live(Some(exp)))
+        })
+        .take(64)
+        .map(|rec| (rec.approval_id, rec.action_fingerprint.to_ascii_lowercase()))
+        .collect())
 }
 
 /// Return active, non-expired, non-revoked approval IDs matching exact
