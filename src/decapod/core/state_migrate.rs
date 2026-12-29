@@ -1836,6 +1836,7 @@ fn seed_live_frontier_from_sqlite(
     let mut completed_count = 0usize;
     let mut pending_batch: Vec<FrontierTask> = Vec::new();
     let mut pending_completed_ids: Vec<String> = Vec::new();
+    let mut pending_archived_ids: Vec<String> = Vec::new();
     let mut pending_leases: Vec<(String, String, u64, u64, u64)> = Vec::new();
     let now = now_unix_secs();
     let mut last_task_id = String::new();
@@ -1918,7 +1919,12 @@ fn seed_live_frontier_from_sqlite(
             let lease_expires_raw: Option<String> =
                 row.get(20).map_err(DecapodError::StorageError)?;
 
-            if matches!(status.as_str(), "done" | "closed" | "archived") {
+            if status == "archived" {
+                completed_count += 1;
+                pending_archived_ids.push(id);
+                continue;
+            }
+            if matches!(status.as_str(), "done" | "closed") {
                 completed_count += 1;
                 pending_completed_ids.push(id);
                 continue;
@@ -1999,6 +2005,9 @@ fn seed_live_frontier_from_sqlite(
 
     if !pending_completed_ids.is_empty() {
         let _ = sidecar.seed_migrated_completed_ids(&pending_completed_ids)?;
+    }
+    if !pending_archived_ids.is_empty() {
+        let _ = sidecar.seed_migrated_archived_ids(&pending_archived_ids)?;
     }
     if !pending_batch.is_empty() {
         let _ = sidecar.add_tasks_batch(pending_batch)?;

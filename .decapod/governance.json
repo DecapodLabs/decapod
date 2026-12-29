@@ -1401,6 +1401,11 @@
       "id": "chk_2803_bind_reviews_2837",
       "summary": "Bind canonical spec reviews to #2837 merge",
       "input_digest": "sha256:618c15f41524de280fb780a369b6b0ff7ad8decd41734bbb186484ca0c1fc379"
+    },
+    {
+      "id": "chk_2803_merge_2840",
+      "summary": "Merge origin/master (#2840, 9485e27bd) and refresh managed specs",
+      "input_digest": "sha256:56328db377d104404106bfca265b99f4f834f14f8d97a0d695788ea3443923c9"
     }
   ],
   "intents": {

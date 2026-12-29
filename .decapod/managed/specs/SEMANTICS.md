@@ -1,5 +1,11 @@
 # Semantics
 
+## Completion, Unfinished Archival, Unknown Prerequisites & Proof Applicability (#2479, #2781)
+
+- **Unfinished archival vs. claimed completion vs. verified commit-bound completion**: Archiving an unfinished task terminates active work (`WorkClaimStatus::Abandoned`, `ActiveFrontierState.archived_ids`, `verification_status = "ARCHIVED"`) and NEVER satisfies dependent prerequisites or verified readiness. Claiming completion (`todo done` without commit-bound proof, `verification_status = "CLAIMED"`) marks a task closed without establishing independent proof and keeps dependent readiness blocked until repaired with verified commit-bound proof (`repair_completed_task_proof`). Only a verified commit-bound completion (`verification_status = "VERIFIED"`, valid canonical `CompletionRecord` matching candidate commit SHA, record digest, repository identity, and active requirement applicability) satisfies dependent readiness.
+- **Unobserved vs. ready vs. blocked prerequisite graphs**: An unobserved prerequisite graph (`DependencyReadinessState::Unobserved`, such as task-only cloud reads or absent SQLite subject rows) is distinct from an observed empty prerequisite set (`DependencyReadinessState::Ready`) and is never ready. Conflicting prerequisite observations for the same task ID remain blocking regardless of input order.
+- **Loss of proof applicability**: Validated proof is historical evidence bound to exact commit, repository identity, and requirement version. Revoking or superseding a validation record, or making a new requirement version `Effective` for a `req:in_force:<rule>` task (even if later wording matches an earlier version), immediately causes current readiness to reflect loss of applicability without deleting historical records; `Draft` requirement versions never alter current applicability, and `req:pinned:<rule>@<version>` tasks stay bound to their pinned version until revoked or superseded.
+
 ## Regression fixture proposal, replay honesty, and advisory grader semantics (#2696)
 
 - **Proposal vs admitted fixture vs verified proof**: A `RegressionScenarioFixtureProposal` (`decapod.eval-regression-fixture-proposal.v1`) is an unaccepted proposal (`proposal_only = true`, `auto_applied = false`, `grants_readiness = false`). Admission into an `EvalPlan` occurs only through existing repository governance and explicit required-case registration; verified regression proof (`decapod.eval-regression-proof.v1`) requires actual failing baseline plus passing candidate execution against independent deterministic checks bound to exact `(repo, revision, subject_digest)` and exact `(input, test, policy, compiler)` hashes. A baseline that passes a `require_failing_baseline` regression case is classified `baseline_did_not_fail` (`EVAL_REGRESSION_BASELINE_DID_NOT_FAIL`), never `pass`.
@@ -475,7 +481,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e405cb513dba40411a0c76ddead6fb0ec9d87a5aca10f920b1cff2b76ce9000c`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (392 files)
+- Repository signal fingerprint: `f9727b3dc32aca14e428ea30b8a959047cb65c2f4c7de146d3c828b4d0269a85`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
