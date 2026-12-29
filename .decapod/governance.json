@@ -1400,6 +1400,11 @@
       "id": "ckpt-consolidate-open-prs-v2-merge-9485e27bd",
       "summary": "Merge origin/master 9485e27bd (#2840) into consolidated open-PRs branch, drop superseded task_from_frontier, and refresh living specs",
       "input_digest": "sha256:e2f37385d9d4c23406261e24bbd70921a728073d08f40bef350bcc2d9220c10a"
+    },
+    {
+      "id": "ckpt-consolidate-open-prs-v2-specs-9485e27bd",
+      "summary": "Bind canonical spec reviews to committed master integration 9485e27bd (#2840)",
+      "input_digest": "sha256:31dfcbef619630c16537dfa36b1325b85f9b0cec9cbbb5754f34959274324c8a"
     }
   ],
   "intents": {
@@ -1443,34 +1448,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound canonical spec review after merging origin/master 4dc3c6e12 (#2837) into the 9-PR consolidated rollup; both #2837 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
-          "reviewed_code_fingerprint": "8d5bda28e8bc1db1044440c30aae1d9ee9667d8ee4b3763eb0253b33e0d8487b",
-          "reviewed_diff_fingerprint": "12a2c962df6630e83832c05d7aa43316544bbaf5f8045bcdb9306721efbef36e",
-          "spec_material_hash": "b4510044b66c6446b91e5483afb850b8e730113ecd963b86c15f9866eee6c7de"
+          "reason": "Rebound canonical spec review after merging origin/master 9485e27bd (#2840) into the consolidated rollup; both #2840 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
+          "reviewed_code_fingerprint": "708c4210f50d9944ed9e6e2496951188db2f837874a96eb2e1d82523c120536d",
+          "reviewed_diff_fingerprint": "023062361bdb34bd0a9e4b99622a0453de51a9ed82fe63a8496929ef67727c43",
+          "spec_material_hash": "502955cbaf46196327fea2560f862e4d8d21f2aef8cfacc693224440ba0ec3c5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound canonical spec review after merging origin/master 4dc3c6e12 (#2837) into the 9-PR consolidated rollup; both #2837 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
-          "reviewed_code_fingerprint": "8d5bda28e8bc1db1044440c30aae1d9ee9667d8ee4b3763eb0253b33e0d8487b",
-          "reviewed_diff_fingerprint": "12a2c962df6630e83832c05d7aa43316544bbaf5f8045bcdb9306721efbef36e",
-          "spec_material_hash": "635deef106145a6b1a50ce534885484d30d65d873cf70f290d7583c49730b788"
+          "reason": "Rebound canonical spec review after merging origin/master 9485e27bd (#2840) into the consolidated rollup; both #2840 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
+          "reviewed_code_fingerprint": "708c4210f50d9944ed9e6e2496951188db2f837874a96eb2e1d82523c120536d",
+          "reviewed_diff_fingerprint": "023062361bdb34bd0a9e4b99622a0453de51a9ed82fe63a8496929ef67727c43",
+          "spec_material_hash": "4bc0303f6e446872b0556b9467ae9ce7927d69605af5cf35c14408d8c49d5255"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound canonical spec review after merging origin/master 4dc3c6e12 (#2837) into the 9-PR consolidated rollup; both #2837 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
-          "reviewed_code_fingerprint": "8d5bda28e8bc1db1044440c30aae1d9ee9667d8ee4b3763eb0253b33e0d8487b",
-          "reviewed_diff_fingerprint": "12a2c962df6630e83832c05d7aa43316544bbaf5f8045bcdb9306721efbef36e",
+          "reason": "Rebound canonical spec review after merging origin/master 9485e27bd (#2840) into the consolidated rollup; both #2840 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
+          "reviewed_code_fingerprint": "708c4210f50d9944ed9e6e2496951188db2f837874a96eb2e1d82523c120536d",
+          "reviewed_diff_fingerprint": "023062361bdb34bd0a9e4b99622a0453de51a9ed82fe63a8496929ef67727c43",
           "spec_material_hash": "f377763adae0ccc8206ef08e7788c732928215607b8d59b4aa52051ff9e7e4d3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound canonical spec review after merging origin/master 4dc3c6e12 (#2837) into the 9-PR consolidated rollup; both #2837 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
-          "reviewed_code_fingerprint": "8d5bda28e8bc1db1044440c30aae1d9ee9667d8ee4b3763eb0253b33e0d8487b",
-          "reviewed_diff_fingerprint": "12a2c962df6630e83832c05d7aa43316544bbaf5f8045bcdb9306721efbef36e",
-          "spec_material_hash": "ffe37b11a5be94fa28d5af3dab9aad5be064da0def34c3f26f2e64297d1fbff0"
+          "reason": "Rebound canonical spec review after merging origin/master 9485e27bd (#2840) into the consolidated rollup; both #2840 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
+          "reviewed_code_fingerprint": "708c4210f50d9944ed9e6e2496951188db2f837874a96eb2e1d82523c120536d",
+          "reviewed_diff_fingerprint": "023062361bdb34bd0a9e4b99622a0453de51a9ed82fe63a8496929ef67727c43",
+          "spec_material_hash": "6eb4888dc8ba50aa94d4a41c700964c3d62f1b56fbe6ed75e6751570bb8b8aee"
         }
       ],
       "state": "DRAFT",
@@ -1481,7 +1486,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798569376Z"
+      "updated_at": "1798578961Z"
     },
     "trajectory": {
       "active_boundaries": [
