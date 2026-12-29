@@ -1449,6 +1449,22 @@ fn resolve_merge_base(
     base_oid: &str,
     head_ref: Option<&str>,
 ) -> Result<String, error::DecapodError> {
+    // HEAD still names the first parent during reconciliation. Once the
+    // accepted parent is resolved in the index, the resulting merge will
+    // have that parent as its merge base. Historical reads must ignore it.
+    if head_ref.is_none()
+        && let Some(parent) =
+            git_bytes(repo_root, &["rev-parse", "--verify", "MERGE_HEAD^{commit}"])?
+        && parent.trim_ascii() == base_oid.as_bytes()
+    {
+        let unmerged = git_bytes(repo_root, &["ls-files", "--unmerged", "-z"])?;
+        if !unmerged.is_some_and(|entries| entries.is_empty()) {
+            return Err(error::DecapodError::ValidationError(
+                "Resolve and stage merge conflicts before reviewing the accepted diff".into(),
+            ));
+        }
+        return Ok(base_oid.to_owned());
+    }
     let head = head_ref.unwrap_or("HEAD");
     if let Some(out) = git_bytes(repo_root, &["merge-base", base_oid, head])? {
         let mb = String::from_utf8_lossy(&out).trim().to_string();

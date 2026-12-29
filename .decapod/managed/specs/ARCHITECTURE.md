@@ -2,6 +2,14 @@
 
 The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs.
 
+## Advisory excerpt accounting
+
+The RPC applies an optional token limit after resolution and before projecting fragments into the standard, minimal and full results. Whole excerpts preserve source identity and resolver order. The embedded cl100k_base counter encodes each excerpt as ordinary text. Binding fragments, mandates and the separate governance and repository summaries stay outside this limit. The existing byte and envelope limits still apply.
+
+## Spec review during accepted merges (#2658)
+
+For a live review during a merge, Git still reports the first parent as HEAD. When MERGE_HEAD resolves to the exact accepted commit and the index has no unresolved entries, use that commit as the merge base. Explicit revisions continue to use their own ancestry. Keep the existing path, mode and content comparison intact.
+
 ## First sidecar publication and completion reads (#2800)
 
 When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
@@ -3220,7 +3228,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded`
+- Repository signal fingerprint: `f9d4059e34a5478022c28186cbc04f2a6e0af003b96b9bb4a638de146d049ea1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

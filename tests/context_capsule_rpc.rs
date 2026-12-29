@@ -13,6 +13,7 @@ fn run_decapod_with_env(dir: &Path, args: &[&str], envs: &[(&str, &str)]) -> std
         fs::canonicalize(env!("CARGO_BIN_EXE_decapod")).expect("resolve Decapod test executable");
     let mut cmd = Command::new(executable);
     cmd.current_dir(dir)
+        .env_remove("DECAPOD_SESSION_PASSWORD")
         .env("DECAPOD_AGENT_ID", "context-capsule-agent")
         .env("DECAPOD_CLAIM_AUTORUN", "0")
         .args(args);
@@ -167,8 +168,12 @@ fn cloud_context_ignores_retained_local_knowledge() {
 
     let config = |dir: &Path| dir.join(".decapod/config.toml");
     let local = fs::read_to_string(config(&repo)).unwrap();
-    let cloud = local.replace("backend = \"local\"", "backend = \"cloud\"");
-    assert_ne!(local, cloud);
+    // Change only the repository profile. The retained SQLite state and
+    // its sidecars must remain present while exercising the cloud boundary.
+    let mut profile: toml::Value = toml::from_str(&local).unwrap();
+    assert_eq!(profile["repo"]["backend"].as_str(), Some("sqlite"));
+    profile["repo"]["backend"] = "cloud".into();
+    let cloud = toml::to_string(&profile).unwrap();
     let operations = ["context.resolve", "context.capsule.query"];
     for op in operations {
         let packet = query_repository_knowledge(&repo, &machine, op, false);
@@ -1827,4 +1832,103 @@ fn rpc_context_resolve_tiered_minimal_projection_reduces_envelope_without_droppi
         duty_rejected,
         "blank host_administered_duties entry must fail closed"
     );
+}
+
+#[test]
+fn rpc_context_resolve_advisory_token_budget_retains_bindings_and_receipts() {
+    let (_tmp, dir) = setup_repo();
+    let resolve = |budget: Option<usize>| {
+        let mut params = serde_json::json!({
+            "query": "knowledge", "op": "todo.add",
+            "touched_paths": ["src/decapod/plugins/context.rs"]
+        });
+        if let Some(n) = budget {
+            params["advisory_token_budget"] = n.into();
+        }
+        let out = run_decapod(
+            &dir,
+            &[
+                "rpc",
+                "--op",
+                "context.resolve",
+                "--params",
+                &params.to_string(),
+            ],
+        );
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let response: Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(response["success"], true);
+        response
+    };
+    let base = resolve(None);
+    let original = &base["result"]["selection"];
+    assert!(original.get("advisory_tokens").is_none());
+    let selections = original["selected"].as_array().unwrap();
+    let bindings: Vec<_> = selections
+        .iter()
+        .filter(|s| s["binding"] != "advisory")
+        .collect();
+    assert!(!base["mandates"].as_array().unwrap().is_empty());
+    assert!(!bindings.is_empty());
+    let cost = |f: &Value| {
+        tiktoken_rs::cl100k_base_singleton()
+            .encode_ordinary(f["excerpt"].as_str().unwrap())
+            .len()
+    };
+    let first = selections
+        .iter()
+        .position(|s| s["binding"] == "advisory")
+        .unwrap();
+    let exact = cost(&base["result"]["fragments"][first]);
+    assert!(exact > 0);
+    for limit in [0, exact - 1, exact] {
+        let response = resolve(Some(limit));
+        assert_eq!(response["mandates"], base["mandates"]);
+        let result = &response["result"];
+        assert_eq!(result["governed_plan"], base["result"]["governed_plan"]);
+        let selection = &result["selection"];
+        let selected = selection["selected"].as_array().unwrap();
+        let fragments = result["fragments"].as_array().unwrap();
+        assert_eq!(fragments.len(), selected.len());
+        assert_eq!(result["fragments"], result["scoped_fragments"]);
+        assert_eq!(
+            result["fragments"],
+            response["context_capsule"]["fragments"]
+        );
+        let receipt = &selection["advisory_tokens"];
+        assert_eq!(receipt["budget"], limit);
+        assert_eq!(receipt["encoding"], "cl100k_base");
+        let mut used = 0;
+        let mut size = 0;
+        for (entry, fragment) in selected.iter().zip(fragments) {
+            assert_eq!(entry["fragment_ref"], fragment["ref"]);
+            assert_eq!(entry["fragment_hash"], fragment["hash"]);
+            size += fragment["excerpt"].as_str().unwrap().len();
+            if entry["binding"] == "advisory" {
+                assert_eq!(
+                    receipt["by_fragment"][fragment["ref"].as_str().unwrap()],
+                    cost(fragment)
+                );
+                used += cost(fragment);
+            }
+        }
+        assert!(used <= limit);
+        assert_eq!(receipt["used"], used);
+        assert_eq!(selection["context_bytes"], size);
+        assert_eq!(selected.contains(&selections[first]), limit == exact);
+        for binding in &bindings {
+            assert!(selected.contains(binding));
+        }
+        if limit == 0 {
+            assert_eq!(selected.len(), bindings.len());
+            assert_eq!(
+                selection["excluded_counts"]["advisory_token_budget"],
+                selections.len() - bindings.len()
+            );
+        }
+    }
 }

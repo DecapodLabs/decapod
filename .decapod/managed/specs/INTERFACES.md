@@ -2,6 +2,14 @@
 
 The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change.
 
+## Context selection under a token limit
+
+When context.resolve receives advisory_token_budget as a nonnegative integer, selection.advisory_tokens reports encoding, policy, budget, used and by_fragment. It counts each selected advisory excerpt once, even when the response includes copies. The resolver skips whole excerpts that exceed the remaining allowance and records advisory_token_budget in excluded_counts. Omit the parameter to preserve the original wire format.
+
+## Spec review during accepted merges (#2658)
+
+Finish resolving and staging all conflicting paths before reviewing specs in a pending merge of the accepted base. The live comparison rejects an unresolved index. A committed comparison ignores pending worktree merges. No new option or approval is required.
+
 ## First sidecar publication and completion reads (#2800)
 
 An explicit `todo list` filter for done, completed or archived tasks refreshes remote control refs before reading completion receipts. A prior claim may have populated the read cache just before another client completed the task. Ordinary frontier reads retain the configured coalescing interval.
@@ -3999,7 +4007,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded`
+- Repository signal fingerprint: `f9d4059e34a5478022c28186cbc04f2a6e0af003b96b9bb4a638de146d049ea1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
