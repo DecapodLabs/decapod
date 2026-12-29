@@ -415,6 +415,14 @@
         "statement": "Unix atomic artifact publication requires file and containing-directory synchronization; an error after rename reports unconfirmed durability without claiming rollback, and bounded journal admission cannot append an unreadable head.",
         "status": "open"
       },
+      "claim:first-frontier-2800": {
+        "falsifier": "A new remote rejects the first task, or an absent established ref is silently republished, or both racing claims succeed.",
+        "proof_refs": [
+          "tests/state_backend_e2e.rs"
+        ],
+        "statement": "Only a freshly observed unseeded remote and a virgin local root admit initial frontier creation. Existing frontier writes retain their original expected tips.",
+        "status": "open"
+      },
       "claim:fresh-provider-metadata-batching": {
         "falsifier": "An invalid or denied batch falls back to another route, a metadata response is reused across invocations, changed source/provider identity passes, or batching exceeds the existing concurrency/deadline bound.",
         "statement": "Independent current provider metadata reads use bounded authorized batches; all identity, cancellation, output-bound and final freshness checks remain mandatory.",
@@ -1519,6 +1527,11 @@
       "id": "accept-architecture-2839",
       "summary": "Stage accepted architecture before combining version-transition and completion sections",
       "input_digest": "sha256:93acf22757557e5950e61fda61ca7f1a76adf23d36337813fe2ac86aa022e59a"
+    },
+    {
+      "id": "chk-reconcile-05cd2b5d4dc7",
+      "summary": "merge: reconcile origin/master (05cd2b5d4dc7) managed spec projections and governance journal",
+      "input_digest": "sha256:c240fe46e540cf9af308609a0459ae14cbc051e371f35d6dd805516233737a08"
     }
   ],
   "intents": {
