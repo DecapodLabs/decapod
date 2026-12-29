@@ -1,3 +1,14 @@
+## Sidecar Post-Transition Activation & `system migrations` Contract (`#2725`, `src/decapod/core/migration.rs`, `src/decapod/lib.rs`, `tests/state_backend_e2e.rs`)
+
+- **`decapod activate` & `decapod system migrations --format json` on sidecar repos**:
+  - When a sidecar-backed repository holds a prior-version `.decapod/managed/version_counter.json` (e.g., `"0.205.0"` under a newer Decapod binary), read-only `decapod system migrations --format json` reports `action_required = true`, `reason_codes = ["VERSION_TRANSITION_PENDING"]`, and `database_present = false` without creating `.decapod/data/decapod.db` or modifying `version_counter.json`.
+  - Running `decapod activate` invokes `migration::record_sidecar_version_transition(&decapod_root_path)`, advances `version_counter.json` to `env!("CARGO_PKG_VERSION")` (incrementing `version_count` once), emits `decapod.activate: ok`, creates zero `.decapod/data/decapod.db`, and preserves active task claims and bound worktrees.
+  - Consecutive repeated read-only `decapod system migrations --format json` inspections report `action_required = false`, `status = "ok"`, empty `reason_codes`, stable `version_count`, no `decapod activate` instruction, and zero `decapod.db`.
+  - Presence of any legacy SQLite database (`decapod.db` or `LEGACY_LOCAL_DATABASES` in `.decapod/data/`) continues emitting `LEGACY_DATABASES_PRESENT` with `action_required = true`, and corrupt/symlinked `version_counter.json`, `applied.json`, or `catalog.json` continues emitting `*_INVALID` / `*_UNAVAILABLE` while causing `decapod activate` to fail closed without overwriting corrupt bytes.
+- **Public & crate-internal interfaces**:
+  - Exports `core::migration::record_sidecar_version_transition(decapod_root: &Path) -> Result<MigrationReport, DecapodError>` and crate-internal `core::todo::is_mutating_command(&TodoCli) -> bool`.
+  - Verified by `core::migration::tests::record_sidecar_version_transition_advances_once_without_sqlite_and_fails_closed_on_corruption`, `tests/state_backend_e2e.rs::sidecar_post_transition_activate_clears_version_pending_without_sqlite_and_preserves_warnings`, and `tests/trajectory_cli.rs` (10/10).
+
 ## First sidecar publication and completion reads (#2800)
 
 An explicit `todo list` filter for done, completed or archived tasks refreshes remote control refs before reading completion receipts. A prior claim may have populated the read cache just before another client completed the task. Ordinary frontier reads retain the configured coalescing interval.
@@ -3995,7 +4006,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4`
+- Repository signal fingerprint: `d533f46dfcd7d09e4c8eafb98e09637d95858428bf8d5aa718f141c77d7e5432`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

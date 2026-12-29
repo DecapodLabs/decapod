@@ -1,3 +1,15 @@
+## Sidecar Post-Transition Version Recording & Fail-Closed Migration Diagnostics (`#2725`, `src/decapod/core/migration.rs`, `src/decapod/lib.rs`, `src/decapod/core/todo.rs`)
+
+- **Non-SQLite sidecar version-transition path (`migration::record_sidecar_version_transition`, `lib.rs::should_record_sidecar_version_transition`, `todo::is_mutating_command`)**:
+  - Sidecar-backed repositories (`!local_sqlite_startup && !configured_backend.is_cloud() && state_runtime::is_state_project(&workspace_root)`) record binary version transitions in `.decapod/managed/version_counter.json` on `decapod activate`, existing-project `decapod init` refresh, and eligible mutating governed commands without calling `ensure_local_sqlite_runtime`, `initialize_all_dbs`, or creating `.decapod/data/decapod.db`.
+  - Read-only commands (`system migrations`, `state status`, `validate`, `version`, `eval`, `workspace status`, `todo list`/`get`/`show`/`claim-status`/`work-claim`/`fleet`/`presence`) never write `version_counter.json` or initialize storage.
+- **Fail-closed migration artifact custody (`migration::{validate_managed_migration_ledgers_readonly, touch_generated_version_counter, load_applied_migrations}`)**:
+  - All write paths validate `version_counter.json`, `applied.json`, and `catalog.json` via `read_json_artifact_readonly` (checking regular-file non-symlink metadata, size bounds, and valid JSON) before mutating any file, failing closed with `VERSION_COUNTER_INVALID`/`VERSION_COUNTER_UNAVAILABLE`, `APPLIED_LEDGER_INVALID`/`APPLIED_LEDGER_UNAVAILABLE`, or `MIGRATION_CATALOG_INVALID`/`MIGRATION_CATALOG_UNAVAILABLE` rather than overwriting corrupt state.
+  - At steady state (`last_seen_version == DECAPOD_VERSION`), `touch_generated_version_counter` is an idempotent no-op that preserves `version_count` and on-disk bytes.
+- **Truthful sidecar read-only inspection (`migration::inspect_migration_state_at`)**:
+  - When `state_runtime::is_state_project(governance_root)` is active with zero `.decapod/data/decapod.db`, zero `LEGACY_LOCAL_DATABASES`, and no pending legacy todo reconciliation, absent SQLite-only `applied.json`/`catalog.json` ledgers do not fabricate `APPLIED_LEDGER_ABSENT`, `CATALOG_ABSENT`, or `MIGRATIONS_PENDING` debt.
+  - Genuine legacy SQLite database artifacts (including unretired `decapod.db` or any `LEGACY_LOCAL_DATABASES` entry alongside a sidecar) still emit `LEGACY_DATABASES_PRESENT` with `action_required = true`, and corrupt/unreadable migration artifacts always preserve their blocking error codes.
+
 ## First sidecar publication and completion reads (#2800)
 
 When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
@@ -3216,7 +3228,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4`
+- Repository signal fingerprint: `d533f46dfcd7d09e4c8eafb98e09637d95858428bf8d5aa718f141c77d7e5432`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
