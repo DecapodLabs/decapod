@@ -1488,6 +1488,16 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "chk-wave2a-v3-merge-2823",
+      "summary": "Merge origin/master (#2823 / #2642 Docker lifecycle timeout, 03b9168d0) and refresh v0.206.2 managed specs.",
+      "input_digest": "sha256:7a989c26ea27bb691264e7a85ded3ca77182efb0ba27ad4f9b4170987cb13966",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        "src/decapod/core/readiness_profile.rs",
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
