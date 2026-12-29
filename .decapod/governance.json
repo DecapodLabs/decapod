@@ -1503,6 +1503,14 @@
       "proof_refs": [
         "tests/unit/plan_governance_tests.rs"
       ]
+    },
+    {
+      "id": "secu_01matrgf1cdf3e7x-bound316",
+      "summary": "Bind review evidence to the committed integration for #2783",
+      "input_digest": "sha256:39771fe23008a0c61f142bbb8a4ee14d255bc9186f69048c045dd5b3c298af8f",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -1546,33 +1554,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Resolve and hash one accepted policy for each delivery decision. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.2. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration.",
+          "reason": "Resolve and hash one accepted policy for each delivery decision. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.2. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration. Reviewed against signed merge 8a94dd364.",
           "reviewed_code_fingerprint": "2fdb3ca1e29c9b23929704ded24a1075a239bcfb89a3256c92352478a7cb817e",
-          "reviewed_diff_fingerprint": "2c48fee1c69486486484263a5b40121a3d130c605447ce8443abc1986bd07a09",
+          "reviewed_diff_fingerprint": "23642111f526427e011d1419cc20fdc365037dc29983aeba31898134040be8cd",
           "spec_material_hash": "1a0bcac642f17e131fb1e1585a65d5f47a0f968166e98837b68065bdfd5b2dc2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Define the opt-in flag and distinguish review decisions from GitHub rules. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.2. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration.",
+          "reason": "Define the opt-in flag and distinguish review decisions from GitHub rules. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.2. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration. Reviewed against signed merge 8a94dd364.",
           "reviewed_code_fingerprint": "2fdb3ca1e29c9b23929704ded24a1075a239bcfb89a3256c92352478a7cb817e",
-          "reviewed_diff_fingerprint": "2c48fee1c69486486484263a5b40121a3d130c605447ce8443abc1986bd07a09",
+          "reviewed_diff_fingerprint": "23642111f526427e011d1419cc20fdc365037dc29983aeba31898134040be8cd",
           "spec_material_hash": "9546898577fb3c78b489c1139876577e3be7160bb9ffbd6720252e906eb526e6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Explain head and target checks, approval readback and recovery. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.2. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration.",
+          "reason": "Explain head and target checks, approval readback and recovery. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.2. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration. Reviewed against signed merge 8a94dd364.",
           "reviewed_code_fingerprint": "2fdb3ca1e29c9b23929704ded24a1075a239bcfb89a3256c92352478a7cb817e",
-          "reviewed_diff_fingerprint": "2c48fee1c69486486484263a5b40121a3d130c605447ce8443abc1986bd07a09",
+          "reviewed_diff_fingerprint": "23642111f526427e011d1419cc20fdc365037dc29983aeba31898134040be8cd",
           "spec_material_hash": "ace2abaf3d97d1f657c9bd5e959c3a7bbea888932dce4bf8d5d097f691e89bde"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reject candidate attempts to drop mandatory review while retaining existing grants and release gates. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.2. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration.",
+          "reason": "Reject candidate attempts to drop mandatory review while retaining existing grants and release gates. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Keep the accepted target's review policy and the forge requirements intact on v0.206.2. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration. Reviewed against signed merge 8a94dd364.",
           "reviewed_code_fingerprint": "2fdb3ca1e29c9b23929704ded24a1075a239bcfb89a3256c92352478a7cb817e",
-          "reviewed_diff_fingerprint": "2c48fee1c69486486484263a5b40121a3d130c605447ce8443abc1986bd07a09",
+          "reviewed_diff_fingerprint": "23642111f526427e011d1419cc20fdc365037dc29983aeba31898134040be8cd",
           "spec_material_hash": "bac98374549f6b5c8ae3f7312f9f62e96ef7aa420cf74261888baf618d676e2a"
         }
       ],
@@ -1584,14 +1592,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798524980Z"
+      "updated_at": "1798525211Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve required checks, author identity, protected targets, direct merge authority and explicit user restrictions."
       ],
-      "artifact_hash": "sha256:a652e37c1c85d946ee845e200b4ad684549ea59c097b91db2d0e6cc10732840a",
+      "artifact_hash": "sha256:32e0135b160aa50007eea7278c04d8139043dbae0e56692a6d43745ed04be789",
       "checks": [
         {
           "name": "candidate_source_preservation",
@@ -1865,10 +1873,17 @@
             "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
             "kind": "trajectory_step_recorded",
             "sequence": 30
+          },
+          {
+            "detail": "trajectory:branch_01MATS36542HA3CSCNDQWD0TB6",
+            "event_id": "event:31",
+            "intent_id": "intent:change_01MATS35VX2PWE3FEW2685QYWA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 31
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 30,
+        "next_sequence": 31,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATS36542HA3CSCNDQWD0TB6": {
@@ -2641,6 +2656,22 @@
                 ],
                 "sequence": 30,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern plan review-spec",
+                "custody_event_id": "event:31",
+                "observations": [
+                  "Bound all four spec reviews to signed merge 8a94dd36466b3a9a0cf603b624aa1b9c4a7c5e53. The pre-commit comparison used the earlier base."
+                ],
+                "proof_refs": [
+                  "merged-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 31,
+                "validation_findings": []
               }
             ]
           }
@@ -2684,6 +2715,7 @@
         "Bound all four spec reviews to signed merge 309825f20ea377cb990bf15065bbcb1e0dc76b7e. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge 620f0e9c8721bc07d1138f6dc018275a16599215. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge 77920d137ba0458858e58aec69e152562fc1cd67. The pre-commit comparison used the earlier base.",
+        "Bound all four spec reviews to signed merge 8a94dd36466b3a9a0cf603b624aa1b9c4a7c5e53. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge c36c20a7ce42fc3bc5f760ef4dde651d42ac01db. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge d4c776d3d75ba7c3a8125f804ea2144493ad05b6. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge d7141208e6facc39645fa8ef1d1f25f79c399f6d. The pre-commit comparison used the earlier base.",
