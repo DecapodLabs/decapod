@@ -1,3 +1,9 @@
+## Operating Opt-In `context.resolve` Display Modes & Rollback (#2822)
+
+- **Default stability and explicit opt-in**: Existing callers continue receiving unchanged pretty-printed JSON from `decapod rpc --op context.resolve`. Supported readers may opt into `{"display_mode": "compact_json"}` (whitespace-only compaction) or `{"display_mode": "one_copy_display"}` (reversible same-reply deduplication for `standard`/`full` tiers) and expand via `decode_context_resolve_reply_str` / `expand_context_resolve_display_str` without session history.
+- **Safe fallback and rollback**: Unsupported clients, minimal-tier requests (`tier: "minimal"`), error replies, small payloads that would grow, and invalid or ambiguous JSON automatically fall back to compact or original output without emitting a `display_only` wrapper. Rolling back a client requires only omitting `display_mode` (or setting `"display_mode": "default"`).
+- **Offline verification**: Run `cargo test --locked --test context_resolve_display_2822 --test context_capsule_rpc` to exercise all negative controls, cold independent reader recovery, original receipt verification, and free offline local-backend (#2766) end-to-end behavior with zero network or external service dependencies.
+
 ## First sidecar publication and completion reads (#2800)
 
 A newly initialized store can publish its first task to an empty bare sidecar. Attaching an empty replacement to an established local frontier requires explicit recovery or migration. Preserve the local tip and investigate the missing remote history before retrying.
@@ -879,8 +885,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `ea7782971cf98dc631d5a39bc776d0f486df85fdedb6a9230c61db723b3d6103`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

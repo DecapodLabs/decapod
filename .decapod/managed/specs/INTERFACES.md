@@ -1,3 +1,16 @@
+## Reversible Opt-In `context.resolve` Display Projections (#2822)
+
+- **Opt-in `context.resolve` / `context.scope` request parameter (`src/decapod/core/rpc.rs::ContextResolveParams`, `src/decapod/core/context_display.rs::ContextDisplayMode`)**:
+  - Adds optional `display_mode: Option<ContextDisplayMode>` (`"default"` | `"compact_json"` | `"one_copy_display"`, omitted by default). Omitting `display_mode` or supplying `"default"` preserves exact existing pretty-printed JSON output across CLI, JSON, RPC, and MCP surfaces. Invalid `display_mode` variants fail closed at param deserialization.
+  - `display_mode: "compact_json"` emits single-line whitespace-stripped JSON preserving object key order, number spellings, and string bytes for successful `context.resolve` / `context.scope` replies, falling back to the original reply on errors or ambiguous input.
+  - `display_mode: "one_copy_display"` emits `{"display_only":true,"same_reply_copies_destination_source":[[dst,src],...],"reply":{...}}` for eligible successful `standard`/`full` replies when at least one allowlisted identical non-null value (`>= 160` bytes) is shared AND projected bytes are strictly smaller than the compact baseline; otherwise falls back cleanly to compact or original JSON without a `display_only` wrapper. `tier: "minimal"` (#2274) never emits `display_only`.
+- **Public Rust reader, verifier, and projection surface (`src/decapod/core/context_display.rs`, re-exported from `src/decapod/core/rpc.rs`)**:
+  - Constants: `CONTEXT_DISPLAY_MIN_SHARED_BYTES` (`160`), `CONTEXT_DISPLAY_MAX_INPUT_BYTES` (`524288`), `CONTEXT_DISPLAY_MAX_JSON_DEPTH` (`64`), `CONTEXT_RESOLVE_SAME_REPLY_COPIES`.
+  - Types: `ContextDisplayMode`, `ContextDisplayError`, `ContextDisplayFallbackReason`, `ContextDisplayOutcome`, `RenderedContextDisplay`, `ContextResolveReceiptVerification`, `DecodedContextResolveReply`.
+  - Functions: `parse_json_value_strict`, `compact_json_preserving_strings`, `eligible_context_resolve_reply`, `project_context_resolve_display`, `expand_context_resolve_display`, `expand_context_resolve_display_str`, `render_context_resolve_display_json`, `is_display_only_projection`, `reject_display_only_for_authority`, `verify_context_resolve_receipt`, and cold independent reader `decode_context_resolve_reply_str`.
+  - Submitting a `display_only` envelope to `decapod rpc --stdin` fails closed with `CONTEXT_DISPLAY_NOT_AUTHORITATIVE`.
+  - Verified by `tests/context_resolve_display_2822.rs` alongside `tests/context_capsule_rpc.rs`.
+
 ## First sidecar publication and completion reads (#2800)
 
 An explicit `todo list` filter for done, completed or archived tasks refreshes remote control refs before reading completion receipts. A prior claim may have populated the read cache just before another client completed the task. Ordinary frontier reads retain the configured coalescing interval.
@@ -3995,8 +4008,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `ea7782971cf98dc631d5a39bc776d0f486df85fdedb6a9230c61db723b3d6103`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

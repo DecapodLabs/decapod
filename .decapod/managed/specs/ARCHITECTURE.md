@@ -1,3 +1,13 @@
+## Reversible Opt-In `context.resolve` Display Projections (#2822)
+
+- **Dedicated offline display-projection kernel (`src/decapod/core/context_display.rs`, re-exported via `src/decapod/core/rpc.rs`)**:
+  - Operates strictly on the already authorized, redacted `context.resolve` / `context.scope` reply for a single request with zero cross-message state, zero network calls, and zero new crate dependencies.
+  - `parse_json_value_strict` enforces bounded input size (`CONTEXT_DISPLAY_MAX_INPUT_BYTES = 512 KiB`), bounded nesting depth (`CONTEXT_DISPLAY_MAX_JSON_DEPTH = 64`), unique object keys at every nesting depth (rejecting duplicate-key smuggling), and no trailing tokens.
+  - `compact_json_preserving_strings` removes RFC 8259 insignificant whitespace outside quoted strings while preserving exact object key order, exact number spellings, and every byte inside strings, and self-verifies decoded JSON equivalence.
+  - `project_context_resolve_display` and `expand_context_resolve_display` enforce a fixed, code-owned, acyclic allowlist (`CONTEXT_RESOLVE_SAME_REPLY_COPIES`) covering only verbatim cloned fields between `result` and `context_capsule` (or `result/scoped_fragments`) with minimum compact size `CONTEXT_DISPLAY_MIN_SHARED_BYTES = 160`, exact value + serialized-byte equality, non-null guards, and immediate round-trip verification. Mandates, receipts, blockers, interlocks, security summaries, governed plans, knowledge, and `allowed_next_ops` remain directly readable at the primary paths in `reply`.
+  - `render_context_resolve_display_json` applies explicit opt-in rendering at the CLI/RPC serialization boundary (`src/decapod/lib.rs::run_rpc_command`), guaranteeing `projected.len() < compact.len()` before emitting a `one_copy_display` envelope and automatically falling back to compact or original JSON on errors, `tier: "minimal"`, unsupported schemas, ambiguous input, failed round-trip, or payload expansion.
+  - `verify_context_resolve_receipt`, `reject_display_only_for_authority`, `decode_context_resolve_reply_str`, and `parse_rpc_request` enforce non-authority of `display_only` envelopes so display projections can never verify as original receipts or substitute for original replies in write, replay, or proof paths.
+
 ## First sidecar publication and completion reads (#2800)
 
 When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
@@ -3207,7 +3217,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (236): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+220 more)
+- Core modules (237): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+221 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3216,8 +3226,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `ea7782971cf98dc631d5a39bc776d0f486df85fdedb6a9230c61db723b3d6103`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
