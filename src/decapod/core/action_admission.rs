@@ -2656,20 +2656,19 @@ where
 {
     if crate::core::state_runtime::is_state_store_root(store_root) {
         use fs2::FileExt;
-        std::fs::create_dir_all(store_root).map_err(DecapodError::IoError)?;
+        let witness_db_path = crate::core::state_runtime::witness_db_path_for_store(store_root);
+        let lock_dir = witness_db_path.parent().unwrap_or(store_root);
+        std::fs::create_dir_all(lock_dir).map_err(DecapodError::IoError)?;
         #[cfg(unix)]
-        let lock_file = std::fs::File::open(store_root).map_err(DecapodError::IoError)?;
+        let lock_file = std::fs::File::open(lock_dir).map_err(DecapodError::IoError)?;
         #[cfg(not(unix))]
-        let lock_file = {
-            let db_path = store_root.join(crate::core::witness_store::WITNESS_DB_NAME);
-            std::fs::OpenOptions::new()
-                .create(true)
-                .read(true)
-                .write(true)
-                .truncate(false)
-                .open(&db_path)
-                .map_err(DecapodError::IoError)?
-        };
+        let lock_file = std::fs::OpenOptions::new()
+            .create(true)
+            .read(true)
+            .write(true)
+            .truncate(false)
+            .open(&witness_db_path)
+            .map_err(DecapodError::IoError)?;
         lock_file.lock_exclusive().map_err(DecapodError::IoError)?;
         let result = f(None);
         let _ = lock_file.unlock();
@@ -6563,7 +6562,7 @@ fn load_local_security_evidence(
     let mut loaded = LoadedSecurityEvidence::default();
     let is_state = crate::core::state_runtime::is_state_store_root(store_root);
     let db_path = store_root.join(schemas::LOCAL_DB_NAME);
-    let witness_db_path = store_root.join(crate::core::witness_store::WITNESS_DB_NAME);
+    let witness_db_path = crate::core::state_runtime::witness_db_path_for_store(store_root);
     if is_state {
         if !witness_db_path.exists() {
             return Ok(loaded);
@@ -8723,5 +8722,134 @@ mod tests {
         let detail = fail_outcome.detail.expect("expected uncertainty detail");
         assert!(detail.contains("badc0ffee1095fail"));
         assert!(detail.contains("permission denied removing container"));
+    }
+
+    #[test]
+    fn sidecar_host_mediated_loads_witnesses_from_sidecar_local_dir_2851() {
+        let parent = tempfile::tempdir().expect("temp parent");
+        let repo = parent.path().join("demo-sidecar");
+        fs::create_dir_all(repo.join(".decapod")).expect("create .decapod");
+        let run_git = |args: &[&str]| {
+            let out = Command::new("git")
+                .current_dir(&repo)
+                .args(args)
+                .output()
+                .expect("run git");
+            assert!(
+                out.status.success(),
+                "git {:?} failed: {}",
+                args,
+                String::from_utf8_lossy(&out.stderr)
+            );
+        };
+        run_git(&["init", "-b", "main"]);
+        run_git(&["config", "user.name", "Decapod Test"]);
+        run_git(&["config", "user.email", "test@decapod.local"]);
+        run_git(&["config", "commit.gpgsign", "false"]);
+        fs::write(
+            repo.join(".decapod/config.toml"),
+            r#"schema_version = "1.0.0"
+
+[repo]
+backend = "local"
+base_branch = "main"
+
+[security]
+enforcement_profile = "host_mediated"
+require_causal_witness = true
+
+[state]
+backend = "sidecar"
+suffix = ".decapod"
+private_only = true
+"#,
+        )
+        .expect("write config.toml");
+        fs::write(repo.join("app.txt"), "value=broken\n").expect("write app.txt");
+        run_git(&["add", "-A"]);
+        run_git(&["commit", "-m", "baseline"]);
+
+        let store_root = repo.join(".decapod").join("data");
+        assert!(
+            crate::core::state_runtime::is_state_store_root(&store_root),
+            "sidecar config must resolve as state store root"
+        );
+        let sidecar_witness_db = crate::core::state_runtime::witness_db_path_for_store(&store_root);
+        assert!(
+            sidecar_witness_db.ends_with(".local/witnesses.db"),
+            "sidecar witness DB must live under <repo>.decapod/.local/witnesses.db, got {}",
+            sidecar_witness_db.display()
+        );
+        assert!(
+            !store_root
+                .join(crate::core::witness_store::WITNESS_DB_NAME)
+                .exists(),
+            "legacy .decapod/data/witnesses.db must not exist"
+        );
+
+        let ctx = KernelCustodyContext {
+            project_root: fs::canonicalize(&repo).expect("canonicalize repo"),
+            store_root: store_root.clone(),
+            agent_id: "test-actor-2851".to_string(),
+            active_session_token: Some("sess_2851".to_string()),
+            task_id: Some("bugs_2851".to_string()),
+            now_epoch: 1_798_586_500,
+        };
+        let write_outcome = execute_mediated_workspace_write(
+            &ctx,
+            "app.txt",
+            "value=fixed\n",
+            "Fix app.txt under sidecar host_mediated profile (#2851)",
+            None,
+        )
+        .expect("mediated write should succeed in sidecar mode");
+        assert!(
+            write_outcome.witness.is_some()
+                && write_outcome.receipt.is_some()
+                && write_outcome.governed_ready
+        );
+        assert!(
+            sidecar_witness_db.exists(),
+            "witness must be persisted at {}",
+            sidecar_witness_db.display()
+        );
+        assert!(
+            !store_root
+                .join(crate::core::witness_store::WITNESS_DB_NAME)
+                .exists(),
+            "mediated write must not require or create legacy .decapod/data/witnesses.db"
+        );
+
+        let (org_id, repo_id) = derive_kernel_repo_identity(&ctx.project_root);
+        let worktree_id = derive_kernel_worktree_id(&ctx.project_root);
+        let loaded = load_local_security_evidence(
+            &store_root,
+            &org_id,
+            &repo_id,
+            &worktree_id,
+            Some("bugs_2851"),
+        )
+        .expect("load_local_security_evidence");
+        assert!(
+            !loaded.persisted_witnesses.is_empty(),
+            "load_local_security_evidence must load witnesses from sidecar .local/witnesses.db"
+        );
+        assert!(
+            !loaded.persisted_receipts.is_empty(),
+            "load_local_security_evidence must load reconcile receipts from sidecar .local/witnesses.db"
+        );
+
+        let readiness =
+            verify_security_readiness_for_candidate(&repo, &store_root, Some("bugs_2851"))
+                .expect("verify_security_readiness_for_candidate");
+        assert!(
+            readiness.blockers.is_empty(),
+            "sidecar host_mediated candidate must not report SECURITY_UNWITNESSED_MUTATION, got: {:?}",
+            readiness.blockers
+        );
+        assert!(
+            readiness.witnessed_files.iter().any(|p| p == "app.txt"),
+            "app.txt must be recognized as witnessed"
+        );
     }
 }

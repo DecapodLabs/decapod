@@ -1,3 +1,7 @@
+## Sidecar Plane 4 Witness Evidence Resolution (`#2851`)
+
+- **Sidecar-aware causal witness lookup & lock path (`src/decapod/core/action_admission.rs::{load_local_security_evidence, run_action_store_tx}`, `src/decapod/core/state_runtime.rs::witness_db_path_for_store`)**: Both `load_local_security_evidence` and `run_action_store_tx` resolve the Plane 4 `witnesses.db` path via `state_runtime::witness_db_path_for_store(store_root)` (`<parent>/<project>.decapod/.local/witnesses.db` in sidecar mode, falling back to `.decapod/data/witnesses.db` for legacy SQLite repos) instead of hardcoding `store_root.join(WITNESS_DB_NAME)`. Fresh sidecar repositories initialized under `host_mediated` or `oci_confined` no longer early-return empty security evidence or emit false `SECURITY_UNWITNESSED_MUTATION` failures when `.decapod/data/witnesses.db` is absent, while legacy non-sidecar stores remain unchanged.
+
 ## Fail-Closed Prerequisite Verification, Custody & Tamper Boundaries (#2479, #2781)
 
 - **No fabricated or cross-repository proof acceptance (`src/decapod/core/todo_state.rs`, `src/decapod/core/validation_history.rs`)**: Eliminates synthetic `"sha256:state-validated:..."` completion proofs and hardcoded `Some("verified")` projections on terminal receipts. Every verified completion and dependent readiness check binds candidate commit SHA, canonical validation record ID and digest, and canonical repository identity, rejecting cross-repository reuse, tampered duplicate validation events, bare migrated IDs, and revoked or superseded proofs fail-closed.
@@ -2149,7 +2153,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7`
+- Repository signal fingerprint: `ca2b64d941033d44143444a2a82be1dd57bca071eed75401b82b08bb0e387e70`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

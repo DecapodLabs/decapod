@@ -1,3 +1,7 @@
+## Sidecar Plane 4 Witness Path Resolution (`#2851`)
+
+- **Unified witness path routing (`src/decapod/core/action_admission.rs::{load_local_security_evidence, run_action_store_tx}`, `src/decapod/core/state_runtime.rs::witness_db_path_for_store`)**: Aligns security evidence readback and sidecar action-store transaction locking with `HostWitnessStore::open_for_store(store_root)` by routing through `state_runtime::witness_db_path_for_store(store_root)`, ensuring Plane 4 witnesses written to `<parent>/<project>.decapod/.local/witnesses.db` are observed by `verify_security_readiness_for_candidate` without requiring or creating `.decapod/data/witnesses.db`.
+
 ## Work-Claim Coherent Observation, Archival Separation & Sidecar Commit-Bound Validation Proof Architecture (#2479, #2781)
 
 - **Separated archival vs. completion frontier & deterministic receipt ordering (`src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_backend.rs`, `src/decapod/core/state_migrate.rs`)**:
@@ -3260,7 +3264,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7`
+- Repository signal fingerprint: `ca2b64d941033d44143444a2a82be1dd57bca071eed75401b82b08bb0e387e70`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
