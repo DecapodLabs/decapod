@@ -171,6 +171,8 @@ struct MockRegistryState {
     library: Vec<(u64, String, String, String, u64)>,
     /// Count artifact downloads per `(listing_id, version)`
     download_counts: BTreeMap<(String, String), usize>,
+    /// Count runtime/install grant requests received by `/v1/marketplace/grants`
+    grant_request_count: usize,
     /// Optional deterministic clock override for grant issuance timestamps.
     clock: Option<Arc<dyn Fn() -> u64 + Send + Sync>>,
 }
@@ -228,6 +230,7 @@ impl MockRegistryServer {
             held_digests: BTreeSet::new(),
             library: Vec::new(),
             download_counts: BTreeMap::new(),
+            grant_request_count: 0,
             clock,
         }));
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -595,7 +598,8 @@ fn handle_http_conn<S: Read + Write>(mut stream: S, state: Arc<Mutex<MockRegistr
     // POST /v1/marketplace/grants
     if method == "POST" && path == "/v1/marketplace/grants" {
         let req_json: serde_json::Value = serde_json::from_slice(&body).unwrap_or_default();
-        let st = state.lock().unwrap();
+        let mut st = state.lock().unwrap();
+        st.grant_request_count += 1;
         let Some((uid, _)) = bearer_user(&headers, &st) else {
             write_http_resp(
                 &mut stream,
@@ -2722,6 +2726,89 @@ fn t1082_canonical_route_table_ring0_watcher_auto_routing_and_official_binary_pr
             "pass"
         );
     }
+
+    // Regression (#2816 disable boundary): disabling the plugin (`enabled = []`) while
+    // preserving `[plugins.pins]` and `[plugins.provider_overrides]` MUST produce ZERO
+    // plugin invocations across BOTH CLI and RPC auto-routing (even while the binary is
+    // still installed and entitled) and fall back cleanly to `OPTIONAL_PLUGIN_NOT_INSTALLED`.
+    let disabled_cfg = fs::read_to_string(&cfg_path)
+        .unwrap()
+        .replace("enabled = [\"official.qa-suite\"]", "enabled = []")
+        + "\n[plugins.provider_overrides]\nselective_test = \"official.qa-suite\"\neval = \"official.qa-suite\"\n";
+    fs::write(&cfg_path, disabled_cfg).unwrap();
+    let receipts_before_disable = fs::read_dir(qa_mkt.join("run-receipts"))
+        .map(|d| d.count())
+        .unwrap_or(0);
+    let grants_before_disable = server.state.lock().unwrap().grant_request_count;
+
+    let disabled_cli = Command::new(decapod_bin())
+        .current_dir(&repo)
+        .args(["qa", "selective-test", "--params", &sel_params.to_string()])
+        .env(MARKETPLACE_HOME_ENV, &qa_mkt)
+        .env(MARKETPLACE_ENDPOINT_ENV, &server.endpoint)
+        .env(MARKETPLACE_ALLOW_LOOPBACK_ENV, "1")
+        .env(MARKETPLACE_TRUST_ROOTS_FILE_ENV, &roots_file)
+        .output()
+        .unwrap();
+    assert!(
+        !disabled_cli.status.success(),
+        "disabled plugin with preserved pins/overrides must NOT auto-route CLI"
+    );
+    assert!(
+        String::from_utf8_lossy(&disabled_cli.stderr).contains("OPTIONAL_PLUGIN_NOT_INSTALLED"),
+        "expected OPTIONAL_PLUGIN_NOT_INSTALLED on disabled CLI route, got: {}",
+        String::from_utf8_lossy(&disabled_cli.stderr)
+    );
+    assert!(
+        !String::from_utf8_lossy(&disabled_cli.stdout).contains("routed_via"),
+        "disabled CLI route must not emit routed_via"
+    );
+
+    let disabled_rpc = Command::new(decapod_bin())
+        .current_dir(&repo)
+        .args([
+            "rpc",
+            "--op",
+            "eval.rubric",
+            "--params",
+            &rubric_params.to_string(),
+        ])
+        .env(MARKETPLACE_HOME_ENV, &qa_mkt)
+        .env(MARKETPLACE_ENDPOINT_ENV, &server.endpoint)
+        .env(MARKETPLACE_ALLOW_LOOPBACK_ENV, "1")
+        .env(MARKETPLACE_TRUST_ROOTS_FILE_ENV, &roots_file)
+        .output()
+        .unwrap();
+    assert!(
+        disabled_rpc.status.success(),
+        "disabled RPC route should emit structured JSON error envelope cleanly: {}",
+        String::from_utf8_lossy(&disabled_rpc.stderr)
+    );
+    let disabled_rpc_json: serde_json::Value =
+        serde_json::from_slice(&disabled_rpc.stdout).unwrap();
+    assert_eq!(disabled_rpc_json["success"], false);
+    assert!(disabled_rpc_json["result"].is_null());
+    assert_eq!(
+        disabled_rpc_json["error"]["code"],
+        "OPTIONAL_PLUGIN_NOT_INSTALLED"
+    );
+    assert!(
+        !String::from_utf8_lossy(&disabled_rpc.stdout).contains("routed_via"),
+        "disabled RPC route must not emit routed_via"
+    );
+
+    let receipts_after_disable = fs::read_dir(qa_mkt.join("run-receipts"))
+        .map(|d| d.count())
+        .unwrap_or(0);
+    let grants_after_disable = server.state.lock().unwrap().grant_request_count;
+    assert_eq!(
+        receipts_after_disable, receipts_before_disable,
+        "disabled CLI/RPC routing must write ZERO new run receipts"
+    );
+    assert_eq!(
+        grants_after_disable, grants_before_disable,
+        "disabled CLI/RPC routing must issue ZERO runtime grant requests"
+    );
 
     // Verify receipt offline after removing `official.qa-suite` + confirm recovery to missing diagnostic!
     let run_rcpt_id = routed_json["outcome"]["receipt_id"].as_str().unwrap();

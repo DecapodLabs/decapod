@@ -1690,16 +1690,13 @@ impl ProjectPluginsConfig {
         }
     }
 
-    /// Returns true only when this repository explicitly opted into `listing_id`
-    /// via `[plugins].enabled`, `[plugins.pins]`, or `[plugins.provider_overrides]`.
-    /// Prevents globally-installed plugins from silently hijacking kernel-only repos.
+    /// Returns true ONLY when this repository explicitly enables `listing_id`
+    /// in `[plugins].enabled`. Preserved `[plugins.pins]` and
+    /// `[plugins.provider_overrides]` entries never activate auto-routing when
+    /// a plugin is absent from `[plugins].enabled`, preventing disabled or
+    /// globally-installed plugins from silently hijacking repository commands.
     pub fn allows_auto_route(&self, listing_id: &str) -> bool {
         self.enabled.iter().any(|id| id.trim() == listing_id)
-            || self.pins.contains_key(listing_id)
-            || self
-                .provider_overrides
-                .values()
-                .any(|v| v.trim() == listing_id)
     }
 }
 

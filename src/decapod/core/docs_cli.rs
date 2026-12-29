@@ -1829,7 +1829,7 @@ Optional repository-level declaration of Marketplace plugins enabled for this pr
 - **`enabled`**: Optional list of Marketplace listing IDs enabled for this repository (for example `["official.qa-suite", "official.handoff"]`).
 - **`pins`**: Optional map of `listing_id = "exact-semver"` version pins synchronized by `decapod plugin sync --repo` without silently altering pins, initiating purchases, or editing user/project configuration.
 - **`provider_overrides`**: Optional map of explicit route capability overrides (for example `selective_test = "official.fleet-ops"` to select `official.fleet-ops` `fleet.plan_selective_tests` instead of default `official.qa-suite` `qa.selective_test_plan`).
-- **Project-scoped auto-routing:** Legacy extracted CLI/RPC commands auto-route through the governed `decapod.plugin.rpc.v1` host only when the resolved plugin is installed AND explicitly declared in this project's `[plugins]` section; globally installed plugins never hijack kernel-only repositories.
+- **Project-scoped auto-routing:** Legacy extracted CLI/RPC commands auto-route through the governed `decapod.plugin.rpc.v1` host only when the resolved plugin is installed AND explicitly listed in `[plugins].enabled`; preserved `[plugins.pins]` or `[plugins.provider_overrides]` entries alone never activate auto-routing when a plugin is disabled, and globally installed plugins never hijack kernel-only repositories.
 
 ```toml
 [plugins]

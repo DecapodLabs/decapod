@@ -704,3 +704,28 @@ quaternary = { harness = "codex" }
         );
     }
 }
+
+#[test]
+fn project_plugins_allows_auto_route_requires_explicit_enabled_entry() {
+    let mut cfg = super::ProjectPluginsConfig::default();
+    cfg.pins
+        .insert("official.qa-suite".to_string(), "1.0.0".to_string());
+    cfg.pins
+        .insert("official.fleet-ops".to_string(), "1.0.0".to_string());
+    cfg.provider_overrides.insert(
+        "selective_test".to_string(),
+        "official.fleet-ops".to_string(),
+    );
+    cfg.provider_overrides
+        .insert("eval".to_string(), "official.qa-suite".to_string());
+
+    // Disabling plugins (`enabled = []`) while preserving pins & provider_overrides
+    // MUST NOT activate auto-routing for any plugin.
+    assert!(!cfg.allows_auto_route("official.qa-suite"));
+    assert!(!cfg.allows_auto_route("official.fleet-ops"));
+
+    // Enabling one listing admits ONLY that explicitly enabled listing (trimmed).
+    cfg.enabled.push(" official.qa-suite ".to_string());
+    assert!(cfg.allows_auto_route("official.qa-suite"));
+    assert!(!cfg.allows_auto_route("official.fleet-ops"));
+}

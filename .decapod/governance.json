@@ -1448,6 +1448,11 @@
       "id": "chk_bind_spec_reviews_9485e27bd",
       "summary": "Bind canonical spec reviews to merged origin/master 9485e27bd",
       "input_digest": "sha256:3658bf6347fae0ec6294e138b7ad5cef595f6b0f2089f2723964da2bfee5adbb"
+    },
+    {
+      "id": "chk_fix_2816_allows_auto_route_disable_boundary",
+      "summary": "Require explicit [plugins].enabled entry in ProjectPluginsConfig::allows_auto_route so preserved pins/provider_overrides never auto-route disabled plugins (#2816), with unit + CLI/RPC regression tests",
+      "input_digest": "sha256:88d36568a8b42e047e933d98ff0b3295f484bf8083e48f919f807980ce93bef7"
     }
   ],
   "intents": {
