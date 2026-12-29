@@ -1,3 +1,16 @@
+## Work-Claim Coherent Observation, Archival Separation & Sidecar Commit-Bound Validation Proof Architecture (#2479, #2781)
+
+- **Separated archival vs. completion frontier & deterministic receipt ordering (`src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_backend.rs`, `src/decapod/core/state_migrate.rs`)**:
+  - `ActiveFrontierState` adds `archived_ids: BTreeSet<String>` (`#[serde(default)]`) so `SidecarStateRepo::archive_task` and `state_migrate::migrate_sqlite_to_sidecar` (`seed_migrated_archived_ids`) keep archived tasks strictly out of `completed_ids`.
+  - `TaskCompletionReceipt` adds backward-compatible optional provenance fields (`verification_status`, `validated_commit_sha`, `validation_record_id`, `validation_record_digest`, `repository_identity`, `requirement_rule_id`, `requirement_version_id`) and monotonic `proof_revision: u64` (`skip_serializing_if = "is_zero_u64"`). `load_completed_tasks_map_at_oid` selects the latest receipt by total order `(completed_at, final_revision, proof_revision, has_commit_bound_proof, recorded_at, record_id)` so `repair_completed_task_proof` deterministically upgrades claimed-only or superseded proofs without mutating `completed_at` or `final_revision` and rejects archived tasks with `TASK_ARCHIVED_REQUIRES_HISTORY`.
+- **Single-snapshot coherent work-claim projection across SQLite, Cloud, and Sidecar adapters (`src/decapod/core/fleet_coord.rs`, `src/decapod/core/work_claim.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`)**:
+  - `DependencyReadinessState::Unobserved` replaces implicit `Ready` defaults on `WorkClaim` (`from_todo_with_lease`) and absent SQLite subject rows (`load_dependency_readiness`); `DependencyReadiness.state` requires explicit presence during JSON deserialization; `evaluate_dependency_readiness` preserves conflicting same-ID dependency observations order-independently.
+  - `todo::get_work_claim_local` reads task and lease state in one SQLite row (`TaskObservation`) guarded by `PRAGMA data_version` (`stable_claim_observation`), isolating trajectory cookies to matching repository roots; task-only cloud reads project via `todo::task_only_work_claim` with `WorkClaimValidationStatus::Unknown` and `DependencyReadinessState::Unobserved`.
+  - `todo_state::get_work_claim_state_for_root` performs a single control-ref refresh, pins `frontier/active`, `governance/tasks`, `governance/verification`, and `governance/requirements` OIDs, loads task/lease via `task_from_frontier_checked`, verifies ref OIDs did not shift mid-read (`WORK_CLAIM_OBSERVATION_CHANGED`), and evaluates prerequisites via `dependency_readiness_from_snapshot` (shared identically with `fleet_health_state`).
+- **Plane 2 sidecar validation history & requirement applicability (`src/decapod/core/validation_history.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/todo_state.rs`)**:
+  - `validation_history::history_is_cloud` now returns `selected.is_cloud()` exclusively, while `history_uses_sidecar` routes sidecar repos to Glacier `ControlPlane` streams `refs/decapod/governance/verification` (`append_validation_history_event`, `list_validation_history_events[_local]`, `push_governance_stream`) and `refs/decapod/governance/requirements` (`record_requirement_version`, `list_requirement_versions_local`, `effective_requirement_version[_local]`).
+  - `ValidationBinding` and `CompletionRecord` carry optional `requirement_binding: Option<(String, String)>` (`skip_serializing_if = "Option::is_none"`). `evaluate_receipt_proof_applicability_local` and `check_sidecar_proof_applicable_for_completion` re-verify validation record presence, digest integrity, repository identity match, revocation/supersession dispositions (`ValidationProofDisposition`), and active requirement version applicability (`TaskRequirementSelector::InForceRule` vs. `PinnedVersion`) so isolated-environment proof persists across remote fetches and loses applicability immediately when revoked, superseded, or outpaced by a new effective requirement version.
+
 ## Native-Proof Materialization Budgets (#2817), Dual-Root Contract Transitions (#2818) & Go Verifier Scoping (#2821)
 
 - **Differentiated bounded Git subprocess budgets (`#2817`, `src/decapod/core/native_proof.rs`, `src/decapod/core/native_proof/snapshot.rs`)**:
@@ -3247,8 +3260,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `59c66020619f658e39c3656d138f37ece44e52c3533336119febb939957da706`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
