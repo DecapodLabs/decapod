@@ -35,6 +35,7 @@ fn run_git(dir: &Path, args: &[&str]) -> String {
 fn run_decapod(dir: &Path, args: &[&str], envs: &[(&str, &str)]) -> std::process::Output {
     let mut cmd = Command::new(bin());
     cmd.current_dir(dir)
+        .env_remove("DECAPOD_SESSION_PASSWORD")
         .env("DECAPOD_AGENT_ID", "spec-mat-test")
         .env("DECAPOD_CLAIM_AUTORUN", "0")
         .env("DECAPOD_HEADLESS", "1")
@@ -1045,4 +1046,73 @@ fn authored_runbook_scope_reads_only_the_registered_spec_path() {
     fs::remove_dir(path.parent().unwrap()).expect("drop fixture directory");
     symlink(&other, path.parent().unwrap()).expect("link fixture directory");
     assert!(project_specs::load_authored_spec_sections_for_scope(&root, "runbooks").is_empty());
+}
+
+// A pending merge has two parents even though HEAD still points to the first.
+#[test]
+fn materiality_fingerprint_survives_resolved_accepted_merge() {
+    let temp = TempDir::new().unwrap();
+    let main = temp.path().join("main");
+    let topic = temp.path().join("topic");
+    fs::create_dir(&main).unwrap();
+    run_git(&main, &["init", "-q", "-b", "master"]);
+    run_git(&main, &["config", "user.name", "Review Fixture"]);
+    run_git(&main, &["config", "user.email", "review@example.invalid"]);
+    let spec = BASE_REVIEW_SPECS[0];
+    write_file(&main, spec, "original contract\n");
+    let original = commit_all(&main, "initial contract");
+    run_git(
+        &main,
+        &["worktree", "add", "-b", "topic", topic.to_str().unwrap()],
+    );
+    write_file(&main, spec, "accepted contract\n");
+    write_file(&main, "accepted.txt", "accepted only\n");
+    let accepted = commit_all(&main, "advance accepted base");
+    write_file(&topic, spec, "topic contract\n");
+    write_file(&topic, "topic.txt", "topic only\n");
+    let first = commit_all(&topic, "topic change");
+    let fingerprint = |head: Option<&str>| {
+        project_specs::compute_diff_fingerprint(&topic, &accepted, head).unwrap()
+    };
+    let historical = fingerprint(Some(&first));
+    let merge = Command::new("git")
+        .current_dir(&topic)
+        .args(["merge", "--no-commit", "--no-ff", &accepted])
+        .output()
+        .unwrap();
+    assert_eq!(merge.status.code(), Some(1));
+    assert_eq!(
+        run_git(&topic, &["diff", "--name-only", "--diff-filter=U"]),
+        spec
+    );
+    assert!(project_specs::compute_diff_fingerprint(&topic, &accepted, None).is_err());
+    assert_eq!(fingerprint(Some(&first)), historical);
+    write_file(&topic, spec, "accepted contract\ntopic contract\n");
+    run_git(&topic, &["add", spec]);
+    assert_eq!(fingerprint(Some(&first)), historical);
+    let reviewed = fingerprint(None);
+    let merged = commit_all(&topic, "combine both contracts");
+    assert_eq!(reviewed, fingerprint(Some(&merged)));
+    let clean = temp.path().join("clean");
+    run_git(
+        temp.path(),
+        &[
+            "clone",
+            "--no-local",
+            "-b",
+            "topic",
+            main.to_str().unwrap(),
+            clean.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(
+        reviewed,
+        project_specs::compute_diff_fingerprint(&clean, &accepted, Some("HEAD")).unwrap()
+    );
+    assert_ne!(
+        reviewed,
+        project_specs::compute_diff_fingerprint(&topic, &original, None).unwrap()
+    );
+    write_file(&topic, "topic.txt", "later change\n");
+    assert_ne!(reviewed, fingerprint(None));
 }

@@ -37,6 +37,66 @@ pub struct ContextSelection {
     pub excluded_counts: BTreeMap<String, usize>,
     pub advisory_status: String,
     pub context_bytes: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advisory_tokens: Option<AdvisoryTokens>,
+}
+
+/// Counts selected excerpts once. This is neither a wire-size nor a delivery receipt.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AdvisoryTokens {
+    pub encoding: String,
+    pub policy: String,
+    pub budget: usize,
+    pub used: usize,
+    pub by_fragment: BTreeMap<String, usize>,
+}
+
+impl ContextSelection {
+    /// Both resolvers construct parallel fragment and evidence lists in rank order.
+    /// Keep complete excerpts so the existing fragment hashes remain valid.
+    pub fn budget_advisory(&mut self, fragments: &mut Vec<DocFragment>, budget: usize) {
+        let mut receipt = AdvisoryTokens {
+            encoding: "cl100k_base".into(),
+            policy: "advisory-excerpts-v1".into(),
+            budget,
+            used: 0,
+            by_fragment: BTreeMap::new(),
+        };
+        let mut dropped = 0;
+        let mut evidence = std::mem::take(&mut self.selected).into_iter();
+        fragments.retain(|fragment| {
+            let selection = evidence
+                .next()
+                .expect("each resolved fragment has evidence");
+            debug_assert_eq!(fragment.r#ref, selection.fragment_ref);
+            if selection.binding == "advisory" {
+                let cost = tiktoken_rs::cl100k_base_singleton()
+                    .encode_ordinary(&fragment.excerpt)
+                    .len();
+                if cost > budget - receipt.used {
+                    dropped += 1;
+                    self.context_bytes -= fragment.excerpt.len();
+                    if self.excluded.len() < MAX_CONTEXT_FRAGMENTS {
+                        self.excluded
+                            .insert(selection.fragment_ref, "advisory_token_budget".into());
+                    }
+                    return false;
+                }
+                receipt.used += cost;
+                receipt.by_fragment.insert(fragment.r#ref.clone(), cost);
+            }
+            self.selected.push(selection);
+            true
+        });
+        if dropped > 0 {
+            self.excluded_counts
+                .insert("advisory_token_budget".into(), dropped);
+            if receipt.by_fragment.is_empty() {
+                self.advisory_status = "omitted_by_token_budget".into();
+            }
+        }
+        self.advisory_tokens = Some(receipt);
+    }
 }
 
 pub const MAX_CONTEXT_FRAGMENTS: usize = 12;

@@ -1,3 +1,11 @@
+## Measured optional excerpts
+
+A caller with a small working context can bound advisory excerpts while preserving the authoritative instructions for the current operation. A selected excerpt carries no evidence that a host delivered it or that an agent used it.
+
+## Spec review during accepted merges (#2658)
+
+A reviewer resolving an accepted change can review the resulting source before committing the merge. The same source must pass the same comparison in a clean checkout. A later change requires fresh review.
+
 ## Validation DX Hardening (#2758–#2763), Mandatory Local Validation Before GitHub PR Submission & Accepted `skip_validation` Opt-In
 
 Eliminates six high-friction validation, custody, CLI, and process-hygiene defects filed in DecapodLabs/decapod `#2758`–`#2763` and closes the remote-preflight PR submission gap where Decapod-managed repositories could submit GitHub PRs before local validation passed green, while adding an explicit accepted-base `skip_validation` opt-in for teams that intentionally permit unvalidated PRs:
@@ -2090,7 +2098,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4`
+- Repository signal fingerprint: `4cdf446547c510f938a80cfb59ed95c5e0dc24f465ce1f634470801a32f31bce`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

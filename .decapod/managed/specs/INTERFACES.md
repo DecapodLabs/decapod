@@ -1,3 +1,11 @@
+## Context selection under a token limit
+
+When context.resolve receives advisory_token_budget as a nonnegative integer, selection.advisory_tokens reports encoding, policy, budget, used and by_fragment. It counts each selected advisory excerpt once, even when the response includes copies. The resolver skips whole excerpts that exceed the remaining allowance and records advisory_token_budget in excluded_counts. Omit the parameter to preserve the original wire format.
+
+## Spec review during accepted merges (#2658)
+
+Finish resolving and staging all conflicting paths before reviewing specs in a pending merge of the accepted base. The live comparison rejects an unresolved index. A committed comparison ignores pending worktree merges. No new option or approval is required.
+
 ## First sidecar publication and completion reads (#2800)
 
 An explicit `todo list` filter for done, completed or archived tasks refreshes remote control refs before reading completion receipts. A prior claim may have populated the read cache just before another client completed the task. Ordinary frontier reads retain the configured coalescing interval.
@@ -3995,7 +4003,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4`
+- Repository signal fingerprint: `4cdf446547c510f938a80cfb59ed95c5e0dc24f465ce1f634470801a32f31bce`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
