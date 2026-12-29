@@ -1336,11 +1336,38 @@
     "base_commit": "c5faa7c1867cabc79de3fff4bb872a2164d8af59",
     "target_base": "origin/master"
   },
+  "claims": {
+    "accepted-merge-review": {
+      "statement": "A resolved merge against the accepted parent yields a consistent material review fingerprint across the commit boundary.",
+      "falsifier": "An unchanged material diff during an accepted merge fingerprints differently after committing the merge.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/spec_materiality_2217.rs#materiality_fingerprint_survives_resolved_accepted_merge"
+      ]
+    },
+    "advisory-context-budget": {
+      "statement": "An explicit advisory token budget limits optional context and retains required bindings and the delivery receipt.",
+      "falsifier": "The RPC regression drops a binding, omits the receipt or selects advisory text beyond the supplied budget.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/context_capsule_rpc.rs#rpc_context_resolve_advisory_token_budget_retains_bindings_and_receipts"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "context-accepted-merge",
       "summary": "Bound advisory context and review resolved merges against the accepted parent (#2572 #2658)",
       "input_digest": "sha256:061073619993e66868ecb1ca88ebb5774e6d938abcc696b7d8a43609adc79212"
+    },
+    {
+      "id": "context-reviews-claims",
+      "summary": "Bind the context budget and accepted merge checks to explicit claims after CI found missing evidence.",
+      "input_digest": "sha256:d061a40d33cb29acc9cfb129b57d49f88ce95a3cb09c3cdeb2a1f27da1fefdff",
+      "proof_refs": [
+        "tests/context_capsule_rpc.rs",
+        "tests/spec_materiality_2217.rs"
+      ]
     }
   ],
   "intents": {
@@ -1498,7 +1525,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a14cc7bce1e083c39c86cc523f88dd4605594790c83b5bd218c6c0a6919c4cf5",
+      "artifact_hash": "sha256:f1aa06576c5c7ec3086c148d1437481331800c84fd47abd66ed06084a75575fb",
       "checks": [
         {
           "name": "focused_regressions",
@@ -1507,6 +1534,10 @@
         {
           "name": "suites",
           "status": "partial"
+        },
+        {
+          "name": "targeted_suite_retries",
+          "status": "passed"
         }
       ],
       "current_phase": "intent",
@@ -1537,10 +1568,17 @@
             "intent_id": "intent:change_01MAZSABKAYYB7ADH6Y2SVQ6NY",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAZSAC0APXP9F6E45B4CXMY1",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAZSABKAYYB7ADH6Y2SVQ6NY",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAZSAC0APXP9F6E45B4CXMY1": {
@@ -1591,20 +1629,40 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "bash assets/tools/source_ci/pre-build-validate.sh",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "assets/tools/source_ci/pre-build-validate.sh",
+                  "The initial failures from workspace capacity all passed on the unchanged test binaries. Verified names against all 14 context and 8 spec cases. Source CI job 162248162238 and the local gate both rejected missing claims on cce0b44c. Recorded two explicit regression-backed claims. Remote proof is pending."
+                ],
+                "proof_refs": [
+                  "targeted_suite_retries"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "bash assets/tools/source_ci/pre-build-validate.sh",
         "cargo test --locked --offline --test context_capsule_rpc --test spec_materiality_2217 followed by standalone spec_materiality_2217"
       ],
       "destination": "pull request",
       "evidence": [
         "Both new regressions passed. Context suite 12 passed, 2 setup failures. Specification suite 3 passed, 5 setup failures. All 7 stopped at WORKSPACE_DISK_SPACE_LOW. Recheck with sufficient disk reserve.",
-        "Reconcile the changes in 3880b130f and a7a7667cc. Do not import previous journals. Upstream changes include sidecar custody and release projections."
+        "Reconcile the changes in 3880b130f and a7a7667cc. Do not import previous journals. Upstream changes include sidecar custody and release projections.",
+        "The initial failures from workspace capacity all passed on the unchanged test binaries. Verified names against all 14 context and 8 spec cases. Source CI job 162248162238 and the local gate both rejected missing claims on cce0b44c. Recorded two explicit regression-backed claims. Remote proof is pending."
       ],
       "inspected_files": [
+        "assets/tools/source_ci/pre-build-validate.sh",
         "src/decapod/core/docs.rs",
         "src/decapod/core/interop/native_boundary.rs",
         "src/decapod/core/project_specs.rs",
