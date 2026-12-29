@@ -477,6 +477,14 @@
         "statement": "Independent task source overlap does not reserve a repository; task and observed checkout custody remain exclusive with fenced handoff and typed evaluation recovery.",
         "status": "open"
       },
+      "claim:lease-holder-2799": {
+        "falsifier": "The challenger receives authority or an incorrect holder or generation, or the refusal modifies custody.",
+        "proof_refs": [
+          "tests/state_backend_e2e.rs"
+        ],
+        "statement": "A conflicting state claim identifies the lease that caused the refusal and grants no authority.",
+        "status": "open"
+      },
       "claim:local-container-policy": {
         "falsifier": "The clone runs a different or divergent commit, the proposal grants itself backup, or recovery requires a maintainer grant.",
         "statement": "Local container validation can select the exact committed task tip using accepted host policy without granting database backup.",
@@ -1414,6 +1422,15 @@
         "src/decapod/core/context_display.rs",
         "tests/context_resolve_display_2822.rs",
         "tests/contract_conformance.rs"
+      ]
+    },
+    {
+      "id": "chk_2822_merge_9485e27bd",
+      "summary": "Merge origin/master (9485e27bd) and reconcile governance journal and living specs (#2822)",
+      "input_digest": "sha256:ef20489579a7140e411068eccfcb00a485ea3cd3ff1d73e4410e1818bc93b26f",
+      "proof_refs": [
+        "src/decapod/core/context_display.rs",
+        "tests/context_resolve_display_2822.rs"
       ]
     }
   ],

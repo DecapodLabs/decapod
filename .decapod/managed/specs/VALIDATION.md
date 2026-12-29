@@ -1,3 +1,17 @@
+## Completion/Archival Semantics & Isolated Sidecar Proof Qualification (#2479, #2781)
+
+- **Red-before-green integration regression suite (`tests/completion_and_proof_2479_2781.rs`, `4/4` passed)**:
+  - `red_baseline_2479_completed_spelling_and_deserialization_controls`: failed on base `a94e084e0f` (`Active` instead of `Blocked` for `"completed"` without proof) and now proves `"completed"`/`"done"` parity, rejected omitted-state `DependencyReadiness` deserialization, and default `DependencyReadinessState::Unobserved`.
+  - `red_baseline_2479_unfinished_archive_and_claimed_done_must_not_satisfy_prerequisites`: failed on base `a94e084e0f` (archiving unfinished task inserted its ID into `completed_ids`) and now proves unfinished archival lands exclusively in `archived_ids`, leaves dependent `dependency_readiness` blocked (`status = "archived"`), and blocks dependent completion.
+  - `red_baseline_2479_claimed_only_completion_must_leave_dependent_proof_blocked`: failed on base `a94e084e0f` (`todo_state` hardcoded `Some("verified")` with `None` artifacts and projected `completed_ids` membership as verified) and now proves claimed-only completion leaves dependent readiness waiting and claim status blocked.
+  - `cross_repo_identical_task_ids_and_migrated_bare_ids_never_satisfy_prerequisites`: negative control verifying proofs bound to another canonical repository identity and bare migrated IDs without receipts never satisfy dependent readiness.
+- **Unit & full-lifecycle sidecar qualification suites (`24/24` passed)**:
+  - `tests/unit/core/fleet_coord_tests.rs`: `prerequisite_state_must_be_explicit_and_consistent` and `conflicting_prerequisite_observations_are_order_independent`.
+  - `tests/unit/core/work_claim_tests.rs`: `completed_is_terminal_and_an_unobserved_graph_cannot_be_ready` and `distinguish_recorded_runs_without_changing_reference_identity`.
+  - `tests/unit/core/dactyl_todo_tests.rs` & `tests/unit/core/todo_tests.rs`: task-only cloud claim projection, absent-subject `Unobserved` readiness, and SQLite mid-read reassignment rejection (`work_claim_reassignment_between_task_and_graph_reads_rejects_the_tuple`).
+  - `src/decapod/core/todo_state.rs::qualification_2479_2781` (`4/4` passed): `intervening_archive_and_torn_lease_observation_are_rejected`, `fleet_pair_full_lifecycle_archival_claim_proof_and_loss_of_applicability` (exercising unfinished archival -> claim -> independent commit-bound proof -> revocation/supersession loss of applicability -> repair), `isolated_environment_proof_round_trip_duplicate_lost_ack_and_rejections` (isolated clone -> bare remote -> main clone retention, idempotent lost-ack retry, tampered-duplicate conflict rejection, detached authority rejection, unreachable remote fail-closed rejection, archived repair refusal), and `binding_requirement_draft_replacement_and_wording_reversion_semantics` (`Draft` isolation, `Effective` replacement withdrawing `in_force` readiness while preserving `pinned` readiness, wording reversion requiring fresh proof, and deterministic `proof_revision` repair ordering).
+- **Documented scope boundaries**: Hosted Darkmatter/Cloud validation history remains explicitly fail-closed (`VALIDATION_HISTORY_BACKEND_UNSUPPORTED`) rather than falling back locally; cold-archive lookup beyond the active window is tracked separately (`#2811`).
+
 ## Multi-GiB Snapshot Budgets (#2817), Dual-Root Contract Transitions (#2818) & Go Verifier Scoping (#2821) Verification
 
 - **Unit suites (`cargo test --lib`, `23/23` passed)**:
@@ -3369,8 +3383,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5cb6db23a15c17e90a7465e76f61caf38debf66ea634a9a19bd1d1b4db8bad81`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (395 files)
+- Repository signal fingerprint: `f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
