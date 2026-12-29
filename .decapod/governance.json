@@ -1366,6 +1366,11 @@
       "id": "chk_2803_core_watcher_restored",
       "summary": "Restore mandatory offline one-shot govern watcher run in slim kernel, keep source_ci/health.sh unchanged from origin/master, add watcher_core_2803 tests, and bind canonical spec reviews",
       "input_digest": "sha256:0e796a68d2b675fc8165dfa98d63b86ca45deaf75a8f549ced238e259c3032ae"
+    },
+    {
+      "id": "chk_2803_merge_2823",
+      "summary": "Merge origin/master (#2823, 03b9168d0) and refresh managed specs",
+      "input_digest": "sha256:9f474e4961f5c9658943c4e87116705c42ad85a955c1b89e42052f8796bd6801"
     }
   ],
   "intents": {

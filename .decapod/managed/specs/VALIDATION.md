@@ -1,3 +1,7 @@
+### Docker lifecycle build time (#2642)
+
+Compare the complete parsed workflow against the accepted workflow after changing only the Docker job timeout from 15 to 25 minutes. Verify that the recovery assertions and inner deadlines remain unchanged and require a complete hosted run. Check both source catalogs against the original catalog. Prove that the new digest rejects a one-minute variation and cannot admit another workflow path.
+
 ## Slim Local Kernel & Constitution Provider Verification (#2766, #2767)
 
 - **Wave 2B end-to-end acceptance suite (`tests/slim_kernel_constitution_provider.rs`, `tests/fixtures/constitution_provider_fixture.rs`, `assets/fixtures/constitution_synthetic.json`, `3/3` passed)**:
@@ -3350,7 +3354,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dea0f67033d3991ec94f12f15137e9397deefa2aa4632b59fa968e1847ee9d56`
+- Repository signal fingerprint: `bb511a8bfc24f5b6c0bef55b866f9b6f7214b11eaae0a402a65956beb0b3ddf3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
