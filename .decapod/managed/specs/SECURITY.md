@@ -10,6 +10,10 @@
   - `accept_governed_decision_adoption` refuses non-owner self-acceptance, draft/rejected proposals, reasonless changes, edited proposals whose content digest disagrees with signed `DecisionConsentAttestation.proposal_digest` (`compute_decision_proposal_digest`), replayed predecessor/prior IDs (e.g., reusing `D1` as `D3`), and stale-predecessor races (`expected_predecessor_record_id` mismatch).
   - Unresolved competing branches (`record_competing_decision_branch`, `superseded_by_children`) are preserved order-independently without clock/arrival/text tie-breaking (`DECISION_TRACE_CONFLICT_UNRESOLVED`); `resolve_governing_decision_readonly` never emits a former or future-effective or retired rule as current (`former_rules_emitted_as_current = false`); and `archive_decision_payload_preserving_lineage` + `explain_decision_lineage_readonly` preserve permitted rationale chains while guaranteeing removed payloads are never recreated to satisfy audit (`payload_recreated_for_audit = false`).
 
+### Docker lifecycle build time (#2642)
+
+A longer build allowance gives no permission to accept missing evidence. Interrupted jobs still fail closed, and all required custody records must belong to the current execution. The controller binds the new digest to its workflow path. Reject a different timeout or a replay under a different workflow path.
+
 ## First sidecar publication and completion reads (#2800)
 
 Only a fresh observation of an empty control namespace and the same empty local root allow a create-only frontier update. A cached fetch, a failed fetch or a populated local history cannot establish that precondition. A competing first publication causes the losing writer to resynchronize before retrying.
@@ -2140,7 +2144,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a9e60ffc39e4c07027836e5d809af68e2c97a24c76420f53553ae33b82633d55`
+- Repository signal fingerprint: `f48e62d9e74d02c1934c98e02c5974f27c5380c2f6451188d33bf9d616469e50`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

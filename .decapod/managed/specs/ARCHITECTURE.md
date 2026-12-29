@@ -17,6 +17,10 @@
   - `submit_decision_proposal`, `reject_decision_proposal`, and `accept_governed_decision_adoption` enforce owner-reserved authority, SHA-256 proposal-digest consent binding (`compute_decision_proposal_digest`), non-empty reason, distinct decision IDs (rejecting replayed `D1` IDs), exact `expected_predecessor_record_id` fencing against stale races, and idempotent duplicate delivery (`idempotency_key`), while `record_competing_decision_branch` preserves unresolved competing heads without choosing by clock, arrival order, or text.
   - `resolve_governing_decision_readonly` and `explain_decision_lineage_readonly` separate (a) what governs at `as_of_ts` (honoring future effective dates, retirements with no replacement, and unresolved competing heads, with `former_rules_emitted_as_current = false`) from (b) why an earlier choice was made (preserving permitted rationale chains across `archive_decision_payload_preserving_lineage` with `payload_recreated_for_audit = false`); `source_provenance::project_decision_version_trace_as_of` honors `as_of_ts` and fails closed with `DECISION_TRACE_CONFLICT_UNRESOLVED` on unresolved competing branches.
 
+### Docker lifecycle build time (#2642)
+
+The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs.
+
 ## First sidecar publication and completion reads (#2800)
 
 When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
@@ -3235,7 +3239,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a9e60ffc39e4c07027836e5d809af68e2c97a24c76420f53553ae33b82633d55`
+- Repository signal fingerprint: `f48e62d9e74d02c1934c98e02c5974f27c5380c2f6451188d33bf9d616469e50`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
