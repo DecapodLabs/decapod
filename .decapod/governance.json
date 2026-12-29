@@ -1514,6 +1514,11 @@
       "id": "successor-profile-2823",
       "summary": "Preserve the current proof inventory with the accepted successor profile",
       "input_digest": "sha256:0e94bdc2cf8ef2467cddcf228cd4e3cda5097d5b67097dac4cbe239db8d320f8"
+    },
+    {
+      "id": "accept-architecture-2839",
+      "summary": "Stage accepted architecture before combining version-transition and completion sections",
+      "input_digest": "sha256:93acf22757557e5950e61fda61ca7f1a76adf23d36337813fe2ac86aa022e59a"
     }
   ],
   "intents": {
