@@ -212,14 +212,115 @@ pub struct NativeRun {
     pub failure: Option<String>,
 }
 
+/// Wall-clock ceiling for lightweight local Git metadata queries
+/// (`rev-parse`, `ls-tree`, `diff-tree`, `ls-files`, `for-each-ref`, etc.).
+pub(crate) const METADATA_GIT_QUERY_TIMEOUT: Duration = Duration::from_secs(60);
+/// Wall-clock ceiling for heavy local Git object-materialization operations
+/// (`bundle create`, `bundle unbundle`, `archive`, `checkout`, `read-tree`,
+/// `hash-object`, `index-pack`, `pack-objects`, `unpack-objects`) on multi-GiB
+/// repositories under disk/CPU contention (#2817). Always clamped to the outer
+/// `Budget::remaining()` deadline so execution remains strictly bounded.
+pub(crate) const MATERIALIZATION_GIT_QUERY_TIMEOUT: Duration = Duration::from_secs(300);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum GitQueryClass {
+    Metadata,
+    Materialization,
+}
+
+impl GitQueryClass {
+    pub(crate) const fn as_str(self) -> &'static str {
+        match self {
+            Self::Metadata => "metadata",
+            Self::Materialization => "materialization",
+        }
+    }
+}
+
+pub(crate) fn classify_git_query(args: &[&str]) -> GitQueryClass {
+    match args {
+        ["bundle", "create" | "unbundle" | "verify", ..]
+        | ["archive", ..]
+        | ["checkout", ..]
+        | ["read-tree", ..]
+        | ["hash-object", ..]
+        | ["index-pack", ..]
+        | ["pack-objects", ..]
+        | ["unpack-objects", ..] => GitQueryClass::Materialization,
+        _ => GitQueryClass::Metadata,
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn git_query_timeout_cap(args: &[&str], remaining: Duration) -> Duration {
+    let cap = match classify_git_query(args) {
+        GitQueryClass::Metadata => METADATA_GIT_QUERY_TIMEOUT,
+        GitQueryClass::Materialization => MATERIALIZATION_GIT_QUERY_TIMEOUT,
+    };
+    remaining.min(cap)
+}
+
+fn format_git_subcommand(args: &[&str]) -> String {
+    match args {
+        [] => "<empty>".to_string(),
+        [first] => (*first).to_string(),
+        [first, second, ..] => format!("{first} {second}"),
+    }
+}
+
+fn git_termination_error_kind(termination: Termination) -> io::ErrorKind {
+    match termination {
+        Termination::TimedOut => io::ErrorKind::TimedOut,
+        Termination::Cancelled => io::ErrorKind::Interrupted,
+        Termination::Exited | Termination::OutputLimit => io::ErrorKind::Other,
+    }
+}
+
 struct Budget<'a> {
     deadline: Instant,
     cancel: &'a Cancellation,
     remaining_bytes: u64,
     git_program: PathBuf,
     git_output_limit: usize,
+    metadata_git_timeout: Duration,
+    materialization_git_timeout: Duration,
 }
-impl Budget<'_> {
+impl<'a> Budget<'a> {
+    fn new(
+        deadline: Instant,
+        cancel: &'a Cancellation,
+        remaining_bytes: u64,
+        git_program: PathBuf,
+        git_output_limit: usize,
+    ) -> Self {
+        Self {
+            deadline,
+            cancel,
+            remaining_bytes,
+            git_program,
+            git_output_limit,
+            metadata_git_timeout: METADATA_GIT_QUERY_TIMEOUT,
+            materialization_git_timeout: MATERIALIZATION_GIT_QUERY_TIMEOUT,
+        }
+    }
+
+    #[cfg(test)]
+    fn with_git_timeouts(mut self, metadata: Duration, materialization: Duration) -> Self {
+        self.metadata_git_timeout = metadata;
+        self.materialization_git_timeout = materialization;
+        self
+    }
+
+    fn git_timeout_for(&self, args: &[&str]) -> io::Result<(GitQueryClass, Duration)> {
+        let class = classify_git_query(args);
+        let cap = match class {
+            GitQueryClass::Metadata => self.metadata_git_timeout,
+            GitQueryClass::Materialization => self.materialization_git_timeout,
+        };
+        let timeout = self.remaining()?.min(cap);
+        Ok((class, timeout))
+    }
+
     fn remaining(&self) -> io::Result<Duration> {
         if self.cancel.is_cancelled() {
             return Err(io::Error::new(
@@ -352,7 +453,7 @@ impl Budget<'_> {
         max_file_bytes: Option<u64>,
         accepted: &[i32],
     ) -> io::Result<Vec<u8>> {
-        let timeout = self.remaining()?.min(Duration::from_secs(60));
+        let (class, timeout) = self.git_timeout_for(args)?;
         let mut command = self.git_command(root, args);
         #[cfg(unix)]
         if let Some(limit) = max_file_bytes {
@@ -384,10 +485,19 @@ impl Budget<'_> {
                 .code()
                 .is_some_and(|code| accepted.contains(&code))
         {
-            return Err(io::Error::other(format!(
-                "bounded material Git query failed: {:?}",
-                result.termination
-            )));
+            let subcommand = format_git_subcommand(args);
+            return Err(io::Error::new(
+                git_termination_error_kind(result.termination),
+                format!(
+                    "bounded material Git query failed: {:?} (subcommand='{}', class={}, exit={:?}, elapsed_ms={}, timeout_ms={})",
+                    result.termination,
+                    subcommand,
+                    class.as_str(),
+                    result.output.status.code(),
+                    result.duration.as_millis(),
+                    timeout.as_millis(),
+                ),
+            ));
         }
         self.remaining()?;
         Ok(result.output.stdout)
@@ -402,7 +512,7 @@ impl Budget<'_> {
         budget_error: &'static str,
         on_stdout: &mut dyn FnMut(&[u8]) -> io::Result<()>,
     ) -> io::Result<u64> {
-        let timeout = self.remaining()?.min(Duration::from_secs(60));
+        let (class, timeout) = self.git_timeout_for(args)?;
         if self.remaining_bytes == 0 {
             return Err(invalid(budget_error));
         }
@@ -418,17 +528,31 @@ impl Budget<'_> {
         )?;
         if result.termination == Termination::OutputLimit {
             if result.stderr.len() >= self.git_output_limit {
-                return Err(io::Error::other(
-                    "bounded material Git query failed: OutputLimit",
-                ));
+                let subcommand = format_git_subcommand(args);
+                return Err(io::Error::other(format!(
+                    "bounded material Git query failed: OutputLimit (subcommand='{}', class={}, elapsed_ms={}, timeout_ms={})",
+                    subcommand,
+                    class.as_str(),
+                    result.duration.as_millis(),
+                    timeout.as_millis(),
+                )));
             }
             return Err(invalid(budget_error));
         }
         if result.termination != Termination::Exited || result.status.code() != Some(0) {
-            return Err(io::Error::other(format!(
-                "bounded material Git query failed: {:?}",
-                result.termination
-            )));
+            let subcommand = format_git_subcommand(args);
+            return Err(io::Error::new(
+                git_termination_error_kind(result.termination),
+                format!(
+                    "bounded material Git query failed: {:?} (subcommand='{}', class={}, exit={:?}, elapsed_ms={}, timeout_ms={})",
+                    result.termination,
+                    subcommand,
+                    class.as_str(),
+                    result.status.code(),
+                    result.duration.as_millis(),
+                    timeout.as_millis(),
+                ),
+            ));
         }
         self.remaining_bytes = self
             .remaining_bytes
@@ -632,13 +756,13 @@ fn capture_identity_with_toolchains(
 pub fn executable_digest(program: &Path) -> io::Result<String> {
     // Convenience for trusted planning, deliberately bounded in bytes and time.
     let cancel = Cancellation::default();
-    let mut budget = Budget {
-        deadline: Instant::now() + Duration::from_secs(15),
-        cancel: &cancel,
-        remaining_bytes: 1024 * 1024 * 1024,
-        git_program: PathBuf::new(),
-        git_output_limit: 1,
-    };
+    let mut budget = Budget::new(
+        Instant::now() + Duration::from_secs(15),
+        &cancel,
+        1024 * 1024 * 1024,
+        PathBuf::new(),
+        1,
+    );
     budget.hash_file(program)
 }
 
@@ -716,15 +840,15 @@ pub fn toolchain_digest_bounded(
     cancel: &Cancellation,
 ) -> io::Result<String> {
     let timeout = timeout.min(Duration::from_secs(15));
-    let mut budget = Budget {
-        deadline: Instant::now()
+    let mut budget = Budget::new(
+        Instant::now()
             .checked_add(timeout)
             .ok_or_else(|| invalid("toolchain measurement deadline overflow"))?,
         cancel,
-        remaining_bytes: 1024 * 1024 * 1024,
-        git_program: PathBuf::new(),
-        git_output_limit: 1,
-    };
+        1024 * 1024 * 1024,
+        PathBuf::new(),
+        1,
+    );
     measured_toolchain(invocation, &mut budget)
 }
 
@@ -1339,15 +1463,15 @@ pub(crate) fn capture_diagnostic(
     if limits.timeout.is_zero() || limits.max_output_bytes < 2 {
         return Err(invalid("invalid native diagnostic budget"));
     }
-    let mut budget = Budget {
-        deadline: Instant::now()
+    let mut budget = Budget::new(
+        Instant::now()
             .checked_add(limits.timeout)
             .ok_or_else(|| invalid("native diagnostic deadline overflow"))?,
         cancel,
-        remaining_bytes: limits.max_hashed_bytes,
-        git_program: inputs.git_program.clone(),
-        git_output_limit: limits.git_output_limit,
-    };
+        limits.max_hashed_bytes,
+        inputs.git_program.clone(),
+        limits.git_output_limit,
+    );
     let self_digest = budget.hash_file(&std::env::current_exe()?.canonicalize()?)?;
     validate_invocation(invocation, inputs, &mut budget, &self_digest)?;
     let toolchain_digest = measured_toolchain(invocation, &mut budget)?;
@@ -1472,15 +1596,15 @@ pub(crate) fn run_native_controlled(
     if inputs.git_program.file_name().and_then(|n| n.to_str()) != Some("git") {
         return Err(invalid("material capture requires the reviewed Git tool"));
     }
-    let mut budget = Budget {
-        deadline: Instant::now()
+    let mut budget = Budget::new(
+        Instant::now()
             .checked_add(limits.timeout)
             .ok_or_else(|| invalid("suite deadline overflow"))?,
         cancel,
-        remaining_bytes: limits.max_hashed_bytes,
-        git_program: inputs.git_program.clone(),
-        git_output_limit: limits.git_output_limit,
-    };
+        limits.max_hashed_bytes,
+        inputs.git_program.clone(),
+        limits.git_output_limit,
+    );
     budget.remaining()?;
     if snapshot.root.starts_with(&inputs.root) || inputs.root.starts_with(&snapshot.root) {
         return Err(invalid(
@@ -1776,15 +1900,15 @@ pub fn capture_current_identity(
     cancel: &Cancellation,
 ) -> io::Result<MaterialIdentity> {
     native_executable(&inputs.git_program)?;
-    let mut budget = Budget {
-        deadline: Instant::now()
+    let mut budget = Budget::new(
+        Instant::now()
             .checked_add(limits.timeout)
             .ok_or_else(|| invalid("suite deadline overflow"))?,
         cancel,
-        remaining_bytes: limits.max_hashed_bytes,
-        git_program: inputs.git_program.clone(),
-        git_output_limit: limits.git_output_limit,
-    };
+        limits.max_hashed_bytes,
+        inputs.git_program.clone(),
+        limits.git_output_limit,
+    );
     capture_identity(inputs, invocations, &mut budget)
 }
 
@@ -1801,15 +1925,15 @@ pub(crate) fn capture_readonly_identity(
         return Err(invalid("read-only toolchain inventory exceeds check bound"));
     }
     native_executable(&inputs.git_program)?;
-    let mut budget = Budget {
-        deadline: Instant::now()
+    let mut budget = Budget::new(
+        Instant::now()
             .checked_add(limits.timeout)
             .ok_or_else(|| invalid("suite deadline overflow"))?,
         cancel,
-        remaining_bytes: limits.max_hashed_bytes,
-        git_program: inputs.git_program.clone(),
-        git_output_limit: limits.git_output_limit,
-    };
+        limits.max_hashed_bytes,
+        inputs.git_program.clone(),
+        limits.git_output_limit,
+    );
     capture_identity_with_toolchains(inputs, &mut budget, |budget| {
         measure_readonly_toolchains(toolchains, budget)
     })
@@ -1999,12 +2123,14 @@ mod tests {
             ..build.clone()
         };
         let cancel = Cancellation::default();
-        let budget = |max_bytes| Budget {
-            deadline: Instant::now() + Duration::from_secs(10),
-            cancel: &cancel,
-            remaining_bytes: max_bytes,
-            git_program: PathBuf::new(),
-            git_output_limit: 1,
+        let budget = |max_bytes| {
+            Budget::new(
+                Instant::now() + Duration::from_secs(10),
+                &cancel,
+                max_bytes,
+                PathBuf::new(),
+                1,
+            )
         };
         let bindings = vec![(check("build"), build), (check("verify"), verify)];
         let measured = measure_readonly_toolchains(&bindings, &mut budget(37)).unwrap();
@@ -2246,5 +2372,194 @@ os.symlink("/bin/sh", link)
             Some("measured PATH link changed")
         );
         assert!(shared_bin.path().join(&helper).exists());
+    }
+
+    #[test]
+    fn git_query_classification_and_budget_cap_2817() {
+        for metadata_args in [
+            &["rev-parse", "--verify", "HEAD"][..],
+            &["ls-tree", "-rz", "--full-tree", "HEAD"][..],
+            &["diff-tree", "--no-commit-id", "HEAD"][..],
+            &["ls-files", "--stage", "-z"][..],
+            &["for-each-ref", "refs/tags/"][..],
+            &["cat-file", "blob", "deadbeef"][..],
+            &["show", "HEAD:.decapod/config.toml"][..],
+            &["config", "--null", "--get-regexp", "remote"][..],
+            &["remote"][..],
+        ] {
+            assert_eq!(
+                classify_git_query(metadata_args),
+                GitQueryClass::Metadata,
+                "args={metadata_args:?}"
+            );
+            assert_eq!(
+                git_query_timeout_cap(metadata_args, Duration::from_secs(15)),
+                Duration::from_secs(15)
+            );
+            assert_eq!(
+                git_query_timeout_cap(metadata_args, Duration::from_secs(120)),
+                METADATA_GIT_QUERY_TIMEOUT
+            );
+            assert_eq!(
+                git_query_timeout_cap(metadata_args, Duration::from_secs(600)),
+                METADATA_GIT_QUERY_TIMEOUT
+            );
+        }
+
+        for materialization_args in [
+            &["bundle", "create", "--version=2", "/tmp/a.bundle", "HEAD"][..],
+            &["bundle", "unbundle", "/tmp/a.bundle"][..],
+            &["bundle", "verify", "/tmp/a.bundle"][..],
+            &["archive", "--format=tar", "HEAD"][..],
+            &["checkout", "--detach", "HEAD"][..],
+            &["read-tree", "HEAD"][..],
+            &["hash-object", "-w", "/tmp/blob"][..],
+            &["index-pack", "/tmp/a.pack"][..],
+            &["pack-objects", "--stdout"][..],
+            &["unpack-objects"][..],
+        ] {
+            assert_eq!(
+                classify_git_query(materialization_args),
+                GitQueryClass::Materialization,
+                "args={materialization_args:?}"
+            );
+            // Outer remaining budget always remains the hard upper bound.
+            assert_eq!(
+                git_query_timeout_cap(materialization_args, Duration::from_secs(15)),
+                Duration::from_secs(15)
+            );
+            // Remaining budget between 60s and 300s is granted in full for heavy materialization.
+            assert_eq!(
+                git_query_timeout_cap(materialization_args, Duration::from_secs(180)),
+                Duration::from_secs(180)
+            );
+            // Never exceeds the bounded 300s materialization ceiling.
+            assert_eq!(
+                git_query_timeout_cap(materialization_args, Duration::from_secs(900)),
+                MATERIALIZATION_GIT_QUERY_TIMEOUT
+            );
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn bounded_git_query_timeout_surfaces_subcommand_elapsed_and_cap_2817() {
+        let dir = tempfile::tempdir().unwrap();
+        let slow_git = write_tool(&dir, "git", b"#!/bin/sh\nsleep 0.35\nprintf 'ok'\nexit 0\n");
+        let cancel = Cancellation::default();
+
+        // 1. Metadata query hits its tighter bounded cap (120ms) and emits rich diagnostics.
+        let mut metadata_budget = Budget::new(
+            Instant::now() + Duration::from_secs(4),
+            &cancel,
+            1024 * 1024,
+            slow_git.clone(),
+            64 * 1024,
+        )
+        .with_git_timeouts(Duration::from_millis(120), Duration::from_millis(1500));
+        let err = metadata_budget
+            .git_accepted(dir.path(), &["rev-parse", "--verify", "HEAD"], None, &[0])
+            .unwrap_err();
+        let msg = err.to_string();
+        assert_eq!(err.kind(), io::ErrorKind::TimedOut, "msg={msg}");
+        assert!(
+            msg.contains("bounded material Git query failed: TimedOut"),
+            "msg={msg}"
+        );
+        assert!(msg.contains("subcommand='rev-parse --verify'"), "msg={msg}");
+        assert!(msg.contains("class=metadata"), "msg={msg}");
+        assert!(msg.contains("elapsed_ms="), "msg={msg}");
+        assert!(msg.contains("timeout_ms=120"), "msg={msg}");
+
+        // 2. Heavy materialization query uses the larger bounded cap (1500ms > 350ms) and succeeds.
+        let mut heavy_budget = Budget::new(
+            Instant::now() + Duration::from_secs(4),
+            &cancel,
+            1024 * 1024,
+            slow_git.clone(),
+            64 * 1024,
+        )
+        .with_git_timeouts(Duration::from_millis(120), Duration::from_millis(1500));
+        let out = heavy_budget
+            .git_accepted(
+                dir.path(),
+                &["bundle", "create", "--version=2", "/tmp/x", "HEAD"],
+                None,
+                &[0],
+            )
+            .unwrap();
+        assert_eq!(out, b"ok");
+
+        // 3. Hard outer remaining budget ALWAYS clamps heavy materialization (120ms < 1500ms).
+        let mut clamped_budget = Budget::new(
+            Instant::now() + Duration::from_millis(120),
+            &cancel,
+            1024 * 1024,
+            slow_git.clone(),
+            64 * 1024,
+        )
+        .with_git_timeouts(Duration::from_millis(120), Duration::from_millis(1500));
+        let err = clamped_budget
+            .git_accepted(dir.path(), &["bundle", "unbundle", "/tmp/x"], None, &[0])
+            .unwrap_err();
+        let msg = err.to_string();
+        assert_eq!(err.kind(), io::ErrorKind::TimedOut, "msg={msg}");
+        assert!(
+            msg.contains("bounded material Git query failed: TimedOut"),
+            "msg={msg}"
+        );
+        assert!(msg.contains("subcommand='bundle unbundle'"), "msg={msg}");
+        assert!(msg.contains("class=materialization"), "msg={msg}");
+        assert!(msg.contains("elapsed_ms="), "msg={msg}");
+        assert!(msg.contains("timeout_ms="), "msg={msg}");
+
+        // 4. Streaming Git query timeout surfaces exact subcommand, class, elapsed_ms, and timeout_ms.
+        let mut stream_budget = Budget::new(
+            Instant::now() + Duration::from_secs(4),
+            &cancel,
+            1024 * 1024,
+            slow_git,
+            64 * 1024,
+        )
+        .with_git_timeouts(Duration::from_millis(120), Duration::from_millis(1500));
+        let err = stream_budget
+            .git_stream_stdout(
+                dir.path(),
+                &["cat-file", "blob", "deadbeef"],
+                "stream budget exceeded",
+                &mut |_| Ok(()),
+            )
+            .unwrap_err();
+        let msg = err.to_string();
+        assert_eq!(err.kind(), io::ErrorKind::TimedOut, "msg={msg}");
+        assert!(msg.contains("subcommand='cat-file blob'"), "msg={msg}");
+        assert!(msg.contains("class=metadata"), "msg={msg}");
+        assert!(msg.contains("elapsed_ms="), "msg={msg}");
+        assert!(msg.contains("timeout_ms=120"), "msg={msg}");
+
+        // 5. Non-zero exit surfaces exact subcommand, exit code, elapsed_ms, and timeout_ms.
+        let fail_git = write_tool(&dir, "git-fail", b"#!/bin/sh\nexit 128\n");
+        let mut fail_budget = Budget::new(
+            Instant::now() + Duration::from_secs(4),
+            &cancel,
+            1024 * 1024,
+            fail_git,
+            64 * 1024,
+        )
+        .with_git_timeouts(Duration::from_millis(500), Duration::from_millis(1500));
+        let err = fail_budget
+            .git_accepted(dir.path(), &["ls-tree", "-rz", "HEAD"], None, &[0])
+            .unwrap_err();
+        let msg = err.to_string();
+        assert_eq!(err.kind(), io::ErrorKind::Other, "msg={msg}");
+        assert!(
+            msg.contains("bounded material Git query failed: Exited"),
+            "msg={msg}"
+        );
+        assert!(msg.contains("subcommand='ls-tree -rz'"), "msg={msg}");
+        assert!(msg.contains("class=metadata"), "msg={msg}");
+        assert!(msg.contains("exit=Some(128)"), "msg={msg}");
+        assert!(msg.contains("elapsed_ms="), "msg={msg}");
+        assert!(msg.contains("timeout_ms=500"), "msg={msg}");
     }
 }

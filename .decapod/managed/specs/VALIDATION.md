@@ -1,3 +1,14 @@
+## Multi-GiB Snapshot Budgets (#2817), Dual-Root Contract Transitions (#2818) & Go Verifier Scoping (#2821) Verification
+
+- **Unit suites (`cargo test --lib`, `23/23` passed)**:
+  - `core::native_proof::tests::{git_query_classification_and_budget_cap_2817, bounded_git_query_timeout_surfaces_subcommand_elapsed_and_cap_2817}` (`#2817`): baseline red failed with opaque `Other("bounded material Git query failed: TimedOut")`; fixed implementation passes classification (`60s` metadata vs `300s` materialization), live timeout diagnostics (`subcommand`, `class`, `elapsed_ms`, `timeout_ms`, `io::ErrorKind::TimedOut`), outer-budget clamping, streaming timeout diagnostics, and nonzero exit diagnostics.
+  - `core::repository_profile::transition_approval::tests::contract_transition_signature_enforces_exact_tuple_and_rejects_self_approval_2818` (`#2818`): verifies valid Ed25519 exact-tuple approval and fail-closed rejection of agent-prefixed/requester-matching self-approval, unauthenticated authority bases, stale `accepted_base_sha`, untrusted signers, forbidden paths (`package.json`, `.decapod/config.toml`, `.github/workflows/ci.yml`, traversal), and expired/future/overlong TTLs.
+  - `core::repository_profile::tests::release_only_inventory_transition_tests::go_package_selectors_and_mixed_dir_verifier_scoping_2821` (`#2821`): baseline red misclassified `./...` and `./internal/backend/...` as missing runners (`[("build", "..."), ("go-test", "..."), ("go-test-sub", "internal/backend/..."), ("go-vet", "...")]`); fixed implementation retains all 5 Go commands in `intact_accepted_commands`, keeps production `.go` edits + additive `*_test.go` as `BaseVerifierIntact`, overlays only `engine_test.go` / `testdata/case.json` / `tests/harness.go` on test edits, and flags `./nonexistent_pkg/...`.
+- **Integration suites (`tests/consumer_readiness.rs`, `tests/plugins/policy.rs`, `tests/native_proof_execution.rs`)**:
+  - `consumer_readiness::dual_root_owner_authorized_contract_transition_enforces_all_seven_invariants_2818` (`3/3` passed with `#2294`/`#2776` regressions): exercises all 7 adversarial invariants end-to-end (default fail-closed, agent self-authorization denial, stale base denial both at consume and post-consume base advance, post-approval replacement SHA-256 tamper denial, unlisted modified verifier Pass 1 enforcement + partial retirement positive check, `package.json` forbidden + Layer A command dropping still blocked, valid transition passing Pass 2 with full provenance in `dual-root-contract-transition.json` and `completion/native-readiness-receipt.json`, plus revocation and replay denial).
+  - `plugins_policy_tests::contract_transition_cli_prepare_sign_consume_status_and_negative_controls_2818` (`2/2` passed with `#2294` regression): verifies compiled `decapod govern policy contract-transition {prepare,sign,consume,status}` CLI, forbidden-path/in-repo-key/self-sign denials, 5-way separated consumption, and post-approval digest invalidation.
+  - `native_proof_execution` (`43/43` passed): confirms zero regressions across all snapshot isolation, secret-scanning, streaming, and execution invariants.
+
 ### Docker lifecycle build time (#2642)
 
 Compare the complete parsed workflow against the accepted workflow after changing only the Docker job timeout from 15 to 25 minutes. Verify that the recovery assertions and inner deadlines remain unchanged and require a complete hosted run. Check both source catalogs against the original catalog. Prove that the new digest rejects a one-minute variation and cannot admit another workflow path.
@@ -3358,7 +3369,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `02b3dcdbbf1dbd41e0e6fda18a0802e00ce8e6971fd421945f5a65f4834c9364`
+- Repository signal fingerprint: `547f8ab019646ed51ecfb1429ee8d2e0afb80ddc8f93dea3ac238ad219474505`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
