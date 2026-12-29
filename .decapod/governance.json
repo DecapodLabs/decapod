@@ -415,6 +415,14 @@
         "statement": "Unix atomic artifact publication requires file and containing-directory synchronization; an error after rename reports unconfirmed durability without claiming rollback, and bounded journal admission cannot append an unreadable head.",
         "status": "open"
       },
+      "claim:first-frontier-2800": {
+        "falsifier": "A new remote rejects the first task, or an absent established ref is silently republished, or both racing claims succeed.",
+        "proof_refs": [
+          "tests/state_backend_e2e.rs"
+        ],
+        "statement": "Only a freshly observed unseeded remote and a virgin local root admit initial frontier creation. Existing frontier writes retain their original expected tips.",
+        "status": "open"
+      },
       "claim:fresh-provider-metadata-batching": {
         "falsifier": "An invalid or denied batch falls back to another route, a metadata response is reused across invocations, changed source/provider identity passes, or batching exceeds the existing concurrency/deadline bound.",
         "statement": "Independent current provider metadata reads use bounded authorized batches; all identity, cancellation, output-bound and final freshness checks remain mandatory.",
@@ -1426,6 +1434,11 @@
       "id": "cp-2811-2737-aba-spec-reviews-2823",
       "summary": "Bind canonical spec reviews to merged origin/master 03b9168d0.",
       "input_digest": "sha256:d7e67536002998a661f3112c2939ee8a8e4606737d20850b246632d8b3e68fd5"
+    },
+    {
+      "id": "cp-2811-2737-aba-merge-2839",
+      "summary": "Integrate origin/master (#2839 sidecar version transition) cleanly and refresh spec projections.",
+      "input_digest": "sha256:8604a00d1a942df051e38b574517083019cd824ff9dd6690653362698a690e70"
     }
   ],
   "intents": {
