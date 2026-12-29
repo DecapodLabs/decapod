@@ -290,6 +290,16 @@
         "statement": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) is path-bound to .github/workflows/release.yml alongside NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST and preserves all PR readiness obligations and exclusions.",
         "status": "open"
       },
+      "claim:claim:sidecar-claim-conflict-assigned-to": {
+        "falsifier": "A competing sidecar todo.claim or todo.release omits assigned_to, misreports the holder, or a remote-backed sidecar fails CAS against an unseeded bare remote or loses concurrent exclusivity.",
+        "proof_refs": [
+          "src/decapod/core/sidecar_state.rs",
+          "src/decapod/core/todo_state.rs",
+          "tests/state_backend_e2e.rs"
+        ],
+        "statement": "Sidecar todo.claim and todo.release conflicts populate assigned_to and active lease metadata matching legacy SQLite, and remote-backed sidecar CAS aligns remote-tracking expectations on unseeded or behind remotes without weakening atomic exclusivity.",
+        "status": "open"
+      },
       "claim:claim:step2-wave2-workflow-activations": {
         "falsifier": "Any activated workflow digest drifts from v0.193.1 admissions, reviewed_sources_digest mismatches discovered sources, or release/integration/carrier policy tests fail.",
         "statement": "Activated #2159 release.yml ubuntu-22.04 + GLIBC_2.36 Debian 12 smoke test, #2314 Bash 3.2-safe source-ci-profile base guard, and #2064/#2071 ci.yml --retry-all-errors + attempt-scoped integration artifacts match v0.193.1 controller digests and pass all policy tests.",
@@ -1494,6 +1504,11 @@
       "id": "accept-architecture-2823",
       "summary": "Stage accepted architecture before combining Docker proof and completion sections",
       "input_digest": "sha256:ac8edf93a8ede6332f5d8f8621483b2297c57b9fde72ad7894a380ae3ecca43c"
+    },
+    {
+      "id": "chk-reconcile-03b9168d0929",
+      "summary": "merge: reconcile origin/master (03b9168d0929) managed spec projections and governance journal",
+      "input_digest": "sha256:28ce675b03cf5c32eaeb3c587b5a40ed4e35e9ba13ea4de7e869e006008b0a3d"
     }
   ],
   "intents": {
