@@ -663,6 +663,7 @@ fn workflow_consumer_proof() -> ConsumerProof {
         digest.as_str(),
         "sha256:22151b16eefd16772ef87708f1073cbbe722737ed3997ba45b8ce2ed3d7f7817"
             | "sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6"
+            | "sha256:556fd659f9e3da7f18b83b82f2f38889545e72d937fcea28f647104be58548b1"
     ) {
         ConsumerProof::Separate
     } else {
