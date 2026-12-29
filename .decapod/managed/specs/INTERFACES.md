@@ -1,3 +1,15 @@
+## `decapod workspace prune-merged` (`#2845`) & `decapod validate` Slot Coordination (`#2846`) Contracts
+
+- **CLI `decapod workspace prune-merged [--dry-run] [--format text|json]` (`src/decapod/cli.rs::WorkspaceCommand::PruneMerged`, `src/decapod/core/workspace_prune_merged.rs`)**:
+  - Exports `PruneMergedClassification` (`eligible_merged`, `skipped_dirty`, `skipped_active_lease`, `skipped_unmerged`, `skipped_current_worktree`, `skipped_externally_owned`, `skipped_unregistered`, `skipped_status_unavailable`, `skipped_base_ref_unavailable`, `skipped_remove_failed`), `PruneMergedEntry`, `WorkspacePruneMergedReport`, `inspect_merged_workspaces`, `prune_merged_workspaces`, and `format_prune_merged_text`.
+  - `--dry-run` is read-only and never removes worktrees; apply mode removes only `eligible_merged` entries via `git worktree remove` + `git worktree prune`.
+  - Exports `core::todo::ActiveLeaseRef` and `core::todo::list_active_unexpired_lease_refs(store_root: &Path)`.
+- **`WORKSPACE_DISK_SPACE_LOW` diagnostic enrichment (`src/decapod/core/workspace_capacity.rs`)**:
+  - `AdmissionDiagnostics` additively exposes `eligible_merged_worktrees: usize`, `eligible_merged_reclaimable_bytes: u64`, and `prune_merged_hint: Option<String>` (omitted when zero/`None`), surfacing eligible merged worktree counts and recommending `decapod workspace prune-merged --dry-run` in `WORKSPACE_DISK_SPACE_LOW` errors.
+- **CLI `decapod validate [--wait-for-slot] [--max-local-slots <N>]` & environment contracts (`src/decapod/cli.rs::ValidateCli`, `src/decapod/core/validate_slot.rs`)**:
+  - Exports `VALIDATE_SLOT_DIR_ENV` (`DECAPOD_VALIDATE_SLOT_DIR`), `VALIDATE_MAX_LOCAL_SLOTS_ENV` (`DECAPOD_VALIDATE_MAX_LOCAL_SLOTS`), `ValidateSlotMetadata`, `ValidateSlotConfig`, `ValidateSlotGuard`, `default_slot_dir`, `parse_max_local_slots_env`, `resolve_slot_policy`, `list_active_slots`, `enter_validation_slot`, and `acquire_slot_blocking`.
+  - Rejects `--max-local-slots 0` or invalid `DECAPOD_VALIDATE_MAX_LOCAL_SLOTS` with `INVALID_VALIDATE_SLOT_CONFIG`; bounded wait timeout fails with `VALIDATE_SLOT_TIMEOUT`. All slot wait/observability notices write exclusively to `stderr`, keeping `--format json` `stdout` clean.
+
 ## Work-Claim, Prerequisite Readiness & Sidecar Commit-Bound Proof Contracts (#2479, #2781)
 
 - **Work-claim & dependency readiness schemas (`src/decapod/core/fleet_coord.rs`, `src/decapod/core/work_claim.rs`)**:
@@ -4044,8 +4056,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
+- Repository signal fingerprint: `1cbf6b5bd3fc4df83af23625a379da011d6876931620ead0db0267927f5180bd`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

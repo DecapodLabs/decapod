@@ -1,3 +1,16 @@
+## Operating Governed Merged-Worktree Pruning (`#2845`) & Local Validation Slot Coordination (`#2846`)
+
+- **Reclaiming disk space from merged local worktrees (`#2845`)**:
+  1. Preview eligible clean merged worktrees without mutating disk:
+     `decapod workspace prune-merged --dry-run --format json` (or `--format text`).
+  2. Verify classifications (`eligible_merged` vs `skipped_dirty`, `skipped_active_lease`, `skipped_unmerged`, `skipped_current_worktree`) and estimated reclaimable bytes.
+  3. Execute governed removal: `decapod workspace prune-merged --format json` (removes only `eligible_merged` worktrees via `git worktree remove` + `git worktree prune`; root checkout, dirty trees, unmerged branches, active unexpired leases, and current `cwd` worktree are always preserved).
+  4. When `decapod workspace ensure` fails with `WORKSPACE_DISK_SPACE_LOW`, inspect `eligible_merged_worktrees` and `prune_merged_hint` in the diagnostic output to reclaim merged worktrees before retrying.
+- **Coordinating concurrent local `decapod validate` runs on a shared host (`#2846`)**:
+  - Default behavior (`decapod validate`) remains non-blocking and emits a concise `stderr` notice if other local `decapod validate` processes are active on the host.
+  - To serialize host-local validation runs without a daemon, pass `--wait-for-slot` (default `--max-local-slots 1`) or export `DECAPOD_VALIDATE_MAX_LOCAL_SLOTS=1` (or `2` on higher-capacity hosts).
+  - Lockfiles live under `$TMPDIR/decapod-validate-slots/slot-<idx>.lock` (overridable via `DECAPOD_VALIDATE_SLOT_DIR`) and are automatically released by the OS kernel if a process exits or receives `SIGKILL`.
+
 ## Operating Owner-Authorized Layer B Contract Transitions (#2818), Multi-GiB Snapshot Diagnostics (#2817) & Go Dual-Root Suites (#2821)
 
 - **Authorizing an intentional breaking behavioral contract transition (`#2818`)**:
@@ -897,8 +910,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
+- Repository signal fingerprint: `1cbf6b5bd3fc4df83af23625a379da011d6876931620ead0db0267927f5180bd`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

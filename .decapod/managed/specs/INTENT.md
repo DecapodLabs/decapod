@@ -1,3 +1,10 @@
+## Governed Merged-Worktree Pruning (`#2845`) & Daemonless `flock` Host Validation Slot Coordination (`#2846`)
+
+Improves host-local multi-agent ergonomics and disk hygiene without weakening any Decapod custody, isolation, or proof invariant:
+
+- **Governed `decapod workspace prune-merged` & actionable `WORKSPACE_DISK_SPACE_LOW` hints (`#2845`, `src/decapod/core/workspace_prune_merged.rs`, `src/decapod/core/workspace_capacity.rs`, `src/decapod/core/todo.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Introduces `decapod workspace prune-merged [--dry-run] [--format text|json]` to inspect and safely reclaim clean, merged, unleased Decapod-managed local worktrees under `.decapod/workspaces/` (never touching the root checkout, current `cwd` worktree, dirty worktrees, unmerged branches, externally owned worktrees, or active unexpired todo leases). Enhances `WORKSPACE_DISK_SPACE_LOW` diagnostics to report the count and estimated reclaimable bytes of eligible clean merged local worktrees and recommend `decapod workspace prune-merged --dry-run`.
+- **Daemonless OS-kernel `flock` validation slot coordination (`#2846`, `src/decapod/core/validate_slot.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds opt-in `--wait-for-slot` and `--max-local-slots <N>` (also enabled via `DECAPOD_VALIDATE_MAX_LOCAL_SLOTS`) on `decapod validate` backed by per-user OS kernel `flock` lockfiles (`$TMPDIR/decapod-validate-slots/slot-<idx>.lock`, overridable via `DECAPOD_VALIDATE_SLOT_DIR`). Preserves `INV-DAEMONLESS` (zero background daemons; automatic kernel release on `SIGKILL`) and `INV-BOUNDED-VALIDATE` (bounded wait timeout), while emitting concise non-blocking `stderr` notices when concurrent local validations are detected without interfering with JSON `stdout` or weakening any proof budget.
+
 ## Honest Completion, Archival & Unknown-Prerequisite Semantics Across Task Adapters & Isolated Sidecar Proof Retention (#2479, #2781)
 
 Preserves truthful completion, archival, and prerequisite readiness across Rust work-claim reads and task adapters (`#2479`) and retains commit-bound task validation proof when required validation runs in an isolated environment or sidecar-backed repository (`#2781`):
@@ -2098,16 +2105,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 862 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (388), `tests/` (395)
-- Core modules: 236 | Workflows: 12 | Integration targets: 268
+- Tracked significant codebase files: 864 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (390), `tests/` (395)
+- Core modules: 238 | Workflows: 12 | Integration targets: 268
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
+- Repository signal fingerprint: `1cbf6b5bd3fc4df83af23625a379da011d6876931620ead0db0267927f5180bd`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

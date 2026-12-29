@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a94e084e0f04d5a492734e3681932d2d1936b5bd",
+    "accepted_commit": "9485e27bdf8db19ed313d89710a37ccfa4d5ab45",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1265,6 +1265,7 @@
       "trajectory:2815464be8cb3ccc": "Hosted Supabase e2e proof (#1369/#1378) requires authorized managed fixture; #1220 pure-Rust no-SQLite irreducibly conflicts with dactyl-db SQLite",
       "trajectory:306f3433d7e5e778": "Final candidate and provider proof remain required; local macOS failures are not waived.",
       "trajectory:308bef2f77b39c87": "Integrate accepted master 9767ae9a3ff1c7452101482218a17c55cf569b71 after accepted release v0.144.5 with issue1568. Preserve current task journal/checkpoints and authored specs from both branches; regenerate projections through the kernel. Previous candidate readiness does not apply; no local tests.",
+      "trajectory:308c696e12758aab": "Full repository CI and migration validation will execute inside plain decapod validate against origin/master.",
       "trajectory:30ef4cc2d51da604": "The new already-authorized retry wording still needs generation by its exact updated binary; the existing controller can now admit the source catalog and own remote verification.",
       "trajectory:331b4335c37f48d2": "New source and its tests require first execution through prescribed validate. No candidate output is an independent label, no old private proof is imported, and collection-only command success is not scientific acceptance. F64 resource cap4096 is not measured full-context equivalence. Corpus23lineages/proxy labels/observed false-ready keep calibration unsatisfied. CUDA hardware and full production loader-companion routing are not verified by M1 component fallback.",
       "trajectory:3a6dea5555de34d1": "Encoding profile is a bounded independent-decoder correction, not complete governance-envelope or authenticated conformance proof. Bazel change only declares actual fixture inputs; required recipes unchanged.",
@@ -1359,100 +1360,40 @@
     }
   },
   "change": {
-    "id": "change_01MAZCQV65WTA3P04P4VQTZ17T",
-    "base_commit": "a94e084e0f04d5a492734e3681932d2d1936b5bd",
+    "id": "change_01MB1ZET1SQWGD1R9PX962H2B2",
+    "base_commit": "9485e27bdf8db19ed313d89710a37ccfa4d5ab45",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:sidecar-isolated-commit-bound-proof-2781": {
-      "statement": "Sidecar-backed repositories retain canonical commit-bound task validation proofs across isolated environments via Glacier ControlPlane refs/decapod/governance/verification, enforce active exclusive lease custody before validation, reject fabricated or cross-repository/revoked/superseded/stale-requirement proofs at completion and dependent readiness checks, and deterministically order proof repairs without mutating completed_at or final_revision.",
-      "falsifier": "Validation proof recorded in an isolated clone is lost or dropped after remote sync; an exact lost-ack duplicate fails instead of behaving idempotently; a tampered duplicate, detached worktree, cross-repo receipt, revoked/superseded proof, or superseded in_force binding requirement still satisfies completion or dependent readiness; or repairing an archived task succeeds.",
+    "claim-2845-prune-merged": {
+      "statement": "decapod workspace prune-merged removes only clean, merged, unleased Decapod-managed local worktrees and WORKSPACE_DISK_SPACE_LOW surfaces eligible merged worktrees with a prune-merged --dry-run hint.",
+      "falsifier": "Unit tests core::workspace_prune_merged::tests::prune_merged_enforces_fail_closed_eligibility_and_dry_run_vs_apply or core::workspace_capacity::host_reserve_tests::disk_space_low_surfaces_eligible_merged_worktrees_and_prune_merged_hint fail.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/todo_state.rs",
-        "src/decapod/core/validation_history.rs",
-        "tests/completion_and_proof_2479_2781.rs"
+        "cargo test --locked --lib -- core::workspace_prune_merged core::workspace_capacity::host_reserve_tests"
       ]
     },
-    "claim:work-claim-completion-archival-semantics-2479": {
-      "statement": "Rust work-claim reads and prerequisite evaluations across SQLite, sidecar, and task-only cloud adapters normalize done/completed identically, isolate unfinished archival into archived_ids, default unobserved prerequisites to DependencyReadinessState::Unobserved, preserve conflicting prerequisite observations order-independently, and reject torn mid-read state transitions with WORK_CLAIM_OBSERVATION_CHANGED.",
-      "falsifier": "Archiving an unfinished task inserts its ID into completed_ids or satisfies a dependent prerequisite; status=completed projects as Active without proof; an omitted DependencyReadiness.state deserializes as Ready; a task-only or absent-subject read projects DependencyReadinessState::Ready; or a mid-read reassignment/archive produces a mixed-epoch WorkClaim.",
+    "claim-2846-validate-slot": {
+      "statement": "decapod validate supports daemonless OS-kernel flock host validation slot coordination (--wait-for-slot, --max-local-slots, DECAPOD_VALIDATE_MAX_LOCAL_SLOTS) with bounded wait timeout and non-blocking stderr observability.",
+      "falsifier": "Unit tests under core::validate_slot::tests fail or orphan lock state remains after guard drop.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/todo_state.rs",
-        "tests/completion_and_proof_2479_2781.rs",
-        "tests/unit/core/dactyl_todo_tests.rs",
-        "tests/unit/core/fleet_coord_tests.rs",
-        "tests/unit/core/todo_tests.rs",
-        "tests/unit/core/work_claim_tests.rs"
+        "cargo test --locked --lib -- core::validate_slot"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2479-2781",
-      "summary": "Preserve completion/archival/unknown-prerequisite semantics (#2479) and retain isolated sidecar commit-bound validation proof (#2781)",
-      "input_digest": "sha256:595e83789044dfb163cdc1c822e09afccda133e1ecda217ee2180e1a44780688"
-    },
-    {
-      "id": "cp-2479-2781-02062",
-      "summary": "Refresh 0.206.2 managed Dockerfile projection and spec review bindings",
-      "input_digest": "sha256:bdf3eb5cb7d28f1c07cabe32c30ba2ae4b243105367580dbc30eed63ceea0fe0"
-    },
-    {
-      "id": "cp-2479-2781-merge",
-      "summary": "Integrate origin/master (#2800) and reconcile governance and spec projections",
-      "input_digest": "sha256:7cad8345add469fb64d8c3c7eaafac38ae2e1f154877752a4a156fd70144efbf"
-    },
-    {
-      "id": "cp-2479-2781-post-merge-review",
-      "summary": "Bind specification reviews to post-merge candidate against origin/master",
-      "input_digest": "sha256:72487332d4cfb0ec8b3fb018e1b59312b4a16ab1b2af0b515334002589e1343b"
-    },
-    {
-      "id": "cp-2479-2781-clippy",
-      "summary": "Fix CI clippy warnings in sidecar_state and validation_history and refresh spec bindings",
-      "input_digest": "sha256:382996b23ecec7dfa952a4c798b6cb51a2bbf07ec3867369e7e2c457ec1589b1"
-    },
-    {
-      "id": "cp-2479-2781-merge-2823",
-      "summary": "Integrate origin/master (#2823) and reconcile governance and spec projections",
-      "input_digest": "sha256:fbd52f172053ec17328d688779e0f940dbc1ce9d0f885e224ca06f62187bf351"
-    },
-    {
-      "id": "cp-2479-2781-review-2823",
-      "summary": "Bind specification reviews to post-merge candidate against origin/master (#2823)",
-      "input_digest": "sha256:9a7af9f94549194c1defe2c06597096b17b6704b324ef9a1649dd636ef92e738"
-    },
-    {
-      "id": "cp-2479-2781-native-proof-budget",
-      "summary": "Raise capture_diagnostic unit test max_hashed_bytes from 512 MiB to 2 GiB for Linux debug test binary self-hash",
-      "input_digest": "sha256:34bf5121235eddc9097761ec64d289ec802e2f6dad1ce3f44a14cd5f55d97c5a"
-    },
-    {
-      "id": "cp-2479-2781-merge-2839",
-      "summary": "Integrate origin/master (#2839) and reconcile governance and spec projections",
-      "input_digest": "sha256:d89a0bc2c8c19a248df01facfac0fdab696ea996715a7e04cdfa47fc3343b237"
-    },
-    {
-      "id": "cp-2479-2781-review-2839",
-      "summary": "Bind specification reviews to post-merge candidate against origin/master (#2839)",
-      "input_digest": "sha256:4e3708294d84b19cacb0a85f29bb2d1dfa9e59bc2f45dc7cff3b072480043fce"
-    },
-    {
-      "id": "cp-2479-2781-merge-2837",
-      "summary": "Integrate origin/master (#2837: #2817/#2818/#2821) and reconcile governance and spec projections",
-      "input_digest": "sha256:3942b977d4943007890a770ea00f1215c4ec817caa58b3710a470eac8e889cee"
-    },
-    {
-      "id": "cp-2479-2781-review-2837",
-      "summary": "Bind specification reviews to post-merge candidate against origin/master (#2837)",
-      "input_digest": "sha256:72fb3f6ba2316ad13004cd6fe15db27a8136ffe1e53d2dcc235457d2fc6165a2"
+      "id": "cp-2845-2846-impl",
+      "summary": "Implement governed decapod workspace prune-merged (#2845) and daemonless flock validate slot coordination (#2846) with living specs and unit tests",
+      "input_digest": "sha256:ace819449ea1a1d7fa04da611d368150781236b97c625e76171be4c48e2ba5e8",
+      "proof_refs": [
+        "cargo test --locked --lib -- core::workspace_prune_merged core::validate_slot core::workspace_capacity::host_reserve_tests"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MAZCQV65WTA3P04P4VQTZ17T": {
+    "intent:change_01MB1ZET1SQWGD1R9PX962H2B2": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1462,14 +1403,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAZCQV65WTA3P04P4VQTZ17T",
+      "id": "intent:change_01MB1ZET1SQWGD1R9PX962H2B2",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Preserve completion/archival semantics and isolated validation proof (#2479 #2781)",
-      "refined_intent": "Preserve completion/archival semantics and isolated validation proof (#2479 #2781)",
+      "raw_intent": "Implement workspace prune-merged (#2845) and flock-based validate slot coordination (#2846)",
+      "refined_intent": "Implement workspace prune-merged (#2845) and flock-based validate slot coordination (#2846)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1482,7 +1423,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Preserve completion/archival semantics and isolated validation proof (#2479 #2781)",
+      "intent": "Implement workspace prune-merged (#2845) and flock-based validate slot coordination (#2846)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1492,281 +1433,150 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented separated archived_ids frontier, deterministic proof_revision receipt ordering, single-snapshot coherent work-claim reads, and Glacier ControlPlane verification/requirements streams alongside #2800, #2642, #2839, and #2837.",
-          "reviewed_code_fingerprint": "f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7",
-          "reviewed_diff_fingerprint": "5c87b0acf5ccba4cc315baf0760ff47949082d66ebcde45b84a2de322aad5fc5",
-          "spec_material_hash": "b4a09d7e70d55e2a19248a0e4f872b906255ce0d994ff070f7477fea4580fa4e"
+          "reason": "Documented workspace_prune_merged fail-closed reclamation (#2845) and daemonless flock validate_slot architecture (#2846).",
+          "reviewed_code_fingerprint": "1cbf6b5bd3fc4df83af23625a379da011d6876931620ead0db0267927f5180bd",
+          "reviewed_diff_fingerprint": "ad9b0a5ec3f69bec92272e91671c439dd2dba9cb37e2fca711533a460329265b",
+          "spec_material_hash": "67ddf5d3f99696cae832de85de25e966f86ff12a0c0af2a159446512c09ab95f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented DependencyReadinessState::Unobserved, WorkClaimStatus::Unknown, TaskCompletionReceipt provenance fields, TaskRequirementSelector, SidecarProofDispositionInput, and sidecar validation_history/todo_state contracts alongside #2800, #2642, #2839, and #2837.",
-          "reviewed_code_fingerprint": "f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7",
-          "reviewed_diff_fingerprint": "5c87b0acf5ccba4cc315baf0760ff47949082d66ebcde45b84a2de322aad5fc5",
-          "spec_material_hash": "0dd13202bc25ab16573176ccbd90273ac3387b8ca248785962ef7db71e47d2fd"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operator CLI commands remain existing decapod todo, workspace, and validate surfaces; #2800, #2642, #2839, and #2837 operations notes preserved.",
-          "reviewed_code_fingerprint": "f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7",
-          "reviewed_diff_fingerprint": "5c87b0acf5ccba4cc315baf0760ff47949082d66ebcde45b84a2de322aad5fc5",
-          "spec_material_hash": "a00762bf7d8089b46255fbb84654068902e3fa455de5d48e60764d6e56b5bfe3"
+          "reason": "Documented decapod workspace prune-merged CLI/types, WORKSPACE_DISK_SPACE_LOW hint fields, and decapod validate --wait-for-slot/--max-local-slots interfaces.",
+          "reviewed_code_fingerprint": "1cbf6b5bd3fc4df83af23625a379da011d6876931620ead0db0267927f5180bd",
+          "reviewed_diff_fingerprint": "ad9b0a5ec3f69bec92272e91671c439dd2dba9cb37e2fca711533a460329265b",
+          "spec_material_hash": "66e64d59eab692a2d3b0b7c7c652fc6f3da1e872c56caa39f59d86ad722b20c4"
         },
         {
           "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented operator workflow for prune-merged dry-run/apply and host-local validation slot coordination.",
+          "reviewed_code_fingerprint": "1cbf6b5bd3fc4df83af23625a379da011d6876931620ead0db0267927f5180bd",
+          "reviewed_diff_fingerprint": "ad9b0a5ec3f69bec92272e91671c439dd2dba9cb37e2fca711533a460329265b",
+          "spec_material_hash": "9dec8fe299d02b97035498a482be6ae61ccd6ee5c5be2694e7ee13d1ac619991"
+        },
+        {
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed proof provenance, detached-authority enforcement, remote push failure propagation, command redaction, and torn-read rejection alongside #2800, #2642, #2839, and #2837.",
-          "reviewed_code_fingerprint": "f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7",
-          "reviewed_diff_fingerprint": "5c87b0acf5ccba4cc315baf0760ff47949082d66ebcde45b84a2de322aad5fc5",
+          "reason": "No security or custody boundaries were relaxed: prune-merged is fail-closed against dirty/unmerged/leased/root worktrees and validate_slot uses per-user OS kernel flock without a daemon.",
+          "reviewed_code_fingerprint": "1cbf6b5bd3fc4df83af23625a379da011d6876931620ead0db0267927f5180bd",
+          "reviewed_diff_fingerprint": "ad9b0a5ec3f69bec92272e91671c439dd2dba9cb37e2fca711533a460329265b",
           "spec_material_hash": "7a6a0634f4d34dbcb46169edbff4c7740c5652968945d9d89e479b6d801e1495"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Preserve completion/archival semantics and isolated validation proof (#2479 #2781)",
+      "title": "Implement workspace prune-merged (#2845) and flock-based validate slot coordination (#2846)",
       "todo_ids": [
-        "arch_01mazchs4v8wkkp7"
+        "feat_01mb1zcty394wkd2"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798569422Z"
+      "updated_at": "1798588396Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c920a7cb7398dcd99c692c537a0d56fbfa0b84ad53f237185401e3265fb2ac06",
+      "artifact_hash": "sha256:3c0563d96f76ae42a8a57a324ce928cb595f044c90e9c79d36f0b573bacbad60",
       "checks": [
         {
-          "name": "cargo_fmt_check",
+          "name": "rustfmt",
           "status": "passed"
         },
         {
-          "name": "ci_clippy_and_supabase_consumer",
-          "status": "passed"
-        },
-        {
-          "name": "ci_rust_library_2474_of_2475",
-          "status": "partial"
-        },
-        {
-          "name": "clippy_lib_and_tests_all_features",
-          "status": "passed"
-        },
-        {
-          "name": "completion_and_proof_2479_2781",
-          "status": "passed"
-        },
-        {
-          "name": "qualification_and_unit_matrix_24",
-          "status": "passed"
-        },
-        {
-          "name": "red_baseline_reproduction",
+          "name": "targeted_unit_tests",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAZCQV65WTA3P04P4VQTZ17T",
+            "intent_id": "intent:change_01MB1ZET1SQWGD1R9PX962H2B2",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAZCQV65WTA3P04P4VQTZ17T",
+            "intent_id": "intent:change_01MB1ZET1SQWGD1R9PX962H2B2",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAZCQVRT102034BCV3Y9HJ4C",
+            "detail": "trajectory:branch_01MB1ZET6WZ5N7B5HEXS6T4H65",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAZCQV65WTA3P04P4VQTZ17T",
+            "intent_id": "intent:change_01MB1ZET1SQWGD1R9PX962H2B2",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAZCQVRT102034BCV3Y9HJ4C",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAZCQV65WTA3P04P4VQTZ17T",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MAZCQVRT102034BCV3Y9HJ4C",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MAZCQV65WTA3P04P4VQTZ17T",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAZCQVRT102034BCV3Y9HJ4C": {
+          "branch_01MB1ZET6WZ5N7B5HEXS6T4H65": {
             "evidence_only": true,
-            "id": "branch_01MAZCQVRT102034BCV3Y9HJ4C",
-            "intent_id": "intent:change_01MAZCQV65WTA3P04P4VQTZ17T",
+            "id": "branch_01MB1ZET6WZ5N7B5HEXS6T4H65",
+            "intent_id": "intent:change_01MB1ZET1SQWGD1R9PX962H2B2",
             "steps": [
               {
-                "action": "verification",
-                "command": "cargo test --locked --offline --test completion_and_proof_2479_2781",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/fleet_coord.rs",
-                  "src/decapod/core/work_claim.rs",
-                  "src/decapod/core/state_backend.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/validation_history.rs",
-                  "src/decapod/core/todo_state.rs",
+                  "src/decapod/core/workspace_prune_merged.rs",
+                  "src/decapod/core/validate_slot.rs",
+                  "src/decapod/core/workspace_capacity.rs",
                   "src/decapod/core/todo.rs",
-                  "src/decapod/core/fleet_coord.rs",
-                  "src/decapod/core/work_claim.rs",
-                  "src/decapod/core/state_backend.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/validation_history.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "src/decapod/core/todo.rs",
-                  "tests/completion_and_proof_2479_2781.rs",
-                  "tests/unit/core/fleet_coord_tests.rs",
-                  "tests/unit/core/work_claim_tests.rs",
-                  "tests/unit/core/dactyl_todo_tests.rs",
-                  "tests/unit/core/todo_tests.rs",
-                  "Red-before-green baseline on a94e084e0f failed 3/3 in tests/completion_and_proof_2479_2781.rs; post-fix run passed 4/4.",
-                  "Targeted lib unit & sidecar qualification suite passed 24/24 (0 failed, 0 new warnings).",
-                  "cargo fmt --check exited 0; public-repo privacy audit returned clean."
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "tests/entrypoint_correctness.rs",
+                  "8 passed, 0 failed across core::workspace_prune_merged, core::validate_slot, and core::workspace_capacity::host_reserve_tests"
                 ],
                 "proof_refs": [
-                  "red_baseline_reproduction",
-                  "completion_and_proof_2479_2781",
-                  "qualification_and_unit_matrix_24",
-                  "cargo_fmt_check"
+                  "rustfmt",
+                  "targeted_unit_tests"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": [
-                  "Full repository CI and migration validation will execute inside plain decapod validate against origin/master."
-                ]
-              },
-              {
-                "action": "verification",
-                "command": "cargo clippy --locked --offline --lib --test completion_and_proof_2479_2781 --all-features -- -D warnings",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/validation_history.rs",
-                  "src/decapod/core/todo_state.rs",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "Fixed clippy::nonminimal_bool in sidecar_state.rs and grouped revoke/supersede disposition args into SidecarProofDispositionInput in validation_history.rs; 0 clippy warnings across all modified lib, unit-test, and integration-test files."
-                ],
-                "proof_refs": [
-                  "clippy_lib_and_tests_all_features"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "root",
-                  "src/decapod/core",
-                  "tests"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "src/decapod/core/native_proof.rs",
-                  "CI run 52465266575 passed Lint (clippy), Commit Lint, Supabase consumer, Pre-Build, Material Living Specs, and 2474/2475 Tests (Rust library); sole failure was capture_diagnostic_materializes_and_verifies_measured_path hitting 512 MiB test SuiteLimits.max_hashed_bytes on Linux debug test binary self-hash, raised to 2 GiB matching sibling archive tests."
-                ],
-                "proof_refs": [
-                  "ci_clippy_and_supabase_consumer",
-                  "ci_rust_library_2474_of_2475"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "root",
-                  "src/decapod/core",
-                  "tests"
-                ],
-                "sequence": 6,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "cargo clippy --locked --offline --lib --test completion_and_proof_2479_2781 --all-features -- -D warnings",
-        "cargo clippy --locked --offline --profile test --lib --all-features -- -D warnings",
-        "cargo fmt --check",
-        "cargo test --locked --offline --lib -- qualification_2479_2781 work_claim dependency_readiness prerequisite_state_must_be_explicit_and_consistent conflicting_prerequisite_observations_are_order_independent mutations_use_dactyl_atomic_write_and_observation work_claim_reassignment verify_historical",
-        "cargo test --locked --offline --test completion_and_proof_2479_2781"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "CI run 52465266575 passed Lint (clippy), Commit Lint, Supabase consumer, Pre-Build, Material Living Specs, and 2474/2475 Tests (Rust library); sole failure was capture_diagnostic_materializes_and_verifies_measured_path hitting 512 MiB test SuiteLimits.max_hashed_bytes on Linux debug test binary self-hash, raised to 2 GiB matching sibling archive tests.",
-        "Fixed clippy::nonminimal_bool in sidecar_state.rs and grouped revoke/supersede disposition args into SidecarProofDispositionInput in validation_history.rs; 0 clippy warnings across all modified lib, unit-test, and integration-test files.",
-        "Red-before-green baseline on a94e084e0f failed 3/3 in tests/completion_and_proof_2479_2781.rs; post-fix run passed 4/4.",
-        "Targeted lib unit & sidecar qualification suite passed 24/24 (0 failed, 0 new warnings).",
-        "cargo fmt --check exited 0; public-repo privacy audit returned clean."
+        "8 passed, 0 failed across core::workspace_prune_merged, core::validate_slot, and core::workspace_capacity::host_reserve_tests"
       ],
-      "inspected_files": [
-        "src/decapod/core/fleet_coord.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_backend.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/core/todo_state.rs",
-        "src/decapod/core/validation_history.rs",
-        "src/decapod/core/work_claim.rs"
-      ],
-      "intent_id": "intent:change_01MAZCQV65WTA3P04P4VQTZ17T",
+      "inspected_files": [],
+      "intent_id": "intent:change_01MB1ZET1SQWGD1R9PX962H2B2",
       "modified_files": [
-        ".decapod/managed/specs/INTERFACES.md",
-        "src/decapod/core/fleet_coord.rs",
-        "src/decapod/core/native_proof.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_backend.rs",
-        "src/decapod/core/state_migrate.rs",
+        "src/decapod/cli.rs",
+        "src/decapod/core/mod.rs",
         "src/decapod/core/todo.rs",
-        "src/decapod/core/todo_state.rs",
-        "src/decapod/core/validation_history.rs",
-        "src/decapod/core/work_claim.rs",
-        "tests/completion_and_proof_2479_2781.rs",
-        "tests/unit/core/dactyl_todo_tests.rs",
-        "tests/unit/core/fleet_coord_tests.rs",
-        "tests/unit/core/todo_tests.rs",
-        "tests/unit/core/work_claim_tests.rs"
+        "src/decapod/core/validate_slot.rs",
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/core/workspace_prune_merged.rs",
+        "src/decapod/lib.rs",
+        "tests/entrypoint_correctness.rs"
       ],
       "next_transitions": [
-        "Checkpoint staged candidate, commit, and run full plain decapod validate",
-        "Refine plan and declare falsifiable checks",
-        "Run plain decapod validate after fixing native_proof unit test hash budget",
-        "Run plain decapod validate on clippy-clean candidate"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs",
-        "root",
-        "src/decapod/core",
-        "tests"
+        "root"
       ],
-      "run_id": "branch_01MAZCQVRT102034BCV3Y9HJ4C",
+      "run_id": "branch_01MB1ZET6WZ5N7B5HEXS6T4H65",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "arch_01mazchs4v8wkkp7",
+      "task_id": "feat_01mb1zcty394wkd2",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Full repository CI and migration validation will execute inside plain decapod validate against origin/master."
-      ]
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {
