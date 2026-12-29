@@ -2296,7 +2296,10 @@ fn musl_timeout_workflow_admits_only_the_reviewed_patch_and_preserves_checks() {
     ));
 
     let current = include_bytes!("../../../../.github/workflows/ci.yml");
-    if bytes_digest(current) != MUSL_TIMEOUT_WORKFLOW_DIGEST {
+    if !matches!(
+        bytes_digest(current).as_str(),
+        MUSL_TIMEOUT_WORKFLOW_DIGEST | DOCKER_TIMEOUT_WORKFLOW_DIGEST
+    ) {
         let temp = tempfile::tempdir().unwrap();
         let output = temp.path().join(WORKFLOW);
         std::fs::create_dir_all(output.parent().unwrap()).unwrap();
@@ -2398,4 +2401,70 @@ fn musl_timeout_workflow_admits_only_the_reviewed_patch_and_preserves_checks() {
         ),
         Err(PlanningFailure::ControllerContractUnsupported(rejected)) if rejected == other
     ));
+}
+
+#[test]
+fn docker_timeout_preserves_the_exact_split_workflow_and_required_checks() {
+    const PATH: &str = ".github/workflows/ci.yml";
+    let workflow = include_str!("../../../../.github/workflows/ci.yml");
+    // Check the exact pair in both the controller release and the later activation.
+    let before = workflow.replace("    timeout-minutes: 25\n", "    timeout-minutes: 15\n");
+    assert_eq!(
+        bytes_digest(before.as_bytes()),
+        MUSL_TIMEOUT_WORKFLOW_DIGEST
+    );
+    let (prefix, docker) = before
+        .split_once("  workspace-lifecycle-docker:\n")
+        .unwrap();
+    let after = format!(
+        "{prefix}  workspace-lifecycle-docker:\n{}",
+        docker.replacen("    timeout-minutes: 15\n", "    timeout-minutes: 25\n", 1)
+    );
+    assert_eq!(
+        bytes_digest(after.as_bytes()),
+        DOCKER_TIMEOUT_WORKFLOW_DIGEST
+    );
+    assert!(is_reviewed_workflow_digest(
+        PATH,
+        MUSL_TIMEOUT_WORKFLOW_DIGEST,
+        Some(DOCKER_TIMEOUT_WORKFLOW_DIGEST)
+    ));
+    assert!(!is_reviewed_workflow_digest(
+        ".github/workflows/docs.yml",
+        "prior",
+        Some(DOCKER_TIMEOUT_WORKFLOW_DIGEST)
+    ));
+    let changed = after.replace("timeout-minutes: 25", "timeout-minutes: 26");
+    assert!(!is_reviewed_workflow_digest(
+        PATH,
+        MUSL_TIMEOUT_WORKFLOW_DIGEST,
+        Some(&bytes_digest(changed.as_bytes()))
+    ));
+
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    let mut catalogs = |digest: &str| {
+        sources.files.insert(PATH.into(), digest.into());
+        declaration.reviewed_sources_digest = sources.digest().unwrap();
+        let github = required_source_catalog_for_provider(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+            Provider::GithubActions,
+        )
+        .unwrap();
+        let canonical = required_source_catalog_with_executor(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+        )
+        .unwrap();
+        (catalog_shape(&github), catalog_shape(&canonical))
+    };
+    assert_eq!(
+        catalogs(MUSL_TIMEOUT_WORKFLOW_DIGEST),
+        catalogs(DOCKER_TIMEOUT_WORKFLOW_DIGEST)
+    );
 }

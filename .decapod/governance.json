@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21",
+    "accepted_commit": "91d283d099aad4e055dbbe486edb30031b696b3e",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -209,6 +209,15 @@
         "statement": "Optional [agent.routing] schema in .decapod/config.toml parses omitted defaults cleanly without warnings, validates canonical and extensible lowercase ASCII harness slugs and orchestrator_policy values, and rejects malformed routes or unknown keys fail-closed with INVALID_CONFIG_SCHEMA.",
         "status": "open"
       },
+      "claim:claim:cascade-deps-0.5.3-0.30.2": {
+        "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "tests/release_dependency_policy.rs"
+        ],
+        "statement": "Lockstep cascade upgrade pins memoria-core=0.5.3 and its declared dactyl-db=0.30.2 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
+        "status": "open"
+      },
       "claim:claim:cascade-v2-step1-memoria-driver": {
         "falsifier": "Any independent dactyl-db advance ahead of memoria-core, missing parity check, failed rollback, un-admitted workflow digest or pull_request trigger, CONTROLLER_CONTRACT_UNSUPPORTED under v0.204.0, or failed decapod validate.",
         "proof_refs": [
@@ -279,6 +288,16 @@
       "claim:claim:release-v3-qemu-admission": {
         "falsifier": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 alters PR obligations/exclusions or is accepted on a non-release workflow path.",
         "statement": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) is path-bound to .github/workflows/release.yml alongside NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST and preserves all PR readiness obligations and exclusions.",
+        "status": "open"
+      },
+      "claim:claim:sidecar-claim-conflict-assigned-to": {
+        "falsifier": "A competing sidecar todo.claim or todo.release omits assigned_to, misreports the holder, or a remote-backed sidecar fails CAS against an unseeded bare remote or loses concurrent exclusivity.",
+        "proof_refs": [
+          "src/decapod/core/sidecar_state.rs",
+          "src/decapod/core/todo_state.rs",
+          "tests/state_backend_e2e.rs"
+        ],
+        "statement": "Sidecar todo.claim and todo.release conflicts populate assigned_to and active lease metadata matching legacy SQLite, and remote-backed sidecar CAS aligns remote-tracking expectations on unseeded or behind remotes without weakening atomic exclusivity.",
         "status": "open"
       },
       "claim:claim:step2-wave2-workflow-activations": {
@@ -1324,128 +1343,97 @@
     }
   },
   "change": {
-    "id": "change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-    "base_commit": "ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21",
+    "id": "change_01MAYX39743B5SQVJ1GRMAS9KN",
+    "base_commit": "91d283d099aad4e055dbbe486edb30031b696b3e",
     "target_base": "origin/master"
   },
   "claims": {
-    "first-frontier-2800": {
-      "statement": "Only a freshly observed unseeded remote and a virgin local root admit initial frontier creation. Existing frontier writes retain their original expected tips.",
-      "falsifier": "A new remote rejects the first task, or an absent established ref is silently republished, or both racing claims succeed.",
+    "docker-timeout-2642": {
+      "statement": "Only the reviewed Docker timeout change is newly admitted on the CI path and retains the complete separate proof catalogs.",
+      "falsifier": "Another path or timeout is admitted, a required check changes or disappears, or the workflow is activated in the controller phase.",
       "status": "open",
       "proof_refs": [
-        "tests/state_backend_e2e.rs"
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/source_ci_profile_policy.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "code_01maxevtx2zpf6dn-frontier2800",
-      "summary": "Require an absent remote tip and the same virgin local root for the first frontier write. Refresh explicit completion reads after contention.",
-      "input_digest": "sha256:0f03c5270971ef5feaa62930f5eb3f2376717ad7aa9e397b29247532c8e691fc",
+      "id": "docs_01mayx2nh6p2ej6e-reviewed2642",
+      "summary": "Admit only the exact Docker timeout successor and preserve separate consumer and library proof",
+      "input_digest": "sha256:443d08f6a6aee240eb7ec81ace0f59da08b1fc2d486ca27811d10faf32a6977c",
       "proof_refs": [
-        "tests/arch_2773_local_sidecar_qualification.rs"
+        "src/decapod/core/readiness_profile/tests.rs"
       ]
     },
     {
-      "id": "code_01maxevtx2zpf6dn-current296",
-      "summary": "Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796.",
-      "input_digest": "sha256:60aae3280a9f71f2d9651ef81552d9b7044180cfd1d75a7fce1a68be44b0cf94",
+      "id": "docs_01mayx2nh6p2ej6e-claim2642",
+      "summary": "Bind exact workflow and proof catalog invariants to the publication claim",
+      "input_digest": "sha256:b607b6562334025e4b839cfecb876fe7b376a74bd571749c3eeda9744d05ee83",
       "proof_refs": [
-        "tests/arch_2773_local_sidecar_qualification.rs"
+        "src/decapod/core/readiness_profile/tests.rs"
       ]
     },
     {
-      "id": "code_01maxevtx2zpf6dn-bound296",
-      "summary": "Bind review evidence to the committed integration for #2800",
-      "input_digest": "sha256:aa9496ba95c8d0cc1dd7eef2f7444432569125023ad3f10fd99f00ba5cd718f3",
+      "id": "docs_01mayx2nh6p2ej6e-journal05",
+      "summary": "Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
+      "input_digest": "sha256:dd82b73aff83c6d5010906de52d6c45160b029a9b69a55395b58997220e68d04",
       "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
+        "src/decapod/core/readiness_profile/tests.rs"
       ]
     },
     {
-      "id": "code_01maxevtx2zpf6dn-release206",
-      "summary": "Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
-      "input_digest": "sha256:475a4dffec9e1c065b58e532f1757f4f00712f8f303b33f7a222167c99c814d2",
+      "id": "docs_01mayx2nh6p2ej6e-current313",
+      "summary": "Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
+      "input_digest": "sha256:58dbfb1c5b167455564e5ffb87c92998c0e0de555bd1964c53410c1c1c70cd30",
       "proof_refs": [
-        ".decapod/managed/Dockerfile.decapod"
+        "src/decapod/core/readiness_profile/tests.rs"
       ]
     },
     {
-      "id": "code_01maxevtx2zpf6dn-journal05",
-      "summary": "Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
-      "input_digest": "sha256:1a890af4825bbd32a5a12e27cfb8e0b1898986d9cfbdb53335c5b62d44c3a188",
-      "proof_refs": [
-        "tests/arch_2773_local_sidecar_qualification.rs"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-current309",
-      "summary": "Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking.",
-      "input_digest": "sha256:b8fea5dd0c3005723a60aec02c618296a0c646bc0d2be81f73bfae2f91c581fd",
-      "proof_refs": [
-        "tests/arch_2773_local_sidecar_qualification.rs"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-bound309",
-      "summary": "Bind review evidence to the committed integration for #2800",
-      "input_digest": "sha256:562e7aa67d1ca2dc65f97be1ad17d521bb9a1dfee5001485bb9cdc927a169f57",
+      "id": "docs_01mayx2nh6p2ej6e-bound313",
+      "summary": "Bind review evidence to the committed integration for #2642",
+      "input_digest": "sha256:09f3393d3539728da7c7b0718cbd07c70e9690442fe912c17d97cc5bdfbfab31",
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
     },
     {
-      "id": "code_01maxevtx2zpf6dn-current310",
-      "summary": "Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only.",
-      "input_digest": "sha256:597cffb03c516615501da033da58117f2a27cabe52af08db7a9d46f04f3e7769",
+      "id": "docs_01mayx2nh6p2ej6e-current314",
+      "summary": "Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2.",
+      "input_digest": "sha256:58e5d0496f90dc4237f507970c80cdf56e7814c0373a1379cc872c4f4bd97c12",
       "proof_refs": [
-        "tests/arch_2773_local_sidecar_qualification.rs"
+        "src/decapod/core/readiness_profile/tests.rs"
       ]
     },
     {
-      "id": "code_01maxevtx2zpf6dn-bound310",
-      "summary": "Bind review evidence to the committed integration for #2800",
-      "input_digest": "sha256:bedacf459ca9c2249b60da28de56655fe8a12f7998e859a8ec439253b9cfdbc4",
-      "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-current313",
-      "summary": "Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
-      "input_digest": "sha256:a88e91f35aa29eadbd0ccb78016058dec70e495b842001489a574955be093b8f",
-      "proof_refs": [
-        "tests/arch_2773_local_sidecar_qualification.rs"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-bound313",
-      "summary": "Bind review evidence to the committed integration for #2800",
-      "input_digest": "sha256:4bab644e21bb6c7cceaee636fa9c8fd02b8aefd0c804c9b005377ecc6c2d0ac8",
+      "id": "docs_01mayx2nh6p2ej6e-bound314",
+      "summary": "Bind review evidence to the committed integration for #2642",
+      "input_digest": "sha256:eab35857b14525518411ad2350bbb7848909b340eb4e73019e87415cf288741b",
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
     },
     {
-      "id": "code_01maxevtx2zpf6dn-current314",
-      "summary": "Retain create-only first publication and completion receipt refresh on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2.",
-      "input_digest": "sha256:ea1b3078464071efe2784305543b30716c92a180086ef5f4c09074e8a85f6fb5",
+      "id": "docs_01mayx2nh6p2ej6e-current315",
+      "summary": "Admit the exact Docker timeout successor without modifying CI in this step. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+      "input_digest": "sha256:2a5d6ef184658349f36ea7353da6e16a2940dc4db35c70b809a0441d005a6b61",
       "proof_refs": [
-        "tests/arch_2773_local_sidecar_qualification.rs"
+        "src/decapod/core/readiness_profile/tests.rs"
       ]
     },
     {
-      "id": "code_01maxevtx2zpf6dn-bound314",
-      "summary": "Bind review evidence to the committed integration for #2800",
-      "input_digest": "sha256:fe7282179fed01c982049100bc07ff4cd48e8cbff3cb8069b98297a7193b7433",
+      "id": "docs_01mayx2nh6p2ej6e-bound315",
+      "summary": "Bind review evidence to the committed integration for #2642",
+      "input_digest": "sha256:dc4977468e440609fda0373432fa243dfdcd5a2e5c480788ff51fb139514584d",
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3": {
+    "intent:change_01MAYX39743B5SQVJ1GRMAS9KN": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1455,14 +1443,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+      "id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the first frontier to a fresh bare sidecar with create-only CAS (#2800)",
-      "refined_intent": "Publish the first frontier to a fresh bare sidecar with create-only CAS (#2800)",
+      "raw_intent": "Allow the actual Docker lifecycle check to finish its cold Rust build (#2642)",
+      "refined_intent": "Allow the actual Docker lifecycle check to finish its cold Rust build (#2642)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1475,7 +1463,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the first frontier to a fresh bare sidecar with create-only CAS (#2800)",
+      "intent": "First admit only the reviewed successor workflow digest for a 25-minute Docker lifecycle allowance, preserving split proof, provider catalogs, inner deadlines and assertions. Leave active workflow unchanged until the matching controller is released and verified. Validate both sets of exact workflow bytes.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1485,63 +1473,63 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Separate the local parent from the remote expectation on first publication. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge 22e3613f7. Retain create-only first publication and completion receipt refresh on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 38dff1fe3.",
-          "reviewed_code_fingerprint": "dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4",
-          "reviewed_diff_fingerprint": "0c1d0a904891f3880e0269db97b4fb7dbc8bf7d9c966b987fac9f3e4bded4ed1",
-          "spec_material_hash": "5e3e9272a18678bbc44f005e18b4cc64fc5191851e2d0b6c9588d52cf75aab39"
+          "reason": "The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge f9983eeb9. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 925639e3e. Admit the exact Docker timeout successor without modifying CI in this step. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Reviewed against signed merge 317140d7d.",
+          "reviewed_code_fingerprint": "317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded",
+          "reviewed_diff_fingerprint": "704adc1588567e68890a4ec759cc0d73c50bc2771c7e3277f7e1adefb17bb86f",
+          "spec_material_hash": "f887088e47166bdc29f45128a0220d9375bad0eb012e0b6387897070240f865c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refresh explicitly requested completion receipts after a racing claim. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge 22e3613f7. Retain create-only first publication and completion receipt refresh on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 38dff1fe3.",
-          "reviewed_code_fingerprint": "dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4",
-          "reviewed_diff_fingerprint": "0c1d0a904891f3880e0269db97b4fb7dbc8bf7d9c966b987fac9f3e4bded4ed1",
-          "spec_material_hash": "1e6a88c5cd3f5394fe51a68bbf39e2aaa3e1404e89521c37dc0856d8b92694cb"
+          "reason": "The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge f9983eeb9. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 925639e3e. Admit the exact Docker timeout successor without modifying CI in this step. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Reviewed against signed merge 317140d7d.",
+          "reviewed_code_fingerprint": "317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded",
+          "reviewed_diff_fingerprint": "704adc1588567e68890a4ec759cc0d73c50bc2771c7e3277f7e1adefb17bb86f",
+          "spec_material_hash": "67e9a10a0fbd837a95840b45363075cbc2b74a5eb8967e34a44a77a422578f68"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Distinguish first publication from migration of existing history. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge 22e3613f7. Retain create-only first publication and completion receipt refresh on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 38dff1fe3.",
-          "reviewed_code_fingerprint": "dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4",
-          "reviewed_diff_fingerprint": "0c1d0a904891f3880e0269db97b4fb7dbc8bf7d9c966b987fac9f3e4bded4ed1",
-          "spec_material_hash": "ebe143dfda8796e3f48f9aaaa749fd29de4c0d29f69baecff6addab1e405159a"
+          "reason": "The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge f9983eeb9. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 925639e3e. Admit the exact Docker timeout successor without modifying CI in this step. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Reviewed against signed merge 317140d7d.",
+          "reviewed_code_fingerprint": "317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded",
+          "reviewed_diff_fingerprint": "704adc1588567e68890a4ec759cc0d73c50bc2771c7e3277f7e1adefb17bb86f",
+          "spec_material_hash": "cc2006d18c756f8b8d78a6a8303694b485e0f734d1b984df7d72a2f3427c2f7b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bind create-only CAS to an observed empty remote and the same virgin local root. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge 22e3613f7. Retain create-only first publication and completion receipt refresh on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 38dff1fe3.",
-          "reviewed_code_fingerprint": "dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4",
-          "reviewed_diff_fingerprint": "0c1d0a904891f3880e0269db97b4fb7dbc8bf7d9c966b987fac9f3e4bded4ed1",
-          "spec_material_hash": "20e1ff1fa24421b810ad4b0f718e6291c2f76db45918feaa4c57bcb8a4743815"
+          "reason": "A longer build allowance gives no permission to accept missing evidence. Interrupted jobs still fail closed, and all required custody records must belong to the current execution. The controller binds the new digest to its workflow path. Reject a different timeout or a replay under a different workflow path. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge f9983eeb9. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 925639e3e. Admit the exact Docker timeout successor without modifying CI in this step. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Reviewed against signed merge 317140d7d.",
+          "reviewed_code_fingerprint": "317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded",
+          "reviewed_diff_fingerprint": "704adc1588567e68890a4ec759cc0d73c50bc2771c7e3277f7e1adefb17bb86f",
+          "spec_material_hash": "8a219efe1ad5566cbca01f413da2efa1672274f841ea7100944f04e82f154c02"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish the first frontier to a fresh bare sidecar with create-only CAS (#2800)",
+      "title": "Admit the reviewed Docker timeout workflow before activation (#2642)",
       "todo_ids": [
-        "code_01maxevtx2zpf6dn"
+        "docs_01mayx2nh6p2ej6e"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798498212Z"
+      "updated_at": "1798508085Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2229a637dda1639e621008add65a4055af062ee147309a58fc54fa6fcdf76bd1",
+      "artifact_hash": "sha256:9ecae80377652be1b21f7579b437f46224b98d2cfa554b16870d38e5e68459e9",
       "checks": [
+        {
+          "name": "catalog-equivalence",
+          "status": "passed"
+        },
+        {
+          "name": "controller-policy",
+          "status": "passed"
+        },
         {
           "name": "current-spec-review",
           "status": "passed"
-        },
-        {
-          "name": "first-publication-race-and-recovery",
-          "status": "passed"
-        },
-        {
-          "name": "host-project-check",
-          "status": "failed"
         },
         {
           "name": "integrated-diff",
@@ -1550,10 +1538,6 @@
         {
           "name": "merged-review",
           "status": "passed"
-        },
-        {
-          "name": "release-projection-refresh",
-          "status": "passed"
         }
       ],
       "current_phase": "intent",
@@ -1561,123 +1545,89 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
+            "detail": "trajectory:branch_01MAYX39AHFCC0XXBTKTAAH2S9",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
+            "detail": "trajectory:branch_01MAYX39AHFCC0XXBTKTAAH2S9",
             "event_id": "event:5",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           },
           {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
+            "detail": "trajectory:branch_01MAYX39AHFCC0XXBTKTAAH2S9",
             "event_id": "event:6",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
             "kind": "trajectory_step_recorded",
             "sequence": 6
           },
           {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
+            "detail": "trajectory:branch_01MAYX39AHFCC0XXBTKTAAH2S9",
             "event_id": "event:7",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
             "kind": "trajectory_step_recorded",
             "sequence": 7
           },
           {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
+            "detail": "trajectory:branch_01MAYX39AHFCC0XXBTKTAAH2S9",
             "event_id": "event:8",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
             "kind": "trajectory_step_recorded",
             "sequence": 8
           },
           {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
+            "detail": "trajectory:branch_01MAYX39AHFCC0XXBTKTAAH2S9",
             "event_id": "event:9",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
             "kind": "trajectory_step_recorded",
             "sequence": 9
           },
           {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
+            "detail": "trajectory:branch_01MAYX39AHFCC0XXBTKTAAH2S9",
             "event_id": "event:10",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
             "kind": "trajectory_step_recorded",
             "sequence": 10
           },
           {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
+            "detail": "trajectory:branch_01MAYX39AHFCC0XXBTKTAAH2S9",
             "event_id": "event:11",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
             "kind": "trajectory_step_recorded",
             "sequence": 11
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:12",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 12
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:13",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 13
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:14",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 14
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:15",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 15
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:16",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 16
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 16,
+        "next_sequence": 11,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAXEWNA00CRQBDQP79BNHSFR": {
+          "branch_01MAYX39AHFCC0XXBTKTAAH2S9": {
             "evidence_only": true,
-            "id": "branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "id": "branch_01MAYX39AHFCC0XXBTKTAAH2S9",
+            "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "cargo test --locked --offline --test state_backend_e2e state_multi_agent_concurrent_bare_remote_cas_and_knowledge_sync -- --exact",
+                "command": "cargo test --locked --offline --lib readiness_profile::tests",
                 "custody_event_id": "event:4",
                 "observations": [
                   ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/INTERFACES.md",
@@ -1686,14 +1636,14 @@
                   ".decapod/managed/specs/SECURITY.md",
                   ".decapod/managed/specs/SEMANTICS.md",
                   ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/arch_2773_local_sidecar_qualification.rs",
-                  "Unmodified ee4e3c82 rejected the first task on an empty remote. Verified retained parent, matching tips, missing established tip rejection, one claim winner, completion visibility and external knowledge recall. Isolated task store. Hosted validation pending."
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "tests/source_ci_profile_policy.rs",
+                  "Exact 15 to 25 minute successor digest only. YAML comparison showed one scalar change across 30 jobs. Unadmitted trial detected test-core-library drift. Controller review preserves split proofs on both catalogs. Current workflow bytes unchanged. 49 readiness tests and 112 policy tests passed with one ignored. Activate only after controller release."
                 ],
                 "proof_refs": [
-                  "first-publication-race-and-recovery",
-                  "current-spec-review"
+                  "catalog-equivalence",
+                  "controller-policy"
                 ],
                 "scope": [
                   "root"
@@ -1703,10 +1653,11 @@
               },
               {
                 "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d",
+                "command": "git merge --no-commit --no-ff 17c5432c20605a81701879dbe831525f187e55f1",
                 "custody_event_id": "event:5",
                 "observations": [
                   ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/INTERFACES.md",
@@ -1715,10 +1666,14 @@
                   ".decapod/managed/specs/SECURITY.md",
                   ".decapod/managed/specs/SEMANTICS.md",
                   ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/arch_2773_local_sidecar_qualification.rs",
-                  "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Full validation requires this candidate and the accepted target."
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "src/decapod/core/state_migrate.rs",
+                  "src/decapod/core/workspace.rs",
+                  "tests/source_ci_profile_policy.rs",
+                  "tests/state_backend_e2e.rs",
+                  "tests/unit/core/workunit_journal_tests.rs",
+                  "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target."
                 ],
                 "proof_refs": [
                   "integrated-diff",
@@ -1732,13 +1687,26 @@
               },
               {
                 "action": "trajectory.record",
-                "command": "decapod govern plan review-spec",
+                "command": "git merge --no-commit --no-ff 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e",
                 "custody_event_id": "event:6",
                 "observations": [
-                  "Bound all four spec reviews to signed merge a89f86b169148356e50dd928866a05388eaba049. The pre-commit comparison used the earlier base."
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "tests/source_ci_profile_policy.rs",
+                  "Retain signed history and reconcile against 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Full validation requires this candidate and the accepted target."
                 ],
                 "proof_refs": [
-                  "merged-review"
+                  "integrated-diff",
+                  "current-spec-review"
                 ],
                 "scope": [
                   "root"
@@ -1748,16 +1716,13 @@
               },
               {
                 "action": "trajectory.record",
-                "command": "decapod govern project-check --refresh-specs --format json",
+                "command": "decapod govern plan review-spec",
                 "custody_event_id": "event:7",
                 "observations": [
-                  ".decapod/managed/Dockerfile.decapod",
-                  ".decapod/managed/.manifest.json",
-                  "The controller built from the same tree as tag v0.206.0 generated the two managed files. Host prerequisite checks require container execution and a committed publication bundle. Full provider validation pending."
+                  "Bound all four spec reviews to signed merge f9983eeb99bb5e2dc38876e9111913c06782a511. The pre-commit comparison used the earlier base."
                 ],
                 "proof_refs": [
-                  "release-projection-refresh",
-                  "host-project-check"
+                  "merged-review"
                 ],
                 "scope": [
                   "root"
@@ -1767,7 +1732,7 @@
               },
               {
                 "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 17c5432c20605a81701879dbe831525f187e55f1",
+                "command": "git merge --no-commit --no-ff a94e084e0f04d5a492734e3681932d2d1936b5bd",
                 "custody_event_id": "event:8",
                 "observations": [
                   ".decapod/managed/.manifest.json",
@@ -1780,14 +1745,10 @@
                   ".decapod/managed/specs/SECURITY.md",
                   ".decapod/managed/specs/SEMANTICS.md",
                   ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "src/decapod/core/workspace.rs",
-                  "tests/arch_2773_local_sidecar_qualification.rs",
-                  "tests/state_backend_e2e.rs",
-                  "tests/unit/core/workunit_journal_tests.rs",
-                  "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target."
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "tests/source_ci_profile_policy.rs",
+                  "Retain signed history and reconcile against a94e084e0f04d5a492734e3681932d2d1936b5bd. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Full validation requires this candidate and the accepted target."
                 ],
                 "proof_refs": [
                   "integrated-diff",
@@ -1801,30 +1762,13 @@
               },
               {
                 "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 87e37df1f1511cad3723147f13238b208cbe1ca7",
+                "command": "decapod govern plan review-spec",
                 "custody_event_id": "event:9",
                 "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "src/decapod/core/workspace.rs",
-                  "tests/arch_2773_local_sidecar_qualification.rs",
-                  "tests/state_backend_e2e.rs",
-                  "tests/unit/core/workunit_journal_tests.rs",
-                  "Retain signed history and reconcile against 87e37df1f1511cad3723147f13238b208cbe1ca7. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Full validation requires this candidate and the accepted target."
+                  "Bound all four spec reviews to signed merge 925639e3e7fdafece747c8ec548367dc2c304a78. The pre-commit comparison used the earlier base."
                 ],
                 "proof_refs": [
-                  "integrated-diff",
-                  "current-spec-review"
+                  "merged-review"
                 ],
                 "scope": [
                   "root"
@@ -1834,13 +1778,26 @@
               },
               {
                 "action": "trajectory.record",
-                "command": "decapod govern plan review-spec",
+                "command": "git merge --no-commit --no-ff c5faa7c1867cabc79de3fff4bb872a2164d8af59",
                 "custody_event_id": "event:10",
                 "observations": [
-                  "Bound all four spec reviews to signed merge 0d1035867ea73c7eb2dbcddcb59c6903632bfb84. The pre-commit comparison used the earlier base."
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "tests/source_ci_profile_policy.rs",
+                  "Retain signed history and reconcile against c5faa7c1867cabc79de3fff4bb872a2164d8af59. Admit the exact Docker timeout successor without modifying CI in this step. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Full validation requires this candidate and the accepted target."
                 ],
                 "proof_refs": [
-                  "merged-review"
+                  "integrated-diff",
+                  "current-spec-review"
                 ],
                 "scope": [
                   "root"
@@ -1850,143 +1807,18 @@
               },
               {
                 "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 91d283d099aad4e055dbbe486edb30031b696b3e",
+                "command": "decapod govern plan review-spec",
                 "custody_event_id": "event:11",
                 "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/Dockerfile.decapod",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "src/decapod/core/workspace.rs",
-                  "tests/arch_2773_local_sidecar_qualification.rs",
-                  "tests/state_backend_e2e.rs",
-                  "tests/unit/core/workunit_journal_tests.rs",
-                  "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Full validation requires this candidate and the accepted target."
+                  "Bound all four spec reviews to signed merge 317140d7db5122ffeb4b746f2c89c4a424da63b2. The pre-commit comparison used the earlier base."
                 ],
                 "proof_refs": [
-                  "integrated-diff",
-                  "current-spec-review"
+                  "merged-review"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 11,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern plan review-spec",
-                "custody_event_id": "event:12",
-                "observations": [
-                  "Bound all four spec reviews to signed merge 92970b45c07b5ed21bcd864c4afcb3b63dc84da3. The pre-commit comparison used the earlier base."
-                ],
-                "proof_refs": [
-                  "merged-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 12,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e",
-                "custody_event_id": "event:13",
-                "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/arch_2773_local_sidecar_qualification.rs",
-                  "Retain signed history and reconcile against 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Full validation requires this candidate and the accepted target."
-                ],
-                "proof_refs": [
-                  "integrated-diff",
-                  "current-spec-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 13,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern plan review-spec",
-                "custody_event_id": "event:14",
-                "observations": [
-                  "Bound all four spec reviews to signed merge 22e3613f7375a14dfaef219a9de9c0dafac66696. The pre-commit comparison used the earlier base."
-                ],
-                "proof_refs": [
-                  "merged-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 14,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff a94e084e0f04d5a492734e3681932d2d1936b5bd",
-                "custody_event_id": "event:15",
-                "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/Dockerfile.decapod",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/arch_2773_local_sidecar_qualification.rs",
-                  "Retain signed history and reconcile against a94e084e0f04d5a492734e3681932d2d1936b5bd. Retain create-only first publication and completion receipt refresh on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Full validation requires this candidate and the accepted target."
-                ],
-                "proof_refs": [
-                  "integrated-diff",
-                  "current-spec-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 15,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern plan review-spec",
-                "custody_event_id": "event:16",
-                "observations": [
-                  "Bound all four spec reviews to signed merge 38dff1fe3847f3cf7a24028f4311e30d2edec8d8. The pre-commit comparison used the earlier base."
-                ],
-                "proof_refs": [
-                  "merged-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 16,
                 "validation_findings": []
               }
             ]
@@ -1994,40 +1826,30 @@
         }
       },
       "declared_commands": [
-        "cargo test --locked --offline --test arch_2773_local_sidecar_qualification -- --exact first_frontier_creation_preserves_local_ancestry_and_rejects_missing_established_tip multi_machine_staged_sync_coalescing_presence_taint_machines_oss_fallback_and_offline_lease",
-        "cargo test --locked --offline --test state_backend_e2e state_external_non_coding_memoria_agent_live_recall_across_context_lessons_and_orientation -- --exact",
-        "cargo test --locked --offline --test state_backend_e2e state_multi_agent_concurrent_bare_remote_cas_and_knowledge_sync -- --exact",
+        "cargo test --locked --offline --lib readiness_profile::tests",
+        "cargo test --locked --offline --test release_metadata_policy --test source_ci_profile_policy --test integration_custody_policy",
         "decapod govern plan review-spec",
-        "decapod govern project-check --refresh-specs --format json",
         "decapod rpc --op specs.refresh",
-        "git diff --check",
         "git diff --check \"$ref\"",
         "git diff --check MERGE_HEAD",
         "git merge --no-commit --no-ff 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e",
         "git merge --no-commit --no-ff 17c5432c20605a81701879dbe831525f187e55f1",
-        "git merge --no-commit --no-ff 87e37df1f1511cad3723147f13238b208cbe1ca7",
-        "git merge --no-commit --no-ff 91d283d099aad4e055dbbe486edb30031b696b3e",
-        "git merge --no-commit --no-ff a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d",
-        "git merge --no-commit --no-ff a94e084e0f04d5a492734e3681932d2d1936b5bd"
+        "git merge --no-commit --no-ff a94e084e0f04d5a492734e3681932d2d1936b5bd",
+        "git merge --no-commit --no-ff c5faa7c1867cabc79de3fff4bb872a2164d8af59"
       ],
       "destination": "pull request",
       "evidence": [
-        "Bound all four spec reviews to signed merge 0d1035867ea73c7eb2dbcddcb59c6903632bfb84. The pre-commit comparison used the earlier base.",
-        "Bound all four spec reviews to signed merge 22e3613f7375a14dfaef219a9de9c0dafac66696. The pre-commit comparison used the earlier base.",
-        "Bound all four spec reviews to signed merge 38dff1fe3847f3cf7a24028f4311e30d2edec8d8. The pre-commit comparison used the earlier base.",
-        "Bound all four spec reviews to signed merge 92970b45c07b5ed21bcd864c4afcb3b63dc84da3. The pre-commit comparison used the earlier base.",
-        "Bound all four spec reviews to signed merge a89f86b169148356e50dd928866a05388eaba049. The pre-commit comparison used the earlier base.",
-        "Retain signed history and reconcile against 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Full validation requires this candidate and the accepted target.",
-        "Retain signed history and reconcile against 87e37df1f1511cad3723147f13238b208cbe1ca7. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Full validation requires this candidate and the accepted target.",
-        "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Full validation requires this candidate and the accepted target.",
-        "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target.",
-        "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Full validation requires this candidate and the accepted target.",
-        "Retain signed history and reconcile against a94e084e0f04d5a492734e3681932d2d1936b5bd. Retain create-only first publication and completion receipt refresh on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Full validation requires this candidate and the accepted target.",
-        "The controller built from the same tree as tag v0.206.0 generated the two managed files. Host prerequisite checks require container execution and a committed publication bundle. Full provider validation pending.",
-        "Unmodified ee4e3c82 rejected the first task on an empty remote. Verified retained parent, matching tips, missing established tip rejection, one claim winner, completion visibility and external knowledge recall. Isolated task store. Hosted validation pending."
+        "Bound all four spec reviews to signed merge 317140d7db5122ffeb4b746f2c89c4a424da63b2. The pre-commit comparison used the earlier base.",
+        "Bound all four spec reviews to signed merge 925639e3e7fdafece747c8ec548367dc2c304a78. The pre-commit comparison used the earlier base.",
+        "Bound all four spec reviews to signed merge f9983eeb99bb5e2dc38876e9111913c06782a511. The pre-commit comparison used the earlier base.",
+        "Exact 15 to 25 minute successor digest only. YAML comparison showed one scalar change across 30 jobs. Unadmitted trial detected test-core-library drift. Controller review preserves split proofs on both catalogs. Current workflow bytes unchanged. 49 readiness tests and 112 policy tests passed with one ignored. Activate only after controller release.",
+        "Retain signed history and reconcile against 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e. Admit the exact Docker timeout successor without modifying CI in this step. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Full validation requires this candidate and the accepted target.",
+        "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Admit the exact Docker timeout successor without modifying CI in this step. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target.",
+        "Retain signed history and reconcile against a94e084e0f04d5a492734e3681932d2d1936b5bd. Admit the exact Docker timeout successor without modifying CI in this step. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Full validation requires this candidate and the accepted target.",
+        "Retain signed history and reconcile against c5faa7c1867cabc79de3fff4bb872a2164d8af59. Admit the exact Docker timeout successor without modifying CI in this step. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Full validation requires this candidate and the accepted target."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+      "intent_id": "intent:change_01MAYX39743B5SQVJ1GRMAS9KN",
       "modified_files": [
         ".decapod/managed/.manifest.json",
         ".decapod/managed/Dockerfile.decapod",
@@ -2039,11 +1861,11 @@
         ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/SEMANTICS.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
         "src/decapod/core/state_migrate.rs",
-        "src/decapod/core/todo_state.rs",
         "src/decapod/core/workspace.rs",
-        "tests/arch_2773_local_sidecar_qualification.rs",
+        "tests/source_ci_profile_policy.rs",
         "tests/state_backend_e2e.rs",
         "tests/unit/core/workunit_journal_tests.rs"
       ],
@@ -2053,10 +1875,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAXEWNA00CRQBDQP79BNHSFR",
+      "run_id": "branch_01MAYX39AHFCC0XXBTKTAAH2S9",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01maxevtx2zpf6dn",
+      "task_id": "docs_01mayx2nh6p2ej6e",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
