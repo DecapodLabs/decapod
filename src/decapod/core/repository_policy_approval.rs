@@ -19,10 +19,88 @@ use std::{
 const SIGNERS_PATH: &str = ".decapod/repository-policy-signers.json";
 const SIGNERS_SCHEMA: &str = "decapod.repository-policy-signers.v1";
 const APPROVAL_SCHEMA: &str = "decapod.repository-policy-approval.v1";
+pub const CONTRACT_TRANSITION_SCOPE: &str = "repo.pr-readiness.v1.contract-transition";
+pub const CONTRACT_TRANSITION_SCHEMA: &str = "decapod.dual-root-contract-transition.v1";
+pub const CONTRACT_TRANSITION_APPROVAL_SCHEMA: &str =
+    "decapod.dual-root-contract-transition-approval.v1";
+pub const CONTRACT_TRANSITION_APPROVAL_ENV: &str = "DECAPOD_CONTRACT_TRANSITION_APPROVAL";
+const MAX_RETIRED_VERIFIERS: usize = 64;
+const MAX_CONTRACT_TRANSITION_REASON_BYTES: usize = 512;
 const MAX_APPROVAL_SECONDS: i64 = 86_400;
 const DEFAULT_GITHUB_PR_APPROVAL_SECONDS: i64 = 3_600;
 pub(super) const SIGNED_APPROVAL_ENV: &str = "DECAPOD_REPO_TRANSITION_APPROVAL";
 pub(super) const CLOUD_DECISION_ENV: &str = "DECAPOD_REPO_TRANSITION_DECISION_ID";
+
+/// Exact retired verifier path bound to its exact candidate replacement file
+/// SHA-256 digest for an owner-authorized Layer B contract transition (#2818).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(deny_unknown_fields)]
+pub struct RetiredVerifierEntry {
+    pub path: String,
+    pub candidate_sha256: String,
+}
+
+/// Exact-tuple payload describing an owner-authorized Layer B contract
+/// transition / verifier retirement (#2818).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct DualRootContractTransitionPayload {
+    pub schema: String,
+    pub accepted_base_sha: String,
+    pub retired_verifiers: Vec<RetiredVerifierEntry>,
+    pub reason: String,
+}
+
+/// Maintainer-signed Ed25519 approval envelope for an exact Layer B contract
+/// transition / verifier retirement (#2818).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct SignedContractTransitionApproval {
+    pub schema: String,
+    pub key_id: String,
+    pub transition_id: String,
+    pub accepted_base_sha: String,
+    pub retired_verifiers: Vec<RetiredVerifierEntry>,
+    pub reason: String,
+    pub issued_at: i64,
+    pub expires_at: i64,
+    pub signature: String,
+}
+
+/// Read-only prepared subject emitted by `decapod govern policy contract-transition prepare`.
+/// Carries no grant and cannot self-authorize.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct PreparedContractTransitionSubject {
+    pub schema: String,
+    pub scope: String,
+    pub repo: String,
+    pub transition_id: String,
+    pub accepted_base_sha: String,
+    pub candidate_head_sha: String,
+    pub tree_oid: String,
+    pub retired_verifiers: Vec<RetiredVerifierEntry>,
+    pub reason: String,
+    pub approval_schema: String,
+}
+
+/// Fully verified, auditable owner-authorized Layer B contract transition
+/// recorded in dual-root validation evidence and native readiness receipts (#2818).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct VerifiedContractTransition {
+    pub schema: String,
+    pub transition_id: String,
+    pub accepted_base_sha: String,
+    pub retired_verifiers: Vec<RetiredVerifierEntry>,
+    pub authorizing_principal: String,
+    pub authority_basis: String,
+    pub requesting_agent: String,
+    pub reason: String,
+    pub issued_at: String,
+    pub expires_at: String,
+    pub receipt_digest: String,
+}
 
 /// Verified metadata extracted fail-closed from an independently authenticated
 /// human decision receipt (Ed25519 signature, live GitHub PR review, or Cloud decision).
@@ -2652,6 +2730,689 @@ pub(crate) fn approve_cloud(
     }
 }
 
+/// Paths that can NEVER be retired via a Layer B contract transition (#2818):
+/// manifest/script entrypoints (`package.json`), control-plane state (`.decapod/*`),
+/// `.git/*`, and CI workflows.
+pub(crate) fn is_forbidden_contract_transition_path(path: &str) -> bool {
+    if !super::relative(path) || path.contains(':') || path.chars().any(char::is_control) {
+        return true;
+    }
+    path == "package.json"
+        || path == ".decapod"
+        || path.starts_with(".decapod/")
+        || path == ".git"
+        || path.starts_with(".git/")
+        || crate::core::init_reconciliation::is_workflow(path)
+}
+
+pub(crate) fn is_valid_sha256_digest(value: &str) -> bool {
+    value.strip_prefix("sha256:").is_some_and(|hex| {
+        hex.len() == 64 && hex.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+    })
+}
+
+pub(crate) fn validate_transition_reason(reason: &str) -> Result<String, DecapodError> {
+    let trimmed = reason.trim();
+    if trimmed.is_empty()
+        || trimmed.len() > MAX_CONTRACT_TRANSITION_REASON_BYTES
+        || trimmed.chars().any(char::is_control)
+    {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_REASON_INVALID: non-empty reason (1..={MAX_CONTRACT_TRANSITION_REASON_BYTES} bytes, no control characters) is required"
+        )));
+    }
+    Ok(trimmed.to_string())
+}
+
+pub(crate) fn validate_retired_verifiers(
+    entries: &[RetiredVerifierEntry],
+    require_canonical_order: bool,
+) -> Result<Vec<RetiredVerifierEntry>, DecapodError> {
+    if entries.is_empty() || entries.len() > MAX_RETIRED_VERIFIERS {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_PATHS_INVALID: expected 1..={MAX_RETIRED_VERIFIERS} retired verifier entries"
+        )));
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    let mut out = Vec::with_capacity(entries.len());
+    let mut prev_path: Option<&str> = None;
+    for entry in entries {
+        let path = entry.path.trim();
+        if path != entry.path || is_forbidden_contract_transition_path(path) {
+            return Err(DecapodError::ValidationError(format!(
+                "CONTRACT_TRANSITION_FORBIDDEN_PATH: '{}' cannot be retired via a Layer B contract transition",
+                entry.path
+            )));
+        }
+        if !is_valid_sha256_digest(&entry.candidate_sha256) {
+            return Err(DecapodError::ValidationError(format!(
+                "CONTRACT_TRANSITION_DIGEST_INVALID: retired verifier '{}' requires lowercase sha256:<64-hex> candidate digest",
+                entry.path
+            )));
+        }
+        if !seen.insert(path.to_string()) {
+            return Err(DecapodError::ValidationError(format!(
+                "CONTRACT_TRANSITION_DUPLICATE_PATH: duplicate retired verifier path '{path}'"
+            )));
+        }
+        if require_canonical_order
+            && let Some(prev) = prev_path
+            && path <= prev
+        {
+            return Err(DecapodError::ValidationError(
+                "CONTRACT_TRANSITION_PATHS_UNSORTED: retired_verifiers must be strictly sorted by path".into(),
+            ));
+        }
+        prev_path = Some(path);
+        out.push(RetiredVerifierEntry {
+            path: path.to_string(),
+            candidate_sha256: entry.candidate_sha256.clone(),
+        });
+    }
+    if !require_canonical_order {
+        out.sort_by(|a, b| a.path.cmp(&b.path));
+    }
+    Ok(out)
+}
+
+/// Deterministic 64-hex SHA-256 transition ID binding exact `accepted_base_sha`,
+/// sorted retired verifier `(path, candidate_sha256)` entries, and `reason` (#2818).
+pub(crate) fn compute_contract_transition_id(
+    accepted_base_sha: &str,
+    retired_verifiers: &[RetiredVerifierEntry],
+    reason: &str,
+) -> Result<String, DecapodError> {
+    let base = accepted_base_sha.trim().to_ascii_lowercase();
+    if decode_hex::<20>(&base).is_none() {
+        return Err(DecapodError::ValidationError(
+            "CONTRACT_TRANSITION_BASE_INVALID: accepted_base_sha must be a 40-hex commit SHA"
+                .into(),
+        ));
+    }
+    let normalized_entries = validate_retired_verifiers(retired_verifiers, false)?;
+    let normalized_reason = validate_transition_reason(reason)?;
+    let bytes = serde_json::to_vec(&(
+        CONTRACT_TRANSITION_SCHEMA,
+        &base,
+        &normalized_entries,
+        &normalized_reason,
+    ))
+    .map_err(|e| DecapodError::ValidationError(format!("serialization error: {e}")))?;
+    Ok(format!("{:x}", Sha256::digest(&bytes)))
+}
+
+pub(crate) fn contract_transition_signing_message(
+    key_id: &str,
+    transition_id: &str,
+    accepted_base_sha: &str,
+    retired_verifiers: &[RetiredVerifierEntry],
+    reason: &str,
+    issued_at: i64,
+    expires_at: i64,
+) -> Result<Vec<u8>, DecapodError> {
+    serde_json::to_vec(&(
+        CONTRACT_TRANSITION_APPROVAL_SCHEMA,
+        key_id,
+        transition_id,
+        accepted_base_sha,
+        retired_verifiers,
+        reason,
+        issued_at,
+        expires_at,
+    ))
+    .map_err(|e| DecapodError::ValidationError(format!("serialization error: {e}")))
+}
+
+fn is_disallowed_agent_principal_handle(handle: &str) -> bool {
+    let lower = handle.trim().to_ascii_lowercase();
+    lower.is_empty()
+        || matches!(
+            lower.as_str(),
+            "unknown" | "agent" | "bot" | "self" | "system" | "auto" | "decapod" | "cli"
+        )
+        || lower.starts_with("agent:")
+        || lower.starts_with("agent-")
+        || lower.starts_with("agent_")
+        || lower.starts_with("bot:")
+        || lower.starts_with("bot-")
+        || lower.starts_with("bot_")
+        || lower.starts_with("self:")
+        || lower.starts_with("self-")
+        || lower.starts_with("self_")
+        || lower.starts_with("auto:")
+        || lower.starts_with("auto-")
+}
+
+/// Fail-closed validation that `authorizing_principal` and `authority_basis`
+/// represent an independently authenticated human/owner authority and NEVER
+/// an agent self-authorization (#2818).
+pub(crate) fn validate_human_authorizing_principal(
+    authorizing_principal: &str,
+    authority_basis: &str,
+    requesting_agent: Option<&str>,
+) -> Result<(), DecapodError> {
+    let principal = authorizing_principal.trim();
+    if principal.is_empty() {
+        return Err(DecapodError::ValidationError(
+            "CONTRACT_TRANSITION_SELF_APPROVAL_DENIED: authorizing_principal must be a verified non-empty human authority".into(),
+        ));
+    }
+    let expected_prefix = match authority_basis {
+        "ed25519_signed_receipt" => "ed25519:",
+        "github_pr_review" => "github:",
+        "cloud_governance_decision" => "cloud:",
+        other => {
+            return Err(DecapodError::ValidationError(format!(
+                "CONTRACT_TRANSITION_AUTHORITY_INVALID: unsupported authority_basis '{other}'; require independently authenticated human authority (ed25519_signed_receipt, github_pr_review, or cloud_governance_decision)"
+            )));
+        }
+    };
+    let Some(rest) = principal.strip_prefix(expected_prefix) else {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_AUTHORITY_INVALID: authorizing_principal '{principal}' does not match authority_basis '{authority_basis}'"
+        )));
+    };
+    let bare = rest.split('(').next().unwrap_or(rest).trim();
+    if is_disallowed_agent_principal_handle(bare) {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_SELF_APPROVAL_DENIED: authorizing_principal '{principal}' is not an admissible human/owner identity"
+        )));
+    }
+    if authority_basis == "ed25519_signed_receipt"
+        && (bare.len() > 64
+            || !bare
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_'))
+    {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_AUTHORITY_INVALID: invalid Ed25519 key_id '{bare}'"
+        )));
+    }
+    if let Some(agent) = requesting_agent
+        .map(str::trim)
+        .filter(|a| !a.is_empty() && !a.eq_ignore_ascii_case("unknown"))
+        && (principal.eq_ignore_ascii_case(agent) || bare.eq_ignore_ascii_case(agent))
+    {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_SELF_APPROVAL_DENIED: requesting agent '{agent}' cannot self-authorize contract transition as '{principal}'"
+        )));
+    }
+    Ok(())
+}
+
+/// Compute the exact `sha256:<64-hex>` digest of a regular tracked Git blob at `rev:relative_path`.
+pub(crate) fn committed_blob_sha256(
+    checkout_root: &Path,
+    rev: &str,
+    relative_path: &str,
+) -> Result<String, DecapodError> {
+    if is_forbidden_contract_transition_path(relative_path) {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_FORBIDDEN_PATH: '{relative_path}' is not an admissible verifier path"
+        )));
+    }
+    let raw = git_object(
+        checkout_root,
+        &["ls-tree", "-z", rev, "--", relative_path],
+    )
+    .map_err(|e| {
+        DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_GIT_UNAVAILABLE: could not inspect '{relative_path}' at '{rev}': {e}"
+        ))
+    })?;
+    let mut records = raw.split(|b| *b == 0).filter(|r| !r.is_empty());
+    let Some(record) = records.next() else {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_PATH_MISSING: '{relative_path}' does not exist as a tracked file at '{rev}'"
+        )));
+    };
+    if records.next().is_some() {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_PATH_AMBIGUOUS: '{relative_path}' matched multiple tree entries at '{rev}'"
+        )));
+    }
+    let text = std::str::from_utf8(record).map_err(|_| {
+        DecapodError::ValidationError(
+            "CONTRACT_TRANSITION_PATH_INVALID: non-UTF-8 tree entry".into(),
+        )
+    })?;
+    let (header, entry_path) = text.split_once('\t').ok_or_else(|| {
+        DecapodError::ValidationError(
+            "CONTRACT_TRANSITION_PATH_INVALID: malformed tree entry".into(),
+        )
+    })?;
+    if entry_path != relative_path {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_PATH_MISMATCH: expected '{relative_path}', found '{entry_path}'"
+        )));
+    }
+    let mut parts = header.split_whitespace();
+    let mode = parts.next().unwrap_or_default();
+    let obj_type = parts.next().unwrap_or_default();
+    let oid = parts.next().unwrap_or_default();
+    if obj_type != "blob" || !matches!(mode, "100644" | "100755") || oid.is_empty() {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_NON_REGULAR_BLOB: '{relative_path}' at '{rev}' is not a regular file blob ({mode} {obj_type})"
+        )));
+    }
+    let bytes = git_object(checkout_root, &["cat-file", "blob", oid]).map_err(|e| {
+        DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_BLOB_UNAVAILABLE: could not read blob for '{relative_path}' at '{rev}': {e}"
+        ))
+    })?;
+    Ok(format!("sha256:{:x}", Sha256::digest(&bytes)))
+}
+
+/// Pure, fail-closed verification of a signed Ed25519 contract-transition
+/// approval envelope against trusted maintainer signers, exact `accepted_base_sha`,
+/// canonical `retired_verifiers`, non-empty `reason`, live TTL, and anti-self-approval.
+pub(crate) fn verify_signed_contract_transition_record(
+    keys: &[u8],
+    envelope: &[u8],
+    expected_base_sha: &str,
+    requesting_agent: Option<&str>,
+    now: i64,
+) -> Result<SignedContractTransitionApproval, DecapodError> {
+    use ring::signature::{ED25519, UnparsedPublicKey};
+
+    if keys.len() > 32 * 1024 || envelope.len() > 16 * 1024 {
+        return Err(DecapodError::ValidationError(
+            "CONTRACT_TRANSITION_ENVELOPE_TOO_LARGE: signers or approval envelope exceeds bound"
+                .into(),
+        ));
+    }
+    let signers = serde_json::from_slice::<Signers>(keys).map_err(|e| {
+        DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_SIGNERS_INVALID: failed parsing trusted maintainer signers: {e}"
+        ))
+    })?;
+    if signers.schema != SIGNERS_SCHEMA {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_SIGNERS_INVALID: unsupported signers schema '{}'",
+            signers.schema
+        )));
+    }
+    let approval =
+        serde_json::from_slice::<SignedContractTransitionApproval>(envelope).map_err(|e| {
+            DecapodError::ValidationError(format!(
+                "CONTRACT_TRANSITION_ENVELOPE_INVALID: failed parsing contract-transition approval: {e}"
+            ))
+        })?;
+    if approval.schema != CONTRACT_TRANSITION_APPROVAL_SCHEMA {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_SCHEMA_INVALID: expected '{CONTRACT_TRANSITION_APPROVAL_SCHEMA}', got '{}'",
+            approval.schema
+        )));
+    }
+    let expected_base = expected_base_sha.trim().to_ascii_lowercase();
+    if !approval
+        .accepted_base_sha
+        .eq_ignore_ascii_case(&expected_base)
+    {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_BASE_MISMATCH: approval accepted_base_sha '{}' != current accepted base '{expected_base}'",
+            approval.accepted_base_sha
+        )));
+    }
+    let principal = format!("ed25519:{}", approval.key_id);
+    validate_human_authorizing_principal(&principal, "ed25519_signed_receipt", requesting_agent)?;
+    let normalized_entries = validate_retired_verifiers(&approval.retired_verifiers, true)?;
+    let normalized_reason = validate_transition_reason(&approval.reason)?;
+    if normalized_reason != approval.reason {
+        return Err(DecapodError::ValidationError(
+            "CONTRACT_TRANSITION_REASON_INVALID: reason must be trimmed without leading/trailing whitespace".into(),
+        ));
+    }
+    let expected_tid =
+        compute_contract_transition_id(&expected_base, &normalized_entries, &normalized_reason)?;
+    if !approval.transition_id.eq_ignore_ascii_case(&expected_tid) {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_ID_MISMATCH: approval transition_id '{}' != expected '{expected_tid}'",
+            approval.transition_id
+        )));
+    }
+    if approval.issued_at > now
+        || approval.expires_at <= now
+        || approval.expires_at.saturating_sub(approval.issued_at) > MAX_APPROVAL_SECONDS
+    {
+        return Err(DecapodError::ValidationError(
+            "CONTRACT_TRANSITION_EXPIRED: contract-transition approval is not live or exceeds maximum 86400s TTL".into(),
+        ));
+    }
+    let pubkey_hex = signers.keys.get(&approval.key_id).ok_or_else(|| {
+        DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_UNTRUSTED_SIGNER: key_id '{}' is not present in trusted maintainer signers",
+            approval.key_id
+        ))
+    })?;
+    let pubkey = decode_hex::<32>(pubkey_hex).ok_or_else(|| {
+        DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_SIGNERS_INVALID: key_id '{}' is not a valid 32-byte hex Ed25519 key",
+            approval.key_id
+        ))
+    })?;
+    let signature = decode_hex::<64>(&approval.signature).ok_or_else(|| {
+        DecapodError::ValidationError(
+            "CONTRACT_TRANSITION_SIGNATURE_INVALID: signature must be 64-byte hex".into(),
+        )
+    })?;
+    let message = contract_transition_signing_message(
+        &approval.key_id,
+        &approval.transition_id,
+        &approval.accepted_base_sha,
+        &approval.retired_verifiers,
+        &approval.reason,
+        approval.issued_at,
+        approval.expires_at,
+    )?;
+    UnparsedPublicKey::new(&ED25519, pubkey)
+        .verify(&message, &signature)
+        .map_err(|_| {
+            DecapodError::ValidationError(
+                "CONTRACT_TRANSITION_SIGNATURE_INVALID: Ed25519 signature verification failed"
+                    .into(),
+            )
+        })?;
+    Ok(approval)
+}
+
+/// Fail-closed verification of a signed contract-transition envelope against
+/// accepted-base (or local outside CI) trusted signers AND live candidate blob
+/// SHA-256 digests at `expected_head_sha` (#2818).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn verify_signed_contract_transition_envelope(
+    root: &Path,
+    expected_base_sha: &str,
+    expected_head_sha: &str,
+    envelope: &[u8],
+    requesting_agent: Option<&str>,
+    ci_local: bool,
+    now: i64,
+) -> Result<(VerifiedReceiptDetails, DualRootContractTransitionPayload), DecapodError> {
+    let keys = load_trusted_signers(root, expected_base_sha, ci_local)
+        .map_err(|e| DecapodError::ValidationError(format!("{e}")))?;
+    let approval = verify_signed_contract_transition_record(
+        &keys,
+        envelope,
+        expected_base_sha,
+        requesting_agent,
+        now,
+    )?;
+    for entry in &approval.retired_verifiers {
+        let actual_sha = committed_blob_sha256(root, expected_head_sha, &entry.path)?;
+        if actual_sha != entry.candidate_sha256 {
+            return Err(DecapodError::ValidationError(format!(
+                "CONTRACT_TRANSITION_DIGEST_MISMATCH: candidate replacement '{}' sha256 '{}' != approved '{}'",
+                entry.path, actual_sha, entry.candidate_sha256
+            )));
+        }
+    }
+    let tree_oid = git_rev_text(
+        root,
+        &[
+            "rev-parse",
+            "--verify",
+            &format!("{expected_head_sha}^{{tree}}"),
+        ],
+    )?;
+    let repo = resolve_repo_label(root);
+    let receipt_digest = format!("sha256:{:x}", Sha256::digest(envelope));
+    let envelope_str = String::from_utf8(envelope.to_vec()).map_err(|_| {
+        DecapodError::ValidationError(
+            "CONTRACT_TRANSITION_ENVELOPE_INVALID: signed receipt must be valid UTF-8 JSON".into(),
+        )
+    })?;
+    let payload = DualRootContractTransitionPayload {
+        schema: CONTRACT_TRANSITION_SCHEMA.to_string(),
+        accepted_base_sha: approval.accepted_base_sha.to_ascii_lowercase(),
+        retired_verifiers: approval.retired_verifiers,
+        reason: approval.reason,
+    };
+    let details = VerifiedReceiptDetails {
+        human_decision_maker: format!("ed25519:{}", approval.key_id),
+        authority_basis: "ed25519_signed_receipt".to_string(),
+        repo,
+        base_sha: expected_base_sha.to_ascii_lowercase(),
+        head_sha: expected_head_sha.to_ascii_lowercase(),
+        tree_oid,
+        transition_id: approval.transition_id.to_ascii_lowercase(),
+        scope: CONTRACT_TRANSITION_SCOPE.to_string(),
+        issued_at_epoch: approval.issued_at,
+        expires_at_epoch: approval.expires_at,
+        receipt_digest,
+        signed_envelope_json: Some(envelope_str),
+        cloud_decision_id: None,
+        github_pr_number: None,
+        github_review_id: None,
+    };
+    Ok((details, payload))
+}
+
+/// Read-only preparation of a Layer B contract-transition subject for the
+/// current checkout (`accepted_base_sha`, `candidate_head_sha`, exact replacement
+/// file SHA-256 digests, and deterministic `transition_id`). Grants no authority.
+pub(crate) fn prepare_contract_transition_subject(
+    root: &Path,
+    paths: &[String],
+    reason: &str,
+) -> Result<PreparedContractTransitionSubject, DecapodError> {
+    if paths.is_empty() || paths.len() > MAX_RETIRED_VERIFIERS {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_PATHS_INVALID: specify 1..={MAX_RETIRED_VERIFIERS} retired verifier --path values"
+        )));
+    }
+    let normalized_reason = validate_transition_reason(reason)?;
+    let branch = crate::core::workspace::resolve_base_branch(root, None);
+    let base_ref = crate::core::workspace::base_ref_for_branch(root, &branch).ok_or_else(|| {
+        DecapodError::ValidationError(format!(
+            "POLICY_APPROVAL_BASE_UNAVAILABLE: could not resolve accepted base ref for branch '{branch}'"
+        ))
+    })?;
+    let base_sha = git_rev_text(
+        root,
+        &["rev-parse", "--verify", &format!("{base_ref}^{{commit}}")],
+    )?
+    .to_ascii_lowercase();
+    let head_sha =
+        git_rev_text(root, &["rev-parse", "--verify", "HEAD^{commit}"])?.to_ascii_lowercase();
+    let tree_oid = git_rev_text(
+        root,
+        &["rev-parse", "--verify", &format!("{head_sha}^{{tree}}")],
+    )?;
+    let repo = resolve_repo_label(root);
+
+    let mut unique_paths = std::collections::BTreeSet::new();
+    for raw in paths {
+        let clean = raw.trim().strip_prefix("./").unwrap_or(raw.trim());
+        if is_forbidden_contract_transition_path(clean) {
+            return Err(DecapodError::ValidationError(format!(
+                "CONTRACT_TRANSITION_FORBIDDEN_PATH: '{raw}' cannot be retired via a Layer B contract transition"
+            )));
+        }
+        unique_paths.insert(clean.to_string());
+    }
+    let mut retired_verifiers = Vec::with_capacity(unique_paths.len());
+    for path in unique_paths {
+        let base_sha256 = committed_blob_sha256(root, &base_sha, &path).map_err(|_| {
+            DecapodError::ValidationError(format!(
+                "CONTRACT_TRANSITION_BASE_PATH_MISSING: '{path}' is not a regular tracked verifier at accepted base '{base_sha}'"
+            ))
+        })?;
+        let cand_sha256 = committed_blob_sha256(root, &head_sha, &path).map_err(|_| {
+            DecapodError::ValidationError(format!(
+                "CONTRACT_TRANSITION_CANDIDATE_PATH_MISSING: '{path}' must exist as a regular replacement file at HEAD '{head_sha}'"
+            ))
+        })?;
+        if base_sha256 == cand_sha256 {
+            return Err(DecapodError::ValidationError(format!(
+                "CONTRACT_TRANSITION_PATH_UNCHANGED: '{path}' is identical between accepted base and HEAD"
+            )));
+        }
+        retired_verifiers.push(RetiredVerifierEntry {
+            path,
+            candidate_sha256: cand_sha256,
+        });
+    }
+    let transition_id =
+        compute_contract_transition_id(&base_sha, &retired_verifiers, &normalized_reason)?;
+    Ok(PreparedContractTransitionSubject {
+        schema: CONTRACT_TRANSITION_SCHEMA.to_string(),
+        scope: CONTRACT_TRANSITION_SCOPE.to_string(),
+        repo,
+        transition_id,
+        accepted_base_sha: base_sha,
+        candidate_head_sha: head_sha,
+        tree_oid,
+        retired_verifiers,
+        reason: normalized_reason,
+        approval_schema: CONTRACT_TRANSITION_APPROVAL_SCHEMA.to_string(),
+    })
+}
+
+/// Human/owner offline signing helper for a Layer B contract transition (#2818).
+/// Strictly rejects keys inside the repository checkout, rejects agent/self
+/// principals, and verifies the signing key already matches the trusted
+/// maintainer signer store (`{accepted_base}:.decapod/repository-policy-signers.json`
+/// or `~/.config/decapod/maintainer-signers.json`).
+pub(crate) fn sign_contract_transition_envelope(
+    root: &Path,
+    key_id: &str,
+    private_key_path: &Path,
+    paths: &[String],
+    reason: &str,
+    expires_in_seconds: u64,
+    active_caller: Option<&str>,
+) -> Result<SignedContractTransitionApproval, DecapodError> {
+    use ring::signature::{Ed25519KeyPair, KeyPair};
+
+    if !(60..=MAX_APPROVAL_SECONDS as u64).contains(&expires_in_seconds) {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_EXPIRY_INVALID: require 60..={MAX_APPROVAL_SECONDS} seconds"
+        )));
+    }
+    let key_id = key_id.trim();
+    validate_human_authorizing_principal(
+        &format!("ed25519:{key_id}"),
+        "ed25519_signed_receipt",
+        active_caller,
+    )?;
+
+    let canonical_root = root.canonicalize().map_err(DecapodError::IoError)?;
+    let canonical_key = private_key_path
+        .canonicalize()
+        .map_err(DecapodError::IoError)?;
+    if canonical_key.starts_with(&canonical_root) {
+        return Err(DecapodError::ValidationError(
+            "CONTRACT_TRANSITION_UNSAFE_KEY_PATH: maintainer private key must reside strictly outside the repository checkout".into(),
+        ));
+    }
+    if let Ok(common_git) = git_rev_text(
+        root,
+        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    ) && let Ok(canonical_git) = PathBuf::from(common_git).canonicalize()
+        && canonical_key.starts_with(&canonical_git)
+    {
+        return Err(DecapodError::ValidationError(
+            "CONTRACT_TRANSITION_UNSAFE_KEY_PATH: maintainer private key must reside strictly outside Git metadata".into(),
+        ));
+    }
+
+    let key_bytes = read_bounded_regular_file(private_key_path, 4096)?;
+    let keypair = Ed25519KeyPair::from_pkcs8(&key_bytes).map_err(|_| {
+        DecapodError::ValidationError(
+            "CONTRACT_TRANSITION_KEY_INVALID: --private-key must be a valid Ed25519 PKCS#8 DER file"
+                .into(),
+        )
+    })?;
+
+    let subject = prepare_contract_transition_subject(root, paths, reason)?;
+    let trusted_keys_bytes = load_trusted_signers(root, &subject.accepted_base_sha, false)
+        .map_err(|e| DecapodError::ValidationError(format!("{e}")))?;
+    let signers = serde_json::from_slice::<Signers>(&trusted_keys_bytes).map_err(|e| {
+        DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_SIGNERS_INVALID: failed parsing trusted signers: {e}"
+        ))
+    })?;
+    let expected_pub = signers.keys.get(key_id).ok_or_else(|| {
+        DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_UNTRUSTED_SIGNER: key_id '{key_id}' is not registered in trusted maintainer signers"
+        ))
+    })?;
+    let actual_pub: String = keypair
+        .public_key()
+        .as_ref()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    if !expected_pub.eq_ignore_ascii_case(&actual_pub) {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_KEY_MISMATCH: --private-key public key does not match trusted signer '{key_id}'"
+        )));
+    }
+
+    let issued_at = time::OffsetDateTime::now_utc().unix_timestamp();
+    let expires_at = issued_at.saturating_add(expires_in_seconds as i64);
+    let message = contract_transition_signing_message(
+        key_id,
+        &subject.transition_id,
+        &subject.accepted_base_sha,
+        &subject.retired_verifiers,
+        &subject.reason,
+        issued_at,
+        expires_at,
+    )?;
+    let sig_hex: String = keypair
+        .sign(&message)
+        .as_ref()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    Ok(SignedContractTransitionApproval {
+        schema: CONTRACT_TRANSITION_APPROVAL_SCHEMA.to_string(),
+        key_id: key_id.to_string(),
+        transition_id: subject.transition_id,
+        accepted_base_sha: subject.accepted_base_sha,
+        retired_verifiers: subject.retired_verifiers,
+        reason: subject.reason,
+        issued_at,
+        expires_at,
+        signature: sig_hex,
+    })
+}
+
+/// Load a signed contract-transition receipt from inline JSON or a bounded regular file
+/// and verify it fail-closed against trusted signers and live candidate blobs (#2818).
+pub(crate) fn verify_signed_contract_transition_input(
+    root: &Path,
+    expected_base_sha: &str,
+    expected_head_sha: &str,
+    receipt_arg: &str,
+    requesting_agent: Option<&str>,
+    ci_local: bool,
+) -> Result<(VerifiedReceiptDetails, DualRootContractTransitionPayload), DecapodError> {
+    let trimmed = receipt_arg.trim();
+    let envelope_bytes = if trimmed.starts_with('{') {
+        if trimmed.len() > 16 * 1024 {
+            return Err(DecapodError::ValidationError(
+                "CONTRACT_TRANSITION_ENVELOPE_TOO_LARGE: signed receipt exceeds 16384 bytes".into(),
+            ));
+        }
+        trimmed.as_bytes().to_vec()
+    } else {
+        read_bounded_regular_file(Path::new(trimmed), 16 * 1024)?
+    };
+    let now = time::OffsetDateTime::now_utc().unix_timestamp();
+    verify_signed_contract_transition_envelope(
+        root,
+        expected_base_sha,
+        expected_head_sha,
+        &envelope_bytes,
+        requesting_agent,
+        ci_local,
+        now,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2828,5 +3589,224 @@ mod tests {
 
         pr.base.sha = "f".repeat(40);
         assert!(verify(&pr, original_review, 19, None, "admin", now).is_err());
+    }
+
+    #[test]
+    fn contract_transition_signature_enforces_exact_tuple_and_rejects_self_approval_2818() {
+        let issuer = Ed25519KeyPair::from_seed_unchecked(&[11; 32]).unwrap();
+        let stranger = Ed25519KeyPair::from_seed_unchecked(&[12; 32]).unwrap();
+        let agent_key = Ed25519KeyPair::from_seed_unchecked(&[13; 32]).unwrap();
+        let keys = serde_json::to_vec(&json!({
+            "schema": SIGNERS_SCHEMA,
+            "keys": {
+                "owner-alice": hex(issuer.public_key().as_ref()),
+                "agent-worker": hex(agent_key.public_key().as_ref()),
+                "coder-1": hex(agent_key.public_key().as_ref())
+            }
+        }))
+        .unwrap();
+        let base_sha = "a".repeat(40);
+        let stale_base = "b".repeat(40);
+        let entry = RetiredVerifierEntry {
+            path: "tests/widget_contract.test.mjs".into(),
+            candidate_sha256: format!("sha256:{}", "c".repeat(64)),
+        };
+        let reason = "Owner authorized breaking UI sign-in gate contract transition";
+        let make_envelope = |signer: &Ed25519KeyPair,
+                             key_id: &str,
+                             base: &str,
+                             verifiers: &[RetiredVerifierEntry],
+                             why: &str,
+                             issued: i64,
+                             expires: i64| {
+            let tid = compute_contract_transition_id(base, verifiers, why)
+                .unwrap_or_else(|_| "0".repeat(64));
+            let msg = contract_transition_signing_message(
+                key_id, &tid, base, verifiers, why, issued, expires,
+            )
+            .unwrap();
+            serde_json::to_vec(&SignedContractTransitionApproval {
+                schema: CONTRACT_TRANSITION_APPROVAL_SCHEMA.into(),
+                key_id: key_id.into(),
+                transition_id: tid,
+                accepted_base_sha: base.into(),
+                retired_verifiers: verifiers.to_vec(),
+                reason: why.into(),
+                issued_at: issued,
+                expires_at: expires,
+                signature: hex(signer.sign(&msg).as_ref()),
+            })
+            .unwrap()
+        };
+
+        // 1. Valid owner-authorized exact-tuple approval succeeds.
+        let valid = make_envelope(
+            &issuer,
+            "owner-alice",
+            &base_sha,
+            std::slice::from_ref(&entry),
+            reason,
+            100,
+            200,
+        );
+        let verified = verify_signed_contract_transition_record(
+            &keys,
+            &valid,
+            &base_sha,
+            Some("coder-1"),
+            150,
+        )
+        .unwrap();
+        assert_eq!(verified.key_id, "owner-alice");
+        assert_eq!(verified.retired_verifiers, vec![entry.clone()]);
+
+        // 2. Agent self-authorization (agent-prefixed key_id or matching requesting_agent) fails closed.
+        let agent_prefixed = make_envelope(
+            &agent_key,
+            "agent-worker",
+            &base_sha,
+            std::slice::from_ref(&entry),
+            reason,
+            100,
+            200,
+        );
+        let err = verify_signed_contract_transition_record(
+            &keys,
+            &agent_prefixed,
+            &base_sha,
+            Some("other-agent"),
+            150,
+        )
+        .unwrap_err();
+        assert!(
+            err.to_string()
+                .contains("CONTRACT_TRANSITION_SELF_APPROVAL_DENIED"),
+            "err={err}"
+        );
+
+        let same_as_requester = make_envelope(
+            &agent_key,
+            "coder-1",
+            &base_sha,
+            std::slice::from_ref(&entry),
+            reason,
+            100,
+            200,
+        );
+        let err = verify_signed_contract_transition_record(
+            &keys,
+            &same_as_requester,
+            &base_sha,
+            Some("coder-1"),
+            150,
+        )
+        .unwrap_err();
+        assert!(
+            err.to_string()
+                .contains("CONTRACT_TRANSITION_SELF_APPROVAL_DENIED"),
+            "err={err}"
+        );
+
+        // Unauthenticated authority_basis is unconditionally rejected.
+        assert!(
+            validate_human_authorizing_principal("human:alice", "manual_override", None)
+                .unwrap_err()
+                .to_string()
+                .contains("CONTRACT_TRANSITION_AUTHORITY_INVALID")
+        );
+
+        // 3. Stale accepted_base_sha fails closed.
+        let err = verify_signed_contract_transition_record(
+            &keys,
+            &valid,
+            &stale_base,
+            Some("coder-1"),
+            150,
+        )
+        .unwrap_err();
+        assert!(
+            err.to_string()
+                .contains("CONTRACT_TRANSITION_BASE_MISMATCH"),
+            "err={err}"
+        );
+
+        // 4. Untrusted signer fails closed.
+        let untrusted = make_envelope(
+            &stranger,
+            "owner-alice",
+            &base_sha,
+            std::slice::from_ref(&entry),
+            reason,
+            100,
+            200,
+        );
+        let err = verify_signed_contract_transition_record(
+            &keys,
+            &untrusted,
+            &base_sha,
+            Some("coder-1"),
+            150,
+        )
+        .unwrap_err();
+        assert!(
+            err.to_string()
+                .contains("CONTRACT_TRANSITION_SIGNATURE_INVALID"),
+            "err={err}"
+        );
+
+        // 5. Forbidden paths (package.json, .decapod/config.toml, workflows, traversal) fail closed.
+        for forbidden in [
+            "package.json",
+            ".decapod/config.toml",
+            ".github/workflows/ci.yml",
+            "../escape.test.js",
+        ] {
+            let bad = make_envelope(
+                &issuer,
+                "owner-alice",
+                &base_sha,
+                &[RetiredVerifierEntry {
+                    path: forbidden.into(),
+                    candidate_sha256: format!("sha256:{}", "d".repeat(64)),
+                }],
+                reason,
+                100,
+                200,
+            );
+            let err = verify_signed_contract_transition_record(
+                &keys,
+                &bad,
+                &base_sha,
+                Some("coder-1"),
+                150,
+            )
+            .unwrap_err();
+            assert!(
+                err.to_string()
+                    .contains("CONTRACT_TRANSITION_FORBIDDEN_PATH"),
+                "forbidden={forbidden} err={err}"
+            );
+        }
+
+        // 6. Expired, not-yet-valid, and excessive-TTL envelopes fail closed.
+        assert!(
+            verify_signed_contract_transition_record(&keys, &valid, &base_sha, None, 99).is_err()
+        );
+        assert!(
+            verify_signed_contract_transition_record(&keys, &valid, &base_sha, None, 200).is_err()
+        );
+        let too_long = make_envelope(
+            &issuer,
+            "owner-alice",
+            &base_sha,
+            std::slice::from_ref(&entry),
+            reason,
+            100,
+            100 + MAX_APPROVAL_SECONDS + 1,
+        );
+        assert!(
+            verify_signed_contract_transition_record(&keys, &too_long, &base_sha, None, 150)
+                .is_err()
+        );
     }
 }

@@ -1377,6 +1377,11 @@
       "id": "ckpt-consolidate-open-prs-v2-1",
       "summary": "Single clean consolidated commit of 9 open PRs (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482) on origin/master 05cd2b5d4 with updated specs and 2 GiB native_proof test hash budget",
       "input_digest": "sha256:3aad6496a57ecaab54fc6828ecdb12c2a5455f001a1d191aafc1b234ce5e88a2"
+    },
+    {
+      "id": "ckpt-consolidate-open-prs-v2-merge-4dc3c6e12",
+      "summary": "Merge origin/master 4dc3c6e12 (#2837) into consolidated 9-PR branch and refresh living specs",
+      "input_digest": "sha256:7090eabaa4aee838712663ae3b251bec45328e937c380a25dd5f2534e2870642"
     }
   ],
   "intents": {

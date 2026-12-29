@@ -6,6 +6,25 @@
 - **Provisional lease & spec-review diagnostics (`#2808`, `src/decapod/core/project_specs.rs`, `src/decapod/core/sidecar_state.rs`)**: Reconciles offline provisional leases and emits actionable `STALE_SPEC_REVIEW` diagnostics.
 - **Signed action assignments & historical provenance (`#2484`, `#2482`, `#2740`, `#2824`)**: Adds `SignedAssignment` / `execution_ref` to `action.admit`/`action.reconcile`, `DecisionCoverage` / `ReceiptObservation` to `source_provenance`, single-frontier `get_work_claim_state`, and dual accepted-base-ref binding in `container/policy_view.rs`.
 
+## Bounded Material Git Query Diagnostics (#2817), Layer B Contract-Transition CLI/Schemas (#2818) & Go Verifier Scoping (#2821)
+
+- **Native-proof Git query timeout constants & diagnostics (`#2817`, `src/decapod/core/native_proof.rs`)**:
+  - `METADATA_GIT_QUERY_TIMEOUT = 60s`, `MATERIALIZATION_GIT_QUERY_TIMEOUT = 300s`, `GitQueryClass::{Metadata, Materialization}`, and `classify_git_query(args)` classify metadata vs heavy materialization Git subprocesses while clamping every timeout to `Budget::remaining()`.
+  - Failed/timed-out bounded Git queries emit `"bounded material Git query failed: <Termination> (subcommand='<args[0..2]>', class=<metadata|materialization>, exit=<code?>, elapsed_ms=<ms>, timeout_ms=<ms>)"` with `io::ErrorKind::TimedOut` on timeout and `io::ErrorKind::Interrupted` on cancellation.
+- **Layer B contract-transition CLI, environment & schema contracts (`#2818`, `src/decapod/core/repository_profile.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/plugins/policy.rs`, `src/decapod/core/validation_runtime.rs`)**:
+  - Scope & schemas: `CONTRACT_TRANSITION_SCOPE = "repo.pr-readiness.v1.contract-transition"`, `CONTRACT_TRANSITION_SCHEMA = "decapod.dual-root-contract-transition.v1"`, `CONTRACT_TRANSITION_APPROVAL_SCHEMA = "decapod.dual-root-contract-transition-approval.v1"`, `CONTRACT_TRANSITION_APPROVAL_ENV = "DECAPOD_CONTRACT_TRANSITION_APPROVAL"`.
+  - Public types re-exported from `decapod::core::repository_profile`: `RetiredVerifierEntry`, `DualRootContractTransitionPayload`, `SignedContractTransitionApproval`, `PreparedContractTransitionSubject`, and `VerifiedContractTransition`.
+  - CLI (`decapod govern policy contract-transition`):
+    - `prepare --path <PATH>... --reason <REASON> [--format text|json]` (read-only subject & replacement SHA-256 computation; grants no authority).
+    - `sign --key-id <ID> --private-key <EXTERNAL_PK8> --path <PATH>... --reason <REASON> [--expires-in-seconds 3600] [--output <PATH>] [--format json|text]` (human owner offline Ed25519 signer; rejects in-repo keys, untrusted keys, and agent/self principals).
+    - `consume (--receipt <PATH_OR_JSON> | --github-pr <N> | --cloud-decision-id <UUID> | --cloud-lookup) [--path <PATH>...] [--reason <REASON>] [--format text|json]` (persists verified 5-way separated `ConsumedTransitionReceipt` with `contract_transition` payload in SQLite or Memoria sidecar).
+    - `status [--format text|json]` (read-only inspection of active verified vs rejected persisted transitions for current `accepted_base_sha`/`HEAD`).
+  - Evidence artifacts: `dual-root-contract-transition.json` (`decapod.dual-root-contract-transition-evidence.v1`), Pass 1 `dual-root-base-<N>.diagnostic.json` (`retired_verifier_paths`, `contract_transitions`, `rejected_contract_transitions`), and `completion/native-readiness-receipt.json` (`dual_root_contract_transitions`, bound inside `receipt_hash`).
+  - Fail-closed error codes: `CONTRACT_TRANSITION_SELF_APPROVAL_DENIED`, `CONTRACT_TRANSITION_AUTHORITY_INVALID`, `CONTRACT_TRANSITION_BASE_MISMATCH`, `CONTRACT_TRANSITION_DIGEST_MISMATCH`, `CONTRACT_TRANSITION_FORBIDDEN_PATH`, `CONTRACT_TRANSITION_SIGNATURE_INVALID`, `CONTRACT_TRANSITION_UNTRUSTED_SIGNER`, `CONTRACT_TRANSITION_EXPIRED`, `CONTRACT_TRANSITION_UNSAFE_KEY_PATH`, `CONTRACT_TRANSITION_REASON_INVALID`.
+- **Go package-selector & dual-root scoping contract (`#2821`, `src/decapod/core/repository_profile.rs`)**:
+  - `missing_legacy_runner_entries` and `intact_accepted_commands` admit Go recursive package selectors (`./...`, `...`, `<dir>/...`, `./<dir>/...`) whenever any declared prefix `<dir>` exists at `accepted_base_sha`.
+  - `collect_suite_runner_changed_test_paths` overlays only `is_test_suite_file_path` files (including `*_test.go` and `testdata/*`) for mixed package directories while keeping full directory overlays for dedicated `tests/`/`test/`/`scripts/`/`tools/` roots.
+
 ## Sidecar Post-Transition Activation & `system migrations` Contract (`#2725`, `src/decapod/core/migration.rs`, `src/decapod/lib.rs`, `tests/state_backend_e2e.rs`)
 
 - **`decapod activate` & `decapod system migrations --format json` on sidecar repos**:
@@ -4018,7 +4037,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52`
+- Repository signal fingerprint: `8d5bda28e8bc1db1044440c30aae1d9ee9667d8ee4b3763eb0253b33e0d8487b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

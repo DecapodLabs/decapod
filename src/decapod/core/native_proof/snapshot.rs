@@ -614,15 +614,15 @@ pub fn prepare_snapshot(
     {
         return Err(invalid("invalid snapshot input/tool/budget"));
     }
-    let mut budget = Budget {
-        deadline: Instant::now()
+    let mut budget = Budget::new(
+        Instant::now()
             .checked_add(limits.timeout)
             .ok_or_else(|| invalid("snapshot deadline overflow"))?,
         cancel,
-        remaining_bytes: limits.max_io_bytes,
-        git_program: inputs.git_program.clone(),
-        git_output_limit: limits.git_output_limit,
-    };
+        limits.max_io_bytes,
+        inputs.git_program.clone(),
+        limits.git_output_limit,
+    );
     budget.remaining()?;
     let scratch_parent = scratch_parent.canonicalize()?;
     let common_git = PathBuf::from(text(budget.git(
@@ -959,15 +959,15 @@ pub fn overlay_accepted_base_verifiers(
     limits: SnapshotLimits,
     cancel: &Cancellation,
 ) -> io::Result<()> {
-    let mut budget = Budget {
-        deadline: Instant::now()
+    let mut budget = Budget::new(
+        Instant::now()
             .checked_add(limits.timeout)
             .ok_or_else(|| invalid("dual-root overlay deadline overflow"))?,
         cancel,
-        remaining_bytes: limits.max_io_bytes,
-        git_program: inputs.git_program.clone(),
-        git_output_limit: limits.git_output_limit,
-    };
+        limits.max_io_bytes,
+        inputs.git_program.clone(),
+        limits.git_output_limit,
+    );
     budget.remaining()?;
     let snapshot_base = text(budget.git(
         snapshot.root(),

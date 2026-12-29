@@ -4067,3 +4067,637 @@ fn host_toolchain_path_refresh_executes_and_binds_new_digests_without_policy_dec
         weakened_report.blockers
     );
 }
+
+#[test]
+fn dual_root_owner_authorized_contract_transition_enforces_all_seven_invariants_2818() {
+    use decapod::core::repository_profile::{
+        CONTRACT_TRANSITION_APPROVAL_SCHEMA, CONTRACT_TRANSITION_SCHEMA, RetiredVerifierEntry,
+        SignedContractTransitionApproval,
+    };
+    use decapod::core::store::{Store, StoreKind};
+    use decapod::plugins::policy::{
+        consume_contract_transition_receipt_in_workspace, revoke_approval_as,
+    };
+    use ring::signature::{Ed25519KeyPair, KeyPair};
+    use sha2::{Digest, Sha256};
+
+    let hex = |bytes: &[u8]| -> String { bytes.iter().map(|b| format!("{b:02x}")).collect() };
+    let sha256_prefixed =
+        |bytes: &[u8]| -> String { format!("sha256:{:x}", Sha256::digest(bytes)) };
+
+    let owner_kp = Ed25519KeyPair::from_seed_unchecked(&[41; 32]).unwrap();
+    let agent_kp = Ed25519KeyPair::from_seed_unchecked(&[42; 32]).unwrap();
+    let rogue_kp = Ed25519KeyPair::from_seed_unchecked(&[43; 32]).unwrap();
+
+    let sign_envelope = |kp: &Ed25519KeyPair,
+                         key_id: &str,
+                         base_sha: &str,
+                         verifiers: Vec<RetiredVerifierEntry>,
+                         reason: &str|
+     -> String {
+        let tid_bytes = serde_json::to_vec(&(
+            CONTRACT_TRANSITION_SCHEMA,
+            base_sha.to_ascii_lowercase(),
+            &verifiers,
+            reason,
+        ))
+        .unwrap();
+        let transition_id = format!("{:x}", Sha256::digest(&tid_bytes));
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs() as i64;
+        let issued_at = now - 5;
+        let expires_at = now + 3600;
+        let msg = serde_json::to_vec(&(
+            CONTRACT_TRANSITION_APPROVAL_SCHEMA,
+            key_id,
+            &transition_id,
+            base_sha.to_ascii_lowercase(),
+            &verifiers,
+            reason,
+            issued_at,
+            expires_at,
+        ))
+        .unwrap();
+        let sig = hex(kp.sign(&msg).as_ref());
+        serde_json::to_string(&SignedContractTransitionApproval {
+            schema: CONTRACT_TRANSITION_APPROVAL_SCHEMA.to_string(),
+            key_id: key_id.to_string(),
+            transition_id,
+            accepted_base_sha: base_sha.to_ascii_lowercase(),
+            retired_verifiers: verifiers,
+            reason: reason.to_string(),
+            issued_at,
+            expires_at,
+            signature: sig,
+        })
+        .unwrap()
+    };
+
+    let mut fixture = Fixture::new();
+    // Wire `inspect-second` to a second verifier file so we can test unlisted
+    // modified verifier enforcement alongside an explicitly retired verifier!
+    fs::write(
+        fixture.options.root.join("scripts/check_secondary.py"),
+        "assert open('second.txt').read() == 'also ready\\n', 'secondary contract failed'\nprint('secondary-v1-ok')\n",
+    )
+    .unwrap();
+    let second_cmd = fixture
+        .proof
+        .commands
+        .iter_mut()
+        .find(|c| c.name == "inspect-second")
+        .unwrap();
+    second_cmd.args = vec![
+        "-I".into(),
+        "-S".into(),
+        "-B".into(),
+        "scripts/check_secondary.py".into(),
+    ];
+    // Pin trusted maintainer signers on the accepted base (never candidate).
+    fs::write(
+        fixture
+            .options
+            .root
+            .join(".decapod/repository-policy-signers.json"),
+        serde_json::to_string_pretty(&serde_json::json!({
+            "schema": "decapod.repository-policy-signers.v1",
+            "keys": {
+                "owner-alice": hex(owner_kp.public_key().as_ref()),
+                "agent-worker": hex(agent_kp.public_key().as_ref()),
+                "coder-agent": hex(agent_kp.public_key().as_ref())
+            }
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fixture.review_commands();
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    save_full_config(&fixture);
+    fixture.commit("accept two-verifier baseline and trusted owner signers");
+    accept_current_on_main(&fixture);
+    let base_sha = git(
+        &fixture.options.root,
+        &["rev-parse", "refs/remotes/origin/main"],
+    );
+
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: fixture.options.root.join(".decapod/data"),
+    };
+
+    // Candidate introduces an intentional breaking behavioral contract change:
+    // payload.txt switches from "ready\n" to "v2-auth-gate\n", and the replacement
+    // verifier scripts/check_source.py asserts the new v2 contract.
+    let replacement_verifier = b"assert open('payload.txt').read() == 'v2-auth-gate\\n', 'v2 contract failed'\nprint('replacement-v2-verified')\n";
+    fs::write(fixture.options.root.join("payload.txt"), "v2-auth-gate\n").unwrap();
+    fs::write(
+        fixture.options.root.join("scripts/check_source.py"),
+        replacement_verifier,
+    )
+    .unwrap();
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    save_full_config(&fixture);
+    fixture.commit("feat!: intentional breaking v2 contract and replacement verifier");
+
+    // Invariant 1: Default with NO transition record -> fail-closed ACCEPTED_BASE_VERIFIER_FAILED.
+    let mut host = fixture.host();
+    let default_report = fixture.validate(&mut host);
+    blocked(&default_report, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(!default_report.ready && !default_report.proof_ready);
+
+    // Invariant 2: Agent self-authorization -> REJECTED!
+    let cand_sha256 = sha256_prefixed(replacement_verifier);
+    let entry = RetiredVerifierEntry {
+        path: "scripts/check_source.py".to_string(),
+        candidate_sha256: cand_sha256.clone(),
+    };
+    let reason = "Owner approved breaking v2 auth-gate contract transition";
+
+    // 2a. Agent-prefixed key_id rejected.
+    let agent_prefixed_env = sign_envelope(
+        &agent_kp,
+        "agent-worker",
+        &base_sha,
+        vec![entry.clone()],
+        reason,
+    );
+    let err = consume_contract_transition_receipt_in_workspace(
+        &store,
+        &fixture.options.root,
+        "coder-agent",
+        Some(&agent_prefixed_env),
+        None,
+        false,
+        None,
+        &[],
+        None,
+    )
+    .unwrap_err();
+    assert!(
+        err.to_string()
+            .contains("CONTRACT_TRANSITION_SELF_APPROVAL_DENIED"),
+        "expected self-approval denial for agent-prefixed key_id: {err}"
+    );
+
+    // 2b. Key matching requesting agent identity rejected.
+    let same_agent_env = sign_envelope(
+        &agent_kp,
+        "coder-agent",
+        &base_sha,
+        vec![entry.clone()],
+        reason,
+    );
+    let err = consume_contract_transition_receipt_in_workspace(
+        &store,
+        &fixture.options.root,
+        "coder-agent",
+        Some(&same_agent_env),
+        None,
+        false,
+        None,
+        &[],
+        None,
+    )
+    .unwrap_err();
+    assert!(
+        err.to_string()
+            .contains("CONTRACT_TRANSITION_SELF_APPROVAL_DENIED"),
+        "expected self-approval denial when key_id == requesting_agent: {err}"
+    );
+
+    // 2c. Candidate trying to inject its own signer key in HEAD cannot self-sign.
+    let rogue_env = sign_envelope(
+        &rogue_kp,
+        "rogue-owner",
+        &base_sha,
+        vec![entry.clone()],
+        reason,
+    );
+    let err = consume_contract_transition_receipt_in_workspace(
+        &store,
+        &fixture.options.root,
+        "coder-agent",
+        Some(&rogue_env),
+        None,
+        false,
+        None,
+        &[],
+        None,
+    )
+    .unwrap_err();
+    assert!(
+        err.to_string()
+            .contains("CONTRACT_TRANSITION_UNTRUSTED_SIGNER"),
+        "expected untrusted signer rejection: {err}"
+    );
+
+    // Invariant 3: Stale accepted_base_sha -> REJECTED!
+    let stale_base_sha = "1".repeat(40);
+    let stale_env = sign_envelope(
+        &owner_kp,
+        "owner-alice",
+        &stale_base_sha,
+        vec![entry.clone()],
+        reason,
+    );
+    let err = consume_contract_transition_receipt_in_workspace(
+        &store,
+        &fixture.options.root,
+        "coder-agent",
+        Some(&stale_env),
+        None,
+        false,
+        None,
+        &[],
+        None,
+    )
+    .unwrap_err();
+    assert!(
+        err.to_string()
+            .contains("CONTRACT_TRANSITION_BASE_MISMATCH"),
+        "expected stale base rejection: {err}"
+    );
+
+    // Invariant 6a: Attempting to retire package.json is unconditionally forbidden!
+    let pkg_env = sign_envelope(
+        &owner_kp,
+        "owner-alice",
+        &base_sha,
+        vec![RetiredVerifierEntry {
+            path: "package.json".to_string(),
+            candidate_sha256: cand_sha256.clone(),
+        }],
+        reason,
+    );
+    let err = consume_contract_transition_receipt_in_workspace(
+        &store,
+        &fixture.options.root,
+        "coder-agent",
+        Some(&pkg_env),
+        None,
+        false,
+        None,
+        &[],
+        None,
+    )
+    .unwrap_err();
+    assert!(
+        err.to_string()
+            .contains("CONTRACT_TRANSITION_FORBIDDEN_PATH"),
+        "expected forbidden path rejection for package.json: {err}"
+    );
+
+    // Invariant 7: Valid owner-authorized exact-tuple transition!
+    let valid_env = sign_envelope(
+        &owner_kp,
+        "owner-alice",
+        &base_sha,
+        vec![entry.clone()],
+        reason,
+    );
+    let consumed = consume_contract_transition_receipt_in_workspace(
+        &store,
+        &fixture.options.root,
+        "coder-agent",
+        Some(&valid_env),
+        None,
+        false,
+        None,
+        &[],
+        None,
+    )
+    .expect("valid owner-authorized contract transition must consume cleanly");
+    assert_eq!(consumed.human_decision_maker, "ed25519:owner-alice");
+    assert_eq!(consumed.authority_basis, "ed25519_signed_receipt");
+    assert_eq!(consumed.requesting_agent, "coder-agent");
+
+    // Validation succeeds: Pass 1 skips ONLY the retired path, Pass 2 runs & passes
+    // the replacement verifier, and full transition provenance is preserved in evidence!
+    let mut host = fixture.host();
+    let approved_report = fixture.validate(&mut host);
+    assert!(
+        approved_report.ready && approved_report.proof_ready,
+        "valid owner-authorized contract transition must pass: {approved_report:?}"
+    );
+    let ev_dir = approved_report.evidence_path.expect("evidence dir");
+    let transition_ev: serde_json::Value = serde_json::from_slice(
+        &fs::read(ev_dir.join("dual-root-contract-transition.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(transition_ev["accepted_base_sha"], base_sha);
+    assert_eq!(
+        transition_ev["retired_verifier_paths"],
+        serde_json::json!(["scripts/check_source.py"])
+    );
+    assert_eq!(
+        transition_ev["retained_overlay_paths"],
+        serde_json::json!([])
+    );
+    assert_eq!(
+        transition_ev["applied_transitions"][0]["authorizing_principal"],
+        "ed25519:owner-alice"
+    );
+    assert_eq!(
+        transition_ev["applied_transitions"][0]["authority_basis"],
+        "ed25519_signed_receipt"
+    );
+    assert_eq!(transition_ev["applied_transitions"][0]["reason"], reason);
+    let receipt: serde_json::Value = serde_json::from_slice(
+        &fs::read(ev_dir.join("completion/native-readiness-receipt.json")).unwrap(),
+    )
+    .unwrap();
+    let head = git(&fixture.options.root, &["rev-parse", "HEAD"]);
+    runtime::verify_native_receipt_scope(&receipt, &head, None).unwrap();
+    assert_eq!(
+        receipt["dual_root_contract_transitions"][0]["authorizing_principal"],
+        "ed25519:owner-alice"
+    );
+    let pass2_out = [0, 1]
+        .map(|i| fs::read_to_string(ev_dir.join(format!("native-{i}.stdout"))).unwrap())
+        .join("\n");
+    assert!(
+        pass2_out.contains("replacement-v2-verified") && pass2_out.contains("secondary-v1-ok"),
+        "Pass 2 must execute 100% of required proof commands including replacement verifier: {pass2_out}"
+    );
+
+    // Invariant 5: Unlisted modified test file (`scripts/check_secondary.py`) is STILL
+    // overlaid & enforced in Pass 1 even while `scripts/check_source.py` is retired!
+    let saved_head = head;
+    fs::write(
+        fixture.options.root.join("second.txt"),
+        "broken secondary\n",
+    )
+    .unwrap();
+    fs::write(
+        fixture.options.root.join("scripts/check_secondary.py"),
+        "print('weakened-unlisted-secondary')\n",
+    )
+    .unwrap();
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    save_full_config(&fixture);
+    fixture.commit("sneakily break second.txt and weaken unlisted secondary verifier");
+
+    let mut host = fixture.host();
+    let unlisted_report = fixture.validate(&mut host);
+    blocked(&unlisted_report, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(!unlisted_report.ready && !unlisted_report.proof_ready);
+    let unlisted_ev = unlisted_report.evidence_path.expect("evidence dir");
+    let unlisted_transition: serde_json::Value = serde_json::from_slice(
+        &fs::read(unlisted_ev.join("dual-root-contract-transition.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        unlisted_transition["retired_verifier_paths"],
+        serde_json::json!(["scripts/check_source.py"])
+    );
+    assert_eq!(
+        unlisted_transition["retained_overlay_paths"],
+        serde_json::json!(["scripts/check_secondary.py"])
+    );
+
+    // Partial retirement positive check: legitimately strengthening the unlisted
+    // secondary verifier passes Pass 1 (overlaying ONLY scripts/check_secondary.py)
+    // and Pass 2 (running BOTH replacement check_source.py and upgraded check_secondary.py)!
+    git(&fixture.options.root, &["reset", "--hard", &saved_head]);
+    fs::write(
+        fixture.options.root.join("scripts/check_secondary.py"),
+        "assert open('second.txt').read() == 'also ready\\n', 'secondary contract failed'\nprint('secondary-v2-strengthened')\n",
+    )
+    .unwrap();
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    save_full_config(&fixture);
+    fixture.commit("strengthen unlisted secondary verifier while keeping retired primary");
+    let mut host = fixture.host();
+    let partial_report = fixture.validate(&mut host);
+    assert!(
+        partial_report.ready && partial_report.proof_ready,
+        "partial retirement with intact secondary verifier must pass: {partial_report:?}"
+    );
+    let partial_ev = partial_report.evidence_path.expect("evidence dir");
+    let pass1_diag: serde_json::Value = serde_json::from_slice(
+        &fs::read(partial_ev.join("dual-root-base-0.diagnostic.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        pass1_diag["overlaid_paths"],
+        serde_json::json!(["scripts/check_secondary.py"])
+    );
+    assert_eq!(
+        pass1_diag["retired_verifier_paths"],
+        serde_json::json!(["scripts/check_source.py"])
+    );
+
+    // Invariant 4: Post-approval edit to the retired replacement verifier file ->
+    // SHA-256 mismatch -> REJECTED fail-closed!
+    git(&fixture.options.root, &["reset", "--hard", &saved_head]);
+    fs::write(
+        fixture.options.root.join("scripts/check_source.py"),
+        "print('edited-after-owner-approval-without-recheck')\n",
+    )
+    .unwrap();
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    save_full_config(&fixture);
+    fixture.commit("tamper with replacement verifier after approval");
+    let mut host = fixture.host();
+    let tampered_report = fixture.validate(&mut host);
+    blocked(&tampered_report, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(
+        tampered_report
+            .blockers
+            .iter()
+            .any(|b| b.detail.contains("CONTRACT_TRANSITION_DIGEST_MISMATCH")),
+        "expected CONTRACT_TRANSITION_DIGEST_MISMATCH diagnostic, got: {:?}",
+        tampered_report.blockers
+    );
+
+    // Invariant 6b: Attempt to remove/weaken required proof commands in .decapod/config.toml
+    // STILL FAILS CLOSED in Layer A even with an active Layer B contract transition!
+    git(&fixture.options.root, &["reset", "--hard", &saved_head]);
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    let saved_cmds = fixture.proof.commands.clone();
+    let saved_contract = fixture.proof.repository_contract.clone();
+    fixture
+        .proof
+        .commands
+        .retain(|c| c.name != "inspect-second");
+    let contract_mut = fixture.proof.repository_contract.as_mut().unwrap();
+    contract_mut.executions.remove("inspect-second");
+    contract_mut.source_coverage[0]
+        .commands
+        .retain(|n| n != "inspect-second");
+    fixture.review_commands();
+    save_full_config(&fixture);
+    fixture.commit("attempt to drop required proof command while Layer B transition is active");
+    let mut host = fixture.host();
+    let weakened_cmd_report = fixture.validate(&mut host);
+    assert!(!weakened_cmd_report.ready && !weakened_cmd_report.proof_ready);
+    assert!(
+        weakened_cmd_report.blockers.iter().any(|b| b
+            .detail
+            .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+            || b.detail.contains("POLICY_TRANSITION_DECISION_REQUIRED")),
+        "Layer B contract transition must never allow dropping Layer A required commands: {:?}",
+        weakened_cmd_report.blockers
+    );
+    fixture.proof.commands = saved_cmds;
+    fixture.proof.repository_contract = saved_contract;
+
+    // Invariant 3b: Advancing accepted origin/main AFTER consuming a valid transition
+    // immediately invalidates the persisted transition with CONTRACT_TRANSITION_BASE_MISMATCH!
+    git(&fixture.options.root, &["reset", "--hard", &saved_head]);
+    let old_main = git(
+        &fixture.options.root,
+        &["rev-parse", "refs/remotes/origin/main"],
+    );
+    git(
+        &fixture.options.root,
+        &["checkout", "-B", "advance-base", &old_main],
+    );
+    fs::write(
+        fixture.options.root.join("unrelated-base.txt"),
+        "base moved\n",
+    )
+    .unwrap();
+    git(&fixture.options.root, &["add", "unrelated-base.txt"]);
+    git(
+        &fixture.options.root,
+        &["commit", "-m", "advance accepted base"],
+    );
+    git(&fixture.options.root, &["push", "origin", "HEAD:main"]);
+    git(&fixture.options.root, &["fetch", "origin", "main"]);
+    git(
+        &fixture.options.root,
+        &[
+            "checkout",
+            "-B",
+            "candidate-2818",
+            "refs/remotes/origin/main",
+        ],
+    );
+    fs::write(fixture.options.root.join("payload.txt"), "v2-auth-gate\n").unwrap();
+    fs::write(
+        fixture.options.root.join("scripts/check_source.py"),
+        replacement_verifier,
+    )
+    .unwrap();
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    save_full_config(&fixture);
+    fixture.commit("re-apply breaking v2 contract atop advanced origin/main");
+    let mut host = fixture.host();
+    let stale_persisted_report = fixture.validate(&mut host);
+    blocked(&stale_persisted_report, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(
+        stale_persisted_report
+            .blockers
+            .iter()
+            .any(|b| b.detail.contains("CONTRACT_TRANSITION_BASE_MISMATCH")),
+        "advancing origin/main must invalidate persisted transition: {:?}",
+        stale_persisted_report.blockers
+    );
+    // Restore origin/main and candidate back to original accepted base for revocation test.
+    git(
+        &fixture.options.root,
+        &[
+            "push",
+            "--force",
+            "origin",
+            &format!("{old_main}:refs/heads/main"),
+        ],
+    );
+    git(&fixture.options.root, &["fetch", "origin", "main"]);
+    git(
+        &fixture.options.root,
+        &["checkout", "-B", "candidate-2818", &saved_head],
+    );
+
+    // Revocation check: revoking the consumed contract transition immediately restores
+    // fail-closed ACCEPTED_BASE_VERIFIER_FAILED and blocks receipt replay!
+    git(&fixture.options.root, &["reset", "--hard", &saved_head]);
+    assert!(revoke_approval_as(&store, &consumed.approval_id, "operator").unwrap());
+    let mut host = fixture.host();
+    let revoked_report = fixture.validate(&mut host);
+    blocked(&revoked_report, "ACCEPTED_BASE_VERIFIER_FAILED");
+    let replay_err = consume_contract_transition_receipt_in_workspace(
+        &store,
+        &fixture.options.root,
+        "coder-agent",
+        Some(&valid_env),
+        None,
+        false,
+        None,
+        &[],
+        None,
+    )
+    .unwrap_err();
+    assert!(
+        replay_err
+            .to_string()
+            .contains("POLICY_APPROVAL_RECEIPT_REVOKED"),
+        "revoked contract transition receipt must not replay: {replay_err}"
+    );
+}

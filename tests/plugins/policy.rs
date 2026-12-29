@@ -1701,3 +1701,347 @@ fn policy_request_webauthn_ceremony_cli_is_removed_2294_1949() {
         "expected CLOUD_CONSENT_BACKEND_REQUIRED on local repo, got: {stderr}"
     );
 }
+
+#[test]
+fn contract_transition_cli_prepare_sign_consume_status_and_negative_controls_2818() {
+    use decapod::core::repository_profile::{
+        CONTRACT_TRANSITION_SCOPE, PreparedContractTransitionSubject,
+    };
+    use decapod::plugins::policy::ConsumedTransitionReceipt;
+    use ring::rand::SystemRandom;
+    use ring::signature::{Ed25519KeyPair, KeyPair};
+    use serde_json::json;
+    use std::fs;
+    use std::path::Path;
+    use std::process::Command;
+
+    let hex = |bytes: &[u8]| -> String { bytes.iter().map(|b| format!("{b:02x}")).collect() };
+    let git = |dir: &Path, args: &[&str]| -> String {
+        let mut cmd = Command::new("git");
+        cmd.current_dir(dir).args(args);
+        for (k, _) in std::env::vars_os() {
+            if k.to_string_lossy().starts_with("GIT_") {
+                cmd.env_remove(k);
+            }
+        }
+        let out = cmd.output().expect("run git");
+        assert!(
+            out.status.success(),
+            "git {args:?} failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8(out.stdout).unwrap().trim().to_string()
+    };
+
+    let tmp = tempfile::TempDir::new().unwrap();
+    let root = tmp.path().join("repo");
+    let home = tmp.path().join("home");
+    let external_dir = tmp.path().join("owner-keys");
+    fs::create_dir_all(root.join(".decapod")).unwrap();
+    fs::create_dir_all(root.join("scripts")).unwrap();
+    fs::create_dir_all(home.join(".config/decapod")).unwrap();
+    fs::create_dir_all(&external_dir).unwrap();
+
+    // Generate owner PKCS#8 keypair outside the repo and register public key on accepted base.
+    let rng = SystemRandom::new();
+    let owner_pkcs8 = Ed25519KeyPair::generate_pkcs8(&rng).unwrap();
+    let owner_kp = Ed25519KeyPair::from_pkcs8(owner_pkcs8.as_ref()).unwrap();
+    let owner_key_path = external_dir.join("owner-alice.pk8");
+    fs::write(&owner_key_path, owner_pkcs8.as_ref()).unwrap();
+
+    let agent_pkcs8 = Ed25519KeyPair::generate_pkcs8(&rng).unwrap();
+    let agent_kp = Ed25519KeyPair::from_pkcs8(agent_pkcs8.as_ref()).unwrap();
+    let agent_key_path = external_dir.join("coder-agent.pk8");
+    fs::write(&agent_key_path, agent_pkcs8.as_ref()).unwrap();
+
+    fs::write(
+        root.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n[repo]\nbackend = \"sqlite\"\nbase_branch = \"main\"\n",
+    )
+    .unwrap();
+    fs::write(root.join(".gitignore"), ".decapod/data/\n").unwrap();
+    fs::write(
+        root.join(".decapod/repository-policy-signers.json"),
+        serde_json::to_string_pretty(&json!({
+            "schema": "decapod.repository-policy-signers.v1",
+            "keys": {
+                "owner-alice": hex(owner_kp.public_key().as_ref()),
+                "coder-agent": hex(agent_kp.public_key().as_ref())
+            }
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(root.join("scripts/verify.sh"), "#!/bin/sh\necho v1\n").unwrap();
+    fs::write(
+        root.join("package.json"),
+        "{\"scripts\":{\"test\":\"echo v1\"}}\n",
+    )
+    .unwrap();
+
+    git(&root, &["init", "-b", "main"]);
+    git(&root, &["config", "user.name", "Owner"]);
+    git(&root, &["config", "user.email", "owner@example.test"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-m", "base"]);
+    let base_sha = git(&root, &["rev-parse", "HEAD"]);
+    git(
+        &root,
+        &["update-ref", "refs/remotes/origin/main", &base_sha],
+    );
+
+    git(&root, &["checkout", "-b", "agent/coder-agent/breaking-ui"]);
+    fs::write(
+        root.join("scripts/verify.sh"),
+        "#!/bin/sh\necho v2-replacement\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("package.json"),
+        "{\"scripts\":{\"test\":\"echo v2\"}}\n",
+    )
+    .unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-m", "feat!: replace verifier"]);
+
+    let bin = resolve_decapod_bin_2294();
+    let run_cli = |agent: &str, args: &[&str]| {
+        let mut cmd = Command::new(&bin);
+        cmd.current_dir(&root);
+        for (k, _) in std::env::vars_os() {
+            let name = k.to_string_lossy();
+            if name.starts_with("DECAPOD_") || name.starts_with("GIT_") {
+                cmd.env_remove(k);
+            }
+        }
+        cmd.env("HOME", &home)
+            .env("XDG_CONFIG_HOME", home.join(".config"))
+            .env("XDG_DATA_HOME", home.join(".local/share"))
+            .env("DECAPOD_AGENT_ID", agent)
+            .env("DECAPOD_CLAIM_AUTORUN", "0")
+            .args(args)
+            .output()
+            .expect("run decapod")
+    };
+
+    let reason = "Owner approved breaking UI contract transition";
+
+    // 1. Read-only `prepare` computes exact base SHA, candidate replacement SHA-256, and transition_id.
+    let prep_out = run_cli(
+        "coder-agent",
+        &[
+            "govern",
+            "policy",
+            "contract-transition",
+            "prepare",
+            "--path",
+            "scripts/verify.sh",
+            "--reason",
+            reason,
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        prep_out.status.success(),
+        "prepare failed: {}",
+        String::from_utf8_lossy(&prep_out.stderr)
+    );
+    let prepared: PreparedContractTransitionSubject =
+        serde_json::from_slice(&prep_out.stdout).unwrap();
+    assert_eq!(prepared.scope, CONTRACT_TRANSITION_SCOPE);
+    assert_eq!(prepared.accepted_base_sha, base_sha);
+    assert_eq!(prepared.retired_verifiers.len(), 1);
+    assert_eq!(prepared.retired_verifiers[0].path, "scripts/verify.sh");
+
+    // 2. Negative control: retiring package.json is forbidden.
+    let pkg_out = run_cli(
+        "coder-agent",
+        &[
+            "govern",
+            "policy",
+            "contract-transition",
+            "prepare",
+            "--path",
+            "package.json",
+            "--reason",
+            reason,
+        ],
+    );
+    assert!(!pkg_out.status.success());
+    assert!(
+        String::from_utf8_lossy(&pkg_out.stderr).contains("CONTRACT_TRANSITION_FORBIDDEN_PATH"),
+        "{}",
+        String::from_utf8_lossy(&pkg_out.stderr)
+    );
+
+    // 3. Negative control: agent cannot self-sign with its own identity.
+    let self_sign_out = run_cli(
+        "coder-agent",
+        &[
+            "govern",
+            "policy",
+            "contract-transition",
+            "sign",
+            "--key-id",
+            "coder-agent",
+            "--private-key",
+            agent_key_path.to_str().unwrap(),
+            "--path",
+            "scripts/verify.sh",
+            "--reason",
+            reason,
+        ],
+    );
+    assert!(!self_sign_out.status.success());
+    assert!(
+        String::from_utf8_lossy(&self_sign_out.stderr)
+            .contains("CONTRACT_TRANSITION_SELF_APPROVAL_DENIED"),
+        "{}",
+        String::from_utf8_lossy(&self_sign_out.stderr)
+    );
+
+    // 4. Negative control: private key inside repository checkout is rejected.
+    let in_repo_key = root.join("leaked.pk8");
+    fs::write(&in_repo_key, owner_pkcs8.as_ref()).unwrap();
+    let in_repo_sign = run_cli(
+        "human-owner-session",
+        &[
+            "govern",
+            "policy",
+            "contract-transition",
+            "sign",
+            "--key-id",
+            "owner-alice",
+            "--private-key",
+            in_repo_key.to_str().unwrap(),
+            "--path",
+            "scripts/verify.sh",
+            "--reason",
+            reason,
+        ],
+    );
+    assert!(!in_repo_sign.status.success());
+    assert!(
+        String::from_utf8_lossy(&in_repo_sign.stderr)
+            .contains("CONTRACT_TRANSITION_UNSAFE_KEY_PATH"),
+        "{}",
+        String::from_utf8_lossy(&in_repo_sign.stderr)
+    );
+    fs::remove_file(&in_repo_key).unwrap();
+
+    // 5. Owner signs receipt using external key file.
+    let receipt_path = external_dir.join("transition-receipt.json");
+    let sign_out = run_cli(
+        "human-owner-session",
+        &[
+            "govern",
+            "policy",
+            "contract-transition",
+            "sign",
+            "--key-id",
+            "owner-alice",
+            "--private-key",
+            owner_key_path.to_str().unwrap(),
+            "--path",
+            "scripts/verify.sh",
+            "--reason",
+            reason,
+            "--output",
+            receipt_path.to_str().unwrap(),
+        ],
+    );
+    assert!(
+        sign_out.status.success(),
+        "owner sign failed: {}",
+        String::from_utf8_lossy(&sign_out.stderr)
+    );
+
+    // 6. Basic-trust agent consumes the owner-signed receipt with 5-way separation.
+    let consume_out = run_cli(
+        "coder-agent",
+        &[
+            "govern",
+            "policy",
+            "contract-transition",
+            "consume",
+            "--receipt",
+            receipt_path.to_str().unwrap(),
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        consume_out.status.success(),
+        "consume failed: {}",
+        String::from_utf8_lossy(&consume_out.stderr)
+    );
+    let consumed: ConsumedTransitionReceipt = serde_json::from_slice(&consume_out.stdout).unwrap();
+    assert_eq!(consumed.requesting_agent, "coder-agent");
+    assert_eq!(consumed.human_decision_maker, "ed25519:owner-alice");
+    assert_eq!(consumed.authority_basis, "ed25519_signed_receipt");
+    assert_eq!(
+        consumed.decision_subject.transition_id,
+        prepared.transition_id
+    );
+    assert!(consumed.contract_transition.is_some());
+
+    // 7. `status` reports 1 active verified transition.
+    let status_out = run_cli(
+        "coder-agent",
+        &[
+            "govern",
+            "policy",
+            "contract-transition",
+            "status",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        status_out.status.success(),
+        "status failed: {}",
+        String::from_utf8_lossy(&status_out.stderr)
+    );
+    let status_json: serde_json::Value = serde_json::from_slice(&status_out.stdout).unwrap();
+    assert_eq!(
+        status_json["active_transitions"].as_array().unwrap().len(),
+        1
+    );
+    assert_eq!(
+        status_json["active_transitions"][0]["authorizing_principal"],
+        "ed25519:owner-alice"
+    );
+
+    // 8. Editing the replacement verifier after approval immediately invalidates it in `status`!
+    fs::write(root.join("scripts/verify.sh"), "#!/bin/sh\necho tampered\n").unwrap();
+    git(&root, &["add", "scripts/verify.sh"]);
+    git(&root, &["commit", "-m", "edit verifier post approval"]);
+    let stale_status_out = run_cli(
+        "coder-agent",
+        &[
+            "govern",
+            "policy",
+            "contract-transition",
+            "status",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(stale_status_out.status.success());
+    let stale_json: serde_json::Value = serde_json::from_slice(&stale_status_out.stdout).unwrap();
+    assert_eq!(
+        stale_json["active_transitions"].as_array().unwrap().len(),
+        0
+    );
+    assert!(
+        stale_json["rejected_transitions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v
+                .as_str()
+                .is_some_and(|s| s.contains("CONTRACT_TRANSITION_DIGEST_MISMATCH"))),
+        "expected digest mismatch in rejected_transitions: {stale_json}"
+    );
+}
