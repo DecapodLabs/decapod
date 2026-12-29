@@ -2,6 +2,10 @@
 
 The container runner prepares a temporary read-only Git view with the captured commit, its root tree, the governance directory tree and the configuration blob. It creates both branch names from the accepted base configuration. One serves the canonical local repository resolver. The other serves accepted policy lookup. Neither reads the proposed branch or copies the host ref namespace.
 
+### Docker lifecycle build time (#2642)
+
+The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs.
+
 ## First sidecar publication and completion reads (#2800)
 
 When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
@@ -3220,7 +3224,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4938eca6d9355c8fdd629523eb6d77673f41aaf9473342840144146d8e7b024b`
+- Repository signal fingerprint: `18b85ed76bae7623cf117dadd59a7a71c7d4127b0d04943214d1391c9ff614be`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
