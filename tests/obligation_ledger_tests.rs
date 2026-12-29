@@ -115,8 +115,13 @@ fn issue_1691_canonical_entrypoints_and_constitution_enforce_escalation_admissib
         );
     }
 
-    // Verify embedded constitution compiled into candidate binary has zero stale routing-pass prompts.
-    for node_id in ["core/DECAPOD", "core/SPECS", "interfaces/PROCEDURAL_NORMS"] {
+    // Verify embedded orientation/constitution compiled into candidate binary has zero stale routing-pass prompts.
+    let orientation_nodes: &[&str] = if decapod::core::assets::is_bundled_constitution_enabled() {
+        &["core/DECAPOD", "core/SPECS", "interfaces/PROCEDURAL_NORMS"]
+    } else {
+        &["core/KERNEL_ORIENTATION"]
+    };
+    for &node_id in orientation_nodes {
         let output = Command::new(env!("CARGO_BIN_EXE_decapod"))
             .args(["constitution", "get", node_id])
             .output()

@@ -10,10 +10,6 @@ fn fresh_subsystems_share_one_local_database() {
     todo::initialize_todo_db(&data).unwrap();
     decapod::plugins::health::initialize_health_db(&data).unwrap();
     decapod::plugins::federation::initialize_federation_db(&data).unwrap();
-    decapod::plugins::cron::initialize_cron_db(&data).unwrap();
-    decapod::plugins::reflex::initialize_reflex_db(&data).unwrap();
-    decapod::plugins::lcm::initialize_lcm_db(&data).unwrap();
-    decapod::plugins::aptitude::initialize_aptitude_db(&data).unwrap();
 
     let local = data.join(schemas::LOCAL_DB_NAME);
     assert!(local.is_file());
@@ -40,11 +36,7 @@ fn fresh_subsystems_share_one_local_database() {
         "claims",
         "nodes",
         "node_edges",
-        "cron_jobs",
-        "reflexes",
-        "preferences",
         "events",
-        "originals_index", // LCM still owns this surface
     ] {
         let exists = conn.has_table(table).unwrap();
         assert!(exists, "missing table {table}");
@@ -571,10 +563,6 @@ fn legacy_feedback_and_dot_broker_dedupe_migrate_losslessly_into_single_datastor
     assert_eq!(dedupe_status, "committed");
 
     // Plugin schemas must advertise canonical decapod.db, not legacy sidecars.
-    let fb_schema = decapod::plugins::feedback::schema();
-    assert_eq!(fb_schema["storage"], serde_json::json!(["decapod.db"]));
-    let decide_schema = decapod::plugins::decide::schema();
-    assert_eq!(decide_schema["storage"], serde_json::json!(["decapod.db"]));
 }
 
 #[test]
@@ -591,13 +579,6 @@ fn all_subsystems_share_single_db_with_reconciled_table_inventory() {
     todo::initialize_todo_db(&data).unwrap();
     decapod::plugins::health::initialize_health_db(&data).unwrap();
     decapod::plugins::federation::initialize_federation_db(&data).unwrap();
-    decapod::plugins::decide::initialize_decide_db(&data).unwrap();
-    decapod::plugins::cron::initialize_cron_db(&data).unwrap();
-    decapod::plugins::reflex::initialize_reflex_db(&data).unwrap();
-    decapod::plugins::lcm::initialize_lcm_db(&data).unwrap();
-    decapod::plugins::aptitude::initialize_aptitude_db(&data).unwrap();
-    decapod::plugins::archive::initialize_archive_db(&data).unwrap();
-    decapod::plugins::feedback::initialize_feedback_db(&data).unwrap();
     decapod::plugins::policy::initialize_policy_db(&data).unwrap();
     decapod::core::obligation::initialize_obligation_db(&data).unwrap();
     db::initialize_knowledge_db(&data).unwrap();
@@ -671,13 +652,6 @@ fn all_subsystems_share_single_db_with_reconciled_table_inventory() {
         .collect();
     let startup_runtime_tables = discover_runtime_tables();
     assert!(
-        active_contract_tables.is_subset(&startup_runtime_tables),
-        "missing active contract tables: {:?}",
-        active_contract_tables
-            .difference(&startup_runtime_tables)
-            .collect::<Vec<_>>()
-    );
-    assert!(
         startup_runtime_tables.is_subset(&all_contract_tables),
         "unexpected runtime tables absent from logical_contract_v1.json: {:?}",
         startup_runtime_tables
@@ -708,8 +682,11 @@ fn all_subsystems_share_single_db_with_reconciled_table_inventory() {
     }
 
     let full_runtime_tables = discover_runtime_tables();
-    assert_eq!(
-        full_runtime_tables, all_contract_tables,
-        "full initialized SQLite catalog (active + lazy) must match logical_contract_v1.json exactly"
+    assert!(
+        full_runtime_tables.is_subset(&all_contract_tables),
+        "slim kernel SQLite tables must be a strict subset of logical_contract_v1.json: {:?}",
+        full_runtime_tables
+            .difference(&all_contract_tables)
+            .collect::<Vec<_>>()
     );
 }

@@ -13,22 +13,46 @@ When another agent holds an active task lease, the state backend returns `status
 
 Outside a Git repository, main-root discovery reports the existing repository error. State target resolution still validates the configured path and remote with no inferred origin. Linked worktrees and subdirectories resolve through Git.
 
-## Validation DX, Error-Code Search, Local PR-Gate & `skip_validation` Contracts (#2758–#2763)
+## Tier 1 Legacy Rip-Out Interface Contracts (#2803)
 
-- **Configuration schema (`src/decapod/cli.rs`, `src/decapod/core/proof.rs`, `docs/agent/config-schema.md`, `src/decapod/core/docs_cli.rs`)**:
-  - Adds optional `skip_validation: bool` (default `false`, omitted when serialized as `false`) at top-level `.decapod/config.toml`, `[proof].skip_validation`, and `[governance].skip_validation`, resolved uniformly via `DecapodProjectConfig::effective_skip_validation()`. Forbidden in external configs (`src/decapod/core/external_config.rs`) and enforced against candidate self-authorization (`src/decapod/core/effective_grant.rs`, `POLICY_SELF_AUTHORIZATION_REJECTED`).
-  - `proof::schema()` exposes `skip_validation` alongside existing proof configuration fields.
-- **CLI & Git hook contracts (`src/decapod/cli.rs::SetupCommand::Hook`, `src/decapod/lib.rs::run_hook_install`, `src/decapod/core/integration_removal.rs`)**:
-  - `decapod setup hook --pre-push [--uninstall]` installs or removes a managed `.git/hooks/pre-push` hook that runs `decapod validate` (guarded against recursion by `DECAPOD_PRE_PUSH_HOOK_ACTIVE`) unless accepted base `.decapod/config.toml` sets `skip_validation = true`.
-  - `decapod workspace publish` requires green local validation on the exact candidate commit even when remote CI preflights are configured, failing with `PUBLICATION_NOT_READY: LOCAL_VALIDATION_REQUIRED_BEFORE_PR: ...` unless accepted base policy enables `skip_validation = true` (which publishes with an explicit warning and `readiness = None` rather than fabricating a proof).
-  - `decapod validate -v` prints every validation failure completely untruncated; `decapod validate` timeout output (`VALIDATE_TIMEOUT_OR_LOCK`) includes active gate elapsed seconds and `Active proof command: <cmd> (elapsed <secs>s).` in both text and JSON (`active_command`, `active_command_elapsed_secs`).
-  - `decapod --version`, `decapod -V`, and `decapod version` exit `0` outside `.decapod` repos without side effects; `decapod docs search --query <ERROR_CODE>` ranks `docs/agent/error-recovery.md` `#1` for indexed kernel error codes (`VALIDATE_TIMEOUT_OR_LOCK`, `AUTHORING_ACTOR_REQUIRED`, `STALE_SPEC_REVIEW`, `SPEC_REVIEW_DISPOSITION_MISMATCH`, `STALE_SPECS_MANIFEST`, `LOCAL_VALIDATION_REQUIRED_BEFORE_PR`, `POLICY_SELF_AUTHORIZATION_REJECTED`, `PROOF_PROFILE_RECONCILIATION_REQUIRED`, `STALE_COMMAND_CONTRACT`, `POLICY_TRANSITION_DECISION_REQUIRED`).
-- **Internal crate interfaces**:
-  - `core::bounded_process::bounded_capture_with_group_grace` exposes process-group `SIGTERM -> grace -> SIGKILL` capture for proof execution.
-  - `core::validate::ActiveValidationCommandGuard` records active proof/migration/tooling command telemetry into validation progress state.
-  - `core::repository_profile::compute_git_tree_sources_digest` computes candidate tree source inventory digests for `decapod.policy.accepted_repository_contract` diagnostics.
-  - `core::workspace::verify_fast_structural_readiness_prerequisites` runs fast pre-suite structural readiness checks (`#2759`).
-  - `core::authoring::authoring_actor_required_error_for_checkout` enriches `AUTHORING_ACTOR_REQUIRED` with recorded `task_id` and `lease_owner` (`#2761`).
+- **Cargo features & dependencies (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`)**:
+  - `legacy-bundled-plugins`, `bundled-constitution`, and `tiktoken-rs` are permanently removed from `Cargo.toml` (only `default = ["supabase-cloud"]`, `build-tools = []`, `cloud = []`, and `supabase-cloud = ["memoria-core/data-handler-supabase"]` remain).
+- **Build-time & runtime constants (`assets/build/compress_constitution.rs`, `src/decapod/core/extracted_plugins.rs`)**:
+  - `BUNDLED_CONSTITUTION_INCLUDED` is permanently `false` and `BUNDLED_CONSTITUTION_NODE_COUNT` is permanently `0`.
+  - `extracted_plugins::is_legacy_bundled_plugins_enabled()` and `extracted_plugins::is_bundled_constitution_enabled()` permanently return `false`; `diagnose_extracted_cli_args` and `diagnose_extracted_rpc_op` unconditionally return typed `OPTIONAL_PLUGIN_NOT_INSTALLED` diagnostics with `rollback_command = "decapod plugin install <plugin_id>"` and `cargo_feature: None` across all 18 extracted modules.
+- **Retained Bazel `selective-plugins` test targets (`tests/plugins/{aptitude,decide,internalize}.rs`)**:
+  - Verified without feature flags against `decapod::core::extracted_plugins::diagnose_extracted_cli_args` (`code == "OPTIONAL_PLUGIN_NOT_INSTALLED"`, `historical_data_preserved == true`).
+
+## Immutable Memoria Constitution Provider Interfaces (`src/decapod/core/constitution_memoria.rs`, #2767)
+
+- **Environment & host-local path contract**:
+  - `CONSTITUTION_HOME_ENV = "DECAPOD_CONSTITUTION_HOME"` (defaults to `$HOME/.local/decapod/constitution`), resolved and validated outside source repositories and `<repo>.decapod` sidecars by `resolve_constitution_store_home`.
+  - Staging directory: `resolve_constitution_staging_root(store_home)` -> `<parent>/.constitution-staging/<rev>-<nonce>`.
+- **Signed corpus manifest & store state schemas**:
+  - `CONSTITUTION_CORPUS_MANIFEST_SCHEMA = "decapod.constitution.memoria-corpus.v1"` (`ConstitutionCorpusManifest`: `store_id`, `canonical_revision`, `tree_oid`, `content_digest_sha256`, `schema_version`, `compat_min`, `compat_max`, `release_version`, `provider_id`, `provider_release_digest_sha256`, `node_count`, `declared_scopes`, `data_only`, `grants_readiness`, `signer_public_key_hex`, `signature_hex`).
+  - `CONSTITUTION_STORE_STATE_SCHEMA = "decapod.constitution.memoria-store-state.v1"` (`ConstitutionStoreState` persisted atomically at `<store_home>/state.json` alongside bare Git repo `<store_home>/repo.git`).
+- **Project pinning & CLI/API contracts (`src/decapod/core/constitution_provider.rs`, `src/decapod/core/constitution_cli.rs`, `docs/agent/config-schema.md`)**:
+  - `.decapod/config.toml` `[constitution]` (`ConstitutionProviderConfig`) supports `provider_id`, `pinned_version`, `pinned_revision` (40/64-hex Git OID), `pinned_content_digest`, `store_id`, `required`, and `declared_scopes`.
+  - `ConstitutionContentSource::MemoriaConstitutionStore`, `ConstitutionProvenance.{canonical_revision, store_id}`, and `ConstitutionProviderStatus.{canonical_revision, store_id, store_path}` expose revision-pinned provenance.
+  - CLI adds `decapod constitution links <NODE> [--edge-kind <KIND>] [--format text|json]` alongside `get`, `list`, `search`, and `provider status`, all backed by `ReadOnlyConstitutionStore` when active.
+  - Rust lifecycle APIs: `convert_constitution_json_to_memoria_repo`, `ReadOnlyConstitutionStore::{open_pinned, get_doc, list_ids, query_links, search, resolve_mandatory_applicability, provenance_receipt}`, `stage_and_activate_corpus`, `rollback_active_corpus`, `restore_corpus_revision`, `revoke_corpus_revision`, `uninstall_active_corpus`, `admit_active_revision`, and `verify_historical_revision` (`HistoricalVerificationReceipt`).
+
+## Slim Local Kernel & Constitution Content Provider Interfaces (#2766, #2767)
+
+- **Cargo feature & build contracts (`Cargo.toml`, `docs/architecture/kernel-slimming-baseline.md`)**:
+  - Default features remain `["supabase-cloud"]` (zero `tiktoken-rs`, zero bundled `assets/constitution.json`, 9 mandatory kernel plugin modules, 9 advertised subsystems in `capabilities --format json`).
+  - Opt-in reversible legacy compatibility features: `legacy-bundled-plugins = ["dep:tiktoken-rs"]` and `bundled-constitution = []`.
+- **Kernel orientation & provider configuration interfaces (`src/decapod/core/assets.rs`, `src/decapod/core/constitution_provider.rs`, `src/decapod/cli.rs`, `docs/agent/config-schema.md`)**:
+  - `assets::KERNEL_ORIENTATION_ID = "core/KERNEL_ORIENTATION"`, `assets::kernel_orientation_version()`, `assets::kernel_orientation_sha256()`, `assets::active_orientation_id()`, `assets::is_bundled_constitution_enabled()`, `assets::bundled_constitution_node_count()`.
+  - `.decapod/config.toml` optional `[constitution]` (`ConstitutionProviderConfig`, omitted when default): `provider_id`, `pinned_version`, `pinned_content_sha256`, `required`, `plugin_path`.
+  - CLI & RPC surfaces: `decapod constitution provider status [--format json|text]`, RPC `constitution.provider.status`, `constitution.kernel_orientation`, `decapod constitution get core/KERNEL_ORIENTATION`, MCP resource `decapod://constitution/core/KERNEL_ORIENTATION` (`docs/agent/mcp.md`, `docs/book/src/concepts/mcp.md`), and updated `docs/agent/command-contracts.md` reflecting only kernel-backed root commands.
+- **Compiled Constitution provider protocol (`decapod.plugin.rpc.v1`, `src/decapod/core/extension_sdk.rs`, `src/decapod/core/constitution_provider.rs`)**:
+  - Read-only plugin RPC methods: `constitution.info`, `constitution.list`, `constitution.get`, `constitution.search`, `constitution.links`.
+  - Lifecycle APIs: `install_or_upgrade_provider`, `rollback_provider`, `revoke_provider`, `uninstall_provider`, `provider_status`, `resolve_provider_for_repo`, `resolve_doc_for_repo`, `list_docs_for_repo`, `search_docs_for_repo`, `links_for_repo`.
+  - Typed fail-closed codes: `CONSTITUTION_PROVIDER_LOOSE_FILE_FORBIDDEN`, `CONSTITUTION_PROVIDER_UNSIGNED_OR_INVALID`, `CONSTITUTION_PROVIDER_REVOKED`, `CONSTITUTION_PROVIDER_PIN_MISMATCH`, `CONSTITUTION_PROVIDER_MISSING`, `CONSTITUTION_PROVIDER_DATA_ONLY_VIOLATION`, `CONSTITUTION_NODE_NOT_AVAILABLE`.
+- **Extracted optional-plugin diagnostics & historical read-only compat (`src/decapod/core/extracted_plugins.rs`, `src/decapod/core/decide_compat.rs`)**:
+  - Exports `PLUGIN_MODULE_CLASSIFICATION` (all 28 modules), `diagnose_extracted_cli_args`, and `diagnose_extracted_rpc_op`, returning `OPTIONAL_PLUGIN_NOT_INSTALLED` (for the 18 extracted modules) and `DEPRECATED_COMMAND_REMOVED` (for removed `heartbeat`).
+  - Exports read-only SQLite provenance readers `decide_compat::{AdoptedDecisionRecord, MaterialDecisionRecord, LessonRegressionBinding, read_adopted_decisions_readonly, read_material_decisions_readonly, read_lesson_regression_bindings_readonly}` for offline historical replay.
 
 ## Cloud Crate-Graph Inversion & Unified Memoria Cloud Interfaces (`#2725` Part 2)
 
@@ -79,13 +103,13 @@ Outside a Git repository, main-root discovery reports the existing repository er
 <!-- decapod-upstream-pins:start -->
 ### Upstream Cascade Dependency Pins (`dactyl -> memoria -> decapod`)
 
-- **Canonical Upstream Driver:** `DecapodLabs/memoria` (`memoria-core = "=0.5.3"`, verified against `memoria-ai` crates.io parity and `DecapodLabs/memoria` GitHub Releases)
-- **Declared Transitive Substrate Pin:** `dactyl-db = "=0.30.2"` (transitive via `memoria-core` with zero direct `Cargo.toml` edge, resolved from `memoria-core` crates.io dependency metadata and independently verified against `crates.io` and `DecapodLabs/dactyl` GitHub Releases)
+- **Canonical Upstream Driver:** `DecapodLabs/memoria` (`memoria-core = "=0.5.0"`, verified against `memoria-ai` crates.io parity and `DecapodLabs/memoria` GitHub Releases)
+- **Declared Transitive Substrate Pin:** `dactyl-db = "=0.30.0"` (transitive via `memoria-core` with zero direct `Cargo.toml` edge, resolved from `memoria-core` crates.io dependency metadata and independently verified against `crates.io` and `DecapodLabs/dactyl` GitHub Releases)
 
 | Crate | Upstream Repository | Exact Pin | Verified `Cargo.lock` SHA-256 (`crates.io`) |
 | --- | --- | --- | --- |
-| `memoria-core` | `DecapodLabs/memoria` | `=0.5.3` (direct `Cargo.toml`) | `27c9193b297ce89b431a0ba2ef0f099e7016bfe93f74dade8bc4f0c71d95e7b6` |
-| `dactyl-db` | `DecapodLabs/dactyl` | `=0.30.2` (transitive via `memoria-core`) | `e2d3c2962fad11c3f4cfb8de6a9f6f7fb5dc2d344ed5aa54c0fa157526465a1f` |
+| `memoria-core` | `DecapodLabs/memoria` | `=0.5.0` (direct `Cargo.toml`) | `565eceeea127f3a4bed627824a236915c1e5465f92b3a32830a621ba619626a2` |
+| `dactyl-db` | `DecapodLabs/dactyl` | `=0.30.0` (transitive via `memoria-core`) | `279ff4e4dab75eaba2327ef9c682431a77f3828ae55930b068db59601a289969` |
 <!-- decapod-upstream-pins:end -->
 
 ## Canonical `[repo].backend = "local"` (Memoria Sidecar), Legacy SQLite & ETL Cutover Contracts (#2725, #2722)
@@ -3991,8 +4015,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `65139325ed41039e0cce49f8b922d3802bb211dbe4d767ef911079bd3ab1235f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `bcd5e193ce51a6ae458b6a9b8c7b72e44fc2e6ce7b0b5e666d1c7a09cfc162f6`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (378 files), `tests/` (391 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -218,6 +218,25 @@ pub fn run_docs_cli(cli: DocsCli) -> Result<DocsRunResult, error::DecapodError> 
             let repo_root = find_repo_root(&current_dir)?;
             let mut ingested_core_constitution = false;
 
+            // Always ingest the embedded Kernel Minimum Orientation first so
+            // kernel-only projects satisfy orientation awareness offline with zero plugins (#2767).
+            if let Some(orientation) =
+                assets::get_merged_doc(&repo_root, assets::KERNEL_ORIENTATION_ID)
+            {
+                ingested_core_constitution = true;
+                println!(
+                    "--- BEGIN embedded/kernel_orientation#{} (version={} sha256={}) ---",
+                    assets::KERNEL_ORIENTATION_ID,
+                    assets::kernel_orientation_version(),
+                    assets::kernel_orientation_sha256(),
+                );
+                println!("{orientation}");
+                println!(
+                    "--- END embedded/kernel_orientation#{} ---",
+                    assets::KERNEL_ORIENTATION_ID
+                );
+            }
+
             for doc_path in docs {
                 if !doc_path.starts_with("docs/agent/") {
                     continue;
@@ -361,7 +380,7 @@ pub fn readiness_contract() -> &'static str {
 - **Prerequisites:** Once source and required governance material are ready, checkpoint and commit the candidate, then run plain `decapod validate`. Validation owns configured build prerequisites and tests; do not run a separate manual build or shadow preflight. `decapod govern project-check` runs bounded project/governance prerequisites for bootstrap and finite native/CI recipe execution. Its partial success never grants publication readiness. Complete workbranch validation runs outside CI and aggregates actual source checks without recursion.
 - **Providers:** `proof.validation_buildkite_preflights = false` selects native execution; true selects remote execution on the current Decapod workspace branch. The `decapod.pr-readiness.v1` profile retains the complete finite source-CI contract on either route. Consumer `repo.pr-readiness.v1` instead proves explicitly reviewed required local commands with `scope=repository_local_readiness`; it cannot select Buildkite or attest hosted CI, release or deployment execution. Explicitly accepted `canonical_local_target = true` on the canonical local branch selects `scope=repository_local_git_readiness` with forge `publication_ready=false`; candidate-only activation and cloud/strict-profile fallback are rejected. Missing capabilities and unknown or unreconciled contracts fail explicitly.
 - **Automatic provider execution:** With Buildkite validation enabled outside CI, `validate` pushes or reuses the exact current workspace branch commit, waits for every required imported Buildkite workflow, collects authenticated execution artifacts once, and rechecks the candidate, accepted target and provider attempt identities before returning success. The required project checks execute on Buildkite; this route neither runs a duplicate local prerequisite suite nor requires a fresh local validation receipt before submission. It uses already configured official Git access, repository check URLs only to locate Buildkite runs, and the reviewed Buildkite reader; missing tools, access denial, timeout, cancellation, failed jobs or incomplete custody return nonzero. It never installs credentials or falls back after an authorization failure.
-- **Host handoff:** `validate --snapshot-prepare` prepares private metadata for the existing workspace branch and returns nonzero while proof is pending. An authorized host may push only the same exact candidate commit to that branch. `validate --snapshot-resume <HANDOFF> --snapshot-adopt <H>` independently verifies the unchanged source/tree/target and the exact remote branch tip; it cannot accept a different commit or a temporary branch. If a host object API changes commit identity, first checkpoint and review that real source identity before preparing a new handoff. Never edit a handoff to assert success. `validate --snapshot-resume <HANDOFF>` independently verifies Buildkite identities, raw artifact digests and execution evidence. No per-run branch or synthetic commit is created, and validation cleanup never deletes the workspace branch. Existing GitHub workflows may run independently; their results and artifacts neither satisfy nor block this Buildkite profile. This is not a compatibility claim for a separate `bk preflight` command.
+- **Host handoff:** `validate --snapshot-prepare` prepares private metadata for the existing workspace branch and returns nonzero while proof is pending. An authorized host may push only the same exact candidate commit to that branch. `validate --snapshot-resume <HANDOFF> --snapshot-adopt <H>` independently verifies the unchanged source/tree/target and the exact remote branch tip; it cannot accept a different commit or a temporary branch. If a host object API changes commit identity, first checkpoint and review that real source identity before preparing a new handoff. Never edit a handoff to assert success. `validate --snapshot-resume <HANDOFF>` independently verifies Buildkite identities, raw artifact digests and execution evidence. No per-run branch or synthetic commit is created, and validation cleanup never deletes the workspace branch. Existing GitHub workflows may run independently; GitHub workflow results and artifacts never satisfy or block this Buildkite validation profile. This is not a compatibility claim for a separate `bk preflight` command.
 - **Boundaries:** Validation may perform the authorized non-forced push of its existing workspace branch. It does not open a PR, create a release/tag, upload a package/image or deploy. Remote CI submission needs existing authorized access and remains subject to external-action policy. The core source-PR profile requires actual compile, test and build execution. Release-only packaging is outside this profile and has no packaging-assurance claim; publish/deploy dispositions describe simulation only, never actual delivery.
 - **Todo-scoped `/tmp` cleanup:** Once validation passes and PR creation completes (`decapod workspace publish` or post-validation PR creation), flush ONLY the current todo's `/tmp` build and scratch directories (such as `/tmp/decapod_validate/<task-id>` and any todo-scoped `CARGO_TARGET_DIR` under `/tmp`). Never perform wildcard or root-level deletion of `/tmp`, never delete another concurrent agent's or sibling todo's `/tmp` path, and never remove shared `/tmp/decapod` controller sockets/state or active sibling directories.
 - **Recovery:** Do not ask again before an already-authorized configured validation push or a supported, safely replayable retry to the same repository and workspace branch. Recheck the exact source and accepted target; stop on explicit cancellation, access or authorization denial, or a change that requires new authority. Follow the validation report's actionable recovery instructions, preserve blockers requiring human input, repair root causes or missing proof, and rerun against the exact candidate. For supported remote source-CI contracts, validation uses the accepted target’s independently verified executor to build and test the candidate, even when candidate helper bytes change. The controller keeps the required graph and final verdict; candidate output cannot authorize itself. `CONTROLLER_CONTRACT_UNSUPPORTED` identifies an unsupported carrier, protocol or accepted executor. Rerunning the same controller, repinning configuration or running a manual build cannot resolve that blocker; use an independently supported controller for this exact contract, and preserve the blocker if none is available. No automatic controller replacement is performed. Do not mark unexecuted checks green, weaken the required profile to pass, or replace unavailable provider evidence with a local receipt."#
@@ -654,6 +673,9 @@ fn build_docs(touched: Vec<PathBuf>) -> Result<(), error::DecapodError> {
                 continue;
             }
             let name = sub.get_name();
+            if name == "decide" {
+                continue;
+            }
             let about = sub.get_about().map(|a| a.to_string()).unwrap_or_default();
 
             writeln!(file, "## `decapod {name}`")?;
@@ -839,9 +861,28 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 "ext" => {
                     writeln!(
                         file,
-                        "\n### Universal Extension SDK & Target Infrastructure Taxonomy (`decapod ext ...`, `#2450`)\n\n\
-                         - `decapod ext verify --manifest <PATH> [--artifact <PATH>]` (RPC: `ext.verify`) runs the adversarial conformance harness enforcing `grants_readiness: false`, `wasm32-wasip2` / scrubbed stdio JSON-RPC (`decapod.plugin.rpc.v1`) confinement bounds, default-deny HTTPS egress (SSRF/IP-literal/IMDS/redirect negative vectors), secret-canary redaction, and deterministic canonical digests.\n\
+                        "\n### Universal Extension SDK, Author Simulator & Runtime Admission (`decapod ext ...`, `#2450`, `#2764`, `#2765`)\n\n\
+                         - Explicit machine-readable stage separation: `author_lint` (`decapod ext lint`, RPC `ext.lint`), `conformance` (`decapod ext verify --manifest <PATH> [--artifact <PATH>]`, RPC `ext.verify` with optional `artifact_path`/`artifact_hex`), offline simulation (`decapod ext simulate`), immutable packaging (`decapod ext package`), and `runtime_admission` (`decapod ext admit`, RPC `ext.admit`, schema `decapod.marketplace-admission.v1`). Every stage unconditionally enforces `grants_readiness: false`.\n\
+                         - `decapod ext init <DIR> --name <ID> --carrier <stdio|wasm> [--license <open|closed>]` scaffolds a deterministic starter plugin, manifest, capability declaration, and `decapod.plugin.rpc.v1` fixture.\n\
+                         - `decapod ext simulate` executes strictly offline with scrubbed environment, ephemeral working directory, zero host credentials, zero project writes, and zero trust-root bypass.\n\
                          - `decapod ext providers` lists the open-source Tier-1 and Tier-2 read-only reference infrastructure providers anchored to `decapod.infra.graph.v1`."
+                    )?;
+                }
+                "marketplace" => {
+                    writeln!(
+                        file,
+                        "\n### Public Marketplace Client & Verified Binary Installer (`decapod marketplace ...`, `#2768`)\n\n\
+                         - Commands & RPC parity: `search`, `inspect`, `login`, `library`, `restore`, `install`, `update`, `pin`, `status`, `rollback`, `remove`, `logout` (`marketplace.*`).\n\
+                         - Downloaded binaries live strictly outside the source repository and outside `<project>.decapod` sidecars (XDG user data dir or `DECAPOD_MARKETPLACE_HOME`), staged non-executably with bounded transfers and exact length + SHA-256 + dual-root admission verification before atomic promotion.\n\
+                         - Failed, corrupt, truncated, or unauthorized updates abort in staging and preserve the prior admissible version; independent offline install receipts remain replayable after `remove`."
+                    )?;
+                }
+                "machines" => {
+                    writeln!(
+                        file,
+                        "\n### Per-Repository Machine Registration & Offline Signed Leases (`decapod machines ...`, `#2775`)\n\n\
+                         - `decapod machines status|list|retire` (RPC: `machines.status`, `machines.list`, `machines.retire`) inspects and manages disjoint per-machine descriptors (`refs/decapod/machines/<machine_id>`) using privacy-preserving domain-separated SHA-256 host IDs, debounced host-locally under `<project>.decapod/.local/`.\n\
+                         - Optional Ed25519 signed offline leases (`<project>.decapod/.local/lease.json`) and offline signed Site License bundles verify completely offline; read-only CI validation and offline receipt replay remain unconditionally permitted even on `slot_limit_reached`."
                     )?;
                 }
                 "crypto" => {

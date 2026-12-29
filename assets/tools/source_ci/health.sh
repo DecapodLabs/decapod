@@ -88,20 +88,11 @@ if ! git diff --cached --exit-code HEAD -- . || \
 fi
 )
 
-# Run watcher
-(
-export DECAPOD_VALIDATE_SKIP_GIT_GATES="1"
-decapod govern watcher run
-)
-
-# Check health summary
+# Check health summary (watcher was extracted to an optional plugin in #2803)
 (
 export DECAPOD_VALIDATE_SKIP_GIT_GATES="1"
 STATUS=$(decapod govern health summary)
 echo "$STATUS"
-if echo "$STATUS" | grep -q '"watcher_stale": true'; then
-  echo "::warning::Watcher is stale"
-fi
 )
 mkdir -p "$source_root/target/source-ci-health"
 cp .decapod/governance.json "$source_root/target/source-ci-health/governance.json"

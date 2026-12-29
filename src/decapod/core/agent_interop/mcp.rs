@@ -335,9 +335,17 @@ pub fn mcp_resources() -> Vec<McpResourceSchema> {
             redacted: true,
         },
         McpResourceSchema {
+            uri: "decapod://constitution/core/KERNEL_ORIENTATION".to_string(),
+            name: "Kernel Minimum Orientation".to_string(),
+            description: "Embedded offline minimum host orientation for the slim Decapod governance kernel."
+                .to_string(),
+            mime_type: "application/json".to_string(),
+            redacted: true,
+        },
+        McpResourceSchema {
             uri: "decapod://constitution/core/DECAPOD".to_string(),
-            name: "Core Constitution Router".to_string(),
-            description: "Bounded excerpt of the Decapod core router contract.".to_string(),
+            name: "Core Constitution Router (Optional Provider)".to_string(),
+            description: "Bounded excerpt of the Decapod core router contract (falls back to kernel orientation when no Constitution provider is installed).".to_string(),
             mime_type: "text/markdown".to_string(),
             redacted: true,
         },
@@ -1013,12 +1021,18 @@ impl McpServer {
                     serde_json::to_string_pretty(&m).unwrap_or_else(|_| "{}".to_string()),
                 )
             }
+            "decapod://constitution/core/KERNEL_ORIENTATION" => (
+                "application/json",
+                crate::core::assets::get_embedded_doc(crate::core::assets::KERNEL_ORIENTATION_ID)
+                    .unwrap_or_else(|| "{}".to_string()),
+            ),
             "decapod://constitution/core/DECAPOD" => (
                 "text/markdown",
                 "# Decapod Core Router (Bounded Resource Excerpt)\n\n\
                  - Repo-local state and proof policies are sole authority.\n\
                  - Claim a todo and enter `.decapod/workspaces/*` before mutating.\n\
-                 - Run `decapod validate` to establish proof.\n"
+                 - Run `decapod validate` to establish proof.\n\
+                 - Full Constitution doctrine is optional and served via `decapod.plugin.rpc.v1`; offline kernel orientation is `core/KERNEL_ORIENTATION`.\n"
                     .to_string(),
             ),
             "decapod://rules/taxonomy" => {

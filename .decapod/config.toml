@@ -39,7 +39,7 @@ validation_github_actions_preflights = true
 
 [proof.required_profile]
 id = "decapod.pr-readiness.v1"
-reviewed_sources_digest = "sha256:c86b340127c541f99e1c99ce89368e053b1a607a0adb87a58a2dde5575f7b1be"
+reviewed_sources_digest = "sha256:f78143f08679e15bb878b50b5d1d92659a3ac4551dea9d72b061a09251d98d29"
 
 [repo]
 _allow_entrypoint_version_drift = true
