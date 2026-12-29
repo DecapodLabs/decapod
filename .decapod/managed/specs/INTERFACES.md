@@ -6,6 +6,17 @@
 - **Provisional lease & spec-review diagnostics (`#2808`, `src/decapod/core/project_specs.rs`, `src/decapod/core/sidecar_state.rs`)**: Reconciles offline provisional leases and emits actionable `STALE_SPEC_REVIEW` diagnostics.
 - **Signed action assignments & historical provenance (`#2484`, `#2482`, `#2740`, `#2824`)**: Adds `SignedAssignment` / `execution_ref` to `action.admit`/`action.reconcile`, `DecisionCoverage` / `ReceiptObservation` to `source_provenance`, single-frontier `get_work_claim_state`, and dual accepted-base-ref binding in `container/policy_view.rs`.
 
+## Sidecar Post-Transition Activation & `system migrations` Contract (`#2725`, `src/decapod/core/migration.rs`, `src/decapod/lib.rs`, `tests/state_backend_e2e.rs`)
+
+- **`decapod activate` & `decapod system migrations --format json` on sidecar repos**:
+  - When a sidecar-backed repository holds a prior-version `.decapod/managed/version_counter.json` (e.g., `"0.205.0"` under a newer Decapod binary), read-only `decapod system migrations --format json` reports `action_required = true`, `reason_codes = ["VERSION_TRANSITION_PENDING"]`, and `database_present = false` without creating `.decapod/data/decapod.db` or modifying `version_counter.json`.
+  - Running `decapod activate` invokes `migration::record_sidecar_version_transition(&decapod_root_path)`, advances `version_counter.json` to `env!("CARGO_PKG_VERSION")` (incrementing `version_count` once), emits `decapod.activate: ok`, creates zero `.decapod/data/decapod.db`, and preserves active task claims and bound worktrees.
+  - Consecutive repeated read-only `decapod system migrations --format json` inspections report `action_required = false`, `status = "ok"`, empty `reason_codes`, stable `version_count`, no `decapod activate` instruction, and zero `decapod.db`.
+  - Presence of any legacy SQLite database (`decapod.db` or `LEGACY_LOCAL_DATABASES` in `.decapod/data/`) continues emitting `LEGACY_DATABASES_PRESENT` with `action_required = true`, and corrupt/symlinked `version_counter.json`, `applied.json`, or `catalog.json` continues emitting `*_INVALID` / `*_UNAVAILABLE` while causing `decapod activate` to fail closed without overwriting corrupt bytes.
+- **Public & crate-internal interfaces**:
+  - Exports `core::migration::record_sidecar_version_transition(decapod_root: &Path) -> Result<MigrationReport, DecapodError>` and crate-internal `core::todo::is_mutating_command(&TodoCli) -> bool`.
+  - Verified by `core::migration::tests::record_sidecar_version_transition_advances_once_without_sqlite_and_fails_closed_on_corruption`, `tests/state_backend_e2e.rs::sidecar_post_transition_activate_clears_version_pending_without_sqlite_and_preserves_warnings`, and `tests/trajectory_cli.rs` (10/10).
+
 ### Docker lifecycle build time (#2642)
 
 The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change.

@@ -15,11 +15,13 @@ fn run_decapod(dir: &Path, args: &[&str], password: Option<&str>) -> Output {
         .env("DECAPOD_VALIDATE_SKIP_TOOLING_GATES", "1");
     if let Some(password) = password {
         command.env("DECAPOD_SESSION_PASSWORD", password);
+    } else {
+        command.env_remove("DECAPOD_SESSION_PASSWORD");
     }
     command.output().expect("run decapod")
 }
 
-fn setup_repo() -> (TempDir, PathBuf, String) {
+fn setup_repo_with_backend(extra_init_args: &[&str]) -> (TempDir, PathBuf, String) {
     let temp = TempDir::new().expect("create temp repository");
     let root = temp.path().to_path_buf();
     let git = Command::new("git")
@@ -29,7 +31,9 @@ fn setup_repo() -> (TempDir, PathBuf, String) {
         .expect("git init");
     assert!(git.status.success());
 
-    let init = run_decapod(&root, &["init", "--force"], None);
+    let mut init_args = vec!["init", "--force"];
+    init_args.extend_from_slice(extra_init_args);
+    let init = run_decapod(&root, &init_args, None);
     assert!(
         init.status.success(),
         "init failed: {}",
@@ -42,6 +46,10 @@ fn setup_repo() -> (TempDir, PathBuf, String) {
         .find_map(|line| line.strip_prefix("Password: ").map(str::to_string))
         .expect("session password");
     (temp, root, password)
+}
+
+fn setup_repo() -> (TempDir, PathBuf, String) {
+    setup_repo_with_backend(&[])
 }
 
 fn json(output: &Output, operation: &str) -> Value {
@@ -319,14 +327,14 @@ fn local_command_announces_a_detected_version_transition_once() {
     let after_version: Value = serde_json::from_slice(&fs::read(&counter_path).unwrap()).unwrap();
     assert_eq!(after_version["last_seen_version"], "0.96.13");
 
-    let first = run_decapod(&root, &["workspace", "status"], None);
+    let first = run_decapod(&root, &["activate"], None);
     assert!(first.status.success());
     let first_stderr = String::from_utf8_lossy(&first.stderr);
     assert!(first_stderr.contains("Decapod migration notice"));
     assert!(first_stderr.contains("0.96.13"));
     assert!(first_stderr.contains("applied.json"));
 
-    let second = run_decapod(&root, &["workspace", "status"], None);
+    let second = run_decapod(&root, &["activate"], None);
     assert!(second.status.success());
     assert!(!String::from_utf8_lossy(&second.stderr).contains("Decapod migration notice"));
 }
@@ -488,13 +496,13 @@ fn generated_agent_guidance_mentions_trajectory_proof() {
 
 #[test]
 fn system_migrations_and_doctor_expose_notice_details_without_consuming_it() {
-    let (_temp, root, _password) = setup_repo();
+    let (_temp, root, _password) = setup_repo_with_backend(&["--backend", "sqlite"]);
     let decapod_root = root.join(".decapod");
     let counter_path = decapod_root.join("managed/version_counter.json");
     let applied_path = decapod_root.join("managed/migrations/applied.json");
 
     // Trigger initial applied/catalog ledger creation once, then rewind counter + remove one applied entry.
-    let prime = run_decapod(&root, &["workspace", "status"], None);
+    let prime = run_decapod(&root, &["activate"], None);
     assert!(prime.status.success());
 
     let mut counter: Value =
@@ -586,8 +594,8 @@ fn system_migrations_and_doctor_expose_notice_details_without_consuming_it() {
     assert_eq!(fs::read(&counter_path).unwrap(), counter_snapshot);
     assert_eq!(fs::read(&applied_path).unwrap(), applied_snapshot);
 
-    // First normal command emits the migration notice pointing to the read-only CLI and resolved root.
-    let first = run_decapod(&root, &["workspace", "status"], None);
+    // First activation command emits the migration notice pointing to the read-only CLI and resolved root.
+    let first = run_decapod(&root, &["activate"], None);
     assert!(first.status.success());
     let first_stderr = String::from_utf8_lossy(&first.stderr);
     assert!(first_stderr.contains("Decapod migration notice"));
@@ -610,7 +618,7 @@ fn system_migrations_and_doctor_expose_notice_details_without_consuming_it() {
 fn migration_notice_and_system_migrations_report_main_decapod_root_from_linked_worktree() {
     let (temp, root, _password) = setup_repo();
     let decapod_root = root.join(".decapod");
-    let prime = run_decapod(&root, &["workspace", "status"], None);
+    let prime = run_decapod(&root, &["activate"], None);
     assert!(prime.status.success());
 
     for git_args in [
@@ -705,9 +713,9 @@ fn migration_notice_and_system_migrations_report_main_decapod_root_from_linked_w
         "warn"
     );
 
-    let wt_status = run_decapod(&wt_dir, &["workspace", "status"], None);
-    assert!(wt_status.status.success());
-    let wt_stderr = String::from_utf8_lossy(&wt_status.stderr);
+    let wt_activate = run_decapod(&wt_dir, &["activate"], None);
+    assert!(wt_activate.status.success());
+    let wt_stderr = String::from_utf8_lossy(&wt_activate.stderr);
     let canonical_decapod_root = fs::canonicalize(&decapod_root).unwrap();
     assert!(wt_stderr.contains("Decapod migration notice"));
     assert!(wt_stderr.contains("decapod system migrations --format json"));
