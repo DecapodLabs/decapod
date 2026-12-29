@@ -1375,6 +1375,18 @@
         "tests/plugins/policy.rs",
         "tests/unit/core/repository_profile_tests.rs"
       ]
+    },
+    {
+      "id": "chk-2817-2818-2821-merge-master",
+      "summary": "Integrate origin/master (03b9168d0, #2823) while preserving #2817/#2818/#2821 fixes, tests, and Living Specs",
+      "input_digest": "sha256:0b222a654bcbdf0152900fa7089bc75b704b7da4e81656034b864213c516fe31",
+      "proof_refs": [
+        "src/decapod/core/native_proof.rs::tests",
+        "src/decapod/core/repository_policy_approval.rs::tests",
+        "tests/consumer_readiness.rs",
+        "tests/plugins/policy.rs",
+        "tests/unit/core/repository_profile_tests.rs"
+      ]
     }
   ],
   "intents": {

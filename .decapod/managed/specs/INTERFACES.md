@@ -17,6 +17,10 @@
   - `missing_legacy_runner_entries` and `intact_accepted_commands` admit Go recursive package selectors (`./...`, `...`, `<dir>/...`, `./<dir>/...`) whenever any declared prefix `<dir>` exists at `accepted_base_sha`.
   - `collect_suite_runner_changed_test_paths` overlays only `is_test_suite_file_path` files (including `*_test.go` and `testdata/*`) for mixed package directories while keeping full directory overlays for dedicated `tests/`/`test/`/`scripts/`/`tools/` roots.
 
+### Docker lifecycle build time (#2642)
+
+The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change.
+
 ## First sidecar publication and completion reads (#2800)
 
 An explicit `todo list` filter for done, completed or archived tasks refreshes remote control refs before reading completion receipts. A prior claim may have populated the read cache just before another client completed the task. Ordinary frontier reads retain the configured coalescing interval.
@@ -4014,7 +4018,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1dfcfc12cd00466d1d0007eb90d26b0e390a4976f4e8e8fa05ed5437d5e7734b`
+- Repository signal fingerprint: `b70b1bd8460921f83e41dabbfab7234bc35d398c10f1792a23c9050c63decfb2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -9,6 +9,10 @@
 - **Strictly bounded Git materialization (`#2817`, `src/decapod/core/native_proof.rs`)**: Heavy Git object-materialization operations (`bundle create|unbundle|verify`, `archive`, `checkout`, `read-tree`, `hash-object`, `index-pack`, `pack-objects`, `unpack-objects`) remain hard-capped at `min(Budget::remaining(), 300s)` and lightweight metadata queries at `min(Budget::remaining(), 60s)`; no unbounded subprocess waits or unvalidated working-tree reads are permitted.
 - **Verifier-scoped Pass 1 overlays (`#2821`, `src/decapod/core/repository_profile.rs`)**: Mixed package directories passed to generic suite runners overlay only verifier/test files (`*_test.go`, `testdata/*`, `*.test.*`, etc.) while keeping modified accepted-base test files and dedicated `tests/`/`scripts/`/`tools/` directories fully enforced.
 
+### Docker lifecycle build time (#2642)
+
+A longer build allowance gives no permission to accept missing evidence. Interrupted jobs still fail closed, and all required custody records must belong to the current execution. The controller binds the new digest to its workflow path. Reject a different timeout or a replay under a different workflow path.
+
 ## First sidecar publication and completion reads (#2800)
 
 Only a fresh observation of an empty control namespace and the same empty local root allow a create-only frontier update. A cached fetch, a failed fetch or a populated local history cannot establish that precondition. A competing first publication causes the losing writer to resynchronize before retrying.
@@ -2139,7 +2143,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1dfcfc12cd00466d1d0007eb90d26b0e390a4976f4e8e8fa05ed5437d5e7734b`
+- Repository signal fingerprint: `b70b1bd8460921f83e41dabbfab7234bc35d398c10f1792a23c9050c63decfb2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -9,6 +9,10 @@
   - `plugins_policy_tests::contract_transition_cli_prepare_sign_consume_status_and_negative_controls_2818` (`2/2` passed with `#2294` regression): verifies compiled `decapod govern policy contract-transition {prepare,sign,consume,status}` CLI, forbidden-path/in-repo-key/self-sign denials, 5-way separated consumption, and post-approval digest invalidation.
   - `native_proof_execution` (`43/43` passed): confirms zero regressions across all snapshot isolation, secret-scanning, streaming, and execution invariants.
 
+### Docker lifecycle build time (#2642)
+
+Compare the complete parsed workflow against the accepted workflow after changing only the Docker job timeout from 15 to 25 minutes. Verify that the recovery assertions and inner deadlines remain unchanged and require a complete hosted run. Check both source catalogs against the original catalog. Prove that the new digest rejects a one-minute variation and cannot admit another workflow path.
+
 ## Validation DX Hardening (#2758–#2763), Local Pre-PR Gate & `skip_validation` Verification
 
 - **Compiled-binary integration regression suite (`tests/dx_validation_2758_2763.rs`, `5/5` passed)**:
@@ -3365,7 +3369,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1dfcfc12cd00466d1d0007eb90d26b0e390a4976f4e8e8fa05ed5437d5e7734b`
+- Repository signal fingerprint: `b70b1bd8460921f83e41dabbfab7234bc35d398c10f1792a23c9050c63decfb2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -12,6 +12,10 @@
 - **Triaging multi-GiB snapshot materialization timeouts (`#2817`)**: If `decapod validate` reports `bounded material Git query failed: TimedOut`, inspect the emitted `subcommand`, `class` (`metadata` 60s vs `materialization` 300s), `elapsed_ms`, and `timeout_ms` to distinguish host I/O saturation during `bundle create`/`bundle unbundle` from outer `DECAPOD_VALIDATE_TIMEOUT_SECS` exhaustion.
 - **Operating Go repositories under `repo.pr-readiness.v1` (`#2821`)**: Standard Go commands (`go build ./...`, `go vet ./...`, `go test ./...`, `go test ./internal/backend`) remain intact in Pass 1 dual-root verification while keeping candidate production `.go` edits out of Pass 1 overlays and continuing to enforce accepted-base `*_test.go`, `testdata/*`, and dedicated `tests/` files.
 
+### Docker lifecycle build time (#2642)
+
+The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step.
+
 ## First sidecar publication and completion reads (#2800)
 
 A newly initialized store can publish its first task to an empty bare sidecar. Attaching an empty replacement to an established local frontier requires explicit recovery or migration. Preserve the local tip and investigate the missing remote history before retrying.
@@ -893,7 +897,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1dfcfc12cd00466d1d0007eb90d26b0e390a4976f4e8e8fa05ed5437d5e7734b`
+- Repository signal fingerprint: `b70b1bd8460921f83e41dabbfab7234bc35d398c10f1792a23c9050c63decfb2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
