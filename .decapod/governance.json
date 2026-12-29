@@ -1489,6 +1489,11 @@
       "id": "initial-publication-2800",
       "summary": "Reconcile completion evidence with fresh sidecar reads and create-only publication",
       "input_digest": "sha256:bd6ece325fcd0b342bd09305390d291d08e312dd8c1ded74d3165ad04a57642b"
+    },
+    {
+      "id": "accept-architecture-2823",
+      "summary": "Stage accepted architecture before combining Docker proof and completion sections",
+      "input_digest": "sha256:ac8edf93a8ede6332f5d8f8621483b2297c57b9fde72ad7894a380ae3ecca43c"
     }
   ],
   "intents": {
