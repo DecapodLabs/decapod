@@ -1387,6 +1387,14 @@
       "proof_refs": [
         "tests/ecdysis_v1_sidecar_empirical_eval.rs"
       ]
+    },
+    {
+      "id": "chk-2833-bound-2840",
+      "summary": "Bind canonical specification reviews to committed master integration (5bb312889, #2840) for #2833",
+      "input_digest": "sha256:5d253c20510fc6cab48c8f098c10cf657a61060a325a7f11a6a1d2603ddeb241",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -1430,34 +1438,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2833 consolidated witnesses.db host_kv_meta checkpoint/receipt and MIGRATION_IN_PROGRESS verification helpers in tests/ecdysis_v1_sidecar_empirical_eval.rs",
-          "reviewed_code_fingerprint": "f2d9e758ab10a5f9a5ecb21d221ea7b620e87ecb6a82656ebfe21c0b3d39186c",
-          "reviewed_diff_fingerprint": "73f915c671e4fd6c525225477eb81a3c831a76b903ee4c448ecc7ddc9e1ee222",
-          "spec_material_hash": "3296ecde3e84f98924a76a3c9c40f1a088ed9bb32b21125e240295f4f157ad14"
+          "reason": "Documented #2833 consolidated witnesses.db host_kv_meta checkpoint/receipt and MIGRATION_IN_PROGRESS verification helpers in tests/ecdysis_v1_sidecar_empirical_eval.rs. Reconciled with master merge 5bb312889 (#2840).",
+          "reviewed_code_fingerprint": "708a436ad2d0731a96bf3c4de0a7133323971de11aeda9874e3e16524246e9e2",
+          "reviewed_diff_fingerprint": "bcdb83eb471c769ccd9dea6e44a87bb19385995e7b05578ba8ff1e99f46b9e7a",
+          "spec_material_hash": "9537bee9c1449a80987a311e587a8107cc8bcec18b82664d867e46da5163e372"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Test-only change in tests/ecdysis_v1_sidecar_empirical_eval.rs; no CLI, RPC, schema, or public API interface changed",
-          "reviewed_code_fingerprint": "f2d9e758ab10a5f9a5ecb21d221ea7b620e87ecb6a82656ebfe21c0b3d39186c",
-          "reviewed_diff_fingerprint": "73f915c671e4fd6c525225477eb81a3c831a76b903ee4c448ecc7ddc9e1ee222",
-          "spec_material_hash": "d739cf3f63946d8bae61f604a1ac194b1a5bda629e60afb30dea7ee4b5ba1a3f"
+          "reason": "Test-only change in tests/ecdysis_v1_sidecar_empirical_eval.rs; no CLI, RPC, schema, or public API interface changed. Reconciled with master merge 5bb312889 (#2840).",
+          "reviewed_code_fingerprint": "708a436ad2d0731a96bf3c4de0a7133323971de11aeda9874e3e16524246e9e2",
+          "reviewed_diff_fingerprint": "bcdb83eb471c769ccd9dea6e44a87bb19385995e7b05578ba8ff1e99f46b9e7a",
+          "spec_material_hash": "0dd13202bc25ab16573176ccbd90273ac3387b8ca248785962ef7db71e47d2fd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Test-only change aligning empirical eval assertions with existing #2773 witnesses.db migration storage; no operational runbook or runtime behavior changed",
-          "reviewed_code_fingerprint": "f2d9e758ab10a5f9a5ecb21d221ea7b620e87ecb6a82656ebfe21c0b3d39186c",
-          "reviewed_diff_fingerprint": "73f915c671e4fd6c525225477eb81a3c831a76b903ee4c448ecc7ddc9e1ee222",
+          "reason": "Test-only change aligning empirical eval assertions with existing #2773 witnesses.db migration storage; no operational runbook or runtime behavior changed. Reconciled with master merge 5bb312889 (#2840).",
+          "reviewed_code_fingerprint": "708a436ad2d0731a96bf3c4de0a7133323971de11aeda9874e3e16524246e9e2",
+          "reviewed_diff_fingerprint": "bcdb83eb471c769ccd9dea6e44a87bb19385995e7b05578ba8ff1e99f46b9e7a",
           "spec_material_hash": "a00762bf7d8089b46255fbb84654068902e3fa455de5d48e60764d6e56b5bfe3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Test-only change preserving existing #2773 witness-store isolation and fail-closed MIGRATION_IN_PROGRESS write fencing; no security policy or trust boundary changed",
-          "reviewed_code_fingerprint": "f2d9e758ab10a5f9a5ecb21d221ea7b620e87ecb6a82656ebfe21c0b3d39186c",
-          "reviewed_diff_fingerprint": "73f915c671e4fd6c525225477eb81a3c831a76b903ee4c448ecc7ddc9e1ee222",
-          "spec_material_hash": "a01d3678185f8e62f0f5ea19ac9c0ff2f9bdf770307b5eb5837b78bf78541228"
+          "reason": "Test-only change preserving existing #2773 witness-store isolation and fail-closed MIGRATION_IN_PROGRESS write fencing; no security policy or trust boundary changed. Reconciled with master merge 5bb312889 (#2840).",
+          "reviewed_code_fingerprint": "708a436ad2d0731a96bf3c4de0a7133323971de11aeda9874e3e16524246e9e2",
+          "reviewed_diff_fingerprint": "bcdb83eb471c769ccd9dea6e44a87bb19385995e7b05578ba8ff1e99f46b9e7a",
+          "spec_material_hash": "7a6a0634f4d34dbcb46169edbff4c7740c5652968945d9d89e479b6d801e1495"
         }
       ],
       "state": "APPROVED",
@@ -1468,7 +1476,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798574659Z"
+      "updated_at": "1798578987Z"
     },
     "trajectory": {
       "active_boundaries": [
