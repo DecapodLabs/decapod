@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21",
+    "accepted_commit": "c5faa7c1867cabc79de3fff4bb872a2164d8af59",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -394,6 +394,14 @@
           "tests/unit/core/events_tests.rs"
         ],
         "statement": "Unix atomic artifact publication requires file and containing-directory synchronization; an error after rename reports unconfirmed durability without claiming rollback, and bounded journal admission cannot append an unreadable head.",
+        "status": "open"
+      },
+      "claim:first-frontier-2800": {
+        "falsifier": "A new remote rejects the first task, or an absent established ref is silently republished, or both racing claims succeed.",
+        "proof_refs": [
+          "tests/state_backend_e2e.rs"
+        ],
+        "statement": "Only a freshly observed unseeded remote and a virgin local root admit initial frontier creation. Existing frontier writes retain their original expected tips.",
         "status": "open"
       },
       "claim:fresh-provider-metadata-batching": {
@@ -1324,128 +1332,53 @@
     }
   },
   "change": {
-    "id": "change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-    "base_commit": "ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21",
+    "id": "change_01MAZTFPW6TC3P7FJK1PRRW7JF",
+    "base_commit": "c5faa7c1867cabc79de3fff4bb872a2164d8af59",
     "target_base": "origin/master"
   },
   "claims": {
-    "first-frontier-2800": {
-      "statement": "Only a freshly observed unseeded remote and a virgin local root admit initial frontier creation. Existing frontier writes retain their original expected tips.",
-      "falsifier": "A new remote rejects the first task, or an absent established ref is silently republished, or both racing claims succeed.",
+    "claim:dual-root-go-package-selector-and-verifier-scoping-2821": {
+      "statement": "missing_legacy_runner_entries recognizes Go recursive package selectors (./..., ..., <dir>/...) without misclassifying build/go-test/go-vet as missing runners, and collect_suite_runner_changed_test_paths restricts mixed package directories passed to generic test suite runners (e.g., go test ./internal/backend) strictly to verifier/test files (*_test.go, testdata/*, *.test.*, etc.), never overlaying candidate production implementation files back to accepted_base_sha.",
+      "falsifier": "go test ./... or go vet ./... is dropped from intact_accepted_commands, a modified production .go file under ./internal/backend is placed into base_verifier_paths, or a modified existing *_test.go or dedicated tests/ file fails to trigger DualRootRequired.",
       "status": "open",
       "proof_refs": [
-        "tests/state_backend_e2e.rs"
+        "tests/unit/core/repository_profile_tests.rs"
+      ]
+    },
+    "claim:dual-root-owner-authorized-contract-transitions-2818": {
+      "statement": "Layer B dual-root verification preserves fail-closed ACCEPTED_BASE_VERIFIER_FAILED by default and admits path-scoped accepted-base overlay retirement only via an independently authenticated non-agent human maintainer contract-transition decision bound to exact accepted_base_sha, non-forbidden retired verifier path(s), exact candidate replacement file SHA-256 digest(s), and non-empty reason, while still overlaying all unlisted modified verifiers, enforcing package.json scripts and Layer A monotonic commands, executing 100% of Pass 2 proof commands, and recording full transition provenance in validation evidence.",
+      "falsifier": "Default unapproved edit passes, agent self-authorization succeeds, stale accepted_base_sha succeeds, post-approval replacement file edit succeeds, unlisted modified test file is skipped in Pass 1, package.json scripts or required proof commands can be weakened/retired, or valid transition omits provenance from validation evidence.",
+      "status": "open",
+      "proof_refs": [
+        "tests/consumer_readiness.rs",
+        "tests/plugins/policy.rs"
+      ]
+    },
+    "claim:native-proof-bounded-git-materialization-2817": {
+      "statement": "Budget differentiates lightweight metadata Git queries (60s cap) from heavy object-materialization operations (bundle create/unbundle/verify, archive, checkout, read-tree, hash-object, index-pack, pack-objects, unpack-objects; 300s cap), always clamped to Budget::remaining(), and surfaces exact failing Git subcommand (args[0..2]), query class, exit code, elapsed_ms, and timeout_ms in error diagnostics.",
+      "falsifier": "Any metadata query exceeds 60s, any materialization query exceeds 300s or outer remaining budget, or a timed-out/failed bounded material Git query omits subcommand, elapsed_ms, or timeout_ms.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/native_proof.rs::tests"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "code_01maxevtx2zpf6dn-frontier2800",
-      "summary": "Require an absent remote tip and the same virgin local root for the first frontier write. Refresh explicit completion reads after contention.",
-      "input_digest": "sha256:0f03c5270971ef5feaa62930f5eb3f2376717ad7aa9e397b29247532c8e691fc",
+      "id": "chk-2817-2818-2821",
+      "summary": "Fix #2817 bounded material Git query timeout/diagnostics, #2818 auditable owner-authorized Layer B dual-root contract transitions, and #2821 Go ./… selector & verifier-only overlay scoping",
+      "input_digest": "sha256:88fbcf4fc41479d7041e1ed896f2c2385432a6bc0837fbc55d873672aee7647c",
       "proof_refs": [
-        "tests/arch_2773_local_sidecar_qualification.rs"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-current296",
-      "summary": "Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796.",
-      "input_digest": "sha256:60aae3280a9f71f2d9651ef81552d9b7044180cfd1d75a7fce1a68be44b0cf94",
-      "proof_refs": [
-        "tests/arch_2773_local_sidecar_qualification.rs"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-bound296",
-      "summary": "Bind review evidence to the committed integration for #2800",
-      "input_digest": "sha256:aa9496ba95c8d0cc1dd7eef2f7444432569125023ad3f10fd99f00ba5cd718f3",
-      "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-release206",
-      "summary": "Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
-      "input_digest": "sha256:475a4dffec9e1c065b58e532f1757f4f00712f8f303b33f7a222167c99c814d2",
-      "proof_refs": [
-        ".decapod/managed/Dockerfile.decapod"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-journal05",
-      "summary": "Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
-      "input_digest": "sha256:1a890af4825bbd32a5a12e27cfb8e0b1898986d9cfbdb53335c5b62d44c3a188",
-      "proof_refs": [
-        "tests/arch_2773_local_sidecar_qualification.rs"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-current309",
-      "summary": "Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking.",
-      "input_digest": "sha256:b8fea5dd0c3005723a60aec02c618296a0c646bc0d2be81f73bfae2f91c581fd",
-      "proof_refs": [
-        "tests/arch_2773_local_sidecar_qualification.rs"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-bound309",
-      "summary": "Bind review evidence to the committed integration for #2800",
-      "input_digest": "sha256:562e7aa67d1ca2dc65f97be1ad17d521bb9a1dfee5001485bb9cdc927a169f57",
-      "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-current310",
-      "summary": "Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only.",
-      "input_digest": "sha256:597cffb03c516615501da033da58117f2a27cabe52af08db7a9d46f04f3e7769",
-      "proof_refs": [
-        "tests/arch_2773_local_sidecar_qualification.rs"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-bound310",
-      "summary": "Bind review evidence to the committed integration for #2800",
-      "input_digest": "sha256:bedacf459ca9c2249b60da28de56655fe8a12f7998e859a8ec439253b9cfdbc4",
-      "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-current313",
-      "summary": "Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory.",
-      "input_digest": "sha256:a88e91f35aa29eadbd0ccb78016058dec70e495b842001489a574955be093b8f",
-      "proof_refs": [
-        "tests/arch_2773_local_sidecar_qualification.rs"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-bound313",
-      "summary": "Bind review evidence to the committed integration for #2800",
-      "input_digest": "sha256:4bab644e21bb6c7cceaee636fa9c8fd02b8aefd0c804c9b005377ecc6c2d0ac8",
-      "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-current314",
-      "summary": "Retain create-only first publication and completion receipt refresh on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2.",
-      "input_digest": "sha256:ea1b3078464071efe2784305543b30716c92a180086ef5f4c09074e8a85f6fb5",
-      "proof_refs": [
-        "tests/arch_2773_local_sidecar_qualification.rs"
-      ]
-    },
-    {
-      "id": "code_01maxevtx2zpf6dn-bound314",
-      "summary": "Bind review evidence to the committed integration for #2800",
-      "input_digest": "sha256:fe7282179fed01c982049100bc07ff4cd48e8cbff3cb8069b98297a7193b7433",
-      "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
+        "src/decapod/core/native_proof.rs::tests",
+        "src/decapod/core/repository_policy_approval.rs::tests",
+        "tests/consumer_readiness.rs",
+        "tests/plugins/policy.rs",
+        "tests/unit/core/repository_profile_tests.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3": {
+    "intent:change_01MAZTFPW6TC3P7FJK1PRRW7JF": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1455,14 +1388,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+      "id": "intent:change_01MAZTFPW6TC3P7FJK1PRRW7JF",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the first frontier to a fresh bare sidecar with create-only CAS (#2800)",
-      "refined_intent": "Publish the first frontier to a fresh bare sidecar with create-only CAS (#2800)",
+      "raw_intent": "Fix multi-GiB native_proof Git snapshot timeout (#2817) and auditable owner-authorized Layer B contract transitions (#2818)",
+      "refined_intent": "Fix multi-GiB native_proof Git snapshot timeout (#2817) and auditable owner-authorized Layer B contract transitions (#2818)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1475,7 +1408,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the first frontier to a fresh bare sidecar with create-only CAS (#2800)",
+      "intent": "Fix multi-GiB native_proof Git snapshot timeout (#2817) and auditable owner-authorized Layer B contract transitions (#2818)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1485,74 +1418,74 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Separate the local parent from the remote expectation on first publication. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge 22e3613f7. Retain create-only first publication and completion receipt refresh on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 38dff1fe3.",
-          "reviewed_code_fingerprint": "dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4",
-          "reviewed_diff_fingerprint": "0c1d0a904891f3880e0269db97b4fb7dbc8bf7d9c966b987fac9f3e4bded4ed1",
-          "spec_material_hash": "5e3e9272a18678bbc44f005e18b4cc64fc5191851e2d0b6c9588d52cf75aab39"
+          "reason": "Documented Budget GitQueryClass timeouts (#2817), exact-tuple Layer B contract-transition resolution/evidence (#2818), and Go recursive selector/mixed-dir verifier filtering (#2821)",
+          "reviewed_code_fingerprint": "1dfcfc12cd00466d1d0007eb90d26b0e390a4976f4e8e8fa05ed5437d5e7734b",
+          "reviewed_diff_fingerprint": "f18ac44095b7f76ad5464fa8d4ba25f0172c360c34af7ab37512ff195838f3d7",
+          "spec_material_hash": "766ea37dacd35554ce6dd9ebe00ffc6c620041bbf070aeff5c693632d9903b82"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refresh explicitly requested completion receipts after a racing claim. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge 22e3613f7. Retain create-only first publication and completion receipt refresh on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 38dff1fe3.",
-          "reviewed_code_fingerprint": "dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4",
-          "reviewed_diff_fingerprint": "0c1d0a904891f3880e0269db97b4fb7dbc8bf7d9c966b987fac9f3e4bded4ed1",
-          "spec_material_hash": "1e6a88c5cd3f5394fe51a68bbf39e2aaa3e1404e89521c37dc0856d8b92694cb"
+          "reason": "Documented #2817 diagnostics, #2818 CLI subcommands/schemas/error codes, and #2821 Go package-selector contracts",
+          "reviewed_code_fingerprint": "1dfcfc12cd00466d1d0007eb90d26b0e390a4976f4e8e8fa05ed5437d5e7734b",
+          "reviewed_diff_fingerprint": "f18ac44095b7f76ad5464fa8d4ba25f0172c360c34af7ab37512ff195838f3d7",
+          "spec_material_hash": "7cc27ef6116a1d8f345359390e3f4dbcc047ebb49fab16e6c3cfcf4bf0dfc30d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Distinguish first publication from migration of existing history. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge 22e3613f7. Retain create-only first publication and completion receipt refresh on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 38dff1fe3.",
-          "reviewed_code_fingerprint": "dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4",
-          "reviewed_diff_fingerprint": "0c1d0a904891f3880e0269db97b4fb7dbc8bf7d9c966b987fac9f3e4bded4ed1",
-          "spec_material_hash": "ebe143dfda8796e3f48f9aaaa749fd29de4c0d29f69baecff6addab1e405159a"
+          "reason": "Documented owner-authorized contract-transition prepare/sign/consume/status/revoke workflow, #2817 timeout triage, and #2821 Go repo operations",
+          "reviewed_code_fingerprint": "1dfcfc12cd00466d1d0007eb90d26b0e390a4976f4e8e8fa05ed5437d5e7734b",
+          "reviewed_diff_fingerprint": "f18ac44095b7f76ad5464fa8d4ba25f0172c360c34af7ab37512ff195838f3d7",
+          "spec_material_hash": "2cfbe51735ddf2a96348bd02b5da5dd3cc577193476aff81ca0dfb22bd283a29"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bind create-only CAS to an observed empty remote and the same virgin local root. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge a89f86b16. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 0d1035867. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge 92970b45c. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Reviewed against signed merge 22e3613f7. Retain create-only first publication and completion receipt refresh on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge 38dff1fe3.",
-          "reviewed_code_fingerprint": "dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4",
-          "reviewed_diff_fingerprint": "0c1d0a904891f3880e0269db97b4fb7dbc8bf7d9c966b987fac9f3e4bded4ed1",
-          "spec_material_hash": "20e1ff1fa24421b810ad4b0f718e6291c2f76db45918feaa4c57bcb8a4743815"
+          "reason": "Documented fail-closed anti-self-approval, accepted-base trust roots, domain separation, forbidden paths, SHA-256 verification, and bounded timeout invariants",
+          "reviewed_code_fingerprint": "1dfcfc12cd00466d1d0007eb90d26b0e390a4976f4e8e8fa05ed5437d5e7734b",
+          "reviewed_diff_fingerprint": "f18ac44095b7f76ad5464fa8d4ba25f0172c360c34af7ab37512ff195838f3d7",
+          "spec_material_hash": "13067cff95585820ef649ae875231bc35a25f0466583bde5bd9d10423f975306"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish the first frontier to a fresh bare sidecar with create-only CAS (#2800)",
+      "title": "Fix multi-GiB native_proof Git snapshot timeout (#2817) and auditable owner-authorized Layer B contract transitions (#2818)",
       "todo_ids": [
-        "code_01maxevtx2zpf6dn"
+        "bugs_01mazt9t1tspkpz1"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798498212Z"
+      "updated_at": "1798528683Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2229a637dda1639e621008add65a4055af062ee147309a58fc54fa6fcdf76bd1",
+      "artifact_hash": "sha256:4d920b64ec15f45b0bbe4f1601e6fb2ae4340ced9448007cc80353eb0b9cab91",
       "checks": [
         {
-          "name": "current-spec-review",
+          "name": "cargo_clippy_D_warnings",
           "status": "passed"
         },
         {
-          "name": "first-publication-race-and-recovery",
+          "name": "cargo_test_consumer_readiness_2818",
           "status": "passed"
         },
         {
-          "name": "host-project-check",
-          "status": "failed"
-        },
-        {
-          "name": "integrated-diff",
+          "name": "cargo_test_doc_alignment",
           "status": "passed"
         },
         {
-          "name": "merged-review",
+          "name": "cargo_test_lib_2817_2818_2821",
           "status": "passed"
         },
         {
-          "name": "release-projection-refresh",
+          "name": "cargo_test_native_proof_execution",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_plugins_policy_2818",
           "status": "passed"
         }
       ],
@@ -1561,491 +1494,100 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "intent_id": "intent:change_01MAZTFPW6TC3P7FJK1PRRW7JF",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "intent_id": "intent:change_01MAZTFPW6TC3P7FJK1PRRW7JF",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
+            "detail": "trajectory:branch_01MAZTFQSGX6K6PF1AK952RR0S",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "intent_id": "intent:change_01MAZTFPW6TC3P7FJK1PRRW7JF",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:9",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 9
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:10",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 10
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:11",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 11
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:12",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 12
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:13",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 13
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:14",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 14
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:15",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 15
-          },
-          {
-            "detail": "trajectory:branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "event_id": "event:16",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 16
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 16,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAXEWNA00CRQBDQP79BNHSFR": {
+          "branch_01MAZTFQSGX6K6PF1AK952RR0S": {
             "evidence_only": true,
-            "id": "branch_01MAXEWNA00CRQBDQP79BNHSFR",
-            "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+            "id": "branch_01MAZTFQSGX6K6PF1AK952RR0S",
+            "intent_id": "intent:change_01MAZTFPW6TC3P7FJK1PRRW7JF",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "cargo test --locked --offline --test state_backend_e2e state_multi_agent_concurrent_bare_remote_cas_and_knowledge_sync -- --exact",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/arch_2773_local_sidecar_qualification.rs",
-                  "Unmodified ee4e3c82 rejected the first task on an empty remote. Verified retained parent, matching tips, missing established tip rejection, one claim winner, completion visibility and external knowledge recall. Isolated task store. Hosted validation pending."
+                  "src/decapod/core/native_proof.rs",
+                  "src/decapod/core/native_proof/snapshot.rs",
+                  "src/decapod/core/repository_policy_approval.rs",
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/plugins/policy.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/native_proof.rs",
+                  "src/decapod/core/native_proof/snapshot.rs",
+                  "src/decapod/core/repository_policy_approval.rs",
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/plugins/policy.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/core/repository_profile_tests.rs",
+                  "tests/consumer_readiness.rs",
+                  "tests/plugins/policy.rs",
+                  "Red-before-green verified for #2817 (8/8 native_proof tests), #2818 (pure Ed25519/self-auth tests + 3/3 consumer_readiness all-7-invariants + 2/2 plugins_policy_tests CLI), and #2821 (23/23 lib unit tests), plus 43/43 native_proof_execution, 6/6 doc_alignment, and zero-warning clippy/rustfmt. Full remote GitHub Actions validation owned by decapod validate."
                 ],
                 "proof_refs": [
-                  "first-publication-race-and-recovery",
-                  "current-spec-review"
+                  "cargo_clippy_D_warnings",
+                  "cargo_test_lib_2817_2818_2821",
+                  "cargo_test_consumer_readiness_2818",
+                  "cargo_test_plugins_policy_2818",
+                  "cargo_test_native_proof_execution",
+                  "cargo_test_doc_alignment"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d",
-                "custody_event_id": "event:5",
-                "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/arch_2773_local_sidecar_qualification.rs",
-                  "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Full validation requires this candidate and the accepted target."
-                ],
-                "proof_refs": [
-                  "integrated-diff",
-                  "current-spec-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern plan review-spec",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "Bound all four spec reviews to signed merge a89f86b169148356e50dd928866a05388eaba049. The pre-commit comparison used the earlier base."
-                ],
-                "proof_refs": [
-                  "merged-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern project-check --refresh-specs --format json",
-                "custody_event_id": "event:7",
-                "observations": [
-                  ".decapod/managed/Dockerfile.decapod",
-                  ".decapod/managed/.manifest.json",
-                  "The controller built from the same tree as tag v0.206.0 generated the two managed files. Host prerequisite checks require container execution and a committed publication bundle. Full provider validation pending."
-                ],
-                "proof_refs": [
-                  "release-projection-refresh",
-                  "host-project-check"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 17c5432c20605a81701879dbe831525f187e55f1",
-                "custody_event_id": "event:8",
-                "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/Dockerfile.decapod",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "src/decapod/core/workspace.rs",
-                  "tests/arch_2773_local_sidecar_qualification.rs",
-                  "tests/state_backend_e2e.rs",
-                  "tests/unit/core/workunit_journal_tests.rs",
-                  "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target."
-                ],
-                "proof_refs": [
-                  "integrated-diff",
-                  "current-spec-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 8,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 87e37df1f1511cad3723147f13238b208cbe1ca7",
-                "custody_event_id": "event:9",
-                "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "src/decapod/core/workspace.rs",
-                  "tests/arch_2773_local_sidecar_qualification.rs",
-                  "tests/state_backend_e2e.rs",
-                  "tests/unit/core/workunit_journal_tests.rs",
-                  "Retain signed history and reconcile against 87e37df1f1511cad3723147f13238b208cbe1ca7. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Full validation requires this candidate and the accepted target."
-                ],
-                "proof_refs": [
-                  "integrated-diff",
-                  "current-spec-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 9,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern plan review-spec",
-                "custody_event_id": "event:10",
-                "observations": [
-                  "Bound all four spec reviews to signed merge 0d1035867ea73c7eb2dbcddcb59c6903632bfb84. The pre-commit comparison used the earlier base."
-                ],
-                "proof_refs": [
-                  "merged-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 10,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 91d283d099aad4e055dbbe486edb30031b696b3e",
-                "custody_event_id": "event:11",
-                "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/Dockerfile.decapod",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "src/decapod/core/workspace.rs",
-                  "tests/arch_2773_local_sidecar_qualification.rs",
-                  "tests/state_backend_e2e.rs",
-                  "tests/unit/core/workunit_journal_tests.rs",
-                  "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Full validation requires this candidate and the accepted target."
-                ],
-                "proof_refs": [
-                  "integrated-diff",
-                  "current-spec-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 11,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern plan review-spec",
-                "custody_event_id": "event:12",
-                "observations": [
-                  "Bound all four spec reviews to signed merge 92970b45c07b5ed21bcd864c4afcb3b63dc84da3. The pre-commit comparison used the earlier base."
-                ],
-                "proof_refs": [
-                  "merged-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 12,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e",
-                "custody_event_id": "event:13",
-                "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/arch_2773_local_sidecar_qualification.rs",
-                  "Retain signed history and reconcile against 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Full validation requires this candidate and the accepted target."
-                ],
-                "proof_refs": [
-                  "integrated-diff",
-                  "current-spec-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 13,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern plan review-spec",
-                "custody_event_id": "event:14",
-                "observations": [
-                  "Bound all four spec reviews to signed merge 22e3613f7375a14dfaef219a9de9c0dafac66696. The pre-commit comparison used the earlier base."
-                ],
-                "proof_refs": [
-                  "merged-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 14,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff a94e084e0f04d5a492734e3681932d2d1936b5bd",
-                "custody_event_id": "event:15",
-                "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/Dockerfile.decapod",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/arch_2773_local_sidecar_qualification.rs",
-                  "Retain signed history and reconcile against a94e084e0f04d5a492734e3681932d2d1936b5bd. Retain create-only first publication and completion receipt refresh on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Full validation requires this candidate and the accepted target."
-                ],
-                "proof_refs": [
-                  "integrated-diff",
-                  "current-spec-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 15,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern plan review-spec",
-                "custody_event_id": "event:16",
-                "observations": [
-                  "Bound all four spec reviews to signed merge 38dff1fe3847f3cf7a24028f4311e30d2edec8d8. The pre-commit comparison used the earlier base."
-                ],
-                "proof_refs": [
-                  "merged-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 16,
-                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "cargo test --locked --offline --test arch_2773_local_sidecar_qualification -- --exact first_frontier_creation_preserves_local_ancestry_and_rejects_missing_established_tip multi_machine_staged_sync_coalescing_presence_taint_machines_oss_fallback_and_offline_lease",
-        "cargo test --locked --offline --test state_backend_e2e state_external_non_coding_memoria_agent_live_recall_across_context_lessons_and_orientation -- --exact",
-        "cargo test --locked --offline --test state_backend_e2e state_multi_agent_concurrent_bare_remote_cas_and_knowledge_sync -- --exact",
-        "decapod govern plan review-spec",
-        "decapod govern project-check --refresh-specs --format json",
-        "decapod rpc --op specs.refresh",
-        "git diff --check",
-        "git diff --check \"$ref\"",
-        "git diff --check MERGE_HEAD",
-        "git merge --no-commit --no-ff 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e",
-        "git merge --no-commit --no-ff 17c5432c20605a81701879dbe831525f187e55f1",
-        "git merge --no-commit --no-ff 87e37df1f1511cad3723147f13238b208cbe1ca7",
-        "git merge --no-commit --no-ff 91d283d099aad4e055dbbe486edb30031b696b3e",
-        "git merge --no-commit --no-ff a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d",
-        "git merge --no-commit --no-ff a94e084e0f04d5a492734e3681932d2d1936b5bd"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Bound all four spec reviews to signed merge 0d1035867ea73c7eb2dbcddcb59c6903632bfb84. The pre-commit comparison used the earlier base.",
-        "Bound all four spec reviews to signed merge 22e3613f7375a14dfaef219a9de9c0dafac66696. The pre-commit comparison used the earlier base.",
-        "Bound all four spec reviews to signed merge 38dff1fe3847f3cf7a24028f4311e30d2edec8d8. The pre-commit comparison used the earlier base.",
-        "Bound all four spec reviews to signed merge 92970b45c07b5ed21bcd864c4afcb3b63dc84da3. The pre-commit comparison used the earlier base.",
-        "Bound all four spec reviews to signed merge a89f86b169148356e50dd928866a05388eaba049. The pre-commit comparison used the earlier base.",
-        "Retain signed history and reconcile against 05d1a5efb5e9bb6f4f530f261b70b5ee79d4291e. Retain create-only first publication and completion receipt refresh on v0.206.1. Keep the accepted lease-conflict observation and exact journal parent from #2806. Verify the combined history and full check inventory. Full validation requires this candidate and the accepted target.",
-        "Retain signed history and reconcile against 87e37df1f1511cad3723147f13238b208cbe1ca7. Preserve the exact frontier precondition on #2809. The unmodified target accepted a write to an empty replacement. The fresh build passed the first-write and multi-machine tests. Keep tracking the other operations. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Full validation requires this candidate and the accepted target.",
-        "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Retain create-only first publication and completion receipt refresh on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Full validation requires this candidate and the accepted target.",
-        "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Retain create-only first publication and completion receipt refresh on v0.206.0. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target.",
-        "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Retain create-only first publication and completion receipt refresh on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Full validation requires this candidate and the accepted target.",
-        "Retain signed history and reconcile against a94e084e0f04d5a492734e3681932d2d1936b5bd. Retain create-only first publication and completion receipt refresh on v0.206.2. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Full validation requires this candidate and the accepted target.",
-        "The controller built from the same tree as tag v0.206.0 generated the two managed files. Host prerequisite checks require container execution and a committed publication bundle. Full provider validation pending.",
-        "Unmodified ee4e3c82 rejected the first task on an empty remote. Verified retained parent, matching tips, missing established tip rejection, one claim winner, completion visibility and external knowledge recall. Isolated task store. Hosted validation pending."
+        "Red-before-green verified for #2817 (8/8 native_proof tests), #2818 (pure Ed25519/self-auth tests + 3/3 consumer_readiness all-7-invariants + 2/2 plugins_policy_tests CLI), and #2821 (23/23 lib unit tests), plus 43/43 native_proof_execution, 6/6 doc_alignment, and zero-warning clippy/rustfmt. Full remote GitHub Actions validation owned by decapod validate."
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAXEWN0QSZTFGHM03BJ5SNY3",
+      "inspected_files": [
+        "src/decapod/core/native_proof.rs",
+        "src/decapod/core/native_proof/snapshot.rs",
+        "src/decapod/core/repository_policy_approval.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/policy.rs"
+      ],
+      "intent_id": "intent:change_01MAZTFPW6TC3P7FJK1PRRW7JF",
       "modified_files": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/Dockerfile.decapod",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/README.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/SEMANTICS.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/core/todo_state.rs",
-        "src/decapod/core/workspace.rs",
-        "tests/arch_2773_local_sidecar_qualification.rs",
-        "tests/state_backend_e2e.rs",
-        "tests/unit/core/workunit_journal_tests.rs"
+        "src/decapod/core/native_proof.rs",
+        "src/decapod/core/native_proof/snapshot.rs",
+        "src/decapod/core/repository_policy_approval.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/policy.rs",
+        "tests/consumer_readiness.rs",
+        "tests/plugins/policy.rs",
+        "tests/unit/core/repository_profile_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -2053,10 +1595,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAXEWNA00CRQBDQP79BNHSFR",
+      "run_id": "branch_01MAZTFQSGX6K6PF1AK952RR0S",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01maxevtx2zpf6dn",
+      "task_id": "bugs_01mazt9t1tspkpz1",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

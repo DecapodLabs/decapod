@@ -1,3 +1,18 @@
+## Native-Proof Materialization Budgets (#2817), Dual-Root Contract Transitions (#2818) & Go Verifier Scoping (#2821)
+
+- **Differentiated bounded Git subprocess budgets (`#2817`, `src/decapod/core/native_proof.rs`, `src/decapod/core/native_proof/snapshot.rs`)**:
+  - `Budget` classifies each local Git invocation via `classify_git_query(args)` into `GitQueryClass::Metadata` (`METADATA_GIT_QUERY_TIMEOUT = 60s`) vs `GitQueryClass::Materialization` (`MATERIALIZATION_GIT_QUERY_TIMEOUT = 300s` for `bundle create|unbundle|verify`, `archive`, `checkout`, `read-tree`, `hash-object`, `index-pack`, `pack-objects`, and `unpack-objects`).
+  - `Budget::git_timeout_for(args)` always computes `self.remaining()?.min(cap)` so heavy materialization operations on multi-GiB packfiles never exceed the outer suite/snapshot deadline while avoiding spurious 60s timeouts under load.
+  - Both `Budget::git_accepted` and `Budget::git_stream_stdout` map `Termination::TimedOut` -> `io::ErrorKind::TimedOut` and `Termination::Cancelled` -> `io::ErrorKind::Interrupted`, formatting `"bounded material Git query failed: <Termination> (subcommand='<args[0..2]>', class=<metadata|materialization>, exit=<code?>, elapsed_ms=<ms>, timeout_ms=<ms>)"`.
+- **Exact-tuple Layer B contract-transition resolution (`#2818`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/plugins/policy.rs`)**:
+  - Reuses Decapod's existing out-of-tree policy grant & 5-way separated `ConsumedTransitionReceipt` persistence (SQLite `.decapod/data/decapod.db` and Memoria sidecar Plane 3 `PolicyGrantStore`) with an additive optional `contract_transition: Option<DualRootContractTransitionPayload>` field and scope-wide active approval lookup (`live_approvals_for_scope_on_conn`, `live_approvals_for_scope_state`).
+  - `resolve_dual_root_contract_transitions` evaluates `DECAPOD_CONTRACT_TRANSITION_APPROVAL` (failing closed immediately if explicitly supplied and invalid) and re-verifies persisted `repo.pr-readiness.v1.contract-transition` receipts fail-closed against live `(accepted_base_sha, candidate_head_sha)`, trusted maintainer signers strictly from `{accepted_base_sha}:.decapod/repository-policy-signers.json` (or machine-local `~/.config/decapod/maintainer-signers.json` outside CI), live candidate blob SHA-256 digests (`committed_blob_sha256`), and non-agent human principal checks (`validate_human_authorizing_principal`).
+  - `DualRootBaseVerification` preserves `original_base_verifier_paths`, sets `base_verifier_paths = original_base_verifier_paths \ retired_verifier_paths`, and retains `retired_verifier_paths`, `contract_transitions`, and `rejected_contract_transitions`.
+  - `execute_dual_root_base_verifiers` re-verifies every retired replacement file's SHA-256 directly on disk (`O_NOFOLLOW`, `verify_retired_verifiers_on_disk`) in both worktree and `pass1_snapshot`, writes `dual-root-contract-transition.json` into the evidence directory, overlays only remaining unretired paths (plus `package.json` scripts unconditionally when `overlay_package_json_scripts` is true), and leaves Pass 2 (`execute_native` -> `native_proof::run_native`) running 100% of required proof commands against the candidate replacement verifier. `finalize_report` embeds `dual_root_contract_transitions` inside `completion/native-readiness-receipt.json` before hashing `receipt_hash`.
+- **Go recursive package-selector & verifier-closure scoping (`#2821`, `src/decapod/core/repository_profile.rs`)**:
+  - `go_recursive_package_selector_root` parses Go wildcard selectors (`...`, `./...`, `<dir>/...`, `./<dir>/...`, `<dir>/.../<suffix>`) in both `missing_legacy_runner_entries` (retaining `build`, `go-vet`, `go-test`, and subtree commands in `intact_accepted_commands` while still flagging nonexistent `<dir>` prefixes) and `candidate_command_path_tokens`.
+  - `collect_suite_runner_changed_test_paths` distinguishes dedicated verifier directories (`tests/`, `test/`, `scripts/`, `tools/`, `*/tests/`, `*/__tests__/`) from mixed package/source directories passed to generic suite runners (`go test ./internal/backend`), filtering mixed directories strictly via `is_test_suite_file_path` (extended to cover Go `testdata/` fixtures alongside `*_test.go` and other test conventions) so Pass 1 never reverts candidate production files.
+
 ## First sidecar publication and completion reads (#2800)
 
 When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
@@ -3216,7 +3231,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4`
+- Repository signal fingerprint: `1dfcfc12cd00466d1d0007eb90d26b0e390a4976f4e8e8fa05ed5437d5e7734b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
