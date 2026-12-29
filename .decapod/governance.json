@@ -1378,6 +1378,14 @@
       "proof_refs": [
         "tests/unit/core/gatekeeper_tests.rs"
       ]
+    },
+    {
+      "id": "code_01mazdjnhy01m3d8-bound316",
+      "summary": "Bind review evidence to the committed integration for #2814",
+      "input_digest": "sha256:c197562a1c885b513f2f190541dcba7df1f57f1e097847831800fc330768a0fc",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -1567,33 +1575,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Gatekeeper locates typed password declarations with a linear scan across the entire file. It checks each initializer at the end of the matching declaration prefix, preserving multiline matches. The prefix and both initializer patterns participate in the detector fingerprint. Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Reviewed against signed merge fd011fccd. Preserve full typed scan coverage and the exact detector fingerprint. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration.",
+          "reason": "Gatekeeper locates typed password declarations with a linear scan across the entire file. It checks each initializer at the end of the matching declaration prefix, preserving multiline matches. The prefix and both initializer patterns participate in the detector fingerprint. Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Reviewed against signed merge fd011fccd. Preserve full typed scan coverage and the exact detector fingerprint. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration. Reviewed against signed merge c922250ce.",
           "reviewed_code_fingerprint": "72633a4db638fb50e8376961307220e666c9ee2ec0f19e56ceab226dd8e7cd81",
-          "reviewed_diff_fingerprint": "72f4487b25d06f9aee7eb1fd9a51d68308d0e4e761d0cf228a9b08d142b66ba9",
+          "reviewed_diff_fingerprint": "fc38e9ba90c0bc2ec07a239a7029500ba77ab76a161ccd376c7513fd57c8a95d",
           "spec_material_hash": "e2bcc7eaf262b0bf00e0f7a5da7156b329f21062b7a9d226ab76393553844ba4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Gatekeeper reports the line of the initializer value in the original file. It measures offsets in bytes so that Unicode text before a declaration does not shift source attribution. Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Reviewed against signed merge fd011fccd. Preserve full typed scan coverage and the exact detector fingerprint. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration.",
+          "reason": "Gatekeeper reports the line of the initializer value in the original file. It measures offsets in bytes so that Unicode text before a declaration does not shift source attribution. Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Reviewed against signed merge fd011fccd. Preserve full typed scan coverage and the exact detector fingerprint. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration. Reviewed against signed merge c922250ce.",
           "reviewed_code_fingerprint": "72633a4db638fb50e8376961307220e666c9ee2ec0f19e56ceab226dd8e7cd81",
-          "reviewed_diff_fingerprint": "72f4487b25d06f9aee7eb1fd9a51d68308d0e4e761d0cf228a9b08d142b66ba9",
+          "reviewed_diff_fingerprint": "fc38e9ba90c0bc2ec07a239a7029500ba77ab76a161ccd376c7513fd57c8a95d",
           "spec_material_hash": "ad5b359adc4101409b253aff01bd821b3d7ca8368e8f02d2f51c525f47387583"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "An incomplete typed binding check still blocks validation. Recheck the complete file with the updated detector. A large release changelog must scan successfully when it contains no findings. Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Reviewed against signed merge fd011fccd. Preserve full typed scan coverage and the exact detector fingerprint. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration.",
+          "reason": "An incomplete typed binding check still blocks validation. Recheck the complete file with the updated detector. A large release changelog must scan successfully when it contains no findings. Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Reviewed against signed merge fd011fccd. Preserve full typed scan coverage and the exact detector fingerprint. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration. Reviewed against signed merge c922250ce.",
           "reviewed_code_fingerprint": "72633a4db638fb50e8376961307220e666c9ee2ec0f19e56ceab226dd8e7cd81",
-          "reviewed_diff_fingerprint": "72f4487b25d06f9aee7eb1fd9a51d68308d0e4e761d0cf228a9b08d142b66ba9",
+          "reviewed_diff_fingerprint": "fc38e9ba90c0bc2ec07a239a7029500ba77ab76a161ccd376c7513fd57c8a95d",
           "spec_material_hash": "56366a68c6a91f048fb0a5e068790ccdf5d2d4c5368da66ebdb534747d1d00de"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Typed binding checks cover every file extension. Only a runtime source established for the exact initializer may discharge a finding. Failure to evaluate an initializer remains a blocking finding. Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Reviewed against signed merge fd011fccd. Preserve full typed scan coverage and the exact detector fingerprint. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration.",
+          "reason": "Typed binding checks cover every file extension. Only a runtime source established for the exact initializer may discharge a finding. Failure to evaluate an initializer remains a blocking finding. Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Reviewed against signed merge fd011fccd. Preserve full typed scan coverage and the exact detector fingerprint. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration. Reviewed against signed merge c922250ce.",
           "reviewed_code_fingerprint": "72633a4db638fb50e8376961307220e666c9ee2ec0f19e56ceab226dd8e7cd81",
-          "reviewed_diff_fingerprint": "72f4487b25d06f9aee7eb1fd9a51d68308d0e4e761d0cf228a9b08d142b66ba9",
+          "reviewed_diff_fingerprint": "fc38e9ba90c0bc2ec07a239a7029500ba77ab76a161ccd376c7513fd57c8a95d",
           "spec_material_hash": "f0880709f0fe8d506bffa1060f650e07da35c13f58bb5c94fe6b5ce00837802e"
         }
       ],
@@ -1607,13 +1615,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798524877Z"
+      "updated_at": "1798525009Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e10bdcfecf2e1cc7de98040b6494232bbd5118d4476319e63d2cc520d481da1b",
+      "artifact_hash": "sha256:fb814e48f2a438836b8c26a9666c4d495e944ff74d4d685e07b7ade0ea93f84c",
       "checks": [
         {
           "name": "current-spec-review",
@@ -1678,10 +1686,17 @@
             "intent_id": "intent:change_01MAZDPCPJFRWW64DZAQ8MBSTY",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MAZDPD943SYAPJJ3CJF6ZRDG",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MAZDPCPJFRWW64DZAQ8MBSTY",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAZDPD943SYAPJJ3CJF6ZRDG": {
@@ -1789,6 +1804,22 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod govern plan review-spec",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "Bound all four spec reviews to signed merge c922250cec3d76b8fdb13146518fe5f85936c85c. The pre-commit comparison used the earlier base."
+                ],
+                "proof_refs": [
+                  "merged-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1807,6 +1838,7 @@
       "destination": "pull request",
       "evidence": [
         "Accepted 0.206.2 fails both typed scans of CHANGELOG.md. The candidate passes all 87 gatekeeper tests including Unicode line attribution in 30000 neutral lines. The rebuilt CLI completes all four release input scans with no findings.",
+        "Bound all four spec reviews to signed merge c922250cec3d76b8fdb13146518fe5f85936c85c. The pre-commit comparison used the earlier base.",
         "Bound all four spec reviews to signed merge fd011fccd5d60f92658ed5a525ef7e6352d35ef8. The pre-commit comparison used the earlier base.",
         "Retain signed history and reconcile against 03b9168d092956e87ae6c89e6f27a281e37ec600. Preserve full typed scan coverage and the exact detector fingerprint. Keep the accepted #2823 controller and all source CI obligations. No workflow changes in this integration. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against c5faa7c1867cabc79de3fff4bb872a2164d8af59. Preserve full typed scan coverage and the exact detector fingerprint. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Full validation requires this candidate and the accepted target."
