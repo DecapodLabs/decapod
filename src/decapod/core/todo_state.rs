@@ -404,13 +404,13 @@ pub(super) fn list_tasks_state(
             .map(|t| frontier_task_to_todo_task(t, Vec::new()))
             .collect(),
         Some("done" | "completed") => sidecar
-            .list_completed_tasks(10_000)?
+            .list_completed_tasks_with_sync(10_000, true)?
             .iter()
             .filter(|r| r.status.is_empty() || r.status == "done" || r.status == "completed")
             .map(|r| completed_receipt_to_todo_task(r, Vec::new()))
             .collect(),
         Some("archived") => sidecar
-            .list_completed_tasks(10_000)?
+            .list_completed_tasks_with_sync(10_000, true)?
             .iter()
             .filter(|r| r.status == "archived")
             .map(|r| completed_receipt_to_todo_task(r, Vec::new()))

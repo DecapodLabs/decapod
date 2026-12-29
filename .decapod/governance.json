@@ -1479,6 +1479,11 @@
       "id": "accept-architecture-2819",
       "summary": "Stage accepted architecture before combining create-only publication and completion sections",
       "input_digest": "sha256:c7a795d1e20a4c2853809acead3ab2e435f667a121f4dc7a869cf9604d0c6b88"
+    },
+    {
+      "id": "chk-reconcile-c5faa7c1867c",
+      "summary": "merge: reconcile origin/master (c5faa7c1867c) managed spec projections and governance journal",
+      "input_digest": "sha256:0b03f0dc1b85e3eca14456b356ef9fcfc42ff9b23c9ddc4db10ab0f5897d3cef"
     }
   ],
   "intents": {
