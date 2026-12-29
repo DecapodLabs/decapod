@@ -1,3 +1,9 @@
+## Fail-Closed Prerequisite Verification, Custody & Tamper Boundaries (#2479, #2781)
+
+- **No fabricated or cross-repository proof acceptance (`src/decapod/core/todo_state.rs`, `src/decapod/core/validation_history.rs`)**: Eliminates synthetic `"sha256:state-validated:..."` completion proofs and hardcoded `Some("verified")` projections on terminal receipts. Every verified completion and dependent readiness check binds candidate commit SHA, canonical validation record ID and digest, and canonical repository identity, rejecting cross-repository reuse, tampered duplicate validation events, bare migrated IDs, and revoked or superseded proofs fail-closed.
+- **No detached-authority validation or silent remote-push drops (`src/decapod/core/todo_state.rs`, `src/decapod/core/sidecar_state.rs`)**: Validation binding capture and lease TTL extension require live authoritative exclusive lease custody (rejecting detached worktrees with `DETACHED_VALIDATION_AUTHORITY`), and `SidecarStateRepo::push_governance_stream` propagates remote push failures fail-closed (`SIDECAR_REMOTE_PUSH_FAILED`) while preserving idempotent retry for exact duplicate records after lost acknowledgements.
+- **Sensitive command redaction & torn-read rejection (`src/decapod/core/work_claim.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`)**: `VerificationDetails` caps recorded rows at 32 entries and strips raw command text; torn observations between task, lease, and prerequisite/governance refs fail closed with `WORK_CLAIM_OBSERVATION_CHANGED` rather than emitting mixed-epoch readiness.
+
 ## Sidecar task lease conflicts (#2799)
 
 A blocked claim leaves the lease and resource refs unchanged. The observed agent ID and generation do not authorize a write, release or takeover. A resource conflict alone cannot establish who owns a task.
@@ -2124,8 +2130,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `65139325ed41039e0cce49f8b922d3802bb211dbe4d767ef911079bd3ab1235f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `e63c8ace1e88e8338d3f81ba8ff0492f0f76da5461973fb0dd6fde49c30aea0f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

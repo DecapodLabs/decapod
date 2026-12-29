@@ -35,6 +35,9 @@ use std::{
 
 const SCHEMA: &str = "decapod.validation-history.v1";
 const EVENT_TYPE: &str = "validation.completed";
+const REVOKED_EVENT_TYPE: &str = "validation.revoked";
+const SUPERSEDED_EVENT_TYPE: &str = "validation.superseded";
+const DISPOSITION_SCHEMA: &str = "decapod.validation-history-disposition.v1";
 const MAX_RECORD_BYTES: u64 = 8 * 1024 * 1024;
 const MAX_RECORDS: usize = 100_000;
 const GOVERNANCE: &str = ".decapod/governance.json";
@@ -414,6 +417,7 @@ pub(crate) struct ValidationBinding {
     task: HistoricalTaskBinding,
     epoch: ValidationEpochMetadata,
     workunit_subject: Option<super::workunit::WorkUnitValidationSubject>,
+    requirement_binding: Option<(String, String)>,
 }
 
 impl ValidationBinding {
@@ -425,6 +429,7 @@ impl ValidationBinding {
             && self.trajectory_run_id == current.trajectory_run_id
             && self.epoch == current.epoch
             && (!include_workunit || self.workunit_subject == current.workunit_subject)
+            && self.requirement_binding == current.requirement_binding
             && self.task.same_custody_authority(&current.task)
     }
 }
@@ -438,6 +443,9 @@ fn verify_task_binding_current(
         return Err(invalid(
             "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task revision, status, contract, assignee or lease generation changed",
         ));
+    }
+    if super::state_runtime::is_state_store_root(&store.root) {
+        return todo::check_validation_binding_state(&store.root, expected, false);
     }
     DbBroker::new(&store.root).with_conn(
         &todo::todo_db_path(&store.root),
@@ -720,6 +728,11 @@ fn capture_task_binding_inner(
         .ok_or_else(|| invalid("trajectory run identity is missing"))?
         .to_owned();
     let task = todo::capture_validation_binding(&store.root, task_id)?;
+    let requirement_binding = if history_uses_sidecar(store, root)? {
+        todo::capture_requirement_binding_state(&store.root, task_id)?
+    } else {
+        None
+    };
     let epoch = validation_epoch::active_validation_epoch_bounded(root)?;
     let workunit_subject = if include_workunit {
         super::workunit::capture_validation_subject(root, task_id)?
@@ -735,6 +748,7 @@ fn capture_task_binding_inner(
         task,
         epoch,
         workunit_subject,
+        requirement_binding,
     }))
 }
 
@@ -1027,6 +1041,8 @@ struct CompletionRecord {
     proof: CompletedReadinessEvidence,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     workunit_subject: Option<super::workunit::WorkUnitValidationSubject>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    requirement_binding: Option<(String, String)>,
     record_digest: String,
 }
 impl CompletionRecord {
@@ -1104,14 +1120,481 @@ fn history_is_cloud(store: &Store, root: &Path) -> Result<bool, DecapodError> {
             "workspace and canonical store disagree about backend routing",
         ));
     }
-    Ok(selected.is_cloud() || crate::core::state_runtime::is_state_project(&store_project))
+    Ok(selected.is_cloud())
 }
+
+fn history_uses_sidecar(store: &Store, root: &Path) -> Result<bool, DecapodError> {
+    if history_is_cloud(store, root)? {
+        return Ok(false);
+    }
+    let store_project = super::store::find_decapod_project_root(&store.root)
+        .ok()
+        .filter(|found| store.root.starts_with(found.join(".decapod")))
+        .unwrap_or_else(|| root.into());
+    Ok(crate::core::state_runtime::is_state_project(&store_project))
+}
+
 fn require_local(store: &Store, root: &Path) -> Result<(), DecapodError> {
     if history_is_cloud(store, root)? {
-        Err(DecapodError::NotImplemented("VALIDATION_HISTORY_BACKEND_UNSUPPORTED: history requires the local canonical verification journal".into()))
+        Err(DecapodError::NotImplemented("VALIDATION_HISTORY_BACKEND_UNSUPPORTED: history requires the local or sidecar canonical verification journal".into()))
     } else {
         Ok(())
     }
+}
+
+/// Append-only disposition event persisted in `refs/decapod/governance/verification`
+/// (`DatagramPlane::ControlPlane`) to revoke or supersede a historical validation proof
+/// without deleting or mutating the original immutable `CompletionRecord` (#2781).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct ValidationProofDisposition {
+    pub schema: String,
+    pub target_record_id: String,
+    pub target_record_digest: String,
+    pub target_task_id: String,
+    pub candidate_sha: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub superseded_by_record_id: Option<String>,
+    pub reason: String,
+    pub actor: String,
+    pub ts: String,
+}
+
+/// Read-only proof applicability outcome evaluated against immutable sidecar governance
+/// state (`refs/decapod/governance/verification` + `refs/decapod/governance/requirements`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum SidecarProofStatus {
+    Applicable {
+        proof_ref: String,
+        candidate_sha: String,
+        record_id: String,
+        record_digest: String,
+    },
+    Archived,
+    ClaimedOnly,
+    Missing {
+        reason: String,
+    },
+    Invalid {
+        reason: String,
+    },
+    Revoked {
+        reason: String,
+    },
+    Superseded {
+        reason: String,
+    },
+    RequirementStale {
+        reason: String,
+    },
+    RequirementUnknown {
+        reason: String,
+    },
+}
+
+impl SidecarProofStatus {
+    pub(crate) fn validation_status_label(&self) -> Option<&'static str> {
+        match self {
+            Self::Applicable { .. } => Some("verified"),
+            Self::Archived => None,
+            Self::ClaimedOnly => Some("claimed"),
+            Self::Missing { .. } => Some("missing"),
+            Self::Invalid { .. } => Some("failed"),
+            Self::Revoked { .. } => Some("revoked"),
+            Self::Superseded { .. } => Some("superseded"),
+            Self::RequirementStale { .. } => Some("stale"),
+            Self::RequirementUnknown { .. } => Some("unknown"),
+        }
+    }
+
+    pub(crate) fn proof_refs(&self) -> Vec<String> {
+        match self {
+            Self::Applicable { proof_ref, .. } => vec![proof_ref.clone()],
+            _ => Vec::new(),
+        }
+    }
+}
+
+fn decode_sidecar_completion_record(
+    event: &super::state_backend::GovernanceAuditRecord,
+) -> Result<CompletionRecord, DecapodError> {
+    let record: CompletionRecord = serde_json::from_str(&event.payload_json).map_err(invalid)?;
+    record.verify()?;
+    if event.stream != "verification"
+        || event.event_id != record.event_id
+        || event.op != record.event_type
+        || event.actor != record.actor
+        || event.subject_id.as_deref() != Some(record.candidate_sha.as_str())
+    {
+        return Err(invalid(
+            "canonical sidecar event envelope disagrees with its completion record",
+        ));
+    }
+    if let Some(meta_digest) = event.metadata.get("record_digest")
+        && meta_digest != &record.record_digest
+    {
+        return Err(invalid(
+            "canonical sidecar event metadata digest disagrees with its completion record",
+        ));
+    }
+    Ok(record)
+}
+
+fn check_sidecar_disposition(
+    events: &[super::state_backend::GovernanceAuditRecord],
+    record_id: &str,
+    record_digest: &str,
+) -> Option<SidecarProofStatus> {
+    for ev in events {
+        if !matches!(ev.op.as_str(), REVOKED_EVENT_TYPE | SUPERSEDED_EVENT_TYPE) {
+            continue;
+        }
+        let Ok(disp) = serde_json::from_str::<ValidationProofDisposition>(&ev.payload_json) else {
+            continue;
+        };
+        if disp.schema != DISPOSITION_SCHEMA {
+            continue;
+        }
+        if disp.target_record_id == record_id && disp.target_record_digest == record_digest {
+            if ev.op == REVOKED_EVENT_TYPE {
+                return Some(SidecarProofStatus::Revoked {
+                    reason: disp.reason,
+                });
+            }
+            return Some(SidecarProofStatus::Superseded {
+                reason: disp.reason,
+            });
+        }
+    }
+    None
+}
+
+/// Append an explicit immutable revocation event targeting an existing validation proof
+/// record in `refs/decapod/governance/verification`. Preserves the original historical
+/// `CompletionRecord` intact while withdrawing its ongoing applicability (#2781).
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn revoke_sidecar_validation_proof(
+    sidecar: &super::sidecar_state::SidecarStateRepo,
+    target_record_id: &str,
+    target_record_digest: &str,
+    target_task_id: &str,
+    candidate_sha: &str,
+    actor: &str,
+    reason: &str,
+    now_secs: u64,
+) -> Result<(), DecapodError> {
+    require_sha(candidate_sha)?;
+    let disp = ValidationProofDisposition {
+        schema: DISPOSITION_SCHEMA.to_string(),
+        target_record_id: target_record_id.to_string(),
+        target_record_digest: target_record_digest.to_string(),
+        target_task_id: target_task_id.to_string(),
+        candidate_sha: candidate_sha.to_string(),
+        superseded_by_record_id: None,
+        reason: reason.to_string(),
+        actor: actor.to_string(),
+        ts: format!("{now_secs}Z"),
+    };
+    let disp_digest = digest(&disp)?;
+    let payload_json = serde_json::to_string(&disp).map_err(invalid)?;
+    let event_id = format!("revoke:{target_record_id}:{disp_digest}");
+    sidecar.append_validation_history_event(
+        &event_id,
+        actor,
+        candidate_sha,
+        REVOKED_EVENT_TYPE,
+        &disp_digest,
+        &payload_json,
+        now_secs,
+    )
+}
+
+/// Append an explicit immutable supersession event targeting an existing validation proof
+/// record in `refs/decapod/governance/verification`. Preserves the original historical
+/// `CompletionRecord` intact while marking it superseded (#2781).
+#[allow(clippy::too_many_arguments)]
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn supersede_sidecar_validation_proof(
+    sidecar: &super::sidecar_state::SidecarStateRepo,
+    target_record_id: &str,
+    target_record_digest: &str,
+    target_task_id: &str,
+    candidate_sha: &str,
+    superseded_by_record_id: Option<&str>,
+    actor: &str,
+    reason: &str,
+    now_secs: u64,
+) -> Result<(), DecapodError> {
+    require_sha(candidate_sha)?;
+    let disp = ValidationProofDisposition {
+        schema: DISPOSITION_SCHEMA.to_string(),
+        target_record_id: target_record_id.to_string(),
+        target_record_digest: target_record_digest.to_string(),
+        target_task_id: target_task_id.to_string(),
+        candidate_sha: candidate_sha.to_string(),
+        superseded_by_record_id: superseded_by_record_id.map(str::to_string),
+        reason: reason.to_string(),
+        actor: actor.to_string(),
+        ts: format!("{now_secs}Z"),
+    };
+    let disp_digest = digest(&disp)?;
+    let payload_json = serde_json::to_string(&disp).map_err(invalid)?;
+    let event_id = format!("supersede:{target_record_id}:{disp_digest}");
+    sidecar.append_validation_history_event(
+        &event_id,
+        actor,
+        candidate_sha,
+        SUPERSEDED_EVENT_TYPE,
+        &disp_digest,
+        &payload_json,
+        now_secs,
+    )
+}
+
+/// Evaluate whether a `TaskCompletionReceipt` is backed by a verified, currently applicable
+/// canonical validation proof in the local pinned sidecar governance state (#2479, #2781).
+///
+/// Strictly read-only: never creates, refreshes, or mutates evidence or refs.
+pub(crate) fn evaluate_receipt_proof_applicability_local(
+    sidecar: &super::sidecar_state::SidecarStateRepo,
+    expected_repository: Option<&str>,
+    receipt: &super::state_backend::TaskCompletionReceipt,
+) -> Result<SidecarProofStatus, DecapodError> {
+    if receipt.is_archived() {
+        return Ok(SidecarProofStatus::Archived);
+    }
+    if receipt.is_claimed_only() {
+        return Ok(SidecarProofStatus::ClaimedOnly);
+    }
+    let (Some(candidate_sha), Some(record_id), Some(record_digest)) = (
+        receipt.validated_commit_sha.as_deref(),
+        receipt.validation_record_id.as_deref(),
+        receipt.validation_record_digest.as_deref(),
+    ) else {
+        return Ok(SidecarProofStatus::Missing {
+            reason: "receipt lacks commit-bound canonical validation provenance".to_string(),
+        });
+    };
+    if !full_sha(candidate_sha) || record_id.trim().is_empty() || record_digest.trim().is_empty() {
+        return Ok(SidecarProofStatus::Invalid {
+            reason: "malformed commit-bound proof reference on completion receipt".to_string(),
+        });
+    }
+    if let (Some(expected), Some(recorded_repo)) =
+        (expected_repository, receipt.repository_identity.as_deref())
+        && expected != recorded_repo
+    {
+        return Ok(SidecarProofStatus::Invalid {
+            reason: format!(
+                "completion receipt belongs to repository '{recorded_repo}', not '{expected}'"
+            ),
+        });
+    }
+
+    let events = sidecar.list_validation_history_events_local()?;
+    let matching = events.iter().find(|ev| {
+        ev.op == EVENT_TYPE
+            && ev.event_id == record_id
+            && ev.subject_id.as_deref() == Some(candidate_sha)
+    });
+    let Some(ev) = matching else {
+        return Ok(SidecarProofStatus::Missing {
+            reason: format!(
+                "canonical validation record '{record_id}' for commit '{candidate_sha}' is missing"
+            ),
+        });
+    };
+    let record = match decode_sidecar_completion_record(ev) {
+        Ok(rec) => rec,
+        Err(err) => {
+            return Ok(SidecarProofStatus::Invalid {
+                reason: format!("canonical validation record failed verification: {err}"),
+            });
+        }
+    };
+    if is_target_scoped_record(&record) {
+        return Ok(SidecarProofStatus::Invalid {
+            reason: "target-scoped validation record cannot satisfy full task completion proof"
+                .to_string(),
+        });
+    }
+    if record.record_digest != record_digest {
+        return Ok(SidecarProofStatus::Invalid {
+            reason: "canonical validation record digest mismatch".to_string(),
+        });
+    }
+    if record.task_binding.task_id != receipt.task_id {
+        return Ok(SidecarProofStatus::Invalid {
+            reason: format!(
+                "canonical validation record belongs to task '{}', not '{}'",
+                record.task_binding.task_id, receipt.task_id
+            ),
+        });
+    }
+    if let Some(expected) = expected_repository
+        && record.proof.material.repository != expected
+    {
+        return Ok(SidecarProofStatus::Invalid {
+            reason: format!(
+                "canonical validation record belongs to repository '{}', not '{expected}'",
+                record.proof.material.repository
+            ),
+        });
+    }
+    if let Some(recorded_repo) = receipt.repository_identity.as_deref()
+        && record.proof.material.repository != recorded_repo
+    {
+        return Ok(SidecarProofStatus::Invalid {
+            reason: "receipt repository identity disagrees with canonical validation record"
+                .to_string(),
+        });
+    }
+
+    if let Some(disposed) = check_sidecar_disposition(&events, record_id, record_digest) {
+        return Ok(disposed);
+    }
+
+    // Check binding requirement applicability (if the task declares an in-force rule or
+    // pinned decision version).
+    if let Some(selector) = super::state_backend::TaskRequirementSelector::from_tags(&receipt.tags)
+    {
+        match selector {
+            super::state_backend::TaskRequirementSelector::PinnedVersion {
+                rule_id,
+                version_id,
+            } => {
+                if receipt.requirement_rule_id.as_deref() != Some(rule_id.as_str())
+                    || receipt.requirement_version_id.as_deref() != Some(version_id.as_str())
+                {
+                    return Ok(SidecarProofStatus::RequirementStale {
+                        reason: format!(
+                            "receipt does not bind pinned requirement '{rule_id}@{version_id}'"
+                        ),
+                    });
+                }
+            }
+            super::state_backend::TaskRequirementSelector::InForceRule { rule_id } => {
+                let effective = sidecar.effective_requirement_version_local(&rule_id)?;
+                let Some(effective) = effective else {
+                    return Ok(SidecarProofStatus::RequirementUnknown {
+                        reason: format!(
+                            "effective requirement version for '{rule_id}' is unknown or unavailable"
+                        ),
+                    });
+                };
+                if receipt.requirement_rule_id.as_deref() != Some(rule_id.as_str())
+                    || receipt.requirement_version_id.as_deref()
+                        != Some(effective.version_id.as_str())
+                {
+                    return Ok(SidecarProofStatus::RequirementStale {
+                        reason: format!(
+                            "proof bound '{rule_id}@{:?}' but in-force requirement is '{rule_id}@{}'",
+                            receipt.requirement_version_id, effective.version_id
+                        ),
+                    });
+                }
+            }
+        }
+    } else if let (Some(rule_id), Some(recorded_ver)) = (
+        receipt.requirement_rule_id.as_deref(),
+        receipt.requirement_version_id.as_deref(),
+    ) {
+        // Explicit rule recorded on receipt without pinned tag: check in-force version.
+        if let Some(effective) = sidecar.effective_requirement_version_local(rule_id)?
+            && effective.version_id != recorded_ver
+        {
+            return Ok(SidecarProofStatus::RequirementStale {
+                reason: format!(
+                    "proof bound '{rule_id}@{recorded_ver}' but in-force requirement is '{rule_id}@{}'",
+                    effective.version_id
+                ),
+            });
+        }
+    }
+
+    Ok(SidecarProofStatus::Applicable {
+        proof_ref: format!(
+            "proof:{}:validated_commit:{}",
+            receipt.task_id, record.record_digest
+        ),
+        candidate_sha: candidate_sha.to_string(),
+        record_id: record_id.to_string(),
+        record_digest: record_digest.to_string(),
+    })
+}
+
+/// Evaluate whether a `HistoricalValidationProof` is currently applicable for completing
+/// a task on a sidecar repository (checks revocation/supersession and any in-force or
+/// pinned binding requirement version) (#2781).
+pub(crate) fn check_sidecar_proof_applicable_for_completion(
+    sidecar: &super::sidecar_state::SidecarStateRepo,
+    proof: &HistoricalValidationProof,
+    task_tags: &[String],
+    proof_requirement_version: Option<(&str, &str)>,
+) -> Result<Option<(String, String)>, DecapodError> {
+    let events = sidecar.list_validation_history_events_local()?;
+    if let Some(disposed) =
+        check_sidecar_disposition(&events, proof.record_id(), proof.record_digest())
+    {
+        return match disposed {
+            SidecarProofStatus::Revoked { reason } => Err(invalid(format!(
+                "VALIDATION_HISTORY_REVOKED: canonical validation proof was revoked ({reason})"
+            ))),
+            SidecarProofStatus::Superseded { reason } => Err(invalid(format!(
+                "VALIDATION_HISTORY_SUPERSEDED: canonical validation proof was superseded ({reason})"
+            ))),
+            _ => Err(invalid(
+                "canonical validation proof is no longer applicable",
+            )),
+        };
+    }
+
+    let Some(selector) = super::state_backend::TaskRequirementSelector::from_tags(task_tags) else {
+        return Ok(None);
+    };
+    match selector {
+        super::state_backend::TaskRequirementSelector::PinnedVersion {
+            rule_id,
+            version_id,
+        } => {
+            if let Some((bound_rule, bound_ver)) = proof_requirement_version
+                && (bound_rule != rule_id || bound_ver != version_id)
+            {
+                return Err(invalid(format!(
+                    "VALIDATION_HISTORY_REQUIREMENT_MISMATCH: proof bound '{bound_rule}@{bound_ver}', not pinned '{rule_id}@{version_id}'"
+                )));
+            }
+            Ok(Some((rule_id, version_id)))
+        }
+        super::state_backend::TaskRequirementSelector::InForceRule { rule_id } => {
+            let effective = sidecar
+                .effective_requirement_version_local(&rule_id)?
+                .ok_or_else(|| {
+                    invalid(format!(
+                        "VALIDATION_HISTORY_REQUIREMENT_UNKNOWN: in-force requirement '{rule_id}' has no active effective version"
+                    ))
+                })?;
+            let (bound_rule, bound_ver) = proof_requirement_version.ok_or_else(|| {
+                invalid(format!(
+                    "VALIDATION_HISTORY_REQUIREMENT_UNBOUND: proof does not bind in-force requirement '{rule_id}@{}'",
+                    effective.version_id
+                ))
+            })?;
+            if bound_rule != rule_id || bound_ver != effective.version_id {
+                return Err(invalid(format!(
+                    "VALIDATION_HISTORY_REQUIREMENT_SUPERSEDED: proof bound '{bound_rule}@{bound_ver}', but in-force requirement is '{rule_id}@{}'; reverting wording alone does not revive prior approvals",
+                    effective.version_id
+                )));
+            }
+            Ok(Some((rule_id, effective.version_id)))
+        }
+    }
+}
+
+/// Resolve canonical repository identity for a project root when available (best-effort
+/// helper used by sidecar read projections so foreign-repo proofs are always rejected).
+pub(crate) fn canonical_repository_identity_opt(root: &Path) -> Option<String> {
+    repository_identity(root).ok().map(|r| r.canonical_name)
 }
 
 /// Publish success only after complete proof, stable source binding and exact
@@ -1211,10 +1694,36 @@ pub(crate) fn finish_archive(
         validation_epoch: binding.epoch.clone(),
         proof: archived,
         workunit_subject: binding.workunit_subject.clone(),
+        requirement_binding: binding.requirement_binding.clone(),
         record_digest: String::new(),
     };
     record.record_digest = record.calculated_digest()?;
     record.verify()?;
+    if history_uses_sidecar(store, root)? {
+        todo::check_validation_binding_state(&store.root, &binding.task, false)?;
+        let current_req =
+            todo::capture_requirement_binding_state(&store.root, &binding.task.task_id)?;
+        if current_req != binding.requirement_binding {
+            return Err(invalid(
+                "VALIDATION_HISTORY_REQUIREMENT_CHANGED: binding requirement version changed during validation",
+            ));
+        }
+        let sidecar = super::state_runtime::open_sidecar_for_store(&store.root)?;
+        let payload_json = serde_json::to_string(&record).map_err(invalid)?;
+        let now_secs = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs();
+        return sidecar.append_validation_history_event(
+            &record.event_id,
+            &record.actor,
+            &record.candidate_sha,
+            EVENT_TYPE,
+            &record.record_digest,
+            &payload_json,
+            now_secs,
+        );
+    }
     let event = serde_json::to_value(&record).map_err(invalid)?;
     DbBroker::new(&store.root).with_transaction(
         &events::canonical_db_path(&store.root),
@@ -1316,6 +1825,15 @@ impl HistoricalValidationProof {
     pub(crate) fn validation_epoch(&self) -> &ValidationEpochMetadata {
         &self.record.validation_epoch
     }
+    pub(crate) fn repository(&self) -> &str {
+        &self.record.proof.material.repository
+    }
+    pub(crate) fn requirement_binding(&self) -> Option<(&str, &str)> {
+        self.record
+            .requirement_binding
+            .as_ref()
+            .map(|(rule_id, version_id)| (rule_id.as_str(), version_id.as_str()))
+    }
     #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn target_scope(&self) -> Option<&TargetProofScope> {
         self.record.proof.target_scope()
@@ -1407,13 +1925,86 @@ fn lookup_inner(
 ) -> Result<FullHistoryLookup, DecapodError> {
     require_sha(sha)?;
     require_local(store, root)?;
+    let repository = repository_identity(root)?.canonical_name;
+    if history_uses_sidecar(store, root)? {
+        let sidecar = super::state_runtime::open_sidecar_for_store(&store.root)?;
+        let events = sidecar.list_validation_history_events()?;
+        let record = if let Some(id) = id {
+            let ev = events
+                .iter()
+                .find(|ev| {
+                    ev.op == EVENT_TYPE
+                        && ev.event_id == id
+                        && ev.subject_id.as_deref() == Some(sha)
+                })
+                .ok_or_else(|| {
+                    invalid("no canonical full validation proof was recorded for this commit")
+                })?;
+            decode_sidecar_completion_record(ev)?
+        } else {
+            let mut binding: Option<HistoricalTaskBinding> = None;
+            let mut selected = None;
+            let mut target_only = None;
+            for ev in events
+                .iter()
+                .filter(|ev| ev.op == EVENT_TYPE && ev.subject_id.as_deref() == Some(sha))
+            {
+                let record = decode_sidecar_completion_record(ev)?;
+                if record.candidate_sha != sha || record.proof.material.repository != repository {
+                    return Err(invalid(
+                        "subject journal contains another commit or repository",
+                    ));
+                }
+                if let Some(scope) = record.proof.target_scope() {
+                    target_only = Some(scope.target.clone());
+                    continue;
+                }
+                if let Some(previous) = &binding {
+                    let next = &record.task_binding;
+                    if previous.task_id != next.task_id
+                        || previous.contract_digest != next.contract_digest
+                        || previous.assignee != next.assignee
+                        || previous.lease_generation != next.lease_generation
+                    {
+                        return Err(invalid(
+                            "commit has successful records for different task contracts or custody; select the original record explicitly",
+                        ));
+                    }
+                }
+                binding = Some(record.task_binding.clone());
+                selected = Some(record);
+            }
+            match (selected, target_only) {
+                (Some(record), _) => record,
+                (None, Some(target)) => return Ok(FullHistoryLookup::TargetOnly(target)),
+                (None, None) => {
+                    return Err(invalid(
+                        "no canonical full validation proof was recorded for this commit",
+                    ));
+                }
+            }
+        };
+        if record.candidate_sha != sha || record.proof.material.repository != repository {
+            return Err(invalid(
+                "historical proof belongs to a different commit or repository",
+            ));
+        }
+        if let Some(scope) = record.proof.target_scope() {
+            return Ok(FullHistoryLookup::TargetOnly(scope.target.clone()));
+        }
+        return Ok(FullHistoryLookup::Full(Box::new(
+            HistoricalValidationProof {
+                record,
+                store_root: store.root.clone(),
+            },
+        )));
+    }
     let path = events::canonical_db_path(&store.root);
     if !path.is_file() {
         return Err(invalid(
             "no canonical full validation proof was recorded for this commit",
         ));
     }
-    let repository = repository_identity(root)?.canonical_name;
     let conn = db::db_connect_for_validate(&path.to_string_lossy())?;
     let record = if let Some(id) = id {
         let event =
@@ -1556,6 +2147,25 @@ pub(crate) fn lookup_for_target(
 /// Find a full recorded candidate whose original task custody still passes
 /// journal replay. This is advisory; completion also verifies integration.
 pub(crate) fn latest_candidate_for_task(store: &Store, task_id: &str) -> Option<String> {
+    if super::state_runtime::is_state_store_root(&store.root) {
+        let sidecar = super::state_runtime::open_sidecar_for_store(&store.root).ok()?;
+        let events = sidecar.list_validation_history_events_local().ok()?;
+        let candidate = events
+            .iter()
+            .rev()
+            .take(256)
+            .filter(|ev| ev.op == EVENT_TYPE)
+            .filter_map(|ev| decode_sidecar_completion_record(ev).ok())
+            .find(|record| {
+                record.task_binding.task_id == task_id
+                    && !is_target_scoped_record(record)
+                    && check_sidecar_disposition(&events, &record.event_id, &record.record_digest)
+                        .is_none()
+                    && todo::check_validation_binding_state(&store.root, &record.task_binding, true)
+                        .is_ok()
+            });
+        return candidate.map(|record| record.candidate_sha);
+    }
     let path = events::canonical_db_path(&store.root);
     if !path.is_file() {
         return None;
@@ -1606,46 +2216,76 @@ pub(crate) fn latest_integrated_candidate_for_task(
     store: &Store,
     task_id: &str,
 ) -> Option<String> {
-    let path = events::canonical_db_path(&store.root);
-    if !path.is_file() {
-        return None;
-    }
-    let candidates: Vec<(String, String)> = DbBroker::new(&store.root)
-        .with_conn(
-            &path,
-            "decapod",
-            None,
-            "verify.history.integrated_candidate_hint",
-            |conn| {
-                let history = events::query_all_on_conn(conn, events::VERIFICATION)?;
-                let records = history
-                    .iter()
-                    .rev()
-                    .take(256)
-                    .filter(|event| {
-                        event.event_type == EVENT_TYPE
-                            && event
-                                .payload
-                                .pointer("/task_binding/task_id")
-                                .and_then(Value::as_str)
-                                == Some(task_id)
-                    })
-                    .filter_map(|event| decode(event).ok())
-                    .filter(|record| {
-                        !is_target_scoped_record(record)
-                            && todo::check_validation_binding_on_conn(
-                                conn,
-                                &record.task_binding,
-                                true,
-                            )
-                            .is_ok()
-                    })
-                    .map(|record| (record.candidate_sha, record.proof.material.base_branch))
-                    .collect();
-                Ok(records)
-            },
-        )
-        .ok()?;
+    let candidates: Vec<(String, String)> =
+        if super::state_runtime::is_state_store_root(&store.root) {
+            let sidecar = super::state_runtime::open_sidecar_for_store(&store.root).ok()?;
+            let events = sidecar.list_validation_history_events_local().ok()?;
+            events
+                .iter()
+                .rev()
+                .take(256)
+                .filter(|ev| ev.op == EVENT_TYPE)
+                .filter_map(|ev| decode_sidecar_completion_record(ev).ok())
+                .filter(|record| {
+                    record.task_binding.task_id == task_id
+                        && !is_target_scoped_record(record)
+                        && check_sidecar_disposition(
+                            &events,
+                            &record.event_id,
+                            &record.record_digest,
+                        )
+                        .is_none()
+                        && todo::check_validation_binding_state(
+                            &store.root,
+                            &record.task_binding,
+                            true,
+                        )
+                        .is_ok()
+                })
+                .map(|record| (record.candidate_sha, record.proof.material.base_branch))
+                .collect()
+        } else {
+            let path = events::canonical_db_path(&store.root);
+            if !path.is_file() {
+                return None;
+            }
+            DbBroker::new(&store.root)
+                .with_conn(
+                    &path,
+                    "decapod",
+                    None,
+                    "verify.history.integrated_candidate_hint",
+                    |conn| {
+                        let history = events::query_all_on_conn(conn, events::VERIFICATION)?;
+                        let records = history
+                            .iter()
+                            .rev()
+                            .take(256)
+                            .filter(|event| {
+                                event.event_type == EVENT_TYPE
+                                    && event
+                                        .payload
+                                        .pointer("/task_binding/task_id")
+                                        .and_then(Value::as_str)
+                                        == Some(task_id)
+                            })
+                            .filter_map(|event| decode(event).ok())
+                            .filter(|record| {
+                                !is_target_scoped_record(record)
+                                    && todo::check_validation_binding_on_conn(
+                                        conn,
+                                        &record.task_binding,
+                                        true,
+                                    )
+                                    .is_ok()
+                            })
+                            .map(|record| (record.candidate_sha, record.proof.material.base_branch))
+                            .collect();
+                        Ok(records)
+                    },
+                )
+                .ok()?
+        };
     for (candidate_sha, base_branch) in candidates {
         let base_refs = [
             format!("refs/remotes/origin/{base_branch}"),
@@ -2490,6 +3130,51 @@ pub(crate) mod test_fixture {
             store_root: store_root.into(),
         })
     }
+    #[allow(dead_code)]
+    pub(crate) fn persist_sidecar(
+        sidecar: &super::super::sidecar_state::SidecarStateRepo,
+        store_root: &Path,
+        material: MaterialIdentity,
+        task: HistoricalTaskBinding,
+        epoch: ValidationEpochMetadata,
+        requirement_binding: Option<(String, String)>,
+        now_secs: u64,
+    ) -> Result<HistoricalValidationProof, DecapodError> {
+        let mut record = record();
+        record.event_id = super::super::ulid::new_ulid();
+        record.proof.invocation_id = record.event_id.clone();
+        record.candidate_sha = material.head_revision.clone();
+        record.proof.material = material.clone();
+        record.proof.suite.before = material.clone();
+        record.proof.suite.after = material.clone();
+        record.proof.suite.facts.target_branch = material.base_branch.clone();
+        for result in &mut record.proof.suite.results {
+            result.identity = material.clone();
+        }
+        record.proof.laya.binding.material = material;
+        record.proof.laya.binding.evidence_digest = digest(&record.proof.suite)?;
+        record.proof.laya.request_id = digest(&record.proof.laya.binding)?;
+        record.actor = task.assignee.clone();
+        record.task_binding = task;
+        record.validation_epoch = epoch;
+        record.requirement_binding = requirement_binding;
+        record.record_digest = record.calculated_digest()?;
+        record.verify()?;
+        let payload_json = serde_json::to_string(&record).map_err(invalid)?;
+        sidecar.append_validation_history_event(
+            &record.event_id,
+            &record.actor,
+            &record.candidate_sha,
+            EVENT_TYPE,
+            &record.record_digest,
+            &payload_json,
+            now_secs,
+        )?;
+        Ok(HistoricalValidationProof {
+            record,
+            store_root: store_root.into(),
+        })
+    }
     pub(crate) fn completed() -> CompletedReadinessEvidence {
         record().proof
     }
@@ -2646,6 +3331,7 @@ pub(crate) mod test_fixture {
             validation_epoch: epoch,
             proof,
             workunit_subject: None,
+            requirement_binding: None,
             record_digest: String::new(),
         };
         record.record_digest = record.calculated_digest().unwrap();
@@ -3209,6 +3895,7 @@ mod tests {
             task: record.task_binding.clone(),
             epoch: record.validation_epoch.clone(),
             workunit_subject: None,
+            requirement_binding: None,
         };
         let mut report = ValidationReport {
             observed_path: crate::core::trajectory::path::Judgment::unavailable(
