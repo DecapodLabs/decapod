@@ -1484,6 +1484,11 @@
       "id": "chk-reconcile-c5faa7c1867c",
       "summary": "merge: reconcile origin/master (c5faa7c1867c) managed spec projections and governance journal",
       "input_digest": "sha256:0b03f0dc1b85e3eca14456b356ef9fcfc42ff9b23c9ddc4db10ab0f5897d3cef"
+    },
+    {
+      "id": "initial-publication-2800",
+      "summary": "Reconcile completion evidence with fresh sidecar reads and create-only publication",
+      "input_digest": "sha256:bd6ece325fcd0b342bd09305390d291d08e312dd8c1ded74d3165ad04a57642b"
     }
   ],
   "intents": {
@@ -1527,34 +1532,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Version and changelog changes preserve single-frontier prerequisites and holder metadata bound to the refusal. Later reads supply context only.",
-          "reviewed_code_fingerprint": "689321cf94a58b2476895bf64da8a588d866c258f57a9052cd3042a3064a02be",
-          "reviewed_diff_fingerprint": "b0a46d72eb82219b1b2f76388e03e82e051503b627580f9b55e03eed3ddec5c0",
-          "spec_material_hash": "60e010053d0204fb1be442044ad144888893e17692b5fa8f56c08f900de83f41"
+          "reason": "A fresh completion read preserves unknown proof. Initial publication requires an empty local root and atomic remote absence. Neither a missing remote tip nor a cached read can republish an established store.",
+          "reviewed_code_fingerprint": "e53b732418e7ed17a41495b541065f2394eea5ae8dc60fa184504d499cd2ba7a",
+          "reviewed_diff_fingerprint": "91f0e3c56e214335f86c129b5632e708a19eea80d27ebdb011b1c63869971c27",
+          "spec_material_hash": "f0cca9abb09ad118bac04d3f03380222a17deb60b2313f79195ee75999ec012e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Preserve the typed conflict with observed holder metadata and the waiting state for active prerequisites. Completion without proof remains proof-blocked.",
-          "reviewed_code_fingerprint": "689321cf94a58b2476895bf64da8a588d866c258f57a9052cd3042a3064a02be",
-          "reviewed_diff_fingerprint": "b0a46d72eb82219b1b2f76388e03e82e051503b627580f9b55e03eed3ddec5c0",
-          "spec_material_hash": "bf6b256af018e15d13ba560cbad96cbfe5f95184b655dcf1d1161c448297471e"
+          "reviewed_code_fingerprint": "e53b732418e7ed17a41495b541065f2394eea5ae8dc60fa184504d499cd2ba7a",
+          "reviewed_diff_fingerprint": "91f0e3c56e214335f86c129b5632e708a19eea80d27ebdb011b1c63869971c27",
+          "spec_material_hash": "3847248c8501fca3e673fb4c93618de2def9844c15f9c92cf7be628ba918d3d4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The released controller refreshes the managed Dockerfile and manifest. No operational procedure or command changes.",
-          "reviewed_code_fingerprint": "689321cf94a58b2476895bf64da8a588d866c258f57a9052cd3042a3064a02be",
-          "reviewed_diff_fingerprint": "b0a46d72eb82219b1b2f76388e03e82e051503b627580f9b55e03eed3ddec5c0",
-          "spec_material_hash": "09997c81e3a8a8682c35a2fa6592f3cc381a4ec6b5e8986bdeca31f13bdc2f24"
+          "reason": "Preserve the accepted first-publication procedure without adding a new recovery command.",
+          "reviewed_code_fingerprint": "e53b732418e7ed17a41495b541065f2394eea5ae8dc60fa184504d499cd2ba7a",
+          "reviewed_diff_fingerprint": "91f0e3c56e214335f86c129b5632e708a19eea80d27ebdb011b1c63869971c27",
+          "spec_material_hash": "ebe143dfda8796e3f48f9aaaa749fd29de4c0d29f69baecff6addab1e405159a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Observed holder data grants no authority. A current lease and independent proof remain necessary after the sidecar conflict changes.",
-          "reviewed_code_fingerprint": "689321cf94a58b2476895bf64da8a588d866c258f57a9052cd3042a3064a02be",
-          "reviewed_diff_fingerprint": "b0a46d72eb82219b1b2f76388e03e82e051503b627580f9b55e03eed3ddec5c0",
-          "spec_material_hash": "905024b19112ff67b9defa5fd830c3c623f9e69295aeeb77ccf9d4c24dd4f92d"
+          "reviewed_code_fingerprint": "e53b732418e7ed17a41495b541065f2394eea5ae8dc60fa184504d499cd2ba7a",
+          "reviewed_diff_fingerprint": "91f0e3c56e214335f86c129b5632e708a19eea80d27ebdb011b1c63869971c27",
+          "spec_material_hash": "ec16a94019ca48f8a371f60e6ca093a48ca2d2b4f3587271829407ffa9a0d6d9"
         }
       ],
       "state": "APPROVED",
@@ -1565,7 +1570,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798499994Z"
+      "updated_at": "1798508203Z"
     },
     "trajectory": {
       "active_boundaries": [
