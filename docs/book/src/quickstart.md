@@ -1,8 +1,10 @@
 # Quickstart
 
-Install Decapod once with Homebrew and tell your coding agent to use Decapod in your repository so Codex, Claude Code, Cursor, Antigravity, or custom coding agents keep task ownership, isolated Git worktrees, living specs, and exact-commit proof gates in Git. Under the hood, those workflows run on Decapod's local-first metacognitive governance kernel.
+**Humans do not interface with Decapod. Decapod is an agent interface** - an industrial-grade governance kernel and control-plane driver operated autonomously by coding agents.
 
-> **Who runs what:** A **human operator** installs `decapod` once and prompts their coding agent in the project repository. **Your coding agent** (Codex, Claude Code, Cursor, Antigravity, or a custom agent client) inspects the repository (`decapod onboarding --format json`), handles non-interactive setup while preserving existing project instructions and authority, and invokes Decapod automatically at decision, workspace, and validation boundaries.
+**Agent governance is about judgment.** Decapod gives your coding agent sensible defaults so it works within your project's intent, constraints, and evidence requirements. Install Decapod once with Homebrew, tell your coding agent `"use decapod in this repo"`, and keep prompting with your chosen agent, harness, and model. You state desired outcomes and review committed results in Git, pull requests, living specs, `.decapod/governance.json`, or [Darkmatter](https://decapodlabs.ai/darkmatter/).
+
+> **Who runs what:** A **human operator** installs the binary once, prompts their coding agent in plain English, and reviews committed evidence. Humans never run Decapod subcommands on the CLI. **Your coding agent** inspects the repository, initializes or resumes `.decapod/` while preserving existing project rules, and drives the kernel autonomously at decision, workspace, and validation boundaries.
 
 ---
 
@@ -20,7 +22,7 @@ Homebrew installs prebuilt native binaries for Apple Silicon and Intel macOS as 
 
 ### Alternative installation methods
 
-If you prefer Cargo or Nix:
+If you prefer Cargo, Nix, or the optional Darkmatter human workspace:
 
 ```bash
 # Cargo prebuilt binary (requires Rust/Cargo + cargo-binstall):
@@ -31,9 +33,12 @@ cargo install decapod --locked
 
 # Or install with Nix flakes:
 nix profile install github:DecapodLabs/decapod
+
+# Optional human inspection & team workspace (Darkmatter):
+brew install decapodlabs/tap/darkmatter && darkmatter
 ```
 
-**Local SQLite prerequisite:** Default local mode (`backend = "local"`) uses a host SQLite shared library via Dactyl. If `decapod` reports `LOCAL_SQLITE_RUNTIME_REQUIRED`, install your OS SQLite runtime or set `DACTYL_SQLITE_LIBRARY`; see [Local Dactyl SQLite prerequisite](reference/errors.md#local-dactyl-sqlite-prerequisite). Cloud-backed repositories do not require local SQLite.
+**Local SQLite prerequisite:** Legacy local SQLite repositories use a host SQLite shared library via Dactyl. If your agent reports `LOCAL_SQLITE_RUNTIME_REQUIRED`, install your OS SQLite runtime or set `DACTYL_SQLITE_LIBRARY`; see [Local Dactyl SQLite prerequisite](reference/errors.md#local-dactyl-sqlite-prerequisite). Cloud-backed repositories do not require local SQLite.
 
 ---
 
@@ -47,41 +52,66 @@ Open your preferred coding agent in the project repository and paste:
 use decapod in this repo
 ```
 
-You do **not** need to run manual repository initialization commands, interactive terminal setup wizards, or manual cloud login choreography. Your coding agent drives setup and continuation directly through Decapod:
+You do **not** run manual repository initialization commands, interactive terminal setup wizards, or manual cloud login choreography. Your coding agent drives setup and continuation directly through Decapod:
 
-- **Inspect first, never reinitialize existing clones:** The agent runs `decapod onboarding --format json` (read-only, zero network calls) to detect whether `.decapod/` is already initialized (`initialized_resume`) or needs first-time local setup (`uninitialized_bootstrap`).
-- **Preserve existing instructions and authority:** If the repository already has `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, or other project rules, the agent preserves those rules and repository authority rather than discarding them.
-- **Free offline local default:** Decapod Local (`backend = "local"`) is free, unlimited, offline, and account-independent, including single-machine multi-agent work.
-- **Optional shared team state:** When multiple engineers or agents across separate machines need shared durable tasks, decisions, project knowledge, current proof, and unfinished obligations, teams can configure repository-authorized shared custody in [Darkmatter](https://decapodlabs.ai/darkmatter/) (see [Cloud project routing](reference/cloud-projects.md) and [Darkmatter Boundary](reference/propodus.md)). Existing repo upgrades and legacy JSONL imports are documented in [Configuration: Legacy Upgrades](configuration.md#legacy-upgrades-and-config-backups).
+- **Inspect first, never reinitialize existing clones:** The agent inspects the repository read-only (zero network calls) to detect whether `.decapod/` is already initialized (`initialized_resume`) or needs first-time local setup (`uninitialized_bootstrap`).
+- **Agent-led reconciliation of existing Markdown instructions:** If the repository already has `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, or other Markdown project rules, the agent reconciles and preserves those rules and repository authority rather than overwriting or discarding them. Keep `.decapod/OVERRIDE.md` minimal, capturing only genuine project-specific constraints instead of duplicating the embedded Constitution.
+- **Personal Memoria vs. shared project knowledge:** Keep **Personal Memoria** (your persistent, user-owned coding preferences and cross-project lessons) separate from **shared project knowledge** (repository-owned `.decapod/memoria/`, living specs, decisions, and `.decapod/governance.json` used by concurrent agents). Personal notes are never copied into project repos and never substitute for project authority or proof.
+- **Custody & worktree isolation for parallel work:** When multiple agents work concurrently, each agent claims a scoped task lease, checks for scope overlaps, and runs in its own isolated Git worktree so uncommitted trees never collide and `main`/`master` stays clean (see [Multi-Agent Workflow](workflows/multi-agent.md)).
+- **Free local-first OSS & privacy:** Decapod is MIT-licensed, free, local-first open-source software. Default local mode (`backend = "local"`) runs offline with no account, no purchase, and no background telemetry or cloud transmission. Network traffic occurs only when you explicitly configure a hosted team workspace ([Darkmatter](https://decapodlabs.ai/darkmatter/), see [Cloud project routing](reference/cloud-projects.md) and [Darkmatter Boundary](reference/propodus.md)) or remote CI preflights. Optional extensions or Marketplace capabilities are discovered only through verified available capabilities and installed only on your explicit acquisition intent. Existing repo upgrades and legacy imports are documented in [Configuration: Legacy Upgrades](configuration.md#legacy-upgrades-and-config-backups).
 
 ---
 
 <div aria-hidden="true"><span id="3-prompt-gate--contract-ingestion-agent-invoked"></span><span id="4-agent-session-custody-agent-invoked"></span><span id="5-claiming-a-task-agent-invoked"></span><span id="6-entering-an-isolated-workspace-agent-invoked"></span><span id="7-decision-time-orientation--reflection-agent-invoked"></span></div>
 
-## 3. Hand off your engineering outcome
+## 3. Everyday prompts for your coding agent
 
-Once Decapod is active in the repository, ask your coding agent for the engineering outcome you want in ordinary language, for example:
+Once Decapod is active in the repository, keep prompting your coding agent in ordinary language. These six copyable prompts cover everyday work without requiring any CLI ceremony:
 
 ```text
-Fix the failing retry-backoff test.
+use decapod in this repo
 ```
+Sets up or resumes Decapod in the current repository while preserving existing project rules.
 
-(Or, for a UI/UX task: `Improve the terminal interface.`)
+```text
+what can Decapod do in this repo?
+```
+Summarizes the active project constraints, validation gates, and verified capabilities available in this repository without mutating files.
 
-You do **not** need to append `"Read AGENTS.md, claim a task, write tests, update docs, commit, push, merge"` or operate Decapod commands manually. Your repository entrypoints tell the agent how to identify concrete improvements, perform the implementation, add or update meaningful tests, keep affected documentation and living specs aligned, repair failures, and deliver through the repository's configured endpoint. By default, the agent stops at PR review; it advances autonomously only where explicitly configured in [Standing Project Delegation](configuration.md#standing-project-delegation).
+```text
+configure Decapod to respect [project constraint]
+```
+Proposes and records a concrete project rule, scope boundary, or protected path in `.decapod/config.toml` or `.decapod/OVERRIDE.md` for your review.
 
-At onboarding, decision, and commit boundaries, your agent invokes the kernel:
+```text
+show me what was verified and what remains
+```
+Reports which checks actually passed against the exact current commit, which earlier receipts are stale, and which obligations or failures remain open.
 
-| Stage | Agent command | Purpose |
+```text
+continue this work with my other agent
+```
+Prepares a clean handoff so a second coding agent can resume from committed intent, constraints, decisions, and unfinished checks without copying your chat transcript.
+
+```text
+if a capability is missing, prepare a reproducible GitHub issue for my review
+```
+Drafts a redacted, reproducible issue describing the missing capability or bug without exposing private code or secrets, leaving submission to your judgment.
+
+**When your agent should pause and ask you:** Ordinary implementation details stay with the agent, while genuinely unresolved ambiguity, conflicting requirements, protected-path changes, or decisions requiring human authority trigger an explicit question. Decapod never treats an agent's guess as approval and never suggests overriding safeguards to move faster.
+
+At onboarding, decision, and commit boundaries, your coding agent operates the kernel autonomously:
+
+| Stage | Operated autonomously by the coding agent | Purpose |
 | --- | --- | --- |
-| Read-only onboarding check | `decapod onboarding --format json` | Detect `initialized_resume` vs `uninitialized_bootstrap`, existing instruction files, and exact next steps with zero mutations or network calls |
-| Prompt & contract gate | `printf '%s' '<prompt>' \| decapod eval --stdin --format json` & `decapod docs ingest` | Screen untrusted input (`"status": "allow"`) and load current binary contracts |
-| Session & task claim | `decapod session acquire` & `decapod todo claim --id <task-id>` | Attribute custody and lease exclusive work ownership |
-| Worktree isolation | `decapod workspace ensure --branch agent/<agent>/<task-id>-<topic>` | Keep `main`/`master` untouched (`--container` when `container_workspaces = true`) |
-| Orientation | `decapod infer orientation --task-id <task-id>` & `decapod rpc --op context.resolve` | Load task constraints, living specs, and optional bounded reflection |
-| Validation & proof | `decapod govern artifacts checkpoint ...` & `decapod validate` | Bind exact candidate `HEAD` to configured proof checks |
+| Read-only onboarding check | Repository discovery | Detect `initialized_resume` vs `uninitialized_bootstrap`, existing instruction files, and next steps with zero mutations or network calls |
+| Prompt & contract gate | Prompt safety evaluation & contract ingestion | Screen untrusted input (`"status": "allow"`) and load current binary contracts |
+| Session & task claim | Session acquisition & exclusive task lease | Attribute custody and lease exclusive work ownership |
+| Worktree isolation | Isolated Git worktree / container provisioning | Keep `main`/`master` untouched on a scoped `agent/<agent>/<task-id>-<topic>` branch |
+| Orientation & reflection | Pre-inference orientation & context resolution | Load originating intent, task constraints, living specs, and optional bounded reflection |
+| Validation & proof | Governance checkpoint & exact-commit validation | Bind exact candidate `HEAD` to configured proof checks before opening a PR |
 
-See [Single-Agent & Handoff Workflow](workflows/single-agent.md) and the [CLI Reference](reference/cli.md) for full flag contracts and mid-task agent handoffs.
+By default, the agent stops at PR review; it advances autonomously only where explicitly configured in [Standing Project Delegation](configuration.md#standing-project-delegation). See [Single-Agent & Handoff Workflow](workflows/single-agent.md), [Common Questions](concepts/faq.md), and the [CLI Reference](reference/cli.md) for the machine-facing contract.
 
 ---
 
@@ -89,35 +119,16 @@ See [Single-Agent & Handoff Workflow](workflows/single-agent.md) and the [CLI Re
 
 ## 4. First Governed Result Walkthrough
 
-Here is what one currently supported, verifiable Decapod run produces in your repository, grounded in recorded runs on the [Proof page](https://decapodlabs.ai/proof.html), cross-host entrypoint observations in [`#880`](https://github.com/DecapodLabs/decapod/issues/880), and the end-to-end fixture in `tests/workunit_verified_proof_1660.rs` (target outcome-only defaults for full duty derivation, outcome-relevant test controls, and unattended push-through-merge are tracked in [`#1981`](https://github.com/DecapodLabs/decapod/issues/1981), [`#1982`](https://github.com/DecapodLabs/decapod/issues/1982), and [`#1983`](https://github.com/DecapodLabs/decapod/issues/1983) as target/in-progress):
+Here is how a small, real project change moves from your prompt to inspectable evidence (grounded in recorded runs on the [Proof page](https://decapodlabs.ai/proof.html), cross-host observations in [`#880`](https://github.com/DecapodLabs/decapod/issues/880), and `tests/workunit_verified_proof_1660.rs`). Every governance step below is executed autonomously by your coding agent; you inspect the committed artifacts and exercise judgment on what ships:
 
-1. **Isolated branch & active custody:** After claiming `<task-id>`, your agent works strictly inside `.decapod/workspaces/<worktree>` on branch `agent/<agent-id>/<task-id>-<topic>`, leaving the root checkout untouched.
-2. **Authored intent & staged checkpoint:** Before committing edits, the agent updates code, tests, affected guidance, and `.decapod/managed/specs/` (`INTENT.md`, `ARCHITECTURE.md`, `INTERFACES.md`), records checks in `.decapod/governance.json` (`decapod govern trajectory record`), and runs:
+1. **You ask for an outcome:** You tell your coding agent, `"Fix the failing retry-backoff test."` The agent claims a scoped task and enters an isolated Git worktree (`agent/<agent-id>/<task-id>-<topic>`), leaving your root checkout untouched.
+2. **First attempt hits a failed check:** The agent updates the retry logic, tests, and living specs (`.decapod/managed/specs/`), checkpoints `.decapod/governance.json`, commits the candidate, and runs Decapod's validation gate. Suppose an edge-case test fails: validation exits nonzero with typed blockers and leaves completion unresolved rather than opening a PR.
+3. **Agent-led repair and stale-evidence invalidation:** The agent reads the failure diagnostics, repairs the edge case on the same work branch, updates its specs and checkpoint, and commits the revised `HEAD`. Any earlier receipt from the previous commit is automatically marked `stale`; the agent must run validation again on the exact new commit.
+4. **Independently inspectable revision-bound evidence:** Once validation passes on the revised `HEAD` against the accepted target branch, the agent publishes the branch and opens a pull request. You inspect the result directly in Git, the PR, `.decapod/managed/specs/`, `.decapod/governance.json`, or [Darkmatter](https://decapodlabs.ai/darkmatter/):
+   - Originating intent and isolated branch (`agent/<agent-id>/<task-id>-<topic>`)
+   - Exact diffs across code, tests, affected documentation, and living specs
+   - Which required checks actually executed and passed against exact candidate `HEAD`
+   - Any remaining authority boundary or unresolved work
+5. **Switching providers mid-task:** If you stop after step 2 and switch to a different coding agent, the new agent recovers the recorded intent, constraints, decision, revision, and failed check from the committed Git state without your original chat transcript. Uncommitted edits and write authority do not transfer automatically; the new agent acquires fresh custody and earns fresh validation on its own commit. See [Clean-Clone Continuity](workflows/clean-clone-continuity.md).
 
-```bash
-git add <authored-paths>
-decapod govern artifacts checkpoint --id <checkpoint-id> --summary "Implement fix and update specs"
-git add .decapod/governance.json
-git commit -m "Implement governed change"
-```
-
-3. **Validation binds to the exact `HEAD` commit:** The agent runs:
-
-```bash
-decapod validate
-```
-
-   - If a configured build, test, spec, or policy gate fails, `decapod validate` exits nonzero with typed blockers and remediation steps so the agent can repair the failure and revalidate before claiming completion.
-   - **Stale-evidence invalidation:** If the agent fixes code and creates a new commit, any earlier green receipt for the previous commit immediately becomes `stale` and cannot admit `VERIFIED` completion or PR creation. The agent must run `decapod validate` again on the revised `HEAD`.
-4. **Visible proof in the final result:** Once `decapod validate` passes for the exact current commit against the accepted target branch, the agent publishes or advances to the authorized endpoint (`decapod workspace publish` and `decapod todo done --id <task-id> --validated`) and reports the verifiable result:
-   - Requested behavior and isolated branch/worktree (`agent/<agent-id>/<task-id>-<topic>`)
-   - What changed across code, tests, affected documentation, and living specs
-   - Which required checks actually ran and passed against exact candidate `HEAD`
-   - Current accepted target branch, PR or merge state (`PR opened` vs `merged`), and any unresolved work or authority boundary
-
-```bash
-decapod workspace publish
-decapod todo done --id <task-id> --validated
-```
-
-**Boundary of what proof establishes:** `decapod validate` proves that the configured repository gates, specs, custody checks, and tests actually executed and passed against the exact candidate `HEAD` commit (not fabricated `record-proof` claims). It does **not** guarantee semantic correctness beyond the configured checks and human review, nor physical confinement of unrestricted host tools. See [Proof & Verification Gates](concepts/proof.md).
+**Boundary of what proof establishes:** Decapod's validation gate proves that the configured repository gates, specs, custody checks, and tests actually executed and passed against the exact candidate `HEAD` commit (not fabricated self-reports). It does **not** guarantee semantic correctness beyond the configured checks and human review, nor physical confinement of unrestricted host tools. See [Proof & Verification Gates](concepts/proof.md) and [Common Questions](concepts/faq.md).

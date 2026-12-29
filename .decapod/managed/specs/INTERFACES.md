@@ -1,3 +1,8 @@
+### Public Documentation, Everyday Prompts & Human/Agent Interface Boundary (#2668, #2828)
+
+- **Human-facing onboarding, everyday prompts & FAQ (`README.md`, `docs/book/src/{index,quickstart,introduction,mental-model}.md`, `docs/book/src/workflows/{single-agent,multi-agent,clean-clone-continuity}.md`, `docs/book/src/concepts/{intent,interoperability,agent-first,faq}.md`)**: Restrict human CLI instructions to binary installation (`brew install DecapodLabs/tap/decapod`, `cargo binstall decapod`, `cargo install decapod --locked`, `nix profile install github:DecapodLabs/decapod`, optional `brew install decapodlabs/tap/darkmatter && darkmatter`), everyday user prompts (`use decapod in this repo`, `what can Decapod do in this repo?`, `configure Decapod to respect [project constraint]`, `show me what was verified and what remains`, `continue this work with my other agent`, `if a capability is missing, prepare a reproducible GitHub issue for my review`), and independent plain-file Git/`jq` inspection. All `decapod <subcommand>` operational contracts remain strictly on the agent-facing reference surface (`AGENTS.md`, `docs/agent/*.md`, `docs/book/src/reference/cli.md`), while preserving `tests/doc_alignment.rs` adapter-boundary assertions (`decapod mcp serve|schema|config`, `decapod a2a card|handoff|serve|send`, `hosted A2A task server`, `Cooperative host hooks`) and `tests/docs_manifest_parity.rs` chapter parity.
+- **Canonical intent & right-to-leave anchors**: `docs/book/src/concepts/intent.md` opens with the four verbatim canonical intent paragraphs; `README.md`, `docs/book/src/concepts/interoperability.md`, and `docs/book/src/workflows/clean-clone-continuity.md` link `https://decapodlabs.ai/#right-to-leave` and document mid-task failed-check clean-clone recovery and its authority/verification limits.
+
 ## Sidecar Post-Transition Activation & `system migrations` Contract (`#2725`, `src/decapod/core/migration.rs`, `src/decapod/lib.rs`, `tests/state_backend_e2e.rs`)
 
 - **`decapod activate` & `decapod system migrations --format json` on sidecar repos**:
@@ -4010,7 +4015,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279`
+- Repository signal fingerprint: `e92a6c21cd7015b887836845bfed42783ee1d39087d59d1371bcdb469b928263`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c5faa7c1867cabc79de3fff4bb872a2164d8af59",
+    "accepted_commit": "05cd2b5d4dc72fadcb238de067dafa82f7205cda",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -298,6 +298,16 @@
           "tests/state_backend_e2e.rs"
         ],
         "statement": "Sidecar todo.claim and todo.release conflicts populate assigned_to and active lease metadata matching legacy SQLite, and remote-backed sidecar CAS aligns remote-tracking expectations on unseeded or behind remotes without weakening atomic exclusivity.",
+        "status": "open"
+      },
+      "claim:claim:sidecar-version-transition-activate": {
+        "falsifier": "Repeating read-only system migrations twice after decapod activate on a sidecar repo still emits VERSION_TRANSITION_PENDING or prescribes decapod activate, creates .decapod/data/decapod.db, loses active claim/workspace binding, masks legacy SQLite DB warnings, or silently overwrites corrupt/symlinked version_counter.json or applied.json.",
+        "proof_refs": [
+          "tests/state_backend_e2e.rs",
+          "tests/trajectory_cli.rs",
+          "tests/unit/core/migration_tests.rs"
+        ],
+        "statement": "Sidecar activation records binary version transitions in .decapod/managed/version_counter.json without creating decapod.db, clears VERSION_TRANSITION_PENDING across consecutive read-only system migrations inspections, preserves active claims/workspace bindings and legacy SQLite DB warnings, and fails closed without overwriting corrupt or unreadable migration artifacts.",
         "status": "open"
       },
       "claim:claim:step2-wave2-workflow-activations": {
@@ -1351,58 +1361,47 @@
     }
   },
   "change": {
-    "id": "pr-sidecar-version-transition",
-    "base_commit": "c5faa7c1867cabc79de3fff4bb872a2164d8af59",
+    "id": "change_01MB1CVEXV3F6PRQW7JSGV32NR",
+    "base_commit": "05cd2b5d4dc72fadcb238de067dafa82f7205cda",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:sidecar-version-transition-activate": {
-      "statement": "Sidecar activation records binary version transitions in .decapod/managed/version_counter.json without creating decapod.db, clears VERSION_TRANSITION_PENDING across consecutive read-only system migrations inspections, preserves active claims/workspace bindings and legacy SQLite DB warnings, and fails closed without overwriting corrupt or unreadable migration artifacts.",
-      "falsifier": "Repeating read-only system migrations twice after decapod activate on a sidecar repo still emits VERSION_TRANSITION_PENDING or prescribes decapod activate, creates .decapod/data/decapod.db, loses active claim/workspace binding, masks legacy SQLite DB warnings, or silently overwrites corrupt/symlinked version_counter.json or applied.json.",
+    "claim:intent-first-right-to-leave-everyday-2668-2828": {
+      "statement": "Public book chapters and README preserve the four verbatim canonical intent paragraphs, document The right to leave with clean-clone limits, provide the 6 everyday prompts and plain-English FAQ, distinguish Personal Memoria from shared project knowledge, and strip human-facing decapod CLI tutorials while passing doc_alignment and docs_manifest_parity.",
+      "falsifier": "Any altered word/punctuation in the four canonical paragraphs, missing right-to-leave limits, human-facing decapod CLI walkthroughs, or failing doc_alignment/docs_manifest_parity tests.",
       "status": "open",
       "proof_refs": [
-        "tests/state_backend_e2e.rs",
-        "tests/trajectory_cli.rs",
-        "tests/unit/core/migration_tests.rs"
+        "tests/doc_alignment.rs",
+        "tests/docs_manifest_parity.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-sidecar-version-transition",
-      "summary": "Fix sidecar VERSION_TRANSITION_PENDING post-transition diagnostic loop on decapod activate with fail-closed migration artifact checks, sidecar qualification unit + E2E tests, reconciled v0.206.2 source digest, and updated living specs (Refs #2725)",
-      "input_digest": "sha256:a7fa68b97ba4c458a351819b2ae55b624e98f65c43da82587257ac7f877d100d"
-    },
-    {
-      "id": "cp-merge-03b9168d0",
-      "summary": "Merge origin/master 03b9168d0 (#2823) cleanly with reconciled governance journal and refreshed specs",
-      "input_digest": "sha256:1925952d11199d8ae0a1fa1fef1680b61e9fbd80d2d71ac340c2db5439aef35c"
-    },
-    {
-      "id": "cp-spec-reviews-03b9168d0",
-      "summary": "Bind canonical spec reviews to merged commit a9d7b2ec8 atop origin/master 03b9168d0",
-      "input_digest": "sha256:1f4756ced381c50201ecc545c725eb2f480f86bd068460536f1162e87b6985c1"
+      "id": "cp-2668-2828-single",
+      "summary": "Establish canonical intent-first engineering definition, The right to leave (#2668), everyday prompt workflow, 6 copyable prompts, Personal Memoria vs shared knowledge, OSS privacy, plain-English FAQ (#2828), and unmistakable agent-interface boundary.",
+      "input_digest": "sha256:ce7c4a9219b17a801bac4cb9c3cf7c62c12a4abc57ebde742677434ac6ef5af4"
     }
   ],
   "intents": {
-    "intent:run_sidecar_vtp_01mazpdnzef4nerr": {
+    "intent:change_01MB1CVEXV3F6PRQW7JSGV32NR": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task bugs_01mazpdnzef4nerr and isolated worktree"
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_sidecar_vtp_01mazpdnzef4nerr",
+      "id": "intent:change_01MB1CVEXV3F6PRQW7JSGV32NR",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix sidecar VERSION_TRANSITION_PENDING post-transition diagnostic loop on decapod activate (Refs #2725)",
-      "refined_intent": "Add non-SQLite migration::record_sidecar_version_transition with fail-closed artifact checks, route sidecar activate and mutating commands in lib.rs without initializing SQLite, make inspect_migration_state_at sidecar-aware while preserving legacy DB and corrupt artifact warnings, and prove via unit + E2E sidecar qualification tests.",
+      "raw_intent": "Establish canonical intent-first definition, The right to leave (#2668), and everyday prompt workflow (#2828)",
+      "refined_intent": "Establish canonical intent-first definition, The right to leave (#2668), and everyday prompt workflow (#2828)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1415,101 +1414,74 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Record Decapod binary version transitions on sidecar repositories during decapod activate and eligible mutating commands without initializing SQLite, fail closed on corrupt or unreadable migration artifacts, preserve legacy SQLite database warnings, and add unit plus E2E sidecar qualification coverage.",
+      "intent": "Establish canonical intent-first definition, The right to leave (#2668), and everyday prompt workflow (#2828)",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "cargo test --locked --lib core::migration",
-        "cargo test --locked --test state_backend_e2e sidecar_post_transition_activate_clears_version_pending_without_sqlite_and_preserves_warnings",
-        "cargo test --locked --test trajectory_cli"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with sidecar post-transition non-SQLite version recording, fail-closed migration artifact validation, and truthful sidecar inspection while preserving merged #2642 Docker lifecycle documentation.",
-          "reviewed_code_fingerprint": "22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279",
-          "reviewed_diff_fingerprint": "1c3568421d0d8e5beccb02073c6306ee7d16599287da2493252502b82967ba41",
-          "spec_material_hash": "7dbac7f745eeda6f6039b9812d1441c68291cc06e08c0537d06942f86ed12d63"
+          "reason": "Documented public documentation human/agent boundary, clean-clone continuity, Personal Memoria vs shared knowledge, and plain-English FAQ (#2668, #2828).",
+          "reviewed_code_fingerprint": "e92a6c21cd7015b887836845bfed42783ee1d39087d59d1371bcdb469b928263",
+          "reviewed_diff_fingerprint": "ab3876c8ac0a9c83198376d162dc08a75d8a936beaf0c11cf60e00e327bb465f",
+          "spec_material_hash": "a2eccfb9582e8ae327843c46068f2fd8038ffa9c4751915c06a8eab1d1f8bf87"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with decapod activate and system migrations sidecar contracts, record_sidecar_version_transition / is_mutating_command interfaces, and test proof while preserving merged #2642 interface documentation.",
-          "reviewed_code_fingerprint": "22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279",
-          "reviewed_diff_fingerprint": "1c3568421d0d8e5beccb02073c6306ee7d16599287da2493252502b82967ba41",
-          "spec_material_hash": "db307b4345b06ab9752f63d53d2e24707c21b0d1df2b9ad0658d9da5217b2b52"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Existing decapod activate and system migrations operational commands retain their runbook surface while eliminating the sidecar diagnostic loop; merged #2642 operational prose is preserved verbatim.",
-          "reviewed_code_fingerprint": "22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279",
-          "reviewed_diff_fingerprint": "1c3568421d0d8e5beccb02073c6306ee7d16599287da2493252502b82967ba41",
-          "spec_material_hash": "cc2006d18c756f8b8d78a6a8303694b485e0f734d1b984df7d72a2f3427c2f7b"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Fail-closed migration artifact checks strengthen custody without expanding permissions, weakening isolation, or changing trust/auth boundaries; merged #2642 security prose is preserved verbatim.",
-          "reviewed_code_fingerprint": "22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279",
-          "reviewed_diff_fingerprint": "1c3568421d0d8e5beccb02073c6306ee7d16599287da2493252502b82967ba41",
-          "spec_material_hash": "8a219efe1ad5566cbca01f413da2efa1672274f841ea7100944f04e82f154c02"
+          "reason": "Documented human-facing vs agent-facing documentation contract, 6 copyable everyday user prompts, and doc_alignment invariants (#2668, #2828).",
+          "reviewed_code_fingerprint": "e92a6c21cd7015b887836845bfed42783ee1d39087d59d1371bcdb469b928263",
+          "reviewed_diff_fingerprint": "ab3876c8ac0a9c83198376d162dc08a75d8a936beaf0c11cf60e00e327bb465f",
+          "spec_material_hash": "ec8d73b0f30379a8517efde885ba1467cfbc8f45dc3062e83817fdf44f1b6617"
         }
       ],
-      "state": "APPROVED",
+      "state": "DRAFT",
       "stop_conditions": [],
-      "title": "Fix sidecar VERSION_TRANSITION_PENDING post-transition diagnostic loop on decapod activate (Refs #2725)",
+      "title": "Establish canonical intent-first definition, The right to leave (#2668), and everyday prompt workflow (#2828)",
       "todo_ids": [
-        "bugs_01mazpdnzef4nerr"
+        "cicd_01mb1ct6a5shd76h"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798529983Z"
+      "updated_at": "1798564662Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task bugs_01mazpdnzef4nerr and isolated worktree"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:397d177622ca4352aa07520ccd0a4fbe6f1f5f1b713bc9f468541a73d999a800",
+      "artifact_hash": "sha256:ed49e4f6d0f3cfbdfd618ebb91489ae02ba4e66a395394f482c4974187dbd9b4",
       "checks": [
         {
-          "name": "cargo_fmt_check",
+          "name": "doc_alignment",
           "status": "passed"
         },
         {
-          "name": "core_migration_unit_14_of_14",
-          "status": "passed"
-        },
-        {
-          "name": "state_backend_e2e_sidecar_post_transition_1_of_1",
-          "status": "passed"
-        },
-        {
-          "name": "trajectory_cli_10_of_10",
+          "name": "docs_manifest_parity",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_sidecar_vtp_01mazpdnzef4nerr",
+            "intent_id": "intent:change_01MB1CVEXV3F6PRQW7JSGV32NR",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_sidecar_vtp_01mazpdnzef4nerr",
+            "intent_id": "intent:change_01MB1CVEXV3F6PRQW7JSGV32NR",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_sidecar_vtp_01mazpdnzef4nerr",
+            "detail": "trajectory:branch_01MB1CVF1P55GTJM4ZXJKVQ8WJ",
             "event_id": "event:4",
-            "intent_id": "intent:run_sidecar_vtp_01mazpdnzef4nerr",
+            "intent_id": "intent:change_01MB1CVEXV3F6PRQW7JSGV32NR",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1518,38 +1490,41 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_sidecar_vtp_01mazpdnzef4nerr": {
+          "branch_01MB1CVF1P55GTJM4ZXJKVQ8WJ": {
             "evidence_only": true,
-            "id": "run_sidecar_vtp_01mazpdnzef4nerr",
-            "intent_id": "intent:run_sidecar_vtp_01mazpdnzef4nerr",
+            "id": "branch_01MB1CVF1P55GTJM4ZXJKVQ8WJ",
+            "intent_id": "intent:change_01MB1CVEXV3F6PRQW7JSGV32NR",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/migration.rs",
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/state_runtime.rs",
-                  "tests/unit/core/migration_tests.rs",
-                  "tests/state_backend_e2e.rs",
-                  "tests/trajectory_cli.rs",
-                  "src/decapod/core/migration.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/core/migration_tests.rs",
-                  "tests/state_backend_e2e.rs",
-                  "tests/trajectory_cli.rs",
-                  ".decapod/config.toml",
+                  "README.md",
+                  "docs/book/src/concepts/intent.md",
+                  "docs/book/src/concepts/interoperability.md",
+                  "docs/book/src/workflows/clean-clone-continuity.md",
+                  "docs/book/src/quickstart.md",
+                  "docs/book/src/concepts/faq.md",
+                  "tests/doc_alignment.rs",
+                  "README.md",
+                  "docs/book/src/concepts/intent.md",
+                  "docs/book/src/concepts/interoperability.md",
+                  "docs/book/src/workflows/clean-clone-continuity.md",
+                  "docs/book/src/quickstart.md",
+                  "docs/book/src/index.md",
+                  "docs/book/src/introduction.md",
+                  "docs/book/src/mental-model.md",
+                  "docs/book/src/workflows/single-agent.md",
+                  "docs/book/src/workflows/multi-agent.md",
+                  "docs/book/src/concepts/agent-first.md",
+                  "docs/book/src/concepts/faq.md",
+                  ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "cargo fmt --check PASS; cargo test --locked --lib core::migration 14/14 PASS; cargo test --locked --test state_backend_e2e sidecar_post_transition_activate_clears_version_pending_without_sqlite_and_preserves_warnings 1/1 PASS; cargo test --locked --test trajectory_cli 10/10 PASS; zero decapod.db created on sidecar paths; corrupt and legacy DB warnings preserved; reviewed_sources_digest reconciled for v0.206.2."
+                  ".decapod/managed/specs/INTERFACES.md"
                 ],
                 "proof_refs": [
-                  "cargo_fmt_check",
-                  "core_migration_unit_14_of_14",
-                  "state_backend_e2e_sidecar_post_transition_1_of_1",
-                  "trajectory_cli_10_of_10"
+                  "doc_alignment",
+                  "docs_manifest_parity"
                 ],
                 "scope": [
                   "root"
@@ -1563,40 +1538,44 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "cargo fmt --check PASS; cargo test --locked --lib core::migration 14/14 PASS; cargo test --locked --test state_backend_e2e sidecar_post_transition_activate_clears_version_pending_without_sqlite_and_preserves_warnings 1/1 PASS; cargo test --locked --test trajectory_cli 10/10 PASS; zero decapod.db created on sidecar paths; corrupt and legacy DB warnings preserved; reviewed_sources_digest reconciled for v0.206.2."
-      ],
+      "evidence": [],
       "inspected_files": [
-        "src/decapod/core/migration.rs",
-        "src/decapod/core/state_runtime.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/lib.rs",
-        "tests/state_backend_e2e.rs",
-        "tests/trajectory_cli.rs",
-        "tests/unit/core/migration_tests.rs"
+        "README.md",
+        "docs/book/src/concepts/faq.md",
+        "docs/book/src/concepts/intent.md",
+        "docs/book/src/concepts/interoperability.md",
+        "docs/book/src/quickstart.md",
+        "docs/book/src/workflows/clean-clone-continuity.md",
+        "tests/doc_alignment.rs"
       ],
-      "intent_id": "intent:run_sidecar_vtp_01mazpdnzef4nerr",
+      "intent_id": "intent:change_01MB1CVEXV3F6PRQW7JSGV32NR",
       "modified_files": [
-        ".decapod/config.toml",
         ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "src/decapod/core/migration.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/lib.rs",
-        "tests/state_backend_e2e.rs",
-        "tests/trajectory_cli.rs",
-        "tests/unit/core/migration_tests.rs"
+        "README.md",
+        "docs/book/src/concepts/agent-first.md",
+        "docs/book/src/concepts/faq.md",
+        "docs/book/src/concepts/intent.md",
+        "docs/book/src/concepts/interoperability.md",
+        "docs/book/src/index.md",
+        "docs/book/src/introduction.md",
+        "docs/book/src/mental-model.md",
+        "docs/book/src/quickstart.md",
+        "docs/book/src/workflows/clean-clone-continuity.md",
+        "docs/book/src/workflows/multi-agent.md",
+        "docs/book/src/workflows/single-agent.md"
       ],
       "next_transitions": [
-        "validate and open PR"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "run_sidecar_vtp_01mazpdnzef4nerr",
+      "run_id": "branch_01MB1CVF1P55GTJM4ZXJKVQ8WJ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mazpdnzef4nerr",
+      "task_id": "cicd_01mb1ct6a5shd76h",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

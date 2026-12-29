@@ -1,3 +1,7 @@
+### Intent-First Engineering, Clean-Clone Continuity & Everyday Prompt Documentation Architecture (#2668, #2828)
+
+Aligns the public documentation surface (`README.md` and `docs/book/src/`) strictly with Decapod's architectural boundary: humans express intent through everyday prompts, install the binary once, and inspect committed repository state (Git, PRs, living specs, `.decapod/governance.json`, or Darkmatter), while coding agents autonomously drive Decapod's CLI, structured RPC, and transport adapters (`docs/agent/*.md`, `AGENTS.md`). Documents the complementary durable boundaries between Personal Memoria / authorized knowledge stores (informing intent without authority/proof), optional external issue trackers (intake/context only), and Decapod's repository-owned custody (`.decapod/governance.json` `raw_intent` vs `refined_intent`, constraints, decisions, trajectories, and commit-bound validation receipts), makes **The right to leave** concrete via plain-file clean-clone recovery grounded in `tests/replacement_agent_continuity_2619.rs`, and provides a plain-English FAQ (`docs/book/src/concepts/faq.md`) separating free offline core from opt-in extensions without altering any runtime behavior or storage schemas.
+
 ## Sidecar Post-Transition Version Recording & Fail-Closed Migration Diagnostics (`#2725`, `src/decapod/core/migration.rs`, `src/decapod/lib.rs`, `src/decapod/core/todo.rs`)
 
 - **Non-SQLite sidecar version-transition path (`migration::record_sidecar_version_transition`, `lib.rs::should_record_sidecar_version_transition`, `todo::is_mutating_command`)**:
@@ -3232,7 +3236,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279`
+- Repository signal fingerprint: `e92a6c21cd7015b887836845bfed42783ee1d39087d59d1371bcdb469b928263`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

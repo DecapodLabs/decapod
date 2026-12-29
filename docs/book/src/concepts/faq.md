@@ -1,87 +1,51 @@
 # Common Questions
 
-Answers to common questions about operationalized AI metacognition, living specs, validation gates, enforcement boundaries, and Decapod Local vs Cloud.
+Plain-English answers to common questions about what Decapod does, what it does not enforce, how it works alongside your coding agent, and when human judgment is needed.
+
+## What does Decapod do?
+
+Decapod is a local-first governance kernel that coding agents operate autonomously inside your repository. Humans do not interface with Decapod on the CLI: you install the binary once (`brew install DecapodLabs/tap/decapod`), tell your coding agent `"use decapod in this repo"`, and keep prompting in ordinary language. Your agent uses Decapod to record originating intent, follow project rules and constraints, work in isolated Git worktrees, track decisions and living specifications, and run your repository's real validation checks against the exact candidate commit before opening a pull request.
+
+## What does Decapod not enforce?
+
+Decapod is honest about its boundaries. It rejects unsupported transitions through its own interface and blocks governed publication when required evidence is missing or stale, but it cannot physically stop an unrestricted agent from editing files or invoking Git directly outside Decapod. Enforcing all host operations requires controls at the host, operating-system, container, and Git forge branch-protection layers (see the [enforcement map](convergence.md#where-enforcement-actually-lives)). Likewise, a passing validation run proves that the configured checks actually executed against the exact candidate commit under accepted policy; it does not prove semantic correctness beyond what those checks and human review actually test, and an agent-approved plan state is never a substitute for authenticated human approval.
+
+## Does Decapod replace my coding agent, model, or issue tracker?
+
+No. Decapod is not an agent, model provider, orchestrator, or task tracker. You keep your preferred coding agent (such as Cursor, Claude Code, Codex, Antigravity, or custom clients), harness, and model, and you keep your existing issue tracker (GitHub Issues, Linear, Jira, and others) as an optional organizational intake surface. Decapod governs accepted work at the repository execution layer without claiming universal compatibility with every third-party host feature; exact host qualification is reported honestly in [BYOA & Interoperability](interoperability.md).
+
+## What stays local, what ships in Git, and how does Personal Memoria differ from shared project knowledge?
+
+Committed governance state — originating and refined intent, constraints, decisions, trajectories, living specifications (`.decapod/managed/specs/*`), minimal project-specific overrides (`.decapod/OVERRIDE.md`), project configuration (`.decapod/config.toml`), and historical validation receipts in `.decapod/governance.json` — lives in Git so reviewers, CI, and replacement agents can inspect it from any clean clone (see [Clean-Clone Continuity](../workflows/clean-clone-continuity.md)). Uncommitted working-tree edits, local session tokens, host-local witness/lease state, and agent chat transcripts stay on your workstation and never ship in Git.
+
+**Personal Memoria** is persistent, user-owned knowledge for your own coding preferences and cross-project lessons; it stays under your control outside project repositories, is never silently scanned from ambient home directories or copied into a repo, and never grants authority or attests proof. **Shared project knowledge** lives with the repository (`.decapod/memoria/`, living specs, and `.decapod/governance.json`, or optional [Darkmatter](https://decapodlabs.ai/darkmatter/) for multi-machine teams) so concurrent agents coordinate from the same project truth while keeping task custody and Git worktrees isolated (see [Multi-Agent Workflow](../workflows/multi-agent.md), [Cloud project routing](../reference/cloud-projects.md), and [Darkmatter sign-in and task access](../reference/propodus.md)).
+
+## How does Decapod handle existing Markdown instructions and privacy?
+
+When a repository already contains `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`, `.cursorrules`, or other Markdown instructions, your coding agent reconciles and preserves those existing rules and repository authority rather than overwriting them. Project-specific additions in `.decapod/OVERRIDE.md` are kept intentionally minimal rather than duplicating the embedded Constitution.
+
+Decapod is MIT-licensed, free, local-first open-source software. In default local mode (`repo.backend = "local"`), it runs completely offline with no account, no purchase, and zero telemetry or cloud transmission. Network communication happens only when you explicitly enable an external integration such as hosted Darkmatter team custody or remote CI preflights.
+
+## When are humans actually needed?
+
+Decapod removes repetitive context reconstruction so your attention stays on engineering judgment rather than reminding every new session what the project is trying to do. Humans remain essential whenever requirements are genuinely ambiguous, when tradeoffs cross repository or product boundaries, when protected policies or approval gates require human authority, and when reviewing pull requests and committed evidence before merge.
+
+## What is included in the free core vs. optional extensions?
+
+The free, offline local core of Decapod is complete and useful on its own with no sign-in, subscription, or purchase required. Optional team sharing in [Darkmatter](https://decapodlabs.ai/darkmatter/) and optional extensions or Marketplace capabilities are strictly opt-in: extensions are discovered only through verified available capabilities and installed only on your explicit acquisition intent, never silently added or required to govern local repositories.
+
+## How should I report bugs or propose missing capabilities?
+
+If you hit a bug or need a capability that Decapod does not yet support, you can ask your coding agent `"if a capability is missing, prepare a reproducible GitHub issue for my review"`. Review the draft before posting to confirm that it includes minimal reproduction steps and removes any private repository content, credentials, or secrets, then submit it on [GitHub Issues](https://github.com/DecapodLabs/decapod/issues). Issues are triaged in the public tracker without an automatic or same-day fix SLA.
+
+## Why are living specifications authored by the agent and committed in Git?
+
+Living specifications (`.decapod/managed/specs/*`) move the coding agent's working interpretation out of a transient chat window and into a reviewable, versioned artifact alongside the code. Because they record the agent's interpretation rather than an independent truth invented by Decapod, a wrong or stale specification surfaces misunderstandings before publication so they can be corrected and revalidated.
+
+## Why is Decapod daemonless and commit-bound?
+
+Every kernel invocation runs, records durable state in `.decapod/` or Git, and exits without leaving a background process running. Because validation receipts are bound to exact commit SHAs, any subsequent code edit or rebase invalidates earlier proof and requires fresh verification on the revised commit. When a required check fails, the agent uses the typed diagnostics to repair the root cause on the same work branch and revalidate rather than marking work done.
 
 ## What does metacognition mean in Decapod?
 
-In Decapod, metacognition means operationalized, decision-time self-monitoring stored in repository state rather than model-weight introspection or anthropomorphic self-awareness. Before mutating code, a coding agent queries Decapod (`decapod infer orientation`, `decapod govern plan reflect`, the embedded Constitution, and `.decapod/managed/specs/*`) to test whether its plan matches recorded intent, respects boundaries, and preserves unresolved uncertainty. During and after execution, trajectory custody and `decapod validate` check the agent's claims against independent, exact-commit evidence so misunderstandings surface and get corrected before publication. See [Closed-Loop Metacognitive Governance](convergence.md) and [Mental Model](../mental-model.md).
-
-## How should I install and upgrade Decapod?
-
-Install Decapod with Homebrew via `brew install DecapodLabs/tap/decapod` (and upgrade with `brew upgrade DecapodLabs/tap/decapod`), then open your preferred coding agent in your repository and paste `use decapod in this repo`. Your coding agent inspects the repository (`decapod onboarding --format json`), preserves existing project instructions and authority, and handles setup automatically. Homebrew distributes prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap), with no Rust toolchain required. Cargo (`cargo binstall decapod` or `cargo install decapod --locked`) and Nix (`nix profile install github:DecapodLabs/decapod`) remain supported secondary alternatives. See [Quickstart](../quickstart.md#1-installation-human).
-
-## Why does Decapod not write my specifications?
-
-The agent interprets the request and repository, so the agent authors the semantic claims. Decapod requires, validates, and may refresh supported projections of those claims.
-
-## Why are living specifications required?
-
-They move the agent's interpretation out of transient model context and into a durable, reviewable repository artifact.
-
-## Why can specifications be wrong?
-
-They record an agent interpretation, not an independent truth invented by Decapod. Validation makes a misunderstanding visible before publication so it can be corrected.
-
-## Can a green validation result prove the agent built what I meant?
-
-Only to the extent that the configured checks express the relevant requirement. Decapod can demonstrate which checks actually ran against the exact source, under which accepted policy. If the agent misunderstood a request and authored tests for the wrong behavior, passing those tests does not establish fidelity to the human's intended meaning. The intent-reconciliation view explicitly reports semantic alignment as `not_proven`. [Closed-loop governance](convergence.md) explains the distinction.
-
-## Does an APPROVED plan prove a human approved it?
-
-No. It is a governed state transition for the recorded plan, and its current CLI contract does not independently authenticate a human identity. A separate human decision or approval must be backed by the relevant trusted authority. Creating a PR does not prove admission or merge.
-
-## Can Decapod physically prevent every agent file write?
-
-No. It rejects unsupported operations through its own interface and can block governed publication. An unrestricted agent may edit files or invoke Git outside that interface. Enforcing all host operations requires controls at the actual host, operating-system, and repository boundaries. The [enforcement map](convergence.md#where-enforcement-actually-lives) identifies the distinction.
-
-## Why does validation block publication?
-
-Publication is a governed state transition. It remains blocked while required invariants or evidence are unsatisfied.
-
-## Why are governance artifacts committed?
-
-Plans, claims, trajectories, validation receipts, and related evidence must remain available to reviewers, CI, and later agents after the original process ends.
-
-## Why does durable state live in the repository?
-
-The repository already provides shared custody and history. Keeping governed state with the work allows execution to continue across processes, models, agent clients, and Decapod invocations.
-
-## Why is Decapod daemonless?
-
-Agents invoke it when governance is needed. No background process is required because the repository, not process memory, is the durable execution surface.
-
-## Why can one task span many invocations?
-
-Each CLI or RPC call is ephemeral. The task continues through durable repository state until validation, publication, and proof requirements are satisfied.
-
-## Why should an agent continue after a recoverable validation failure?
-
-Failure means a required condition is still unsatisfied. The agent should follow the supported remediation, update the affected artifact, revalidate, and continue toward publication.
-
-## How is Decapod different from an agent?
-
-The agent interprets and performs the work. Decapod governs accepted work and validates the conditions around it.
-
-## How is it different from an orchestrator?
-
-An orchestrator schedules or coordinates execution. Decapod defines and enforces repository-native governance boundaries; it does not replace the runtime that executes the agent.
-
-## How is it different from a task tracker?
-
-Trackers organize work. Decapod governs accepted work at the execution layer. GitHub Issues, Jira, Linear, or another tracker may remain the organizational system of record.
-
-## What does convergence mean?
-
-The agent preserves accepted intent, stays within explicit boundaries, maintains durable state, responds to validation, remediates supported failures, and produces evidence before completion.
-
-## What does proof-backed completion establish?
-
-It establishes that required checks ran against identified repository state, produced the required evidence, and permitted the governed completion or publication transition.
-
-## How do Decapod Local and Darkmatter differ?
-
-**Decapod Local** (`repo.backend = "local"`, default) is free, offline, and local-first, with no account required. **Darkmatter** (`repo.backend = "darkmatter"`) provides hosted repository-bound task custody and team coordination for organizations and repositories enrolled and managed through [Darkmatter](https://decapodlabs.ai/darkmatter/). See [Cloud project routing](../reference/cloud-projects.md) and [Darkmatter sign-in and task access](../reference/propodus.md) for the exact runtime boundary.
-
-## How do teams manage Darkmatter subscriptions and repository access?
-
-Organization owners and admins set up teams, billing, and per-repository GitHub handle authorization in [Darkmatter](https://decapodlabs.ai/darkmatter/). After the administrator commits the repository's Cloud configuration, each teammate clones it and gives their coding agent an engineering objective. The agent continues with the verified GitHub session, presenting sign-in if needed. The service authorizes every repository read and write. Pricing, access rosters, and billing authority stay outside `.decapod/config.toml`.
+In Decapod, metacognition means operationalized, decision-time self-monitoring stored in repository state rather than anthropomorphic self-awareness. Before changing code, the coding agent checks its plan against recorded intent, project rules, the embedded Constitution, and living specifications so uncertainty stays visible instead of being guessed away. See [Intent](intent.md), [Closed-Loop Metacognitive Governance](convergence.md), and [Mental Model](../mental-model.md).
