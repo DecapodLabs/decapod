@@ -3,6 +3,10 @@
 - **Interface-only hosted boundary in public docs (`docs/datastore-v2/{production-readiness-v0.137.0,relational-compaction,architecture,cloud-parity-and-boundaries,compaction-benchmarks-v0.141.0}.md`, `docs/encoding-compatibility.md`, `docs/security-assurance-matrix.md`, `docs/architecture/{governance-liveness-audit,darkmatter-readonly-contract}.md`, `docs/cloud-repository-billing.md`, `docs/book/src/reference/propodus.md`)**: Separates public client/wire contracts and truthful offline assurance classifications from private hosted implementation internals (Go/SQL source paths, internal migration numbers, private repo slugs/issues, and internal tracker numbers) with zero runtime code or dependency changes.
 - **Automated selective-disclosure regression guard (`tests/doc_alignment.rs`, `tests/datastore_encoding_compat_1937.rs`)**: `find_public_doc_disclosure_violations` and `test_public_docs_selective_disclosure_boundary` recursively traverse public markdown surfaces and verify both synthetic restricted negative controls and legitimate public technical positive controls so future edits cannot reintroduce restricted private references.
 
+## First sidecar publication and completion reads (#2800)
+
+When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
+
 ## Sidecar task lease conflicts (#2799)
 
 The sidecar decides a claim from the task lease ref. When another agent holds an active lease, the decision carries that observation’s holder and generation to the CLI. A second read could describe a later lease. The storage trait continues to return a validation error for this refusal.
@@ -3217,7 +3221,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d66b35cfee3743d5451d96ee267d79c8a0ff02501c903d78bd47b7cf21546926`
+- Repository signal fingerprint: `566d5fc524434b59d49848c869b8ccad410995b57b280ca4593a180ad23e7eaa`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
