@@ -1391,6 +1391,11 @@
       "id": "chk-decapod-docs-bind-reviews-10",
       "summary": "Bind canonical spec reviews to committed merge 2973a7cb4 against origin/master 03b9168d0",
       "input_digest": "sha256:9ab913a5510924c0bee01cf16a448beabe1a7d0c15be519ce38e6947c84970b6"
+    },
+    {
+      "id": "chk-decapod-docs-merge-05cd2b5d4-11",
+      "summary": "Merge origin/master 05cd2b5d4 and refresh v0.206.2 specs",
+      "input_digest": "sha256:c0617dd870d09d2f2fe712d2337a704072b610f78f40a50e1c86f9563aaa2d3e"
     }
   ],
   "intents": {

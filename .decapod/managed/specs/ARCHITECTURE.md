@@ -3,6 +3,18 @@
 - **Interface-only hosted boundary in public docs (`docs/datastore-v2/{production-readiness-v0.137.0,relational-compaction,architecture,cloud-parity-and-boundaries,compaction-benchmarks-v0.141.0}.md`, `docs/encoding-compatibility.md`, `docs/security-assurance-matrix.md`, `docs/architecture/{governance-liveness-audit,darkmatter-readonly-contract}.md`, `docs/cloud-repository-billing.md`, `docs/book/src/reference/propodus.md`)**: Separates public client/wire contracts and truthful offline assurance classifications from private hosted implementation internals (Go/SQL source paths, internal migration numbers, private repo slugs/issues, and internal tracker numbers) with zero runtime code or dependency changes.
 - **Automated selective-disclosure regression guard (`tests/doc_alignment.rs`, `tests/datastore_encoding_compat_1937.rs`)**: `find_public_doc_disclosure_violations` and `test_public_docs_selective_disclosure_boundary` recursively traverse public markdown surfaces and verify both synthetic restricted negative controls and legitimate public technical positive controls so future edits cannot reintroduce restricted private references.
 
+## Sidecar Post-Transition Version Recording & Fail-Closed Migration Diagnostics (`#2725`, `src/decapod/core/migration.rs`, `src/decapod/lib.rs`, `src/decapod/core/todo.rs`)
+
+- **Non-SQLite sidecar version-transition path (`migration::record_sidecar_version_transition`, `lib.rs::should_record_sidecar_version_transition`, `todo::is_mutating_command`)**:
+  - Sidecar-backed repositories (`!local_sqlite_startup && !configured_backend.is_cloud() && state_runtime::is_state_project(&workspace_root)`) record binary version transitions in `.decapod/managed/version_counter.json` on `decapod activate`, existing-project `decapod init` refresh, and eligible mutating governed commands without calling `ensure_local_sqlite_runtime`, `initialize_all_dbs`, or creating `.decapod/data/decapod.db`.
+  - Read-only commands (`system migrations`, `state status`, `validate`, `version`, `eval`, `workspace status`, `todo list`/`get`/`show`/`claim-status`/`work-claim`/`fleet`/`presence`) never write `version_counter.json` or initialize storage.
+- **Fail-closed migration artifact custody (`migration::{validate_managed_migration_ledgers_readonly, touch_generated_version_counter, load_applied_migrations}`)**:
+  - All write paths validate `version_counter.json`, `applied.json`, and `catalog.json` via `read_json_artifact_readonly` (checking regular-file non-symlink metadata, size bounds, and valid JSON) before mutating any file, failing closed with `VERSION_COUNTER_INVALID`/`VERSION_COUNTER_UNAVAILABLE`, `APPLIED_LEDGER_INVALID`/`APPLIED_LEDGER_UNAVAILABLE`, or `MIGRATION_CATALOG_INVALID`/`MIGRATION_CATALOG_UNAVAILABLE` rather than overwriting corrupt state.
+  - At steady state (`last_seen_version == DECAPOD_VERSION`), `touch_generated_version_counter` is an idempotent no-op that preserves `version_count` and on-disk bytes.
+- **Truthful sidecar read-only inspection (`migration::inspect_migration_state_at`)**:
+  - When `state_runtime::is_state_project(governance_root)` is active with zero `.decapod/data/decapod.db`, zero `LEGACY_LOCAL_DATABASES`, and no pending legacy todo reconciliation, absent SQLite-only `applied.json`/`catalog.json` ledgers do not fabricate `APPLIED_LEDGER_ABSENT`, `CATALOG_ABSENT`, or `MIGRATIONS_PENDING` debt.
+  - Genuine legacy SQLite database artifacts (including unretired `decapod.db` or any `LEGACY_LOCAL_DATABASES` entry alongside a sidecar) still emit `LEGACY_DATABASES_PRESENT` with `action_required = true`, and corrupt/unreadable migration artifacts always preserve their blocking error codes.
+
 ### Docker lifecycle build time (#2642)
 
 The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs.
@@ -3225,7 +3237,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5b9931659bfa3268576f1015ca247eecb8cedb39b167ae138fc57bf0fd7c809d`
+- Repository signal fingerprint: `02b3dcdbbf1dbd41e0e6fda18a0802e00ce8e6971fd421945f5a65f4834c9364`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
