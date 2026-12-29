@@ -6,6 +6,12 @@ The real Docker lifecycle check runs in one hosted job. A cold build of the test
 
 When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
 
+## Stable review across Git sidecar heartbeats (#2596)
+
+A lease has a live deadline and a deadline used to identify its checkpoint. On the first extension in a generation the sidecar saves the preceding deadline as an optional `heartbeat_anchor` in the same `lease.json` compare-and-swap. Further heartbeats preserve it. An older record without this field uses its current deadline. The execution and validation checkpoint digests use that original deadline. Generation-changing renewal clears it. A new lease begins without an anchor.
+
+Both heartbeat writers preserve the longer deadline. Live custody checks, remaining time, resource locks and claim status use the actual expiry. The anchor cannot authorize execution or revive an expired lease.
+
 ## Sidecar task lease conflicts (#2799)
 
 The sidecar decides a claim from the task lease ref. When another agent holds an active lease, the decision carries that observation’s holder and generation to the CLI. A second read could describe a later lease. The storage trait continues to return a validation error for this refusal.
@@ -3220,7 +3226,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded`
+- Repository signal fingerprint: `48e6da61b2d97634cac55c3c01db1acabbafc15057ef9d17e9b8f30c92926a4e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

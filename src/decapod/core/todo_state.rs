@@ -1281,10 +1281,13 @@ pub(super) fn capture_execution_custody_state(
     sidecar: &SidecarStateRepo,
     task_id: &str,
     actor: &str,
+    bind_checkpoint: bool,
 ) -> Result<JsonValue, error::DecapodError> {
-    let task = sidecar.get_task(task_id)?.ok_or_else(|| {
-        error::DecapodError::ValidationError("EXECUTION_CUSTODY_MISSING: task is absent".into())
-    })?;
+    let (task, anchor_expiry) = sidecar
+        .task_with_heartbeat_anchor(task_id)?
+        .ok_or_else(|| {
+            error::DecapodError::ValidationError("EXECUTION_CUSTODY_MISSING: task is absent".into())
+        })?;
     let now_secs = now_unix_secs();
     let assigned_to = task.assigned_to.clone().unwrap_or_default();
     if actor.trim().is_empty()
@@ -1311,13 +1314,19 @@ pub(super) fn capture_execution_custody_state(
     } else {
         task.intent_anchor.clone()
     };
+    // The live deadline above controls admission, even for a checkpoint.
+    let expiry = if bind_checkpoint {
+        anchor_expiry.or(task.lease_expires_at)
+    } else {
+        task.lease_expires_at
+    };
     Ok(serde_json::json!({
         "task_id": task_id,
         "status": task.status,
         "revision": task.revision as i64,
         "assignee": assigned_to,
         "lease_generation": task.lease_generation,
-        "lease_expires_at": task.lease_expires_at.map(format_epoch_z),
+        "lease_expires_at": expiry.map(format_epoch_z),
         "lease_lifecycle": "claimed",
         "intent_anchor": anchor,
         "scope": task.scope,
@@ -1330,9 +1339,11 @@ pub(super) fn capture_validation_binding_state(
     sidecar: &SidecarStateRepo,
     task_id: &str,
 ) -> Result<HistoricalTaskBinding, error::DecapodError> {
-    let task = sidecar.get_task(task_id)?.ok_or_else(|| {
-        error::DecapodError::NotFound(format!("task '{task_id}' not found in sidecar frontier"))
-    })?;
+    let (task, anchor_expiry) = sidecar
+        .task_with_heartbeat_anchor(task_id)?
+        .ok_or_else(|| {
+            error::DecapodError::NotFound(format!("task '{task_id}' not found in sidecar frontier"))
+        })?;
     let contract_payload = serde_json::json!({
         "id": task.id,
         "title": task.title,
@@ -1347,7 +1358,7 @@ pub(super) fn capture_validation_binding_state(
     let checkpoint_payload = serde_json::json!({
         "contract_digest": contract_digest,
         "lease_generation": task.lease_generation,
-        "lease_expires_at": task.lease_expires_at,
+        "lease_expires_at": anchor_expiry.or(task.lease_expires_at),
     });
     let checkpoint_digest = format!(
         "sha256:{:x}",

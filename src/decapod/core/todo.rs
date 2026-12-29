@@ -527,7 +527,12 @@ fn capture_execution_custody_inner(
     bind_checkpoint: bool,
 ) -> Result<JsonValue, error::DecapodError> {
     if let Some(sidecar) = todo_state::state_runtime(root)? {
-        return todo_state::capture_execution_custody_state(&sidecar, task_id, actor);
+        return todo_state::capture_execution_custody_state(
+            &sidecar,
+            task_id,
+            actor,
+            bind_checkpoint,
+        );
     }
     let path = todo_db_path(root);
     let conn = crate::core::db::db_connect_for_validate(path.to_str().ok_or_else(|| {

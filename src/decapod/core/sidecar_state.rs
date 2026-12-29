@@ -116,6 +116,27 @@ pub struct LeaseRefState {
     pub plane: AuthorityPlane,
 }
 
+// Keep the original deadline of this generation in the same CAS as the
+// extension. Older lease.json objects start with their current deadline.
+// This private storage field never grants time or changes the public lease API.
+#[derive(Serialize, Deserialize)]
+struct StoredLease {
+    #[serde(flatten)]
+    lease: LeaseRefState,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    heartbeat_anchor: Option<u64>,
+}
+
+impl StoredLease {
+    fn extend(&mut self, until: u64) {
+        if until > self.lease.lease_expires_at {
+            self.heartbeat_anchor
+                .get_or_insert(self.lease.lease_expires_at);
+            self.lease.lease_expires_at = until;
+        }
+    }
+}
+
 /// Exclusive per-resource lock record persisted at `refs/decapod/resources/<hash>:resource.json`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ResourceLockState {
@@ -1927,11 +1948,12 @@ impl SidecarStateRepo {
     ) -> Result<LeaseReceipt, DecapodError> {
         let _ = self.sync_control_refs_for_write()?;
         let lease_ref = task_lease_ref(task_id);
-        let Some((cur_oid, mut cur)) = self.read_lease_ref(&lease_ref)? else {
+        let Some((cur_oid, mut stored)) = self.read_stored_lease(&lease_ref)? else {
             return Err(DecapodError::ValidationError(format!(
                 "LEASE_NOT_FOUND: no active lease for task '{task_id}'"
             )));
         };
+        let cur = &mut stored.lease;
         if cur.agent_id != agent_id {
             return Err(DecapodError::ValidationError(format!(
                 "LEASE_FENCING_MISMATCH: task '{task_id}' is leased by '{}', not '{agent_id}'",
@@ -1947,14 +1969,16 @@ impl SidecarStateRepo {
 
         let target_expiry = now_secs.saturating_add(lease_secs.max(1));
         if heartbeat_only {
-            cur.lease_expires_at = cur.lease_expires_at.max(target_expiry);
+            stored.extend(target_expiry);
         } else {
+            stored.heartbeat_anchor = None;
             cur.lease_generation += 1;
             cur.revision += 1;
             cur.lease_expires_at = target_expiry;
         }
-        let lease_bytes =
-            serde_json::to_vec(&cur).map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        let lease_bytes = serde_json::to_vec(&stored)
+            .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        let cur = stored.lease;
         let new_lease_oid = self.create_unattached_commit(
             Some(&cur_oid),
             &[("lease.json".to_string(), lease_bytes)],
@@ -2995,15 +3019,61 @@ impl SidecarStateRepo {
         &self,
         ref_name: &str,
     ) -> Result<Option<(String, LeaseRefState)>, DecapodError> {
+        Ok(self
+            .read_stored_lease(ref_name)?
+            .map(|(oid, stored)| (oid, stored.lease)))
+    }
+
+    /// Read the live task and optional checkpoint anchor from one lease snapshot.
+    pub(crate) fn task_with_heartbeat_anchor(
+        &self,
+        task_id: &str,
+    ) -> Result<Option<(FrontierTask, Option<u64>)>, DecapodError> {
+        if self.remote.is_some() {
+            let _ = self.fetch_control_refs_for_read();
+        }
+        let frontier = self.load_frontier_raw()?;
+        let Some(mut task) = frontier.tasks.get(task_id).cloned() else {
+            return Ok(None);
+        };
+        let lease_ref = task_lease_ref(task_id);
+        let mut anchor = None;
+        if let Some((_, stored)) = self.read_stored_lease(&lease_ref)? {
+            anchor = stored.heartbeat_anchor;
+            let lease = stored.lease;
+            task.assigned_to = Some(lease.agent_id);
+            task.lease_generation = lease.lease_generation;
+            task.lease_expires_at = Some(lease.lease_expires_at);
+            task.lease_authority = Some(lease.authority);
+            task.resource_locks = lease.resource_locks;
+            task.revision = task.revision.max(lease.revision);
+            if task.status == "open" {
+                task.status = "in_progress".to_string();
+            }
+        }
+        Ok(Some((task, anchor)))
+    }
+
+    fn read_stored_lease(
+        &self,
+        ref_name: &str,
+    ) -> Result<Option<(String, StoredLease)>, DecapodError> {
         let Some(oid) = self.resolve_ref_fast(ref_name)? else {
             return Ok(None);
         };
         let Some(bytes) = self.read_blob_pooled(&oid, "lease.json")? else {
             return Ok(None);
         };
-        let state: LeaseRefState = serde_json::from_slice(&bytes).map_err(|e| {
+        let state: StoredLease = serde_json::from_slice(&bytes).map_err(|e| {
             DecapodError::ValidationError(format!("corrupt lease ref {ref_name}: {e}"))
         })?;
+        if let Some(anchor) = state.heartbeat_anchor
+            && (anchor <= state.lease.acquired_at || anchor > state.lease.lease_expires_at)
+        {
+            return Err(DecapodError::ValidationError(
+                "invalid lease heartbeat anchor".into(),
+            ));
+        }
         Ok(Some((oid, state)))
     }
 
@@ -3747,26 +3817,9 @@ impl FrontierTodoStore for SidecarStateRepo {
     }
 
     fn get_task(&self, task_id: &str) -> Result<Option<FrontierTask>, DecapodError> {
-        if self.remote.is_some() {
-            let _ = self.fetch_control_refs_for_read();
-        }
-        let frontier = self.load_frontier_raw()?;
-        let Some(mut task) = frontier.tasks.get(task_id).cloned() else {
-            return Ok(None);
-        };
-        let lease_ref = task_lease_ref(task_id);
-        if let Some((_, lease)) = self.read_lease_ref(&lease_ref)? {
-            task.assigned_to = Some(lease.agent_id);
-            task.lease_generation = lease.lease_generation;
-            task.lease_expires_at = Some(lease.lease_expires_at);
-            task.lease_authority = Some(lease.authority);
-            task.resource_locks = lease.resource_locks;
-            task.revision = task.revision.max(lease.revision);
-            if task.status == "open" {
-                task.status = "in_progress".to_string();
-            }
-        }
-        Ok(Some(task))
+        Ok(self
+            .task_with_heartbeat_anchor(task_id)?
+            .map(|(task, _)| task))
     }
 
     fn add_task(&self, mut task: FrontierTask) -> Result<FrontierTask, DecapodError> {
@@ -3877,11 +3930,12 @@ impl FrontierTodoStore for SidecarStateRepo {
     ) -> Result<LeaseReceipt, DecapodError> {
         let _ = self.sync_control_refs_for_write()?;
         let lease_ref = task_lease_ref(task_id);
-        let Some((cur_oid, mut cur)) = self.read_lease_ref(&lease_ref)? else {
+        let Some((cur_oid, mut stored)) = self.read_stored_lease(&lease_ref)? else {
             return Err(DecapodError::ValidationError(format!(
                 "LEASE_NOT_FOUND: no active lease for task '{task_id}'"
             )));
         };
+        let cur = &mut stored.lease;
         if cur.agent_id != agent_id || cur.lease_generation != expected_generation {
             return Err(DecapodError::ValidationError(format!(
                 "LEASE_FENCING_MISMATCH: expected holder='{agent_id}' gen={expected_generation}, found holder='{}' gen={}",
@@ -3895,9 +3949,10 @@ impl FrontierTodoStore for SidecarStateRepo {
             )));
         }
 
-        cur.lease_expires_at = now_secs.saturating_add(lease_secs.max(1));
-        let lease_bytes =
-            serde_json::to_vec(&cur).map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        stored.extend(now_secs.saturating_add(lease_secs.max(1)));
+        let lease_bytes = serde_json::to_vec(&stored)
+            .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        let cur = stored.lease;
         let lease_files = vec![("lease.json".to_string(), lease_bytes)];
         let lease_msg = format!("lease.heartbeat {task_id} gen={expected_generation}");
 
