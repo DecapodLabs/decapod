@@ -1449,6 +1449,11 @@
       "id": "cp-2811-2737-aba-merge-2837",
       "summary": "Integrate origin/master (#2837) cleanly and refresh spec projections.",
       "input_digest": "sha256:8a3b5c1fb261881d159aea0dac9a8d32de1f7dc171dd5f1cf7129bcedb533d50"
+    },
+    {
+      "id": "cp-2811-2737-aba-spec-reviews-2837",
+      "summary": "Bind canonical spec reviews to merged origin/master 4dc3c6e12.",
+      "input_digest": "sha256:48fee09055a7fb8526acd2977d0eba88d36258825171523ba4975bd360297b47"
     }
   ],
   "intents": {
@@ -1492,26 +1497,26 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified #2811/#2652/#2725/#2737/#2494 architecture contracts composed cleanly with merged #2839 non-SQLite sidecar version transition.",
-          "reviewed_code_fingerprint": "3e1c14400f9ef15b95791a67c557234ed2277ebd60c7b6aa7273201eea5b4d15",
-          "reviewed_diff_fingerprint": "77d7aed96c2ab4b02883b90699f19912f37d672e917e1b66aa982d7080d8b2d6",
-          "spec_material_hash": "f93268f2f49bdc4a73956fed8debd5ca551cb064363f4a5c2f5b3bab9ccb0100"
+          "reason": "Verified #2811/#2652/#2725/#2737/#2494 architecture contracts composed cleanly with merged #2837 (#2817/#2818/#2821).",
+          "reviewed_code_fingerprint": "46821eb7f7427e3f0dc4abeb940595b6b0541396ed3ae9953440db3ba70891a8",
+          "reviewed_diff_fingerprint": "cad30a7b6d58abc13425a6df6d6ae3b97aa56d6eb8f973e820be3d3bff948c58",
+          "spec_material_hash": "f5cf531fd9fe9befbc0a0b57b03801315eaff065ef49faa469b805362bbeabe8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified #2811/#2652/#2725/#2737/#2494 interface contracts composed cleanly with merged #2839 sidecar version-transition contract.",
-          "reviewed_code_fingerprint": "3e1c14400f9ef15b95791a67c557234ed2277ebd60c7b6aa7273201eea5b4d15",
-          "reviewed_diff_fingerprint": "77d7aed96c2ab4b02883b90699f19912f37d672e917e1b66aa982d7080d8b2d6",
-          "spec_material_hash": "087a6e8ed9e17fbcc24e1e6402b1b9541b3e866df0da6793a77ad0f0e2599752"
+          "reason": "Verified #2811/#2652/#2725/#2737/#2494 interface contracts composed cleanly with merged #2837 (#2817/#2818/#2821).",
+          "reviewed_code_fingerprint": "46821eb7f7427e3f0dc4abeb940595b6b0541396ed3ae9953440db3ba70891a8",
+          "reviewed_diff_fingerprint": "cad30a7b6d58abc13425a6df6d6ae3b97aa56d6eb8f973e820be3d3bff948c58",
+          "spec_material_hash": "df2c7044ab7af488bf4345e98e193efe023b4e214e02ff44462bd95a31646eac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified #2811/#2737/#2494 security boundaries composed cleanly with merged #2839 fail-closed migration artifact custody.",
-          "reviewed_code_fingerprint": "3e1c14400f9ef15b95791a67c557234ed2277ebd60c7b6aa7273201eea5b4d15",
-          "reviewed_diff_fingerprint": "77d7aed96c2ab4b02883b90699f19912f37d672e917e1b66aa982d7080d8b2d6",
-          "spec_material_hash": "c2fe42d9150a1be1aad57c87af7a821adee8d75b8f591153403dfcd65a237c07"
+          "reason": "Verified #2811/#2737/#2494 security boundaries composed cleanly with merged #2837 (#2817/#2818/#2821).",
+          "reviewed_code_fingerprint": "46821eb7f7427e3f0dc4abeb940595b6b0541396ed3ae9953440db3ba70891a8",
+          "reviewed_diff_fingerprint": "cad30a7b6d58abc13425a6df6d6ae3b97aa56d6eb8f973e820be3d3bff948c58",
+          "spec_material_hash": "47f461874e83fd1fad67fdf542924ac3e62a610939ac59809a5298e4c2dbfe8e"
         }
       ],
       "state": "APPROVED",
@@ -1522,7 +1527,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798552522Z"
+      "updated_at": "1798569516Z"
     },
     "trajectory": {
       "active_boundaries": [
