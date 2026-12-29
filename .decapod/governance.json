@@ -1468,6 +1468,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "code_01mattztqbgbk10q-current315",
+      "summary": "Retain both local and remote Git names on the v0.206.2 target. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+      "input_digest": "sha256:b1c635b0c01653a1a3799f9090f66af4ed18280258ba52e941feb9d00b027669",
+      "proof_refs": [
+        "tests/unit/plugins/container_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1511,34 +1519,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Derive both roots of the same accepted policy view from the configured target and the captured base. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge d45708fbd.",
-          "reviewed_code_fingerprint": "59345aaaa4b30a95954fdf3f2f193e4a865519628f3abc7529037a28ab86f090",
-          "reviewed_diff_fingerprint": "88fab9a15f6380b7aabb95d818c40d10ad3b04906f6828b3ecf2dbf93838bde9",
-          "spec_material_hash": "d50df51990d999b4b78ef5c26ec50d621297fab6b77629ec904bf62379bd55bc"
+          "reason": "Derive both roots of the same accepted policy view from the configured target and the captured base. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+          "reviewed_code_fingerprint": "4938eca6d9355c8fdd629523eb6d77673f41aaf9473342840144146d8e7b024b",
+          "reviewed_diff_fingerprint": "75596163c0439f572a24eace10ad6e21d9451e61121a5dc8767ff6c888f71ccb",
+          "spec_material_hash": "b4beb4da7bc7221066bdc3520a32bea06a3ef28e210424cdb017cdc62e7a1b48"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document canonical Git reads and the local and remote-tracking names in the policy view. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge d45708fbd.",
-          "reviewed_code_fingerprint": "59345aaaa4b30a95954fdf3f2f193e4a865519628f3abc7529037a28ab86f090",
-          "reviewed_diff_fingerprint": "88fab9a15f6380b7aabb95d818c40d10ad3b04906f6828b3ecf2dbf93838bde9",
-          "spec_material_hash": "81011028b2cd145c12a6ebc5b79c73d325eff8700cdd748069c5bf365bfce7f5"
+          "reason": "Document canonical Git reads and the local and remote-tracking names in the policy view. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+          "reviewed_code_fingerprint": "4938eca6d9355c8fdd629523eb6d77673f41aaf9473342840144146d8e7b024b",
+          "reviewed_diff_fingerprint": "75596163c0439f572a24eace10ad6e21d9451e61121a5dc8767ff6c888f71ccb",
+          "spec_material_hash": "203dbf85020a095eb5154afa1e8a0f633c484dbf1369b19e1dbb76cd79c819d1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Explain diagnostics for missing names and safe recovery on base movement. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge d45708fbd.",
-          "reviewed_code_fingerprint": "59345aaaa4b30a95954fdf3f2f193e4a865519628f3abc7529037a28ab86f090",
-          "reviewed_diff_fingerprint": "88fab9a15f6380b7aabb95d818c40d10ad3b04906f6828b3ecf2dbf93838bde9",
-          "spec_material_hash": "6b5b6ae9b9450f718f6b5020796c3012fd6f3c3f2ebe0d611f839d4353e6e3d9"
+          "reason": "Explain diagnostics for missing names and safe recovery on base movement. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+          "reviewed_code_fingerprint": "4938eca6d9355c8fdd629523eb6d77673f41aaf9473342840144146d8e7b024b",
+          "reviewed_diff_fingerprint": "75596163c0439f572a24eace10ad6e21d9451e61121a5dc8767ff6c888f71ccb",
+          "spec_material_hash": "712e99d6d7186ef4c1157f688ecc7d09b047b80d7ef599548dc90ec35afa75ce"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Keep both names pinned, detach HEAD and isolate unrelated host history and configuration. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Reviewed against signed merge d45708fbd.",
-          "reviewed_code_fingerprint": "59345aaaa4b30a95954fdf3f2f193e4a865519628f3abc7529037a28ab86f090",
-          "reviewed_diff_fingerprint": "88fab9a15f6380b7aabb95d818c40d10ad3b04906f6828b3ecf2dbf93838bde9",
-          "spec_material_hash": "1130f793d09a9ecb8bce61225d272671d1d5f83857c877755e0f921c87f3f2e8"
+          "reason": "Keep both names pinned, detach HEAD and isolate unrelated host history and configuration. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Retain both local and remote Git names on the v0.206.2 target. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact.",
+          "reviewed_code_fingerprint": "4938eca6d9355c8fdd629523eb6d77673f41aaf9473342840144146d8e7b024b",
+          "reviewed_diff_fingerprint": "75596163c0439f572a24eace10ad6e21d9451e61121a5dc8767ff6c888f71ccb",
+          "spec_material_hash": "b7419587a77d7c05350961d6070c9c68c1e711bb76c31f235e8982c671b1b022"
         }
       ],
       "state": "APPROVED",
@@ -1549,14 +1557,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798498310Z"
+      "updated_at": "1798508065Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve Git object isolation, detached HEAD, policy authority and exact base identity in the read-only view."
       ],
-      "artifact_hash": "sha256:bb0d53195622c32891f07cedbb3af6f5c74b8359f34b1a8e7f9794d135891f92",
+      "artifact_hash": "sha256:036e765573aa060ba584f39335b3a583ca9c255f4eabf506c931400852c58926",
       "checks": [
         {
           "name": "candidate_source_preservation",
@@ -1794,10 +1802,17 @@
             "intent_id": "intent:change_01MATV0H9THXEZMP4JJT09075S",
             "kind": "trajectory_step_recorded",
             "sequence": 26
+          },
+          {
+            "detail": "trajectory:branch_01MATV0HKHJB7AEP1XQ85YT0H3",
+            "event_id": "event:27",
+            "intent_id": "intent:change_01MATV0H9THXEZMP4JJT09075S",
+            "kind": "trajectory_step_recorded",
+            "sequence": 27
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 26,
+        "next_sequence": 27,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MATV0HKHJB7AEP1XQ85YT0H3": {
@@ -2325,6 +2340,34 @@
                 ],
                 "sequence": 26,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge --no-commit --no-ff c5faa7c1867cabc79de3fff4bb872a2164d8af59",
+                "custody_event_id": "event:27",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/plugins/container/policy_view.rs",
+                  "tests/unit/plugins/container_tests.rs",
+                  "Retain signed history and reconcile against c5faa7c1867cabc79de3fff4bb872a2164d8af59. Retain both local and remote Git names on the v0.206.2 target. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Full validation requires this candidate and the accepted target."
+                ],
+                "proof_refs": [
+                  "integrated-diff",
+                  "current-spec-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 27,
+                "validation_findings": []
               }
             ]
           }
@@ -2351,6 +2394,7 @@
         "git merge --no-commit --no-ff 91d283d099aad4e055dbbe486edb30031b696b3e",
         "git merge --no-commit --no-ff a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d",
         "git merge --no-commit --no-ff a94e084e0f04d5a492734e3681932d2d1936b5bd",
+        "git merge --no-commit --no-ff c5faa7c1867cabc79de3fff4bb872a2164d8af59",
         "git merge --no-commit --no-ff ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21",
         "git merge --no-commit --no-ff origin/master",
         "git pack-objects --no-reuse-delta",
@@ -2378,6 +2422,7 @@
         "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Retain both local and remote Git names on the v0.206.1 target. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Retain both local and remote Git names on the v0.206.0 target. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against a94e084e0f04d5a492734e3681932d2d1936b5bd. Retain both local and remote Git names on the v0.206.2 target. Reviewed #2813 changes to the changelog and Cargo versions. Regenerate the managed build projection for 0.206.2. Full validation requires this candidate and the accepted target.",
+        "Retain signed history and reconcile against c5faa7c1867cabc79de3fff4bb872a2164d8af59. Retain both local and remote Git names on the v0.206.2 target. Keep #2819's accepted first frontier checks, completion refresh and sidecar regression intact. Full validation requires this candidate and the accepted target.",
         "Retain signed history and reconcile against ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21. Retain both local and remote Git names on the v0.205.0 target. Preserve the accepted local sidecar, non-rewind and validation changes in #2790 and #2791. Full validation requires this candidate and the accepted target.",
         "Signed merge preserved both parents. The reviewed diff fingerprint changed when Git recorded the new merge base. Bind all four reviews again over the committed merge.",
         "The canonical local resolver reads the configured local ref. The isolated Git policy view only provided a tracking ref and detached HEAD (#2785).",

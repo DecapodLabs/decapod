@@ -2,6 +2,10 @@
 
 The container runner prepares a temporary read-only Git view with the captured commit, its root tree, the governance directory tree and the configuration blob. It creates both branch names from the accepted base configuration. One serves the canonical local repository resolver. The other serves accepted policy lookup. Neither reads the proposed branch or copies the host ref namespace.
 
+## First sidecar publication and completion reads (#2800)
+
+When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
+
 ## Sidecar task lease conflicts (#2799)
 
 The sidecar decides a claim from the task lease ref. When another agent holds an active lease, the decision carries that observation’s holder and generation to the CLI. A second read could describe a later lease. The storage trait continues to return a validation error for this refusal.
@@ -3216,7 +3220,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `59345aaaa4b30a95954fdf3f2f193e4a865519628f3abc7529037a28ab86f090`
+- Repository signal fingerprint: `4938eca6d9355c8fdd629523eb6d77673f41aaf9473342840144146d8e7b024b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

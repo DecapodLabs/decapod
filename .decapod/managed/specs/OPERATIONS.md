@@ -2,6 +2,10 @@
 
 If canonical local validation reports `LOCAL_TARGET_UNAVAILABLE`, compare the configured local branch, its remote-tracking ref and detached HEAD inside the policy view. All three must equal the captured accepted object. Recreate the view on target movement. Leave the host checkout, remotes and protected branch untouched.
 
+## First sidecar publication and completion reads (#2800)
+
+A newly initialized store can publish its first task to an empty bare sidecar. Attaching an empty replacement to an established local frontier requires explicit recovery or migration. Preserve the local tip and investigate the missing remote history before retrying.
+
 ## Sidecar task lease conflicts (#2799)
 
 After a blocked claim, use `todo claim-status` to inspect current custody. The reported owner or generation may have changed since the refusal. After release or expiry, obtain a successful claim before beginning work.
@@ -879,7 +883,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `59345aaaa4b30a95954fdf3f2f193e4a865519628f3abc7529037a28ab86f090`
+- Repository signal fingerprint: `4938eca6d9355c8fdd629523eb6d77673f41aaf9473342840144146d8e7b024b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
