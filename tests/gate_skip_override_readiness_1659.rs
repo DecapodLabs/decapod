@@ -257,6 +257,8 @@ fn write_canonical_local_config(repo: &Path) {
         rust_workers: None,
         carrier: None,
         skip_validation: false,
+        contract_transition_owner_keys: Vec::new(),
+        contract_transitions: Vec::new(),
         commands,
     };
 

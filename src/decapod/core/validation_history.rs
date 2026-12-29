@@ -3227,6 +3227,7 @@ mod tests {
             detector_evidence: vec![],
             evidence_path: Some(path.clone()),
             carrier: None,
+            applied_contract_transitions: vec![],
             completed_evidence: Some(record.proof),
         };
         crate::archive_workbranch_readiness(&store, dir.path(), Some(&binding), &mut report);
@@ -3397,6 +3398,7 @@ mod tests {
             detector_evidence: vec![],
             evidence_path: Some(evidence_dir.path().to_path_buf()),
             carrier: None,
+            applied_contract_transitions: vec![],
             completed_evidence: Some(completed),
         };
         assert!(!report.publication_ready());

@@ -10,7 +10,9 @@ use super::readiness_profile::{
     InvocationRole, Obligation, PlanningFailure, ProfileDeclaration, RequiredCatalog,
     SourceInventory, StageDisposition, StageDispositionKind,
 };
+use ring::signature::{ED25519, UnparsedPublicKey};
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::{Component, Path};
 
@@ -23,6 +25,237 @@ pub const READINESS_SCOPE: &str = "repository_local_readiness";
 pub const LOCAL_GIT_READINESS_SCOPE: &str = "repository_local_git_readiness";
 pub const TARGET_READINESS_SCOPE: &str = "repository_target_readiness";
 pub const LOCAL_GIT_TARGET_READINESS_SCOPE: &str = "repository_local_git_target_readiness";
+pub const CONTRACT_TRANSITION_SCHEMA: &str = "decapod.contract-transition.v1";
+pub const MAX_CONTRACT_TRANSITIONS: usize = 64;
+pub const MAX_CONTRACT_TRANSITION_OWNER_KEYS: usize = 32;
+
+fn default_contract_transition_schema() -> String {
+    CONTRACT_TRANSITION_SCHEMA.to_string()
+}
+
+/// Auditable, exact-revision-bound Layer B contract-transition declaration
+/// (`decapod.contract-transition.v1`, #2818).
+///
+/// Permits retiring a single accepted-base verifier path from Pass 1 overlay
+/// during an intentional owner-authorized breaking contract change while
+/// continuing to overlay all other accepted-base verifiers in Pass 1 and
+/// enforcing `replacement_verifier_path` coverage in Pass 2.
+///
+/// Fail-closed trust rule: a candidate branch can NEVER self-authorize retiring
+/// an accepted base verifier. The transition MUST either already be declared
+/// identically on the accepted base commit OR carry a valid Ed25519 signature
+/// verified against an owner public key already pinned on the accepted base.
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct ProofContractTransition {
+    #[serde(default = "default_contract_transition_schema")]
+    pub schema: String,
+    pub accepted_base_sha: String,
+    pub retired_verifier_path: String,
+    pub retired_verifier_sha256: String,
+    pub replacement_verifier_path: String,
+    pub owner_decision_ref: String,
+    pub reason: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner_public_key_hex: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signature_hex: Option<String>,
+}
+
+/// Auditable provenance record emitted for each verified Layer B contract
+/// transition applied during dual-root validation (#2818).
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct AppliedContractTransition {
+    pub schema: String,
+    pub accepted_base_sha: String,
+    pub declared_base_sha: String,
+    pub retired_verifier_path: String,
+    pub retired_verifier_sha256: String,
+    pub replacement_verifier_path: String,
+    pub replacement_verifier_sha256: String,
+    pub owner_decision_ref: String,
+    pub reason: String,
+    /// `"accepted_base_declared"` or `"owner_ed25519_signed"`.
+    pub authority_basis: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner_public_key_hex: Option<String>,
+    pub transition_digest: String,
+}
+
+/// Inputs supplying accepted-base owner keys and contract-transition
+/// declarations from both the accepted base and candidate configs (#2818).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct ContractTransitionInputs<'a> {
+    pub accepted_owner_keys: &'a [String],
+    pub accepted_transitions: &'a [ProofContractTransition],
+    pub candidate_transitions: &'a [ProofContractTransition],
+}
+
+/// Deterministic canonical signing payload for a `decapod.contract-transition.v1`
+/// record (#2818).
+pub fn canonical_contract_transition_payload(
+    transition: &ProofContractTransition,
+) -> Result<Vec<u8>, String> {
+    serde_json::to_vec(&(
+        CONTRACT_TRANSITION_SCHEMA,
+        &transition.accepted_base_sha,
+        &transition.retired_verifier_path,
+        &transition.retired_verifier_sha256,
+        &transition.replacement_verifier_path,
+        &transition.owner_decision_ref,
+        &transition.reason,
+        transition.owner_public_key_hex.as_deref().unwrap_or(""),
+    ))
+    .map_err(|e| format!("failed to serialize canonical contract transition payload: {e}"))
+}
+
+fn is_lowercase_hex(value: &str, expected_len: usize) -> bool {
+    value.len() == expected_len
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+fn is_valid_git_oid_lowercase(value: &str) -> bool {
+    is_lowercase_hex(value, 40) || is_lowercase_hex(value, 64)
+}
+
+fn decode_lowercase_hex<const N: usize>(value: &str) -> Option<[u8; N]> {
+    if !is_lowercase_hex(value, N * 2) {
+        return None;
+    }
+    let mut out = [0u8; N];
+    for (idx, byte) in out.iter_mut().enumerate() {
+        *byte = u8::from_str_radix(&value[idx * 2..idx * 2 + 2], 16).ok()?;
+    }
+    Some(out)
+}
+
+/// Validate `[proof].contract_transition_owner_keys` schema syntax (#2818).
+pub fn validate_contract_transition_owner_keys(owner_keys: &[String]) -> Result<(), String> {
+    if owner_keys.len() > MAX_CONTRACT_TRANSITION_OWNER_KEYS {
+        return Err(format!(
+            "proof.contract_transition_owner_keys exceeds maximum count ({MAX_CONTRACT_TRANSITION_OWNER_KEYS})"
+        ));
+    }
+    let mut seen = BTreeSet::new();
+    for key in owner_keys {
+        if !is_lowercase_hex(key, 64) {
+            return Err(format!(
+                "proof.contract_transition_owner_keys entry '{key}' must be a 64-character lowercase hex Ed25519 public key"
+            ));
+        }
+        if !seen.insert(key.as_str()) {
+            return Err(format!(
+                "duplicate key '{key}' in proof.contract_transition_owner_keys"
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Validate static schema invariants for `[[proof.contract_transitions]]` (#2818).
+pub fn validate_contract_transitions_schema(
+    transitions: &[ProofContractTransition],
+) -> Result<(), String> {
+    if transitions.len() > MAX_CONTRACT_TRANSITIONS {
+        return Err(format!(
+            "proof.contract_transitions exceeds maximum count ({MAX_CONTRACT_TRANSITIONS})"
+        ));
+    }
+    for (idx, transition) in transitions.iter().enumerate() {
+        validate_single_contract_transition_schema(transition)
+            .map_err(|err| format!("proof.contract_transitions[{idx}]: {err}"))?;
+    }
+    Ok(())
+}
+
+fn validate_single_contract_transition_schema(
+    transition: &ProofContractTransition,
+) -> Result<(), String> {
+    if transition.schema != CONTRACT_TRANSITION_SCHEMA {
+        return Err(format!(
+            "schema must be '{CONTRACT_TRANSITION_SCHEMA}', got '{}'",
+            transition.schema
+        ));
+    }
+    if !is_valid_git_oid_lowercase(&transition.accepted_base_sha) {
+        return Err(format!(
+            "accepted_base_sha '{}' must be a 40- or 64-character lowercase hex Git commit OID",
+            transition.accepted_base_sha
+        ));
+    }
+    if !is_valid_inventory_path(&transition.retired_verifier_path)
+        || transition.retired_verifier_path.starts_with(".decapod/")
+    {
+        return Err(format!(
+            "retired_verifier_path '{}' must be a clean repo-relative non-.decapod path",
+            transition.retired_verifier_path
+        ));
+    }
+    if !is_lowercase_hex(&transition.retired_verifier_sha256, 64) {
+        return Err(format!(
+            "retired_verifier_sha256 '{}' must be a 64-character lowercase hex SHA-256 digest",
+            transition.retired_verifier_sha256
+        ));
+    }
+    if !is_valid_inventory_path(&transition.replacement_verifier_path)
+        || transition
+            .replacement_verifier_path
+            .starts_with(".decapod/")
+    {
+        return Err(format!(
+            "replacement_verifier_path '{}' must be a clean repo-relative non-.decapod path",
+            transition.replacement_verifier_path
+        ));
+    }
+    if transition.owner_decision_ref.trim().is_empty()
+        || transition.owner_decision_ref.len() > 512
+        || transition
+            .owner_decision_ref
+            .chars()
+            .any(|ch| ch.is_control())
+    {
+        return Err(
+            "owner_decision_ref must be a non-empty auditable reference (<= 512 bytes, no control characters)"
+                .to_string(),
+        );
+    }
+    if transition.reason.trim().is_empty()
+        || transition.reason.len() > 1024
+        || transition.reason.chars().any(|ch| ch.is_control())
+    {
+        return Err(
+            "reason must be a non-empty justification (<= 1024 bytes, no control characters)"
+                .to_string(),
+        );
+    }
+    match (&transition.owner_public_key_hex, &transition.signature_hex) {
+        (None, None) => {}
+        (Some(pk), Some(sig)) => {
+            if !is_lowercase_hex(pk, 64) {
+                return Err(
+                    "owner_public_key_hex must be a 64-character lowercase hex Ed25519 public key"
+                        .to_string(),
+                );
+            }
+            if !is_lowercase_hex(sig, 128) {
+                return Err(
+                    "signature_hex must be a 128-character lowercase hex Ed25519 signature"
+                        .to_string(),
+                );
+            }
+        }
+        _ => {
+            return Err(
+                "owner_public_key_hex and signature_hex must either both be present or both be omitted"
+                    .to_string(),
+            );
+        }
+    }
+    Ok(())
+}
 
 pub const CANONICAL_PLATFORM_KEYS: [&str; 4] = [
     "linux-aarch64",
@@ -312,6 +545,11 @@ pub enum TransitionExecutionMode {
         /// named script entry in `package.json` changed, Pass 1 overlays the accepted
         /// base `package.json` `scripts` object while preserving candidate dependencies.
         overlay_package_json_scripts: bool,
+        /// Verified owner-authorized `decapod.contract-transition.v1` retirements
+        /// excluded from Pass 1 overlay while keeping all other accepted-base
+        /// verifiers overlaid in Pass 1 and `replacement_verifier_path` covered
+        /// in Pass 2 (#2818).
+        applied_contract_transitions: Vec<AppliedContractTransition>,
     },
 }
 
@@ -1735,7 +1973,7 @@ fn independent_transition_approval(
 }
 
 /// Deterministic, non-circular, machine-adjudicated verification of accepted
-/// `repo.pr-readiness.v1` contract transitions (#2294, #1949).
+/// `repo.pr-readiness.v1` contract transitions (#2294, #1949, #2818).
 ///
 /// Layer A enforces strict self-consistency, immutable authority boundaries,
 /// target monotonicity, command/execution monotonicity, and source-coverage
@@ -1744,6 +1982,7 @@ fn independent_transition_approval(
 /// `TransitionExecutionMode::DualRootRequired` whenever any accepted verifier
 /// entrypoint, static verifier helper, or invoked `package.json` script changed
 /// between `accepted_base_sha` and `candidate_head_sha`.
+#[cfg(test)]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn verify_accepted_transition_mode(
     checkout_root: &Path,
@@ -1756,6 +1995,37 @@ pub(crate) fn verify_accepted_transition_mode(
     accepted_contract: Option<&RepositoryContract>,
     candidate_contract: Option<&RepositoryContract>,
     approval: transition_approval::ApprovalInput,
+) -> Result<TransitionExecutionMode, PlanningFailure> {
+    verify_accepted_transition_mode_with_contract_transitions(
+        checkout_root,
+        accepted_base_sha,
+        candidate_head_sha,
+        accepted_profile,
+        candidate_profile,
+        accepted_commands,
+        candidate_commands,
+        accepted_contract,
+        candidate_contract,
+        approval,
+        ContractTransitionInputs::default(),
+    )
+}
+
+/// Layer A + Layer B transition verification with auditable owner-authorized
+/// `decapod.contract-transition.v1` retirement evaluation (#2818).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn verify_accepted_transition_mode_with_contract_transitions(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    candidate_head_sha: &str,
+    accepted_profile: Option<&ProfileDeclaration>,
+    candidate_profile: Option<&ProfileDeclaration>,
+    accepted_commands: &[ProofDef],
+    candidate_commands: &[ProofDef],
+    accepted_contract: Option<&RepositoryContract>,
+    candidate_contract: Option<&RepositoryContract>,
+    approval: transition_approval::ApprovalInput,
+    contract_transitions: ContractTransitionInputs<'_>,
 ) -> Result<TransitionExecutionMode, PlanningFailure> {
     if accepted_profile.is_some_and(|p| p.id == super::readiness_profile::REQUIRED_PROFILE)
         && candidate_profile.is_some_and(|p| p.id == REQUIRED_PROFILE)
@@ -1906,15 +2176,35 @@ pub(crate) fn verify_accepted_transition_mode(
     if externally_approved || intact_commands.is_empty() {
         return Ok(TransitionExecutionMode::BaseVerifierIntact);
     }
-    let (base_verifier_paths, overlay_package_json_scripts) = compute_dual_root_verifier_changes(
+    let (mut base_verifier_paths, overlay_package_json_scripts) =
+        compute_dual_root_verifier_changes(
+            checkout_root,
+            accepted_base_sha,
+            candidate_head_sha,
+            &base_tree,
+            &head_tree,
+            &intact_commands,
+            accepted_contract,
+        );
+
+    // Layer B.1 (#2818): Fail-closed evaluation of owner-authorized
+    // `decapod.contract-transition.v1` retirements. Exclude ONLY verified
+    // `retired_verifier_path` entries from `base_verifier_paths` while leaving
+    // every unaffected sibling verifier path overlaid and enforced in Pass 1.
+    let applied_contract_transitions = resolve_verified_contract_transitions(
         checkout_root,
         accepted_base_sha,
         candidate_head_sha,
-        &base_tree,
         &head_tree,
-        &intact_commands,
-        accepted_contract,
-    );
+        candidate_commands,
+        candidate,
+        contract_transitions,
+        &base_verifier_paths,
+    )?;
+    for applied in &applied_contract_transitions {
+        base_verifier_paths.remove(&applied.retired_verifier_path);
+    }
+
     // Reject unapproved rollbacks or deletions of previously accepted verifier files (#2587).
     if let Some(rollback_reason) = detect_accepted_verifier_rollbacks(
         checkout_root,
@@ -1973,17 +2263,22 @@ pub(crate) fn verify_accepted_transition_mode(
         }
         return Ok(TransitionExecutionMode::BaseVerifierIntact);
     }
-    if base_verifier_paths.is_empty() && !overlay_package_json_scripts {
+    if base_verifier_paths.is_empty()
+        && !overlay_package_json_scripts
+        && applied_contract_transitions.is_empty()
+    {
         Ok(TransitionExecutionMode::BaseVerifierIntact)
     } else {
         Ok(TransitionExecutionMode::DualRootRequired {
             base_verifier_paths,
             overlay_package_json_scripts,
+            applied_contract_transitions,
         })
     }
 }
 
 /// Enforce monotonic non-weakening `repo.pr-readiness.v1` transitions (#2294, #1949).
+#[cfg(test)]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn verify_accepted_transition(
     checkout_root: &Path,
@@ -2008,6 +2303,38 @@ pub(crate) fn verify_accepted_transition(
         accepted_contract,
         candidate_contract,
         approval,
+    )
+    .map(|_| ())
+}
+
+/// Enforce monotonic non-weakening `repo.pr-readiness.v1` transitions together
+/// with auditable `decapod.contract-transition.v1` retirements (#2818).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn verify_accepted_transition_with_contract_transitions(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    candidate_head_sha: &str,
+    accepted_profile: Option<&ProfileDeclaration>,
+    candidate_profile: Option<&ProfileDeclaration>,
+    accepted_commands: &[ProofDef],
+    candidate_commands: &[ProofDef],
+    accepted_contract: Option<&RepositoryContract>,
+    candidate_contract: Option<&RepositoryContract>,
+    approval: transition_approval::ApprovalInput,
+    contract_transitions: ContractTransitionInputs<'_>,
+) -> Result<(), PlanningFailure> {
+    verify_accepted_transition_mode_with_contract_transitions(
+        checkout_root,
+        accepted_base_sha,
+        candidate_head_sha,
+        accepted_profile,
+        candidate_profile,
+        accepted_commands,
+        candidate_commands,
+        accepted_contract,
+        candidate_contract,
+        approval,
+        contract_transitions,
     )
     .map(|_| ())
 }
@@ -3611,6 +3938,481 @@ fn compute_dual_root_verifier_changes(
     }
 
     (changed_verifier_paths, overlay_package_json_scripts)
+}
+
+fn contract_transition_error(code: &str, detail: impl std::fmt::Display) -> PlanningFailure {
+    PlanningFailure::InvalidPlan(format!("ACCEPTED_BASE_VERIFIER_FAILED: {code}: {detail}"))
+}
+
+/// Load accepted-base-pinned 64-char lowercase hex Ed25519 owner public keys
+/// strictly from `accepted_base_sha` (NEVER from the candidate tree) (#2818).
+fn load_accepted_base_owner_public_keys(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    accepted_owner_keys: &[String],
+) -> BTreeSet<String> {
+    let mut keys = BTreeSet::new();
+    for key in accepted_owner_keys {
+        if is_lowercase_hex(key, 64) {
+            keys.insert(key.clone());
+        }
+    }
+    if let Ok(raw) = transition_approval::git_object(
+        checkout_root,
+        &[
+            "show",
+            &format!("{accepted_base_sha}:.decapod/repository-policy-signers.json"),
+        ],
+    ) && raw.len() <= 16 * 1024
+        && let Ok(parsed) = serde_json::from_slice::<serde_json::Value>(&raw)
+        && parsed.get("schema").and_then(|v| v.as_str())
+            == Some("decapod.repository-policy-signers.v1")
+        && let Some(map) = parsed.get("keys").and_then(|v| v.as_object())
+    {
+        for val in map.values().filter_map(|v| v.as_str()) {
+            let lowered = val.to_ascii_lowercase();
+            if is_lowercase_hex(&lowered, 64) {
+                keys.insert(lowered);
+            }
+        }
+    }
+    keys
+}
+
+/// Compute lowercase SHA-256 and non-whitespace flag for a regular Git blob at
+/// `rev:path`. Rejects missing files, directories, symlinks, and submodules.
+fn git_regular_blob_sha256_at_rev(
+    checkout_root: &Path,
+    rev: &str,
+    path: &str,
+) -> Option<(String, bool)> {
+    let (_, oid) = git_blob_entry_at_rev(checkout_root, rev, path)?;
+    let bytes = transition_approval::git_object(checkout_root, &["cat-file", "blob", &oid]).ok()?;
+    let mut hasher = Sha256::new();
+    hasher.update(&bytes);
+    let sha256 = format!("{:x}", hasher.finalize());
+    let non_empty = !bytes.is_empty() && !bytes.iter().all(|b| b.is_ascii_whitespace());
+    Some((sha256, non_empty))
+}
+
+fn package_json_script_invokes_generic_test_runner(script_body: &str) -> bool {
+    let lower = script_body.to_ascii_lowercase();
+    lower.contains("node --test")
+        || lower.contains("vitest")
+        || lower.contains("jest")
+        || lower.contains("mocha")
+        || lower.contains("playwright")
+        || lower.contains("bun test")
+        || lower.contains("pytest")
+        || lower.contains("unittest")
+        || lower.contains("ava ")
+        || lower.contains("tap ")
+}
+
+/// Fail-closed verification that `replacement_path` in the candidate tree is
+/// actually covered by Pass 2 (`candidate_commands` + `candidate_contract`) and
+/// not exempted by `non_verification_paths` (#2818).
+fn replacement_verifier_covered_by_pass2(
+    checkout_root: &Path,
+    head_tree: &GitTreeInventory,
+    candidate_commands: &[ProofDef],
+    candidate_contract: &RepositoryContract,
+    replacement_path: &str,
+) -> bool {
+    if path_matches_accepted_non_verification(
+        replacement_path,
+        candidate_commands,
+        candidate_contract,
+    ) {
+        return false;
+    }
+    let (closure, extra_script_tokens) = collect_accepted_command_verifier_paths(
+        checkout_root,
+        head_tree,
+        candidate_commands,
+        Some(candidate_contract),
+    );
+    if closure.contains(replacement_path) || extra_script_tokens.contains(replacement_path) {
+        return true;
+    }
+    let direct_tokens = candidate_command_path_tokens(candidate_commands, Some(candidate_contract));
+    if direct_tokens.contains(replacement_path) {
+        return true;
+    }
+    if is_test_suite_file_path(replacement_path) {
+        if candidate_commands.iter().any(is_generic_test_suite_command) {
+            return true;
+        }
+        let invoked_scripts = extract_package_json_script_names(candidate_commands);
+        if !invoked_scripts.is_empty()
+            && let Some(pkg_entry) = head_tree.entries.get("package.json")
+            && let Some(pkg_raw) = read_bounded_utf8_blob(checkout_root, pkg_entry)
+            && let Ok(pkg_json) = serde_json::from_str::<serde_json::Value>(&pkg_raw)
+            && let Some(scripts) = pkg_json.get("scripts").and_then(|v| v.as_object())
+            && invoked_scripts.iter().any(|name| {
+                scripts
+                    .get(name)
+                    .and_then(|v| v.as_str())
+                    .is_some_and(package_json_script_invokes_generic_test_runner)
+            })
+        {
+            return true;
+        }
+    }
+    for cmd in candidate_commands {
+        let is_suite = is_generic_test_suite_command(cmd);
+        for token in
+            candidate_command_path_tokens(std::slice::from_ref(cmd), Some(candidate_contract))
+        {
+            if token == "." || token == "src" || token.starts_with(".decapod") {
+                continue;
+            }
+            let lower = token.to_ascii_lowercase();
+            let dir_is_verifier = is_suite
+                || lower == "tests"
+                || lower == "test"
+                || lower.starts_with("tests/")
+                || lower.starts_with("test/")
+                || lower.starts_with("scripts/")
+                || lower == "scripts"
+                || lower.starts_with("tools/");
+            if dir_is_verifier
+                && replacement_path
+                    .strip_prefix(&token)
+                    .is_some_and(|rest| rest.starts_with('/'))
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Check whether an unsigned transition already present on `accepted_base_sha`
+/// was freshly introduced on `accepted_base_sha` against its immediate first
+/// parent commit `P = accepted_base_sha^1` (resolving Git's commit-SHA
+/// self-reference cycle while auto-expiring once `main` advances past
+/// `accepted_base_sha`) (#2818).
+fn accepted_base_transition_matches_parent_introduction(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    transition: &ProofContractTransition,
+) -> bool {
+    let Ok(parent_sha) = transition_approval::git_rev_text(
+        checkout_root,
+        &[
+            "rev-parse",
+            "--verify",
+            &format!("{accepted_base_sha}^1^{{commit}}"),
+        ],
+    ) else {
+        return false;
+    };
+    if parent_sha.to_ascii_lowercase() != transition.accepted_base_sha {
+        return false;
+    }
+    // The transition MUST have been newly introduced in `accepted_base_sha`
+    // (absent from `parent_sha:.decapod/config.toml`) so it cannot silently
+    // replay across later commits on `main`.
+    if let Ok(parent_cfg_bytes) = transition_approval::git_object(
+        checkout_root,
+        &["show", &format!("{parent_sha}:.decapod/config.toml")],
+    ) && let Ok(parent_proof) = super::validation_runtime::proof_configuration(&parent_cfg_bytes)
+        && parent_proof.contract_transitions.contains(transition)
+    {
+        return false;
+    }
+    // The retired verifier blob MUST be byte-for-byte unchanged between
+    // `parent_sha` and `accepted_base_sha`.
+    let Some((parent_blob_sha256, _)) = git_regular_blob_sha256_at_rev(
+        checkout_root,
+        &parent_sha,
+        &transition.retired_verifier_path,
+    ) else {
+        return false;
+    };
+    let Some((base_blob_sha256, _)) = git_regular_blob_sha256_at_rev(
+        checkout_root,
+        accepted_base_sha,
+        &transition.retired_verifier_path,
+    ) else {
+        return false;
+    };
+    parent_blob_sha256 == base_blob_sha256
+}
+
+fn verify_contract_transition_ed25519(
+    transition: &ProofContractTransition,
+    trusted_owner_keys: &BTreeSet<String>,
+) -> Result<String, PlanningFailure> {
+    let (Some(pk_hex), Some(sig_hex)) =
+        (&transition.owner_public_key_hex, &transition.signature_hex)
+    else {
+        return Err(contract_transition_error(
+            "CONTRACT_TRANSITION_UNAUTHORIZED",
+            format!(
+                "candidate-only contract transition for '{}' requires an accepted-base declaration or an Ed25519 signature under an accepted-base pinned owner key",
+                transition.retired_verifier_path
+            ),
+        ));
+    };
+    if !trusted_owner_keys.contains(pk_hex) {
+        return Err(contract_transition_error(
+            "CONTRACT_TRANSITION_UNTRUSTED_OWNER_KEY",
+            format!(
+                "owner_public_key_hex '{pk_hex}' for '{}' is not pinned on accepted base commit (candidate keys are never trusted)",
+                transition.retired_verifier_path
+            ),
+        ));
+    }
+    let pk_bytes = decode_lowercase_hex::<32>(pk_hex).ok_or_else(|| {
+        contract_transition_error(
+            "CONTRACT_TRANSITION_SCHEMA_INVALID",
+            format!("invalid Ed25519 owner_public_key_hex '{pk_hex}'"),
+        )
+    })?;
+    let sig_bytes = decode_lowercase_hex::<64>(sig_hex).ok_or_else(|| {
+        contract_transition_error(
+            "CONTRACT_TRANSITION_SIGNATURE_INVALID",
+            format!(
+                "invalid 64-byte hex Ed25519 signature_hex for '{}'",
+                transition.retired_verifier_path
+            ),
+        )
+    })?;
+    let payload = canonical_contract_transition_payload(transition)
+        .map_err(|err| contract_transition_error("CONTRACT_TRANSITION_SCHEMA_INVALID", err))?;
+    UnparsedPublicKey::new(&ED25519, pk_bytes)
+        .verify(&payload, &sig_bytes)
+        .map_err(|_| {
+            contract_transition_error(
+                "CONTRACT_TRANSITION_SIGNATURE_INVALID",
+                format!(
+                    "Ed25519 signature verification failed for contract transition retiring '{}'",
+                    transition.retired_verifier_path
+                ),
+            )
+        })?;
+    Ok(pk_hex.clone())
+}
+
+/// Fail-closed verification and resolution of Layer B `decapod.contract-transition.v1`
+/// declarations (#2818).
+///
+/// Guarantees:
+/// - Candidate-introduced unsigned transitions or transitions signed by keys not
+///   pinned on `accepted_base_sha` ALWAYS fail closed.
+/// - Signed transitions MUST bind exact `accepted_base_sha` (never parent fallback).
+/// - Unsigned accepted-base-declared transitions MUST bind `accepted_base_sha`
+///   exactly or match immediate-parent introduction on `accepted_base_sha`.
+/// - Every active transition MUST match the exact SHA-256 of
+///   `retired_verifier_path` at `accepted_base_sha`, verify that
+///   `replacement_verifier_path` exists as a non-empty regular blob in
+///   `candidate_head_sha`, and verify that `replacement_verifier_path` is covered
+///   by Pass 2 (`candidate_commands` + `candidate_contract`).
+/// - Stale historical transitions already present on `accepted_base_sha` from
+///   prior merges remain inert (never applied) so unrelated later PRs are not
+///   broken.
+#[allow(clippy::too_many_arguments)]
+fn resolve_verified_contract_transitions(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    candidate_head_sha: &str,
+    head_tree: &GitTreeInventory,
+    candidate_commands: &[ProofDef],
+    candidate_contract: &RepositoryContract,
+    inputs: ContractTransitionInputs<'_>,
+    changed_verifier_paths: &BTreeSet<String>,
+) -> Result<Vec<AppliedContractTransition>, PlanningFailure> {
+    if inputs.accepted_transitions.is_empty() && inputs.candidate_transitions.is_empty() {
+        return Ok(Vec::new());
+    }
+    validate_contract_transitions_schema(inputs.candidate_transitions)
+        .map_err(|err| contract_transition_error("CONTRACT_TRANSITION_SCHEMA_INVALID", err))?;
+
+    let normalized_base_sha = accepted_base_sha.to_ascii_lowercase();
+    let trusted_owner_keys = load_accepted_base_owner_public_keys(
+        checkout_root,
+        accepted_base_sha,
+        inputs.accepted_owner_keys,
+    );
+
+    let mut applied = Vec::new();
+    let mut retired_seen = BTreeSet::new();
+
+    let mut verify_active_transition = |transition: &ProofContractTransition,
+                                        authority_basis: &'static str,
+                                        verified_owner_key: Option<String>,
+                                        require_changed_path: bool|
+     -> Result<(), PlanningFailure> {
+        let (actual_retired_sha256, _) = git_regular_blob_sha256_at_rev(
+            checkout_root,
+            accepted_base_sha,
+            &transition.retired_verifier_path,
+        )
+        .ok_or_else(|| {
+            contract_transition_error(
+                "CONTRACT_TRANSITION_RETIRED_MISSING",
+                format!(
+                    "retired_verifier_path '{}' does not exist as a regular file at accepted base '{accepted_base_sha}'",
+                    transition.retired_verifier_path
+                ),
+            )
+        })?;
+        if actual_retired_sha256 != transition.retired_verifier_sha256 {
+            return Err(contract_transition_error(
+                "CONTRACT_TRANSITION_DIGEST_MISMATCH",
+                format!(
+                    "retired_verifier_sha256 mismatch for '{}' at accepted base '{accepted_base_sha}': declared '{}', actual '{actual_retired_sha256}'",
+                    transition.retired_verifier_path, transition.retired_verifier_sha256
+                ),
+            ));
+        }
+        let (replacement_sha256, replacement_non_empty) = git_regular_blob_sha256_at_rev(
+            checkout_root,
+            candidate_head_sha,
+            &transition.replacement_verifier_path,
+        )
+        .ok_or_else(|| {
+            contract_transition_error(
+                "CONTRACT_TRANSITION_REPLACEMENT_MISSING",
+                format!(
+                    "replacement_verifier_path '{}' does not exist as a regular file in candidate commit '{candidate_head_sha}'",
+                    transition.replacement_verifier_path
+                ),
+            )
+        })?;
+        if !replacement_non_empty {
+            return Err(contract_transition_error(
+                "CONTRACT_TRANSITION_REPLACEMENT_MISSING",
+                format!(
+                    "replacement_verifier_path '{}' in candidate commit '{candidate_head_sha}' must be non-empty",
+                    transition.replacement_verifier_path
+                ),
+            ));
+        }
+        if !replacement_verifier_covered_by_pass2(
+            checkout_root,
+            head_tree,
+            candidate_commands,
+            candidate_contract,
+            &transition.replacement_verifier_path,
+        ) {
+            return Err(contract_transition_error(
+                "CONTRACT_TRANSITION_REPLACEMENT_UNCOVERED",
+                format!(
+                    "replacement_verifier_path '{}' is not covered by Pass 2 candidate proof commands",
+                    transition.replacement_verifier_path
+                ),
+            ));
+        }
+        if require_changed_path
+            && !changed_verifier_paths.contains(&transition.retired_verifier_path)
+        {
+            return Ok(());
+        }
+        if !retired_seen.insert(transition.retired_verifier_path.clone()) {
+            return Err(contract_transition_error(
+                "CONTRACT_TRANSITION_DUPLICATE_PATH",
+                format!(
+                    "multiple active contract transitions target retired_verifier_path '{}'",
+                    transition.retired_verifier_path
+                ),
+            ));
+        }
+        let transition_digest = super::readiness_evidence::digest(&(
+            CONTRACT_TRANSITION_SCHEMA,
+            &normalized_base_sha,
+            &transition.accepted_base_sha,
+            &transition.retired_verifier_path,
+            &transition.retired_verifier_sha256,
+            &transition.replacement_verifier_path,
+            &replacement_sha256,
+            &transition.owner_decision_ref,
+            &transition.reason,
+            authority_basis,
+            verified_owner_key.as_deref().unwrap_or(""),
+        ))
+        .map_err(|_| PlanningFailure::Serialization)?;
+        applied.push(AppliedContractTransition {
+            schema: CONTRACT_TRANSITION_SCHEMA.to_string(),
+            accepted_base_sha: normalized_base_sha.clone(),
+            declared_base_sha: transition.accepted_base_sha.clone(),
+            retired_verifier_path: transition.retired_verifier_path.clone(),
+            retired_verifier_sha256: actual_retired_sha256,
+            replacement_verifier_path: transition.replacement_verifier_path.clone(),
+            replacement_verifier_sha256: replacement_sha256,
+            owner_decision_ref: transition.owner_decision_ref.clone(),
+            reason: transition.reason.clone(),
+            authority_basis: authority_basis.to_string(),
+            owner_public_key_hex: verified_owner_key,
+            transition_digest,
+        });
+        Ok(())
+    };
+
+    // 1. Evaluate all candidate-introduced transitions strictly fail-closed:
+    //    every newly introduced transition MUST be validly signed by an owner
+    //    key pinned on `accepted_base_sha` and bound to exact `accepted_base_sha`.
+    for transition in inputs.candidate_transitions {
+        if inputs.accepted_transitions.contains(transition) {
+            continue;
+        }
+        let verified_owner_key =
+            verify_contract_transition_ed25519(transition, &trusted_owner_keys)?;
+        if transition.accepted_base_sha != normalized_base_sha {
+            return Err(contract_transition_error(
+                "CONTRACT_TRANSITION_BASE_SHA_MISMATCH",
+                format!(
+                    "contract transition for '{}' targets accepted_base_sha '{}', but actual accepted base is '{normalized_base_sha}'",
+                    transition.retired_verifier_path, transition.accepted_base_sha
+                ),
+            ));
+        }
+        verify_active_transition(
+            transition,
+            "owner_ed25519_signed",
+            Some(verified_owner_key),
+            true,
+        )?;
+    }
+
+    // 2. Evaluate accepted-base-declared transitions. Stale historical entries
+    //    whose `accepted_base_sha` does not bind the current accepted base remain
+    //    inert (never applied) so subsequent unrelated PRs are unaffected.
+    for transition in inputs.accepted_transitions {
+        if validate_single_contract_transition_schema(transition).is_err() {
+            continue;
+        }
+        let is_signed =
+            transition.owner_public_key_hex.is_some() || transition.signature_hex.is_some();
+        let (bound_to_current_base, authority_basis, verified_owner_key) = if is_signed {
+            if transition.accepted_base_sha != normalized_base_sha {
+                (false, "", None)
+            } else {
+                let pk = verify_contract_transition_ed25519(transition, &trusted_owner_keys)?;
+                (true, "owner_ed25519_signed", Some(pk))
+            }
+        } else if transition.accepted_base_sha == normalized_base_sha
+            || accepted_base_transition_matches_parent_introduction(
+                checkout_root,
+                accepted_base_sha,
+                transition,
+            )
+        {
+            (true, "accepted_base_declared", None)
+        } else {
+            (false, "", None)
+        };
+        if !bound_to_current_base
+            || !changed_verifier_paths.contains(&transition.retired_verifier_path)
+        {
+            continue;
+        }
+        verify_active_transition(transition, authority_basis, verified_owner_key, true)?;
+    }
+
+    Ok(applied)
 }
 fn relative(path: &str) -> bool {
     !path.is_empty()

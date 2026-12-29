@@ -910,7 +910,7 @@ impl RuleRegistry {
                 required_steps: vec![
                     "Inspect the transition diagnostic (transition ID `<transition-id>`, digests, and changed paths) to identify the exact contract violation.".to_string(),
                     "Autonomously reconcile `reviewed_sources_digest` and `reviewed_commands_digest` in `.decapod/config.toml`, restore any removed or weakened required commands, executions, coverage rows, target obligations, or immutable boundaries (`canonical_local_target`, `non_verification_paths`, strict profile).".to_string(),
-                    "If dual-root local verification reported `ACCEPTED_BASE_VERIFIER_FAILED`, repair the candidate code so it passes both the accepted-base verifier and the candidate contract, checkpoint, and rerun `decapod validate`.".to_string(),
+                    "If dual-root local verification reported `ACCEPTED_BASE_VERIFIER_FAILED`, repair the candidate code so it passes both the accepted-base verifier and the candidate contract — or, for an intentional owner-authorized breaking contract change, declare an exact-revision-bound `decapod.contract-transition.v1` in accepted-base `.decapod/config.toml` or signed by an accepted-base pinned owner key — checkpoint, and rerun `decapod validate`.".to_string(),
                 ],
                 autonomous_remediation_permitted: true,
                 human_authorization_required: false,
@@ -2003,10 +2003,10 @@ fn evaluate_policy_transition_with_approval(
     approval: crate::core::repository_profile::transition_approval::ApprovalInput,
 ) -> (RuleVerdict, Option<PolicyTransitionDiagnostic>) {
     use crate::core::repository_profile::{
-        ProofRelevantChangedPath, REQUIRED_PROFILE, changed_inventory_paths_between,
-        classify_proof_relevant_changed_paths, command_contract_digest,
-        compute_git_tree_sources_digest, repo_policy_transition_id,
-        transition_approval::git_object, verify_accepted_transition,
+        ContractTransitionInputs, ProofRelevantChangedPath, REQUIRED_PROFILE,
+        changed_inventory_paths_between, classify_proof_relevant_changed_paths,
+        command_contract_digest, compute_git_tree_sources_digest, repo_policy_transition_id,
+        transition_approval::git_object, verify_accepted_transition_with_contract_transitions,
     };
     use crate::core::validation_runtime::proof_configuration;
     use crate::core::workspace::{base_ref_for_branch, resolve_base_branch};
@@ -2208,7 +2208,7 @@ fn evaluate_policy_transition_with_approval(
             );
         }
     }
-    match verify_accepted_transition(
+    match verify_accepted_transition_with_contract_transitions(
         root,
         &base_sha,
         &head_sha,
@@ -2219,6 +2219,11 @@ fn evaluate_policy_transition_with_approval(
         accepted.repository_contract.as_ref(),
         candidate.repository_contract.as_ref(),
         approval,
+        ContractTransitionInputs {
+            accepted_owner_keys: &accepted.contract_transition_owner_keys,
+            accepted_transitions: &accepted.contract_transitions,
+            candidate_transitions: &candidate.contract_transitions,
+        },
     ) {
         Ok(()) => (RuleVerdict::Pass, None),
         Err(error) => {

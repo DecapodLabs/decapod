@@ -71,6 +71,18 @@ pub struct ProjectProofConfig {
     /// self-authorized by a candidate branch beyond accepted base policy.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub skip_validation: bool,
+    /// Accepted-base-pinned 64-char lowercase hex Ed25519 owner public keys
+    /// authorized to sign Layer B `[[proof.contract_transitions]]` records (#2818).
+    /// Trust roots are loaded strictly from the accepted base commit; candidate
+    /// branches can never self-authorize new owner keys.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub contract_transition_owner_keys: Vec<String>,
+    /// Auditable, exact-revision-bound Layer B contract transitions
+    /// (`decapod.contract-transition.v1`, #2818) authorizing retirement of a
+    /// specific accepted-base verifier path when replaced by a Pass-2-covered
+    /// candidate verifier.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub contract_transitions: Vec<crate::core::repository_profile::ProofContractTransition>,
     #[serde(default)]
     pub commands: Vec<ProofDef>,
 }
@@ -1116,6 +1128,18 @@ pub fn schema() -> serde_json::Value {
                 "validation_buildkite_preflights": "bool (default: false; false = native Decapod full required proof when no remote carrier is selected, true = Buildkite temporary-snapshot full required proof; neither disables proof)",
                 "validation_github_actions_preflights": "bool (default: false; selects authenticated GitHub Actions full strict source proof only when independently accepted; mutually exclusive with Buildkite)",
                 "skip_validation": "bool (default: false; explicit repository opt-in in accepted .decapod/config.toml allowing GitHub PR submission without passing local validation first; cannot be self-authorized by a candidate branch)",
+                "contract_transition_owner_keys": ["optional 64-char lowercase hex Ed25519 owner public keys pinned on accepted base commit for signing Layer B [[proof.contract_transitions]] (#2818)"],
+                "contract_transitions": [{
+                    "schema": "string (decapod.contract-transition.v1)",
+                    "accepted_base_sha": "exact lowercase hex Git commit OID of the accepted base commit",
+                    "retired_verifier_path": "exact repo-relative path of the retired test/verifier file",
+                    "retired_verifier_sha256": "exact 64-char lowercase hex SHA-256 of retired_verifier_path at accepted_base_sha",
+                    "replacement_verifier_path": "exact repo-relative path that must exist in candidate tree and remain covered by Pass 2",
+                    "owner_decision_ref": "non-empty auditable reference (issue/PR/ADR URL)",
+                    "reason": "non-empty justification for retiring the accepted contract assertion",
+                    "owner_public_key_hex": "optional 64-char lowercase hex Ed25519 owner key pinned on accepted base (required for candidate-only transitions)",
+                    "signature_hex": "optional 128-char lowercase hex Ed25519 signature over canonical transition payload (required with owner_public_key_hex)"
+                }],
                 "carrier": {
                     "schema": "string (decapod.proof-carrier.v1)",
                     "forge": "github | forgejo | gitea | gitlab | self_hosted_git | local_git",

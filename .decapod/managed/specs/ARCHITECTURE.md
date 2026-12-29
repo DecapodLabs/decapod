@@ -1,3 +1,9 @@
+## Auditable Owner-Authorized Layer B Contract Transitions (`#2818`, `src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/core/proof.rs`)
+
+- **Schema & config surface (`ProofContractTransition`, `AppliedContractTransition`, `ContractTransitionInputs`)**: Adds `contract_transition_owner_keys: Vec<String>` and `contract_transitions: Vec<ProofContractTransition>` to both `ProjectProofConfig` (`src/decapod/core/proof.rs`) and `ProofConfiguration` (`src/decapod/core/validation_runtime.rs`), preserved across `decapod init` refreshes (`src/decapod/cli.rs`, `src/decapod/lib.rs`) and statically validated in `DecapodProjectConfig::parse` (`INVALID_CONFIG_SCHEMA`).
+- **Single-source fail-closed adjudication (`verify_accepted_transition_mode_with_contract_transitions`, `resolve_verified_contract_transitions`)**: Shared across `validation_runtime::build_dual_root_base_verification`, `validation_rules::evaluate_policy_transition_with_approval`, and `workspace::resolve_canonical_local_readiness`. After `compute_dual_root_verifier_changes` determines the changed verifier closure, `resolve_verified_contract_transitions` evaluates candidate-introduced transitions strictly against accepted-base-pinned Ed25519 keys (`load_accepted_base_owner_public_keys` reading only `{accepted_base_sha}:.decapod/config.toml` and `{accepted_base_sha}:.decapod/repository-policy-signers.json`) and evaluates unsigned accepted-base transitions against exact `accepted_base_sha` or immediate-parent introduction (`accepted_base_transition_matches_parent_introduction`, auto-expiring once the accepted base moves). Verified retirements are removed exclusively from `base_verifier_paths` before `detect_accepted_verifier_rollbacks` and Pass 1 overlay, leaving every unaffected sibling verifier overlaid and enforced in Pass 1 while verifying `replacement_verifier_path` exists as a non-empty regular Git blob covered by Pass 2 (`replacement_verifier_covered_by_pass2`).
+- **Audit emission (`DualRootBaseVerification`, `execute_dual_root_base_verifiers`, `ValidationReport`)**: Carries `applied_contract_transitions: Vec<AppliedContractTransition>` through `TransitionExecutionMode::DualRootRequired`, `DualRootBaseVerification`, `ValidationReport`, `dual-root-base-{N}.diagnostic.json`, `applied-contract-transitions.json`, and `completion/native-readiness-receipt.json`.
+
 ### Docker lifecycle build time (#2642)
 
 The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs.
@@ -3220,7 +3226,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded`
+- Repository signal fingerprint: `c268d3701f23a36f5697cb344103f7d3fa3f3c689fa332d00a5820cd94f8dd98`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

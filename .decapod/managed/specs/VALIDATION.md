@@ -1,3 +1,13 @@
+## Layer B Auditable Contract Transition Verification (`#2818`, `tests/unit/core/repository_profile_tests.rs`, `tests/consumer_readiness.rs`)
+
+- **Unit & adversarial negative-control suite (`tests/unit/core/repository_profile_tests.rs::issue_2818_contract_transitions`)**:
+  - `contract_transition_schema_validation_rejects_malformed_fields`: proves schema validation rejects wrong schema, non-hex/short `accepted_base_sha`, traversal/`.`/`.decapod/` paths, uppercase or short `retired_verifier_sha256`, blank `owner_decision_ref`/`reason`, half-signed entries, and duplicate/malformed owner keys.
+  - `contract_transition_negative_controls_fail_closed_and_preserve_sibling_overlays`: verifies default unapproved edits retain all changed tests in `base_verifier_paths`; candidate-only unsigned transitions (`CONTRACT_TRANSITION_UNAUTHORIZED`), untrusted candidate keys (`CONTRACT_TRANSITION_UNTRUSTED_OWNER_KEY`), forged/tampered Ed25519 signatures (`CONTRACT_TRANSITION_SIGNATURE_INVALID`), wrong `accepted_base_sha` (`CONTRACT_TRANSITION_BASE_SHA_MISMATCH`), wrong `retired_verifier_sha256` (`CONTRACT_TRANSITION_DIGEST_MISMATCH`), missing `replacement_verifier_path` (`CONTRACT_TRANSITION_REPLACEMENT_MISSING`), and Pass-2-uncovered `replacement_verifier_path` (`CONTRACT_TRANSITION_REPLACEMENT_UNCOVERED`) all fail closed with `ACCEPTED_BASE_VERIFIER_FAILED`; and a valid owner-signed transition excludes ONLY `retired_verifier_path` while preserving unaffected sibling `tests/test_sibling.py` in `base_verifier_paths` and emitting full `AppliedContractTransition` provenance.
+  - `contract_transition_supports_retire_and_replace_deletion_and_policy_signers_trust_root`: proves retire-and-replace deletions fail closed (`ACCEPTED_VERIFIER_DELETED`) without authorization and succeed cleanly when Ed25519-signed under an owner key pinned in accepted-base `.decapod/repository-policy-signers.json` with verified `replacement_verifier_sha256`.
+- **End-to-end dual-root integration suite (`tests/consumer_readiness.rs`)**:
+  - `dual_root_contract_transition_owner_signed_allows_breaking_change_and_enforces_siblings_2818`: executes real Python Pass 1 + Pass 2 snapshots through `validation_runtime::validate`, proving all 8 negative controls (unapproved, candidate-only unsigned, candidate-injected owner key, forged signature, wrong `accepted_base_sha`, wrong `retired_verifier_sha256`, missing replacement, and broken/gutted unaffected sibling `scripts/check_sibling.py`) fail closed with `ACCEPTED_BASE_VERIFIER_FAILED`, while a valid owner-signed transition reaches `ready = true` / `publication_ready() == true` and records `applied_contract_transitions` across `ValidationReport`, `applied-contract-transitions.json`, `dual-root-base-0.diagnostic.json`, and `completion/native-readiness-receipt.json`.
+  - `dual_root_contract_transition_accepted_base_declared_succeeds_and_auto_expires_2818`: proves an unsigned transition committed on the accepted base succeeds (`authority_basis = "accepted_base_declared"`) for the immediate breaking change and automatically expires (failing closed with `ACCEPTED_BASE_VERIFIER_FAILED`) once the accepted base advances by another commit.
+
 ### Docker lifecycle build time (#2642)
 
 Compare the complete parsed workflow against the accepted workflow after changing only the Docker job timeout from 15 to 25 minutes. Verify that the recovery assertions and inner deadlines remain unchanged and require a complete hosted run. Check both source catalogs against the original catalog. Prove that the new digest rejects a one-minute variation and cannot admit another workflow path.
@@ -3358,7 +3368,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded`
+- Repository signal fingerprint: `c268d3701f23a36f5697cb344103f7d3fa3f3c689fa332d00a5820cd94f8dd98`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

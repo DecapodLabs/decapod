@@ -593,6 +593,11 @@ pub(crate) struct InitWithCli {
     #[clap(skip)]
     pub existing_carrier: Option<crate::core::proof_carrier::ProofCarrierConfig>,
     #[clap(skip)]
+    pub existing_contract_transition_owner_keys: Vec<String>,
+    #[clap(skip)]
+    pub existing_contract_transitions:
+        Vec<crate::core::repository_profile::ProofContractTransition>,
+    #[clap(skip)]
     pub existing_github_actions_preflights: bool,
     /// Preserve the configured shared-claim policy during reinitialization.
     #[clap(skip)]
@@ -1575,6 +1580,22 @@ impl DecapodProjectConfig {
             ))
         })?;
         parsed.state.validate().map_err(|error| {
+            crate::error::DecapodError::Config(format!(
+                "INVALID_CONFIG_SCHEMA: Invalid .decapod/config.toml schema: {error}\nAgent recovery: read `decapod docs show config-schema --source embedded` and `decapod data schema --deterministic`; correct the candidate configuration and retry. Schema validity does not grant policy authority."
+            ))
+        })?;
+        crate::core::repository_profile::validate_contract_transition_owner_keys(
+            &parsed.proof.contract_transition_owner_keys,
+        )
+        .map_err(|error| {
+            crate::error::DecapodError::Config(format!(
+                "INVALID_CONFIG_SCHEMA: Invalid .decapod/config.toml schema: {error}\nAgent recovery: read `decapod docs show config-schema --source embedded` and `decapod data schema --deterministic`; correct the candidate configuration and retry. Schema validity does not grant policy authority."
+            ))
+        })?;
+        crate::core::repository_profile::validate_contract_transitions_schema(
+            &parsed.proof.contract_transitions,
+        )
+        .map_err(|error| {
             crate::error::DecapodError::Config(format!(
                 "INVALID_CONFIG_SCHEMA: Invalid .decapod/config.toml schema: {error}\nAgent recovery: read `decapod docs show config-schema --source embedded` and `decapod data schema --deterministic`; correct the candidate configuration and retry. Schema validity does not grant policy authority."
             ))

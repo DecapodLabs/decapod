@@ -1,3 +1,10 @@
+## Operating Owner-Authorized Layer B Contract Transitions (`#2818`)
+
+- **When an intentional breaking UI/API change retires an accepted-base assertion**: Instead of disabling Layer B or weakening unrelated checks, the repository owner authorizes a single exact-revision-bound `[[proof.contract_transitions]]` (`schema = "decapod.contract-transition.v1"`) either by:
+  1. **Owner-Ed25519-signed transition on the PR branch**: Pin the owner's 64-char lowercase hex Ed25519 public key once on the accepted base (`[proof].contract_transition_owner_keys` in `.decapod/config.toml` or `.decapod/repository-policy-signers.json`), then sign `canonical_contract_transition_payload` for the exact current `accepted_base_sha`, `retired_verifier_path`, `retired_verifier_sha256`, `replacement_verifier_path`, `owner_decision_ref`, and `reason` and commit the signed entry on the feature branch.
+  2. **Accepted-base-declared transition (no key management)**: Commit the unsigned `[[proof.contract_transitions]]` entry onto the accepted base targeting the immediately preceding base commit (`accepted_base_sha`) and exact `retired_verifier_sha256`; it authorizes the breaking PR against that accepted base tip and auto-expires automatically once the base advances.
+- **Auditing applied transitions**: Inspect `readiness.applied_contract_transitions` in `decapod validate --format json` output alongside `<evidence_dir>/applied-contract-transitions.json`, `<evidence_dir>/dual-root-base-{N}.diagnostic.json`, and `<evidence_dir>/completion/native-readiness-receipt.json`.
+
 ### Docker lifecycle build time (#2642)
 
 The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step.
@@ -883,7 +890,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded`
+- Repository signal fingerprint: `c268d3701f23a36f5697cb344103f7d3fa3f3c689fa332d00a5820cd94f8dd98`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

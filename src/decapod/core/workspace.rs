@@ -3630,7 +3630,7 @@ fn canonical_local_readiness_repository(
     let candidate_sha =
         read_canonical_local_git(repo_root, &git, &["rev-parse", "--verify", "HEAD^{commit}"])
             .map_err(|_| denied())?;
-    crate::core::repository_profile::verify_accepted_transition(
+    crate::core::repository_profile::verify_accepted_transition_with_contract_transitions(
         repo_root,
         &accepted_sha,
         &candidate_sha,
@@ -3643,6 +3643,11 @@ fn canonical_local_readiness_repository(
         crate::core::repository_profile::transition_approval::ApprovalInput::from_environment(
             crate::ValidationScope::public_validate() == crate::ValidationScope::CiLocal,
         ),
+        crate::core::repository_profile::ContractTransitionInputs {
+            accepted_owner_keys: &accepted.proof.contract_transition_owner_keys,
+            accepted_transitions: &accepted.proof.contract_transitions,
+            candidate_transitions: &candidate.proof.contract_transitions,
+        },
     )
     .map_err(|_| denied())?;
     let accepted_carrier = accepted.proof.carrier.as_ref();

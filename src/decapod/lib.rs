@@ -3273,6 +3273,11 @@ fn init_with_from_config(
         existing_rust_workers: config.proof.rust_workers.clone(),
         existing_ci_attested: config.proof.ci_attested.clone(),
         existing_carrier: config.proof.carrier.clone(),
+        existing_contract_transition_owner_keys: config
+            .proof
+            .contract_transition_owner_keys
+            .clone(),
+        existing_contract_transitions: config.proof.contract_transitions.clone(),
         existing_github_actions_preflights: config.proof.validation_github_actions_preflights,
         existing_allow_basic_shared_claims: config.governance.allow_basic_shared_claims,
         existing_main_merge: config.governance.main_merge,
@@ -3398,6 +3403,8 @@ fn preserve_unspecified_init_options(
     init.existing_observed_path = existing.existing_observed_path;
     init.existing_ci_attested = existing.existing_ci_attested;
     init.existing_carrier = existing.existing_carrier;
+    init.existing_contract_transition_owner_keys = existing.existing_contract_transition_owner_keys;
+    init.existing_contract_transitions = existing.existing_contract_transitions;
     init.existing_github_actions_preflights = existing.existing_github_actions_preflights;
     init.existing_allow_basic_shared_claims = existing.existing_allow_basic_shared_claims;
     init.existing_main_merge = existing.existing_main_merge;
@@ -3514,6 +3521,8 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
             carrier: init.existing_carrier.clone(),
             validation_github_actions_preflights: init.existing_github_actions_preflights,
             skip_validation: false,
+            contract_transition_owner_keys: init.existing_contract_transition_owner_keys.clone(),
+            contract_transitions: init.existing_contract_transitions.clone(),
             commands: proof_commands,
         },
         custody: CustodyConfig {
@@ -5027,6 +5036,8 @@ pub fn run() -> Result<(), error::DecapodError> {
                             existing_rust_workers: None,
                             existing_ci_attested: None,
                             existing_carrier: None,
+                            existing_contract_transition_owner_keys: Vec::new(),
+                            existing_contract_transitions: Vec::new(),
                             existing_github_actions_preflights: false,
                             existing_allow_basic_shared_claims: false,
                             existing_main_merge: false,
@@ -11951,6 +11962,7 @@ fn run_current_workbranch_readiness_with(
                     detector_evidence: Vec::new(),
                     evidence_path: handoff.parent().map(Path::to_path_buf),
                     carrier: None,
+                    applied_contract_transitions: Vec::new(),
                 });
             }
             let mode = if invocation.snapshot_prepare {
@@ -12118,6 +12130,7 @@ fn run_current_workbranch_readiness_with(
         detector_evidence: Vec::new(),
         evidence_path: None,
         carrier: None,
+        applied_contract_transitions: Vec::new(),
     })
 }
 
@@ -28380,6 +28393,8 @@ fn initialize_project_library_inner(
         existing_rust_workers: None,
         existing_ci_attested: None,
         existing_carrier: None,
+        existing_contract_transition_owner_keys: Vec::new(),
+        existing_contract_transitions: Vec::new(),
         existing_github_actions_preflights: false,
         existing_allow_basic_shared_claims: false,
         existing_main_merge: false,
@@ -28408,6 +28423,9 @@ fn initialize_project_library_inner(
         init_with.existing_rust_workers = config.proof.rust_workers.clone();
         init_with.existing_ci_attested = config.proof.ci_attested.clone();
         init_with.existing_carrier = config.proof.carrier.clone();
+        init_with.existing_contract_transition_owner_keys =
+            config.proof.contract_transition_owner_keys.clone();
+        init_with.existing_contract_transitions = config.proof.contract_transitions.clone();
         init_with.existing_github_actions_preflights =
             config.proof.validation_github_actions_preflights;
         init_with.existing_allow_basic_shared_claims = config.governance.allow_basic_shared_claims;

@@ -1,3 +1,9 @@
+## Layer B Contract-Transition Anti-Self-Authorization & Fail-Closed Trust Boundaries (`#2818`)
+
+- **Default fail-closed preservation (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_rules.rs`)**: Unapproved test or verifier edits unconditionally fail closed with `ACCEPTED_BASE_VERIFIER_FAILED` (`OverrideEligibility::NonOverridable`).
+- **Strict accepted-base trust roots (`load_accepted_base_owner_public_keys`, `resolve_verified_contract_transitions`)**: Owner Ed25519 public keys are read exclusively from `{accepted_base_sha}:.decapod/config.toml` (`[proof].contract_transition_owner_keys`) and `{accepted_base_sha}:.decapod/repository-policy-signers.json` — never from candidate trees or ambient host keystores. Candidate-only unsigned transitions and transitions signed by candidate-introduced keys fail closed immediately (`CONTRACT_TRANSITION_UNAUTHORIZED` / `CONTRACT_TRANSITION_UNTRUSTED_OWNER_KEY`).
+- **Exact revision, digest, replacement & sibling isolation**: Ed25519-signed transitions require exact `accepted_base_sha` equality (no ancestor fallback); accepted-base-declared unsigned transitions auto-expire as soon as `accepted_base_sha` advances past the introducing commit (`accepted_base_transition_matches_parent_introduction`). Every applied transition verifies exact lowercase blob SHA-256 of `retired_verifier_path` at `accepted_base_sha`, verifies `replacement_verifier_path` is a non-empty regular Git blob (rejecting symlinks/submodules/empty stubs) covered by Pass 2 and not in `non_verification_paths`, excludes ONLY the verified `retired_verifier_path` from Pass 1 overlay, and keeps every unaffected sibling verifier overlaid and enforced in Pass 1.
+
 ### Docker lifecycle build time (#2642)
 
 A longer build allowance gives no permission to accept missing evidence. Interrupted jobs still fail closed, and all required custody records must belong to the current execution. The controller binds the new digest to its workflow path. Reject a different timeout or a replay under a different workflow path.
@@ -2132,7 +2138,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded`
+- Repository signal fingerprint: `c268d3701f23a36f5697cb344103f7d3fa3f3c689fa332d00a5820cd94f8dd98`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

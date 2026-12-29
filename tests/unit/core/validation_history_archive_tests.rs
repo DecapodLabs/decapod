@@ -280,6 +280,7 @@ fn native_and_provider_capture_archive_and_lookup_survive_evidence_directory_del
             detector_evidence: vec![],
             evidence_path: Some(removed_path.clone()),
             carrier: None,
+            applied_contract_transitions: vec![],
             completed_evidence: Some(completed.clone()),
         };
 
@@ -726,6 +727,7 @@ fn publication_readiness_survives_active_heartbeat_renewal_and_rejects_custody_r
         detector_evidence: vec![],
         evidence_path: Some(temp_ev.path().to_path_buf()),
         carrier: None,
+        applied_contract_transitions: vec![],
         completed_evidence: Some(completed),
     };
 
@@ -930,6 +932,7 @@ fn session_expiry_revocation_and_renewal_govern_validation_proof_archival() {
             evidence_path: Some(temp_ev.path().to_path_buf()),
             completed_evidence: Some(completed),
             carrier: None,
+            applied_contract_transitions: vec![],
             detector_evidence: vec![],
         };
         (temp_ev, report)

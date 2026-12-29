@@ -1,3 +1,11 @@
+## Auditable Owner-Authorized Layer B Contract Transitions (#2818)
+
+Preserves Layer B dual-root verification's 100% fail-closed default (`ACCEPTED_BASE_VERIFIER_FAILED`, `OverrideEligibility::NonOverridable`) for all unapproved test/verifier edits while providing a narrow, exact-revision-bound governance mechanism (`decapod.contract-transition.v1`) so human repository owners can explicitly authorize intentional breaking UI/API contract migrations (retiring a specific accepted-base test assertion and replacing it with a Pass-2-covered candidate verifier) without disabling Layer B or weakening unrelated checks:
+
+- **Exact-revision-bound contract transition schema (`src/decapod/core/repository_profile.rs`, `src/decapod/core/proof.rs`, `src/decapod/cli.rs`)**: Introduces `[[proof.contract_transitions]]` (`ProofContractTransition`, `schema = "decapod.contract-transition.v1"`) binding `accepted_base_sha`, `retired_verifier_path`, `retired_verifier_sha256`, `replacement_verifier_path`, `owner_decision_ref`, `reason`, and optional `(owner_public_key_hex, signature_hex)`, plus accepted-base-pinned `[proof].contract_transition_owner_keys`.
+- **Fail-closed accepted-base trust anchor (`src/decapod/core/repository_profile.rs::resolve_verified_contract_transitions`, `src/decapod/core/validation_runtime.rs::build_dual_root_base_verification`)**: Forbids candidate self-authorization unconditionally; admits a retirement ONLY when identically declared on the accepted base (auto-expiring once the base advances) OR cryptographically signed with Ed25519 under an owner key already pinned on the accepted base (`[proof].contract_transition_owner_keys` or `.decapod/repository-policy-signers.json`), with verified `retired_verifier_sha256` at `accepted_base_sha` and non-empty Pass-2-covered `replacement_verifier_path` at `candidate_head_sha`.
+- **Scoped Pass 1 exclusion & full audit provenance (`src/decapod/core/validation_runtime.rs::execute_dual_root_base_verifiers`, `ValidationReport`)**: Excludes ONLY verified `retired_verifier_path` entries from Pass 1 overlay while continuing to overlay all unaffected sibling verifiers in Pass 1 and run full Pass 2 over all candidate tests, emitting `applied_contract_transitions` (`AppliedContractTransition`) across `ValidationReport`, `dual-root-base-*.diagnostic.json`, `applied-contract-transitions.json`, and `native-readiness-receipt.json`.
+
 ## Validation DX Hardening (#2758–#2763), Mandatory Local Validation Before GitHub PR Submission & Accepted `skip_validation` Opt-In
 
 Eliminates six high-friction validation, custody, CLI, and process-hygiene defects filed in DecapodLabs/decapod `#2758`–`#2763` and closes the remote-preflight PR submission gap where Decapod-managed repositories could submit GitHub PRs before local validation passed green, while adding an explicit accepted-base `skip_validation` opt-in for teams that intentionally permit unvalidated PRs:
@@ -2090,7 +2098,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded`
+- Repository signal fingerprint: `c268d3701f23a36f5697cb344103f7d3fa3f3c689fa332d00a5820cd94f8dd98`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

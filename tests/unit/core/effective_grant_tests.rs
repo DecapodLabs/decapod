@@ -983,6 +983,7 @@ fn readiness_reports_a_refused_publication_grant() {
             stage_dispositions: Vec::new(),
             laya_readiness: None,
             carrier: None,
+            applied_contract_transitions: Vec::new(),
         };
         crate::finalize_workbranch_readiness(&store, root, actor, None, &mut report);
         report

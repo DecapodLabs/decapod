@@ -1,3 +1,13 @@
+## Auditable Owner-Authorized Layer B Contract Transition Interfaces (`#2818`, `decapod.contract-transition.v1`)
+
+- **Configuration schema (`.decapod/config.toml`, `ProjectProofConfig`, `ProofConfiguration`, `proof::schema()`, `docs/agent/config-schema.md`)**:
+  - `[proof].contract_transition_owner_keys`: optional list (`<= 32`, unique) of 64-char lowercase hex Ed25519 public keys pinned on the accepted base commit.
+  - `[[proof.contract_transitions]]` (`ProofContractTransition`, `<= 64`, `#[serde(deny_unknown_fields)]`): `schema = "decapod.contract-transition.v1"`, `accepted_base_sha` (40/64 lowercase hex), `retired_verifier_path` (clean non-`.decapod/` repo-relative path), `retired_verifier_sha256` (64 lowercase hex), `replacement_verifier_path` (clean non-`.decapod/` repo-relative path existing as a non-empty regular blob in candidate tree and covered by Pass 2), `owner_decision_ref` (non-empty `<= 512` bytes), `reason` (non-empty `<= 1024` bytes), and optional paired `owner_public_key_hex` (64 lowercase hex) + `signature_hex` (128 lowercase hex).
+  - Canonical signing payload (`core::repository_profile::canonical_contract_transition_payload`): deterministic JSON tuple `(schema, accepted_base_sha, retired_verifier_path, retired_verifier_sha256, replacement_verifier_path, owner_decision_ref, reason, owner_public_key_hex.unwrap_or(""))`.
+- **Runtime & diagnostic outputs (`core::validation_runtime::ValidationReport`, `DualRootBaseVerification`, `AppliedContractTransition`)**:
+  - `ValidationReport.applied_contract_transitions` (omitted when empty), `dual-root-base-{N}.diagnostic.json` (`applied_contract_transitions`), `applied-contract-transitions.json`, and `completion/native-readiness-receipt.json` record `schema`, `accepted_base_sha`, `declared_base_sha`, `retired_verifier_path`, `retired_verifier_sha256`, `replacement_verifier_path`, `replacement_verifier_sha256`, `owner_decision_ref`, `reason`, `authority_basis` (`"accepted_base_declared"` or `"owner_ed25519_signed"`), optional `owner_public_key_hex`, and `transition_digest`.
+  - Rejections preserve `ACCEPTED_BASE_VERIFIER_FAILED` (`OverrideEligibility::NonOverridable`) with typed sub-codes `CONTRACT_TRANSITION_{SCHEMA_INVALID,UNAUTHORIZED,UNTRUSTED_OWNER_KEY,SIGNATURE_INVALID,BASE_SHA_MISMATCH,RETIRED_MISSING,DIGEST_MISMATCH,REPLACEMENT_MISSING,REPLACEMENT_UNCOVERED,DUPLICATE_PATH}`.
+
 ### Docker lifecycle build time (#2642)
 
 The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change.
@@ -3999,7 +4009,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded`
+- Repository signal fingerprint: `c268d3701f23a36f5697cb344103f7d3fa3f3c689fa332d00a5820cd94f8dd98`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

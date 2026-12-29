@@ -223,6 +223,8 @@ impl Fixture {
             ci_attested: None,
             carrier: None,
             skip_validation: false,
+            contract_transition_owner_keys: Vec::new(),
+            contract_transitions: Vec::new(),
             commands,
         };
         let fixture = Self {

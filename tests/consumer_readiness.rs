@@ -3109,6 +3109,453 @@ elif os.path.exists("retarget-helper.txt"):
 }
 
 #[test]
+fn dual_root_contract_transition_owner_signed_allows_breaking_change_and_enforces_siblings_2818() {
+    use decapod::core::repository_profile::{
+        CONTRACT_TRANSITION_SCHEMA, ProofContractTransition, canonical_contract_transition_payload,
+    };
+    use ring::rand::SystemRandom;
+    use ring::signature::{Ed25519KeyPair, KeyPair};
+    use sha2::{Digest, Sha256};
+
+    let sha256_hex = |bytes: &[u8]| -> String {
+        let mut h = Sha256::new();
+        h.update(bytes);
+        format!("{:x}", h.finalize())
+    };
+    let hex_encode =
+        |bytes: &[u8]| -> String { bytes.iter().map(|b| format!("{b:02x}")).collect() };
+    let sign = |kp: &Ed25519KeyPair, mut t: ProofContractTransition| -> ProofContractTransition {
+        t.owner_public_key_hex = Some(hex_encode(kp.public_key().as_ref()));
+        let payload = canonical_contract_transition_payload(&t).unwrap();
+        let sig = kp.sign(&payload);
+        t.signature_hex = Some(hex_encode(sig.as_ref()));
+        t
+    };
+
+    let rng = SystemRandom::new();
+    let owner_kp =
+        Ed25519KeyPair::from_pkcs8(Ed25519KeyPair::generate_pkcs8(&rng).unwrap().as_ref()).unwrap();
+    let owner_pk_hex = hex_encode(owner_kp.public_key().as_ref());
+    let attacker_kp =
+        Ed25519KeyPair::from_pkcs8(Ed25519KeyPair::generate_pkcs8(&rng).unwrap().as_ref()).unwrap();
+    let attacker_pk_hex = hex_encode(attacker_kp.public_key().as_ref());
+
+    let mut fixture = Fixture::new();
+    // Add a real sibling verifier script `scripts/check_sibling.py` for `inspect-second`
+    // so we can verify unaffected sibling verifiers stay overlaid and enforced in Pass 1.
+    fs::write(
+        fixture.options.root.join("scripts/check_sibling.py"),
+        "assert open('second.txt').read() == 'also ready\\n', 'sibling invariant broken'\nprint('sibling-verified')\n",
+    )
+    .unwrap();
+    let second = fixture
+        .proof
+        .commands
+        .iter_mut()
+        .find(|cmd| cmd.name == "inspect-second")
+        .unwrap();
+    second.args = ["-I", "-S", "-B", "scripts/check_sibling.py"]
+        .map(str::to_owned)
+        .into();
+    fixture.review_commands();
+    fixture.proof.contract_transition_owner_keys = vec![owner_pk_hex.clone()];
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    save_full_config(&fixture);
+    fixture.commit("pin owner transition key and sibling verifier script");
+    accept_current_on_main(&fixture);
+
+    let base_sha = git(
+        &fixture.options.root,
+        &["rev-parse", "refs/remotes/origin/main"],
+    );
+    let retired_base_bytes =
+        fs::read(fixture.options.root.join("scripts/check_source.py")).unwrap();
+    let retired_sha256 = sha256_hex(&retired_base_bytes);
+
+    let base_transition = || ProofContractTransition {
+        schema: CONTRACT_TRANSITION_SCHEMA.to_string(),
+        accepted_base_sha: base_sha.clone(),
+        retired_verifier_path: "scripts/check_source.py".to_string(),
+        retired_verifier_sha256: retired_sha256.clone(),
+        replacement_verifier_path: "scripts/check_source.py".to_string(),
+        owner_decision_ref: "https://github.com/DecapodLabs/darkmatter/issues/293".to_string(),
+        reason: "Replace Local User default with mandatory GitHub sign-in gate".to_string(),
+        owner_public_key_hex: None,
+        signature_hex: None,
+    };
+
+    // Intentional breaking behavioral change + updated verifier assertion.
+    let updated_verifier = "import os\nassert open('payload.txt').read() == 'github-signin-required\\n', 'new contract failed'\nprint('new-contract-verified-2818')\n";
+    fs::write(
+        fixture.options.root.join("payload.txt"),
+        "github-signin-required\n",
+    )
+    .unwrap();
+    fs::write(
+        fixture.options.root.join("scripts/check_source.py"),
+        updated_verifier,
+    )
+    .unwrap();
+    let refresh_sources = |f: &mut Fixture| {
+        f.proof
+            .required_profile
+            .as_mut()
+            .unwrap()
+            .reviewed_sources_digest =
+            runtime::discover_source_inventory(&f.options, &Cancellation::default())
+                .unwrap()
+                .digest()
+                .unwrap();
+    };
+
+    // Negative control 1: unapproved breaking change fails closed with ACCEPTED_BASE_VERIFIER_FAILED.
+    refresh_sources(&mut fixture);
+    save_full_config(&fixture);
+    fixture.commit("breaking change without contract transition");
+    let mut host = fixture.host();
+    let report = fixture.validate(&mut host);
+    blocked(&report, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(!report.ready && !report.proof_ready);
+
+    // Negative control 2: candidate-only unsigned transition fails closed.
+    fixture.proof.contract_transitions = vec![base_transition()];
+    save_full_config(&fixture);
+    fixture.commit("candidate-only unsigned transition");
+    let mut host = fixture.host();
+    let report = fixture.validate(&mut host);
+    blocked(&report, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(
+        report
+            .blockers
+            .iter()
+            .any(|b| b.detail.contains("CONTRACT_TRANSITION_UNAUTHORIZED")),
+        "{:?}",
+        report.blockers
+    );
+
+    // Negative control 3: candidate adds attacker key + self-signs transition -> fails closed.
+    fixture.proof.contract_transition_owner_keys = vec![owner_pk_hex.clone(), attacker_pk_hex];
+    fixture.proof.contract_transitions = vec![sign(&attacker_kp, base_transition())];
+    save_full_config(&fixture);
+    fixture.commit("candidate self-authored owner key and self-signed transition");
+    let mut host = fixture.host();
+    let report = fixture.validate(&mut host);
+    blocked(&report, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(
+        report
+            .blockers
+            .iter()
+            .any(|b| b.detail.contains("CONTRACT_TRANSITION_UNTRUSTED_OWNER_KEY")),
+        "{:?}",
+        report.blockers
+    );
+    fixture.proof.contract_transition_owner_keys = vec![owner_pk_hex.clone()];
+
+    // Negative control 4: forged signature fails closed.
+    let mut forged = sign(&owner_kp, base_transition());
+    forged.signature_hex = Some("00".repeat(64));
+    fixture.proof.contract_transitions = vec![forged];
+    save_full_config(&fixture);
+    fixture.commit("forged transition signature");
+    let mut host = fixture.host();
+    let report = fixture.validate(&mut host);
+    blocked(&report, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(
+        report
+            .blockers
+            .iter()
+            .any(|b| b.detail.contains("CONTRACT_TRANSITION_SIGNATURE_INVALID")),
+        "{:?}",
+        report.blockers
+    );
+
+    // Negative control 5: wrong accepted_base_sha fails closed.
+    let mut wrong_base = base_transition();
+    wrong_base.accepted_base_sha = "1".repeat(40);
+    fixture.proof.contract_transitions = vec![sign(&owner_kp, wrong_base)];
+    save_full_config(&fixture);
+    fixture.commit("wrong accepted_base_sha transition");
+    let mut host = fixture.host();
+    let report = fixture.validate(&mut host);
+    blocked(&report, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(
+        report
+            .blockers
+            .iter()
+            .any(|b| b.detail.contains("CONTRACT_TRANSITION_BASE_SHA_MISMATCH")),
+        "{:?}",
+        report.blockers
+    );
+
+    // Negative control 6: wrong retired_verifier_sha256 fails closed.
+    let mut wrong_digest = base_transition();
+    wrong_digest.retired_verifier_sha256 = "2".repeat(64);
+    fixture.proof.contract_transitions = vec![sign(&owner_kp, wrong_digest)];
+    save_full_config(&fixture);
+    fixture.commit("wrong retired_verifier_sha256 transition");
+    let mut host = fixture.host();
+    let report = fixture.validate(&mut host);
+    blocked(&report, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(
+        report
+            .blockers
+            .iter()
+            .any(|b| b.detail.contains("CONTRACT_TRANSITION_DIGEST_MISMATCH")),
+        "{:?}",
+        report.blockers
+    );
+
+    // Negative control 7: missing replacement_verifier_path fails closed.
+    let mut missing_rep = base_transition();
+    missing_rep.replacement_verifier_path = "scripts/missing_replacement.py".to_string();
+    fixture.proof.contract_transitions = vec![sign(&owner_kp, missing_rep)];
+    save_full_config(&fixture);
+    fixture.commit("missing replacement_verifier_path transition");
+    let mut host = fixture.host();
+    let report = fixture.validate(&mut host);
+    blocked(&report, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(
+        report
+            .blockers
+            .iter()
+            .any(|b| b.detail.contains("CONTRACT_TRANSITION_REPLACEMENT_MISSING")),
+        "{:?}",
+        report.blockers
+    );
+
+    // Negative control 8: valid transition for check_source.py, BUT attacker also
+    // breaks second.txt and guts unaffected sibling scripts/check_sibling.py!
+    // Pass 1 MUST still overlay scripts/check_sibling.py and FAIL CLOSED!
+    let valid_signed = sign(&owner_kp, base_transition());
+    let orig_sibling =
+        fs::read_to_string(fixture.options.root.join("scripts/check_sibling.py")).unwrap();
+    fs::write(
+        fixture.options.root.join("second.txt"),
+        "corrupted-sibling\n",
+    )
+    .unwrap();
+    fs::write(
+        fixture.options.root.join("scripts/check_sibling.py"),
+        "print('sibling-gutted')\n",
+    )
+    .unwrap();
+    fixture.proof.contract_transitions = vec![valid_signed.clone()];
+    refresh_sources(&mut fixture);
+    save_full_config(&fixture);
+    fixture.commit("valid transition for check_source.py but sibling broken and gutted");
+    let mut host = fixture.host();
+    let sibling_blocked = fixture.validate(&mut host);
+    blocked(&sibling_blocked, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(!sibling_blocked.ready && !sibling_blocked.proof_ready);
+    assert_eq!(sibling_blocked.applied_contract_transitions.len(), 1);
+
+    // Positive control: restore sibling, keep valid owner-signed transition for check_source.py!
+    fs::write(fixture.options.root.join("second.txt"), "also ready\n").unwrap();
+    fs::write(
+        fixture.options.root.join("scripts/check_sibling.py"),
+        orig_sibling,
+    )
+    .unwrap();
+    fixture.proof.contract_transitions = vec![valid_signed];
+    refresh_sources(&mut fixture);
+    save_full_config(&fixture);
+    fixture.commit("owner-signed breaking contract transition with intact sibling");
+    let mut host = fixture.host();
+    let validated = fixture.validate(&mut host);
+    assert!(validated.ready && validated.proof_ready, "{validated:?}");
+    assert!(validated.publication_ready(), "{validated:?}");
+    assert_eq!(validated.applied_contract_transitions.len(), 1);
+    let applied = &validated.applied_contract_transitions[0];
+    assert_eq!(applied.schema, CONTRACT_TRANSITION_SCHEMA);
+    assert_eq!(applied.accepted_base_sha, base_sha);
+    assert_eq!(applied.retired_verifier_path, "scripts/check_source.py");
+    assert_eq!(applied.retired_verifier_sha256, retired_sha256);
+    assert_eq!(applied.replacement_verifier_path, "scripts/check_source.py");
+    assert_eq!(
+        applied.replacement_verifier_sha256,
+        sha256_hex(updated_verifier.as_bytes())
+    );
+    assert_eq!(applied.authority_basis, "owner_ed25519_signed");
+    assert_eq!(
+        applied.owner_public_key_hex.as_deref(),
+        Some(owner_pk_hex.as_str())
+    );
+
+    let dir = validated.evidence_path.expect("evidence dir");
+    let transitions_file: serde_json::Value =
+        serde_json::from_slice(&fs::read(dir.join("applied-contract-transitions.json")).unwrap())
+            .unwrap();
+    assert_eq!(transitions_file.as_array().unwrap().len(), 1);
+    assert_eq!(
+        transitions_file[0]["retired_verifier_path"],
+        "scripts/check_source.py"
+    );
+    let pass1_diag: serde_json::Value =
+        serde_json::from_slice(&fs::read(dir.join("dual-root-base-0.diagnostic.json")).unwrap())
+            .unwrap();
+    assert_eq!(pass1_diag["overlaid_paths"].as_array().unwrap().len(), 0);
+    assert_eq!(
+        pass1_diag["applied_contract_transitions"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    let receipt: serde_json::Value = serde_json::from_slice(
+        &fs::read(dir.join("completion/native-readiness-receipt.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        receipt["applied_contract_transitions"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    let pass2_stdout = [0, 1]
+        .map(|i| fs::read_to_string(dir.join(format!("native-{i}.stdout"))).unwrap())
+        .join("\n");
+    assert!(pass2_stdout.contains("new-contract-verified-2818"));
+}
+
+#[test]
+fn dual_root_contract_transition_accepted_base_declared_succeeds_and_auto_expires_2818() {
+    use decapod::core::repository_profile::{CONTRACT_TRANSITION_SCHEMA, ProofContractTransition};
+    use sha2::{Digest, Sha256};
+
+    let sha256_hex = |bytes: &[u8]| -> String {
+        let mut h = Sha256::new();
+        h.update(bytes);
+        format!("{:x}", h.finalize())
+    };
+
+    let mut fixture = Fixture::new();
+    accept_current_on_main(&fixture);
+    let c0_sha = git(
+        &fixture.options.root,
+        &["rev-parse", "refs/remotes/origin/main"],
+    );
+    let retired_sha256 =
+        sha256_hex(&fs::read(fixture.options.root.join("scripts/check_source.py")).unwrap());
+
+    // Owner commits an unsigned contract transition onto main (C1, parent = C0).
+    fixture.proof.contract_transitions = vec![ProofContractTransition {
+        schema: CONTRACT_TRANSITION_SCHEMA.to_string(),
+        accepted_base_sha: c0_sha.clone(),
+        retired_verifier_path: "scripts/check_source.py".to_string(),
+        retired_verifier_sha256: retired_sha256.clone(),
+        replacement_verifier_path: "scripts/check_source.py".to_string(),
+        owner_decision_ref: "https://github.com/DecapodLabs/darkmatter/issues/293".to_string(),
+        reason: "Owner pre-authorized transition on accepted base".to_string(),
+        owner_public_key_hex: None,
+        signature_hex: None,
+    }];
+    save_full_config(&fixture);
+    fixture.commit("owner authorizes Layer B contract transition on main");
+    accept_current_on_main(&fixture);
+    let c1_sha = git(
+        &fixture.options.root,
+        &["rev-parse", "refs/remotes/origin/main"],
+    );
+    assert_ne!(c0_sha, c1_sha);
+
+    // Candidate applies the breaking behavioral change and updates check_source.py.
+    fs::write(
+        fixture.options.root.join("payload.txt"),
+        "new-breaking-value\n",
+    )
+    .unwrap();
+    fs::write(
+        fixture.options.root.join("scripts/check_source.py"),
+        "assert open('payload.txt').read() == 'new-breaking-value\\n'\nprint('accepted-base-transition-ok')\n",
+    )
+    .unwrap();
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    save_full_config(&fixture);
+    fixture.commit("apply owner-authorized breaking change");
+
+    let mut host = fixture.host();
+    let validated = fixture.validate(&mut host);
+    assert!(validated.ready && validated.proof_ready, "{validated:?}");
+    assert!(validated.publication_ready(), "{validated:?}");
+    assert_eq!(validated.applied_contract_transitions.len(), 1);
+    assert_eq!(
+        validated.applied_contract_transitions[0].authority_basis,
+        "accepted_base_declared"
+    );
+    assert_eq!(
+        validated.applied_contract_transitions[0].accepted_base_sha,
+        c1_sha
+    );
+    assert_eq!(
+        validated.applied_contract_transitions[0].declared_base_sha,
+        c0_sha
+    );
+
+    // Auto-expiry negative control: once main advances by another commit (C2) while
+    // retaining the old transition in .decapod/config.toml, it MUST auto-expire and
+    // NOT authorize retiring check_source.py again!
+    git(&fixture.options.root, &["checkout", "-B", "main", &c1_sha]);
+    fs::write(fixture.options.root.join("unrelated.txt"), "advance main\n").unwrap();
+    git(&fixture.options.root, &["add", "unrelated.txt"]);
+    git(
+        &fixture.options.root,
+        &["commit", "-m", "advance main to C2"],
+    );
+    git(&fixture.options.root, &["push", "origin", "main"]);
+    git(
+        &fixture.options.root,
+        &["checkout", "-B", "consumer-work", "main"],
+    );
+    fs::write(
+        fixture.options.root.join("payload.txt"),
+        "stale-reuse-attempt\n",
+    )
+    .unwrap();
+    fs::write(
+        fixture.options.root.join("scripts/check_source.py"),
+        "assert open('payload.txt').read() == 'stale-reuse-attempt\\n'\n",
+    )
+    .unwrap();
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    save_full_config(&fixture);
+    fixture.commit("attempt stale reuse of expired accepted-base transition");
+
+    let mut host = fixture.host();
+    let expired = fixture.validate(&mut host);
+    blocked(&expired, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(!expired.ready && !expired.proof_ready);
+    assert!(expired.applied_contract_transitions.is_empty());
+}
+
+#[test]
 fn decapod_strict_profile_downgrade_remains_unconditionally_blocked_even_with_approval() {
     let fixture = Fixture::with_accepted_config(Some(&format!(
         "schema_version = \"1.0.0\"\n[init]\ndiagram_style = \"ascii\"\nentrypoints = []\n[repo]\nbase_branch = \"main\"\n[proof.required_profile]\nid = {:?}\nreviewed_sources_digest = {:?}\n",

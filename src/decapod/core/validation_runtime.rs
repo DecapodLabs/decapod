@@ -74,6 +74,10 @@ pub struct ProofConfiguration {
     pub rust_workers: Option<rust_worker::Configuration>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub carrier: Option<super::proof_carrier::ProofCarrierConfig>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub contract_transition_owner_keys: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub contract_transitions: Vec<super::repository_profile::ProofContractTransition>,
 }
 impl ProofConfiguration {
     pub(crate) fn uses_remote_preflight(&self) -> bool {
@@ -359,6 +363,10 @@ pub struct ValidationReport {
     pub evidence_path: Option<PathBuf>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub carrier: Option<super::proof_carrier::CarrierReadinessSummary>,
+    /// Verified owner-authorized Layer B contract transitions applied during
+    /// dual-root validation (#2818). Empty for ordinary validation runs.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub applied_contract_transitions: Vec<super::repository_profile::AppliedContractTransition>,
     /// Owned completion from this invocation; excluded from the stable public
     /// report. A path on disk alone can never mint durable validation history.
     #[serde(skip)]
@@ -611,7 +619,7 @@ impl<'a> RuntimeBudget<'a> {
 
 /// Sealed specification for Layer B dual-root local verification when one or
 /// more files in the accepted command verifier closure changed between
-/// `accepted_base_sha` and `candidate_head_sha` (#2294, #1949).
+/// `accepted_base_sha` and `candidate_head_sha` (#2294, #1949, #2818).
 #[derive(Debug, Clone)]
 pub struct DualRootBaseVerification {
     pub accepted_base_sha: String,
@@ -619,6 +627,7 @@ pub struct DualRootBaseVerification {
     pub accepted_contract: Option<super::repository_profile::RepositoryContract>,
     pub base_verifier_paths: BTreeSet<String>,
     pub overlay_package_json_scripts: bool,
+    pub applied_contract_transitions: Vec<super::repository_profile::AppliedContractTransition>,
 }
 
 /// Independently loaded before execution. Construction remains runtime-owned.
@@ -1419,53 +1428,15 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
         .required_profile
         .as_ref()
         .is_some_and(|p| p.id == super::repository_profile::REQUIRED_PROFILE);
-    let mut dual_root_verification = None;
-    if accepted
-        .required_profile
-        .as_ref()
-        .is_some_and(|p| p.id == super::repository_profile::REQUIRED_PROFILE)
-    {
-        if repository_local
-            && let Some(declaration) = configuration.required_profile.as_ref()
-            && sources.digest().map_err(io::Error::other)? != declaration.reviewed_sources_digest
-        {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                profile::PlanningFailure::SourceContractChanged,
-            ));
-        }
-        let transition_mode = super::repository_profile::verify_accepted_transition_mode(
-            &options.root,
-            &base,
-            &head,
-            accepted.required_profile.as_ref(),
-            configuration.required_profile.as_ref(),
-            &accepted.commands,
-            &configuration.commands,
-            accepted.repository_contract.as_ref(),
-            configuration.repository_contract.as_ref(),
-            super::repository_profile::transition_approval::ApprovalInput::from_environment(false),
-        )
-        .map_err(io::Error::other)?;
-        if let super::repository_profile::TransitionExecutionMode::DualRootRequired {
-            base_verifier_paths,
-            overlay_package_json_scripts,
-        } = transition_mode
-        {
-            let intact_cmds = super::repository_profile::intact_accepted_commands(
-                &options.root,
-                &base,
-                &accepted.commands,
-            );
-            dual_root_verification = Some(DualRootBaseVerification {
-                accepted_base_sha: base.clone(),
-                accepted_commands: intact_cmds,
-                accepted_contract: accepted.repository_contract.clone(),
-                base_verifier_paths,
-                overlay_package_json_scripts,
-            });
-        }
-    }
+    let dual_root_verification = build_dual_root_base_verification(
+        &options.root,
+        &base,
+        &head,
+        &sources,
+        &accepted,
+        &configuration,
+        repository_local,
+    )?;
     let (executor, catalog, target_scope) = if repository_local {
         if configuration.uses_remote_preflight() {
             return Err(invalid(
@@ -1978,6 +1949,7 @@ pub fn validate(options: &Options, host: &mut dyn Host, cancel: &Cancellation) -
         detector_evidence: Vec::new(),
         evidence_path: None,
         carrier: None,
+        applied_contract_transitions: Vec::new(),
     };
     let mut failure_gate = ReadinessGate::Invocation;
     let result = run(options, host, cancel, &mut report, &mut failure_gate);
@@ -2052,6 +2024,9 @@ fn run(
     if let Some(target_scope) = &project.target_scope {
         report.target = Some(target_scope.target.clone());
         report.resolved_targets = target_scope.resolved_targets.clone();
+    }
+    if let Some(dual_root) = &project.dual_root_verification {
+        report.applied_contract_transitions = dual_root.applied_contract_transitions.clone();
     }
     report.stage_dispositions = project.catalog.stage_dispositions().to_vec();
     if let Some(configuration) = &project.configuration.rust_workers {
@@ -2202,6 +2177,13 @@ fn run(
         &directory.join("expected-plan.json"),
         &serde_json::to_vec_pretty(compiled.plan()).map_err(io::Error::other)?,
     )?;
+    if !report.applied_contract_transitions.is_empty() {
+        write_new(
+            &directory.join("applied-contract-transitions.json"),
+            &serde_json::to_vec_pretty(&report.applied_contract_transitions)
+                .map_err(io::Error::other)?,
+        )?;
+    }
     *failure_gate = ReadinessGate::ProofExecution;
     let carrier_before = if let Some(carrier) = &project.configuration.carrier {
         let canonical_local = project
@@ -2785,6 +2767,11 @@ fn run(
             receipt["resolved_targets"] =
                 serde_json::to_value(&target_scope.resolved_targets).map_err(io::Error::other)?;
         }
+        if !report.applied_contract_transitions.is_empty() {
+            receipt["applied_contract_transitions"] =
+                serde_json::to_value(&report.applied_contract_transitions)
+                    .map_err(io::Error::other)?;
+        }
         receipt["receipt_hash"] = evidence::digest(&receipt).map_err(io::Error::other)?.into();
         write_native_completion(
             &directory,
@@ -2874,10 +2861,82 @@ pub fn verify_native_receipt_scope(
     Ok(())
 }
 
+/// Build the sealed Layer B dual-root verification plan, verifying every
+/// declared `decapod.contract-transition.v1` fail-closed against the actual
+/// `accepted_base_sha`, actual SHA-256 of `retired_verifier_path`, existence
+/// and Pass-2 coverage of `replacement_verifier_path`, and accepted-base trust
+/// anchor (#2294, #1949, #2818).
+pub(crate) fn build_dual_root_base_verification(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    candidate_head_sha: &str,
+    sources: &SourceInventory,
+    accepted: &ProofConfiguration,
+    configuration: &ProofConfiguration,
+    repository_local: bool,
+) -> io::Result<Option<DualRootBaseVerification>> {
+    if !accepted
+        .required_profile
+        .as_ref()
+        .is_some_and(|p| p.id == super::repository_profile::REQUIRED_PROFILE)
+    {
+        return Ok(None);
+    }
+    if repository_local
+        && let Some(declaration) = configuration.required_profile.as_ref()
+        && sources.digest().map_err(io::Error::other)? != declaration.reviewed_sources_digest
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            profile::PlanningFailure::SourceContractChanged,
+        ));
+    }
+    let transition_mode =
+        super::repository_profile::verify_accepted_transition_mode_with_contract_transitions(
+            checkout_root,
+            accepted_base_sha,
+            candidate_head_sha,
+            accepted.required_profile.as_ref(),
+            configuration.required_profile.as_ref(),
+            &accepted.commands,
+            &configuration.commands,
+            accepted.repository_contract.as_ref(),
+            configuration.repository_contract.as_ref(),
+            super::repository_profile::transition_approval::ApprovalInput::from_environment(false),
+            super::repository_profile::ContractTransitionInputs {
+                accepted_owner_keys: &accepted.contract_transition_owner_keys,
+                accepted_transitions: &accepted.contract_transitions,
+                candidate_transitions: &configuration.contract_transitions,
+            },
+        )
+        .map_err(io::Error::other)?;
+    if let super::repository_profile::TransitionExecutionMode::DualRootRequired {
+        base_verifier_paths,
+        overlay_package_json_scripts,
+        applied_contract_transitions,
+    } = transition_mode
+    {
+        let intact_cmds = super::repository_profile::intact_accepted_commands(
+            checkout_root,
+            accepted_base_sha,
+            &accepted.commands,
+        );
+        return Ok(Some(DualRootBaseVerification {
+            accepted_base_sha: accepted_base_sha.to_string(),
+            accepted_commands: intact_cmds,
+            accepted_contract: accepted.repository_contract.clone(),
+            base_verifier_paths,
+            overlay_package_json_scripts,
+            applied_contract_transitions,
+        }));
+    }
+    Ok(None)
+}
+
 /// Execute Pass 1 (accepted-base verifier overlay against frozen candidate tree)
 /// whenever Layer B detected changes in the accepted command verifier closure
-/// (#2294, #1949). Fails closed with `ACCEPTED_BASE_VERIFIER_FAILED` if any
-/// accepted command fails against the candidate tree.
+/// (#2294, #1949, #2818). Fails closed with `ACCEPTED_BASE_VERIFIER_FAILED` if
+/// any accepted command fails against the candidate tree.
 fn execute_dual_root_base_verifiers(
     project: &CurrentProject,
     selection: &ExecutionSelection,
@@ -2975,6 +3034,7 @@ fn execute_dual_root_base_verifiers(
             "accepted_base_sha": dual_root.accepted_base_sha,
             "overlaid_paths": dual_root.base_verifier_paths,
             "overlay_package_json_scripts": dual_root.overlay_package_json_scripts,
+            "applied_contract_transitions": dual_root.applied_contract_transitions,
             "exit_code": diag.capture.output.status.code(),
             "termination": termination,
             "error": diag.error,

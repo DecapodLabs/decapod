@@ -1875,6 +1875,7 @@ fn late_verdict_write_failure_revokes_readiness_and_pr_instructions() {
         detector_evidence: Vec::new(),
         evidence_path: Some(directory.path().to_owned()),
         carrier: None,
+        applied_contract_transitions: Vec::new(),
     };
     let report = report.finish(Ok(()), ReadinessGate::Finalization);
     assert!(report.ready);
@@ -2490,6 +2491,7 @@ fn native_completion_write_failures_never_publish_success_artifacts() {
                 detector_evidence: Vec::new(),
                 evidence_path: Some(directory.path().to_owned()),
                 carrier: None,
+                applied_contract_transitions: Vec::new(),
             }
             .finish(result, ReadinessGate::Finalization);
             assert!(!report.ready);
@@ -2627,6 +2629,7 @@ fn validation_report_apply_detector_evidence_blocks_false_clean_and_stale_2147()
         detector_evidence: Vec::new(),
         evidence_path: None,
         carrier: None,
+        applied_contract_transitions: Vec::new(),
     };
 
     // Valid qualified evidence with observed units preserves readiness.

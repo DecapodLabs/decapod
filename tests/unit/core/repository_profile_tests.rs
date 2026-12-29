@@ -2039,6 +2039,7 @@ mod release_only_inventory_transition_tests {
             TransitionExecutionMode::DualRootRequired {
                 base_verifier_paths: BTreeSet::from(["scripts/check-native.py".to_string()]),
                 overlay_package_json_scripts: false,
+                applied_contract_transitions: Vec::new(),
             }
         );
 
@@ -2072,6 +2073,7 @@ mod release_only_inventory_transition_tests {
             TransitionExecutionMode::DualRootRequired {
                 base_verifier_paths: BTreeSet::from(["scripts/syntax-helper.mjs".to_string()]),
                 overlay_package_json_scripts: false,
+                applied_contract_transitions: Vec::new(),
             }
         );
 
@@ -2105,6 +2107,7 @@ mod release_only_inventory_transition_tests {
             TransitionExecutionMode::DualRootRequired {
                 base_verifier_paths: BTreeSet::from(["scripts/native_helper.py".to_string()]),
                 overlay_package_json_scripts: false,
+                applied_contract_transitions: Vec::new(),
             }
         );
     }
@@ -2627,6 +2630,7 @@ mod release_only_inventory_transition_tests {
             TransitionExecutionMode::DualRootRequired {
                 base_verifier_paths: BTreeSet::new(),
                 overlay_package_json_scripts: true,
+                applied_contract_transitions: Vec::new(),
             }
         );
 
@@ -2661,6 +2665,7 @@ mod release_only_inventory_transition_tests {
             TransitionExecutionMode::DualRootRequired {
                 base_verifier_paths: BTreeSet::from(["scripts/run-tests.mjs".to_string()]),
                 overlay_package_json_scripts: false,
+                applied_contract_transitions: Vec::new(),
             }
         );
     }
@@ -2709,6 +2714,7 @@ mod release_only_inventory_transition_tests {
             TransitionExecutionMode::DualRootRequired {
                 base_verifier_paths: BTreeSet::from(["scripts/leaf.sh".to_string()]),
                 overlay_package_json_scripts: false,
+                applied_contract_transitions: Vec::new(),
             }
         );
     }
@@ -2830,6 +2836,7 @@ mod release_only_inventory_transition_tests {
             TransitionExecutionMode::DualRootRequired {
                 base_verifier_paths: BTreeSet::from(["scripts/check_source.py".to_string()]),
                 overlay_package_json_scripts: false,
+                applied_contract_transitions: Vec::new(),
             }
         );
 
@@ -2881,6 +2888,7 @@ mod release_only_inventory_transition_tests {
             TransitionExecutionMode::DualRootRequired {
                 base_verifier_paths: BTreeSet::from(["scripts/check_source.py".to_string()]),
                 overlay_package_json_scripts: false,
+                applied_contract_transitions: Vec::new(),
             }
         );
 
@@ -2906,6 +2914,7 @@ mod release_only_inventory_transition_tests {
             TransitionExecutionMode::DualRootRequired {
                 base_verifier_paths: BTreeSet::from(["tests/test_app.py".to_string()]),
                 overlay_package_json_scripts: false,
+                applied_contract_transitions: Vec::new(),
             }
         );
 
@@ -4107,5 +4116,526 @@ mod issue_2633_host_toolchain_refresh {
             .is_err(),
             "refresh when accepted binary still exists on disk must fail closed"
         );
+    }
+}
+
+mod issue_2818_contract_transitions {
+    use super::*;
+    use crate::core::init_reconciliation::discover_source_inventory;
+    use ring::rand::SystemRandom;
+    use ring::signature::{Ed25519KeyPair, KeyPair};
+    use sha2::{Digest, Sha256};
+    use std::fs;
+    use std::path::Path;
+    use std::process::Command;
+
+    fn git(repo: &Path, args: &[&str]) -> String {
+        let output = Command::new("/usr/bin/git")
+            .current_dir(repo)
+            .args(args)
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_AUTHOR_NAME", "Contract Transition Test")
+            .env("GIT_COMMITTER_NAME", "Contract Transition Test")
+            .env("GIT_AUTHOR_EMAIL", "transition@example.invalid")
+            .env("GIT_COMMITTER_EMAIL", "transition@example.invalid")
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "git {args:?}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        String::from_utf8(output.stdout).unwrap().trim().to_string()
+    }
+
+    fn sha256_hex(bytes: &[u8]) -> String {
+        let mut h = Sha256::new();
+        h.update(bytes);
+        format!("{:x}", h.finalize())
+    }
+
+    fn hex_encode(bytes: &[u8]) -> String {
+        bytes.iter().map(|b| format!("{b:02x}")).collect()
+    }
+
+    fn gen_keypair() -> (Ed25519KeyPair, String) {
+        let rng = SystemRandom::new();
+        let pkcs8 = Ed25519KeyPair::generate_pkcs8(&rng).unwrap();
+        let kp = Ed25519KeyPair::from_pkcs8(pkcs8.as_ref()).unwrap();
+        let pk_hex = hex_encode(kp.public_key().as_ref());
+        (kp, pk_hex)
+    }
+
+    fn sign_transition(
+        kp: &Ed25519KeyPair,
+        mut t: ProofContractTransition,
+    ) -> ProofContractTransition {
+        let pk_hex = hex_encode(kp.public_key().as_ref());
+        t.owner_public_key_hex = Some(pk_hex);
+        let payload = canonical_contract_transition_payload(&t).unwrap();
+        let sig = kp.sign(&payload);
+        t.signature_hex = Some(hex_encode(sig.as_ref()));
+        t
+    }
+
+    fn setup_suite_repo() -> (
+        tempfile::TempDir,
+        String,
+        Vec<ProofDef>,
+        RepositoryContract,
+        ProfileDeclaration,
+    ) {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        fs::create_dir_all(root.join(".github/workflows")).unwrap();
+        fs::create_dir_all(root.join("tests")).unwrap();
+        fs::create_dir_all(root.join("src")).unwrap();
+        fs::write(root.join("README.md"), "# Demo\n").unwrap();
+        fs::write(
+            root.join(".github/workflows/ci.yml"),
+            "name: CI\non: [pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: decapod validate\n",
+        )
+        .unwrap();
+        fs::write(root.join("src/auth.py"), "MODE = 'local'\n").unwrap();
+        fs::write(
+            root.join("tests/test_login.py"),
+            "import unittest\nclass T(unittest.TestCase):\n    def test_local(self): self.assertTrue(True)\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("tests/test_sibling.py"),
+            "import unittest\nclass S(unittest.TestCase):\n    def test_sibling(self): self.assertTrue(True)\n",
+        )
+        .unwrap();
+        git(root, &["init", "-b", "main"]);
+        git(root, &["add", "."]);
+        git(root, &["commit", "-m", "base"]);
+        let base_sha = git(root, &["rev-parse", "HEAD"]);
+        let cmds = vec![ProofDef {
+            name: "unit-suite".into(),
+            command: "/usr/bin/python3".into(),
+            args: vec![
+                "-m".into(),
+                "unittest".into(),
+                "discover".into(),
+                "-s".into(),
+                "tests".into(),
+                "-p".into(),
+                "test_*.py".into(),
+            ],
+            description: "Python unittest suite".into(),
+            required: true,
+        }];
+        let mut contract = RepositoryContract {
+            canonical_local_target: true,
+            reviewed_commands_digest: String::new(),
+            source_coverage: vec![SourceCoverage {
+                source: ".github/workflows/ci.yml".into(),
+                commands: vec!["unit-suite".into()],
+                ci_only: false,
+                reason: None,
+            }],
+            executions: BTreeMap::from([(
+                "unit-suite".into(),
+                RepositoryExecution {
+                    program: "/usr/bin/python3".into(),
+                    toolchain_files: BTreeMap::from([("python".into(), "/usr/bin/python3".into())]),
+                    environment: BTreeMap::new(),
+                    directory: ".".into(),
+                    timeout_seconds: 30,
+                    platforms: BTreeMap::new(),
+                },
+            )]),
+            targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
+        };
+        contract.reviewed_commands_digest = command_contract_digest(&cmds, &contract).unwrap();
+        let decl = ProfileDeclaration {
+            id: REQUIRED_PROFILE.into(),
+            reviewed_sources_digest: discover_source_inventory(root).unwrap().digest().unwrap(),
+        };
+        (dir, base_sha, cmds, contract, decl)
+    }
+
+    fn base_transition(base_sha: &str, retired_sha256: &str) -> ProofContractTransition {
+        ProofContractTransition {
+            schema: CONTRACT_TRANSITION_SCHEMA.to_string(),
+            accepted_base_sha: base_sha.to_string(),
+            retired_verifier_path: "tests/test_login.py".to_string(),
+            retired_verifier_sha256: retired_sha256.to_string(),
+            replacement_verifier_path: "tests/test_login.py".to_string(),
+            owner_decision_ref: "https://github.com/DecapodLabs/darkmatter/issues/293".to_string(),
+            reason: "Owner authorized mandatory GitHub sign-in gate replacing Local User default"
+                .to_string(),
+            owner_public_key_hex: None,
+            signature_hex: None,
+        }
+    }
+
+    #[test]
+    fn contract_transition_schema_validation_rejects_malformed_fields() {
+        let valid_sha = "a".repeat(40);
+        let valid_digest = "b".repeat(64);
+        let good = base_transition(&valid_sha, &valid_digest);
+        validate_contract_transitions_schema(std::slice::from_ref(&good)).unwrap();
+
+        let mut bad_schema = good.clone();
+        bad_schema.schema = "decapod.contract-transition.v99".into();
+        assert!(validate_contract_transitions_schema(&[bad_schema]).is_err());
+
+        let mut bad_oid = good.clone();
+        bad_oid.accepted_base_sha = "ABCDEF".into();
+        assert!(validate_contract_transitions_schema(&[bad_oid]).is_err());
+
+        let mut bad_path = good.clone();
+        bad_path.retired_verifier_path = "../escape.py".into();
+        assert!(validate_contract_transitions_schema(&[bad_path]).is_err());
+
+        let mut bad_decapod_path = good.clone();
+        bad_decapod_path.replacement_verifier_path = ".decapod/config.toml".into();
+        assert!(validate_contract_transitions_schema(&[bad_decapod_path]).is_err());
+
+        let mut upper_digest = good.clone();
+        upper_digest.retired_verifier_sha256 = "B".repeat(64);
+        assert!(validate_contract_transitions_schema(&[upper_digest]).is_err());
+
+        let mut empty_ref = good.clone();
+        empty_ref.owner_decision_ref = "   ".into();
+        assert!(validate_contract_transitions_schema(&[empty_ref]).is_err());
+
+        let mut half_signed = good.clone();
+        half_signed.owner_public_key_hex = Some("c".repeat(64));
+        assert!(validate_contract_transitions_schema(&[half_signed]).is_err());
+
+        assert!(validate_contract_transition_owner_keys(&["c".repeat(64)]).is_ok());
+        assert!(validate_contract_transition_owner_keys(&["C".repeat(64)]).is_err());
+        assert!(
+            validate_contract_transition_owner_keys(&["c".repeat(64), "c".repeat(64)]).is_err()
+        );
+    }
+
+    #[test]
+    fn contract_transition_negative_controls_fail_closed_and_preserve_sibling_overlays() {
+        let (dir, base_sha, cmds, contract, decl) = setup_suite_repo();
+        let root = dir.path();
+        let (owner_kp, owner_pk) = gen_keypair();
+        let (attacker_kp, _attacker_pk) = gen_keypair();
+        let retired_sha256 = sha256_hex(&fs::read(root.join("tests/test_login.py")).unwrap());
+
+        // Candidate modifies BOTH tests/test_login.py AND tests/test_sibling.py.
+        fs::write(
+            root.join("tests/test_login.py"),
+            "import unittest\nclass T(unittest.TestCase):\n    def test_github_gate(self): self.assertTrue(True)\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("tests/test_sibling.py"),
+            "import unittest\nclass S(unittest.TestCase):\n    def test_sibling(self): pass\n",
+        )
+        .unwrap();
+        git(root, &["add", "."]);
+        git(root, &["commit", "-m", "candidate edits both tests"]);
+        let head_sha = git(root, &["rev-parse", "HEAD"]);
+
+        let eval = |inputs: ContractTransitionInputs<'_>| {
+            verify_accepted_transition_mode_with_contract_transitions(
+                root,
+                &base_sha,
+                &head_sha,
+                Some(&decl),
+                Some(&decl),
+                &cmds,
+                &cmds,
+                Some(&contract),
+                Some(&contract),
+                transition_approval::ApprovalInput {
+                    ci_local: false,
+                    signed: None,
+                    cloud_decision: None,
+                    ci_target: None,
+                },
+                inputs,
+            )
+        };
+
+        // 1. Default (no transitions): BOTH files remain in base_verifier_paths.
+        let default_mode = eval(ContractTransitionInputs::default()).unwrap();
+        assert_eq!(
+            default_mode,
+            TransitionExecutionMode::DualRootRequired {
+                base_verifier_paths: BTreeSet::from([
+                    "tests/test_login.py".to_string(),
+                    "tests/test_sibling.py".to_string(),
+                ]),
+                overlay_package_json_scripts: false,
+                applied_contract_transitions: Vec::new(),
+            }
+        );
+
+        // 2. Candidate-only unsigned transition FAILS CLOSED.
+        let unsigned = base_transition(&base_sha, &retired_sha256);
+        let err = eval(ContractTransitionInputs {
+            accepted_owner_keys: std::slice::from_ref(&owner_pk),
+            accepted_transitions: &[],
+            candidate_transitions: std::slice::from_ref(&unsigned),
+        })
+        .unwrap_err()
+        .to_string();
+        assert!(err.contains("ACCEPTED_BASE_VERIFIER_FAILED"), "{err}");
+        assert!(err.contains("CONTRACT_TRANSITION_UNAUTHORIZED"), "{err}");
+
+        // 3. Candidate self-signed with untrusted key (not pinned in accepted base) FAILS CLOSED.
+        let attacker_signed =
+            sign_transition(&attacker_kp, base_transition(&base_sha, &retired_sha256));
+        let err = eval(ContractTransitionInputs {
+            accepted_owner_keys: std::slice::from_ref(&owner_pk),
+            accepted_transitions: &[],
+            candidate_transitions: std::slice::from_ref(&attacker_signed),
+        })
+        .unwrap_err()
+        .to_string();
+        assert!(err.contains("ACCEPTED_BASE_VERIFIER_FAILED"), "{err}");
+        assert!(
+            err.contains("CONTRACT_TRANSITION_UNTRUSTED_OWNER_KEY"),
+            "{err}"
+        );
+
+        // 4. Forged Ed25519 signature under accepted owner key FAILS CLOSED.
+        let mut forged = sign_transition(&owner_kp, base_transition(&base_sha, &retired_sha256));
+        forged.reason = "tampered reason after signing".to_string();
+        let err = eval(ContractTransitionInputs {
+            accepted_owner_keys: std::slice::from_ref(&owner_pk),
+            accepted_transitions: &[],
+            candidate_transitions: std::slice::from_ref(&forged),
+        })
+        .unwrap_err()
+        .to_string();
+        assert!(err.contains("ACCEPTED_BASE_VERIFIER_FAILED"), "{err}");
+        assert!(
+            err.contains("CONTRACT_TRANSITION_SIGNATURE_INVALID"),
+            "{err}"
+        );
+
+        // 5. Wrong accepted_base_sha FAILS CLOSED.
+        let wrong_base =
+            sign_transition(&owner_kp, base_transition(&"0".repeat(40), &retired_sha256));
+        let err = eval(ContractTransitionInputs {
+            accepted_owner_keys: std::slice::from_ref(&owner_pk),
+            accepted_transitions: &[],
+            candidate_transitions: std::slice::from_ref(&wrong_base),
+        })
+        .unwrap_err()
+        .to_string();
+        assert!(err.contains("ACCEPTED_BASE_VERIFIER_FAILED"), "{err}");
+        assert!(
+            err.contains("CONTRACT_TRANSITION_BASE_SHA_MISMATCH"),
+            "{err}"
+        );
+
+        // 6. Wrong retired_verifier_sha256 FAILS CLOSED.
+        let wrong_digest = sign_transition(&owner_kp, base_transition(&base_sha, &"f".repeat(64)));
+        let err = eval(ContractTransitionInputs {
+            accepted_owner_keys: std::slice::from_ref(&owner_pk),
+            accepted_transitions: &[],
+            candidate_transitions: std::slice::from_ref(&wrong_digest),
+        })
+        .unwrap_err()
+        .to_string();
+        assert!(err.contains("ACCEPTED_BASE_VERIFIER_FAILED"), "{err}");
+        assert!(err.contains("CONTRACT_TRANSITION_DIGEST_MISMATCH"), "{err}");
+
+        // 7. Missing replacement_verifier_path in candidate tree FAILS CLOSED.
+        let mut missing_rep = base_transition(&base_sha, &retired_sha256);
+        missing_rep.replacement_verifier_path = "tests/test_does_not_exist.py".to_string();
+        let missing_rep = sign_transition(&owner_kp, missing_rep);
+        let err = eval(ContractTransitionInputs {
+            accepted_owner_keys: std::slice::from_ref(&owner_pk),
+            accepted_transitions: &[],
+            candidate_transitions: std::slice::from_ref(&missing_rep),
+        })
+        .unwrap_err()
+        .to_string();
+        assert!(err.contains("ACCEPTED_BASE_VERIFIER_FAILED"), "{err}");
+        assert!(
+            err.contains("CONTRACT_TRANSITION_REPLACEMENT_MISSING"),
+            "{err}"
+        );
+
+        // 8. Existing but Pass-2-uncovered replacement_verifier_path (README.md) FAILS CLOSED.
+        let mut uncovered_rep = base_transition(&base_sha, &retired_sha256);
+        uncovered_rep.replacement_verifier_path = "README.md".to_string();
+        let uncovered_rep = sign_transition(&owner_kp, uncovered_rep);
+        let err = eval(ContractTransitionInputs {
+            accepted_owner_keys: std::slice::from_ref(&owner_pk),
+            accepted_transitions: &[],
+            candidate_transitions: std::slice::from_ref(&uncovered_rep),
+        })
+        .unwrap_err()
+        .to_string();
+        assert!(err.contains("ACCEPTED_BASE_VERIFIER_FAILED"), "{err}");
+        assert!(
+            err.contains("CONTRACT_TRANSITION_REPLACEMENT_UNCOVERED"),
+            "{err}"
+        );
+
+        // 9. Valid owner-signed transition for tests/test_login.py excludes ONLY tests/test_login.py
+        //    while KEEPING unaffected sibling tests/test_sibling.py in base_verifier_paths!
+        let valid_signed = sign_transition(&owner_kp, base_transition(&base_sha, &retired_sha256));
+        let mode = eval(ContractTransitionInputs {
+            accepted_owner_keys: std::slice::from_ref(&owner_pk),
+            accepted_transitions: &[],
+            candidate_transitions: std::slice::from_ref(&valid_signed),
+        })
+        .expect("valid owner-signed transition must succeed");
+        match mode {
+            TransitionExecutionMode::DualRootRequired {
+                base_verifier_paths,
+                overlay_package_json_scripts,
+                applied_contract_transitions,
+            } => {
+                assert!(!overlay_package_json_scripts);
+                assert_eq!(
+                    base_verifier_paths,
+                    BTreeSet::from(["tests/test_sibling.py".to_string()]),
+                    "unaffected sibling verifier MUST still be overlaid in Pass 1"
+                );
+                assert_eq!(applied_contract_transitions.len(), 1);
+                let applied = &applied_contract_transitions[0];
+                assert_eq!(applied.schema, CONTRACT_TRANSITION_SCHEMA);
+                assert_eq!(applied.accepted_base_sha, base_sha);
+                assert_eq!(applied.retired_verifier_path, "tests/test_login.py");
+                assert_eq!(applied.retired_verifier_sha256, retired_sha256);
+                assert_eq!(applied.replacement_verifier_path, "tests/test_login.py");
+                assert_eq!(applied.authority_basis, "owner_ed25519_signed");
+                assert_eq!(
+                    applied.owner_public_key_hex.as_deref(),
+                    Some(owner_pk.as_str())
+                );
+                assert!(applied.transition_digest.starts_with("sha256:"));
+            }
+            other => panic!("expected DualRootRequired with audit trail, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn contract_transition_supports_retire_and_replace_deletion_and_policy_signers_trust_root() {
+        let (dir, _initial_sha, cmds, contract, _decl) = setup_suite_repo();
+        let root = dir.path();
+        let (owner_kp, owner_pk) = gen_keypair();
+
+        // Pin owner key via accepted-base .decapod/repository-policy-signers.json.
+        fs::create_dir_all(root.join(".decapod")).unwrap();
+        fs::write(
+            root.join(".decapod/repository-policy-signers.json"),
+            serde_json::json!({
+                "schema": "decapod.repository-policy-signers.v1",
+                "keys": { "owner-1": owner_pk }
+            })
+            .to_string(),
+        )
+        .unwrap();
+        git(root, &["add", "."]);
+        git(root, &["commit", "-m", "pin owner key in accepted base"]);
+        let base_sha = git(root, &["rev-parse", "HEAD"]);
+        let decl = ProfileDeclaration {
+            id: REQUIRED_PROFILE.into(),
+            reviewed_sources_digest: discover_source_inventory(root).unwrap().digest().unwrap(),
+        };
+        let retired_sha256 = sha256_hex(&fs::read(root.join("tests/test_login.py")).unwrap());
+
+        // Candidate DELETES tests/test_login.py and adds replacement tests/test_github_signin.py!
+        fs::remove_file(root.join("tests/test_login.py")).unwrap();
+        let replacement_body = "import unittest\nclass G(unittest.TestCase):\n    def test_signin(self): self.assertTrue(True)\n";
+        fs::write(root.join("tests/test_github_signin.py"), replacement_body).unwrap();
+        git(root, &["add", "-A"]);
+        git(
+            root,
+            &[
+                "commit",
+                "-m",
+                "retire test_login.py and replace with test_github_signin.py",
+            ],
+        );
+        let head_sha = git(root, &["rev-parse", "HEAD"]);
+
+        let mut transition = base_transition(&base_sha, &retired_sha256);
+        transition.replacement_verifier_path = "tests/test_github_signin.py".to_string();
+        let signed = sign_transition(&owner_kp, transition);
+
+        // Without transition, deletion fails closed with ACCEPTED_VERIFIER_DELETED.
+        let unapproved_err = verify_accepted_transition_mode_with_contract_transitions(
+            root,
+            &base_sha,
+            &head_sha,
+            Some(&decl),
+            Some(&decl),
+            &cmds,
+            &cmds,
+            Some(&contract),
+            Some(&contract),
+            transition_approval::ApprovalInput {
+                ci_local: false,
+                signed: None,
+                cloud_decision: None,
+                ci_target: None,
+            },
+            ContractTransitionInputs::default(),
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            unapproved_err.contains("ACCEPTED_VERIFIER_DELETED"),
+            "{unapproved_err}"
+        );
+
+        // With owner-signed transition (trust root from accepted-base repository-policy-signers.json),
+        // deletion + replacement is admitted cleanly with full provenance!
+        let mode = verify_accepted_transition_mode_with_contract_transitions(
+            root,
+            &base_sha,
+            &head_sha,
+            Some(&decl),
+            Some(&decl),
+            &cmds,
+            &cmds,
+            Some(&contract),
+            Some(&contract),
+            transition_approval::ApprovalInput {
+                ci_local: false,
+                signed: None,
+                cloud_decision: None,
+                ci_target: None,
+            },
+            ContractTransitionInputs {
+                accepted_owner_keys: &[],
+                accepted_transitions: &[],
+                candidate_transitions: std::slice::from_ref(&signed),
+            },
+        )
+        .expect("retire-and-replace transition signed by accepted-base policy signer must succeed");
+        match mode {
+            TransitionExecutionMode::DualRootRequired {
+                base_verifier_paths,
+                applied_contract_transitions,
+                ..
+            } => {
+                assert!(base_verifier_paths.is_empty());
+                assert_eq!(applied_contract_transitions.len(), 1);
+                assert_eq!(
+                    applied_contract_transitions[0].replacement_verifier_path,
+                    "tests/test_github_signin.py"
+                );
+                assert_eq!(
+                    applied_contract_transitions[0].replacement_verifier_sha256,
+                    sha256_hex(replacement_body.as_bytes())
+                );
+                assert_eq!(
+                    applied_contract_transitions[0].authority_basis,
+                    "owner_ed25519_signed"
+                );
+            }
+            other => panic!("expected DualRootRequired with applied transition, got {other:?}"),
+        }
     }
 }

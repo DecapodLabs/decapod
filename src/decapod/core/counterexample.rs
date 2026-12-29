@@ -1722,6 +1722,7 @@ mod tests {
             blockers: vec![],
             evidence_path: None,
             carrier: None,
+            applied_contract_transitions: vec![],
             completed_evidence: None,
         }
     }

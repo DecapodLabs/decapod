@@ -262,6 +262,21 @@ For an already accepted `repo.pr-readiness.v1` contract, Decapod adjudicates eve
      1. **Pass 1 (Accepted-Base Verifier Overlay):** Materializes a frozen snapshot of `candidate_head_sha`, overlays exact `accepted_base_sha` blob bytes and modes for every changed verifier path (and accepted-base `package.json` `scripts` when an invoked script changed), and runs every accepted proof command. Failure rejects fail-closed with `ACCEPTED_BASE_VERIFIER_FAILED` — preventing circular self-validation by weakening a verifier script against broken code.
      2. **Pass 2 (Pure Candidate Contract):** Executes every candidate command against a fresh, un-overlaid frozen candidate snapshot. Both Pass 1 and Pass 2 MUST pass.
 
+3. **Auditable Owner-Authorized Layer B Contract Transitions (`decapod.contract-transition.v1`, `#2818`):**
+   - By default, every unapproved test or verifier edit continues to fail closed with `ACCEPTED_BASE_VERIFIER_FAILED` (`OverrideEligibility::NonOverridable`).
+   - When a repository owner explicitly authorizes an intentional breaking UI/API contract change that retires an old accepted-base test assertion, they may declare a bounded `[[proof.contract_transitions]]` entry in `.decapod/config.toml` (`schema = "decapod.contract-transition.v1"`):
+     - `accepted_base_sha`: exact lowercase hex Git commit OID (40 or 64 chars) binding the transition to the accepted base
+     - `retired_verifier_path`: exact repo-relative path of the retired test/verifier file
+     - `retired_verifier_sha256`: exact 64-char lowercase hex SHA-256 of `retired_verifier_path` at `accepted_base_sha`
+     - `replacement_verifier_path`: exact repo-relative path that MUST exist as a non-empty regular file in the candidate tree and remain covered by Pass 2
+     - `owner_decision_ref`: non-empty auditable reference (issue/PR/ADR URL)
+     - `reason`: non-empty justification for retiring the accepted assertion
+     - `owner_public_key_hex` + `signature_hex` (optional pair): 64-char lowercase hex Ed25519 public key and 128-char lowercase hex signature over the canonical JSON tuple payload `(schema, accepted_base_sha, retired_verifier_path, retired_verifier_sha256, replacement_verifier_path, owner_decision_ref, reason, owner_public_key_hex)`
+   - **Fail-closed trust anchor (candidate branches can NEVER self-authorize):**
+     - **Accepted-base-declared:** An unsigned `[[proof.contract_transitions]]` record is admitted ONLY when the identical record already exists on `accepted_base_sha:.decapod/config.toml` and binds either `accepted_base_sha` directly or its immediate first parent when freshly introduced on `accepted_base_sha` (auto-expiring as soon as the accepted base advances).
+     - **Owner-Ed25519-signed:** A candidate-branch `[[proof.contract_transitions]]` record is admitted ONLY when `accepted_base_sha` matches the actual accepted base commit exactly, `owner_public_key_hex` is already pinned on `accepted_base_sha` (via `[proof].contract_transition_owner_keys` in accepted-base `.decapod/config.toml` or accepted-base `.decapod/repository-policy-signers.json`), and the Ed25519 signature verifies cleanly. Candidate-introduced keys are never trusted.
+   - Only verified `retired_verifier_path` entries are excluded from Pass 1 overlay; every unaffected sibling verifier path continues to be overlaid and enforced in Pass 1, and full Pass 2 executes all candidate tests including `replacement_verifier_path`. Every applied transition is recorded in `applied_contract_transitions` across `ValidationReport`, `dual-root-base-*.diagnostic.json`, `applied-contract-transitions.json`, and `native-readiness-receipt.json`.
+
 Run CI with an independently configured checkout of the candidate commit and the protected target available as a remote-tracking ref under `origin`. Independent accepted reference authority (`#2043`), exact-scope session custody, `#1776` kernel security invariants, and externally imposed OS/infrastructure/resource-access boundaries remain fail-closed. The `ci_local` result remains bounded to CI-local verification.
 
 ## Offline canonical local Git targets
