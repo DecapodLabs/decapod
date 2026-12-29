@@ -1382,6 +1382,11 @@
       "id": "ckpt-consolidate-open-prs-v2-merge-4dc3c6e12",
       "summary": "Merge origin/master 4dc3c6e12 (#2837) into consolidated 9-PR branch and refresh living specs",
       "input_digest": "sha256:7090eabaa4aee838712663ae3b251bec45328e937c380a25dd5f2534e2870642"
+    },
+    {
+      "id": "ckpt-consolidate-open-prs-v2-specs-4dc3c6e12",
+      "summary": "Bind canonical spec reviews to committed master integration 4dc3c6e12 (#2837)",
+      "input_digest": "sha256:2f5afcc90b743f05dcf4043919b85d86d0739abb535937a655ca8d3d02c1f589"
     }
   ],
   "intents": {
@@ -1425,34 +1430,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated and verified living spec prose for the 9-PR consolidated kernel rollup (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482) on top of origin/master 05cd2b5d4 (#2839), including the 2 GiB native_proof test hash budget fix.",
-          "reviewed_code_fingerprint": "beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52",
-          "reviewed_diff_fingerprint": "0138a1fe01d7d7f5033ffaac47a3972c8dbe7f869f2933c783a2527f3d66b67e",
-          "spec_material_hash": "3fc95b40965a878975167e15ce13cbc78f3a7bb314a8167556ad8f7a6a3e6a95"
+          "reason": "Rebound canonical spec review after merging origin/master 4dc3c6e12 (#2837) into the 9-PR consolidated rollup; both #2837 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
+          "reviewed_code_fingerprint": "8d5bda28e8bc1db1044440c30aae1d9ee9667d8ee4b3763eb0253b33e0d8487b",
+          "reviewed_diff_fingerprint": "12a2c962df6630e83832c05d7aa43316544bbaf5f8045bcdb9306721efbef36e",
+          "spec_material_hash": "b4510044b66c6446b91e5483afb850b8e730113ecd963b86c15f9866eee6c7de"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated and verified living spec prose for the 9-PR consolidated kernel rollup (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482) on top of origin/master 05cd2b5d4 (#2839), including the 2 GiB native_proof test hash budget fix.",
-          "reviewed_code_fingerprint": "beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52",
-          "reviewed_diff_fingerprint": "0138a1fe01d7d7f5033ffaac47a3972c8dbe7f869f2933c783a2527f3d66b67e",
-          "spec_material_hash": "19d9338563c36258f9efc3d6e7563f4ca7b5d179c9ad29dd6ef0ed3835036585"
+          "reason": "Rebound canonical spec review after merging origin/master 4dc3c6e12 (#2837) into the 9-PR consolidated rollup; both #2837 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
+          "reviewed_code_fingerprint": "8d5bda28e8bc1db1044440c30aae1d9ee9667d8ee4b3763eb0253b33e0d8487b",
+          "reviewed_diff_fingerprint": "12a2c962df6630e83832c05d7aa43316544bbaf5f8045bcdb9306721efbef36e",
+          "spec_material_hash": "635deef106145a6b1a50ce534885484d30d65d873cf70f290d7583c49730b788"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated and verified living spec prose for the 9-PR consolidated kernel rollup (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482) on top of origin/master 05cd2b5d4 (#2839), including the 2 GiB native_proof test hash budget fix.",
-          "reviewed_code_fingerprint": "beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52",
-          "reviewed_diff_fingerprint": "0138a1fe01d7d7f5033ffaac47a3972c8dbe7f869f2933c783a2527f3d66b67e",
-          "spec_material_hash": "65f3956935a46fa073ead982b6425582ba69c86c2cf68f0daa4d423cdbda55e1"
+          "reason": "Rebound canonical spec review after merging origin/master 4dc3c6e12 (#2837) into the 9-PR consolidated rollup; both #2837 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
+          "reviewed_code_fingerprint": "8d5bda28e8bc1db1044440c30aae1d9ee9667d8ee4b3763eb0253b33e0d8487b",
+          "reviewed_diff_fingerprint": "12a2c962df6630e83832c05d7aa43316544bbaf5f8045bcdb9306721efbef36e",
+          "spec_material_hash": "f377763adae0ccc8206ef08e7788c732928215607b8d59b4aa52051ff9e7e4d3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated and verified living spec prose for the 9-PR consolidated kernel rollup (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482) on top of origin/master 05cd2b5d4 (#2839), including the 2 GiB native_proof test hash budget fix.",
-          "reviewed_code_fingerprint": "beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52",
-          "reviewed_diff_fingerprint": "0138a1fe01d7d7f5033ffaac47a3972c8dbe7f869f2933c783a2527f3d66b67e",
-          "spec_material_hash": "2cd69b9948e6ca2daeffff791bbbd3a5466fabd5b82525020793f10a9383f081"
+          "reason": "Rebound canonical spec review after merging origin/master 4dc3c6e12 (#2837) into the 9-PR consolidated rollup; both #2837 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
+          "reviewed_code_fingerprint": "8d5bda28e8bc1db1044440c30aae1d9ee9667d8ee4b3763eb0253b33e0d8487b",
+          "reviewed_diff_fingerprint": "12a2c962df6630e83832c05d7aa43316544bbaf5f8045bcdb9306721efbef36e",
+          "spec_material_hash": "ffe37b11a5be94fa28d5af3dab9aad5be064da0def34c3f26f2e64297d1fbff0"
         }
       ],
       "state": "DRAFT",
@@ -1463,7 +1468,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798562395Z"
+      "updated_at": "1798569376Z"
     },
     "trajectory": {
       "active_boundaries": [
