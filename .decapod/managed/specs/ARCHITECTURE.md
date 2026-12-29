@@ -7,6 +7,10 @@
   - `is_self_referential_governance_or_spec_meta_path` excludes `.decapod/managed/governance-document.lock` and `.decapod/generated/` alongside `.decapod/governance.json`, `.decapod/managed/.manifest.json`, and `.decapod/managed/specs/*`, keeping `compute_diff_fingerprint` invariant across governance lockfile and metadata updates between working-tree (`None`) and committed (`Some("HEAD")`) evaluations.
   - Both `evaluate_spec_materiality` and `verify_publication_spec_reviews` include `base_ref` and `head_ref` (`WORKTREE` when `None`) in `STALE_SPEC_REVIEW` error messages for immediate root-cause diagnosis.
 
+### Docker lifecycle build time (#2642)
+
+The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs.
+
 ## First sidecar publication and completion reads (#2800)
 
 When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
@@ -3225,7 +3229,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `08ed0e19f98708733ad2428ef94421f20664706c899236674205dc50d58f2b81`
+- Repository signal fingerprint: `efe8a68ceed656f443bc573b1092a829ec8b563af22d731379775078b61ef520`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

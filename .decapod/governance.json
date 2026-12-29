@@ -290,6 +290,16 @@
         "statement": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) is path-bound to .github/workflows/release.yml alongside NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST and preserves all PR readiness obligations and exclusions.",
         "status": "open"
       },
+      "claim:claim:sidecar-claim-conflict-assigned-to": {
+        "falsifier": "A competing sidecar todo.claim or todo.release omits assigned_to, misreports the holder, or a remote-backed sidecar fails CAS against an unseeded bare remote or loses concurrent exclusivity.",
+        "proof_refs": [
+          "src/decapod/core/sidecar_state.rs",
+          "src/decapod/core/todo_state.rs",
+          "tests/state_backend_e2e.rs"
+        ],
+        "statement": "Sidecar todo.claim and todo.release conflicts populate assigned_to and active lease metadata matching legacy SQLite, and remote-backed sidecar CAS aligns remote-tracking expectations on unseeded or behind remotes without weakening atomic exclusivity.",
+        "status": "open"
+      },
       "claim:claim:step2-wave2-workflow-activations": {
         "falsifier": "Any activated workflow digest drifts from v0.193.1 admissions, reviewed_sources_digest mismatches discovered sources, or release/integration/carrier policy tests fail.",
         "statement": "Activated #2159 release.yml ubuntu-22.04 + GLIBC_2.36 Debian 12 smoke test, #2314 Bash 3.2-safe source-ci-profile base guard, and #2064/#2071 ci.yml --retry-all-errors + attempt-scoped integration artifacts match v0.193.1 controller digests and pass all policy tests.",
@@ -1438,6 +1448,11 @@
       "id": "ckpt-spec-review-c8aa4f7bf",
       "summary": "Bind canonical spec reviews to merge c8aa4f7bf",
       "input_digest": "sha256:ea6b185f038b795a6c9d3dc5077413c8397c9f2fd95b38b2e686697246ae78c8"
+    },
+    {
+      "id": "ckpt-merge-03b9168d0",
+      "summary": "Reconcile origin/master 03b9168d0 (#2823 Docker lifecycle timeout) and refresh 0.206.2 specs for PR #2808",
+      "input_digest": "sha256:a81e595882ff7fd357e37a126c5586b63413bf45199e95ec32a27fadeed7d1e2"
     }
   ],
   "intents": {
