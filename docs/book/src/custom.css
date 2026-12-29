@@ -1197,11 +1197,9 @@ a {
 
 .decapod-docs-mascot {
   display: block;
-  width: 100%;
-  max-width: 180px;
+  width: min(100%, 180px);
   height: auto;
   justify-self: center;
-  filter: drop-shadow(0 16px 18px rgba(173, 83, 66, 0.2));
 }
 
 .decapod-docs-actions {
@@ -1619,7 +1617,7 @@ a {
     border-radius: 20px;
   }
   .decapod-docs-mascot {
-    max-width: 180px;
+    width: min(100%, 120px);
   }
   .decapod-page-footer {
     width: calc(100% - 24px);

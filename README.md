@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/showcase/mascot.svg" alt="Decapod kawaii crab mascot" width="136" />
+  <img src="assets/showcase/mascot.svg" alt="Decapod Labs" width="136" height="136" />
 </p>
 
 <h1 align="center">Decapod</h1>

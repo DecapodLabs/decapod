@@ -409,3 +409,29 @@ fn test_public_onboarding_flow_and_embedded_product_field_guide_2710() {
     assert!(field_guide.contains("https://github.com/DecapodLabs/memoria/issues/212"));
     assert!(field_guide.contains("https://decapodlabs.ai/docs/decapod/"));
 }
+
+#[test]
+fn approved_company_mark_reaches_readme_and_book_without_a_remote_mascot() {
+    use sha2::{Digest, Sha256};
+
+    let mark = fs::read("assets/showcase/mascot.svg").unwrap();
+    assert_eq!(
+        format!("{:x}", Sha256::digest(&mark)),
+        "bf5b38cedcf3883f8cb654af1b646f6c697ea84279c1334bfbd8ef2693a9453b"
+    );
+    assert_eq!(fs::read("docs/book/theme/favicon.svg").unwrap(), mark);
+    let crab = fs::read("assets/showcase/illustrations/crab.svg").unwrap();
+    assert_eq!(
+        format!("{:x}", Sha256::digest(crab)),
+        "fe73dbe60d074612594e3041c7817caf526550db8f2abdd90d7c22e668cf42ff"
+    );
+    let readme = fs::read_to_string("README.md").unwrap();
+    let shell = fs::read_to_string("docs/book/theme/index.hbs").unwrap();
+    let intro = fs::read_to_string("docs/book/src/index.md").unwrap();
+    assert!(readme.contains(r#"src="assets/showcase/mascot.svg" alt="Decapod Labs""#));
+    assert!(shell.contains(r#"src="{{ path_to_root }}favicon.svg" alt="""#));
+    assert!(intro.contains(r#"src="favicon.svg" width="180" height="180" alt="Decapod Labs""#));
+    for page in [shell, intro] {
+        assert!(!page.contains("https://decapodlabs.ai/assets/mascot.svg"));
+    }
+}

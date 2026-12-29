@@ -1845,13 +1845,13 @@ Extend the existing repository-local verifier so an explicitly accepted local co
 
 The independent Decapod Labs website owns the canonical visual identity and
 original website marketing-media renderer. The Decapod kernel repository carries
-only reviewed, generated copies of the approved mascot (SVG/PNG), animated
+reviewed copies of the approved company symbol, original crab illustration, animated
 README GIF, product MP4 and poster. It must not add a marketing rendering
 workflow to the kernel's source-CI workflow inventory.
 
 The kernel's mdBook documentation is a separate technical product surface,
 published at `https://decapodlabs.github.io/decapod/`. Its landing page uses
-the approved Decapod Labs wordmark, official kawaii mascot, coral/cream visual
+the approved Decapod Labs wordmark, stepped circle symbol, coral/cream visual
 palette and the existing product video, with a direct link to the company
 homepage. The technical manuals remain technical and preserve precise
 definitions of scope, authority, proof and unsupported guarantees.
@@ -1864,17 +1864,15 @@ successful media build satisfies Decapod's native validation/readiness gates.
 
 The documentation shell must present the canonical Decapod Labs identity on
 all mdBook pages, in addition to the existing introduction content. The
-persistent sidebar brand area uses the website-owned `assets/logo-a.png`
-wordmark (dark Decapod text with strong-orange Labs text) beside the official
-crab mascot when the light theme is selected. Dark mdBook themes substitute
-the website-owned `assets/logo-c.png` wordmark for contrast, retaining the
-same mascot. The landing-page company link uses `logo-c.png` and remains
-accessible by its Decapod Labs name. The docs favicon remains the reviewed
-mascot icon.
+sidebar, introduction and favicon use the Decapod Labs stepped circle. The
+README keeps its existing `assets/showcase/mascot.svg` URL. The original crab
+remains available as `assets/showcase/illustrations/crab.svg` for storytelling.
+The header keeps the official `logo-a.png` and `logo-b.png` wordmarks for light
+and dark themes. The linked company name stays accessible in both themes.
 
-The public asset paths belong to `DecapodLabs/decapodlabs.github.io` and are
-referenced by the technical book without duplicating or regenerating brand
-artwork inside the kernel. Both palette variants must remain visually legible
+The website owns the official mark and wordmarks. The book ships a reviewed
+copy of the SVG so the symbol renders offline. Existing wordmark URLs remain
+website-owned. Both palette variants must remain visually legible
 at narrow viewport widths. A missing remote image must not prevent access to
 the manual, its links, search, or code examples. Branding changes do not modify
 authority, readiness, proof guarantees, or the scope of documented commands.
@@ -1896,8 +1894,8 @@ search implementation, theme selection, print output and keyboard navigation.
 Create a distinct Decapod Labs interface with a full-height navigational
 chapter rail, branded sticky top navigation, roomy editorial reading surface,
 contextual quick-reference rail at wide viewports, and a contrasting company
-footer. The official mascot appears in the sidebar and reading rail. The
-approved `logo-a.png` serves light navigation, `logo-c.png` serves dark
+footer. The company symbol appears in the sidebar. The
+approved `logo-a.png` serves light navigation, `logo-b.png` serves dark
 navigation, and `logo-b.png` serves the dark footer. Warm cream, the light
 coral `#F19C76`, vivid orange `#F05B37`, restrained plum, generous rounded
 surfaces and tactile card treatment form the visual identity. Maintain proper
@@ -2090,7 +2088,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4`
+- Repository signal fingerprint: `7c38cb721c22c182c08efd2bd0d0a128cafe88a43f3b28d5412245b18b0f3a87`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

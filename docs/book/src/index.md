@@ -8,7 +8,7 @@
       <a class="decapod-docs-btn secondary" href="introduction.html">Architecture overview <span aria-hidden="true">→</span></a>
     </div>
   </div>
-  <img class="decapod-docs-mascot" src="https://decapodlabs.ai/assets/mascot.svg" width="520" height="440" alt="Decapod crab mascot" loading="eager">
+  <img class="decapod-docs-mascot" src="favicon.svg" width="180" height="180" alt="Decapod Labs" loading="eager">
 </div>
 
 ## Choose your path

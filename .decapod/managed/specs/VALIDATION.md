@@ -3008,12 +3008,14 @@ The escalation branch now integrates accepted master `8e435969a8c21269aa277301b3
 Publication of the Decapod mdBook brand refresh requires source-bound
 verification that the book still builds with its existing mdBook source-CI
 profile and unmodified workflow inventory. The first book page must show
-the Decapod Labs identity and mascot, embed the website-owned video above
+the Decapod Labs symbol, embed the website-owned video above
 the documentation navigation, and link to the accepted quickstart and source.
 
 The shared stylesheet must retain readable, distinguishable light and dark
 themes, keyboard-focus affordances, responsive layouts and legible code blocks.
-Media URLs must resolve from the separately published Decapod Labs website.
+The local SVG must match the reviewed README symbol byte for byte. Check the
+landing page and nested chapter paths in both palettes with external media
+unavailable. Wordmarks and video retain their separately published website URLs.
 A docs build alone is not proof of a successful public GitHub Pages deployment;
 runtime domain availability remains a separate observation.
 
@@ -3354,7 +3356,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dbcb9532630c4f907ee8dc5dcb21c6bb5200aa2b382f8f2d9153146b47aaa5c4`
+- Repository signal fingerprint: `7c38cb721c22c182c08efd2bd0d0a128cafe88a43f3b28d5412245b18b0f3a87`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
