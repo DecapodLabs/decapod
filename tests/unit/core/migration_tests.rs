@@ -545,3 +545,161 @@ fn inspect_migration_state_at_reports_corrupt_and_symlink_artifacts_safely() {
         );
     }
 }
+
+#[test]
+fn record_sidecar_version_transition_advances_once_without_sqlite_and_fails_closed_on_corruption() {
+    let root = tempdir().unwrap();
+    let project_root = root.path().join("sidecar-unit-repo");
+    let decapod_root = project_root.join(".decapod");
+    fs::create_dir_all(decapod_root.join("managed")).unwrap();
+    fs::write(
+        decapod_root.join("config.toml"),
+        "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\n\n[state]\nbackend = \"sidecar\"\n",
+    )
+    .unwrap();
+
+    let counter_path = decapod_root.join(GENERATED_VERSION_COUNTER);
+    fs::write(
+        &counter_path,
+        serde_json::json!({
+            "schema_version": "1.0.0",
+            "version_count": 4,
+            "initialized_with_version": "0.205.0",
+            "last_seen_version": "0.205.0",
+            "updated_at": "1798400000Z"
+        })
+        .to_string(),
+    )
+    .unwrap();
+
+    // Read-only inspection flags VERSION_TRANSITION_PENDING without fabricating SQLite migration debt.
+    let before = inspect_migration_state_at(&project_root, &project_root, &decapod_root).unwrap();
+    assert!(before.action_required);
+    assert_eq!(
+        before.reason_codes,
+        vec!["VERSION_TRANSITION_PENDING".to_string()]
+    );
+    assert!(before.pending_migrations.is_empty());
+    assert!(!before.database_present);
+    assert!(!decapod_root.join("data").exists());
+
+    // Sidecar version transition advances counter without creating `.decapod/data` or SQLite.
+    let report = record_sidecar_version_transition(&decapod_root).unwrap();
+    assert_eq!(report.previous_version.as_deref(), Some("0.205.0"));
+    assert_eq!(report.current_version, DECAPOD_VERSION);
+    assert!(report.version_changed);
+    assert!(report.applied_migrations.is_empty());
+    assert!(!decapod_root.join("data").exists());
+
+    // Repeating inspection twice is steady and preserves version_count = 5.
+    for _ in 0..2 {
+        let after =
+            inspect_migration_state_at(&project_root, &project_root, &decapod_root).unwrap();
+        assert!(!after.action_required, "expected steady state: {after:?}");
+        assert!(after.reason_codes.is_empty());
+        assert_eq!(after.version_counter.version_count, Some(5));
+        assert_eq!(
+            after.version_counter.last_seen_version.as_deref(),
+            Some(DECAPOD_VERSION)
+        );
+        assert!(
+            after
+                .instructions
+                .iter()
+                .all(|i| !i.contains("decapod activate")),
+            "steady sidecar state must not prescribe decapod activate: {:?}",
+            after.instructions
+        );
+        assert!(!decapod_root.join("data").exists());
+    }
+
+    // Re-running record_sidecar_version_transition at steady state is an idempotent no-op.
+    let steady_report = record_sidecar_version_transition(&decapod_root).unwrap();
+    assert!(!steady_report.version_changed);
+    let steady_counter: GeneratedVersionCounter =
+        serde_json::from_slice(&fs::read(&counter_path).unwrap()).unwrap();
+    assert_eq!(steady_counter.version_count, 5);
+
+    // Genuine pending legacy database warning is preserved when a legacy SQLite artifact appears.
+    let data_dir = decapod_root.join("data");
+    fs::create_dir_all(&data_dir).unwrap();
+    let legacy_db = data_dir.join(schemas::LOCAL_DB_NAME);
+    fs::write(&legacy_db, b"legacy-sqlite-bytes").unwrap();
+    let with_legacy =
+        inspect_migration_state_at(&project_root, &project_root, &decapod_root).unwrap();
+    assert!(with_legacy.action_required);
+    assert!(with_legacy.database_present);
+    assert!(
+        with_legacy
+            .reason_codes
+            .contains(&"LEGACY_DATABASES_PRESENT".to_string())
+    );
+    assert!(
+        with_legacy
+            .pending_legacy_databases
+            .contains(&schemas::LOCAL_DB_NAME.to_string())
+    );
+    fs::remove_dir_all(&data_dir).unwrap();
+
+    // Corrupt version_counter.json fails closed without overwriting corrupt bytes.
+    fs::write(&counter_path, b"{corrupt version counter").unwrap();
+    let err = record_sidecar_version_transition(&decapod_root).unwrap_err();
+    assert!(
+        err.to_string().contains("VERSION_COUNTER_INVALID"),
+        "expected VERSION_COUNTER_INVALID, got: {err}"
+    );
+    assert_eq!(
+        fs::read(&counter_path).unwrap(),
+        b"{corrupt version counter"
+    );
+    assert!(!decapod_root.join("data").exists());
+
+    // Restore valid version counter, then verify corrupt applied.json also fails closed.
+    fs::write(
+        &counter_path,
+        serde_json::json!({
+            "schema_version": "1.0.0",
+            "version_count": 5,
+            "initialized_with_version": "0.205.0",
+            "last_seen_version": "0.205.0",
+            "updated_at": "1798400000Z"
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let applied_path = decapod_root.join(GENERATED_APPLIED_MIGRATIONS);
+    fs::create_dir_all(applied_path.parent().unwrap()).unwrap();
+    fs::write(&applied_path, b"{corrupt applied ledger").unwrap();
+    let applied_err = record_sidecar_version_transition(&decapod_root).unwrap_err();
+    assert!(
+        applied_err.to_string().contains("APPLIED_LEDGER_INVALID"),
+        "expected APPLIED_LEDGER_INVALID, got: {applied_err}"
+    );
+    assert_eq!(fs::read(&applied_path).unwrap(), b"{corrupt applied ledger");
+    let still_old: GeneratedVersionCounter =
+        serde_json::from_slice(&fs::read(&counter_path).unwrap()).unwrap();
+    assert_eq!(
+        still_old.last_seen_version, "0.205.0",
+        "failing closed on corrupt applied.json must not partially mutate version_counter.json"
+    );
+    assert!(!decapod_root.join("data").exists());
+
+    // Symlink version_counter.json fails closed without following or modifying link target.
+    #[cfg(unix)]
+    {
+        fs::remove_file(&applied_path).unwrap();
+        fs::remove_file(&counter_path).unwrap();
+        let outside = root.path().join("outside-sidecar-counter.json");
+        fs::write(&outside, b"{\"last_seen_version\":\"0.205.0\"}").unwrap();
+        std::os::unix::fs::symlink(&outside, &counter_path).unwrap();
+        let sym_err = record_sidecar_version_transition(&decapod_root).unwrap_err();
+        assert!(
+            sym_err.to_string().contains("VERSION_COUNTER_UNAVAILABLE"),
+            "expected VERSION_COUNTER_UNAVAILABLE, got: {sym_err}"
+        );
+        assert_eq!(
+            fs::read(&outside).unwrap(),
+            b"{\"last_seen_version\":\"0.205.0\"}"
+        );
+    }
+}

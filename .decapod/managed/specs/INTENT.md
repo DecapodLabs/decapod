@@ -6,6 +6,14 @@ Reduces repeated serialized context inside a single `context.resolve` / `context
 - **Explicit opt-in whitespace compaction and reversible same-reply deduplication (`src/decapod/core/context_display.rs`)**: Adds `ContextDisplayMode` (`default` | `compact_json` | `one_copy_display`) on `ContextResolveParams`. `compact_json` removes RFC 8259 insignificant whitespace outside strings while preserving exact field order, number spellings, and string bytes. `one_copy_display` shares only genuinely identical non-null allowlisted values (`>= 160` bytes) within the same reply inside a strictly non-authoritative `display_only: true` wrapper while preserving direct readability of mandates, receipts, security orientation, governed plans, blockers, and `allowed_next_ops`, verifying exact round-trip recovery, and falling back safely on errors, minimal tier, unsupported schemas, malformed/ambiguous input, or payload growth.
 - **Cold independent recovery and negative controls (`tests/context_resolve_display_2822.rs`)**: Verifies changed citations, differing revisions with identical text, changed permissions/visibility, stale fragments, denied content, absent/null/empty distinctions, escaped and multilingual strings, significant whitespace and exact number spellings, reordered arrays and multiplicity, unknown fields, malformed/unauthorized/duplicate references, inert caller `$ref` text, non-authoritative `display_only` rejection, anti-growth fallback, and cold independent reader recovery with original receipt verification (coordinating handoff testing with #2572).
 
+## Multi-GiB Snapshot Materialization Budgets (#2817), Auditable Owner-Authorized Dual-Root Contract Transitions (#2818) & Go Package-Selector Verifier Scoping (#2821)
+
+Resolves three validation-correctness kernel issues affecting large repositories, intentional owner-authorized breaking behavioral migrations, and Go dual-root repositories while preserving Decapod's bounded execution, isolation, and fail-closed verification defaults:
+
+- **Differentiated bounded Git query timeouts & rich diagnostics (`#2817`, `src/decapod/core/native_proof.rs`, `src/decapod/core/native_proof/snapshot.rs`)**: Separates lightweight Git metadata queries (`rev-parse`, `ls-tree`, `diff-tree`, `ls-files`, `for-each-ref`, `cat-file`, etc., capped at `METADATA_GIT_QUERY_TIMEOUT = 60s`) from heavy object-materialization operations (`bundle create/unbundle/verify`, `archive`, `checkout`, `read-tree`, `hash-object`, `index-pack`, `pack-objects`, `unpack-objects`, capped at `MATERIALIZATION_GIT_QUERY_TIMEOUT = 300s`), always clamped to `Budget::remaining()`, and replaces opaque `TimedOut` diagnostics with exact failing Git subcommand (`args[0..2]`), query class, exit status, `elapsed_ms`, and `timeout_ms`.
+- **Fail-closed, exact-tuple owner-authorized Layer B contract transitions (`#2818`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/plugins/policy.rs`, `src/decapod/lib.rs`)**: Preserves default fail-closed `ACCEPTED_BASE_VERIFIER_FAILED` (`OverrideEligibility::NonOverridable`) for all unapproved test edits while introducing an auditable, independently authenticated human/owner contract-transition mechanism (`scope = "repo.pr-readiness.v1.contract-transition"`, `decapod govern policy contract-transition {prepare,sign,consume,status}`, and `DECAPOD_CONTRACT_TRANSITION_APPROVAL`). Transitions bind exact `accepted_base_sha`, non-forbidden retired verifier path(s), exact candidate replacement file SHA-256 digest(s), verified non-agent human `authorizing_principal` + `authority_basis`, and non-empty `reason`; Layer B excludes only the approved retired path(s) from the Pass 1 overlay while continuing to overlay all unlisted modified verifiers, enforce `package.json` scripts and Layer A monotonic proof commands, execute 100% of Pass 2 proof commands against the candidate replacement verifier, and preserve transition provenance in `dual-root-contract-transition.json` and `completion/native-readiness-receipt.json`.
+- **Go recursive package-selector recognition & mixed-directory verifier scoping (`#2821`, `src/decapod/core/repository_profile.rs`)**: Recognizes Go recursive package selectors (`./...`, `...`, `<dir>/...`, `./<dir>/...`) in `missing_legacy_runner_entries` and `candidate_command_path_tokens` so `build`, `go-test`, and `go-vet` remain intact for Pass 1 dual-root execution, and restricts mixed source/package directory arguments passed to generic suite runners (such as `go test ./internal/backend`) strictly to verifier/test files (`*_test.go`, `testdata/*`, `*.test.*`, etc.) so Pass 1 never reverts candidate production implementation files back to `accepted_base_sha`.
+
 ## Validation DX Hardening (#2758–#2763), Mandatory Local Validation Before GitHub PR Submission & Accepted `skip_validation` Opt-In
 
 Eliminates six high-friction validation, custody, CLI, and process-hygiene defects filed in DecapodLabs/decapod `#2758`–`#2763` and closes the remote-preflight PR submission gap where Decapod-managed repositories could submit GitHub PRs before local validation passed green, while adding an explicit accepted-base `skip_validation` opt-in for teams that intentionally permit unvalidated PRs:
@@ -2090,16 +2098,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 863 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (389), `tests/` (395)
-- Core modules: 237 | Workflows: 12 | Integration targets: 268
+- Tracked significant codebase files: 861 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (388), `tests/` (394)
+- Core modules: 236 | Workflows: 12 | Integration targets: 267
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9fb642deec3812b0a01eadfc4958c63a9504106fafbf918d63d51edf3e392b7e`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (395 files)
+- Repository signal fingerprint: `59c66020619f658e39c3656d138f37ece44e52c3533336119febb939957da706`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

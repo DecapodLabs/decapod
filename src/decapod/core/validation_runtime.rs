@@ -611,14 +611,28 @@ impl<'a> RuntimeBudget<'a> {
 
 /// Sealed specification for Layer B dual-root local verification when one or
 /// more files in the accepted command verifier closure changed between
-/// `accepted_base_sha` and `candidate_head_sha` (#2294, #1949).
+/// `accepted_base_sha` and `candidate_head_sha` (#2294, #1949, #2818).
 #[derive(Debug, Clone)]
 pub struct DualRootBaseVerification {
     pub accepted_base_sha: String,
     pub accepted_commands: Vec<super::proof::ProofDef>,
     pub accepted_contract: Option<super::repository_profile::RepositoryContract>,
+    /// Full set of modified verifier paths detected by Layer B prior to any
+    /// owner-authorized contract-transition retirement.
+    pub original_base_verifier_paths: BTreeSet<String>,
+    /// Remaining paths overlaid from `accepted_base_sha` in Pass 1
+    /// (`original_base_verifier_paths \ retired_verifier_paths`).
     pub base_verifier_paths: BTreeSet<String>,
     pub overlay_package_json_scripts: bool,
+    /// Exact paths excluded from Pass 1 overlay by verified owner-authorized
+    /// contract transitions (#2818).
+    pub retired_verifier_paths: BTreeSet<String>,
+    /// Audited, independently verified owner-authorized contract transitions
+    /// applied during this validation run (#2818).
+    pub contract_transitions: Vec<super::repository_profile::VerifiedContractTransition>,
+    /// Structured rejection notes for any stale/mismatched/invalid persisted
+    /// transitions observed during resolution.
+    pub rejected_contract_transitions: Vec<String>,
 }
 
 /// Independently loaded before execution. Construction remains runtime-owned.
@@ -1457,12 +1471,29 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
                 &base,
                 &accepted.commands,
             );
+            let transition_resolution =
+                super::repository_profile::resolve_dual_root_contract_transitions(
+                    &options.root,
+                    &base,
+                    &head,
+                    &base_verifier_paths,
+                    false,
+                    std::env::var_os(
+                        super::repository_profile::transition_approval::CONTRACT_TRANSITION_APPROVAL_ENV,
+                    )
+                    .as_deref(),
+                )
+                .map_err(|err| invalid(format!("ACCEPTED_BASE_VERIFIER_FAILED: {err}")))?;
             dual_root_verification = Some(DualRootBaseVerification {
                 accepted_base_sha: base.clone(),
                 accepted_commands: intact_cmds,
                 accepted_contract: accepted.repository_contract.clone(),
-                base_verifier_paths,
+                original_base_verifier_paths: transition_resolution.original_base_verifier_paths,
+                base_verifier_paths: transition_resolution.effective_base_verifier_paths,
                 overlay_package_json_scripts,
+                retired_verifier_paths: transition_resolution.retired_verifier_paths,
+                contract_transitions: transition_resolution.applied_transitions,
+                rejected_contract_transitions: transition_resolution.rejected_transitions,
             });
         }
     }
@@ -2785,6 +2816,12 @@ fn run(
             receipt["resolved_targets"] =
                 serde_json::to_value(&target_scope.resolved_targets).map_err(io::Error::other)?;
         }
+        if let Some(dual_root) = &project.dual_root_verification
+            && !dual_root.contract_transitions.is_empty()
+        {
+            receipt["dual_root_contract_transitions"] =
+                serde_json::to_value(&dual_root.contract_transitions).map_err(io::Error::other)?;
+        }
         receipt["receipt_hash"] = evidence::digest(&receipt).map_err(io::Error::other)?.into();
         write_native_completion(
             &directory,
@@ -2874,10 +2911,78 @@ pub fn verify_native_receipt_scope(
     Ok(())
 }
 
+/// Verify that every retired verifier path in `transitions` exists as a regular
+/// non-symlink file inside `root` with an exact SHA-256 matching its approved
+/// `candidate_sha256` digest, preventing TOCTOU or post-approval edits (#2818).
+fn verify_retired_verifiers_on_disk(
+    root: &Path,
+    transitions: &[super::repository_profile::transition_approval::VerifiedContractTransition],
+) -> io::Result<()> {
+    for transition in transitions {
+        for entry in &transition.retired_verifiers {
+            if super::repository_profile::transition_approval::is_forbidden_contract_transition_path(
+                &entry.path,
+            ) {
+                return Err(invalid(format!(
+                    "ACCEPTED_BASE_VERIFIER_FAILED: CONTRACT_TRANSITION_FORBIDDEN_PATH: '{}'",
+                    entry.path
+                )));
+            }
+            let full = root.join(&entry.path);
+            let meta = fs::symlink_metadata(&full).map_err(|err| {
+                invalid(format!(
+                    "ACCEPTED_BASE_VERIFIER_FAILED: CONTRACT_TRANSITION_CANDIDATE_PATH_MISSING: '{}' ({err})",
+                    entry.path
+                ))
+            })?;
+            if meta.file_type().is_symlink() || !meta.is_file() {
+                return Err(invalid(format!(
+                    "ACCEPTED_BASE_VERIFIER_FAILED: CONTRACT_TRANSITION_NON_REGULAR_FILE: '{}'",
+                    entry.path
+                )));
+            }
+            let mut opts = fs::OpenOptions::new();
+            opts.read(true);
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::OpenOptionsExt;
+                opts.custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
+            }
+            let mut file = opts.open(&full)?;
+            if !file.metadata()?.is_file() {
+                return Err(invalid(format!(
+                    "ACCEPTED_BASE_VERIFIER_FAILED: CONTRACT_TRANSITION_NON_REGULAR_FILE: '{}'",
+                    entry.path
+                )));
+            }
+            let mut hasher = Sha256::new();
+            let mut buf = [0u8; 65536];
+            loop {
+                let n = file.read(&mut buf)?;
+                if n == 0 {
+                    break;
+                }
+                hasher.update(&buf[..n]);
+            }
+            let actual = format!("sha256:{:x}", hasher.finalize());
+            if actual != entry.candidate_sha256 {
+                return Err(invalid(format!(
+                    "ACCEPTED_BASE_VERIFIER_FAILED: CONTRACT_TRANSITION_DIGEST_MISMATCH: candidate replacement '{}' sha256 '{}' != approved '{}'",
+                    entry.path, actual, entry.candidate_sha256
+                )));
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Execute Pass 1 (accepted-base verifier overlay against frozen candidate tree)
 /// whenever Layer B detected changes in the accepted command verifier closure
-/// (#2294, #1949). Fails closed with `ACCEPTED_BASE_VERIFIER_FAILED` if any
-/// accepted command fails against the candidate tree.
+/// (#2294, #1949, #2818). Fails closed with `ACCEPTED_BASE_VERIFIER_FAILED` if any
+/// accepted command fails against the candidate tree. Only exact paths bound to
+/// an independently verified owner-authorized contract transition are excluded
+/// from the Pass 1 overlay; all unlisted modified verifiers and `package.json`
+/// scripts remain overlaid, and Pass 2 still runs 100% of required proof commands.
 fn execute_dual_root_base_verifiers(
     project: &CurrentProject,
     selection: &ExecutionSelection,
@@ -2886,6 +2991,39 @@ fn execute_dual_root_base_verifiers(
     budget: &RuntimeBudget<'_>,
     dual_root: &DualRootBaseVerification,
 ) -> io::Result<()> {
+    if !dual_root.contract_transitions.is_empty() {
+        verify_retired_verifiers_on_disk(
+            &project.identity_inputs.root,
+            &dual_root.contract_transitions,
+        )?;
+    }
+    if !dual_root.contract_transitions.is_empty()
+        || !dual_root.rejected_contract_transitions.is_empty()
+    {
+        let transition_evidence = serde_json::json!({
+            "schema_version": "1.0.0",
+            "schema": "decapod.dual-root-contract-transition-evidence.v1",
+            "accepted_base_sha": dual_root.accepted_base_sha,
+            "original_base_verifier_paths": dual_root.original_base_verifier_paths,
+            "retired_verifier_paths": dual_root.retired_verifier_paths,
+            "retained_overlay_paths": dual_root.base_verifier_paths,
+            "overlay_package_json_scripts": dual_root.overlay_package_json_scripts,
+            "applied_transitions": dual_root.contract_transitions,
+            "rejected_transitions": dual_root.rejected_contract_transitions,
+        });
+        write_new(
+            &evidence_directory.join("dual-root-contract-transition.json"),
+            &serde_json::to_vec_pretty(&transition_evidence).map_err(io::Error::other)?,
+        )?;
+    }
+    if dual_root.base_verifier_paths.is_empty() && !dual_root.overlay_package_json_scripts {
+        // Every changed verifier path was explicitly retired by an independently
+        // verified owner-authorized contract transition, and package.json scripts
+        // are unchanged. Pass 2 still executes 100% of required proof commands
+        // against the frozen candidate snapshot containing the replacement verifier.
+        return Ok(());
+    }
+
     let limits = native_proof::snapshot::SnapshotLimits {
         timeout: budget.remaining()?,
         max_snapshot_bytes: 4 * 1024 * 1024 * 1024,
@@ -2900,6 +3038,9 @@ fn execute_dual_root_base_verifiers(
         evidence_directory,
         budget.cancel,
     )?;
+    if !dual_root.contract_transitions.is_empty() {
+        verify_retired_verifiers_on_disk(pass1_snapshot.root(), &dual_root.contract_transitions)?;
+    }
     native_proof::snapshot::overlay_accepted_base_verifiers(
         &pass1_snapshot,
         &project.identity_inputs,
@@ -2974,7 +3115,10 @@ fn execute_dual_root_base_verifiers(
             "check": key,
             "accepted_base_sha": dual_root.accepted_base_sha,
             "overlaid_paths": dual_root.base_verifier_paths,
+            "retired_verifier_paths": dual_root.retired_verifier_paths,
             "overlay_package_json_scripts": dual_root.overlay_package_json_scripts,
+            "contract_transitions": dual_root.contract_transitions,
+            "rejected_contract_transitions": dual_root.rejected_contract_transitions,
             "exit_code": diag.capture.output.status.code(),
             "termination": termination,
             "error": diag.error,
@@ -2989,13 +3133,22 @@ fn execute_dual_root_base_verifiers(
             && diag.capture.output.status.success()
             && diag.error.is_none();
         if !passed {
+            let rejected_note = if dual_root.rejected_contract_transitions.is_empty() {
+                String::new()
+            } else {
+                format!(
+                    ", rejected_contract_transitions={:?}",
+                    dual_root.rejected_contract_transitions
+                )
+            };
             return Err(invalid(format!(
-                "ACCEPTED_BASE_VERIFIER_FAILED: accepted base verifier '{}' failed against candidate tree (exit={:?}, termination={:?}, overlaid_paths={:?}, overlay_package_json_scripts={})",
+                "ACCEPTED_BASE_VERIFIER_FAILED: accepted base verifier '{}' failed against candidate tree (exit={:?}, termination={:?}, overlaid_paths={:?}, overlay_package_json_scripts={}{})",
                 accepted_cmd.name,
                 diag.capture.output.status.code(),
                 diag.capture.termination,
                 dual_root.base_verifier_paths,
                 dual_root.overlay_package_json_scripts,
+                rejected_note,
             )));
         }
     }

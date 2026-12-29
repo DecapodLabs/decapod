@@ -4,6 +4,20 @@
 - **Safe fallback and rollback**: Unsupported clients, minimal-tier requests (`tier: "minimal"`), error replies, small payloads that would grow, and invalid or ambiguous JSON automatically fall back to compact or original output without emitting a `display_only` wrapper. Rolling back a client requires only omitting `display_mode` (or setting `"display_mode": "default"`).
 - **Offline verification**: Run `cargo test --locked --test context_resolve_display_2822 --test context_capsule_rpc` to exercise all negative controls, cold independent reader recovery, original receipt verification, and free offline local-backend (#2766) end-to-end behavior with zero network or external service dependencies.
 
+## Operating Owner-Authorized Layer B Contract Transitions (#2818), Multi-GiB Snapshot Diagnostics (#2817) & Go Dual-Root Suites (#2821)
+
+- **Authorizing an intentional breaking behavioral contract transition (`#2818`)**:
+  1. Inspect the exact failing verifier path(s) from `ACCEPTED_BASE_VERIFIER_FAILED` and prepare the read-only transition subject:
+     `decapod govern policy contract-transition prepare --path <retired-test-path> --reason "<rationale>" --format json`
+  2. Have a human repository owner/maintainer sign the exact subject using an external Ed25519 PKCS#8 private key whose public key is registered in accepted-base `.decapod/repository-policy-signers.json` (or machine-local `~/.config/decapod/maintainer-signers.json` for local/solo repos):
+     `decapod govern policy contract-transition sign --key-id <owner-key-id> --private-key <external-key.pk8> --path <retired-test-path> --reason "<rationale>" --output /tmp/transition-receipt.json`
+  3. Consume the verified receipt (or verify a live GitHub PR maintainer APPROVED review / Cloud governance decision):
+     `decapod govern policy contract-transition consume --receipt /tmp/transition-receipt.json --format json`
+     (or pass inline via `DECAPOD_CONTRACT_TRANSITION_APPROVAL=<json> decapod validate`).
+  4. Audit active/rejected transitions with `decapod govern policy contract-transition status --format json`, revoke early with `decapod govern policy revoke --id <approval-id>`, and re-run `decapod validate`; any edit to the replacement verifier file or advance of `accepted_base_sha` automatically invalidates the transition and requires fresh owner authorization.
+- **Triaging multi-GiB snapshot materialization timeouts (`#2817`)**: If `decapod validate` reports `bounded material Git query failed: TimedOut`, inspect the emitted `subcommand`, `class` (`metadata` 60s vs `materialization` 300s), `elapsed_ms`, and `timeout_ms` to distinguish host I/O saturation during `bundle create`/`bundle unbundle` from outer `DECAPOD_VALIDATE_TIMEOUT_SECS` exhaustion.
+- **Operating Go repositories under `repo.pr-readiness.v1` (`#2821`)**: Standard Go commands (`go build ./...`, `go vet ./...`, `go test ./...`, `go test ./internal/backend`) remain intact in Pass 1 dual-root verification while keeping candidate production `.go` edits out of Pass 1 overlays and continuing to enforce accepted-base `*_test.go`, `testdata/*`, and dedicated `tests/` files.
+
 ### Docker lifecycle build time (#2642)
 
 The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step.
@@ -889,8 +903,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9fb642deec3812b0a01eadfc4958c63a9504106fafbf918d63d51edf3e392b7e`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (395 files)
+- Repository signal fingerprint: `59c66020619f658e39c3656d138f37ece44e52c3533336119febb939957da706`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

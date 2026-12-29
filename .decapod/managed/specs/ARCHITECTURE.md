@@ -8,6 +8,33 @@
   - `render_context_resolve_display_json` applies explicit opt-in rendering at the CLI/RPC serialization boundary (`src/decapod/lib.rs::run_rpc_command`), guaranteeing `projected.len() < compact.len()` before emitting a `one_copy_display` envelope and automatically falling back to compact or original JSON on errors, `tier: "minimal"`, unsupported schemas, ambiguous input, failed round-trip, or payload expansion.
   - `verify_context_resolve_receipt`, `reject_display_only_for_authority`, `decode_context_resolve_reply_str`, and `parse_rpc_request` enforce non-authority of `display_only` envelopes so display projections can never verify as original receipts or substitute for original replies in write, replay, or proof paths.
 
+## Native-Proof Materialization Budgets (#2817), Dual-Root Contract Transitions (#2818) & Go Verifier Scoping (#2821)
+
+- **Differentiated bounded Git subprocess budgets (`#2817`, `src/decapod/core/native_proof.rs`, `src/decapod/core/native_proof/snapshot.rs`)**:
+  - `Budget` classifies each local Git invocation via `classify_git_query(args)` into `GitQueryClass::Metadata` (`METADATA_GIT_QUERY_TIMEOUT = 60s`) vs `GitQueryClass::Materialization` (`MATERIALIZATION_GIT_QUERY_TIMEOUT = 300s` for `bundle create|unbundle|verify`, `archive`, `checkout`, `read-tree`, `hash-object`, `index-pack`, `pack-objects`, and `unpack-objects`).
+  - `Budget::git_timeout_for(args)` always computes `self.remaining()?.min(cap)` so heavy materialization operations on multi-GiB packfiles never exceed the outer suite/snapshot deadline while avoiding spurious 60s timeouts under load.
+  - Both `Budget::git_accepted` and `Budget::git_stream_stdout` map `Termination::TimedOut` -> `io::ErrorKind::TimedOut` and `Termination::Cancelled` -> `io::ErrorKind::Interrupted`, formatting `"bounded material Git query failed: <Termination> (subcommand='<args[0..2]>', class=<metadata|materialization>, exit=<code?>, elapsed_ms=<ms>, timeout_ms=<ms>)"`.
+- **Exact-tuple Layer B contract-transition resolution (`#2818`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/plugins/policy.rs`)**:
+  - Reuses Decapod's existing out-of-tree policy grant & 5-way separated `ConsumedTransitionReceipt` persistence (SQLite `.decapod/data/decapod.db` and Memoria sidecar Plane 3 `PolicyGrantStore`) with an additive optional `contract_transition: Option<DualRootContractTransitionPayload>` field and scope-wide active approval lookup (`live_approvals_for_scope_on_conn`, `live_approvals_for_scope_state`).
+  - `resolve_dual_root_contract_transitions` evaluates `DECAPOD_CONTRACT_TRANSITION_APPROVAL` (failing closed immediately if explicitly supplied and invalid) and re-verifies persisted `repo.pr-readiness.v1.contract-transition` receipts fail-closed against live `(accepted_base_sha, candidate_head_sha)`, trusted maintainer signers strictly from `{accepted_base_sha}:.decapod/repository-policy-signers.json` (or machine-local `~/.config/decapod/maintainer-signers.json` outside CI), live candidate blob SHA-256 digests (`committed_blob_sha256`), and non-agent human principal checks (`validate_human_authorizing_principal`).
+  - `DualRootBaseVerification` preserves `original_base_verifier_paths`, sets `base_verifier_paths = original_base_verifier_paths \ retired_verifier_paths`, and retains `retired_verifier_paths`, `contract_transitions`, and `rejected_contract_transitions`.
+  - `execute_dual_root_base_verifiers` re-verifies every retired replacement file's SHA-256 directly on disk (`O_NOFOLLOW`, `verify_retired_verifiers_on_disk`) in both worktree and `pass1_snapshot`, writes `dual-root-contract-transition.json` into the evidence directory, overlays only remaining unretired paths (plus `package.json` scripts unconditionally when `overlay_package_json_scripts` is true), and leaves Pass 2 (`execute_native` -> `native_proof::run_native`) running 100% of required proof commands against the candidate replacement verifier. `finalize_report` embeds `dual_root_contract_transitions` inside `completion/native-readiness-receipt.json` before hashing `receipt_hash`.
+- **Go recursive package-selector & verifier-closure scoping (`#2821`, `src/decapod/core/repository_profile.rs`)**:
+  - `go_recursive_package_selector_root` parses Go wildcard selectors (`...`, `./...`, `<dir>/...`, `./<dir>/...`, `<dir>/.../<suffix>`) in both `missing_legacy_runner_entries` (retaining `build`, `go-vet`, `go-test`, and subtree commands in `intact_accepted_commands` while still flagging nonexistent `<dir>` prefixes) and `candidate_command_path_tokens`.
+  - `collect_suite_runner_changed_test_paths` distinguishes dedicated verifier directories (`tests/`, `test/`, `scripts/`, `tools/`, `*/tests/`, `*/__tests__/`) from mixed package/source directories passed to generic suite runners (`go test ./internal/backend`), filtering mixed directories strictly via `is_test_suite_file_path` (extended to cover Go `testdata/` fixtures alongside `*_test.go` and other test conventions) so Pass 1 never reverts candidate production files.
+
+## Sidecar Post-Transition Version Recording & Fail-Closed Migration Diagnostics (`#2725`, `src/decapod/core/migration.rs`, `src/decapod/lib.rs`, `src/decapod/core/todo.rs`)
+
+- **Non-SQLite sidecar version-transition path (`migration::record_sidecar_version_transition`, `lib.rs::should_record_sidecar_version_transition`, `todo::is_mutating_command`)**:
+  - Sidecar-backed repositories (`!local_sqlite_startup && !configured_backend.is_cloud() && state_runtime::is_state_project(&workspace_root)`) record binary version transitions in `.decapod/managed/version_counter.json` on `decapod activate`, existing-project `decapod init` refresh, and eligible mutating governed commands without calling `ensure_local_sqlite_runtime`, `initialize_all_dbs`, or creating `.decapod/data/decapod.db`.
+  - Read-only commands (`system migrations`, `state status`, `validate`, `version`, `eval`, `workspace status`, `todo list`/`get`/`show`/`claim-status`/`work-claim`/`fleet`/`presence`) never write `version_counter.json` or initialize storage.
+- **Fail-closed migration artifact custody (`migration::{validate_managed_migration_ledgers_readonly, touch_generated_version_counter, load_applied_migrations}`)**:
+  - All write paths validate `version_counter.json`, `applied.json`, and `catalog.json` via `read_json_artifact_readonly` (checking regular-file non-symlink metadata, size bounds, and valid JSON) before mutating any file, failing closed with `VERSION_COUNTER_INVALID`/`VERSION_COUNTER_UNAVAILABLE`, `APPLIED_LEDGER_INVALID`/`APPLIED_LEDGER_UNAVAILABLE`, or `MIGRATION_CATALOG_INVALID`/`MIGRATION_CATALOG_UNAVAILABLE` rather than overwriting corrupt state.
+  - At steady state (`last_seen_version == DECAPOD_VERSION`), `touch_generated_version_counter` is an idempotent no-op that preserves `version_count` and on-disk bytes.
+- **Truthful sidecar read-only inspection (`migration::inspect_migration_state_at`)**:
+  - When `state_runtime::is_state_project(governance_root)` is active with zero `.decapod/data/decapod.db`, zero `LEGACY_LOCAL_DATABASES`, and no pending legacy todo reconciliation, absent SQLite-only `applied.json`/`catalog.json` ledgers do not fabricate `APPLIED_LEDGER_ABSENT`, `CATALOG_ABSENT`, or `MIGRATIONS_PENDING` debt.
+  - Genuine legacy SQLite database artifacts (including unretired `decapod.db` or any `LEGACY_LOCAL_DATABASES` entry alongside a sidecar) still emit `LEGACY_DATABASES_PRESENT` with `action_required = true`, and corrupt/unreadable migration artifacts always preserve their blocking error codes.
+
 ### Docker lifecycle build time (#2642)
 
 The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs.
@@ -3221,7 +3248,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (237): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+221 more)
+- Core modules (236): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+220 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3230,8 +3257,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9fb642deec3812b0a01eadfc4958c63a9504106fafbf918d63d51edf3e392b7e`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (395 files)
+- Repository signal fingerprint: `59c66020619f658e39c3656d138f37ece44e52c3533336119febb939957da706`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

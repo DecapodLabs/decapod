@@ -1396,6 +1396,15 @@
         "tests/context_resolve_display_2822.rs",
         "tests/contract_conformance.rs"
       ]
+    },
+    {
+      "id": "chk_2822_merge_4dc3c6e12",
+      "summary": "Merge origin/master (4dc3c6e12) and reconcile governance journal and living specs (#2822)",
+      "input_digest": "sha256:bb30a11b8c724c5ceae2f5442435e756efd847dfaff92ffd5ab870ece0e3d18c",
+      "proof_refs": [
+        "src/decapod/core/context_display.rs",
+        "tests/context_resolve_display_2822.rs"
+      ]
     }
   ],
   "intents": {
