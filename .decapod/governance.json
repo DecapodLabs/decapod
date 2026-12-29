@@ -1504,6 +1504,11 @@
       "id": "chk_wave2b_merge_a94e084e0_reviews",
       "summary": "Bind canonical spec reviews to committed merge a94e084e0 (v0.206.2)",
       "input_digest": "sha256:cf43917690604218f478d733a3088ae48dfc62c5ebe1ad111104af21117c3d73"
+    },
+    {
+      "id": "chk_wave2b_merge_c5faa7c18",
+      "summary": "Merge origin/master (c5faa7c18 / #2819 initial frontier fix) cleanly with zero source conflicts",
+      "input_digest": "sha256:d0813dbc97eb4300392b283ff6e3401ab1b2e992ca83c8a21bfe005e415da530"
     }
   ],
   "intents": {
