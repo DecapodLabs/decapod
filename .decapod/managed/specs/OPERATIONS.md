@@ -2,6 +2,10 @@
 
 Check the accepted base configuration and the forge rules for the current PR head and target. When all required checks and approvals are satisfied, use the protected merge route and read back the accepted result. If the accepted repository sets `[governance].require_human_pr_review = true`, stop for that review. Revalidate when either revision changes. If the provider response is lost, query the PR and target before another merge attempt.
 
+## First sidecar publication and completion reads (#2800)
+
+A newly initialized store can publish its first task to an empty bare sidecar. Attaching an empty replacement to an established local frontier requires explicit recovery or migration. Preserve the local tip and investigate the missing remote history before retrying.
+
 ## Sidecar task lease conflicts (#2799)
 
 After a blocked claim, use `todo claim-status` to inspect current custody. The reported owner or generation may have changed since the refusal. After release or expiry, obtain a successful claim before beginning work.
@@ -879,7 +883,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `28c2449061319c5933b6e9f920b7952d817d35eec8bb2146c012c14eee9bca85`
+- Repository signal fingerprint: `b742d82d3d20a4ee9e35a67a5852658a83e04f5fe3a66842b144aefff064e8f1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

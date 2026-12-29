@@ -1,3 +1,7 @@
+## First sidecar publication and completion reads (#2800)
+
+An explicit `todo list` filter for done, completed or archived tasks refreshes remote control refs before reading completion receipts. A prior claim may have populated the read cache just before another client completed the task. Ordinary frontier reads retain the configured coalescing interval.
+
 ## Sidecar task lease conflicts (#2799)
 
 When another agent holds an active task lease, the state backend returns `status: conflict` for `todo claim --format json`. The result includes `blocking: true`, `authority_granted: false`, `assigned_to`, `lease_generation` and the existing `TASK_LEASE_HELD` message. Clients can read the owner without parsing the message.
@@ -3991,7 +3995,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `28c2449061319c5933b6e9f920b7952d817d35eec8bb2146c012c14eee9bca85`
+- Repository signal fingerprint: `b742d82d3d20a4ee9e35a67a5852658a83e04f5fe3a66842b144aefff064e8f1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
