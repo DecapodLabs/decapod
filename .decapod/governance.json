@@ -1453,6 +1453,11 @@
       "id": "chk_fix_2816_allows_auto_route_disable_boundary",
       "summary": "Require explicit [plugins].enabled entry in ProjectPluginsConfig::allows_auto_route so preserved pins/provider_overrides never auto-route disabled plugins (#2816), with unit + CLI/RPC regression tests",
       "input_digest": "sha256:88d36568a8b42e047e933d98ff0b3295f484bf8083e48f919f807980ce93bef7"
+    },
+    {
+      "id": "chk_bind_spec_reviews_2816_disable_fix",
+      "summary": "Bind canonical spec reviews after #2816 allows_auto_route disable boundary fix",
+      "input_digest": "sha256:a966a4b2d0c48ef7ab274670e1eff89fc28abc39fad5ec80fc8418748684b55b"
     }
   ],
   "intents": {
@@ -1496,34 +1501,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/master 9485e27bd (#2840 #2479/#2781) cleanly alongside #2765/#2768/#2816/#1141/#1144/#1082 host marketplace, live governed plugin execution, and canonical replacement routing architecture.",
-          "reviewed_code_fingerprint": "d1b405cc48f08bd89fceec8efe7599dce022b56a765be1e6644cdf607e343dad",
-          "reviewed_diff_fingerprint": "823b305570b2b443a33da99705237a14d88816081f89c2edfea0be4d1c7241ec",
+          "reason": "Architecture spec remains accurate after tightening ProjectPluginsConfig::allows_auto_route to require explicit [plugins].enabled.",
+          "reviewed_code_fingerprint": "950d6df801e7cc24de8cae90603a1b3c9088da77f8d919976382babb330fa798",
+          "reviewed_diff_fingerprint": "56300d3bb9dc328e0b47b5c2d1668747bf5c37aff8c2f0e3e856614ba1630813",
           "spec_material_hash": "b8bc0a678806dfa6694eda552ea79138a002eb7693305f917da76d111f5a0401"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master 9485e27bd (#2840 #2479/#2781) sidecar todo/proof interfaces cleanly alongside ext skill-preview, plugin aliases/sync/run/verify-receipt, emergency security hold error codes, canonical route table, and Ring-0 watcher.",
-          "reviewed_code_fingerprint": "d1b405cc48f08bd89fceec8efe7599dce022b56a765be1e6644cdf607e343dad",
-          "reviewed_diff_fingerprint": "823b305570b2b443a33da99705237a14d88816081f89c2edfea0be4d1c7241ec",
+          "reason": "Interfaces spec remains accurate after tightening ProjectPluginsConfig::allows_auto_route to require explicit [plugins].enabled.",
+          "reviewed_code_fingerprint": "950d6df801e7cc24de8cae90603a1b3c9088da77f8d919976382babb330fa798",
+          "reviewed_diff_fingerprint": "56300d3bb9dc328e0b47b5c2d1668747bf5c37aff8c2f0e3e856614ba1630813",
           "spec_material_hash": "b6590cdd17595a2b4d128d16f37b7f6771cf51c8b63c2c625fe18c83f86d26fb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operations spec remains accurate after merging #2840 atop #2765/#2768/#2816/#1141/#1082 operations.",
-          "reviewed_code_fingerprint": "d1b405cc48f08bd89fceec8efe7599dce022b56a765be1e6644cdf607e343dad",
-          "reviewed_diff_fingerprint": "823b305570b2b443a33da99705237a14d88816081f89c2edfea0be4d1c7241ec",
+          "reason": "Operations spec remains accurate after tightening ProjectPluginsConfig::allows_auto_route to require explicit [plugins].enabled.",
+          "reviewed_code_fingerprint": "950d6df801e7cc24de8cae90603a1b3c9088da77f8d919976382babb330fa798",
+          "reviewed_diff_fingerprint": "56300d3bb9dc328e0b47b5c2d1668747bf5c37aff8c2f0e3e856614ba1630813",
           "spec_material_hash": "e4ad6c4e73fc069ec188a0266eb02fc72ae11713577c4b2dbd43a2687d72e54e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Merged origin/master 9485e27bd (#2840) commit-bound sidecar proof invariants cleanly alongside fail-closed MARKET_ROOTS_UNPROVISIONED, grants_readiness=false, TOCTOU-proof launch, pre-delivery hold/refund gate, and forbidden rollback to held bytes.",
-          "reviewed_code_fingerprint": "d1b405cc48f08bd89fceec8efe7599dce022b56a765be1e6644cdf607e343dad",
-          "reviewed_diff_fingerprint": "823b305570b2b443a33da99705237a14d88816081f89c2edfea0be4d1c7241ec",
-          "spec_material_hash": "64850d18a12c38835f5e727873f2307b30a3178011cbd0607ce37c7a1b446e2c"
+          "reason": "Updated SECURITY.md Project-scoped legacy auto-routing isolation to specify that only explicit [plugins].enabled activates auto-routing and preserved pins/provider_overrides never activate disabled plugins.",
+          "reviewed_code_fingerprint": "950d6df801e7cc24de8cae90603a1b3c9088da77f8d919976382babb330fa798",
+          "reviewed_diff_fingerprint": "56300d3bb9dc328e0b47b5c2d1668747bf5c37aff8c2f0e3e856614ba1630813",
+          "spec_material_hash": "b994cf6b0454c92915a3503a6e0844a1bb891d2612bd8d9c491f14e41ff41845"
         }
       ],
       "state": "DRAFT",
@@ -1534,7 +1539,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798578914Z"
+      "updated_at": "1798586283Z"
     },
     "trajectory": {
       "active_boundaries": [
