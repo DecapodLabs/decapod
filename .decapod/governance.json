@@ -1396,6 +1396,11 @@
       "id": "cp-merge-9485e27bd",
       "summary": "Integrate origin/master (9485e27bd) and reconcile spec projections (#2668, #2828).",
       "input_digest": "sha256:2f136a456ca9c0a4a5ae5ba08661a9822a90a4677772709f2f4f0e43ec9fee51"
+    },
+    {
+      "id": "cp-bind-9485e27bd",
+      "summary": "Bind canonical spec reviews to committed master integration (9485e27bd) (#2668, #2828).",
+      "input_digest": "sha256:ef0099b59875d77cbcf8d1ef20f88afb22fc1f83fb183ea1e18b948c309970de"
     }
   ],
   "intents": {
@@ -1439,18 +1444,18 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bind architecture spec review to committed master integration 4dc3c6e12 (#2668, #2828).",
-          "reviewed_code_fingerprint": "b2ce8fa8a5616b86499f879b1e10294d07109cb70465f79246effa683c5f4d20",
-          "reviewed_diff_fingerprint": "416e6e0c7900479af190a1da0f8b001a5ef275d2f9a8836774c5799b49f82bd7",
-          "spec_material_hash": "73409f17365ed0789a6afde244214a9d7bceb386287ae75ceea6f7a483f82737"
+          "reason": "Bind architecture spec review to committed master integration 9485e27bd (#2668, #2828).",
+          "reviewed_code_fingerprint": "2d19ced115ea9a23e78dc255c8686abdf381389102e779730995b358be9cc49a",
+          "reviewed_diff_fingerprint": "1722a1e0952e53356bb05ad6df12558ec5499931bd60c4f4f0a5d50241efb775",
+          "spec_material_hash": "0d6599ebe7246640eb58a843f9bf5de0b8f8cc0779f9118e70489be89ce13ca9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bind interfaces spec review to committed master integration 4dc3c6e12 (#2668, #2828).",
-          "reviewed_code_fingerprint": "b2ce8fa8a5616b86499f879b1e10294d07109cb70465f79246effa683c5f4d20",
-          "reviewed_diff_fingerprint": "416e6e0c7900479af190a1da0f8b001a5ef275d2f9a8836774c5799b49f82bd7",
-          "spec_material_hash": "40403b6319be7fa3ce2f866956239c06f1fef2eadc10131bed1c9167e8d0c4dd"
+          "reason": "Bind interfaces spec review to committed master integration 9485e27bd (#2668, #2828).",
+          "reviewed_code_fingerprint": "2d19ced115ea9a23e78dc255c8686abdf381389102e779730995b358be9cc49a",
+          "reviewed_diff_fingerprint": "1722a1e0952e53356bb05ad6df12558ec5499931bd60c4f4f0a5d50241efb775",
+          "spec_material_hash": "d6ea52948ed7f887c88ee0508108ea683d7ff83dd9c8cdcf0307015c9b375be9"
         }
       ],
       "state": "DRAFT",
@@ -1461,7 +1466,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798569425Z"
+      "updated_at": "1798578684Z"
     },
     "trajectory": {
       "active_boundaries": [
