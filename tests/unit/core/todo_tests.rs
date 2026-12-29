@@ -647,8 +647,13 @@ fn work_claim_reassignment_between_task_and_graph_reads_rejects_the_tuple() {
     writer
         .execute_batch(crate::core::schemas::TODO_DB_SCHEMA_TASKS)
         .unwrap();
-    writer.execute("INSERT INTO tasks(id,hash,title,created_at,updated_at,dir_path,scope,assigned_to,revision,lease_generation)
-        VALUES('t','t','test','1Z','1Z','src','repo','a',9,1)",[]).unwrap();
+    writer
+        .execute(
+            "INSERT INTO tasks(id,hash,title,created_at,updated_at,dir_path,scope,assigned_to,revision,lease_generation)
+        VALUES('t','t','test','1Z','1Z','src','repo','a',9,1)",
+            [],
+        )
+        .unwrap();
     let reader = crate::core::db::Connection::open(&db).unwrap();
     let err = super::stable_claim_observation(&reader, || {
         let prior = super::load_task_on_conn(&reader, "t")?.unwrap();
@@ -672,6 +677,14 @@ fn work_claim_reassignment_between_task_and_graph_reads_rejects_the_tuple() {
         err.to_string().contains("WORK_CLAIM_OBSERVATION_CHANGED"),
         "{err}"
     );
+    // Absent subject must never evaluate ready in SQLite readiness helper.
+    let absent = super::load_dependency_readiness(&reader, "nonexistent_subject").unwrap();
+    assert_eq!(
+        absent.state,
+        crate::core::fleet_coord::DependencyReadinessState::Unobserved
+    );
+    assert!(!absent.is_ready());
+
     let after = super::get_work_claim_local(root.path(), "t")
         .unwrap()
         .unwrap();
@@ -683,6 +696,8 @@ fn work_claim_reassignment_between_task_and_graph_reads_rejects_the_tuple() {
         ),
         (Some("b"), Some(10), Some(2))
     );
+    assert!(after.dependency_readiness.is_ready());
+
     writer
         .execute(
             "UPDATE tasks SET title='Edited',revision=11 WHERE id='t'",

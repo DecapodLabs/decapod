@@ -215,7 +215,17 @@ pub struct DependencyReadiness {
 
 impl DependencyReadiness {
     pub fn ready() -> Self {
-        Self::default()
+        Self {
+            state: DependencyReadinessState::Ready,
+            ..Self::default()
+        }
+    }
+
+    pub fn unobserved() -> Self {
+        Self {
+            state: DependencyReadinessState::Unobserved,
+            ..Self::default()
+        }
     }
 
     pub fn is_ready(&self) -> bool {
@@ -230,10 +240,10 @@ impl DependencyReadiness {
 }
 
 impl DependencyNodeView {
-    fn blocker_reason(&self) -> Option<&'static str> {
+    pub(crate) fn blocker_reason(&self) -> Option<&'static str> {
         if self.task_id.trim().is_empty() || self.status == "missing" {
             Some("dependency_missing")
-        } else if self.status != "done" {
+        } else if !matches!(self.status.as_str(), "done" | "completed") {
             Some("dependency_not_complete")
         } else if !verification_passed(self.validation_status.as_deref()) {
             Some("dependency_proof_not_passed")
@@ -264,8 +274,9 @@ pub fn evaluate_dependency_readiness(
     mut dependencies: Vec<DependencyNodeView>,
     edges: &[(String, String)],
 ) -> DependencyReadiness {
-    // A same-ID observation can disagree with another writer. Retain both
-    // dispositions so a passing row cannot erase a blocker by arriving first.
+    // A same-ID observation can disagree across writers or observations. Retain
+    // every distinct disposition so a passing row cannot erase a blocker by
+    // arriving first.
     for node in &mut dependencies {
         node.proof_refs.sort();
         node.proof_refs.dedup();

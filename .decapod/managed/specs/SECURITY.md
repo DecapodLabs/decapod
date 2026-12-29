@@ -3,6 +3,12 @@
 - **Signed action assignments (`#2484`)**: Prospective Ed25519-signed instructions are bound to exact base commit, transition ID, instruction digest/version, key digest, and TTL, enforced at admission and confined execution, and single-use reconciled.
 - **Container policy & evidence boundaries (`#2824`, `#2482`, `#2778`, `#2779`)**: Both accepted base refs bind to the captured commit (`policy_view.rs`), historical source provenance refuses to treat `status_only` blobs as verified `ValidationReceipt`s (`historical.rs`), peer-request cursors fail closed on tamper/scope mismatch (`peer_collaboration.rs`), and harness inspection never spawns configured executables or overwrites local edits/foreign entries (`agent_interop/registry.rs`).
 
+## Fail-Closed Prerequisite Verification, Custody & Tamper Boundaries (#2479, #2781)
+
+- **No fabricated or cross-repository proof acceptance (`src/decapod/core/todo_state.rs`, `src/decapod/core/validation_history.rs`)**: Eliminates synthetic `"sha256:state-validated:..."` completion proofs and hardcoded `Some("verified")` projections on terminal receipts. Every verified completion and dependent readiness check binds candidate commit SHA, canonical validation record ID and digest, and canonical repository identity, rejecting cross-repository reuse, tampered duplicate validation events, bare migrated IDs, and revoked or superseded proofs fail-closed.
+- **No detached-authority validation or silent remote-push drops (`src/decapod/core/todo_state.rs`, `src/decapod/core/sidecar_state.rs`)**: Validation binding capture and lease TTL extension require live authoritative exclusive lease custody (rejecting detached worktrees with `DETACHED_VALIDATION_AUTHORITY`), and `SidecarStateRepo::push_governance_stream` propagates remote push failures fail-closed (`SIDECAR_REMOTE_PUSH_FAILED`) while preserving idempotent retry for exact duplicate records after lost acknowledgements.
+- **Sensitive command redaction & torn-read rejection (`src/decapod/core/work_claim.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`)**: `VerificationDetails` caps recorded rows at 32 entries and strips raw command text; torn observations between task, lease, and prerequisite/governance refs fail closed with `WORK_CLAIM_OBSERVATION_CHANGED` rather than emitting mixed-epoch readiness.
+
 ## Layer B Dual-Root Contract-Transition Authority Wall (#2818), Bounded Snapshot Timeouts (#2817) & Verifier-Only Overlay Isolation (#2821)
 
 - **Fail-closed default & anti-self-approval (`#2818`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_runtime.rs`)**:
@@ -2148,8 +2154,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8d5bda28e8bc1db1044440c30aae1d9ee9667d8ee4b3763eb0253b33e0d8487b`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (397 files)
+- Repository signal fingerprint: `708c4210f50d9944ed9e6e2496951188db2f837874a96eb2e1d82523c120536d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (398 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

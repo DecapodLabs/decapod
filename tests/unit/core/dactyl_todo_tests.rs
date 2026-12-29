@@ -170,6 +170,10 @@ async fn mutations_use_dactyl_atomic_write_and_observation() {
         claim.validation_status,
         crate::core::work_claim::WorkClaimValidationStatus::Unknown
     );
+    assert_eq!(
+        claim.dependency_readiness.state,
+        crate::core::fleet_coord::DependencyReadinessState::Unobserved
+    );
     assert!(!claim.dependency_readiness.is_ready());
     assert!(claim.lease_state.is_none() && claim.lease_generation.is_none());
     task.status = "done".into();

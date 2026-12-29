@@ -560,18 +560,25 @@ fn prerequisite_state_must_be_explicit_and_consistent() {
     use serde_json::{from_value, json};
     let blocker = json!({"task_id":"a","status":"open","reason":"dependency_not_complete"});
     for missing in [json!({}), json!({"blockers":[blocker.clone()]})] {
-        assert!(from_value::<DependencyReadiness>(missing).is_err());
+        assert!(
+            from_value::<DependencyReadiness>(missing).is_err(),
+            "DependencyReadiness without explicit state must fail decoding"
+        );
     }
     for contradictory in [
         json!({"state":"ready","blockers":[blocker]}),
         json!({"state":"ready","cycle":["a","a"]}),
         json!({"state":"ready","dependencies":[{"task_id":"a","status":"missing"}]}),
         json!({"state":"ready","dependencies":[{"task_id":"a","status":"done"}]}),
+        json!({"state":"ready","dependencies":[{"task_id":"a","status":"archived","validation_status":"verified"}]}),
+        json!({"state":"ready","dependencies":[{"task_id":"a","status":"unknown"}]}),
+        json!({"state":"unobserved"}),
     ] {
         assert!(
             !from_value::<DependencyReadiness>(contradictory)
                 .unwrap()
-                .is_ready()
+                .is_ready(),
+            "contradictory or unobserved readiness must not evaluate ready"
         );
     }
     assert!(
@@ -595,12 +602,22 @@ fn conflicting_prerequisite_observations_are_order_independent() {
         proof_refs: Vec::new(),
         ..passed.clone()
     };
+    let archived = DependencyNodeView {
+        status: "archived".into(),
+        validation_status: None,
+        proof_refs: Vec::new(),
+        ..passed.clone()
+    };
     let observe = |nodes| evaluate_dependency_readiness("dependent", nodes, &[]);
     let duplicate = observe(vec![passed.clone(), passed.clone()]);
     assert!(duplicate.is_ready());
     assert_eq!(duplicate.dependencies.len(), 1);
     let conflict = observe(vec![passed.clone(), missing.clone()]);
-    assert_eq!(conflict, observe(vec![missing, passed]));
+    assert_eq!(conflict, observe(vec![missing, passed.clone()]));
     assert_eq!(conflict.state, DependencyReadinessState::Missing);
     assert!(!conflict.is_ready());
+    let archived_conflict = observe(vec![passed.clone(), archived.clone()]);
+    assert_eq!(archived_conflict, observe(vec![archived, passed]));
+    assert_eq!(archived_conflict.state, DependencyReadinessState::Waiting);
+    assert!(!archived_conflict.is_ready());
 }

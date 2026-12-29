@@ -48,16 +48,16 @@ pub struct WorkClaim {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub loop_id: Option<String>,
     pub attempt: u32,
-    /// The compatibility value in attempt is not a measured attempt.
+    /// The compatibility value in `attempt` is not a measured attempt count.
     #[serde(default)]
     pub attempt_known: bool,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub task_revision: Option<i64>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lease_generation: Option<u32>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lease_lifecycle: Option<crate::core::fleet_coord::LeaseLifecycle>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub verification_details: Option<VerificationDetails>,
     pub scope: String,
     pub paths: Vec<String>,
@@ -120,10 +120,10 @@ pub fn from_todo_with_lease(
         }
         "done" | "completed" | "blocked" => WorkClaimStatus::Blocked,
         _ if validation_status == WorkClaimValidationStatus::Failed => WorkClaimStatus::Blocked,
-        "open" | "pending" | "in_progress" if task.assigned_to.is_empty() => {
+        "open" | "pending" | "in_progress" | "doing" if task.assigned_to.is_empty() => {
             WorkClaimStatus::Claimed
         }
-        "open" | "pending" | "in_progress" => WorkClaimStatus::Active,
+        "open" | "pending" | "in_progress" | "doing" => WorkClaimStatus::Active,
         _ => WorkClaimStatus::Unknown,
     };
 
@@ -179,7 +179,12 @@ pub fn apply_dependency_readiness(
     claim: &mut WorkClaim,
     dependency_readiness: DependencyReadiness,
 ) {
-    if !dependency_readiness.is_ready() && claim.status != WorkClaimStatus::Abandoned {
+    if !dependency_readiness.is_ready()
+        && !matches!(
+            claim.status,
+            WorkClaimStatus::Abandoned | WorkClaimStatus::Unknown
+        )
+    {
         claim.status = WorkClaimStatus::Blocked;
     }
     claim.dependency_readiness = dependency_readiness;
@@ -189,7 +194,7 @@ fn validation_status(status: Option<&str>) -> WorkClaimValidationStatus {
     match status.map(|value| value.to_ascii_lowercase()).as_deref() {
         Some("pass" | "passed" | "verified") => WorkClaimValidationStatus::Passed,
         Some("fail" | "failed") => WorkClaimValidationStatus::Failed,
-        Some("stale") => WorkClaimValidationStatus::Stale,
+        Some("stale" | "revoked" | "superseded") => WorkClaimValidationStatus::Stale,
         Some("claimed" | "pending") => WorkClaimValidationStatus::Pending,
         Some(_) => WorkClaimValidationStatus::Unknown,
         None => WorkClaimValidationStatus::Missing,
@@ -197,10 +202,7 @@ fn validation_status(status: Option<&str>) -> WorkClaimValidationStatus {
 }
 
 fn unobserved_dependencies() -> DependencyReadiness {
-    DependencyReadiness {
-        state: crate::core::fleet_coord::DependencyReadinessState::Unobserved,
-        ..Default::default()
-    }
+    DependencyReadiness::unobserved()
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -264,10 +266,6 @@ fn details(task: &Task, value: Option<&Value>) -> Option<VerificationDetails> {
         result.malformed_rows = 1;
         return Some(result);
     };
-    // Cap response rows and bytes. The legacy reference index still processes every row.
-    // Keep only the first 32 in canonical order, checking conflicts across the full input.
-    // Ordered run ID first, so only runs still represented by a retained
-    // row need a conflict bit. Earlier evictions cannot re-enter the prefix.
     let mut conflicts = std::collections::BTreeSet::new();
     for row in rows {
         let (Some(gate), Some(output_hash)) =

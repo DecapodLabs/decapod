@@ -360,15 +360,54 @@ fn completed_is_terminal_and_an_unobserved_graph_cannot_be_ready() {
             Some("failed"),
             Some("pass"),
             Some("stale"),
+            Some("claimed"),
+            Some("revoked"),
+            Some("superseded"),
             Some("unknown"),
         ] {
             let mut proof = bound_verification(&done);
             proof.last_verified_status = status.map(String::from);
             let claim = from_todo(&task("completed", assigned), &proof, None);
             assert_eq!(claim.status, from_todo(&done, &proof, None).status);
+            assert_eq!(
+                claim.dependency_readiness.state,
+                crate::core::fleet_coord::DependencyReadinessState::Unobserved
+            );
             assert!(!claim.dependency_readiness.is_ready());
         }
     }
+    // Preserve positive active/claimed controls, archived behavior, and explicit unknown status.
+    assert_eq!(
+        from_todo(
+            &task("open", "agent"),
+            &WorkClaimVerification::default(),
+            None
+        )
+        .status,
+        WorkClaimStatus::Active
+    );
+    assert_eq!(
+        from_todo(&task("open", ""), &WorkClaimVerification::default(), None).status,
+        WorkClaimStatus::Claimed
+    );
+    assert_eq!(
+        from_todo(
+            &task("archived", "agent"),
+            &WorkClaimVerification::default(),
+            None
+        )
+        .status,
+        WorkClaimStatus::Abandoned
+    );
+    assert_eq!(
+        from_todo(
+            &task("unsupported_lifecycle", "agent"),
+            &WorkClaimVerification::default(),
+            None
+        )
+        .status,
+        WorkClaimStatus::Unknown
+    );
 }
 
 #[test]
@@ -439,5 +478,7 @@ fn distinguish_recorded_runs_without_changing_reference_identity() {
         !read.attempt_known
             && read.lease_generation.is_none()
             && !read.dependency_readiness.is_ready()
+            && read.dependency_readiness.state
+                == crate::core::fleet_coord::DependencyReadinessState::Unobserved
     );
 }

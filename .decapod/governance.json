@@ -487,6 +487,14 @@
         "statement": "Independent task source overlap does not reserve a repository; task and observed checkout custody remain exclusive with fenced handoff and typed evaluation recovery.",
         "status": "open"
       },
+      "claim:lease-holder-2799": {
+        "falsifier": "The challenger receives authority or an incorrect holder or generation, or the refusal modifies custody.",
+        "proof_refs": [
+          "tests/state_backend_e2e.rs"
+        ],
+        "statement": "A conflicting state claim identifies the lease that caused the refusal and grants no authority.",
+        "status": "open"
+      },
       "claim:local-container-policy": {
         "falsifier": "The clone runs a different or divergent commit, the proposal grants itself backup, or recovery requires a maintainer grant.",
         "statement": "Local container validation can select the exact committed task tip using accepted host policy without granting database backup.",
@@ -1387,6 +1395,11 @@
       "id": "ckpt-consolidate-open-prs-v2-specs-4dc3c6e12",
       "summary": "Bind canonical spec reviews to committed master integration 4dc3c6e12 (#2837)",
       "input_digest": "sha256:2f5afcc90b743f05dcf4043919b85d86d0739abb535937a655ca8d3d02c1f589"
+    },
+    {
+      "id": "ckpt-consolidate-open-prs-v2-merge-9485e27bd",
+      "summary": "Merge origin/master 9485e27bd (#2840) into consolidated open-PRs branch, drop superseded task_from_frontier, and refresh living specs",
+      "input_digest": "sha256:e2f37385d9d4c23406261e24bbd70921a728073d08f40bef350bcc2d9220c10a"
     }
   ],
   "intents": {

@@ -111,6 +111,29 @@ impl HistoricalTaskBinding {
     }
 }
 
+pub(crate) fn check_validation_binding_state(
+    store_root: &Path,
+    binding: &HistoricalTaskBinding,
+    allow_lifecycle_progress: bool,
+) -> Result<(), error::DecapodError> {
+    let sidecar = todo_state::state_runtime(store_root)?.ok_or_else(|| {
+        error::DecapodError::ValidationError(
+            "VALIDATION_HISTORY_BACKEND_UNSUPPORTED: sidecar state runtime unavailable".into(),
+        )
+    })?;
+    todo_state::check_validation_binding_state(&sidecar, binding, allow_lifecycle_progress)
+}
+
+pub(crate) fn capture_requirement_binding_state(
+    store_root: &Path,
+    task_id: &str,
+) -> Result<Option<(String, String)>, error::DecapodError> {
+    let Some(sidecar) = todo_state::state_runtime(store_root)? else {
+        return Ok(None);
+    };
+    todo_state::capture_requirement_binding_state(&sidecar, task_id)
+}
+
 pub(crate) fn capture_validation_binding(
     store_root: &Path,
     task_id: &str,
@@ -3479,7 +3502,7 @@ fn load_dependency_readiness(
         .optional()
         .map_err(error::DecapodError::StorageError)?;
     let Some(depends_on) = depends_on else {
-        return Ok(DependencyReadiness::ready());
+        return Ok(DependencyReadiness::unobserved());
     };
 
     let dependency_ids = parse_dependency_ids(&depends_on);
@@ -6783,7 +6806,14 @@ fn dependency_completion_gate(
     task_id: &str,
 ) -> Result<Option<serde_json::Value>, error::DecapodError> {
     if let Some(sidecar) = todo_state::state_runtime(root)? {
-        let readiness = todo_state::dependency_readiness_state(&sidecar, task_id)?;
+        let expected_repo = crate::core::validation_history::canonical_repository_identity_opt(
+            &crate::core::state_runtime::project_root_from_store_root(root),
+        );
+        let readiness = todo_state::dependency_readiness_state_for_repo(
+            &sidecar,
+            expected_repo.as_deref(),
+            task_id,
+        )?;
         if readiness.is_ready() {
             return Ok(None);
         }
@@ -8210,7 +8240,7 @@ pub fn get_work_claim(
     id: &str,
 ) -> Result<Option<work_claim::WorkClaim>, error::DecapodError> {
     if let Some(sidecar) = todo_state::state_runtime(root)? {
-        return todo_state::get_work_claim_state(&sidecar, id);
+        return todo_state::get_work_claim_state_for_root(&sidecar, Some(root), id);
     }
     if !DbBroker::new(root).is_cloud() {
         return get_work_claim_local(root, id);
@@ -8301,8 +8331,8 @@ fn load_task_on_conn(
         .optional()?)
 }
 
-// Dactyl's read-only connection can observe a different committed snapshot between
-// statements. Reject a mixed tuple, including when the subject is removed.
+// A read-only SQLite connection can observe a different committed snapshot
+// between statements. Reject a mixed tuple, including when the subject changes.
 fn stable_claim_observation<T>(
     conn: &Connection,
     read: impl FnOnce() -> Result<T, error::DecapodError>,
@@ -12586,10 +12616,13 @@ where
     if let Some(sidecar) = todo_state::state_runtime(root)? {
         return todo_state::complete_task_state(
             &sidecar,
-            root,
+            store,
+            workspace_root,
             actor,
             task_id,
             validated,
+            commit,
+            artifact,
             expected_revision,
         );
     }
