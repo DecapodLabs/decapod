@@ -1514,6 +1514,11 @@
       "id": "chk_wave2b_merge_c5faa7c18_reviews",
       "summary": "Bind canonical spec reviews to committed merge c5faa7c18 (#2819)",
       "input_digest": "sha256:d7dca7ac66f2aea366fd51c49e564fcc90d23199a67ed53610efbb61c902160b"
+    },
+    {
+      "id": "chk_wave2b_merge_03b9168d0",
+      "summary": "Merge origin/master (03b9168d0 / #2823 Docker lifecycle timeout admission) cleanly with zero source conflicts",
+      "input_digest": "sha256:02e3faa2d47bbc61b86f845aefac365f7680771897478f838cb4477ec32d4387"
     }
   ],
   "intents": {
