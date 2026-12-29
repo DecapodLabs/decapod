@@ -737,14 +737,24 @@ impl SidecarStateRepo {
     /// 5. Applies all promotions and prunes in one atomic `git update-ref --stdin` expected-old
     ///    transaction.
     pub fn sync_control_refs(&self, force: bool) -> Result<(), DecapodError> {
+        self.sync_control_refs_observing_initial_root(force)
+            .map(|_| ())
+    }
+
+    /// Return the exact local root eligible for create-only CAS after a fresh
+    /// fetch. Neither a cached read nor a missing established frontier suffices.
+    fn sync_control_refs_observing_initial_root(
+        &self,
+        force: bool,
+    ) -> Result<Option<String>, DecapodError> {
         if self.is_cloud_memoria() {
-            return Ok(());
+            return Ok(None);
         }
         let Some(ref remote) = self.remote else {
-            return Ok(());
+            return Ok(None);
         };
         if !force && self.is_control_fetch_fresh() {
-            return Ok(());
+            return Ok(None);
         }
         let _remote_guard = acquire_local_remote_lock(&self.repo_root, remote, false)?;
         let remote_prefix = format!("refs/remotes/{remote}/decapod");
@@ -905,7 +915,11 @@ impl SidecarStateRepo {
         if let Ok(mut last_fetch) = self.batch_reader.last_control_fetch.lock() {
             *last_fetch = Some(std::time::Instant::now());
         }
-        Ok(())
+        Ok(if remote_refs.is_empty() && local_frontier_is_virgin {
+            local_refs.get(REF_FRONTIER_ACTIVE).cloned()
+        } else {
+            None
+        })
     }
 
     /// Force-sync control refs ahead of a write/CAS operation, seamlessly falling back
@@ -2618,8 +2632,24 @@ impl SidecarStateRepo {
         &self,
         limit: usize,
     ) -> Result<Vec<TaskCompletionReceipt>, DecapodError> {
+        self.list_completed_tasks_with_sync(limit, false)
+    }
+
+    pub(crate) fn list_completed_tasks_with_sync(
+        &self,
+        limit: usize,
+        force: bool,
+    ) -> Result<Vec<TaskCompletionReceipt>, DecapodError> {
         if self.remote.is_some() {
-            let _ = self.sync_control_refs(false);
+            // An explicit completion query can follow another client's claim
+            // immediately. A cached frontier fetch predates its receipt.
+            if let Err(err) = self.sync_control_refs(force)
+                && force
+                && !is_remote_unreachable_error(&err.to_string())
+                && !is_remote_access_denied_error(&err.to_string())
+            {
+                return Err(err);
+            }
         }
         let target_ref = format!("{REF_GOVERNANCE_PREFIX}/tasks");
         let Some(commit_oid) = self.resolve_ref_fast(&target_ref)? else {
@@ -3373,6 +3403,12 @@ impl SidecarStateRepo {
         else {
             return Ok(op.clone());
         };
+        // Frontier publication already selected its precondition after a
+        // fresh fetch. A missing or rewound tracking ref cannot turn an
+        // established local history into a first publication.
+        if ref_name == REF_FRONTIER_ACTIVE {
+            return Ok(op.clone());
+        }
         let Some(suffix) = ref_name.strip_prefix("refs/decapod/") else {
             return Ok(op.clone());
         };
@@ -3430,12 +3466,20 @@ impl SidecarStateRepo {
     /// transparently falls back to `LocalSingleHost` atomic CAS so local work succeeds
     /// without trapping the contributor in `PROVISIONAL_LEASE_UNRECONCILED`.
     fn execute_multi_ref_cas(&self, ops: &[RefCasOp]) -> Result<LeaseAuthority, DecapodError> {
+        self.execute_ref_cas_with_mirror(ops, ops)
+    }
+
+    fn execute_ref_cas_with_mirror(
+        &self,
+        remote_ops: &[RefCasOp],
+        ops: &[RefCasOp],
+    ) -> Result<LeaseAuthority, DecapodError> {
         if let Some(driver) = &self.cloud {
             return driver.execute_multi_ref_cas(ops);
         }
         let authority = if let Some(ref remote) = self.remote {
             let _remote_guard = acquire_local_remote_lock(&self.repo_root, remote, true)?;
-            let remote_ops: Vec<RefCasOp> = ops
+            let remote_ops: Vec<RefCasOp> = remote_ops
                 .iter()
                 .map(|op| self.align_op_for_remote_cas(remote, op))
                 .collect::<Result<Vec<_>, _>>()?;
@@ -3484,7 +3528,11 @@ impl SidecarStateRepo {
         F: FnMut(&mut ActiveFrontierState) -> Result<R, DecapodError>,
     {
         for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
-            let _ = self.sync_control_refs_for_write();
+            let initial_root = match self.sync_control_refs_observing_initial_root(true) {
+                Ok(root) => root,
+                Err(err) if is_remote_access_denied_error(&err.to_string()) => None,
+                Err(err) => return Err(err),
+            };
             let base_oid = self.resolve_ref_fast(REF_FRONTIER_ACTIVE)?;
             let mut frontier = self.load_frontier_raw()?;
             let result = mutate(&mut frontier)?;
@@ -3495,12 +3543,24 @@ impl SidecarStateRepo {
                 &[("frontier/active.json".to_string(), bytes)],
                 message,
             )?;
+            // The new commit descends from the local root. On an empty remote
+            // that parent is not an accepted tip, so require absence atomically.
+            let create = initial_root.is_some() && initial_root == base_oid;
+            let remote_create = create.then(|| RefCasOp::Update {
+                ref_name: REF_FRONTIER_ACTIVE.to_string(),
+                new_oid: new_oid.clone(),
+                expected_old_oid: None,
+            });
             let op = RefCasOp::Update {
                 ref_name: REF_FRONTIER_ACTIVE.to_string(),
                 new_oid,
                 expected_old_oid: base_oid,
             };
-            match self.execute_multi_ref_cas(&[op]) {
+            let remote_op = remote_create.as_ref().unwrap_or(&op);
+            match self.execute_ref_cas_with_mirror(
+                std::slice::from_ref(remote_op),
+                std::slice::from_ref(&op),
+            ) {
                 Ok(_) => {
                     self.record_machine_activity_best_effort();
                     return Ok(result);

@@ -1466,6 +1466,17 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "chk-wave2a-v3-merge-2819",
+      "summary": "Merge origin/master (#2819 initial frontier fix, c5faa7c18) and refresh v0.206.2 managed specs.",
+      "input_digest": "sha256:056c1907b7e21c67825e68a773781ad2013a6bdc0fa83192828f3fc7e697d43a",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/todo_state.rs",
+        "tests/arch_2773_local_sidecar_qualification.rs"
+      ]
     }
   ],
   "intents": {
