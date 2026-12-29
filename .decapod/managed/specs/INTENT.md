@@ -1,3 +1,11 @@
+## Honest Completion, Archival & Unknown-Prerequisite Semantics Across Task Adapters & Isolated Sidecar Proof Retention (#2479, #2781)
+
+Preserves truthful completion, archival, and prerequisite readiness across Rust work-claim reads and task adapters (`#2479`) and retains commit-bound task validation proof when required validation runs in an isolated environment or sidecar-backed repository (`#2781`):
+
+- **Unfinished archival separation & non-fabricating completion (`#2479`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_migrate.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/fleet_coord.rs`, `src/decapod/core/work_claim.rs`)**: Archiving an unfinished task records it in `ActiveFrontierState.archived_ids` (never `completed_ids`) with `verification_status: Some("ARCHIVED")` so unfinished archival never satisfies dependent prerequisites or verified readiness. Both `"done"` and `"completed"` normalize to terminal completion semantics (`Completed` only with valid proof, `Blocked` when proof is missing/stale), `"archived"` maps to `Abandoned`, and unsupported statuses map to `WorkClaimStatus::Unknown`.
+- **Fail-closed unobserved prerequisite state & coherent observation (`#2479`, `src/decapod/core/fleet_coord.rs`, `src/decapod/core/work_claim.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`)**: Introduces `DependencyReadinessState::Unobserved` as the default when prerequisites were not queried (removing the implicit `Ready` deserialization default), rejects torn reads across frontier/lease/governance refs or SQLite mutations (`WORK_CLAIM_OBSERVATION_CHANGED`), and preserves conflicting prerequisite observations order-independently.
+- **Sidecar & isolated-environment commit-bound task proof retention & loss of applicability (`#2781`, `src/decapod/core/validation_history.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_backend.rs`, `src/decapod/core/todo_state.rs`)**: Routes sidecar validation history to Glacier `ControlPlane` (`refs/decapod/governance/verification`) with idempotent duplicate delivery and fail-closed conflict/push-failure rejection; eliminates fabricated `"sha256:state-validated:..."` proof digests in `complete_task_state`; enforces active exclusive lease custody before validation (`DETACHED_VALIDATION_AUTHORITY`); and binds task completion receipts to candidate commit SHA, validation record ID/digest, canonical repository identity, and binding requirement version (`req:in_force:<rule>` / `req:pinned:<rule>@<version>`), so revocation, supersession, cross-repo reuse, or effective requirement replacement immediately withdraws dependent readiness without rewriting history.
+
 ## Multi-GiB Snapshot Materialization Budgets (#2817), Auditable Owner-Authorized Dual-Root Contract Transitions (#2818) & Go Package-Selector Verifier Scoping (#2821)
 
 Resolves three validation-correctness kernel issues affecting large repositories, intentional owner-authorized breaking behavioral migrations, and Go dual-root repositories while preserving Decapod's bounded execution, isolation, and fail-closed verification defaults:
@@ -2108,16 +2116,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 850 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (379), `tests/` (392)
-- Core modules: 245 | Workflows: 12 | Integration targets: 265
+- Tracked significant codebase files: 851 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (379), `tests/` (393)
+- Core modules: 245 | Workflows: 12 | Integration targets: 266
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c833ea88141c050caa55e458bf3ab5048339a8607ea18e889ecfab9ff14ba0f0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (392 files)
+- Repository signal fingerprint: `d1b405cc48f08bd89fceec8efe7599dce022b56a765be1e6644cdf607e343dad`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (393 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

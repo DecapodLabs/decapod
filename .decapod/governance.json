@@ -1438,6 +1438,11 @@
       "id": "chk_bind_spec_reviews_4dc3c6e12",
       "summary": "Bind canonical spec reviews to merged origin/master 4dc3c6e12",
       "input_digest": "sha256:4153a1a0df218dcec47dc3bf1ed2f40cf5b06fc115ab84792ab5cd08d71433b0"
+    },
+    {
+      "id": "chk_merge_origin_master_9485e27bd",
+      "summary": "Merge origin/master 9485e27bd (#2840 completion/archival semantics and commit-bound sidecar proof) and reconcile living specs",
+      "input_digest": "sha256:8572c37755d03da39e1d927b78cdfff6434fb69a729efb04d55aadc39a907b1a"
     }
   ],
   "intents": {
