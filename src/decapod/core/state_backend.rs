@@ -494,6 +494,20 @@ pub struct FrontierTask {
     pub completed_at: Option<u64>,
 }
 
+/// Optional explicit decision binding attached to a completed/archived task receipt (#2811, #2737).
+/// Preserves the exact adopted decision version and digest used when the work ran,
+/// so later reversals back to the same wording never overwrite historical reliance.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TaskDecisionBinding {
+    pub decision_record_id: String,
+    pub decision_id: String,
+    pub decision_version: String,
+    pub decision_digest: String,
+    pub scope: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub result_summary: Option<String>,
+}
+
 fn default_priority() -> String {
     "medium".to_string()
 }
@@ -572,6 +586,10 @@ pub struct TaskCompletionReceipt {
     pub proof_digest: String,
     pub completed_at: u64,
     pub archive_ref: String,
+    #[serde(default)]
+    pub migrated_no_proof: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decision_binding: Option<TaskDecisionBinding>,
 }
 
 /// Audit-only comment entry persisted in Plane 2 `ControlPlane` (`task_comments`).

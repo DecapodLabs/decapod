@@ -57,6 +57,10 @@ pub struct ItemStageObservation {
     pub evidence_refs: Vec<String>,
     pub note: Option<String>,
     pub ts: String,
+    /// Optional rendering/presentation identifier kept strictly separate from `item_revision`
+    /// (#2737, #2788). A presentation change creates no new knowledge revision or corroboration.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub presentation_id: Option<String>,
 }
 
 impl ItemStageObservation {
@@ -71,12 +75,54 @@ impl ItemStageObservation {
     }
 }
 
-/// Record a per-item stage observation into `.decapod/memoria/events/` (or legacy `events`
-/// stream pre-cutover) with `idempotency_key` retry deduplication and secret rejection.
+/// Record a per-item stage observation into `.decapod/memoria/events/`, local sidecar
+/// (`<repo>.decapod`), or legacy SQLite `events` stream with `idempotency_key` deduplication
+/// and secret rejection.
 pub fn record_item_stage_observation(
     repo_root: &Path,
     store: &Store,
     obs: &ItemStageObservation,
+) -> Result<bool, DecapodError> {
+    append_observation(repo_root, store, obs, None)
+}
+
+/// Report application of an exact advice revision to one recorded adoption on a pinned Git
+/// candidate (#2737). The receipt is a reporter attribution and asserts no independent verdict.
+pub fn record_item_application(
+    repo_root: &Path,
+    store: &Store,
+    obs: &ItemStageObservation,
+    decision_record_id: &str,
+    candidate: &str,
+) -> Result<bool, DecapodError> {
+    let binding = crate::core::observability_projections::source_provenance::knowledge_trace::bind(
+        repo_root,
+        store,
+        obs,
+        decision_record_id,
+        candidate,
+    )
+    .ok_or_else(|| {
+        DecapodError::ValidationError(
+            "KNOWLEDGE_APPLICATION_UNBOUND: expected a visible, exact source, task, decision and candidate"
+                .into(),
+        )
+    })?;
+    append_observation(repo_root, store, obs, Some(binding))
+}
+
+pub(crate) fn observation_id(obs: &ItemStageObservation) -> String {
+    format!(
+        "obs_{}",
+        &crate::plugins::memoria_bridge::sha256_hex(obs.idempotency_key.as_bytes())[..24]
+    )
+}
+
+fn append_observation(
+    repo_root: &Path,
+    store: &Store,
+    obs: &ItemStageObservation,
+    application: Option<serde_json::Value>,
 ) -> Result<bool, DecapodError> {
     if obs.item_id.trim().is_empty()
         || obs.item_revision.trim().is_empty()
@@ -99,18 +145,23 @@ pub fn record_item_stage_observation(
         ));
     }
 
-    let event_id = format!(
-        "obs_{}",
-        &crate::plugins::memoria_bridge::sha256_hex(obs.idempotency_key.as_bytes())[..24]
-    );
-    let payload = serde_json::to_value(obs).map_err(|e| {
+    let event_id = observation_id(obs);
+    let mut payload = serde_json::to_value(obs).map_err(|e| {
         DecapodError::ValidationError(format!("failed to serialize observation: {e}"))
     })?;
+    if let Some(binding) = application {
+        payload["application"] = binding;
+    }
 
     if RepoMemoriaStore::is_authoritative_for_repo(repo_root)? {
         let memoria = RepoMemoriaStore::open_project(repo_root)?;
         let mat = memoria.materialize_state()?;
-        if mat.events.iter().any(|e| e.event_id == event_id) {
+        if let Some(existing) = mat.events.iter().find(|e| e.event_id == event_id) {
+            if existing.payload.get("application") != payload.get("application") {
+                return Err(DecapodError::ValidationError(
+                    "EVENT_ID_CONFLICT: different application for observation ID".into(),
+                ));
+            }
             return Ok(false); // Idempotent retry deduplicated
         }
         memoria.append_event_authoritative(MemoriaKnowledgeEvent {
@@ -124,6 +175,62 @@ pub fn record_item_stage_observation(
             post_cutover_write: true,
         })?;
         return Ok(true);
+    }
+
+    // Local sidecar state repository route (zero legacy decapod.db!) (#2737).
+    if crate::core::state_runtime::is_state_project(repo_root) {
+        use crate::core::state_backend::{AuditDatasetLog, GovernanceAuditRecord};
+        let sidecar = crate::core::state_runtime::open_sidecar_for_project(repo_root)?;
+        let existing_records =
+            sidecar.list_control_records("knowledge_stage_observations", 2048)?;
+        if let Some(existing) = existing_records.iter().find(|r| r.event_id == event_id) {
+            let existing_val = serde_json::from_str::<serde_json::Value>(&existing.payload_json)
+                .unwrap_or(serde_json::Value::Null);
+            if existing_val.get("application") != payload.get("application") {
+                return Err(DecapodError::ValidationError(
+                    "EVENT_ID_CONFLICT: different application for observation ID".into(),
+                ));
+            }
+            return Ok(false);
+        }
+        let audit = GovernanceAuditRecord {
+            stream: "knowledge_stage_observations".to_string(),
+            event_id,
+            actor: "decapod".to_string(),
+            op: "knowledge.stage_observation".to_string(),
+            subject_id: Some(obs.item_id.clone()),
+            recorded_at_secs: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0),
+            payload_json: payload.to_string(),
+            metadata: BTreeMap::new(),
+        };
+        let _ = sidecar.append_control_record(&audit)?;
+        return Ok(true);
+    }
+
+    // Legacy SQLite route with idempotency conflict check.
+    let db_path = store.root.join(crate::core::schemas::LOCAL_DB_NAME);
+    if db_path.is_file()
+        && let Ok(conn) = crate::core::db::Connection::open(&db_path)
+        && let Ok(existing_events) = events::query_by_event_types_on_conn(
+            &conn,
+            events::KNOWLEDGE,
+            &["knowledge.stage_observation"],
+        )
+        && let Some(existing) = existing_events.iter().find(|e| e.event_id == event_id)
+    {
+        let existing_app = existing
+            .payload
+            .get("observation")
+            .and_then(|o| o.get("application"));
+        if existing_app != payload.get("application") {
+            return Err(DecapodError::ValidationError(
+                "EVENT_ID_CONFLICT: different application for observation ID".into(),
+            ));
+        }
+        return Ok(false);
     }
 
     events::append(

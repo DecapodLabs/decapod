@@ -1,3 +1,19 @@
+## Cold Archived-Task Exact Lookup, Closure Accounting, `decapod data knowledge trace` & A→B→A Decision Governance Contracts (#2811, #2652, #2725, #2737, #2494)
+
+- **Cold archived-task lookup & bounded closure accounting (`src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_backend.rs`, `src/decapod/core/memoria_cloud.rs`)**:
+  - Constants & schemas: `TASK_ARCHIVE_INDEX_SCHEMA_VERSION = "decapod.task-archive-index.v1"`, `TASK_ARCHIVE_INDEX_MANIFEST_PATH = "note-data/index/tasks/_manifest.json"`, `DEFAULT_MAX_UNINDEXED_SCAN_SEGMENTS = 16_384`.
+  - Additive fields (`#[serde(default)]`): `TaskCompletionReceipt.{migrated_no_proof, decision_binding: Option<TaskDecisionBinding>}`, `ActiveFrontierState.{actual_closed_task_count, seeded_archive_count, migrated_terminal_count}`, and `SidecarStatusReport.{actual_closed_task_count, seeded_archive_count, migrated_terminal_count, frontier_serialized_bytes}`.
+  - Public APIs: `TaskDecisionBinding`, `TaskArchiveIndexEntry`, `TaskArchiveIndexManifest`, `ArchivedTaskReadScope`, `ArchivedTaskDisposition`, `ExactTaskLookupMetrics`, `ExactArchivedTaskOutcome`, `ExactArchivedTaskResult`, `TaskArchiveIndexRebuildReport`, `TaskHistoryCompactionReport`, `task_archive_index_path`, `classify_archived_task_disposition`, `SidecarStateRepo::{resolve_archived_task_exact, rebuild_task_archive_index, compact_completed_task_history, record_completed_tasks_batch, complete_task_with_decision_binding}`, and `MemoriaCloudDriver::stage_unattached_commit_with_deletions`.
+  - Verified end-to-end (including real candidate `decapod todo get --id <id> --format json`, 10,035 actual closures + 10,000 seeded archives, O(1) 2-object/876-byte cold reads, +8-byte bounded frontier growth, `MMBA0002` compaction, clone/restart/rebuild, restricted non-discoverability, cross-repo isolation, D1 binding retention, and cold prerequisite recovery) in `tests/archived_task_exact_lookup_2811.rs`.
+- **Exact advice lineage CLI & review analyzer (`src/decapod/core/observability_projections/source_provenance/knowledge_trace.rs`, `src/decapod/plugins/knowledge_outcome.rs`, `src/decapod/plugins/memoria_bridge.rs`, `src/decapod/cli.rs`, `src/decapod/core/docs_cli.rs`, `docs/agent/command-contracts.md`)**:
+  - CLI (`decapod.knowledge-trace.v1`): `decapod data knowledge trace --scope <repo|root> (--item-id <ID> --item-revision <REV> | --decision-record-id <RECORD>) [--repo-id <ID>] [--cursor <CURSOR>] [--limit <N>] [--format json]` — strictly read-only, non-initializing, sessionless, supporting legacy SQLite, project `.decapod/memoria/`, and local `<repo>.decapod` sidecar stores (with zero `decapod.db` creation and zero silent fallback).
+  - Public APIs: `knowledge_trace::{TraceQuery, project, analyze_trace_for_review}` (`decapod.knowledge-trace-review.v1`), `knowledge_outcome::{ItemStageObservation.presentation_id, record_item_application}`, and `memoria_bridge::{ProjectTraceData, TraceSource, RepoMemoriaStore::trace_source}`.
+  - Verified end-to-end across all three routes, non-initialization, no-fallback, presentation separation, support-loss lifecycle, two-hop derivations + withheld-intermediate detection, and plugin review analysis in `tests/knowledge_trace_2737.rs`, `tests/outcome_attribution_replay_2627.rs`, and `tests/semantic_inventory_conformance_2277.rs`.
+- **Governed A→B→A decision reversal & lineage contracts (`src/decapod/plugins/decide.rs`, `src/decapod/core/observability_projections/source_provenance.rs`)**:
+  - Public types: `AdoptedDecisionStatus::Retired`, `AdoptedDecisionGovernanceMeta`, `AdoptedDecisionRecord.{governance_meta, superseded_by_children}`, `DecisionProposalAccount`, `DecisionConsentAttestation`, `GovernedDecisionAdoptionRequest`, `GoverningDecisionStatus`, `CompetingBranchSummary`, `GoverningDecisionResolution`, `DecisionPayloadAvailability`, `DecisionLineageStep`, and `DecisionLineageExplanation`.
+  - Public functions: `compute_decision_proposal_digest`, `submit_decision_proposal`, `reject_decision_proposal`, `accept_governed_decision_adoption`, `record_competing_decision_branch`, `archive_decision_payload_preserving_lineage`, `resolve_governing_decision_readonly`, `explain_decision_lineage_readonly`, `record_adopted_decision_sidecar`, `read_adopted_decisions_sidecar`, `record_decision_check_observation_sidecar`, `read_decision_check_observations_sidecar`, and `source_provenance::project_decision_version_trace_as_of`.
+  - Fail-closed codes: `DECISION_TRACE_CONFLICT_UNRESOLVED`, owner-authority refusal, stale predecessor conflict, proposal-digest consent mismatch, reasonless adoption refusal, and replayed decision-ID refusal; verified in `tests/decision_version_trace_2494.rs`.
+
 ## Sidecar task lease conflicts (#2799)
 
 When another agent holds an active task lease, the state backend returns `status: conflict` for `todo claim --format json`. The result includes `blocking: true`, `authority_granted: false`, `assigned_to`, `lease_generation` and the existing `TASK_LEASE_HELD` message. Clients can read the owner without parsing the message.
@@ -3991,8 +4007,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `65139325ed41039e0cce49f8b922d3802bb211dbe4d767ef911079bd3ab1235f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `66106826e20692e0c147220bd47dce00d8153571b12f43d3790f21595a3594b0`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

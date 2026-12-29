@@ -5455,6 +5455,30 @@ pub(crate) struct KnowledgeCli {
 
 #[derive(Subcommand, Debug)]
 pub(crate) enum KnowledgeCommand {
+    /// Trace an exact advice item revision or the original advisory reference behind an adopted decision (#2737).
+    Trace {
+        #[clap(
+            long,
+            required_unless_present = "decision_record_id",
+            requires = "item_revision",
+            conflicts_with = "decision_record_id"
+        )]
+        item_id: Option<String>,
+        #[clap(long, requires = "item_id")]
+        item_revision: Option<String>,
+        #[clap(long)]
+        decision_record_id: Option<String>,
+        #[clap(long, value_parser = ["repo", "root"])]
+        scope: String,
+        #[clap(long)]
+        repo_id: Option<String>,
+        #[clap(long)]
+        cursor: Option<String>,
+        #[clap(long, default_value_t = 32)]
+        limit: usize,
+        #[clap(long, default_value = "json", value_parser = ["json"])]
+        format: String,
+    },
     /// Add an entry to project knowledge
     Add {
         #[clap(long)]

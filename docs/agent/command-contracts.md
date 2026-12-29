@@ -239,6 +239,12 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`.
 - **Liveness classification:** `decapod data broker verify` and `decapod data broker repair` establish `writer_liveness = "stopped"` only when provenance proves either (a) same host/boot/PID-namespace with an absent PID or a different observed `writer_start_id` (PID reuse), or (b) a different prior boot on the same verified host. Event age alone and bare PID checks without start-identity/boot correlation never establish writer termination.
 - **Fail-closed unknown handling:** Active writers (`writer_liveness = "active"`) are always refused. Legacy provenance-free, cross-host, or unverifiable pending events report `writer_liveness = "unknown"` (`human_review_required = true`) in `verify` and `repair` preview, and `decapod data broker repair --apply` refuses unless `--acknowledge-unknown-writer` is explicitly provided after human review.
 
+### Exact Advice-to-Decision Reverse Trace (`decapod data knowledge trace`, `#2737`)
+
+- **Strictly read-only & non-initializing:** `decapod data knowledge trace --scope <repo|root> (--item-id <ID> --item-revision <REV> | --decision-record-id <RECORD>) [--repo-id <ID>] [--cursor <CURSOR>] [--limit <N>] [--format json]` runs before startup migrations or session acquisition, never creates or migrates datastores, and never falls back across backends.
+- **Bounded response (`decapod.knowledge-trace.v1`):** Returns up to `64` rows per page with snapshot-bound cursor pagination, rechecking visibility on every page. Keeps `stage`, `presentation` (`"unknown"` when unobserved; rendering changes never create new revisions or corroboration), optional bound `application` receipt, `support_state` (`active|archived|suppressed|superseded`), visible local `correction_paths`, two-hop `derived_dependents`, and `independent_checks` verdicts strictly separate.
+- **Storage routes & honesty:** Supports legacy SQLite, project `.decapod/memoria/`, and local `<repo>.decapod` sidecar stores (without requiring `decapod.db`); hosted cloud backends report `unsupported` without silent fallback. An unversioned decision reference returns `item_revision: null` with zero inferred work; stale cursors, scope denials, and unavailable/revoked records return zero rows (`coverage_incomplete = true`).
+
 ## `decapod auto`
 - **Intent:** Automation: scheduled and event-driven
 

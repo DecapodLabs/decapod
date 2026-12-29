@@ -4729,6 +4729,42 @@ pub fn run() -> Result<(), error::DecapodError> {
         {
             return run_direct_local_operator_database_cli(&std::env::current_dir()?, db_cmd);
         }
+        // A historical advice trace must never initialize a store, acquire a session,
+        // migrate data, or fall through to a different configured backend (#2737).
+        Command::Data(DataCli {
+            command:
+                DataCommand::Knowledge(KnowledgeCli {
+                    command:
+                        KnowledgeCommand::Trace {
+                            item_id,
+                            item_revision,
+                            decision_record_id,
+                            scope,
+                            repo_id,
+                            cursor,
+                            limit,
+                            format: _,
+                        },
+                }),
+        }) => {
+            use core::observability_projections::source_provenance::knowledge_trace::{
+                TraceQuery, project,
+            };
+            let report = project(
+                &std::env::current_dir()?,
+                &TraceQuery {
+                    item_id,
+                    item_revision,
+                    decision_record_id,
+                    scope,
+                    repo_id,
+                    cursor,
+                    limit,
+                },
+            );
+            println!("{report}");
+            return Ok(());
+        }
         Command::Data(DataCli {
             command:
                 DataCommand::Compact {
@@ -15210,6 +15246,9 @@ fn run_data_command(
                 db::initialize_knowledge_db(store_root)?;
             }
             match knowledge_cli.command {
+                KnowledgeCommand::Trace { .. } => {
+                    unreachable!("read-only trace dispatched before startup")
+                }
                 KnowledgeCommand::Add {
                     id,
                     kind,

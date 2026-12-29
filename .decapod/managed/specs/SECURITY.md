@@ -1,3 +1,15 @@
+## Cold Archived-Task Non-Discoverability, Non-Fallback Advice Trace & Owner-Reserved A→B→A Decision Authority (#2811, #2737, #2494)
+
+- **Restricted archived-task non-discoverability & incomplete-history honesty (`#2811`, `src/decapod/core/sidecar_state.rs::resolve_archived_task_exact`, `ArchivedTaskReadScope`, `ExactArchivedTaskOutcome`)**:
+  - When `ArchivedTaskReadScope.allow_restricted == false`, a restricted cold task entry returns normalized `UnavailableOrRestricted` (never revealing existence, status, timestamps, or proof metadata) and cross-repository probes whose `expected_repo_name` mismatches fail closed without disclosing foreign task IDs.
+  - Missing, corrupt, or truncated cold indexes never masquerade as `AuthoritativeMiss`; they fail closed to `IncompleteHistory` with explicit rebuild guidance (`rebuild_task_archive_index`), while migrated no-proof receipts remain strictly distinct (`ArchivedTaskDisposition::MigratedTerminalNoProof`) from verified completion receipts (`CompletedWithProof`).
+- **Zero-initialization, no-fallback advice tracing & withheld-intermediate protection (`#2737`, `#2788`, `#2765`, `src/decapod/core/observability_projections/source_provenance/knowledge_trace.rs`, `src/decapod/plugins/memoria_bridge.rs::RepoMemoriaStore::trace_source`)**:
+  - `decapod data knowledge trace` executes pre-startup and strictly read-only without creating or migrating `decapod.db`, `.decapod/memoria/`, or `<repo>.decapod`, and never falls back to legacy SQLite when `.decapod/memoria/` is configured but unavailable.
+  - Restricted or revoked Memoria records and withheld intermediate dependencies never leak restricted body contents or claim zero affected work (`coverage_incomplete = true`, `withheld_intermediate_detected = true`), and presentation changes (`presentation_id`) never mint new revisions, applications, or corroboration.
+- **Owner-reserved A→B→A authority, consent-digest binding, race fencing & audit non-fabrication (`#2494`, `src/decapod/plugins/decide.rs`, `src/decapod/core/observability_projections/source_provenance.rs`)**:
+  - `accept_governed_decision_adoption` refuses non-owner self-acceptance, draft/rejected proposals, reasonless changes, edited proposals whose content digest disagrees with signed `DecisionConsentAttestation.proposal_digest` (`compute_decision_proposal_digest`), replayed predecessor/prior IDs (e.g., reusing `D1` as `D3`), and stale-predecessor races (`expected_predecessor_record_id` mismatch).
+  - Unresolved competing branches (`record_competing_decision_branch`, `superseded_by_children`) are preserved order-independently without clock/arrival/text tie-breaking (`DECISION_TRACE_CONFLICT_UNRESOLVED`); `resolve_governing_decision_readonly` never emits a former or future-effective or retired rule as current (`former_rules_emitted_as_current = false`); and `archive_decision_payload_preserving_lineage` + `explain_decision_lineage_readonly` preserve permitted rationale chains while guaranteeing removed payloads are never recreated to satisfy audit (`payload_recreated_for_audit = false`).
+
 ## Sidecar task lease conflicts (#2799)
 
 A blocked claim leaves the lease and resource refs unchanged. The observed agent ID and generation do not authorize a write, release or takeover. A resource conflict alone cannot establish who owns a task.
@@ -2124,8 +2136,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `65139325ed41039e0cce49f8b922d3802bb211dbe4d767ef911079bd3ab1235f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `66106826e20692e0c147220bd47dce00d8153571b12f43d3790f21595a3594b0`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

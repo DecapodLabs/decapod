@@ -299,7 +299,9 @@ pub(crate) fn run_command(
         }
         KnowledgeCommand::Search { query } => serde_json::to_value(read_snapshot(&context, json!({ "query": query }))?),
         KnowledgeCommand::Show { id } => serde_json::to_value(read_snapshot(&context, json!({ "record_id": id }))?),
-        KnowledgeCommand::Promote { .. } => return Err(crate::core::cloud_backend::unavailable_error()),
+        KnowledgeCommand::Promote { .. } | KnowledgeCommand::Trace { .. } => {
+            return Err(crate::core::cloud_backend::unavailable_error());
+        }
     }.map_err(|_| protocol_error())?;
     println!(
         "{}",

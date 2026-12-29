@@ -1427,7 +1427,261 @@ pub struct RepoMemoriaStore {
 /// Backwards-compatible type alias for existing callers/tests.
 pub type MemoriaRepoStore = RepoMemoriaStore;
 
+/// Bounded read-only project Memoria trace payload (#2737).
+pub(crate) struct ProjectTraceData {
+    pub source_digest: String,
+    pub support_state: String,
+    pub visible_corrections: Vec<serde_json::Value>,
+    pub derived_dependents: Vec<serde_json::Value>,
+    pub withheld_intermediate_detected: bool,
+    pub events: Vec<(String, serde_json::Value)>,
+}
+
+/// Only an explicit legacy manifest permits a read from the legacy stream.
+/// Missing, unreadable, inconsistent, and concurrently replaced stores are unavailable.
+pub(crate) enum TraceSource {
+    Legacy,
+    Project(ProjectTraceData),
+}
+
 impl RepoMemoriaStore {
+    /// Read a single visible item, visible local correction paths, bounded two-hop derivations,
+    /// and a bounded set of stage-observation event envelopes without initializing a store,
+    /// taking a writer lock, or reading private/revoked entries (#2737).
+    pub(crate) fn trace_source(
+        loc: ResolvedMemoriaLocation,
+        id: &str,
+        scope: &str,
+    ) -> Option<TraceSource> {
+        let store = Self {
+            repo_root: loc.repo_root,
+            dir: loc.memoria_dir,
+            repo_id: loc.repo_id,
+            is_linked_worktree: loc.is_linked_worktree,
+        };
+        let mut remaining = 4_u64 * 1024 * 1024;
+        let mut read = |path: &Path| -> Option<Vec<u8>> {
+            validate_confined_memoria_path(&store.repo_root, path).ok()?;
+            if !fs::symlink_metadata(path).ok()?.is_file() {
+                return None;
+            }
+            let mut buf = Vec::new();
+            File::open(path)
+                .ok()?
+                .take(remaining.min(256 * 1024) + 1)
+                .read_to_end(&mut buf)
+                .ok()?;
+            if buf.len() > 256 * 1024 {
+                return None;
+            }
+            remaining = remaining.checked_sub(buf.len() as u64)?;
+            Some(buf)
+        };
+        let manifest = read(&store.state_path())?;
+        let state: MigrationState = serde_json::from_slice(&manifest).ok()?;
+        if state.repo_id != store.repo_id || state.schema_version != REPO_MEMORIA_SCHEMA_VERSION {
+            return None;
+        }
+        if state.authoritative_writer == AuthoritativeWriter::LegacySqlite {
+            return (state.stage != MigrationStage::MemoriaAuthoritative)
+                .then_some(TraceSource::Legacy);
+        }
+        if state.stage != MigrationStage::MemoriaAuthoritative || state.require_standalone_cli {
+            return None;
+        }
+        let entry_path = store.entry_file_path(id, false);
+        let entry = read(&entry_path)?;
+        let record: MemoriaKnowledgeRecord = serde_json::from_slice(&entry).ok()?;
+        // Preserve storage movement (`archived`) and recall suppression (`suppressed`) as visible
+        // lifecycle states while strictly hiding restricted, expired, or revoked/withdrawn records.
+        if record.id != id
+            || record.scope != scope
+            || record.is_restricted_for_git()
+            || !matches!(
+                record.status.as_str(),
+                "active" | "superseded" | "archived" | "suppressed"
+            )
+            || record.expires_ts.is_some()
+        {
+            return None;
+        }
+        let events_dir = store.events_dir();
+        validate_confined_memoria_path(&store.repo_root, &events_dir).ok()?;
+        let mut events = Vec::new();
+        for (index, file) in fs::read_dir(&events_dir).ok()?.enumerate() {
+            if index >= 2048 {
+                return None;
+            }
+            let path = file.ok()?.path();
+            if path.extension().and_then(|x| x.to_str()) != Some("json") {
+                continue;
+            }
+            let event: MemoriaKnowledgeEvent = serde_json::from_slice(&read(&path)?).ok()?;
+            if event.event_type == "knowledge.decision_revoked" && event.payload["entry_id"] == id {
+                return None;
+            }
+            if event.event_type == "knowledge.stage_observation"
+                && event.subject_id.as_deref() == Some(id)
+            {
+                events.push((event.event_id, event.payload));
+            }
+        }
+        for path in [
+            store.entry_file_path(id, true),
+            store.revocation_file_path(id),
+        ] {
+            validate_confined_memoria_path(&store.repo_root, &path).ok()?;
+            if path.try_exists().ok()? {
+                return None;
+            }
+        }
+
+        // Bounded scan of visible entries in `.decapod/memoria/entries/` for:
+        // (1) visible local correction paths (`supersedes_id == Some(id)` or `record.supersedes_id`)
+        // (2) two-hop summary derivations (`semantic.depends_on_ids`) and withheld intermediates.
+        let mut visible_entries: BTreeMap<String, MemoriaKnowledgeRecord> = BTreeMap::new();
+        let mut withheld_ids: std::collections::BTreeSet<String> =
+            std::collections::BTreeSet::new();
+        let entries_dir = store.entries_dir();
+        if entries_dir.is_dir()
+            && validate_confined_memoria_path(&store.repo_root, &entries_dir).is_ok()
+        {
+            for (idx, file) in fs::read_dir(&entries_dir).ok()?.enumerate() {
+                if idx >= 2048 {
+                    break;
+                }
+                let path = file.ok()?.path();
+                if path.extension().and_then(|x| x.to_str()) != Some("json") {
+                    continue;
+                }
+                let Some(raw) = read(&path) else {
+                    break;
+                };
+                if let Ok(other) = serde_json::from_slice::<MemoriaKnowledgeRecord>(&raw) {
+                    if other.scope != scope {
+                        continue;
+                    }
+                    let rev_path = store.revocation_file_path(&other.id);
+                    let is_revoked = validate_confined_memoria_path(&store.repo_root, &rev_path)
+                        .ok()
+                        .and_then(|_| rev_path.try_exists().ok())
+                        .unwrap_or(false);
+                    if other.is_restricted_for_git() || is_revoked || other.expires_ts.is_some() {
+                        withheld_ids.insert(other.id);
+                    } else {
+                        visible_entries.insert(other.id.clone(), other);
+                    }
+                }
+            }
+        }
+        // Also detect restricted entries under `.local/restricted/` without ever reading their payloads!
+        let restricted_dir = store.restricted_dir();
+        let restricted_dir_has_entries = restricted_dir.is_dir()
+            && fs::read_dir(&restricted_dir)
+                .ok()
+                .is_some_and(|mut it| it.next().is_some());
+
+        let mut visible_corrections = Vec::new();
+        if let Some(ref prev_id) = record.supersedes_id {
+            visible_corrections.push(serde_json::json!({
+                "direction": "supersedes",
+                "target_item_id": prev_id,
+                "target_revision": visible_entries
+                    .get(prev_id)
+                    .and_then(|r| r.semantic.as_ref().and_then(|s| s.revision_id.clone())),
+            }));
+        }
+        for other in visible_entries.values() {
+            if other.supersedes_id.as_deref() == Some(id) {
+                visible_corrections.push(serde_json::json!({
+                    "direction": "superseded_by",
+                    "target_item_id": other.id,
+                    "target_revision": other.semantic.as_ref().and_then(|s| s.revision_id.clone()),
+                    "status": other.status,
+                }));
+            }
+        }
+
+        // Two-hop derivation trace over `semantic.depends_on_ids`:
+        // Hop 1: visible items directly citing `id`
+        // Hop 2: visible items citing a Hop-1 item (or a withheld intermediate!)
+        let mut hop1_ids: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+        let mut derived_dependents = Vec::new();
+        let mut withheld_intermediate_detected = false;
+
+        for other in visible_entries.values() {
+            if other.id == id {
+                continue;
+            }
+            let deps = other
+                .semantic
+                .as_ref()
+                .map(|s| s.depends_on_ids.as_slice())
+                .unwrap_or(&[]);
+            if deps.iter().any(|d| d == id) {
+                hop1_ids.insert(other.id.clone());
+                let other_grounds: Vec<&String> =
+                    deps.iter().filter(|d| d.as_str() != id).collect();
+                let independently_supported = other_grounds.iter().any(|g| {
+                    visible_entries
+                        .get(g.as_str())
+                        .is_some_and(|e| e.status == "active")
+                });
+                derived_dependents.push(serde_json::json!({
+                    "item_id": other.id,
+                    "item_revision": other.semantic.as_ref().and_then(|s| s.revision_id.clone()),
+                    "hop": 1,
+                    "sole_ground": other_grounds.is_empty(),
+                    "independently_supported": independently_supported,
+                }));
+            }
+        }
+        for other in visible_entries.values() {
+            if other.id == id || hop1_ids.contains(&other.id) {
+                continue;
+            }
+            let deps = other
+                .semantic
+                .as_ref()
+                .map(|s| s.depends_on_ids.as_slice())
+                .unwrap_or(&[]);
+            let via_hop1 = deps.iter().any(|d| hop1_ids.contains(d));
+            let cites_withheld_or_missing = deps.iter().any(|d| {
+                withheld_ids.contains(d)
+                    || (!visible_entries.contains_key(d) && d != id && restricted_dir_has_entries)
+            });
+            if cites_withheld_or_missing {
+                withheld_intermediate_detected = true;
+            }
+            if via_hop1 {
+                let extra_active = deps.iter().any(|d| {
+                    !hop1_ids.contains(d)
+                        && d != id
+                        && visible_entries.get(d).is_some_and(|e| e.status == "active")
+                });
+                derived_dependents.push(serde_json::json!({
+                    "item_id": other.id,
+                    "item_revision": other.semantic.as_ref().and_then(|s| s.revision_id.clone()),
+                    "hop": 2,
+                    "sole_ground": !extra_active && deps.len() == 1,
+                    "independently_supported": extra_active,
+                }));
+            }
+        }
+
+        if read(&entry_path)? != entry || read(&store.state_path())? != manifest {
+            return None;
+        }
+        Some(TraceSource::Project(ProjectTraceData {
+            source_digest: sha256_hex(&entry),
+            support_state: record.status,
+            visible_corrections,
+            derived_dependents,
+            withheld_intermediate_detected,
+            events,
+        }))
+    }
+
     /// Open or initialize the repository-owned Memoria store at `<repo_root>/.decapod/memoria/`.
     ///
     /// Resolves the active governed checkout explicitly (including nested directories and

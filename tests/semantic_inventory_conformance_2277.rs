@@ -1147,6 +1147,7 @@ fn same_name_source_citation_only_task_and_paginated_omission_conform_to_2277_co
             visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
             advisory_source: Some(advisory),
             governance_revision: Some("gov-1".to_string()),
+            governance_meta: None,
         },
     )
     .unwrap();

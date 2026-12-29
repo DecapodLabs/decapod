@@ -85,6 +85,7 @@ fn six_stages_item_abc_no_blanket_penalty() {
         evidence_refs: ev.into_iter().map(str::to_string).collect(),
         note: None,
         ts: "1797825000Z".into(),
+        presentation_id: None,
     };
 
     // Exposure / self-report alone NEVER credits success

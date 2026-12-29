@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21",
+    "accepted_commit": "a94e084e0f04d5a492734e3681932d2d1936b5bd",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -448,6 +448,14 @@
           "tests/plugins/todo.rs"
         ],
         "statement": "Independent task source overlap does not reserve a repository; task and observed checkout custody remain exclusive with fenced handoff and typed evaluation recovery.",
+        "status": "open"
+      },
+      "claim:lease-holder-2799": {
+        "falsifier": "The challenger receives authority or an incorrect holder or generation, or the refusal modifies custody.",
+        "proof_refs": [
+          "tests/state_backend_e2e.rs"
+        ],
+        "statement": "A conflicting state claim identifies the lease that caused the refusal and grants no authority.",
         "status": "open"
       },
       "claim:local-container-policy": {
@@ -1324,96 +1332,65 @@
     }
   },
   "change": {
-    "id": "change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
-    "base_commit": "ee4e3c8232467c4102ed38c932fb9fe3fc0c5f21",
+    "id": "change_01MAZD1419345PKF6RE3QBTC1Y",
+    "base_commit": "a94e084e0f04d5a492734e3681932d2d1936b5bd",
     "target_base": "origin/master"
   },
   "claims": {
-    "lease-holder-2799": {
-      "statement": "A conflicting state claim identifies the lease that caused the refusal and grants no authority.",
-      "falsifier": "The challenger receives authority or an incorrect holder or generation, or the refusal modifies custody.",
-      "status": "open",
+    "claim-2494-aba-decision-reversal": {
+      "statement": "Existing decide.rs and source_provenance.rs enforce owner-reserved 30->7->30 (A->B->A) decision reversal without a second decision store, preserving distinct adoption identities, exact predecessor lineage, fresh-reader current-vs-rationale separation, future effective dates, retirement without replacement, race/competing-branch preservation, idempotency, consent-digest binding, and archived-D2/snapshot/stale-writer recovery without recreating removed payloads.",
+      "falsifier": "A draft, rejection, self-acceptance, reasonless change, edited proposal with old consent, stale-predecessor race, or replayed D1 ID governs or appoints a successor; a former rule is emitted as current; duplicate delivery creates two adoptions; competing branches are settled by clock/arrival/text; or archived D2 payload is recreated to satisfy audit.",
+      "status": "supported",
       "proof_refs": [
-        "tests/state_backend_e2e.rs"
+        "src/decapod/plugins/decide.rs",
+        "tests/decision_version_trace_2494.rs"
+      ]
+    },
+    "claim-2652-seeded-vs-actual-closures": {
+      "statement": "Sidecar status and frontier accounting distinguish bulk-seeded Glacier archives (seeded_archive_count) from actual task closures (actual_closed_task_count) and migrated no-proof records (migrated_terminal_count) while bounding frontier/active.json serialized completed_ids strictly to active-task dependencies and recovering unreferenced closed prerequisites on demand from the cold archive index.",
+      "falsifier": "seed_sealed_glacier_archives increments actual_closed_task_count; real closures grow frontier/active.json linearly with unreferenced history; an unreferenced closed prerequisite cannot be recovered when cited by a new dependency; or migrated/archived/verified dispositions collapse.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/sidecar_state.rs",
+        "tests/archived_task_exact_lookup_2811.rs"
+      ]
+    },
+    "claim-2737-exact-advice-lineage": {
+      "statement": "decapod data knowledge trace and record_item_application return bounded read-only reverse attribution linking exact advice revisions to adopted decisions, task revisions, Git candidates, presentation IDs, and independent check verdicts across SQLite, project Memoria, and local sidecar stores without initializing absent stores, inheriting reliance across revisions, or fabricating corroboration.",
+      "falsifier": "Absent/unsupported stores are initialized or fall back across backends; retrieved-only items or presentation changes create applications or corroboration; corrections inherit prior applications; revoked/withheld records leak data or claim zero affected work; or local sidecar without decapod.db fails to trace.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/observability_projections/source_provenance/knowledge_trace.rs",
+        "tests/knowledge_trace_2737.rs",
+        "tests/outcome_attribution_replay_2627.rs"
+      ]
+    },
+    "claim-2811-cold-archived-task-lookup": {
+      "statement": "Sidecar exact archived task lookup resolves completed, archived-unfinished, and migrated-no-proof task IDs beyond the 10,000-receipt recent history window in O(1) blob reads using a sharded task archive index with bounded fallback, compaction/rollover/rebuild parity, restricted-record non-discoverability, authoritative-miss vs incomplete-history distinction, and decision-binding preservation.",
+      "falsifier": "An oldest completed or archived task disappears at 10,001 receipts with tied timestamps; exact lookup scans all historical segments/blobs; compaction/clone/index-rebuild loses identity or proof; incomplete history reports authoritative miss; restricted ID is discoverable by probing; or a newer D3 wording overwrites a D1 task binding.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/sidecar_state.rs",
+        "tests/archived_task_exact_lookup_2811.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "code_01maxe8ddp0xwnja-holder2799",
-      "summary": "Return the observed holder and generation from the same decision that denied a sidecar claim. Preserve task custody and the storage error contract.",
-      "input_digest": "sha256:6267cb986d793c61a0898bb60ae8a13d1fd295b218a90e09e9295a485124f59f",
+      "id": "cp-2811-2737-aba",
+      "summary": "Implement #2811 cold sharded archived-task lookup, #2652/#2725 seeded-vs-actual closure accounting & bounded active frontier, #2737/#2788/#2765 exact advice lineage & review analyzer, and #2494 owner-reserved A->B->A decision reversal with full living specs and tests.",
+      "input_digest": "sha256:de1d1a07520d24d23812587e55c083f9ae999bbac09eeac6d77da3926428566b",
       "proof_refs": [
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "code_01maxe8ddp0xwnja-current296",
-      "summary": "Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796.",
-      "input_digest": "sha256:ef7359f61a26a1981c3cefaf302b8dd6eba6cb7f88d16fa313cfaf7aff3d02a4",
-      "proof_refs": [
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "code_01maxe8ddp0xwnja-bound296",
-      "summary": "Bind review evidence to the committed integration for #2799",
-      "input_digest": "sha256:de156282b8924caa72f32422dce5b7487c4504ec9a99ec064c99a4f7de2ee2a5",
-      "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
-      ]
-    },
-    {
-      "id": "code_01maxe8ddp0xwnja-release206",
-      "summary": "Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged.",
-      "input_digest": "sha256:09f835fc630f0612630883f4c7e454c3f6c12c27acc2bf77c64eaf15e2d98827",
-      "proof_refs": [
-        ".decapod/managed/Dockerfile.decapod"
-      ]
-    },
-    {
-      "id": "code_01maxe8ddp0xwnja-current309",
-      "summary": "Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking.",
-      "input_digest": "sha256:46ddf3d15e120030cdfd924557f0485e1b45b820292c3014dcebcb46751a35af",
-      "proof_refs": [
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "code_01maxe8ddp0xwnja-bound309",
-      "summary": "Bind review evidence to the committed integration for #2799",
-      "input_digest": "sha256:2966ac632d6fc5d873ced2f487a56c79af78a962ba66106c1bfd8f71c812ef58",
-      "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
-      ]
-    },
-    {
-      "id": "code_01maxe8ddp0xwnja-current310",
-      "summary": "Keep the observed holder and blocking conflict fields intact on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only.",
-      "input_digest": "sha256:a20990bdd7e2b9abc5d65ec36ce793d9d49f8bf2ee3f2fb6b30cdad7a308c539",
-      "proof_refs": [
-        "tests/state_backend_e2e.rs"
-      ]
-    },
-    {
-      "id": "code_01maxe8ddp0xwnja-bound310",
-      "summary": "Bind review evidence to the committed integration for #2799",
-      "input_digest": "sha256:34092940c38bf88de1a25c3075ade1ea52bc137101a48134719dd7ace9219484",
-      "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
-      ]
-    },
-    {
-      "id": "code_01maxe8ddp0xwnja-journal05",
-      "summary": "Keep the observed holder and blocking conflict fields intact on v0.206.1. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
-      "input_digest": "sha256:e0d1f6c2bfedafebfbeb49463f352c08d879a94ea28d09543e4f6457834a42a8",
-      "proof_refs": [
-        "tests/state_backend_e2e.rs"
+        "tests/archived_task_exact_lookup_2811.rs",
+        "tests/decision_version_trace_2494.rs",
+        "tests/knowledge_trace_2737.rs",
+        "tests/outcome_attribution_replay_2627.rs",
+        "tests/semantic_inventory_conformance_2277.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9": {
+    "intent:change_01MAZD1419345PKF6RE3QBTC1Y": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1423,14 +1400,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
+      "id": "intent:change_01MAZD1419345PKF6RE3QBTC1Y",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Report the observed sidecar lease holder in a blocking task claim conflict (#2799)",
-      "refined_intent": "Report the observed sidecar lease holder in a blocking task claim conflict (#2799)",
+      "raw_intent": "Exact archived task lookup, closure accounting, advice lineage and A-B-A reversal (#2811 #2652 #2737 #2494)",
+      "refined_intent": "Exact archived task lookup, closure accounting, advice lineage and A-B-A reversal (#2811 #2652 #2737 #2494)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1443,7 +1420,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Report the observed sidecar lease holder in a blocking task claim conflict (#2799)",
+      "intent": "Exact archived task lookup, closure accounting, advice lineage and A-B-A reversal (#2811 #2652 #2737 #2494)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1453,188 +1430,138 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Keep the refusal and holder in a single sidecar lease decision. Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 03488ef2e. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 2c13de6bd. Keep the observed holder and blocking conflict fields intact on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge bc5f800c8. Keep the observed holder and blocking conflict fields intact on v0.206.1. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
-          "reviewed_code_fingerprint": "65139325ed41039e0cce49f8b922d3802bb211dbe4d767ef911079bd3ab1235f",
-          "reviewed_diff_fingerprint": "b7beb176c66b956eec3cc130f11ca4d9f280a0683e2578250ea12a37e3b6ace3",
-          "spec_material_hash": "f1ad618189e3920ddc47c71d9fc46a3dcee1eceb58f7eda57b06cb4083ccec02"
+          "reason": "Documented sharded note-data/index/tasks O(1) lookup, MMBA0002 compaction, bounded frontier completed_ids pruning, multi-route pre-startup knowledge trace without fallback, and single-store decide.rs A-B-A lineage and competing-branch preservation.",
+          "reviewed_code_fingerprint": "66106826e20692e0c147220bd47dce00d8153571b12f43d3790f21595a3594b0",
+          "reviewed_diff_fingerprint": "22d3e0de1a1888c692fe22cbc0af6fa3fd268805100303be71bd2c76020ece13",
+          "spec_material_hash": "ab981679e42ba34a40e3387e45d05288334128e7adf9d7281834d0e8c314a220"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Specify the blocked claim response and observed generation. Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 03488ef2e. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 2c13de6bd. Keep the observed holder and blocking conflict fields intact on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge bc5f800c8. Keep the observed holder and blocking conflict fields intact on v0.206.1. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
-          "reviewed_code_fingerprint": "65139325ed41039e0cce49f8b922d3802bb211dbe4d767ef911079bd3ab1235f",
-          "reviewed_diff_fingerprint": "b7beb176c66b956eec3cc130f11ca4d9f280a0683e2578250ea12a37e3b6ace3",
-          "spec_material_hash": "4ba227b4d67c6f167bce5405950e69165e95b15dfcbc693db6a2d4e0141e79c2"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Require a fresh claim after a release or expiry. Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 03488ef2e. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 2c13de6bd. Keep the observed holder and blocking conflict fields intact on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge bc5f800c8. Keep the observed holder and blocking conflict fields intact on v0.206.1. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
-          "reviewed_code_fingerprint": "65139325ed41039e0cce49f8b922d3802bb211dbe4d767ef911079bd3ab1235f",
-          "reviewed_diff_fingerprint": "b7beb176c66b956eec3cc130f11ca4d9f280a0683e2578250ea12a37e3b6ace3",
-          "spec_material_hash": "09997c81e3a8a8682c35a2fa6592f3cc381a4ec6b5e8986bdeca31f13bdc2f24"
+          "reason": "Documented cold archived-task exact lookup APIs (#2811), closure accounting fields (#2652/#2725), decapod data knowledge trace CLI and review analyzer (#2737/#2788/#2765), and owner-reserved A-B-A decision reversal contracts (#2494) grounded in source symbols and tests.",
+          "reviewed_code_fingerprint": "66106826e20692e0c147220bd47dce00d8153571b12f43d3790f21595a3594b0",
+          "reviewed_diff_fingerprint": "22d3e0de1a1888c692fe22cbc0af6fa3fd268805100303be71bd2c76020ece13",
+          "spec_material_hash": "fc2f96069e1bb90988c7501318d194629efd015999eab59b8dcb888815ac9735"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Prevent observed holder metadata from conveying authority. Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Reviewed against signed merge 03488ef2e. Generate the managed manifest and Debian image pin with the 0.206.0 tag tree. Keep the source contract unchanged. Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Reviewed against signed merge 2c13de6bd. Keep the observed holder and blocking conflict fields intact on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Reviewed against signed merge bc5f800c8. Keep the observed holder and blocking conflict fields intact on v0.206.1. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup.",
-          "reviewed_code_fingerprint": "65139325ed41039e0cce49f8b922d3802bb211dbe4d767ef911079bd3ab1235f",
-          "reviewed_diff_fingerprint": "b7beb176c66b956eec3cc130f11ca4d9f280a0683e2578250ea12a37e3b6ace3",
-          "spec_material_hash": "26e8080120a073defaef70e34c8f5881a4de844f32ee8188ec003c545c8e4185"
+          "reason": "Documented restricted archived-task non-discoverability, incomplete-history fail-closed semantics, zero-init non-fallback advice trace with withheld-intermediate detection, owner-reserved consent-digest binding, stale-predecessor fencing, and non-fabrication of archived decision payloads.",
+          "reviewed_code_fingerprint": "66106826e20692e0c147220bd47dce00d8153571b12f43d3790f21595a3594b0",
+          "reviewed_diff_fingerprint": "22d3e0de1a1888c692fe22cbc0af6fa3fd268805100303be71bd2c76020ece13",
+          "spec_material_hash": "838a2a1b2ec14a87b5db11b2c7c884c3c94c1aa8db6a4bffa9a27005184e9d9c"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Report the observed sidecar lease holder in a blocking task claim conflict (#2799)",
+      "title": "Exact archived task lookup, closure accounting, advice lineage and A-B-A reversal (#2811 #2652 #2737 #2494)",
       "todo_ids": [
-        "code_01maxe8ddp0xwnja"
+        "arch_01mazcsv9716md03"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798469394Z"
+      "updated_at": "1798507731Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5f9c8ef6d13afa492049f3e54a003b2cccd36ad3558f6fc14ab094103bda0cc1",
+      "artifact_hash": "sha256:a58d21d0676c6ea69955a61c868dc1cb80ace3ad6ac054537a830e536ff2a50d",
       "checks": [
         {
-          "name": "blocked-claim-custody",
+          "name": "archived_task_exact_lookup_2811",
           "status": "passed"
         },
         {
-          "name": "current-spec-review",
+          "name": "cargo_clippy_clean",
           "status": "passed"
         },
         {
-          "name": "host-project-check",
-          "status": "failed"
-        },
-        {
-          "name": "integrated-diff",
+          "name": "cargo_fmt_check",
           "status": "passed"
         },
         {
-          "name": "merged-review",
+          "name": "decision_version_trace_2494",
           "status": "passed"
         },
         {
-          "name": "release-projection-refresh",
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "docs_build_zero_drift",
+          "status": "passed"
+        },
+        {
+          "name": "knowledge_trace_2737",
+          "status": "passed"
+        },
+        {
+          "name": "outcome_attribution_replay_2627",
+          "status": "passed"
+        },
+        {
+          "name": "semantic_inventory_conformance_2277",
+          "status": "passed"
+        },
+        {
+          "name": "state_backend_e2e",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verify",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
+            "intent_id": "intent:change_01MAZD1419345PKF6RE3QBTC1Y",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
+            "intent_id": "intent:change_01MAZD1419345PKF6RE3QBTC1Y",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAXE8SG18BFHSFS9E9H442TY",
+            "detail": "trajectory:branch_01MAZD14QHDMZCNKY00608VWND",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
+            "intent_id": "intent:change_01MAZD1419345PKF6RE3QBTC1Y",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01MAXE8SG18BFHSFS9E9H442TY",
+            "detail": "trajectory:branch_01MAZD14QHDMZCNKY00608VWND",
             "event_id": "event:5",
-            "intent_id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
+            "intent_id": "intent:change_01MAZD1419345PKF6RE3QBTC1Y",
             "kind": "trajectory_step_recorded",
             "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MAXE8SG18BFHSFS9E9H442TY",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01MAXE8SG18BFHSFS9E9H442TY",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01MAXE8SG18BFHSFS9E9H442TY",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
-          },
-          {
-            "detail": "trajectory:branch_01MAXE8SG18BFHSFS9E9H442TY",
-            "event_id": "event:9",
-            "intent_id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
-            "kind": "trajectory_step_recorded",
-            "sequence": 9
-          },
-          {
-            "detail": "trajectory:branch_01MAXE8SG18BFHSFS9E9H442TY",
-            "event_id": "event:10",
-            "intent_id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
-            "kind": "trajectory_step_recorded",
-            "sequence": 10
-          },
-          {
-            "detail": "trajectory:branch_01MAXE8SG18BFHSFS9E9H442TY",
-            "event_id": "event:11",
-            "intent_id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
-            "kind": "trajectory_step_recorded",
-            "sequence": 11
-          },
-          {
-            "detail": "trajectory:branch_01MAXE8SG18BFHSFS9E9H442TY",
-            "event_id": "event:12",
-            "intent_id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
-            "kind": "trajectory_step_recorded",
-            "sequence": 12
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 12,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAXE8SG18BFHSFS9E9H442TY": {
+          "branch_01MAZD14QHDMZCNKY00608VWND": {
             "evidence_only": true,
-            "id": "branch_01MAXE8SG18BFHSFS9E9H442TY",
-            "intent_id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
+            "id": "branch_01MAZD14QHDMZCNKY00608VWND",
+            "intent_id": "intent:change_01MAZD1419345PKF6RE3QBTC1Y",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "cargo test --locked --offline --test state_backend_e2e state_init_full_cli_and_rpc_lifecycle_creates_zero_decapod_db -- --exact",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
                   "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/state_backend_e2e.rs",
-                  "Previously the state backend emitted the lease holder only in the conflict message. Two sessions now verify structured refusal, no grant, retained holder and generation, then release and reclaim in the CLI lifecycle. Isolated task store. Hosted validation pending."
+                  "src/decapod/core/state_backend.rs",
+                  "src/decapod/plugins/decide.rs",
+                  "src/decapod/plugins/knowledge_outcome.rs",
+                  "src/decapod/plugins/memoria_bridge.rs",
+                  "src/decapod/core/observability_projections/source_provenance.rs",
+                  "tests/decision_version_trace_2494.rs",
+                  "tests/ecdysis_v1_sidecar_empirical_eval.rs"
                 ],
-                "proof_refs": [
-                  "blocked-claim-custody",
-                  "current-spec-review"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
@@ -1642,191 +1569,51 @@
                 "validation_findings": []
               },
               {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d",
+                "action": "verify",
+                "command": "cargo test --locked --offline --test archived_task_exact_lookup_2811",
                 "custody_event_id": "event:5",
                 "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/state_backend.rs",
+                  "src/decapod/core/memoria_cloud.rs",
                   "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/state_backend_e2e.rs",
-                  "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Full validation requires this candidate and the accepted target."
+                  "src/decapod/plugins/decide.rs",
+                  "src/decapod/plugins/knowledge_outcome.rs",
+                  "src/decapod/plugins/memoria_bridge.rs",
+                  "src/decapod/core/observability_projections/source_provenance.rs",
+                  "src/decapod/core/observability_projections/source_provenance/knowledge_trace.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/cloud_context.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "docs/agent/command-contracts.md",
+                  "tests/archived_task_exact_lookup_2811.rs",
+                  "tests/knowledge_trace_2737.rs",
+                  "tests/decision_version_trace_2494.rs",
+                  "tests/outcome_attribution_replay_2627.rs",
+                  "tests/semantic_inventory_conformance_2277.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "SCALE_2811_2652_REPORT: 10035 actual closures + 10000 seeded archives, frontier bytes 2891->2899 (+8B), cold lookup 2 objects / 876 bytes, warm lookup p50 0.99ms (down from 236.03s failing baseline), warm list_active p50 0.39ms; archived_task_exact_lookup_2811 2/2 passed",
+                  "knowledge_trace_2737 6/6 passed (SQLite, project Memoria, local sidecar without decapod.db, presentation separation, support-loss lifecycle, two-hop withheld intermediate, review analyzer); decision_version_trace_2494 2/2 passed (30->7->30 A-B-A reversal, authority, race, competing branches, idempotency, archived-D2 recovery); state_backend_e2e 16/16 passed; doc_alignment 6/6 passed; outcome_attribution_replay_2627 2/2 passed; semantic_inventory_conformance_2277 12/12 passed"
                 ],
                 "proof_refs": [
-                  "integrated-diff",
-                  "current-spec-review"
+                  "archived_task_exact_lookup_2811",
+                  "knowledge_trace_2737",
+                  "decision_version_trace_2494",
+                  "outcome_attribution_replay_2627",
+                  "semantic_inventory_conformance_2277",
+                  "state_backend_e2e",
+                  "doc_alignment",
+                  "docs_build_zero_drift",
+                  "cargo_fmt_check",
+                  "cargo_clippy_clean"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern plan review-spec",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "Bound all four spec reviews to signed merge 03488ef2e76fb02022c04da8a243bd00edb407d4. The pre-commit comparison used the earlier base."
-                ],
-                "proof_refs": [
-                  "merged-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern project-check --refresh-specs --format json",
-                "custody_event_id": "event:7",
-                "observations": [
-                  ".decapod/managed/Dockerfile.decapod",
-                  ".decapod/managed/.manifest.json",
-                  "The controller built from the same tree as tag v0.206.0 generated the two managed files. Host prerequisite checks require container execution and a committed publication bundle. Full provider validation pending."
-                ],
-                "proof_refs": [
-                  "release-projection-refresh",
-                  "host-project-check"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 87e37df1f1511cad3723147f13238b208cbe1ca7",
-                "custody_event_id": "event:8",
-                "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/state_backend_e2e.rs",
-                  "Retain signed history and reconcile against 87e37df1f1511cad3723147f13238b208cbe1ca7. Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Full validation requires this candidate and the accepted target."
-                ],
-                "proof_refs": [
-                  "integrated-diff",
-                  "current-spec-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 8,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern plan review-spec",
-                "custody_event_id": "event:9",
-                "observations": [
-                  "Bound all four spec reviews to signed merge 2c13de6bdba97ae4ba76c08f842dee73d7aad32a. The pre-commit comparison used the earlier base."
-                ],
-                "proof_refs": [
-                  "merged-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 9,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 91d283d099aad4e055dbbe486edb30031b696b3e",
-                "custody_event_id": "event:10",
-                "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/Dockerfile.decapod",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "tests/state_backend_e2e.rs",
-                  "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Keep the observed holder and blocking conflict fields intact on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Full validation requires this candidate and the accepted target."
-                ],
-                "proof_refs": [
-                  "integrated-diff",
-                  "current-spec-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 10,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod govern plan review-spec",
-                "custody_event_id": "event:11",
-                "observations": [
-                  "Bound all four spec reviews to signed merge bc5f800c8bc5a60f0b87ff48cc28e04ebbdd010a. The pre-commit comparison used the earlier base."
-                ],
-                "proof_refs": [
-                  "merged-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 11,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git merge --no-commit --no-ff 17c5432c20605a81701879dbe831525f187e55f1",
-                "custody_event_id": "event:12",
-                "observations": [
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/Dockerfile.decapod",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/state_migrate.rs",
-                  "src/decapod/core/todo_state.rs",
-                  "src/decapod/core/workspace.rs",
-                  "tests/state_backend_e2e.rs",
-                  "tests/unit/core/workunit_journal_tests.rs",
-                  "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Keep the observed holder and blocking conflict fields intact on v0.206.1. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target."
-                ],
-                "proof_refs": [
-                  "integrated-diff",
-                  "current-spec-review"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 12,
                 "validation_findings": []
               }
             ]
@@ -1834,60 +1621,66 @@
         }
       },
       "declared_commands": [
-        "cargo test --locked --offline --test state_backend_e2e state_init_full_cli_and_rpc_lifecycle_creates_zero_decapod_db -- --exact",
-        "decapod govern plan review-spec",
-        "decapod govern project-check --refresh-specs --format json",
-        "decapod rpc --op specs.refresh",
-        "git diff --check",
-        "git diff --check \"$ref\"",
-        "git diff --check MERGE_HEAD",
-        "git merge --no-commit --no-ff 17c5432c20605a81701879dbe831525f187e55f1",
-        "git merge --no-commit --no-ff 87e37df1f1511cad3723147f13238b208cbe1ca7",
-        "git merge --no-commit --no-ff 91d283d099aad4e055dbbe486edb30031b696b3e",
-        "git merge --no-commit --no-ff a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d"
+        "cargo clippy --locked --offline --test archived_task_exact_lookup_2811 --test knowledge_trace_2737 --test decision_version_trace_2494 --test outcome_attribution_replay_2627 --test semantic_inventory_conformance_2277",
+        "cargo test --locked --offline --test archived_task_exact_lookup_2811",
+        "cargo test --locked --offline --test decision_version_trace_2494",
+        "cargo test --locked --offline --test doc_alignment",
+        "cargo test --locked --offline --test knowledge_trace_2737",
+        "cargo test --locked --offline --test outcome_attribution_replay_2627",
+        "cargo test --locked --offline --test semantic_inventory_conformance_2277",
+        "cargo test --locked --offline --test state_backend_e2e"
       ],
       "destination": "pull request",
       "evidence": [
-        "Bound all four spec reviews to signed merge 03488ef2e76fb02022c04da8a243bd00edb407d4. The pre-commit comparison used the earlier base.",
-        "Bound all four spec reviews to signed merge 2c13de6bdba97ae4ba76c08f842dee73d7aad32a. The pre-commit comparison used the earlier base.",
-        "Bound all four spec reviews to signed merge bc5f800c8bc5a60f0b87ff48cc28e04ebbdd010a. The pre-commit comparison used the earlier base.",
-        "Previously the state backend emitted the lease holder only in the conflict message. Two sessions now verify structured refusal, no grant, retained holder and generation, then release and reclaim in the CLI lifecycle. Isolated task store. Hosted validation pending.",
-        "Retain signed history and reconcile against 87e37df1f1511cad3723147f13238b208cbe1ca7. Bind holder, expiration and generation to one rejection observation while preserving #2809 task, scope, mode and conflict classification fields. Preserve the accepted local sidecar, non-rewind and validation changes through #2809. Recheck the accepted conflict metadata, repository inventory and remote CAS tracking. Full validation requires this candidate and the accepted target.",
-        "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Keep the observed holder and blocking conflict fields intact on v0.206.1. Integrate signed #2805 after hosted journal lock contention. Preserve all eight references, nine entries, the lock deadline and linked Git lookup. Full validation requires this candidate and the accepted target.",
-        "Retain signed history and reconcile against 91d283d099aad4e055dbbe486edb30031b696b3e. Keep the observed holder and blocking conflict fields intact on v0.206.1. Reconciled the changelog and Cargo versions from #2810. The accepted source changes are version metadata only. Full validation requires this candidate and the accepted target.",
-        "Retain signed history and reconcile against a72d9e2e5cadf5e3ef29c8aa747a70d8e6f8c25d. Keep the observed holder and blocking conflict fields intact on v0.206.0. Preserve the accepted local sidecar, non-rewind and validation changes through release #2796. Full validation requires this candidate and the accepted target.",
-        "The controller built from the same tree as tag v0.206.0 generated the two managed files. Host prerequisite checks require container execution and a committed publication bundle. Full provider validation pending."
+        "SCALE_2811_2652_REPORT: 10035 actual closures + 10000 seeded archives, frontier bytes 2891->2899 (+8B), cold lookup 2 objects / 876 bytes, warm lookup p50 0.99ms (down from 236.03s failing baseline), warm list_active p50 0.39ms; archived_task_exact_lookup_2811 2/2 passed",
+        "knowledge_trace_2737 6/6 passed (SQLite, project Memoria, local sidecar without decapod.db, presentation separation, support-loss lifecycle, two-hop withheld intermediate, review analyzer); decision_version_trace_2494 2/2 passed (30->7->30 A-B-A reversal, authority, race, competing branches, idempotency, archived-D2 recovery); state_backend_e2e 16/16 passed; doc_alignment 6/6 passed; outcome_attribution_replay_2627 2/2 passed; semantic_inventory_conformance_2277 12/12 passed"
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAXE8SBFK0DP3MH7ZWGF2EC9",
+      "inspected_files": [
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/state_backend.rs",
+        "src/decapod/plugins/decide.rs",
+        "src/decapod/plugins/knowledge_outcome.rs",
+        "src/decapod/plugins/memoria_bridge.rs",
+        "tests/decision_version_trace_2494.rs",
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs"
+      ],
+      "intent_id": "intent:change_01MAZD1419345PKF6RE3QBTC1Y",
       "modified_files": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/README.md",
         ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/SEMANTICS.md",
-        ".decapod/managed/specs/VALIDATION.md",
+        "docs/agent/command-contracts.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/cloud_context.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/memoria_cloud.rs",
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "src/decapod/core/observability_projections/source_provenance/knowledge_trace.rs",
         "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_migrate.rs",
-        "src/decapod/core/todo_state.rs",
-        "src/decapod/core/workspace.rs",
-        "tests/state_backend_e2e.rs",
-        "tests/unit/core/workunit_journal_tests.rs"
+        "src/decapod/core/state_backend.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/decide.rs",
+        "src/decapod/plugins/knowledge_outcome.rs",
+        "src/decapod/plugins/memoria_bridge.rs",
+        "tests/archived_task_exact_lookup_2811.rs",
+        "tests/decision_version_trace_2494.rs",
+        "tests/knowledge_trace_2737.rs",
+        "tests/outcome_attribution_replay_2627.rs",
+        "tests/semantic_inventory_conformance_2277.rs"
       ],
       "next_transitions": [
+        "Checkpoint, commit, and run plain decapod validate",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAXE8SG18BFHSFS9E9H442TY",
+      "run_id": "branch_01MAZD14QHDMZCNKY00608VWND",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01maxe8ddp0xwnja",
+      "task_id": "arch_01mazcsv9716md03",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
