@@ -1455,6 +1455,17 @@
         ".decapod/managed/.manifest.json",
         ".decapod/managed/Dockerfile.decapod"
       ]
+    },
+    {
+      "id": "chk-wave2a-v3-bind-spec-reviews-v02062",
+      "summary": "Bind canonical spec reviews to committed origin/master #2813 v0.206.2 merge e78920d99d85782fe2e27fe02366ef1bae30d0ce.",
+      "input_digest": "sha256:d1e2b3551a12698f511ec4b0ac81426e4d8a178eed31020d308098d1e6b33e13",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1498,33 +1509,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound to committed origin/master #2806 merge 829ae237b6987bcc757cbaf8ad4e2339bff6d072 alongside Wave 2A and #2782 architecture.",
-          "reviewed_code_fingerprint": "791ca3d0dfc5b22af640231fc62f35d0e8ad1b3617be614f5e4c6c74b58da053",
-          "reviewed_diff_fingerprint": "a9e192e31819f4bde5343cba8484a90fbcb7e51406deb2c673fae204217834e5",
+          "reason": "Bound to committed origin/master #2813 v0.206.2 merge e78920d99d85782fe2e27fe02366ef1bae30d0ce alongside Wave 2A and #2782 architecture.",
+          "reviewed_code_fingerprint": "e39b38a7fb3b6534d2b2219e3e0fd31a68fe57ad35abc7b27434a62bbc7a69b8",
+          "reviewed_diff_fingerprint": "2f81f413bf924ee3db59efaca996bd8b2242337deaaccfcba878f462f57688a3",
           "spec_material_hash": "3ca1f825499b1d08d4afb37474bc38502d9a22ad6bb77198dad9f207d0fae764"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound to committed origin/master #2806 merge 829ae237b6987bcc757cbaf8ad4e2339bff6d072 alongside Wave 2A CLI/RPC/schema interfaces.",
-          "reviewed_code_fingerprint": "791ca3d0dfc5b22af640231fc62f35d0e8ad1b3617be614f5e4c6c74b58da053",
-          "reviewed_diff_fingerprint": "a9e192e31819f4bde5343cba8484a90fbcb7e51406deb2c673fae204217834e5",
+          "reason": "Bound to committed origin/master #2813 v0.206.2 merge e78920d99d85782fe2e27fe02366ef1bae30d0ce alongside Wave 2A CLI/RPC/schema interfaces.",
+          "reviewed_code_fingerprint": "e39b38a7fb3b6534d2b2219e3e0fd31a68fe57ad35abc7b27434a62bbc7a69b8",
+          "reviewed_diff_fingerprint": "2f81f413bf924ee3db59efaca996bd8b2242337deaaccfcba878f462f57688a3",
           "spec_material_hash": "a10c9e61d927fd3fa7a73dadaf3e3af664fa3d1ddd04aa86b3e4fe90f3dcb6cc"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Wave 2A operational behaviors are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; bound to committed origin/master #2806 merge 829ae237b6987bcc757cbaf8ad4e2339bff6d072.",
-          "reviewed_code_fingerprint": "791ca3d0dfc5b22af640231fc62f35d0e8ad1b3617be614f5e4c6c74b58da053",
-          "reviewed_diff_fingerprint": "a9e192e31819f4bde5343cba8484a90fbcb7e51406deb2c673fae204217834e5",
+          "reason": "Wave 2A operational behaviors are documented in ARCHITECTURE.md, INTERFACES.md, and SECURITY.md; bound to committed origin/master #2813 v0.206.2 merge e78920d99d85782fe2e27fe02366ef1bae30d0ce.",
+          "reviewed_code_fingerprint": "e39b38a7fb3b6534d2b2219e3e0fd31a68fe57ad35abc7b27434a62bbc7a69b8",
+          "reviewed_diff_fingerprint": "2f81f413bf924ee3db59efaca996bd8b2242337deaaccfcba878f462f57688a3",
           "spec_material_hash": "09997c81e3a8a8682c35a2fa6592f3cc381a4ec6b5e8986bdeca31f13bdc2f24"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound to committed origin/master #2806 merge 829ae237b6987bcc757cbaf8ad4e2339bff6d072 alongside Wave 2A admission and egress boundaries.",
-          "reviewed_code_fingerprint": "791ca3d0dfc5b22af640231fc62f35d0e8ad1b3617be614f5e4c6c74b58da053",
-          "reviewed_diff_fingerprint": "a9e192e31819f4bde5343cba8484a90fbcb7e51406deb2c673fae204217834e5",
+          "reason": "Bound to committed origin/master #2813 v0.206.2 merge e78920d99d85782fe2e27fe02366ef1bae30d0ce alongside Wave 2A admission and egress boundaries.",
+          "reviewed_code_fingerprint": "e39b38a7fb3b6534d2b2219e3e0fd31a68fe57ad35abc7b27434a62bbc7a69b8",
+          "reviewed_diff_fingerprint": "2f81f413bf924ee3db59efaca996bd8b2242337deaaccfcba878f462f57688a3",
           "spec_material_hash": "54ee49d1f7fb391a92c5ee2bfb43e5c3a8bd712e41e521fa7c182a552222eb70"
         }
       ],
@@ -1536,7 +1547,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798490707Z"
+      "updated_at": "1798502880Z"
     },
     "trajectory": {
       "active_boundaries": [
