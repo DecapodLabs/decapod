@@ -1416,6 +1416,11 @@
       "id": "cp-2479-2781-review-2823",
       "summary": "Bind specification reviews to post-merge candidate against origin/master (#2823)",
       "input_digest": "sha256:9a7af9f94549194c1defe2c06597096b17b6704b324ef9a1649dd636ef92e738"
+    },
+    {
+      "id": "cp-2479-2781-native-proof-budget",
+      "summary": "Raise capture_diagnostic unit test max_hashed_bytes from 512 MiB to 2 GiB for Linux debug test binary self-hash",
+      "input_digest": "sha256:34bf5121235eddc9097761ec64d289ec802e2f6dad1ce3f44a14cd5f55d97c5a"
     }
   ],
   "intents": {
@@ -1460,32 +1465,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented separated archived_ids frontier, deterministic proof_revision receipt ordering, single-snapshot coherent work-claim reads, and Glacier ControlPlane verification/requirements streams alongside #2800 and #2642.",
-          "reviewed_code_fingerprint": "df79b725fab2f472a275889e6aeeb493add3b3180e08217e89ba5fa71de279a9",
-          "reviewed_diff_fingerprint": "77eb56dfd0a64b5eb805b801c3cc1e50096a81f25c137fef35d23edbc3c8debb",
+          "reviewed_code_fingerprint": "41735d71f5a0c0b314aa852eba92ef6c3d2c7e9ac3669b48d6ff1796d9a0df5f",
+          "reviewed_diff_fingerprint": "6146da59250591ed784537e189441bf5a980053e739167f9c47eff670692e4b4",
           "spec_material_hash": "73020e9248b0c6aaf82182a7091a1a6a4a94500db67881207d721f6b9094b443"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented DependencyReadinessState::Unobserved, WorkClaimStatus::Unknown, TaskCompletionReceipt provenance fields, TaskRequirementSelector, SidecarProofDispositionInput, and sidecar validation_history/todo_state contracts alongside #2800 and #2642.",
-          "reviewed_code_fingerprint": "df79b725fab2f472a275889e6aeeb493add3b3180e08217e89ba5fa71de279a9",
-          "reviewed_diff_fingerprint": "77eb56dfd0a64b5eb805b801c3cc1e50096a81f25c137fef35d23edbc3c8debb",
+          "reviewed_code_fingerprint": "41735d71f5a0c0b314aa852eba92ef6c3d2c7e9ac3669b48d6ff1796d9a0df5f",
+          "reviewed_diff_fingerprint": "6146da59250591ed784537e189441bf5a980053e739167f9c47eff670692e4b4",
           "spec_material_hash": "22ae2ac378e85d179fc056a3544e0836b898e07933314ac4721028084cc36016"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Operator CLI commands remain existing decapod todo, workspace, and validate surfaces; #2800 and #2642 operations notes preserved.",
-          "reviewed_code_fingerprint": "df79b725fab2f472a275889e6aeeb493add3b3180e08217e89ba5fa71de279a9",
-          "reviewed_diff_fingerprint": "77eb56dfd0a64b5eb805b801c3cc1e50096a81f25c137fef35d23edbc3c8debb",
+          "reviewed_code_fingerprint": "41735d71f5a0c0b314aa852eba92ef6c3d2c7e9ac3669b48d6ff1796d9a0df5f",
+          "reviewed_diff_fingerprint": "6146da59250591ed784537e189441bf5a980053e739167f9c47eff670692e4b4",
           "spec_material_hash": "cc2006d18c756f8b8d78a6a8303694b485e0f734d1b984df7d72a2f3427c2f7b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented fail-closed proof provenance, detached-authority enforcement, remote push failure propagation, command redaction, and torn-read rejection alongside #2800 and #2642.",
-          "reviewed_code_fingerprint": "df79b725fab2f472a275889e6aeeb493add3b3180e08217e89ba5fa71de279a9",
-          "reviewed_diff_fingerprint": "77eb56dfd0a64b5eb805b801c3cc1e50096a81f25c137fef35d23edbc3c8debb",
+          "reviewed_code_fingerprint": "41735d71f5a0c0b314aa852eba92ef6c3d2c7e9ac3669b48d6ff1796d9a0df5f",
+          "reviewed_diff_fingerprint": "6146da59250591ed784537e189441bf5a980053e739167f9c47eff670692e4b4",
           "spec_material_hash": "6f57f99a6c4821d9102c88f96cb3d409c898242345291ad726a64ddb00e98b68"
         }
       ],
@@ -1497,17 +1502,25 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798525637Z"
+      "updated_at": "1798533884Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1db5bdbdee9465439c166dd2fcd8755033cbd2cb5bb2756a4db128d6ec1fd17f",
+      "artifact_hash": "sha256:c920a7cb7398dcd99c692c537a0d56fbfa0b84ad53f237185401e3265fb2ac06",
       "checks": [
         {
           "name": "cargo_fmt_check",
           "status": "passed"
+        },
+        {
+          "name": "ci_clippy_and_supabase_consumer",
+          "status": "passed"
+        },
+        {
+          "name": "ci_rust_library_2474_of_2475",
+          "status": "partial"
         },
         {
           "name": "clippy_lib_and_tests_all_features",
@@ -1554,10 +1567,17 @@
             "intent_id": "intent:change_01MAZCQV65WTA3P04P4VQTZ17T",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAZCQVRT102034BCV3Y9HJ4C",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAZCQV65WTA3P04P4VQTZ17T",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAZCQVRT102034BCV3Y9HJ4C": {
@@ -1631,6 +1651,26 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/native_proof.rs",
+                  "CI run 52465266575 passed Lint (clippy), Commit Lint, Supabase consumer, Pre-Build, Material Living Specs, and 2474/2475 Tests (Rust library); sole failure was capture_diagnostic_materializes_and_verifies_measured_path hitting 512 MiB test SuiteLimits.max_hashed_bytes on Linux debug test binary self-hash, raised to 2 GiB matching sibling archive tests."
+                ],
+                "proof_refs": [
+                  "ci_clippy_and_supabase_consumer",
+                  "ci_rust_library_2474_of_2475"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "root",
+                  "src/decapod/core",
+                  "tests"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1645,6 +1685,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "CI run 52465266575 passed Lint (clippy), Commit Lint, Supabase consumer, Pre-Build, Material Living Specs, and 2474/2475 Tests (Rust library); sole failure was capture_diagnostic_materializes_and_verifies_measured_path hitting 512 MiB test SuiteLimits.max_hashed_bytes on Linux debug test binary self-hash, raised to 2 GiB matching sibling archive tests.",
         "Fixed clippy::nonminimal_bool in sidecar_state.rs and grouped revoke/supersede disposition args into SidecarProofDispositionInput in validation_history.rs; 0 clippy warnings across all modified lib, unit-test, and integration-test files.",
         "Red-before-green baseline on a94e084e0f failed 3/3 in tests/completion_and_proof_2479_2781.rs; post-fix run passed 4/4.",
         "Targeted lib unit & sidecar qualification suite passed 24/24 (0 failed, 0 new warnings).",
@@ -1664,6 +1705,7 @@
       "modified_files": [
         ".decapod/managed/specs/INTERFACES.md",
         "src/decapod/core/fleet_coord.rs",
+        "src/decapod/core/native_proof.rs",
         "src/decapod/core/sidecar_state.rs",
         "src/decapod/core/state_backend.rs",
         "src/decapod/core/state_migrate.rs",
@@ -1680,6 +1722,7 @@
       "next_transitions": [
         "Checkpoint staged candidate, commit, and run full plain decapod validate",
         "Refine plan and declare falsifiable checks",
+        "Run plain decapod validate after fixing native_proof unit test hash budget",
         "Run plain decapod validate on clippy-clean candidate"
       ],
       "repo_scope": [
