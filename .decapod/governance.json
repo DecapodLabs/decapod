@@ -1387,6 +1387,11 @@
         "tests/outcome_attribution_replay_2627.rs",
         "tests/semantic_inventory_conformance_2277.rs"
       ]
+    },
+    {
+      "id": "cp-2811-2737-aba-merge",
+      "summary": "Integrate origin/master (#2819/#2800) cleanly with #2811/#2652/#2737/#2494 changes and refreshed spec projections.",
+      "input_digest": "sha256:8ca8b99e786afdbac423ca5fd9aecb537c518d11d38b94ea845456507b05434b"
     }
   ],
   "intents": {
