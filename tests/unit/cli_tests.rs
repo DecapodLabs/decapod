@@ -420,6 +420,22 @@ fn laya_is_disabled_without_explicit_repository_policy() {
 }
 
 #[test]
+fn cloud_knowledge_ref_defaults_to_main_and_preserves_tags() {
+    use super::{Cli, CloudCli, CloudCommand, Command};
+    use clap::Parser;
+    for (arg, expected) in [
+        (None, "refs/heads/main"),
+        (Some("refs/tags/v1"), "refs/tags/v1"),
+    ] {
+        let args = ["decapod", "cloud", "knowledge-ref"].into_iter().chain(arg);
+        let parsed = Cli::try_parse_from(args).unwrap();
+        assert!(matches!(parsed.command, Command::Cloud(CloudCli {
+            command: CloudCommand::KnowledgeRef { reference }, ..
+        }) if reference == expected));
+    }
+}
+
+#[test]
 fn cloud_revoke_device_id_accepts_hyphen_prefixed_jwk_thumbprint() {
     use super::{Cli, CloudCli, CloudCommand, Command};
     use clap::Parser;

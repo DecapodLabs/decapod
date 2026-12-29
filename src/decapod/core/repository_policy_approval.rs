@@ -221,6 +221,17 @@ fn verify_signed_approval_record(
     expected_id: &str,
     now: i64,
 ) -> Option<SignedApproval> {
+    verify_signed_subject(keys, envelope, expected_id, now, APPROVAL_SCHEMA)
+        .map(|(approval, _)| approval)
+}
+
+fn verify_signed_subject(
+    keys: &[u8],
+    envelope: &[u8],
+    expected_id: &str,
+    now: i64,
+    domain: &str,
+) -> Option<(SignedApproval, [u8; 32])> {
     use ring::signature::{ED25519, UnparsedPublicKey};
 
     if keys.len() > 16 * 1024 || envelope.len() > 4096 {
@@ -229,7 +240,7 @@ fn verify_signed_approval_record(
     let signers = serde_json::from_slice::<Signers>(keys).ok()?;
     let approval = serde_json::from_slice::<SignedApproval>(envelope).ok()?;
     if signers.schema != SIGNERS_SCHEMA
-        || approval.schema != APPROVAL_SCHEMA
+        || approval.schema != domain
         || approval.transition_id != expected_id
         || approval.issued_at > now
         || approval.expires_at <= now
@@ -249,7 +260,7 @@ fn verify_signed_approval_record(
         .and_then(|key| decode_hex::<32>(key))?;
     let signature = decode_hex::<64>(&approval.signature)?;
     let message = serde_json::to_vec(&(
-        APPROVAL_SCHEMA,
+        domain,
         &approval.key_id,
         &approval.transition_id,
         approval.issued_at,
@@ -259,7 +270,50 @@ fn verify_signed_approval_record(
     UnparsedPublicKey::new(&ED25519, key)
         .verify(&message, &signature)
         .ok()?;
-    Some(approval)
+    Some((approval, key))
+}
+
+/// Signer identity is a pinned public key. It does not identify a person or role.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct AssignmentSignature {
+    pub key_id: String,
+    pub verification_key_digest: String,
+    pub signature_digest: String,
+    pub issued_at: i64,
+    pub expires_at: i64,
+}
+
+pub(crate) fn verify_assignment_signature(
+    root: &Path,
+    base: &str,
+    envelope: &[u8],
+    subject: &str,
+    now: i64,
+) -> Option<AssignmentSignature> {
+    let main = crate::core::workspace::get_main_repo_root(root).ok()?;
+    let (_, _, revision, _) = crate::core::db_maintenance::resolve_repository_policy(&main).ok()?;
+    let (accepted, kind) = revision.split_once(':')?;
+    if !matches!(kind, "clean" | "accepted-ref") || accepted != base {
+        return None;
+    }
+    // Never fall back to a key supplied by this checkout or the local operator.
+    let keys = load_trusted_signers(root, accepted, true).ok()?;
+    let (approval, key) = verify_signed_subject(
+        &keys,
+        envelope,
+        subject,
+        now,
+        "decapod.action-assignment-approval.v1",
+    )?;
+    let signature = decode_hex::<64>(&approval.signature)?;
+    Some(AssignmentSignature {
+        key_id: approval.key_id,
+        verification_key_digest: format!("sha256:{:x}", Sha256::digest(key)),
+        signature_digest: format!("sha256:{:x}", Sha256::digest(signature)),
+        issued_at: approval.issued_at,
+        expires_at: approval.expires_at,
+    })
 }
 
 #[cfg(test)]

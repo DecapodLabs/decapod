@@ -1,3 +1,8 @@
+## Security Invariants for Consolidated Kernel Rollup (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482)
+
+- **Signed action assignments (`#2484`)**: Prospective Ed25519-signed instructions are bound to exact base commit, transition ID, instruction digest/version, key digest, and TTL, enforced at admission and confined execution, and single-use reconciled.
+- **Container policy & evidence boundaries (`#2824`, `#2482`, `#2778`, `#2779`)**: Both accepted base refs bind to the captured commit (`policy_view.rs`), historical source provenance refuses to treat `status_only` blobs as verified `ValidationReceipt`s (`historical.rs`), peer-request cursors fail closed on tamper/scope mismatch (`peer_collaboration.rs`), and harness inspection never spawns configured executables or overwrites local edits/foreign entries (`agent_interop/registry.rs`).
+
 ### Docker lifecycle build time (#2642)
 
 A longer build allowance gives no permission to accept missing evidence. Interrupted jobs still fail closed, and all required custody records must belong to the current execution. The controller binds the new digest to its workflow path. Reject a different timeout or a replay under a different workflow path.
@@ -2132,8 +2137,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

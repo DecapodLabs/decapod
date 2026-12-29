@@ -1,3 +1,16 @@
+## Consolidated Kernel & PR Readiness Rollup (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482)
+
+Consolidates all nine open `DecapodLabs/decapod` engineering PRs/branches (excluding `chore: release v0.206.3`) into a single governed merge candidate on `origin/master` (`03b9168d0`, `v0.206.2`):
+- **Dependency lockstep (`#2827`)**: Advances `memoria-core` to `=0.5.6` and transitive `dactyl-db` to `=0.30.3` with synchronized `Cargo.lock`, `MODULE.bazel.lock`, `tests/release_dependency_policy.rs`, and `.decapod/config.toml` reviewed sources digest.
+- **Container policy base-ref binding (`#2824`)**: Binds both accepted base refs in `src/decapod/plugins/container/policy_view.rs` to the exact captured commit.
+- **Offline provisional leases & spec diagnostics (`#2808`)**: Reconciles offline provisional leases (`#2801`) in `src/decapod/core/sidecar_state.rs` and sharpens `STALE_SPEC_REVIEW` diagnostics (`#2658`) in `src/decapod/core/project_specs.rs` and `src/decapod/core/validate.rs`.
+- **Exact cloud knowledge ref resolution (`#2807`)**: Resolves exact knowledge refs through Memoria 0.5.5+ in `src/decapod/core/cloud_client.rs`, `src/decapod/cli.rs`, `src/decapod/core/docs_cli.rs`, and `docs/agent/command-contracts.md`.
+- **Exact-ID peer request verification & cursor pagination (`#2778`)**: Adds O(1) exact-ID peer request lookup and snapshot-pinned scope-bound cursor pagination (`peer.request.list`, `peer.request.verify`) in `src/decapod/core/peer_collaboration.rs`.
+- **Harness staleness & local-edit preservation (`#2779`)**: Separates managed surface digest tracking, executable availability, version skew, and host reachability in `src/decapod/core/agent_interop/registry.rs` while preserving local edits and foreign entries.
+- **Single-frontier sidecar prerequisite checks (`#2740`)**: Binds sidecar prerequisite and work-claim readiness checks to one coherent active frontier snapshot in `src/decapod/core/sidecar_state.rs`, `src/decapod/core/todo_state.rs`, and `src/decapod/core/fleet_coord.rs`.
+- **Signed action instructions (`#2484`)**: Binds Ed25519-signed prospective narrow single-use instructions (`src/decapod/core/action_admission/assignment.rs`) to witnessed workspace writes and action receipt mirrors.
+- **Evidence-bound source history & work claims (`#2482`)**: Extracts `src/decapod/core/observability_projections/source_provenance/historical.rs` and `observed_edit_checkpoints` to bind historical provenance, receipts, and work claims strictly to observed evidence.
+
 ## Validation DX Hardening (#2758–#2763), Mandatory Local Validation Before GitHub PR Submission & Accepted `skip_validation` Opt-In
 
 Eliminates six high-friction validation, custody, CLI, and process-hygiene defects filed in DecapodLabs/decapod `#2758`–`#2763` and closes the remote-preflight PR submission gap where Decapod-managed repositories could submit GitHub PRs before local validation passed green, while adding an explicit accepted-base `skip_validation` opt-in for teams that intentionally permit unvalidated PRs:
@@ -2082,16 +2095,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 861 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (388), `tests/` (394)
-- Core modules: 236 | Workflows: 12 | Integration targets: 267
+- Tracked significant codebase files: 866 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (390), `tests/` (397)
+- Core modules: 236 | Workflows: 12 | Integration targets: 269
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

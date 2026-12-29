@@ -1,3 +1,10 @@
+## Consolidated Kernel Rollup Architecture (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482)
+
+- **Sidecar frontier coherence & offline provisional leases (`#2740`, `#2808`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/fleet_coord.rs`)**: Combines single-snapshot `task_from_frontier` and `readiness_from_frontier` prerequisite evaluation with offline provisional lease reconciliation (`refs/decapod/provisional/leases/*`) while keeping `load_active_frontier_snapshot` N+1-free.
+- **Action admission signed assignments (`#2484`, `src/decapod/core/action_admission.rs`, `src/decapod/core/action_admission/assignment.rs`)**: `admit_action_authoritative_with_spec_and_assignment` unifies kernel-verified `.decapod/config.toml` proof reconciliation (`#2594`) with `SignedAssignment` binding (`StoredAdmission`), carrying `execution_ref` through `run_action_store_tx` into `memoria_core::data_handler::ActionReceiptAppendRequest`.
+- **Evidence-bound historical provenance (`#2482`, `src/decapod/core/observability_projections/source_provenance.rs`, `source_provenance/historical.rs`, `checkpoint_history.rs::observed_edit_checkpoints`)**: Isolates historical commit/governance/decision/receipt qualification into `historical::History` alongside `project_decision_version_trace`, preserving strict typed receipt verification (`status_only` vs verified `ValidationReceipt`).
+- **Peer request exact-ID verification, harness staleness & cloud knowledge refs (`#2778`, `#2779`, `#2807`, `#2824`, `#2827`)**: Adds O(1) exact-ID peer request lookup + `prc1:` snapshot-pinned cursors (`peer_collaboration.rs`), project-scoped managed harness digest tracking (`agent_interop/registry.rs`), exact Memoria 0.5.6 cloud knowledge ref lookup (`cloud_client.rs`), dual base-ref container policy binding (`plugins/container/policy_view.rs`), and lockstep `memoria-core = "=0.5.6"` / `dactyl-db = "=0.30.3"` pins.
+
 ## Sidecar Post-Transition Version Recording & Fail-Closed Migration Diagnostics (`#2725`, `src/decapod/core/migration.rs`, `src/decapod/lib.rs`, `src/decapod/core/todo.rs`)
 
 - **Non-SQLite sidecar version-transition path (`migration::record_sidecar_version_transition`, `lib.rs::should_record_sidecar_version_transition`, `todo::is_mutating_command`)**:
@@ -3232,8 +3239,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
+- Repository signal fingerprint: `beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

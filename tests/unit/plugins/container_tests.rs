@@ -2452,6 +2452,19 @@ fn container_policy_view_pins_the_accepted_commit_without_host_git_state() {
     );
     let view = policy_view::prepare(repo, &base).unwrap();
     let root = view.path();
+    let read = |args: &[&str]| {
+        crate::core::workspace::read_canonical_local_git(root, Path::new("git"), args).unwrap()
+    };
+    assert_eq!(
+        read(&["show", "refs/heads/main:.decapod/config.toml"]),
+        accepted.trim()
+    );
+    assert_eq!(
+        read(&["rev-parse", "--verify", "refs/heads/main^{commit}"]),
+        base
+    );
+    assert_eq!(read(&["rev-parse", "refs/remotes/origin/main"]), base);
+    assert_eq!(read(&["rev-parse", "--abbrev-ref", "HEAD"]), "HEAD");
     fs::create_dir(root.join(".decapod")).unwrap();
     // Even if the local configuration changes, the immutable Git view decides.
     fs::write(
@@ -2481,6 +2494,14 @@ fn container_policy_view_pins_the_accepted_commit_without_host_git_state() {
     )
     .unwrap();
     assert!(policy_view::prepare(repo, &base).is_err());
+    fs::write(repo.join(config), accepted).unwrap();
+    commit_workspace_file(repo, "move.txt", "later host target");
+    assert_ne!(git_value(repo, &["rev-parse", "HEAD"]), base);
+    assert!(policy_view::prepare(repo, &base).is_err());
+    assert_eq!(
+        read(&["rev-parse", "--verify", "refs/heads/main^{commit}"]),
+        base
+    );
     let path = root.to_path_buf();
     drop(view);
     assert!(!path.exists());

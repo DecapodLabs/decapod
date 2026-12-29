@@ -52,6 +52,10 @@ pub const PEER_OBLIGATION_IMPOSSIBILITY_CLAIM_EVENT_TYPE: &str =
     "peer.obligation.impossibility_claim";
 
 const MAX_BOUNDED_DISCOVERY_LIMIT: usize = 256;
+pub const PEER_REQUEST_MAX_PAGE_LIMIT: usize = MAX_BOUNDED_DISCOVERY_LIMIT;
+const PEER_REQUEST_EVENT_CHUNK_SIZE: usize = 256;
+const PEER_REQUEST_CURSOR_PREFIX: &str = "prc1:";
+const PEER_REQUEST_CURSOR_VERSION: u8 = 1;
 
 fn sha256_hex(bytes: &[u8]) -> String {
     let mut hasher = Sha256::new();
@@ -406,8 +410,8 @@ pub fn withdraw_scoped_peer_request(
     let broker = DbBroker::new(store_root);
     let db_path = todo_db_path(store_root);
     broker.with_transaction(&db_path, authenticated_actor, None, "peer.request.withdraw", |conn| {
-        let mut requests = load_peer_requests_on_conn(conn)?;
-        let Some(mut existing) = requests.remove(request_id) else {
+        let (existing_opt, _) = lookup_peer_request_on_conn(conn, request_id)?;
+        let Some(mut existing) = existing_opt else {
             return Err(DecapodError::NotFound(format!(
                 "Peer request '{request_id}' not found"
             )));
@@ -462,35 +466,513 @@ pub fn withdraw_scoped_peer_request(
     })
 }
 
+/// Read-cost accounting for peer request queries (`#2778`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PeerRequestReadMetrics {
+    pub events_deserialized: usize,
+    pub sql_chunks: usize,
+}
+
+/// Bounded, cursor-paginated peer request discovery page (`#2778`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PeerRequestDiscoveryPage {
+    pub requests: Vec<ScopedPeerRequest>,
+    pub limit: usize,
+    pub has_more: bool,
+    pub incomplete_coverage: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next_cursor: Option<String>,
+    pub snapshot_seq: u64,
+    pub latest_seq: u64,
+    pub snapshot_stale: bool,
+    pub open_only: bool,
+    pub read_metrics: PeerRequestReadMetrics,
+    pub grants_authority: bool,
+    pub creates_custody: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct PeerRequestCursorPayload {
+    v: u8,
+    store_scope: String,
+    open_only: bool,
+    snapshot_seq: u64,
+    after_epoch: u64,
+    after_request_id: String,
+    checksum: String,
+}
+
+fn hex_encode_bytes(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for &b in bytes {
+        out.push(HEX[(b >> 4) as usize] as char);
+        out.push(HEX[(b & 0x0f) as usize] as char);
+    }
+    out
+}
+
+fn hex_decode_bytes(hex: &str) -> Result<Vec<u8>, DecapodError> {
+    let bytes = hex.as_bytes();
+    if !bytes.len().is_multiple_of(2) {
+        return Err(DecapodError::ValidationError(
+            "PEER_REQUEST_CURSOR_INVALID: cursor hex length must be even".into(),
+        ));
+    }
+    let decode_nibble = |b: u8| -> Result<u8, DecapodError> {
+        match b {
+            b'0'..=b'9' => Ok(b - b'0'),
+            b'a'..=b'f' => Ok(b - b'a' + 10),
+            b'A'..=b'F' => Ok(b - b'A' + 10),
+            _ => Err(DecapodError::ValidationError(
+                "PEER_REQUEST_CURSOR_INVALID: cursor contains non-hex characters".into(),
+            )),
+        }
+    };
+    let mut out = Vec::with_capacity(bytes.len() / 2);
+    for pair in bytes.chunks_exact(2) {
+        let hi = decode_nibble(pair[0])?;
+        let lo = decode_nibble(pair[1])?;
+        out.push((hi << 4) | lo);
+    }
+    Ok(out)
+}
+
+fn peer_request_store_scope(store_root: &Path) -> String {
+    let db_path = todo_db_path(store_root);
+    let canonical = db_path.canonicalize().unwrap_or(db_path);
+    sha256_hex(canonical.to_string_lossy().as_bytes())
+}
+
+fn peer_request_cursor_checksum(
+    v: u8,
+    store_scope: &str,
+    open_only: bool,
+    snapshot_seq: u64,
+    after_epoch: u64,
+    after_request_id: &str,
+) -> String {
+    sha256_hex(
+        format!(
+            "prc:{v}:{store_scope}:{open_only}:{snapshot_seq}:{after_epoch}:{after_request_id}"
+        )
+        .as_bytes(),
+    )
+}
+
+fn encode_peer_request_cursor(
+    store_scope: &str,
+    open_only: bool,
+    snapshot_seq: u64,
+    after_epoch: u64,
+    after_request_id: &str,
+) -> Result<String, DecapodError> {
+    let payload = PeerRequestCursorPayload {
+        v: PEER_REQUEST_CURSOR_VERSION,
+        store_scope: store_scope.to_string(),
+        open_only,
+        snapshot_seq,
+        after_epoch,
+        after_request_id: after_request_id.to_string(),
+        checksum: peer_request_cursor_checksum(
+            PEER_REQUEST_CURSOR_VERSION,
+            store_scope,
+            open_only,
+            snapshot_seq,
+            after_epoch,
+            after_request_id,
+        ),
+    };
+    let json = serde_json::to_vec(&payload)
+        .map_err(|e| DecapodError::ValidationError(format!("PEER_REQUEST_CURSOR_INVALID: {e}")))?;
+    Ok(format!(
+        "{PEER_REQUEST_CURSOR_PREFIX}{}",
+        hex_encode_bytes(&json)
+    ))
+}
+
+fn decode_and_validate_peer_request_cursor(
+    raw: &str,
+    expected_store_scope: &str,
+    expected_open_only: bool,
+    latest_seq: u64,
+) -> Result<PeerRequestCursorPayload, DecapodError> {
+    let trimmed = raw.trim();
+    let Some(hex_body) = trimmed.strip_prefix(PEER_REQUEST_CURSOR_PREFIX) else {
+        return Err(DecapodError::ValidationError(
+            "PEER_REQUEST_CURSOR_INVALID: unsupported or missing cursor prefix".into(),
+        ));
+    };
+    let bytes = hex_decode_bytes(hex_body)?;
+    let parsed: PeerRequestCursorPayload = serde_json::from_slice(&bytes)
+        .map_err(|e| DecapodError::ValidationError(format!("PEER_REQUEST_CURSOR_INVALID: {e}")))?;
+    if parsed.v != PEER_REQUEST_CURSOR_VERSION {
+        return Err(DecapodError::ValidationError(format!(
+            "PEER_REQUEST_CURSOR_INVALID: unsupported cursor version {}",
+            parsed.v
+        )));
+    }
+    if parsed.after_request_id.trim().is_empty() {
+        return Err(DecapodError::ValidationError(
+            "PEER_REQUEST_CURSOR_INVALID: cursor after_request_id must be non-empty".into(),
+        ));
+    }
+    let expected_checksum = peer_request_cursor_checksum(
+        parsed.v,
+        &parsed.store_scope,
+        parsed.open_only,
+        parsed.snapshot_seq,
+        parsed.after_epoch,
+        &parsed.after_request_id,
+    );
+    if parsed.checksum != expected_checksum {
+        return Err(DecapodError::ValidationError(
+            "PEER_REQUEST_CURSOR_INVALID: cursor integrity checksum mismatch".into(),
+        ));
+    }
+    if parsed.store_scope != expected_store_scope {
+        return Err(DecapodError::ValidationError(
+            "PEER_REQUEST_CURSOR_SCOPE_MISMATCH: cursor belongs to a different store scope".into(),
+        ));
+    }
+    if parsed.open_only != expected_open_only {
+        return Err(DecapodError::ValidationError(format!(
+            "PEER_REQUEST_CURSOR_SCOPE_MISMATCH: cursor open_only={} does not match requested open_only={}",
+            parsed.open_only, expected_open_only
+        )));
+    }
+    if parsed.snapshot_seq > latest_seq {
+        return Err(DecapodError::ValidationError(format!(
+            "PEER_REQUEST_CURSOR_INVALID: cursor snapshot_seq {} exceeds store latest_seq {}",
+            parsed.snapshot_seq, latest_seq
+        )));
+    }
+    Ok(parsed)
+}
+
+fn apply_peer_request_event(
+    map: &mut BTreeMap<String, ScopedPeerRequest>,
+    event_type: &str,
+    raw_payload: &str,
+) {
+    let Ok(val) = serde_json::from_str::<serde_json::Value>(raw_payload) else {
+        return;
+    };
+    let payload = val.get("payload").unwrap_or(&val);
+    if event_type == PEER_REQUEST_PROPOSE_EVENT_TYPE {
+        if let Ok(req) = serde_json::from_value::<ScopedPeerRequest>(payload.clone()) {
+            map.insert(req.request_id.clone(), req);
+        }
+    } else if event_type == PEER_REQUEST_WITHDRAW_EVENT_TYPE
+        && let Ok(w) = serde_json::from_value::<PeerRequestWithdrawalPayload>(payload.clone())
+        && let Some(entry) = map.get_mut(&w.request_id)
+    {
+        entry.status = w.status;
+        entry.withdrawal_reason = Some(w.reason);
+        entry.withdrawn_by = Some(w.withdrawn_by);
+        entry.withdrawn_epoch = Some(w.epoch);
+    }
+}
+
+fn max_peer_request_seq_on_conn(conn: &crate::core::db::Connection) -> Result<u64, DecapodError> {
+    crate::core::storage_compaction::check_read_compatibility(conn)?;
+    if !conn.has_table(events::EVENTS_TABLE)? {
+        return Ok(0);
+    }
+    let seq: i64 = conn.query_row(
+        "SELECT COALESCE(MAX(seq), 0)
+         FROM events
+         WHERE stream = ?1 AND event_type IN (?2, ?3)",
+        crate::core::db::params![
+            events::TODO,
+            PEER_REQUEST_PROPOSE_EVENT_TYPE,
+            PEER_REQUEST_WITHDRAW_EVENT_TYPE
+        ],
+        |row| row.get(0),
+    )?;
+    Ok(u64::try_from(seq.max(0)).unwrap_or(0))
+}
+
+fn load_peer_requests_up_to_seq_on_conn(
+    conn: &crate::core::db::Connection,
+    max_seq: Option<u64>,
+) -> Result<(BTreeMap<String, ScopedPeerRequest>, PeerRequestReadMetrics), DecapodError> {
+    crate::core::storage_compaction::check_read_compatibility(conn)?;
+    if !conn.has_table(events::EVENTS_TABLE)? {
+        return Ok((BTreeMap::new(), PeerRequestReadMetrics::default()));
+    }
+    let mut map: BTreeMap<String, ScopedPeerRequest> = BTreeMap::new();
+    let mut metrics = PeerRequestReadMetrics::default();
+    let mut last_seq: i64 = -1;
+    let mut last_event_id = String::new();
+    let chunk_limit = PEER_REQUEST_EVENT_CHUNK_SIZE as i64;
+    let seq_cap: i64 = max_seq
+        .map(|s| i64::try_from(s).unwrap_or(i64::MAX))
+        .unwrap_or(i64::MAX);
+
+    loop {
+        let mut stmt = conn.prepare(
+            "SELECT seq, event_id, event_type, payload
+             FROM events
+             WHERE stream = ?1
+               AND event_type IN (?2, ?3)
+               AND seq <= ?4
+               AND (seq > ?5 OR (seq = ?5 AND event_id > ?6))
+             ORDER BY seq ASC, event_id ASC
+             LIMIT ?7",
+        )?;
+        let rows: Vec<(i64, String, String, String)> = stmt
+            .query_map(
+                crate::core::db::params![
+                    events::TODO,
+                    PEER_REQUEST_PROPOSE_EVENT_TYPE,
+                    PEER_REQUEST_WITHDRAW_EVENT_TYPE,
+                    seq_cap,
+                    last_seq,
+                    &last_event_id,
+                    chunk_limit
+                ],
+                |row| {
+                    Ok((
+                        row.get::<_, i64>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, String>(2)?,
+                        row.get::<_, String>(3)?,
+                    ))
+                },
+            )?
+            .collect::<Result<Vec<_>, _>>()?;
+        metrics.sql_chunks += 1;
+        if rows.is_empty() {
+            break;
+        }
+        let fetched = rows.len();
+        for (seq, event_id, event_type, raw_payload) in rows {
+            metrics.events_deserialized += 1;
+            apply_peer_request_event(&mut map, &event_type, &raw_payload);
+            last_seq = seq;
+            last_event_id = event_id;
+        }
+        if fetched < PEER_REQUEST_EVENT_CHUNK_SIZE {
+            break;
+        }
+    }
+    Ok((map, metrics))
+}
+
 fn load_peer_requests_on_conn(
     conn: &crate::core::db::Connection,
 ) -> Result<BTreeMap<String, ScopedPeerRequest>, DecapodError> {
-    let raw_events = query_by_event_types_on_conn(
-        conn,
-        events::TODO,
-        &[
-            PEER_REQUEST_PROPOSE_EVENT_TYPE,
-            PEER_REQUEST_WITHDRAW_EVENT_TYPE,
-        ],
-    )?;
+    load_peer_requests_up_to_seq_on_conn(conn, None).map(|(map, _)| map)
+}
+
+fn lookup_peer_request_on_conn(
+    conn: &crate::core::db::Connection,
+    request_id: &str,
+) -> Result<(Option<ScopedPeerRequest>, PeerRequestReadMetrics), DecapodError> {
+    crate::core::storage_compaction::check_read_compatibility(conn)?;
+    if !conn.has_table(events::EVENTS_TABLE)? {
+        return Ok((None, PeerRequestReadMetrics::default()));
+    }
+
+    let targeted_sql = "SELECT seq, event_id, event_type, payload
+         FROM events
+         WHERE stream = ?1
+           AND event_type IN (?2, ?3)
+           AND (
+             json_extract(payload, '$.payload.request_id') = ?4
+             OR json_extract(payload, '$.request_id') = ?4
+           )
+           AND (seq > ?5 OR (seq = ?5 AND event_id > ?6))
+         ORDER BY seq ASC, event_id ASC
+         LIMIT ?7";
+
     let mut map: BTreeMap<String, ScopedPeerRequest> = BTreeMap::new();
-    for ev in raw_events {
-        let payload = ev.payload.get("payload").unwrap_or(&ev.payload);
-        if ev.event_type == PEER_REQUEST_PROPOSE_EVENT_TYPE {
-            if let Ok(req) = serde_json::from_value::<ScopedPeerRequest>(payload.clone()) {
-                map.insert(req.request_id.clone(), req);
+    let mut metrics = PeerRequestReadMetrics::default();
+    let mut last_seq: i64 = -1;
+    let mut last_event_id = String::new();
+    let chunk_limit = PEER_REQUEST_EVENT_CHUNK_SIZE as i64;
+
+    match conn.prepare(targeted_sql) {
+        Ok(mut stmt) => {
+            loop {
+                let rows: Vec<(i64, String, String, String)> = stmt
+                    .query_map(
+                        crate::core::db::params![
+                            events::TODO,
+                            PEER_REQUEST_PROPOSE_EVENT_TYPE,
+                            PEER_REQUEST_WITHDRAW_EVENT_TYPE,
+                            request_id,
+                            last_seq,
+                            &last_event_id,
+                            chunk_limit
+                        ],
+                        |row| {
+                            Ok((
+                                row.get::<_, i64>(0)?,
+                                row.get::<_, String>(1)?,
+                                row.get::<_, String>(2)?,
+                                row.get::<_, String>(3)?,
+                            ))
+                        },
+                    )?
+                    .collect::<Result<Vec<_>, _>>()?;
+                metrics.sql_chunks += 1;
+                if rows.is_empty() {
+                    break;
+                }
+                let fetched = rows.len();
+                for (seq, event_id, event_type, raw_payload) in rows {
+                    metrics.events_deserialized += 1;
+                    apply_peer_request_event(&mut map, &event_type, &raw_payload);
+                    last_seq = seq;
+                    last_event_id = event_id;
+                }
+                if fetched < PEER_REQUEST_EVENT_CHUNK_SIZE {
+                    break;
+                }
             }
-        } else if ev.event_type == PEER_REQUEST_WITHDRAW_EVENT_TYPE
-            && let Ok(w) = serde_json::from_value::<PeerRequestWithdrawalPayload>(payload.clone())
-            && let Some(entry) = map.get_mut(&w.request_id)
-        {
-            entry.status = w.status;
-            entry.withdrawal_reason = Some(w.reason);
-            entry.withdrawn_by = Some(w.withdrawn_by);
-            entry.withdrawn_epoch = Some(w.epoch);
+            Ok((map.remove(request_id), metrics))
+        }
+        Err(_) => {
+            // Bounded keyset fallback when `json_extract` is unavailable.
+            let (mut all, fallback_metrics) = load_peer_requests_up_to_seq_on_conn(conn, None)?;
+            Ok((all.remove(request_id), fallback_metrics))
         }
     }
-    Ok(map)
+}
+
+/// Exact-ID read-only lookup of a persisted peer request against current
+/// authoritative event state, independent of any discovery page or filter (`#2778`).
+pub fn lookup_peer_request_by_id(
+    store_root: &Path,
+    request_id: &str,
+) -> Result<(Option<ScopedPeerRequest>, PeerRequestReadMetrics), DecapodError> {
+    if request_id.trim().is_empty() {
+        return Err(DecapodError::ValidationError(
+            "PEER_REQUEST_MISSING_FIELD: request_id is required".into(),
+        ));
+    }
+    let todo_db = todo_db_path(store_root);
+    if !todo_db.exists() {
+        return Ok((None, PeerRequestReadMetrics::default()));
+    }
+    let target = request_id.to_string();
+    crate::core::db::with_local_readonly_bounded(
+        &todo_db,
+        crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+        "peer.request.lookup",
+        "Retry `peer.request.lookup` once concurrent Local datastore transactions finish.",
+        |conn| lookup_peer_request_on_conn(conn, &target),
+    )
+}
+
+/// Bounded, cursor-paginated discovery of persisted peer requests (`events::TODO`)
+/// in a stable snapshot view without creating custody or granting authority (`#2778`).
+pub fn list_peer_requests_page(
+    store_root: &Path,
+    open_only: bool,
+    limit: usize,
+    cursor: Option<&str>,
+) -> Result<PeerRequestDiscoveryPage, DecapodError> {
+    let bounded_limit = limit.clamp(1, MAX_BOUNDED_DISCOVERY_LIMIT);
+    let expected_store_scope = peer_request_store_scope(store_root);
+    let todo_db = todo_db_path(store_root);
+    if !todo_db.exists() {
+        if let Some(raw_cursor) = cursor {
+            decode_and_validate_peer_request_cursor(
+                raw_cursor,
+                &expected_store_scope,
+                open_only,
+                0,
+            )?;
+        }
+        return Ok(PeerRequestDiscoveryPage {
+            requests: Vec::new(),
+            limit: bounded_limit,
+            has_more: false,
+            incomplete_coverage: false,
+            next_cursor: None,
+            snapshot_seq: 0,
+            latest_seq: 0,
+            snapshot_stale: false,
+            open_only,
+            read_metrics: PeerRequestReadMetrics::default(),
+            grants_authority: false,
+            creates_custody: false,
+        });
+    }
+
+    let cursor_owned = cursor.map(str::to_string);
+    crate::core::db::with_local_readonly_bounded(
+        &todo_db,
+        crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+        "peer.request.list",
+        "Retry `peer.request.list` once concurrent Local datastore transactions finish.",
+        |conn| {
+            let latest_seq = max_peer_request_seq_on_conn(conn)?;
+            let parsed_cursor = match cursor_owned.as_deref() {
+                Some(raw) => Some(decode_and_validate_peer_request_cursor(
+                    raw,
+                    &expected_store_scope,
+                    open_only,
+                    latest_seq,
+                )?),
+                None => None,
+            };
+            let snapshot_seq = parsed_cursor
+                .as_ref()
+                .map(|c| c.snapshot_seq)
+                .unwrap_or(latest_seq);
+            let (map, read_metrics) =
+                load_peer_requests_up_to_seq_on_conn(conn, Some(snapshot_seq))?;
+            let mut items: Vec<ScopedPeerRequest> = map
+                .into_values()
+                .filter(|r| !open_only || r.status == PeerRequestStatus::Open)
+                .collect();
+            items.sort_by(|a, b| (a.epoch, &a.request_id).cmp(&(b.epoch, &b.request_id)));
+
+            if let Some(ref c) = parsed_cursor {
+                items.retain(|r| {
+                    (r.epoch, r.request_id.as_str()) > (c.after_epoch, c.after_request_id.as_str())
+                });
+            }
+
+            let has_more = items.len() > bounded_limit;
+            items.truncate(bounded_limit);
+            let next_cursor = if has_more {
+                items
+                    .last()
+                    .map(|last| {
+                        encode_peer_request_cursor(
+                            &expected_store_scope,
+                            open_only,
+                            snapshot_seq,
+                            last.epoch,
+                            &last.request_id,
+                        )
+                    })
+                    .transpose()?
+            } else {
+                None
+            };
+
+            Ok(PeerRequestDiscoveryPage {
+                requests: items,
+                limit: bounded_limit,
+                has_more,
+                incomplete_coverage: has_more,
+                next_cursor,
+                snapshot_seq,
+                latest_seq,
+                snapshot_stale: latest_seq > snapshot_seq,
+                open_only,
+                read_metrics,
+                grants_authority: false,
+                creates_custody: false,
+            })
+        },
+    )
 }
 
 /// Bounded discovery of persisted peer requests (`events::TODO`) without creating
@@ -500,25 +982,7 @@ pub fn list_peer_requests(
     open_only: bool,
     limit: usize,
 ) -> Result<Vec<ScopedPeerRequest>, DecapodError> {
-    let bounded_limit = limit.clamp(1, MAX_BOUNDED_DISCOVERY_LIMIT);
-    let todo_db = todo_db_path(store_root);
-    if !todo_db.exists() {
-        return Ok(Vec::new());
-    }
-    let map = crate::core::db::with_local_readonly_bounded(
-        &todo_db,
-        crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
-        "peer.request.list",
-        "Retry `peer.request.list` once concurrent Local datastore transactions finish.",
-        load_peer_requests_on_conn,
-    )?;
-    let mut items: Vec<ScopedPeerRequest> = map
-        .into_values()
-        .filter(|r| !open_only || r.status == PeerRequestStatus::Open)
-        .collect();
-    items.sort_by(|a, b| (a.epoch, &a.request_id).cmp(&(b.epoch, &b.request_id)));
-    items.truncate(bounded_limit);
-    Ok(items)
+    list_peer_requests_page(store_root, open_only, limit, None).map(|page| page.requests)
 }
 
 /// Bounded discovery of currently `Open` scoped peer requests.
@@ -549,17 +1013,26 @@ pub fn verify_peer_request_active_for_claim(
             "PEER_REQUEST_MISSING_FIELD: claiming_principal is required".into(),
         ));
     }
+    if request_id.trim().is_empty() {
+        return Err(DecapodError::ValidationError(
+            "PEER_REQUEST_MISSING_FIELD: request_id is required".into(),
+        ));
+    }
     parse_scope_spec(claiming_scope).map_err(|r| DecapodError::ValidationError(r.summary()))?;
 
-    let all = list_peer_requests(store_root, false, MAX_BOUNDED_DISCOVERY_LIMIT)?;
-    let Some(req) = all.into_iter().find(|r| r.request_id == request_id) else {
+    let (req_opt, _metrics) = lookup_peer_request_by_id(store_root, request_id)?;
+    let Some(req) = req_opt else {
         return Err(DecapodError::NotFound(format!(
             "Peer request '{request_id}' not found"
         )));
     };
     if req.status != PeerRequestStatus::Open {
+        let code = match req.status {
+            PeerRequestStatus::Superseded => "PEER_REQUEST_SUPERSEDED",
+            PeerRequestStatus::Withdrawn | PeerRequestStatus::Open => "PEER_REQUEST_WITHDRAWN",
+        };
         return Err(DecapodError::ValidationError(format!(
-            "PEER_REQUEST_WITHDRAWN: peer request '{}' is {:?} (reason={:?}, withdrawn_by={:?})",
+            "{code}: peer request '{}' is {:?} (reason={:?}, withdrawn_by={:?})",
             req.request_id, req.status, req.withdrawal_reason, req.withdrawn_by
         )));
     }

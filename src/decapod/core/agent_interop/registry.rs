@@ -1099,12 +1099,104 @@ pub struct HarnessPackageManifest {
     pub preserves_user_config: bool,
 }
 
+/// Ownership and staleness classification for a managed harness file or config fragment (#2779).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum HarnessSurfaceState {
+    Clean,
+    Outdated,
+    LocallyEdited,
+    Missing,
+    UnknownOwnership,
+}
+
+/// Per-surface digest comparison separating last managed bytes, observed bytes,
+/// and intended release bytes (#2779).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HarnessManagedSurfaceStatus {
+    pub surface: String,
+    pub path_hint: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_managed_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed_sha256: Option<String>,
+    pub intended_sha256: String,
+    pub state: HarnessSurfaceState,
+}
+
+/// Recorded conflict when ownership cannot be demonstrated or local edits exist (#2779).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HarnessConflict {
+    pub surface: String,
+    pub path_hint: String,
+    pub state: HarnessSurfaceState,
+    pub detail: String,
+}
+
+/// Separately qualified real host round-trip receipt (never inferred from files or directories, #2779).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HarnessRoundTripReceipt {
+    pub harness: HarnessId,
+    pub delivery_method: String,
+    pub verified_at: String,
+    pub probe_digest: String,
+}
+
+/// Planned action emitted by read-only `preview_harness_repair` (#2779).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum HarnessRepairActionKind {
+    Write,
+    Noop,
+    ConflictPreserve,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HarnessPlannedRepair {
+    pub surface: String,
+    pub path_hint: String,
+    pub state: HarnessSurfaceState,
+    pub action: HarnessRepairActionKind,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_observed_sha256: Option<String>,
+    pub intended_sha256: String,
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HarnessRepairPreview {
+    pub harness: HarnessId,
+    pub decapod_version: String,
+    pub project_scoped_only: bool,
+    pub planned_repairs: Vec<HarnessPlannedRepair>,
+    pub conflicts: Vec<HarnessConflict>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+struct HarnessManagedManifest {
+    schema_version: String,
+    harness: String,
+    decapod_version: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    config_fragment_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    skill_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    plugin_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    last_verified_round_trip: Option<HarnessRoundTripReceipt>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HarnessInstallReport {
     pub harness: HarnessId,
     pub decapod_version: String,
     pub written_paths: Vec<String>,
     pub preserved_existing_config: bool,
+    #[serde(default)]
+    pub preserved_local_edits: Vec<String>,
+    #[serde(default)]
+    pub conflicts: Vec<HarnessConflict>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1113,6 +1205,10 @@ pub struct HarnessRemoveReport {
     pub updated_paths: Vec<String>,
     pub removed_paths: Vec<String>,
     pub preserved_user_entries: bool,
+    #[serde(default)]
+    pub preserved_local_edits: Vec<String>,
+    #[serde(default)]
+    pub conflicts: Vec<HarnessConflict>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1132,6 +1228,24 @@ pub struct HarnessStatusReport {
     pub missing_binary: bool,
     pub rollback_snapshot_available: bool,
     pub status: String,
+    #[serde(default)]
+    pub detection_state: String,
+    #[serde(default)]
+    pub executable_availability: String,
+    #[serde(default)]
+    pub version_compatibility: String,
+    #[serde(default)]
+    pub host_reachability: String,
+    #[serde(default)]
+    pub supported_delivery_methods: Vec<String>,
+    #[serde(default)]
+    pub fallback_read_path: String,
+    #[serde(default)]
+    pub configured_files: Vec<HarnessManagedSurfaceStatus>,
+    #[serde(default)]
+    pub conflicts: Vec<HarnessConflict>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_verified_round_trip: Option<HarnessRoundTripReceipt>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1140,6 +1254,10 @@ pub struct HarnessRollbackReport {
     pub restored_paths: Vec<String>,
     pub removed_paths: Vec<String>,
     pub preserved_user_config: bool,
+    #[serde(default)]
+    pub preserved_local_edits: Vec<String>,
+    #[serde(default)]
+    pub conflicts: Vec<HarnessConflict>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1375,9 +1493,418 @@ fn merge_harness_json(
     Ok(serde_json::Value::Object(merged))
 }
 
-/// Install a conflict-safe harness-native discovery package into `repo_root` (#875).
-/// Preserves existing unrelated user configuration keys, servers, and hooks, and
-/// stores a rollback snapshot under `.decapod/data/harness-backups/`.
+fn sha256_bytes_hex(bytes: &[u8]) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(bytes);
+    format!("{:x}", hasher.finalize())
+}
+
+fn canonical_json_sha256(val: &serde_json::Value) -> String {
+    let bytes = serde_json::to_vec(val).unwrap_or_default();
+    sha256_bytes_hex(&bytes)
+}
+
+fn managed_manifest_path(repo_root: &std::path::Path, harness: HarnessId) -> std::path::PathBuf {
+    repo_root
+        .join(".decapod")
+        .join("data")
+        .join("harness-managed")
+        .join(format!("{}.json", harness.slug()))
+}
+
+fn load_managed_manifest(
+    repo_root: &std::path::Path,
+    harness: HarnessId,
+) -> Result<Option<HarnessManagedManifest>, String> {
+    let path = managed_manifest_path(repo_root, harness);
+    ensure_non_symlink_path(&path)?;
+    if !path.is_file() {
+        return Ok(None);
+    }
+    let raw = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
+    let parsed: HarnessManagedManifest =
+        serde_json::from_str(&raw).map_err(|e| format!("invalid managed harness manifest: {e}"))?;
+    Ok(Some(parsed))
+}
+
+fn save_managed_manifest(
+    repo_root: &std::path::Path,
+    harness: HarnessId,
+    manifest: &HarnessManagedManifest,
+) -> Result<(), String> {
+    let path = managed_manifest_path(repo_root, harness);
+    ensure_non_symlink_path(&path)?;
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    let bytes = serde_json::to_vec_pretty(manifest).map_err(|e| e.to_string())?;
+    crate::core::atomic::write_atomic(&path, &bytes).map_err(|e| e.to_string())
+}
+
+fn extract_owned_config_fragment(
+    val: &serde_json::Value,
+    harness: HarnessId,
+) -> Option<serde_json::Value> {
+    match harness {
+        HarnessId::GrokBuild | HarnessId::Pi => val.get("decapod").cloned(),
+        _ => val
+            .get("mcpServers")
+            .and_then(|m| m.get("decapod"))
+            .cloned(),
+    }
+}
+
+fn classify_surface_state(
+    last_managed: Option<&str>,
+    observed: Option<&str>,
+    intended: &str,
+) -> HarnessSurfaceState {
+    let Some(obs) = observed else {
+        return HarnessSurfaceState::Missing;
+    };
+    match last_managed {
+        None => {
+            if obs == intended {
+                HarnessSurfaceState::Clean
+            } else {
+                HarnessSurfaceState::UnknownOwnership
+            }
+        }
+        Some(managed) => {
+            if obs == intended {
+                HarnessSurfaceState::Clean
+            } else if obs == managed {
+                HarnessSurfaceState::Outdated
+            } else {
+                HarnessSurfaceState::LocallyEdited
+            }
+        }
+    }
+}
+
+fn is_file_executable(path: &std::path::Path) -> bool {
+    if !path.is_file() {
+        return false;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::metadata(path)
+            .map(|m| m.permissions().mode() & 0o111 != 0)
+            .unwrap_or(false)
+    }
+    #[cfg(not(unix))]
+    {
+        true
+    }
+}
+
+/// Inspect executable availability strictly read-only (never launches configured commands, #2779).
+fn inspect_executable_availability(configured_executable: Option<&str>) -> (&'static str, bool) {
+    let Some(raw) = configured_executable
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    else {
+        return ("missing_metadata", true);
+    };
+    let candidate = std::path::Path::new(raw);
+    if raw.contains('/') || raw.contains('\\') {
+        if let Ok(meta) = std::fs::symlink_metadata(candidate)
+            && meta.file_type().is_symlink()
+        {
+            return ("symlink_rejected", true);
+        }
+        if !candidate.is_file() {
+            return ("missing", true);
+        }
+        if !is_file_executable(candidate) {
+            return ("not_executable", true);
+        }
+        return ("available", false);
+    }
+    if let Some(paths) = std::env::var_os("PATH") {
+        for dir in std::env::split_paths(&paths) {
+            let full = dir.join(raw);
+            if full.is_file() {
+                if is_file_executable(&full) {
+                    return ("available", false);
+                }
+                return ("not_executable", true);
+            }
+        }
+    }
+    ("missing", true)
+}
+
+fn supported_delivery_methods_for_harness(harness: HarnessId, disabled: bool) -> Vec<String> {
+    if disabled {
+        return vec!["repository_read_path".to_string()];
+    }
+    match harness {
+        HarnessId::ClaudeCode => vec![
+            "mcp_stdio".to_string(),
+            "pre_tool_use_hook".to_string(),
+            "cli_bounded_pull".to_string(),
+        ],
+        HarnessId::GrokBuild | HarnessId::Pi => vec!["cli_bounded_pull".to_string()],
+        _ => vec!["mcp_stdio".to_string(), "cli_bounded_pull".to_string()],
+    }
+}
+
+/// Record a separately qualified harmless real host round-trip receipt for `harness` (#2779).
+pub fn record_verified_harness_round_trip(
+    repo_root: &std::path::Path,
+    harness: HarnessId,
+    delivery_method: &str,
+    verified_at: &str,
+    probe_digest: &str,
+) -> Result<HarnessRoundTripReceipt, String> {
+    let mut manifest =
+        load_managed_manifest(repo_root, harness)?.unwrap_or_else(|| HarnessManagedManifest {
+            schema_version: "1.0.0".to_string(),
+            harness: harness.slug().to_string(),
+            decapod_version: env!("CARGO_PKG_VERSION").to_string(),
+            ..Default::default()
+        });
+    let receipt = HarnessRoundTripReceipt {
+        harness,
+        delivery_method: delivery_method.trim().to_string(),
+        verified_at: verified_at.trim().to_string(),
+        probe_digest: probe_digest.trim().to_string(),
+    };
+    manifest.last_verified_round_trip = Some(receipt.clone());
+    save_managed_manifest(repo_root, harness, &manifest)?;
+    Ok(receipt)
+}
+
+/// Preview only the selected repairs for `harness` without writing any files (#2779).
+pub fn preview_harness_repair(
+    repo_root: &std::path::Path,
+    harness: HarnessId,
+    executable_path: &str,
+    min_decapod_version: &str,
+) -> Result<HarnessRepairPreview, String> {
+    let root_str = repo_root.to_string_lossy().to_string();
+    let pkg = generate_harness_package(harness, executable_path, &root_str, min_decapod_version)?;
+    let managed = load_managed_manifest(repo_root, harness)?;
+    let mut planned_repairs = Vec::new();
+    let mut conflicts = Vec::new();
+
+    // 1. Config fragment
+    let cfg_path = repo_root.join(&pkg.config_path_hint);
+    ensure_non_symlink_path(&cfg_path)?;
+    let obs_cfg_sha = if cfg_path.exists() {
+        let raw = std::fs::read_to_string(&cfg_path).map_err(|e| e.to_string())?;
+        let existing: serde_json::Value = serde_json::from_str(&raw)
+            .map_err(|e| format!("invalid existing JSON '{}': {e}", cfg_path.display()))?;
+        extract_owned_config_fragment(&existing, harness).map(|f| canonical_json_sha256(&f))
+    } else {
+        None
+    };
+    let intended_cfg_sha = extract_owned_config_fragment(&pkg.config_payload, harness)
+        .map(|f| canonical_json_sha256(&f))
+        .unwrap_or_else(|| canonical_json_sha256(&pkg.config_payload));
+    let cfg_state = classify_surface_state(
+        managed
+            .as_ref()
+            .and_then(|m| m.config_fragment_sha256.as_deref()),
+        obs_cfg_sha.as_deref(),
+        &intended_cfg_sha,
+    );
+    let (cfg_action, cfg_reason) = match cfg_state {
+        HarnessSurfaceState::Clean => (
+            HarnessRepairActionKind::Noop,
+            "already matches current release",
+        ),
+        HarnessSurfaceState::Missing => (
+            HarnessRepairActionKind::Write,
+            "install missing decapod config fragment",
+        ),
+        HarnessSurfaceState::Outdated => (
+            HarnessRepairActionKind::Write,
+            "refresh outdated managed config fragment",
+        ),
+        HarnessSurfaceState::LocallyEdited => {
+            conflicts.push(HarnessConflict {
+                surface: "config_fragment".to_string(),
+                path_hint: pkg.config_path_hint.clone(),
+                state: cfg_state,
+                detail: "managed config fragment has local edits; preserving intact".to_string(),
+            });
+            (
+                HarnessRepairActionKind::ConflictPreserve,
+                "preserve locally edited config fragment",
+            )
+        }
+        HarnessSurfaceState::UnknownOwnership => {
+            conflicts.push(HarnessConflict {
+                surface: "config_fragment".to_string(),
+                path_hint: pkg.config_path_hint.clone(),
+                state: cfg_state,
+                detail: "same-name foreign config entry without demonstrated ownership; preserving intact".to_string(),
+            });
+            (
+                HarnessRepairActionKind::ConflictPreserve,
+                "preserve foreign config entry of unknown ownership",
+            )
+        }
+    };
+    planned_repairs.push(HarnessPlannedRepair {
+        surface: "config_fragment".to_string(),
+        path_hint: pkg.config_path_hint.clone(),
+        state: cfg_state,
+        action: cfg_action,
+        expected_observed_sha256: obs_cfg_sha,
+        intended_sha256: intended_cfg_sha,
+        reason: cfg_reason.to_string(),
+    });
+
+    // 2. Skill file
+    if let (Some(skill_rel), Some(skill_md)) = (&pkg.skill_path_hint, &pkg.skill_markdown) {
+        let skill_path = repo_root.join(skill_rel);
+        ensure_non_symlink_path(&skill_path)?;
+        let obs_sha = if skill_path.is_file() {
+            Some(sha256_bytes_hex(
+                &std::fs::read(&skill_path).map_err(|e| e.to_string())?,
+            ))
+        } else {
+            None
+        };
+        let intended_sha = sha256_bytes_hex(skill_md.as_bytes());
+        let state = classify_surface_state(
+            managed.as_ref().and_then(|m| m.skill_sha256.as_deref()),
+            obs_sha.as_deref(),
+            &intended_sha,
+        );
+        let (action, reason) = match state {
+            HarnessSurfaceState::Clean => (
+                HarnessRepairActionKind::Noop,
+                "skill file matches current release",
+            ),
+            HarnessSurfaceState::Missing => {
+                (HarnessRepairActionKind::Write, "write missing skill file")
+            }
+            HarnessSurfaceState::Outdated => (
+                HarnessRepairActionKind::Write,
+                "update outdated managed skill file",
+            ),
+            HarnessSurfaceState::LocallyEdited => {
+                conflicts.push(HarnessConflict {
+                    surface: "skill".to_string(),
+                    path_hint: skill_rel.clone(),
+                    state,
+                    detail: "skill file was locally edited after install; preserving intact"
+                        .to_string(),
+                });
+                (
+                    HarnessRepairActionKind::ConflictPreserve,
+                    "preserve locally edited skill file",
+                )
+            }
+            HarnessSurfaceState::UnknownOwnership => {
+                conflicts.push(HarnessConflict {
+                    surface: "skill".to_string(),
+                    path_hint: skill_rel.clone(),
+                    state,
+                    detail: "same-name foreign skill file without demonstrated ownership; preserving intact".to_string(),
+                });
+                (
+                    HarnessRepairActionKind::ConflictPreserve,
+                    "preserve foreign skill file of unknown ownership",
+                )
+            }
+        };
+        planned_repairs.push(HarnessPlannedRepair {
+            surface: "skill".to_string(),
+            path_hint: skill_rel.clone(),
+            state,
+            action,
+            expected_observed_sha256: obs_sha,
+            intended_sha256: intended_sha,
+            reason: reason.to_string(),
+        });
+    }
+
+    // 3. Plugin file
+    if let (Some(plugin_rel), Some(plugin_json)) = (&pkg.plugin_path_hint, &pkg.plugin_payload) {
+        let plugin_path = repo_root.join(plugin_rel);
+        ensure_non_symlink_path(&plugin_path)?;
+        let obs_sha = if plugin_path.is_file() {
+            Some(sha256_bytes_hex(
+                &std::fs::read(&plugin_path).map_err(|e| e.to_string())?,
+            ))
+        } else {
+            None
+        };
+        let plugin_bytes = serde_json::to_vec_pretty(plugin_json).map_err(|e| e.to_string())?;
+        let intended_sha = sha256_bytes_hex(&plugin_bytes);
+        let state = classify_surface_state(
+            managed.as_ref().and_then(|m| m.plugin_sha256.as_deref()),
+            obs_sha.as_deref(),
+            &intended_sha,
+        );
+        let (action, reason) = match state {
+            HarnessSurfaceState::Clean => (
+                HarnessRepairActionKind::Noop,
+                "plugin file matches current release",
+            ),
+            HarnessSurfaceState::Missing => {
+                (HarnessRepairActionKind::Write, "write missing plugin file")
+            }
+            HarnessSurfaceState::Outdated => (
+                HarnessRepairActionKind::Write,
+                "update outdated managed plugin file",
+            ),
+            HarnessSurfaceState::LocallyEdited => {
+                conflicts.push(HarnessConflict {
+                    surface: "plugin".to_string(),
+                    path_hint: plugin_rel.clone(),
+                    state,
+                    detail: "plugin file was locally edited after install; preserving intact"
+                        .to_string(),
+                });
+                (
+                    HarnessRepairActionKind::ConflictPreserve,
+                    "preserve locally edited plugin file",
+                )
+            }
+            HarnessSurfaceState::UnknownOwnership => {
+                conflicts.push(HarnessConflict {
+                    surface: "plugin".to_string(),
+                    path_hint: plugin_rel.clone(),
+                    state,
+                    detail: "same-name foreign plugin file without demonstrated ownership; preserving intact".to_string(),
+                });
+                (
+                    HarnessRepairActionKind::ConflictPreserve,
+                    "preserve foreign plugin file of unknown ownership",
+                )
+            }
+        };
+        planned_repairs.push(HarnessPlannedRepair {
+            surface: "plugin".to_string(),
+            path_hint: plugin_rel.clone(),
+            state,
+            action,
+            expected_observed_sha256: obs_sha,
+            intended_sha256: intended_sha,
+            reason: reason.to_string(),
+        });
+    }
+
+    Ok(HarnessRepairPreview {
+        harness,
+        decapod_version: pkg.decapod_version,
+        project_scoped_only: true,
+        planned_repairs,
+        conflicts,
+    })
+}
+
+/// Install a conflict-safe harness-native discovery package into `repo_root` (#875, #2779).
+/// Preserves existing unrelated user configuration keys, servers, hooks, local edits, and
+/// same-name foreign files of unknown ownership, rechecks observed bytes before writing,
+/// and stores a rollback snapshot under `.decapod/data/harness-backups/`.
 pub fn install_harness_package(
     repo_root: &std::path::Path,
     harness: HarnessId,
@@ -1386,56 +1913,201 @@ pub fn install_harness_package(
 ) -> Result<HarnessInstallReport, String> {
     let root_str = repo_root.to_string_lossy().to_string();
     let pkg = generate_harness_package(harness, executable_path, &root_str, min_decapod_version)?;
+    let prev_managed = load_managed_manifest(repo_root, harness)?;
+    let preview = preview_harness_repair(repo_root, harness, executable_path, min_decapod_version)?;
     capture_rollback_snapshot(repo_root, &pkg)?;
-    let mut written_paths = Vec::new();
-    let mut preserved_existing_config = false;
 
+    let mut written_paths = Vec::new();
+    let mut preserved_local_edits = Vec::new();
+    let mut conflicts = Vec::new();
+    let mut preserved_existing_config = false;
+    let mut next_managed = prev_managed
+        .clone()
+        .unwrap_or_else(|| HarnessManagedManifest {
+            schema_version: "1.0.0".to_string(),
+            harness: harness.slug().to_string(),
+            decapod_version: pkg.decapod_version.clone(),
+            ..Default::default()
+        });
+    next_managed.decapod_version = pkg.decapod_version.clone();
+
+    let plan_for = |surface: &str| -> Option<&HarnessPlannedRepair> {
+        preview
+            .planned_repairs
+            .iter()
+            .find(|p| p.surface == surface)
+    };
+
+    // 1. Config fragment (recheck observed fragment right before writing).
     let cfg_path = repo_root.join(&pkg.config_path_hint);
     ensure_non_symlink_path(&cfg_path)?;
     if let Some(parent) = cfg_path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
-    let merged_cfg = if cfg_path.exists() {
+    let cfg_plan = plan_for("config_fragment");
+    let current_cfg_val = if cfg_path.exists() {
         preserved_existing_config = true;
         let raw = std::fs::read_to_string(&cfg_path).map_err(|e| e.to_string())?;
-        let existing: serde_json::Value = serde_json::from_str(&raw)
-            .map_err(|e| format!("invalid existing JSON '{}': {e}", cfg_path.display()))?;
-        merge_harness_json(&existing, &pkg.config_payload, harness)?
+        Some(
+            serde_json::from_str::<serde_json::Value>(&raw)
+                .map_err(|e| format!("invalid existing JSON '{}': {e}", cfg_path.display()))?,
+        )
     } else {
-        pkg.config_payload.clone()
+        None
     };
-    let cfg_bytes = serde_json::to_vec_pretty(&merged_cfg).map_err(|e| e.to_string())?;
-    crate::core::atomic::write_atomic(&cfg_path, &cfg_bytes).map_err(|e| e.to_string())?;
-    written_paths.push(pkg.config_path_hint.clone());
+    let current_cfg_frag_sha = current_cfg_val
+        .as_ref()
+        .and_then(|v| extract_owned_config_fragment(v, harness))
+        .map(|f| canonical_json_sha256(&f));
 
+    match cfg_plan.map(|p| &p.action) {
+        Some(HarnessRepairActionKind::ConflictPreserve) => {
+            preserved_local_edits.push(pkg.config_path_hint.clone());
+            if let Some(c) = preview
+                .conflicts
+                .iter()
+                .find(|c| c.surface == "config_fragment")
+            {
+                conflicts.push(c.clone());
+            }
+        }
+        Some(HarnessRepairActionKind::Noop) => {
+            if let Some(sha) = current_cfg_frag_sha {
+                next_managed.config_fragment_sha256 = Some(sha);
+            }
+        }
+        _ => {
+            let expected_obs = cfg_plan.and_then(|p| p.expected_observed_sha256.as_deref());
+            if current_cfg_frag_sha.as_deref() != expected_obs {
+                preserved_local_edits.push(pkg.config_path_hint.clone());
+                conflicts.push(HarnessConflict {
+                    surface: "config_fragment".to_string(),
+                    path_hint: pkg.config_path_hint.clone(),
+                    state: HarnessSurfaceState::LocallyEdited,
+                    detail: "concurrent edit detected before config write; preserving intact"
+                        .to_string(),
+                });
+            } else {
+                let merged_cfg = if let Some(ref existing) = current_cfg_val {
+                    merge_harness_json(existing, &pkg.config_payload, harness)?
+                } else {
+                    pkg.config_payload.clone()
+                };
+                let cfg_bytes =
+                    serde_json::to_vec_pretty(&merged_cfg).map_err(|e| e.to_string())?;
+                crate::core::atomic::write_atomic(&cfg_path, &cfg_bytes)
+                    .map_err(|e| e.to_string())?;
+                written_paths.push(pkg.config_path_hint.clone());
+                next_managed.config_fragment_sha256 =
+                    extract_owned_config_fragment(&merged_cfg, harness)
+                        .map(|f| canonical_json_sha256(&f));
+            }
+        }
+    }
+
+    // 2. Skill file (recheck observed content before writing).
     if let (Some(skill_rel), Some(skill_md)) = (&pkg.skill_path_hint, &pkg.skill_markdown) {
         let skill_path = repo_root.join(skill_rel);
         ensure_non_symlink_path(&skill_path)?;
-        if let Some(parent) = skill_path.parent() {
-            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        let skill_plan = plan_for("skill");
+        let obs_now = if skill_path.is_file() {
+            Some(sha256_bytes_hex(
+                &std::fs::read(&skill_path).map_err(|e| e.to_string())?,
+            ))
+        } else {
+            None
+        };
+        match skill_plan.map(|p| &p.action) {
+            Some(HarnessRepairActionKind::ConflictPreserve) => {
+                preserved_local_edits.push(skill_rel.clone());
+                if let Some(c) = preview.conflicts.iter().find(|c| c.surface == "skill") {
+                    conflicts.push(c.clone());
+                }
+            }
+            Some(HarnessRepairActionKind::Noop) => {
+                next_managed.skill_sha256 = obs_now;
+            }
+            _ => {
+                let expected_obs = skill_plan.and_then(|p| p.expected_observed_sha256.as_deref());
+                if obs_now.as_deref() != expected_obs {
+                    preserved_local_edits.push(skill_rel.clone());
+                    conflicts.push(HarnessConflict {
+                        surface: "skill".to_string(),
+                        path_hint: skill_rel.clone(),
+                        state: HarnessSurfaceState::LocallyEdited,
+                        detail: "concurrent edit detected before skill write; preserving intact"
+                            .to_string(),
+                    });
+                } else {
+                    if let Some(parent) = skill_path.parent() {
+                        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+                    }
+                    crate::core::atomic::write_atomic(&skill_path, skill_md.as_bytes())
+                        .map_err(|e| e.to_string())?;
+                    written_paths.push(skill_rel.clone());
+                    next_managed.skill_sha256 = Some(sha256_bytes_hex(skill_md.as_bytes()));
+                }
+            }
         }
-        crate::core::atomic::write_atomic(&skill_path, skill_md.as_bytes())
-            .map_err(|e| e.to_string())?;
-        written_paths.push(skill_rel.clone());
     }
 
+    // 3. Plugin file (recheck observed content before writing).
     if let (Some(plugin_rel), Some(plugin_json)) = (&pkg.plugin_path_hint, &pkg.plugin_payload) {
         let plugin_path = repo_root.join(plugin_rel);
         ensure_non_symlink_path(&plugin_path)?;
-        if let Some(parent) = plugin_path.parent() {
-            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        let plugin_plan = plan_for("plugin");
+        let obs_now = if plugin_path.is_file() {
+            Some(sha256_bytes_hex(
+                &std::fs::read(&plugin_path).map_err(|e| e.to_string())?,
+            ))
+        } else {
+            None
+        };
+        match plugin_plan.map(|p| &p.action) {
+            Some(HarnessRepairActionKind::ConflictPreserve) => {
+                preserved_local_edits.push(plugin_rel.clone());
+                if let Some(c) = preview.conflicts.iter().find(|c| c.surface == "plugin") {
+                    conflicts.push(c.clone());
+                }
+            }
+            Some(HarnessRepairActionKind::Noop) => {
+                next_managed.plugin_sha256 = obs_now;
+            }
+            _ => {
+                let expected_obs = plugin_plan.and_then(|p| p.expected_observed_sha256.as_deref());
+                if obs_now.as_deref() != expected_obs {
+                    preserved_local_edits.push(plugin_rel.clone());
+                    conflicts.push(HarnessConflict {
+                        surface: "plugin".to_string(),
+                        path_hint: plugin_rel.clone(),
+                        state: HarnessSurfaceState::LocallyEdited,
+                        detail: "concurrent edit detected before plugin write; preserving intact"
+                            .to_string(),
+                    });
+                } else {
+                    if let Some(parent) = plugin_path.parent() {
+                        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+                    }
+                    let plugin_bytes =
+                        serde_json::to_vec_pretty(plugin_json).map_err(|e| e.to_string())?;
+                    crate::core::atomic::write_atomic(&plugin_path, &plugin_bytes)
+                        .map_err(|e| e.to_string())?;
+                    written_paths.push(plugin_rel.clone());
+                    next_managed.plugin_sha256 = Some(sha256_bytes_hex(&plugin_bytes));
+                }
+            }
         }
-        let plugin_bytes = serde_json::to_vec_pretty(plugin_json).map_err(|e| e.to_string())?;
-        crate::core::atomic::write_atomic(&plugin_path, &plugin_bytes)
-            .map_err(|e| e.to_string())?;
-        written_paths.push(plugin_rel.clone());
     }
+
+    save_managed_manifest(repo_root, harness, &next_managed)?;
 
     Ok(HarnessInstallReport {
         harness,
         decapod_version: pkg.decapod_version,
         written_paths,
         preserved_existing_config,
+        preserved_local_edits,
+        conflicts,
     })
 }
 
@@ -1553,7 +2225,8 @@ pub fn update_harness_package(
     install_harness_package(repo_root, harness, executable_path, min_decapod_version)
 }
 
-/// Restore the pre-install/pre-update state of `harness` from its rollback snapshot (#875).
+/// Restore the pre-install/pre-update state of `harness` from its rollback snapshot (#875, #2779)
+/// while preserving any post-install local edits or files of unknown ownership.
 pub fn rollback_harness_package(
     repo_root: &std::path::Path,
     harness: HarnessId,
@@ -1569,12 +2242,82 @@ pub fn rollback_harness_package(
     let raw = std::fs::read_to_string(&backup_path).map_err(|e| e.to_string())?;
     let snapshot: HarnessRollbackSnapshot =
         serde_json::from_str(&raw).map_err(|e| format!("invalid rollback snapshot: {e}"))?;
+    let managed = load_managed_manifest(repo_root, harness)?;
 
     let mut restored_paths = Vec::new();
     let mut removed_paths = Vec::new();
-    let mut restore_one = |snap: &HarnessFileSnapshot| -> Result<(), String> {
+    let mut preserved_local_edits = Vec::new();
+    let mut conflicts = Vec::new();
+
+    // 1. Config rollback: check if owned fragment was locally edited after install.
+    {
+        let target = repo_root.join(&snapshot.config.path_hint);
+        ensure_non_symlink_path(&target)?;
+        let mut preserve_cfg = false;
+        if target.is_file()
+            && let Ok(curr_raw) = std::fs::read_to_string(&target)
+            && let Ok(curr_val) = serde_json::from_str::<serde_json::Value>(&curr_raw)
+        {
+            let curr_frag_sha = extract_owned_config_fragment(&curr_val, harness)
+                .map(|f| canonical_json_sha256(&f));
+            if let Some(expected_managed) = managed
+                .as_ref()
+                .and_then(|m| m.config_fragment_sha256.as_deref())
+                && curr_frag_sha.as_deref() != Some(expected_managed)
+            {
+                preserve_cfg = true;
+                preserved_local_edits.push(snapshot.config.path_hint.clone());
+                conflicts.push(HarnessConflict {
+                    surface: "config_fragment".to_string(),
+                    path_hint: snapshot.config.path_hint.clone(),
+                    state: HarnessSurfaceState::LocallyEdited,
+                    detail: "config fragment edited after install; preserved during rollback"
+                        .to_string(),
+                });
+            }
+        }
+        if !preserve_cfg {
+            if snapshot.config.existed {
+                if let Some(parent) = target.parent() {
+                    std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+                }
+                let content = snapshot.config.content.as_deref().unwrap_or("");
+                crate::core::atomic::write_atomic(&target, content.as_bytes())
+                    .map_err(|e| e.to_string())?;
+                restored_paths.push(snapshot.config.path_hint.clone());
+            } else if target.exists() {
+                std::fs::remove_file(&target).map_err(|e| e.to_string())?;
+                removed_paths.push(snapshot.config.path_hint.clone());
+            }
+        }
+    }
+
+    // 2. Skill and plugin rollback: preserve post-install local edits or unknown ownership.
+    let mut restore_managed_file = |surface: &str,
+                                    snap: &HarnessFileSnapshot,
+                                    expected_sha: Option<&str>|
+     -> Result<(), String> {
         let target = repo_root.join(&snap.path_hint);
         ensure_non_symlink_path(&target)?;
+        if target.is_file() {
+            let curr_sha = sha256_bytes_hex(&std::fs::read(&target).map_err(|e| e.to_string())?);
+            if expected_sha != Some(curr_sha.as_str()) {
+                preserved_local_edits.push(snap.path_hint.clone());
+                conflicts.push(HarnessConflict {
+                        surface: surface.to_string(),
+                        path_hint: snap.path_hint.clone(),
+                        state: if expected_sha.is_some() {
+                            HarnessSurfaceState::LocallyEdited
+                        } else {
+                            HarnessSurfaceState::UnknownOwnership
+                        },
+                        detail: format!(
+                            "{surface} modified after install or unknown ownership; preserved during rollback"
+                        ),
+                    });
+                return Ok(());
+            }
+        }
         if snap.existed {
             if let Some(parent) = target.parent() {
                 std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
@@ -1590,12 +2333,19 @@ pub fn rollback_harness_package(
         Ok(())
     };
 
-    restore_one(&snapshot.config)?;
     if let Some(ref skill) = snapshot.skill {
-        restore_one(skill)?;
+        restore_managed_file(
+            "skill",
+            skill,
+            managed.as_ref().and_then(|m| m.skill_sha256.as_deref()),
+        )?;
     }
     if let Some(ref plugin) = snapshot.plugin {
-        restore_one(plugin)?;
+        restore_managed_file(
+            "plugin",
+            plugin,
+            managed.as_ref().and_then(|m| m.plugin_sha256.as_deref()),
+        )?;
     }
     std::fs::remove_file(&backup_path).map_err(|e| e.to_string())?;
 
@@ -1604,34 +2354,39 @@ pub fn rollback_harness_package(
         restored_paths,
         removed_paths,
         preserved_user_config: true,
+        preserved_local_edits,
+        conflicts,
     })
 }
 
-/// Inspect installed harness packaging state, version skew, disabled state, and
-/// missing-binary failure conditions (#875).
+/// Inspect installed harness packaging state, stale/edited content, missing metadata,
+/// disabled state, executable availability, and delivery methods strictly read-only (#875, #2779).
 pub fn inspect_harness_package(
     repo_root: &std::path::Path,
     harness: HarnessId,
 ) -> Result<HarnessStatusReport, String> {
-    let pkg = generate_harness_package(harness, "decapod", &repo_root.to_string_lossy(), "0.0.0")?;
+    let pkg_default =
+        generate_harness_package(harness, "decapod", &repo_root.to_string_lossy(), "0.0.0")?;
     let current = env!("CARGO_PKG_VERSION").to_string();
-    let cfg_path = repo_root.join(&pkg.config_path_hint);
+    let cfg_path = repo_root.join(&pkg_default.config_path_hint);
     ensure_non_symlink_path(&cfg_path)?;
     let config_present = cfg_path.exists();
-    let skill_present = pkg
+    let skill_present = pkg_default
         .skill_path_hint
         .as_deref()
         .is_some_and(|rel| repo_root.join(rel).is_file());
-    let plugin_present = pkg
+    let plugin_present = pkg_default
         .plugin_path_hint
         .as_deref()
         .is_some_and(|rel| repo_root.join(rel).is_file());
     let rollback_snapshot_available = rollback_snapshot_path(repo_root, harness).is_file();
+    let managed = load_managed_manifest(repo_root, harness)?;
 
     let mut installed = false;
     let mut disabled = false;
     let mut configured_version: Option<String> = None;
     let mut configured_executable: Option<String> = None;
+    let mut observed_cfg_fragment: Option<serde_json::Value> = None;
 
     if config_present {
         let raw = std::fs::read_to_string(&cfg_path).map_err(|e| e.to_string())?;
@@ -1644,16 +2399,21 @@ pub fn inspect_harness_package(
             HarnessId::GrokBuild | HarnessId::Pi => {
                 if let Some(obj) = val.get("decapod").and_then(|v| v.as_object()) {
                     installed = true;
+                    observed_cfg_fragment = val.get("decapod").cloned();
                     if obj.get("enabled").and_then(|v| v.as_bool()) == Some(false) {
                         disabled = true;
                     }
                     configured_version = obj
                         .get("decapod_version")
                         .and_then(|v| v.as_str())
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
                         .map(str::to_string);
                     configured_executable = obj
                         .get("command")
                         .and_then(|v| v.as_str())
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
                         .map(str::to_string);
                 }
             }
@@ -1664,30 +2424,166 @@ pub fn inspect_harness_package(
                     .and_then(|v| v.as_object())
                 {
                     installed = true;
+                    observed_cfg_fragment = val
+                        .get("mcpServers")
+                        .and_then(|m| m.get("decapod"))
+                        .cloned();
                     if entry.get("disabled").and_then(|v| v.as_bool()) == Some(true) {
                         disabled = true;
                     }
                     configured_version = entry
                         .get("decapod_version")
                         .and_then(|v| v.as_str())
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
                         .map(str::to_string);
                     configured_executable = entry
                         .get("command")
                         .and_then(|v| v.as_str())
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
                         .map(str::to_string);
                 }
             }
         }
     }
 
-    let version_skew = configured_version
-        .as_deref()
-        .is_some_and(|v| v != current.as_str());
-    let missing_binary = configured_executable
-        .as_deref()
-        .is_some_and(|exe| !executable_exists_on_disk_or_path(exe));
-    let expected_skill_ok = pkg.skill_path_hint.is_none() || skill_present;
-    let expected_plugin_ok = pkg.plugin_path_hint.is_none() || plugin_present;
+    // Generate intended release templates using the configured executable (if present) so
+    // valid custom executable paths are not falsely flagged as stale content.
+    let intended_exe = configured_executable.as_deref().unwrap_or("decapod");
+    let pkg =
+        generate_harness_package(harness, intended_exe, &repo_root.to_string_lossy(), "0.0.0")?;
+
+    let (version_compatibility, version_skew) = if !installed {
+        ("unknown", false)
+    } else {
+        match configured_version.as_deref() {
+            None => ("missing_metadata", true),
+            Some(v) if v != current.as_str() => ("skew", true),
+            Some(_) => ("compatible", false),
+        }
+    };
+
+    let (executable_availability, missing_binary) = if !installed {
+        ("unknown", false)
+    } else {
+        inspect_executable_availability(configured_executable.as_deref())
+    };
+
+    let mut configured_files = Vec::new();
+    let mut conflicts = Vec::new();
+
+    // Compare config_fragment
+    let intended_cfg_sha = extract_owned_config_fragment(&pkg.config_payload, harness)
+        .map(|f| canonical_json_sha256(&f))
+        .unwrap_or_else(|| canonical_json_sha256(&pkg.config_payload));
+    let obs_cfg_sha = observed_cfg_fragment.as_ref().map(canonical_json_sha256);
+    let last_cfg_sha = managed
+        .as_ref()
+        .and_then(|m| m.config_fragment_sha256.clone());
+    let cfg_state = classify_surface_state(
+        last_cfg_sha.as_deref(),
+        obs_cfg_sha.as_deref(),
+        &intended_cfg_sha,
+    );
+    if matches!(
+        cfg_state,
+        HarnessSurfaceState::LocallyEdited | HarnessSurfaceState::UnknownOwnership
+    ) {
+        conflicts.push(HarnessConflict {
+            surface: "config_fragment".to_string(),
+            path_hint: pkg.config_path_hint.clone(),
+            state: cfg_state,
+            detail: format!("config fragment classified as {cfg_state:?}"),
+        });
+    }
+    configured_files.push(HarnessManagedSurfaceStatus {
+        surface: "config_fragment".to_string(),
+        path_hint: pkg.config_path_hint.clone(),
+        last_managed_sha256: last_cfg_sha,
+        observed_sha256: obs_cfg_sha,
+        intended_sha256: intended_cfg_sha,
+        state: cfg_state,
+    });
+
+    // Compare skill file
+    if let (Some(skill_rel), Some(skill_md)) = (&pkg.skill_path_hint, &pkg.skill_markdown) {
+        let skill_path = repo_root.join(skill_rel);
+        ensure_non_symlink_path(&skill_path)?;
+        let obs_sha = if skill_path.is_file() {
+            Some(sha256_bytes_hex(
+                &std::fs::read(&skill_path).map_err(|e| e.to_string())?,
+            ))
+        } else {
+            None
+        };
+        let intended_sha = sha256_bytes_hex(skill_md.as_bytes());
+        let last_sha = managed.as_ref().and_then(|m| m.skill_sha256.clone());
+        let state = classify_surface_state(last_sha.as_deref(), obs_sha.as_deref(), &intended_sha);
+        if matches!(
+            state,
+            HarnessSurfaceState::LocallyEdited | HarnessSurfaceState::UnknownOwnership
+        ) {
+            conflicts.push(HarnessConflict {
+                surface: "skill".to_string(),
+                path_hint: skill_rel.clone(),
+                state,
+                detail: format!("skill file classified as {state:?}"),
+            });
+        }
+        configured_files.push(HarnessManagedSurfaceStatus {
+            surface: "skill".to_string(),
+            path_hint: skill_rel.clone(),
+            last_managed_sha256: last_sha,
+            observed_sha256: obs_sha,
+            intended_sha256: intended_sha,
+            state,
+        });
+    }
+
+    // Compare plugin file
+    if let (Some(plugin_rel), Some(plugin_json)) = (&pkg.plugin_path_hint, &pkg.plugin_payload) {
+        let plugin_path = repo_root.join(plugin_rel);
+        ensure_non_symlink_path(&plugin_path)?;
+        let obs_sha = if plugin_path.is_file() {
+            Some(sha256_bytes_hex(
+                &std::fs::read(&plugin_path).map_err(|e| e.to_string())?,
+            ))
+        } else {
+            None
+        };
+        let plugin_bytes = serde_json::to_vec_pretty(plugin_json).map_err(|e| e.to_string())?;
+        let intended_sha = sha256_bytes_hex(&plugin_bytes);
+        let last_sha = managed.as_ref().and_then(|m| m.plugin_sha256.clone());
+        let state = classify_surface_state(last_sha.as_deref(), obs_sha.as_deref(), &intended_sha);
+        if matches!(
+            state,
+            HarnessSurfaceState::LocallyEdited | HarnessSurfaceState::UnknownOwnership
+        ) {
+            conflicts.push(HarnessConflict {
+                surface: "plugin".to_string(),
+                path_hint: plugin_rel.clone(),
+                state,
+                detail: format!("plugin file classified as {state:?}"),
+            });
+        }
+        configured_files.push(HarnessManagedSurfaceStatus {
+            surface: "plugin".to_string(),
+            path_hint: plugin_rel.clone(),
+            last_managed_sha256: last_sha,
+            observed_sha256: obs_sha,
+            intended_sha256: intended_sha,
+            state,
+        });
+    }
+
+    let any_missing = configured_files
+        .iter()
+        .any(|s| s.state == HarnessSurfaceState::Missing);
+    let any_outdated = configured_files
+        .iter()
+        .any(|s| s.state == HarnessSurfaceState::Outdated);
+    let any_conflict = !conflicts.is_empty();
 
     let status = if disabled {
         "disabled"
@@ -1697,10 +2593,29 @@ pub fn inspect_harness_package(
         "missing_binary"
     } else if version_skew {
         "version_skew"
-    } else if !expected_skill_ok || !expected_plugin_ok {
+    } else if any_conflict {
+        "conflict"
+    } else if any_outdated {
+        "stale_content"
+    } else if any_missing {
         "partial_install"
     } else {
         "healthy"
+    };
+
+    let detection_state = if disabled {
+        "disabled"
+    } else if installed {
+        "detected"
+    } else {
+        "not_detected"
+    };
+
+    let last_verified_round_trip = managed.and_then(|m| m.last_verified_round_trip);
+    let host_reachability = if last_verified_round_trip.is_some() {
+        "verified_round_trip"
+    } else {
+        "unverified"
     };
 
     Ok(HarnessStatusReport {
@@ -1717,18 +2632,31 @@ pub fn inspect_harness_package(
         missing_binary,
         rollback_snapshot_available,
         status: status.to_string(),
+        detection_state: detection_state.to_string(),
+        executable_availability: executable_availability.to_string(),
+        version_compatibility: version_compatibility.to_string(),
+        host_reachability: host_reachability.to_string(),
+        supported_delivery_methods: supported_delivery_methods_for_harness(harness, disabled),
+        fallback_read_path: "repository_read_path".to_string(),
+        configured_files,
+        conflicts,
+        last_verified_round_trip,
     })
 }
 
-/// Remove only Decapod-owned entries from `repo_root` harness configuration (#875),
-/// preserving all unrelated user settings, servers, and hooks.
+/// Remove only Decapod-owned entries from `repo_root` harness configuration (#875, #2779),
+/// preserving all unrelated user settings, servers, hooks, local edits, and foreign files
+/// whose Decapod ownership cannot be demonstrated.
 pub fn remove_harness_package(
     repo_root: &std::path::Path,
     harness: HarnessId,
 ) -> Result<HarnessRemoveReport, String> {
     let pkg = generate_harness_package(harness, "decapod", &repo_root.to_string_lossy(), "0.0.0")?;
+    let managed = load_managed_manifest(repo_root, harness)?;
     let mut updated_paths = Vec::new();
     let mut removed_paths = Vec::new();
+    let mut preserved_local_edits = Vec::new();
+    let mut conflicts = Vec::new();
 
     let cfg_path = repo_root.join(&pkg.config_path_hint);
     ensure_non_symlink_path(&cfg_path)?;
@@ -1736,50 +2664,124 @@ pub fn remove_harness_package(
         let raw = std::fs::read_to_string(&cfg_path).map_err(|e| e.to_string())?;
         let mut existing: serde_json::Value = serde_json::from_str(&raw)
             .map_err(|e| format!("invalid existing JSON '{}': {e}", cfg_path.display()))?;
-        match harness {
-            HarnessId::GrokBuild | HarnessId::Pi => {
-                if let Some(obj) = existing.as_object_mut() {
-                    obj.remove("decapod");
+        let obs_frag = extract_owned_config_fragment(&existing, harness);
+        let obs_frag_sha = obs_frag.as_ref().map(canonical_json_sha256);
+        let intended_frag_sha = extract_owned_config_fragment(&pkg.config_payload, harness)
+            .map(|f| canonical_json_sha256(&f));
+        let managed_frag_sha = managed
+            .as_ref()
+            .and_then(|m| m.config_fragment_sha256.as_deref());
+        let ownership_proven = match (obs_frag_sha.as_deref(), managed_frag_sha) {
+            (None, _) => true,
+            (Some(obs), Some(man)) => obs == man,
+            (Some(obs), None) => intended_frag_sha.as_deref() == Some(obs),
+        };
+        if !ownership_proven {
+            preserved_local_edits.push(pkg.config_path_hint.clone());
+            conflicts.push(HarnessConflict {
+                surface: "config_fragment".to_string(),
+                path_hint: pkg.config_path_hint.clone(),
+                state: if managed_frag_sha.is_some() {
+                    HarnessSurfaceState::LocallyEdited
+                } else {
+                    HarnessSurfaceState::UnknownOwnership
+                },
+                detail: "config fragment locally edited or unknown ownership; preserved on remove"
+                    .to_string(),
+            });
+        } else {
+            match harness {
+                HarnessId::GrokBuild | HarnessId::Pi => {
+                    if let Some(obj) = existing.as_object_mut() {
+                        obj.remove("decapod");
+                    }
+                }
+                HarnessId::ClaudeCode => {
+                    existing =
+                        super::mcp::remove_mcp_host_config(&existing).map_err(|e| e.to_string())?;
+                    if let Some(arr) = existing
+                        .get_mut("hooks")
+                        .and_then(|h| h.get_mut("PreToolUse"))
+                        .and_then(serde_json::Value::as_array_mut)
+                    {
+                        arr.retain(|item| {
+                            item.get("decapodManaged").and_then(|v| v.as_bool()) != Some(true)
+                        });
+                    }
+                }
+                _ => {
+                    existing =
+                        super::mcp::remove_mcp_host_config(&existing).map_err(|e| e.to_string())?;
                 }
             }
-            HarnessId::ClaudeCode => {
-                existing =
-                    super::mcp::remove_mcp_host_config(&existing).map_err(|e| e.to_string())?;
-                if let Some(arr) = existing
-                    .get_mut("hooks")
-                    .and_then(|h| h.get_mut("PreToolUse"))
-                    .and_then(serde_json::Value::as_array_mut)
-                {
-                    arr.retain(|item| {
-                        item.get("decapodManaged").and_then(|v| v.as_bool()) != Some(true)
-                    });
-                }
-            }
-            _ => {
-                existing =
-                    super::mcp::remove_mcp_host_config(&existing).map_err(|e| e.to_string())?;
-            }
+            let cfg_bytes = serde_json::to_vec_pretty(&existing).map_err(|e| e.to_string())?;
+            crate::core::atomic::write_atomic(&cfg_path, &cfg_bytes).map_err(|e| e.to_string())?;
+            updated_paths.push(pkg.config_path_hint);
         }
-        let cfg_bytes = serde_json::to_vec_pretty(&existing).map_err(|e| e.to_string())?;
-        crate::core::atomic::write_atomic(&cfg_path, &cfg_bytes).map_err(|e| e.to_string())?;
-        updated_paths.push(pkg.config_path_hint);
     }
 
-    if let Some(skill_rel) = pkg.skill_path_hint {
+    if let (Some(skill_rel), Some(skill_md)) = (pkg.skill_path_hint, pkg.skill_markdown) {
         let skill_path = repo_root.join(&skill_rel);
         ensure_non_symlink_path(&skill_path)?;
-        if skill_path.exists() {
-            std::fs::remove_file(&skill_path).map_err(|e| e.to_string())?;
-            removed_paths.push(skill_rel);
+        if skill_path.is_file() {
+            let obs_sha = sha256_bytes_hex(&std::fs::read(&skill_path).map_err(|e| e.to_string())?);
+            let intended_sha = sha256_bytes_hex(skill_md.as_bytes());
+            let managed_sha = managed.as_ref().and_then(|m| m.skill_sha256.as_deref());
+            let owned = match managed_sha {
+                Some(man) => obs_sha == man,
+                None => obs_sha == intended_sha,
+            };
+            if owned {
+                std::fs::remove_file(&skill_path).map_err(|e| e.to_string())?;
+                removed_paths.push(skill_rel);
+            } else {
+                preserved_local_edits.push(skill_rel.clone());
+                conflicts.push(HarnessConflict {
+                    surface: "skill".to_string(),
+                    path_hint: skill_rel,
+                    state: if managed_sha.is_some() {
+                        HarnessSurfaceState::LocallyEdited
+                    } else {
+                        HarnessSurfaceState::UnknownOwnership
+                    },
+                    detail: "skill file locally edited or unknown ownership; preserved on remove"
+                        .to_string(),
+                });
+            }
         }
     }
 
-    if let Some(plugin_rel) = pkg.plugin_path_hint {
+    if let (Some(plugin_rel), Some(plugin_json)) = (pkg.plugin_path_hint, pkg.plugin_payload) {
         let plugin_path = repo_root.join(&plugin_rel);
         ensure_non_symlink_path(&plugin_path)?;
-        if plugin_path.exists() {
-            std::fs::remove_file(&plugin_path).map_err(|e| e.to_string())?;
-            removed_paths.push(plugin_rel);
+        if plugin_path.is_file() {
+            let obs_sha =
+                sha256_bytes_hex(&std::fs::read(&plugin_path).map_err(|e| e.to_string())?);
+            let plugin_bytes =
+                serde_json::to_vec_pretty(&plugin_json).map_err(|e| e.to_string())?;
+            let intended_sha = sha256_bytes_hex(&plugin_bytes);
+            let managed_sha = managed.as_ref().and_then(|m| m.plugin_sha256.as_deref());
+            let owned = match managed_sha {
+                Some(man) => obs_sha == man,
+                None => obs_sha == intended_sha,
+            };
+            if owned {
+                std::fs::remove_file(&plugin_path).map_err(|e| e.to_string())?;
+                removed_paths.push(plugin_rel);
+            } else {
+                preserved_local_edits.push(plugin_rel.clone());
+                conflicts.push(HarnessConflict {
+                    surface: "plugin".to_string(),
+                    path_hint: plugin_rel,
+                    state: if managed_sha.is_some() {
+                        HarnessSurfaceState::LocallyEdited
+                    } else {
+                        HarnessSurfaceState::UnknownOwnership
+                    },
+                    detail: "plugin file locally edited or unknown ownership; preserved on remove"
+                        .to_string(),
+                });
+            }
         }
     }
 
@@ -1788,6 +2790,8 @@ pub fn remove_harness_package(
         updated_paths,
         removed_paths,
         preserved_user_entries: true,
+        preserved_local_edits,
+        conflicts,
     })
 }
 

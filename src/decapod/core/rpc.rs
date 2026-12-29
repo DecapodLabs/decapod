@@ -727,6 +727,9 @@ pub struct UpgradeApplyParams {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ActionAdmitParams {
+    /// Optional repository-signed instruction. It may narrow but cannot admit a forbidden action.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assignment: Option<crate::core::action_admission::SignedAssignment>,
     pub request: crate::core::action_admission::ActionAdmissionRequest,
     /// Optional caller-supplied policy for explicit simulated/dry-run evaluation only.
     /// Omit to run authoritative kernel-derived policy, custody, and durable replay.
@@ -2904,7 +2907,13 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             },
             Capability {
                 name: "peer.request.list".to_string(),
-                description: "Bounded read-only discovery of scoped peer requests persisted in events::TODO (#2681)".to_string(),
+                description: "Bounded read-only cursor-paginated discovery of scoped peer requests persisted in events::TODO (#2681, #2778)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "peer.request.verify".to_string(),
+                description: "Exact-ID read-only verification of a scoped peer request against authoritative state independent of discovery pages (#2778)".to_string(),
                 stability: "beta".to_string(),
                 cost: "low".to_string(),
             },
@@ -3742,6 +3751,7 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "auth.whoami"
                 | "config.effective"
                 | "peer.request.list"
+                | "peer.request.verify"
                 | "peer.gap.reconcile"
                 | "peer.integration.evaluate"
                 | "peer.state.recover"

@@ -878,6 +878,21 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
                 }
             }
         }
+        CloudCommand::KnowledgeRef { reference } => {
+            let root = find_decapod_project_root(&std::env::current_dir()?)?;
+            let identity = core::repo_identity::resolve_repository_identity(&root)?;
+            let value = core::cloud_client::knowledge_ref(&root, &identity, &reference)
+                .inspect_err(|error| {
+                    if let error::DecapodError::CloudAuth(diagnostic) = error {
+                        print_cloud_auth_json_if_needed(diagnostic, Some(&format));
+                    }
+                })?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&value).map_err(std::io::Error::other)?
+            );
+            Ok(())
+        }
         CloudCommand::Status { live } => {
             let project_root = find_decapod_project_root(&std::env::current_dir()?)?;
             let identity = core::repo_identity::resolve_repository_identity(&project_root)?;
@@ -6582,6 +6597,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "peer.request.propose"
             | "peer.request.withdraw"
             | "peer.request.list"
+            | "peer.request.verify"
             | "peer.gap.propose"
             | "peer.gap.reconcile"
             | "peer.integration.evaluate"
@@ -12789,7 +12805,7 @@ fn run_validation_bounded_with_receipt_for_actor_and_snapshot(
         Ok(mut report) if report.fail_count == 0 => {
             report.temporary_artifacts_cleaned = validate::cleanup_validation_temp_paths()?;
             if record_receipt {
-                record_validation_proof_for_actor(workspace_root, agent_id, &report)?;
+                record_project_check_for_actor(workspace_root, agent_id, &report)?;
                 write_validation_receipt(workspace_root, &report)?;
             }
             Ok(report)
@@ -13320,18 +13336,30 @@ fn run_validation_worker_command(validate_cli: ValidateCli) -> Result<(), error:
     Ok(())
 }
 
-/// Every successful validation completion must leave a fresh, bound pair of
-/// tracked proof artifacts. The trajectory is the durable run record; the
-/// validation receipt binds the evaluator result to that trajectory hash.
-#[allow(dead_code)]
-fn record_validation_proof(
-    project_root: &Path,
-    report: &validate::ValidationReport,
-) -> Result<core::trajectory::TrajectoryArtifact, error::DecapodError> {
-    record_validation_proof_for_actor(project_root, &current_agent_id(), report)
+const PROJECT_CHECK_COMMAND: &str = "decapod govern project-check";
+
+/// The tracked v1 receipt only records project prerequisites. Its bound
+/// trajectory must identify that scope without rewriting legacy receipts.
+fn matches_project_check(
+    trajectory: &core::trajectory::TrajectoryArtifact,
+    epoch_id: &str,
+) -> bool {
+    trajectory.current_phase.as_deref() == Some(ValidationScope::ProjectPrerequisites.label())
+        && trajectory
+            .declared_commands
+            .iter()
+            .any(|c| c == PROJECT_CHECK_COMMAND)
+        && trajectory.checks.iter().any(|check| {
+            check.name == PROJECT_CHECK_COMMAND
+                && matches!(
+                    check.status,
+                    core::trajectory::TrajectoryCheckStatus::Passed
+                )
+        })
+        && trajectory_has_validation_epoch(&trajectory.evidence, epoch_id)
 }
 
-fn record_validation_proof_for_actor(
+fn record_project_check_for_actor(
     project_root: &Path,
     agent_id: &str,
     report: &validate::ValidationReport,
@@ -13361,19 +13389,18 @@ fn record_validation_proof_for_actor(
                 run_id,
                 task_id: task_id.clone(),
                 intent_id: None,
-                original_intent:
-                    "Produce proof artifacts for a repository validation completion.".to_string(),
-                derived_intent:
-                    "Run the bounded validation gates and bind the successful receipt to a trajectory."
-                        .to_string(),
-                active_boundaries: vec!["Repository validation and tracked proof artifacts".to_string()],
+                original_intent: "Record the repository project prerequisites.".to_string(),
+                derived_intent: "Bind the successful project check to its trajectory.".to_string(),
+                active_boundaries: vec![
+                    "Project prerequisites and tracked proof artifacts".to_string(),
+                ],
                 repo_scope: vec![
                     core::trajectory::TRAJECTORY_PATH.to_string(),
                     validate::VALIDATION_RECEIPT_PATH.to_string(),
                 ],
-                destination: Some("validation completion".to_string()),
-                current_phase: Some("validation".to_string()),
-                next_transitions: vec!["publish".to_string()],
+                destination: Some("project prerequisites".to_string()),
+                current_phase: Some(ValidationScope::ProjectPrerequisites.label().to_string()),
+                next_transitions: vec!["decapod validate".to_string()],
                 blockers: vec![],
             },
         )?
@@ -13381,18 +13408,17 @@ fn record_validation_proof_for_actor(
         let existing =
             existing.expect("existing trajectory is present when a fresh one is not required");
         let has_successful_validation = existing.checks.iter().any(|check| {
-            check.name == "decapod validate"
-                && matches!(
-                    check.status,
-                    core::trajectory::TrajectoryCheckStatus::Passed
-                )
+            matches!(
+                check.name.as_str(),
+                PROJECT_CHECK_COMMAND | "decapod validate"
+            ) && matches!(
+                check.status,
+                core::trajectory::TrajectoryCheckStatus::Passed
+            )
         });
         if has_successful_validation && existing.task_id == task_id {
-            if trajectory_has_validation_epoch(
-                &existing.evidence,
-                &report.validation_epoch.epoch_id,
-            ) {
-                // Do not re-record a duplicate successful validate: that would
+            if matches_project_check(&existing, &report.validation_epoch.epoch_id) {
+                // Do not re-record a duplicate successful project check: that would
                 // change the trajectory hash and force a receipt rewrite (#1259).
                 return Ok(existing);
             }
@@ -13401,7 +13427,7 @@ fn record_validation_proof_for_actor(
                 .map(|id| format!(" --task-id {id}"))
                 .unwrap_or_default();
             return Err(error::DecapodError::ValidationError(format!(
-                "STALE_VALIDATION_EVIDENCE: active validation epoch '{}' is not recorded in bound trajectory '{}'. Existing proof is preserved for audit. Start a new run with `decapod govern trajectory init --run-id <new-run-id>{task_recovery}`, then rerun `decapod validate`.",
+                "STALE_VALIDATION_EVIDENCE: active project prerequisite epoch '{}' is not recorded in bound trajectory '{}'. Existing proof is preserved for audit. Start a new run with `decapod govern trajectory init --run-id <new-run-id>{task_recovery}`, then rerun `decapod govern project-check`.",
                 report.validation_epoch.epoch_id, existing.run_id
             )));
         }
@@ -13413,15 +13439,15 @@ fn record_validation_proof_for_actor(
         &trajectory.run_id,
         core::trajectory::TrajectoryUpdate {
             task_id,
-            current_phase: Some("validation".to_string()),
-            next_transitions: vec!["publish".to_string()],
-            declared_commands: vec!["decapod validate".to_string()],
+            current_phase: Some(ValidationScope::ProjectPrerequisites.label().to_string()),
+            next_transitions: vec!["decapod validate".to_string()],
+            declared_commands: vec![PROJECT_CHECK_COMMAND.to_string()],
             modified_files: vec![
                 core::trajectory::TRAJECTORY_PATH.to_string(),
                 validate::VALIDATION_RECEIPT_PATH.to_string(),
             ],
             checks: vec![core::trajectory::TrajectoryCheck {
-                name: "decapod validate".to_string(),
+                name: PROJECT_CHECK_COMMAND.to_string(),
                 status: core::trajectory::TrajectoryCheckStatus::Passed,
             }],
             evidence: vec![validation_epoch_evidence(&report.validation_epoch.epoch_id)],
@@ -13431,7 +13457,10 @@ fn record_validation_proof_for_actor(
 }
 
 fn validation_epoch_evidence(epoch_id: &str) -> String {
-    format!("validation epoch {epoch_id} completed with zero failures")
+    format!(
+        "{} epoch {epoch_id} completed with zero failures",
+        ValidationScope::ProjectPrerequisites.label()
+    )
 }
 
 fn trajectory_has_validation_epoch(evidence: &[String], epoch_id: &str) -> bool {
@@ -13470,6 +13499,7 @@ fn write_validation_receipt(
     let path = project_root.join(validate::VALIDATION_RECEIPT_PATH);
     if let Some(value) = core::governance_document::read_section(project_root, "validation")?
         && let Ok(existing) = serde_json::from_value::<validate::ValidationReceipt>(value)
+        && existing.validation_epoch == report.validation_epoch
         && validate::receipt_is_reusable(project_root, &existing, &trajectory)
     {
         return Ok(path);
@@ -13633,6 +13663,7 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "peer.request.propose"
             | "peer.request.withdraw"
             | "peer.request.list"
+            | "peer.request.verify"
             | "peer.gap.propose"
             | "peer.gap.reconcile"
             | "peer.integration.evaluate"
@@ -19774,6 +19805,49 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
             }
             Ok(())
         }
+        StateCommand::ReconcileLeases { dir, format } => {
+            let project_root = resolve_root(dir)?;
+            let state_cfg = load_state_cfg(&project_root);
+            let target = resolve_project_state_target(&project_root, &state_cfg)?;
+            let sidecar = SidecarStateRepo::open(&target.local_state_dir)?;
+            let now_secs = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs();
+            let report = sidecar.reconcile_provisional_leases(now_secs)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Provisional lease reconciliation: promoted={} | conflicts={}",
+                    report.promoted.len(),
+                    report.conflicts.len()
+                );
+                for receipt in &report.promoted {
+                    println!(
+                        "  promoted: {} (agent={}, gen={}, authority={:?})",
+                        receipt.task_id,
+                        receipt.agent_id,
+                        receipt.lease_generation,
+                        receipt.authority
+                    );
+                }
+                for conflict in &report.conflicts {
+                    println!(
+                        "  conflict: {} (provisional_agent={}, authoritative_holder={}): {}",
+                        conflict.task_id,
+                        conflict.provisional_agent,
+                        conflict.authoritative_holder.as_deref().unwrap_or("none"),
+                        conflict.reason
+                    );
+                }
+            }
+            Ok(())
+        }
     }
 }
 
@@ -24179,6 +24253,12 @@ mod rpc_handlers {
             })?;
         let ambient_env: std::collections::BTreeMap<String, String> = std::env::vars().collect();
         let now_epoch = now_epoch_secs();
+        if params.assignment.is_some() && params.policy.is_some() {
+            return Err(error::DecapodError::ValidationError(
+                "ACTION_ASSIGNMENT_UNTRUSTED: simulated policy cannot consume a signed assignment"
+                    .into(),
+            ));
+        }
         let decision = match params.policy {
             Some(caller_policy) => {
                 if params.require_authoritative {
@@ -24206,8 +24286,9 @@ mod rpc_handlers {
                     task_id: params.task_id.clone(),
                     now_epoch,
                 };
-                crate::core::action_admission::admit_action_authoritative(
+                crate::core::action_admission::admit_with_assignment(
                     &kernel_ctx,
+                    params.assignment.as_ref(),
                     &params.request,
                     &ambient_env,
                 )?
@@ -25014,6 +25095,8 @@ mod rpc_handlers {
             open_only: bool,
             #[serde(default = "default_list_limit")]
             limit: usize,
+            #[serde(default)]
+            cursor: Option<String>,
         }
         fn default_open_only() -> bool {
             true
@@ -25024,20 +25107,52 @@ mod rpc_handlers {
         let params: Params = serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
             error::DecapodError::ValidationError(format!("Invalid peer.request.list params: {e}"))
         })?;
-        let requests = crate::core::peer_collaboration::list_peer_requests(
+        let page = crate::core::peer_collaboration::list_peer_requests_page(
             &ctx.store.root,
             params.open_only,
             params.limit,
+            params.cursor.as_deref(),
         )?;
+        let payload = serde_json::to_value(&page)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
         Ok(success_response(
             ctx.request.id.clone(),
             ctx.request.op.clone(),
             ctx.request.params.clone(),
-            Some(serde_json::json!({
-                "requests": requests,
-                "grants_authority": false,
-                "creates_custody": false,
-            })),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_peer_request_verify(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        #[derive(serde::Deserialize)]
+        struct Params {
+            request_id: String,
+            claiming_principal: String,
+            claiming_scope: String,
+        }
+        let params: Params = serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+            error::DecapodError::ValidationError(format!("Invalid peer.request.verify params: {e}"))
+        })?;
+        let check = crate::core::peer_collaboration::verify_peer_request_active_for_claim(
+            &ctx.store.root,
+            &params.request_id,
+            ctx.agent_id,
+            &params.claiming_principal,
+            &params.claiming_scope,
+        )?;
+        let payload = serde_json::to_value(&check)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
             vec![],
             None,
             vec![],
@@ -29163,6 +29278,7 @@ fn dispatch_rpc_request_internal(
         "peer.request.propose" => rpc_handlers::handle_peer_request_propose(&rpc_ctx),
         "peer.request.withdraw" => rpc_handlers::handle_peer_request_withdraw(&rpc_ctx),
         "peer.request.list" => rpc_handlers::handle_peer_request_list(&rpc_ctx),
+        "peer.request.verify" => rpc_handlers::handle_peer_request_verify(&rpc_ctx),
         "peer.gap.propose" => rpc_handlers::handle_peer_gap_propose(&rpc_ctx),
         "peer.gap.reconcile" => rpc_handlers::handle_peer_gap_reconcile(&rpc_ctx),
         "peer.integration.evaluate" => rpc_handlers::handle_peer_integration_evaluate(&rpc_ctx),

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c5faa7c1867cabc79de3fff4bb872a2164d8af59",
+    "accepted_commit": "05cd2b5d4dc72fadcb238de067dafa82f7205cda",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -298,6 +298,16 @@
           "tests/state_backend_e2e.rs"
         ],
         "statement": "Sidecar todo.claim and todo.release conflicts populate assigned_to and active lease metadata matching legacy SQLite, and remote-backed sidecar CAS aligns remote-tracking expectations on unseeded or behind remotes without weakening atomic exclusivity.",
+        "status": "open"
+      },
+      "claim:claim:sidecar-version-transition-activate": {
+        "falsifier": "Repeating read-only system migrations twice after decapod activate on a sidecar repo still emits VERSION_TRANSITION_PENDING or prescribes decapod activate, creates .decapod/data/decapod.db, loses active claim/workspace binding, masks legacy SQLite DB warnings, or silently overwrites corrupt/symlinked version_counter.json or applied.json.",
+        "proof_refs": [
+          "tests/state_backend_e2e.rs",
+          "tests/trajectory_cli.rs",
+          "tests/unit/core/migration_tests.rs"
+        ],
+        "statement": "Sidecar activation records binary version transitions in .decapod/managed/version_counter.json without creating decapod.db, clears VERSION_TRANSITION_PENDING across consecutive read-only system migrations inspections, preserves active claims/workspace bindings and legacy SQLite DB warnings, and fails closed without overwriting corrupt or unreadable migration artifacts.",
         "status": "open"
       },
       "claim:claim:step2-wave2-workflow-activations": {
@@ -1351,58 +1361,43 @@
     }
   },
   "change": {
-    "id": "pr-sidecar-version-transition",
-    "base_commit": "c5faa7c1867cabc79de3fff4bb872a2164d8af59",
+    "id": "change_01MB1APS3AXJ6CC6AAXX041BXS",
+    "base_commit": "05cd2b5d4dc72fadcb238de067dafa82f7205cda",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:sidecar-version-transition-activate": {
-      "statement": "Sidecar activation records binary version transitions in .decapod/managed/version_counter.json without creating decapod.db, clears VERSION_TRANSITION_PENDING across consecutive read-only system migrations inspections, preserves active claims/workspace bindings and legacy SQLite DB warnings, and fails closed without overwriting corrupt or unreadable migration artifacts.",
-      "falsifier": "Repeating read-only system migrations twice after decapod activate on a sidecar repo still emits VERSION_TRANSITION_PENDING or prescribes decapod activate, creates .decapod/data/decapod.db, loses active claim/workspace binding, masks legacy SQLite DB warnings, or silently overwrites corrupt/symlinked version_counter.json or applied.json.",
-      "status": "open",
-      "proof_refs": [
-        "tests/state_backend_e2e.rs",
-        "tests/trajectory_cli.rs",
-        "tests/unit/core/migration_tests.rs"
-      ]
+    "claim-consolidate-open-prs": {
+      "statement": "All 9 open non-release Decapod PRs (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482) are cleanly consolidated onto origin/master 05cd2b5d4 with updated living specs and full CI verification.",
+      "falsifier": "Any required CI test, lint, build, governance checkpoint, or spec review gate fails under decapod validate.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "cp-sidecar-version-transition",
-      "summary": "Fix sidecar VERSION_TRANSITION_PENDING post-transition diagnostic loop on decapod activate with fail-closed migration artifact checks, sidecar qualification unit + E2E tests, reconciled v0.206.2 source digest, and updated living specs (Refs #2725)",
-      "input_digest": "sha256:a7fa68b97ba4c458a351819b2ae55b624e98f65c43da82587257ac7f877d100d"
-    },
-    {
-      "id": "cp-merge-03b9168d0",
-      "summary": "Merge origin/master 03b9168d0 (#2823) cleanly with reconciled governance journal and refreshed specs",
-      "input_digest": "sha256:1925952d11199d8ae0a1fa1fef1680b61e9fbd80d2d71ac340c2db5439aef35c"
-    },
-    {
-      "id": "cp-spec-reviews-03b9168d0",
-      "summary": "Bind canonical spec reviews to merged commit a9d7b2ec8 atop origin/master 03b9168d0",
-      "input_digest": "sha256:1f4756ced381c50201ecc545c725eb2f480f86bd068460536f1162e87b6985c1"
+      "id": "ckpt-consolidate-open-prs-v2-1",
+      "summary": "Single clean consolidated commit of 9 open PRs (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482) on origin/master 05cd2b5d4 with updated specs and 2 GiB native_proof test hash budget",
+      "input_digest": "sha256:3aad6496a57ecaab54fc6828ecdb12c2a5455f001a1d191aafc1b234ce5e88a2"
     }
   ],
   "intents": {
-    "intent:run_sidecar_vtp_01mazpdnzef4nerr": {
+    "intent:change_01MB1APS3AXJ6CC6AAXX041BXS": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task bugs_01mazpdnzef4nerr and isolated worktree"
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_sidecar_vtp_01mazpdnzef4nerr",
+      "id": "intent:change_01MB1APS3AXJ6CC6AAXX041BXS",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix sidecar VERSION_TRANSITION_PENDING post-transition diagnostic loop on decapod activate (Refs #2725)",
-      "refined_intent": "Add non-SQLite migration::record_sidecar_version_transition with fail-closed artifact checks, route sidecar activate and mutating commands in lib.rs without initializing SQLite, make inspect_migration_state_at sidecar-aware while preserving legacy DB and corrupt artifact warnings, and prove via unit + E2E sidecar qualification tests.",
+      "raw_intent": "Consolidate all open decapod PRs (#2827, #2824, #2808, #2807, #2740, #2484, #2482, #2778, #2779) excluding release v0.206.3 into a single PR",
+      "refined_intent": "Consolidate all open decapod PRs (#2827, #2824, #2808, #2807, #2740, #2484, #2482, #2778, #2779) excluding release v0.206.3 into a single PR",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1415,101 +1410,86 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Record Decapod binary version transitions on sidecar repositories during decapod activate and eligible mutating commands without initializing SQLite, fail closed on corrupt or unreadable migration artifacts, preserve legacy SQLite database warnings, and add unit plus E2E sidecar qualification coverage.",
+      "intent": "Consolidate all open decapod PRs (#2827, #2824, #2808, #2807, #2740, #2484, #2482, #2778, #2779) excluding release v0.206.3 into a single PR",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "cargo test --locked --lib core::migration",
-        "cargo test --locked --test state_backend_e2e sidecar_post_transition_activate_clears_version_pending_without_sqlite_and_preserves_warnings",
-        "cargo test --locked --test trajectory_cli"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with sidecar post-transition non-SQLite version recording, fail-closed migration artifact validation, and truthful sidecar inspection while preserving merged #2642 Docker lifecycle documentation.",
-          "reviewed_code_fingerprint": "22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279",
-          "reviewed_diff_fingerprint": "1c3568421d0d8e5beccb02073c6306ee7d16599287da2493252502b82967ba41",
-          "spec_material_hash": "7dbac7f745eeda6f6039b9812d1441c68291cc06e08c0537d06942f86ed12d63"
+          "reason": "Updated and verified living spec prose for the 9-PR consolidated kernel rollup (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482) on top of origin/master 05cd2b5d4 (#2839), including the 2 GiB native_proof test hash budget fix.",
+          "reviewed_code_fingerprint": "beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52",
+          "reviewed_diff_fingerprint": "0138a1fe01d7d7f5033ffaac47a3972c8dbe7f869f2933c783a2527f3d66b67e",
+          "spec_material_hash": "3fc95b40965a878975167e15ce13cbc78f3a7bb314a8167556ad8f7a6a3e6a95"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with decapod activate and system migrations sidecar contracts, record_sidecar_version_transition / is_mutating_command interfaces, and test proof while preserving merged #2642 interface documentation.",
-          "reviewed_code_fingerprint": "22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279",
-          "reviewed_diff_fingerprint": "1c3568421d0d8e5beccb02073c6306ee7d16599287da2493252502b82967ba41",
-          "spec_material_hash": "db307b4345b06ab9752f63d53d2e24707c21b0d1df2b9ad0658d9da5217b2b52"
+          "reason": "Updated and verified living spec prose for the 9-PR consolidated kernel rollup (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482) on top of origin/master 05cd2b5d4 (#2839), including the 2 GiB native_proof test hash budget fix.",
+          "reviewed_code_fingerprint": "beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52",
+          "reviewed_diff_fingerprint": "0138a1fe01d7d7f5033ffaac47a3972c8dbe7f869f2933c783a2527f3d66b67e",
+          "spec_material_hash": "19d9338563c36258f9efc3d6e7563f4ca7b5d179c9ad29dd6ef0ed3835036585"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Existing decapod activate and system migrations operational commands retain their runbook surface while eliminating the sidecar diagnostic loop; merged #2642 operational prose is preserved verbatim.",
-          "reviewed_code_fingerprint": "22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279",
-          "reviewed_diff_fingerprint": "1c3568421d0d8e5beccb02073c6306ee7d16599287da2493252502b82967ba41",
-          "spec_material_hash": "cc2006d18c756f8b8d78a6a8303694b485e0f734d1b984df7d72a2f3427c2f7b"
+          "reason": "Updated and verified living spec prose for the 9-PR consolidated kernel rollup (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482) on top of origin/master 05cd2b5d4 (#2839), including the 2 GiB native_proof test hash budget fix.",
+          "reviewed_code_fingerprint": "beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52",
+          "reviewed_diff_fingerprint": "0138a1fe01d7d7f5033ffaac47a3972c8dbe7f869f2933c783a2527f3d66b67e",
+          "spec_material_hash": "65f3956935a46fa073ead982b6425582ba69c86c2cf68f0daa4d423cdbda55e1"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Fail-closed migration artifact checks strengthen custody without expanding permissions, weakening isolation, or changing trust/auth boundaries; merged #2642 security prose is preserved verbatim.",
-          "reviewed_code_fingerprint": "22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279",
-          "reviewed_diff_fingerprint": "1c3568421d0d8e5beccb02073c6306ee7d16599287da2493252502b82967ba41",
-          "spec_material_hash": "8a219efe1ad5566cbca01f413da2efa1672274f841ea7100944f04e82f154c02"
+          "reason": "Updated and verified living spec prose for the 9-PR consolidated kernel rollup (#2827, #2824, #2808, #2807, #2778, #2779, #2740, #2484, #2482) on top of origin/master 05cd2b5d4 (#2839), including the 2 GiB native_proof test hash budget fix.",
+          "reviewed_code_fingerprint": "beab4ad69daa1b6d7315256dcd19de3e04849843c7371998fe156bfe8c25af52",
+          "reviewed_diff_fingerprint": "0138a1fe01d7d7f5033ffaac47a3972c8dbe7f869f2933c783a2527f3d66b67e",
+          "spec_material_hash": "2cd69b9948e6ca2daeffff791bbbd3a5466fabd5b82525020793f10a9383f081"
         }
       ],
-      "state": "APPROVED",
+      "state": "DRAFT",
       "stop_conditions": [],
-      "title": "Fix sidecar VERSION_TRANSITION_PENDING post-transition diagnostic loop on decapod activate (Refs #2725)",
+      "title": "Consolidate all open decapod PRs (#2827, #2824, #2808, #2807, #2740, #2484, #2482, #2778, #2779) excluding release v0.206.3 into a single PR",
       "todo_ids": [
-        "bugs_01mazpdnzef4nerr"
+        "code_01mb0d97pw1jh49s"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798529983Z"
+      "updated_at": "1798562395Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task bugs_01mazpdnzef4nerr and isolated worktree"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:397d177622ca4352aa07520ccd0a4fbe6f1f5f1b713bc9f468541a73d999a800",
+      "artifact_hash": "sha256:0cf467174d85a0a64abde630010f583f9f7656e9074b44352b45bfa25af1929a",
       "checks": [
         {
-          "name": "cargo_fmt_check",
-          "status": "passed"
-        },
-        {
-          "name": "core_migration_unit_14_of_14",
-          "status": "passed"
-        },
-        {
-          "name": "state_backend_e2e_sidecar_post_transition_1_of_1",
-          "status": "passed"
-        },
-        {
-          "name": "trajectory_cli_10_of_10",
+          "name": "ci_52535876922_test_shards",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_sidecar_vtp_01mazpdnzef4nerr",
+            "intent_id": "intent:change_01MB1APS3AXJ6CC6AAXX041BXS",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_sidecar_vtp_01mazpdnzef4nerr",
+            "intent_id": "intent:change_01MB1APS3AXJ6CC6AAXX041BXS",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_sidecar_vtp_01mazpdnzef4nerr",
+            "detail": "trajectory:branch_01MB1APS6Z7QWM22DHY4BVA33W",
             "event_id": "event:4",
-            "intent_id": "intent:run_sidecar_vtp_01mazpdnzef4nerr",
+            "intent_id": "intent:change_01MB1APS3AXJ6CC6AAXX041BXS",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1518,38 +1498,25 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_sidecar_vtp_01mazpdnzef4nerr": {
+          "branch_01MB1APS6Z7QWM22DHY4BVA33W": {
             "evidence_only": true,
-            "id": "run_sidecar_vtp_01mazpdnzef4nerr",
-            "intent_id": "intent:run_sidecar_vtp_01mazpdnzef4nerr",
+            "id": "branch_01MB1APS6Z7QWM22DHY4BVA33W",
+            "intent_id": "intent:change_01MB1APS3AXJ6CC6AAXX041BXS",
             "steps": [
               {
                 "action": "trajectory.record",
+                "command": "consolidate 9 open PRs onto origin/master 05cd2b5d4",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/migration.rs",
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/state_runtime.rs",
-                  "tests/unit/core/migration_tests.rs",
-                  "tests/state_backend_e2e.rs",
-                  "tests/trajectory_cli.rs",
-                  "src/decapod/core/migration.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/core/migration_tests.rs",
-                  "tests/state_backend_e2e.rs",
-                  "tests/trajectory_cli.rs",
-                  ".decapod/config.toml",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "src/decapod/core/native_proof.rs",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "cargo fmt --check PASS; cargo test --locked --lib core::migration 14/14 PASS; cargo test --locked --test state_backend_e2e sidecar_post_transition_activate_clears_version_pending_without_sqlite_and_preserves_warnings 1/1 PASS; cargo test --locked --test trajectory_cli 10/10 PASS; zero decapod.db created on sidecar paths; corrupt and legacy DB warnings preserved; reviewed_sources_digest reconciled for v0.206.2."
+                  "All 36/36 test, lint, and build shards (including Tests Rust library 2480/2480, core 1-3/3, cli 1-3/3, all integration shards, RPC suite, plugins, musl, clippy, fmt, contract conformance) passed on identical tree 7398d9a1b; re-landed cleanly as a single checkpointed commit on origin/master 05cd2b5d4."
                 ],
                 "proof_refs": [
-                  "cargo_fmt_check",
-                  "core_migration_unit_14_of_14",
-                  "state_backend_e2e_sidecar_post_transition_1_of_1",
-                  "trajectory_cli_10_of_10"
+                  "ci_52535876922_test_shards"
                 ],
                 "scope": [
                   "root"
@@ -1561,42 +1528,32 @@
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "consolidate 9 open PRs onto origin/master 05cd2b5d4"
+      ],
       "destination": "pull request",
       "evidence": [
-        "cargo fmt --check PASS; cargo test --locked --lib core::migration 14/14 PASS; cargo test --locked --test state_backend_e2e sidecar_post_transition_activate_clears_version_pending_without_sqlite_and_preserves_warnings 1/1 PASS; cargo test --locked --test trajectory_cli 10/10 PASS; zero decapod.db created on sidecar paths; corrupt and legacy DB warnings preserved; reviewed_sources_digest reconciled for v0.206.2."
+        "All 36/36 test, lint, and build shards (including Tests Rust library 2480/2480, core 1-3/3, cli 1-3/3, all integration shards, RPC suite, plugins, musl, clippy, fmt, contract conformance) passed on identical tree 7398d9a1b; re-landed cleanly as a single checkpointed commit on origin/master 05cd2b5d4."
       ],
-      "inspected_files": [
-        "src/decapod/core/migration.rs",
-        "src/decapod/core/state_runtime.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/lib.rs",
-        "tests/state_backend_e2e.rs",
-        "tests/trajectory_cli.rs",
-        "tests/unit/core/migration_tests.rs"
-      ],
-      "intent_id": "intent:run_sidecar_vtp_01mazpdnzef4nerr",
+      "inspected_files": [],
+      "intent_id": "intent:change_01MB1APS3AXJ6CC6AAXX041BXS",
       "modified_files": [
-        ".decapod/config.toml",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "src/decapod/core/migration.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/lib.rs",
-        "tests/state_backend_e2e.rs",
-        "tests/trajectory_cli.rs",
-        "tests/unit/core/migration_tests.rs"
+        "Cargo.lock",
+        "Cargo.toml",
+        "src/decapod/core/native_proof.rs"
       ],
       "next_transitions": [
-        "validate and open PR"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "run_sidecar_vtp_01mazpdnzef4nerr",
+      "run_id": "branch_01MB1APS6Z7QWM22DHY4BVA33W",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mazpdnzef4nerr",
+      "task_id": "code_01mb0d97pw1jh49s",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
