@@ -5897,7 +5897,6 @@ fn should_record_sidecar_version_transition(
             DataCommand::Federation(_) => federation_argv_is_mutating(argv),
             _ => false,
         },
-        Command::Decide(decide_cli) => decide_command_is_mutating(decide_cli),
         _ => false,
     }
 }

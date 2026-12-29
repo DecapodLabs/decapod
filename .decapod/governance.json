@@ -1386,6 +1386,11 @@
       "id": "chk_2803_bind_reviews_2839",
       "summary": "Bind canonical spec reviews to #2839 merge",
       "input_digest": "sha256:58a887f5e93866f4fd3a15526089856467e44ff0c787bce42fb6c284361ca004"
+    },
+    {
+      "id": "chk_2803_fix_2839_decide_arm",
+      "summary": "Remove dead Command::Decide match arm introduced by #2839 merge into slim kernel",
+      "input_digest": "sha256:bb2e576628a71762bfa39fe0ea9e095b7e7c57a79e71e1d9ea74e250c2fb9e1b"
     }
   ],
   "intents": {
@@ -1429,33 +1434,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bind canonical spec review to merged #2839 (05cd2b5d4) tree for #2766/#2767/#2803",
-          "reviewed_code_fingerprint": "b7720ddde9caff6fc58952dc3bbfe5be1a650c5139a7e8ce5c4387af84fbddcf",
-          "reviewed_diff_fingerprint": "746db85f0c6b981188f6af41395dcbc7932ec28761229b4f7b61e1f40a17d34c",
+          "reason": "Removed dead Command::Decide match arm introduced by #2839 merge into slim kernel (#2803)",
+          "reviewed_code_fingerprint": "d8904bd6be34428250c620f2d7ed2543fd91f357c35d2de576a00a8bf1d9c2fe",
+          "reviewed_diff_fingerprint": "e6065e7ce2ed85d2bbeeeea7df5d462ddcd118ed6a84ca4d0fbbf6deab38aece",
           "spec_material_hash": "a3140716f9ec1f0d85a706b24d6c8647e764b22c2e701c01f65d259981eafa09"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bind canonical spec review to merged #2839 (05cd2b5d4) tree for #2766/#2767/#2803",
-          "reviewed_code_fingerprint": "b7720ddde9caff6fc58952dc3bbfe5be1a650c5139a7e8ce5c4387af84fbddcf",
-          "reviewed_diff_fingerprint": "746db85f0c6b981188f6af41395dcbc7932ec28761229b4f7b61e1f40a17d34c",
+          "reason": "Removed dead Command::Decide match arm introduced by #2839 merge into slim kernel (#2803)",
+          "reviewed_code_fingerprint": "d8904bd6be34428250c620f2d7ed2543fd91f357c35d2de576a00a8bf1d9c2fe",
+          "reviewed_diff_fingerprint": "e6065e7ce2ed85d2bbeeeea7df5d462ddcd118ed6a84ca4d0fbbf6deab38aece",
           "spec_material_hash": "7ae23505e991073049dbb63a51e174a8168907d0d58cc077e572ef8a91dec4aa"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bind canonical spec review to merged #2839 (05cd2b5d4) tree for #2766/#2767/#2803",
-          "reviewed_code_fingerprint": "b7720ddde9caff6fc58952dc3bbfe5be1a650c5139a7e8ce5c4387af84fbddcf",
-          "reviewed_diff_fingerprint": "746db85f0c6b981188f6af41395dcbc7932ec28761229b4f7b61e1f40a17d34c",
+          "reason": "Removed dead Command::Decide match arm introduced by #2839 merge into slim kernel (#2803)",
+          "reviewed_code_fingerprint": "d8904bd6be34428250c620f2d7ed2543fd91f357c35d2de576a00a8bf1d9c2fe",
+          "reviewed_diff_fingerprint": "e6065e7ce2ed85d2bbeeeea7df5d462ddcd118ed6a84ca4d0fbbf6deab38aece",
           "spec_material_hash": "9e8a79ec8c4127c1542189c39da668648d718783992cc6d531dec90da442ac3a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bind canonical spec review to merged #2839 (05cd2b5d4) tree for #2766/#2767/#2803",
-          "reviewed_code_fingerprint": "b7720ddde9caff6fc58952dc3bbfe5be1a650c5139a7e8ce5c4387af84fbddcf",
-          "reviewed_diff_fingerprint": "746db85f0c6b981188f6af41395dcbc7932ec28761229b4f7b61e1f40a17d34c",
+          "reason": "Removed dead Command::Decide match arm introduced by #2839 merge into slim kernel (#2803)",
+          "reviewed_code_fingerprint": "d8904bd6be34428250c620f2d7ed2543fd91f357c35d2de576a00a8bf1d9c2fe",
+          "reviewed_diff_fingerprint": "e6065e7ce2ed85d2bbeeeea7df5d462ddcd118ed6a84ca4d0fbbf6deab38aece",
           "spec_material_hash": "ae285a37afc065e9173718c781d5f5aadc64a88c4cad7e0e64dd72e334f5a7cb"
         }
       ],
@@ -1467,7 +1472,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798552734Z"
+      "updated_at": "1798554071Z"
     },
     "trajectory": {
       "active_boundaries": [
