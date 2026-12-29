@@ -1453,6 +1453,11 @@
       "id": "ckpt-merge-03b9168d0",
       "summary": "Reconcile origin/master 03b9168d0 (#2823 Docker lifecycle timeout) and refresh 0.206.2 specs for PR #2808",
       "input_digest": "sha256:a81e595882ff7fd357e37a126c5586b63413bf45199e95ec32a27fadeed7d1e2"
+    },
+    {
+      "id": "ckpt-spec-review-dbdd9f98e",
+      "summary": "Bind canonical spec reviews to merge dbdd9f98e",
+      "input_digest": "sha256:ce0605c0fabe598d37ba70c2d25632d79c254c7aa46203800a17817530284878"
     }
   ],
   "intents": {
@@ -1496,34 +1501,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #2801 provisional lease reconciliation, #2658 spec-review fingerprint exclusions, and merged c5faa7c18 (c8aa4f7bf)",
-          "reviewed_code_fingerprint": "08ed0e19f98708733ad2428ef94421f20664706c899236674205dc50d58f2b81",
-          "reviewed_diff_fingerprint": "d044b88f31b41a5cc8dc10850635d70be347a1aaa5a0982a3645c34c5f98091c",
-          "spec_material_hash": "432da1909d35131686d1a807982f80e3e826216d2a70e2224895b0345d4c55ee"
+          "reason": "Updated ARCHITECTURE.md for #2801 provisional lease reconciliation, #2658 spec-review fingerprint exclusions, and merged 03b9168d0 (dbdd9f98e)",
+          "reviewed_code_fingerprint": "efe8a68ceed656f443bc573b1092a829ec8b563af22d731379775078b61ef520",
+          "reviewed_diff_fingerprint": "151a47eeda584e3507ab33fbb2281e2c127a88ed6dbdecc9386267e5d8a2f699",
+          "spec_material_hash": "1a22fa3a24e520015652270154b4998c5dfd0df17bba7960272bf8b72735c381"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for decapod state reconcile-leases CLI contract and merged c5faa7c18 (c8aa4f7bf)",
-          "reviewed_code_fingerprint": "08ed0e19f98708733ad2428ef94421f20664706c899236674205dc50d58f2b81",
-          "reviewed_diff_fingerprint": "d044b88f31b41a5cc8dc10850635d70be347a1aaa5a0982a3645c34c5f98091c",
-          "spec_material_hash": "7357d7d978954b68872e8aa5db7d701aea7dcb473f811473f7aa2515931f8b5f"
+          "reason": "Updated INTERFACES.md for decapod state reconcile-leases CLI contract and merged 03b9168d0 (dbdd9f98e)",
+          "reviewed_code_fingerprint": "efe8a68ceed656f443bc573b1092a829ec8b563af22d731379775078b61ef520",
+          "reviewed_diff_fingerprint": "151a47eeda584e3507ab33fbb2281e2c127a88ed6dbdecc9386267e5d8a2f699",
+          "spec_material_hash": "7cd2053ece9b3ac885c6ac5e6431d05dcd6c24fdb349afb74be3d8bc0e53e3ec"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md against merge c8aa4f7bf: reconcile-leases and validation hint fit existing sidecar ops model",
-          "reviewed_code_fingerprint": "08ed0e19f98708733ad2428ef94421f20664706c899236674205dc50d58f2b81",
-          "reviewed_diff_fingerprint": "d044b88f31b41a5cc8dc10850635d70be347a1aaa5a0982a3645c34c5f98091c",
-          "spec_material_hash": "ebe143dfda8796e3f48f9aaaa749fd29de4c0d29f69baecff6addab1e405159a"
+          "reason": "Reviewed OPERATIONS.md against merge dbdd9f98e: reconcile-leases and validation hint fit existing sidecar ops model",
+          "reviewed_code_fingerprint": "efe8a68ceed656f443bc573b1092a829ec8b563af22d731379775078b61ef520",
+          "reviewed_diff_fingerprint": "151a47eeda584e3507ab33fbb2281e2c127a88ed6dbdecc9386267e5d8a2f699",
+          "spec_material_hash": "cc2006d18c756f8b8d78a6a8303694b485e0f734d1b984df7d72a2f3427c2f7b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md against merge c8aa4f7bf: authoritative remote CAS and provisional lease cleanup preserve fail-closed custody",
-          "reviewed_code_fingerprint": "08ed0e19f98708733ad2428ef94421f20664706c899236674205dc50d58f2b81",
-          "reviewed_diff_fingerprint": "d044b88f31b41a5cc8dc10850635d70be347a1aaa5a0982a3645c34c5f98091c",
-          "spec_material_hash": "20e1ff1fa24421b810ad4b0f718e6291c2f76db45918feaa4c57bcb8a4743815"
+          "reason": "Reviewed SECURITY.md against merge dbdd9f98e: authoritative remote CAS and provisional lease cleanup preserve fail-closed custody",
+          "reviewed_code_fingerprint": "efe8a68ceed656f443bc573b1092a829ec8b563af22d731379775078b61ef520",
+          "reviewed_diff_fingerprint": "151a47eeda584e3507ab33fbb2281e2c127a88ed6dbdecc9386267e5d8a2f699",
+          "spec_material_hash": "8a219efe1ad5566cbca01f413da2efa1672274f841ea7100944f04e82f154c02"
         }
       ],
       "state": "APPROVED",
@@ -1534,7 +1539,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798508754Z"
+      "updated_at": "1798525874Z"
     },
     "trajectory": {
       "active_boundaries": [
