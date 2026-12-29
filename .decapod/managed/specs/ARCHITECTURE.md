@@ -4,6 +4,10 @@ The cloud command resolves repository identity and uses the existing noninteract
 
 The packaged command uses the registry release of `memoria-core` 0.5.5. Only Memoria depends on `dactyl-db` 0.30.3. Cargo and Bazel must resolve the same archives. The `supabase-cloud` feature enables the provider through Memoria. A successful read establishes ref identity only. Reconstruct and verify the graph separately before admitting a revision.
 
+## First sidecar publication and completion reads (#2800)
+
+When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
+
 ## Sidecar task lease conflicts (#2799)
 
 The sidecar decides a claim from the task lease ref. When another agent holds an active lease, the decision carries that observation’s holder and generation to the CLI. A second read could describe a later lease. The storage trait continues to return a validation error for this refusal.
@@ -3218,7 +3222,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `79c7edf651a2d18e8e564b746af40ab95b923a457c7da1ce67183cf3540a0359`
+- Repository signal fingerprint: `3f64b2db0ba4c7d9aba6fe2468a0f5b47e9c0d6bd65bc61c5299d50437b1d59c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -2,6 +2,10 @@
 
 `decapod cloud knowledge-ref [REFERENCE]` defaults to `refs/heads/main`. Short names designate branches. Fully qualified names must identify a branch or tag. The JSON fields are `project`, `ref`, `oid` and `generation`. The OID names the ref target, including an annotated tag object when applicable.
 
+## First sidecar publication and completion reads (#2800)
+
+An explicit `todo list` filter for done, completed or archived tasks refreshes remote control refs before reading completion receipts. A prior claim may have populated the read cache just before another client completed the task. Ordinary frontier reads retain the configured coalescing interval.
+
 ## Sidecar task lease conflicts (#2799)
 
 When another agent holds an active task lease, the state backend returns `status: conflict` for `todo claim --format json`. The result includes `blocking: true`, `authority_granted: false`, `assigned_to`, `lease_generation` and the existing `TASK_LEASE_HELD` message. Clients can read the owner without parsing the message.
@@ -3995,7 +3999,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `79c7edf651a2d18e8e564b746af40ab95b923a457c7da1ce67183cf3540a0359`
+- Repository signal fingerprint: `3f64b2db0ba4c7d9aba6fe2468a0f5b47e9c0d6bd65bc61c5299d50437b1d59c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
