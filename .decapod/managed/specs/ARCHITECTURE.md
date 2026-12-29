@@ -10,6 +10,10 @@
   - When `state_runtime::is_state_project(governance_root)` is active with zero `.decapod/data/decapod.db`, zero `LEGACY_LOCAL_DATABASES`, and no pending legacy todo reconciliation, absent SQLite-only `applied.json`/`catalog.json` ledgers do not fabricate `APPLIED_LEDGER_ABSENT`, `CATALOG_ABSENT`, or `MIGRATIONS_PENDING` debt.
   - Genuine legacy SQLite database artifacts (including unretired `decapod.db` or any `LEGACY_LOCAL_DATABASES` entry alongside a sidecar) still emit `LEGACY_DATABASES_PRESENT` with `action_required = true`, and corrupt/unreadable migration artifacts always preserve their blocking error codes.
 
+### Docker lifecycle build time (#2642)
+
+The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs.
+
 ## First sidecar publication and completion reads (#2800)
 
 When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
@@ -3228,7 +3232,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d533f46dfcd7d09e4c8eafb98e09637d95858428bf8d5aa718f141c77d7e5432`
+- Repository signal fingerprint: `22a396092de7056bad2c71840cfc5e4600b13bc257f2ef83510adada06c26279`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
