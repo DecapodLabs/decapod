@@ -1392,6 +1392,11 @@
       "id": "cp-2811-2737-aba-merge",
       "summary": "Integrate origin/master (#2819/#2800) cleanly with #2811/#2652/#2737/#2494 changes and refreshed spec projections.",
       "input_digest": "sha256:8ca8b99e786afdbac423ca5fd9aecb537c518d11d38b94ea845456507b05434b"
+    },
+    {
+      "id": "cp-2811-2737-aba-spec-reviews",
+      "summary": "Bind canonical spec reviews to merged base c5faa7c18.",
+      "input_digest": "sha256:33ed2c80e8c89fba54bd0882b7495ebc68d822526d931c8d065ec406eca21154"
     }
   ],
   "intents": {
@@ -1435,26 +1440,26 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented sharded note-data/index/tasks O(1) lookup, MMBA0002 compaction, bounded frontier completed_ids pruning, multi-route pre-startup knowledge trace without fallback, and single-store decide.rs A-B-A lineage and competing-branch preservation.",
-          "reviewed_code_fingerprint": "66106826e20692e0c147220bd47dce00d8153571b12f43d3790f21595a3594b0",
-          "reviewed_diff_fingerprint": "22d3e0de1a1888c692fe22cbc0af6fa3fd268805100303be71bd2c76020ece13",
-          "spec_material_hash": "ab981679e42ba34a40e3387e45d05288334128e7adf9d7281834d0e8c314a220"
+          "reason": "Verified #2811/#2652/#2725/#2737/#2494 architecture contracts composed cleanly with merged #2800 initial frontier publication.",
+          "reviewed_code_fingerprint": "a9e60ffc39e4c07027836e5d809af68e2c97a24c76420f53553ae33b82633d55",
+          "reviewed_diff_fingerprint": "a327b67988dbcb3e568b59941baf4b92bd00c801467c3e5793ed9dbf07dd9874",
+          "spec_material_hash": "c970f0ecf23e4d169ad40805d352f17220de0c025a3eb44f423bb57bea07a9d1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented cold archived-task exact lookup APIs (#2811), closure accounting fields (#2652/#2725), decapod data knowledge trace CLI and review analyzer (#2737/#2788/#2765), and owner-reserved A-B-A decision reversal contracts (#2494) grounded in source symbols and tests.",
-          "reviewed_code_fingerprint": "66106826e20692e0c147220bd47dce00d8153571b12f43d3790f21595a3594b0",
-          "reviewed_diff_fingerprint": "22d3e0de1a1888c692fe22cbc0af6fa3fd268805100303be71bd2c76020ece13",
-          "spec_material_hash": "fc2f96069e1bb90988c7501318d194629efd015999eab59b8dcb888815ac9735"
+          "reason": "Verified #2811/#2652/#2725/#2737/#2494 interface contracts composed cleanly with merged #2800 completion-read refresh.",
+          "reviewed_code_fingerprint": "a9e60ffc39e4c07027836e5d809af68e2c97a24c76420f53553ae33b82633d55",
+          "reviewed_diff_fingerprint": "a327b67988dbcb3e568b59941baf4b92bd00c801467c3e5793ed9dbf07dd9874",
+          "spec_material_hash": "edb4f1e339fb446d1d3a0ce45a72200e9b6ab537aaabde912901fb205475d150"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented restricted archived-task non-discoverability, incomplete-history fail-closed semantics, zero-init non-fallback advice trace with withheld-intermediate detection, owner-reserved consent-digest binding, stale-predecessor fencing, and non-fabrication of archived decision payloads.",
-          "reviewed_code_fingerprint": "66106826e20692e0c147220bd47dce00d8153571b12f43d3790f21595a3594b0",
-          "reviewed_diff_fingerprint": "22d3e0de1a1888c692fe22cbc0af6fa3fd268805100303be71bd2c76020ece13",
-          "spec_material_hash": "838a2a1b2ec14a87b5db11b2c7c884c3c94c1aa8db6a4bffa9a27005184e9d9c"
+          "reason": "Verified #2811/#2737/#2494 security boundaries composed cleanly with merged #2800 create-only frontier preconditions.",
+          "reviewed_code_fingerprint": "a9e60ffc39e4c07027836e5d809af68e2c97a24c76420f53553ae33b82633d55",
+          "reviewed_diff_fingerprint": "a327b67988dbcb3e568b59941baf4b92bd00c801467c3e5793ed9dbf07dd9874",
+          "spec_material_hash": "612a354809d9ac0ecdc074b1c4b5bef0ff0fc98a7b855b98969c752ee67c29d2"
         }
       ],
       "state": "APPROVED",
@@ -1465,7 +1470,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798507731Z"
+      "updated_at": "1798509596Z"
     },
     "trajectory": {
       "active_boundaries": [
