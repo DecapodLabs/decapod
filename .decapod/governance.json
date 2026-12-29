@@ -1442,6 +1442,15 @@
         "tests/context_resolve_display_2822.rs",
         "tests/contract_conformance.rs"
       ]
+    },
+    {
+      "id": "chk_2822_align_entrypoint_lease_state",
+      "summary": "Align tests/entrypoint_correctness.rs:713,729 lease_state assertions (expired/released) with origin/master PR #2840 WorkClaim projection and re-bind spec reviews (#2822)",
+      "input_digest": "sha256:d108a729ba21079982422e3b79a9f4d6415ef25b69971211cea8bbaa1c9e1ad7",
+      "proof_refs": [
+        "tests/context_resolve_display_2822.rs",
+        "tests/entrypoint_correctness.rs"
+      ]
     }
   ],
   "intents": {
@@ -1485,33 +1494,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Post-merge review (9485e27bd): verified #2822 opt-in display projection architecture (src/decapod/core/context_display.rs) and merged origin/master prose remain cleanly preserved.",
-          "reviewed_code_fingerprint": "9922c2d65ada1932300f1e86e55b753263f2a1d5f124a66aebe1351262726ed5",
-          "reviewed_diff_fingerprint": "f783546922061d5c0278ac40fa9b466eaf1c1a0b0fe60624841acb5b5600d851",
+          "reason": "Re-bound review after aligning tests/entrypoint_correctness.rs:713,729 with origin/master PR #2840 WorkClaim.lease_state expired/released projection; #2822 architecture unchanged.",
+          "reviewed_code_fingerprint": "5b58a307300913be016cecadf709ec672d92aca6b22234d110ed5ca207779801",
+          "reviewed_diff_fingerprint": "e75b6eaff4abd3281a0a5bb9fdd53c9b9ac60ea430e10d3442cf59a2670c4240",
           "spec_material_hash": "98346448086c637dcb9ae0418604eb79028b2becdd100efc025a6da06580f8ae"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Post-merge review (9485e27bd): verified #2822 ContextDisplayMode, public reader/verifier APIs, CONTEXT_DISPLAY_NOT_AUTHORITATIVE stdin guard, and merged origin/master prose.",
-          "reviewed_code_fingerprint": "9922c2d65ada1932300f1e86e55b753263f2a1d5f124a66aebe1351262726ed5",
-          "reviewed_diff_fingerprint": "f783546922061d5c0278ac40fa9b466eaf1c1a0b0fe60624841acb5b5600d851",
+          "reason": "Re-bound review after aligning tests/entrypoint_correctness.rs:713,729 with origin/master PR #2840 WorkClaim.lease_state expired/released projection; #2822 interfaces unchanged.",
+          "reviewed_code_fingerprint": "5b58a307300913be016cecadf709ec672d92aca6b22234d110ed5ca207779801",
+          "reviewed_diff_fingerprint": "e75b6eaff4abd3281a0a5bb9fdd53c9b9ac60ea430e10d3442cf59a2670c4240",
           "spec_material_hash": "75565d07d72b80724c5d49e8c0c41da206ec2031d416c8e558082802f3901fa3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Post-merge review (9485e27bd): verified #2822 opt-in usage, automatic fallback, rollback instructions, offline #2766 verification, and merged origin/master prose.",
-          "reviewed_code_fingerprint": "9922c2d65ada1932300f1e86e55b753263f2a1d5f124a66aebe1351262726ed5",
-          "reviewed_diff_fingerprint": "f783546922061d5c0278ac40fa9b466eaf1c1a0b0fe60624841acb5b5600d851",
+          "reason": "Re-bound review after aligning tests/entrypoint_correctness.rs:713,729 with origin/master PR #2840 WorkClaim.lease_state expired/released projection; #2822 operations unchanged.",
+          "reviewed_code_fingerprint": "5b58a307300913be016cecadf709ec672d92aca6b22234d110ed5ca207779801",
+          "reviewed_diff_fingerprint": "e75b6eaff4abd3281a0a5bb9fdd53c9b9ac60ea430e10d3442cf59a2670c4240",
           "spec_material_hash": "8f2a93fc21ce93785118d6b10300dcda5c968edb314fabf631ab88863cac55db"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Post-merge review (9485e27bd): verified #2822 display_only non-authority, receipt isolation, code-owned allowlist without $ref interpretation, duplicate-key rejection, and merged origin/master prose.",
-          "reviewed_code_fingerprint": "9922c2d65ada1932300f1e86e55b753263f2a1d5f124a66aebe1351262726ed5",
-          "reviewed_diff_fingerprint": "f783546922061d5c0278ac40fa9b466eaf1c1a0b0fe60624841acb5b5600d851",
+          "reason": "Re-bound review after aligning tests/entrypoint_correctness.rs:713,729 with origin/master PR #2840 WorkClaim.lease_state expired/released projection; #2822 security boundaries unchanged.",
+          "reviewed_code_fingerprint": "5b58a307300913be016cecadf709ec672d92aca6b22234d110ed5ca207779801",
+          "reviewed_diff_fingerprint": "e75b6eaff4abd3281a0a5bb9fdd53c9b9ac60ea430e10d3442cf59a2670c4240",
           "spec_material_hash": "f0cd7f68daf8e5d49877fa44f2b3ef65249d8ca285b2daa794e202c76a648c27"
         }
       ],
@@ -1523,7 +1532,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798578664Z"
+      "updated_at": "1798586261Z"
     },
     "trajectory": {
       "active_boundaries": [
