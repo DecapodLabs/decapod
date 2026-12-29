@@ -1356,6 +1356,11 @@
       "id": "chk_bind_spec_reviews_03b9168d0",
       "summary": "Bind canonical spec reviews to origin/master (03b9168d0) merge 9a0e828f4",
       "input_digest": "sha256:a1bd44442842dfd5888df6c137d4773c5aa2cf9bf4a17849e5409e3dd6a5f211"
+    },
+    {
+      "id": "chk_restore_health_sh_watcher",
+      "summary": "Restore Ring-0 govern watcher run in assets/tools/source_ci/health.sh matching accepted reviewed_sources_digest",
+      "input_digest": "sha256:5e88b86c15fed6efc1891bcaef63cffed09c8026e097013490f9d23939f1bf34"
     }
   ],
   "intents": {
