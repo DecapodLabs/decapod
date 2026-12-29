@@ -459,6 +459,42 @@ fn ten_thousand_workspace_lifecycles_stay_o1_footprint() {
 // ============================================================================
 
 #[test]
+fn first_frontier_creation_preserves_local_ancestry_and_rejects_missing_established_tip() {
+    let tmp = TempDir::new().unwrap();
+    let remote = tmp.path().join("empty.git");
+    let local = tmp.path().join("client.decapod");
+    run_git(tmp.path(), &["init", "--bare", "--quiet", "empty.git"]);
+    let mut repo = SidecarStateRepo::init_or_open(&local, "first-write", true).unwrap();
+    repo.attach_remote_url(remote.to_str().unwrap()).unwrap();
+    let active = "refs/decapod/frontier/active";
+    let root = run_git(&local, &["rev-parse", active]);
+    repo.add_task(make_task("task_001", "First task", 1000))
+        .unwrap();
+    let tip = run_git(&remote, &["rev-parse", active]);
+    assert_eq!(run_git(&local, &["rev-parse", active]), tip);
+    assert_eq!(
+        run_git(&remote, &["rev-parse", &format!("{active}^")]),
+        root
+    );
+
+    // Repoint the established store to a completely empty remote. Absence
+    // alone must never republish an accepted history.
+    run_git(
+        tmp.path(),
+        &["init", "--bare", "--quiet", "replacement.git"],
+    );
+    let replacement = tmp.path().join("replacement.git");
+    repo.attach_remote_url(replacement.to_str().unwrap())
+        .unwrap();
+    assert!(
+        repo.add_task(make_task("task_002", "Later task", 1001))
+            .is_err()
+    );
+    assert_eq!(run_git(&local, &["rev-parse", active]), tip);
+    assert!(run_git(&replacement, &["for-each-ref", active]).is_empty());
+}
+
+#[test]
 fn multi_machine_staged_sync_coalescing_presence_taint_machines_oss_fallback_and_offline_lease() {
     let tmp = TempDir::new().expect("tempdir");
     let remote_bare = tmp.path().join("remote.decapod.git");
