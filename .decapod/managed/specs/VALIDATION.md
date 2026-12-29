@@ -12,6 +12,10 @@
   - `src/decapod/core/todo_state.rs::qualification_2479_2781` (`4/4` passed): `intervening_archive_and_torn_lease_observation_are_rejected`, `fleet_pair_full_lifecycle_archival_claim_proof_and_loss_of_applicability` (exercising unfinished archival -> claim -> independent commit-bound proof -> revocation/supersession loss of applicability -> repair), `isolated_environment_proof_round_trip_duplicate_lost_ack_and_rejections` (isolated clone -> bare remote -> main clone retention, idempotent lost-ack retry, tampered-duplicate conflict rejection, detached authority rejection, unreachable remote fail-closed rejection, archived repair refusal), and `binding_requirement_draft_replacement_and_wording_reversion_semantics` (`Draft` isolation, `Effective` replacement withdrawing `in_force` readiness while preserving `pinned` readiness, wording reversion requiring fresh proof, and deterministic `proof_revision` repair ordering).
 - **Documented scope boundaries**: Hosted Darkmatter/Cloud validation history remains explicitly fail-closed (`VALIDATION_HISTORY_BACKEND_UNSUPPORTED`) rather than falling back locally; cold-archive lookup beyond the active window is tracked separately (`#2811`).
 
+### Docker lifecycle build time (#2642)
+
+Compare the complete parsed workflow against the accepted workflow after changing only the Docker job timeout from 15 to 25 minutes. Verify that the recovery assertions and inner deadlines remain unchanged and require a complete hosted run. Check both source catalogs against the original catalog. Prove that the new digest rejects a one-minute variation and cannot admit another workflow path.
+
 ## Validation DX Hardening (#2758–#2763), Local Pre-PR Gate & `skip_validation` Verification
 
 - **Compiled-binary integration regression suite (`tests/dx_validation_2758_2763.rs`, `5/5` passed)**:
@@ -3368,7 +3372,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `122e552b41645545e3f2a68aef07df1ea67f595d6a8a8de460d7f248da9f6a0f`
+- Repository signal fingerprint: `df79b725fab2f472a275889e6aeeb493add3b3180e08217e89ba5fa71de279a9`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

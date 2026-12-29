@@ -1,3 +1,7 @@
+### Docker lifecycle build time (#2642)
+
+The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step.
+
 ## First sidecar publication and completion reads (#2800)
 
 A newly initialized store can publish its first task to an empty bare sidecar. Attaching an empty replacement to an established local frontier requires explicit recovery or migration. Preserve the local tip and investigate the missing remote history before retrying.
@@ -879,7 +883,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `122e552b41645545e3f2a68aef07df1ea67f595d6a8a8de460d7f248da9f6a0f`
+- Repository signal fingerprint: `df79b725fab2f472a275889e6aeeb493add3b3180e08217e89ba5fa71de279a9`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

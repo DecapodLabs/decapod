@@ -209,6 +209,15 @@
         "statement": "Optional [agent.routing] schema in .decapod/config.toml parses omitted defaults cleanly without warnings, validates canonical and extensible lowercase ASCII harness slugs and orchestrator_policy values, and rejects malformed routes or unknown keys fail-closed with INVALID_CONFIG_SCHEMA.",
         "status": "open"
       },
+      "claim:claim:cascade-deps-0.5.3-0.30.2": {
+        "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "tests/release_dependency_policy.rs"
+        ],
+        "statement": "Lockstep cascade upgrade pins memoria-core=0.5.3 and its declared dactyl-db=0.30.2 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
+        "status": "open"
+      },
       "claim:claim:cascade-v2-step1-memoria-driver": {
         "falsifier": "Any independent dactyl-db advance ahead of memoria-core, missing parity check, failed rollback, un-admitted workflow digest or pull_request trigger, CONTROLLER_CONTRACT_UNSUPPORTED under v0.204.0, or failed decapod validate.",
         "proof_refs": [
@@ -279,6 +288,16 @@
       "claim:claim:release-v3-qemu-admission": {
         "falsifier": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 alters PR obligations/exclusions or is accepted on a non-release workflow path.",
         "statement": "GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3 (sha256:d3de67e9) is path-bound to .github/workflows/release.yml alongside NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST and preserves all PR readiness obligations and exclusions.",
+        "status": "open"
+      },
+      "claim:claim:sidecar-claim-conflict-assigned-to": {
+        "falsifier": "A competing sidecar todo.claim or todo.release omits assigned_to, misreports the holder, or a remote-backed sidecar fails CAS against an unseeded bare remote or loses concurrent exclusivity.",
+        "proof_refs": [
+          "src/decapod/core/sidecar_state.rs",
+          "src/decapod/core/todo_state.rs",
+          "tests/state_backend_e2e.rs"
+        ],
+        "statement": "Sidecar todo.claim and todo.release conflicts populate assigned_to and active lease metadata matching legacy SQLite, and remote-backed sidecar CAS aligns remote-tracking expectations on unseeded or behind remotes without weakening atomic exclusivity.",
         "status": "open"
       },
       "claim:claim:step2-wave2-workflow-activations": {
@@ -1387,6 +1406,11 @@
       "id": "cp-2479-2781-clippy",
       "summary": "Fix CI clippy warnings in sidecar_state and validation_history and refresh spec bindings",
       "input_digest": "sha256:382996b23ecec7dfa952a4c798b6cb51a2bbf07ec3867369e7e2c457ec1589b1"
+    },
+    {
+      "id": "cp-2479-2781-merge-2823",
+      "summary": "Integrate origin/master (#2823) and reconcile governance and spec projections",
+      "input_digest": "sha256:fbd52f172053ec17328d688779e0f940dbc1ce9d0f885e224ca06f62187bf351"
     }
   ],
   "intents": {
