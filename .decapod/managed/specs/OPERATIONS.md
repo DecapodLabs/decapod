@@ -1,3 +1,7 @@
+## First sidecar publication and completion reads (#2800)
+
+A newly initialized store can publish its first task to an empty bare sidecar. Attaching an empty replacement to an established local frontier requires explicit recovery or migration. Preserve the local tip and investigate the missing remote history before retrying.
+
 ## Sidecar task lease conflicts (#2799)
 
 After a blocked claim, use `todo claim-status` to inspect current custody. The reported owner or generation may have changed since the refusal. After release or expiry, obtain a successful claim before beginning work.
@@ -875,7 +879,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ec73031791d477d18718472a2efa77bc9a4cf1485532c467b44465ed3f135900`
+- Repository signal fingerprint: `595a5518d625803f51e805e8ea9456608c8f9045c525eb91f2a3dea3d6e0d7c2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

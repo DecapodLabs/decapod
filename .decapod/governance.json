@@ -1472,6 +1472,11 @@
       "id": "cp-rebind-specs-post-merge-dae193010",
       "summary": "Bind all 4 canonical spec reviews to committed #2813 v0.206.2 merge dae193010 diff fingerprint against origin/master a94e084e0.",
       "input_digest": "sha256:fcfd4f113644e11b1e19de1cb2ca3ed9bad4428f6c05b7273d9cab8d610d8e4c"
+    },
+    {
+      "id": "cp-merge-2819-c5faa7c18",
+      "summary": "Merge origin/master (c5faa7c18 / PR #2819 initial remote frontier fix) cleanly into #2764 candidate and refresh v0.206.2 managed specs and manifest.",
+      "input_digest": "sha256:ad42ae0ec60cfb337e73689dbaa385c8f2d4d6c8078a2ce7bd789d9b39d4da49"
     }
   ],
   "intents": {

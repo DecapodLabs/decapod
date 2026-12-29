@@ -1,3 +1,7 @@
+## First sidecar publication and completion reads (#2800)
+
+Only a fresh observation of an empty control namespace and the same empty local root allow a create-only frontier update. A cached fetch, a failed fetch or a populated local history cannot establish that precondition. A competing first publication causes the losing writer to resynchronize before retrying.
+
 ## Sidecar task lease conflicts (#2799)
 
 A blocked claim leaves the lease and resource refs unchanged. The observed agent ID and generation do not authorize a write, release or takeover. A resource conflict alone cannot establish who owns a task.
@@ -2124,7 +2128,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ec73031791d477d18718472a2efa77bc9a4cf1485532c467b44465ed3f135900`
+- Repository signal fingerprint: `595a5518d625803f51e805e8ea9456608c8f9045c525eb91f2a3dea3d6e0d7c2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
