@@ -1410,6 +1410,11 @@
       "id": "chk_decapod2778_c5faa7c18_merge",
       "summary": "Merged origin/master c5faa7c18 (#2819) into #2778",
       "input_digest": "sha256:e5680df6eaeaf816f409017fc04b0de96421a35e67971aab27930db69abec334"
+    },
+    {
+      "id": "chk_decapod2778_c5faa7c18_reviews",
+      "summary": "Bind canonical spec reviews to committed merge c5faa7c18 (#2778)",
+      "input_digest": "sha256:a7e117bc2aa6669fc8d962a518926e360114ba23dd17426073065e102502c2d5"
     }
   ],
   "intents": {
@@ -1453,34 +1458,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Architecture unchanged relative to origin/master a94e084e0 (#2778).",
-          "reviewed_code_fingerprint": "afd71499b06630c81975a4956536f3910d9775e5de74a63ee4e3eed34827a62c",
-          "reviewed_diff_fingerprint": "e4ca2736d73c253b1feb24191996d4ea6a3bf1f21f78275cd751f1f20b438b9c",
-          "spec_material_hash": "f1ad618189e3920ddc47c71d9fc46a3dcee1eceb58f7eda57b06cb4083ccec02"
+          "reason": "Architecture unchanged relative to origin/master c5faa7c18 (#2778).",
+          "reviewed_code_fingerprint": "041c76772247e42a500b9da7cf0bda6e14472bd5e0eea07f47813c611119dfef",
+          "reviewed_diff_fingerprint": "849748ff7e0a3cae4760931e8db29a54b9c6be7c11f8c617afa63e7fe719a59b",
+          "spec_material_hash": "5e3e9272a18678bbc44f005e18b4cc64fc5191851e2d0b6c9588d52cf75aab39"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound canonical spec review to committed origin/master a94e084e0 (v0.206.2) merge (#2778).",
-          "reviewed_code_fingerprint": "afd71499b06630c81975a4956536f3910d9775e5de74a63ee4e3eed34827a62c",
-          "reviewed_diff_fingerprint": "e4ca2736d73c253b1feb24191996d4ea6a3bf1f21f78275cd751f1f20b438b9c",
-          "spec_material_hash": "c8706303959e5be617a607adfb158f7220494afc84c1e78567d063d88aa3cbb1"
+          "reason": "Bound canonical spec review to committed origin/master c5faa7c18 (#2819) merge (#2778).",
+          "reviewed_code_fingerprint": "041c76772247e42a500b9da7cf0bda6e14472bd5e0eea07f47813c611119dfef",
+          "reviewed_diff_fingerprint": "849748ff7e0a3cae4760931e8db29a54b9c6be7c11f8c617afa63e7fe719a59b",
+          "spec_material_hash": "7bbe936b2e17fb2c8ccda15998edf2fcf2de530a4a06ce9a301a6e4a0120992c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operations unchanged relative to origin/master a94e084e0 (#2778).",
-          "reviewed_code_fingerprint": "afd71499b06630c81975a4956536f3910d9775e5de74a63ee4e3eed34827a62c",
-          "reviewed_diff_fingerprint": "e4ca2736d73c253b1feb24191996d4ea6a3bf1f21f78275cd751f1f20b438b9c",
-          "spec_material_hash": "09997c81e3a8a8682c35a2fa6592f3cc381a4ec6b5e8986bdeca31f13bdc2f24"
+          "reason": "Operations unchanged relative to origin/master c5faa7c18 (#2778).",
+          "reviewed_code_fingerprint": "041c76772247e42a500b9da7cf0bda6e14472bd5e0eea07f47813c611119dfef",
+          "reviewed_diff_fingerprint": "849748ff7e0a3cae4760931e8db29a54b9c6be7c11f8c617afa63e7fe719a59b",
+          "spec_material_hash": "ebe143dfda8796e3f48f9aaaa749fd29de4c0d29f69baecff6addab1e405159a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security invariants unchanged relative to origin/master a94e084e0 (#2778).",
-          "reviewed_code_fingerprint": "afd71499b06630c81975a4956536f3910d9775e5de74a63ee4e3eed34827a62c",
-          "reviewed_diff_fingerprint": "e4ca2736d73c253b1feb24191996d4ea6a3bf1f21f78275cd751f1f20b438b9c",
-          "spec_material_hash": "26e8080120a073defaef70e34c8f5881a4de844f32ee8188ec003c545c8e4185"
+          "reason": "Security invariants unchanged relative to origin/master c5faa7c18 (#2778).",
+          "reviewed_code_fingerprint": "041c76772247e42a500b9da7cf0bda6e14472bd5e0eea07f47813c611119dfef",
+          "reviewed_diff_fingerprint": "849748ff7e0a3cae4760931e8db29a54b9c6be7c11f8c617afa63e7fe719a59b",
+          "spec_material_hash": "20e1ff1fa24421b810ad4b0f718e6291c2f76db45918feaa4c57bcb8a4743815"
         }
       ],
       "state": "DONE",
@@ -1491,7 +1496,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798501450Z"
+      "updated_at": "1798508202Z"
     },
     "trajectory": {
       "active_boundaries": [
