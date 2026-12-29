@@ -5,6 +5,10 @@
 - **Governed live invocation, emergency hold handling, Ring-0 `govern watcher run` & offline receipt verification (`#2816`, `#1082`, `#1141`, `#1144`)**: Execute admitted plugins via `decapod plugin run <listing_id> <method> [--operation <op>] [--params <JSON>]` or through project-opted-in routed legacy surfaces (`decapod qa selective-test`, `decapod rpc --op eval.rubric`), while Ring-0 `decapod govern watcher run` and mandatory `decapod eval --stdin --format json` remain offline-native with zero optional binaries. Releases placed on emergency security hold fail closed across install, sync, restore, rollback (`MARKET_ROLLBACK_TARGET_HELD`), and live execution (withholding mid-flight results via `MARKET_RUN_HELD_MID_FLIGHT` with zero receipt) while surfacing honest `offline_exposure_disclosure`. After uninstall, logout, or issuer shutdown, verify historical install (`rcpt-...`) or run (`run-...`) receipts completely offline via `decapod plugin verify-receipt <receipt_id> --format json`.
 - **Verification suite**: Run `cargo test --test host_marketplace_live_execution_2765_2768_2816`, `cargo test --test wave2a_marketplace_plugin_machines`, and `cargo test --test slim_kernel_constitution_provider` to verify `#2765`, `#2768`, `#2816`, `#1082`, `#1141`/`#1144` emergency security holds across two device profiles, mid-run refund isolation, published CLI parity, and clean-machine `official.handoff@1.0.0` end-to-end execution and second-device restore.
 
+### Docker lifecycle build time (#2642)
+
+The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step.
+
 ## First sidecar publication and completion reads (#2800)
 
 A newly initialized store can publish its first task to an empty bare sidecar. Attaching an empty replacement to an established local frontier requires explicit recovery or migration. Preserve the local tip and investigate the missing remote history before retrying.
@@ -881,7 +885,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `badade5f6d8fc3e2e22ec91c51358f1688124f047fac3919ab22dba2ee4c1d20`
+- Repository signal fingerprint: `7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

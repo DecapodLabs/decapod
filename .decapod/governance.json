@@ -1346,6 +1346,11 @@
       "id": "chk_host_2765_2768_2816_impl",
       "summary": "Implemented #2765 SKILL.md offline preview & conformance fixture, #2768 time-at-admission/single-flight/rollback, #2816 declarative [plugins] sync & governed live plugin host with mid-run refund isolation, #1141/#1144 emergency security hold enforcement & offline exposure disclosure, and #1082 canonical replacement route table with Ring-0 watcher",
       "input_digest": "sha256:f7852e8b5e59652ad7acb490da013403f606eb2be1d0c3d2ffe98e2fe3998d37"
+    },
+    {
+      "id": "chk_merge_master_03b9168d0",
+      "summary": "Merge origin/master (#2823, 03b9168d0), refresh specs, and bind canonical spec reviews",
+      "input_digest": "sha256:f7503a7fdf7475359b51e50955c2a8f7b323fff2ba8c416453e8d1219bdd13b4"
     }
   ],
   "intents": {
@@ -1389,34 +1394,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented single admitted decapod.plugin.rpc.v1 execution host, Ring-0 watcher restoration, canonical route table architecture, and outside-repo marketplace custody.",
-          "reviewed_code_fingerprint": "badade5f6d8fc3e2e22ec91c51358f1688124f047fac3919ab22dba2ee4c1d20",
-          "reviewed_diff_fingerprint": "73e2e3d802ba5752e4d81f5c2e15391465db353a9517e128d05d9c20098ebd20",
-          "spec_material_hash": "7f93781db71172c6a65c53911d3a68232af74a8d5f6a20262e6526b6292760c9"
+          "reason": "Reconciled #2642 Docker lifecycle build time with #2765/#2768/#2816/#1141/#1082 host marketplace, Ring-0 watcher, and canonical route table architecture.",
+          "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
+          "reviewed_diff_fingerprint": "338104c96bceeb3131f32feed01ccd90aa67918dd6a52e002d2201d2493fe5c2",
+          "spec_material_hash": "f7e9fb72b80df93c99366e089d7a3c54f451852f88eb4af910d1449ef996170a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented decapod ext skill-preview, decapod plugin/plugins aliases, [plugins] config schema, decapod plugin sync/run/verify-receipt, and canonical CLI/RPC replacement routing.",
-          "reviewed_code_fingerprint": "badade5f6d8fc3e2e22ec91c51358f1688124f047fac3919ab22dba2ee4c1d20",
-          "reviewed_diff_fingerprint": "73e2e3d802ba5752e4d81f5c2e15391465db353a9517e128d05d9c20098ebd20",
-          "spec_material_hash": "16db0ad5db1ea32a3a1cf6880ea698f6c0f42daa6e52d5244ed6c0f29d622471"
+          "reason": "Reconciled #2642 Docker workflow interface with decapod ext skill-preview, decapod plugin/plugins aliases, [plugins] config schema, sync/run/verify-receipt, and canonical CLI/RPC routing.",
+          "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
+          "reviewed_diff_fingerprint": "338104c96bceeb3131f32feed01ccd90aa67918dd6a52e002d2201d2493fe5c2",
+          "spec_material_hash": "6a02681c8267e2d95626f95672f07c6b68035b86b078c3913e3665cc31aeefd3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented operational workflows and verification suites for skill-preview, declarative plugin sync, governed live execution, emergency security hold handling, and offline receipt verification.",
-          "reviewed_code_fingerprint": "badade5f6d8fc3e2e22ec91c51358f1688124f047fac3919ab22dba2ee4c1d20",
-          "reviewed_diff_fingerprint": "73e2e3d802ba5752e4d81f5c2e15391465db353a9517e128d05d9c20098ebd20",
-          "spec_material_hash": "bfd4c6153870c26e3612b46c5811a80591f7fc3269718f2c8d43c80fc09a3364"
+          "reason": "Reconciled #2642 Docker build timeout operations with skill-preview, declarative plugin sync, governed live execution, emergency security hold handling, and offline receipt verification.",
+          "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
+          "reviewed_diff_fingerprint": "338104c96bceeb3131f32feed01ccd90aa67918dd6a52e002d2201d2493fe5c2",
+          "spec_material_hash": "b8ddde84a83632f3a82258f18600997e8a6f13a3434136ee0917c5bfa2626a0a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented preserved MARKET_ROOTS_UNPROVISIONED negative control, TOCTOU-proof 0500 ephemeral launch, pre-delivery hold/refund withholding, rollback-to-held refusal, project-scoped auto-routing opt-in, and explicit offline exposure disclosure.",
-          "reviewed_code_fingerprint": "badade5f6d8fc3e2e22ec91c51358f1688124f047fac3919ab22dba2ee4c1d20",
-          "reviewed_diff_fingerprint": "73e2e3d802ba5752e4d81f5c2e15391465db353a9517e128d05d9c20098ebd20",
-          "spec_material_hash": "b0d29fb6471c6432c1c08394b2a13c52839f46c34522300893e5474e9768a07e"
+          "reason": "Reconciled #2642 Docker digest binding with MARKET_ROOTS_UNPROVISIONED negative control, TOCTOU-proof 0500 launch, pre-delivery hold/refund gate, rollback-to-held refusal, project-scoped auto-routing, and offline exposure disclosure.",
+          "reviewed_code_fingerprint": "7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f",
+          "reviewed_diff_fingerprint": "338104c96bceeb3131f32feed01ccd90aa67918dd6a52e002d2201d2493fe5c2",
+          "spec_material_hash": "3e13fe6f8fa69a418f93db152a29e07d6399dc8088d3c8a5e7b0ccc5c15f59d9"
         }
       ],
       "state": "DRAFT",
@@ -1427,7 +1432,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798525391Z"
+      "updated_at": "1798528470Z"
     },
     "trajectory": {
       "active_boundaries": [

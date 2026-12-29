@@ -7,6 +7,10 @@
 - **Project-scoped legacy auto-routing isolation (`src/decapod/cli.rs::ProjectPluginsConfig::allows_auto_route`, `src/decapod/lib.rs`)**: Automatic legacy CLI/RPC routing dispatches to an installed Official Plugin only when the repository explicitly declares that plugin in `.decapod/config.toml` `[plugins]` (`enabled`, `pins`, or `provider_overrides`), preventing globally installed binaries from hijacking kernel-only repositories.
 - **Inert `SKILL.md` boundary & zero-authority offline verification (`src/decapod/core/plugin_sdk.rs`, `src/decapod/core/marketplace.rs`)**: `SKILL.md` preview and read-only RPC evaluation never execute markdown content, never touch network/accounts, reject local file links/scripts/undeclared resources/digest drift, and never emit `admitted_installed_release`. `verify_receipt_offline_in_store` operates strictly read-only with zero execution, zero network calls, and zero store mutation even after uninstall, logout, revocation/hold, and issuer shutdown.
 
+### Docker lifecycle build time (#2642)
+
+A longer build allowance gives no permission to accept missing evidence. Interrupted jobs still fail closed, and all required custody records must belong to the current execution. The controller binds the new digest to its workflow path. Reject a different timeout or a replay under a different workflow path.
+
 ## First sidecar publication and completion reads (#2800)
 
 Only a fresh observation of an empty control namespace and the same empty local root allow a create-only frontier update. A cached fetch, a failed fetch or a populated local history cannot establish that precondition. A competing first publication causes the losing writer to resynchronize before retrying.
@@ -2131,7 +2135,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `badade5f6d8fc3e2e22ec91c51358f1688124f047fac3919ab22dba2ee4c1d20`
+- Repository signal fingerprint: `7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

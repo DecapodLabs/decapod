@@ -11,6 +11,10 @@
   - Exports `CANONICAL_ROUTE_TABLE_SCHEMA = "decapod.canonical-replacement-routes.v1"`, `ReplacementDisposition::{Ring0Kernel, OfficialPlugin, ExplicitlyRetired}`, `CanonicalReplacementRoute`, `AlternatePluginRoute`, `ResolvedPluginRoute`, `CANONICAL_REPLACEMENT_ROUTES` (19 audited rows: 10 Ring-0 + 17 extracted + 1 deleted in `PLUGIN_MODULE_CLASSIFICATION`), `resolve_canonical_cli_route`, `resolve_canonical_rpc_route`, `adapt_cli_args_to_plugin_rpc_params`, and `adapt_legacy_rpc_to_plugin_rpc_params`.
   - Explicitly resolves `qa.selective_test_plan` (`official.qa-suite@1.0.0`, default for `decapod qa selective-test`) vs `fleet.plan_selective_tests` (`official.fleet-ops@1.0.0`, selectable via `[plugins.provider_overrides]`), and eliminates all legacy `decapod.plugin.*` hints.
 
+### Docker lifecycle build time (#2642)
+
+The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change.
+
 ## First sidecar publication and completion reads (#2800)
 
 An explicit `todo list` filter for done, completed or archived tasks refreshes remote control refs before reading completion receipts. A prior claim may have populated the read cache just before another client completed the task. Ordinary frontier reads retain the configured coalescing interval.
@@ -4032,7 +4036,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `badade5f6d8fc3e2e22ec91c51358f1688124f047fac3919ab22dba2ee4c1d20`
+- Repository signal fingerprint: `7d13c6f4e895e4ff50f4315eccf1de74fc6d6de99b2f39be20e1fc61d1bcc25f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (379 files), `tests/` (392 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
