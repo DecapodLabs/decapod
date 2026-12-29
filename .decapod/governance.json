@@ -1364,11 +1364,26 @@
     "base_commit": "9485e27bdf8db19ed313d89710a37ccfa4d5ab45",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim-sidecar-witness-path-2851": {
+      "statement": "load_local_security_evidence and run_action_store_tx resolve Plane 4 witnesses.db via state_runtime::witness_db_path_for_store(store_root) so fresh sidecar host_mediated repos load reconciled witnesses from <repo>.decapod/.local/witnesses.db without requiring .decapod/data/witnesses.db",
+      "falsifier": "sidecar_host_mediated_loads_witnesses_from_sidecar_local_dir_2851 fails, verify_security_readiness_for_candidate emits SECURITY_UNWITNESSED_MUTATION on a mediated write in sidecar mode, or legacy non-sidecar witness tests regress",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/action_admission.rs::tests::sidecar_host_mediated_loads_witnesses_from_sidecar_local_dir_2851"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-sidecar-witness-2851",
       "summary": "Resolve sidecar witness_db_path_for_store in load_local_security_evidence and run_action_store_tx with regression test and spec updates (#2851)",
       "input_digest": "sha256:5b8852c0cd6cbb399221a3844a035b3e623fcd3d2101438a882517af37f6635f"
+    },
+    {
+      "id": "cp-sidecar-witness-2851-claim",
+      "summary": "Record falsifiable claim for sidecar Plane 4 witness DB resolution (#2851)",
+      "input_digest": "sha256:3dc135155b7bdca9b5aef5cf5fc38cbca50c1a6d67b07b76ad7f99f71e3a81bd"
     }
   ],
   "intents": {
