@@ -11,6 +11,10 @@
   - `validation_history::history_is_cloud` now returns `selected.is_cloud()` exclusively, while `history_uses_sidecar` routes sidecar repos to Glacier `ControlPlane` streams `refs/decapod/governance/verification` (`append_validation_history_event`, `list_validation_history_events[_local]`, `push_governance_stream`) and `refs/decapod/governance/requirements` (`record_requirement_version`, `list_requirement_versions_local`, `effective_requirement_version[_local]`).
   - `ValidationBinding` and `CompletionRecord` carry optional `requirement_binding: Option<(String, String)>` (`skip_serializing_if = "Option::is_none"`). `evaluate_receipt_proof_applicability_local` and `check_sidecar_proof_applicable_for_completion` re-verify validation record presence, digest integrity, repository identity match, revocation/supersession dispositions (`ValidationProofDisposition`), and active requirement version applicability (`TaskRequirementSelector::InForceRule` vs. `PinnedVersion`) so isolated-environment proof persists across remote fetches and loses applicability immediately when revoked, superseded, or outpaced by a new effective requirement version.
 
+## First sidecar publication and completion reads (#2800)
+
+When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
+
 ## Sidecar task lease conflicts (#2799)
 
 The sidecar decides a claim from the task lease ref. When another agent holds an active lease, the decision carries that observation’s holder and generation to the CLI. A second read could describe a later lease. The storage trait continues to return a validation error for this refusal.
@@ -3225,7 +3229,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e63c8ace1e88e8338d3f81ba8ff0492f0f76da5461973fb0dd6fde49c30aea0f`
+- Repository signal fingerprint: `e7690783b2bfe62fcf2574845e3af1f3d8b76ebdcaec5faf6ea2e4a3ab80dd8c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

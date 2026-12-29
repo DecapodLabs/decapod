@@ -1372,6 +1372,11 @@
       "id": "cp-2479-2781-02062",
       "summary": "Refresh 0.206.2 managed Dockerfile projection and spec review bindings",
       "input_digest": "sha256:bdf3eb5cb7d28f1c07cabe32c30ba2ae4b243105367580dbc30eed63ceea0fe0"
+    },
+    {
+      "id": "cp-2479-2781-merge",
+      "summary": "Integrate origin/master (#2800) and reconcile governance and spec projections",
+      "input_digest": "sha256:7cad8345add469fb64d8c3c7eaafac38ae2e1f154877752a4a156fd70144efbf"
     }
   ],
   "intents": {

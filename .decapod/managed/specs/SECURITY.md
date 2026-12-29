@@ -4,6 +4,10 @@
 - **No detached-authority validation or silent remote-push drops (`src/decapod/core/todo_state.rs`, `src/decapod/core/sidecar_state.rs`)**: Validation binding capture and lease TTL extension require live authoritative exclusive lease custody (rejecting detached worktrees with `DETACHED_VALIDATION_AUTHORITY`), and `SidecarStateRepo::push_governance_stream` propagates remote push failures fail-closed (`SIDECAR_REMOTE_PUSH_FAILED`) while preserving idempotent retry for exact duplicate records after lost acknowledgements.
 - **Sensitive command redaction & torn-read rejection (`src/decapod/core/work_claim.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`)**: `VerificationDetails` caps recorded rows at 32 entries and strips raw command text; torn observations between task, lease, and prerequisite/governance refs fail closed with `WORK_CLAIM_OBSERVATION_CHANGED` rather than emitting mixed-epoch readiness.
 
+## First sidecar publication and completion reads (#2800)
+
+Only a fresh observation of an empty control namespace and the same empty local root allow a create-only frontier update. A cached fetch, a failed fetch or a populated local history cannot establish that precondition. A competing first publication causes the losing writer to resynchronize before retrying.
+
 ## Sidecar task lease conflicts (#2799)
 
 A blocked claim leaves the lease and resource refs unchanged. The observed agent ID and generation do not authorize a write, release or takeover. A resource conflict alone cannot establish who owns a task.
@@ -2130,7 +2134,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e63c8ace1e88e8338d3f81ba8ff0492f0f76da5461973fb0dd6fde49c30aea0f`
+- Repository signal fingerprint: `e7690783b2bfe62fcf2574845e3af1f3d8b76ebdcaec5faf6ea2e4a3ab80dd8c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
