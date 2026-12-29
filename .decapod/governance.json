@@ -1336,6 +1336,18 @@
     "base_commit": "c5faa7c1867cabc79de3fff4bb872a2164d8af59",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:host-marketplace-live-execution-2765-2768-2816": {
+      "statement": "Offline SKILL.md preview (#2765), time-at-admission single-flight marketplace installation (#2768), declarative [plugins] sync and governed live plugin RPC host with TOCTOU-proof launch, mid-run refund and emergency security hold isolation (#2816, #1141, #1144), and canonical replacement routing with Ring-0 watcher (#1082) enforce grants_readiness=false and fail-closed admission without unprovisioned trust-root bypass.",
+      "falsifier": "Any unprovisioned install succeeds without MARKET_ROOTS_UNPROVISIONED, any slow-transfer expired grant or held/refunded mid-flight run delivers a result or writes a receipt, rollback activates held bytes, a globally installed plugin hijacks a repo without [plugins] opt-in, or any plugin stage sets grants_readiness=true.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/host_marketplace_live_execution_2765_2768_2816.rs",
+        "tests/slim_kernel_constitution_provider.rs",
+        "tests/wave2a_marketplace_plugin_machines.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "chk_base_stack_69242e5f2",
@@ -1386,6 +1398,11 @@
       "id": "chk_bind_spec_reviews_manifest",
       "summary": "Bind canonical spec reviews after refreshing candidate .manifest.json",
       "input_digest": "sha256:bbb47f4a7c9c6729fb79de3dbc0733ced684a3c27856b228a4ff84db96238b71"
+    },
+    {
+      "id": "chk_add_claims_and_native_proof_2gib",
+      "summary": "Add falsifiable PR claim for pre-build-validate gate and raise native_proof test max_hashed_bytes to 2 GiB for Linux CI",
+      "input_digest": "sha256:bd607fcc415c2d4fcc95f5f28a1cb092eb5af3c07f69e9fdb45ab848d5d58607"
     }
   ],
   "intents": {
