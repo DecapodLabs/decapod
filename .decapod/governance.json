@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c5faa7c1867cabc79de3fff4bb872a2164d8af59",
+    "accepted_commit": "4dc3c6e129340bb9f6e075d7cc2bccfa8a1f67c2",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -243,6 +243,23 @@
         "statement": "Implement issue1628 client slice: logical project backend, all managed discovery/auth/account/data transport through Dactyl, repository/project/origin-bound private custody with serialized refresh and crash recovery, honest server-confirmed readiness, explicit account denial/action requirements, headless continuation and no cloud-to-SQLite fallback. Preserve local independence and existing governed publication/release dependency gates.",
         "status": "open"
       },
+      "claim:claim:dual-root-go-package-selector-and-verifier-scoping-2821": {
+        "falsifier": "go test ./... or go vet ./... is dropped from intact_accepted_commands, a modified production .go file under ./internal/backend is placed into base_verifier_paths, or a modified existing *_test.go or dedicated tests/ file fails to trigger DualRootRequired.",
+        "proof_refs": [
+          "tests/unit/core/repository_profile_tests.rs"
+        ],
+        "statement": "missing_legacy_runner_entries recognizes Go recursive package selectors (./..., ..., <dir>/...) without misclassifying build/go-test/go-vet as missing runners, and collect_suite_runner_changed_test_paths restricts mixed package directories passed to generic test suite runners (e.g., go test ./internal/backend) strictly to verifier/test files (*_test.go, testdata/*, *.test.*, etc.), never overlaying candidate production implementation files back to accepted_base_sha.",
+        "status": "open"
+      },
+      "claim:claim:dual-root-owner-authorized-contract-transitions-2818": {
+        "falsifier": "Default unapproved edit passes, agent self-authorization succeeds, stale accepted_base_sha succeeds, post-approval replacement file edit succeeds, unlisted modified test file is skipped in Pass 1, package.json scripts or required proof commands can be weakened/retired, or valid transition omits provenance from validation evidence.",
+        "proof_refs": [
+          "tests/consumer_readiness.rs",
+          "tests/plugins/policy.rs"
+        ],
+        "statement": "Layer B dual-root verification preserves fail-closed ACCEPTED_BASE_VERIFIER_FAILED by default and admits path-scoped accepted-base overlay retirement only via an independently authenticated non-agent human maintainer contract-transition decision bound to exact accepted_base_sha, non-forbidden retired verifier path(s), exact candidate replacement file SHA-256 digest(s), and non-empty reason, while still overlaying all unlisted modified verifiers, enforcing package.json scripts and Layer A monotonic commands, executing 100% of Pass 2 proof commands, and recording full transition provenance in validation evidence.",
+        "status": "open"
+      },
       "claim:claim:measured-path-accepted-base-verifier-2776": {
         "falsifier": "An accepted-base verifier in Dual-Root Pass 1 cannot resolve its approved measured helper on PATH, exposes an unrelated executable in the shared directory, exits 0 after removing or retargeting its approved scratch link without leaving a failed diagnostic bound by command identity, or admits broken candidate code with a weakened candidate script.",
         "proof_refs": [
@@ -250,6 +267,14 @@
           "tests/consumer_readiness.rs::dual_root_accepted_base_verifier_materializes_and_verifies_measured_path_2776"
         ],
         "statement": "Centralizing prepare_measured_path and pre/post-command verify_measured_path in native_proof::execute_commands provides identical restricted Value::MeasuredPath helper lookup across candidate execution, diagnostic slices, and Dual-Root Pass 1 accepted-base verifier overlays while keeping unreviewed siblings absent and failing closed with retained diagnostics on zero-exit link tampering.",
+        "status": "open"
+      },
+      "claim:claim:native-proof-bounded-git-materialization-2817": {
+        "falsifier": "Any metadata query exceeds 60s, any materialization query exceeds 300s or outer remaining budget, or a timed-out/failed bounded material Git query omits subcommand, elapsed_ms, or timeout_ms.",
+        "proof_refs": [
+          "src/decapod/core/native_proof.rs::tests"
+        ],
+        "statement": "Budget differentiates lightweight metadata Git queries (60s cap) from heavy object-materialization operations (bundle create/unbundle/verify, archive, checkout, read-tree, hash-object, index-pack, pack-objects, unpack-objects; 300s cap), always clamped to Budget::remaining(), and surfaces exact failing Git subcommand (args[0..2]), query class, exit code, elapsed_ms, and timeout_ms in error diagnostics.",
         "status": "open"
       },
       "claim:claim:recovery-aptitude": {
@@ -1332,93 +1357,32 @@
     }
   },
   "change": {
-    "id": "change_01MAZTFPW6TC3P7FJK1PRRW7JF",
-    "base_commit": "c5faa7c1867cabc79de3fff4bb872a2164d8af59",
+    "id": "change_01MB1MMYEQKCW8GCFC04GFMSGJ",
+    "base_commit": "4dc3c6e129340bb9f6e075d7cc2bccfa8a1f67c2",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:dual-root-go-package-selector-and-verifier-scoping-2821": {
-      "statement": "missing_legacy_runner_entries recognizes Go recursive package selectors (./..., ..., <dir>/...) without misclassifying build/go-test/go-vet as missing runners, and collect_suite_runner_changed_test_paths restricts mixed package directories passed to generic test suite runners (e.g., go test ./internal/backend) strictly to verifier/test files (*_test.go, testdata/*, *.test.*, etc.), never overlaying candidate production implementation files back to accepted_base_sha.",
-      "falsifier": "go test ./... or go vet ./... is dropped from intact_accepted_commands, a modified production .go file under ./internal/backend is placed into base_verifier_paths, or a modified existing *_test.go or dedicated tests/ file fails to trigger DualRootRequired.",
+    "ecdysis-eval-07b-witness-checkpoint-2833": {
+      "statement": "Ecdysis empirical migration evals (eval_07 and eval_07b) verify consolidated witnesses.db host_kv_meta MigrationCheckpoint and MigrationReceipt custody, fail-closed MIGRATION_IN_PROGRESS write fencing, zero legacy JSON files, and clean rollback recovery after #2773",
+      "falsifier": "Either eval_07 or eval_07b asserts legacy migration_checkpoint.json existence, accepts missing witnesses.db checkpoint/receipt metadata, fails to enforce MIGRATION_IN_PROGRESS fencing while interrupted, or fails cargo test --locked --offline --test ecdysis_v1_sidecar_empirical_eval",
       "status": "open",
       "proof_refs": [
-        "tests/unit/core/repository_profile_tests.rs"
-      ]
-    },
-    "claim:dual-root-owner-authorized-contract-transitions-2818": {
-      "statement": "Layer B dual-root verification preserves fail-closed ACCEPTED_BASE_VERIFIER_FAILED by default and admits path-scoped accepted-base overlay retirement only via an independently authenticated non-agent human maintainer contract-transition decision bound to exact accepted_base_sha, non-forbidden retired verifier path(s), exact candidate replacement file SHA-256 digest(s), and non-empty reason, while still overlaying all unlisted modified verifiers, enforcing package.json scripts and Layer A monotonic commands, executing 100% of Pass 2 proof commands, and recording full transition provenance in validation evidence.",
-      "falsifier": "Default unapproved edit passes, agent self-authorization succeeds, stale accepted_base_sha succeeds, post-approval replacement file edit succeeds, unlisted modified test file is skipped in Pass 1, package.json scripts or required proof commands can be weakened/retired, or valid transition omits provenance from validation evidence.",
-      "status": "open",
-      "proof_refs": [
-        "tests/consumer_readiness.rs",
-        "tests/plugins/policy.rs"
-      ]
-    },
-    "claim:native-proof-bounded-git-materialization-2817": {
-      "statement": "Budget differentiates lightweight metadata Git queries (60s cap) from heavy object-materialization operations (bundle create/unbundle/verify, archive, checkout, read-tree, hash-object, index-pack, pack-objects, unpack-objects; 300s cap), always clamped to Budget::remaining(), and surfaces exact failing Git subcommand (args[0..2]), query class, exit code, elapsed_ms, and timeout_ms in error diagnostics.",
-      "falsifier": "Any metadata query exceeds 60s, any materialization query exceeds 300s or outer remaining budget, or a timed-out/failed bounded material Git query omits subcommand, elapsed_ms, or timeout_ms.",
-      "status": "open",
-      "proof_refs": [
-        "src/decapod/core/native_proof.rs::tests"
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2817-2818-2821",
-      "summary": "Fix #2817 bounded material Git query timeout/diagnostics, #2818 auditable owner-authorized Layer B dual-root contract transitions, and #2821 Go ./… selector & verifier-only overlay scoping",
-      "input_digest": "sha256:88fbcf4fc41479d7041e1ed896f2c2385432a6bc0837fbc55d873672aee7647c",
+      "id": "chk-2833-ecdysis-eval-witness-checkpoint",
+      "summary": "Fix #2833: align ecdysis eval_07 and eval_07b migration checkpoint & receipt assertions with #2773 witnesses.db consolidation and fail-closed write fencing",
+      "input_digest": "sha256:4c5cc7d5c6e288789c9e47dc605dc2181146ef0c523faa373f8cfc74781922de",
       "proof_refs": [
-        "src/decapod/core/native_proof.rs::tests",
-        "src/decapod/core/repository_policy_approval.rs::tests",
-        "tests/consumer_readiness.rs",
-        "tests/plugins/policy.rs",
-        "tests/unit/core/repository_profile_tests.rs"
-      ]
-    },
-    {
-      "id": "chk-2817-2818-2821-merge-master",
-      "summary": "Integrate origin/master (03b9168d0, #2823) while preserving #2817/#2818/#2821 fixes, tests, and Living Specs",
-      "input_digest": "sha256:0b222a654bcbdf0152900fa7089bc75b704b7da4e81656034b864213c516fe31",
-      "proof_refs": [
-        "src/decapod/core/native_proof.rs::tests",
-        "src/decapod/core/repository_policy_approval.rs::tests",
-        "tests/consumer_readiness.rs",
-        "tests/plugins/policy.rs",
-        "tests/unit/core/repository_profile_tests.rs"
-      ]
-    },
-    {
-      "id": "chk-2817-2818-2821-bound",
-      "summary": "Bind canonical specification reviews to committed master integration (3e55e5383) for #2817, #2818, #2821",
-      "input_digest": "sha256:147ef7d6f442258729356a86aed38376044a42d0fc5e56223eb26259a4e82a5d",
-      "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
-      ]
-    },
-    {
-      "id": "chk-2817-2818-2821-merge-2839",
-      "summary": "Integrate origin/master (05cd2b5d4, #2839) while preserving #2817/#2818/#2821 fixes, tests, and Living Specs",
-      "input_digest": "sha256:ca301ef32fa0a0508d8e4effdcefdc544c29851ac60a631863350ea39d2caa15",
-      "proof_refs": [
-        "src/decapod/core/native_proof.rs::tests",
-        "src/decapod/core/repository_policy_approval.rs::tests",
-        "tests/consumer_readiness.rs",
-        "tests/plugins/policy.rs",
-        "tests/unit/core/repository_profile_tests.rs"
-      ]
-    },
-    {
-      "id": "chk-2817-2818-2821-bound-2839",
-      "summary": "Bind canonical specification reviews to committed master integration (0ee5118eb, #2839) for #2817, #2818, #2821",
-      "input_digest": "sha256:9f89e3228290d740d3e2afe4f3c887b130b42602492c18f6b3548f9a7d80d9e0",
-      "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAZTFPW6TC3P7FJK1PRRW7JF": {
+    "intent:change_01MB1MMYEQKCW8GCFC04GFMSGJ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1428,14 +1392,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAZTFPW6TC3P7FJK1PRRW7JF",
+      "id": "intent:change_01MB1MMYEQKCW8GCFC04GFMSGJ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix multi-GiB native_proof Git snapshot timeout (#2817) and auditable owner-authorized Layer B contract transitions (#2818)",
-      "refined_intent": "Fix multi-GiB native_proof Git snapshot timeout (#2817) and auditable owner-authorized Layer B contract transitions (#2818)",
+      "raw_intent": "fix(tests): update ecdysis eval_07b migration_checkpoint assertion after #2773 witness-store consolidation (#2833)",
+      "refined_intent": "fix(tests): update ecdysis eval_07b migration_checkpoint assertion after #2773 witness-store consolidation (#2833)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1448,7 +1412,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix multi-GiB native_proof Git snapshot timeout (#2817) and auditable owner-authorized Layer B contract transitions (#2818)",
+      "intent": "fix(tests): update ecdysis eval_07b migration_checkpoint assertion after #2773 witness-store consolidation (#2833)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1458,74 +1422,66 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Budget GitQueryClass timeouts (#2817), exact-tuple Layer B contract-transition resolution/evidence (#2818), and Go recursive selector/mixed-dir verifier filtering (#2821). Reconciled with master merge 0ee5118eb (#2839).",
-          "reviewed_code_fingerprint": "59c66020619f658e39c3656d138f37ece44e52c3533336119febb939957da706",
-          "reviewed_diff_fingerprint": "0cc7dec107dc5de3e8b0bce3a2571e612e880c84ea960df3e7d9b2ab57c0f65b",
-          "spec_material_hash": "1b2d3b8fbb7d96995f9233832ff58b1ac439c35daadd3ef90df9afbcacbac8cf"
+          "reason": "Documented #2833 consolidated witnesses.db host_kv_meta checkpoint/receipt and MIGRATION_IN_PROGRESS verification helpers in tests/ecdysis_v1_sidecar_empirical_eval.rs",
+          "reviewed_code_fingerprint": "f2d9e758ab10a5f9a5ecb21d221ea7b620e87ecb6a82656ebfe21c0b3d39186c",
+          "reviewed_diff_fingerprint": "73f915c671e4fd6c525225477eb81a3c831a76b903ee4c448ecc7ddc9e1ee222",
+          "spec_material_hash": "3296ecde3e84f98924a76a3c9c40f1a088ed9bb32b21125e240295f4f157ad14"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2817 diagnostics, #2818 CLI subcommands/schemas/error codes, and #2821 Go package-selector contracts. Reconciled with master merge 0ee5118eb (#2839).",
-          "reviewed_code_fingerprint": "59c66020619f658e39c3656d138f37ece44e52c3533336119febb939957da706",
-          "reviewed_diff_fingerprint": "0cc7dec107dc5de3e8b0bce3a2571e612e880c84ea960df3e7d9b2ab57c0f65b",
+          "reason": "Test-only change in tests/ecdysis_v1_sidecar_empirical_eval.rs; no CLI, RPC, schema, or public API interface changed",
+          "reviewed_code_fingerprint": "f2d9e758ab10a5f9a5ecb21d221ea7b620e87ecb6a82656ebfe21c0b3d39186c",
+          "reviewed_diff_fingerprint": "73f915c671e4fd6c525225477eb81a3c831a76b903ee4c448ecc7ddc9e1ee222",
           "spec_material_hash": "d739cf3f63946d8bae61f604a1ac194b1a5bda629e60afb30dea7ee4b5ba1a3f"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented owner-authorized contract-transition prepare/sign/consume/status/revoke workflow, #2817 timeout triage, and #2821 Go repo operations. Reconciled with master merge 0ee5118eb (#2839).",
-          "reviewed_code_fingerprint": "59c66020619f658e39c3656d138f37ece44e52c3533336119febb939957da706",
-          "reviewed_diff_fingerprint": "0cc7dec107dc5de3e8b0bce3a2571e612e880c84ea960df3e7d9b2ab57c0f65b",
+          "reason": "Test-only change aligning empirical eval assertions with existing #2773 witnesses.db migration storage; no operational runbook or runtime behavior changed",
+          "reviewed_code_fingerprint": "f2d9e758ab10a5f9a5ecb21d221ea7b620e87ecb6a82656ebfe21c0b3d39186c",
+          "reviewed_diff_fingerprint": "73f915c671e4fd6c525225477eb81a3c831a76b903ee4c448ecc7ddc9e1ee222",
           "spec_material_hash": "a00762bf7d8089b46255fbb84654068902e3fa455de5d48e60764d6e56b5bfe3"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed anti-self-approval, accepted-base trust roots, domain separation, forbidden paths, SHA-256 verification, and bounded timeout invariants. Reconciled with master merge 0ee5118eb (#2839).",
-          "reviewed_code_fingerprint": "59c66020619f658e39c3656d138f37ece44e52c3533336119febb939957da706",
-          "reviewed_diff_fingerprint": "0cc7dec107dc5de3e8b0bce3a2571e612e880c84ea960df3e7d9b2ab57c0f65b",
+          "reason": "Test-only change preserving existing #2773 witness-store isolation and fail-closed MIGRATION_IN_PROGRESS write fencing; no security policy or trust boundary changed",
+          "reviewed_code_fingerprint": "f2d9e758ab10a5f9a5ecb21d221ea7b620e87ecb6a82656ebfe21c0b3d39186c",
+          "reviewed_diff_fingerprint": "73f915c671e4fd6c525225477eb81a3c831a76b903ee4c448ecc7ddc9e1ee222",
           "spec_material_hash": "a01d3678185f8e62f0f5ea19ac9c0ff2f9bdf770307b5eb5837b78bf78541228"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix multi-GiB native_proof Git snapshot timeout (#2817) and auditable owner-authorized Layer B contract transitions (#2818)",
+      "title": "fix(tests): update ecdysis eval_07b migration_checkpoint assertion after #2773 witness-store consolidation (#2833)",
       "todo_ids": [
-        "bugs_01mazt9t1tspkpz1"
+        "bugs_01mb1mjtmy7ebhza"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798553313Z"
+      "updated_at": "1798574659Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4d920b64ec15f45b0bbe4f1601e6fb2ae4340ced9448007cc80353eb0b9cab91",
+      "artifact_hash": "sha256:d26868abfad1dd7e8335c2ce07e247d1038cea060572a3d75158143bef5c1cad",
       "checks": [
         {
           "name": "cargo_clippy_D_warnings",
           "status": "passed"
         },
         {
-          "name": "cargo_test_consumer_readiness_2818",
+          "name": "cargo_test_ecdysis_eval_07_and_07b",
           "status": "passed"
         },
         {
-          "name": "cargo_test_doc_alignment",
+          "name": "cargo_test_ecdysis_full_10_of_10",
           "status": "passed"
         },
         {
-          "name": "cargo_test_lib_2817_2818_2821",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_native_proof_execution",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_plugins_policy_2818",
+          "name": "rustfmt_check",
           "status": "passed"
         }
       ],
@@ -1534,20 +1490,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAZTFPW6TC3P7FJK1PRRW7JF",
+            "intent_id": "intent:change_01MB1MMYEQKCW8GCFC04GFMSGJ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAZTFPW6TC3P7FJK1PRRW7JF",
+            "intent_id": "intent:change_01MB1MMYEQKCW8GCFC04GFMSGJ",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAZTFQSGX6K6PF1AK952RR0S",
+            "detail": "trajectory:branch_01MB1MMYMHWAYQQYFSRQW259KA",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAZTFPW6TC3P7FJK1PRRW7JF",
+            "intent_id": "intent:change_01MB1MMYEQKCW8GCFC04GFMSGJ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1556,41 +1512,27 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAZTFQSGX6K6PF1AK952RR0S": {
+          "branch_01MB1MMYMHWAYQQYFSRQW259KA": {
             "evidence_only": true,
-            "id": "branch_01MAZTFQSGX6K6PF1AK952RR0S",
-            "intent_id": "intent:change_01MAZTFPW6TC3P7FJK1PRRW7JF",
+            "id": "branch_01MB1MMYMHWAYQQYFSRQW259KA",
+            "intent_id": "intent:change_01MB1MMYEQKCW8GCFC04GFMSGJ",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/native_proof.rs",
-                  "src/decapod/core/native_proof/snapshot.rs",
-                  "src/decapod/core/repository_policy_approval.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/plugins/policy.rs",
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/native_proof.rs",
-                  "src/decapod/core/native_proof/snapshot.rs",
-                  "src/decapod/core/repository_policy_approval.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/plugins/policy.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/core/repository_profile_tests.rs",
-                  "tests/consumer_readiness.rs",
-                  "tests/plugins/policy.rs",
-                  "Red-before-green verified for #2817 (8/8 native_proof tests), #2818 (pure Ed25519/self-auth tests + 3/3 consumer_readiness all-7-invariants + 2/2 plugins_policy_tests CLI), and #2821 (23/23 lib unit tests), plus 43/43 native_proof_execution, 6/6 doc_alignment, and zero-warning clippy/rustfmt. Full remote GitHub Actions validation owned by decapod validate."
+                  "src/decapod/core/state_migrate.rs",
+                  "src/decapod/core/state_runtime.rs",
+                  "tests/state_backend_e2e.rs",
+                  "tests/ecdysis_v1_sidecar_empirical_eval.rs",
+                  "tests/ecdysis_v1_sidecar_empirical_eval.rs",
+                  "RED baseline panicked at tests/ecdysis_v1_sidecar_empirical_eval.rs:1681 (eval_07) and 2024 (eval_07b) asserting legacy migration_checkpoint.json. Updated both tests to verify consolidated witnesses.db host_kv_meta checkpoint/receipt custody, zero legacy JSON files, fail-closed MIGRATION_IN_PROGRESS fencing, and rollback recovery: eval_07/07b 2/2 passed (10.40s), full suite 10/10 passed, rustfmt & clippy -D warnings clean."
                 ],
                 "proof_refs": [
+                  "rustfmt_check",
                   "cargo_clippy_D_warnings",
-                  "cargo_test_lib_2817_2818_2821",
-                  "cargo_test_consumer_readiness_2818",
-                  "cargo_test_plugins_policy_2818",
-                  "cargo_test_native_proof_execution",
-                  "cargo_test_doc_alignment"
+                  "cargo_test_ecdysis_eval_07_and_07b",
+                  "cargo_test_ecdysis_full_10_of_10"
                 ],
                 "scope": [
                   "root"
@@ -1605,29 +1547,17 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Red-before-green verified for #2817 (8/8 native_proof tests), #2818 (pure Ed25519/self-auth tests + 3/3 consumer_readiness all-7-invariants + 2/2 plugins_policy_tests CLI), and #2821 (23/23 lib unit tests), plus 43/43 native_proof_execution, 6/6 doc_alignment, and zero-warning clippy/rustfmt. Full remote GitHub Actions validation owned by decapod validate."
+        "RED baseline panicked at tests/ecdysis_v1_sidecar_empirical_eval.rs:1681 (eval_07) and 2024 (eval_07b) asserting legacy migration_checkpoint.json. Updated both tests to verify consolidated witnesses.db host_kv_meta checkpoint/receipt custody, zero legacy JSON files, fail-closed MIGRATION_IN_PROGRESS fencing, and rollback recovery: eval_07/07b 2/2 passed (10.40s), full suite 10/10 passed, rustfmt & clippy -D warnings clean."
       ],
       "inspected_files": [
-        "src/decapod/core/native_proof.rs",
-        "src/decapod/core/native_proof/snapshot.rs",
-        "src/decapod/core/repository_policy_approval.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/validation_runtime.rs",
-        "src/decapod/lib.rs",
-        "src/decapod/plugins/policy.rs"
+        "src/decapod/core/state_migrate.rs",
+        "src/decapod/core/state_runtime.rs",
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
+        "tests/state_backend_e2e.rs"
       ],
-      "intent_id": "intent:change_01MAZTFPW6TC3P7FJK1PRRW7JF",
+      "intent_id": "intent:change_01MB1MMYEQKCW8GCFC04GFMSGJ",
       "modified_files": [
-        "src/decapod/core/native_proof.rs",
-        "src/decapod/core/native_proof/snapshot.rs",
-        "src/decapod/core/repository_policy_approval.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/validation_runtime.rs",
-        "src/decapod/lib.rs",
-        "src/decapod/plugins/policy.rs",
-        "tests/consumer_readiness.rs",
-        "tests/plugins/policy.rs",
-        "tests/unit/core/repository_profile_tests.rs"
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1635,10 +1565,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAZTFQSGX6K6PF1AK952RR0S",
+      "run_id": "branch_01MB1MMYMHWAYQQYFSRQW259KA",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mazt9t1tspkpz1",
+      "task_id": "bugs_01mb1mjtmy7ebhza",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

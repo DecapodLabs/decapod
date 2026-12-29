@@ -1,3 +1,12 @@
+## Ecdysis Empirical Eval Migration Checkpoint Consolidation (#2833) Verification
+
+- **RED -> GREEN reproduction (`tests/ecdysis_v1_sidecar_empirical_eval.rs`)**:
+  - **RED baseline** on `4dc3c6e12934`: `cargo test --locked --offline --test ecdysis_v1_sidecar_empirical_eval` panicked in `eval_07_pristine_pre_v1_sqlite_migration_crash_resume_verify_rollback` (`line 1681`) and `eval_07b_100k_event_migration_crash_resume_parity_rollback` (`line 2024`) on `assertion failed: data_dir.join("migration_checkpoint.json").exists()`.
+  - **GREEN verification**:
+    - `cargo test --locked --offline --test ecdysis_v1_sidecar_empirical_eval eval_07 -- --nocapture` -> `2/2` passed (`10.40s`), verifying consolidated `witnesses.db` (`host_kv_meta`) `MigrationCheckpoint` (`completed_tables == 5`, intact backup SHA-256), fail-closed `MIGRATION_IN_PROGRESS` write fence during simulated crash, absence of legacy `.decapod/data/migration_{checkpoint,receipt}.json`, checkpoint removal + `MigrationReceipt` persistence on resume, and non-destructive rollback fence clearance.
+    - `cargo test --locked --offline --test ecdysis_v1_sidecar_empirical_eval -- --test-threads=2` -> `10/10` passed (`0` failed).
+    - `rustfmt --edition 2024 --check tests/ecdysis_v1_sidecar_empirical_eval.rs` and `cargo clippy --locked --offline --test ecdysis_v1_sidecar_empirical_eval -- -D warnings` -> exit `0`, zero warnings.
+
 ## Multi-GiB Snapshot Budgets (#2817), Dual-Root Contract Transitions (#2818) & Go Verifier Scoping (#2821) Verification
 
 - **Unit suites (`cargo test --lib`, `23/23` passed)**:
@@ -3369,7 +3378,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `59c66020619f658e39c3656d138f37ece44e52c3533336119febb939957da706`
+- Repository signal fingerprint: `f2d9e758ab10a5f9a5ecb21d221ea7b620e87ecb6a82656ebfe21c0b3d39186c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

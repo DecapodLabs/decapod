@@ -1,3 +1,7 @@
+## Ecdysis Empirical Migration Checkpoint Consolidation Alignment (#2833)
+
+Aligns the `v1/ecdysis` empirical migration evaluation suite (`tests/ecdysis_v1_sidecar_empirical_eval.rs`, `eval_07` and `eval_07b`) with `#2773`'s witness-store consolidation so crash-resume and non-destructive rollback verification directly proves consolidated `<project>.decapod/.local/witnesses.db` (`host_kv_meta`) checkpoint and receipt custody, confirms zero legacy `.decapod/data/migration_checkpoint.json` / `migration_receipt.json` files are emitted, and enforces fail-closed `MIGRATION_IN_PROGRESS` write fencing across simulated mid-migration crashes, idempotent resume, and rollback.
+
 ## Multi-GiB Snapshot Materialization Budgets (#2817), Auditable Owner-Authorized Dual-Root Contract Transitions (#2818) & Go Package-Selector Verifier Scoping (#2821)
 
 Resolves three validation-correctness kernel issues affecting large repositories, intentional owner-authorized breaking behavioral migrations, and Go dual-root repositories while preserving Decapod's bounded execution, isolation, and fail-closed verification defaults:
@@ -2098,7 +2102,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `59c66020619f658e39c3656d138f37ece44e52c3533336119febb939957da706`
+- Repository signal fingerprint: `f2d9e758ab10a5f9a5ecb21d221ea7b620e87ecb6a82656ebfe21c0b3d39186c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

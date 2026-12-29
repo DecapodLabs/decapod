@@ -1,3 +1,9 @@
+## Ecdysis Migration Checkpoint Verification Alignment (#2833)
+
+- **Consolidated witness-store checkpoint & receipt verification (`tests/ecdysis_v1_sidecar_empirical_eval.rs`)**:
+  - Replaces legacy `.decapod/data/migration_checkpoint.json` file-existence checks in `eval_07_pristine_pre_v1_sqlite_migration_crash_resume_verify_rollback` and `eval_07b_100k_event_migration_crash_resume_parity_rollback` with `assert_interrupted_migration_checkpoint_in_witness_store` and `assert_completed_migration_state_in_witness_store`.
+  - Directly inspects `<target_state_repo>/.local/witnesses.db` (`HostWitnessStore::open_isolated_if_exists` -> `read_host_meta(MIGRATION_META_NS, MIGRATION_CHECKPOINT_META_KEY | MIGRATION_RECEIPT_META_KEY)`) alongside `state_migrate::{has_migration_checkpoint, has_migration_receipt, is_migration_in_progress, assert_no_active_migration_for_mutation}` to confirm crash-resumable `MigrationCheckpoint` persistence (exact `MIGRATION_CHECKPOINT_SCHEMA`, `completed_tables.len() == 5`, intact backup SHA-256), fail-closed `MIGRATION_IN_PROGRESS` write fencing while interrupted, zero legacy JSON files in `.decapod/data/`, checkpoint deletion + `MigrationReceipt` persistence upon completion, and fence clearance after non-destructive `rollback_migration`.
+
 ## Native-Proof Materialization Budgets (#2817), Dual-Root Contract Transitions (#2818) & Go Verifier Scoping (#2821)
 
 - **Differentiated bounded Git subprocess budgets (`#2817`, `src/decapod/core/native_proof.rs`, `src/decapod/core/native_proof/snapshot.rs`)**:
@@ -3247,7 +3253,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `59c66020619f658e39c3656d138f37ece44e52c3533336119febb939957da706`
+- Repository signal fingerprint: `f2d9e758ab10a5f9a5ecb21d221ea7b620e87ecb6a82656ebfe21c0b3d39186c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
