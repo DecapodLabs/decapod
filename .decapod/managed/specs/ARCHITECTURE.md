@@ -12,7 +12,7 @@ The sidecar decides a claim from the task lease ref. When another agent holds an
 
 ## Sidecar `todo.claim` / `todo.release` Conflict Context Resolution & Remote-Tracking CAS Alignment (`src/decapod/core/todo_state.rs`, `src/decapod/core/sidecar_state.rs`)
 
-- **Post-contention lease readback without altering CAS semantics**: `SidecarStateRepo::claim_task` and `release_task_by_actor` retain their exact fail-closed multi-ref CAS enforcement (`TASK_LEASE_HELD:`, `RESOURCE_LOCK_HELD:`, `CAS_CONFLICT:`). In the CLI/JSON adapter layer (`todo_state::{claim_task_state, release_task_state}`), conflict responses re-read the overlaid `FrontierTask` via `sidecar.get_task(id)` (with an explicit `fetch_control_refs()` refresh on remote `CAS_CONFLICT:` races and a `TASK_LEASE_HELD:` holder-name fallback) so downstream sidecar consumers observe exact `assigned_to` and active-lease metadata parity with legacy SQLite without introducing any local SQLite fallback.
+- A held task lease returns the deciding observation through `ClaimDecision::Held`. In the validation-error fallback, `claim_task_state` reads task context through `sidecar.get_task(id)` after attempting a control-ref refresh on remote `CAS_CONFLICT:`. A later read cannot establish who held the lease at refusal. The multi-ref CAS checks remain authoritative.
 - **Remote-tracking CAS expectation alignment (`SidecarStateRepo::align_op_for_remote_cas`, `to_remote_tracking_ops`, `execute_multi_ref_cas`)**: Because `#2786`'s staged `fetch_control_refs` intentionally preserves local `refs/decapod/*` across unseeded or behind remotes under `refs/remotes/<remote>/decapod/*`, `execute_multi_ref_cas` aligns each remote push CAS `expected_old_oid` with the actual remote-tracking ref when the remote is unseeded (`None`) or a strict ancestor of local (`is_commit_ancestor`), and mirrors successful remote pushes back into `refs/remotes/<remote>/decapod/*` without weakening remote CAS exclusivity.
 
 ## Git discovery during journal updates (#2805)
@@ -37,6 +37,18 @@ Workunit journal updates repeatedly resolve the main workspace and state target.
 - **Local validation PR-submission gate & accepted `skip_validation` policy (`src/decapod/lib.rs::{resolve_accepted_skip_validation, enforce_workbranch_readiness_before_push}`, `src/decapod/core/workspace.rs::publish_workspace_with_options`, `src/decapod/core/workspace_publication.rs::verify_remote_with_options`, `src/decapod/lib.rs::run_hook_install`)**:
   - `enforce_workbranch_readiness_before_push` unconditionally requires local validation to pass on the exact candidate commit (`run_validation_bounded_with_receipt_for_actor`) before PR publication even when `config.proof.uses_remote_preflight()` is true, unless `resolve_accepted_skip_validation` confirms `skip_validation = true` on the accepted base (rejecting candidate-only widening with `POLICY_SELF_AUTHORIZATION_REJECTED`).
   - `publish_workspace_with_options` disables local git hooks (`-c core.hooksPath=/dev/null`) on its post-validation push to avoid duplicate execution when `decapod setup hook --pre-push` is installed, while standalone `git push` triggers `.git/hooks/pre-push` (`decapod validate` unless accepted base sets `skip_validation = true`).
+
+## Completion, proof and current custody (#2479, #2781, #2596)
+
+`core/todo_state.rs` projects lifecycle from the frontier and uses the shared dependency evaluator. A completion ID carries no revision-bound verification. `core/work_claim.rs` leaves prerequisite state unavailable until a reader supplies a graph result. The task and its dependency edges use the same frontier in `sidecar_state.rs::task_with_frontier`, including the read for execution custody. Only that task needs a lease lookup. No additional proof store is created. The CLI adds the disk observation when formatting storage output, preserving the Rust storage report shape.
+
+## Worktree registration during custody recovery (#2798)
+
+`core/workspace.rs::is_registered_worktree_id` reads one NUL-delimited Git inventory. It compares device and inode before consulting the full checkout identity. Failure to establish whether a matching directory remains bound preserves the previous binding. No cross-invocation inventory is retained.
+
+## Local setup and lease handoff (#2755, #2589, #2780)
+
+In `core/fleet_workforce.rs`, the compiler and verifier share one checked successor calculation. In `run_init_apply_with_verbosity`, both setup modes inspect the same selected entrypoints before moving files. A pre-existing backup stops replacement. The configuration reference describes the reserve applied by `core/workspace_capacity.rs` to a new workspace. Storage feedback uses the last locally resolved default base and the existing disk floor calculation. Allocation separately checks the selected commit.
 
 ## Local Sidecar Consolidation, Bounded Host-Local Footprint, Staged Multi-Machine Sync & Offline Plugin Provenance (#2773, #2648, #2770, #2772, #2775)
 
