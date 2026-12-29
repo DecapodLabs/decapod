@@ -2,6 +2,10 @@
 
 `decapod cloud knowledge-ref [REFERENCE]` defaults to `refs/heads/main`. Short names designate branches. Fully qualified names must identify a branch or tag. The JSON fields are `project`, `ref`, `oid` and `generation`. The OID names the ref target, including an annotated tag object when applicable.
 
+### Docker lifecycle build time (#2642)
+
+The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change.
+
 ## First sidecar publication and completion reads (#2800)
 
 An explicit `todo list` filter for done, completed or archived tasks refreshes remote control refs before reading completion receipts. A prior claim may have populated the read cache just before another client completed the task. Ordinary frontier reads retain the configured coalescing interval.
@@ -3999,7 +4003,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3f64b2db0ba4c7d9aba6fe2468a0f5b47e9c0d6bd65bc61c5299d50437b1d59c`
+- Repository signal fingerprint: `65aa8ebb46eca80fc00616437b2cea8e90e81568c47a55e9619aa8975dd6f12e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

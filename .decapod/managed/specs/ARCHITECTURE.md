@@ -4,6 +4,10 @@ The cloud command resolves repository identity and uses the existing noninteract
 
 The packaged command uses the registry release of `memoria-core` 0.5.5. Only Memoria depends on `dactyl-db` 0.30.3. Cargo and Bazel must resolve the same archives. The `supabase-cloud` feature enables the provider through Memoria. A successful read establishes ref identity only. Reconstruct and verify the graph separately before admitting a revision.
 
+### Docker lifecycle build time (#2642)
+
+The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs.
+
 ## First sidecar publication and completion reads (#2800)
 
 When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
@@ -3222,7 +3226,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3f64b2db0ba4c7d9aba6fe2468a0f5b47e9c0d6bd65bc61c5299d50437b1d59c`
+- Repository signal fingerprint: `65aa8ebb46eca80fc00616437b2cea8e90e81568c47a55e9619aa8975dd6f12e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

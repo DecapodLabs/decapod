@@ -164,6 +164,10 @@ pub(crate) const ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2: &str =
 pub(crate) const MUSL_TIMEOUT_WORKFLOW_DIGEST: &str =
     "sha256:35d8a88dd14c6afeb76c58421a43e4be7fb1c96b16cba2cf25b51399fdaa86d6";
 
+// #2642 changes only the outer Docker lifecycle job timeout from 15 to 25 minutes.
+pub(crate) const DOCKER_TIMEOUT_WORKFLOW_DIGEST: &str =
+    "sha256:556fd659f9e3da7f18b83b82f2f38889545e72d937fcea28f647104be58548b1";
+
 pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static str)] {
     &[
         (
@@ -186,6 +190,7 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
         ),
         // Increase musl-publication timeout-minutes from 20 to 40 (#2487).
         (".github/workflows/ci.yml", MUSL_TIMEOUT_WORKFLOW_DIGEST),
+        (".github/workflows/ci.yml", DOCKER_TIMEOUT_WORKFLOW_DIGEST),
         (
             ".github/workflows/docs.yml",
             "sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2",
@@ -406,6 +411,7 @@ impl SourceInventory {
                 ATTEMPT_SCOPED_WORKFLOW_DIGEST
                     | ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2
                     | MUSL_TIMEOUT_WORKFLOW_DIGEST
+                    | DOCKER_TIMEOUT_WORKFLOW_DIGEST
             )
         ) {
             source::ConsumerProof::Separate
