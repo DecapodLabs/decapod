@@ -1,3 +1,8 @@
+### Public Documentation & Human/Agent Interface Boundary (#2668)
+
+- **Human-facing onboarding & conceptual docs (`README.md`, `docs/book/src/{index,quickstart,introduction,mental-model}.md`, `docs/book/src/workflows/{single-agent,multi-agent,clean-clone-continuity}.md`, `docs/book/src/concepts/{intent,interoperability,agent-first}.md`)**: Restrict human CLI instructions to binary installation (`brew install DecapodLabs/tap/decapod`, `cargo binstall decapod`, `cargo install decapod --locked`, `nix profile install github:DecapodLabs/decapod`, optional `brew install decapodlabs/tap/darkmatter && darkmatter`), agent prompting (`use decapod in this repo`), and independent plain-file Git/`jq` inspection. All `decapod <subcommand>` operational contracts remain strictly on the agent-facing reference surface (`AGENTS.md`, `docs/agent/*.md`, `docs/book/src/reference/cli.md`), while preserving `tests/doc_alignment.rs` adapter-boundary assertions (`decapod mcp serve|schema|config`, `decapod a2a card|handoff|serve|send`, `hosted A2A task server`, `Cooperative host hooks`) and `tests/docs_manifest_parity.rs` chapter parity.
+- **Canonical intent & right-to-leave anchors**: `docs/book/src/concepts/intent.md` opens with the four verbatim canonical intent paragraphs; `README.md`, `docs/book/src/concepts/interoperability.md`, and `docs/book/src/workflows/clean-clone-continuity.md` link `https://decapodlabs.ai/#right-to-leave` and document mid-task failed-check clean-clone recovery and its authority/verification limits.
+
 ### Docker lifecycle build time (#2642)
 
 The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change.
@@ -3999,7 +4004,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded`
+- Repository signal fingerprint: `4ebe0488858fabc220faa9a228b8d2f147ac43326643feb1b16221ddf3f723d3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

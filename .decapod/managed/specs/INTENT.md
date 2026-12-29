@@ -1,3 +1,11 @@
+## Canonical Definition of Intent-First Engineering, The Right to Leave & Agent-Interface Documentation Boundary (#2668)
+
+Establishes the canonical four-paragraph definition of intent-first engineering verbatim at the opening of `docs/book/src/concepts/intent.md`, makes Decapod Labs' **The right to leave** principle concrete across `README.md`, `docs/book/src/concepts/interoperability.md`, and `docs/book/src/workflows/clean-clone-continuity.md`, and enforces the unambiguous human/agent documentation boundary across human-facing book chapters and `README.md` without modifying runtime code or `.github/workflows/`:
+
+- **Canonical intent definition & assurance framing (`docs/book/src/concepts/intent.md`)**: Preserves the four canonical intent paragraphs verbatim at the opening, distinguishes governance as mechanism from convergence as objective (labeling comparative convergence claims and the long-horizon governance thesis explicitly as falsifiable theses rather than proven guarantees), grounds continuity in repository-owned state independent of human memory or AI provider, illustrates intent-first (not specification-free) progression (`sparse intent -> initial hypothesis -> incremental delivery -> new knowledge -> spec reconciliation -> corrected outcome`), and clarifies complementary durable boundaries across knowledge, optional issue trackers, and Decapod custody (separating proof of governed admission, proof of substantive outcome, and model self-report).
+- **The right to leave (`README.md`, `docs/book/src/concepts/interoperability.md`, `docs/book/src/workflows/clean-clone-continuity.md`)**: Documents the principle that changing AI providers — or leaving Decapod Labs itself — leaves teams able to recover originating intent, rules, decisions, and evidence from plain committed Git files (`.decapod/governance.json`, `.decapod/managed/specs/*`, `.decapod/config.toml`), with a reproducible mid-task failed-check clean-clone handoff walkthrough and explicit limits (uncommitted work and write authority do not transfer, missing evidence remains unresolved, new commits require fresh applicable verification, and historical results remain visible).
+- **Unmistakable agent-interface boundary (`README.md`, `docs/book/src/{index,quickstart,introduction,mental-model}.md`, `docs/book/src/workflows/{single-agent,multi-agent,clean-clone-continuity}.md`, `docs/book/src/concepts/{intent,interoperability,agent-first}.md`)**: States unmistakably that humans do not interface with Decapod on the CLI — Decapod is an agent interface operated autonomously by coding agents — stripping human-facing `decapod <subcommand>` CLI walkthrough tutorials while preserving human install commands, `"use decapod in this repo"`, plain `git`/`jq` and Darkmatter inspection, and all `tests/doc_alignment.rs` / `tests/docs_manifest_parity.rs` invariants.
+
 ## Validation DX Hardening (#2758–#2763), Mandatory Local Validation Before GitHub PR Submission & Accepted `skip_validation` Opt-In
 
 Eliminates six high-friction validation, custody, CLI, and process-hygiene defects filed in DecapodLabs/decapod `#2758`–`#2763` and closes the remote-preflight PR submission gap where Decapod-managed repositories could submit GitHub PRs before local validation passed green, while adding an explicit accepted-base `skip_validation` opt-in for teams that intentionally permit unvalidated PRs:
@@ -2090,7 +2098,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `317404b10a442c97578ab43e7455238e5db2c4314e2d54c0644d13e612206ded`
+- Repository signal fingerprint: `4ebe0488858fabc220faa9a228b8d2f147ac43326643feb1b16221ddf3f723d3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (394 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
