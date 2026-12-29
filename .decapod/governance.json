@@ -1459,6 +1459,11 @@
       "id": "cp-2811-2737-aba-merge-2840",
       "summary": "Merged origin/master (#2840: #2479/#2781/#2834) cleanly with #2811/#2652/#2725/#2737/#2494, keeping bounded O(1) cold lookups, repair_completed_task_proof index parity, migrated_no_proof unknown-prereq parity, and verified 14/14 + 4/4 + 17/17 tests green",
       "input_digest": "sha256:919c024cfc06dde976d3d5ab2dd4e1abc0ac49f51373a5897cfd281207365111"
+    },
+    {
+      "id": "cp-2811-2737-aba-spec-reviews-2840",
+      "summary": "Bound spec reviews for INTERFACES.md, ARCHITECTURE.md, and SECURITY.md after #2840 merge",
+      "input_digest": "sha256:f3d787ddb54e374eaf62c097f9624c57dfba2331340ddbf9c6bdf3017e8fed0b"
     }
   ],
   "intents": {
@@ -1502,26 +1507,26 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified #2811/#2652/#2725/#2737/#2494 architecture contracts composed cleanly with merged #2837 (#2817/#2818/#2821).",
-          "reviewed_code_fingerprint": "46821eb7f7427e3f0dc4abeb940595b6b0541396ed3ae9953440db3ba70891a8",
-          "reviewed_diff_fingerprint": "cad30a7b6d58abc13425a6df6d6ae3b97aa56d6eb8f973e820be3d3bff948c58",
-          "spec_material_hash": "f5cf531fd9fe9befbc0a0b57b03801315eaff065ef49faa469b805362bbeabe8"
+          "reason": "Updated ARCHITECTURE.md documenting unified #2811/#2652/#2725/#2737/#2494 and #2479/#2781 sidecar archive index, repair parity, and migrated_no_proof unknown-prereq semantics",
+          "reviewed_code_fingerprint": "038196d14933c6f9f0659b5136890e618e78651b8c2d65a48af3aa0bed0fc643",
+          "reviewed_diff_fingerprint": "fd939981fb78b66a10292639edbdb2ae39a7c48ccb7d66d21b1535a151380cf4",
+          "spec_material_hash": "c1556241880d60270e9eb14ac21721cbf7a3668330ec3756b89e19b183292e0b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified #2811/#2652/#2725/#2737/#2494 interface contracts composed cleanly with merged #2837 (#2817/#2818/#2821).",
-          "reviewed_code_fingerprint": "46821eb7f7427e3f0dc4abeb940595b6b0541396ed3ae9953440db3ba70891a8",
-          "reviewed_diff_fingerprint": "cad30a7b6d58abc13425a6df6d6ae3b97aa56d6eb8f973e820be3d3bff948c58",
-          "spec_material_hash": "df2c7044ab7af488bf4345e98e193efe023b4e214e02ff44462bd95a31646eac"
+          "reason": "Updated INTERFACES.md preserving #2811/#2652/#2725/#2737/#2494 and #2479/#2781 contracts including pinned O(1) load_completed_tasks_for_ids_at_oid",
+          "reviewed_code_fingerprint": "038196d14933c6f9f0659b5136890e618e78651b8c2d65a48af3aa0bed0fc643",
+          "reviewed_diff_fingerprint": "fd939981fb78b66a10292639edbdb2ae39a7c48ccb7d66d21b1535a151380cf4",
+          "spec_material_hash": "5ac7b2bd89ab683e55eabf46a89ef956bd478f24e031f02fb1fd94d118f2914b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified #2811/#2737/#2494 security boundaries composed cleanly with merged #2837 (#2817/#2818/#2821).",
-          "reviewed_code_fingerprint": "46821eb7f7427e3f0dc4abeb940595b6b0541396ed3ae9953440db3ba70891a8",
-          "reviewed_diff_fingerprint": "cad30a7b6d58abc13425a6df6d6ae3b97aa56d6eb8f973e820be3d3bff948c58",
-          "spec_material_hash": "47f461874e83fd1fad67fdf542924ac3e62a610939ac59809a5298e4c2dbfe8e"
+          "reason": "Updated SECURITY.md preserving #2811/#2737/#2494 non-discoverability/authority boundaries alongside #2479/#2781 fail-closed verification boundaries",
+          "reviewed_code_fingerprint": "038196d14933c6f9f0659b5136890e618e78651b8c2d65a48af3aa0bed0fc643",
+          "reviewed_diff_fingerprint": "fd939981fb78b66a10292639edbdb2ae39a7c48ccb7d66d21b1535a151380cf4",
+          "spec_material_hash": "0296a65b3c512c7e2386b253df18a00da1c02a641e8add09754c55e232ec61ae"
         }
       ],
       "state": "APPROVED",
@@ -1532,7 +1537,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798569516Z"
+      "updated_at": "1798579969Z"
     },
     "trajectory": {
       "active_boundaries": [
