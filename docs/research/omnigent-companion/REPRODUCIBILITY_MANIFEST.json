@@ -23,12 +23,12 @@
   },
   "manuscript_artifacts": {
     "tex_path": "docs/research/omnigent-companion/Independent_Governance_Omnigent.tex",
-    "tex_sha256": "f29f94f61ab6dbabe7fcbf451be97bc223ddc0d88517d431aedd151730784e18",
+    "tex_sha256": "2ea2f3137c7cde993803e6f9837fe1c8231fe8e6fb596a110a5243394000e4c0",
     "bib_path": "docs/research/omnigent-companion/references.bib",
     "bib_sha256": "a46e257d5e4425000a7583572db077109d76f597c90a1ee23d24ba2216a75d82",
     "pdf_path": "docs/research/omnigent-companion/Independent_Governance_Omnigent.pdf",
-    "pdf_sha256": "2aaa422192175976db7fc3283d955ab78f1c5b725d6d712759c47e6c3d71d1a4",
-    "pdf_page_count": 18,
+    "pdf_sha256": "cb7f1ce996a721f2c06b4da05b35160c59d77b8d7dd96570aa59ce548c8688e2",
+    "pdf_page_count": 19,
     "pdf_compiler": "Tectonic 0.17.0",
     "undefined_citations_or_refs": 0
   },

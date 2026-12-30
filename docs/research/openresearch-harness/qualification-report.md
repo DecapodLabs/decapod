@@ -10,11 +10,18 @@
 
 ---
 
-## 1. Purpose, Scope, and Repository Separation
+## 1. Purpose, Disciplinary Boundary, and Repository Separation
 
 This report qualifies how **Decapod** (commit-anchored governance kernel) and **Memoria** (Git-native, schema-validated temporal knowledge store) operate alongside **OpenResearch (`orx`)** as a governed scientific research harness without requiring upstream patches, vendor lock-in, or conflated authority boundaries.
 
-A strict architectural separation holds across three distinct surfaces:
+Our research concerns the **computational organization of intelligence**: metacognition, epistemic custody, independent governance, verification, and cognitive coherence across distributed fleets of autonomous cognition. This discipline is architecturally distinct from three adjacent infrastructure layers:
+- **Agent orchestration** (`OpenResearch` `crates/runs`, `crates/agents-*`, `orx up`, `orx research start`): launches coding agents, routes compute, displays dashboards, and applies stopping rules.
+- **Tool connectivity** (`orx paper`, `alphaxiv_mcp.rs`, MCP/stdio adapters): transports literature queries, schemas, and payloads between models and external services.
+- **Authorization infrastructure** (OAuth device flows, SSH keys, POSIX ACLs, GitHub branch rulesets): controls which principal may invoke an API, read a store, or advance a Git ref.
+
+OpenResearch provides an ergonomic local-first **orchestration and tool-connectivity plane** for scientific workflows; Decapod and Memoria provide the orthogonal **metacognition, epistemic custody, independent verification, and cognitive coherence** layer. Neither layer replaces the other, and neither requires modifying the upstream OpenResearch codebase.
+
+A strict architectural separation holds across three distinct repository surfaces:
 
 1. **Upstream Research Harness Fork (`https://github.com/alexhraber/OpenResearch`):** Preserved as a clean upstream application fork of `alphaXiv/OpenResearch` (`98dc88ba81467a23c8443ae65d7b98b6768fc9d0`). No Decapod Lab manuscripts, evidence corpora, or kernel hooks are committed into the upstream application codebase.
 2. **Canonical Public Research Corpus (`https://github.com/DecapodLabs/research`):** Decapod Labs' institutional research repository hosting versioned study packages (for example, `studies/DL-RES-002-omnigent-governance-continuity/`), sanitized fixtures, reproducibility manifests, citation metadata, and compiled manuscripts.

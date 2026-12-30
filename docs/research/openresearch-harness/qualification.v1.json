@@ -6,6 +6,21 @@
     "DecapodLabs/decapod#2855"
   ],
   "evaluated_at_utc": "2026-12-29T23:55:00Z",
+  "disciplinary_framing": {
+    "discipline": "computational_organization_of_intelligence",
+    "core_primitives": [
+      "metacognition",
+      "epistemic_custody",
+      "independent_governance",
+      "verification",
+      "cognitive_coherence"
+    ],
+    "distinct_from_layers": {
+      "agent_orchestration": "Scheduling turns, managing workspaces/runs, and compute dispatch (e.g., OpenResearch orx, Omnigent)",
+      "tool_connectivity": "Transport protocols and schema adapters between models and services (e.g., MCP, alphaxiv_mcp.rs)",
+      "authorization_infrastructure": "Principal identity, OAuth/IAM, POSIX ACLs, and forge branch permissions"
+    }
+  },
   "upstream_harness": {
     "name": "OpenResearch",
     "cli_command": "orx",

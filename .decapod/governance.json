@@ -1403,6 +1403,11 @@
       "id": "chk_2856_2857_dockerfile_02062",
       "summary": "Regenerate managed Dockerfile.decapod pin and projections with Decapod 0.206.2",
       "input_digest": "sha256:4ed837a171e4f4e11f61563b02e7b0e47b039d0ebad4b8a3507798e906d9f92c"
+    },
+    {
+      "id": "chk_2856_2857_final_discipline_framing",
+      "summary": "Propagate computational organization of intelligence discipline framing, recompile 19-page PDF, update manifest SHA-256, and bind Decapod 0.206.2 spec reviews",
+      "input_digest": "sha256:09d77dd1db9bd81c3fa10479a66ff283b71ea7d101d1613ad92125aacebe8348"
     }
   ],
   "intents": {
@@ -1446,33 +1451,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled managed Dockerfile pin and spec projections with Decapod 0.206.2 for #2856 and #2857.",
+          "reason": "Updated #2856 OpenResearch qualification and #2857 Omnigent empirical companion manuscript with computational organization of intelligence framing, recompiled 19-page PDF, and Decapod 0.206.2 projections.",
           "reviewed_code_fingerprint": "44d050bb63c179116cced8cb6bf39a7319504a098ac3baa914fa7319d642acab",
-          "reviewed_diff_fingerprint": "3c217ba978cf5c30f9a8d11667608f9ece6052a164659055e24cdeec94528b11",
+          "reviewed_diff_fingerprint": "28b36daee0f6b64a45c113aa5cea45a7776aefc38e44c953fcd3fcbf9ff65f95",
           "spec_material_hash": "5e9c6f49d0433163eed7edde2149a602e9991e1b2af1c134c7b5e5620616daab"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled managed Dockerfile pin and spec projections with Decapod 0.206.2 for #2856 and #2857.",
+          "reason": "Updated #2856 OpenResearch qualification and #2857 Omnigent empirical companion manuscript with computational organization of intelligence framing, recompiled 19-page PDF, and Decapod 0.206.2 projections.",
           "reviewed_code_fingerprint": "44d050bb63c179116cced8cb6bf39a7319504a098ac3baa914fa7319d642acab",
-          "reviewed_diff_fingerprint": "3c217ba978cf5c30f9a8d11667608f9ece6052a164659055e24cdeec94528b11",
-          "spec_material_hash": "d3c4c131120ac3442315da984f9325fb3b2d5e0bf86381e91e817c7cb977db76"
+          "reviewed_diff_fingerprint": "28b36daee0f6b64a45c113aa5cea45a7776aefc38e44c953fcd3fcbf9ff65f95",
+          "spec_material_hash": "6af716de78d03927ca58f63781b778cf8ddbc57cdfcbd228cf9ec11845f4f163"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled managed Dockerfile pin and spec projections with Decapod 0.206.2 for #2856 and #2857.",
+          "reason": "Updated #2856 OpenResearch qualification and #2857 Omnigent empirical companion manuscript with computational organization of intelligence framing, recompiled 19-page PDF, and Decapod 0.206.2 projections.",
           "reviewed_code_fingerprint": "44d050bb63c179116cced8cb6bf39a7319504a098ac3baa914fa7319d642acab",
-          "reviewed_diff_fingerprint": "3c217ba978cf5c30f9a8d11667608f9ece6052a164659055e24cdeec94528b11",
+          "reviewed_diff_fingerprint": "28b36daee0f6b64a45c113aa5cea45a7776aefc38e44c953fcd3fcbf9ff65f95",
           "spec_material_hash": "ddae76ac0b697ee7bc84914167cc353f03862dba66ad6946a0a8393af4bbe261"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled managed Dockerfile pin and spec projections with Decapod 0.206.2 for #2856 and #2857.",
+          "reason": "Updated #2856 OpenResearch qualification and #2857 Omnigent empirical companion manuscript with computational organization of intelligence framing, recompiled 19-page PDF, and Decapod 0.206.2 projections.",
           "reviewed_code_fingerprint": "44d050bb63c179116cced8cb6bf39a7319504a098ac3baa914fa7319d642acab",
-          "reviewed_diff_fingerprint": "3c217ba978cf5c30f9a8d11667608f9ece6052a164659055e24cdeec94528b11",
+          "reviewed_diff_fingerprint": "28b36daee0f6b64a45c113aa5cea45a7776aefc38e44c953fcd3fcbf9ff65f95",
           "spec_material_hash": "4eeb590a20da2ad0e94ac4470d82f1e84374548b3e6933caa9f6026bfb26bcc5"
         }
       ],
@@ -1484,20 +1489,28 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798589518Z"
+      "updated_at": "1798589667Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0f2e78df3d251bf6b3cf25014984fada81934e6c2bee24885ade1351a75adbf6",
+      "artifact_hash": "sha256:603b9d510c750f54401d2d21ce24b9adcfec3e457a0c996e2398344adeaa7b1d",
       "checks": [
         {
           "name": "tectonic_pdf_compile",
           "status": "passed"
         },
         {
+          "name": "tectonic_pdf_compile_final",
+          "status": "passed"
+        },
+        {
           "name": "verify_research_packages",
+          "status": "passed"
+        },
+        {
+          "name": "verify_research_packages_final",
           "status": "passed"
         }
       ],
@@ -1522,10 +1535,17 @@
             "intent_id": "intent:change_01MB23P8YCF5N7DQMFZJR0X7EN",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB23P998JR2F9STH4665B6EV",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB23P8YCF5N7DQMFZJR0X7EN",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB23P998JR2F9STH4665B6EV": {
@@ -1568,6 +1588,22 @@
                 "validation_findings": [
                   "Open external boundaries preserved honestly: #2694 non-admin worker + org-immutable workflow, memoria #212 multi-OS-UID, memoria #182 real-world held-out >240B corpus, #2855 OpenComputer planned_not_executed, and author review required prior to DecapodLabs/research deposit or alphaXiv submission."
                 ]
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Independent_Governance_Omnigent.pdf:sha256:cb7f1ce996a721f2c06b4da05b35160c59d77b8d7dd96570aa59ce548c8688e2:19_pages:0_undefined_refs"
+                ],
+                "proof_refs": [
+                  "tectonic_pdf_compile_final",
+                  "verify_research_packages_final"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1580,6 +1616,7 @@
       "destination": "pull request",
       "evidence": [
         "Independent_Governance_Omnigent.pdf:sha256:2aaa422192175976db7fc3283d955ab78f1c5b725d6d712759c47e6c3d71d1a4:18_pages:0_undefined_refs",
+        "Independent_Governance_Omnigent.pdf:sha256:cb7f1ce996a721f2c06b4da05b35160c59d77b8d7dd96570aa59ce548c8688e2:19_pages:0_undefined_refs",
         "verify_research_packages.py:exit_0:all_json_sha256_public_safety_passed"
       ],
       "inspected_files": [
