@@ -1391,6 +1391,11 @@
       "id": "ckpt-2848-2849-v1",
       "summary": "Implement #2848 fast local pre-push governance/rustfmt preflight and #2849 release archive CLI parity gate with full positive and negative controls",
       "input_digest": "sha256:6c7edebdcf336f21eafa358ced01ebb69e0272ff946ef10eb1d6528747aaabd2"
+    },
+    {
+      "id": "ckpt-2848-2849-merge-4d7ee2d38",
+      "summary": "Merge origin/master 4d7ee2d38 (#2850) and reconcile reviewed_sources_digest, INTERFACES.md upstream pins, and living specs",
+      "input_digest": "sha256:67f35b33b9f8b38064a70a4154bd613220e1ba9e85851550cb990437eb959804"
     }
   ],
   "intents": {
@@ -1434,33 +1439,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2848 layered fail-fast local preflight in workspace/lib/SnapshotHost and #2849 two-step release CLI parity gate architecture",
-          "reviewed_code_fingerprint": "c5961357349076e85b56bf42d70cb8adc031104884c7ad5e5823662ef5ce28dd",
-          "reviewed_diff_fingerprint": "ccd7f8c191ba91e595a37df084a7e3166d4737e7bc118a96c8c652e19b9cdf03",
+          "reason": "Re-verified living spec after merging origin/master 4d7ee2d38 (#2850) with #2848/#2849 changes",
+          "reviewed_code_fingerprint": "3746f25c05341a23a0d715b9ec26be903f7d298820489630cdc16c1874d80b00",
+          "reviewed_diff_fingerprint": "79708705b580adcceba836d2ca9a9ec0a518aa3c598a1588349d400d482be3e4",
           "spec_material_hash": "0a2c2569721d2545c89e2880d43864b2e0a3ed9bae563a1555ca7265682f453f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2848 local preflight error codes/module interfaces and #2849 verify_release_cli_parity.sh CLI, receipt schema, and RELEASE_CLI_PARITY_WORKFLOW_DIGEST",
-          "reviewed_code_fingerprint": "c5961357349076e85b56bf42d70cb8adc031104884c7ad5e5823662ef5ce28dd",
-          "reviewed_diff_fingerprint": "ccd7f8c191ba91e595a37df084a7e3166d4737e7bc118a96c8c652e19b9cdf03",
-          "spec_material_hash": "ec274a99b0009d47f68c8c762f622f636e763c17c3fed1bea0766bc5096d15ed"
+          "reason": "Re-verified living spec after merging origin/master 4d7ee2d38 (#2850) with #2848/#2849 changes",
+          "reviewed_code_fingerprint": "3746f25c05341a23a0d715b9ec26be903f7d298820489630cdc16c1874d80b00",
+          "reviewed_diff_fingerprint": "79708705b580adcceba836d2ca9a9ec0a518aa3c598a1588349d400d482be3e4",
+          "spec_material_hash": "4be9dc6b88210df7de48b6648ef46390f61360afe2588d4dee21fbcb1df33b91"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2848 LOCAL_PREFLIGHT recovery steps and #2849 two-step release.yml parity gate rollout procedure",
-          "reviewed_code_fingerprint": "c5961357349076e85b56bf42d70cb8adc031104884c7ad5e5823662ef5ce28dd",
-          "reviewed_diff_fingerprint": "ccd7f8c191ba91e595a37df084a7e3166d4737e7bc118a96c8c652e19b9cdf03",
+          "reason": "Re-verified living spec after merging origin/master 4d7ee2d38 (#2850) with #2848/#2849 changes",
+          "reviewed_code_fingerprint": "3746f25c05341a23a0d715b9ec26be903f7d298820489630cdc16c1874d80b00",
+          "reviewed_diff_fingerprint": "79708705b580adcceba836d2ca9a9ec0a518aa3c598a1588349d400d482be3e4",
           "spec_material_hash": "535a7e447b435aba8e19cce99056a62676ed24342579011d096329045227800a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2848 local preflight non-authority security invariant and #2849 fail-closed parity and path-bound workflow digest pinning",
-          "reviewed_code_fingerprint": "c5961357349076e85b56bf42d70cb8adc031104884c7ad5e5823662ef5ce28dd",
-          "reviewed_diff_fingerprint": "ccd7f8c191ba91e595a37df084a7e3166d4737e7bc118a96c8c652e19b9cdf03",
+          "reason": "Re-verified living spec after merging origin/master 4d7ee2d38 (#2850) with #2848/#2849 changes",
+          "reviewed_code_fingerprint": "3746f25c05341a23a0d715b9ec26be903f7d298820489630cdc16c1874d80b00",
+          "reviewed_diff_fingerprint": "79708705b580adcceba836d2ca9a9ec0a518aa3c598a1588349d400d482be3e4",
           "spec_material_hash": "27b305a2df60704381f1944536238f447f527d366726aed26620ba29b65b4bd7"
         }
       ],
@@ -1472,7 +1477,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798589549Z"
+      "updated_at": "1798590620Z"
     },
     "trajectory": {
       "active_boundaries": [
