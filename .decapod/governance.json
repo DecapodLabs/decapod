@@ -1462,6 +1462,16 @@
         "tests/context_resolve_display_2822.rs",
         "tests/entrypoint_correctness.rs"
       ]
+    },
+    {
+      "id": "chk_2822_post_merge_4d7ee2d38",
+      "summary": "Refresh specs/manifest and bind all 4 canonical spec reviews after merging origin/master 4d7ee2d38 (#2822)",
+      "input_digest": "sha256:a1c3025f6b591d063d5ce724fab4ac36596b755cf9080efc58f88cbcc3802407",
+      "proof_refs": [
+        "src/decapod/core/context_display.rs",
+        "tests/context_resolve_display_2822.rs",
+        "tests/entrypoint_correctness.rs"
+      ]
     }
   ],
   "intents": {
@@ -1505,33 +1515,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound review after aligning tests/entrypoint_correctness.rs:713,729 with origin/master PR #2840 WorkClaim.lease_state expired/released projection; #2822 architecture unchanged.",
-          "reviewed_code_fingerprint": "5b58a307300913be016cecadf709ec672d92aca6b22234d110ed5ca207779801",
-          "reviewed_diff_fingerprint": "e75b6eaff4abd3281a0a5bb9fdd53c9b9ac60ea430e10d3442cf59a2670c4240",
+          "reason": "Post-merge review (4d7ee2d38): verified #2822 opt-in display projection architecture and merged origin/master prose remain cleanly preserved.",
+          "reviewed_code_fingerprint": "f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a",
+          "reviewed_diff_fingerprint": "006006f4e60393cb31e209f2bd68d3372259dfd469e70e883c97cbec43bcc566",
           "spec_material_hash": "98346448086c637dcb9ae0418604eb79028b2becdd100efc025a6da06580f8ae"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound review after aligning tests/entrypoint_correctness.rs:713,729 with origin/master PR #2840 WorkClaim.lease_state expired/released projection; #2822 interfaces unchanged.",
-          "reviewed_code_fingerprint": "5b58a307300913be016cecadf709ec672d92aca6b22234d110ed5ca207779801",
-          "reviewed_diff_fingerprint": "e75b6eaff4abd3281a0a5bb9fdd53c9b9ac60ea430e10d3442cf59a2670c4240",
-          "spec_material_hash": "75565d07d72b80724c5d49e8c0c41da206ec2031d416c8e558082802f3901fa3"
+          "reason": "Post-merge review (4d7ee2d38): verified #2822 ContextDisplayMode/public reader contracts, upstream dependency pin block, and merged origin/master prose.",
+          "reviewed_code_fingerprint": "f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a",
+          "reviewed_diff_fingerprint": "006006f4e60393cb31e209f2bd68d3372259dfd469e70e883c97cbec43bcc566",
+          "spec_material_hash": "d9b302d62a2221a0442013357309b2d24b666e3216aa2b0d19be5e6d3730dc47"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound review after aligning tests/entrypoint_correctness.rs:713,729 with origin/master PR #2840 WorkClaim.lease_state expired/released projection; #2822 operations unchanged.",
-          "reviewed_code_fingerprint": "5b58a307300913be016cecadf709ec672d92aca6b22234d110ed5ca207779801",
-          "reviewed_diff_fingerprint": "e75b6eaff4abd3281a0a5bb9fdd53c9b9ac60ea430e10d3442cf59a2670c4240",
+          "reason": "Post-merge review (4d7ee2d38): verified #2822 opt-in usage, automatic fallback, rollback instructions, and merged origin/master prose.",
+          "reviewed_code_fingerprint": "f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a",
+          "reviewed_diff_fingerprint": "006006f4e60393cb31e209f2bd68d3372259dfd469e70e883c97cbec43bcc566",
           "spec_material_hash": "8f2a93fc21ce93785118d6b10300dcda5c968edb314fabf631ab88863cac55db"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound review after aligning tests/entrypoint_correctness.rs:713,729 with origin/master PR #2840 WorkClaim.lease_state expired/released projection; #2822 security boundaries unchanged.",
-          "reviewed_code_fingerprint": "5b58a307300913be016cecadf709ec672d92aca6b22234d110ed5ca207779801",
-          "reviewed_diff_fingerprint": "e75b6eaff4abd3281a0a5bb9fdd53c9b9ac60ea430e10d3442cf59a2670c4240",
+          "reason": "Post-merge review (4d7ee2d38): verified #2822 display_only non-authority, receipt isolation, code-owned allowlist without $ref interpretation, and merged origin/master prose.",
+          "reviewed_code_fingerprint": "f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a",
+          "reviewed_diff_fingerprint": "006006f4e60393cb31e209f2bd68d3372259dfd469e70e883c97cbec43bcc566",
           "spec_material_hash": "f0cd7f68daf8e5d49877fa44f2b3ef65249d8ca285b2daa794e202c76a648c27"
         }
       ],
@@ -1543,7 +1553,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798586261Z"
+      "updated_at": "1798590566Z"
     },
     "trajectory": {
       "active_boundaries": [
