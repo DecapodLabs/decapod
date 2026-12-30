@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "9485e27bdf8db19ed313d89710a37ccfa4d5ab45",
+    "accepted_commit": "4d7ee2d38c86c0c1905d6f2e776a244984433e18",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -216,6 +216,15 @@
           "tests/release_dependency_policy.rs"
         ],
         "statement": "Lockstep cascade upgrade pins memoria-core=0.5.3 and its declared dactyl-db=0.30.2 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
+        "status": "open"
+      },
+      "claim:claim:cascade-deps-0.5.6-0.30.3": {
+        "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "tests/release_dependency_policy.rs"
+        ],
+        "statement": "Lockstep cascade upgrade pins memoria-core=0.5.6 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
         "status": "open"
       },
       "claim:claim:cascade-v2-step1-memoria-driver": {
@@ -1360,34 +1369,19 @@
     }
   },
   "change": {
-    "id": "change_01MB1VK2016NMB89RDQQH0VN1N",
-    "base_commit": "9485e27bdf8db19ed313d89710a37ccfa4d5ab45",
+    "id": "change_01MB29Z5H29Y0CNMQ5TYVB28EP",
+    "base_commit": "4d7ee2d38c86c0c1905d6f2e776a244984433e18",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "claim:cascade-deps-0.5.6-0.30.3": {
-      "statement": "Lockstep cascade upgrade pins memoria-core=0.5.6 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
-      "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
-      "status": "open",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "cp-cascade-52615505659",
-      "summary": "fix(deps): cascade upgrade (dactyl-db 0.30.2->0.30.3, memoria-core 0.5.3->0.5.6)",
-      "input_digest": "sha256:97129688f7f9c80502fe7c580a05e70a4f5ccf47e74ecb105256d501b4cf8384",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
-      ]
+      "id": "cp-init-consolidation",
+      "summary": "Initialize consolidation workstream for 10 open non-release PRs off master 4d7ee2d38c",
+      "input_digest": "sha256:ab56532dcd5ec3412eb8b58e7217c5cb15a343803bb49895372add8e83098110"
     }
   ],
   "intents": {
-    "intent:change_01MB1VK2016NMB89RDQQH0VN1N": {
+    "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1397,14 +1391,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB1VK2016NMB89RDQQH0VN1N",
+      "id": "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "fix(deps): cascade upgrade (dactyl-db 0.30.2->0.30.3, memoria-core 0.5.3->0.5.6)",
-      "refined_intent": "fix(deps): cascade upgrade (dactyl-db 0.30.2->0.30.3, memoria-core 0.5.3->0.5.6)",
+      "raw_intent": "Consolidate 10 open non-release PRs (#2838 #2824 #2807 #2484 #2835 #2836 #2808 #2831 #2740 #2482) preserving all commits",
+      "refined_intent": "Consolidate 10 open non-release PRs (#2838 #2824 #2807 #2484 #2835 #2836 #2808 #2831 #2740 #2482) preserving all commits",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1417,169 +1411,65 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Synchronize Decapod crates.io registry pins with memoria-core 0.5.6 and its declared dactyl-db 0.30.3",
+      "intent": "Consolidate 10 open non-release PRs (#2838 #2824 #2807 #2484 #2835 #2836 #2808 #2831 #2740 #2482) preserving all commits",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; architecture unchanged",
-          "reviewed_code_fingerprint": "e687c2a7a06af35c95a6308291d535c9c1152db73a79fc21fde2004c776ee8c1",
-          "reviewed_diff_fingerprint": "195d6313db48fb569ae42a6765969e2a32a89233dd8ad758c1ef3def8cf4b800",
-          "spec_material_hash": "b4a09d7e70d55e2a19248a0e4f872b906255ce0d994ff070f7477fea4580fa4e"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated bounded upstream dependency pin block in INTERFACES.md for dactyl-db 0.30.2->0.30.3, memoria-core 0.5.3->0.5.6",
-          "reviewed_code_fingerprint": "e687c2a7a06af35c95a6308291d535c9c1152db73a79fc21fde2004c776ee8c1",
-          "reviewed_diff_fingerprint": "195d6313db48fb569ae42a6765969e2a32a89233dd8ad758c1ef3def8cf4b800",
-          "spec_material_hash": "0763a7ad391a61247ddbff07917a176b6ba8d084d63f22633e559fc9ff9332d0"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; operations unchanged",
-          "reviewed_code_fingerprint": "e687c2a7a06af35c95a6308291d535c9c1152db73a79fc21fde2004c776ee8c1",
-          "reviewed_diff_fingerprint": "195d6313db48fb569ae42a6765969e2a32a89233dd8ad758c1ef3def8cf4b800",
-          "spec_material_hash": "a00762bf7d8089b46255fbb84654068902e3fa455de5d48e60764d6e56b5bfe3"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; security boundaries unchanged",
-          "reviewed_code_fingerprint": "e687c2a7a06af35c95a6308291d535c9c1152db73a79fc21fde2004c776ee8c1",
-          "reviewed_diff_fingerprint": "195d6313db48fb569ae42a6765969e2a32a89233dd8ad758c1ef3def8cf4b800",
-          "spec_material_hash": "7a6a0634f4d34dbcb46169edbff4c7740c5652968945d9d89e479b6d801e1495"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "fix(deps): cascade upgrade (dactyl-db 0.30.2->0.30.3, memoria-core 0.5.3->0.5.6)",
+      "title": "Consolidate 10 open non-release PRs (#2838 #2824 #2807 #2484 #2835 #2836 #2808 #2831 #2740 #2482) preserving all commits",
       "todo_ids": [
-        "bugs_01mb1vjz60fj1hdq"
+        "code_01mb29x4hbn4z3rm"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798580053Z"
+      "updated_at": "1798595267Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:70a006824398c714777e4a00e892b9870050fed2082e6e80dcee56585f78e04f",
-      "checks": [
-        {
-          "name": "cargo_check_all_features_tests",
-          "status": "passed"
-        },
-        {
-          "name": "cascade_upgrade_deps_unittest",
-          "status": "passed"
-        },
-        {
-          "name": "release_dependency_policy",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:d21d860b576e8eab9a619c155fa284a846a3b9e5e255cda22d943c754356de73",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB1VK2016NMB89RDQQH0VN1N",
+            "intent_id": "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB1VK2016NMB89RDQQH0VN1N",
+            "intent_id": "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MB1VK21AN9F5EPGKA57K1DN9",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MB1VK2016NMB89RDQQH0VN1N",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MB1VK21AN9F5EPGKA57K1DN9": {
-            "evidence_only": true,
-            "id": "branch_01MB1VK21AN9F5EPGKA57K1DN9",
-            "intent_id": "intent:change_01MB1VK2016NMB89RDQQH0VN1N",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md"
-                ],
-                "proof_refs": [
-                  "cascade_upgrade_deps_unittest",
-                  "release_dependency_policy",
-                  "cargo_check_all_features_tests"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
-      ],
-      "intent_id": "intent:change_01MB1VK2016NMB89RDQQH0VN1N",
-      "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB1VK21AN9F5EPGKA57K1DN9",
+      "run_id": "branch_01MB29Z5PSBG7ZZR6KEW9VH5AY",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mb1vjz60fj1hdq",
+      "task_id": "code_01mb29x4hbn4z3rm",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
