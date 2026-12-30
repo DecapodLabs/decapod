@@ -1,3 +1,16 @@
+## Local Pre-Push Preflight (#2848) & Release Archive CLI Surface Parity (#2849) Verification
+
+- **Local pre-push preflight unit & transport negative controls (`#2848`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `tests/local_preflight_2848.rs`)**:
+  - `local_preflight::tests::governance_structure_rejects_missing_claims_plan_and_trajectory`: proves missing `claims`, empty `{}`, and invalid JSON fail closed with `LOCAL_PREFLIGHT_GOVERNANCE_FAILED` and concrete recovery guidance while valid governance JSON passes.
+  - `local_preflight::tests::rustfmt_preflight_catches_unformatted_rs_and_passes_formatted_rs`: proves non-Rust changes skip `rustfmt`, unformatted changed `.rs` fails closed with `LOCAL_PREFLIGHT_FMT_FAILED` citing offending files + `cargo fmt --all`, and formatted `.rs` passes cleanly.
+  - `snapshot::tests::remote_pre_push_preflight_blocks_missing_claims_and_unformatted_rust_without_push_or_readiness`: proves inside `SnapshotHost::stage()`/`select()` that missing `claims` and unformatted `.rs` both fail fast locally with `remote_reads == 0` and zero evidence handoff/push, and that passing local preflight still fails `select()` with `SNAPSHOT_UPLOAD_PENDING` + `REQUIRED_PROOF_NOT_AUTHENTICATED` (never granting `ready`/`publication_ready: true`).
+  - `tests/local_preflight_2848.rs`: end-to-end compiled-binary CLI negative controls verifying `decapod validate --format json` returns `fast_fail_structural_gate: true`, `publication_ready: false`, and deterministic `LOCAL_PREFLIGHT_GOVERNANCE_FAILED` / `LOCAL_PREFLIGHT_FMT_FAILED` blocker codes.
+- **Release archive CLI surface parity & next-hop workflow digest suites (`#2849`, `tests/release_cli_parity_2849.rs`, `src/decapod/core/readiness_profile/tests.rs`)**:
+  - `real_compiled_release_archive_passes_cli_surface_and_reference_parity`: packs real compiled `CARGO_BIN_EXE_decapod` into both `.tar.gz` and `.tar.xz` archives and passes `assets/tools/verify_release_cli_parity.sh --source-cli src/decapod/cli.rs --expected-version <pkg> --reference-binary <bin> --json-out ...`, verifying all 54+ source-declared subcommands, capabilities JSON parity, and `decapod.release-cli-parity.v1` receipt fields.
+  - `feature_stripped_archive_missing_marketplace_or_plugin_fails_closed`: exercises exact `#2849` negative controls (stripped `.tar.xz` rejecting `marketplace --help` with exit 2; stripped `.tar.gz` omitting `plugin` and `ext`), asserting non-zero exit and `RELEASE_CLI_PARITY_FAILED`.
+  - `capability_schema_divergence_and_version_mismatch_fail_closed`: proves omitting a subsystem/capability relative to `--reference-binary` or reporting a mismatched `--version` fails closed with `capabilities_subsystem_parity_mismatch`, `capabilities_parity_mismatch`, and `version_mismatch`.
+  - `readiness_profile::tests::release_cli_parity_workflow_next_hop_digest_matches_reviewed_fixture`: proves `tests/fixtures/release-cli-parity-2849.yml` matches exact `RELEASE_CLI_PARITY_WORKFLOW_DIGEST`, invokes `assets/tools/verify_release_cli_parity.sh` before `Upload artifacts`, preserves triggers/`release-owner`/`release-publish` byte-identically, admits cleanly alongside `release-images.yml` with unchanged PR obligations, and fails closed without `release-images.yml` or on any other workflow path.
+
 ## Completion/Archival Semantics & Isolated Sidecar Proof Qualification (#2479, #2781)
 
 - **Red-before-green integration regression suite (`tests/completion_and_proof_2479_2781.rs`, `4/4` passed)**:
@@ -3376,15 +3389,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (12): `.github/workflows/cascade-upgrade.yml`, `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/emit-release-cascade.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (268): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+252 more)
+- Integration test targets (270): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+254 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
+- Repository signal fingerprint: `c5961357349076e85b56bf42d70cb8adc031104884c7ad5e5823662ef5ce28dd`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,3 +1,12 @@
+## Operating Fast Local Pre-Push Preflight (#2848) & Two-Step Release CLI Parity Activation (#2849)
+
+- **Recovering from local pre-push preflight failures (`#2848`)**:
+  - **`LOCAL_PREFLIGHT_GOVERNANCE_FAILED`**: Record current-PR falsifiable claims (`decapod govern artifacts claim --id <id> --statement "..." --falsifier "..." --status open --proof-ref <path>`), ensure plan (`decapod govern plan approve`) and trajectory (`decapod govern trajectory init`) sections plus canonical `spec_reviews` and checkpoints are present in `.decapod/governance.json`, commit, and rerun `decapod validate`.
+  - **`LOCAL_PREFLIGHT_FMT_FAILED`**: Run `cargo fmt --all`, checkpoint (`decapod govern artifacts checkpoint`), commit, and rerun `decapod validate`.
+- **Two-step rollout of `.github/workflows/release.yml` CLI parity gate (`#2849`)**:
+  - **Step 1 (this PR)**: Ships executable `assets/tools/verify_release_cli_parity.sh`, tests real `.tar.xz`/`.tar.gz` archives and stripped negative controls (`tests/release_cli_parity_2849.rs`), stages exact successor workflow `tests/fixtures/release-cli-parity-2849.yml`, and admits `RELEASE_CLI_PARITY_WORKFLOW_DIGEST` (`sha256:4a573ff0...`) in `src/decapod/core/readiness_profile.rs` while leaving live `.github/workflows/release.yml` untouched for the active controller.
+  - **Step 2 (follow-up after next controller release cuts)**: Promote `cp tests/fixtures/release-cli-parity-2849.yml .github/workflows/release.yml`, reconcile `.decapod/config.toml` `reviewed_sources_digest`, and validate cleanly under the new release so every `build-local-artifacts` target executes `verify_release_cli_parity.sh` before `Upload artifacts`. Operators can also run `bash assets/tools/verify_release_cli_parity.sh --archive <archive> --cargo-toml Cargo.toml --source-cli src/decapod/cli.rs [--reference-binary <ci-bin>]` locally against any downloaded release archive.
+
 ## Operating Owner-Authorized Layer B Contract Transitions (#2818), Multi-GiB Snapshot Diagnostics (#2817) & Go Dual-Root Suites (#2821)
 
 - **Authorizing an intentional breaking behavioral contract transition (`#2818`)**:
@@ -897,8 +906,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
+- Repository signal fingerprint: `c5961357349076e85b56bf42d70cb8adc031104884c7ad5e5823662ef5ce28dd`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

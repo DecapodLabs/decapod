@@ -68,6 +68,14 @@ const GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3: &str =
 // after `host` publishes a GitHub Release.
 pub(crate) const DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST: &str =
     "sha256:a07fb206e0addf823069f4b7c4cf339962e1ef635cb0bb4c0bd08dfc6de1fe3b";
+// Reviewed successor `.github/workflows/release.yml` for issue #2849:
+// executes `assets/tools/verify_release_cli_parity.sh` against each extracted
+// `build-local-artifacts` target archive (inside `debian:bookworm-slim` for GNU
+// Linux targets and natively on macOS) before `Post-build` / `Upload artifacts`,
+// enforcing `--version`, `capabilities --format json`, and full `src/decapod/cli.rs`
+// top-level subcommand parity before release upload.
+pub(crate) const RELEASE_CLI_PARITY_WORKFLOW_DIGEST: &str =
+    "sha256:4a573ff0e848cd659d5a7136e7efb3d2f869a5eeaf9c7d49e987e9b2de1e85cc";
 const RELEASE_IMAGES_WORKFLOW_DIGEST: &str =
     "sha256:0b8d2cc7ace0c6e9edf8e65337eeab66b0335af517242c6e156c8762fbf06dd7";
 // Reviewed successor `.github/workflows/release-images.yml` for issue #2258:
@@ -221,6 +229,7 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
             GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3,
         ),
         (RELEASE_WORKFLOW_PATH, DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST),
+        (RELEASE_WORKFLOW_PATH, RELEASE_CLI_PARITY_WORKFLOW_DIGEST),
     ]
 }
 
@@ -430,6 +439,7 @@ impl SourceInventory {
                     | GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V2
                     | GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3
                     | DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST
+                    | RELEASE_CLI_PARITY_WORKFLOW_DIGEST
             )
         );
         let release_images = self

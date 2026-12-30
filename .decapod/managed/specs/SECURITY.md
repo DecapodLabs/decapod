@@ -1,3 +1,8 @@
+## Fail-Fast Local Preflight Non-Authority (#2848) & Release CLI Parity / Workflow Digest Pinning Boundaries (#2849)
+
+- **Local preflight can never grant publication readiness (`#2848`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/core/validation_runtime/snapshot.rs`)**: `local_preflight::check_remote_pre_push` returns `io::Result<Option<Blocker>>` strictly as a pre-push fail-fast gate. Passing local governance and `rustfmt` checks never creates a `VerifiedCheck`, never constructs an `ExecutionSelection`, and never sets `ready = true` or `publication_ready = true`; remote source-CI execution and authenticated artifact custody remain the sole authority for PR publication readiness. Failing local preflight aborts before `transport::accepted_target` and `transport::publish` so zero remote refs are pushed.
+- **Fail-closed release CLI surface parity & exact workflow digest pinning (`#2849`, `assets/tools/verify_release_cli_parity.sh`, `src/decapod/core/readiness_profile.rs`)**: `verify_release_cli_parity.sh` extracts release archives into `umask 077` temporary directories with cleanup traps, probes binaries inside an isolated working directory without mutating repo state, and fails closed (`RELEASE_CLI_PARITY_FAILED`) on missing subcommands, version drift, malformed JSON, or capability omissions vs `--source-cli` / `--reference-binary`. `RELEASE_CLI_PARITY_WORKFLOW_DIGEST` is exact-SHA-256 and path-bound exclusively to `.github/workflows/release.yml` alongside `release-images.yml` without modifying `release-owner`, `release-publish`, or PR readiness obligations.
+
 ## Fail-Closed Prerequisite Verification, Custody & Tamper Boundaries (#2479, #2781)
 
 - **No fabricated or cross-repository proof acceptance (`src/decapod/core/todo_state.rs`, `src/decapod/core/validation_history.rs`)**: Eliminates synthetic `"sha256:state-validated:..."` completion proofs and hardcoded `Some("verified")` projections on terminal receipts. Every verified completion and dependent readiness check binds candidate commit SHA, canonical validation record ID and digest, and canonical repository identity, rejecting cross-repository reuse, tampered duplicate validation events, bare migrated IDs, and revoked or superseded proofs fail-closed.
@@ -2149,8 +2154,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
+- Repository signal fingerprint: `c5961357349076e85b56bf42d70cb8adc031104884c7ad5e5823662ef5ce28dd`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

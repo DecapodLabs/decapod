@@ -1,3 +1,10 @@
+## Fast Local Pre-Push Structural & `rustfmt` Preflight (#2848) & Release Archive CLI Subcommand-Surface Parity Gate (#2849)
+
+Eliminates wasted remote multi-platform CI cycles on deterministic structural/formatting drift (`#2848`) and closes the release-archive vs CI binary CLI surface divergence gap (`#2849`) without weakening remote CI authority or bypassing Decapod's two-step workflow-digest governance:
+
+- **Fail-fast local pre-push preflight before remote source-CI (`#2848`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/core/workspace.rs`, `src/decapod/lib.rs`, `docs/agent/error-recovery.md`)**: Before `decapod validate` pushes candidate commits or triggers remote GitHub Actions / Buildkite workflows, executes bounded (<5s) local checks verifying `.decapod/governance.json` structural sections (`claims`, `sections.plan`, `sections.trajectory`, plus spec reviews and checkpoints matching `assets/tools/source_ci/pre-build-validate.sh`) and running `cargo fmt --all -- --check` when Rust sources changed in `accepted_base..HEAD` and `cargo`/`rustfmt` are available locally. Returns exact actionable error codes (`LOCAL_PREFLIGHT_GOVERNANCE_FAILED`, `LOCAL_PREFLIGHT_FMT_FAILED`) and recovery commands while remaining strictly fail-fast (never granting `publication_ready: true` — remote source-CI remains the sole publication authority).
+- **Automated release archive CLI subcommand-surface parity gate (`#2849`, `assets/tools/verify_release_cli_parity.sh`, `src/decapod/core/readiness_profile.rs`, `tests/fixtures/release-cli-parity-2849.yml`, `tests/release_cli_parity_2849.rs`)**: Ships an executable, fail-closed verification gate (`assets/tools/verify_release_cli_parity.sh`) that extracts release archives (`.tar.xz`, `.tar.gz`, `.zip`) or inspects a direct binary (natively or inside `--docker-image debian:bookworm-slim`), validates `decapod --version`, `decapod capabilities --format json` schema and optional CI `--reference-binary` subsystem/capability parity, and verifies every required and `src/decapod/cli.rs`-declared public top-level subcommand appears in `--help` and exits `0` on `<subcommand> --help` (`RELEASE_CLI_PARITY_FAILED`). Stages the reviewed Step-2 `.github/workflows/release.yml` activation fixture (`tests/fixtures/release-cli-parity-2849.yml`) and admits its exact SHA-256 digest (`RELEASE_CLI_PARITY_WORKFLOW_DIGEST`) in `readiness_profile.rs` under Decapod's two-step workflow governance contract so the active release workflow stays unchanged until the updated controller ships.
+
 ## Honest Completion, Archival & Unknown-Prerequisite Semantics Across Task Adapters & Isolated Sidecar Proof Retention (#2479, #2781)
 
 Preserves truthful completion, archival, and prerequisite readiness across Rust work-claim reads and task adapters (`#2479`) and retains commit-bound task validation proof when required validation runs in an isolated environment or sidecar-backed repository (`#2781`):
@@ -2098,16 +2105,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 862 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (388), `tests/` (395)
-- Core modules: 236 | Workflows: 12 | Integration targets: 268
+- Tracked significant codebase files: 865 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (389), `tests/` (397)
+- Core modules: 236 | Workflows: 12 | Integration targets: 270
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
+- Repository signal fingerprint: `c5961357349076e85b56bf42d70cb8adc031104884c7ad5e5823662ef5ce28dd`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (397 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

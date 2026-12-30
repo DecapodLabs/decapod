@@ -11141,6 +11141,18 @@ fn run_validate_command_remote(
     };
     invocation.validate()?;
     reject_remote_arguments_in_partial_scope(scope, &invocation)?;
+    // Fast fail-closed local structural & rustfmt preflight before triggering
+    // remote source-CI workflows (#2759, #2848). Strictly fail-fast; remote
+    // source-CI remains the sole publication-readiness authority.
+    if scope.requires_publication_proof()
+        && let Err(fast_err) = core::workspace::verify_fast_structural_readiness_prerequisites(
+            workspace_root,
+            !cli.refresh_specs,
+        )
+    {
+        emit_fast_fail_structural_gate(&cli.format, scope, workspace_root, &fast_err)?;
+        std::process::exit(1);
+    }
     let readiness = run_current_workbranch_readiness_with(workspace_root, &invocation);
     let tmp_cleanup_guidance = readiness
         .ready
@@ -11186,6 +11198,70 @@ fn run_validate_command_remote(
         std::process::exit(1);
     }
     mark_validation_completed(workspace_root)
+}
+
+fn emit_fast_fail_structural_gate(
+    format: &str,
+    scope: ValidationScope,
+    workspace_root: &Path,
+    fast_err: &error::DecapodError,
+) -> Result<(), error::DecapodError> {
+    let err_msg = fast_err.to_string();
+    let blocker_code = [
+        core::validation_runtime::local_preflight::LOCAL_PREFLIGHT_GOVERNANCE_FAILED,
+        core::validation_runtime::local_preflight::LOCAL_PREFLIGHT_FMT_FAILED,
+        "STALE_SPECS_MANIFEST",
+        "STALE_SPEC_REVIEW",
+        "SPEC_REVIEW_DISPOSITION_MISMATCH",
+        "SPEC_REVIEW_REQUIRED",
+        "SPEC_MATERIALITY_CONTRADICTION",
+    ]
+    .into_iter()
+    .find(|code| err_msg.contains(code))
+    .unwrap_or("READINESS_BLOCKED");
+    let blocker_line = format!("publication_readiness: {blocker_code}: {err_msg}");
+    if format == "json" {
+        let resolved_repo = core::workspace::resolve_readiness_repository(workspace_root).ok();
+        let delivery_tier = resolved_repo
+            .as_ref()
+            .map(|repo| repo.delivery_tier)
+            .unwrap_or(core::workspace::DeliveryTier::LocalVerified);
+        let forge = resolved_repo
+            .as_ref()
+            .and_then(|repo| repo.forge.as_deref());
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&serde_json::json!({
+                "status": "fail",
+                "scope": scope.label(),
+                "delivery_tier": delivery_tier,
+                "forge": forge,
+                "publication_ready": false,
+                "git_published": false,
+                "forge_admitted": false,
+                "fast_fail_structural_gate": true,
+                "error": err_msg,
+                "failures": [blocker_line],
+                "readiness": {
+                    "ready": false,
+                    "publication_ready": false,
+                    "blockers": [{
+                        "code": blocker_code,
+                        "detail": err_msg,
+                    }],
+                },
+                "report": serde_json::Value::Null,
+            }))
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+        );
+    } else {
+        eprintln!("validation failed fast (structural pre-check before proof suite):");
+        eprintln!("  issues {blocker_line}");
+        eprintln!(
+            "  next: fix the reported structural/spec-review issue, commit, and rerun `decapod validate`."
+        );
+    }
+    Ok(())
 }
 
 fn run_validate_command_local(
@@ -11256,57 +11332,14 @@ fn run_validate_command_local(
 
         // Fast (<50ms) deterministic structural checks (`STALE_SPEC_REVIEW`,
         // `SPEC_REVIEW_DISPOSITION_MISMATCH`, checkpoint coverage, manifest freshness)
-        // run BEFORE spawning multi-minute validation/proof suites (#2759).
+        // run BEFORE spawning multi-minute validation/proof suites (#2759, #2848).
         if scope.requires_publication_proof()
             && let Err(fast_err) = workspace::verify_fast_structural_readiness_prerequisites(
                 workspace_root,
                 !validate_cli.refresh_specs,
             )
         {
-            let err_msg = fast_err.to_string();
-            let blocker_line = format!("publication_readiness: READINESS_BLOCKED: {err_msg}");
-            if validate_cli.format == "json" {
-                let resolved_repo =
-                    core::workspace::resolve_readiness_repository(workspace_root).ok();
-                let delivery_tier = resolved_repo
-                    .as_ref()
-                    .map(|repo| repo.delivery_tier)
-                    .unwrap_or(core::workspace::DeliveryTier::LocalVerified);
-                let forge = resolved_repo
-                    .as_ref()
-                    .and_then(|repo| repo.forge.as_deref());
-                println!(
-                    "{}",
-                    serde_json::to_string_pretty(&serde_json::json!({
-                        "status": "fail",
-                        "scope": scope.label(),
-                        "delivery_tier": delivery_tier,
-                        "forge": forge,
-                        "publication_ready": false,
-                        "git_published": false,
-                        "forge_admitted": false,
-                        "fast_fail_structural_gate": true,
-                        "error": err_msg,
-                        "failures": [blocker_line],
-                        "readiness": {
-                            "ready": false,
-                            "publication_ready": false,
-                            "blockers": [{
-                                "code": "READINESS_BLOCKED",
-                                "detail": err_msg,
-                            }],
-                        },
-                        "report": serde_json::Value::Null,
-                    }))
-                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
-                );
-            } else {
-                eprintln!("validation failed fast (structural pre-check before proof suite):");
-                eprintln!("  issues {blocker_line}");
-                eprintln!(
-                    "  next: fix the reported structural/spec-review issue, commit, and rerun `decapod validate`."
-                );
-            }
+            emit_fast_fail_structural_gate(&validate_cli.format, scope, workspace_root, &fast_err)?;
             std::process::exit(1);
         }
     }
