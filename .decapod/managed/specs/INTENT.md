@@ -304,6 +304,17 @@ Replaces legacy project knowledge persistence (`decapod.db:knowledge` and `#2608
 - **Standalone `memoria` (`memoria-ai`) CLI interop, predecessor migration & rollback (`#2623`)**: Replaces duplicate 256-byte binary datagram encoding with a thin `MemoriaCliAdapter` that verifies an installed outside-checkout `memoria` executable (`version == 2`, `max_datagram_bytes == 256`), syncs public records to project-local `refs/heads/memoria/decapod-project`, and reads external permitted advisory facts into `resolve_context`. Migrates from both legacy SQLite and `#2608` binary bridges with crash-boundary recovery, restricted-data isolation, parity verification, single-writer cutover, and rollback preserving post-cutover writes and revocations.
 - **Ambient orientation/claim wiring, 8 epistemic classes, 4 temporal axes & per-item attribution (`#2625`, `#2626`, `#2627`)**: Wires bounded `.decapod/memoria/` resolution into `OrientationPacket.knowledge` and `todo.rs::build_task_context`, enforces pre-ranking authorization/scope filtering (zero hidden ID leaks) -> 4-axis temporal/expiry/revocation -> relevance/reconsideration/cycle-bounded dependency evaluation -> pre-truncation conflict detection -> order-invariant tiny-budget packing/abstention, wires exact-bound promotion into `decapod data knowledge promote`, preserves authored user prose in generated entrypoints via `<!-- decapod-user-authored-start --> ... <!-- decapod-user-authored-end -->`, and records 7-stage per-item observations directly in `.decapod/memoria/events/` with matched-commit 3-arm replay evaluation.
 
+## Historical source and work-claim observations
+
+A source trace must distinguish a declaration in the selected tree from evidence
+about the edit. Only commits touching the exact selected path count as contributions,
+even when that path resembles a pattern and a sibling contains identical bytes.
+Consumers can also ask which lease and which
+verification results were actually observed on a work claim. Neither read
+authorizes execution or grants publication readiness. A successful project
+prerequisite run must name only the check that ran. It cannot stand in for
+the separate validation of a publication candidate.
+
 ## Bound MCP schema discovery (#2033)
 
 A host may request only the known tool schemas relevant to its current task.

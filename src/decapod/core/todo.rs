@@ -8265,7 +8265,7 @@ struct TaskObservation {
 // Read lifecycle, last holder, expiry and generation in the same SQLite row. No
 // mutable task text, owner list, comments or tags are needed for this projection.
 fn load_task_on_conn(
-    conn: &crate::core::db::Connection,
+    conn: &Connection,
     id: &str,
 ) -> Result<Option<TaskObservation>, error::DecapodError> {
     if !conn.has_table("tasks")? {

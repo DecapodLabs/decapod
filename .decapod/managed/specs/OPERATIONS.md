@@ -146,6 +146,23 @@ If snapshot preparation is denied, retain the lease, commit the reviewed branch 
 
 Declare the executable and every required helper in the accepted platform contract. A shared search path can include a missing foreign platform program directory. Missing selected tools, other missing directories and broken links remain errors. Owned links expire with the proof scratch directory.
 
+## Historical evidence read boundaries
+
+When a source trace requires a restart, discard earlier pages and run
+the original immutable selector with no cursor. Inspect decision coverage
+even if link paging finished. A bounded partial scan does not justify a
+negative result. To cross-check file contributions at a selected revision,
+use `git --literal-pathspecs log --no-renames "$commit" -- "$path"`.
+If Git history is incomplete, withhold conclusions about who changed the file.
+On WORK_CLAIM_OBSERVATION_CHANGED, repeat the read after
+concurrent updates settle. If the run is absent, check the
+workspace and store association before looking for a missing task. Never renew a lease to refresh a read.
+
+A successful `decapod govern project-check` records only prerequisites.
+For STALE_VALIDATION_EVIDENCE preserve the prior trajectory and follow
+the reported recovery to start a fresh run. Publication still requires
+`decapod validate` against the accepted target and exact candidate.
+
 # Operations
 
 ## Operating `[repo] backend = "state"`, Pre-Cutover Migration & Embedded `changelog_reader` (#2648, #2650, #2652, #2660)
