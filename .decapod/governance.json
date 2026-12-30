@@ -1416,6 +1416,11 @@
       "id": "chk_2803_fix_2840_lease_state_test",
       "summary": "Align entrypoint_correctness lease_state assertions with #2840 expired/released lifecycle semantics",
       "input_digest": "sha256:08845aafc2f3b5765839c257a886c42784f6e6121bde985941447b40b1b81815"
+    },
+    {
+      "id": "chk_2803_merge_2850",
+      "summary": "Merge origin/master (#2850, 4d7ee2d38), update MODULE.bazel.lock, and reconcile reviewed_sources_digest",
+      "input_digest": "sha256:ee1c5297b8ae10bb19b6a5521d13a26f4f9201842ce3bb7345eea016abc9d4f3"
     }
   ],
   "intents": {
