@@ -341,6 +341,15 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
         )? {
             return Ok(vec![blocker]);
         }
+        if let Some(blocker) = local_preflight::check_remote_pre_push(
+            &self.options,
+            budget,
+            project,
+            &state.head_revision,
+            &state.accepted_base_revision,
+        )? {
+            return Ok(vec![blocker]);
+        }
         let actual_target = transport::accepted_target(
             &mut self.runner,
             &self.options.root,
@@ -1439,7 +1448,11 @@ mod tests {
         command(&root, &["config", "user.name", "Snapshot Test"]);
         command(&root, &["config", "user.email", "snapshot@example.invalid"]);
         fs::write(root.join(CONFIG), "[proof]\n").unwrap();
-        fs::write(root.join(GOVERNANCE), "{}\n").unwrap();
+        fs::write(
+            root.join(GOVERNANCE),
+            "{\"schema_version\":\"1.0.0\",\"claims\":{},\"sections\":{\"plan\":{},\"trajectory\":{}}}\n",
+        )
+        .unwrap();
         fs::write(root.join("source"), "base").unwrap();
         command(&root, &["add", "."]);
         command(&root, &["commit", "-m", "base"]);
@@ -1570,7 +1583,11 @@ mod tests {
             .unwrap();
         };
         fs::write(root.join(CONFIG), "[repo]\nbase_branch = \"master\"\n[proof]\nvalidation_github_actions_preflights = true\nvalidation_buildkite_preflights = false\n").unwrap();
-        fs::write(root.join(GOVERNANCE), "{}\n").unwrap();
+        fs::write(
+            root.join(GOVERNANCE),
+            "{\"schema_version\":\"1.0.0\",\"claims\":{},\"sections\":{\"plan\":{},\"trajectory\":{}}}\n",
+        )
+        .unwrap();
         fs::write(root.join("source"), "base").unwrap();
         write_release("1.2.3");
         write_projections("1.2.3");
@@ -1665,5 +1682,162 @@ mod tests {
         commit("refresh release projections");
         let blockers = host.stage(&project, &budget).unwrap();
         assert_eq!(blockers[0].code, "SNAPSHOT_UPLOAD_PENDING");
+    }
+
+    #[test]
+    fn remote_pre_push_preflight_blocks_missing_claims_and_unformatted_rust_without_push_or_readiness()
+     {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().join("source");
+        fs::create_dir_all(root.join(".decapod")).unwrap();
+        fs::create_dir_all(root.join("src")).unwrap();
+        let external = temp.path().join("evidence");
+        fs::create_dir(&external).unwrap();
+        command(&root, &["init", "-b", "work"]);
+        command(&root, &["config", "user.name", "Preflight Test"]);
+        command(
+            &root,
+            &["config", "user.email", "preflight@example.invalid"],
+        );
+        let commit = |message: &str| {
+            command(&root, &["add", "."]);
+            command(&root, &["commit", "-m", message]);
+            command(&root, &["rev-parse", "HEAD"])
+        };
+
+        fs::write(
+            root.join(CONFIG),
+            "[proof]\nvalidation_github_actions_preflights = true\n",
+        )
+        .unwrap();
+        fs::write(root.join("source"), "base").unwrap();
+        fs::write(
+            root.join("Cargo.toml"),
+            "[package]\nname = \"preflight_probe\"\nversion = \"0.1.0\"\nedition = \"2024\"\n",
+        )
+        .unwrap();
+        fs::write(root.join("src/lib.rs"), "pub fn ok() -> i32 {\n    1\n}\n").unwrap();
+        fs::write(
+            root.join(GOVERNANCE),
+            "{\"schema_version\":\"1.0.0\",\"claims\":{},\"sections\":{\"plan\":{},\"trajectory\":{}}}\n",
+        )
+        .unwrap();
+        let base = commit("base");
+        command(&root, &["update-ref", "refs/remotes/origin/master", &base]);
+
+        let options = Options {
+            root: root.canonicalize().unwrap(),
+            git: PathBuf::from("/usr/bin/git").canonicalize().unwrap(),
+            repository: "fixture/decapod".into(),
+            base_branch: "master".into(),
+            accepted_base_ref: "refs/remotes/origin/master".into(),
+            evidence_parent: external,
+            timeout: Duration::from_secs(30),
+            max_input_bytes: 128 * 1024 * 1024,
+            max_files: 10_000,
+            max_output_bytes: 1024 * 1024,
+            target: None,
+        };
+        let make_host = |base_sha: &str| {
+            let runner = LocalOnly {
+                official: OfficialCli::new(
+                    options.git.clone(),
+                    PathBuf::from("/usr/bin/true"),
+                    None,
+                    |_, _| Ok(()),
+                )
+                .unwrap(),
+                base: base_sha.to_string(),
+                remote_reads: 0,
+            };
+            SnapshotHost::new(
+                options.clone(),
+                Repository::new("fixture", "decapod").unwrap(),
+                runner,
+                SnapshotMode::PrepareForHost,
+                None,
+                None,
+                |_| Ok(ProjectPrerequisites::ProviderRequired),
+            )
+            .unwrap()
+        };
+        let cancel = Cancellation::default();
+        let budget = RuntimeBudget {
+            deadline: Instant::now() + Duration::from_secs(30),
+            cancel: &cancel,
+            max_output_bytes: 1024 * 1024,
+            bytes_left: 128 * 1024 * 1024,
+        };
+
+        // Negative control 1: missing top-level `claims` fails fast locally
+        // BEFORE any remote read or push.
+        fs::write(
+            root.join(GOVERNANCE),
+            "{\"schema_version\":\"1.0.0\",\"sections\":{\"plan\":{},\"trajectory\":{}}}\n",
+        )
+        .unwrap();
+        commit("drop claims");
+        let mut proj = project(&root);
+        proj.configuration.validation_github_actions_preflights = true;
+        proj.configuration.validation_buildkite_preflights = false;
+        proj.facts.changed_paths = BTreeSet::from([GOVERNANCE.into()]);
+        let mut host = make_host(&base);
+        let blockers = host.stage(&proj, &budget).unwrap();
+        assert_eq!(blockers.len(), 1);
+        assert_eq!(
+            blockers[0].code,
+            local_preflight::LOCAL_PREFLIGHT_GOVERNANCE_FAILED
+        );
+        assert!(blockers[0].detail.contains("claims"));
+        assert!(
+            blockers[0]
+                .detail
+                .contains("decapod govern artifacts claim")
+        );
+        assert_eq!(
+            host.runner.remote_reads, 0,
+            "must fail before any remote git call"
+        );
+        assert!(host.evidence_directory().is_none());
+
+        // Restore valid governance, introduce unformatted Rust source.
+        // Negative control 2: unformatted `.rs` fails fast locally BEFORE push.
+        fs::write(
+            root.join(GOVERNANCE),
+            "{\"schema_version\":\"1.0.0\",\"claims\":{},\"sections\":{\"plan\":{},\"trajectory\":{}}}\n",
+        )
+        .unwrap();
+        fs::write(root.join("src/lib.rs"), "pub fn   ok()->i32{1}\n").unwrap();
+        commit("unformatted rust");
+        proj.facts.changed_paths = BTreeSet::from(["src/lib.rs".into()]);
+        let mut host = make_host(&base);
+        let blockers = host.stage(&proj, &budget).unwrap();
+        assert_eq!(blockers.len(), 1);
+        assert_eq!(
+            blockers[0].code,
+            local_preflight::LOCAL_PREFLIGHT_FMT_FAILED
+        );
+        assert!(blockers[0].detail.contains("cargo fmt --all"));
+        assert_eq!(
+            host.runner.remote_reads, 0,
+            "must fail before any remote git call"
+        );
+        assert!(host.evidence_directory().is_none());
+
+        // Positive control: formatted Rust + valid governance passes local
+        // preflight, yet NEVER grants readiness — remote proof remains mandatory.
+        fs::write(root.join("src/lib.rs"), "pub fn ok() -> i32 {\n    2\n}\n").unwrap();
+        commit("formatted rust");
+        let mut host = make_host(&base);
+        let Err(blockers) = host.select(&proj, &budget) else {
+            panic!("passing local preflight must NEVER grant readiness without remote CI proof");
+        };
+        assert_eq!(blockers[0].code, "SNAPSHOT_UPLOAD_PENDING");
+        assert!(
+            blockers
+                .iter()
+                .any(|b| b.code == "REQUIRED_PROOF_NOT_AUTHENTICATED"),
+            "remote proof obligations must remain unauthenticated after local preflight"
+        );
     }
 }

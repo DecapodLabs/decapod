@@ -153,6 +153,7 @@ def decapod_targets():
             "tests/fixtures/derived-release/dist-workspace.toml",
             "tests/fixtures/derived-release/dist.toml",
             "tests/fixtures/release_pinned_preparation.yml",
+            "tests/fixtures/release-cli-parity-2849.yml",
         ]
         + native.glob(["src/decapod/core/snapshot_provider/source_execution/*.json"])
         # Public metadata regression fixtures and the authored policy they check.
@@ -462,7 +463,10 @@ def decapod_targets():
                 ".github/workflows/decapod-validate.yml",
                 ".github/workflows/docs_sync.yml",
                 "assets/Dockerfile.workspace",
-            ] if path == "tests/release_workflow_policy.rs" else native.glob([
+            ] if path == "tests/release_workflow_policy.rs" else [
+                "assets/tools/verify_release_cli_parity.sh",
+                "tests/fixtures/release-cli-parity-2849.yml",
+            ] if path == "tests/release_cli_parity_2849.rs" else native.glob([
                 ".github/workflows/*.yml",
             ], exclude = [".github/workflows/ci.yml"]) if path == "tests/source_ci_profile_policy.rs" else []) + native.glob([
                 # Runtime state is intentionally absent from a clean checkout;

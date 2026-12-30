@@ -52,6 +52,18 @@
   - Exports `CANONICAL_ROUTE_TABLE_SCHEMA = "decapod.canonical-replacement-routes.v1"`, `ReplacementDisposition::{Ring0Kernel, OfficialPlugin, ExplicitlyRetired}`, `CanonicalReplacementRoute`, `AlternatePluginRoute`, `ResolvedPluginRoute`, `CANONICAL_REPLACEMENT_ROUTES` (19 audited rows: 10 Ring-0 + 17 extracted + 1 deleted in `PLUGIN_MODULE_CLASSIFICATION`), `resolve_canonical_cli_route`, `resolve_canonical_rpc_route`, `adapt_cli_args_to_plugin_rpc_params`, and `adapt_legacy_rpc_to_plugin_rpc_params`.
   - Explicitly resolves `qa.selective_test_plan` (`official.qa-suite@1.0.0`, default for `decapod qa selective-test`) vs `fleet.plan_selective_tests` (`official.fleet-ops@1.0.0`, selectable via `[plugins.provider_overrides]`), and eliminates all legacy `decapod.plugin.*` hints.
 
+## Local Pre-Push Preflight (#2848) & Release Archive CLI Surface Parity Interfaces (#2849)
+
+- **Local pre-push preflight error codes & module surface (`#2848`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/lib.rs`, `docs/agent/error-recovery.md`)**:
+  - Deterministic blocker codes: `LOCAL_PREFLIGHT_GOVERNANCE_FAILED` (missing/invalid `.decapod/governance.json` sections `claims`, `sections.plan`, `sections.trajectory`, or stale spec reviews / missing checkpoints) and `LOCAL_PREFLIGHT_FMT_FAILED` (`cargo fmt --all -- --check` failure on changed `.rs` sources).
+  - Crate-internal functions: `local_preflight::verify_governance_document_bytes`, `local_preflight::verify_governance_document_file`, `local_preflight::verify_rustfmt_for_changed_paths`, `local_preflight::verify_remote_cli_fast_preflight`, and `local_preflight::check_remote_pre_push`.
+  - `decapod validate --format json` fast-fail structural responses preserve `"publication_ready": false`, `"fast_fail_structural_gate": true`, and surface the exact blocker code (`LOCAL_PREFLIGHT_GOVERNANCE_FAILED` / `LOCAL_PREFLIGHT_FMT_FAILED` / `STALE_SPECS_MANIFEST` / `STALE_SPEC_REVIEW`) in `readiness.blockers[0].code`.
+- **Release CLI surface parity verifier CLI & receipt schema (`#2849`, `assets/tools/verify_release_cli_parity.sh`, `src/decapod/core/readiness_profile.rs`)**:
+  - CLI: `bash assets/tools/verify_release_cli_parity.sh (--archive <path> | --binary <path>) [--expected-version <semver>] [--cargo-toml <Cargo.toml>] [--source-cli <src/decapod/cli.rs>] [--reference-binary <ci-decapod>] [--require-subcommand <cmd>]... [--target <triple>] [--docker-image <image>] [--docker-platform <plat>] [--json-out <path>]`.
+  - Structured receipt schema (`decapod.release-cli-parity.v1`): `schema`, `status` (`pass`|`fail`), `target`, `observed_version`, `expected_version`, `checked_subcommands_count`, `checked_subcommands`, `missing_subcommands`, `capabilities_count`, `subsystems_count`, `reference_compared`, `errors`.
+  - Fail-closed stderr diagnostic prefix: `RELEASE_CLI_PARITY_FAILED: ...` (covering `version_mismatch`, `capabilities_invalid_json`, `capabilities_subsystem_parity_mismatch`, `capabilities_parity_mismatch`, `missing_subcommands`).
+  - Controller workflow digest constant: `readiness_profile::RELEASE_CLI_PARITY_WORKFLOW_DIGEST = "sha256:4a573ff0e848cd659d5a7136e7efb3d2f869a5eeaf9c7d49e987e9b2de1e85cc"` (path-bound to `.github/workflows/release.yml`, paired with `release-images.yml`, matching `tests/fixtures/release-cli-parity-2849.yml`).
+
 ## Work-Claim, Prerequisite Readiness & Sidecar Commit-Bound Proof Contracts (#2479, #2781)
 
 - **Work-claim & dependency readiness schemas (`src/decapod/core/fleet_coord.rs`, `src/decapod/core/work_claim.rs`)**:

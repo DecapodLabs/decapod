@@ -623,6 +623,13 @@ The repository diff, code fingerprint, or spec body changed after the recorded s
 - **`PROOF_PROFILE_RECONCILIATION_REQUIRED`:** The candidate's source inventory changed relative to `proof.required_profile.reviewed_sources_digest` in `.decapod/config.toml`. Inspect the offending `changed_paths`, `declared_reviewed_sources_digest`, and `observed_sources_digest` printed by `decapod validate -v` (or `decapod rpc --op agent.init`), review the changed inventory files, update `reviewed_sources_digest`, checkpoint, commit, and revalidate.
 - **`STALE_COMMAND_CONTRACT`:** `proof.repository_contract.reviewed_commands_digest` does not match the declared `proof.commands` / `executions` / `source_coverage`. Review the command declarations, update `reviewed_commands_digest` to `observed_commands_digest`, checkpoint, commit, and revalidate.
 
+### `LOCAL_PREFLIGHT_GOVERNANCE_FAILED` / `LOCAL_PREFLIGHT_FMT_FAILED`
+
+Fast local pre-push preflight checks (`#2848`) run before pushing candidate commits to remote source-CI workflows so deterministic governance and formatting failures surface locally in seconds instead of queueing remote CI. Local preflight is strictly fail-fast and never grants `publication_ready: true`.
+
+- **`LOCAL_PREFLIGHT_GOVERNANCE_FAILED`:** `.decapod/governance.json` is missing required structural sections (`claims`, `sections.plan`, `sections.trajectory`), canonical `spec_reviews`, or checkpoints required by `assets/tools/source_ci/pre-build-validate.sh`. Record claims (`decapod govern artifacts claim --id <id> --statement "..." --falsifier "..." --status open --proof-ref <path>`), approve plan (`decapod govern plan approve`), bind spec reviews (`decapod govern plan review-spec ...`), checkpoint (`decapod govern artifacts checkpoint`), commit, and rerun `decapod validate`.
+- **`LOCAL_PREFLIGHT_FMT_FAILED`:** `cargo fmt --all -- --check` failed for changed Rust sources in `accepted_base..HEAD`. Run `cargo fmt --all`, checkpoint (`decapod govern artifacts checkpoint`), commit, and rerun `decapod validate`.
+
 ### `LOCAL_VALIDATION_REQUIRED_BEFORE_PR` / `PUBLICATION_NOT_READY` / `PUBLICATION_WORKBRANCH_REQUIRED`
 
 - **`LOCAL_VALIDATION_REQUIRED_BEFORE_PR`:** Decapod refuses to submit a GitHub PR while local validation fails (regardless of whether remote CI preflights are also configured). Fix the reported local validation failures, checkpoint, commit, confirm `decapod validate` passes green, and retry `decapod workspace publish`. Projects that explicitly wish to allow unvalidated/broken PR submissions may commit `skip_validation = true` in the accepted base `.decapod/config.toml`.

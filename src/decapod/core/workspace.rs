@@ -4593,6 +4593,10 @@ pub(crate) fn verify_current_publication_prerequisites(
     verify_current_publication_prerequisites_for_agent(repo_root, &crate::current_agent_id())
 }
 
+pub(crate) fn verify_spec_reviews(repo_root: &Path, base: &str) -> Result<(), DecapodError> {
+    publication::verify_spec_reviews(repo_root, base)
+}
+
 /// Fast (<50ms) deterministic structural readiness preflight evaluated before
 /// spawning multi-minute proof suites (`#2759`). Checks spec review freshness
 /// (`STALE_SPEC_REVIEW`, `SPEC_REVIEW_DISPOSITION_MISMATCH`, `SPEC_REVIEW_REQUIRED`,
@@ -4644,6 +4648,22 @@ pub(crate) fn verify_fast_structural_readiness_prerequisites(
                 repo_root, &base_ref, "HEAD", &base,
             )?;
         }
+    }
+    // 3. Fast fail-closed local pre-push preflight for remote source-CI repos (#2848):
+    //    verify required `.decapod/governance.json` structural sections (`claims`,
+    //    `sections.plan`, `sections.trajectory`) and run `cargo fmt --all -- --check`
+    //    when Rust files changed before queueing multi-platform remote CI workflows.
+    //    Strictly fail-fast; remote CI remains the sole publication authority.
+    let uses_remote_preflight = crate::cli::DecapodProjectConfig::load(repo_root)
+        .map(|cfg| {
+            cfg.proof.validation_github_actions_preflights
+                || cfg.proof.validation_buildkite_preflights
+        })
+        .unwrap_or(false);
+    if uses_remote_preflight {
+        crate::core::validation_runtime::local_preflight::verify_remote_cli_fast_preflight(
+            repo_root, &base_ref,
+        )?;
     }
     Ok(())
 }
