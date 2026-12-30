@@ -1498,6 +1498,11 @@
       "id": "cp-m-24-docs2802",
       "summary": "Merge #2802 public selective disclosure boundary cleanup (15fd19bbd9)",
       "input_digest": "sha256:44c8e3e5e4f5bbf0c19e4487c15b6878367a9bd1d18a787ddc867c3411f53f51"
+    },
+    {
+      "id": "cp-m-25-research2856",
+      "summary": "Merge #2856/#2857 OpenResearch packages and verification script (7226239a94)",
+      "input_digest": "sha256:cbab08935255684ffad4242d05ac63a0dc4745878b5873bf4318ecd461e09a90"
     }
   ],
   "intents": {
