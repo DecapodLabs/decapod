@@ -7,6 +7,244 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.207.0](https://github.com/DecapodLabs/decapod/compare/v0.206.2...v0.207.0) - 2026-12-30
+
+### Added
+
+- *(validate,release)* add fast local pre-push preflight ([#2848](https://github.com/DecapodLabs/decapod/pull/2848)) and release archive CLI parity gate ([#2849](https://github.com/DecapodLabs/decapod/pull/2849))
+- *(workspace,validate)* add prune-merged ([#2845](https://github.com/DecapodLabs/decapod/pull/2845)) and flock validate slot coordination ([#2846](https://github.com/DecapodLabs/decapod/pull/2846))
+- *(rpc)* add reversible opt-in context.resolve display projections ([#2822](https://github.com/DecapodLabs/decapod/pull/2822))
+- *(host)* SKILL.md preview ([#2765](https://github.com/DecapodLabs/decapod/pull/2765)), time-at-admission & single-flight ([#2768](https://github.com/DecapodLabs/decapod/pull/2768)), governed plugin host, refund & security hold isolation (#2816/#1141/#1144), and #1082 canonical route table
+- cold archived-task lookup, closure accounting, exact advice trace, and A->B->A decision reversal (#2811, #2652, #2737, #2494)
+- *(kernel)* slim kernel rip-out ([#2803](https://github.com/DecapodLabs/decapod/pull/2803)), Memoria constitution provider ([#2767](https://github.com/DecapodLabs/decapod/pull/2767)), and plugin SDK ([#2766](https://github.com/DecapodLabs/decapod/pull/2766))
+- *(marketplace,plugins,machines)* deliver Decapod Wave 2A (#2764, #2765, #2768, #2769, #2775, #2782)
+- *(action)* verify narrowly scoped prospective signed assignments
+
+### Fixed
+
+- *(consolidate)* reconcile cross-branch compile, Ring-0 #2494 lineage, config digest, and tests
+- *(sidecar)* enforce completion replay idempotency and archived prerequisite verification
+- *(security)* resolve sidecar witness DB path in load_local_security_evidence ([#2851](https://github.com/DecapodLabs/decapod/pull/2851))
+- *(plugins)* require explicit [plugins].enabled for auto-routing when pins/overrides are preserved ([#2816](https://github.com/DecapodLabs/decapod/pull/2816))
+- *(deps)* cascade upgrade (dactyl-db 0.30.2->0.30.3, memoria-core 0.5.3->0.5.6)
+- *(tests)* update ecdysis eval_07/07b migration checkpoint assertions for #2773 witness-store consolidation ([#2833](https://github.com/DecapodLabs/decapod/pull/2833))
+- *(kernel)* remove dead Command::Decide arm from #2839 merge ([#2803](https://github.com/DecapodLabs/decapod/pull/2803))
+- *(governance,ci)* add PR claim for pre-build gate and 2 GiB Linux test hash budget
+- *(ci)* restore Ring-0 govern watcher run in assets/tools/source_ci/health.sh
+- *(validation)* bound multi-GiB snapshot Git timeouts ([#2817](https://github.com/DecapodLabs/decapod/pull/2817)), owner-authorized Layer B contract transitions ([#2818](https://github.com/DecapodLabs/decapod/pull/2818)), and Go verifier scoping ([#2821](https://github.com/DecapodLabs/decapod/pull/2821))
+- *(clippy)* simplify boolean check and group sidecar proof disposition input
+- *(kernel)* restore mandatory offline one-shot govern watcher run ([#2803](https://github.com/DecapodLabs/decapod/pull/2803))
+- *(sidecar)* record version transitions on activate without SQLite and fail closed on corrupt migration artifacts
+- *(todo,verify)* preserve completion/archival semantics and retain sidecar commit-bound proof (#2479, #2781)
+- *(gatekeeper)* bound typed binding scans on large release inputs ([#2814](https://github.com/DecapodLabs/decapod/pull/2814))
+- *(state,specs)* reconcile offline provisional leases ([#2801](https://github.com/DecapodLabs/decapod/pull/2801)) and improve STALE_SPEC_REVIEW diagnostics ([#2658](https://github.com/DecapodLabs/decapod/pull/2658))
+- *(state)* create the first remote frontier and refresh completion queries ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- *(sidecar)* disambiguate Wave 2A list_machine_descriptors from PR #2790 list_machines
+- *(extensions)* distinguish manifest inspection, artifact integrity and plugin admission ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- *(validation)* bind tracked receipts to project prerequisites
+- *(observe)* keep literal source paths and Git history records distinct
+- *(action)* retain exact execution references in verified receipt mirrors
+- *(todo)* scope observed trajectories to the active governance store
+- *(observe)* align evidence-ref inventory and task-only adapter semantics
+- *(observe)* bind source history and work claims to observed evidence
+
+### Other
+
+- *(agent)* regenerate config-schema.md via source-built decapod docs build
+- *(govern)* finalize Living Specs, manifest, claims, and canonical spec reviews for 24-branch consolidation
+- *(merge)* integrate #2856/#2857 research packages
+- *(merge)* integrate PR #2835 Wave 2A marketplace and plugin foundation
+- *(merge)* integrate #2848 local preflight and #2849 release CLI parity gate
+- *(merge)* integrate marketplace plugin host and #2816 disable boundary fix
+- *(merge)* integrate Tier 1 slim kernel and Memoria constitution provider
+- *(merge)* integrate #2811 cold archive lookup, #2737 knowledge trace, and #2494 decision trace
+- *(merge)* integrate #2596 same-generation heartbeat review preservation
+- *(merge)* integrate #2572/#2658 advisory context and merge fingerprints
+- *(merge)* integrate #2783 fix
+- *(merge)* integrate P0 #2851 sidecar witness store path fix
+- *(merge)* integrate #2845 workspace prune-merged and #2846 validate slot
+- *(merge)* integrate PR #2831 custody and handoff boundaries
+- *(merge)* integrate PR #2482 source provenance and checkpoint history
+- *(merge)* integrate PR #2484 signed action instructions
+- *(merge)* integrate PR #2807 cloud exact knowledge ref
+- *(merge)* integrate PR #2808 offline provisional leases
+- *(research)* update author research email to ahr@decapodlabs.ai ([#2857](https://github.com/DecapodLabs/decapod/pull/2857))
+- *(research)* elevate DL-RES-002 to Authority Is Not Intelligence monograph (#2856, #2857)
+- *(merge)* sync origin/master 4d7ee2d38 ([#2850](https://github.com/DecapodLabs/decapod/pull/2850)) and reconcile lockfiles and specs
+- Merge origin/master (#2850, 4d7ee2d38) and reconcile reviewed_sources_digest
+- *(research)* sync DL-RES-001 title and remove AI disclosure artifacts (#2856, #2857)
+- *(merge)* integrate origin/master (4d7ee2d38, #2850) and reconcile governance/specs
+- Merge remote-tracking branch 'origin/master' into agent/antigravity-dec-dx-2845-2846/feat_01mb1zcty394wkd2-workspace-prune-validate-slot
+- *(govern)* refresh specs, reviews, and checkpoint after master merge 4d7ee2d38 ([#2822](https://github.com/DecapodLabs/decapod/pull/2822))
+- Merge remote-tracking branch 'origin/master' into agent/antigravity-2851/bugs_01mb21brhs4hcj75-sidecar-witness-2851
+- merge origin/master ([#2850](https://github.com/DecapodLabs/decapod/pull/2850)) and refresh specs
+- *(governance)* merge origin/master 4d7ee2d38 and refresh specs
+- Integrate current master (4d7ee2d38) and reconcile spec projections (#2668, #2828)
+- Integrate current master (4d7ee2d38, #2850) and reconcile spec projections
+- *(research)* qualify OpenResearch harness ([#2856](https://github.com/DecapodLabs/decapod/pull/2856)) and draft Omnigent empirical companion ([#2857](https://github.com/DecapodLabs/decapod/pull/2857))
+- *(entrypoint)* align lease_state assertions with #2840 expired/released semantics
+- *(entrypoint)* align lease_state assertions with PR #2840 work-claim projection ([#2822](https://github.com/DecapodLabs/decapod/pull/2822))
+- merge origin/master ([#2840](https://github.com/DecapodLabs/decapod/pull/2840)) and reconcile specs
+- Integrate current master (9485e27bd, #2840) and reconcile spec projections
+- Merge origin/master (#2840, 9485e27bd) and refresh managed specs
+- *(merge)* sync origin/master 9485e27bd ([#2840](https://github.com/DecapodLabs/decapod/pull/2840)) and reconcile living specs
+- *(govern)* refresh specs, reviews, and checkpoint after master merge 9485e27bd ([#2822](https://github.com/DecapodLabs/decapod/pull/2822))
+- Integrate current master (9485e27bd) and reconcile spec projections (#2668, #2828)
+- *(governance)* merge origin/master 9485e27bd and refresh specs
+- *(govern)* refresh specs, reviews, and checkpoint after master merge 4dc3c6e12 ([#2822](https://github.com/DecapodLabs/decapod/pull/2822))
+- Merge origin/master (4dc3c6e12) and reconcile governance journal ([#2822](https://github.com/DecapodLabs/decapod/pull/2822))
+- *(merge)* sync origin/master 4dc3c6e12 ([#2837](https://github.com/DecapodLabs/decapod/pull/2837)) and reconcile living specs
+- Merge origin/master (#2837, 4dc3c6e12) and refresh managed specs
+- merge origin/master ([#2837](https://github.com/DecapodLabs/decapod/pull/2837)) and reconcile specs
+- Integrate current master (4dc3c6e12) and reconcile spec projections (#2668, #2828)
+- *(merge)* integrate master ([#2837](https://github.com/DecapodLabs/decapod/pull/2837)) and reconcile governance
+- *(governance)* merge origin/master 4dc3c6e12 and refresh specs
+- *(marketplace,plugins)* apply cargo fmt for CI Lint (fmt)
+- *(intent)* canonical intent-first definition, right to leave, and everyday prompt workflow (#2668, #2828)
+- *(merge)* sync origin/master 05cd2b5d4 ([#2839](https://github.com/DecapodLabs/decapod/pull/2839)) and reconcile living specs
+- Integrate current master (05cd2b5d4, #2839) and reconcile spec projections
+- reconcile origin/master (05cd2b5d4dc7) managed spec projections and governance journal
+- Merge origin/master (#2839, 05cd2b5d4) and refresh managed specs
+- *(merge)* integrate master ([#2839](https://github.com/DecapodLabs/decapod/pull/2839)) and reconcile governance
+- merge origin/master ([#2839](https://github.com/DecapodLabs/decapod/pull/2839)) and reconcile specs
+- *(governance)* merge origin/master 05cd2b5d4 and refresh specs
+- Preserve sidecar reviews on same-generation heartbeats ([#2596](https://github.com/DecapodLabs/decapod/pull/2596))
+- *(native_proof)* align diagnostic unit test hash budget with 2 GiB suite tests
+- *(govern)* refresh specs, reviews, and checkpoint after master merge ([#2822](https://github.com/DecapodLabs/decapod/pull/2822))
+- Bound advisory context and stabilize reviewed merge fingerprints on the current controller (#2572 #2658)
+- Merge origin/master (03b9168d0) and reconcile sidecar version-transition specs
+- Integrate current master (03b9168d0) and reconcile spec projections
+- Merge origin/master (#2823, 03b9168d0) and bind canonical spec reviews
+- merge origin/master ([#2823](https://github.com/DecapodLabs/decapod/pull/2823)) and reconcile specs
+- Merge remote-tracking branch 'origin/master' into agent/agy-fix-2801/bugs_01maxfmky3nbjbn7-provisional-lease-2801
+- *(merge)* integrate master ([#2823](https://github.com/DecapodLabs/decapod/pull/2823)) and reconcile governance
+- *(governance)* merge origin/master 03b9168d0 and re-review specs
+- *(merge)* sync origin/master ([#2823](https://github.com/DecapodLabs/decapod/pull/2823)) and refresh specs ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- sync origin/master (#2823 / #2642 Docker timeout) and refresh v0.206.2 specs
+- Integrate current master and reconcile reviewed obligations ([#2783](https://github.com/DecapodLabs/decapod/pull/2783))
+- Integrate current master and reconcile reviewed obligations ([#2785](https://github.com/DecapodLabs/decapod/pull/2785))
+- Merge origin/master (#2823, 03b9168d0) and refresh managed specs
+- Integrate current master and reconcile reviewed obligations ([#2795](https://github.com/DecapodLabs/decapod/pull/2795))
+- Integrate current master and reconcile reviewed obligations ([#2814](https://github.com/DecapodLabs/decapod/pull/2814))
+- reconcile origin/master (03b9168d0929) managed spec projections and governance journal
+- merge origin/master ([#2819](https://github.com/DecapodLabs/decapod/pull/2819)) and reconcile specs
+- Merge remote-tracking branch 'origin/master' into agent/agy-fix-2801/bugs_01maxfmky3nbjbn7-provisional-lease-2801
+- Merge origin/master (#2819, c5faa7c18) and bind canonical spec reviews
+- *(governance)* merge origin/master c5faa7c18 and re-review specs
+- *(merge)* integrate master ([#2800](https://github.com/DecapodLabs/decapod/pull/2800)) and reconcile governance
+- Integrate current master and reconcile reviewed obligations ([#2783](https://github.com/DecapodLabs/decapod/pull/2783))
+- Integrate current master and reconcile reviewed obligations ([#2785](https://github.com/DecapodLabs/decapod/pull/2785))
+- reconcile origin/master (c5faa7c1867c) managed spec projections and governance journal
+- sync origin/master (#2819 initial frontier fix) and refresh v0.206.2 specs
+- *(merge)* sync origin/master ([#2819](https://github.com/DecapodLabs/decapod/pull/2819)) and refresh specs ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- Integrate current master and reconcile reviewed obligations ([#2795](https://github.com/DecapodLabs/decapod/pull/2795))
+- Integrate current master and reconcile reviewed obligations ([#2642](https://github.com/DecapodLabs/decapod/pull/2642))
+- Integrate current master and reconcile reviewed obligations ([#2814](https://github.com/DecapodLabs/decapod/pull/2814))
+- sync origin/master (#2813 v0.206.2), refresh projections, and reconcile digest
+- *(merge)* sync origin/master (#2813 v0.206.2) and refresh projections ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- reconcile origin/master (a94e084e0f04) managed spec projections and governance journal
+- Integrate current master and reconcile reviewed obligations ([#2783](https://github.com/DecapodLabs/decapod/pull/2783))
+- Integrate current master and reconcile reviewed obligations ([#2785](https://github.com/DecapodLabs/decapod/pull/2785))
+- Integrate current master and reconcile reviewed obligations ([#2795](https://github.com/DecapodLabs/decapod/pull/2795))
+- Integrate current master and reconcile reviewed obligations ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- Integrate current master and reconcile reviewed obligations ([#2642](https://github.com/DecapodLabs/decapod/pull/2642))
+- Merge remote-tracking branch 'origin/master' into agent/agy-fix-2801/bugs_01maxfmky3nbjbn7-provisional-lease-2801
+- reconcile origin/master (a94e084e0f04) managed spec projections and governance journal
+- *(governance)* merge origin/master 05d1a5efb and refresh v0.206.1 projections
+- reconcile origin/master (05d1a5efb5e9) managed spec projections and governance journal
+- Keep the upstream single-attempt journal test and sorted exact membership check ([#2805](https://github.com/DecapodLabs/decapod/pull/2805))
+- Merge remote-tracking branch 'origin/master' into agent/agy-fix-2801/bugs_01maxfmky3nbjbn7-provisional-lease-2801
+- *(merge)* sync origin/master ([#2806](https://github.com/DecapodLabs/decapod/pull/2806)) and refresh specs ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- Integrate current master and reconcile reviewed obligations ([#2783](https://github.com/DecapodLabs/decapod/pull/2783))
+- Integrate current master and reconcile reviewed obligations ([#2785](https://github.com/DecapodLabs/decapod/pull/2785))
+- Integrate current master and reconcile reviewed obligations ([#2795](https://github.com/DecapodLabs/decapod/pull/2795))
+- Integrate current master and reconcile reviewed obligations ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- Integrate current master and reconcile reviewed obligations ([#2642](https://github.com/DecapodLabs/decapod/pull/2642))
+- Merge remote-tracking branch 'origin/master' into agent/agy-fix-2801/bugs_01maxfmky3nbjbn7-provisional-lease-2801
+- sync origin/master (#2806 / #2805 journal lock fix) and refresh v0.206.1 specs
+- Integrate the signed journal contention repair from #2805 ([#2642](https://github.com/DecapodLabs/decapod/pull/2642))
+- Admit the reviewed Docker lifecycle timeout before workflow activation ([#2642](https://github.com/DecapodLabs/decapod/pull/2642))
+- sync origin/master (#2810 v0.206.1), refresh projections, and reconcile digest
+- *(merge)* sync origin/master (#2810 v0.206.1) and refresh projections ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- Integrate the signed journal contention repair from #2805 ([#2795](https://github.com/DecapodLabs/decapod/pull/2795))
+- Integrate current master and reconcile reviewed obligations ([#2783](https://github.com/DecapodLabs/decapod/pull/2783))
+- Integrate current master and reconcile reviewed obligations ([#2785](https://github.com/DecapodLabs/decapod/pull/2785))
+- Integrate current master and reconcile reviewed obligations ([#2795](https://github.com/DecapodLabs/decapod/pull/2795))
+- Integrate current master and reconcile reviewed obligations ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- reconcile origin/master (91d283d099aa) managed spec projections and governance journal
+- Integrate current master and reconcile reviewed obligations ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- Merge accepted sidecar conflict readback and preserve prerequisite proof checks
+- Integrate the signed journal contention repair from #2805 ([#2785](https://github.com/DecapodLabs/decapod/pull/2785))
+- Integrate current master and reconcile reviewed obligations ([#2783](https://github.com/DecapodLabs/decapod/pull/2783))
+- Integrate current master and reconcile reviewed obligations ([#2785](https://github.com/DecapodLabs/decapod/pull/2785))
+- Integrate current master and reconcile reviewed obligations ([#2795](https://github.com/DecapodLabs/decapod/pull/2795))
+- sync origin/master (#2809 sidecar claim fix) and refresh v0.206.0 specs
+- *(merge)* sync origin/master ([#2809](https://github.com/DecapodLabs/decapod/pull/2809)) and refresh specs ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- Integrate the signed journal contention repair from #2805 ([#2783](https://github.com/DecapodLabs/decapod/pull/2783))
+- Integrate the signed journal contention repair from #2805 ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- sync origin/master (#2796 v0.206.0), refresh projections, and bind checkpoint + spec reviews
+- *(merge)* sync origin/master (#2796 v0.206.0) and refresh projections ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- Integrate current master and reconcile reviewed obligations ([#2795](https://github.com/DecapodLabs/decapod/pull/2795))
+- Integrate current master and reconcile reviewed obligations ([#2783](https://github.com/DecapodLabs/decapod/pull/2783))
+- Integrate current master and reconcile reviewed obligations ([#2785](https://github.com/DecapodLabs/decapod/pull/2785))
+- Integrate current master and reconcile reviewed obligations ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- reconcile origin/master (a72d9e2e5cad) managed spec projections and governance journal
+- *(governance)* merge origin/master ee4e3c823 and refresh v0.205.0 projections
+- Prove policy and release prerequisites and verify exact concurrent attachments
+- Merge accepted sidecar consolidation and preserve frontier and custody contracts
+- Integrate current master and reconcile reviewed obligations ([#2783](https://github.com/DecapodLabs/decapod/pull/2783))
+- Integrate current master and reconcile reviewed obligations ([#2785](https://github.com/DecapodLabs/decapod/pull/2785))
+- Integrate current master and reconcile reviewed obligations ([#2795](https://github.com/DecapodLabs/decapod/pull/2795))
+- sync origin/master (#2790 local sidecar) and bind checkpoint + spec reviews
+- *(merge)* sync origin/master ([#2790](https://github.com/DecapodLabs/decapod/pull/2790)) and refresh specs ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- Read the task and its dependencies together and distinguish unobserved prerequisites
+- Require independent evidence for dependency readiness and live custody for resume
+- Read one Git worktree inventory during custody recovery
+- Expose the workspace reserve and verify local policy and release inputs before use
+- *(merge)* sync origin/master ([#2791](https://github.com/DecapodLabs/decapod/pull/2791)) and refresh specs ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- Merge current validation prerequisites and refresh setup and lease contracts
+- Integrate current master and reconcile reviewed obligations ([#2783](https://github.com/DecapodLabs/decapod/pull/2783))
+- Integrate current master and reconcile reviewed obligations ([#2785](https://github.com/DecapodLabs/decapod/pull/2785))
+- Integrate current master and reconcile reviewed obligations ([#2795](https://github.com/DecapodLabs/decapod/pull/2795))
+- Require a lease successor and preview local setup without overwriting backups
+- Resolve remote knowledge refs without changing repository authority ([#2795](https://github.com/DecapodLabs/decapod/pull/2795))
+- Integrate current master and reconcile reviewed obligations ([#2783](https://github.com/DecapodLabs/decapod/pull/2783))
+- Integrate current master and reconcile reviewed obligations ([#2785](https://github.com/DecapodLabs/decapod/pull/2785))
+- *(merge)* sync origin/master (#2789 v0.205.0) and refresh specs ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- reconcile origin/master (8ffea344cca1) managed spec projections and governance journal
+- *(specs)* refresh codebase attestation fingerprints after fmt
+- *(merge)* sync origin/master ([#2794](https://github.com/DecapodLabs/decapod/pull/2794)) and refresh specs ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- reconcile origin/master (b13b7243c372) managed spec projections and governance journal
+- tighten public documentation boundaries and add selective-disclosure tests
+- *(merge)* sync origin/master ([#2793](https://github.com/DecapodLabs/decapod/pull/2793)) and refresh specs ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- *(merge)* sync origin/master ([#2792](https://github.com/DecapodLabs/decapod/pull/2792)) and refresh v0.204.2 projections ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- *(merge)* sync origin/master v0.204.2 and reconcile proof digest ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- *(merge)* sync origin/master ([#2786](https://github.com/DecapodLabs/decapod/pull/2786)) and reconcile specs ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- Integrate sidecar stability changes from #2786 and reconcile verified policy history
+- Integrate sidecar stability changes from #2786 and reconcile verified policy history
+- Pin the accepted local branch in isolated Git policy views ([#2785](https://github.com/DecapodLabs/decapod/pull/2785))
+- Allow agents to merge validated PRs unless accepted policy requires human review ([#2783](https://github.com/DecapodLabs/decapod/pull/2783))
+- *(merge)* sync origin/master v0.204.1 and reconcile proof digest ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- *(merge)* sync origin/master and reconcile specs ([#2764](https://github.com/DecapodLabs/decapod/pull/2764))
+- Bind sidecar prerequisites to observed tasks and reject missing readiness ([#2479](https://github.com/DecapodLabs/decapod/pull/2479))
+- reconcile governed specifications with accepted OverlayFS retirement
+- reconcile governed specifications with accepted OverlayFS retirement
+- reconcile governed specifications with accepted enterprise authentication
+- reconcile governed specifications with accepted enterprise authentication
+- *(claim)* compare linked-session custody with persisted lease transitions
+- *(governance)* align the generated workspace pin with 0.194.0
+- *(governance)* review signed operation evidence after integrating 0.194.0
+- refresh source-history qualification against the accepted release
+- Merge accepted 0.194.0 metadata into signed action evidence
+- Merge master into signed action evidence and reconcile the specification updates
+- reconcile source evidence with the accepted observation registry and task adapter
+- *(governance)* align release projections and reviews with v0.193.3
+- reconcile origin/master (17a517289188) managed spec projections and governance journal
+- *(governance)* bind spec reviews to the merged comparison
+- *(governance)* reconcile historical observations with accepted release readiness
+- *(validation)* record scoped observations and refresh test attestation
+- *(work-claim)* reuse the mutable verification fixture
+
 ## [0.206.2](https://github.com/DecapodLabs/decapod/compare/v0.206.1...v0.206.2) - 2026-12-28
 
 ### Fixed
