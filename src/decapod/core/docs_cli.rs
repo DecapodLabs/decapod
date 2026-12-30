@@ -1067,14 +1067,21 @@ This matrix is the single authoritative contract superseding earlier stage-speci
 fn shared_claim_config_contract() -> &'static str {
     r#"## Minimum disk space and capacity budgets for managed workspaces (#2035)
 
-Set `workspace.min_free_bytes` to an optional floor in bytes on the filesystem
-that holds the managed worktree or container clone directory. Decapod reads the
-value from the exact committed base selected for the new workspace. An absent or
-zero value leaves the check disabled. A configured floor denies new allocation
-when the available bytes fall below it or the filesystem measurement is
-unavailable. Reusing an existing registered worktree does not allocate another
-checkout. The measurement is a point-in-time check. It does not reserve
-filesystem space.
+For each new managed worktree or container clone, Decapod reads the selected
+committed base's `workspace.min_free_bytes`. When omitted, the default floor is
+5% of the destination volume's total capacity, rounded down to bytes and
+clamped between 512 MiB and 32 GiB. A 100 GiB volume therefore requires 5 GiB
+free. An explicit positive value sets the floor in bytes. An explicit zero
+disables this floor. Other configured budgets still apply.
+
+Use `decapod workspace storage --json` for the local default base's
+`disk_floor` observation (base_commit, min_free_bytes, available_bytes and
+source, either committed or default). Null means unknown. This read does
+not fetch or allocate. A different base or a later fetch can change the floor.
+
+Admission refuses allocation below the floor or when it cannot measure the
+required space. Reuse of a registered worktree does not allocate another
+checkout. This point-in-time check does not reserve filesystem space.
 
 Additional optional committed-base `[workspace]` keys govern #2034/#2035 storage
 budgets and N-agent admission:

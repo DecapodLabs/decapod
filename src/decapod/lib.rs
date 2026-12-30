@@ -4138,7 +4138,6 @@ fn run_init_apply_with_verbosity(
         }
     }
 
-    use sha2::{Digest, Sha256};
     let mut agent_files_to_generate = if !init_with.all
         && (init_with.claude || init_with.gemini || init_with.cdx_ep || init_with.agents)
     {
@@ -4171,31 +4170,45 @@ fn run_init_apply_with_verbosity(
         agent_files_to_generate.push("AGENTS.md".to_string());
     }
 
-    let mut created_backups = false;
-    let mut backup_count = 0usize;
-    let mut preserved_agent_content = vec![];
-
-    if !init_with.dry_run {
-        for file in &agent_files_to_generate {
+    // Decide once, before moving any file. A preview sees the same set as apply.
+    let mut preserved_agent_content = Vec::new();
+    for file in &agent_files_to_generate {
+        let path = target_dir.join(file);
+        match fs::symlink_metadata(&path) {
+            Ok(meta) if !meta.is_file() => {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "Expected a regular entrypoint at {}",
+                    path.display()
+                )));
+            }
+            Err(err) if err.kind() == io::ErrorKind::NotFound => continue,
+            Err(err) => return Err(err.into()),
+            Ok(_) => {}
+        }
+        let existing = fs::read_to_string(&path)?;
+        if core::assets::get_template(file).as_deref() == Some(existing.as_str()) {
+            continue;
+        }
+        let backup = target_dir.join(format!("{file}.bak"));
+        if backup.try_exists()? || backup.is_symlink() {
+            return Err(error::DecapodError::ValidationError(format!(
+                "Existing backup {} must be reconciled before replacing {file}",
+                backup.display()
+            )));
+        }
+        preserved_agent_content.push((file.clone(), existing));
+    }
+    let backup_count = preserved_agent_content.len();
+    for (file, _) in &preserved_agent_content {
+        if init_with.dry_run {
+            if !quiet {
+                println!("  Would back up {file} to {file}.bak before replacement");
+            }
+        } else {
             let path = target_dir.join(file);
-            if !path.exists() {
-                continue;
-            }
-            let template_content = core::assets::get_template(file).unwrap_or_default();
-            let mut hasher = Sha256::new();
-            hasher.update(template_content.as_bytes());
-            let template_hash = format!("{:x}", hasher.finalize());
-            let existing_content = fs::read_to_string(&path).unwrap_or_default();
-            let mut hasher = Sha256::new();
-            hasher.update(existing_content.as_bytes());
-            let existing_hash = format!("{:x}", hasher.finalize());
-            if template_hash != existing_hash {
-                created_backups = true;
-                backup_count += 1;
-                preserved_agent_content.push((file.to_string(), existing_content));
-                let backup_path = target_dir.join(format!("{file}.bak"));
-                fs::rename(&path, &backup_path).map_err(error::DecapodError::IoError)?;
-            }
+            // Unlike rename, linking fails if a backup appeared after planning.
+            fs::hard_link(&path, target_dir.join(format!("{file}.bak")))?;
+            fs::remove_file(path)?;
         }
     }
 
@@ -4212,7 +4225,7 @@ fn run_init_apply_with_verbosity(
         force: init_with.force,
         dry_run: init_with.dry_run,
         agent_files: agent_files_to_generate,
-        created_backups,
+        created_backups: !init_with.dry_run && backup_count > 0,
         all: init_with.all,
         preserved_agent_content,
         generate_specs,
@@ -4284,7 +4297,11 @@ fn run_init_apply_with_verbosity(
     } else {
         print_init_block(
             "Decapod Init Summary",
-            "Scaffold completed with the following changes.",
+            if init_with.dry_run {
+                "Planned changes. No files written."
+            } else {
+                "Scaffold completed with the following changes."
+            },
         );
         println!("  Target: {}", target_display.bright_white());
         println!(
@@ -4358,7 +4375,7 @@ fn run_init_apply_with_verbosity(
         );
     }
 
-    if backup_count > 0 {
+    if !init_with.dry_run && backup_count > 0 {
         println!("\n{}", "TASK: Legacy entrypoints were backed up (.bak). Blend their project-specific rules into the appropriate sections of `.decapod/OVERRIDE.md`.".bright_yellow());
         println!("{}", "      Do NOT dump them in an `entrypoint override` section. Things related to code should go in coding sections, arch in arch sections, etc.".bright_yellow());
         println!(
@@ -4366,7 +4383,7 @@ fn run_init_apply_with_verbosity(
             "      Delete the .bak files when done.".bright_yellow()
         );
     }
-    if !interactive {
+    if !interactive && !init_with.dry_run {
         println!(
             "{} {}",
             "✓".bright_green().bold(),
@@ -20867,10 +20884,15 @@ fn run_workspace_command(
         }
         WorkspaceCommand::Storage { json } => {
             let report = core::workspace_storage::measure_repo_storage(project_root)?;
+            let floor = core::workspace_capacity::preview_disk_floor(std::path::Path::new(
+                &report.repo_root,
+            ));
             if json {
+                let mut output = serde_json::to_value(&report).map_err(io::Error::other)?;
+                output["disk_floor"] = serde_json::to_value(floor).map_err(io::Error::other)?;
                 println!(
                     "{}",
-                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                    serde_json::to_string_pretty(&output).map_err(io::Error::other)?
                 );
             } else {
                 println!(
@@ -20884,6 +20906,16 @@ fn run_workspace_command(
                     report.totals.uncertain_bytes,
                     report.amplification_ratio,
                 );
+                match floor {
+                    Some(floor) => println!(
+                        "Disk floor ({} at {}): {} bytes, {} available",
+                        floor.source,
+                        floor.base_commit,
+                        floor.min_free_bytes,
+                        floor.available_bytes
+                    ),
+                    None => println!("Disk floor unknown"),
+                }
             }
         }
         WorkspaceCommand::Reconcile {

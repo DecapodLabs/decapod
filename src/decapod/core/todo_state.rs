@@ -1246,7 +1246,7 @@ pub(super) fn complete_task_state(
         crate::core::validation_history::canonical_repository_identity_opt(workspace_root)
     });
 
-    if validated {
+    if validated || commit.is_some() || !artifact.is_empty() {
         crate::core::validation_runtime::require_full_readiness_environment()?;
         let sha = commit.ok_or_else(|| {
             error::DecapodError::ValidationError(

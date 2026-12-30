@@ -1380,6 +1380,25 @@ fn targeted_init_only_backs_up_selected_entrypoints() {
             "--no-container-workspaces",
         ];
         args.extend_from_slice(selection);
+        args.push("--dry-run");
+        let preview = run_decapod(root, &args);
+        assert!(preview.status.success(), "{preview:?}");
+        let plan = String::from_utf8(preview.stdout).unwrap();
+        assert!(!plan.contains("Initialized;"), "{plan}");
+        assert!(!root.join(".decapod").exists());
+        for file in files {
+            assert_eq!(
+                plan.contains(&format!("Would back up {file} to {file}.bak")),
+                expected.contains(&file),
+                "{plan}"
+            );
+            assert!(!root.join(format!("{file}.bak")).exists());
+            assert_eq!(
+                fs::read_to_string(root.join(file)).unwrap(),
+                format!("Authored {file} guidance\n")
+            );
+        }
+        args.pop();
         let output = run_decapod(root, &args);
         assert!(
             output.status.success(),
@@ -1400,6 +1419,43 @@ fn targeted_init_only_backs_up_selected_entrypoints() {
                 assert_eq!(active, original, "{selection:?}: {file} was changed");
                 assert!(!backup.exists(), "{selection:?}: {file} was backed up");
             }
+        }
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn setup_refuses_redirected_entrypoints_before_scaffolding() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let outside = root.join("other");
+    std::os::unix::fs::symlink(&outside, root.join("AGENTS.md")).unwrap();
+    for mode in ["--dry-run", "--force"] {
+        let result = run_decapod(root, &["init", "with", "--agents", "--no-git", mode]);
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("regular entrypoint"));
+        assert!(!outside.exists());
+        assert!(root.join("AGENTS.md").is_symlink());
+    }
+}
+
+#[test]
+fn conflicting_backup_preserves_all_selected_entrypoints() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    for file in ["AGENTS.md", "CLAUDE.md", "CLAUDE.md.bak"] {
+        fs::write(root.join(file), file).unwrap();
+    }
+    for mode in ["--dry-run", "--force"] {
+        let result = run_decapod(root, &["init", "with", "--all", "--no-git", mode]);
+        assert!(!result.status.success());
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains("CLAUDE.md.bak"),
+            "{result:?}"
+        );
+        assert!(!root.join("AGENTS.md.bak").exists());
+        for file in ["AGENTS.md", "CLAUDE.md", "CLAUDE.md.bak"] {
+            assert_eq!(fs::read_to_string(root.join(file)).unwrap(), file);
         }
     }
 }

@@ -26,6 +26,14 @@ Resolves three validation-correctness kernel issues affecting large repositories
 
 A disconnected checkout can point at a different commit from the accepted branch. A consumer needs to ask for the hosted revision explicitly before comparing its local knowledge, even when both clients use the same branch name.
 
+## Completion, proof and current custody (#2479, #2781, #2596)
+
+An operator can tell whether a task ended, whether its proof is independently available and whether the current actor can resume. A positive answer to one question does not settle the others. An observed empty prerequisite list must be distinguishable from a graph that was never read.
+
+## Local setup and lease handoff (#2755, #2589, #2780)
+
+A receiving agent needs a strictly later lease generation. A project owner can preview the selected setup changes and preserve existing instructions and backups. Neither a preview nor a handoff packet grants permission to act. Reviewers should see release mismatches before recording a decision. Local container proofs must be able to read the same accepted policy at the same branch as the host (#2774, #2785).
+
 ## Validation DX Hardening (#2758–#2763), Mandatory Local Validation Before GitHub PR Submission & Accepted `skip_validation` Opt-In
 
 Eliminates six high-friction validation, custody, CLI, and process-hygiene defects filed in DecapodLabs/decapod `#2758`–`#2763` and closes the remote-preflight PR submission gap where Decapod-managed repositories could submit GitHub PRs before local validation passed green, while adding an explicit accepted-base `skip_validation` opt-in for teams that intentionally permit unvalidated PRs:

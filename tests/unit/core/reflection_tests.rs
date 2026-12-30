@@ -395,6 +395,12 @@ fn source_change_invalidates_proceed_and_stale_evidence_is_not_written() {
     );
     let plan = plan_governance::load_plan(temp.path()).unwrap().unwrap();
     assert!(check_execute(temp.path(), &temp.path().join(".decapod/data"), &plan, None).is_err());
+    let status =
+        crate::core::headless::inspect_persisted_escalation(temp.path(), Some(&request.task_id))
+            .unwrap();
+    assert_eq!(status.state, crate::core::headless::EscalationState::Stale);
+    assert!(status.execution_blocked);
+    assert!(!status.resume_ready && !status.completion_proven);
     let mut second = next(&request, &first, "new-context");
     second.evidence.push(SourceRef {
         ref_path: "AGENTS.md".into(),
@@ -550,6 +556,15 @@ fn yielded_lease_invalidates_custody_without_changing_journal() {
         todo::yield_claim_lease(&store, &request.task_id, &actor, "Interrupted work").unwrap();
     assert_eq!(yielded["status"], "ok");
     let before = bytes(temp.path());
+    let status =
+        crate::core::headless::inspect_persisted_escalation(temp.path(), Some(&request.task_id))
+            .unwrap();
+    assert_eq!(
+        status.state,
+        crate::core::headless::EscalationState::Unavailable
+    );
+    assert!(status.execution_blocked);
+    assert!(!status.resume_ready && !status.completion_proven);
     assert!(submit(temp.path(), &next(&request, &first, "released")).is_err());
     assert_eq!(before, bytes(temp.path()));
 }

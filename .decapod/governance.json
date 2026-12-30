@@ -1413,6 +1413,11 @@
       "id": "cp-m-07-pr2482",
       "summary": "Merge PR #2482 source provenance, checkpoint history, and work claims (2f6e2843a5)",
       "input_digest": "sha256:463de18ccb79a4e050ec8807e80c4e6bd87bc215f796cf96ea9df1cac3c6fafd"
+    },
+    {
+      "id": "cp-m-08-pr2831",
+      "summary": "Merge PR #2831 custody and proof boundaries across setup, handoff, and resumption (af7ea28a10)",
+      "input_digest": "sha256:201399f0ba8f9c8ca14370f406226036694104545ee022de1e708ef26b3d2573"
     }
   ],
   "intents": {

@@ -37,9 +37,7 @@ fn release_projection_drift(
     base: &str,
 ) -> io::Result<Option<Blocker>> {
     use crate::core::project_specs::LOCAL_PROJECT_SPECS_MANIFEST;
-    use crate::plugins::container::{
-        MANAGED_DOCKERFILE_REL_PATH, managed_dockerfile_matches_release,
-    };
+    use crate::plugins::container::MANAGED_DOCKERFILE_REL_PATH;
 
     if !project.configuration.validation_github_actions_preflights {
         return Ok(None);
@@ -95,15 +93,8 @@ fn release_projection_drift(
             continue;
         };
         let regular = mode.starts_with("100644 blob ") || mode.starts_with("100755 blob ");
-        let matches = regular && {
-            let content = blob(path)?;
-            if path == MANAGED_DOCKERFILE_REL_PATH {
-                managed_dockerfile_matches_release(&content, release).is_ok()
-            } else {
-                serde_json::from_str::<serde_json::Value>(&content)
-                    .is_ok_and(|manifest| manifest["decapod_release"].as_str() == Some(release))
-            }
-        };
+        let matches = regular
+            && crate::core::project_specs::projection_matches_release(path, &blob(path)?, release);
         if !matches {
             stale.push(path);
         }
@@ -1578,7 +1569,7 @@ mod tests {
             )
             .unwrap();
         };
-        fs::write(root.join(CONFIG), "[proof]\n").unwrap();
+        fs::write(root.join(CONFIG), "[repo]\nbase_branch = \"master\"\n[proof]\nvalidation_github_actions_preflights = true\nvalidation_buildkite_preflights = false\n").unwrap();
         fs::write(root.join(GOVERNANCE), "{}\n").unwrap();
         fs::write(root.join("source"), "base").unwrap();
         write_release("1.2.3");
@@ -1656,7 +1647,21 @@ mod tests {
         assert_eq!(command(&root, &["rev-parse", "HEAD"]), stale_head);
         assert!(command(&root, &["status", "--porcelain"]).is_empty());
 
+        let before = fs::read(root.join(GOVERNANCE)).unwrap();
+        let error = crate::core::project_specs::check_review_projections(&root)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("RELEASE_PROJECTION_DRIFT") && error.contains("1.2.4"),
+            "{error}"
+        );
+        assert!(
+            error.contains(LOCAL_PROJECT_SPECS_MANIFEST)
+                && error.contains(MANAGED_DOCKERFILE_REL_PATH)
+        );
+        assert_eq!(before, fs::read(root.join(GOVERNANCE)).unwrap());
         write_projections("1.2.4");
+        crate::core::project_specs::check_review_projections(&root).unwrap();
         commit("refresh release projections");
         let blockers = host.stage(&project, &budget).unwrap();
         assert_eq!(blockers[0].code, "SNAPSHOT_UPLOAD_PENDING");

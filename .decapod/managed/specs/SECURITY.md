@@ -54,6 +54,14 @@ An explicit Git directory, common directory or worktree, a bare HEAD, a gitfile,
 - **No `'unknown'` session creation on explicit-actor commands (`#2761`, `src/decapod/lib.rs::command_requires_explicit_actor_without_override`, `src/decapod/core/authoring.rs::authoring_actor_required_error_for_checkout`)**: Commands requiring a non-`'unknown'` actor fail closed before auto-acquiring any session file, while exposing only local worktree `task_id` and `lease_owner` custody metadata without granting impersonation authority.
 - **Race-free Unix process-group containment (`#2763`, `src/decapod/core/bounded_process.rs`, `src/decapod/core/validate.rs`, `src/decapod/lib.rs`)**: Proof, migration, and validation worker processes are isolated into fresh Unix process groups (`process_group(0)`) and terminated via `killpg(pgid, SIGTERM)` -> bounded grace -> `killpg(pgid, SIGKILL)` strictly while the leader PID remains unreaped (`WNOWAIT`), eliminating both orphaned background helpers and PID-reuse signal races.
 
+## Completion, proof and current custody (#2479, #2781, #2596)
+
+A stale or unreadable custody or source check cannot authorize resumption of a prior proceed decision. `core/headless.rs` marks execution blocked in either case. A read leaves the journal intact. Explicit proof requests on the state backend fail before the archive write and lease retirement. The CLI cannot certify its own claim. Omitted prerequisite evidence cannot silently deserialize as ready.
+
+## Immutable local container policy (#2785)
+
+`plugins/container/policy_view.rs` binds the configured local branch inside the temporary Git view only when its host tip matches the captured accepted commit. A canonical local target with no matching local tip fails closed. The detached HEAD, limited policy objects and read-only mount remain in force. This grants no forge or publishing authority.
+
 ## Local Sidecar Sync Integrity, Finalized Rollback Fence, Offline Lease, Plugin Provenance, Delegation Ceiling & Observation Opt-Out Boundaries (#2773, #2770, #2772, #2775)
 
 - **Fail-closed confined-launch delegation ceiling re-enforcement & OCI cleanup guard (`src/decapod/core/action_admission.rs`, `tests/action_admission_2031.rs`)**: Re-enforces live `delegation_ceiling` on confined action launch in addition to admission so delegated child tasks cannot outlive narrowed/revoked ceilings, and wraps OCI container execution in `OciContainerCleanupGuard` to guarantee container teardown on error or unwind.

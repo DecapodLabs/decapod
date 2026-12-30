@@ -88,6 +88,28 @@ pub(super) fn prepare(repo: &Path, base: &str) -> Result<TempDir, DecapodError> 
     if pack.termination != Termination::Exited || !pack.output.status.success() {
         return Err(invalid("cannot pack accepted policy objects"));
     }
+    // A remote-tracking ref cannot confer local authority. Only project a local
+    // branch when the host actually has that exact accepted tip.
+    let local = format!("refs/heads/{branch}");
+    run_git(repo, &["check-ref-format", &local])?;
+    let tip = crate::core::entrypoint_integrity::history_git(
+        repo,
+        &["rev-parse", "--verify", &format!("{local}^{{commit}}")],
+    );
+    if tip.is_some_and(|out| {
+        out.status.success() && String::from_utf8_lossy(&out.stdout).trim() == base
+    }) {
+        run_git(root, &["update-ref", &local, base])?;
+    } else if cfg
+        .proof
+        .repository_contract
+        .as_ref()
+        .is_some_and(|contract| contract.canonical_local_target)
+    {
+        return Err(invalid(
+            "local branch does not match the accepted policy commit",
+        ));
+    }
     run_git(root, &["update-ref", &reference, base])?;
     run_git(
         root,
