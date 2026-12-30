@@ -37,6 +37,96 @@ pub struct ContextSelection {
     pub excluded_counts: BTreeMap<String, usize>,
     pub advisory_status: String,
     pub context_bytes: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advisory_tokens: Option<AdvisoryTokens>,
+}
+
+/// Counts selected excerpts once. This is neither a wire-size nor a delivery receipt.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AdvisoryTokens {
+    pub encoding: String,
+    pub policy: String,
+    pub budget: usize,
+    pub used: usize,
+    pub by_fragment: BTreeMap<String, usize>,
+}
+
+pub const ADVISORY_TOKEN_ENCODING: &str = "decapod-lex-v1";
+
+/// Deterministic zero-dependency lexical token counter for slim-kernel advisory
+/// excerpt budgeting (#2572, #2766). Counts ASCII alphanumeric runs (chunked at
+/// 4 bytes for long identifiers), non-whitespace punctuation, and non-ASCII
+/// scalar chunks so empty text is 0 and non-empty text is strictly positive.
+pub fn estimate_advisory_tokens(text: &str) -> usize {
+    let mut tokens = 0usize;
+    let mut word_bytes = 0usize;
+    for ch in text.chars() {
+        if ch.is_ascii_alphanumeric() {
+            word_bytes += 1;
+            if word_bytes == 4 {
+                tokens += 1;
+                word_bytes = 0;
+            }
+        } else {
+            if word_bytes > 0 {
+                tokens += 1;
+                word_bytes = 0;
+            }
+            if !ch.is_whitespace() {
+                tokens += 1;
+            }
+        }
+    }
+    if word_bytes > 0 {
+        tokens += 1;
+    }
+    tokens
+}
+
+impl ContextSelection {
+    /// Both resolvers construct parallel fragment and evidence lists in rank order.
+    /// Keep complete excerpts so the existing fragment hashes remain valid.
+    pub fn budget_advisory(&mut self, fragments: &mut Vec<DocFragment>, budget: usize) {
+        let mut receipt = AdvisoryTokens {
+            encoding: ADVISORY_TOKEN_ENCODING.into(),
+            policy: "advisory-excerpts-v1".into(),
+            budget,
+            used: 0,
+            by_fragment: BTreeMap::new(),
+        };
+        let mut dropped = 0;
+        let mut evidence = std::mem::take(&mut self.selected).into_iter();
+        fragments.retain(|fragment| {
+            let selection = evidence
+                .next()
+                .expect("each resolved fragment has evidence");
+            debug_assert_eq!(fragment.r#ref, selection.fragment_ref);
+            if selection.binding == "advisory" {
+                let cost = estimate_advisory_tokens(&fragment.excerpt);
+                if cost > budget - receipt.used {
+                    dropped += 1;
+                    self.context_bytes -= fragment.excerpt.len();
+                    if self.excluded.len() < MAX_CONTEXT_FRAGMENTS {
+                        self.excluded
+                            .insert(selection.fragment_ref, "advisory_token_budget".into());
+                    }
+                    return false;
+                }
+                receipt.used += cost;
+                receipt.by_fragment.insert(fragment.r#ref.clone(), cost);
+            }
+            self.selected.push(selection);
+            true
+        });
+        if dropped > 0 {
+            self.excluded_counts
+                .insert("advisory_token_budget".into(), dropped);
+            if receipt.by_fragment.is_empty() {
+                self.advisory_status = "omitted_by_token_budget".into();
+            }
+        }
+        self.advisory_tokens = Some(receipt);
+    }
 }
 
 pub const MAX_CONTEXT_FRAGMENTS: usize = 12;
@@ -234,7 +324,9 @@ pub fn resolve_scoped_context(
         candidate_paths.insert(path.clone());
     }
     if !terms.is_empty() || !exact_tokens.is_empty() {
-        for path in assets::list_docs() {
+        for path in crate::core::constitution_provider::list_doc_ids_for_repo(repo_root)
+            .unwrap_or_else(|_| assets::list_docs())
+        {
             candidate_paths.insert(path);
         }
     }
@@ -274,11 +366,43 @@ pub fn resolve_scoped_context(
         if scope.is_some_and(|prefix| !path.starts_with(&format!("{prefix}/"))) {
             continue;
         }
-        let Some(raw) = assets::get_embedded_doc(&path) else {
-            continue;
-        };
-        let Ok(node) = serde_json::from_str::<serde_json::Value>(&raw) else {
-            continue;
+        let effective_overlay_body = authority_result.effective_bodies.get(&path);
+        let overlay_record = directive_records.get(path.as_str()).copied();
+        let resolved_doc =
+            crate::core::constitution_provider::resolve_doc_for_repo(repo_root, &path)
+                .ok()
+                .flatten();
+        let raw_opt = resolved_doc
+            .as_ref()
+            .map(|d| d.raw_json.clone())
+            .or_else(|| assets::get_embedded_doc(&path));
+        let (raw, node, base_source_layer) = match raw_opt {
+            Some(raw) => {
+                let Ok(node) = serde_json::from_str::<serde_json::Value>(&raw) else {
+                    continue;
+                };
+                let layer = resolved_doc
+                    .as_ref()
+                    .map(|d| match d.provenance.source {
+                        crate::core::constitution_provider::ConstitutionContentSource::AdmittedProvider => "constitution_provider",
+                        crate::core::constitution_provider::ConstitutionContentSource::KernelMinimumOrientation => "kernel_minimum_orientation",
+                        _ => "binary_embedded",
+                    })
+                    .unwrap_or("binary_embedded");
+                (raw, node, layer)
+            }
+            None if effective_overlay_body.is_some() => {
+                let synth = serde_json::json!({
+                    "id": path,
+                    "title": path,
+                    "authority": "override",
+                    "binding": "binding",
+                    "status": "active",
+                    "terms": []
+                });
+                (synth.to_string(), synth, "repository_project_override")
+            }
+            None => continue,
         };
         let status = node["status"].as_str().unwrap_or("active");
         if status != "active" {
@@ -287,8 +411,6 @@ pub fn resolve_scoped_context(
                 .insert(path, format!("inactive:{status}"));
             continue;
         }
-        let effective_overlay_body = authority_result.effective_bodies.get(&path);
-        let overlay_record = directive_records.get(path.as_str()).copied();
         let section_heading = match overlay_record.map(|r| r.effective_layer.as_str()) {
             Some("organization_overlay") => "Organization Authority",
             Some("organization_plus_project_extension") => {
@@ -415,7 +537,7 @@ pub fn resolve_scoped_context(
                 ),
                 None => (
                     node["authority"].as_str().unwrap_or("unknown").to_string(),
-                    "binary_embedded".to_string(),
+                    base_source_layer.to_string(),
                     format!("{:x}", Sha256::digest(raw.as_bytes())),
                 ),
             };
@@ -639,10 +761,24 @@ pub fn get_bindings(_repo_root: &Path) -> Bindings {
     );
 
     let mut paths = std::collections::HashMap::new();
-    paths.insert("rpc".to_string(), "interfaces/CONTROL_PLANE".to_string());
+    paths.insert(
+        "rpc".to_string(),
+        if assets::get_embedded_doc("interfaces/CONTROL_PLANE").is_some() {
+            "interfaces/CONTROL_PLANE".to_string()
+        } else {
+            "docs/agent/api-index.md".to_string()
+        },
+    );
 
     let mut tags = std::collections::HashMap::new();
-    tags.insert("security".to_string(), "specs/SECURITY".to_string());
+    tags.insert(
+        "security".to_string(),
+        if assets::get_embedded_doc("specs/SECURITY").is_some() {
+            "specs/SECURITY".to_string()
+        } else {
+            assets::KERNEL_ORIENTATION_ID.to_string()
+        },
+    );
 
     let mut mandates = std::collections::HashMap::new();
     mandates.insert(

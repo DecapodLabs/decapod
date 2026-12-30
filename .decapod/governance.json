@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c5faa7c1867cabc79de3fff4bb872a2164d8af59",
+    "accepted_commit": "4d7ee2d38c86c0c1905d6f2e776a244984433e18",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -216,6 +216,15 @@
           "tests/release_dependency_policy.rs"
         ],
         "statement": "Lockstep cascade upgrade pins memoria-core=0.5.3 and its declared dactyl-db=0.30.2 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
+        "status": "open"
+      },
+      "claim:claim:cascade-deps-0.5.6-0.30.3": {
+        "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "tests/release_dependency_policy.rs"
+        ],
+        "statement": "Lockstep cascade upgrade pins memoria-core=0.5.6 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
         "status": "open"
       },
       "claim:claim:cascade-v2-step1-memoria-driver": {
@@ -1360,122 +1369,192 @@
     }
   },
   "change": {
-    "id": "change_01MB04TYVVKP6CNPTNZMZWAQ9R",
-    "base_commit": "c5faa7c1867cabc79de3fff4bb872a2164d8af59",
+    "id": "change_01MB29Z5H29Y0CNMQ5TYVB28EP",
+    "base_commit": "4d7ee2d38c86c0c1905d6f2e776a244984433e18",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:context-resolve-reversible-display-2822": {
-      "statement": "Explicit opt-in compact_json and one_copy_display renderings on context.resolve preserve default output unchanged, deduplicate only genuinely identical allowlisted >=160-byte values without touching mandates/actions/receipts, fail closed on malformed or untrusted references, never grow beyond the compact baseline, and allow a cold independent reader to recover the exact decoded JSON and verify the original receipt.",
-      "falsifier": "Default context.resolve output changes silently, differing citations/revisions/permissions/staleness/denied content/reordered arrays/unknown fields are collapsed or dropped, malformed/duplicate/$ref references are accepted, a small reply expands instead of falling back, a display_only envelope authorizes or verifies as an original receipt, or a cold independent reader fails to recover exact decoded JSON, original receipt verification, and allowed_next_ops.",
+    "claim:consolidated-multi-workstream-custody": {
+      "statement": "All 24 open non-release branches/PRs and origin/master are consolidated via true --no-ff merges with zero squashed ancestors, zero private-repo disclosure leaks, and intact Bazel/Cargo lockfiles.",
+      "falsifier": "Any of the 24 branch SHAs fails git merge-base --is-ancestor, squashed 660aad2aa appears in ancestry, verify-checkpoints fails, bazelisk --lockfile_mode=error fails, or public disclosure scanner finds violations.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/context_display.rs",
-        "tests/context_capsule_rpc.rs",
-        "tests/context_resolve_display_2822.rs"
+        "docs/research/verify_research_packages.py",
+        "tests/doc_alignment.rs"
+      ]
+    },
+    "claim:slim-kernel-ring0-lineage-and-sidecar-closure": {
+      "statement": "Slim kernel extraction preserves Ring-0 watcher, Ring-0 #2494 A->B->A decision reversal in core::decide_compat, zero-dependency decapod-lex-v1 advisory budgeting, #2851 sidecar witness resolution, idempotent completion replay, and fail-closed archived/migrated prerequisite checks.",
+      "falsifier": "Interactive plugins/decide.rs is re-added, #2494 30->7->30 reversal fails, migrated no-proof or archived-unfinished tasks satisfy dependent prerequisites, or sidecar host_mediated witnesses fail readback.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/archived_task_exact_lookup_2811.rs",
+        "tests/decision_version_trace_2494.rs",
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
+        "tests/host_marketplace_live_execution_2765_2768_2816.rs",
+        "tests/slim_kernel_constitution_provider.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_2822_context_display",
-      "summary": "Implement #2822 opt-in reversible compact_json and one_copy_display renderings for context.resolve with strict unique-key parsing, fixed allowlisted >=160-byte deduplication, anti-growth fallback, non-authoritative display_only receipt guards, 12 negative-control and live CLI tests, and living spec updates",
-      "input_digest": "sha256:9ef1fa26fafea13c75529a6c0370e08b01328347f201026c3bbc1baa3a044d1b",
-      "proof_refs": [
-        "src/decapod/core/context_display.rs",
-        "tests/context_resolve_display_2822.rs",
-        "tests/contract_conformance.rs"
-      ]
+      "id": "cp-init-consolidation",
+      "summary": "Initialize consolidation workstream for 10 open non-release PRs off master 4d7ee2d38c",
+      "input_digest": "sha256:ab56532dcd5ec3412eb8b58e7217c5cb15a343803bb49895372add8e83098110"
     },
     {
-      "id": "chk_2822_merge_origin_master",
-      "summary": "Merge origin/master (03b9168d0) and reconcile governance journal and living specs (#2822)",
-      "input_digest": "sha256:d2e5ce0ff59414eeff65f84f3c4a241d2e4727ba11d04e8de28c189079b9b555",
-      "proof_refs": [
-        "src/decapod/core/context_display.rs",
-        "tests/context_resolve_display_2822.rs"
-      ]
+      "id": "cp-m-01-pr2838",
+      "summary": "Merge PR #2838 context.resolve display projections (52a64c17eb)",
+      "input_digest": "sha256:de0bfa080af0258c1e639a7c386a9d9f14c15913f86a4180a9357645bb459f44"
     },
     {
-      "id": "chk_2822_post_merge_reviews",
-      "summary": "Refresh specs/manifest and bind all 4 canonical spec reviews after merging origin/master (#2822)",
-      "input_digest": "sha256:d982252088ff78ec0413310d33086810dddd5f629bfcadfc117f627537bd5752",
-      "proof_refs": [
-        "src/decapod/core/context_display.rs",
-        "tests/context_resolve_display_2822.rs",
-        "tests/contract_conformance.rs"
-      ]
+      "id": "cp-m-02-pr2824",
+      "summary": "Merge PR #2824 container accepted-base ref binding (0d44cd0af4)",
+      "input_digest": "sha256:1797313d8fcf7f87e005025c2e58d6d563f314daf24a927b86690e9e2de08758"
     },
     {
-      "id": "chk_2822_merge_4dc3c6e12",
-      "summary": "Merge origin/master (4dc3c6e12) and reconcile governance journal and living specs (#2822)",
-      "input_digest": "sha256:bb30a11b8c724c5ceae2f5442435e756efd847dfaff92ffd5ab870ece0e3d18c",
-      "proof_refs": [
-        "src/decapod/core/context_display.rs",
-        "tests/context_resolve_display_2822.rs"
-      ]
+      "id": "cp-m-03-pr2808",
+      "summary": "Merge PR #2808 offline provisional leases and STALE_SPEC_REVIEW (30bcd285eb)",
+      "input_digest": "sha256:07b93a504e1ebcf4c816a9215bff72d42ab65cc17db7b1db701e3ad76268fd9f"
     },
     {
-      "id": "chk_2822_post_merge_4dc3c6e12",
-      "summary": "Refresh specs/manifest and bind all 4 canonical spec reviews after merging origin/master 4dc3c6e12 (#2822)",
-      "input_digest": "sha256:ad34ebd976b43a7641c5b39c21d9f6bbc191d0924fa182d3dfd8763f2e228137",
-      "proof_refs": [
-        "src/decapod/core/context_display.rs",
-        "tests/context_resolve_display_2822.rs",
-        "tests/contract_conformance.rs"
-      ]
+      "id": "cp-m-04-pr2807",
+      "summary": "Merge PR #2807 cloud exact knowledge ref (69be427f37)",
+      "input_digest": "sha256:d06bec578b1f8e29e6ff2b1fcbbe8b3010229d7c54bc88eac077e00ff85ec30b"
     },
     {
-      "id": "chk_2822_merge_9485e27bd",
-      "summary": "Merge origin/master (9485e27bd) and reconcile governance journal and living specs (#2822)",
-      "input_digest": "sha256:ef20489579a7140e411068eccfcb00a485ea3cd3ff1d73e4410e1818bc93b26f",
-      "proof_refs": [
-        "src/decapod/core/context_display.rs",
-        "tests/context_resolve_display_2822.rs"
-      ]
+      "id": "cp-m-05-pr2484",
+      "summary": "Merge PR #2484 signed action instructions and witnessed writes (4e3ff00de2)",
+      "input_digest": "sha256:e6074324cff95d19668358eae194cffc125651fb52f4b6e19a3160bd96f1f584"
     },
     {
-      "id": "chk_2822_post_merge_9485e27bd",
-      "summary": "Refresh specs/manifest and bind all 4 canonical spec reviews after merging origin/master 9485e27bd (#2822)",
-      "input_digest": "sha256:620152932c7cdc74416e32af2b3c439b98d08acb183171f65c8aa50bf538940d",
-      "proof_refs": [
-        "src/decapod/core/context_display.rs",
-        "tests/context_resolve_display_2822.rs",
-        "tests/contract_conformance.rs"
-      ]
+      "id": "cp-m-06-pr2740",
+      "summary": "Merge PR #2740 sidecar active-frontier checks (34f517ec46)",
+      "input_digest": "sha256:b01f43b40086951082135aa48c1da927b247a1e6fe3ad2a6d72929383fb62470"
     },
     {
-      "id": "chk_2822_align_entrypoint_lease_state",
-      "summary": "Align tests/entrypoint_correctness.rs:713,729 lease_state assertions (expired/released) with origin/master PR #2840 WorkClaim projection and re-bind spec reviews (#2822)",
-      "input_digest": "sha256:d108a729ba21079982422e3b79a9f4d6415ef25b69971211cea8bbaa1c9e1ad7",
-      "proof_refs": [
-        "tests/context_resolve_display_2822.rs",
-        "tests/entrypoint_correctness.rs"
-      ]
+      "id": "cp-m-07-pr2482",
+      "summary": "Merge PR #2482 source provenance, checkpoint history, and work claims (2f6e2843a5)",
+      "input_digest": "sha256:463de18ccb79a4e050ec8807e80c4e6bd87bc215f796cf96ea9df1cac3c6fafd"
     },
     {
-      "id": "chk_2822_merge_4d7ee2d38",
-      "summary": "Merge origin/master (4d7ee2d38, cascade upgrade) and reconcile governance journal and living specs (#2822)",
-      "input_digest": "sha256:31acd4ea6d013fe08c0422d94d8833739caa41a0bd981e1fbd64c12b4197ae59",
-      "proof_refs": [
-        "src/decapod/core/context_display.rs",
-        "tests/context_resolve_display_2822.rs",
-        "tests/entrypoint_correctness.rs"
-      ]
+      "id": "cp-m-08-pr2831",
+      "summary": "Merge PR #2831 custody and proof boundaries across setup, handoff, and resumption (af7ea28a10)",
+      "input_digest": "sha256:201399f0ba8f9c8ca14370f406226036694104545ee022de1e708ef26b3d2573"
     },
     {
-      "id": "chk_2822_post_merge_4d7ee2d38",
-      "summary": "Refresh specs/manifest and bind all 4 canonical spec reviews after merging origin/master 4d7ee2d38 (#2822)",
-      "input_digest": "sha256:a1c3025f6b591d063d5ce724fab4ac36596b755cf9080efc58f88cbcc3802407",
-      "proof_refs": [
-        "src/decapod/core/context_display.rs",
-        "tests/context_resolve_display_2822.rs",
-        "tests/entrypoint_correctness.rs"
-      ]
+      "id": "cp-m-09-dx2845-2846",
+      "summary": "Merge #2845 workspace prune-merged and #2846 flock validate slot (cfdbc7a7da)",
+      "input_digest": "sha256:2cde28d1378a67fac4252471b3b3caae5f7510bb02660cb6b2ebb72545579b2a"
+    },
+    {
+      "id": "cp-m-10-p0-2851",
+      "summary": "Merge P0 #2851 sidecar action witness store path fix (48560e0c60)",
+      "input_digest": "sha256:2bc2cf4056da5bb9d72caca4ee8c80700ed911c2a38e6eab029ba507ce6bc01b"
+    },
+    {
+      "id": "cp-m-11-codex-2783",
+      "summary": "Merge Codex #2783 passed source CI branch (fa586f679c)",
+      "input_digest": "sha256:f364b6e2038e29a885ff8afb61d049c6241067a62f9629cea58dcb8f20689535"
+    },
+    {
+      "id": "cp-m-12-codex-2814",
+      "summary": "Merge Codex #2814 passed source CI branch (ea58e2e904)",
+      "input_digest": "sha256:44d097ada0ddda4743919fde2579a8e0938aebcfefefedcb62908044e65f68f5"
+    },
+    {
+      "id": "cp-m-13-codex-2572-2658",
+      "summary": "Merge Codex #2572/#2658 bound advisory context and reviewed merge fingerprints (1867aa30a2)",
+      "input_digest": "sha256:898fed74d70719c27a10fcb50085df865caf1870de2442ce63d392429e75aae9"
+    },
+    {
+      "id": "cp-m-14-codex-2596",
+      "summary": "Merge Codex #2596 preserve sidecar reviews on same-generation heartbeats (a605399bd6)",
+      "input_digest": "sha256:89d78146736e39688fde3c32cc5241daa275fc1c78cb0b07f49dfbb40b461187"
+    },
+    {
+      "id": "cp-m-15-2811",
+      "summary": "Merge #2811/#2652/#2725/#2737/#2494 cold archive exact lookup and A->B->A reversal (074e41137a)",
+      "input_digest": "sha256:877fa05a7b2d9375468c4c3257ab3c078aecfebe83a03ffac17d825e94175c1d"
+    },
+    {
+      "id": "cp-m-16-2833",
+      "summary": "Merge #2833 ecdysis_v1_sidecar_empirical_eval eval_07b fix (84f6afe9ba)",
+      "input_digest": "sha256:ac664e8835083bd8134a67cb0eb28992193ab25c95fa417eb808e4ac66836a76"
+    },
+    {
+      "id": "cp-m-17-review-patches",
+      "summary": "Apply completion replay idempotency and archived prerequisite verification review patches",
+      "input_digest": "sha256:4ff5906fe4a0f8418df1deea3d7c4667d350882dbd08d24be3d5afb69bf0c9a3"
+    },
+    {
+      "id": "cp-m-18-slim2767",
+      "summary": "Merge Tier 1 slim kernel, Memoria constitution provider, and Ring-0 watcher #2766/#2767/#2803 (ec1d8f073a)",
+      "input_digest": "sha256:e00a1b6da6e1ef485dd0746510d8999665ac8ce9572d955acd60283e58aa06bb"
+    },
+    {
+      "id": "cp-m-19-host2816",
+      "summary": "Merge Marketplace Plugin Host, canonical replacement routes, and #2816 disable boundary fix (9067ba6b75)",
+      "input_digest": "sha256:b9f137bdcedb78bc39951dc7139ce6253edae9cbd940516f9bc367078fcb3ca9"
+    },
+    {
+      "id": "cp-m-20-parity2848",
+      "summary": "Merge #2848 local preflight and #2849 release CLI parity gate (c3947316a0)",
+      "input_digest": "sha256:7dc79faf39af9aabb7f4c420760127de014cbf22000dd40168edaa5d7b0033f6"
+    },
+    {
+      "id": "cp-m-21-pr2835",
+      "summary": "Merge PR #2835 Wave 2A marketplace/plugin/machine foundation preserving #2816 and Ring-0 invariants (5f6980c0a2)",
+      "input_digest": "sha256:dedbf4d0f974d6a075389ed5fbeacc2a86277bebf7ee138ebcdd2ce4bf181097"
+    },
+    {
+      "id": "cp-m-22-pr2836",
+      "summary": "Merge PR #2836 SDK conformance vs signed release admission separation (b7508649c5)",
+      "input_digest": "sha256:dc6c698c90915f301f09e33ec5e002210d95ca597467579aa601be3fdfaa282d"
+    },
+    {
+      "id": "cp-m-23-docs2668-2828",
+      "summary": "Merge #2668/#2828 canonical intent paragraphs and right-to-leave docs (f3233502e8)",
+      "input_digest": "sha256:2e746e5752785463a0fd3d376c63f12208b9da65fac744f2d7ca56c0fef669f6"
+    },
+    {
+      "id": "cp-m-24-docs2802",
+      "summary": "Merge #2802 public selective disclosure boundary cleanup (15fd19bbd9)",
+      "input_digest": "sha256:44c8e3e5e4f5bbf0c19e4487c15b6878367a9bd1d18a787ddc867c3411f53f51"
+    },
+    {
+      "id": "cp-m-25-research2856",
+      "summary": "Merge #2856/#2857 OpenResearch packages and verification script (7226239a94)",
+      "input_digest": "sha256:cbab08935255684ffad4242d05ac63a0dc4745878b5873bf4318ecd461e09a90"
+    },
+    {
+      "id": "cp-m-26-integration-fixes",
+      "summary": "Reconcile cross-branch integration, Ring-0 #2494 A->B->A lineage in decide_compat, reviewed_sources_digest, privacy/egress bounds, and test fixtures",
+      "input_digest": "sha256:5514425637c62d8bcd69f946d5cc7eeb69c5e6a88a75b17e5e9a8a95a4dc7492"
+    },
+    {
+      "id": "cp-m-27-sync-master",
+      "summary": "Sync consolidation branch with origin/master (283f600e9d57c549db0a3bd6dbc0265b207269f4)",
+      "input_digest": "sha256:5514425637c62d8bcd69f946d5cc7eeb69c5e6a88a75b17e5e9a8a95a4dc7492"
+    },
+    {
+      "id": "cp-m-28-final-specs-governance",
+      "summary": "Author unified Living Specs, refresh manifest via candidate binary, record claims/trajectory, and bind all 4 canonical spec reviews",
+      "input_digest": "sha256:33b6c77ec3f9581b83a931dd8afbd5deb0f771a143c0cfb68a504526a2167305"
+    },
+    {
+      "id": "cp-m-29-reconcile-sources-digest",
+      "summary": "Reconcile proof.required_profile.reviewed_sources_digest for reviewed Cargo/Bazel/build/parity inventory changes and refresh canonical spec reviews",
+      "input_digest": "sha256:c22ba3e109e86faf6b3d67954835e3b4c5f4673d85399f22ff8f083e18aa7fc9"
+    },
+    {
+      "id": "cp-m-30-docs-build-config-schema",
+      "summary": "Regenerate docs/agent/config-schema.md via source-built decapod docs build to eliminate sync-docs drift and refresh canonical spec reviews",
+      "input_digest": "sha256:24210a9e75f7e850affbee2948e1470f76d7e5ac349c4da8f56f6b4ad10815c5"
     }
   ],
   "intents": {
-    "intent:change_01MB04TYVVKP6CNPTNZMZWAQ9R": {
+    "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1485,14 +1564,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB04TYVVKP6CNPTNZMZWAQ9R",
+      "id": "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement decapod#2822 reversible compact/deduplicated context.resolve display projection",
-      "refined_intent": "Implement decapod#2822 reversible compact/deduplicated context.resolve display projection",
+      "raw_intent": "Consolidate 10 open non-release PRs (#2838 #2824 #2807 #2484 #2835 #2836 #2808 #2831 #2740 #2482) preserving all commits",
+      "refined_intent": "Consolidate 10 open non-release PRs (#2838 #2824 #2807 #2484 #2835 #2836 #2808 #2831 #2740 #2482) preserving all commits",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1505,7 +1584,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement decapod#2822 reversible compact/deduplicated context.resolve display projection",
+      "intent": "Consolidate 10 open non-release PRs (#2838 #2824 #2807 #2484 #2835 #2836 #2808 #2831 #2740 #2482) preserving all commits",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1515,70 +1594,70 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Post-merge review (4d7ee2d38): verified #2822 opt-in display projection architecture and merged origin/master prose remain cleanly preserved.",
-          "reviewed_code_fingerprint": "f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a",
-          "reviewed_diff_fingerprint": "006006f4e60393cb31e209f2bd68d3372259dfd469e70e883c97cbec43bcc566",
-          "spec_material_hash": "98346448086c637dcb9ae0418604eb79028b2becdd100efc025a6da06580f8ae"
+          "reason": "Regenerated docs/agent/config-schema.md via source-built decapod docs build (removing 12 duplicate DecapodProjectConfig lines left over from merge resolution), verified doc_alignment/contract_conformance/specs_refresh_docs/docs_manifest_parity green, and refreshed manifest projections.",
+          "reviewed_code_fingerprint": "dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19",
+          "reviewed_diff_fingerprint": "b58e567be151d513b494d38f8f3542bcb0547381deb44260df705c26f7dd9646",
+          "spec_material_hash": "2b1bd630d9994ee06893e95d9f18e0dc41ec16e1d0400aca00ac912bd81cccd1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Post-merge review (4d7ee2d38): verified #2822 ContextDisplayMode/public reader contracts, upstream dependency pin block, and merged origin/master prose.",
-          "reviewed_code_fingerprint": "f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a",
-          "reviewed_diff_fingerprint": "006006f4e60393cb31e209f2bd68d3372259dfd469e70e883c97cbec43bcc566",
-          "spec_material_hash": "d9b302d62a2221a0442013357309b2d24b666e3216aa2b0d19be5e6d3730dc47"
+          "reason": "Regenerated docs/agent/config-schema.md via source-built decapod docs build (removing 12 duplicate DecapodProjectConfig lines left over from merge resolution), verified doc_alignment/contract_conformance/specs_refresh_docs/docs_manifest_parity green, and refreshed manifest projections.",
+          "reviewed_code_fingerprint": "dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19",
+          "reviewed_diff_fingerprint": "b58e567be151d513b494d38f8f3542bcb0547381deb44260df705c26f7dd9646",
+          "spec_material_hash": "2761fc1cc8b87d0411eae082bd8b01a7e1f1237151fce76be33e1331bb055b62"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Post-merge review (4d7ee2d38): verified #2822 opt-in usage, automatic fallback, rollback instructions, and merged origin/master prose.",
-          "reviewed_code_fingerprint": "f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a",
-          "reviewed_diff_fingerprint": "006006f4e60393cb31e209f2bd68d3372259dfd469e70e883c97cbec43bcc566",
-          "spec_material_hash": "8f2a93fc21ce93785118d6b10300dcda5c968edb314fabf631ab88863cac55db"
+          "reason": "Regenerated docs/agent/config-schema.md via source-built decapod docs build (removing 12 duplicate DecapodProjectConfig lines left over from merge resolution), verified doc_alignment/contract_conformance/specs_refresh_docs/docs_manifest_parity green, and refreshed manifest projections.",
+          "reviewed_code_fingerprint": "dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19",
+          "reviewed_diff_fingerprint": "b58e567be151d513b494d38f8f3542bcb0547381deb44260df705c26f7dd9646",
+          "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Post-merge review (4d7ee2d38): verified #2822 display_only non-authority, receipt isolation, code-owned allowlist without $ref interpretation, and merged origin/master prose.",
-          "reviewed_code_fingerprint": "f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a",
-          "reviewed_diff_fingerprint": "006006f4e60393cb31e209f2bd68d3372259dfd469e70e883c97cbec43bcc566",
-          "spec_material_hash": "f0cd7f68daf8e5d49877fa44f2b3ef65249d8ca285b2daa794e202c76a648c27"
+          "reason": "Regenerated docs/agent/config-schema.md via source-built decapod docs build (removing 12 duplicate DecapodProjectConfig lines left over from merge resolution), verified doc_alignment/contract_conformance/specs_refresh_docs/docs_manifest_parity green, and refreshed manifest projections.",
+          "reviewed_code_fingerprint": "dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19",
+          "reviewed_diff_fingerprint": "b58e567be151d513b494d38f8f3542bcb0547381deb44260df705c26f7dd9646",
+          "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Implement decapod#2822 reversible compact/deduplicated context.resolve display projection",
+      "title": "Consolidate 10 open non-release PRs (#2838 #2824 #2807 #2484 #2835 #2836 #2808 #2831 #2740 #2482) preserving all commits",
       "todo_ids": [
-        "feat_01mb04dgdy68w44p"
+        "code_01mb29x4hbn4z3rm"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798590566Z"
+      "updated_at": "1798609099Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:80bf719c6cb6dc4be0d835337d34a05a7b64175008d2c27ba468fb144bf8ef9c",
+      "artifact_hash": "sha256:694f68de1f560fe13d926a1ab0f0e0be2d556e1656259af6174bd21ae25027c2",
       "checks": [
         {
-          "name": "cargo_test_context_capsule_rpc",
-          "status": "unavailable"
-        },
-        {
-          "name": "cargo_test_context_resolve_display_2822",
+          "name": "bazel-lockfile-query",
           "status": "passed"
         },
         {
-          "name": "cargo_test_contract_conformance",
+          "name": "cargo-clippy-all-targets",
           "status": "passed"
         },
         {
-          "name": "decapod_validate",
-          "status": "unavailable"
+          "name": "cargo-fmt",
+          "status": "passed"
         },
         {
-          "name": "rustfmt_check",
+          "name": "targeted-cross-workstream-suites",
+          "status": "passed"
+        },
+        {
+          "name": "verify-research-packages",
           "status": "passed"
         }
       ],
@@ -1587,20 +1666,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB04TYVVKP6CNPTNZMZWAQ9R",
+            "intent_id": "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB04TYVVKP6CNPTNZMZWAQ9R",
+            "intent_id": "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB04TZ83Z45JPSYD5JMZ3YGE",
+            "detail": "trajectory:branch_01MB29Z5PSBG7ZZR6KEW9VH5AY",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB04TYVVKP6CNPTNZMZWAQ9R",
+            "intent_id": "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1609,44 +1688,37 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB04TZ83Z45JPSYD5JMZ3YGE": {
+          "branch_01MB29Z5PSBG7ZZR6KEW9VH5AY": {
             "evidence_only": true,
-            "id": "branch_01MB04TZ83Z45JPSYD5JMZ3YGE",
-            "intent_id": "intent:change_01MB04TYVVKP6CNPTNZMZWAQ9R",
+            "id": "branch_01MB29Z5PSBG7ZZR6KEW9VH5AY",
+            "intent_id": "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP",
             "steps": [
               {
                 "action": "verification",
-                "command": "rustfmt --edition 2024 --check src/decapod/core/context_display.rs src/decapod/core/mod.rs src/decapod/core/rpc.rs src/decapod/core/interop/native_boundary.rs src/decapod/lib.rs tests/context_resolve_display_2822.rs",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/core/json.rs",
-                  "src/decapod/core/project_specs.rs",
-                  "src/decapod/core/interop/native_boundary.rs",
-                  "src/decapod/lib.rs",
-                  "tests/context_capsule_rpc.rs",
-                  "src/decapod/core/context_display.rs",
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/core/interop/native_boundary.rs",
-                  "src/decapod/lib.rs",
-                  "tests/context_resolve_display_2822.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/decide_compat.rs",
+                  "src/decapod/core/docs.rs",
+                  "src/decapod/core/action_admission.rs",
+                  "src/decapod/core/marketplace.rs",
+                  ".decapod/config.toml",
+                  "src/decapod/core/decide_compat/governed_lineage.rs",
+                  "tests/decision_version_trace_2494.rs",
+                  "tests/ecdysis_v1_sidecar_empirical_eval.rs",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
                   ".decapod/managed/specs/OPERATIONS.md",
-                  "tests/context_resolve_display_2822.rs: 12/12 passed covering all 12 negative controls, cold independent reader recovery, receipt verification, and live CLI end-to-end free offline local path (#2766).",
-                  "tests/contract_conformance.rs: 12/12 passed; rustfmt --edition 2024 --check passed cleanly on all touched Rust files.",
-                  "tests/context_capsule_rpc.rs blocked locally only by host disk reserve WORKSPACE_DISK_SPACE_LOW (<32 GiB free) inside setup_repo workspace ensure; full decapod validate intentionally deferred for solo validation."
+                  ".decapod/managed/specs/SECURITY.md",
+                  "24/24 true --no-ff ancestors preserved; clippy 0 warnings; bazelisk --lockfile_mode=error 263 targets ok; decision_version_trace_2494 2/2, ecdysis eval_07/07b 2/2, slim_kernel 3/3, host_marketplace 6/6, constitution_memoria_qualification_2767 4/4, doc_alignment 7/7, trust_egress_gate 10/10, source_ci_profile_policy 60/60, conformance & policy suites passing"
                 ],
                 "proof_refs": [
-                  "rustfmt_check",
-                  "cargo_test_context_resolve_display_2822",
-                  "cargo_test_contract_conformance",
-                  "cargo_test_context_capsule_rpc",
-                  "decapod_validate"
+                  "cargo-fmt",
+                  "cargo-clippy-all-targets",
+                  "bazel-lockfile-query",
+                  "verify-research-packages",
+                  "targeted-cross-workstream-suites"
                 ],
                 "scope": [
                   "root"
@@ -1658,50 +1730,41 @@
           }
         }
       },
-      "declared_commands": [
-        "cargo test --locked --test context_resolve_display_2822 --test contract_conformance",
-        "rustfmt --edition 2024 --check src/decapod/core/context_display.rs src/decapod/core/mod.rs src/decapod/core/rpc.rs src/decapod/core/interop/native_boundary.rs src/decapod/lib.rs tests/context_resolve_display_2822.rs"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "tests/context_capsule_rpc.rs blocked locally only by host disk reserve WORKSPACE_DISK_SPACE_LOW (<32 GiB free) inside setup_repo workspace ensure; full decapod validate intentionally deferred for solo validation.",
-        "tests/context_resolve_display_2822.rs: 12/12 passed covering all 12 negative controls, cold independent reader recovery, receipt verification, and live CLI end-to-end free offline local path (#2766).",
-        "tests/contract_conformance.rs: 12/12 passed; rustfmt --edition 2024 --check passed cleanly on all touched Rust files."
+        "24/24 true --no-ff ancestors preserved; clippy 0 warnings; bazelisk --lockfile_mode=error 263 targets ok; decision_version_trace_2494 2/2, ecdysis eval_07/07b 2/2, slim_kernel 3/3, host_marketplace 6/6, constitution_memoria_qualification_2767 4/4, doc_alignment 7/7, trust_egress_gate 10/10, source_ci_profile_policy 60/60, conformance & policy suites passing"
       ],
       "inspected_files": [
-        "src/decapod/core/interop/native_boundary.rs",
-        "src/decapod/core/json.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/project_specs.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/lib.rs",
-        "tests/context_capsule_rpc.rs"
+        ".decapod/config.toml",
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/decide_compat.rs",
+        "src/decapod/core/docs.rs",
+        "src/decapod/core/marketplace.rs",
+        "src/decapod/core/sidecar_state.rs"
       ],
-      "intent_id": "intent:change_01MB04TYVVKP6CNPTNZMZWAQ9R",
+      "intent_id": "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md",
-        "src/decapod/core/context_display.rs",
-        "src/decapod/core/interop/native_boundary.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/lib.rs",
-        "tests/context_resolve_display_2822.rs"
+        "src/decapod/core/decide_compat/governed_lineage.rs",
+        "tests/decision_version_trace_2494.rs",
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "Run solo decapod validate when signaled before PR creation"
+        "Checkpoint final specs and governance, then execute decapod validate for full remote source-CI proof",
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB04TZ83Z45JPSYD5JMZ3YGE",
+      "run_id": "branch_01MB29Z5PSBG7ZZR6KEW9VH5AY",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01mb04dgdy68w44p",
+      "task_id": "code_01mb29x4hbn4z3rm",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

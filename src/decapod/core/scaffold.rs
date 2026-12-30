@@ -1824,6 +1824,15 @@ pub fn scaffold_project_entrypoints(
     let mut ep_unchanged = 0usize;
     let mut ep_preserved = 0usize;
     for file in files_to_generate {
+        if opts.dry_run
+            && opts
+                .preserved_agent_content
+                .iter()
+                .any(|(name, _)| name == file)
+        {
+            ep_created += 1;
+            continue;
+        }
         let rendered =
             assets::get_template(file).unwrap_or_else(|| panic!("Missing template: {file}"));
         let dest_path = opts.target_dir.join(file);

@@ -2811,18 +2811,9 @@ fn detect_candidate_policy_widening(
         });
     }
 
-    if !acc_gov.main_merge && cand_gov.main_merge {
+    if let Some(detail) = cand_gov.merge_policy_widening(acc_gov) {
         return Some(GrantRejectionReason::CandidatePolicyWideningRejected {
-            detail:
-                "candidate .decapod/config.toml cannot enable main_merge beyond accepted policy"
-                    .into(),
-        });
-    }
-
-    if !acc_gov.standing_pr_merge && cand_gov.standing_pr_merge {
-        return Some(GrantRejectionReason::CandidatePolicyWideningRejected {
-            detail: "candidate .decapod/config.toml cannot enable standing_pr_merge beyond accepted policy"
-                .into(),
+            detail: format!("candidate .decapod/config.toml cannot {detail}"),
         });
     }
 

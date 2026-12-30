@@ -20,26 +20,27 @@ software.
 
 The product contract remains one logical governance model. Solo local operation
 requires no external account. Cloud authority is authenticated and enforced by
-Propodus. SQLite and PostgreSQL may use different physical layouts, but revision,
-custody, evidence and completion semantics need an explicit equivalence contract.
-Local user, organization and repository context must be representable without
-turning locally asserted identity into authenticated cloud authority.
+the hosted service. SQLite and PostgreSQL may use different physical layouts,
+but revision, custody, evidence and completion semantics need an explicit
+equivalence contract. Local user, organization and repository context must be
+representable without turning locally asserted identity into authenticated cloud
+authority.
 
 ## Evidence and scope
 
 | Component | Reviewed identity |
 | --- | --- |
 | Decapod release | v0.137.0, 82388e0c57197c0b0622cb023210f6f908d78abe |
-| Propodus source | 177b7fd95ff996a4215a9e56439c79b6dba8408c |
+| Hosted cloud service | Reviewed at the v0.137.0 public wire and RPC interface boundary |
 | Dactyl source and published version | 1fa52a232e1d34a27be28d158298805ffc175ffc, dactyl-db 0.11.1 |
 | Publication base | Decapod master 57a05bb25e8e87d5857d4b63ceca2907a1048cdd |
 
 The publication base includes [PR #1606][rbac-pr] and the v0.137.1 release
 metadata update. Findings remain pinned to the reviewed v0.137.0 source.
-The review acknowledges
-authenticated principal/delegation enforcement in Propodus migration 007; it
-does not relabel agent-label impersonation as an unresolved implementation
-defect. Merged source and fixture descriptions do not prove hosted deployment.
+The review acknowledges authenticated principal and delegated-authority
+enforcement at the hosted RPC boundary; it does not relabel agent-label
+impersonation as an unresolved implementation defect. Merged source and fixture
+descriptions do not prove hosted deployment.
 
 The findings below come from source inspection. No new Rust test suite,
 PostgreSQL integration suite, hosted Supabase workload, power-loss experiment,
@@ -62,10 +63,10 @@ uncertainties; their reported passes are not new executions for v0.137.0.
   logical copy comparison and foreign-key checks. Its compressed envelope checks
   length and SHA-256 and bounds decompression ([compaction][compaction],
   [codec][codec]).
-- Native Propodus RPC has tenant isolation and constrained operations. Migration
-  007 binds custody to authenticated principals and implements delegated access
-  ([delegated authority][delegation]). Unsupported local/cloud capabilities fail
-  explicitly rather than silently switching to local authority.
+- The native hosted RPC boundary enforces tenant isolation, constrained
+  operations, principal-bound custody, and delegated repository access.
+  Unsupported local/cloud capabilities fail explicitly rather than silently
+  switching to local authority.
 
 These protections are meaningful. The remaining findings identify their
 boundaries and the evidence needed for a broader claim.
@@ -77,8 +78,8 @@ boundaries and the evidence needed for a broader claim.
 Decapod constructs Dactyl's existing Supabase service route
 ([dactyl.rs][dc-route]). Dactyl 0.11.1 documents that route as the service
 /query and /batch endpoints ([route contract][dactyl-route]).
-Propodus identifies native Supabase RPC as its canonical architecture and its
-integration as an integration candidate ([backend status][propodus-readme]).
+The hosted service identifies native Supabase RPC as its canonical architecture
+and its integration as an integration candidate.
 A compatibility-service test therefore cannot establish released native
 Supabase consumer support.
 
@@ -99,8 +100,8 @@ remain independently verified; a client-supplied path is not proof.
 
 Claim, release and completion increment a version but do not compare the
 caller's expected revision or claim generation. Release/completion predicates
-match task ID, active status and agent label ([cloud mutations][cloud-mutations],
-[approved backend statements][profile]).
+match task ID, active status and agent label ([cloud mutations][cloud-mutations]
+and the approved hosted statement profile).
 
 A source-derived counterexample is a delayed completion from claim A arriving
 after the same principal and agent label release A and acquire claim B.
@@ -118,16 +119,15 @@ to qualify every supported transition and uncertain-commit retry.
 
 ### F3. The compatibility service does not require every mutation's audit event
 
-The Go service's pair validator checks events that are present, but skips
-non-event operations and does not require a following event for each mutation
-([validateEventPairs][pair-validation]). Its /query route accepts a single
-approved operation, and the database executor calls that validator before
-execution ([HTTP preparation][service-http], [database execution][service-db]).
+The compatibility HTTP service's pair validator checks events that are present,
+but skips non-event operations and does not require a following event for each
+mutation. Its `/query` route accepts a single approved operation and runs that
+validator before database execution.
 
 Consequently, the reviewed compatibility path permits an approved state
 mutation without its required event. This is a source-derived finding, not a
-deployed exploitation result. The native RPC path already rejects unbatched
-writes and requires the following event ([native validation][native-pair]).
+deployed exploitation result. The native RPC contract already rejects unbatched
+writes and requires the following event.
 The defect must not be generalized to that native path.
 
 Repair requirement: enforce the complete mutation/event pairing rule at every
@@ -139,9 +139,8 @@ the shipped client/deployment rather than leaving an alternate write route.
 ### F4. Cloud listing has an ordinary repository-growth ceiling
 
 The cloud list query reads all tasks ordered by updated_at and ID, without a
-cursor or page limit ([list implementation][cloud-list]). Both reviewed backend
-paths reject more than 1,000 result rows and enforce response-byte bounds
-([service bounds][service-bounds], [native bounds][native-bounds]).
+cursor or page limit ([list implementation][cloud-list]). Both reviewed hosted
+wire paths reject more than 1,000 result rows and enforce response-byte bounds.
 Completed tasks count because the query has no status filter.
 
 Repair requirement: version bounded pagination across the client and approved
@@ -248,14 +247,14 @@ cannot be certified from a basic task CRUD subset.
 | --- | --- | --- |
 | P1 | Decapod / F6–F7 | Corrupt, duplicate, incompatible or mismatched migration receipts fail before datastore, ledger, version-counter or catalog changes; valid legacy provenance remains explicitly unattested. |
 | P2 | Decapod / F6 | Actual released old/new binaries demonstrate exact legacy-readable values and safe writes, or explicit incompatible-client rejection before access; interrupted upgrades preserve rows, evidence and truthful receipts. |
-| P3 | Decapod + Propodus / F7 | Complete initialized SQLite and native PostgreSQL catalogs, including lazy tables, match reviewed types, defaults, nullability, keys, checks and indexes with intentional differences recorded. |
-| P4 | Propodus + Decapod / F2–F3 | Claim A → release → claim B → delayed A mutation changes neither B nor successful event history. Unpaired, mismatched and failed audit operations roll back state on every retained route. |
-| P5 | Propodus + Decapod / F2 | A committed request with a lost response reconciles to the original durable outcome; identical retry adds no effects, changed-payload reuse conflicts, and unresolved receipts are retained. |
-| P6 | Dactyl + Decapod + Propodus / F1 | The published client executes the native RPC path through actual PostgREST/PostgreSQL; capability mismatch fails before write. Shared scenarios prove dependencies, custody, handoff, revision/proof binding and completion semantics. |
+| P3 | Decapod + hosted service / F7 | Complete initialized SQLite and native PostgreSQL catalogs, including lazy tables, match reviewed types, defaults, nullability, keys, checks and indexes with intentional differences recorded. |
+| P4 | Hosted service + Decapod / F2–F3 | Claim A → release → claim B → delayed A mutation changes neither B nor successful event history. Unpaired, mismatched and failed audit operations roll back state on every retained route. |
+| P5 | Hosted service + Decapod / F2 | A committed request with a lost response reconciles to the original durable outcome; identical retry adds no effects, changed-payload reuse conflicts, and unresolved receipts are retained. |
+| P6 | Dactyl + Decapod + hosted service / F1 | The published client executes the native RPC path through actual PostgREST/PostgreSQL; capability mismatch fails before write. Shared scenarios prove dependencies, custody, handoff, revision/proof binding and completion semantics. |
 | P7 | All cloud components / F4 | Traverse 2,001+ tasks completely under declared concurrent-update semantics; enforce byte/page bounds and reject cursor scope changes across tenants. |
 | P8 | Decapod / F5 | Verify and recover valid histories beyond 10,000 tasks, 100,000 checkpoint records and 32 MiB with bounded memory. Corruption in early/middle/final pages fails, and unsuccessful recovery leaves state unchanged. |
 | P9 | Decapod / F5 | Preserve canonical digests and every historical event byte; concurrent mutation cannot yield a successful mixed-snapshot verification. Report long-history mutation and verification latency. |
-| P10 | Decapod + Propodus / F7 | Invalid domain/relationship writes fail at the declared boundary; migration reports incompatible historical rows without silent coercion. Authority tests cover tags and unresolved dependencies. |
+| P10 | Decapod + hosted service / F7 | Invalid domain/relationship writes fail at the declared boundary; migration reports incompatible historical rows without silent coercion. Authority tests cover tags and unresolved dependencies. |
 | P11 | Release/deployment owners | Bind full configured validation and migration, backup/restore and workload evidence to the actual candidate/client/backend versions. Record the supported workload and recovery objectives before sign-off. |
 
 All requirements above remain open in this documentation PR. The acceptance
@@ -343,23 +342,14 @@ publication readiness.
 [events]: https://github.com/DecapodLabs/decapod/blob/82388e0c57197c0b0622cb023210f6f908d78abe/src/decapod/core/events.rs#L692-L899
 [compaction]: https://github.com/DecapodLabs/decapod/blob/82388e0c57197c0b0622cb023210f6f908d78abe/src/decapod/core/storage_compaction.rs
 [codec]: https://github.com/DecapodLabs/decapod/blob/82388e0c57197c0b0622cb023210f6f908d78abe/src/decapod/core/storage_codec.rs
-[delegation]: https://github.com/DecapodLabs/propodus/blob/177b7fd95ff996a4215a9e56439c79b6dba8408c/internal/backend/schema/007_delegated_agent_authority.sql
 [dc-route]: https://github.com/DecapodLabs/decapod/blob/82388e0c57197c0b0622cb023210f6f908d78abe/src/decapod/core/dactyl.rs#L313-L345
 [dactyl-route]: https://github.com/DecapodLabs/dactyl/blob/1fa52a232e1d34a27be28d158298805ffc175ffc/src/lib.rs#L82-L94
-[propodus-readme]: https://github.com/DecapodLabs/propodus/blob/177b7fd95ff996a4215a9e56439c79b6dba8408c/README.md#L7-L22
 [todo]: https://github.com/DecapodLabs/decapod/blob/82388e0c57197c0b0622cb023210f6f908d78abe/src/decapod/core/todo.rs
 [authoring]: https://github.com/DecapodLabs/decapod/blob/82388e0c57197c0b0622cb023210f6f908d78abe/src/decapod/core/authoring.rs#L21-L29
 [cloud-resource]: https://github.com/DecapodLabs/decapod/blob/82388e0c57197c0b0622cb023210f6f908d78abe/src/decapod/core/dactyl_todo.rs#L345-L352
 [cloud-mutations]: https://github.com/DecapodLabs/decapod/blob/82388e0c57197c0b0622cb023210f6f908d78abe/src/decapod/core/dactyl_todo.rs#L345-L472
-[profile]: https://github.com/DecapodLabs/propodus/blob/177b7fd95ff996a4215a9e56439c79b6dba8408c/internal/backend/profile.go#L43-L48
 [cloud-add]: https://github.com/DecapodLabs/decapod/blob/82388e0c57197c0b0622cb023210f6f908d78abe/src/decapod/core/dactyl_todo.rs#L59-L135
-[pair-validation]: https://github.com/DecapodLabs/propodus/blob/177b7fd95ff996a4215a9e56439c79b6dba8408c/internal/backend/profile.go#L137-L172
-[service-http]: https://github.com/DecapodLabs/propodus/blob/177b7fd95ff996a4215a9e56439c79b6dba8408c/internal/backend/http.go#L114-L134
-[service-db]: https://github.com/DecapodLabs/propodus/blob/177b7fd95ff996a4215a9e56439c79b6dba8408c/internal/backend/database.go#L128-L224
-[native-pair]: https://github.com/DecapodLabs/propodus/blob/177b7fd95ff996a4215a9e56439c79b6dba8408c/internal/backend/schema/003_rpc.sql#L109-L121
 [cloud-list]: https://github.com/DecapodLabs/decapod/blob/82388e0c57197c0b0622cb023210f6f908d78abe/src/decapod/core/dactyl_todo.rs#L51-L55
-[service-bounds]: https://github.com/DecapodLabs/propodus/blob/177b7fd95ff996a4215a9e56439c79b6dba8408c/internal/backend/http.go#L177-L212
-[native-bounds]: https://github.com/DecapodLabs/propodus/blob/177b7fd95ff996a4215a9e56439c79b6dba8408c/internal/backend/schema/003_rpc.sql#L154-L158
 [journal-limits]: https://github.com/DecapodLabs/decapod/blob/82388e0c57197c0b0622cb023210f6f908d78abe/src/decapod/core/task_journal.rs#L24-L27
 [journal-capture]: https://github.com/DecapodLabs/decapod/blob/82388e0c57197c0b0622cb023210f6f908d78abe/src/decapod/core/task_journal.rs#L301-L329
 [journal-load]: https://github.com/DecapodLabs/decapod/blob/82388e0c57197c0b0622cb023210f6f908d78abe/src/decapod/core/task_journal.rs#L541-L581

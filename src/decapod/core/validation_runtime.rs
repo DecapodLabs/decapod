@@ -4397,6 +4397,7 @@ fn discover_rust_tools_until(
 #[cfg(test)]
 mod tests;
 
+pub(crate) mod local_preflight;
 pub mod snapshot;
 
 mod executor_contract;

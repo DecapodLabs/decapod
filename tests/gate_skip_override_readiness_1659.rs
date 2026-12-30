@@ -400,7 +400,7 @@ impl DisposableRepo {
                 "--op",
                 "constitution.get",
                 "--params",
-                r#"{"section":"core/DECAPOD"}"#,
+                r#"{"section":"core/KERNEL_ORIENTATION"}"#,
             ],
         );
         run_decapod_ok(
@@ -625,7 +625,7 @@ fn active_overrides_reject_all_readiness_entrypoints() {
             "--op",
             "constitution.get",
             "--params",
-            r#"{"section":"core/DECAPOD"}"#,
+            r#"{"section":"core/KERNEL_ORIENTATION"}"#,
         ],
     );
     repo.run_in_worktree_ok(&[], &["rpc", "--op", "context.resolve"]);

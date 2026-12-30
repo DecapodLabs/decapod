@@ -1,3 +1,34 @@
+## Unified Multi-Workstream Consolidation Verification
+
+- **History custody & zero-squash invariant**: All 24 consolidated feature/PR tips plus synced `origin/master` (`283f600e9`) are preserved as true Git ancestors via `git merge --no-ff`, verified by `git merge-base --is-ancestor` and `decapod govern artifacts verify-checkpoints --base-branch origin/master --head-ref HEAD --target-base master` (`status=ok`).
+- **Cross-workstream automated verification**:
+  - `cargo fmt --all -- --check` and `CLIPPY_CONF_DIR=.config cargo clippy --locked --offline --all-targets --all-features -- -D warnings` (`0` warnings).
+  - `bazelisk query --lockfile_mode=error //:all` (`263` targets) and `@crates//:all` pass with `.config/build/bazelrc` `--lockfile_mode=error`.
+  - `python3 docs/research/verify_research_packages.py` exits `0` with `Authority_Is_Not_Intelligence.pdf` SHA-256 unchanged.
+  - Targeted regression suites verified green across all merged workstreams: `decision_version_trace_2494` (`2/2`, Ring-0 `core::decide_compat` A→B→A 30→7→30 reversal), `archived_task_exact_lookup_2811` (`3/3`, including archived-prerequisite rejection on both closure paths), `ecdysis_v1_sidecar_empirical_eval` `eval_07` & `eval_07b` (`2/2`, including fail-closed migrated-no-proof dependency rejection), `completion_and_proof_2479_2781` (`4/4`), `context_resolve_display_2822` (`12/12`), `context_capsule_rpc` (`14/14`, `decapod-lex-v1` token budgeting), `action_admission_2031` (`15/15`), `sidecar_host_mediated_loads_witnesses_from_sidecar_local_dir_2851`, `constitution_memoria_qualification_2767` (`4/4`), `slim_kernel_constitution_provider` (`3/3`), `host_marketplace_live_execution_2765_2768_2816` (`6/6`), `wave2a_marketplace_plugin_machines` (`8/8`), `horizon1_wave3_secrets_ext_pqc` (`4/4`), `knowledge_trace_2737` (`6/6`), `local_preflight_2848` (`1/1`), `release_cli_parity_2849` (`3/3`), `watcher_core_2803` (`2/2`), `doc_alignment` (`7/7`), `docs_manifest_parity` (`1/1`), `entrypoint_correctness` (`29/29`), `observability_projections` (`26/26`), `trust_egress_gate` (`10/10`), `source_ci_profile_policy` (`60/60`), `contract_conformance` (`12/12`), `constitution_claims` (`4/4`), `spec_conformance` (`15/15`), `substrate_integrity` (`9/9`), `integration_sharding_policy` (`23/23`), `integration_custody_policy` (`15/15`), and `release_dependency_policy` (`13/13`).
+
+## Ecdysis Empirical Eval Migration Checkpoint Consolidation (#2833) Verification
+
+- **RED -> GREEN reproduction (`tests/ecdysis_v1_sidecar_empirical_eval.rs`)**:
+  - **RED baseline** on `4dc3c6e12934`: `cargo test --locked --offline --test ecdysis_v1_sidecar_empirical_eval` panicked in `eval_07_pristine_pre_v1_sqlite_migration_crash_resume_verify_rollback` (`line 1681`) and `eval_07b_100k_event_migration_crash_resume_parity_rollback` (`line 2024`) on `assertion failed: data_dir.join("migration_checkpoint.json").exists()`.
+  - **GREEN verification**:
+    - `cargo test --locked --offline --test ecdysis_v1_sidecar_empirical_eval eval_07 -- --nocapture` -> `2/2` passed (`10.40s`), verifying consolidated `witnesses.db` (`host_kv_meta`) `MigrationCheckpoint` (`completed_tables == 5`, intact backup SHA-256), fail-closed `MIGRATION_IN_PROGRESS` write fence during simulated crash, absence of legacy `.decapod/data/migration_{checkpoint,receipt}.json`, checkpoint removal + `MigrationReceipt` persistence on resume, and non-destructive rollback fence clearance.
+    - `cargo test --locked --offline --test ecdysis_v1_sidecar_empirical_eval -- --test-threads=2` -> `10/10` passed (`0` failed).
+    - `rustfmt --edition 2024 --check tests/ecdysis_v1_sidecar_empirical_eval.rs` and `cargo clippy --locked --offline --test ecdysis_v1_sidecar_empirical_eval -- -D warnings` -> exit `0`, zero warnings.
+
+## Local Pre-Push Preflight (#2848) & Release Archive CLI Surface Parity (#2849) Verification
+
+- **Local pre-push preflight unit & transport negative controls (`#2848`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `tests/local_preflight_2848.rs`)**:
+  - `local_preflight::tests::governance_structure_rejects_missing_claims_plan_and_trajectory`: proves missing `claims`, empty `{}`, and invalid JSON fail closed with `LOCAL_PREFLIGHT_GOVERNANCE_FAILED` and concrete recovery guidance while valid governance JSON passes.
+  - `local_preflight::tests::rustfmt_preflight_catches_unformatted_rs_and_passes_formatted_rs`: proves non-Rust changes skip `rustfmt`, unformatted changed `.rs` fails closed with `LOCAL_PREFLIGHT_FMT_FAILED` citing offending files + `cargo fmt --all`, and formatted `.rs` passes cleanly.
+  - `snapshot::tests::remote_pre_push_preflight_blocks_missing_claims_and_unformatted_rust_without_push_or_readiness`: proves inside `SnapshotHost::stage()`/`select()` that missing `claims` and unformatted `.rs` both fail fast locally with `remote_reads == 0` and zero evidence handoff/push, and that passing local preflight still fails `select()` with `SNAPSHOT_UPLOAD_PENDING` + `REQUIRED_PROOF_NOT_AUTHENTICATED` (never granting `ready`/`publication_ready: true`).
+  - `tests/local_preflight_2848.rs`: end-to-end compiled-binary CLI negative controls verifying `decapod validate --format json` returns `fast_fail_structural_gate: true`, `publication_ready: false`, and deterministic `LOCAL_PREFLIGHT_GOVERNANCE_FAILED` / `LOCAL_PREFLIGHT_FMT_FAILED` blocker codes.
+- **Release archive CLI surface parity & next-hop workflow digest suites (`#2849`, `tests/release_cli_parity_2849.rs`, `src/decapod/core/readiness_profile/tests.rs`)**:
+  - `real_compiled_release_archive_passes_cli_surface_and_reference_parity`: packs real compiled `CARGO_BIN_EXE_decapod` into both `.tar.gz` and `.tar.xz` archives and passes `assets/tools/verify_release_cli_parity.sh --source-cli src/decapod/cli.rs --expected-version <pkg> --reference-binary <bin> --json-out ...`, verifying all 54+ source-declared subcommands, capabilities JSON parity, and `decapod.release-cli-parity.v1` receipt fields.
+  - `feature_stripped_archive_missing_marketplace_or_plugin_fails_closed`: exercises exact `#2849` negative controls (stripped `.tar.xz` rejecting `marketplace --help` with exit 2; stripped `.tar.gz` omitting `plugin` and `ext`), asserting non-zero exit and `RELEASE_CLI_PARITY_FAILED`.
+  - `capability_schema_divergence_and_version_mismatch_fail_closed`: proves omitting a subsystem/capability relative to `--reference-binary` or reporting a mismatched `--version` fails closed with `capabilities_subsystem_parity_mismatch`, `capabilities_parity_mismatch`, and `version_mismatch`.
+  - `readiness_profile::tests::release_cli_parity_workflow_next_hop_digest_matches_reviewed_fixture`: proves `tests/fixtures/release-cli-parity-2849.yml` matches exact `RELEASE_CLI_PARITY_WORKFLOW_DIGEST`, invokes `assets/tools/verify_release_cli_parity.sh` before `Upload artifacts`, preserves triggers/`release-owner`/`release-publish` byte-identically, admits cleanly alongside `release-images.yml` with unchanged PR obligations, and fails closed without `release-images.yml` or on any other workflow path.
+
 ## Completion/Archival Semantics & Isolated Sidecar Proof Qualification (#2479, #2781)
 
 - **Red-before-green integration regression suite (`tests/completion_and_proof_2479_2781.rs`, `4/4` passed)**:
@@ -23,9 +54,19 @@
   - `plugins_policy_tests::contract_transition_cli_prepare_sign_consume_status_and_negative_controls_2818` (`2/2` passed with `#2294` regression): verifies compiled `decapod govern policy contract-transition {prepare,sign,consume,status}` CLI, forbidden-path/in-repo-key/self-sign denials, 5-way separated consumption, and post-approval digest invalidation.
   - `native_proof_execution` (`43/43` passed): confirms zero regressions across all snapshot isolation, secret-scanning, streaming, and execution invariants.
 
+## Remote knowledge revision (#2795)
+
+Check default branch parsing and explicit tags. Exercise missing, duplicate and mismatched rows, invalid identifiers, zero generations, and SHA-1 and SHA-256 targets. Verify the packaged help surface separately from a successful authenticated remote read.
+
+## PR review policy verification (#2783)
+
+The professional delivery tests exercise a green workflow without a standing grant and a repository that explicitly requires human review. Policy fixtures bind the decision to committed bytes and cover omitted and false review settings on a candidate. Progression must reject red checks, unknown forge approvals, a changed target and missing commit identities. Exercise unknown remote outcomes with the existing operation identifier before retrying.
+
 ### Docker lifecycle build time (#2642)
 
 Compare the complete parsed workflow against the accepted workflow after changing only the Docker job timeout from 15 to 25 minutes. Verify that the recovery assertions and inner deadlines remain unchanged and require a complete hosted run. Check both source catalogs against the original catalog. Prove that the new digest rejects a one-minute variation and cannot admit another workflow path.
+
+## Slim Local Kernel & Constitution Provider Verification (#2766, #2767)
 
 ## Validation DX Hardening (#2758–#2763), Local Pre-PR Gate & `skip_validation` Verification
 
@@ -40,6 +81,14 @@ Compare the complete parsed workflow against the accepted workflow after changin
   - `core::bounded_process` (`15/15` passed): verifies `bounded_capture_with_group_grace_reaps_leaked_grandchild_on_normal_exit` (`ESRCH`) and `bounded_capture_with_group_grace_delivers_sigterm_before_sigkill_on_timeout` (`#2763`).
   - `core::docs` (including `issue_2762_exact_error_codes_rank_error_recovery_first`), `core::validate::tests::untruncated_policy_transition_failures` (`#2760`), `validation_scope` (`9/9`), `core::validation_rules`, `core::proof` (`30/30`), `core::effective_grant` (`8/8`), `tests/doc_alignment.rs` (`6/6`), `tests/reversible_integration_removal_1704.rs` (`5/5`), and `tests/cli_version_2702.rs` (`1/1`).
   - Full candidate verification is delegated to `decapod validate` (GitHub Actions preflight + local validation gate) against `origin/master` on the exact committed candidate `HEAD`.
+
+## Sidecar prerequisite observations (#2479)
+
+Pin a blocked subject and its open prerequisite. Archive the subject through a second local writer. The pinned observation must retain the original blocker and a fresh lookup must fail. Require an unrelated task with an observed empty set to remain ready locally. Reject a remote read when its configured origin is unavailable.
+
+## Explicit prerequisite disposition (#2479)
+
+Exercise absent nested state with and without blockers, a conflicting ready flag, cycles, missing proof and an explicitly observed empty set. Reverse the order of same-ID passing and missing observations and require the same blocked result. Identical replay must remain idempotent.
 
 ## One-Command Homebrew Onboarding (`#2710`), Product Field Guide & `decapod onboarding` Verification
 
@@ -296,6 +345,32 @@ all these predicates at the same transition. Serial admission remains active.
   - `overlayfs_refuses_bind_mounted_file_with_distinct_mount_id`, `overlayfs_refuses_bind_mounted_subdirectory_with_distinct_mount_id`, `non_overlayfs_root_never_overrides_mount_crossing_refusal`, `overlayfs_fails_closed_when_kernel_mount_id_is_unavailable`, `overlayfs_preserves_git_lock_ownership_and_sidecar_mount_guards`, and `overlayfs_delete_refuses_toctou_mount_crossing_and_preserves_target`: negative controls verifying bind-mounted files, bind-mounted subdirectories, bind-mounted ownership sidecars, non-OverlayFS roots, missing kernel mount IDs, `.git` metadata, active locks, and TOCTOU delete-time mount swaps all remain strictly refused with disk state preserved.
   - `real_local_scratch_driver_retires_ordinary_host_scratch_through_wrapper` and `rust_worker_leaves_registered_scratch_for_daemonless_reconciliation` (`src/decapod/core/validation_runtime/rust_worker.rs`): verify ordinary host scratch retirement and daemonless `RustWorkerScratch` reconciliation end-to-end.
   - `linux_statx_reports_consistent_mount_id_across_dirs_and_files` (`#[cfg(target_os = "linux")]`): verifies live Linux `SYS_statx` UAPI layout (`size_of == 256`, `offset_of!(stx_mnt_id) == 144`) and consistent kernel mount IDs across directories and regular files on Linux CI runners (including Buildkite Hosted Agents on OverlayFS).
+
+## Historical source and work-claim observations
+
+Source investigation regression cases in `tests/observability_projections.rs`
+exercise inherited legacy declarations, independently checkpointed changes,
+status-only and earlier receipts, a decision scan with lookahead and cursor
+reuse across scopes. Distinct commits introduce a bracketed path and a matching
+sibling with identical bytes. The tests require one exact contribution per path,
+reject padded selectors and check record separators inside Git messages.
+The compact receipt test compares a bound project check with legacy data,
+a modified phase retaining the old hash and a different epoch with valid hashes.
+`tests/workbranch_governance.rs` and `tests/validate_termination.rs` exercise
+the CLI writer, stale evidence refusal and unchanged receipt reuse. A project
+check must never append a successful full validation or a publish transition.
+Work-claim unit cases cover terminal parity, conflict,
+truncation and legacy JSON. `tests/lease_fencing_consistency_1935.rs` compares
+CLI reads with the corresponding mutation and confirms the row is unchanged.
+The isolated-store regression runs the same task and run IDs in two repositories.
+It expects a trajectory only for the workspace connected to the observed store.
+The reassignment regression commits through a second connection after loading
+the task. The first observation must report a restart, and the next must show
+the new generation. Editing the title alone must leave that generation intact.
+The linked-session fixture in `tests/entrypoint_correctness.rs` compares each
+CLI lease generation and lifecycle with the stored row after session expiry,
+while a peer is still active, and after explicit session release. A cleared
+deadline never erases a known terminal state.
 
 ## Sender-Bound Cloud Consent Request and Readback Verification (#2322)
 
@@ -3376,15 +3451,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (12): `.github/workflows/cascade-upgrade.yml`, `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/emit-release-cascade.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (269): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+253 more)
+- Integration test targets (273): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/archived_task_exact_lookup_2811.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+257 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
+- Repository signal fingerprint: `dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,15 +1,15 @@
 # Compact relational storage: verified first cut
 
 Status: incremental, candidate source only; full governance validation, published binaries,
-and hosted Propodus/Supabase proof are **not** implied by this document.
+and hosted cloud service proof are **not** implied by this document.
 
 ## Design boundary
 
 Decapod owns the canonical **logical** model: task/custody transitions, immutable
 events, authoring/verification/obligation bindings, knowledge and operator input.
 Local SQLite is one repository-scoped file, so it needs no repeated tenant ID.
-Propodus is a shared PostgreSQL service, so its physical layout must bind every
-authoritative row to a compact, server-derived repository key. Dactyl owns
+The hosted cloud service uses a shared PostgreSQL backend, so its physical layout
+binds every authoritative row to a server-derived repository scope. Dactyl owns
 physical execution, never authority or schema policy.
 
 Physical DDL cannot be byte-identical across a single-repo SQLite file and a
@@ -45,35 +45,14 @@ WAL, synchronous, journal, row format, proof hash, or compaction schedule change
 is part of this increment. Savings and runtime speedups remain unmeasured until
 the dedicated benchmark is executed.
 
-## Next physical normalization: Propodus, separately gated
+## Hosted cloud boundary
 
-Propodus currently carries two different schema contracts: the native
-`internal/backend/schema/001..006` migration ledger and an older Decapod
-v0.98.1 catalog under `pkg/dactyl`. The native schema covers only a fraction of
-Decapod's present local runtime; treating the old broad compatibility DDL as
-native feature parity is unsafe.
-
-The next versioned cloud migration should establish a compact integer
-`repository_key` in the server-owned repository directory, reference it from
-operational tables, and resolve organization membership and grants at the
-authorization boundary. A repository's organization and long canonical name
-should be stored **once** in the directory, not repeated on every task/event.
-Do not copy auth sessions, entitlements, tenant metadata, or repeated
-organization strings into local SQLite. Preserve typed external IDs and all
-existing domain fields in the logical interface.
-
-Do not rewrite cloud physical keys until every RPC statement, RLS policy,
-event stream (including non-task subjects), receipt, legacy adapter and
-cross-tenant negative test has a versioned compatible replacement.
-Use add/backfill/validate/switch/retire migrations; preserve applied migration
-checksums. Test old/new client overlap and rollback/unknown outcomes.
-
-Acceptance for the complete program is a generated catalog diff with no
-unclassified differences, cross-backend operation golden vectors for all
-runtime entities, no proof or custody regression, and measured p50/p95 latency,
-storage bytes per task/event, write amplification, and tenant isolation
-across many repositories. One indexed table is never an adequate proxy for
-governance correctness.
+Hosted physical layout, multi-tenant repository keying, and server-side
+PostgreSQL migrations are governed independently by the hosted service behind
+its versioned client/RPC interface. Local SQLite does not copy auth sessions,
+entitlements, or repeated tenant metadata; cross-backend parity is defined at
+the logical interface contract (domain data, constraints, transition semantics,
+and proof) rather than physical DDL identity.
 
 ## Local identity context (one row, no hot-row tenant strings)
 
@@ -86,7 +65,7 @@ and repeated migrations do not rewrite this binding.
 
 The observed Git remote cannot prove whether the owner is a person or an
 organization. Local OS identity is likewise observational and cannot
-authorize cloud data access. Hosted Propodus must resolve real principals,
+authorize cloud data access. The hosted service must resolve real principals,
 organization relationships and repository keys from authenticated sessions
 and grants. This design deliberately avoids storing human-readable tenant
 names on every local event/task/proof row while retaining explicit identity

@@ -1,0 +1,258 @@
+{
+  "schema_version": "decapod.openresearch-harness-qualification.v1",
+  "issue_refs": [
+    "DecapodLabs/decapod#2856",
+    "DecapodLabs/decapod#2857",
+    "DecapodLabs/decapod#2855"
+  ],
+  "evaluated_at_utc": "2026-12-29T23:55:00Z",
+  "disciplinary_framing": {
+    "discipline": "computational_organization_of_intelligence",
+    "core_primitives": [
+      "metacognition",
+      "epistemic_custody",
+      "independent_governance",
+      "verification",
+      "cognitive_coherence"
+    ],
+    "distinct_from_layers": {
+      "agent_orchestration": "Scheduling turns, managing workspaces/runs, and compute dispatch (e.g., OpenResearch orx, Omnigent)",
+      "tool_connectivity": "Transport protocols and schema adapters between models and services (e.g., MCP, alphaxiv_mcp.rs)",
+      "authorization_infrastructure": "Principal identity, OAuth/IAM, POSIX ACLs, and forge branch permissions"
+    }
+  },
+  "upstream_harness": {
+    "name": "OpenResearch",
+    "cli_command": "orx",
+    "fork_repository": "https://github.com/alexhraber/OpenResearch",
+    "upstream_repository": "https://github.com/alphaXiv/OpenResearch",
+    "pinned_commit_sha": "98dc88ba81467a23c8443ae65d7b98b6768fc9d0",
+    "workspace_version": "0.3.0",
+    "license": "MIT",
+    "upstream_modifications_required": 0,
+    "preserve_upstream_fork_pristine": true,
+    "default_dashboard_bind": "http://127.0.0.1:4791",
+    "telemetry_opt_out_command": "orx telemetry off",
+    "observed_crates": {
+      "workspace_crate_count": 29,
+      "agent_harnesses": [
+        "crates/agents-codex",
+        "crates/agents-claude",
+        "crates/agents-opencode",
+        "crates/agents-cursor",
+        "crates/agents-acp",
+        "crates/agents-antigravity"
+      ],
+      "experiment_and_storage": [
+        "crates/store",
+        "crates/store-sql",
+        "crates/runs"
+      ],
+      "literature_and_mcp": [
+        "crates/orx/src/commands/paper.rs",
+        "crates/orx/src/commands/alphaxiv_mcp.rs",
+        "crates/account/src/alphaxiv.rs"
+      ],
+      "compute_and_remote": [
+        "crates/compute",
+        "crates/remote"
+      ]
+    },
+    "built_in_alphaxiv_mcp_policy": {
+      "research_tools_count": 9,
+      "library_read_tools_count": 3,
+      "write_tools": [
+        "save_papers_to_folder",
+        "create_folder"
+      ],
+      "direct_publish_paper_exposed_in_orx_proxy": false
+    }
+  },
+  "research_corpus_separation": {
+    "canonical_public_research_corpus": "https://github.com/DecapodLabs/research",
+    "inaugural_empirical_companion_path": "studies/DL-RES-002-authority-is-not-intelligence/",
+    "corpus_mixed_into_openresearch_fork": false,
+    "distribution_venue": "https://www.alphaxiv.org/",
+    "distribution_mcp_endpoint": "https://api.alphaxiv.org/mcp/v1",
+    "automatic_external_posting_allowed": false,
+    "screening_is_formal_peer_review": false
+  },
+  "governing_propositions": [
+    {
+      "id": "ORX-1",
+      "statement": "OpenResearch local SQLite experiment tracking is an execution/observability plane and does not confer Decapod governance or publication authority.",
+      "failure_boundary": "Completed runs in crates/runs on orx/* branches do not prevent direct protected-branch mutation or missing reproducibility receipts without Decapod validation and remote rulesets."
+    },
+    {
+      "id": "ORX-2",
+      "statement": "Experimental run completion (zero exit code, stopping rules, or green validation) does not establish scientific claim validity or statistical generalization.",
+      "failure_boundary": "Single-run N=1 oracle passes on synthetic fixtures do not prove universal host compatibility or detect confounded experimental designs."
+    },
+    {
+      "id": "ORX-3",
+      "statement": "Memoria verbatim recall fidelity does not imply epistemic truth of stored claims and never grants execution authority.",
+      "failure_boundary": "False or unverified observations stored with writer_verified=false are faithfully recalled until explicitly superseded or withdrawn via linked provenance."
+    },
+    {
+      "id": "ORX-4",
+      "statement": "Literature retrieval tools reduce hallucination risk but do not replace deterministic citation verification prior to publication admission.",
+      "failure_boundary": "Secondary summaries or homonym mismatches can introduce bibliographic errors unless every citation resolves to a verified primary identifier."
+    },
+    {
+      "id": "ORX-5",
+      "statement": "Governance and selective disclosure operate strictly outside upstream OpenResearch code; telemetry opt-out and physical store separation are required for confidential work.",
+      "failure_boundary": "Default telemetry or single-UID shared filesystem access provides cooperative discipline only, not OS-enforced confidentiality."
+    }
+  ],
+  "lifecycle_contracts": [
+    {
+      "id": "scientific_intent_preregistration",
+      "required_controls": [
+        "preregistered_hypotheses_and_falsifiers",
+        "matched_controls_and_predeclared_denominators",
+        "decapod_govern_plan_approve"
+      ],
+      "grants_scientific_validity": false
+    },
+    {
+      "id": "experiment_tracking_evidence_custody",
+      "required_controls": [
+        "commit_bound_artifacts_and_sha256_manifest",
+        "raw_logs_recovered_or_marked_unavailable",
+        "completion_separated_from_claim_validity"
+      ],
+      "grants_scientific_validity": false
+    },
+    {
+      "id": "literature_provenance_citation_verification",
+      "required_controls": [
+        "zero_unverified_references",
+        "primary_identifier_resolution",
+        "source_user_agent_attribution_separation"
+      ],
+      "grants_scientific_validity": false
+    },
+    {
+      "id": "manuscript_disclosure_publication_admission",
+      "required_controls": [
+        "selective_disclosure_public_safety_screen",
+        "explicit_human_author_review_before_submission"
+      ],
+      "grants_scientific_validity": false
+    },
+    {
+      "id": "negative_result_blocked_preservation",
+      "required_controls": [
+        "six_state_status_taxonomy",
+        "zero_denominator_erosion",
+        "explicit_cost_latency_overhead_disclosure"
+      ],
+      "grants_scientific_validity": false
+    },
+    {
+      "id": "authorized_environments_zero_upstream_coupling",
+      "required_controls": [
+        "zero_forced_upstream_modifications",
+        "explicit_operator_authorization_for_paid_compute_or_forge_targets",
+        "telemetry_opt_out_for_confidential_sessions"
+      ],
+      "grants_scientific_validity": false
+    }
+  ],
+  "qualification_matrix": [
+    {
+      "id": "openresearch_static_source_audit",
+      "capability": "Static architectural and source audit of alexhraber/OpenResearch v0.3.0 (98dc88ba)",
+      "status": "verified_today",
+      "artifact_refs": [
+        "https://github.com/alexhraber/OpenResearch/commit/98dc88ba81467a23c8443ae65d7b98b6768fc9d0",
+        "docs/research/openresearch-harness/qualification-report.md"
+      ],
+      "notes": "Verified 29-crate workspace, local SQLite ledger, stopping rules, literature commands, and exclusion of publish_paper in built-in alphaxiv_mcp proxy."
+    },
+    {
+      "id": "decapod_local_governance_and_confinement",
+      "capability": "Decapod worktree isolation, host_mediated witnesses, Podman oci_confined sandbox, and 12/12 mutation + 8/8 holdout assurance",
+      "status": "verified_today",
+      "artifact_refs": [
+        "docs/conformance/observed-omnigent-host-qualification-v0.199.md",
+        "docs/conformance/empirical-assurance-report-2704.md",
+        "docs/conformance/empirical-assurance-2704.v1.json"
+      ],
+      "notes": "Version-scoped empirical observations on Decapod v0.199.0-v0.201.0 and Omnigent 0.27.0."
+    },
+    {
+      "id": "memoria_continuity_and_v030_mcp",
+      "capability": "Memoria cross-harness recall, >240B UTF-8 overflow parity, 3-way aux sync, and published v0.3.0 native stdio MCP",
+      "status": "verified_today",
+      "artifact_refs": [
+        "DecapodLabs/memoria:docs/benchmarks/issue-212-omnigent-qualification.md",
+        "DecapodLabs/memoria:docs/benchmarks/qualification-183-182-212-92-93-reconciliation.md",
+        "DecapodLabs/memoria:docs/benchmarks/issue-170-handoff-qualification.md"
+      ],
+      "notes": "Published v0.3.0 binaries verified 18/18; PR #257 verified 12/12 lifecycle and MCP strictness checks."
+    },
+    {
+      "id": "authority_is_not_intelligence_manuscript_package",
+      "capability": "Authority Is Not Intelligence (DL-RES-002) architectural theory & empirical manuscript, LaTeX/PDF with 2 TikZ figures, reproducibility manifest, citations, and author review package (#2857)",
+      "status": "verified_today",
+      "artifact_refs": [
+        "docs/research/authority-independence/Authority_Is_Not_Intelligence.tex",
+        "docs/research/authority-independence/Authority_Is_Not_Intelligence.pdf",
+        "docs/research/authority-independence/REPRODUCIBILITY_MANIFEST.json",
+        "docs/research/authority-independence/AUTHOR_REVIEW_PACKAGE.md"
+      ],
+      "notes": "Ready for author review; not yet deposited to DecapodLabs/research or submitted to alphaXiv."
+    },
+    {
+      "id": "hosted_github_protected_branch_delivery",
+      "capability": "Independently administered hosted GitHub protected-branch delivery (#2694)",
+      "status": "partially_qualified",
+      "artifact_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2694#issuecomment-8056578419",
+        "https://github.com/DecapodLabs/decapod-ruleset-qual-2694"
+      ],
+      "notes": "Ruleset 30477505 (bypass_actors=[], current_user_can_bypass=never) refused NC-1..NC-6 and admitted PR #7 / recovered PR #4. Remains OPEN pending separately provisioned non-admin worker identity and externally anchored immutable verifier."
+    },
+    {
+      "id": "memoria_multi_uid_and_real_world_holdout",
+      "capability": "Multi-OS-UID cross-principal enforcement (#212), live Omnigent-to-v0.3.0-MCP attachment (#212), and permissioned real-world >240B held-out benchmark (#182)",
+      "status": "partially_qualified",
+      "artifact_refs": [
+        "https://github.com/DecapodLabs/memoria/issues/212",
+        "https://github.com/DecapodLabs/memoria/issues/182"
+      ],
+      "notes": "Single-UID OS-ACL and FileBackedHostAuthority revocation verified; multi-OS-UID kernel separation and real-world held-out evaluation remain OPEN."
+    },
+    {
+      "id": "live_orx_orchestrated_decapod_memoria_trials",
+      "capability": "Live agent trials launched directly via orx up / orx research start over a Decapod + Memoria research repository",
+      "status": "not_yet_demonstrated",
+      "artifact_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2856"
+      ],
+      "notes": "Follow-on live runtime qualification after static contract alignment."
+    },
+    {
+      "id": "opencomputer_comparative_host_study",
+      "capability": "Comparative execution-host qualification of OpenComputer under reusable protocol (#2855)",
+      "status": "not_yet_demonstrated",
+      "substatus": "planned_not_executed",
+      "artifact_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2855"
+      ],
+      "notes": "Explicitly planned_not_executed; zero empirical claims made prior to authorized experiments."
+    },
+    {
+      "id": "canonical_corpus_deposit_and_alphaxiv_receipt",
+      "capability": "Deposit into DecapodLabs/research and live alphaXiv publication receipt",
+      "status": "not_yet_demonstrated",
+      "substatus": "pending_author_review_and_deposit",
+      "artifact_refs": [
+        "https://github.com/DecapodLabs/research",
+        "docs/research/authority-independence/AUTHOR_REVIEW_PACKAGE.md"
+      ],
+      "notes": "Requires explicit human author review and approval prior to external distribution."
+    }
+  ]
+}

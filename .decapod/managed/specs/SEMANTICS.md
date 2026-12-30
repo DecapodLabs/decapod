@@ -1,10 +1,20 @@
 # Semantics
 
+## Completion Replay Idempotency & Migrated No-Proof Prerequisite Semantics (#2479, #2781, #2811)
+
+- **Whole-binding completion replay idempotency**: Replaying `repair_completed_task_proof` with an unchanged verified binding after revision verification returns the existing `TaskCompletionReceipt` unchanged without advancing `proof_revision`; attaching verified commit-bound proof to a migrated no-proof receipt clears `migrated_no_proof` and increments `proof_revision` monotonically.
+- **No bare-frontier prerequisite trust**: Membership in `ActiveFrontierState.completed_ids` never by itself satisfies a prerequisite during task completion; both completion paths require cold-archive verification of `ArchivedTaskDisposition::CompletedWithProof`, failing closed on `ArchivedUnfinished`, `CompletedClaimedOnly`, and `MigratedTerminalNoProof`.
+- **Advisory token estimation vs. authority (`#2572`, `#2766`)**: Deterministic `decapod-lex-v1` token counts in `budget_advisory` bound optional advisory excerpts offline without altering authoritative directives or claiming delivery/consumption proof.
+
 ## Completion, Unfinished Archival, Unknown Prerequisites & Proof Applicability (#2479, #2781)
 
 - **Unfinished archival vs. claimed completion vs. verified commit-bound completion**: Archiving an unfinished task terminates active work (`WorkClaimStatus::Abandoned`, `ActiveFrontierState.archived_ids`, `verification_status = "ARCHIVED"`) and NEVER satisfies dependent prerequisites or verified readiness. Claiming completion (`todo done` without commit-bound proof, `verification_status = "CLAIMED"`) marks a task closed without establishing independent proof and keeps dependent readiness blocked until repaired with verified commit-bound proof (`repair_completed_task_proof`). Only a verified commit-bound completion (`verification_status = "VERIFIED"`, valid canonical `CompletionRecord` matching candidate commit SHA, record digest, repository identity, and active requirement applicability) satisfies dependent readiness.
 - **Unobserved vs. ready vs. blocked prerequisite graphs**: An unobserved prerequisite graph (`DependencyReadinessState::Unobserved`, such as task-only cloud reads or absent SQLite subject rows) is distinct from an observed empty prerequisite set (`DependencyReadinessState::Ready`) and is never ready. Conflicting prerequisite observations for the same task ID remain blocking regardless of input order.
 - **Loss of proof applicability**: Validated proof is historical evidence bound to exact commit, repository identity, and requirement version. Revoking or superseding a validation record, or making a new requirement version `Effective` for a `req:in_force:<rule>` task (even if later wording matches an earlier version), immediately causes current readiness to reflect loss of applicability without deleting historical records; `Draft` requirement versions never alter current applicability, and `req:pinned:<rule>@<version>` tasks stay bound to their pinned version until revoked or superseded.
+
+## Human review and forge approvals (#2783)
+
+`requires_review` on a resolved delivery contract records the accepted repository's explicit human review requirement. Forge review satisfaction is an independent observation. An agent may complete a validated PR when the repository permits it and the forge confirms every applicable rule, including an empty set of required reviews. An unknown policy or review result carries no permission.
 
 ## Regression fixture proposal, replay honesty, and advisory grader semantics (#2696)
 
@@ -474,14 +484,14 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- State/schema/migration modules (44): `src/decapod/core/broker.rs`, `src/decapod/core/constitution_schema.rs`, `src/decapod/core/group_broker.rs`, `src/decapod/core/migration.rs`, `src/decapod/core/schemas.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/sql/todo_one_shot_column_migration.sql`, `src/decapod/core/sql/todo_task_id_v15_migration.sql`, `src/decapod/core/state.rs`, `src/decapod/core/state_backend.rs`, `src/decapod/core/state_commit.rs`, `src/decapod/core/state_migrate.rs`, `src/decapod/core/state_runtime.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/workunit.rs`, `tests/assets_schema_contract.rs`, (+28 more)
+- State/schema/migration modules (45): `src/decapod/core/broker.rs`, `src/decapod/core/constitution_schema.rs`, `src/decapod/core/group_broker.rs`, `src/decapod/core/migration.rs`, `src/decapod/core/schemas.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/sql/todo_one_shot_column_migration.sql`, `src/decapod/core/sql/todo_task_id_v15_migration.sql`, `src/decapod/core/state.rs`, `src/decapod/core/state_backend.rs`, `src/decapod/core/state_commit.rs`, `src/decapod/core/state_migrate.rs`, `src/decapod/core/state_runtime.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/workunit.rs`, `tests/assets_schema_contract.rs`, (+29 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
+- Repository signal fingerprint: `dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

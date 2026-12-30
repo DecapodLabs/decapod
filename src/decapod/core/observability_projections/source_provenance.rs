@@ -17,6 +17,8 @@
 //! - Separates file-level attribution from line-level proof and separates
 //!   historical validity from current applicability (`grants_current_readiness = false`).
 
+pub mod knowledge_trace;
+
 use crate::core::error::DecapodError;
 use crate::core::governance_document::GOVERNANCE_PATH;
 use crate::core::observability_projections::provenance::redact_provenance_text;
@@ -27,10 +29,12 @@ use crate::core::observability_projections::snapshot::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+mod historical;
+pub use historical::{DecisionCoverage, ReceiptObservation};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::Path;
 
-pub const SOURCE_PROVENANCE_SCHEMA_VERSION: &str = "decapod.observe-source-provenance.v1";
+pub const SOURCE_PROVENANCE_SCHEMA_VERSION: &str = "decapod.observe-source-provenance.v2";
 pub const DEFAULT_SOURCE_PROVENANCE_LIMIT: usize = 16;
 pub const HARD_SOURCE_PROVENANCE_LIMIT: usize = 64;
 pub const DEFAULT_MAX_COMMITS_SCANNED: usize = 64;
@@ -87,7 +91,7 @@ pub enum SourceProvenanceStatus {
 }
 
 /// Strict separation of actor roles observed on a contribution or link.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ActorRoleAttribution {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub author: Option<String>,
@@ -158,6 +162,8 @@ pub struct SourceProvenanceLink {
 /// Historical validity vs current applicability separation (#2239 / #2394).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct SourceProvenanceApplicability {
+    #[serde(default)]
+    pub receipt: Option<ReceiptObservation>,
     /// Whether the requested revision carried recorded governance checkpoints or proof receipts.
     pub historical_governance_present: bool,
     pub historical_checkpoint_count: usize,
@@ -177,6 +183,8 @@ pub struct SourceProvenanceApplicability {
 /// Explicit coverage, multi-actor, revert, and gap disclosures.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct SourceProvenanceCoverage {
+    #[serde(default)]
+    pub decisions: Option<DecisionCoverage>,
     pub commits_scanned: usize,
     pub max_commits_scanned: usize,
     pub scan_truncated: bool,
@@ -241,10 +249,10 @@ fn is_valid_sha256_prefixed(raw: &str) -> bool {
 
 fn validate_exact_source_path(raw: &str) -> Result<String, (&'static str, String)> {
     let trimmed = raw.trim();
-    if trimmed.is_empty() || trimmed.len() > 1024 {
+    if raw != trimmed || trimmed.is_empty() || trimmed.len() > 1024 {
         return Err((
             "SOURCE_PROVENANCE_INVALID_PATH",
-            "Source path must be a non-empty repo-relative path (<= 1024 bytes).".into(),
+            "Source path must be non-empty, without surrounding whitespace (<= 1024 bytes).".into(),
         ));
     }
     // Reject absolute paths, backslashes, NUL/control chars, traversal, and Git pathspec magic.
@@ -286,14 +294,14 @@ fn validate_exact_source_path(raw: &str) -> Result<String, (&'static str, String
 }
 
 fn encode_cursor(offset: usize, watermark: &str) -> String {
-    format!("spv1:{offset}:{watermark}")
+    format!("spv2:{offset}:{watermark}")
 }
 
 fn decode_cursor(raw: &str) -> Result<(usize, String), String> {
     let trimmed = raw.trim();
     let rest = trimmed
-        .strip_prefix("spv1:")
-        .ok_or_else(|| "invalid cursor prefix; expected 'spv1:'".to_string())?;
+        .strip_prefix("spv2:")
+        .ok_or_else(|| "invalid cursor prefix; expected 'spv2:'".to_string())?;
     let (off_str, wm) = rest
         .split_once(':')
         .ok_or_else(|| "malformed cursor payload".to_string())?;
@@ -316,38 +324,6 @@ fn read_git_json_at_commit(repo_root: &Path, commit: &str, rel_path: &str) -> Op
     serde_json::from_slice(&bytes).ok()
 }
 
-fn read_git_blob_oid_at_commit(repo_root: &Path, commit: &str, rel_path: &str) -> Option<String> {
-    let entry = run_git_stdout_trimmed(repo_root, &["ls-tree", commit, "--", rel_path])?;
-    if !entry.starts_with("100644 blob ") {
-        return None;
-    }
-    entry.split_whitespace().nth(2).map(str::to_string)
-}
-
-fn first_parent_at_commit(repo_root: &Path, commit: &str) -> Option<String> {
-    let line = run_git_stdout_trimmed(repo_root, &["rev-list", "--parents", "-n", "1", commit])?;
-    line.split_whitespace().nth(1).map(str::to_string)
-}
-
-enum HistoricalGovernanceAtCommit {
-    Canonical {
-        doc: Box<crate::core::governance_document::GovernanceDocument>,
-    },
-    Legacy(Value),
-}
-
-fn read_historical_governance_at_commit(
-    repo_root: &Path,
-    commit: &str,
-) -> Option<HistoricalGovernanceAtCommit> {
-    let bytes = read_git_bytes_at_commit(repo_root, commit, GOVERNANCE_PATH)?;
-    let raw: Value = serde_json::from_slice(&bytes).ok()?;
-    match crate::core::governance_document::parse_historical_bytes(&bytes) {
-        Ok(doc) => Some(HistoricalGovernanceAtCommit::Canonical { doc: Box::new(doc) }),
-        Err(_) => Some(HistoricalGovernanceAtCommit::Legacy(raw)),
-    }
-}
-
 fn read_git_blob_sha256_at_commit(
     repo_root: &Path,
     commit: &str,
@@ -355,113 +331,6 @@ fn read_git_blob_sha256_at_commit(
 ) -> Option<String> {
     let bytes = read_git_bytes_at_commit(repo_root, commit, rel_path)?;
     Some(sha256_hex(&bytes))
-}
-
-fn qualify_historical_validation_section(
-    val_sec: &Value,
-    commit_sha: &str,
-    target_roles: ActorRoleAttribution,
-    historical_proof_receipt_present: &mut bool,
-    historical_proof_passed: &mut Option<bool>,
-    links: &mut Vec<SourceProvenanceLink>,
-    missing_notes: &mut Vec<String>,
-) {
-    match serde_json::from_value::<crate::core::validate::ValidationReceipt>(val_sec.clone()) {
-        Ok(receipt) => {
-            *historical_proof_receipt_present = true;
-            let expected_hash = receipt
-                .with_recomputed_hash()
-                .ok()
-                .map(|recomputed| recomputed.receipt_hash);
-            let schema_and_kind_ok =
-                receipt.schema_version == "1.0.0" && receipt.kind == "validation_receipt";
-            let hash_matches = expected_hash.as_deref() == Some(receipt.receipt_hash.as_str());
-            let integrity_ok = schema_and_kind_ok && hash_matches;
-            let matches_target_commit = receipt.git_revision == commit_sha;
-
-            let integrity_label = if !schema_and_kind_ok {
-                "malformed_schema_or_kind"
-            } else if !hash_matches {
-                "malformed_digest"
-            } else {
-                "verified_integrity"
-            };
-
-            if !integrity_ok {
-                *historical_proof_passed = Some(false);
-                missing_notes.push(format!(
-                    "Historical validation receipt at {commit_sha} failed integrity check ({integrity_label}); recorded status is not trusted."
-                ));
-            } else if receipt.status == "ok" && receipt.fail_count == 0 {
-                *historical_proof_passed = Some(true);
-            } else {
-                *historical_proof_passed = Some(false);
-            }
-
-            if !matches_target_commit {
-                missing_notes.push(format!(
-                    "Historical validation receipt stored in {commit_sha}:.decapod/governance.json evaluated commit {} (not {commit_sha}); earlier receipt cannot grant pass to later containing commit.",
-                    receipt.git_revision
-                ));
-            }
-
-            let link_class = if integrity_ok && matches_target_commit {
-                ProvenanceLinkClass::Explicit
-            } else {
-                ProvenanceLinkClass::Candidate
-            };
-
-            links.push(SourceProvenanceLink {
-                link_id: format!("proof:validation:{commit_sha}"),
-                link_class,
-                relationship_kind: "proof_evidence".to_string(),
-                target_id: format!("validation:{}", receipt.git_revision),
-                basis: format!(
-                    "Typed ValidationReceipt in {commit_sha}:.decapod/governance.json evaluating commit {} (integrity={integrity_label}, matches_target_commit={matches_target_commit}; historical result only; grants_current_readiness=false)",
-                    receipt.git_revision
-                ),
-                observation_scope: "historical_governance_json".to_string(),
-                granularity: "commit_level_only".to_string(),
-                commit_sha: Some(commit_sha.to_string()),
-                commit_depth_from_target: 0,
-                roles: target_roles,
-                is_revert: false,
-                summary: format!(
-                    "Typed validation receipt status={} fail_count={} integrity={integrity_label} evaluated_commit={} matches_target={matches_target_commit}",
-                    receipt.status, receipt.fail_count, receipt.git_revision
-                ),
-            });
-        }
-        Err(_) => {
-            if let Some(status_str) = val_sec.get("status").and_then(Value::as_str)
-                && !status_str.trim().is_empty()
-            {
-                *historical_proof_receipt_present = false;
-                *historical_proof_passed = None;
-                missing_notes.push(format!(
-                    "Validation section at {commit_sha} contains status-only text ('{status_str}') without a typed ValidationReceipt; bare status strings are never treated as verified receipts."
-                ));
-                links.push(SourceProvenanceLink {
-                    link_id: format!("proof:validation:{commit_sha}"),
-                    link_class: ProvenanceLinkClass::Candidate,
-                    relationship_kind: "proof_evidence".to_string(),
-                    target_id: format!("validation_status_only:{commit_sha}"),
-                    basis: format!(
-                        "Status-only validation object in {commit_sha}:.decapod/governance.json (no typed ValidationReceipt; unverified status text only)"
-                    ),
-                    observation_scope: "historical_governance_json".to_string(),
-                    granularity: "commit_level_only".to_string(),
-                    commit_sha: Some(commit_sha.to_string()),
-                    commit_depth_from_target: 0,
-                    roles: target_roles,
-                    is_revert: false,
-                    summary: format!(
-                        "Unverified status-only validation text status={status_str} at {commit_sha} (not a typed receipt)"
-                    ),
-                });
-            }
-        }
-    }
 }
 
 fn build_denied_or_unavailable(
@@ -489,6 +358,7 @@ fn build_denied_or_unavailable(
         is_current_head: false,
     };
     let applicability = SourceProvenanceApplicability {
+        receipt: None,
         historical_governance_present: false,
         historical_checkpoint_count: 0,
         historical_proof_receipt_present: false,
@@ -504,6 +374,7 @@ fn build_denied_or_unavailable(
                 .to_string(),
     };
     let coverage = SourceProvenanceCoverage {
+        decisions: None,
         commits_scanned: 0,
         max_commits_scanned: max_commits,
         scan_truncated: false,
@@ -630,19 +501,26 @@ pub fn project_source_provenance(
             };
 
             let observation_watermark = sha256_hex(
-                format!(
-                    "wm:{}:{}:{}:{}:{}",
-                    collected.commit_sha,
-                    collected.blob_oid,
-                    current_head.as_deref().unwrap_or("none"),
-                    collected.current_policy_sha256.as_deref().unwrap_or("none"),
-                    collected.links.len()
-                )
-                .as_bytes(),
-            )[..16]
-                .to_string();
+                &serde_json::to_vec(&(
+                    SOURCE_PROVENANCE_SCHEMA_VERSION,
+                    &snapshot.repository.repo_id,
+                    &collected.commit_sha,
+                    &collected.tree_sha,
+                    &collected.path,
+                    &collected.blob_oid,
+                    query.line_start,
+                    query.line_end,
+                    max_commits,
+                    &current_head,
+                    &collected.current_policy_sha256,
+                    &collected.decisions,
+                    &collected.decision_digest,
+                    &collected.links,
+                    &collected.missing_notes,
+                ))
+                .expect("serializable source observation"),
+            );
 
-            // Cursor validation & changed-observation restart detection.
             let mut offset = 0usize;
             if let Some(raw_cursor) = query.cursor.as_deref() {
                 match decode_cursor(raw_cursor) {
@@ -675,7 +553,7 @@ pub fn project_source_provenance(
             }
 
             let total_links = collected.links.len();
-            let page_end = (offset + limit).min(total_links);
+            let page_end = offset.saturating_add(limit).min(total_links);
             let page_links = if offset < total_links {
                 collected.links[offset..page_end].to_vec()
             } else {
@@ -714,7 +592,9 @@ pub fn project_source_provenance(
                 ));
             }
 
-            let applicability_summary = if collected.historical_proof_receipt_present {
+            let applicability_summary = if collected.receipt.scope.is_some() {
+                "The receipt records project prerequisites for its own candidate. It provides no publication readiness proof.".to_string()
+            } else if collected.historical_proof_receipt_present {
                 if policy_changed_since_revision || superseded_by_current_head {
                     "Historical governance proof receipt recorded at revision, but current HEAD and/or policy has moved; historical result does not grant current readiness."
                         .to_string()
@@ -758,6 +638,7 @@ pub fn project_source_provenance(
             };
 
             let applicability = SourceProvenanceApplicability {
+                receipt: Some(collected.receipt),
                 historical_governance_present: collected.historical_governance_present,
                 historical_checkpoint_count: collected.historical_checkpoint_count,
                 historical_proof_receipt_present: collected.historical_proof_receipt_present,
@@ -772,6 +653,7 @@ pub fn project_source_provenance(
             };
 
             let coverage = SourceProvenanceCoverage {
+                decisions: Some(collected.decisions),
                 commits_scanned: collected.commits_scanned,
                 max_commits_scanned: max_commits,
                 scan_truncated: collected.scan_truncated,
@@ -820,6 +702,9 @@ pub fn project_source_provenance(
 }
 
 struct CollectedProvenance {
+    receipt: ReceiptObservation,
+    decisions: DecisionCoverage,
+    decision_digest: String,
     commit_sha: String,
     tree_sha: String,
     path: String,
@@ -996,47 +881,48 @@ fn collect_source_provenance_inner(
     // 6. Bounded, strictly `--no-renames` history walk anchored at `<commit>` for `<exact_path>`.
     //    Request `max_commits + 1` to detect truncation without unbounded scanning.
     let probe_limit_arg = format!("--max-count={}", max_commits + 1);
+    // Git still interprets glob characters after -- unless paths are literal.
+    // With -z each record ends in NUL. Use NUL between fields too, since
+    // commit messages can contain ordinary record and field separators.
     let log_bytes = run_git_readonly(
         repo_root,
         &[
+            "--literal-pathspecs",
             "log",
             "--no-renames",
+            "-z",
             &probe_limit_arg,
-            "--format=%H%x1f%an <%ae>%x1f%cn <%ce>%x1f%s%x1f%b%x1e",
+            "--format=%H%x00%an <%ae>%x00%cn <%ce>%x00%s%x00%b",
             &commit_sha,
             "--",
             &exact_path,
         ],
-    )
-    .unwrap_or_default();
-    let log_str = String::from_utf8_lossy(&log_bytes);
-    let mut raw_records: Vec<&str> = log_str
-        .split('\x1e')
-        .map(str::trim)
-        .filter(|r| !r.is_empty())
-        .collect();
-    let scan_truncated = raw_records.len() > max_commits;
-    if scan_truncated {
-        raw_records.truncate(max_commits);
+    );
+    let log_str = String::from_utf8_lossy(log_bytes.as_deref().unwrap_or_default());
+    let mut history = historical::History::default();
+    let fields: Vec<_> = log_str.split_terminator('\0').collect();
+    let (mut records, incomplete) = fields.as_chunks::<5>();
+    if records.is_empty()
+        || !incomplete.is_empty()
+        || !log_str.ends_with('\0')
+        || records.iter().any(|r| !is_valid_full_commit_oid(r[0]))
+    {
+        history
+            .notes
+            .push("Git history unavailable or incomplete".into());
+        records = &[];
     }
+    let scan_truncated = records.len() > max_commits;
+    let raw_records = &records[..records.len().min(max_commits)];
 
-    let mut links: Vec<SourceProvenanceLink> = Vec::new();
     let mut distinct_authors_set: BTreeSet<String> = BTreeSet::new();
     let mut revert_commits_observed = 0usize;
-    let mut explicit_task_ids: BTreeSet<String> = BTreeSet::new();
-    let mut explicit_checkpoint_ids: BTreeSet<String> = BTreeSet::new();
-    let mut missing_notes: Vec<String> = Vec::new();
-
-    for (depth, rec) in raw_records.iter().enumerate() {
-        let mut fields = rec.splitn(5, '\x1f');
-        let c_sha = fields.next().unwrap_or("").trim().to_string();
-        if c_sha.is_empty() {
-            continue;
-        }
-        let author = fields.next().unwrap_or("").trim().to_string();
-        let committer = fields.next().unwrap_or("").trim().to_string();
-        let subject = redact_provenance_text(repo_root, fields.next().unwrap_or("").trim(), 200).0;
-        let body = fields.next().unwrap_or("");
+    let mut saw_target = false;
+    for (depth, &[oid, author, committer, subject, body]) in raw_records.iter().enumerate() {
+        let c_sha = oid.to_owned();
+        let author = author.trim().to_owned();
+        let committer = committer.trim().to_owned();
+        let subject = redact_provenance_text(repo_root, subject.trim(), 200).0;
 
         if !author.is_empty() {
             distinct_authors_set.insert(author.clone());
@@ -1046,105 +932,17 @@ fn collect_source_provenance_inner(
             revert_commits_observed += 1;
         }
 
-        // Read historical `.decapod/governance.json` at THIS commit `c_sha` (never live HEAD).
-        let gov_at_c = read_historical_governance_at_commit(repo_root, &c_sha);
-        let first_parent = first_parent_at_commit(repo_root, &c_sha);
-        let gov_blob_at_c = read_git_blob_oid_at_commit(repo_root, &c_sha, GOVERNANCE_PATH);
-        let gov_blob_at_parent = first_parent
-            .as_deref()
-            .and_then(|p| read_git_blob_oid_at_commit(repo_root, p, GOVERNANCE_PATH));
-        let gov_unchanged_from_parent = first_parent.is_some()
-            && gov_blob_at_c.is_some()
-            && gov_blob_at_c == gov_blob_at_parent;
-
-        // Parse explicit `Decapod-Checkpoint:` trailers on this commit (structured JSON or legacy ID).
-        let parsed_trailers =
-            crate::core::governance_document::checkpoint_history::parse_commit_checkpoint_trailers(
-                body,
-            );
-        let valid_commit_trailers: Vec<_> = parsed_trailers
-            .iter()
-            .filter(|t| {
-                if t.structured {
-                    match (&t.parent, &first_parent) {
-                        (Some(tp), Some(fp)) => tp == fp,
-                        _ => false,
-                    }
-                } else {
-                    true
-                }
-            })
-            .collect();
-        let inherited_unchanged_without_trailer =
-            gov_unchanged_from_parent && valid_commit_trailers.is_empty();
-
-        if inherited_unchanged_without_trailer {
-            missing_notes.push(format!(
-                "Commit {c_sha} inherited unchanged .decapod/governance.json from parent without a new Decapod-Checkpoint trailer; prior executor, custody, task, and checkpoint records remain scoped to their own commit."
-            ));
-        }
-
-        // Extract executor and custody ONLY when this commit is not an un-checkpointed
-        // inherited unchanged governance document. Never infer from Git author/committer.
-        let (executor_at_c, custody_at_c) = if inherited_unchanged_without_trailer {
-            (None, None)
-        } else {
-            match gov_at_c.as_ref() {
-                Some(HistoricalGovernanceAtCommit::Canonical { doc, .. }) => {
-                    let traj = crate::core::governance_document::expand_historical_section(
-                        doc,
-                        "trajectory",
-                    )
-                    .ok()
-                    .flatten();
-                    let exec = traj
-                        .as_ref()
-                        .and_then(|t| {
-                            t.get("agent_id")
-                                .or_else(|| t.get("actor"))
-                                .or_else(|| t.pointer("/custody/agent_id"))
-                        })
-                        .and_then(Value::as_str)
-                        .filter(|s| !s.trim().is_empty())
-                        .map(str::to_string);
-                    let cust = traj
-                        .as_ref()
-                        .and_then(|t| {
-                            t.pointer("/custody/custody_holder")
-                                .or_else(|| t.pointer("/custody/owner"))
-                                .or_else(|| t.get("custody_holder"))
-                        })
-                        .and_then(Value::as_str)
-                        .filter(|s| !s.trim().is_empty())
-                        .map(str::to_string);
-                    (exec, cust)
-                }
-                Some(HistoricalGovernanceAtCommit::Legacy(g)) => {
-                    let exec = g
-                        .pointer("/change/agent_id")
-                        .or_else(|| g.pointer("/change/actor"))
-                        .and_then(|v| v.as_str())
-                        .map(str::to_string);
-                    let cust = g
-                        .pointer("/change/custody_holder")
-                        .or_else(|| g.pointer("/change/owner"))
-                        .or_else(|| g.pointer("/change/assigned_to"))
-                        .and_then(|v| v.as_str())
-                        .map(str::to_string);
-                    (exec, cust)
-                }
-                None => (None, None),
-            }
-        };
-
+        let target = c_sha == commit_sha;
+        saw_target |= target;
+        history.collect(repo_root, &c_sha, &exact_path, depth, Some(body), target);
         let roles = ActorRoleAttribution {
             author: (!author.is_empty()).then_some(author),
             committer: (!committer.is_empty()).then_some(committer),
-            executor: executor_at_c,
-            custody_holder: custody_at_c,
+            executor: None,
+            custody_holder: None,
         };
 
-        links.push(SourceProvenanceLink {
+        history.links.push(SourceProvenanceLink {
             link_id: format!("contrib:{c_sha}"),
             link_class: ProvenanceLinkClass::Explicit,
             relationship_kind: if is_revert {
@@ -1160,713 +958,38 @@ fn collect_source_provenance_inner(
             granularity: "file_level_only".to_string(),
             commit_sha: Some(c_sha.clone()),
             commit_depth_from_target: depth,
-            roles: roles.clone(),
+            roles,
             is_revert,
             summary: subject.clone(),
         });
-
-        // Do not attribute parent's task/run/checkpoint to a child commit that merely inherited
-        // an unchanged `.decapod/governance.json` without a valid new `Decapod-Checkpoint:` trailer.
-        if !inherited_unchanged_without_trailer {
-            match gov_at_c.as_ref() {
-                Some(HistoricalGovernanceAtCommit::Canonical { doc, .. }) => {
-                    // Emit structured commit-trailer checkpoints bound directly to this commit.
-                    for trailer in &valid_commit_trailers {
-                        if trailer.structured
-                            && !doc
-                                .checkpoints
-                                .iter()
-                                .any(|cp| cp.id == trailer.checkpoint_id)
-                        {
-                            explicit_checkpoint_ids.insert(trailer.checkpoint_id.clone());
-                            links.push(SourceProvenanceLink {
-                                link_id: format!("checkpoint:{}:{c_sha}", trailer.checkpoint_id),
-                                link_class: ProvenanceLinkClass::Explicit,
-                                relationship_kind: "checkpoint".to_string(),
-                                target_id: trailer.checkpoint_id.clone(),
-                                basis: format!(
-                                    "Commit {c_sha} touching '{exact_path}' carries structured Decapod-Checkpoint trailer bound to parent {}",
-                                    trailer.parent.as_deref().unwrap_or("unknown")
-                                ),
-                                observation_scope: "immutable_git_commit_trailer".to_string(),
-                                granularity: "file_level_only".to_string(),
-                                commit_sha: Some(c_sha.clone()),
-                                commit_depth_from_target: depth,
-                                roles: roles.clone(),
-                                is_revert: false,
-                                summary: redact_provenance_text(
-                                    repo_root,
-                                    trailer
-                                        .summary
-                                        .as_deref()
-                                        .unwrap_or("Commit trailer governance checkpoint"),
-                                    180,
-                                )
-                                .0,
-                            });
-                        }
-                    }
-
-                    // Expand canonical trajectory for run_id, task_id, and modified_files.
-                    match crate::core::governance_document::expand_historical_section(
-                        doc,
-                        "trajectory",
-                    ) {
-                        Ok(Some(traj)) => {
-                            let modified_files: Vec<&str> = traj
-                                .get("modified_files")
-                                .and_then(Value::as_array)
-                                .map(|arr| arr.iter().filter_map(Value::as_str).collect())
-                                .unwrap_or_default();
-                            let traj_modifies_path = modified_files.contains(&exact_path.as_str());
-                            let link_class = if traj_modifies_path {
-                                ProvenanceLinkClass::Explicit
-                            } else {
-                                ProvenanceLinkClass::Candidate
-                            };
-                            if let Some(run_id) = traj
-                                .get("run_id")
-                                .and_then(Value::as_str)
-                                .map(str::trim)
-                                .filter(|s| !s.is_empty())
-                            {
-                                links.push(SourceProvenanceLink {
-                                    link_id: format!("run:{run_id}:{c_sha}"),
-                                    link_class,
-                                    relationship_kind: "run".to_string(),
-                                    target_id: run_id.to_string(),
-                                    basis: if traj_modifies_path {
-                                        format!(
-                                            "Canonical trajectory run {run_id} in {c_sha}:.decapod/governance.json records '{exact_path}' in modified_files"
-                                        )
-                                    } else {
-                                        format!(
-                                            "Canonical trajectory run {run_id} co-located in {c_sha}:.decapod/governance.json without '{exact_path}' in modified_files (candidate only)"
-                                        )
-                                    },
-                                    observation_scope: "historical_governance_json".to_string(),
-                                    granularity: if traj_modifies_path {
-                                        "file_level_only".to_string()
-                                    } else {
-                                        "commit_level_only".to_string()
-                                    },
-                                    commit_sha: Some(c_sha.clone()),
-                                    commit_depth_from_target: depth,
-                                    roles: roles.clone(),
-                                    is_revert: false,
-                                    summary: redact_provenance_text(
-                                        repo_root,
-                                        traj.get("derived_intent")
-                                            .or_else(|| traj.get("original_intent"))
-                                            .and_then(Value::as_str)
-                                            .unwrap_or("Recorded canonical trajectory run"),
-                                        160,
-                                    )
-                                    .0,
-                                });
-                            }
-                            if let Some(tid) = traj
-                                .get("task_id")
-                                .and_then(Value::as_str)
-                                .map(str::trim)
-                                .filter(|s| !s.is_empty())
-                            {
-                                if traj_modifies_path {
-                                    explicit_task_ids.insert(tid.to_string());
-                                }
-                                links.push(SourceProvenanceLink {
-                                    link_id: format!("task:{tid}:{c_sha}"),
-                                    link_class,
-                                    relationship_kind: "task".to_string(),
-                                    target_id: tid.to_string(),
-                                    basis: if traj_modifies_path {
-                                        format!(
-                                            "Canonical trajectory task_id {tid} in {c_sha}:.decapod/governance.json modifies '{exact_path}'"
-                                        )
-                                    } else {
-                                        format!(
-                                            "Canonical trajectory task_id {tid} co-located in {c_sha}:.decapod/governance.json (candidate only)"
-                                        )
-                                    },
-                                    observation_scope: "historical_governance_json".to_string(),
-                                    granularity: "commit_level_only".to_string(),
-                                    commit_sha: Some(c_sha.clone()),
-                                    commit_depth_from_target: depth,
-                                    roles: roles.clone(),
-                                    is_revert: false,
-                                    summary: redact_provenance_text(
-                                        repo_root,
-                                        doc.sections
-                                            .get("plan")
-                                            .and_then(|p| p.get("title"))
-                                            .and_then(Value::as_str)
-                                            .unwrap_or("Recorded canonical governance task"),
-                                        160,
-                                    )
-                                    .0,
-                                });
-                            }
-                        }
-                        Ok(None) => {}
-                        Err(err) => {
-                            missing_notes.push(format!(
-                                "Canonical trajectory expansion failed at {c_sha}: {err}"
-                            ));
-                        }
-                    }
-
-                    // Canonical checkpoints bound via trailer or explicit proof_refs on this commit.
-                    for cp in &doc.checkpoints {
-                        let cp_id = cp.id.trim();
-                        if cp_id.is_empty() {
-                            continue;
-                        }
-                        let trailer_matches = valid_commit_trailers
-                            .iter()
-                            .any(|t| t.checkpoint_id == cp_id);
-                        let path_in_proof_refs = cp.proof_refs.iter().any(|r| r == &exact_path);
-                        if trailer_matches || (!gov_unchanged_from_parent && path_in_proof_refs) {
-                            explicit_checkpoint_ids.insert(cp_id.to_string());
-                            let basis = match (trailer_matches, path_in_proof_refs) {
-                                (true, true) => format!(
-                                    "Commit {c_sha} carries trailer Decapod-Checkpoint: {cp_id} and checkpoint proof_refs explicitly lists '{exact_path}'"
-                                ),
-                                (true, false) => format!(
-                                    "Commit {c_sha} touching '{exact_path}' carries trailer Decapod-Checkpoint: {cp_id}"
-                                ),
-                                (false, true) => format!(
-                                    "Checkpoint {cp_id} in {c_sha}:.decapod/governance.json explicitly cites '{exact_path}' in proof_refs"
-                                ),
-                                (false, false) => unreachable!(),
-                            };
-                            links.push(SourceProvenanceLink {
-                                link_id: format!("checkpoint:{cp_id}:{c_sha}"),
-                                link_class: ProvenanceLinkClass::Explicit,
-                                relationship_kind: "checkpoint".to_string(),
-                                target_id: cp_id.to_string(),
-                                basis,
-                                observation_scope: "historical_governance_json".to_string(),
-                                granularity: "file_level_only".to_string(),
-                                commit_sha: Some(c_sha.clone()),
-                                commit_depth_from_target: depth,
-                                roles: roles.clone(),
-                                is_revert: false,
-                                summary: redact_provenance_text(
-                                    repo_root,
-                                    if cp.summary.is_empty() {
-                                        "Recorded governance checkpoint"
-                                    } else {
-                                        cp.summary.as_str()
-                                    },
-                                    180,
-                                )
-                                .0,
-                            });
-                        }
-                    }
-                }
-                Some(HistoricalGovernanceAtCommit::Legacy(gov)) => {
-                    if let Some(tid) = gov.pointer("/change/task_id").and_then(|v| v.as_str())
-                        && !tid.trim().is_empty()
-                    {
-                        explicit_task_ids.insert(tid.trim().to_string());
-                        links.push(SourceProvenanceLink {
-                            link_id: format!("task:{}:{c_sha}", tid.trim()),
-                            link_class: ProvenanceLinkClass::Explicit,
-                            relationship_kind: "task".to_string(),
-                            target_id: tid.trim().to_string(),
-                            basis: format!(
-                                "Legacy change.task_id recorded in .decapod/governance.json at commit {c_sha} touching '{exact_path}'"
-                            ),
-                            observation_scope: "historical_governance_json_legacy".to_string(),
-                            granularity: "commit_level_only".to_string(),
-                            commit_sha: Some(c_sha.clone()),
-                            commit_depth_from_target: depth,
-                            roles: roles.clone(),
-                            is_revert: false,
-                            summary: redact_provenance_text(
-                                repo_root,
-                                gov.pointer("/change/title")
-                                    .and_then(|v| v.as_str())
-                                    .unwrap_or("Recorded task change"),
-                                160,
-                            )
-                            .0,
-                        });
-                    }
-
-                    if let Some(checkpoints) = gov.get("checkpoints").and_then(|v| v.as_array()) {
-                        for cp in checkpoints {
-                            let cp_id = cp.get("id").and_then(|v| v.as_str()).unwrap_or("").trim();
-                            if cp_id.is_empty() {
-                                continue;
-                            }
-                            let trailer_matches = valid_commit_trailers
-                                .iter()
-                                .any(|t| t.checkpoint_id == cp_id);
-                            let proof_refs: Vec<&str> = cp
-                                .get("proof_refs")
-                                .and_then(|v| v.as_array())
-                                .map(|arr| arr.iter().filter_map(|v| v.as_str()).collect())
-                                .unwrap_or_default();
-                            let path_in_proof_refs = proof_refs.contains(&exact_path.as_str());
-
-                            if trailer_matches || (!gov_unchanged_from_parent && path_in_proof_refs)
-                            {
-                                explicit_checkpoint_ids.insert(cp_id.to_string());
-                                let basis = match (trailer_matches, path_in_proof_refs) {
-                                    (true, true) => format!(
-                                        "Commit {c_sha} carries trailer Decapod-Checkpoint: {cp_id} and checkpoint proof_refs explicitly lists '{exact_path}'"
-                                    ),
-                                    (true, false) => format!(
-                                        "Commit {c_sha} touching '{exact_path}' carries trailer Decapod-Checkpoint: {cp_id}"
-                                    ),
-                                    (false, true) => format!(
-                                        "Checkpoint {cp_id} in {c_sha}:.decapod/governance.json explicitly cites '{exact_path}' in proof_refs"
-                                    ),
-                                    (false, false) => unreachable!(),
-                                };
-                                links.push(SourceProvenanceLink {
-                                    link_id: format!("checkpoint:{cp_id}:{c_sha}"),
-                                    link_class: ProvenanceLinkClass::Explicit,
-                                    relationship_kind: "checkpoint".to_string(),
-                                    target_id: cp_id.to_string(),
-                                    basis,
-                                    observation_scope: "historical_governance_json_legacy"
-                                        .to_string(),
-                                    granularity: "file_level_only".to_string(),
-                                    commit_sha: Some(c_sha.clone()),
-                                    commit_depth_from_target: depth,
-                                    roles: roles.clone(),
-                                    is_revert: false,
-                                    summary: redact_provenance_text(
-                                        repo_root,
-                                        cp.get("summary")
-                                            .and_then(|v| v.as_str())
-                                            .unwrap_or("Recorded governance checkpoint"),
-                                        180,
-                                    )
-                                    .0,
-                                });
-                            }
-                        }
-                    }
-                }
-                None => {}
-            }
-        }
     }
-
-    // 7. Inspect `.decapod/governance.json` strictly at target `<commit_sha>` for intents,
-    //    claims, and historical proof receipts.
-    let gov_at_target = read_historical_governance_at_commit(repo_root, &commit_sha);
-    let target_first_parent = first_parent_at_commit(repo_root, &commit_sha);
-    let target_gov_blob = read_git_blob_oid_at_commit(repo_root, &commit_sha, GOVERNANCE_PATH);
-    let target_parent_gov_blob = target_first_parent
-        .as_deref()
-        .and_then(|p| read_git_blob_oid_at_commit(repo_root, p, GOVERNANCE_PATH));
-    let target_body = run_git_stdout_trimmed(
-        repo_root,
-        &[
-            "show",
-            "-s",
-            "--no-show-signature",
-            "--format=%B",
-            &commit_sha,
-        ],
-    )
-    .unwrap_or_default();
-    let target_trailers =
-        crate::core::governance_document::checkpoint_history::parse_commit_checkpoint_trailers(
-            &target_body,
-        );
-    let target_inherited_unchanged_without_trailer = target_first_parent.is_some()
-        && target_gov_blob.is_some()
-        && target_gov_blob == target_parent_gov_blob
-        && target_trailers.is_empty();
-
-    let historical_governance_present = gov_at_target.is_some();
-    let mut historical_checkpoint_count = 0usize;
-    let mut historical_proof_receipt_present = false;
-    let mut historical_proof_passed: Option<bool> = None;
-
-    match gov_at_target.as_ref() {
-        Some(HistoricalGovernanceAtCommit::Canonical { doc, .. }) => {
-            historical_checkpoint_count = doc.checkpoints.len();
-
-            let target_roles = ActorRoleAttribution {
-                author: None,
-                committer: None,
-                executor: None,
-                custody_holder: None,
-            };
-
-            let expanded_traj =
-                crate::core::governance_document::expand_historical_section(doc, "trajectory")
-                    .ok()
-                    .flatten();
-            let traj_intent_id = expanded_traj
-                .as_ref()
-                .and_then(|t| t.get("intent_id"))
-                .and_then(Value::as_str);
-            let traj_modifies_path = expanded_traj
-                .as_ref()
-                .and_then(|t| t.get("modified_files"))
-                .and_then(Value::as_array)
-                .is_some_and(|arr| arr.iter().any(|v| v.as_str() == Some(exact_path.as_str())));
-
-            // Enumerate canonical keyed intents in deterministic sorted key order.
-            for (intent_id, intent) in &doc.intents {
-                let text = intent
-                    .get("refined_intent")
-                    .or_else(|| intent.get("raw_intent"))
-                    .or_else(|| intent.get("statement"))
-                    .or_else(|| intent.get("intent"))
-                    .or_else(|| intent.get("summary"))
-                    .and_then(Value::as_str)
-                    .unwrap_or("Recorded canonical intent");
-                let bound_via_traj =
-                    traj_modifies_path && traj_intent_id == Some(intent_id.as_str());
-                let explicit_path_mention = text.contains(&exact_path) || bound_via_traj;
-                let link_class =
-                    if explicit_path_mention && !target_inherited_unchanged_without_trailer {
-                        ProvenanceLinkClass::Explicit
-                    } else {
-                        ProvenanceLinkClass::Candidate
-                    };
-                links.push(SourceProvenanceLink {
-                    link_id: format!("intent:{intent_id}:{commit_sha}"),
-                    link_class,
-                    relationship_kind: "intent".to_string(),
-                    target_id: intent_id.clone(),
-                    basis: if link_class == ProvenanceLinkClass::Explicit {
-                        format!(
-                            "Canonical intent '{intent_id}' in {commit_sha}:.decapod/governance.json is bound to '{exact_path}'"
-                        )
-                    } else {
-                        format!(
-                            "Canonical intent '{intent_id}' present in {commit_sha}:.decapod/governance.json (candidate only)"
-                        )
-                    },
-                    observation_scope: "historical_governance_json".to_string(),
-                    granularity: "commit_level_only".to_string(),
-                    commit_sha: Some(commit_sha.clone()),
-                    commit_depth_from_target: 0,
-                    roles: target_roles.clone(),
-                    is_revert: false,
-                    summary: redact_provenance_text(repo_root, text, 180).0,
-                });
-            }
-
-            // Enumerate canonical keyed claims in deterministic sorted key order.
-            for (claim_id, claim) in &doc.claims {
-                let explicit = claim.proof_refs.iter().any(|r| r == &exact_path)
-                    && !target_inherited_unchanged_without_trailer;
-                links.push(SourceProvenanceLink {
-                    link_id: format!("claim:{claim_id}:{commit_sha}"),
-                    link_class: if explicit {
-                        ProvenanceLinkClass::Explicit
-                    } else {
-                        ProvenanceLinkClass::Candidate
-                    },
-                    relationship_kind: "claim".to_string(),
-                    target_id: claim_id.clone(),
-                    basis: if explicit {
-                        format!(
-                            "Canonical claim '{claim_id}' in {commit_sha}:.decapod/governance.json explicitly lists '{exact_path}' in proof_refs"
-                        )
-                    } else {
-                        format!(
-                            "Canonical claim '{claim_id}' co-located in {commit_sha}:.decapod/governance.json without explicit '{exact_path}' proof_ref (candidate only)"
-                        )
-                    },
-                    observation_scope: "historical_governance_json".to_string(),
-                    granularity: "file_level_only".to_string(),
-                    commit_sha: Some(commit_sha.clone()),
-                    commit_depth_from_target: 0,
-                    roles: target_roles.clone(),
-                    is_revert: false,
-                    summary: redact_provenance_text(repo_root, &claim.statement, 180).0,
-                });
-            }
-
-            // Historical validation/proof evidence: expand compact epoch_ref and verify typed receipt integrity.
-            match crate::core::governance_document::expand_historical_section(doc, "validation") {
-                Ok(Some(val_sec)) => {
-                    qualify_historical_validation_section(
-                        &val_sec,
-                        &commit_sha,
-                        target_roles,
-                        &mut historical_proof_receipt_present,
-                        &mut historical_proof_passed,
-                        &mut links,
-                        &mut missing_notes,
-                    );
-                }
-                Ok(None) => {}
-                Err(err) => {
-                    missing_notes.push(format!(
-                        "Historical validation section expansion failed at {commit_sha} (e.g. missing/dangling epoch_ref): {err}"
-                    ));
-                }
-            }
-        }
-        Some(HistoricalGovernanceAtCommit::Legacy(gov)) => {
-            missing_notes.push(format!(
-                "Historical .decapod/governance.json at {commit_sha} uses non-canonical legacy shape; canonical keyed resolution skipped."
-            ));
-            historical_checkpoint_count = gov
-                .get("checkpoints")
-                .and_then(|v| v.as_array())
-                .map_or(0, Vec::len);
-
-            let target_roles = if target_inherited_unchanged_without_trailer {
-                ActorRoleAttribution {
-                    author: None,
-                    committer: None,
-                    executor: None,
-                    custody_holder: None,
-                }
-            } else {
-                ActorRoleAttribution {
-                    author: None,
-                    committer: None,
-                    executor: gov
-                        .pointer("/change/agent_id")
-                        .or_else(|| gov.pointer("/change/actor"))
-                        .and_then(|v| v.as_str())
-                        .map(str::to_string),
-                    custody_holder: gov
-                        .pointer("/change/custody_holder")
-                        .or_else(|| gov.pointer("/change/assigned_to"))
-                        .and_then(|v| v.as_str())
-                        .map(str::to_string),
-                }
-            };
-
-            if let Some(intents) = gov.get("intents").and_then(|v| v.as_array()) {
-                for (idx, intent) in intents.iter().enumerate() {
-                    let intent_id = intent
-                        .get("id")
-                        .and_then(|v| v.as_str())
-                        .map(str::to_string)
-                        .unwrap_or_else(|| format!("intent-{idx}"));
-                    let text = intent
-                        .get("statement")
-                        .or_else(|| intent.get("intent"))
-                        .or_else(|| intent.get("summary"))
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("Recorded intent");
-                    let explicit_path_mention =
-                        text.contains(&exact_path) && !target_inherited_unchanged_without_trailer;
-                    links.push(SourceProvenanceLink {
-                        link_id: format!("intent:{intent_id}:{commit_sha}"),
-                        link_class: if explicit_path_mention {
-                            ProvenanceLinkClass::Explicit
-                        } else {
-                            ProvenanceLinkClass::Candidate
-                        },
-                        relationship_kind: "intent".to_string(),
-                        target_id: intent_id,
-                        basis: if explicit_path_mention {
-                            format!(
-                                "Legacy intent in {commit_sha}:.decapod/governance.json explicitly names '{exact_path}'"
-                            )
-                        } else {
-                            format!(
-                                "Branch-level intent present in {commit_sha}:.decapod/governance.json (candidate only; does not explicitly name '{exact_path}')"
-                            )
-                        },
-                        observation_scope: "historical_governance_json_legacy".to_string(),
-                        granularity: "commit_level_only".to_string(),
-                        commit_sha: Some(commit_sha.clone()),
-                        commit_depth_from_target: 0,
-                        roles: target_roles.clone(),
-                        is_revert: false,
-                        summary: redact_provenance_text(repo_root, text, 180).0,
-                    });
-                }
-            }
-
-            let claims_arr = gov
-                .pointer("/sections/claims/items")
-                .or_else(|| gov.pointer("/sections/claims"))
-                .or_else(|| gov.get("claims"))
-                .and_then(|v| v.as_array());
-            if let Some(claims) = claims_arr {
-                for (idx, claim) in claims.iter().enumerate() {
-                    let claim_id = claim
-                        .get("id")
-                        .and_then(|v| v.as_str())
-                        .map(str::to_string)
-                        .unwrap_or_else(|| format!("claim-{idx}"));
-                    let proof_refs: Vec<&str> = claim
-                        .get("proof_refs")
-                        .and_then(|v| v.as_array())
-                        .map(|arr| arr.iter().filter_map(|v| v.as_str()).collect())
-                        .unwrap_or_default();
-                    let explicit = proof_refs.contains(&exact_path.as_str())
-                        && !target_inherited_unchanged_without_trailer;
-                    let statement = claim
-                        .get("statement")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("Recorded falsifiable claim");
-                    links.push(SourceProvenanceLink {
-                        link_id: format!("claim:{claim_id}:{commit_sha}"),
-                        link_class: if explicit {
-                            ProvenanceLinkClass::Explicit
-                        } else {
-                            ProvenanceLinkClass::Candidate
-                        },
-                        relationship_kind: "claim".to_string(),
-                        target_id: claim_id,
-                        basis: if explicit {
-                            format!(
-                                "Legacy claim in {commit_sha}:.decapod/governance.json explicitly lists '{exact_path}' in proof_refs"
-                            )
-                        } else {
-                            format!(
-                                "Legacy claim co-located in {commit_sha}:.decapod/governance.json without explicit '{exact_path}' proof_ref (candidate only)"
-                            )
-                        },
-                        observation_scope: "historical_governance_json_legacy".to_string(),
-                        granularity: "file_level_only".to_string(),
-                        commit_sha: Some(commit_sha.clone()),
-                        commit_depth_from_target: 0,
-                        roles: target_roles.clone(),
-                        is_revert: false,
-                        summary: redact_provenance_text(repo_root, statement, 180).0,
-                    });
-                }
-            }
-
-            if let Some(val_sec) = gov.pointer("/sections/validation") {
-                qualify_historical_validation_section(
-                    val_sec,
-                    &commit_sha,
-                    target_roles,
-                    &mut historical_proof_receipt_present,
-                    &mut historical_proof_passed,
-                    &mut links,
-                    &mut missing_notes,
-                );
-            }
-        }
-        None => {
-            missing_notes.push(format!(
-                "No .decapod/governance.json recorded at commit {commit_sha}."
-            ));
-        }
+    if !saw_target {
+        history.collect(repo_root, &commit_sha, &exact_path, 0, None, true);
     }
-
-    // 8. Strictly read-only SQLite decision & custody lookup (Local backend only; zero SQLite in Cloud mode).
-    if !is_cloud_backend(repo_root) {
-        if let Ok(Some(conn)) = open_sqlite_readonly(data_root) {
-            // Query decisions that explicitly reference the exact path, target commit,
-            // or an explicit task/checkpoint ID linked to `<commit_sha>`.
-            if let Ok(mut stmt) = conn.prepare(
-                "SELECT id, question_text, chosen_label, COALESCE(rationale, ''), COALESCE(user_note, ''), COALESCE(actor, ''), created_at \
-                 FROM decisions ORDER BY created_at ASC, id ASC LIMIT ?1",
-            ) {
-                let rows = stmt
-                    .query_map(crate::core::db::params![MAX_DECISIONS_SCANNED as i64], |r| {
-                        Ok((
-                            r.get::<_, String>(0)?,
-                            r.get::<_, String>(1)?,
-                            r.get::<_, String>(2)?,
-                            r.get::<_, String>(3)?,
-                            r.get::<_, String>(4)?,
-                            r.get::<_, String>(5)?,
-                            r.get::<_, String>(6)?,
-                        ))
-                    })
-                    .ok();
-                if let Some(iter) = rows {
-                    for row in iter.flatten() {
-                        let (id, question, chosen, rationale, note, actor, _created_at) = row;
-                        let haystack = format!("{question}\n{chosen}\n{rationale}\n{note}");
-                        let matches_commit = haystack.contains(&commit_sha);
-                        let matches_path = haystack.contains(&exact_path);
-                        let matched_task = explicit_task_ids
-                            .iter()
-                            .find(|tid| haystack.contains(tid.as_str()));
-                        let matched_cp = explicit_checkpoint_ids
-                            .iter()
-                            .find(|cid| haystack.contains(cid.as_str()));
-
-                        if matches_commit || matches_path || matched_task.is_some() || matched_cp.is_some() {
-                            let (link_class, basis) = if matches_commit && matches_path {
-                                (
-                                    ProvenanceLinkClass::Explicit,
-                                    format!(
-                                        "Recorded decision {id} explicitly cites both commit {commit_sha} and path '{exact_path}'"
-                                    ),
-                                )
-                            } else if let Some(cid) = matched_cp {
-                                (
-                                    ProvenanceLinkClass::Explicit,
-                                    format!(
-                                        "Recorded decision {id} explicitly references checkpoint {cid} from commit history of '{exact_path}'"
-                                    ),
-                                )
-                            } else if let Some(tid) = matched_task {
-                                (
-                                    ProvenanceLinkClass::Explicit,
-                                    format!(
-                                        "Recorded decision {id} explicitly references task {tid} linked to '{exact_path}' at {commit_sha}"
-                                    ),
-                                )
-                            } else {
-                                // Path-only mention in a decision without commit/task/checkpoint binding
-                                // is surfaced strictly as an unverified candidate so reused paths cannot
-                                // falsely confer attribution!
-                                (
-                                    ProvenanceLinkClass::Candidate,
-                                    format!(
-                                        "Recorded decision {id} mentions path '{exact_path}' without commit/task/checkpoint binding (candidate only; path reuse may apply)"
-                                    ),
-                                )
-                            };
-
-                            links.push(SourceProvenanceLink {
-                                link_id: format!("decision:{id}"),
-                                link_class,
-                                relationship_kind: "decision".to_string(),
-                                target_id: id,
-                                basis,
-                                observation_scope: "local_sqlite_readonly".to_string(),
-                                granularity: "task_level_only".to_string(),
-                                commit_sha: if matches_commit {
-                                    Some(commit_sha.clone())
-                                } else {
-                                    None
-                                },
-                                commit_depth_from_target: 0,
-                                roles: ActorRoleAttribution {
-                                    author: (!actor.is_empty()).then_some(actor),
-                                    committer: None,
-                                    executor: None,
-                                    custody_holder: None,
-                                },
-                                is_revert: false,
-                                summary: redact_provenance_text(
-                                    repo_root,
-                                    &format!("{question} => {chosen}"),
-                                    180,
-                                )
-                                .0,
-                            });
-                        }
-                    }
-                }
-            }
-        }
+    let (decisions, decision_digest) =
+        historical::decisions(repo_root, data_root, &commit_sha, &exact_path, &mut history);
+    if decisions.state != "complete" {
+        history.notes.push(format!(
+            "Decision coverage {} after {} rows. Link paging cannot extend this search.",
+            decisions.state, decisions.scanned
+        ));
+    }
+    let historical::History {
+        mut links,
+        notes: missing_notes,
+        present: historical_governance_present,
+        count: historical_checkpoint_count,
+        receipt,
+    } = history;
+    let historical_proof_receipt_present = receipt.candidate.is_some();
+    let historical_proof_passed = if receipt.candidate.as_ref() == Some(&commit_sha)
+        && receipt.run_matches == Some(true)
+        && receipt.scope.is_some()
+    {
+        receipt.outcome
     } else {
-        missing_notes.push(
-            "Cloud backend configured: local SQLite decision/task lookup skipped to preserve zero-SQLite Cloud isolation."
-                .to_string(),
-        );
-    }
+        None
+    };
 
     // 9. Deterministic sort order: depth -> link_class (explicit before candidate) -> kind -> target_id -> link_id.
     links.sort_by(|a, b| {
@@ -1888,6 +1011,9 @@ fn collect_source_provenance_inner(
     let multi_actor_file = distinct_authors.len() > 1;
 
     InnerOutcome::Collected(Box::new(CollectedProvenance {
+        receipt,
+        decisions,
+        decision_digest,
         commit_sha,
         tree_sha,
         path: exact_path,
@@ -2000,7 +1126,7 @@ pub struct DecisionVersionTarget {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub governance_revision: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub advisory_source: Option<crate::plugins::decide::AdvisorySourceRef>,
+    pub advisory_source: Option<crate::core::decide_compat::AdvisorySourceRef>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
@@ -2290,8 +1416,8 @@ fn build_decision_trace_error(
 }
 
 struct CollectedDecisionTrace {
-    target_record: crate::plugins::decide::AdoptedDecisionRecord,
-    active_record: crate::plugins::decide::AdoptedDecisionRecord,
+    target_record: crate::core::decide_compat::AdoptedDecisionRecord,
+    active_record: crate::core::decide_compat::AdoptedDecisionRecord,
     evaluated_commit_sha: Option<String>,
     evaluated_tree_sha: Option<String>,
     observed_max_event_seq: Option<u64>,
@@ -2317,6 +1443,17 @@ pub fn project_decision_version_trace(
     repo_root: &Path,
     query: &DecisionVersionTraceQuery,
 ) -> Result<DecisionVersionTraceProjection, DecapodError> {
+    project_decision_version_trace_as_of(repo_root, query, None)
+}
+
+/// Strictly read-only offline reverse trace evaluated as of an optional RFC 3339 timestamp
+/// `as_of_ts` so future-effective adoptions (`effective_at > as_of_ts`) do not prematurely
+/// supersede the currently governing rule (#2494, #2725, #2737).
+pub fn project_decision_version_trace_as_of(
+    repo_root: &Path,
+    query: &DecisionVersionTraceQuery,
+    as_of_ts: Option<&str>,
+) -> Result<DecisionVersionTraceProjection, DecapodError> {
     let limit = query.limit.clamp(1, HARD_SOURCE_PROVENANCE_LIMIT);
     let max_rows = query
         .max_rows_scanned
@@ -2324,7 +1461,7 @@ pub fn project_decision_version_trace(
 
     let (snapshot, inner) = capture_observation_with(repo_root, |root, data_root| {
         Ok(collect_decision_version_trace_inner(
-            root, data_root, query, max_rows,
+            root, data_root, query, max_rows, as_of_ts,
         ))
     })?;
 
@@ -2663,6 +1800,7 @@ fn collect_decision_version_trace_inner(
     data_root: &Path,
     query: &DecisionVersionTraceQuery,
     max_rows: usize,
+    as_of_ts: Option<&str>,
 ) -> DecisionTraceInner {
     let decision_id = query.decision_id.trim();
     let decision_version = query.decision_version.trim();
@@ -2746,8 +1884,8 @@ fn collect_decision_version_trace_inner(
     }
 
     let all_adopted =
-        crate::plugins::decide::read_adopted_decisions_readonly(&conn, query.scope.as_deref());
-    let matching_targets: Vec<crate::plugins::decide::AdoptedDecisionRecord> = all_adopted
+        crate::core::decide_compat::read_adopted_decisions_readonly(&conn, query.scope.as_deref());
+    let matching_targets: Vec<crate::core::decide_compat::AdoptedDecisionRecord> = all_adopted
         .iter()
         .filter(|r| {
             r.account.decision_id == decision_id && r.account.decision_version == decision_version
@@ -2789,24 +1927,54 @@ fn collect_decision_version_trace_inner(
     let target_scope = target_record.account.scope.clone();
     let target_repo = target_record.account.repo_id.clone();
 
-    // Follow explicit authorized supersession chain within the exact (repo_id, decision_id, scope).
-    let by_record_id: BTreeMap<String, crate::plugins::decide::AdoptedDecisionRecord> = all_adopted
+    // Follow explicit authorized supersession chain within the exact (repo_id, decision_id, scope),
+    // honoring optional `as_of_ts` (future-effective adoptions do not supersede early) and
+    // refusing unresolved competing branches without choosing by clock, arrival order, or text.
+    let scope_lineage: Vec<crate::core::decide_compat::AdoptedDecisionRecord> = all_adopted
         .iter()
         .filter(|r| {
             r.account.repo_id == target_repo
                 && r.account.decision_id == decision_id
                 && r.account.scope == target_scope
+                && as_of_ts.is_none_or(|ts| r.account.effective_at.as_str() <= ts)
         })
-        .map(|r| (r.record_id.clone(), r.clone()))
+        .cloned()
         .collect();
+    let by_record_id: BTreeMap<String, crate::core::decide_compat::AdoptedDecisionRecord> =
+        scope_lineage
+            .iter()
+            .map(|r| (r.record_id.clone(), r.clone()))
+            .collect();
+    let mut children_by_prev: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for rec in &scope_lineage {
+        if let Some(ref prev_id) = rec.account.supersedes_decision_id {
+            children_by_prev
+                .entry(prev_id.clone())
+                .or_default()
+                .push(rec.record_id.clone());
+        }
+    }
 
     let mut active_record = target_record.clone();
     let mut visited_ids = BTreeSet::from([active_record.record_id.clone()]);
     for _ in 0..32 {
-        let Some(next_id) = active_record.superseded_by_record_id.as_deref() else {
+        let Some(children) = children_by_prev.get(&active_record.record_id) else {
             break;
         };
-        if !visited_ids.insert(next_id.to_string()) {
+        if children.len() > 1 {
+            return DecisionTraceInner::Error {
+                status: SourceProvenanceStatus::Unavailable,
+                reason_code: "DECISION_TRACE_CONFLICT_UNRESOLVED",
+                recovery_hint: "Unresolved competing accepted decision branches exist; reconcile explicitly without selecting by timestamp, arrival order, or text.".into(),
+                observed_max_event_seq,
+                diagnostics: vec![format!(
+                    "competing_branches_from_{}={children:?}",
+                    active_record.record_id
+                )],
+            };
+        }
+        let next_id = &children[0];
+        if !visited_ids.insert(next_id.clone()) {
             break;
         }
         if let Some(next_rec) = by_record_id.get(next_id) {

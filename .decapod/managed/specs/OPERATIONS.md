@@ -1,8 +1,43 @@
+## Operating Consolidated Workstreams & OpenResearch Verification (#2856, #2857, #2479, #2781, #2811)
+
+- **Migrated legacy SQLite prerequisites (`src/decapod/core/sidecar_state.rs`, `tests/ecdysis_v1_sidecar_empirical_eval.rs`)**: Legacy `status='done'` tasks imported via `seed_migrated_completed_ids` carry `migrated_no_proof: true` and block dependent task completion fail-closed (`VALIDATION_HISTORY_DEPENDENCIES_BLOCKED`) until repaired with verified commit-bound proof (`repair_completed_task_proof`, which clears `migrated_no_proof` upon attaching verified proof). Replaying an identical completion binding after a lost acknowledgement returns the existing receipt without inflating `proof_revision`.
+- **OpenResearch package integrity (`docs/research/verify_research_packages.py`, `#2856`, `#2857`)**: Run `python3 docs/research/verify_research_packages.py` to verify all public OpenResearch packages, author contact metadata, and the immutable SHA-256 digest of `Authority_Is_Not_Intelligence.pdf` before publication.
+- **Bazel lockfile & reviewed workflow digest hygiene (`.decapod/config.toml`, `MODULE.bazel.lock`)**: Verify `bazelisk query --lockfile_mode=error //:all` succeeds after any `Cargo.toml`/`Cargo.lock` change and keep `.decapod/config.toml` `reviewed_sources_digest` aligned with accepted `.github/workflows/*.yml`.
+
 ## Operating Opt-In `context.resolve` Display Modes & Rollback (#2822)
 
 - **Default stability and explicit opt-in**: Existing callers continue receiving unchanged pretty-printed JSON from `decapod rpc --op context.resolve`. Supported readers may opt into `{"display_mode": "compact_json"}` (whitespace-only compaction) or `{"display_mode": "one_copy_display"}` (reversible same-reply deduplication for `standard`/`full` tiers) and expand via `decode_context_resolve_reply_str` / `expand_context_resolve_display_str` without session history.
 - **Safe fallback and rollback**: Unsupported clients, minimal-tier requests (`tier: "minimal"`), error replies, small payloads that would grow, and invalid or ambiguous JSON automatically fall back to compact or original output without emitting a `display_only` wrapper. Rolling back a client requires only omitting `display_mode` (or setting `"display_mode": "default"`).
 - **Offline verification**: Run `cargo test --locked --test context_resolve_display_2822 --test context_capsule_rpc` to exercise all negative controls, cold independent reader recovery, original receipt verification, and free offline local-backend (#2766) end-to-end behavior with zero network or external service dependencies.
+
+## Operating Governed Merged-Worktree Pruning (`#2845`) & Local Validation Slot Coordination (`#2846`)
+
+- **Reclaiming disk space from merged local worktrees (`#2845`)**:
+  1. Preview eligible clean merged worktrees without mutating disk:
+     `decapod workspace prune-merged --dry-run --format json` (or `--format text`).
+  2. Verify classifications (`eligible_merged` vs `skipped_dirty`, `skipped_active_lease`, `skipped_unmerged`, `skipped_current_worktree`) and estimated reclaimable bytes.
+  3. Execute governed removal: `decapod workspace prune-merged --format json` (removes only `eligible_merged` worktrees via `git worktree remove` + `git worktree prune`; root checkout, dirty trees, unmerged branches, active unexpired leases, and current `cwd` worktree are always preserved).
+  4. When `decapod workspace ensure` fails with `WORKSPACE_DISK_SPACE_LOW`, inspect `eligible_merged_worktrees` and `prune_merged_hint` in the diagnostic output to reclaim merged worktrees before retrying.
+- **Coordinating concurrent local `decapod validate` runs on a shared host (`#2846`)**:
+  - Default behavior (`decapod validate`) remains non-blocking and emits a concise `stderr` notice if other local `decapod validate` processes are active on the host.
+  - To serialize host-local validation runs without a daemon, pass `--wait-for-slot` (default `--max-local-slots 1`) or export `DECAPOD_VALIDATE_MAX_LOCAL_SLOTS=1` (or `2` on higher-capacity hosts).
+  - Lockfiles live under `$TMPDIR/decapod-validate-slots/slot-<idx>.lock` (overridable via `DECAPOD_VALIDATE_SLOT_DIR`) and are automatically released by the OS kernel if a process exits or receives `SIGKILL`.
+
+## Operating Local `SKILL.md` Preview, Declarative `[plugins]` Sync, Live Plugin Execution & Offline Receipt Replay (#2765, #2768, #2816, #2803)
+
+- **Offline skill authoring preview (`#2765`)**: Run `decapod ext skill-preview path/to/SKILL.md --format json` completely offline before creating an account or uploading. Inspect `artifact_state: "valid_author_draft"`, `content_sha256`, `requested_capabilities`, `compatibility`, `inert_text_audit`, and any actionable validation `errors`.
+- **Declarative project pinning & idempotent sync (`#2768`, `#2816`)**: Declare explicit versions under `[plugins]` (`enabled`, `pins`, optional `provider_overrides`) in `.decapod/config.toml` with zero tokens or secrets. Run `decapod plugin login` then `decapod plugin sync --repo` to reconcile pinned versions via `#2768`; repeating `decapod plugin sync --repo` yields an identical `state_digest_sha256` with `downloads_performed: 0`. Pin conflicts, incompatible targets, unavailable versions, and missing entitlements are reported without mutating config or initiating purchases.
+- **Governed live invocation, emergency hold handling, Ring-0 `govern watcher run` & offline receipt verification (`#2816`)**: Execute admitted plugins via `decapod plugin run <listing_id> <method> [--operation <op>] [--params <JSON>]` or through project-opted-in routed legacy surfaces (`decapod qa selective-test`, `decapod rpc --op eval.rubric`), while Ring-0 `decapod govern watcher run` and mandatory `decapod eval --stdin --format json` remain offline-native with zero optional binaries. Releases placed on emergency security hold fail closed across install, sync, restore, rollback (`MARKET_ROLLBACK_TARGET_HELD`), and live execution (withholding mid-flight results via `MARKET_RUN_HELD_MID_FLIGHT` with zero receipt) while surfacing honest `offline_exposure_disclosure`. After uninstall, logout, or issuer shutdown, verify historical install (`rcpt-...`) or run (`run-...`) receipts completely offline via `decapod plugin verify-receipt <receipt_id> --format json`.
+- **Verification suite**: Run `cargo test --test host_marketplace_live_execution_2765_2768_2816`, `cargo test --test wave2a_marketplace_plugin_machines`, and `cargo test --test slim_kernel_constitution_provider` to verify `#2765`, `#2768`, `#2816`, emergency security holds across two device profiles, mid-run refund isolation, published CLI parity, and clean-machine `official.handoff@1.0.0` end-to-end execution and second-device restore.
+
+## Operating Fast Local Pre-Push Preflight (#2848) & Two-Step Release CLI Parity Activation (#2849)
+
+- **Recovering from local pre-push preflight failures (`#2848`)**:
+  - **`LOCAL_PREFLIGHT_GOVERNANCE_FAILED`**: Record current-PR falsifiable claims (`decapod govern artifacts claim --id <id> --statement "..." --falsifier "..." --status open --proof-ref <path>`), ensure plan (`decapod govern plan approve`) and trajectory (`decapod govern trajectory init`) sections plus canonical `spec_reviews` and checkpoints are present in `.decapod/governance.json`, commit, and rerun `decapod validate`.
+  - **`LOCAL_PREFLIGHT_FMT_FAILED`**: Run `cargo fmt --all`, checkpoint (`decapod govern artifacts checkpoint`), commit, and rerun `decapod validate`.
+- **Two-step rollout of `.github/workflows/release.yml` CLI parity gate (`#2849`)**:
+  - **Step 1 (this PR)**: Ships executable `assets/tools/verify_release_cli_parity.sh`, tests real `.tar.xz`/`.tar.gz` archives and stripped negative controls (`tests/release_cli_parity_2849.rs`), stages exact successor workflow `tests/fixtures/release-cli-parity-2849.yml`, and admits `RELEASE_CLI_PARITY_WORKFLOW_DIGEST` (`sha256:4a573ff0...`) in `src/decapod/core/readiness_profile.rs` while leaving live `.github/workflows/release.yml` untouched for the active controller.
+  - **Step 2 (follow-up after next controller release cuts)**: Promote `cp tests/fixtures/release-cli-parity-2849.yml .github/workflows/release.yml`, reconcile `.decapod/config.toml` `reviewed_sources_digest`, and validate cleanly under the new release so every `build-local-artifacts` target executes `verify_release_cli_parity.sh` before `Upload artifacts`. Operators can also run `bash assets/tools/verify_release_cli_parity.sh --archive <archive> --cargo-toml Cargo.toml --source-cli src/decapod/cli.rs [--reference-binary <ci-bin>]` locally against any downloaded release archive.
 
 ## Operating Owner-Authorized Layer B Contract Transitions (#2818), Multi-GiB Snapshot Diagnostics (#2817) & Go Dual-Root Suites (#2821)
 
@@ -18,6 +53,18 @@
 - **Triaging multi-GiB snapshot materialization timeouts (`#2817`)**: If `decapod validate` reports `bounded material Git query failed: TimedOut`, inspect the emitted `subcommand`, `class` (`metadata` 60s vs `materialization` 300s), `elapsed_ms`, and `timeout_ms` to distinguish host I/O saturation during `bundle create`/`bundle unbundle` from outer `DECAPOD_VALIDATE_TIMEOUT_SECS` exhaustion.
 - **Operating Go repositories under `repo.pr-readiness.v1` (`#2821`)**: Standard Go commands (`go build ./...`, `go vet ./...`, `go test ./...`, `go test ./internal/backend`) remain intact in Pass 1 dual-root verification while keeping candidate production `.go` edits out of Pass 1 overlays and continuing to enforce accepted-base `*_test.go`, `testdata/*`, and dedicated `tests/` files.
 
+## Container policy refs for local validation (#2785)
+
+If canonical local validation reports `LOCAL_TARGET_UNAVAILABLE`, compare the configured local branch, its remote-tracking ref and detached HEAD inside the policy view. All three must equal the captured accepted object. Recreate the view on target movement. Leave the host checkout, remotes and protected branch untouched.
+
+## Remote knowledge revision (#2795)
+
+Use the saved session of the selected repository. Treat a failed read as unknown. Check the repository, access and ref name before retrying. Compare both generation and target so a delete and recreate cannot be mistaken for continuity.
+
+## Merging a verified pull request (#2783)
+
+Check the accepted base configuration and the forge rules for the current PR head and target. When all required checks and approvals are satisfied, use the protected merge route and read back the accepted result. If the accepted repository sets `[governance].require_human_pr_review = true`, stop for that review. Revalidate when either revision changes. If the provider response is lost, query the PR and target before another merge attempt.
+
 ### Docker lifecycle build time (#2642)
 
 The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step.
@@ -26,25 +73,30 @@ The Docker job previously exhausted a 15-minute allowance while Rust was still c
 
 A newly initialized store can publish its first task to an empty bare sidecar. Attaching an empty replacement to an established local frontier requires explicit recovery or migration. Preserve the local tip and investigate the missing remote history before retrying.
 
+## Extending active sidecar reviews (#2596)
+
+For more validation time under the same owner, use `todo renew --heartbeat` and check the current deadline with `todo claim-status`. An extension preserves the active review and its resume handle. A shorter request leaves the deadline in place. Confirm the review with `govern plan reflect --status` and `govern plan check-execute`.
+
+Ordinary renewal rotates the lease generation and requires a new review. After expiry obtain a new claim. Upgrading cannot reconstruct an earlier deadline already discarded by an older writer.
+
 ## Sidecar task lease conflicts (#2799)
 
 After a blocked claim, use `todo claim-status` to inspect current custody. The reported owner or generation may have changed since the refusal. After release or expiry, obtain a successful claim before beginning work.
+
+## Typed password scans in large files (#2814)
+
+An incomplete typed binding check still blocks validation. Recheck the complete file with the updated detector. A large release changelog must scan successfully when it contains no findings.
 
 ## Git discovery during journal updates (#2805)
 
 Discovery checks the filesystem on every call. Initializing a parent repository or attaching a worktree takes effect on the next lookup. Concurrent journal attachment checks compare every submitted reference and verify the nine journal records for initialization plus eight updates.
 
-## Operating Local Pre-PR Validation, `skip_validation` Opt-In & Validation DX Recovery (#2758–#2763)
+## Operating the Immutable, Signed, Revision-Pinned Memoria Constitution Store (#2767, #2766)
 
-- **Preventing broken GitHub PRs locally**: By default (`skip_validation = false`), `decapod workspace publish` requires local validation to pass green on the exact candidate commit before submitting a GitHub PR—even on repositories with `[proof].validation_github_actions_preflights = true` or `[proof].validation_buildkite_preflights = true`. Teams that also want standalone `git push` gated locally can install the managed pre-push hook with `decapod setup hook --pre-push` (and remove it cleanly with `decapod setup hook --pre-push --uninstall`).
-- **Explicitly opting in to allow unvalidated/broken PRs**: Maintainers who deliberately want to allow PR creation without passing local validation must commit `skip_validation = true` (top-level, under `[proof]`, or under `[governance]`) to the repository's accepted base branch (e.g., `origin/master` or `origin/main`). Candidate branches attempting to add `skip_validation = true` themselves are rejected fail-closed with `POLICY_SELF_AUTHORIZATION_REJECTED`. When accepted, `workspace publish` logs an explicit warning and omits fabricated readiness proofs.
-- **Triaging validation timeouts, fast structural blocks, contract drift, and actor custody**:
-  - **Timeouts (`#2758`)**: Check `Active gate:` and `Active proof command:` in `VALIDATE_TIMEOUT_OR_LOCK` diagnostics; the outer watchdog automatically incorporates `[proof.repository_contract.executions.*].timeout_seconds` and `[repo.migration_validation].timeout_seconds` up to `3600s` (or set `DECAPOD_VALIDATE_TIMEOUT_SECS`).
-  - **Fast pre-suite blocks (`#2759`)**: Resolve reported `STALE_SPEC_REVIEW`, `SPEC_REVIEW_DISPOSITION_MISMATCH`, `STALE_SPECS_MANIFEST`, or checkpoint errors before re-running `decapod validate`; multi-minute proof suites will not launch until structural prerequisites are clean.
-  - **Contract drift (`#2760`)**: Run `decapod validate -v` for completely untruncated failure lines and inspect `classification`, `contract_field`, declared/observed digests, and `changed_paths` to distinguish unreviewed source-inventory updates from obligation weakenings.
-  - **Missing actor (`#2761`)**: On `AUTHORING_ACTOR_REQUIRED`, read the reported `task_id` and `lease_owner`, verify custody, export `DECAPOD_AGENT_ID`, acquire a session, and retry—no throwaway `'unknown'` session is created.
-  - **Error-code lookup (`#2762`)**: Run `decapod docs search --query "<ERROR_CODE>"` to retrieve exact remediation guidance from `docs/agent/error-recovery.md`.
-  - **Subprocess cleanup (`#2763`)**: Process-group `SIGTERM -> grace -> SIGKILL` reaping runs automatically on `native_proof`, legacy `ProofExec`, migration validation, and validation worker termination so no orphaned `decapod-readiness-*` processes persist.
+- **Zero-plugin offline default**: Slim Decapod binaries operate completely offline using `core/KERNEL_ORIENTATION` and embedded `docs/agent/*.md` with zero plugins and zero Constitution Memoria store required (`decapod constitution provider status` reports `KernelOnly`).
+- **Provisioning & pinning `~/.local/decapod/constitution` (`DECAPOD_CONSTITUTION_HOME`)**: Convert a Constitution JSON release into an immutable bare Git Memoria repository via `convert_constitution_json_to_memoria_repo`, stage and atomically activate it via `stage_and_activate_corpus`, and pin `provider_id`, `pinned_version`, `pinned_revision`, `pinned_content_digest`, `store_id`, and `required = true` under `[constitution]` in `.decapod/config.toml`. Query read-only via `decapod constitution {get,list,search,links,provider status}`.
+- **Upgrades, explicit rollback/restore, revocation & historical verification**: Upgrade via `stage_and_activate_corpus` (atomic staging protects the active revision on interruption), roll back explicitly via `rollback_active_corpus` or `restore_corpus_revision` (never silent downgrade), and revoke defective releases via `revoke_corpus_revision` or clear active state via `uninstall_active_corpus`. Current work fails closed on revoked/uninstalled pinned releases while offline audit/replay uses `verify_historical_revision` (`admissible_for_current_work: false`).
+- **Verification suites**: Run `cargo test --test constitution_memoria_qualification_2767`, `cargo test --test slim_kernel_constitution_provider`, and `cargo test --test wave2a_marketplace_plugin_machines` to verify 241-node 1:1 behavioral equivalence, lifecycle/failure matrix, multi-store isolation, and Wave 2A/2B parity.
 
 ## Operating Unified Darkmatter / Memoria Cloud Repositories & Inverted Dependency Cascades (`#2725` Part 2)
 
@@ -128,7 +180,7 @@ For v0.201.0, verify the merged Cargo version and tag target before native publi
 - **Post-migration cutover operation**: After `decapod state migrate` switches `[repo].backend = "state"`, the frozen pre-migration `.decapod/data/decapod.db` is never opened or written by ordinary CLI, RPC, workspace, container, or validation runs (remaining byte-for-byte identical for instant non-destructive `decapod state rollback` if ever needed).
 - **Multi-agent bare/remote sidecar collaboration**: Set `[state] remote_url = "<remote-url>"` in `.decapod/config.toml` across clones sharing a remote `<repo>.decapod` repository. Reads (`todo list/get`, `data knowledge search/show`, `todo presence`, `policy list`) automatically perform best-effort remote fetches across `frontier/*`, `leases/*`, `resources/*`, `policy/*`, `governance/*`, `presence/*`, and `writers/*`, while claims race cleanly over atomic multi-ref CAS with exactly one winner and zero `decapod.db` contention.
 - **Container execution without SQLite backups**: In `state` mode, container workspaces (`workspace::container_workspace_launch_command` and `plugins/container.rs::build_docker_spec`) bind-mount `<parent>/<repo>.decapod` directly and never require `[governance.db_maintenance]` `db.backup` authority or a `decapod.db` snapshot copy.
-- **Registry-pinned release packaging (`#2675`)**: `Cargo.toml` pins `memoria-core = "=0.2.0"` from crates.io with matching `Cargo.lock` registry checksum and synced `MODULE.bazel.lock`, keeping `cargo package --locked --no-verify`, Nix `buildRustPackage` (`flake.nix` `cargoLock.lockFile` without Git `outputHashes`), and GHCR release workflows green without Git-only dependency blockers. `.config/build/bazelrc` mirrors `.cargo/config.toml`'s `[profile.dev]` `-Copt-level=1` setting so Bazel-compiled `decapod` CI binaries stay well below the 128 MiB custody artifact member bound (`~76 MiB` vs `134,217,728` B) while preserving dev assertions.
+- **Registry-pinned release packaging (`#2675`)**: `Cargo.toml` pins `memoria-core = "=0.5.0"` from crates.io with matching `Cargo.lock` registry checksum and synced `MODULE.bazel.lock`, keeping `cargo package --locked --no-verify`, Nix `buildRustPackage` (`flake.nix` `cargoLock.lockFile` without Git `outputHashes`), and GHCR release workflows green without Git-only dependency blockers. `.config/build/bazelrc` mirrors `.cargo/config.toml`'s `[profile.dev]` `-Copt-level=1` setting so Bazel-compiled `decapod` CI binaries stay well below the 128 MiB custody artifact member bound (`~76 MiB` vs `134,217,728` B) while preserving dev assertions.
 
 ## Local container validation without database backup (#2592, #2641)
 
@@ -137,6 +189,23 @@ If snapshot preparation is denied, retain the lease, commit the reviewed branch 
 ## Measured tool lookup in shared installations (#2645)
 
 Declare the executable and every required helper in the accepted platform contract. A shared search path can include a missing foreign platform program directory. Missing selected tools, other missing directories and broken links remain errors. Owned links expire with the proof scratch directory.
+
+## Historical evidence read boundaries
+
+When a source trace requires a restart, discard earlier pages and run
+the original immutable selector with no cursor. Inspect decision coverage
+even if link paging finished. A bounded partial scan does not justify a
+negative result. To cross-check file contributions at a selected revision,
+use `git --literal-pathspecs log --no-renames "$commit" -- "$path"`.
+If Git history is incomplete, withhold conclusions about who changed the file.
+On WORK_CLAIM_OBSERVATION_CHANGED, repeat the read after
+concurrent updates settle. If the run is absent, check the
+workspace and store association before looking for a missing task. Never renew a lease to refresh a read.
+
+A successful `decapod govern project-check` records only prerequisites.
+For STALE_VALIDATION_EVIDENCE preserve the prior trajectory and follow
+the reported recovery to start a fresh run. Publication still requires
+`decapod validate` against the accepted target and exact candidate.
 
 # Operations
 
@@ -903,8 +972,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
+- Repository signal fingerprint: `dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1084,3 +1153,8 @@ after the allocation lease is released.
 ## Retired Deploy Docs Migration & Controller Bootstrap Path (#2653, #2654)
 - **Reviewed digest transition (`src/decapod/core/readiness_profile.rs`):** Updates `.github/workflows/docs_sync.yml` to its reviewed digest (`sha256:152e9686c844bcf5c09a37c82b2b0a4baf645dd7f8594c0690dc20908407c2e9`) while retaining the prior `docs_sync.yml` digest (`sha256:c3953bd209b16656640984051555c61941a210fb7d9549419e79c6cd1a7f05fe`) in `reviewed_next_hop_workflow_digests()`.
 - **Bootstrap sequence for existing installed controllers:** Controllers cut before this change read `origin/master`'s prior `source_ci_profile.rs` referencing retired `docs.yml`. Once this PR merges to `master` and a new Decapod release is cut, installed controllers upgraded via `decapod session acquire` automatically require `docs-build` from active `docs_sync.yml` without reactivating retired `docs.yml`.
+
+## Research Publication Admission, Author Review & Offline Package Verification (#2856, #2857)
+- **Human-gated external publication workflow (`docs/research/authority-independence/AUTHOR_REVIEW_PACKAGE.md`):** Manuscripts staged under `docs/research/` remain in `DRAFT_PENDING_AUTHOR_REVIEW` until explicit human author sign-off completes formal/provenance audit review and selective-disclosure verification. Automated external submission to alphaXiv, `DecapodLabs/research`, `omnigent-ai/omnigent#19237`, or `openai/codex#65305` is prohibited.
+- **Deterministic local package check (`python3 docs/research/verify_research_packages.py`):** Operators and reviewers verify manifest JSON integrity, compiled PDF header/SHA-256 parity (`tectonic 0.17.0` build of `Authority_Is_Not_Intelligence.pdf`), committed conformance receipt digests, absence of superseded duplicate directories, and public-safety filters offline before committing or depositing research packages into `https://github.com/DecapodLabs/research`.
+- **OpenResearch telemetry & workspace hygiene:** When using `orx` alongside confidential research repositories, operators disable opt-out analytics and feedback via `orx telemetry off` and preserve `alexhraber/OpenResearch` as an untouched upstream fork separate from institutional research corpora.

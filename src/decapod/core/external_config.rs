@@ -53,6 +53,7 @@ const FORBIDDEN_AUTHORITY_KEYS: &[&str] = &[
     "validation_bypass_roles",
     "main_merge",
     "standing_pr_merge",
+    "require_human_pr_review",
     "skip_validation",
     "container_workspaces",
     "isolation",

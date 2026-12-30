@@ -487,6 +487,8 @@ pub fn inspect_persisted_escalation(
     let (state, authority_arrived, resume_ready) =
         if journal.stop.is_some() || active_outcome.disposition == Disposition::Blocked {
             (EscalationState::Blocked, false, false)
+        } else if custody_matches.is_none() || context_matches.is_none() {
+            (EscalationState::Unavailable, false, false)
         } else if active_outcome.disposition == Disposition::Proceed {
             if custody_matches == Some(false) || context_matches == Some(false) {
                 (EscalationState::Stale, false, false)
@@ -562,7 +564,8 @@ pub fn inspect_persisted_escalation(
         disposition: Some(active_outcome.disposition),
         authority_arrived,
         resume_ready,
-        execution_blocked: active_outcome.execution_blocked,
+        execution_blocked: active_outcome.execution_blocked
+            || matches!(state, EscalationState::Stale | EscalationState::Unavailable),
         terminal: active_outcome.terminal,
         completion_proven: false,
         resume_handle: Some(resume_handle),

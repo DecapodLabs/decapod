@@ -18,30 +18,58 @@ fn embedded_node(id: &str) -> serde_json::Value {
 
 #[test]
 fn claim_doctrine_is_advisory_and_does_not_attest_its_own_execution() {
-    let node = embedded_node("interfaces/CLAIMS");
-    assert_eq!(node["binding"], "advisory");
-    assert!(node.get("enforcement").is_none());
-    let concepts = node["sections"]["concepts"].as_array().unwrap();
-    assert!(concepts.iter().any(|c| {
-        c.as_str()
-            .unwrap()
-            .contains("Claims are meaningless without executable proof")
-    }));
-    assert!(
-        node["sections"]["standards"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|c| c.as_str().unwrap().contains("unverified"))
-    );
+    if decapod::core::assets::is_bundled_constitution_enabled() {
+        let node = embedded_node("interfaces/CLAIMS");
+        assert_eq!(node["binding"], "advisory");
+        assert!(node.get("enforcement").is_none());
+        let concepts = node["sections"]["concepts"].as_array().unwrap();
+        assert!(concepts.iter().any(|c| {
+            c.as_str()
+                .unwrap()
+                .contains("Claims are meaningless without executable proof")
+        }));
+        assert!(
+            node["sections"]["standards"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|c| c.as_str().unwrap().contains("unverified"))
+        );
+    } else {
+        // Slim kernel embeds `core/KERNEL_ORIENTATION` without the 3.08 MB doctrine corpus.
+        let node = embedded_node("core/KERNEL_ORIENTATION");
+        assert_eq!(node["binding"], "binding");
+        assert!(node.get("enforcement").is_none());
+        assert_eq!(
+            node["authority_review"]["enforcement"],
+            "not_machine_enforced"
+        );
+    }
 }
 
 #[test]
 fn binding_corpus_discloses_review_and_enforcement_limits_in_actual_binary() {
-    for id in ["core/DECAPOD", "core/DEMANDS", "core/SPECS"] {
-        let node = embedded_node(id);
+    if decapod::core::assets::is_bundled_constitution_enabled() {
+        for id in ["core/DECAPOD", "core/DEMANDS", "core/SPECS"] {
+            let node = embedded_node(id);
+            assert_eq!(node["binding"], "binding");
+            assert_eq!(node["authority_review"]["control_id"], "core/SPECS");
+            assert_eq!(
+                node["authority_review"]["required_review"],
+                "repository_pr_review"
+            );
+            assert_eq!(
+                node["authority_review"]["enforcement"],
+                "not_machine_enforced"
+            );
+        }
+    } else {
+        let node = embedded_node("core/KERNEL_ORIENTATION");
         assert_eq!(node["binding"], "binding");
-        assert_eq!(node["authority_review"]["control_id"], "core/SPECS");
+        assert_eq!(
+            node["authority_review"]["control_id"],
+            "core/KERNEL_ORIENTATION"
+        );
         assert_eq!(
             node["authority_review"]["required_review"],
             "repository_pr_review"

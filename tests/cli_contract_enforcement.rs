@@ -301,10 +301,11 @@ fn bootstrap_commands_remain_available_when_project_state_needs_repair() {
         String::from_utf8_lossy(&version.stderr)
     );
 
+    let orientation_node = decapod::core::assets::active_orientation_id();
     for args in [
         vec!["capabilities", "--format", "json"],
         vec!["system", "capabilities", "--format", "json"],
-        vec!["constitution", "get", "core/DECAPOD"],
+        vec!["constitution", "get", orientation_node],
         vec!["docs", "list"],
         vec!["docs", "ingest"],
     ] {
@@ -543,19 +544,29 @@ fn test_workspace_command_structure() {
 fn test_selective_test_command_structure() {
     let (_tmp, dir) = setup_repo();
 
-    let help = run_decapod(dir, &["qa", "selective-test", "--help"]);
-    assert!(
-        help.status.success(),
-        "qa selective-test help should succeed: {}",
-        String::from_utf8_lossy(&help.stderr)
-    );
+    if decapod::core::extracted_plugins::is_legacy_bundled_plugins_enabled() {
+        let help = run_decapod(dir, &["qa", "selective-test", "--help"]);
+        assert!(
+            help.status.success(),
+            "qa selective-test help should succeed: {}",
+            String::from_utf8_lossy(&help.stderr)
+        );
 
-    let output = String::from_utf8_lossy(&help.stdout);
-    assert!(
-        output.contains("Run only the integration tests affected by changed files")
-            && output.contains("--reflex"),
-        "qa selective-test should expose its selective and reflex modes: {output}"
-    );
+        let output = String::from_utf8_lossy(&help.stdout);
+        assert!(
+            output.contains("Run only the integration tests affected by changed files")
+                && output.contains("--reflex"),
+            "qa selective-test should expose its selective and reflex modes: {output}"
+        );
+    } else {
+        let out = run_decapod(dir, &["qa", "selective-test"]);
+        assert!(!out.status.success());
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(
+            stderr.contains("OPTIONAL_PLUGIN_NOT_INSTALLED"),
+            "slim kernel should return typed migration diagnostic: {stderr}"
+        );
+    }
 }
 
 #[test]
@@ -740,16 +751,20 @@ fn test_constitution_nodes_are_accessible() {
 
     let nodes_list = String::from_utf8_lossy(&list_output.stdout);
 
-    let required_nodes = [
-        "core/DECAPOD",
-        "interfaces/CLAIMS",
-        "specs/INTENT",
-        "methodology/ARCHITECTURE",
-        "architecture/SECURITY",
-        "plugins/TODO",
-    ];
+    let required_nodes: &[&str] = if decapod::core::assets::is_bundled_constitution_enabled() {
+        &[
+            "core/DECAPOD",
+            "interfaces/CLAIMS",
+            "specs/INTENT",
+            "methodology/ARCHITECTURE",
+            "architecture/SECURITY",
+            "plugins/TODO",
+        ]
+    } else {
+        &["core/KERNEL_ORIENTATION"]
+    };
 
-    for required in &required_nodes {
+    for required in required_nodes {
         assert!(
             nodes_list.contains(required),
             "constitution list should include {required}"

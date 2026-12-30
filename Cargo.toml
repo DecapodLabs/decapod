@@ -19,7 +19,9 @@ include = [
     "LICENSE*",
     "src/**",
     "assets/build/**",
-    "assets/constitution.json",
+    "assets/kernel_orientation.json",
+    "assets/constitution_directive_ids.json",
+    "assets/fixtures/**",
     "assets/schemas/**",
     "assets/templates/**",
     "assets/tools/**",
@@ -100,7 +102,6 @@ syn = { version = "2.0", features = ["full", "visit"] }
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
-tiktoken-rs = "0.9"
 sha2 = "0.10"
 ring = "0.17"
 thiserror = "2"

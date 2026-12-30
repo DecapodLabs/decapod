@@ -1363,6 +1363,11 @@ pub(crate) fn evaluate_receipt_proof_applicability_local(
     if receipt.is_archived() {
         return Ok(SidecarProofStatus::Archived);
     }
+    if receipt.migrated_no_proof {
+        return Ok(SidecarProofStatus::Missing {
+            reason: "migrated terminal identifier lacks verifiable completion proof".to_string(),
+        });
+    }
     if receipt.is_claimed_only() {
         return Ok(SidecarProofStatus::ClaimedOnly);
     }

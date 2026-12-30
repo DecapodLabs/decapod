@@ -19,11 +19,17 @@ use decapod::core::state_backend::{
     derive_state_remote_url,
 };
 use decapod::core::state_migrate::{
-    MigrationOptions, dry_run_migration, migrate_sqlite_to_sidecar, rollback_migration,
+    MIGRATION_CHECKPOINT_FILE, MIGRATION_CHECKPOINT_META_KEY, MIGRATION_CHECKPOINT_SCHEMA,
+    MIGRATION_META_NS, MIGRATION_RECEIPT_FILE, MIGRATION_RECEIPT_META_KEY,
+    MIGRATION_RECEIPT_SCHEMA, MigrationCheckpoint, MigrationOptions, MigrationReceipt,
+    assert_no_active_migration_for_mutation, dry_run_migration, has_migration_checkpoint,
+    has_migration_receipt, is_migration_in_progress, migrate_sqlite_to_sidecar, rollback_migration,
     verify_migration,
 };
 use decapod::core::todo;
-use decapod::core::witness_store::{HostWitnessStore, WitnessKind, WitnessRecord, WitnessStore};
+use decapod::core::witness_store::{
+    HostWitnessStore, WITNESS_DB_NAME, WitnessKind, WitnessRecord, WitnessStore,
+};
 use memoria_core::{
     DatagramPlane, Metadata, NodeKind, RecordId, Sensitivity, git_transport::git_in_dir,
     scale_store::GlacierV2Record,
@@ -1436,6 +1442,130 @@ fn eval_06_offline_provisional_reconciliation_and_authority_wall() {
     );
 }
 
+/// Verify #2773 witness-store consolidation and fail-closed write fencing immediately after a
+/// simulated mid-migration crash: the checkpoint must live in `<project>.decapod/.local/witnesses.db`
+/// (`host_kv_meta`), no legacy `migration_checkpoint.json` file may be written under `.decapod/data/`,
+/// and concurrent mutations must be rejected fail-closed with `MIGRATION_IN_PROGRESS`.
+fn assert_interrupted_migration_checkpoint_in_witness_store(
+    project_root: &Path,
+    data_dir: &Path,
+    target_state_repo: &Path,
+    expected_completed_tables: usize,
+) {
+    assert!(
+        has_migration_checkpoint(project_root),
+        "interrupted migration must report an active checkpoint in witnesses.db"
+    );
+    assert!(
+        !has_migration_receipt(project_root),
+        "interrupted migration must not persist a completion receipt"
+    );
+    assert!(
+        is_migration_in_progress(data_dir),
+        "interrupted migration must keep MIGRATION_IN_PROGRESS write fence active"
+    );
+    let fence_err = assert_no_active_migration_for_mutation(data_dir)
+        .expect_err("concurrent mutation must fail closed while migration checkpoint exists");
+    assert!(
+        fence_err.to_string().contains("MIGRATION_IN_PROGRESS"),
+        "expected MIGRATION_IN_PROGRESS mutation fence error, got: {fence_err}"
+    );
+    assert!(
+        !data_dir.join(MIGRATION_CHECKPOINT_FILE).exists(),
+        "consolidated checkpoint must live in witnesses.db, not legacy .decapod/data/migration_checkpoint.json"
+    );
+
+    let witness_db_path = target_state_repo.join(".local").join(WITNESS_DB_NAME);
+    assert!(
+        witness_db_path.is_file(),
+        "consolidated witness store must exist at {}",
+        witness_db_path.display()
+    );
+    let ws = HostWitnessStore::open_isolated_if_exists(&witness_db_path)
+        .expect("open consolidated witnesses.db")
+        .expect("witnesses.db must exist");
+    let raw_cp = ws
+        .read_host_meta(MIGRATION_META_NS, MIGRATION_CHECKPOINT_META_KEY)
+        .expect("read host_kv_meta checkpoint")
+        .expect("host_kv_meta must contain migration checkpoint entry");
+    let checkpoint: MigrationCheckpoint =
+        serde_json::from_str(&raw_cp).expect("parse consolidated MigrationCheckpoint");
+    assert_eq!(checkpoint.schema_version, MIGRATION_CHECKPOINT_SCHEMA);
+    assert_eq!(
+        checkpoint.completed_tables.len(),
+        expected_completed_tables,
+        "expected exactly {expected_completed_tables} completed tables persisted in checkpoint"
+    );
+    assert!(
+        checkpoint.backup_db_path.is_file(),
+        "checkpoint must reference existing pre-v1 SQLite backup"
+    );
+    assert!(!checkpoint.source_db_sha256.is_empty());
+    assert_eq!(checkpoint.source_db_sha256, checkpoint.backup_db_sha256);
+    assert!(
+        ws.read_host_meta(MIGRATION_META_NS, MIGRATION_RECEIPT_META_KEY)
+            .expect("read host_kv_meta receipt")
+            .is_none(),
+        "completion receipt must remain absent in witnesses.db before cutover completes"
+    );
+}
+
+/// Verify #2773 witness-store consolidation after resumed migration completes: the checkpoint
+/// entry must be cleared from `witnesses.db`, the verified receipt must be persisted in
+/// `witnesses.db` (`host_kv_meta`), no legacy JSON checkpoint/receipt files may exist in
+/// `.decapod/data/`, and the `MIGRATION_IN_PROGRESS` write fence must be lifted.
+fn assert_completed_migration_state_in_witness_store(
+    project_root: &Path,
+    data_dir: &Path,
+    receipt: &MigrationReceipt,
+) {
+    assert!(
+        !has_migration_checkpoint(project_root),
+        "completed migration must clear checkpoint from witnesses.db"
+    );
+    assert!(
+        has_migration_receipt(project_root),
+        "completed migration must persist receipt in witnesses.db"
+    );
+    assert!(
+        !is_migration_in_progress(data_dir),
+        "completed migration must lift MIGRATION_IN_PROGRESS write fence"
+    );
+    assert_no_active_migration_for_mutation(data_dir)
+        .expect("mutations must be unblocked after migration completes");
+    assert!(
+        !data_dir.join(MIGRATION_CHECKPOINT_FILE).exists(),
+        "legacy migration_checkpoint.json must remain absent"
+    );
+    assert!(
+        !data_dir.join(MIGRATION_RECEIPT_FILE).exists(),
+        "legacy migration_receipt.json must remain absent"
+    );
+
+    let witness_db_path = receipt
+        .target_state_repo
+        .join(".local")
+        .join(WITNESS_DB_NAME);
+    let ws = HostWitnessStore::open_isolated_if_exists(&witness_db_path)
+        .expect("open consolidated witnesses.db")
+        .expect("witnesses.db must exist");
+    assert!(
+        ws.read_host_meta(MIGRATION_META_NS, MIGRATION_CHECKPOINT_META_KEY)
+            .expect("read host_kv_meta checkpoint")
+            .is_none(),
+        "host_kv_meta checkpoint must be deleted on completion"
+    );
+    let raw_receipt = ws
+        .read_host_meta(MIGRATION_META_NS, MIGRATION_RECEIPT_META_KEY)
+        .expect("read host_kv_meta receipt")
+        .expect("host_kv_meta must contain persisted migration receipt");
+    let stored_receipt: MigrationReceipt =
+        serde_json::from_str(&raw_receipt).expect("parse consolidated MigrationReceipt");
+    assert_eq!(stored_receipt.schema_version, MIGRATION_RECEIPT_SCHEMA);
+    assert_eq!(stored_receipt.source_db_sha256, receipt.source_db_sha256);
+    assert!(stored_receipt.verified_parity);
+}
+
 /// 7. Pristine pre-`v1` `decapod.db` + `.decapod/memoria/` migration:
 ///    `--dry-run` -> simulated crash mid-migration -> idempotent resume -> 100% SHA-256 & query parity -> non-destructive rollback (#2650, #2660).
 #[test]
@@ -1678,7 +1808,12 @@ fn eval_07_pristine_pre_v1_sqlite_migration_crash_resume_verify_rollback() {
     )
     .unwrap_err();
     assert!(crash_err.to_string().contains("SIMULATED_MIGRATION_CRASH"));
-    assert!(data_dir.join("migration_checkpoint.json").exists());
+    assert_interrupted_migration_checkpoint_in_witness_store(
+        &project_root,
+        &data_dir,
+        &dry.target_state_repo,
+        5,
+    );
 
     // 3. Resume migration to completion -> zero duplicates, 100% parity!
     let t_mig = Instant::now();
@@ -1702,7 +1837,7 @@ fn eval_07_pristine_pre_v1_sqlite_migration_crash_resume_verify_rollback() {
     );
     assert_eq!(receipt.witness_migration.migrated_new, 4);
     assert!(receipt.backup_db_path.exists());
-    assert!(!data_dir.join("migration_checkpoint.json").exists());
+    assert_completed_migration_state_in_witness_store(&project_root, &data_dir, &receipt);
 
     // 4. Independent read-back verification against `<repo>.decapod`!
     let verify = verify_migration(&project_root, &receipt).unwrap();
@@ -1732,6 +1867,10 @@ fn eval_07_pristine_pre_v1_sqlite_migration_crash_resume_verify_rollback() {
     assert!(rollback.preserved_sidecar_repo.exists());
     assert_eq!(rollback.post_migration_sidecar_active_tasks, 12);
     assert!(rollback.post_migration_sidecar_writer_refs >= 3);
+    assert!(!has_migration_checkpoint(&project_root));
+    assert!(!is_migration_in_progress(&data_dir));
+    assert_no_active_migration_for_mutation(&data_dir)
+        .expect("mutations must be unblocked after rollback");
 
     println!(
         "ECDYSIS_BENCH_07={}",
@@ -2021,7 +2160,12 @@ fn eval_07b_100k_event_migration_crash_resume_parity_rollback() {
     )
     .unwrap_err();
     assert!(crash.to_string().contains("SIMULATED_MIGRATION_CRASH"));
-    assert!(data_dir.join("migration_checkpoint.json").exists());
+    assert_interrupted_migration_checkpoint_in_witness_store(
+        &project_root,
+        &data_dir,
+        &dry.target_state_repo,
+        5,
+    );
 
     // 3. Idempotent resume to completion.
     let t_resume = Instant::now();
@@ -2034,6 +2178,7 @@ fn eval_07b_100k_event_migration_crash_resume_parity_rollback() {
     .unwrap();
     let resume_elapsed = t_resume.elapsed();
     assert!(receipt.verified_parity);
+    assert_completed_migration_state_in_witness_store(&project_root, &data_dir, &receipt);
     assert_eq!(receipt.active_tasks_migrated, 20);
     assert_eq!(receipt.completed_tasks_archived, 40);
     assert_eq!(receipt.approvals_migrated, 5);
@@ -2081,11 +2226,12 @@ fn eval_07b_100k_event_migration_crash_resume_parity_rollback() {
             && l.lease_generation == 3),
         "migrated active lease must preserve holder and lease_generation=3"
     );
-    // Verify migrated DAG edges + completed_ids satisfaction!
+    // Verify migrated DAG edges + fail-closed proof enforcement on migrated prerequisites!
     let dag_child = sidecar.get_task("T-OPEN100K-01").unwrap().unwrap();
     assert_eq!(dag_child.depends_on, vec!["T-OPEN100K-00".to_string()]);
-    // T-LEASED-00 depends on T-DONE100K-00 (already done in pre-v1 DB) -> can complete cleanly!
-    let done_migrated = sidecar
+    // T-LEASED-00 depends on T-DONE100K-00 (migrated legacy row with no commit-bound proof):
+    // must fail closed rather than treating a bare migrated ID as verified proof (#2479/#2781).
+    let blocked_err = sidecar
         .complete_task(
             "T-LEASED-00",
             "agent-holder-00",
@@ -2094,8 +2240,25 @@ fn eval_07b_100k_event_migration_crash_resume_parity_rollback() {
             "sha256:post_migrate_proof",
             now_secs + 10,
         )
+        .expect_err("dependency on migrated no-proof task must fail closed");
+    assert!(
+        blocked_err
+            .to_string()
+            .contains("VALIDATION_HISTORY_DEPENDENCIES_BLOCKED"),
+        "expected VALIDATION_HISTORY_DEPENDENCIES_BLOCKED, got: {blocked_err}"
+    );
+    // T-LEASED-02 has no unverified prerequisites and holds a migrated live lease -> completes cleanly!
+    let done_migrated = sidecar
+        .complete_task(
+            "T-LEASED-02",
+            "agent-holder-02",
+            3,
+            5,
+            "sha256:post_migrate_proof",
+            now_secs + 10,
+        )
         .unwrap();
-    assert_eq!(done_migrated.task_id, "T-LEASED-00");
+    assert_eq!(done_migrated.task_id, "T-LEASED-02");
 
     // 5. Non-destructive `--rollback` with byte-identical backup verification & zero data loss!
     let rollback = rollback_migration(&project_root).unwrap();
@@ -2103,6 +2266,10 @@ fn eval_07b_100k_event_migration_crash_resume_parity_rollback() {
     assert!(rollback.matches_pre_migration_backup);
     assert_eq!(rollback.restored_db_sha256, receipt.source_db_sha256);
     assert!(rollback.preserved_sidecar_repo.exists());
+    assert!(!has_migration_checkpoint(&project_root));
+    assert!(!is_migration_in_progress(&data_dir));
+    assert_no_active_migration_for_mutation(&data_dir)
+        .expect("mutations must be unblocked after rollback");
 
     println!(
         "ECDYSIS_BENCH_07B={}",

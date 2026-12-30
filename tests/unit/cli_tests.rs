@@ -420,6 +420,22 @@ fn laya_is_disabled_without_explicit_repository_policy() {
 }
 
 #[test]
+fn cloud_knowledge_ref_defaults_to_main_and_preserves_tags() {
+    use super::{Cli, CloudCli, CloudCommand, Command};
+    use clap::Parser;
+    for (arg, expected) in [
+        (None, "refs/heads/main"),
+        (Some("refs/tags/v1"), "refs/tags/v1"),
+    ] {
+        let args = ["decapod", "cloud", "knowledge-ref"].into_iter().chain(arg);
+        let parsed = Cli::try_parse_from(args).unwrap();
+        assert!(matches!(parsed.command, Command::Cloud(CloudCli {
+            command: CloudCommand::KnowledgeRef { reference }, ..
+        }) if reference == expected));
+    }
+}
+
+#[test]
 fn cloud_revoke_device_id_accepts_hyphen_prefixed_jwk_thumbprint() {
     use super::{Cli, CloudCli, CloudCommand, Command};
     use clap::Parser;
@@ -703,4 +719,51 @@ quaternary = { harness = "codex" }
             "{name}: expected {expected_detail:?} in {err}"
         );
     }
+}
+
+#[test]
+fn human_pr_review_is_an_independent_opt_in() {
+    use super::GovernanceConfig;
+
+    let defaults: GovernanceConfig = toml::from_str("").unwrap();
+    assert!(!defaults.require_human_pr_review);
+    assert!(
+        !toml::to_string(&defaults)
+            .unwrap()
+            .contains("require_human_pr_review")
+    );
+    let required: GovernanceConfig = toml::from_str("require_human_pr_review = true").unwrap();
+    let saved = toml::to_string(&required).unwrap();
+    let restored: GovernanceConfig = toml::from_str(&saved).unwrap();
+    assert!(restored.require_human_pr_review);
+    assert!(!restored.standing_pr_merge);
+    assert!(!restored.main_merge);
+    assert!(defaults.merge_policy_widening(&restored).is_some());
+    assert!(restored.merge_policy_widening(&defaults).is_none());
+    assert!(toml::from_str::<GovernanceConfig>("require_human_pr_review = 1").is_err());
+}
+
+#[test]
+fn project_plugins_allows_auto_route_requires_explicit_enabled_entry() {
+    let mut cfg = super::ProjectPluginsConfig::default();
+    cfg.pins
+        .insert("official.qa-suite".to_string(), "1.0.0".to_string());
+    cfg.pins
+        .insert("official.fleet-ops".to_string(), "1.0.0".to_string());
+    cfg.provider_overrides.insert(
+        "selective_test".to_string(),
+        "official.fleet-ops".to_string(),
+    );
+    cfg.provider_overrides
+        .insert("eval".to_string(), "official.qa-suite".to_string());
+
+    // Disabling plugins (`enabled = []`) while preserving pins & provider_overrides
+    // MUST NOT activate auto-routing for any plugin.
+    assert!(!cfg.allows_auto_route("official.qa-suite"));
+    assert!(!cfg.allows_auto_route("official.fleet-ops"));
+
+    // Enabling one listing admits ONLY that explicitly enabled listing (trimmed).
+    cfg.enabled.push(" official.qa-suite ".to_string());
+    assert!(cfg.allows_auto_route("official.qa-suite"));
+    assert!(!cfg.allows_auto_route("official.fleet-ops"));
 }

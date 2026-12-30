@@ -312,6 +312,7 @@ pub fn review_spec(
                 "Initialize the governed plan before recording spec reviews.".into(),
             )
         })?;
+        crate::core::project_specs::check_review_projections(project_root)?;
         let body =
             fs::read_to_string(project_root.join(path)).map_err(error::DecapodError::IoError)?;
         let hash = crate::core::project_specs::material_spec_body_hash(&body);
@@ -377,6 +378,7 @@ pub fn resolve_spec_review(
                     "No pending spec decision exists for this path.".into(),
                 )
             })?;
+        crate::core::project_specs::check_review_projections(project_root)?;
         let body =
             fs::read_to_string(project_root.join(path)).map_err(error::DecapodError::IoError)?;
         let current_diff_fp =
@@ -2309,56 +2311,52 @@ pub(crate) fn resolve_delivery_policy_from_repo(
 ) -> crate::core::professional_defaults::DeliveryResolutionInput {
     use sha2::{Digest, Sha256};
 
-    let candidate_cfg = crate::cli::DecapodProjectConfig::load(project_root).ok();
-    let accepted_res =
-        crate::core::db_maintenance::resolve_accepted_project_config(project_root).ok();
-
-    let (accepted_main_merge, standing_pr_merge_delegated, requires_pr_workflow, policy_revision) =
-        if let Some((main_root, accepted_cfg, _)) = accepted_res {
-            let cfg_bytes = fs::read(main_root.join(".decapod/config.toml")).unwrap_or_default();
-            let mut hasher = Sha256::new();
-            hasher.update(&cfg_bytes);
-            let digest = format!("sha256:{:x}", hasher.finalize());
-            let pr_workflow = accepted_cfg.proof.ci_attested.is_some()
-                || accepted_cfg.proof.validation_github_actions_preflights
-                || accepted_cfg.proof.validation_buildkite_preflights
-                || accepted_cfg.proof.repository_contract.is_some()
-                || accepted_cfg.governance.standing_pr_merge
-                || project_root.join(".github/workflows").exists();
-            (
-                accepted_cfg.governance.main_merge,
-                accepted_cfg.governance.standing_pr_merge,
-                pr_workflow,
-                digest,
-            )
-        } else {
-            let cfg_bytes = fs::read(project_root.join(".decapod/config.toml")).unwrap_or_default();
-            let mut hasher = Sha256::new();
-            hasher.update(&cfg_bytes);
-            let digest = format!("sha256:{:x}", hasher.finalize());
-            let pr_workflow = candidate_cfg.as_ref().is_some_and(|c| {
-                c.proof.ci_attested.is_some()
-                    || c.proof.validation_github_actions_preflights
-                    || c.proof.validation_buildkite_preflights
-                    || c.proof.repository_contract.is_some()
-            }) || project_root.join(".github/workflows").exists();
-            (false, false, pr_workflow, digest)
-        };
-
-    let candidate_main_merge = candidate_cfg.as_ref().is_some_and(|c| {
-        c.governance.main_merge || (c.governance.standing_pr_merge && !standing_pr_merge_delegated)
-    });
-
-    crate::core::professional_defaults::DeliveryResolutionInput {
+    let candidate = crate::cli::DecapodProjectConfig::load(project_root).ok();
+    let main_root = crate::core::workspace::get_main_repo_root(project_root)
+        .unwrap_or_else(|_| project_root.to_path_buf());
+    // Hash exactly the policy we resolved, never a second read of candidate-controlled bytes.
+    let accepted = crate::core::db_maintenance::resolve_repository_policy(&main_root).ok();
+    let has_pr_contract = |cfg: &crate::cli::DecapodProjectConfig| {
+        cfg.proof.ci_attested.is_some()
+            || cfg.proof.validation_github_actions_preflights
+            || cfg.proof.validation_buildkite_preflights
+            || cfg.proof.repository_contract.is_some()
+            || cfg.governance.standing_pr_merge
+            || cfg.governance.require_human_pr_review
+    };
+    let mut policy = crate::core::professional_defaults::DeliveryResolutionInput {
         governing_request: governing_request.to_string(),
-        accepted_main_merge,
-        candidate_main_merge,
-        requires_pr_workflow,
-        standing_pr_merge_delegated,
-        requires_review: requires_pr_workflow,
-        requires_ci_checks: requires_pr_workflow,
-        policy_revision,
+        accepted_main_merge: false,
+        candidate_main_merge: candidate.as_ref().is_some_and(|c| c.governance.main_merge),
+        candidate_policy_widening: false,
+        requires_pr_workflow: project_root.join(".github/workflows").exists()
+            || candidate.as_ref().is_some_and(has_pr_contract),
+        standing_pr_merge_delegated: false,
+        requires_review: false,
+        requires_ci_checks: false,
+        policy_revision: "unresolved".to_string(),
+    };
+    if let Some((bytes, cfg, revision, violation)) = accepted {
+        let base = revision.split(':').next().unwrap_or_default();
+        let accepted_pr = has_pr_contract(&cfg)
+            || git_rev_parse(&main_root, &format!("{base}:.github/workflows")).is_some();
+        let trusted = (revision.ends_with(":clean") || revision.ends_with(":accepted-ref"))
+            && violation.is_none()
+            && candidate.is_some()
+            && project_root.join(".decapod/config.toml").is_file();
+        policy.policy_revision = format!("sha256:{:x}", Sha256::digest(&bytes));
+        policy.candidate_policy_widening = candidate.as_ref().is_some_and(|c| {
+            c.governance
+                .merge_policy_widening(&cfg.governance)
+                .is_some()
+        });
+        policy.requires_pr_workflow |= accepted_pr;
+        policy.requires_review = cfg.governance.require_human_pr_review;
+        policy.accepted_main_merge = trusted && cfg.governance.main_merge;
+        policy.standing_pr_merge_delegated = trusted && accepted_pr && !policy.requires_review;
     }
+    policy.requires_ci_checks = policy.requires_pr_workflow;
+    policy
 }
 
 pub(crate) fn validate_duty_coverage_if_applicable(

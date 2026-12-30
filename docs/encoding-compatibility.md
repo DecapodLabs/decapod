@@ -6,8 +6,8 @@ the versioned fixture corpus under [`tests/fixtures/migration/`](../tests/fixtur
 and [`tests/datastore_encoding_compat_1937.rs`](../tests/datastore_encoding_compat_1937.rs).
 
 Related cross-repository evolution contracts:
-- Wire & envelope compatibility across Decapod/Dactyl/Propodus: [`DecapodLabs/dactyl#146`](https://github.com/DecapodLabs/dactyl/issues/146)
-- Hosted PostgreSQL 17 / Edge mixed-generation deployment skew: [`DecapodLabs/propodus#227`](https://github.com/DecapodLabs/propodus/issues/227)
+- Wire & envelope compatibility across Decapod, Dactyl, and hosted services: [`DecapodLabs/dactyl#146`](https://github.com/DecapodLabs/dactyl/issues/146)
+- Hosted PostgreSQL 17 / Edge mixed-generation deployment skew: governed separately at the hosted service boundary (outside offline source CI)
 
 ## 1. Supported Storage Format & Binary Version Floors
 
@@ -80,10 +80,10 @@ Enforcement rules (`storage_compaction::check_storage_format_compatibility_for_v
 
 ## 5. Local vs Hosted Logical Schema Parity
 
-Local SQLite (`decapod.db`) and hosted PostgreSQL (`Propodus` via `Dactyl`, tracked in `DecapodLabs/dactyl#146` and `DecapodLabs/propodus#227`) enforce **logical** schema parity without imposing physical DDL or byte-level engine equality:
+Local SQLite (`decapod.db`) and hosted PostgreSQL (via `Dactyl`, tracked in `DecapodLabs/dactyl#146` with hosted deployment skew governed separately at the hosted service boundary) enforce **logical** schema parity without imposing physical DDL or byte-level engine equality:
 
 - **Shared logical contracts** (`docs/datastore-v2/logical_contract_v1.json`, `src/decapod/core/storage_contracts.rs`, `src/decapod/core/cloud_parity_matrix.rs`):
   - Identical stable entity IDs, stream/event ordering semantics, CAS `revision` and `lease_generation` fencing, NUL-byte (`0x00`) rejection, JSON nesting bounds, and UTF-8 byte length measurement (`str::len()` == SQLite `length(CAST(x AS BLOB))` == PostgreSQL `octet_length(x)`).
 - **Explicit physical differences**:
   - Local SQLite represents a single repository per file (`repository_scope` singleton, `WITHOUT ROWID` junction/CAS tables, `_ce_v1` SQLite payload compaction, `DCPLCM1\0` zlib blobs).
-  - Hosted PostgreSQL 17 (`Propodus`) binds multi-tenant rows to server-derived repository/organization keys, enforces RLS/grants/advisory-locked SQL migrations, and manages server-side storage compaction (`data.compact` fails closed in `backend = "darkmatter"` with `DATA_COMPACT_CLOUD_UNSUPPORTED` rather than falling back to SQLite).
+  - Hosted PostgreSQL 17 binds multi-tenant rows to server-derived repository/organization keys, enforces RLS/grants/advisory-locked SQL migrations, and manages server-side storage compaction (`data.compact` fails closed in `backend = "darkmatter"` with `DATA_COMPACT_CLOUD_UNSUPPORTED` rather than falling back to SQLite).

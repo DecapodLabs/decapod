@@ -156,8 +156,8 @@ checkpoint admission remains unchanged: resolving a current obligation never
 waives the original missing checkpoint. No authenticated-human exception path
 is invented. A local trust label or a decision-reference string does not
 establish that authority. Future exception-based publication needs an explicit
-verifiable local maintainer contract or the separately implemented connected
-authority in Propodus #88. Such exceptions must remain distinguishable from
+verifiable local maintainer contract or separately implemented server-enforced
+hosted authority. Such exceptions must remain distinguishable from
 proof; they are not enabled in this PR. The independently scoped local authority
 and truthful exception judgment prerequisite is [#1569](https://github.com/DecapodLabs/decapod/issues/1569).
 
@@ -190,10 +190,9 @@ agent-level enforcement boundary.
 
 Cloud maintenance remains denied/unimplemented until project opt-in **and**
 verified repo-admin or scoped delegated-lead authority are server-enforced by
-[Propodus #88](https://github.com/DecapodLabs/propodus/issues/88). Paid entitlement,
-repository write access and local agent labels are not that authority. The
-private issue was inspected; no private SQL, credentials or deployment material
-is copied here. No Propodus or Dactyl repository changes are part of this PR.
+the hosted service. Paid entitlement,
+repository write access and local agent labels are not that authority. No
+hosted-service or Dactyl repository changes are part of this PR.
 
 Defer #1568 implementation and its disabled/opt-in/self-escalation/contention/
 retry/idempotency/audit tests to its dedicated PR. Combining it here would add a

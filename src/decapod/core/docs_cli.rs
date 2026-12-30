@@ -218,6 +218,25 @@ pub fn run_docs_cli(cli: DocsCli) -> Result<DocsRunResult, error::DecapodError> 
             let repo_root = find_repo_root(&current_dir)?;
             let mut ingested_core_constitution = false;
 
+            // Always ingest the embedded Kernel Minimum Orientation first so
+            // kernel-only projects satisfy orientation awareness offline with zero plugins (#2767).
+            if let Some(orientation) =
+                assets::get_merged_doc(&repo_root, assets::KERNEL_ORIENTATION_ID)
+            {
+                ingested_core_constitution = true;
+                println!(
+                    "--- BEGIN embedded/kernel_orientation#{} (version={} sha256={}) ---",
+                    assets::KERNEL_ORIENTATION_ID,
+                    assets::kernel_orientation_version(),
+                    assets::kernel_orientation_sha256(),
+                );
+                println!("{orientation}");
+                println!(
+                    "--- END embedded/kernel_orientation#{} ---",
+                    assets::KERNEL_ORIENTATION_ID
+                );
+            }
+
             for doc_path in docs {
                 if !doc_path.starts_with("docs/agent/") {
                     continue;
@@ -361,7 +380,7 @@ pub fn readiness_contract() -> &'static str {
 - **Prerequisites:** Once source and required governance material are ready, checkpoint and commit the candidate, then run plain `decapod validate`. Validation owns configured build prerequisites and tests; do not run a separate manual build or shadow preflight. `decapod govern project-check` runs bounded project/governance prerequisites for bootstrap and finite native/CI recipe execution. Its partial success never grants publication readiness. Complete workbranch validation runs outside CI and aggregates actual source checks without recursion.
 - **Providers:** `proof.validation_buildkite_preflights = false` selects native execution; true selects remote execution on the current Decapod workspace branch. The `decapod.pr-readiness.v1` profile retains the complete finite source-CI contract on either route. Consumer `repo.pr-readiness.v1` instead proves explicitly reviewed required local commands with `scope=repository_local_readiness`; it cannot select Buildkite or attest hosted CI, release or deployment execution. Explicitly accepted `canonical_local_target = true` on the canonical local branch selects `scope=repository_local_git_readiness` with forge `publication_ready=false`; candidate-only activation and cloud/strict-profile fallback are rejected. Missing capabilities and unknown or unreconciled contracts fail explicitly.
 - **Automatic provider execution:** With Buildkite validation enabled outside CI, `validate` pushes or reuses the exact current workspace branch commit, waits for every required imported Buildkite workflow, collects authenticated execution artifacts once, and rechecks the candidate, accepted target and provider attempt identities before returning success. The required project checks execute on Buildkite; this route neither runs a duplicate local prerequisite suite nor requires a fresh local validation receipt before submission. It uses already configured official Git access, repository check URLs only to locate Buildkite runs, and the reviewed Buildkite reader; missing tools, access denial, timeout, cancellation, failed jobs or incomplete custody return nonzero. It never installs credentials or falls back after an authorization failure.
-- **Host handoff:** `validate --snapshot-prepare` prepares private metadata for the existing workspace branch and returns nonzero while proof is pending. An authorized host may push only the same exact candidate commit to that branch. `validate --snapshot-resume <HANDOFF> --snapshot-adopt <H>` independently verifies the unchanged source/tree/target and the exact remote branch tip; it cannot accept a different commit or a temporary branch. If a host object API changes commit identity, first checkpoint and review that real source identity before preparing a new handoff. Never edit a handoff to assert success. `validate --snapshot-resume <HANDOFF>` independently verifies Buildkite identities, raw artifact digests and execution evidence. No per-run branch or synthetic commit is created, and validation cleanup never deletes the workspace branch. Existing GitHub workflows may run independently; their results and artifacts neither satisfy nor block this Buildkite profile. This is not a compatibility claim for a separate `bk preflight` command.
+- **Host handoff:** `validate --snapshot-prepare` prepares private metadata for the existing workspace branch and returns nonzero while proof is pending. An authorized host may push only the same exact candidate commit to that branch. `validate --snapshot-resume <HANDOFF> --snapshot-adopt <H>` independently verifies the unchanged source/tree/target and the exact remote branch tip; it cannot accept a different commit or a temporary branch. If a host object API changes commit identity, first checkpoint and review that real source identity before preparing a new handoff. Never edit a handoff to assert success. `validate --snapshot-resume <HANDOFF>` independently verifies Buildkite identities, raw artifact digests and execution evidence. No per-run branch or synthetic commit is created, and validation cleanup never deletes the workspace branch. Existing GitHub workflows may run independently; GitHub workflow results and artifacts never satisfy or block this Buildkite validation profile. This is not a compatibility claim for a separate `bk preflight` command.
 - **Boundaries:** Validation may perform the authorized non-forced push of its existing workspace branch. It does not open a PR, create a release/tag, upload a package/image or deploy. Remote CI submission needs existing authorized access and remains subject to external-action policy. The core source-PR profile requires actual compile, test and build execution. Release-only packaging is outside this profile and has no packaging-assurance claim; publish/deploy dispositions describe simulation only, never actual delivery.
 - **Todo-scoped `/tmp` cleanup:** Once validation passes and PR creation completes (`decapod workspace publish` or post-validation PR creation), flush ONLY the current todo's `/tmp` build and scratch directories (such as `/tmp/decapod_validate/<task-id>` and any todo-scoped `CARGO_TARGET_DIR` under `/tmp`). Never perform wildcard or root-level deletion of `/tmp`, never delete another concurrent agent's or sibling todo's `/tmp` path, and never remove shared `/tmp/decapod` controller sockets/state or active sibling directories.
 - **Recovery:** Do not ask again before an already-authorized configured validation push or a supported, safely replayable retry to the same repository and workspace branch. Recheck the exact source and accepted target; stop on explicit cancellation, access or authorization denial, or a change that requires new authority. Follow the validation report's actionable recovery instructions, preserve blockers requiring human input, repair root causes or missing proof, and rerun against the exact candidate. For supported remote source-CI contracts, validation uses the accepted target’s independently verified executor to build and test the candidate, even when candidate helper bytes change. The controller keeps the required graph and final verdict; candidate output cannot authorize itself. `CONTROLLER_CONTRACT_UNSUPPORTED` identifies an unsupported carrier, protocol or accepted executor. Rerunning the same controller, repinning configuration or running a manual build cannot resolve that blocker; use an independently supported controller for this exact contract, and preserve the blocker if none is available. No automatic controller replacement is performed. Do not mark unexecuted checks green, weaken the required profile to pass, or replace unavailable provider evidence with a local receipt."#
@@ -654,6 +673,9 @@ fn build_docs(touched: Vec<PathBuf>) -> Result<(), error::DecapodError> {
                 continue;
             }
             let name = sub.get_name();
+            if name == "decide" {
+                continue;
+            }
             let about = sub.get_about().map(|a| a.to_string()).unwrap_or_default();
 
             writeln!(file, "## `decapod {name}`")?;
@@ -796,6 +818,7 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 "data" => {
                     writeln!(file, "\n{}", db_maintenance_command_contract())?;
                     writeln!(file, "\n{}", broker_audit_command_contract())?;
+                    writeln!(file, "\n{}", knowledge_trace_command_contract())?;
                 }
                 "auto" => {
                     writeln!(file, "\n{}", auto_container_command_contract())?;
@@ -839,9 +862,30 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 "ext" => {
                     writeln!(
                         file,
-                        "\n### Universal Extension SDK & Target Infrastructure Taxonomy (`decapod ext ...`, `#2450`)\n\n\
-                         - `decapod ext verify --manifest <PATH> [--artifact <PATH>]` (RPC: `ext.verify`) runs the adversarial conformance harness enforcing `grants_readiness: false`, `wasm32-wasip2` / scrubbed stdio JSON-RPC (`decapod.plugin.rpc.v1`) confinement bounds, default-deny HTTPS egress (SSRF/IP-literal/IMDS/redirect negative vectors), secret-canary redaction, and deterministic canonical digests.\n\
+                        "\n### Universal Extension SDK, Author Simulator & Runtime Admission (`decapod ext ...`, `#2450`, `#2764`, `#2765`)\n\n\
+                         - Explicit machine-readable stage and artifact-state separation: `valid_author_draft` (`decapod ext skill-preview <PATH>`, `decapod ext lint`, RPC `ext.lint`), `conforming_dev_build` (`decapod ext verify --manifest <PATH> [--artifact <PATH>]`, `decapod ext simulate`, `decapod ext package`), and `admitted_installed_release` (`decapod ext admit` / `#2768` marketplace install). Every stage unconditionally enforces `grants_readiness: false`.\n\
+                         - `decapod ext skill-preview <PATH>` runs completely offline with zero account or upload: parses one self-contained UTF-8 `SKILL.md` (frontmatter + markdown), emits content SHA-256, metadata, `decapod.plugin-capabilities.v1`, compatibility, inert-text audit, and actionable errors while refusing multi-file packages, scripts, local dependency links, undeclared resources, ambiguous metadata, or unsupported frontmatter.\n\
+                         - `decapod ext init <DIR> --name <ID> --carrier <stdio|wasm> [--license <open|closed>]` scaffolds a deterministic starter plugin, manifest, capability declaration, and `decapod.plugin.rpc.v1` fixture.\n\
+                         - `decapod ext simulate` executes strictly offline with scrubbed environment, ephemeral working directory, zero host credentials, zero project writes, and zero trust-root bypass.\n\
                          - `decapod ext providers` lists the open-source Tier-1 and Tier-2 read-only reference infrastructure providers anchored to `decapod.infra.graph.v1`."
+                    )?;
+                }
+                "marketplace" => {
+                    writeln!(
+                        file,
+                        "\n### Public Marketplace Client, Verified Installer & Governed Live Plugin Host (`decapod marketplace|plugin|plugins ...`, `#2768`, `#2816`)\n\n\
+                         - Commands & RPC parity: `search`, `inspect`, `login`, `library`, `restore`, `install`, `update`, `pin`, `status`, `rollback`, `remove`, `logout`, `sync`, `run`, `verify-receipt` (`marketplace.*`; aliases `decapod plugin`, `decapod plugins`).\n\
+                         - Downloaded binaries and declared resources live strictly outside the source repository and outside `<project>.decapod` sidecars (XDG user data dir or `DECAPOD_MARKETPLACE_HOME`), staged non-executably under per-listing exclusive locks (single-flight deduplication), re-sampling wall time at admission after transfer completes, and verifying exact length + SHA-256 + dual-root admission before atomic promotion (`MARKET_ROOTS_UNPROVISIONED` fails closed when trust roots are unprovisioned).\n\
+                         - `decapod plugin sync [--repo]` synchronizes declarative `[plugins]` pins from `.decapod/config.toml` idempotently without silently editing pins/config or purchasing, reporting conflicts, incompatible targets, and unavailable versions.\n\
+                         - `decapod plugin run <ID> <METHOD>` (and project-opted-in canonical legacy CLI/RPC routing) executes through ONE admitted `decapod.plugin.rpc.v1` host with TOCTOU-proof `0500` immutable ephemeral staging, scrubbed env, zero-egress guards, bounded stdout/stderr, wall-time/cancel enforcement, post-execution mid-run refund and emergency security hold/quarantine re-verification (`MARKET_RUN_REVOKED_MID_FLIGHT` / `MARKET_RUN_HELD_MID_FLIGHT`, forbidding rollback to held bytes with `MARKET_ROLLBACK_TARGET_HELD`), explicit offline exposure disclosure (`instant_airgapped_recall_possible: false`), and offline-verifiable run receipts (`decapod.plugin-run-receipt.v1`, `decapod plugin verify-receipt <ID>`)."
+                    )?;
+                }
+                "machines" => {
+                    writeln!(
+                        file,
+                        "\n### Per-Repository Machine Registration & Offline Signed Leases (`decapod machines ...`, `#2775`)\n\n\
+                         - `decapod machines status|list|retire` (RPC: `machines.status`, `machines.list`, `machines.retire`) inspects and manages disjoint per-machine descriptors (`refs/decapod/machines/<machine_id>`) using privacy-preserving domain-separated SHA-256 host IDs, debounced host-locally under `<project>.decapod/.local/`.\n\
+                         - Optional Ed25519 signed offline leases (`<project>.decapod/.local/lease.json`) and offline signed Site License bundles verify completely offline; read-only CI validation and offline receipt replay remain unconditionally permitted even on `slot_limit_reached`."
                     )?;
                 }
                 "crypto" => {
@@ -961,6 +1005,7 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
             supply_chain_and_delivery_config_contract().trim_end()
         )?;
         writeln!(file, "\n{}", agent_routing_config_contract().trim_end())?;
+        writeln!(file, "\n{}", project_plugins_config_contract().trim_end())?;
     }
 
     Ok(())
@@ -979,6 +1024,7 @@ fn db_maintenance_command_contract() -> &'static str {
 fn cloud_admin_command_contract() -> &'static str {
     r#"### Darkmatter Onboarding & Administration (`decapod cloud ...` / `cloud.*` RPC)
 
+- **Remote knowledge revision (#2795)** — `decapod cloud knowledge-ref [REFERENCE]` reads one branch or tag using the current repository session. The default is `refs/heads/main`. A short name selects a branch. Use `refs/tags/NAME` for a tag. A successful JSON result contains `project`, `ref`, `oid` and `generation`. Missing access, an absent ref or an inconsistent reply fails the command. It never substitutes the local checkout or starts interactive sign-in.
 - **Control-plane surface:** `decapod cloud {orgs,members,invites,identity,billing,admins,recovery,policies,upgrades}` plus `decapod cloud project enroll`, `decapod cloud projection {publish,status,recover,readback}` (`#2405`), and matching JSON RPC ops (`cloud.orgs`, `cloud.members`, `cloud.invites`, `cloud.identity`, `cloud.billing`, `cloud.enroll`, `cloud.admins`, `cloud.recovery`, `cloud.policies`, `cloud.upgrades`, `cloud.projection.{publish,status,recover,readback}`) route through Dactyl's authenticated transport. Operational data stays in the selected Darkmatter service.
 - **Revision-bound observation publication (#2405):** Repositories opting in via `[repo.observation_publication]` under `backend = "cloud"` publish opaque, bounded (`<= 256 KiB` per unit) schema-versioned observations via `decapod cloud projection publish --stdin|--file|--rev` (with `--dry-run`, `--operation-id`, `--scope`), inspect durable revision-bound obligation status via `decapod cloud projection status`, chronologically recover pending/failed/unknown obligations via `decapod cloud projection recover`, and perform independent readback via `decapod cloud projection readback`. Explicit `backend = "local"` repositories refuse hosted observation publication with zero network egress (`OBSERVATION_LOCAL_BACKEND_DENIED`); Cloud mode never silently falls back to local SQLite and never fabricates verified readback when a service readback RPC is unsupported (`readback_status = unsupported_by_service`). Workspace retirement (`workspace gc`) preserves unique unrecovered observation evidence if the merged commit is not yet published or present in accepted Git history.
 - **Repository contributor access:** A Cloud-configured checkout uses its Git remote for repository routing. Dactyl forwards the contributor authentication purpose. Propodus verifies the GitHub identity and activates the existing repository grant. The agent resumes the originating action after authorization.
@@ -1012,6 +1058,14 @@ fn broker_audit_command_contract() -> &'static str {
 - **Writer incarnation provenance:** New `pending` broker audit events record optional OS writer provenance (`writer_pid`, `writer_start_id`, `writer_boot_id`, `writer_host_id`, and Linux `writer_pid_ns`).
 - **Liveness classification:** `decapod data broker verify` and `decapod data broker repair` establish `writer_liveness = "stopped"` only when provenance proves either (a) same host/boot/PID-namespace with an absent PID or a different observed `writer_start_id` (PID reuse), or (b) a different prior boot on the same verified host. Event age alone and bare PID checks without start-identity/boot correlation never establish writer termination.
 - **Fail-closed unknown handling:** Active writers (`writer_liveness = "active"`) are always refused. Legacy provenance-free, cross-host, or unverifiable pending events report `writer_liveness = "unknown"` (`human_review_required = true`) in `verify` and `repair` preview, and `decapod data broker repair --apply` refuses unless `--acknowledge-unknown-writer` is explicitly provided after human review."#
+}
+
+fn knowledge_trace_command_contract() -> &'static str {
+    r#"### Exact Advice-to-Decision Reverse Trace (`decapod data knowledge trace`, `#2737`)
+
+- **Strictly read-only & non-initializing:** `decapod data knowledge trace --scope <repo|root> (--item-id <ID> --item-revision <REV> | --decision-record-id <RECORD>) [--repo-id <ID>] [--cursor <CURSOR>] [--limit <N>] [--format json]` runs before startup migrations or session acquisition, never creates or migrates datastores, and never falls back across backends.
+- **Bounded response (`decapod.knowledge-trace.v1`):** Returns up to `64` rows per page with snapshot-bound cursor pagination, rechecking visibility on every page. Keeps `stage`, `presentation` (`"unknown"` when unobserved; rendering changes never create new revisions or corroboration), optional bound `application` receipt, `support_state` (`active|archived|suppressed|superseded`), visible local `correction_paths`, two-hop `derived_dependents`, and `independent_checks` verdicts strictly separate.
+- **Storage routes & honesty:** Supports legacy SQLite, project `.decapod/memoria/`, and local `<repo>.decapod` sidecar stores (without requiring `decapod.db`); hosted cloud backends report `unsupported` without silent fallback. An unversioned decision reference returns `item_revision: null` with zero inferred work; stale cursors, scope denials, and unavailable/revoked records return zero rows (`coverage_incomplete = true`)."#
 }
 
 fn integration_removal_contract() -> &'static str {
@@ -1066,14 +1120,21 @@ This matrix is the single authoritative contract superseding earlier stage-speci
 fn shared_claim_config_contract() -> &'static str {
     r#"## Minimum disk space and capacity budgets for managed workspaces (#2035)
 
-Set `workspace.min_free_bytes` to an optional floor in bytes on the filesystem
-that holds the managed worktree or container clone directory. Decapod reads the
-value from the exact committed base selected for the new workspace. An absent or
-zero value leaves the check disabled. A configured floor denies new allocation
-when the available bytes fall below it or the filesystem measurement is
-unavailable. Reusing an existing registered worktree does not allocate another
-checkout. The measurement is a point-in-time check. It does not reserve
-filesystem space.
+For each new managed worktree or container clone, Decapod reads the selected
+committed base's `workspace.min_free_bytes`. When omitted, the default floor is
+5% of the destination volume's total capacity, rounded down to bytes and
+clamped between 512 MiB and 32 GiB. A 100 GiB volume therefore requires 5 GiB
+free. An explicit positive value sets the floor in bytes. An explicit zero
+disables this floor. Other configured budgets still apply.
+
+Use `decapod workspace storage --json` for the local default base's
+`disk_floor` observation (base_commit, min_free_bytes, available_bytes and
+source, either committed or default). Null means unknown. This read does
+not fetch or allocate. A different base or a later fetch can change the floor.
+
+Admission refuses allocation below the floor or when it cannot measure the
+required space. Reuse of a registered worktree does not allocate another
+checkout. This point-in-time check does not reserve filesystem space.
 
 Additional optional committed-base `[workspace]` keys govern #2034/#2035 storage
 budgets and N-agent admission:
@@ -1147,6 +1208,20 @@ repository's `.decapod/config.toml`. A candidate workbranch cannot self-authoriz
 `main_merge = true` beyond accepted policy (`POLICY_SELF_AUTHORIZATION_REJECTED`),
 and direct merge always fails closed if the target base moves after validation.
 
+## Pull request review
+
+An agent may merge a PR in an accepted PR workflow after exact candidate and
+target validation passes and the forge confirms every required check and
+approval. Set `require_human_pr_review = true` under `[governance]` on the
+accepted base to require a human review before merge. The default is `false`.
+This requirement takes precedence over `standing_pr_merge` and `main_merge`.
+A candidate cannot remove it to authorize itself. The legacy
+`standing_pr_merge` setting still declares a PR workflow and retains its
+separate effect on autonomous hook permissions.
+
+For `govern plan advance-delivery`, pass `--pr-reviews-satisfied` when the
+forge confirms all applicable reviews are satisfied, including a confirmed
+empty set of required reviews. Unknown or pending requirements block merge.
 ## Local validation before GitHub PR submission (`skip_validation`)
 
 By default (`skip_validation = false`), Decapod-managed repositories refuse to
@@ -1774,6 +1849,28 @@ model = "claude-sonnet-4-5"
 [agent.routing.tertiary]
 harness = "pincher"
 model = "meta/llama-3.3-70b-instruct"
+```"#
+}
+
+fn project_plugins_config_contract() -> &'static str {
+    r#"## Declarative Project Plugin Pins (`[plugins]`, `#2816`)
+
+Optional repository-level declaration of Marketplace plugins enabled for this project, exact version pins, and explicit canonical provider overrides. Never stores tokens, credentials, or secrets (`MARKET_SYNC_SECRET_FORBIDDEN`).
+
+- **`enabled`**: Optional list of Marketplace listing IDs enabled for this repository (for example `["official.qa-suite", "official.handoff"]`).
+- **`pins`**: Optional map of `listing_id = "exact-semver"` version pins synchronized by `decapod plugin sync --repo` without silently altering pins, initiating purchases, or editing user/project configuration.
+- **`provider_overrides`**: Optional map of explicit route capability overrides (for example `selective_test = "official.fleet-ops"` to select `official.fleet-ops` `fleet.plan_selective_tests` instead of default `official.qa-suite` `qa.selective_test_plan`).
+- **Project-scoped auto-routing:** Legacy extracted CLI/RPC commands auto-route through the governed `decapod.plugin.rpc.v1` host only when the resolved plugin is installed AND explicitly listed in `[plugins].enabled`; preserved `[plugins.pins]` or `[plugins.provider_overrides]` entries alone never activate auto-routing when a plugin is disabled, and globally installed plugins never hijack kernel-only repositories.
+
+```toml
+[plugins]
+enabled = ["official.qa-suite"]
+
+[plugins.pins]
+"official.qa-suite" = "1.0.0"
+
+[plugins.provider_overrides]
+selective_test = "official.fleet-ops"
 ```"#
 }
 fn verify_admission_command_contract() -> &'static str {

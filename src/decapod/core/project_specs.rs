@@ -1408,6 +1408,8 @@ fn is_self_referential_governance_or_spec_meta_path(path: &str) -> bool {
         || path.starts_with(".decapod/managed/migrations/")
         || path.starts_with(".decapod/managed/policy/")
         || path.starts_with(".decapod/managed/sessions/")
+        || path.starts_with(".decapod/generated/")
+        || path == ".decapod/managed/governance-document.lock"
         || path == ".decapod/managed/version_counter.json"
 }
 
@@ -1449,6 +1451,22 @@ fn resolve_merge_base(
     base_oid: &str,
     head_ref: Option<&str>,
 ) -> Result<String, error::DecapodError> {
+    // HEAD still names the first parent during reconciliation. Once the
+    // accepted parent is resolved in the index, the resulting merge will
+    // have that parent as its merge base. Historical reads must ignore it.
+    if head_ref.is_none()
+        && let Some(parent) =
+            git_bytes(repo_root, &["rev-parse", "--verify", "MERGE_HEAD^{commit}"])?
+        && parent.trim_ascii() == base_oid.as_bytes()
+    {
+        let unmerged = git_bytes(repo_root, &["ls-files", "--unmerged", "-z"])?;
+        if !unmerged.is_some_and(|entries| entries.is_empty()) {
+            return Err(error::DecapodError::ValidationError(
+                "Resolve and stage merge conflicts before reviewing the accepted diff".into(),
+            ));
+        }
+        return Ok(base_oid.to_owned());
+    }
     let head = head_ref.unwrap_or("HEAD");
     if let Some(out) = git_bytes(repo_root, &["merge-base", base_oid, head])? {
         let mb = String::from_utf8_lossy(&out).trim().to_string();
@@ -1700,6 +1718,70 @@ pub fn current_workspace_diff_fingerprint(
         return Ok(None);
     };
     compute_diff_fingerprint(repo_root, &base_ref, None).map(Some)
+}
+
+pub(crate) fn projection_matches_release(path: &str, content: &str, release: &str) -> bool {
+    match path {
+        crate::plugins::container::MANAGED_DOCKERFILE_REL_PATH => {
+            crate::plugins::container::managed_dockerfile_matches_release(content, release).is_ok()
+        }
+        LOCAL_PROJECT_SPECS_MANIFEST => serde_json::from_str::<serde_json::Value>(content)
+            .is_ok_and(|manifest| manifest["decapod_release"].as_str() == Some(release)),
+        _ => false,
+    }
+}
+
+/// Give the author a chance to refresh before binding a review to the diff.
+/// Publication independently reads committed objects and checks release cuts.
+pub(crate) fn check_review_projections(root: &Path) -> Result<(), error::DecapodError> {
+    let cargo_path = root.join("Cargo.toml");
+    if !cargo_path.symlink_metadata().is_ok_and(|m| m.is_file()) {
+        return Ok(());
+    }
+    let Some(cargo) = fs::read_to_string(cargo_path)
+        .ok()
+        .and_then(|s| toml::from_str::<toml::Table>(&s).ok())
+    else {
+        return Ok(());
+    };
+    let Some(package) = cargo.get("package").and_then(toml::Value::as_table) else {
+        return Ok(());
+    };
+    if package.get("name").and_then(toml::Value::as_str) != Some("decapod")
+        || !crate::cli::DecapodProjectConfig::load(root)?
+            .proof
+            .validation_github_actions_preflights
+    {
+        return Ok(());
+    }
+    let Some(release) = package.get("version").and_then(toml::Value::as_str) else {
+        return Ok(());
+    };
+    let mut stale = Vec::new();
+    for path in [
+        LOCAL_PROJECT_SPECS_MANIFEST,
+        crate::plugins::container::MANAGED_DOCKERFILE_REL_PATH,
+    ] {
+        let file = root.join(path);
+        match file.symlink_metadata() {
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(err) => return Err(err.into()),
+            Ok(meta)
+                if meta.is_file()
+                    && projection_matches_release(path, &fs::read_to_string(&file)?, release) =>
+            {
+                continue;
+            }
+            Ok(_) => stale.push(path),
+        }
+    }
+    if !stale.is_empty() {
+        return Err(error::DecapodError::ValidationError(format!(
+            "RELEASE_PROJECTION_DRIFT: {} must match Decapod {release}. Run `decapod govern project-check --refresh-specs` with that release, review the refreshed diff, then checkpoint and commit. No review was recorded.",
+            stale.join(", ")
+        )));
+    }
+    Ok(())
 }
 
 fn read_text_at_ref_or_disk(
@@ -2067,10 +2149,12 @@ Update the relevant living spec prose OR, for routine behavior-preserving change
         {
             return Err(error::DecapodError::ValidationError(format!(
                 "STALE_SPEC_REVIEW: {req_path}, code, or base changed after review \
-(observed_diff_fingerprint={current_diff_fp}; reviewed_diff_fingerprint={}; \
+(base_ref={base_ref}; head_ref={}; \
+observed_diff_fingerprint={current_diff_fp}; reviewed_diff_fingerprint={}; \
 observed_code_fingerprint={current_code_fp}; reviewed_code_fingerprint={}; \
 observed_spec_hash={observed_spec_hash}; reviewed_spec_hash={}). \
 Re-review current bytes through `decapod govern plan review-spec`, refresh projections, and validate.",
+                head_ref.unwrap_or("WORKTREE"),
                 review
                     .reviewed_diff_fingerprint
                     .as_deref()
@@ -2191,7 +2275,8 @@ pub fn verify_publication_spec_reviews(
             || diff_stale
         {
             return Err(error::DecapodError::ValidationError(format!(
-                "STALE_SPEC_REVIEW: {path} or code changed after review (observed_code_fingerprint={fingerprint}; reviewed_code_fingerprint={}; observed_spec_hash={hash}; reviewed_spec_hash={}; observed_diff_fingerprint={current_diff_fp}; reviewed_diff_fingerprint={}). Re-review current bytes through `decapod govern plan review-spec`, refresh projections, and validate.",
+                "STALE_SPEC_REVIEW: {path} or code changed after review (base_ref={base_ref}; head_ref={}; observed_code_fingerprint={fingerprint}; reviewed_code_fingerprint={}; observed_spec_hash={hash}; reviewed_spec_hash={}; observed_diff_fingerprint={current_diff_fp}; reviewed_diff_fingerprint={}). Re-review current bytes through `decapod govern plan review-spec`, refresh projections, and validate.",
+                head_ref.unwrap_or("WORKTREE"),
                 review.reviewed_code_fingerprint,
                 review.spec_material_hash,
                 review

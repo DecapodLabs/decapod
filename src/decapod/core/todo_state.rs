@@ -277,6 +277,15 @@ pub(super) fn dependency_readiness_from_snapshot(
                     validation_status: None,
                     proof_refs: Vec::new(),
                 });
+            } else if receipt.migrated_no_proof {
+                // A bare migrated/legacy ID without a verifiable receipt leaves the exact
+                // disposition unknown and must NEVER satisfy a proof-bearing prerequisite.
+                deps.push(DependencyNodeView {
+                    task_id: dep_id.clone(),
+                    status: "unknown".to_string(),
+                    validation_status: None,
+                    proof_refs: Vec::new(),
+                });
             } else {
                 let proof_status =
                     crate::core::validation_history::evaluate_receipt_proof_applicability_local(
@@ -342,7 +351,13 @@ pub(super) fn dependency_readiness_state_for_repo(
     }
     let local = sidecar.clone().local_only();
     let (_, frontier) = local.load_frontier_with_oid()?;
-    let receipts = local.load_completed_tasks_map_local()?;
+    let tasks_oid = local.resolve_governance_ref_oid("tasks")?;
+    let needed_ids = frontier
+        .tasks
+        .get(task_id)
+        .map(|t| t.depends_on.clone())
+        .unwrap_or_default();
+    let receipts = local.load_completed_tasks_for_ids_at_oid(tasks_oid.as_deref(), &needed_ids)?;
     dependency_readiness_from_snapshot(&local, expected_repository, &frontier, &receipts, task_id)
 }
 
@@ -648,7 +663,13 @@ pub(super) fn get_work_claim_state_for_root(
     let tasks_oid = local.resolve_governance_ref_oid("tasks")?;
     let verification_oid = local.resolve_governance_ref_oid("verification")?;
     let requirements_oid = local.resolve_governance_ref_oid("requirements")?;
-    let receipts = local.load_completed_tasks_map_at_oid(tasks_oid.as_deref())?;
+    let needed_receipt_ids: Vec<String> = frontier
+        .tasks
+        .get(id)
+        .map(|t| t.depends_on.clone())
+        .unwrap_or_else(|| vec![id.to_string()]);
+    let receipts =
+        local.load_completed_tasks_for_ids_at_oid(tasks_oid.as_deref(), &needed_receipt_ids)?;
 
     if let Some(active) =
         local.task_from_frontier_checked(frontier_oid.as_deref(), &frontier, id)?
@@ -1246,7 +1267,7 @@ pub(super) fn complete_task_state(
         crate::core::validation_history::canonical_repository_identity_opt(workspace_root)
     });
 
-    if validated {
+    if validated || commit.is_some() || !artifact.is_empty() {
         crate::core::validation_runtime::require_full_readiness_environment()?;
         let sha = commit.ok_or_else(|| {
             error::DecapodError::ValidationError(
@@ -1492,7 +1513,9 @@ pub(crate) fn complete_task_state_from_verified_proof(
     }
 
     // Already terminal: allow proof repair for a CLAIMED `done` task while rejecting archived tasks.
-    let receipts = local_check.load_completed_tasks_map_local()?;
+    let tasks_oid = local_check.resolve_governance_ref_oid("tasks")?;
+    let receipts = local_check
+        .load_completed_tasks_for_ids_at_oid(tasks_oid.as_deref(), &[task_id.to_string()])?;
     let Some(existing) = receipts.get(task_id) else {
         return Err(error::DecapodError::NotFound(format!(
             "task '{task_id}' not found in sidecar state"
@@ -1769,10 +1792,13 @@ pub(super) fn capture_execution_custody_state(
     sidecar: &SidecarStateRepo,
     task_id: &str,
     actor: &str,
+    bind_checkpoint: bool,
 ) -> Result<JsonValue, error::DecapodError> {
-    let task = sidecar.get_task(task_id)?.ok_or_else(|| {
-        error::DecapodError::ValidationError("EXECUTION_CUSTODY_MISSING: task is absent".into())
-    })?;
+    let (task, anchor_expiry) = sidecar
+        .task_with_heartbeat_anchor(task_id)?
+        .ok_or_else(|| {
+            error::DecapodError::ValidationError("EXECUTION_CUSTODY_MISSING: task is absent".into())
+        })?;
     let now_secs = now_unix_secs();
     let assigned_to = task.assigned_to.clone().unwrap_or_default();
     if actor.trim().is_empty()
@@ -1799,13 +1825,19 @@ pub(super) fn capture_execution_custody_state(
     } else {
         task.intent_anchor.clone()
     };
+    // The live deadline above controls admission, even for a checkpoint.
+    let expiry = if bind_checkpoint {
+        anchor_expiry.or(task.lease_expires_at)
+    } else {
+        task.lease_expires_at
+    };
     Ok(serde_json::json!({
         "task_id": task_id,
         "status": task.status,
         "revision": task.revision as i64,
         "assignee": assigned_to,
         "lease_generation": task.lease_generation,
-        "lease_expires_at": task.lease_expires_at.map(format_epoch_z),
+        "lease_expires_at": expiry.map(format_epoch_z),
         "lease_lifecycle": "claimed",
         "intent_anchor": anchor,
         "scope": task.scope,
@@ -1832,8 +1864,8 @@ pub(super) fn capture_validation_binding_state(
             "VALIDATION_HISTORY_TASK_UNBOUND: DETACHED_VALIDATION_AUTHORITY: task '{task_id}' is absent from the active sidecar frontier; repository readiness is distinct from commit-bound task-completion proof—commission validation with the canonical '<repo>.decapod' state repository attached/synced so proof persists in refs/decapod/governance/verification"
         ))
     })?;
-    let task = local
-        .task_from_frontier_checked(frontier_oid.as_deref(), &frontier, task_id)?
+    let (task, anchor_expiry) = local
+        .task_and_anchor_from_frontier_checked(frontier_oid.as_deref(), &frontier, task_id)?
         .ok_or_else(|| {
             error::DecapodError::ValidationError(format!(
                 "VALIDATION_HISTORY_TASK_UNBOUND: task '{task_id}' disappeared during validation binding capture"
@@ -1858,7 +1890,7 @@ pub(super) fn capture_validation_binding_state(
     let checkpoint_payload = serde_json::json!({
         "contract_digest": contract_digest,
         "lease_generation": task.lease_generation,
-        "lease_expires_at": task.lease_expires_at,
+        "lease_expires_at": anchor_expiry.or(task.lease_expires_at),
     });
     let checkpoint_digest = format!(
         "sha256:{:x}",
@@ -1924,7 +1956,11 @@ pub(super) fn check_validation_binding_state(
         return Ok(());
     }
     if allow_lifecycle_progress {
-        let receipts = local.load_completed_tasks_map_local()?;
+        let tasks_oid = local.resolve_governance_ref_oid("tasks")?;
+        let receipts = local.load_completed_tasks_for_ids_at_oid(
+            tasks_oid.as_deref(),
+            std::slice::from_ref(&binding.task_id),
+        )?;
         if let Some(receipt) = receipts.get(&binding.task_id) {
             if receipt.is_archived() {
                 return Err(error::DecapodError::ValidationError(
@@ -2965,6 +3001,27 @@ private_only = true
         .unwrap();
         assert_eq!(repaired["verification_status"], "VERIFIED");
 
+        let retry = |expected| {
+            complete_task_state_from_verified_proof(
+                &f.sidecar,
+                &f.store.root,
+                Some(&f.repo_name),
+                "agent-owner",
+                "dep_a",
+                &looked_up,
+                expected,
+                now + 5,
+            )
+        };
+        let task_ref = || f.sidecar.resolve_governance_ref_oid("tasks").unwrap();
+        let repaired_ref = task_ref();
+        let revision = repaired["revision"].as_i64().unwrap();
+        assert!(retry(Some(revision + 1)).is_err());
+        let replay = retry(Some(revision)).unwrap();
+        assert_eq!(replay["record_digest"], repaired["record_digest"]);
+        assert_eq!(replay["revision"], repaired["revision"]);
+        assert_eq!(task_ref(), repaired_ref, "replay must not append a receipt");
+
         let claim_a_verified =
             get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "dep_a")
                 .unwrap()
@@ -3038,6 +3095,8 @@ private_only = true
                 .unwrap()
                 .unwrap();
         assert_eq!(claim_a_revoked.status, WorkClaimStatus::Blocked);
+        assert!(retry(None).is_err(), "replay must recheck revocation");
+        assert_eq!(task_ref(), repaired_ref);
         assert_eq!(
             claim_a_revoked.validation_status,
             WorkClaimValidationStatus::Stale

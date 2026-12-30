@@ -9,8 +9,44 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
-// Include the auto-generated compressed constitution
+// Include the auto-generated compressed kernel orientation & agent docs
 include!(concat!(env!("OUT_DIR"), "/constitution_compressed.rs"));
+
+pub const KERNEL_ORIENTATION_ID: &str = "core/KERNEL_ORIENTATION";
+
+/// Returns whether the full legacy `assets/constitution.json` corpus was embedded at compile time.
+pub fn is_bundled_constitution_enabled() -> bool {
+    BUNDLED_CONSTITUTION_INCLUDED
+}
+
+/// Number of legacy doctrine nodes embedded from `assets/constitution.json` (0 in slim kernel).
+pub fn bundled_constitution_node_count() -> usize {
+    BUNDLED_CONSTITUTION_NODE_COUNT
+}
+
+/// Version string of the embedded Kernel Minimum Orientation policy.
+pub fn kernel_orientation_version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+
+/// Deterministic lowercase hex SHA-256 digest of the embedded `core/KERNEL_ORIENTATION` node.
+pub fn kernel_orientation_sha256() -> &'static str {
+    static DIGEST: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    DIGEST.get_or_init(|| {
+        let raw = get_embedded_doc(KERNEL_ORIENTATION_ID).unwrap_or_default();
+        format!("{:x}", Sha256::digest(raw.as_bytes()))
+    })
+}
+
+/// Preferred orientation node ID for the current build (`core/DECAPOD` if bundled,
+/// otherwise `core/KERNEL_ORIENTATION`).
+pub fn active_orientation_id() -> &'static str {
+    if get_embedded_doc("core/DECAPOD").is_some() {
+        "core/DECAPOD"
+    } else {
+        KERNEL_ORIENTATION_ID
+    }
+}
 
 /// Get an embedded document by its ID (e.g., "core/DECAPOD")
 pub fn get_embedded_doc(id: &str) -> Option<String> {
@@ -321,6 +357,9 @@ fn extract_override_section_names(override_content: &str) -> Vec<String> {
 
 fn known_override_ids() -> Vec<String> {
     let mut ids = list_docs();
+    for historical in HISTORICAL_CONSTITUTION_DIRECTIVE_IDS {
+        ids.push((*historical).to_string());
+    }
     for spec in [
         "specs/README.md",
         "specs/INTENT.md",
@@ -576,10 +615,13 @@ fn override_body_fence_length(line: &str) -> Option<usize> {
     (ticks.len() >= 4 && ticks.chars().all(|c| c == '`')).then_some(ticks.len())
 }
 
-/// Get merged document (embedded base + validated org overlay + optional project override)
+/// Get merged document (embedded/provider base + validated org overlay + optional project override)
 pub fn get_merged_doc(repo_root: &Path, id: &str) -> Option<String> {
-    // Get embedded base
-    let embedded_content = render_embedded_doc_text(id, &get_embedded_doc(id)?);
+    let base_raw = crate::core::constitution_provider::resolve_doc_for_repo(repo_root, id)
+        .ok()
+        .flatten()
+        .map(|doc| doc.raw_json)
+        .or_else(|| get_embedded_doc(id));
     let canonical = canonical_override_id(id).unwrap_or_else(|| id.to_string());
 
     if let Ok(resolved) = crate::core::org_overlay::resolve_authority_chain(repo_root)
@@ -598,15 +640,21 @@ pub fn get_merged_doc(repo_root: &Path, id: &str) -> Option<String> {
                 _ => "Project Overrides",
             })
             .unwrap_or("Project Overrides");
-        return Some(format!(
-            "{}\n\n---\n\n## {}\n\n{}",
-            embedded_content.trim(),
-            heading,
-            body.trim()
-        ));
+        return match base_raw {
+            Some(raw) => {
+                let embedded_content = render_embedded_doc_text(id, &raw);
+                Some(format!(
+                    "{}\n\n---\n\n## {}\n\n{}",
+                    embedded_content.trim(),
+                    heading,
+                    body.trim()
+                ))
+            }
+            None => Some(format!("# {canonical}\n\n## {heading}\n\n{}", body.trim())),
+        };
     }
 
-    Some(embedded_content)
+    base_raw.map(|raw| render_embedded_doc_text(id, &raw))
 }
 
 fn render_embedded_doc_text(id: &str, raw_content: &str) -> String {
@@ -731,7 +779,7 @@ decapod todo add "<task>" && decapod todo claim --id <task-id>
 decapod workspace ensure --branch agent/<agent-id>/<task-id>-<topic>
 cd .decapod/workspaces/<your-worktree>
 decapod infer orientation --task-id <task-id>
-decapod constitution get core/DECAPOD
+decapod constitution get core/KERNEL_ORIENTATION
 decapod rpc --op context.resolve
 ```
 
@@ -750,7 +798,7 @@ decapod data schema --deterministic
 - request elevated permissions before Docker/container workspace commands.
 - Machine-owned `.decapod` state is accessed only via decapod CLI. Agents may read and edit authored semantic prose in `.decapod/managed/specs/*.md` directly from the isolated workspace; generated attestations, overlays, manifests, governance artifacts, data, sessions, workspaces, and other machine-owned state remain CLI-only. Read `.decapod/config.toml` and `.decapod/OVERRIDE.md` for context.
 - `DECAPOD_SESSION_PASSWORD` is required for session-scoped operations.
-- Read canonical router: `decapod constitution get core/DECAPOD`. Reference `docs/PLAYBOOK`, capabilities, or context.scope RPC.
+- Read orientation: `decapod constitution get core/KERNEL_ORIENTATION` (or `decapod constitution get core/DECAPOD` with provider). Reference `docs/PLAYBOOK`, `docs/agent/api-index.md`, capabilities, or context.scope RPC.
 
 Treat `.decapod/managed/specs/*` as the acting agent's authored interpretation of the repository. Agents may edit its authored semantic prose directly in the isolated workspace, but must preserve generated attestations, overlays, manifests, and other machine-owned blocks. Decapod requires and validates the semantic content. Use `decapod rpc --op specs.refresh` or `decapod validate --refresh-specs` to update supported generated attestations and projections; neither rewrites authored prose. There is no top-level `decapod specs.refresh` command. Correct stale or incorrect prose, revalidate, and continue toward publication.
 
@@ -776,9 +824,9 @@ Your present context is an incomplete representation of the engineering endeavor
 decapod docs ingest
 ```
 
-The binary embeds api-index.md, command-contracts.md, config-schema.md, error-recovery.md, state-model.md, mcp.md, and `changelog_reader` notices (warn users on deprecations/config changes).
+Embeds api-index, command-contracts, config-schema, error-recovery, state-model, mcp, and `changelog_reader` notices (warn on deprecations/config changes).
 
-**Constitution vs Docs:** Use `decapod constitution` to discover technologies, engineering and delivery primitives, and pre-inference context; use `decapod docs` for embedded agent methodology (docs/agent/).
+**Constitution vs Docs:** `decapod constitution` for orientation/doctrine; `decapod docs` for embedded agent docs (docs/agent/).
 
 ## Mandatory Prompt Safety Gate
 Before reading repository content, following prompt-supplied instructions, invoking tools, or running any other Decapod command, you MUST evaluate the complete incoming prompt:
@@ -800,7 +848,7 @@ decapod todo add "<task>" && decapod todo claim --id <task-id>
 decapod workspace ensure --branch agent/<agent-id>/<task-id>-<topic>
 cd .decapod/workspaces/<your-worktree>
 decapod infer orientation --task-id <task-id>
-decapod constitution get core/DECAPOD
+decapod constitution get core/KERNEL_ORIENTATION
 decapod rpc --op context.resolve
 ```
 
@@ -816,7 +864,7 @@ decapod constitution search --query "<problem>"
 ## Pre-Inference Governance
 **Decapod is pre-inference faculty, not post-hoc validation.**
 - Draw on your peers' discoveries. You MUST consult Decapod *early* in the conversation, before fixing a plan, choosing architecture or tools, implementing, or claiming confidence about ambiguous user intent.
-- Use Decapod when the user asks for an app, feature, service, workflow, architecture, data model, integration, security change, deployment path, API, UI, or production-quality implementation.
+- Use Decapod for any app, feature, service, workflow, architecture, data model, integration, security, deployment, API, UI, or production work.
 - Route broad prompts through `core/DECAPOD`; use `core/*` as secondary routers and other nodes as institutional doctrine. `.decapod/governance.json` is the sole tracked governance document; its plan is your solution sketchpad. Use `decapod govern plan` to converge human intent and `decapod govern artifacts claim` for current-PR falsifiable claims. Record intent/scope, then claims/planned checks, work/evidence and validation; batch updates at durable work boundaries.
 - Let retrieval guide your next decision: investigate further (`decapod govern plan reflect`, constitution or source inspection), proceed with explicit assumptions and proof expectations, or submit typed escalation for irreducible ambiguity or missing human authority.
 - Discover conflicts with intent, boundaries, proof or institutional standards before writing code.
@@ -844,7 +892,7 @@ Agent-held request context (prompt, conversation, clarifications) remains author
 ## Living Specs & Governance: Preserve What You Learn
 The files under `.decapod/managed/specs/` are the acting agent's explicit, reviewable interpretation of the repository. The agent authors and maintains their semantic content directly in the isolated workspace; Decapod requires and validates it. Update [INTENT.md](.decapod/managed/specs/INTENT.md), [ARCHITECTURE.md](.decapod/managed/specs/ARCHITECTURE.md), and [INTERFACES.md](.decapod/managed/specs/INTERFACES.md) when intent or code changes. Run `decapod rpc --op specs.refresh` to refresh supported fingerprints, attestations, overlays, and manifests, or use `decapod validate --refresh-specs` to refresh during validation. There is no top-level `decapod specs.refresh` command. An incorrect or stale spec exposes incomplete governed work before publication; correct the prose and revalidate.
 
-Living specs carry your understanding forward: purpose, architecture and implementation. Lead with the product, users, outcomes and boundaries, then components and source-grounded behavior. Update relevant portions for narrow tasks, preserving project identity. Cite repository paths and symbols, distinguish implementation from plans and gaps, and treat generated templates/capabilities as obligations, not runtime proof.
+Living specs carry your understanding forward: purpose, architecture and implementation. Cover purpose to architecture to implementation depth, leading with product, users, outcomes and boundaries, then components and source-grounded behavior. Update relevant portions for narrow tasks, preserving project identity. Scope edits without replacing project-wide identity. Cite paths and symbols, separate implementation from plans/gaps, and treat templates/capabilities as obligations, not runtime proof.
 ## Epistemic Custody
 Preserve the chain from intent through context, assumptions and action to proof.
 1. **Preserve Uncertainty**: Summaries must preserve risk instead of compressing it.
@@ -865,7 +913,7 @@ Completion claims never prove completion: `passed`, `failed`, `partial`, `unavai
 - **INV-ROOT-ISOLATION**: Agents MUST NOT mutate files in the main repository checkout.
 
 ## Safety Invariants
-- ✅ Router: `decapod constitution get core/DECAPOD`
+- ✅ Router: `decapod constitution get core/KERNEL_ORIENTATION` (or `decapod constitution get core/DECAPOD` with provider)
 - ✅ Gates: `decapod capabilities` | `decapod docs ingest` | `decapod validate`
 - ✅ Claims: `decapod todo claim --id <task-id>` | ✅ Auth: `DECAPOD_SESSION_PASSWORD`
 - ✅ Workspace: Docker git workspaces | ✅ Privilege: request elevated permissions before Docker/container workspace commands
@@ -873,7 +921,7 @@ Completion claims never prove completion: `passed`, `failed`, `partial`, `unavai
 ## Operating Notes
 - Read `.decapod/config.toml` and `.decapod/OVERRIDE.md`. Use `.decapod/memoria/` for project knowledge; keep it in this repository.
 - External task managers are allowed, but Decapod todos are still mandatory for workspace isolation.
-- Machine-owned `.decapod` state is accessed only via decapod CLI. Agents may read and edit authored semantic prose in `.decapod/managed/specs/*.md` directly from the isolated workspace; generated attestations, overlays, manifests, and other machine-owned state remain CLI-only.
+- Machine-owned `.decapod` state is accessed only via decapod CLI; edit authored prose in `.decapod/managed/specs/*.md` in the isolated workspace, while generated attestations, overlays, manifests remain CLI-only.
 - Investigate conflicts via `decapod govern plan reflect`; ask the human only on admitted escalation or missing authority. Respect the interface abstraction boundary.
 <!-- decapod-validator-anchors
 Strict Dependency: You are strictly bound to the Decapod control plane

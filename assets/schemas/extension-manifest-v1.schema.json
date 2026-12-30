@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://decapod.dev/schemas/extension-manifest-v1.schema.json",
+  "title": "Decapod Universal Extension Manifest (decapod.extension-manifest.v1)",
+  "description": "Signed extension manifest declaring execution mode, confinement-safe carrier, default-deny HTTPS egress allowlist, hard resource bounds, artifact SHA-256 digest, and crypto-agility posture. Extensions unconditionally carry grants_readiness: false.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "provider_schema",
+    "extension_id",
+    "version",
+    "execution_mode",
+    "grants_readiness",
+    "carrier",
+    "egress_policy",
+    "resource_bounds",
+    "artifact_sha256",
+    "crypto_agility"
+  ],
+  "properties": {
+    "schema": { "const": "decapod.extension-manifest.v1" },
+    "provider_schema": { "const": "decapod.infra.provider.v1" },
+    "extension_id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128,
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "execution_mode": {
+      "type": "string",
+      "enum": ["read_only_observation", "governed_delivery_action"]
+    },
+    "grants_readiness": { "const": false },
+    "carrier": {
+      "oneOf": [
+        { "$ref": "#/$defs/wasm_carrier" },
+        { "$ref": "#/$defs/stdio_carrier" }
+      ]
+    },
+    "egress_policy": { "$ref": "#/$defs/egress_policy" },
+    "resource_bounds": { "$ref": "#/$defs/resource_bounds" },
+    "artifact_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "crypto_agility": { "$ref": "#/$defs/crypto_agility" },
+    "signer_public_key_hex": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature_hex": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{128}$"
+    }
+  },
+  "$defs": {
+    "wasm_carrier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "carrier_kind",
+        "wit_world",
+        "fuel_limit",
+        "max_memory_bytes",
+        "allow_raw_sockets",
+        "allow_raw_fs",
+        "allow_raw_env",
+        "host_brokered_http_egress"
+      ],
+      "properties": {
+        "carrier_kind": { "const": "wasm_component_wasip2" },
+        "wit_world": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "fuel_limit": { "type": "integer", "minimum": 1, "maximum": 100000000 },
+        "max_memory_bytes": { "type": "integer", "minimum": 1, "maximum": 268435456 },
+        "allow_raw_sockets": { "const": false },
+        "allow_raw_fs": { "const": false },
+        "allow_raw_env": { "const": false },
+        "host_brokered_http_egress": { "type": "boolean" }
+      }
+    },
+    "stdio_carrier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "carrier_kind",
+        "protocol_schema",
+        "required_sandbox",
+        "env_scrubbed",
+        "timeout_ms",
+        "max_payload_bytes"
+      ],
+      "properties": {
+        "carrier_kind": { "const": "scrubbed_stdio_json_rpc" },
+        "protocol_schema": { "const": "decapod.plugin.rpc.v1" },
+        "required_sandbox": {
+          "type": "string",
+          "enum": ["os_container", "os_process_sandbox"]
+        },
+        "env_scrubbed": { "const": true },
+        "timeout_ms": { "type": "integer", "minimum": 1, "maximum": 60000 },
+        "max_payload_bytes": { "type": "integer", "minimum": 1, "maximum": 4194304 }
+      }
+    },
+    "egress_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default_deny", "allowed_https_hosts", "allow_redirects"],
+      "properties": {
+        "default_deny": { "const": true },
+        "allowed_https_hosts": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 3, "maxLength": 253 }
+        },
+        "allow_redirects": { "const": false }
+      }
+    },
+    "resource_bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_wall_ms", "max_memory_bytes", "max_output_bytes"],
+      "properties": {
+        "max_wall_ms": { "type": "integer", "minimum": 1, "maximum": 60000 },
+        "max_memory_bytes": { "type": "integer", "minimum": 1, "maximum": 268435456 },
+        "max_output_bytes": { "type": "integer", "minimum": 1, "maximum": 4194304 }
+      }
+    },
+    "crypto_agility": {
+      "type": "object",
+      "required": ["schema", "suite_id"],
+      "properties": {
+        "schema": { "const": "decapod.crypto-agility.v1" },
+        "suite_id": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

@@ -793,6 +793,17 @@ impl MemoriaCloudDriver {
         &self,
         parent_oid: Option<&str>,
         files: &[(String, Vec<u8>)],
+        index_rows: Vec<RecordLookupRow>,
+        message: &str,
+    ) -> Result<String, DecapodError> {
+        self.stage_unattached_commit_with_deletions(parent_oid, files, &[], index_rows, message)
+    }
+
+    pub fn stage_unattached_commit_with_deletions(
+        &self,
+        parent_oid: Option<&str>,
+        files: &[(String, Vec<u8>)],
+        delete_paths: &[String],
         mut index_rows: Vec<RecordLookupRow>,
         message: &str,
     ) -> Result<String, DecapodError> {
@@ -801,6 +812,9 @@ impl MemoriaCloudDriver {
         } else {
             BTreeMap::new()
         };
+        for del in delete_paths {
+            manifest.remove(del.trim_start_matches('/'));
+        }
         let mut objects = Vec::with_capacity(files.len() + 1);
         for (rel, bytes) in files {
             let clean = rel.trim_start_matches('/').to_string();

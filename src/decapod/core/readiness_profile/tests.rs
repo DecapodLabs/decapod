@@ -2468,3 +2468,77 @@ fn docker_timeout_preserves_the_exact_split_workflow_and_required_checks() {
         catalogs(DOCKER_TIMEOUT_WORKFLOW_DIGEST)
     );
 }
+
+#[test]
+fn release_cli_parity_workflow_next_hop_digest_matches_reviewed_fixture() {
+    assert!(
+        reviewed_next_hop_workflow_digests()
+            .contains(&(RELEASE_WORKFLOW_PATH, RELEASE_CLI_PARITY_WORKFLOW_DIGEST))
+    );
+    assert!(is_reviewed_workflow_digest(
+        RELEASE_WORKFLOW_PATH,
+        "prior",
+        Some(RELEASE_CLI_PARITY_WORKFLOW_DIGEST)
+    ));
+    assert!(!is_reviewed_workflow_digest(
+        ".github/workflows/ci.yml",
+        "prior",
+        Some(RELEASE_CLI_PARITY_WORKFLOW_DIGEST)
+    ));
+
+    let staged = include_bytes!("../../../../tests/fixtures/release-cli-parity-2849.yml");
+    assert_eq!(bytes_digest(staged), RELEASE_CLI_PARITY_WORKFLOW_DIGEST);
+
+    let staged_text = std::str::from_utf8(staged).unwrap();
+    let accepted_text = include_str!("../../../../.github/workflows/release.yml");
+    let build_local = staged_text
+        .split_once("\n  build-local-artifacts:\n")
+        .expect("build-local-artifacts job exists")
+        .1
+        .split_once("\n  build-global-artifacts:\n")
+        .expect("build-global-artifacts job exists")
+        .0;
+    let parity_pos = build_local
+        .find("bash assets/tools/verify_release_cli_parity.sh")
+        .expect("release parity script must run in build-local-artifacts");
+    let upload_pos = build_local
+        .find("uses: actions/upload-artifact@v4")
+        .expect("upload-artifact step exists");
+    assert!(
+        parity_pos < upload_pos,
+        "release CLI parity gate must run BEFORE Upload artifacts"
+    );
+    assert!(build_local.contains("--source-cli src/decapod/cli.rs"));
+    assert!(build_local.contains("--cargo-toml Cargo.toml"));
+    assert!(build_local.contains("--docker-image debian:bookworm-slim"));
+
+    // Triggers, release-owner, and release-publish remain byte-identical to accepted release.yml.
+    fn prefix(text: &str) -> &str {
+        text.split_once("\n  build-local-artifacts:\n").unwrap().0
+    }
+    assert_eq!(prefix(accepted_text), prefix(staged_text));
+
+    // Admitted alongside paired release-images.yml without changing PR obligations.
+    let (mut declaration, mut sources, facts, _) = inputs();
+    let original = required_source_catalog(Some(&declaration), &sources, &facts).unwrap();
+    sources.files.insert(
+        RELEASE_WORKFLOW_PATH.into(),
+        RELEASE_CLI_PARITY_WORKFLOW_DIGEST.into(),
+    );
+    sources.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
+    );
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let admitted = required_source_catalog(Some(&declaration), &sources, &facts).unwrap();
+    assert_eq!(catalog_shape(&admitted), catalog_shape(&original));
+    assert_eq!(admitted.exclusions(), original.exclusions());
+
+    // Fails closed without paired release-images.yml.
+    sources.files.remove(RELEASE_IMAGES_WORKFLOW_PATH);
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog(Some(&declaration), &sources, &facts),
+        Err(PlanningFailure::MissingSource(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
+    ));
+}

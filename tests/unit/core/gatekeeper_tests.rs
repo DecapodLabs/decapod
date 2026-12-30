@@ -896,6 +896,24 @@ fn typed_rust_password_bindings_preserve_runtime_initializer_scope() {
 }
 
 #[test]
+fn large_text_preserves_typed_binding_coverage_and_locations() {
+    let neutral = "Release note with Unicode Δ and unrelated text.\n".repeat(30_000);
+    let result = scan_text("notes.md", &neutral);
+    assert!(result.violations.is_empty(), "{:?}", result.violations);
+
+    let source = format!("let password: &str = \"a\";\n{neutral}static PWD:\n[u8; 1] =\n[1];\n");
+    let result = scan_text("notes.md", &source);
+    let mut lines: Vec<_> = result
+        .violations
+        .iter()
+        .filter(|v| v.kind == ViolationKind::SecretDetected)
+        .map(|v| v.line)
+        .collect();
+    lines.sort();
+    assert_eq!(lines, vec![Some(1), Some(30_004)]);
+}
+
+#[test]
 fn typed_rust_password_binding_reports_the_value_line() {
     let result = scan_text("source.rs", "fn f() {\nlet password:\n&str =\n\"a\";\n}");
     assert!(result.violations.iter().any(|violation| {
