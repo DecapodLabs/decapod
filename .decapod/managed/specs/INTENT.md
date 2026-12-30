@@ -1,3 +1,11 @@
+## Reversible Opt-In `context.resolve` Display Projections (#2822)
+
+Reduces repeated serialized context inside a single `context.resolve` / `context.scope` reply while preserving every field, source identity, citation, revision, scope, disposition, receipt, mandate, and allowed next operation, and keeping the default CLI, JSON, RPC, and MCP contracts 100% unchanged:
+
+- **Zero silent default changes (`src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Default `context.resolve` responses remain identical pretty-printed JSON. Existing `tier: "minimal"` (#2274) and recovery wording comparisons (#2788) remain separate contracts, and the free offline local path (#2766) works with zero new dependencies, services, plugins, or model calls.
+- **Explicit opt-in whitespace compaction and reversible same-reply deduplication (`src/decapod/core/context_display.rs`)**: Adds `ContextDisplayMode` (`default` | `compact_json` | `one_copy_display`) on `ContextResolveParams`. `compact_json` removes RFC 8259 insignificant whitespace outside strings while preserving exact field order, number spellings, and string bytes. `one_copy_display` shares only genuinely identical non-null allowlisted values (`>= 160` bytes) within the same reply inside a strictly non-authoritative `display_only: true` wrapper while preserving direct readability of mandates, receipts, security orientation, governed plans, blockers, and `allowed_next_ops`, verifying exact round-trip recovery, and falling back safely on errors, minimal tier, unsupported schemas, malformed/ambiguous input, or payload growth.
+- **Cold independent recovery and negative controls (`tests/context_resolve_display_2822.rs`)**: Verifies changed citations, differing revisions with identical text, changed permissions/visibility, stale fragments, denied content, absent/null/empty distinctions, escaped and multilingual strings, significant whitespace and exact number spellings, reordered arrays and multiplicity, unknown fields, malformed/unauthorized/duplicate references, inert caller `$ref` text, non-authoritative `display_only` rejection, anti-growth fallback, and cold independent reader recovery with original receipt verification (coordinating handoff testing with #2572).
+
 ## Honest Completion, Archival & Unknown-Prerequisite Semantics Across Task Adapters & Isolated Sidecar Proof Retention (#2479, #2781)
 
 Preserves truthful completion, archival, and prerequisite readiness across Rust work-claim reads and task adapters (`#2479`) and retains commit-bound task validation proof when required validation runs in an isolated environment or sidecar-backed repository (`#2781`):
@@ -2098,16 +2106,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 862 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (388), `tests/` (395)
-- Core modules: 236 | Workflows: 12 | Integration targets: 268
+- Tracked significant codebase files: 864 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (389), `tests/` (396)
+- Core modules: 237 | Workflows: 12 | Integration targets: 269
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e687c2a7a06af35c95a6308291d535c9c1152db73a79fc21fde2004c776ee8c1`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
+- Repository signal fingerprint: `f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

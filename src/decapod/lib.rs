@@ -27864,8 +27864,15 @@ fn parse_rpc_request(cli: &RpcCli) -> Result<core::rpc::RpcRequest, error::Decap
         if buffer.len() > MAX_REQUEST_BYTES {
             return Err(budget_error());
         }
-        core::json::unique_value(buffer.as_bytes())
-            .and_then(serde_json::from_value)
+        let raw_value = core::json::unique_value(buffer.as_bytes())
+            .map_err(|e| error::DecapodError::ValidationError(format!("Invalid JSON: {e}")))?;
+        if core::context_display::is_display_only_projection(&raw_value) {
+            return Err(error::DecapodError::ValidationError(
+                "CONTEXT_DISPLAY_NOT_AUTHORITATIVE: display_only projections are non-authoritative and cannot be submitted as RPC requests"
+                    .into(),
+            ));
+        }
+        serde_json::from_value(raw_value)
             .map_err(|e| error::DecapodError::ValidationError(format!("Invalid JSON: {e}")))
     } else {
         if cli
@@ -29577,7 +29584,20 @@ fn run_rpc_command(
         },
     )?;
 
-    println!("{}", serde_json::to_string_pretty(&response).unwrap());
+    let pretty = serde_json::to_string_pretty(&response).unwrap();
+    let rendered = if matches!(request.op.as_str(), "context.resolve" | "context.scope") {
+        let display_mode = request
+            .params
+            .get("display_mode")
+            .and_then(|v| {
+                serde_json::from_value::<core::context_display::ContextDisplayMode>(v.clone()).ok()
+            })
+            .unwrap_or_default();
+        core::context_display::render_context_resolve_display_json(&pretty, display_mode).payload
+    } else {
+        pretty
+    };
+    println!("{}", rendered);
     if request.op == "mentor.obligations"
         && core::headless::is_headless()
         && response

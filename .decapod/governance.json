@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "9485e27bdf8db19ed313d89710a37ccfa4d5ab45",
+    "accepted_commit": "c5faa7c1867cabc79de3fff4bb872a2164d8af59",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1360,34 +1360,122 @@
     }
   },
   "change": {
-    "id": "change_01MB1VK2016NMB89RDQQH0VN1N",
-    "base_commit": "9485e27bdf8db19ed313d89710a37ccfa4d5ab45",
+    "id": "change_01MB04TYVVKP6CNPTNZMZWAQ9R",
+    "base_commit": "c5faa7c1867cabc79de3fff4bb872a2164d8af59",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:cascade-deps-0.5.6-0.30.3": {
-      "statement": "Lockstep cascade upgrade pins memoria-core=0.5.6 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
-      "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
-      "status": "open",
+    "claim:context-resolve-reversible-display-2822": {
+      "statement": "Explicit opt-in compact_json and one_copy_display renderings on context.resolve preserve default output unchanged, deduplicate only genuinely identical allowlisted >=160-byte values without touching mandates/actions/receipts, fail closed on malformed or untrusted references, never grow beyond the compact baseline, and allow a cold independent reader to recover the exact decoded JSON and verify the original receipt.",
+      "falsifier": "Default context.resolve output changes silently, differing citations/revisions/permissions/staleness/denied content/reordered arrays/unknown fields are collapsed or dropped, malformed/duplicate/$ref references are accepted, a small reply expands instead of falling back, a display_only envelope authorizes or verifies as an original receipt, or a cold independent reader fails to recover exact decoded JSON, original receipt verification, and allowed_next_ops.",
+      "status": "supported",
       "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
+        "src/decapod/core/context_display.rs",
+        "tests/context_capsule_rpc.rs",
+        "tests/context_resolve_display_2822.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-cascade-52615505659",
-      "summary": "fix(deps): cascade upgrade (dactyl-db 0.30.2->0.30.3, memoria-core 0.5.3->0.5.6)",
-      "input_digest": "sha256:97129688f7f9c80502fe7c580a05e70a4f5ccf47e74ecb105256d501b4cf8384",
+      "id": "chk_2822_context_display",
+      "summary": "Implement #2822 opt-in reversible compact_json and one_copy_display renderings for context.resolve with strict unique-key parsing, fixed allowlisted >=160-byte deduplication, anti-growth fallback, non-authoritative display_only receipt guards, 12 negative-control and live CLI tests, and living spec updates",
+      "input_digest": "sha256:9ef1fa26fafea13c75529a6c0370e08b01328347f201026c3bbc1baa3a044d1b",
       "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
+        "src/decapod/core/context_display.rs",
+        "tests/context_resolve_display_2822.rs",
+        "tests/contract_conformance.rs"
+      ]
+    },
+    {
+      "id": "chk_2822_merge_origin_master",
+      "summary": "Merge origin/master (03b9168d0) and reconcile governance journal and living specs (#2822)",
+      "input_digest": "sha256:d2e5ce0ff59414eeff65f84f3c4a241d2e4727ba11d04e8de28c189079b9b555",
+      "proof_refs": [
+        "src/decapod/core/context_display.rs",
+        "tests/context_resolve_display_2822.rs"
+      ]
+    },
+    {
+      "id": "chk_2822_post_merge_reviews",
+      "summary": "Refresh specs/manifest and bind all 4 canonical spec reviews after merging origin/master (#2822)",
+      "input_digest": "sha256:d982252088ff78ec0413310d33086810dddd5f629bfcadfc117f627537bd5752",
+      "proof_refs": [
+        "src/decapod/core/context_display.rs",
+        "tests/context_resolve_display_2822.rs",
+        "tests/contract_conformance.rs"
+      ]
+    },
+    {
+      "id": "chk_2822_merge_4dc3c6e12",
+      "summary": "Merge origin/master (4dc3c6e12) and reconcile governance journal and living specs (#2822)",
+      "input_digest": "sha256:bb30a11b8c724c5ceae2f5442435e756efd847dfaff92ffd5ab870ece0e3d18c",
+      "proof_refs": [
+        "src/decapod/core/context_display.rs",
+        "tests/context_resolve_display_2822.rs"
+      ]
+    },
+    {
+      "id": "chk_2822_post_merge_4dc3c6e12",
+      "summary": "Refresh specs/manifest and bind all 4 canonical spec reviews after merging origin/master 4dc3c6e12 (#2822)",
+      "input_digest": "sha256:ad34ebd976b43a7641c5b39c21d9f6bbc191d0924fa182d3dfd8763f2e228137",
+      "proof_refs": [
+        "src/decapod/core/context_display.rs",
+        "tests/context_resolve_display_2822.rs",
+        "tests/contract_conformance.rs"
+      ]
+    },
+    {
+      "id": "chk_2822_merge_9485e27bd",
+      "summary": "Merge origin/master (9485e27bd) and reconcile governance journal and living specs (#2822)",
+      "input_digest": "sha256:ef20489579a7140e411068eccfcb00a485ea3cd3ff1d73e4410e1818bc93b26f",
+      "proof_refs": [
+        "src/decapod/core/context_display.rs",
+        "tests/context_resolve_display_2822.rs"
+      ]
+    },
+    {
+      "id": "chk_2822_post_merge_9485e27bd",
+      "summary": "Refresh specs/manifest and bind all 4 canonical spec reviews after merging origin/master 9485e27bd (#2822)",
+      "input_digest": "sha256:620152932c7cdc74416e32af2b3c439b98d08acb183171f65c8aa50bf538940d",
+      "proof_refs": [
+        "src/decapod/core/context_display.rs",
+        "tests/context_resolve_display_2822.rs",
+        "tests/contract_conformance.rs"
+      ]
+    },
+    {
+      "id": "chk_2822_align_entrypoint_lease_state",
+      "summary": "Align tests/entrypoint_correctness.rs:713,729 lease_state assertions (expired/released) with origin/master PR #2840 WorkClaim projection and re-bind spec reviews (#2822)",
+      "input_digest": "sha256:d108a729ba21079982422e3b79a9f4d6415ef25b69971211cea8bbaa1c9e1ad7",
+      "proof_refs": [
+        "tests/context_resolve_display_2822.rs",
+        "tests/entrypoint_correctness.rs"
+      ]
+    },
+    {
+      "id": "chk_2822_merge_4d7ee2d38",
+      "summary": "Merge origin/master (4d7ee2d38, cascade upgrade) and reconcile governance journal and living specs (#2822)",
+      "input_digest": "sha256:31acd4ea6d013fe08c0422d94d8833739caa41a0bd981e1fbd64c12b4197ae59",
+      "proof_refs": [
+        "src/decapod/core/context_display.rs",
+        "tests/context_resolve_display_2822.rs",
+        "tests/entrypoint_correctness.rs"
+      ]
+    },
+    {
+      "id": "chk_2822_post_merge_4d7ee2d38",
+      "summary": "Refresh specs/manifest and bind all 4 canonical spec reviews after merging origin/master 4d7ee2d38 (#2822)",
+      "input_digest": "sha256:a1c3025f6b591d063d5ce724fab4ac36596b755cf9080efc58f88cbcc3802407",
+      "proof_refs": [
+        "src/decapod/core/context_display.rs",
+        "tests/context_resolve_display_2822.rs",
+        "tests/entrypoint_correctness.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MB1VK2016NMB89RDQQH0VN1N": {
+    "intent:change_01MB04TYVVKP6CNPTNZMZWAQ9R": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1397,14 +1485,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB1VK2016NMB89RDQQH0VN1N",
+      "id": "intent:change_01MB04TYVVKP6CNPTNZMZWAQ9R",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "fix(deps): cascade upgrade (dactyl-db 0.30.2->0.30.3, memoria-core 0.5.3->0.5.6)",
-      "refined_intent": "fix(deps): cascade upgrade (dactyl-db 0.30.2->0.30.3, memoria-core 0.5.3->0.5.6)",
+      "raw_intent": "Implement decapod#2822 reversible compact/deduplicated context.resolve display projection",
+      "refined_intent": "Implement decapod#2822 reversible compact/deduplicated context.resolve display projection",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1417,7 +1505,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Synchronize Decapod crates.io registry pins with memoria-core 0.5.6 and its declared dactyl-db 0.30.3",
+      "intent": "Implement decapod#2822 reversible compact/deduplicated context.resolve display projection",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1425,86 +1513,94 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; architecture unchanged",
-          "reviewed_code_fingerprint": "e687c2a7a06af35c95a6308291d535c9c1152db73a79fc21fde2004c776ee8c1",
-          "reviewed_diff_fingerprint": "195d6313db48fb569ae42a6765969e2a32a89233dd8ad758c1ef3def8cf4b800",
-          "spec_material_hash": "b4a09d7e70d55e2a19248a0e4f872b906255ce0d994ff070f7477fea4580fa4e"
+          "reason": "Post-merge review (4d7ee2d38): verified #2822 opt-in display projection architecture and merged origin/master prose remain cleanly preserved.",
+          "reviewed_code_fingerprint": "f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a",
+          "reviewed_diff_fingerprint": "006006f4e60393cb31e209f2bd68d3372259dfd469e70e883c97cbec43bcc566",
+          "spec_material_hash": "98346448086c637dcb9ae0418604eb79028b2becdd100efc025a6da06580f8ae"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated bounded upstream dependency pin block in INTERFACES.md for dactyl-db 0.30.2->0.30.3, memoria-core 0.5.3->0.5.6",
-          "reviewed_code_fingerprint": "e687c2a7a06af35c95a6308291d535c9c1152db73a79fc21fde2004c776ee8c1",
-          "reviewed_diff_fingerprint": "195d6313db48fb569ae42a6765969e2a32a89233dd8ad758c1ef3def8cf4b800",
-          "spec_material_hash": "0763a7ad391a61247ddbff07917a176b6ba8d084d63f22633e559fc9ff9332d0"
+          "reason": "Post-merge review (4d7ee2d38): verified #2822 ContextDisplayMode/public reader contracts, upstream dependency pin block, and merged origin/master prose.",
+          "reviewed_code_fingerprint": "f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a",
+          "reviewed_diff_fingerprint": "006006f4e60393cb31e209f2bd68d3372259dfd469e70e883c97cbec43bcc566",
+          "spec_material_hash": "d9b302d62a2221a0442013357309b2d24b666e3216aa2b0d19be5e6d3730dc47"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; operations unchanged",
-          "reviewed_code_fingerprint": "e687c2a7a06af35c95a6308291d535c9c1152db73a79fc21fde2004c776ee8c1",
-          "reviewed_diff_fingerprint": "195d6313db48fb569ae42a6765969e2a32a89233dd8ad758c1ef3def8cf4b800",
-          "spec_material_hash": "a00762bf7d8089b46255fbb84654068902e3fa455de5d48e60764d6e56b5bfe3"
+          "reason": "Post-merge review (4d7ee2d38): verified #2822 opt-in usage, automatic fallback, rollback instructions, and merged origin/master prose.",
+          "reviewed_code_fingerprint": "f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a",
+          "reviewed_diff_fingerprint": "006006f4e60393cb31e209f2bd68d3372259dfd469e70e883c97cbec43bcc566",
+          "spec_material_hash": "8f2a93fc21ce93785118d6b10300dcda5c968edb314fabf631ab88863cac55db"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; security boundaries unchanged",
-          "reviewed_code_fingerprint": "e687c2a7a06af35c95a6308291d535c9c1152db73a79fc21fde2004c776ee8c1",
-          "reviewed_diff_fingerprint": "195d6313db48fb569ae42a6765969e2a32a89233dd8ad758c1ef3def8cf4b800",
-          "spec_material_hash": "7a6a0634f4d34dbcb46169edbff4c7740c5652968945d9d89e479b6d801e1495"
+          "reason": "Post-merge review (4d7ee2d38): verified #2822 display_only non-authority, receipt isolation, code-owned allowlist without $ref interpretation, and merged origin/master prose.",
+          "reviewed_code_fingerprint": "f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a",
+          "reviewed_diff_fingerprint": "006006f4e60393cb31e209f2bd68d3372259dfd469e70e883c97cbec43bcc566",
+          "spec_material_hash": "f0cd7f68daf8e5d49877fa44f2b3ef65249d8ca285b2daa794e202c76a648c27"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "fix(deps): cascade upgrade (dactyl-db 0.30.2->0.30.3, memoria-core 0.5.3->0.5.6)",
+      "title": "Implement decapod#2822 reversible compact/deduplicated context.resolve display projection",
       "todo_ids": [
-        "bugs_01mb1vjz60fj1hdq"
+        "feat_01mb04dgdy68w44p"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798580053Z"
+      "updated_at": "1798590566Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:70a006824398c714777e4a00e892b9870050fed2082e6e80dcee56585f78e04f",
+      "artifact_hash": "sha256:80bf719c6cb6dc4be0d835337d34a05a7b64175008d2c27ba468fb144bf8ef9c",
       "checks": [
         {
-          "name": "cargo_check_all_features_tests",
+          "name": "cargo_test_context_capsule_rpc",
+          "status": "unavailable"
+        },
+        {
+          "name": "cargo_test_context_resolve_display_2822",
           "status": "passed"
         },
         {
-          "name": "cascade_upgrade_deps_unittest",
+          "name": "cargo_test_contract_conformance",
           "status": "passed"
         },
         {
-          "name": "release_dependency_policy",
+          "name": "decapod_validate",
+          "status": "unavailable"
+        },
+        {
+          "name": "rustfmt_check",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB1VK2016NMB89RDQQH0VN1N",
+            "intent_id": "intent:change_01MB04TYVVKP6CNPTNZMZWAQ9R",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB1VK2016NMB89RDQQH0VN1N",
+            "intent_id": "intent:change_01MB04TYVVKP6CNPTNZMZWAQ9R",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB1VK21AN9F5EPGKA57K1DN9",
+            "detail": "trajectory:branch_01MB04TZ83Z45JPSYD5JMZ3YGE",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB1VK2016NMB89RDQQH0VN1N",
+            "intent_id": "intent:change_01MB04TYVVKP6CNPTNZMZWAQ9R",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1513,32 +1609,44 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB1VK21AN9F5EPGKA57K1DN9": {
+          "branch_01MB04TZ83Z45JPSYD5JMZ3YGE": {
             "evidence_only": true,
-            "id": "branch_01MB1VK21AN9F5EPGKA57K1DN9",
-            "intent_id": "intent:change_01MB1VK2016NMB89RDQQH0VN1N",
+            "id": "branch_01MB04TZ83Z45JPSYD5JMZ3YGE",
+            "intent_id": "intent:change_01MB04TYVVKP6CNPTNZMZWAQ9R",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
+                "command": "rustfmt --edition 2024 --check src/decapod/core/context_display.rs src/decapod/core/mod.rs src/decapod/core/rpc.rs src/decapod/core/interop/native_boundary.rs src/decapod/lib.rs tests/context_resolve_display_2822.rs",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/json.rs",
+                  "src/decapod/core/project_specs.rs",
+                  "src/decapod/core/interop/native_boundary.rs",
+                  "src/decapod/lib.rs",
+                  "tests/context_capsule_rpc.rs",
+                  "src/decapod/core/context_display.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop/native_boundary.rs",
+                  "src/decapod/lib.rs",
+                  "tests/context_resolve_display_2822.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md"
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "tests/context_resolve_display_2822.rs: 12/12 passed covering all 12 negative controls, cold independent reader recovery, receipt verification, and live CLI end-to-end free offline local path (#2766).",
+                  "tests/contract_conformance.rs: 12/12 passed; rustfmt --edition 2024 --check passed cleanly on all touched Rust files.",
+                  "tests/context_capsule_rpc.rs blocked locally only by host disk reserve WORKSPACE_DISK_SPACE_LOW (<32 GiB free) inside setup_repo workspace ensure; full decapod validate intentionally deferred for solo validation."
                 ],
                 "proof_refs": [
-                  "cascade_upgrade_deps_unittest",
-                  "release_dependency_policy",
-                  "cargo_check_all_features_tests"
+                  "rustfmt_check",
+                  "cargo_test_context_resolve_display_2822",
+                  "cargo_test_contract_conformance",
+                  "cargo_test_context_capsule_rpc",
+                  "decapod_validate"
                 ],
                 "scope": [
                   "root"
@@ -1550,36 +1658,50 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
+      "declared_commands": [
+        "cargo test --locked --test context_resolve_display_2822 --test contract_conformance",
+        "rustfmt --edition 2024 --check src/decapod/core/context_display.rs src/decapod/core/mod.rs src/decapod/core/rpc.rs src/decapod/core/interop/native_boundary.rs src/decapod/lib.rs tests/context_resolve_display_2822.rs"
       ],
-      "intent_id": "intent:change_01MB1VK2016NMB89RDQQH0VN1N",
+      "destination": "pull request",
+      "evidence": [
+        "tests/context_capsule_rpc.rs blocked locally only by host disk reserve WORKSPACE_DISK_SPACE_LOW (<32 GiB free) inside setup_repo workspace ensure; full decapod validate intentionally deferred for solo validation.",
+        "tests/context_resolve_display_2822.rs: 12/12 passed covering all 12 negative controls, cold independent reader recovery, receipt verification, and live CLI end-to-end free offline local path (#2766).",
+        "tests/contract_conformance.rs: 12/12 passed; rustfmt --edition 2024 --check passed cleanly on all touched Rust files."
+      ],
+      "inspected_files": [
+        "src/decapod/core/interop/native_boundary.rs",
+        "src/decapod/core/json.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/project_specs.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/context_capsule_rpc.rs"
+      ],
+      "intent_id": "intent:change_01MB04TYVVKP6CNPTNZMZWAQ9R",
       "modified_files": [
-        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/context_display.rs",
+        "src/decapod/core/interop/native_boundary.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/context_resolve_display_2822.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Run solo decapod validate when signaled before PR creation"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB1VK21AN9F5EPGKA57K1DN9",
+      "run_id": "branch_01MB04TZ83Z45JPSYD5JMZ3YGE",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mb1vjz60fj1hdq",
+      "task_id": "feat_01mb04dgdy68w44p",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

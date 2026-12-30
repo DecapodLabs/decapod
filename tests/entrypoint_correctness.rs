@@ -710,7 +710,7 @@ fn test_expired_linked_session_preserves_other_worktree_custody() {
     let released = claim(&expired_id);
     assert!(released["agent"].is_null());
     assert!(released["lease_expires_at"].is_null());
-    assert_eq!(released["lease_state"], "unspecified");
+    assert_eq!(released["lease_state"], "expired");
     let peer = claim(&peer_id);
     assert_eq!(peer["agent"], actor);
     assert!(!peer["lease_expires_at"].is_null());
@@ -726,7 +726,7 @@ fn test_expired_linked_session_preserves_other_worktree_custody() {
         let revoked = claim(id);
         assert!(revoked["agent"].is_null());
         assert!(revoked["lease_expires_at"].is_null());
-        assert_eq!(revoked["lease_state"], "unspecified");
+        assert_eq!(revoked["lease_state"], "released");
     }
 }
 
