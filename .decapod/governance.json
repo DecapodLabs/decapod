@@ -1275,6 +1275,7 @@
       "trajectory:2815464be8cb3ccc": "Hosted Supabase e2e proof (#1369/#1378) requires authorized managed fixture; #1220 pure-Rust no-SQLite irreducibly conflicts with dactyl-db SQLite",
       "trajectory:306f3433d7e5e778": "Final candidate and provider proof remain required; local macOS failures are not waived.",
       "trajectory:308bef2f77b39c87": "Integrate accepted master 9767ae9a3ff1c7452101482218a17c55cf569b71 after accepted release v0.144.5 with issue1568. Preserve current task journal/checkpoints and authored specs from both branches; regenerate projections through the kernel. Previous candidate readiness does not apply; no local tests.",
+      "trajectory:308c696e12758aab": "Full repository CI and migration validation will execute inside plain decapod validate against origin/master.",
       "trajectory:30ef4cc2d51da604": "The new already-authorized retry wording still needs generation by its exact updated binary; the existing controller can now admit the source catalog and own remote verification.",
       "trajectory:331b4335c37f48d2": "New source and its tests require first execution through prescribed validate. No candidate output is an independent label, no old private proof is imported, and collection-only command success is not scientific acceptance. F64 resource cap4096 is not measured full-context equivalence. Corpus23lineages/proxy labels/observed false-ready keep calibration unsatisfied. CUDA hardware and full production loader-companion routing are not verified by M1 component fallback.",
       "trajectory:3a6dea5555de34d1": "Encoding profile is a bounded independent-decoder correction, not complete governance-envelope or authenticated conformance proof. Bazel change only declares actual fixture inputs; required recipes unchanged.",
@@ -1405,6 +1406,11 @@
       "id": "ckpt-consolidate-open-prs-v2-specs-9485e27bd",
       "summary": "Bind canonical spec reviews to committed master integration 9485e27bd (#2840)",
       "input_digest": "sha256:31dfcbef619630c16537dfa36b1325b85f9b0cec9cbbb5754f34959274324c8a"
+    },
+    {
+      "id": "ckpt-consolidate-open-prs-v2-merge-4d7ee2d38",
+      "summary": "Merge origin/master 4d7ee2d38 (#2850 cascade deps upgrade, identical to #2827) and refresh living specs",
+      "input_digest": "sha256:f2b662c974bd56263f0663d20faf0ea7243456783c843d10c9349d66a6c671a4"
     }
   ],
   "intents": {
