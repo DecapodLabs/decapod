@@ -190,6 +190,14 @@ Outside a Git repository, main-root discovery reports the existing repository er
   - `decapod state verify [--format json]` independently re-verifies `<parent>/<project>.decapod` and isolated Plane 4 witnesses against `migration_receipt.json` and frozen backup SHA-256.
   - `decapod state rollback [--format json]` non-destructively restores `[repo].backend = "sqlite"` + `[state].backend = "sqlite"` and byte-identical `.decapod/data/decapod.db` while preserving `<parent>/<project>.decapod`.
 
+## Sidecar prerequisite observations (#2479)
+
+A sidecar work claim reads active task data and dependency readiness from one frontier. A missing active subject returns a lookup error from the readiness helper. An observed task with no dependencies remains ready. A configured remote refresh failure aborts the work claim read. Explicit local-only readers work offline.
+
+## Explicit prerequisite disposition (#2479)
+
+A supplied DependencyReadiness object must carry an explicit state. Missing nested state fails deserialization. The is_ready predicate additionally rejects recorded blockers, cycles, empty task identities, unfinished dependencies and missing or unsuccessful verification. Explicit ready with an observed empty set remains valid. The enclosing adapter still owns evidence coverage.
+
 ## Cross-Repo Release Cascade Step-1 Admission & Dependency Auto-Updater Contracts (`data_01maqan6xdej0s4c`)
 
 - **Readiness profile admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`)**:

@@ -82,6 +82,14 @@ Converges Decapod's default free offline repository backend (`[repo].backend = "
 - **Verified lift-and-shift ETL cutover & rollback (`src/decapod/core/state_migrate.rs`, `src/decapod/lib.rs`)**: `decapod state migrate` freezes a streaming SHA-256 pre-v1 backup (`.decapod/data/decapod.db.pre-v1-backup`), exports all SQLite tables + `.decapod/memoria/` entries into `<parent>/<project>.decapod` and Plane 4 witnesses into `.decapod/data/witnesses.db`, runs independent read-back parity verification (`verify_migration` with isolated `HostWitnessStore`), persists `migration_receipt.json`, switches `.decapod/config.toml` to `[repo].backend = "local"` + `[state].backend = "sidecar"`, and retires active `.decapod/data/decapod.db` (plus `-wal`/`-shm`) once the frozen backup SHA-256 is re-verified. `decapod state rollback` restores `[repo].backend = "sqlite"` + `[state].backend = "sqlite"` and the exact SHA-256 backup without deleting `<parent>/<project>.decapod`.
 - **Sidecar runtime parity (`src/decapod/core/governance_document/scope_reconciliation.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/trace.rs`, `src/decapod/core/workunit.rs`, `src/decapod/plan_governance.rs`, `src/decapod/plugins/policy.rs`, `src/decapod/core/assurance.rs`, `src/decapod/lib.rs`)**: Eliminates remaining SQLite-initialization leaks across RPC handlers, knowledge/assurance/todo-handoff/workunit/trace paths, and enforces broker mutation policies uniformly across `todo archive` and `policy` commands in sidecar mode.
 
+## Sidecar prerequisite observations (#2479)
+
+A reader investigating an active task must see the prerequisites that belonged to that observation. Disappearance between reads cannot turn blocked work into ready work.
+
+## Explicit prerequisite disposition (#2479)
+
+An agent deciding whether work can begin needs evidence that prerequisites were observed. An explicit empty set can be ready. An incomplete response or a competing observation of a missing prerequisite must not establish readiness.
+
 ## Cross-Repo Release Cascade Step-1 Controller Admission & Downstream Dependency Auto-Updater (`data_01maqan6xdej0s4c`)
 
 Prepares Decapod's governed two-step rollout into the cross-repository DecapodLabs release cascade as both an upstream publisher and a downstream consumer without modifying `.github/workflows/*.yml` or `release.yml`'s cargo-dist generated blocks in Step 1:

@@ -1403,6 +1403,11 @@
       "id": "cp-m-05-pr2484",
       "summary": "Merge PR #2484 signed action instructions and witnessed writes (4e3ff00de2)",
       "input_digest": "sha256:e6074324cff95d19668358eae194cffc125651fb52f4b6e19a3160bd96f1f584"
+    },
+    {
+      "id": "cp-m-06-pr2740",
+      "summary": "Merge PR #2740 sidecar active-frontier checks (34f517ec46)",
+      "input_digest": "sha256:b01f43b40086951082135aa48c1da927b247a1e6fe3ad2a6d72929383fb62470"
     }
   ],
   "intents": {

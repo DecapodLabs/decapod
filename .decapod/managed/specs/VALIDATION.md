@@ -45,6 +45,14 @@ Compare the complete parsed workflow against the accepted workflow after changin
   - `core::docs` (including `issue_2762_exact_error_codes_rank_error_recovery_first`), `core::validate::tests::untruncated_policy_transition_failures` (`#2760`), `validation_scope` (`9/9`), `core::validation_rules`, `core::proof` (`30/30`), `core::effective_grant` (`8/8`), `tests/doc_alignment.rs` (`6/6`), `tests/reversible_integration_removal_1704.rs` (`5/5`), and `tests/cli_version_2702.rs` (`1/1`).
   - Full candidate verification is delegated to `decapod validate` (GitHub Actions preflight + local validation gate) against `origin/master` on the exact committed candidate `HEAD`.
 
+## Sidecar prerequisite observations (#2479)
+
+Pin a blocked subject and its open prerequisite. Archive the subject through a second local writer. The pinned observation must retain the original blocker and a fresh lookup must fail. Require an unrelated task with an observed empty set to remain ready locally. Reject a remote read when its configured origin is unavailable.
+
+## Explicit prerequisite disposition (#2479)
+
+Exercise absent nested state with and without blockers, a conflicting ready flag, cycles, missing proof and an explicitly observed empty set. Reverse the order of same-ID passing and missing observations and require the same blocked result. Identical replay must remain idempotent.
+
 ## One-Command Homebrew Onboarding (`#2710`), Product Field Guide & `decapod onboarding` Verification
 
 - **Unit & compiled-binary CLI contracts (`src/decapod/core/onboarding.rs`, `tests/cli_contracts.rs::onboarding_cli_product_field_guide_and_readme_contract_2710`)**: Verifies `--help`, `capabilities --format json` (`onboarding.inspect`), and `docs list` discoverability; proves clean uninitialized Git repos return `state = "uninitialized_bootstrap"` with exact verified non-interactive bootstrap steps, zero `.decapod/` creation, and zero outbound proxy hits; proves existing governed repos return `state = "initialized_resume"` with `should_reinitialize = false` and zero `decapod init` steps; proves custom `AGENTS.md`/`CLAUDE.md` files are flagged for preservation; proves `docs/agent/product-field-guide.md` is readable offline via `decapod docs show product-field-guide --source embedded`, strictly excluded from `decapod constitution list`, cites verifiable public evidence (`omnigent-ai/omnigent/discussions/19237`, `DecapodLabs/decapod#2693`, `DecapodLabs/memoria#212`, `https://decapodlabs.ai/docs/decapod/`), and contains zero forbidden sales/strategy claims; and confirms `README.md` before the fold presents `brew install DecapodLabs/tap/decapod` + `use decapod in this repo` + `[Documentation](https://decapodlabs.ai/docs/decapod/)` with zero manual `decapod init`.

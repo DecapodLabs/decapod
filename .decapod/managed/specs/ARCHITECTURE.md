@@ -184,6 +184,14 @@ Workunit journal updates repeatedly resolve the main workspace and state target.
   - `migrate_sqlite_to_sidecar` drops the SQLite connection before post-verification retirement, verifies parity with `HostWitnessStore::open_isolated`, writes `[repo].backend = "local"` + `[state].backend = "sidecar"` atomically via `set_project_config_backend`, re-verifies `.decapod/data/decapod.db.pre-v1-backup` SHA-256, and removes retired `.decapod/data/decapod.db` (`-wal`/`-shm`) via `retire_active_sqlite_db`. `rollback_migration` verifies backup SHA-256, restores `decapod.db`, and writes `[repo].backend = "sqlite"` + `[state].backend = "sqlite"`.
   - Harvested sidecar parity paths persist traces to locked `.decapod/data/state-traces.jsonl`, store `workunit` journals in Plane 2 `ControlPlane` (`AuditDatasetLog` stream `events::WORKUNIT`), resolve plan-execution todo readiness via `todo::get_task`, skip `todo_db_path().exists()` in `reconcile_scope_projections`, and enforce `enforce_broker_mutation_policy[_for_target]` in `todo_state::archive_task_state` and `plugins/policy.rs::run_policy_cli_as`.
 
+## Sidecar prerequisite observations (#2479)
+
+Refresh the configured control refs once per work claim. Resolve the active task and its prerequisite nodes and edges in the same loaded frontier. Overlay the live lease using the existing lease reader. Lease refs, comments and completion receipts remain separate records and this observation grants no execution authority.
+
+## Explicit prerequisite disposition (#2479)
+
+The fleet projection and its readiness predicate share one direct blocker check. Normalize proof references and eliminate only identical observations. Keep conflicting rows for the same identifier so an earlier passing record cannot erase a blocker. Evaluate cycles independently.
+
 ## Cross-Repo Release Cascade Step-1 Admission, Downstream Auto-Updater & Workflow Fixtures (`data_01maqan6xdej0s4c`)
 
 - **Two-step finite workflow admission (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`, `src/decapod/core/readiness_profile/tests.rs`)**: Because `decapod.pr-readiness.v1` evaluates `.github/workflows/*` against the active controller's compiled allowlist, Step 1 leaves `.github/workflows/*` byte-unchanged on `origin/master` while adding `EMIT_RELEASE_CASCADE_WORKFLOW_PATH`, `CASCADE_UPGRADE_WORKFLOW_PATH`, exact compiled SHA-256 constants (`EMIT_RELEASE_CASCADE_WORKFLOW_DIGEST`, `CASCADE_UPGRADE_WORKFLOW_DIGEST`), and `SourceInventory::validate_cascade_workflows()` (mirroring `RELEASE_IMAGES_WORKFLOW_PATH`). Both workflows remain optional when absent (Step 1) and admitted strictly at their exact reviewed SHA-256 digests when present (Step 2), rejecting tampered bytes (`ControllerContractUnsupported`) and unknown sibling workflows (`UnsupportedSource`) while preserving all PR obligations and exclusions unchanged.
