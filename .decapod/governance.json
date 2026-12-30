@@ -1439,6 +1439,11 @@
       "id": "impl-2866-2867-2868-2869-2870-2871",
       "summary": "Implement #2866 (witnesses.db migration docs), #2867 (maintainer-signer init & WebAuthn diagnostics), #2868 (sidecar validation_history target/workunit lookup), #2869 (fail-fast validate disk headroom preflight), #2870 (verified mixed-attempt CI custody & advisory CI jobs), and #2871 (Go Pass 1 net-new *_test.go exclusion)",
       "input_digest": "sha256:3452a8283774ef2e31a0d1f2eaa0a10936b9f4a8004a7dc00ce688d176ae92ba"
+    },
+    {
+      "id": "merge-v02070-and-living-specs-2866-2871",
+      "summary": "Merge origin/master v0.207.0 (a6fa80c22fda), author Living Specs for #2866-#2871, refresh projections, bind canonical spec reviews, and record trajectory evidence",
+      "input_digest": "sha256:74729993bb055bad9688e823404167b59694248ba06b41fc13241bbfd8dee2ae"
     }
   ],
   "intents": {
@@ -1466,25 +1471,93 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "fix(hardening): resolve #2866, #2867, #2868, #2869, #2870, #2871 validation, sidecar, docs, and signer UX gaps",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "state": "DRAFT",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented sidecar validation_history lookups (#2868), fail-fast validate disk headroom preflight (#2869), Go Pass 1 net-new *_test.go exclusion (#2871), maintainer-signer enrollment & WebAuthn-safe parsing (#2867), and per-job mixed-attempt GitHub Actions custody & advisory CI jobs (#2870)",
+          "reviewed_code_fingerprint": "cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee",
+          "reviewed_diff_fingerprint": "87e58f01dcbafb1b162ed12ab10c2fc16ee742be0767920352dcfda673a4354f",
+          "spec_material_hash": "d321b4006b9763acf07fe9f26f8a132d0e7a0d36d8f5425c9109bbdfaedfe7ca"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented maintainer-signer init/status CLI (#2867), [workspace].validate_headroom_bytes (#2869), [proof].advisory_ci_jobs & /rerun-failed-jobs & per-job attempt artifact selection (#2870), dual-root excluded_candidate_only_paths (#2871), and witnesses.db migration docs (#2866)",
+          "reviewed_code_fingerprint": "cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee",
+          "reviewed_diff_fingerprint": "87e58f01dcbafb1b162ed12ab10c2fc16ee742be0767920352dcfda673a4354f",
+          "spec_material_hash": "7ddf33937473110e8062647dc0ab5aa8ee7556930a906861fa25bad07d1c4b3a"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented maintainer-signer provisioning (#2867), WORKSPACE_DISK_SPACE_LOW prune-merged triage (#2869), failed-jobs-only CI recovery & advisory warnings (#2870), and witnesses.db migration inspection (#2866)",
+          "reviewed_code_fingerprint": "cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee",
+          "reviewed_diff_fingerprint": "87e58f01dcbafb1b162ed12ab10c2fc16ee742be0767920352dcfda673a4354f",
+          "spec_material_hash": "8d9da2c12bdd02fc1307e6da7759d1faeeb3fb17de8cdac11dfcb1373bdd6581"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented agent caller refusal on maintainer-signer init & contract-transition sign (#2867), anti-self-authorized advisory_ci_jobs & mixed-attempt custody invariants (#2870), Pass 1 accepted-base exclusion verification (#2871), sidecar custody & Cloud refusal (#2868), and committed base disk reserve (#2869)",
+          "reviewed_code_fingerprint": "cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee",
+          "reviewed_diff_fingerprint": "87e58f01dcbafb1b162ed12ab10c2fc16ee742be0767920352dcfda673a4354f",
+          "spec_material_hash": "6ebae620d19721d0eecc77c34f9714aa6a5374a1eb2adc11bcb5b6947dda7b30"
+        }
+      ],
+      "state": "APPROVED",
+      "stop_conditions": [],
       "title": "fix(hardening): resolve #2866, #2867, #2868, #2869, #2870, #2871 validation, sidecar, docs, and signer UX gaps",
       "todo_ids": [
         "bugs_01mb2yvwfc0g3qtj"
       ],
-      "updated_at": "1798617137Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1798624344Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:817ae8ab746cd4468d5df4035d767a76950e2e7cbb24beb465d2ce3e10886026",
-      "checks": [],
+      "artifact_hash": "sha256:fd17a180c34767cf71284603b27ca36c4c3d0d9ef3d3023b8b64583bff529921",
+      "checks": [
+        {
+          "name": "clippy_1_96_1_all_targets_all_features",
+          "status": "passed"
+        },
+        {
+          "name": "consumer_readiness_2818_2871",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment_and_manifest_parity",
+          "status": "passed"
+        },
+        {
+          "name": "lib_targeted_110_tests",
+          "status": "passed"
+        },
+        {
+          "name": "plugins_policy_2867_2818_2294",
+          "status": "passed"
+        },
+        {
+          "name": "rustfmt_check",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1499,19 +1572,125 @@
             "intent_id": "intent:change_01MB2YYZRN0YJP9582PEAFM6SJ",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MB2YYZZTQP40D7SZ07850BZN",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MB2YYZRN0YJP9582PEAFM6SJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MB2YYZZTQP40D7SZ07850BZN": {
+            "evidence_only": true,
+            "id": "branch_01MB2YYZZTQP40D7SZ07850BZN",
+            "intent_id": "intent:change_01MB2YYZRN0YJP9582PEAFM6SJ",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "command": "cargo test --locked --offline --lib -- validation_history workspace_capacity repository_profile snapshot_provider validation_runtime",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/core/validation_history.rs",
+                  "src/decapod/core/workspace_capacity.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/core/repository_policy_approval.rs",
+                  "src/decapod/core/snapshot_provider/github_artifacts.rs",
+                  "src/decapod/core/snapshot_provider/automatic.rs",
+                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+                  "docs/agent/config-schema.md",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/core/validation_history.rs",
+                  "src/decapod/core/workspace_capacity.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/core/native_proof/snapshot.rs",
+                  "src/decapod/core/repository_policy_approval.rs",
+                  "src/decapod/plugins/policy.rs",
+                  "src/decapod/core/proof.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+                  "src/decapod/core/snapshot_provider/github_artifacts.rs",
+                  "src/decapod/core/snapshot_provider/provider.rs",
+                  "src/decapod/core/snapshot_provider/read_authorization.rs",
+                  "src/decapod/core/snapshot_provider/automatic.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "110 targeted unit tests, consumer_readiness (#2871/#2818), plugins_policy_tests (#2867/#2818/#2294), doc_alignment, docs_manifest_parity, cargo fmt, and rustc 1.96.1 clippy --all-targets --all-features -D warnings all passed with 0 failures"
+                ],
+                "proof_refs": [
+                  "lib_targeted_110_tests",
+                  "consumer_readiness_2818_2871",
+                  "plugins_policy_2867_2818_2294",
+                  "doc_alignment_and_manifest_parity",
+                  "clippy_1_96_1_all_targets_all_features",
+                  "rustfmt_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "CLIPPY_CONF_DIR=.config cargo clippy --locked --offline --all-targets --all-features -- -D warnings",
+        "cargo test --locked --offline --lib -- validation_history workspace_capacity repository_profile snapshot_provider validation_runtime",
+        "cargo test --locked --offline --test consumer_readiness --test plugins_policy_tests --test doc_alignment --test docs_manifest_parity"
+      ],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
+      "evidence": [
+        "110 targeted unit tests, consumer_readiness (#2871/#2818), plugins_policy_tests (#2867/#2818/#2294), doc_alignment, docs_manifest_parity, cargo fmt, and rustc 1.96.1 clippy --all-targets --all-features -D warnings all passed with 0 failures"
+      ],
+      "inspected_files": [
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/repository_policy_approval.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/snapshot_provider/automatic.rs",
+        "src/decapod/core/snapshot_provider/github_artifacts.rs",
+        "src/decapod/core/validation_history.rs",
+        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_capacity.rs"
+      ],
       "intent_id": "intent:change_01MB2YYZRN0YJP9582PEAFM6SJ",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "docs/agent/config-schema.md",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/native_proof/snapshot.rs",
+        "src/decapod/core/proof.rs",
+        "src/decapod/core/repository_policy_approval.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/snapshot_provider/automatic.rs",
+        "src/decapod/core/snapshot_provider/github_artifacts.rs",
+        "src/decapod/core/snapshot_provider/provider.rs",
+        "src/decapod/core/snapshot_provider/read_authorization.rs",
+        "src/decapod/core/validation_history.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/plugins/policy.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],

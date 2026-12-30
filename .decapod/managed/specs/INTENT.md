@@ -2214,6 +2214,15 @@ Decapod's local-first governance kernel now exposes decoupled Houseboat primitiv
 
 - **Whole-source egress inventory enforcement (`src/decapod/core/model_assets.rs`, `tests/trust_egress_gate.rs`, `docs/trust-and-egress-inventory.md`)**: Closes the gap between Decapod and Dactyl/Propodus static egress gates by (1) validating model asset download URLs through `trust_egress::validate_egress_url(url, &[])` prior to file creation or `/usr/bin/curl` execution; (2) scanning all production `.rs` files under `src/decapod/` (`#[cfg(test)]` stripped) so any newly added outbound `curl`/`gh`/socket/HTTP sink or production `https://` host fails CI unless registered in `REVIEWED_OUTBOUND_SOURCE_SINKS`, `DECLARED_EGRESS_CHANNELS`, and `docs/trust-and-egress-inventory.md`; and (3) exercising runtime `DECAPOD_CHECK_LATEST` and `backend = "cloud"` -> `cloud logout` + `backend = "local"` revocation across restarts under a live loopback trap (`Clack#10` stays outside scope and `#1944` remains open).
 
+## Validation Custody, Sidecar History, Maintainer Signer Enrollment, and Docs Alignment (#2866, #2867, #2868, #2869, #2870, #2871)
+
+- **Witness-store migration documentation parity (`#2866`)**: `src/decapod/core/docs_cli.rs` and regenerated `docs/agent/config-schema.md` replace stale `migration_checkpoint.json` / `migration_receipt.json` / `.decapod/data/state-migrate.lock` prose with the live post-consolidation contract: `$TMPDIR/decapod-locks/state-migrate-<repo-hash>.lock` and `<parent>/<repo>.decapod/.local/witnesses.db` (`host_kv_meta`, namespace `state_migration`), while documenting legacy JSON read-only fallback.
+- **Maintainer-only Ed25519 signer enrollment and WebAuthn-safe discovery (`#2867`)**: `decapod govern policy maintainer-signer {init, status}` (`src/decapod/plugins/policy.rs`, `src/decapod/core/repository_policy_approval.rs`) enables human maintainers to enroll an external `0600` PKCS#8 DER Ed25519 key outside the repository checkout and register its 64-hex public key while preserving existing `"webauthn_keys"` entries and explicitly rejecting any `DECAPOD_AGENT_ID` or agent-prefixed/suffixed caller (`MAINTAINER_SIGNER_AGENT_CALLER_DENIED`).
+- **Sidecar validation history target & workunit lookups (`#2868`)**: `validation_history::lookup_for_target` and `validation_history::lookup_current_workunit` (`src/decapod/core/validation_history.rs`) read `refs/decapod/governance/verification` when `history_uses_sidecar()` is active, preserving deterministic total order, revocation/supersession disposition filtering, target-vs-full isolation, task custody rechecks, and fail-closed Cloud refusal.
+- **Fail-fast `validate` startup disk-headroom preflight (`#2869`)**: `workspace_capacity::require_validate_disk_headroom` (`src/decapod/core/workspace_capacity.rs`, wired in `src/decapod/core/workspace.rs`) enforces the committed 32 GiB host reserve plus optional `[workspace].validate_headroom_bytes` during fast structural preflight before launching multi-minute native/dual-root/remote suites, surfacing `decapod workspace prune-merged` reclaim hints without lowering the 32 GiB reserve.
+- **Verified mixed-attempt CI custody and accepted advisory CI job classification (`#2870`)**: `snapshot_provider/{github_artifacts,provider,read_authorization,automatic}.rs` and `validation_runtime/snapshot/source_import.rs` bind each required job's artifact custody to its own verified `job.run_attempt()` (`1..=run.run_attempt`) on the same immutable `(run_id, head_sha)` across `/rerun-failed-jobs`, and classify accepted-base `[proof].advisory_ci_jobs` non-blocking warnings strictly disjoint from required catalog obligations.
+- **Go whole-package Pass 1 dual-root overlay scoping (`#2871`)**: `repository_profile::collect_candidate_only_go_test_paths` and `native_proof::snapshot::overlay_accepted_base_verifiers` exclude net-new candidate-only `*_test.go` files absent at `accepted_base_sha` from the Pass 1 snapshot while keeping every accepted-base test file overlaid and Pass 2 executing all candidate tests.
+
 <!-- decapod:declared-capabilities:start -->
 
 ## Declared Capability Surfaces
@@ -2245,7 +2254,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19`
+- Repository signal fingerprint: `cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

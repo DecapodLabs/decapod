@@ -3402,6 +3402,15 @@ The local Git regression covers a metadata-only release, the next ordinary candi
 - **Governed docs auto-sync (`tests/docs_sync_checkpoint_boundary.rs`)**: Exercises all six lifecycle scenarios against a real bare Git remote and compiled `decapod` binary (no-drift, first PR, repeated open-PR updates, post-merge reset, validation failure fail-closed, concurrent/diverged branch fail-closed).
 - **ETag conditional polling & GHA carrier policy (`src/decapod/core/snapshot_provider/github_quota.rs`, `src/decapod/core/snapshot_provider/public_buildkite/ci_attested/real_metadata_tests.rs`)**: Verifies `If-None-Match` / HTTP 304 zero-quota revalidation, fail-closed unexpected 304 handling, and `.decapod/config.toml` GitHub Actions carrier selection without Buildkite `ci_attested`.
 
+## Validation Hardening & Custody Verification Matrix (#2866-#2871)
+
+- **Witness-store docs alignment (`#2866`, `tests/doc_alignment.rs`, `tests/docs_manifest_parity.rs`)**: Verifies `docs/agent/config-schema.md` regenerated via source-built `decapod docs build` reflects `<parent>/<repo>.decapod/.local/witnesses.db` and `$TMPDIR/decapod-locks/state-migrate-<repo-hash>.lock` with zero doc-alignment drift.
+- **Maintainer signer enrollment & negative controls (`#2867`, `src/decapod/core/repository_policy_approval.rs`, `tests/plugins/policy.rs`)**: `signers_with_webauthn_keys_parses_alongside_ed25519_keys_2867` and `maintainer_signer_init_enrolls_0600_key_preserves_webauthn_and_rejects_agents_2867` verify `0600` external key enrollment, preservation of `webauthn_keys`, immediate offline `#2818` contract-transition signing, and fail-closed rejection of `DECAPOD_AGENT_ID`, agent key IDs, in-repo key paths, and agent-session signing.
+- **Cross-clone sidecar validation history (`#2868`, `src/decapod/core/validation_history.rs`)**: `sidecar_lookup_for_target_and_current_workunit_2868` proves isolated producer/observer clones with zero `decapod.db` resolve deterministic target and full workunit records from `refs/decapod/governance/verification`, enforce revocation/supersession fallbacks, reject mismatched task custody and target-only commits, and fail closed on Cloud-backed repos.
+- **Startup disk-headroom preflight (`#2869`, `src/decapod/core/workspace_capacity.rs`)**: `validate_preflight_fails_fast_on_workspace_disk_space_low_2869` proves sub-second `WORKSPACE_DISK_SPACE_LOW` refusal in `verify_fast_structural_readiness_prerequisites`, `validate_headroom_bytes` margin enforcement above the 32 GiB default reserve, `decapod workspace prune-merged` hints, and explicit `min_free_bytes = 0` opt-out.
+- **Mixed-attempt CI custody & advisory CI jobs (`#2870`, `src/decapod/core/snapshot_provider/{github_artifacts,read_authorization,source_execution/tests,automatic/tests}.rs`, `src/decapod/core/validation_runtime/tests.rs`)**: Proves mixed attempt-1/attempt-2 job discovery and per-job `/attempts/{job_attempt}/artifacts/{id}` origin verification on identical `(run_id, head_sha)`, `/rerun-failed-jobs` authorization, advisory-only non-blocking warnings, and fail-closed rejection of cross-SHA, cross-run, attempt-0, future-attempt, tampered-ZIP, candidate-modified `advisory_ci_jobs`, and required-job downgrade attempts.
+- **Go whole-package Pass 1 dual-root overlay (`#2871`, `tests/unit/core/repository_profile_tests.rs`, `tests/consumer_readiness.rs`)**: `go_package_selectors_and_mixed_dir_verifier_scoping_2821` and `dual_root_go_pass1_excludes_net_new_candidate_test_files_2871` verify net-new candidate-only `*_test.go` files are excluded from Pass 1 (logged in `excluded_candidate_only_paths`), Pass 2 executes all candidate tests, and breaking production code while weakening an accepted-base test still fails closed with `ACCEPTED_BASE_VERIFIER_FAILED`.
+
 <!-- decapod:capability-overlay:background-processing:start -->
 
 Generated capability obligations: `background-processing` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
@@ -3458,7 +3467,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19`
+- Repository signal fingerprint: `cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

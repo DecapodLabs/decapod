@@ -920,6 +920,13 @@ Do not install or run the compaction candidate against the machine coordination 
   - **Tier 2 (`git_published`)**: non-GitHub Git remotes or explicitly accepted bare local Git remotes (`repo.allow_local_git_delivery_remote = true` under accepted `repo.pr-readiness.v1`) run exact-candidate `decapod validate` and pure-Git `decapod workspace publish` + independent `git ls-remote` readback without requiring `gh` on `PATH`, emitting `delivery_tier = "git_published"`, `remote_verified = true`, `git_published = true`, `forge_admitted = false`, `pr_verified = false`, and `forge PR admission N/A (non-GitHub remote)`.
   - **Tier 3 (`forge_admitted`)**: GitHub remotes retain existing `gh` PR admission verification (`delivery_tier = "forge_admitted"`, `forge_admitted = true`, `pr_verified = true`) and reviewed CI preflights (`decapod.pr-readiness.v1`).
 
+## Maintainer Signer Provisioning, Disk Preflight Triage, and CI Rerun Operations (#2866, #2867, #2869, #2870)
+
+- **Maintainer Ed25519 signer enrollment (`#2867`)**: From a human terminal with `DECAPOD_AGENT_ID` unset, run `decapod govern policy maintainer-signer init --key-id <owner-id>` to generate an external `0600` key under `~/.config/decapod/keys/` and register its public key in `~/.config/decapod/maintainer-signers.json` without clobbering existing `webauthn_keys` passkey entries. Inspect configured signers anytime via `decapod govern policy maintainer-signer status`.
+- **Startup disk-headroom failure triage (`#2869`)**: When `decapod validate` fails fast with `WORKSPACE_DISK_SPACE_LOW` before executing test suites, inspect eligible merged worktrees reported in the error detail and run `decapod workspace prune-merged` (or free volume space above the 32 GiB reserve + `[workspace].validate_headroom_bytes`) before retrying.
+- **Failed-jobs-only CI recovery and advisory warnings (`#2870`)**: When an unacquired hosted-runner capacity cancellation triggers automatic retry, Decapod requests `POST .../rerun-failed-jobs` so passing prior-attempt jobs preserve verified custody without redundant execution. Accepted-base `[proof].advisory_ci_jobs` flakes emit `stage=advisory_job_warning` diagnostics without stalling required publication proof.
+- **Sidecar migration witness inspection (`#2866`)**: Active cutover checkpoints and receipts reside in `<parent>/<repo>.decapod/.local/witnesses.db` (`host_kv_meta`, namespace `state_migration`) under exclusive lock `$TMPDIR/decapod-locks/state-migrate-<repo-hash>.lock` (not `.decapod/data/migration_checkpoint.json`).
+
 <!-- decapod:capability-overlay:background-processing:start -->
 
 Generated capability obligations: `background-processing` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
@@ -972,7 +979,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19`
+- Repository signal fingerprint: `cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

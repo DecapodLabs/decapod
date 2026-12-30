@@ -2210,6 +2210,17 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 - **Whole-source egress & Cloud revocation boundary (`src/decapod/core/model_assets.rs`, `tests/trust_egress_gate.rs`)**: Enforces `validate_egress_url` on `download_public_asset`, scans every non-test file under `src/decapod/` against `DECLARED_EGRESS_CHANNELS` and `docs/trust-and-egress-inventory.md`, and exercises `DECAPOD_CHECK_LATEST` and `backend = "cloud"` -> `cloud logout` + `backend = "local"` revocation against a live loopback trap (`#1944`).
 
+## Human Signer Isolation, Mixed-Attempt Custody, and Dual-Root Anti-Weakening Invariants (#2867-#2871)
+
+- **No agent self-enrollment or agent-session signing (`#2867`)**: `init_maintainer_ed25519_signer` refuses execution whenever `DECAPOD_AGENT_ID` is non-empty or `--key-id` matches an agent handle (`MAINTAINER_SIGNER_AGENT_CALLER_DENIED`), refuses key outputs inside the repository checkout or `.git` common dir (`MAINTAINER_SIGNER_UNSAFE_KEY_PATH`), and writes PKCS#8 DER keys atomically with `0600` (`O_NOFOLLOW`). `sign_contract_transition_envelope` enforces the expanded `is_disallowed_agent_principal_handle` blocklist (catching agent prefixes, suffixes `-agent`/`_agent`/`-bot`/`_bot`, and AI tool prefixes).
+- **Anti-self-authorized advisory CI classification and mixed-attempt cryptographic custody (`#2870`)**:
+  - `[proof].advisory_ci_jobs` is enforced against the accepted base commit (`ADVISORY_CI_JOBS_NOT_ACCEPTED`); a candidate PR cannot self-declare a failing job as advisory.
+  - `classify_github_workflow_failure_with_policy` enforces `!required_job_names.contains(job.name())` AND verifies every job in `required_job_names` completed with `conclusion == "success"` before permitting `AdvisoryOnlyFlake`.
+  - Mixed-attempt custody strictly requires `job.run_id == run.id`, `job.head_sha == run.head_sha`, `1 <= job.run_attempt <= run.run_attempt`, exact SHA-256 ZIP verification, and inner `preparation.json` / `execution.json` `run_attempt` parity (`verify_run` still enforces `r.run_attempt == s.run_attempt` to catch concurrent reruns mid-download).
+- **Dual-root Pass 1 fail-closed exclusion guard (`#2871`)**: `overlay_accepted_base_verifiers` verifies via `git ls-tree -z accepted_base_sha -- <path>` that every path in `exclude_candidate_only_paths` is strictly absent from `accepted_base_sha` before removing it from the Pass 1 snapshot; no accepted-base test or production file can ever be excluded.
+- **Sidecar validation history fail-closed custody (`#2868`)**: Sidecar `lookup_for_target` and `lookup_current_workunit` reject foreign-repo proofs, revoked/superseded records, mismatched task custody, target-only records in full workunit lookup, and Cloud-backed stores (`VALIDATION_HISTORY_BACKEND_UNSUPPORTED`).
+- **Committed base disk reserve (`#2869`)**: Startup disk preflight reads `min_free_bytes` and `validate_headroom_bytes` strictly from the committed accepted base, preventing candidate branches from disabling the 32 GiB reserve.
+
 <!-- decapod:codebase-contract:start -->
 
 ## Codebase Contract Snapshot
@@ -2221,7 +2232,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19`
+- Repository signal fingerprint: `cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
