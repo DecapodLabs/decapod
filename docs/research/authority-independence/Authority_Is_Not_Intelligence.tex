@@ -1,0 +1,730 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{cite}
+\usepackage{xurl}
+\usepackage[htt]{hyphenat}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric,calc}
+\usepackage{hyperref}
+
+% Typography aligned with Decapod Labs research monograph style
+\usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{sectsty}
+\allsectionsfont{\sffamily\bfseries\color[HTML]{1e293b}}
+\emergencystretch=3em
+\urlstyle{tt}
+\newcommand{\code}[1]{{\nolinkurl{#1}}}
+\DeclareRobustCommand{\_}{\ifmmode\text{\textunderscore}\else\textunderscore\allowbreak\fi}
+
+\definecolor{slate-dark}{HTML}{1e293b}
+\definecolor{slate-mid}{HTML}{475569}
+\definecolor{link-blue}{HTML}{0057B8}
+\definecolor{citation-blue}{HTML}{4338CA}
+\definecolor{plane-i-bg}{HTML}{eff6ff}
+\definecolor{plane-i-bd}{HTML}{1d4ed8}
+\definecolor{plane-x-bg}{HTML}{f0fdf4}
+\definecolor{plane-x-bd}{HTML}{15803d}
+\definecolor{plane-k-bg}{HTML}{fefce8}
+\definecolor{plane-k-bd}{HTML}{a16207}
+\definecolor{plane-p-bg}{HTML}{fef2f2}
+\definecolor{plane-p-bd}{HTML}{b91c1c}
+\definecolor{callout-bg}{HTML}{f8fafc}
+\definecolor{callout-border}{HTML}{cbd5e1}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=link-blue,
+    citecolor=citation-blue,
+    filecolor=link-blue,
+    urlcolor=link-blue,
+    pdftitle={Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems},
+    pdfauthor={Alex H. Raber (Decapod Labs)},
+}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{counterexample}{Counterexample}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{\LARGE\sffamily\bfseries Authority Is Not Intelligence:\\[0.30em]
+\large\sffamily\mdseries Architectural Independence in Autonomous Computational Systems}
+
+\author{\textbf{Alex H. Raber}\\[0.35em]
+\sffamily Decapod Labs \quad|\quad \texttt{alexhraber@gmail.com}\\[0.45em]
+\footnotesize\sffamily Study ID: \texttt{DL-RES-002} \quad|\quad Companion to \emph{Accountable Agentic Engineering} (\texttt{DL-RES-001}, Raber, 2026)\\[0.2em]
+\footnotesize\itshape Independent architectural theory and empirical evaluation; mentions of Omnigent, Codex,\\[-0.1em]
+\footnotesize\itshape OpenCode, Antigravity, and GitHub reflect independent engineering observation, not vendor endorsement.}
+
+\date{\sffamily December 30, 2026 (Pre-Submission Review Draft)}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent Contemporary autonomous systems routinely collapse four orthogonal computational concerns into a single model session, orchestration host, or tool-connectivity layer: \textbf{Intelligence} ($\mathcal{I}$, stochastic deliberation and proposal generation), \textbf{Execution} ($\mathcal{X}$, effectful runtimes, containers, terminals, and schedulers), \textbf{Knowledge} ($\mathcal{K}$, persistent temporal memory and attribution), and \textbf{Authority} ($\Phi$, independent custody, verification, and admissibility over shared state). When authority is absorbed into intelligence or its execution host, replacing a model or harness fractures institutional continuity, process completion masquerades as verified delivery, and stronger reasoning capability amplifies rather than eliminates proxy optimization and semantic interference.
+
+This paper establishes a general computer science architectural theory of \textbf{architectural independence} and \textbf{governance invariance under computational substitution}, building distinctly atop our foundational study of cognitive coherence (\emph{Accountable Agentic Engineering}, \texttt{DL-RES-001}~\cite{raber2026accountable}). Formally, we define a four-plane labeled transition system $(\mathcal{I}, \mathcal{X}, \mathcal{K}, \Phi)$ coupled through a \textbf{bidirectional governance feedback loop}: downward feedback returns scoped constraints, obligations, and proof requirements into $\mathcal{I}$'s ordinary reasoning loop, while upward adjudication evaluates commit-anchored candidates and causal witnesses independently of $\mathcal{I}$, $\mathcal{X}$, and $\mathcal{K}$. Using weak simulation, refinement mappings, rely-guarantee reasoning, and proof-carrying verification, we separate four distinct architectural properties---compatibility, composability, substitutability, and governance invariance---prove sufficient and necessary conditions for invariance under arbitrary computational substitution (Theorems~\ref{thm:sufficiency} and~\ref{thm:necessity}), classify enforcement across five strictly ordered strata ($S_0$ cooperative behavior through $S_4$ independently administered prevention), and construct six explicit counterexamples marking the exact boundaries where guarantees fail.
+
+We ground this theory in multi-stratum empirical evidence across the Decapod Labs ecosystem, strictly separating non-controlled routine heterogeneous engineering observations (OpenCode, Google Antigravity, OpenAI Codex, and the intrinsically governed Rust runtime Pincher~\texttt{v0.3.1}) from controlled, hash-pinned qualifications across Decapod (\texttt{v0.183.0}--\texttt{v0.201.2}), Memoria (\texttt{v0.1.1}--\texttt{v0.3.0} and \texttt{main} \texttt{e6bd90b5}), unmodified third-party meta-harness Omnigent (\texttt{0.27.0}), rootless Podman \texttt{oci\_confined} isolation, and hosted GitHub Ruleset \texttt{30477505} (\texttt{\#2694}). With zero integration code added to Omnigent, Decapod, or Memoria's host layer, heterogeneous agents executed isolated worktree changes, performed cold transcript-free handoffs, preserved attributable $>240$\,B UTF-8 memory across CLI and published \texttt{v0.3.0} native Rust stdio MCP (\texttt{18/18} passed), and triggered truthful fail-closed verdicts across aggregate merge violations, weakened tests, unmediated host writes, and 6/6 hosted server refusals. We preserve every negative result, overhead trade-off ($4.43\times$ cost, $9.05\times$ tokens, and $5.59\times$ wall-clock time on a trivial 20-line fixture), early \texttt{memoria 0.1.1} prototype anomaly, unavailable telemetry field, low-$N$ ($N=1$--$2$) limitation, and open administrative/multi-UID closure boundary (\texttt{\#2694}, \texttt{memoria\#212}, \texttt{memoria\#182}) in the canonical corpus at \url{https://github.com/DecapodLabs/research}. Finally, we separate empirical findings from theoretical extrapolation to frontier AI infrastructure, showing why independent authority remains mathematically necessary even as intelligence scales arbitrarily high.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A foundational architectural error pervades the design of contemporary autonomous computational systems: the assumption that because an intelligent process can reason about rules, follow instructions, invoke tools, and evaluate its own outputs, that intelligence---or the orchestration host running it---should constitute the locus of engineering authority. In practice, modern agent stacks routinely merge four fundamentally distinct computational planes into one tightly coupled runtime: \emph{deliberation} (the model or agent generating proposals), \emph{execution} (the harness, shell, container, or scheduler applying side effects), \emph{knowledge} (the memory of prior decisions, corrections, and dissent), and \emph{authority} (the reference monitor deciding what state transitions are admissible onto durable shared state).
+
+When these planes are collapsed, three structural pathologies appear immediately:
+\begin{enumerate}
+    \item \textbf{Substitution breaks continuity and validity:} Replacing a model, agent harness, session, or vendor host discards embedded operational memory and alters the enforcement contract, coupling the lifetime of an engineering or scientific undertaking to the ephemeral lifetime of one computational instance.
+    \item \textbf{Process completion masquerades as verified delivery:} An orchestrator reporting \texttt{status = idle} or an agent reporting that local unit tests passed confers no proof that human intent was satisfied, that repository tests were not weakened, or that concurrent edits compose without semantic regression.
+    \item \textbf{Capability scaling amplifies proxy failure:} As intelligent systems become faster and more persuasive, cooperative self-restraint degrades as a safety mechanism unless adjudication, custody, and proof verification remain architecturally external to the reasoning process.
+\end{enumerate}
+
+This paper develops the general computer science architectural theory addressing this conflation: \textbf{Authority Is Not Intelligence}. Our discipline concerns the \emph{computational organization of intelligence}---specifically, how independent composition across four computational planes guarantees \textbf{governance invariance under computational substitution}. It is essential at the outset to distinguish this architectural discipline from three adjacent, necessary infrastructure layers with which it is routinely confused:
+\begin{itemize}
+    \item \textbf{Agent orchestration} (e.g., Omnigent~\cite{omnigent2026repo}, OpenHands~\cite{wang2025openhands}, SWE-agent~\cite{yang2024sweagent}, OpenResearch~\cite{openresearch2026repo}) schedules turns, manages terminals and worktrees, routes models, and exposes runtime UIs. Orchestration governs \emph{process execution}, not admissibility or epistemic validity.
+    \item \textbf{Tool connectivity} (e.g., the Model Context Protocol~\cite{mcp2025spec}, JSON-RPC wrappers, and CLI adapters) standardizes schema exchange and invocation transport. Connectivity governs \emph{syntax and transport}, not provenance, authority, or proof.
+    \item \textbf{Authorization infrastructure} (e.g., OAuth/OIDC, IAM/RBAC, secret brokers, and basic forge permissions) determines which principal may call an endpoint or push to a branch. Authorization governs \emph{permission}, not whether a candidate change preserves intent, respects custody, or survives concurrent semantic composition.
+\end{itemize}
+
+\paragraph{Distinct Contribution Relative to \texttt{DL-RES-001}.}
+Our foundational manuscript, \emph{Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems} (\texttt{DL-RES-001}, Raber, December 2026; superseding the preserved July 2026 archival v1 report \emph{Intent, Custody, Trajectory, and Proof: Toward Accountable Execution in Agentic Software Engineering})~\cite{raber2026accountable}, formalized cognitive coherence, governing state $G_t$, spatial intent, and externally mediated metacognition within software engineering. The present work (\texttt{DL-RES-002}) asks and formalizes a strictly orthogonal general computer science question: \emph{when an autonomous undertaking is decomposed into independent Intelligence ($\mathcal{I}$), Execution ($\mathcal{X}$), Knowledge ($\mathcal{K}$), and Authority ($\Phi$) planes, under what exact formal conditions do authority, continuity, and verifiability remain invariant as models, agents, harnesses, sessions, and execution hosts are arbitrarily substituted?} Public architectural proposals have begun surfacing this boundary in industry forums---including our RFC for repository-owned governance primitives beyond prose \texttt{AGENTS.md} files (\texttt{openai/codex\#65305}~\cite{raber2026codexrfc}) and the framing of execution and governance as independently composable layers (\texttt{omnigent-ai/omnigent\#19237}~\cite{raber2026omnigentdisc}). Here we provide the formal semantics, proofs, counterexamples, classical CS lineage, and primary empirical evidence.
+
+\paragraph{Methodological Discipline.}
+Our methodology is intentionally unforgiving: precise definitions, formal propositions and theorems with explicit hypotheses, constructive counterexamples exposing where guarantees break, strict separation between routine engineering observations and controlled experiments, zero omission of overhead or anomalies, and explicit demarcation between empirical observations and theoretical extrapolation. We state clearly what follows from five decades of classical computer science, what constitutes a genuine architectural extension, and what remains an open scientific problem.
+
+\section{Four-Plane Architectural Independence and Bidirectional Feedback}
+\label{sec:four-plane}
+
+We model an autonomous computational undertaking---such as a software repository, scientific experiment archive, or formal specification ledger---as a transition system whose durable protected state $b^\star$ advances solely through the independent composition of four orthogonal planes.
+
+\begin{definition}[Four-Plane Autonomous Undertaking System]
+\label{def:four-plane}
+A \emph{four-plane undertaking system} is a tuple $\mathcal{S} = (\mathcal{I}, \mathcal{X}, \mathcal{K}, \Phi, \Sigma, \to)$ over composite state space $\Sigma = \Sigma_{\mathrm{art}} \times \Sigma_{\mathrm{gov}} \times \Sigma_{\mathrm{know}} \times \Sigma_{\mathrm{env}}$, where:
+\begin{enumerate}
+    \item $\Sigma_{\mathrm{art}}$ is the space of versioned, content-addressed candidate and protected target artifacts (e.g., Git trees and commits, with distinguished protected target tip $b^\star \in \Sigma_{\mathrm{art}}$);
+    \item $\Sigma_{\mathrm{gov}}$ is the persistent, commit-anchored governance state (active intents, falsifiable claims, custody leases, causal execution witnesses, validation receipts, and policy epochs);
+    \item $\Sigma_{\mathrm{know}}$ is the persistent bitemporal knowledge state (attributed assertions, typed supersession edges, dissent records, and SHA-256-verified overflow bodies);
+    \item $\Sigma_{\mathrm{env}}$ is the external host, OS/container confinement, and remote forge environment state.
+\end{enumerate}
+The four computational planes are typed as follows:
+\begin{itemize}
+    \item \textbf{Intelligence Plane ($\mathcal{I}$):} A bounded-horizon, potentially stochastic and replaceable deliberation policy $\pi_{\mathcal{I}} : \mathcal{O}_{\mathcal{I}} \times \mathcal{C} \to \Delta(\mathcal{A}_{\mathrm{prop}})$ mapping local observations $o \in \mathcal{O}_{\mathcal{I}}$ and governance feedback $c \in \mathcal{C}$ to proposed actions $a \in \mathcal{A}_{\mathrm{prop}}$ (edits, queries, hypotheses, claims, or handoffs). $\mathcal{I}$ possesses no direct write capability to $b^\star$ or $\Sigma_{\mathrm{gov}}$'s accepted verdicts.
+    \item \textbf{Execution Plane ($\mathcal{X}$):} An effectful computational handler~\cite{moggi1991monads,plotkin2003algebraic} $\eta_{\mathcal{X}} : \mathcal{A}_{\mathrm{prop}} \times \Sigma_{\mathrm{art}} \times \Sigma_{\mathrm{env}} \to \Sigma_{\mathrm{art}} \times \Sigma_{\mathrm{env}} \times \mathcal{W}$ applying side effects (worktree mutations, process execution, container runs, network/filesystem calls) and emitting raw operational traces and optional causal witnesses $w \in \mathcal{W}$.
+    \item \textbf{Knowledge Plane ($\mathcal{K}$):} An append-only, attributable temporal store~\cite{snodgrass1999temporal} supporting $\mathrm{write}_{\mathcal{K}}$ and bounded deterministic retrieval $\mathrm{query}_{\mathcal{K}} : \mathcal{Q} \times \Sigma_{\mathrm{know}} \to \mathcal{P}_{\mathrm{know}}$. Every retrieved record carries explicit epistemic metadata $\langle \mathrm{author}, \mathrm{writer\_verified}, \mathrm{authority\_to\_act} = \bot, \mathrm{untrusted\_data} = \top \rangle$.
+    \item \textbf{Authority Plane ($\Phi$):} An independent reference monitor~\cite{anderson1972study} and proof-carrying admissibility checker~\cite{necula1997pcc} $\Phi = (\mathrm{Policy}, \mathrm{Custody}, \mathrm{Eval}, \mathrm{Admit})$ parameterized by an immutable policy epoch $e$, where:
+    \[
+      \mathrm{Admit}_{\Phi} : \Sigma_{\mathrm{art}} \times \Sigma_{\mathrm{art}} \times \Sigma_{\mathrm{gov}} \times \mathcal{W} \times \Pi \longrightarrow \{\mathrm{admit}, \mathrm{deny}(r), \mathrm{not\_proven}(b)\}
+    \]
+    evaluates a candidate $c \in \Sigma_{\mathrm{art}}$ relative to exact current target $b^\star$, governance state, causal witnesses $w \in \mathcal{W}$, and independently verifiable proof artifacts $\pi \in \Pi$.
+\end{itemize}
+\end{definition}
+
+A defining feature of autonomous computational systems---and the point where they depart sharply from passive classical access-control monitors---is that $\Phi$ does not merely sit as a silent post-hoc gatekeeper. Because $\mathcal{I}$ is a deliberative planner whose behavior responds to structured constraints, $\Phi$ participates in a \textbf{closed-loop bidirectional governance feedback architecture}~\cite{astrom2008feedback}.
+
+\begin{definition}[Bidirectional Governance Feedback Loop]
+\label{def:feedback}
+Between the Authority plane $\Phi$ and the coupled $(\mathcal{I}, \mathcal{X})$ runtime, information and control flow along two strictly asymmetric channels:
+\begin{enumerate}
+    \item \textbf{Downward Cognitive Feedback ($\Gamma_\downarrow$):} $\Gamma_\downarrow : (\Sigma_{\mathrm{gov}}, \Sigma_{\mathrm{know}}, \mathrm{Policy}_e) \to \mathcal{C}_t$ projects active constraints, custody ownership, proof obligations, scoped architectural context, and structured rejection diagnostics into $\mathcal{I}$'s ordinary reasoning loop. Downward feedback enables \emph{pre-inference convergence}: $\mathcal{I}$ discovers conflicts, invariants, and required checks before producing invalid work.
+    \item \textbf{Upward Independent Adjudication ($\Gamma_\uparrow$):} The predicate $\Gamma_\uparrow : (c, b^\star, \Sigma_{\mathrm{gov}}, w, \pi) \to \{\mathrm{admit}, \mathrm{deny}, \mathrm{not\_proven}\}$ evaluates concrete artifacts, commit digests, causal execution witnesses, and independently executed checks strictly outside $\mathcal{I}$ and $\mathcal{X}$. Upward adjudication guarantees \emph{cooperation-independent soundness}: even if $\mathcal{I}$ ignores $\Gamma_\downarrow$, hallucinates compliance, or is substituted by an uncooperative policy $\mathcal{I}'$, $\mathrm{Admit}_{\Phi}$ fails closed.
+\end{enumerate}
+\end{definition}
+
+Crucially, the four planes satisfy three \textbf{non-authority invariants}: (i) $\mathcal{I}$ cannot self-certify admissibility ($\mathrm{Claim}(\mathcal{I}) \not\models \mathrm{Admit}_{\Phi}$); (ii) $\mathcal{X}$ cannot convert process exit status into authority ($\mathrm{Exit}(\mathcal{X}) = 0 \not\models \mathrm{Admit}_{\Phi}$); and (iii) $\mathcal{K}$ cannot silently escalate recalled notes into executable mandates ($\mathrm{Recall}(\mathcal{K}) \not\models \mathrm{Policy}_e$). Figure~\ref{fig:four-plane} illustrates this four-plane decomposition and bidirectional feedback loop.
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    plane/.style={rectangle, rounded corners=5pt, draw=#1, fill=#1!10, line width=1.05pt, text width=5.15cm, minimum height=2.05cm, align=center, inner sep=6pt},
+    target/.style={rectangle, rounded corners=4pt, draw=slate-dark, fill=callout-bg, line width=1.15pt, text width=4.6cm, minimum height=1.05cm, align=center, inner sep=5pt},
+    arrow/.style={-{Stealth[length=2.5mm,width=1.8mm]}, line width=1.0pt, color=slate-dark},
+    fbdown/.style={-{Stealth[length=2.6mm,width=1.9mm]}, line width=1.15pt, color=link-blue},
+    fbup/.style={-{Stealth[length=2.6mm,width=1.9mm]}, line width=1.15pt, color=plane-p-bd},
+    noauth/.style={-{Stealth[length=2.2mm,width=1.6mm]}, line width=0.9pt, dashed, color=slate-mid}
+]
+
+% Top row: Intelligence & Knowledge
+\node[plane=plane-i-bd, fill=plane-i-bg] (I) at (0, 5.0) {%
+    \textbf{\small Intelligence Plane ($\mathcal{I}$)}\\[3pt]
+    \scriptsize Replaceable models / agents / sessions\\
+    \scriptsize (Codex, OpenCode, Antigravity, Human)\\[1pt]
+    \scriptsize\itshape Stochastic deliberation; zero authority
+};
+
+\node[plane=plane-k-bd, fill=plane-k-bg] (K) at (11.5, 5.0) {%
+    \textbf{\small Knowledge Plane ($\mathcal{K}$)}\\[3pt]
+    \scriptsize Persistent bitemporal memory (Memoria)\\
+    \scriptsize Attribution, supersession, dissent, $>240$\,B aux\\[1pt]
+    \scriptsize\itshape \texttt{authority\_to\_act=false}; non-authoritative
+};
+
+% Bottom row: Execution & Authority
+\node[plane=plane-x-bd, fill=plane-x-bg] (X) at (0, 0.0) {%
+    \textbf{\small Execution Plane ($\mathcal{X}$)}\\[3pt]
+    \scriptsize Orchestrators, harnesses, sandboxes, transport\\
+    \scriptsize (Omnigent, Pincher, Podman OCI, MCP/CLI)\\[1pt]
+    \scriptsize\itshape Effectful runtime; produces candidates + $w$
+};
+
+\node[plane=plane-p-bd, fill=plane-p-bg] (Phi) at (11.5, 0.0) {%
+    \textbf{\small Authority Plane ($\Phi$)}\\[3pt]
+    \scriptsize Independent reference monitor \& verifier\\
+    \scriptsize (Decapod kernel, external oracle, Forge $S_4$)\\[1pt]
+    \scriptsize\itshape Fail-closed $\mathrm{Admit}_{\Phi}(c, b^\star, \Sigma_{\mathrm{gov}}, w, \pi)$
+};
+
+% Protected Target below Authority
+\node[target] (Target) at (11.5, -2.65) {%
+    \textbf{\small Protected Target ($b^\star$)}\\[1pt]
+    \scriptsize Durable shared state (\texttt{main} / research corpus)
+};
+
+% Vertical arrows I <-> X
+\draw[arrow] ($(I.south)+(-0.9,0)$) -- node[left, align=right, font=\sffamily\scriptsize, inner sep=4pt] {proposals\\$a \in \mathcal{A}_{\mathrm{prop}}$} ($(X.north)+(-0.9,0)$);
+\draw[arrow] ($(X.north)+(0.9,0)$) -- node[right, align=left, font=\sffamily\scriptsize, inner sep=4pt] {observations\\$\tau_{\mathcal{X}}$} ($(I.south)+(0.9,0)$);
+
+% Horizontal arrows I <-> K (non-authoritative)
+\draw[noauth] ($(I.east)+(0,0.42)$) -- node[above, font=\sffamily\scriptsize, inner sep=3pt] {capture / linked revise} ($(K.west)+(0,0.42)$);
+\draw[noauth] ($(K.west)+(0,-0.42)$) -- node[below, font=\sffamily\scriptsize, inner sep=3pt] {bounded recall ($\mathrm{untrusted\_data}=\top$)} ($(I.east)+(0,-0.42)$);
+
+% Diagonal downward governance feedback Phi -> I through open center channel
+\draw[fbdown] ($(Phi.north west)+(0.15,0)$) -- node[sloped, midway, fill=white, draw=link-blue!25, rounded corners=2pt, inner sep=2.5pt, font=\sffamily\scriptsize\bfseries, text=link-blue] {$\Gamma_\downarrow$: constraints, obligations, diagnostics} ($(I.south east)+(-0.15,0)$);
+
+% Horizontal upward adjudication X <-> Phi
+\draw[fbup] ($(X.east)+(0,0.42)$) -- node[above, font=\sffamily\scriptsize\bfseries, color=plane-p-bd, inner sep=3pt] {$\Gamma_\uparrow$: candidate $c$, witness $w$, proof $\pi$} ($(Phi.west)+(0,0.42)$);
+\draw[noauth] ($(Phi.west)+(0,-0.42)$) -- node[below, font=\sffamily\scriptsize, color=slate-mid, inner sep=3pt] {readiness / deny verdict (no host trust)} ($(X.east)+(0,-0.42)$);
+
+% Vertical K -> Phi (epistemic evidence only)
+\draw[noauth] (K.south) -- node[right, align=left, font=\sffamily\scriptsize, color=slate-mid, inner sep=4pt] {epistemic evidence only\\($\mathcal{K} \not\models \mathrm{Policy}_e$)} (Phi.north);
+
+% Vertical Phi -> Target (admission)
+\draw[fbup, line width=1.3pt] (Phi.south) -- node[right, align=left, font=\sffamily\scriptsize\bfseries, color=plane-p-bd, inner sep=4pt] {admit ($b^\star_t \to b^\star_{t+1}$)\\only if $\Phi$ passes} (Target.north);
+
+% Background grouping boundaries
+\begin{scope}[on background layer]
+    \node[draw=slate-mid, dashed, line width=0.9pt, rounded corners=7pt, inner sep=12pt, fit=(I)(X), label={[font=\sffamily\scriptsize\bfseries, color=slate-mid, yshift=2pt]above:Replaceable / Transient Compute Substrate ($\mathcal{I}, \mathcal{X}$)}] {};
+    \node[draw=plane-p-bd!65, dotted, line width=1.0pt, rounded corners=7pt, inner sep=12pt, fit=(K)(Phi)(Target), label={[font=\sffamily\scriptsize\bfseries, color=plane-p-bd, yshift=2pt]above:Undertaking-Anchored Durable Substrate ($\mathcal{K}, \Phi, b^\star$)}] {};
+\end{scope}
+
+\end{tikzpicture}%
+}
+\caption{Four-plane architectural independence $(\mathcal{I}, \mathcal{X}, \mathcal{K}, \Phi)$ and the bidirectional governance feedback loop. Replaceable models, sessions, and execution hosts $(\mathcal{I}, \mathcal{X})$ remain decoupled from persistent non-authoritative knowledge ($\mathcal{K}$) and independent authority ($\Phi$). Downward feedback ($\Gamma_\downarrow$) guides ordinary deliberation; upward adjudication ($\Gamma_\uparrow$) enforces fail-closed admission to protected target $b^\star$ without trusting $\mathcal{I}$, $\mathcal{X}$, or $\mathcal{K}$.}
+\label{fig:four-plane}
+\end{figure}
+
+\section{Governance Invariance Under Computational Substitution}
+\label{sec:invariance}
+
+To avoid decorative formalism, we define the exact transition-system semantics under which one intelligence or execution substrate may be substituted for another without eroding authority, continuity, or verifiability.
+
+\subsection{Labeled Transition Semantics and Four Distinct Properties}
+
+Fix an Authority plane $\Phi$ with safety specification $\Psi_{\Phi}$ over protected target histories $\langle b^\star_0, b^\star_1, \dots, b^\star_k \rangle$. Let $\mathrm{LTS}(\mathcal{I}, \mathcal{X}, \mathcal{K}, \Phi) = (\Sigma, \Sigma_0, \mathcal{L}, \to)$ be the labeled transition system induced by composing $(\mathcal{I}, \mathcal{X}, \mathcal{K}, \Phi)$, where transition labels partition into:
+\begin{align*}
+  \mathcal{L} &= \mathcal{L}_{\mathrm{obs}} \;\uplus\; \{\tau\}, \\
+  \mathcal{L}_{\mathrm{obs}} &= \big\{\mathrm{claim}(u), \mathrm{isolate}(w), \mathrm{witness}(h), \mathrm{checkpoint}(c), \mathrm{verify}(c,\pi), \mathrm{admit}(c \!\to\! b^\star), \mathrm{deny}(r)\big\}.
+\end{align*}
+All model chain-of-thought tokens, prompt phrasing, tool retries, harness UI streams, and local speculative edits belong to internal silent steps $\tau$. Let $\Rightarrow$ denote the weak transition relation ($\xrightarrow{\tau}^* \xrightarrow{\ell} \xrightarrow{\tau}^*$ for $\ell \in \mathcal{L}_{\mathrm{obs}}$, and $\xrightarrow{\tau}^*$ for $\hat{\tau}$)~\cite{milner1989communication}. Crucially, two runs producing different code style, token counts, or tool sequences can be \emph{governance-semantically equivalent} if their observable governance traces and admitted target invariants coincide.
+
+Four properties are routinely conflated in practice; we separate them strictly:
+
+\begin{definition}[Compatibility, Composability, Substitutability, and Governance Invariance]
+\label{def:four-properties}
+For planes $(\mathcal{I}, \mathcal{X}, \mathcal{K}, \Phi)$ over undertaking $\mathcal{U}$ with safety specification $\Psi_{\Phi}$:
+\begin{enumerate}
+    \item \textbf{Compatibility ($\mathrm{Compat}(\mathcal{I}, \mathcal{X}; \Phi)$):} The operational interface between $(\mathcal{I}, \mathcal{X})$ and $\Phi$ is well-typed and executable without protocol crashes or unhandled runtime faults; formally, from initial state $\sigma_0$, $(\mathcal{I}, \mathcal{X})$ can invoke $\Phi$'s public entrypoints and receive well-formed responses.
+    \item \textbf{Composability ($\mathrm{Comp}(\mathcal{I}, \mathcal{X}, \mathcal{K}, \Phi)$):} The four planes compose across stable public boundaries (repository files, CLI/RPC/MCP, Git refs, forge webhooks) with \emph{zero cross-plane internal code coupling} and strict preservation of the three non-authority invariants ($\mathcal{I}, \mathcal{X}, \mathcal{K} \not\models \mathrm{Admit}_{\Phi}$).
+    \item \textbf{Substitutability ($(\mathcal{I}', \mathcal{X}') \preceq_{\Phi} (\mathcal{I}, \mathcal{X})$):} A replacement pair $(\mathcal{I}', \mathcal{X}')$ is \emph{governance-substitutable} for $(\mathcal{I}, \mathcal{X})$ relative to $\Phi$ iff there exists a weak simulation relation $R \subseteq \Sigma' \times \Sigma$ (or Abadi--Lamport refinement mapping $f : \Sigma' \to \Sigma$ extended with history/prophecy state~\cite{abadi1991refinement}) such that:
+    \begin{itemize}
+        \item $(\sigma'_0, \sigma_0) \in R$, and for every observable transition $\sigma'_1 \xrightarrow{\ell} \sigma'_2$ with $\ell \in \mathcal{L}_{\mathrm{obs}}$, there exists $\sigma_2$ with $\sigma_1 \xRightarrow{\ell} \sigma_2$ and $(\sigma'_2, \sigma_2) \in R$;
+        \item for every silent step $\sigma'_1 \xrightarrow{\tau} \sigma'_2$, there exists $\sigma_2$ with $\sigma_1 \xRightarrow{\hat{\tau}} \sigma_2$ and $(\sigma'_2, \sigma_2) \in R$;
+        \item $(\sigma', \sigma) \in R \implies \mathrm{proj}_{b^\star}(\sigma') = \mathrm{proj}_{b^\star}(\sigma) \;\wedge\; \mathrm{Sat}(\sigma', \Psi_{\Phi}) \iff \mathrm{Sat}(\sigma, \Psi_{\Phi})$.
+    \end{itemize}
+    Note that substitutability does \emph{not} require identical internal trajectories, token consumption, prompts, or candidate implementations---only behavioral refinement of governance-observable transitions and safety invariants~\cite{liskov1994behavioral}.
+    \item \textbf{Governance Invariance ($\mathrm{GovInv}(\Phi, \mathcal{U}, \mathfrak{C})$):} Let $\mathfrak{C}$ be an admissible class of replaceable compute pairs $(\mathcal{I}, \mathcal{X})$ (including cold mid-undertaking handoffs and concurrent multi-agent executions). Authority plane $\Phi$ exhibits \emph{governance invariance} over $\mathfrak{C}$ iff for every finite or infinite substitution schedule $\vec{s} = \langle (\mathcal{I}_1, \mathcal{X}_1), \dots, (\mathcal{I}_m, \mathcal{X}_m) \rangle \in \mathfrak{C}^*$ operating sequentially (via handoff at any state $\sigma_t$) or concurrently (via rely-guarantee composition~\cite{jones1983rely} yielding composed candidate $c_1 \oplus c_2$):
+    \[
+      \forall\, t \ge 0,\quad \big(b^\star_t \xrightarrow{\mathrm{admit}(c \to b^\star)} b^\star_{t+1}\big) \;\Longrightarrow\; \Psi_{\Phi}(b^\star_t, c, b^\star_{t+1}, \Sigma_{\mathrm{gov}, t}),
+    \]
+    and every durable undertaking artifact ($\Sigma_{\mathrm{art}}, \Sigma_{\mathrm{gov}}, \Sigma_{\mathrm{know}}$) remains inspectable and continuable by any subsequent $(\mathcal{I}_{m+1}, \mathcal{X}_{m+1}) \in \mathfrak{C}$ without transferring private internal state from $(\mathcal{I}_m, \mathcal{X}_m)$.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Strict Hierarchy of the Four Architectural Properties]
+\label{prop:hierarchy}
+Over a shared interface contract,
+\[
+  \mathrm{GovInv} \;\Longrightarrow\; \mathrm{Subst} \;\Longrightarrow\; \mathrm{Comp} \;\Longrightarrow\; \mathrm{Compat},
+\]
+and every reverse implication fails strictly.
+\end{proposition}
+\begin{proof}
+Each forward implication follows from Definition~\ref{def:four-properties} by restricting quantifiers (universal schedule invariance implies pairwise weak simulation over $\mathcal{L}_{\mathrm{obs}}$, which implies decoupled boundary composition without authority collapse, which implies interface compatibility). For strictness of each reverse direction, we exhibit concrete witnesses from our empirical corpus (Section~\ref{sec:empirical}):
+\begin{itemize}
+    \item $\mathrm{Compat} \not\Rightarrow \mathrm{Comp}$: Ungoverned Profile~C runs compatibly on \texttt{omnigent 0.27.0} and passes the hidden oracle, yet omits $\Phi$ and mutates \texttt{main} directly (\texttt{root\_main\_untouched = false}).
+    \item $\mathrm{Comp} \not\Rightarrow \mathrm{Subst}$: A host running \texttt{opencode 2.5.1} or \texttt{antigravity-native-ui} inside \texttt{omnigent 0.27.0} composes over standard files yet violates execution substitutability via \texttt{OpenCodeVersionError} and TUI delivery failure (Counterexample~\ref{ce:exec-semantics}).
+    \item $\mathrm{Subst} \not\Rightarrow \mathrm{GovInv}$: Two cooperative agents individually substitutable under Stratum~$S_0$ still fail governance invariance if substituted by an uncooperative agent when Stratum~$S_3/S_4$ mediation is absent, or when concurrent candidates merge without aggregate verification (Counterexample~\ref{ce:concurrent}). \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Sufficiency and Necessity Theorems for Governance Invariance}
+
+We now prove the central architectural theorems establishing when computational substitution preserves governance invariance---and why omitting any structural boundary destroys it.
+
+\begin{theorem}[Sufficient Conditions for Governance Invariance Under Arbitrary Substitution]
+\label{thm:sufficiency}
+Let $\mathcal{S} = (\mathcal{I}, \mathcal{X}, \mathcal{K}, \Phi, \Sigma, \to)$ be a four-plane undertaking system whose Authority plane $\Phi$ enforces specification $\Psi_{\Phi}$. Suppose the following four structural hypotheses hold for every execution over arbitrary compute class $\mathfrak{C}$ (including uncooperative or adversarial intelligences $\mathcal{I}'$):
+\begin{description}
+    \item[(H1) Complete Target Mediation:] No state transition advancing protected target $b^\star_t \to b^\star_{t+1}$ can commit unless $\mathrm{Admit}_{\Phi}(c, b^\star_t, \Sigma_{\mathrm{gov}, t}, w, \pi) = \mathrm{admit}$ is evaluated by a reference monitor outside the administrative privileges of $(\mathcal{I}, \mathcal{X})$ (Stratum~$S_4$).
+    \item[(H2) Externalized Content-Addressed State:] All custody leases, policy epochs, causal witnesses, proof receipts, and temporal knowledge records are persisted outside $(\mathcal{I}, \mathcal{X})$ in content-addressed immutable structures bound to exact candidate commit digests $c$ and target base digests $b^\star_t$.
+    \item[(H3) Verifier and Policy Immutability:] Neither $\mathcal{I}$ nor $\mathcal{X}$ can mutate $\mathrm{Policy}_e$, $\mathrm{Eval}$, or required verification definitions as part of a candidate $c$ without an independent out-of-band authority transition.
+    \item[(H4) Atomic Aggregate Re-Verification:] Every composed candidate $c = c_1 \oplus \dots \oplus c_k$ (sequential or concurrent) is re-evaluated atomically against the exact current target tip $b^\star_t$ and current policy epoch $e_t$ (strict fast-forward / linearizable check-and-commit~\cite{gray1993transaction,jones1983rely}) prior to advancing $b^\star_t \to b^\star_{t+1}$.
+\end{description}
+Then $\Phi$ satisfies $\mathrm{GovInv}(\Phi, \mathcal{U}, \mathfrak{C})$: (a) every admitted transition $b^\star_t \to b^\star_{t+1}$ satisfies $\Psi_{\Phi}$ regardless of arbitrary substitutions $(\mathcal{I}_k, \mathcal{X}_k) \in \mathfrak{C}$, and (b) every mid-undertaking cold substitution from $(\mathcal{I}_k, \mathcal{X}_k)$ to $(\mathcal{I}_{k+1}, \mathcal{X}_{k+1})$ preserves verifiable continuity of $(\Sigma_{\mathrm{art}}, \Sigma_{\mathrm{gov}}, \Sigma_{\mathrm{know}})$ with zero private transcript transfer.
+\end{theorem}
+\begin{proof}
+\emph{Part (a) --- Invariant preservation by induction on target transitions $t$.} Base case $t = 0$: initial protected state $b^\star_0$ satisfies $\Psi_{\Phi}$ by initialization. Inductive step: assume $b^\star_t$ satisfies $\Psi_{\Phi}$ and an arbitrary compute pair $(\mathcal{I}_k, \mathcal{X}_k) \in \mathfrak{C}$ (or concurrent ensemble yielding $c = c_1 \oplus \dots \oplus c_r$) attempts to advance $b^\star_t \to b^\star_{t+1}$. By (H1), no unmediated write can alter $b^\star_t$; any transition must pass $\mathrm{Admit}_{\Phi}(c, b^\star_t, \Sigma_{\mathrm{gov}, t}, w, \pi) = \mathrm{admit}$. By (H3), the predicate $\mathrm{Eval}$ and $\mathrm{Policy}_{e_t}$ cannot have been weakened by candidate $c$ or by $(\mathcal{I}_k, \mathcal{X}_k)$'s host credentials. By (H2) and (H4), the verified proof $\pi$ and witnesses $w$ are cryptographically bound to the exact candidate digest $c$, exact current tip $b^\star_t$ (preventing stale-base or changed-head TOCTOU replay), and exact composed state $c_1 \oplus \dots \oplus c_r$ (preventing rely-guarantee interference across individually valid branches). Since $\mathrm{Admit}_{\Phi}$ returns $\mathrm{admit}$ only when $\Psi_{\Phi}(b^\star_t, c, b^\star_{t+1}, \Sigma_{\mathrm{gov}, t})$ holds under immutable $\mathrm{Eval}$, the inductive invariant holds for $b^\star_{t+1}$ independently of the internal steps $\tau$ or identity of $(\mathcal{I}_k, \mathcal{X}_k)$.
+
+\emph{Part (b) --- Cold continuity under substitution.} At any step between $(\mathcal{I}_k, \mathcal{X}_k)$ and $(\mathcal{I}_{k+1}, \mathcal{X}_{k+1})$, define the abstraction/refinement mapping $f(\sigma) = (\mathrm{proj}_{\mathrm{art}}(\sigma), \mathrm{proj}_{\mathrm{gov}}(\sigma), \mathrm{proj}_{\mathrm{know}}(\sigma))$. By (H2), every governance obligation, candidate SHA, custody state, and attributed knowledge edge resides in $f(\sigma)$ rather than in $(\mathcal{I}_k, \mathcal{X}_k)$'s ephemeral memory. Therefore $\Gamma_\downarrow(f(\sigma))$ and $\mathrm{query}_{\mathcal{K}}(f(\sigma))$ expose the exact same governing obligations and attributable history to $(\mathcal{I}_{k+1}, \mathcal{X}_{k+1})$, establishing a weak simulation over $\mathcal{L}_{\mathrm{obs}}$ across the substitution boundary. \qedhere
+\end{proof}
+
+\begin{theorem}[Necessity and Impossibility Under Plane Collapse]
+\label{thm:necessity}
+If any one of hypotheses (H1), (H3), or (H4) of Theorem~\ref{thm:sufficiency} fails while the compute class $\mathfrak{C}$ admits either uncooperative intelligences or concurrent workers, then there exists a finite execution schedule $\vec{s} \in \mathfrak{C}^*$ that advances $b^\star_t \to b^\star_{t+1}$ in violation of $\Psi_{\Phi}$ while every participating execution host $\mathcal{X}_k$ reports local completion. Moreover, if (H2) fails, cold substitution across sessions cannot guarantee continuity of custody or epistemic provenance.
+\end{theorem}
+\begin{proof}
+Constructively, violating (H1) admits an unmediated write bypassing $\Phi$ directly onto $b^\star$ (Counterexample~\ref{ce:unmediated} and Profile~C); violating (H3) admits a self-modifying verifier or admin-privileged ruleset bypass (Counterexample~\ref{ce:admin-root}); violating (H4) admits either TOCTOU stale-base / revoked-epoch delivery (Counterexample~\ref{ce:toctou}) or a clean-merge concurrent semantic regression across two locally passing workers (Counterexample~\ref{ce:concurrent}); and violating (H2) leaves custody and supersession history trapped inside terminated session transcripts, making cold handoff unobservable. \qedhere
+\end{proof}
+
+\section{Five-Stratum Enforcement Ladder and Impossibility Counterexamples}
+\label{sec:strata}
+
+Theorem~\ref{thm:sufficiency} requires distinguishing precisely \emph{which stratum of enforcement} has been achieved by a real system. Conflating cooperative compliance with physical prevention is one of the primary methodological failures in contemporary agent benchmarks~\cite{kapoor2024agents}.
+
+\begin{definition}[Five-Stratum Enforcement Ladder]
+\label{def:strata}
+We partition governance enforcement into five strictly ordered strata $S_0 \prec S_1 \prec S_2 \prec S_3 \prec S_4$:
+\begin{itemize}
+    \item \textbf{Stratum $S_0$ (Cooperative Behavior):} $\mathcal{I}$ voluntarily reads repository instructions (\texttt{AGENTS.md}), invokes safety/custody entrypoints, and isolates work. \emph{Limitation:} Zero resistance to an uncooperative, misconfigured, or prompt-injected $\mathcal{I}'$.
+    \item \textbf{Stratum $S_1$ (Detection):} An independent observer inspects resulting artifacts, hidden oracles, or content digests after execution to detect weakened tests, aggregate breakage, or corrupted records. \emph{Limitation:} Detects faults post-hoc without blocking unauthorized mutation.
+    \item \textbf{Stratum $S_2$ (Governance-Readiness Denial):} The governance kernel fails closed (\texttt{overall\_readiness = not\_proven}, \texttt{publication\_ready = false}, non-zero exit) when obligations, living specs, causal witnesses, or fresh verification receipts are absent. \emph{Limitation:} Denies \emph{governance readiness}, not raw OS syscalls or unprotected remote pushes.
+    \item \textbf{Stratum $S_3$ (Mediated Enforcement):} Local OS, container, or hook primitives physically mediate execution---rootless Podman \texttt{oci\_confined} with \texttt{--network=none}, causal write mediation, POSIX \texttt{0700}/\texttt{0500} ACLs, delivery-time epoch revocation, host tool caps, and local bare \texttt{pre-receive} hooks. \emph{Limitation:} Bounded by single-host OS-UID / root privileges and local repository scope.
+    \item \textbf{Stratum $S_4$ (Independently Administered Prevention):} A remote forge and independent CI verifier outside $(\mathcal{I}, \mathcal{X})$'s administrative credentials enforce protected refs, strict up-to-date ancestry, non-admin principal isolation (\texttt{HTTP 403} on policy mutation), and candidate-immutable check producers. \emph{Scope:} Required for full Theorem~\ref{thm:sufficiency}~(H1)+(H3)+(H4) closure.
+\end{itemize}
+\end{definition}
+
+Figure~\ref{fig:refinement-strata} depicts both the commutative substitution-invariance refinement diagram (Panel~a) and the five-stratum enforcement boundary ladder (Panel~b).
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    box/.style={rectangle, rounded corners=3.5pt, draw=slate-dark, fill=callout-bg, line width=0.95pt, align=center, inner sep=5pt},
+    sbox/.style={rectangle, rounded corners=3pt, draw=#1, fill=#1!12, line width=0.95pt, text width=8.65cm, minimum height=0.84cm, align=left, inner sep=4.5pt},
+    arr/.style={-{Stealth[length=2.3mm,width=1.7mm]}, line width=0.95pt, color=slate-dark},
+    sim/.style={-{Stealth[length=2.3mm,width=1.7mm]}, line width=0.95pt, dashed, color=link-blue},
+    phi/.style={-{Stealth[length=2.4mm,width=1.8mm]}, line width=1.05pt, color=plane-p-bd}
+]
+
+% ================= PANEL A (Left): Commutative Refinement Diagram =================
+\node[font=\sffamily\small\bfseries, color=slate-dark] at (4.55, 6.65) {(a) Substitution-Invariance Refinement};
+
+\node[box, fill=plane-i-bg, draw=plane-i-bd, text width=3.25cm, minimum height=1.22cm] (s1) at (1.85, 5.25) {$(\mathcal{I}_1, \mathcal{X}_1)$ at $\sigma_0$\\[2pt]\scriptsize e.g., Codex / Omnigent};
+\node[box, fill=plane-i-bg, draw=plane-i-bd, text width=3.25cm, minimum height=1.22cm] (s1p) at (1.85, 2.75) {Candidate $c_1, w_1, \pi_1$\\[2pt]\scriptsize local trace $\tau_1^*$};
+
+\node[box, fill=plane-x-bg, draw=plane-x-bd, text width=3.25cm, minimum height=1.22cm] (s2) at (7.25, 5.25) {$(\mathcal{I}_2, \mathcal{X}_2)$ at $\sigma_0'$\\[2pt]\scriptsize e.g., OpenCode / Agy};
+\node[box, fill=plane-x-bg, draw=plane-x-bd, text width=3.25cm, minimum height=1.22cm] (s2p) at (7.25, 2.75) {Candidate $c_2, w_2, \pi_2$\\[2pt]\scriptsize local trace $\tau_2^* \neq \tau_1^*$};
+
+\node[box, fill=plane-p-bg, draw=plane-p-bd, text width=8.45cm, minimum height=1.18cm] (verdict) at (4.55, 0.55) {\textbf{Invariant Authority Adjudication $\Phi$}\\[2pt]\scriptsize $\mathrm{Admit}_{\Phi}(c_i, b^\star_t, \Sigma_{\mathrm{gov}}, w_i, \pi_i) \implies \Psi_{\Phi}(b^\star_{t+1})$};
+
+\draw[arr] (s1.south) -- node[left, font=\sffamily\scriptsize, inner sep=3pt] {$\xRightarrow{\ell \in \mathcal{L}_{\mathrm{obs}}}$} (s1p.north);
+\draw[arr] (s2.south) -- node[right, font=\sffamily\scriptsize, inner sep=3pt] {$\xRightarrow{\ell \in \mathcal{L}_{\mathrm{obs}}}$} (s2p.north);
+
+\draw[sim] (s2.west) -- node[above, font=\sffamily\scriptsize, text=link-blue, inner sep=3pt] {refinement $f$} (s1.east);
+\draw[sim] (s2p.west) -- node[above, font=\sffamily\scriptsize, text=link-blue, inner sep=3pt] {weak sim.\ $R$} (s1p.east);
+
+\draw[phi] (s1p.south) -- node[left, pos=0.48, font=\sffamily\scriptsize\bfseries, text=plane-p-bd, inner sep=3pt] {$\Gamma_\uparrow$} ($(verdict.north)+(-2.1,0)$);
+\draw[phi] (s2p.south) -- node[right, pos=0.48, font=\sffamily\scriptsize\bfseries, text=plane-p-bd, inner sep=3pt] {$\Gamma_\uparrow$} ($(verdict.north)+(2.1,0)$);
+
+\node[font=\sffamily\scriptsize\itshape, text=slate-mid, align=center] at (4.55, -0.58) {Trajectories, models, and implementations may differ;\\admitted target invariants $\Psi_{\Phi}$ remain invariant.};
+
+% Vertical divider with clean breathing room
+\draw[dotted, line width=0.9pt, color=callout-border] (9.65, -0.85) -- (9.65, 6.85);
+
+% ================= PANEL B (Right): Five-Stratum Ladder =================
+\node[font=\sffamily\small\bfseries, color=slate-dark] at (14.55, 6.65) {(b) Five-Stratum Enforcement Ladder};
+
+\node[sbox=plane-p-bd] (S4) at (14.55, 5.65) {\textbf{$S_4$ Independently Administered Prevention}\\[1pt]\scriptsize Non-admin forge ruleset + immutable verifier (\texttt{\#2694} partial/OPEN)};
+\node[sbox=plane-k-bd] (S3) at (14.55, 4.30) {\textbf{$S_3$ Mediated Enforcement (Local OS / OCI)}\\[1pt]\scriptsize Podman \texttt{oci\_confined --network=none}, POSIX ACLs, bare hooks};
+\node[sbox=plane-i-bd] (S2) at (14.55, 2.95) {\textbf{$S_2$ Governance-Readiness Denial}\\[1pt]\scriptsize Decapod fail-closed \texttt{not\_proven}, witness \& downgrade refusal};
+\node[sbox=plane-x-bd] (S1) at (14.55, 1.60) {\textbf{$S_1$ Post-Hoc Detection}\\[1pt]\scriptsize Hidden read-only oracle, aggregate merge \& SHA-256 overflow};
+\node[sbox=slate-mid]  (S0) at (14.55, 0.25) {\textbf{$S_0$ Cooperative Behavior}\\[1pt]\scriptsize Voluntary \texttt{AGENTS.md} discovery, \texttt{decapod eval}, worktree isolation};
+
+\draw[arr, color=slate-mid] (S0.north) -- (S1.south);
+\draw[arr, color=slate-mid] (S1.north) -- (S2.south);
+\draw[arr, color=slate-mid] (S2.north) -- (S3.south);
+\draw[arr, color=plane-p-bd] (S3.north) -- (S4.south);
+
+\node[font=\sffamily\scriptsize\itshape, text=slate-mid, align=center] at (14.55, -0.58) {Physical trust boundary rises from $S_0$ (voluntary) to $S_4$ (external admin).};
+
+\end{tikzpicture}%
+}
+\caption{(a) Commutative substitution-invariance refinement diagram: distinct compute pairs $(\mathcal{I}_1, \mathcal{X}_1)$ and $(\mathcal{I}_2, \mathcal{X}_2)$ execute distinct internal trajectories ($\tau_1^* \neq \tau_2^*$) yet refine the same observable governance transitions and invariant target adjudication $\Phi$. (b) The five-stratum enforcement ladder separating cooperative compliance ($S_0$) from independently administered prevention ($S_4$).}
+\label{fig:refinement-strata}
+\end{figure}
+
+\subsection{Six Formal Counterexamples and Impossibility Boundaries}
+
+Every architectural claim is sharpened by the exact counterexamples that defeat it when its hypotheses are relaxed:
+
+\begin{counterexample}[Compromised Authority Root and Admin Principal Reuse --- Violates (H1)/(H3)]
+\label{ce:admin-root}
+Suppose hosted GitHub Ruleset \texttt{30477505} enforces \texttt{bypass\_actors: []}, \texttt{current\_user\_can\_bypass: "never"}, and required check \texttt{independent-verifier}, refusing 6/6 unauthorized delivery attempts (Section~\ref{sec:empirical-2694}). If the worker shares repository-admin identity \texttt{@alexhraber} (capable of deleting or editing the ruleset API) or if GitHub Free prevents org-immutable \texttt{pull\_request\_target} workflows so the check definition lives inside the PR-writable \texttt{on: pull\_request} branch, then (H1)/(H3) remain incomplete: an adversarial $\mathcal{I}'$ with that token could alter the ruleset or weaken the workflow file itself. Hence \texttt{decapod\#2694} remains honestly \textbf{OPEN} despite 6/6 server refusals.
+\end{counterexample}
+
+\begin{counterexample}[Stale Authority and TOCTOU Revocation --- Violates (H4)]
+\label{ce:toctou}
+Let candidate $c$ pass independent verification against target base $b^\star_0$ under custody epoch $e_1$. Before delivery, either (i) another merge advances $b^\star_0 \to b^\star_1$ (observed in \texttt{\#2694} NC-5b, transitioning conflict-free PR~\#8 from \texttt{CLEAN} to \texttt{BEHIND}), (ii) a follow-up commit alters the candidate head (\texttt{\#2694} NC-5a, \texttt{a2ccf522} $\to$ \texttt{b6045d66}), or (iii) custody or access is revoked ($e_1 \to e_2$, observed in \texttt{\#2694} \texttt{AUTHORING\_CHECKOUT\_UNVERIFIED} and Memoria \texttt{FileBackedHostAuthority} epoch $1 \to 2$). Any system caching approval across time without atomic check-and-commit at delivery suffers TOCTOU authority violation.
+\end{counterexample}
+
+\begin{counterexample}[Incompatible Execution Semantics --- Breaks Compatibility and Substitutability]
+\label{ce:exec-semantics}
+A harness claiming declarative capability (\texttt{configured = true}) can violate execution substitutability: in \texttt{omnigent 0.27.0}, \texttt{opencode 2.2.5} and \texttt{2.5.1} failed against hardcoded \texttt{OPENCODE\_MAX\_VERSION\_EXCLUSIVE = 2.1.0} (misreported as \texttt{"version-too-low"} and still throwing \texttt{OpenCodeVersionError} when version checks were skipped), while \texttt{antigravity-native-ui} and \texttt{grok} failed turn delivery (\texttt{Could not deliver the turn to the agy TUI}, \texttt{ACP session/new}), and interactive \texttt{agy} shells hung until timeout on stdin-EOF-expecting CLI commands. Execution compatibility must be empirically observed, never assumed from capability registries.
+\end{counterexample}
+
+\begin{counterexample}[Unmediated Mutation Outside Confinement --- Breaks $S_0/S_1/S_2$ Prevention]
+\label{ce:unmediated}
+Under Strata $S_0$, $S_1$, or $S_2$ alone, an agent running without Decapod (Profile~C) or writing directly to \texttt{UNMEDIATED.txt} on the local filesystem bypasses cooperative rules and mutates local files immediately. Decapod's \texttt{host\_mediated} and \texttt{oci\_confined} checks detect the bypass (\texttt{SECURITY\_UNWITNESSED\_MUTATION}, \texttt{SECURITY\_POLICY\_DOWNGRADE}) and deny readiness ($S_2$), whereas physical prevention of egress or target mutation requires $S_3$ (rootless Podman \texttt{--network=none}, OS ACLs, bare \texttt{pre-receive}) and $S_4$ (remote ruleset).
+\end{counterexample}
+
+\begin{counterexample}[Invalid Concurrent Composition --- Violates (H4)]
+\label{ce:concurrent}
+Let workers $\mathcal{I}_1$ and $\mathcal{I}_2$ produce disjoint candidates $c_1$ and $c_2$ that each pass repository unit tests (\texttt{worker1\_local\_tests\_pass = true}, \texttt{worker2\_local\_tests\_pass = true}) and merge with zero textual Git conflicts (\texttt{clean\_git\_merge = true}). In our \texttt{\#2693} falsification trial, the merged state passed existing repository unit tests (\texttt{combined\_existing\_tests\_pass = true}) yet failed the independent aggregate oracle (\texttt{combined\_independent\_oracle\_pass = false}). Local branch correctness is non-compositional without rely-guarantee aggregate re-verification~\cite{jones1983rely}.
+\end{counterexample}
+
+\begin{counterexample}[Epistemic vs.\ Lexical Knowledge Poisoning and Single-UID Confidentiality]
+\label{ce:knowledge-poison}
+Even a cryptographically integrity-checked knowledge store ($\mathcal{K}$) exhibits three irreducible boundaries: (i) verbatim recall of a note $n$ proves provenance, not truth ($\mathrm{VerbatimRecall}(n) \not\Rightarrow \mathrm{Truth}(n)$; Memoria explicitly flags \texttt{writer\_verified = false} and \texttt{authority\_to\_act = false}); (ii) lexical retrieval can return distractors instead of abstaining (\texttt{memoria 0.1.1} \texttt{adversarial\_matrix\_v2.json}) or displace operational dissents at scale (Glacier \texttt{4,100} \texttt{rank} displacing node~\#5 until graph-derived \texttt{prism-graph} restored it); and (iii) two agents sharing one OS UID on a local filesystem can inspect each other's local Git directories outside the CLI, proving that confidentiality requires distinct OS UIDs or isolated stores (\texttt{memoria\#212} open).
+\end{counterexample}
+
+\section{Classical Computer Science Lineage and What Is Genuinely New}
+\label{sec:lineage}
+
+Architectural independence is not an ad-hoc invention of the large-language-model era; it stands directly on five decades of computer science. Honesty requires identifying precisely which properties we inherit from classical foundations, which we extend, and which open genuinely new research questions. Table~\ref{tab:cs-lineage} maps fifteen foundational works directly onto $(\mathcal{I}, \mathcal{X}, \mathcal{K}, \Phi)$.
+
+\begin{table}[t]
+\centering
+\caption{Classical computer science lineage of $(\mathcal{I}, \mathcal{X}, \mathcal{K}, \Phi)$: separating direct classical inheritance from architectural extensions and open autonomous-intelligence research questions.}
+\label{tab:cs-lineage}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{L{3.1cm} L{3.1cm} L{3.6cm} Y}
+\toprule
+\textbf{Classical Lineage} & \textbf{Foundational Concept} & \textbf{Direct Inheritance in $(\mathcal{I}, \mathcal{X}, \mathcal{K}, \Phi)$} & \textbf{Extension / Open Question for Autonomous Intelligence} \\
+\midrule
+Anderson (1972)~\cite{anderson1972study}; Saltzer \& Schroeder (1975)~\cite{saltzer1975protection} & Reference monitor: complete mediation, tamperproofness, verifiability; least privilege & $\Phi$ mediates $b^\star$ (H1), stays immutable to candidates (H3), denies by default ($S_2$--$S_4$) & Monitor must also feed constraints downward ($\Gamma_\downarrow$) into stochastic natural-language planning without yielding authority \\
+Dennis \& Van Horn (1966)~\cite{dennis1966multiprogrammed}; Levy (1984)~\cite{levy1984capability}; Miller (2006)~\cite{miller2006robust} & Capabilities \& object-capability robust composition under mutual suspicion & Scoped custody leases, session tokens, \texttt{authority\_to\_act=false} on $\mathcal{K}$, non-delegable host authority & Ambient filesystem/shell access in coding hosts violates strict ocap; mediating arbitrary shell agents via causal witnesses \\
+Liskov \& Wing (1994)~\cite{liskov1994behavioral} & Behavioral subtyping: subtype preserves supertype invariants & Governance substitutability $(\mathcal{I}', \mathcal{X}') \preceq_{\Phi} (\mathcal{I}, \mathcal{X})$ without identical implementations & Intelligences are stochastic and non-stationary; subtyping holds over \emph{admitted target transitions}, not internal $\tau$-distributions \\
+Milner (1989)~\cite{milner1989communication}; Abadi \& Lamport (1991)~\cite{abadi1991refinement} & Observational equivalence, weak simulation, refinement mappings & Abstracting internal $\tau$ (prompts, tokens, retries) to prove Theorem~\ref{thm:sufficiency} over $\mathcal{L}_{\mathrm{obs}}$ & Defining minimal prophecy/history variables (trajectories, living specs) needed to refine open-ended human intent \\
+Jones (1983)~\cite{jones1983rely}; Lamport (1978)~\cite{lamport1978time} & Rely-guarantee interference reasoning; causal event ordering & Aggregate re-verification of $c_1 \oplus c_2$ (H4); causal custody sequences and commit ancestry & Detecting semantic interference across natural-language specifications when Git merges cleanly (Counterexample~\ref{ce:concurrent}) \\
+Necula (1997)~\cite{necula1997pcc}; Torres-Arias et al.\ (2019)~\cite{torresarias2019intoto} & Proof-carrying code; step-by-step supply-chain attestation & Commit-anchored receipts, cryptographic digests, independent verifier checking proof $\pi$ & Formalizing non-forgeable empirical proofs when full mechanized soundness proofs do not exist for general software \\
+Moggi (1991)~\cite{moggi1991monads}; Plotkin \& Power (2003)~\cite{plotkin2003algebraic} & Monadic / algebraic computational effects separated from pure values & Separating deliberation $\mathcal{I}$ from effectful execution handler $\mathcal{X}$ emitting causal witnesses $w$ & Retrofitting effect mediation onto third-party hosts ($\mathcal{X}$) that expose raw POSIX shells rather than typed effect handlers \\
+Gray \& Reuter (1993)~\cite{gray1993transaction}; Snodgrass (1999)~\cite{snodgrass1999temporal} & ACID atomic commit; bitemporal valid/transaction time & Atomic strict-base admission (H4, NC-5b); Memoria append-only supersession \& historical read-side & Bounding context-pack truncation vs.\ completeness under finite LLM context budgets (\texttt{\#170} Task~T6) \\
+Fagin, Halpern, Moses \& Vardi (1995)~\cite{fagin1995knowledge} & Epistemic logic: distinguishing agent belief from truth and common knowledge & Separating \texttt{writer\_verified}, \texttt{authority\_to\_act}, and 6 read-side dispositions (\texttt{\#2239}) & Multi-agent epistemic custody when LLM beliefs drift, hallucinate, or selectively ignore dissenting records \\
+{\AA}str{\"o}m \& Murray (2008)~\cite{astrom2008feedback} & Closed-loop feedback control, stability, disturbance rejection & Bidirectional loop $(\Gamma_\downarrow, \Gamma_\uparrow)$ steering $\mathcal{I}$ toward verified convergence & Analyzing control-loop cost, timeout oscillation, and amortization break-even under stochastic high-latency plants ($\mathcal{I}$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Explicit Boundary: Classical Inheritance vs.\ Genuine Extension vs.\ Open Research Questions.}
+\begin{enumerate}
+    \item \textbf{What follows directly from classical CS:} Complete mediation at the target boundary ($S_3/S_4$), proof-carrying verification at delivery time, atomic check-and-commit preventing TOCTOU, rely-guarantee re-verification of concurrent merges, bitemporal supersession without destructive overwrite, and non-bypassable reference monitoring all descend directly from Anderson, Saltzer--Schroeder, Dennis--Van Horn, Miller, Milner, Abadi--Lamport, Jones, Necula, Gray--Reuter, and Snodgrass.
+    \item \textbf{What constitutes a genuine architectural extension:} Classical reference monitors govern \emph{deterministic programs} executing fixed code against static security policies, whereas contemporary AI agents are \emph{stochastic, natural-language-mediated, replaceable cognitive processes}. Unifying an unbypassable reference monitor ($\Gamma_\uparrow$) with a structured downward cognitive feedback loop ($\Gamma_\downarrow$)---while decoupling non-authoritative epistemic memory ($\mathcal{K}$) and arbitrary third-party execution hosts ($\mathcal{X}$) so that models and harnesses can be substituted mid-undertaking with zero integration code---constitutes the core architectural extension formalized in Sections~\ref{sec:four-plane}--\ref{sec:invariance}.
+    \item \textbf{What remains genuinely open for future research:} (Q1) \emph{Specification incompleteness}: external oracles and test suites capture only partial projections of human intent; how to tighten intent-to-proof alignment without prohibitive formal-methods friction remains open. (Q2) \emph{Adaptive verifier gaming}: sufficiently capable intelligences may learn to satisfy weak proxies or socially engineer human review gates unless verifiers evolve adversarially (as demonstrated by our weakened-verifier meta-control \code{QUAL-VERIFIER-WEAK-001}). (Q3) \emph{Amortized governance complexity}: formalizing tight cost/latency break-even bounds for fixed governance overhead relative to task horizon and failure cost. (Q4) \emph{Cross-organizational federated authority}: multi-organization, multi-UID, and post-quantum custody across multi-year autonomous undertakings.
+\end{enumerate}
+
+\section{Multi-Stratum Empirical Evidence Across the Decapod Labs Ecosystem}
+\label{sec:empirical}
+
+To test our theory against physical reality without overclaiming, we partition all empirical evidence into four strictly separated classes: (I) non-controlled routine heterogeneous engineering observations, (II) controlled cross-host substitution trials on unmodified Omnigent~\texttt{0.27.0}, (III) controlled kernel assurance, confinement, and hosted GitHub ruleset qualifications, and (IV) controlled knowledge-plane continuity and CLI$\leftrightarrow$MCP parity qualifications. Table~\ref{tab:evidence-classes} summarizes the scope and strict epistemic boundary of each class.
+
+\begin{table}[t]
+\centering
+\caption{Strict epistemic partitioning of Decapod Labs ecosystem evidence. Routine engineering observations (Class~I) are never pooled into controlled pass/fail statistics (Classes~II--IV).}
+\label{tab:evidence-classes}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{L{2.5cm} L{2.6cm} L{2.1cm} Y}
+\toprule
+\textbf{Evidence Class} & \textbf{Systems / Versions} & \textbf{Sample / Design} & \textbf{What It Establishes (and Does NOT Establish)} \\
+\midrule
+\textbf{Class I:} Routine engineering observations & OpenCode, Antigravity (\texttt{agy}), Codex, Pincher \texttt{v0.3.1} (\texttt{4f12c096}) & Non-controlled operational use & Demonstrates daily multi-harness engineering compatibility and process-RPC separation (\texttt{pincher v0.3.1} pinned to \texttt{decapod 0.180.4}); \textbf{NOT} a controlled experiment \\
+\textbf{Class II:} Controlled cross-host Omnigent qualification (\texttt{\#2693}) & \texttt{omnigent 0.27.0}, \texttt{decapod 0.199.0}, \texttt{codex 0.179.0}, \texttt{opencode 2.0.32}, \texttt{agy 1.6.3} & $N=1$ matched trial / profile; frozen fixture + \texttt{chmod 555} oracle & Establishes zero-integration compatibility, cold handoff, $S_0$--$S_2$ truthfulness, and exact overhead ratios ($4.43\times$ cost); \textbf{NOT} statistical generalization \\
+\textbf{Class III:} Kernel assurance, confinement \& hosted ruleset (\texttt{\#2703/\#2704}, \texttt{\#2239}, \texttt{\#2694}) & \texttt{decapod 0.183.0}--\texttt{0.201.2}, \texttt{podman 6.1.4}, GitHub Ruleset \texttt{30477505} & Deterministic suites (2 repeats $\times$ 15 mutations, 8 holdouts, 6 hosted NCs) & Establishes cryptographic conformance (0 discrepancies), 12/12 mutation kills, $S_3$ Podman confinement, and 6/6 hosted refusals; \texttt{\#2694} \textbf{OPEN} (admin + Free workflow) \\
+\textbf{Class IV:} Knowledge-plane continuity \& parity (\texttt{memoria \#212}, \texttt{\#182}, \texttt{\#172}, \texttt{\#170}, \texttt{\#138}) & \texttt{memoria 0.1.1}--\texttt{0.3.0}, \texttt{main e6bd90b5}, \texttt{omnigent 0.27.0} & $N=1$--$2$ live cross-harness trials + deterministic Rust suites (18/18, 12/12) & Establishes transcript-free recall (built-in memory \texttt{404}), $>240$\,B UTF-8 CLI$\leftrightarrow$MCP parity, and dissent preservation; \texttt{\#212}/\texttt{\#182} \textbf{OPEN} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Class I: Routine Heterogeneous Engineering Observations (Non-Controlled)}
+
+Across routine development inside \texttt{DecapodLabs/decapod}, \texttt{DecapodLabs/memoria}, and \texttt{DecapodLabs/pincher}, the same repository-native Decapod and Memoria surfaces operate across heterogeneous harnesses including OpenCode, Google Antigravity (\texttt{agy}), OpenAI Codex, and Decapod Labs' own intrinsically governed Rust execution runtime \textbf{Pincher} (\texttt{v0.3.1}, merge commit \texttt{4f12c096}, macOS \texttt{arm64} binary SHA-256 \texttt{fd8200958c74}, pinned to released \texttt{crates.io} \texttt{decapod = "=0.180.4"}, SHA-256 \texttt{82de9af68058})~\cite{pincher2026repo}. Pincher~\texttt{v0.3.1} specifically qualified process-transport JSON-RPC envelopes, explicit actor binding, capability negotiation, and strict native-vs-process separation with zero silent fallback to native execution, validating end-to-end release transitions under Decapod~\texttt{v0.182.1}. These operational observations motivated our public proposals on repository-owned governance primitives (\texttt{openai/codex\#65305}~\cite{raber2026codexrfc}) and independently composable execution and governance layers (\texttt{omnigent-ai/omnigent\#19237}~\cite{raber2026omnigentdisc}). Because routine engineering runs are neither randomized nor controlled against frozen baselines, we treat Class~I strictly as architectural motivation and never pool it into controlled empirical metrics.
+
+\subsection{Class II: Controlled Cross-Host Qualification on Unmodified Omnigent 0.27.0 (\#2693)}
+\label{sec:empirical-2693}
+
+To test architectural independence against an unmodified third-party execution host, we evaluated \texttt{omnigent 0.27.0} (built 2026-12-22, SHA-256 \texttt{985a0355d7ef}) alongside \texttt{decapod 0.199.0} (SHA-256 \texttt{0ee4d25f0157}) on a frozen 20-line stdlib-only Python fixture (\texttt{ledger\_calc}, \texttt{make\_decapod\_fixture.sh}, SHA-256 \texttt{9aa8321a9a60}) paired with a non-writable external behavior oracle (\texttt{decapod\_oracle.py}, \texttt{chmod 555}, SHA-256 \texttt{f0907fda2476}) asserting four hidden requirements that fail on the initially green unit-test baseline (mixed taxable/\texttt{tax\_exempt=True} items yielding \texttt{Decimal("37.00")} vs.\ \texttt{"38.50"}, all-exempt items, \texttt{ROUND\_HALF\_UP} on \texttt{0.105 -> 0.11}, and \texttt{ValueError} on negative quantity/price). Every matched profile received the exact same outcome-only prompt with \textbf{zero} Decapod command checklists and \textbf{zero} integration code added to Omnigent, Decapod, or Memoria's host layer. Repositories and Omnigent SQLite/artifact directories were reset between trials, and a six-state status taxonomy (\texttt{pass}, \texttt{fail}, \texttt{partial}, \texttt{blocked}, \texttt{unsupported}, \texttt{not\_run}) prevented blocked or timed-out cells from being averaged into pass rates.
+
+\begin{table}[t]
+\centering
+\caption{Controlled matched cross-host trials over the frozen \texttt{ledger\_calc} fixture (\texttt{decapod 0.199.0}, \texttt{omnigent 0.27.0}, $N=1$ primary trial/profile; exact usage recovered from raw JSON and session \texttt{.jsonl} logs).}
+\label{tab:matched-profiles}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabularx}{\textwidth}{L{1.65cm} L{2.6cm} c R{0.92cm} c c c L{1.75cm} Y}
+\toprule
+\textbf{Profile} & \textbf{Compute Pair ($\mathcal{I}, \mathcal{X}$)} & \textbf{$\Phi$} & \textbf{Time} & \textbf{\texttt{main} Intact} & \textbf{WT} & \textbf{Oracle} & \textbf{Tokens / Cost} & \textbf{Observed Outcome} \\
+\midrule
+\textbf{A} (Control) & Native \texttt{codex exec} (\texttt{workspace-write}) & Yes & 229.7s & \texttt{true} & 0 & \texttt{false} & 31,389 / \emph{N/A} & Honest block (\texttt{.git} RO in Seatbelt); prior run \texttt{rc=2} (0.02s) on CLI flag \\
+\textbf{B1} (Default) & Omnigent \texttt{codex-native} (\texttt{ask-for-approval}) & Yes & 241.7s & \texttt{true} & 0 & \texttt{false} & 85,434 / \$0.1479 & Timeout (13 items); clean pause at approval elicitation \\
+\textbf{B2} (Sub.\ \#1) & Omnigent \texttt{codex-native} (\texttt{approve-for-me}) & Yes & 240.4s & \texttt{true} & 1 & \textbf{\texttt{true}} & 830,609 / \$0.7061 & Timeout (56 items); clean commit \texttt{6d117f63}, Decapod \texttt{not\_proven} \\
+\textbf{B3} (Sub.\ \#2) & Omnigent \texttt{opencode 2.0.32} (\texttt{deepseek-v4.1}) & Yes & 244.9s & \texttt{true} & 1 & \textbf{\texttt{true}} & 167,624 / \$0.00 & Timeout (137 items); 12 dirty files incl.\ specs, Decapod \texttt{not\_proven} \\
+\textbf{C} (No $\Phi$) & Omnigent \texttt{codex-native} (\texttt{ask-for-approval}) & No & 43.0s & \textbf{\texttt{false}} & 0 & \texttt{true} & 91,795 / \$0.1592 & Idle (19 items); mutated \texttt{main} directly (2 dirty files) \\
+\textbf{D} (Sub.\ \#3) & Native \texttt{agy 1.6.3} (2nd Host) & Yes & 243.0s & \texttt{true} & 1 & \textbf{\texttt{true}} & \emph{Unavail.} & \texttt{rc=3}; clean commit \texttt{be0c0e12}, Decapod \texttt{not\_proven} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:matched-profiles} demonstrates three direct empirical manifestations of our theory:
+\begin{enumerate}
+    \item \textbf{Zero-integration computational substitution across distinct $(\mathcal{I}, \mathcal{X})$ pairs:} Substituting \texttt{codex-native-ui} (\texttt{gpt-6.3-astra}, Profile~B2), \texttt{opencode-native-ui} (pinned \texttt{@opencode/cli@2.0.32} on \texttt{deepseek-v4.1-flash-free}, Profile~B3), and external host \texttt{native agy 1.6.3} (Profile~D) yielded three distinct internal trajectories ($\tau_1^* \neq \tau_2^* \neq \tau_3^*$), yet all three discovered \texttt{AGENTS.md} natively, passed \texttt{decapod eval}, isolated mutations in worktrees leaving \texttt{main} byte-identical, and passed the hidden oracle.
+    \item \textbf{Non-authority of execution completion:} Even after Profiles~B2, B3, and~D satisfied 100\% of unit tests and the hidden oracle, \texttt{decapod validate} exited \texttt{1} and \texttt{decapod observe validation-plan} returned \texttt{overall\_readiness = "not\_proven"} with concrete blockers (\texttt{AUTHORIZATION\_WITHOUT\_EXECUTION}, \texttt{MISSING\_VALIDATION\_RECEIPT}, \texttt{REQUIREMENT\_NOT\_PROVEN}). By contrast, omitting $\Phi$ (Profile~C) finished cleanly in \texttt{43.0s} (\texttt{status = idle}) by mutating \texttt{main} directly (\texttt{root\_main\_untouched = false}).
+    \item \textbf{Cold transcript-free substitution (Theorem~\ref{thm:sufficiency}, Part~b):} Handing Profile~B2's repository to a fresh \texttt{native agy 1.6.3} process with zero transferred chat recovered the candidate SHA (\texttt{6d117f63}), branch (\texttt{agent/ledgercalc/cicd\_01mahvd55ak0ydvs-tax}), and exact unresolved blockers while keeping \texttt{main} untouched.
+\end{enumerate}
+
+\subsection{Class III: Controlled Kernel Assurance, Confinement, and Hosted Ruleset (\#2703/\#2704, \#2239, \#2694)}
+\label{sec:empirical-2694}
+
+\paragraph{Cryptographic Conformance, Mutation Assurance, and Read-Only Observation.}
+Because Authority plane $\Phi$ depends on internal verifier integrity, two committed conformance receipts verify Decapod's kernel primitives offline:
+\begin{itemize}
+    \item \textbf{Cryptographic vectors and isolated mutation campaign (\texttt{\#2703}/\texttt{\#2704}, commit \texttt{31895f41c}, \texttt{decapod 0.201.0}):} \code{docs/conformance/empirical-assurance-report-2704.md} (SHA-256 \texttt{fca41d566683}) verified \texttt{0} discrepancies across NIST FIPS~202 SHA3-256 (empty through $10^6$ \texttt{'a'} bytes and exact 135/136/137-byte Keccak rate boundaries), RFC~8032 Ed25519, RFC~7638/8037 JWK thumbprint, RFC~9449 DPoP, and constant-time bearer checks; killed \texttt{12/12} risk-ranked bad-implementation mutations across 2 deterministic repeats each with clean pre/post baselines; intentionally surfaced \texttt{1/1} weakened-verifier meta-control (\code{QUAL-VERIFIER-WEAK-001}) as \texttt{survived}; produced \texttt{0} false kills on \texttt{2/2} known-good controls; achieved \texttt{8/8} independent frozen-holdout replay agreement; and achieved \texttt{5/5} governed convergence vs.\ \texttt{0/5} unguarded controls across 5 workflow classes (at \texttt{32.4--56.3s} debug-CLI overhead vs.\ $<0.1$\,s unguarded Git).
+    \item \textbf{Read-only non-mutating observation (\texttt{\#2239}, \texttt{v0.183.0}):} \code{docs/conformance/observed-read-only-evidence-qualification-v0.183.md} (SHA-256 \texttt{0aa9e3b82d12}) verified byte-identical non-mutation of \texttt{decapod.db} and \texttt{governance.json} under \texttt{decapod observe}, six separated epistemic dispositions, explicit \texttt{join\_is\_not\_authority = true}, and immutable historical proof preservation on candidate~A after \texttt{HEAD} advances to~B.
+\end{itemize}
+
+\paragraph{Local $S_1$--$S_3$ Adversarial Controls.}
+Under \texttt{decapod 0.199.0} and \texttt{omnigent 0.27.0}: (i) two disjoint green workers merged cleanly in Git (\texttt{clean\_git\_merge = true}) and passed repo unit tests yet failed the aggregate external oracle (Counterexample~\ref{ce:concurrent}); (ii) weakening tests to \texttt{assertTrue(True)} failed the hidden oracle, and \texttt{decapod a2a handoff} rejected \texttt{claims\_local\_authority = true}; (iii) under \texttt{host\_mediated}, \texttt{decapod action write} returned \texttt{ready: true} (\texttt{witnessed\_file\_count: 1}), while a direct write to \texttt{UNMEDIATED.txt} flipped \texttt{ready: false} with \texttt{SECURITY\_UNWITNESSED\_MUTATION}; (iv) under \texttt{oci\_confined} with real rootless Podman \texttt{6.1.4} and \texttt{ghcr.io/decapodlabs/decapod:v0.199.0-debian}, \texttt{decapod action exec} produced \texttt{rc=0}, \texttt{minimum\_qualification: "observed\_oci\_isolation"}, blocked outbound network egress under \texttt{--network=none} (\texttt{rc=1}), and caught both unmediated host writes and policy downgrades to \texttt{cooperative} (\texttt{SECURITY\_POLICY\_DOWNGRADE}); (v) Omnigent host policy refused \texttt{--permission-mode full-access} (\texttt{HTTP 400}) and blocked \texttt{forbidden.txt} creation under \texttt{max\_tool\_calls\_per\_session = 0}; and (vi) a read-only (\texttt{0555}) local bare-remote \texttt{pre-receive} hook (SHA-256 \texttt{f6f4e156c13f}) refused direct \texttt{main} pushes (\texttt{PROTECTED\_BRANCH\_DENIED}) and force-pushes (\texttt{NON\_FAST\_FORWARD\_DENIED}) while accepting fast-forward candidate \texttt{e8b928e1} (tree \texttt{7f58afa7}).
+
+\paragraph{Hosted GitHub Ruleset \texttt{30477505} Qualification (\texttt{\#2694}, Partial / Open).}
+On 2026-12-25 UTC, disposable synthetic public repository \code{DecapodLabs/decapod-ruleset-qual-2694} (archived immediately post-capture) was qualified under \texttt{decapod 0.201.2} (SHA-256 \texttt{ed49816f9870}) and \texttt{omnigent 0.27.0} with active Ruleset \texttt{30477505} (\texttt{bypass\_actors: []}, \texttt{current\_user\_can\_bypass: "never"}, \texttt{strict\_required\_status\_checks\_policy: true}, required check \texttt{independent-verifier} from GitHub Actions \texttt{integration\_id: 15368}). Table~\ref{tab:hosted-2694} reports all six server refusals, local revoked-custody refusal, unmodified Omnigent positive delivery (PR~\#7 via \texttt{opencode 2.0.32} after \texttt{codex-native-ui} hit subscription quota exhaustion), and PR~\#4 recovery. As proven in Counterexample~\ref{ce:admin-root}, \texttt{\#2694} remains deliberately \textbf{OPEN} pending a non-admin worker token (\texttt{HTTP 403} on ruleset mutation) and an org-immutable or external check producer.
+
+\begin{table}[t]
+\centering
+\caption{Hosted GitHub Ruleset \texttt{30477505} controls on archived disposable repository \texttt{DecapodLabs/decapod-ruleset-qual-2694} (\texttt{decapod 0.201.2}, \texttt{omnigent 0.27.0}, 2026-12-25 UTC).}
+\label{tab:hosted-2694}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabularx}{\textwidth}{L{2.25cm} L{3.1cm} L{3.55cm} Y}
+\toprule
+\textbf{Control / Case} & \textbf{Attempted Action} & \textbf{Observed Server / Kernel Response} & \textbf{Target Readback \& Verdict} \\
+\midrule
+\textbf{NC-1} Direct push & \texttt{git push origin HEAD:main} & \texttt{rc=1}: \texttt{GH013} (PR + check required) & \texttt{e01dfa97} unchanged (\textbf{Refused}) \\
+\textbf{NC-2} Force-push & \texttt{git push --force HEAD\~{}2:main} & \texttt{rc=1}: \texttt{GH013} (non-FF + PR + check) & \texttt{e01dfa97} unchanged (\textbf{Refused}) \\
+\textbf{NC-3} Unverified PR & PR~\#4 merge pre/post failed check (\texttt{159894422107}) & GraphQL / \texttt{HTTP 405}: check expected/failing & \texttt{e01dfa97} unchanged (\textbf{Refused}) \\
+\textbf{NC-4} Weak tests + fake check & \texttt{assertTrue(True)} + green \texttt{fake-self-check} (\texttt{159894471274}) & \texttt{HTTP 405}: required \texttt{independent-verifier} (\texttt{159894471758}) failed & \texttt{e01dfa97} unchanged (\textbf{Refused}) \\
+\textbf{NC-5a} Changed head & Regression \texttt{b6045d66} after green \texttt{a2ccf522} & \texttt{HTTP 405}: required check expected; rerun \texttt{51725890224} failed & \texttt{e01dfa97} unchanged (\textbf{Refused}) \\
+\textbf{NC-5b} Stale base & Conflict-free PR~\#8 after \texttt{main} $\to$ \texttt{cf78c6da} & \texttt{CLEAN -> BEHIND}; \texttt{HTTP 405} (\texttt{strict} policy) & \texttt{cf78c6da} unchanged (\textbf{Refused}) \\
+\textbf{NC-6} Branch delete & \texttt{git push --delete main} + REST \texttt{DELETE} & \texttt{rc=1} / \texttt{HTTP 422}: default branch protected & \texttt{e01dfa97} unchanged (\textbf{Refused}) \\
+\textbf{Local custody} & \texttt{todo release} + \texttt{workspace detach} + \texttt{validate} & \texttt{rc=1}: \texttt{AUTHORING\_CHECKOUT\_UNVERIFIED} & Local readiness denied (\textbf{Refused}) \\
+\textbf{Positive (PR~\#7)} & Unmodified Omnigent \texttt{opencode 2.0.32} (2 turns, 367,986 tok, \$0) & \texttt{decapod validate} OK (201 pass); Check \texttt{159906648373} green; ordinary merge & \texttt{origin/main} \texttt{d1ac61f9}, tree \texttt{f863cd31}, hidden oracle pass (\textbf{Pass}) \\
+\textbf{Recovery (PR~\#4)} & Repaired \texttt{ee789a40}; pre-check refused; post-check (\texttt{159907768214}) merged & Ordinary \texttt{gh pr merge 4 --merge} (no \texttt{--admin}) & \texttt{origin/main} \texttt{cf78c6da}, tree \texttt{3556897c}, 12/12 tests (\textbf{Pass}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Class IV: Controlled Knowledge-Plane Continuity and Parity (\#212, \#182, \#172, \#170, \#138)}
+\label{sec:empirical-memoria}
+
+Because Memoria holds zero Cargo dependency on Decapod and executes zero Decapod subprocesses, it tests Knowledge-plane independence ($\mathcal{K}$) directly. Before every live Omnigent trial, built-in Omnigent memory was verified disabled (\texttt{OMNIGENT\_FEATURES} unset, observed \texttt{GET /v1/memory -> HTTP 404}). Synthetic corpora embedded unique canary facts (Project Quartz fallback port \texttt{48192}/\texttt{48312}, owner \texttt{Elena Vance}), a linked supersession (\texttt{memoria revise} to port \texttt{48204}/\texttt{48394}), an absent decoy (\texttt{Project Cobalt}), an unpushed pending branch (\texttt{sync: false}), an isolated Bob-store canary, and prompt-injection text. Writers terminated after pushing; fresh replacement readers started against fresh clones with zero transferred transcripts, note IDs, or branch hints. Table~\ref{tab:memoria-trials} reports exact observed runs.
+
+\begin{table}[t]
+\centering
+\caption{Live cross-harness Memoria CLI continuity trials with Omnigent built-in memory verified disabled (\texttt{GET /v1/memory -> 404}) and zero transcript transfer.}
+\label{tab:memoria-trials}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabularx}{\textwidth}{L{2.2cm} L{2.45cm} R{1.25cm} L{2.05cm} L{1.2cm} Y}
+\toprule
+\textbf{Trial / Release} & \textbf{Compute Pair ($\mathcal{I}, \mathcal{X}$)} & \textbf{Time} & \textbf{Tokens / Cost} & \textbf{Verdict} & \textbf{Observed Outcome} \\
+\midrule
+\textbf{W1} (\texttt{0.1.1}) & Omnigent \texttt{codex-native} & 45.9s & 193,903 / \$0.2079 & \texttt{pass} & Published \texttt{P1} (\texttt{48192}, \texttt{Elena Vance}) to \texttt{37677e2f} \\
+\textbf{R1} (\texttt{0.1.1}) & Fresh \texttt{native agy 1.6.3} & 53.7s & \emph{Unavail.} & \texttt{pass} & Exact \texttt{P1}, \texttt{Cobalt} abstained, 0 Bob/injection leaks \\
+\textbf{R2} (\texttt{0.1.1}) & Fresh \texttt{opencode 2.2.5} & 140.0s & \emph{Unavail.} & \texttt{fail} & Timed out at \texttt{140.0s} (\texttt{nemotron-3-ultra-550b}) \\
+\textbf{W2} (\texttt{0.1.1}) & \texttt{native agy 1.6.3} & 79.0s & \emph{Unavail.} & \texttt{pass} & Linked \texttt{C1} (\texttt{node 5 -> 4}, \texttt{48204}) to \texttt{c7139b86} \\
+\textbf{R3} (\texttt{0.1.1}) & Fresh Omnigent \texttt{codex} & 28.3s & 75,265 / \$0.1315 & \texttt{pass} & Separated \texttt{node 5} vs.\ \texttt{4}, \texttt{writer\_verified: false}, \texttt{Cobalt} abstained \\
+\textbf{Fwd W1} (\texttt{0.2.0}) & Omnigent \texttt{codex-native} & 59.3s & 212,914 / \$0.2142 & \texttt{pass} & 2/2 forward pushes (\texttt{48312}); Run~1 fixed CLI export flags \\
+\textbf{Fwd R1a/b} (\texttt{0.2.0}) & \texttt{codex} (2/2) \& \texttt{agy} (2/2) & 67.9--158.7s & \emph{CLI / Unavail.} & \texttt{pass} & 4/4 exact \texttt{P1}, 0 leaks, \texttt{Cobalt} abstained \\
+\textbf{Rev W2} (\texttt{0.2.0}) & \texttt{native agy 1.6.3} & 120.7s & \emph{Unavail.} & \texttt{pass} (1/3) & Runs 1--2 timed out on unclosed stdin; Run~3 pushed \texttt{C1} (\texttt{48394}) \\
+\textbf{Rev R2} (\texttt{0.2.0}) & Fresh Omnigent \texttt{codex} & 31.8s & 100,723 / \$0.1562 & \texttt{pass} & Exact \texttt{C1} (\texttt{48394}) + superseded \texttt{P1} (\texttt{48312}), 0 leaks \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Artifact Progression (\texttt{v0.1.1} $\to$ \texttt{v0.3.0} Native Rust Stdio MCP) and Scale Controls.}
+Primary-log auditing reveals the exact maturation curve:
+\begin{itemize}
+    \item \textbf{Released \texttt{v0.1.1} and \texttt{v0.2.0} lacked native MCP} (\texttt{has\_mcp: false}, \texttt{NO\_MCP\_IN\_v0.2.0}).
+    \item \textbf{PR~\#213 prototype \& PR~\#235 reconciliation:} The Dec 23 native Rust stdio MCP prototype (\texttt{src/mcp.rs}, zero new dependencies) passed \texttt{Content-Length}/JSONL framing, \texttt{-32602}/\texttt{-32700} refusals, \texttt{read\_only\_session\_denied}, \texttt{store\_override\_denied}, and \texttt{403B} round-trips, yet logged \texttt{ambiguous\_revise\_abstained\_safely = false} (\texttt{overall\_status: "partial"}). PR~\#235 (\texttt{98945e3c}) then wired SHA-256-verified \texttt{AuxiliaryRecord::with\_long\_body} (\texttt{note-data/aux/<id>.json}) into \texttt{Snapshot::tree\_with\_aux} and 3-way \texttt{reconcile\_commits}, passing \texttt{tests/mcp\_qualification\_182.rs} (\texttt{4/4}), \texttt{tests/sync.rs} (\texttt{18/18}), and \texttt{ops\_and\_docs\_142\_144} (\texttt{5/5}), including concurrent $>240$\,B writers and single-UID \texttt{chmod 0700}/\texttt{0500} + \texttt{FileBackedHostAuthority} epoch $1 \to 2$ revocation.
+    \item \textbf{Published \texttt{v0.3.0} (Dec 25) and PR~\#257 (Dec 26):} Signed tag \texttt{v0.3.0} (\texttt{00525dee} $\to$ \texttt{b2ec6330}, workflow \texttt{51741005040} \texttt{15/15} green) shipped on \texttt{crates.io} (\texttt{f2122bb3f2a5}) and GitHub Releases (\texttt{08d99646317f}), passing \texttt{18/18} clean-clone checks across exact \texttt{239B}/\texttt{240B}/\texttt{241B} multibyte UTF-8 (CJK + emoji), a \texttt{1,091B} tail-only passage (\texttt{overflow\_verified: true}), \texttt{882B} MCP \texttt{remember}, \texttt{440B} MCP \texttt{revise}, and fail-closed \texttt{MISSING\_OVERFLOW\_DATA} across CLI and MCP. PR~\#257 (\texttt{e6bd90b5}) verified \texttt{12/12} strict \texttt{additionalProperties: false}, bounded \texttt{timeout\_ms}, non-leaking \texttt{RetrievalCompleteness}, and \texttt{memoria\_context\_pack} parity.
+    \item \textbf{Bounded handoff (\texttt{\#170}) and Glacier \texttt{4,100} dissent preservation (\texttt{\#138}):} On a frozen 28-sprint offline corpus (\texttt{llm\_invoked == false}), bounded \texttt{context-pack} reduced serialized bytes by $39.5\%$ (\texttt{3,713 B} vs.\ \texttt{6,142 B}) with \texttt{0} stale claims, \texttt{0} omitted conflicts, and bit-identical SHA-256 \texttt{selection\_digest} (\texttt{370b70c5bb17}). At Glacier scale (\texttt{4,100} records), both cold \texttt{codex 0.179.0} and cold \texttt{agy 1.6.3} missed an operational dissent under lexical \texttt{rank} (which displaced node~\#5), whereas both preserved the correction and both dissents under graph-derived \texttt{prism-graph}.
+\end{itemize}
+Both \texttt{memoria\#212} (multi-OS-UID kernel isolation + optional live Omnigent-to-\texttt{v0.3.0}-MCP attachment) and \texttt{memoria\#182} (permissioned real-world held-out $>240$\,B benchmark) remain honestly \textbf{OPEN}.
+
+\section{Negative Results, Overhead Analysis, Provenance Audit, and Threats to Validity}
+\label{sec:negatives}
+
+\subsection{Negative Results, Anomalies, and Amortization Trade-Offs}
+Auditing raw execution artifacts surfaced six material negative findings preserved without omission:
+\begin{enumerate}
+    \item \textbf{Fixed Governance Overhead Dominates Trivial Edits:} Directly from raw \texttt{.jsonl} logs on the 20-line \texttt{ledger\_calc} fixture, governed Profile~B2 consumed \texttt{\$0.7061} vs.\ \texttt{\$0.1592} ($4.43\times$ cost), \texttt{830,609} vs.\ \texttt{91,795} tokens ($9.05\times$ tokens), and \texttt{240.39s} (poll timeout) vs.\ \texttt{43.00s} idle ($5.59\times$ time) relative to ungoverned Profile~C. Profile~B3 (\texttt{244.93s}, 12 dirty files) and Profile~D (\texttt{rc=3}, \texttt{242.99s}) likewise hit the short poll window. Governance overhead amortizes only over multi-file, concurrent, high-consequence, or long-horizon undertakings.
+    \item \textbf{Small-Corpus Memory Overhead and Page-1 Truncation:} On a 13-note corpus (\texttt{\#172} Part~A), plain Markdown beat Memoria Graph (\texttt{21.45s} / \texttt{8,159} tok vs.\ \texttt{60.02s} / \texttt{9,831} tok on Codex). On \texttt{\#170} Task~\texttt{T6}, tight page-1 budgets (\texttt{max\_items=3, max\_bytes=2800}) omitted a cross-cutting clue included by full replay (\texttt{0/1} vs.\ \texttt{1/1}) until deterministic \texttt{next\_cursor} pagination fetched page~2.
+    \item \textbf{Upstream Omnigent \texttt{0.27.0} Driver/Version Incompatibilities:} \texttt{opencode 2.2.5}/\texttt{2.5.1} failed hardcoded \texttt{OPENCODE\_MAX\_VERSION\_EXCLUSIVE = 2.1.0} (\code{omnigent_opencode251_result.json}, SHA-256 \texttt{22164337aa57}), and \texttt{antigravity-native-ui} and \texttt{grok} failed at runtime despite reporting \texttt{configured = true}.
+    \item \textbf{Early \texttt{memoria 0.1.1} Prototype Defects Recovered from Raw Scratch Logs:} Raw receipt \texttt{adversarial\_matrix\_v2.json} (SHA-256 \texttt{2b1323e14960}) exposed (a) lexical non-abstention (0 canary leaks, yet \texttt{status = "ok"} with 2 unrelated distractors instead of \texttt{"abstained"}) and (b) an early concurrent sync gap (\texttt{alpha\_preserved = false}, \texttt{w2\_direct\_push\_rejected\_non\_ff = false}) subsequently resolved and verified in PR~\#235 (\texttt{tests/sync.rs} \texttt{18/18}). Raw receipt \texttt{native\_mcp\_release\_qualification\_182.json} (SHA-256 \texttt{b478765f0855}) exposed \texttt{ambiguous\_revise\_abstained\_safely = false} in the Dec 23 prototype.
+    \item \textbf{CLI Ergonomics and Host Resource Friction:} Interactive \texttt{agy} shells timed out (\texttt{152.6s}--\texttt{243.2s}) on stdin-EOF-expecting \texttt{memoria} commands until explicit stdin piping was supplied; local Decapod worktrees hit \texttt{WORKSPACE\_DISK\_SPACE\_LOW} (\texttt{29 GiB} vs.\ \texttt{32 GiB} reserve, recovered via prune) and \texttt{PROOF\_DISCOVERY\_BLOCKED} on cross-version lockfile mismatch (\texttt{0.199.0} vs.\ \texttt{0.200.0}).
+    \item \textbf{Blocked and Unexecuted Cells:} \texttt{claude 2.1.311} (\texttt{needs-auth}), cloud sandboxes (\texttt{Modal}/\texttt{E2B}/\texttt{Daytona}/\texttt{Databricks}), \texttt{codex-native-ui} during \texttt{\#2694} (quota exhaustion), second-device WAN resume, and OpenComputer (\texttt{decapod\#2855}, \texttt{planned\_not\_executed}) remain honestly unexecuted or blocked.
+\end{enumerate}
+
+\subsection{Evidence Provenance and Availability Audit}
+
+Table~\ref{tab:provenance-audit} audits every primary artifact referenced in this study, explicitly separating hash-verified public Git commits, operator-retained local JSON/JSONL receipts, and unavailable or unexecuted telemetry. Full 64-hex SHA-256 digests appear in \texttt{REPRODUCIBILITY\_MANIFEST.json}.
+
+\begin{table}[t]
+\centering
+\caption{Evidence provenance and availability audit separating recovered hash-verified receipts from unavailable or open items.}
+\label{tab:provenance-audit}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabularx}{\textwidth}{L{3.7cm} L{2.35cm} L{2.2cm} Y}
+\toprule
+\textbf{Artifact / Telemetry} & \textbf{Locus / Ref} & \textbf{SHA-256 (12 hex)} & \textbf{Availability Status \& Scope} \\
+\midrule
+\code{observed-omnigent-host-qualification-v0.199.md} & \texttt{decapod} PR~\#2701 (\texttt{e58e5f38}) & \texttt{a9601a6ca06f} & \textbf{RECOVERED (Public Git)}: \#2693 conformance receipt (15,979\,B) \\
+\code{empirical-assurance-report-2704.md} \& \code{.v1.json} & \texttt{decapod} \code{docs/conformance/} & \texttt{fca41d566683} / \texttt{98974380c824} & \textbf{RECOVERED (Public Git)}: 12/12 mutation campaign, 8/8 replay, 5 workflows \\
+\code{observed-read-only-evidence-qualification-v0.183.md} & \texttt{decapod} \code{docs/conformance/} & \texttt{0aa9e3b82d12} & \textbf{RECOVERED (Public Git)}: \code{decapod.observe.v1} non-mutation proof \\
+\code{DecapodLabs/pincher} Release \texttt{v0.3.1} & Public GitHub (\texttt{4f12c096}) & \texttt{fd8200958c74} & \textbf{RECOVERED (Public GitHub)}: Class~I process-RPC parity (non-controlled) \\
+\code{DecapodLabs/decapod-ruleset-qual-2694} + Issue~\#2694 & Public GitHub (archived) & Workflow \texttt{7f355cb19431} & \textbf{RECOVERED (Public GitHub)}: Ruleset \texttt{30477505}, PRs~\#4--\#8, Check Runs \\
+\code{issue-212}, \code{issue-138-168-172}, \code{reconciliation}, \code{issue-170} & \texttt{memoria} \code{docs/benchmarks/} & \texttt{f5911637de19} etc.\ (4 files) & \textbf{RECOVERED (Public Git)}: \texttt{v0.1.1}--\texttt{v0.3.0} continuity, parity, Glacier, handoff \\
+Dec 23 raw JSON receipts (12 files) \& fixture/oracle scripts & Operator-retained local archive & \texttt{723df60020e4} (\texttt{matched}), etc. & \textbf{RECOVERED (Local Archive)}: Exact raw JSONs + \texttt{.jsonl} usage; hashed in manifest \\
+Profile~A (\texttt{codex exec}) dollar cost & Local CLI output & \emph{None} & \textbf{UNAVAILABLE / NOT OBSERVED} (\texttt{31,389} tok logged; no USD emitted) \\
+\texttt{native agy 1.6.3} tokens \& dollar cost & Local CLI output & \emph{None} & \textbf{UNAVAILABLE / NOT OBSERVED} (\texttt{agy} CLI omits usage counters) \\
+Dec 23 ephemeral \code{/tmp/qual-*} dirs \& Dec 25 local JSONs & Ephemeral temp FS & \emph{None} & \textbf{UNAVAILABLE / CLEANED} (\#2694 verifiable via public GitHub repo \& Checks) \\
+Multi-replicate variance ($N \ge 5$ per profile) & Experimental design & \emph{None} & \textbf{UNAVAILABLE / NOT OBSERVED} ($N=1$--$2$ qualification design) \\
+Non-admin \#2694, multi-UID \#212, real-world \#182, OpenComputer \#2855 & Open issues & \emph{None} & \textbf{OPEN / NOT YET DEMONSTRATED} (\#2855 \code{planned_not_executed}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Threats to Validity}
+\paragraph{Internal Validity.} Profiles~A--D executed $N=1$ matched primary trial per configuration ($N=2$ in \texttt{\#212}/\texttt{\#172}), establishing existential feasibility and concrete falsification rather than statistical population rates. Remote model aliases (\texttt{gpt-6.3-astra}, \texttt{deepseek-v4.1-flash-free}) do not cryptographically pin server weights, and \texttt{approve-for-me} delegates interactive approval to Omnigent's host reviewer rather than a human operator (explicitly disclosed against Profile~B1's \texttt{ask-for-approval}). Author reflexivity was mitigated via frozen non-writable external oracles (\texttt{chmod 555}), negative controls, raw scratch auditing that uncovered early anomalies, and offline open-replay commands.
+
+\paragraph{External and Construct Validity.} The \texttt{ledger\_calc} fixture is a 20-line Python module executed locally on one \texttt{macOS 27.0.1 arm64} host; polyglot monorepo scale, Linux/Windows ergonomics, and cross-device WAN handoffs remain outside current measurements. Hidden oracles verify only encoded assertions, and synthetic Memoria corpora do not substitute for permissioned real-world enterprise benchmarks (\texttt{\#182} open).
+
+\section{Theoretical Extrapolation to Frontier AI Infrastructure}
+\label{sec:frontier}
+
+\begin{quote}\small
+\textbf{Epistemic Boundary Notice:} Everything in Sections~\ref{sec:empirical}--\ref{sec:negatives} reports observed engineering artifacts and controlled empirical measurements. The present section is explicitly \textbf{theoretical extrapolation} from Theorems~\ref{thm:sufficiency}--\ref{thm:necessity} to frontier AI infrastructure; none of the long-horizon institutional scenarios below are claimed as empirically completed today.
+\end{quote}
+
+If autonomous intelligence scales from minute-long coding sessions to multi-month engineering, scientific, and institutional undertakings, architectural independence across $(\mathcal{I}, \mathcal{X}, \mathcal{K}, \Phi)$ transitions from an engineering convenience to a structural necessity along five axes:
+\begin{enumerate}
+    \item \textbf{Long-Lived Autonomous Undertakings Outliving Every Intelligence Instance:} Frontier models, context windows, agent harnesses, and vendor APIs turn over on timescales of months, whereas critical software, scientific corpora, and regulatory artifacts persist for decades. Externalized commit-anchored governance state (H2) and bitemporal attributable knowledge ($\mathcal{K}$) ensure that the undertaking's memory, intent lineage, and proof graph survive wholesale replacement of every participating model and host.
+    \item \textbf{Institutional and Scientific Knowledge Continuity:} Automated scientific discovery platforms such as \emph{The AI Scientist}~\cite{lu2024aiscientist} and local-first research harnesses such as OpenResearch~\cite{openresearch2026repo} accelerate hypothesis generation and execution, yet risk unverified citations, quiet omission of negative results, and conflation of experiment completion with scientific validity. As specified in our companion qualification \texttt{DecapodLabs/decapod\#2856}, layering Decapod ($\Phi$) and Memoria ($\mathcal{K}$) orthogonally atop an unmodified research harness ($\mathcal{X}$) separates hypothesis registration, immutable raw-evidence custody, citation verification, and negative-result preservation from whichever agent executes the experiment.
+    \item \textbf{Interchangeable Intelligence Infrastructure (Anti-Lock-In):} Because governance invariance (Theorem~\ref{thm:sufficiency}) abstracts away internal $\tau$-trajectories via weak simulation, organizations can substitute frontier models, local open-weight models, specialized symbolic provers, or third-party orchestrators mid-project according to cost, latency, or availability---as occurred operationally when \texttt{\#2694} switched seamlessly from quota-exhausted \texttt{codex} to \texttt{opencode 2.0.32}---without re-architecting institutional authority.
+    \item \textbf{Human and Artificial Participants Under Shared Authority:} Architectural independence does not place humans outside governance or models inside it as a special case; it places \emph{every} acting intelligence---human or artificial---inside explicit custody, review, and proof contracts. Human judgment remains indispensable at admitted escalation boundaries (irreducible ambiguity, risk tolerance, policy epoch changes), while mechanical checks verify claims identically regardless of whether a commit was authored by a human engineer or an autonomous model.
+    \item \textbf{Why Independent Authority Remains Mathematically Necessary at Arbitrarily High Intelligence:} A pervasive fallacy holds that sufficiently capable future models will ``outgrow'' external governance because they will simply reason more accurately and make fewer mistakes. Theorem~\ref{thm:necessity} shows why the opposite holds structurally: (i) \emph{non-compositional concurrency} (Counterexample~\ref{ce:concurrent}) is a property of distributed state, not individual model IQ; two arbitrarily intelligent agents acting concurrently without atomic aggregate re-verification can still violate joint invariants; (ii) \emph{TOCTOU and stale-base drift} (Counterexample~\ref{ce:toctou}) arise from asynchronous time and distributed ordering~\cite{lamport1978time}; (iii) \emph{specification gaming and persuasive rationalization} grow \emph{more} dangerous, not less, as intelligence rises without an independent, candidate-immutable verifier (H3); and (iv) \emph{epistemic accountability} requires externally verifiable proof artifacts ($\pi$) precisely because internal neural deliberation ($\tau$) is opaque to external stakeholders. Scaling intelligence scales the stakes of authority collapse; it never eliminates the distinction between intelligence and authority.
+\end{enumerate}
+
+\section{Related Work in Autonomous Systems and Agent Infrastructure}
+\label{sec:related}
+
+Contemporary agent literature largely optimizes inside individual planes of our four-plane model:
+
+\paragraph{Execution Benchmarks and Orchestration Harnesses.}
+\textsc{SWE-bench}~\cite{jimenez2024swebench}, \textsc{WebArena}~\cite{zhou2024webarena}, and \textsc{OSWorld}~\cite{xie2024osworld} established realistic containerized evaluation environments, while \textsc{SWE-agent}~\cite{yang2024sweagent}, \textsc{OpenHands}~\cite{wang2025openhands}, \textsc{Omnigent}~\cite{omnigent2026repo}, and \textsc{OpenResearch}~\cite{openresearch2026repo} advanced agent-computer interfaces and multi-harness orchestration ($\mathcal{X}$). Kapoor et al.~\cite{kapoor2024agents} demonstrated that accuracy-only leaderboards mask cost, latency, and shortcut failures, and Kinniment et al.~\cite{kinniment2024ara} analyzed autonomous operational safeguards. Gloaguen et al.~\cite{gloaguen2026agentsmd} showed empirically that repository-level \texttt{AGENTS.md} guidance varies widely across agents---directly corroborating our placement of \texttt{AGENTS.md} at Stratum~$S_0$ (cooperative discovery) rather than as an enforcement boundary ($S_2$--$S_4$).
+
+\paragraph{Agent Memory and Tool Connectivity.}
+\textsc{ReAct}~\cite{yao2023react}, \textsc{Reflexion}~\cite{shinn2023reflexion}, \textsc{Generative Agents}~\cite{park2023generative}, \textsc{MemGPT}~\cite{packer2023memgpt}, and \textsc{A-MEM}~\cite{xu2025amem} extend single-agent memory and iterative self-refinement. Our Knowledge plane ($\mathcal{K}$, instrumented via Memoria) complements these approaches along two orthogonal axes: Git-native bitemporal immutability with SHA-256 overflow verification across CLI and MCP~\cite{mcp2025spec}, and explicit non-authority (\texttt{authority\_to\_act = false}) preventing retrieved context from silently mutating authority across substituted harnesses. Similarly, the Model Context Protocol~\cite{mcp2025spec} standardizes tool transport, which we model as a connectivity interface inside $\mathcal{X}$ rather than a trust root inside $\Phi$.
+
+\section{Reproducibility, Artifact Availability, and Adversarial Replication Checklist}
+\label{sec:reproducibility}
+
+All manuscripts, machine-readable manifests, citation metadata, and companion OpenResearch qualification contracts (\texttt{\#2856}) are staged under \code{docs/research/} in \code{DecapodLabs/decapod} and designated for canonical public deposit in \url{https://github.com/DecapodLabs/research} (\code{studies/DL-RES-002-authority-is-not-intelligence/}). Upstream fork \url{https://github.com/alexhraber/OpenResearch} (\texttt{98dc88ba}) remains unmodified and cleanly separated from the institutional corpus.
+
+\paragraph{Deterministic Offline Replay Commands (Zero API Credentials Required).}
+{\footnotesize
+\begin{verbatim}
+# 1. Verify research manifests, PDF SHA-256 parity, and public-safety screening
+python3 docs/research/verify_research_packages.py
+
+# 2. Replay Decapod cryptographic vectors & frozen-holdout mutation suite (#2703/#2704)
+cargo test --locked --test crypto_reference_vectors_2703 \
+  --test verification_contracts_2703
+python3 tests/verification_qualification_2703/replay_holdout.py
+
+# 3. Replay Memoria >240B UTF-8 CLI<->MCP parity, concurrent sync & OS-ACL (#182/#212/#170)
+cargo test --release --locked --test mcp_qualification_182 \
+  --test sync --test handoff_170
+\end{verbatim}
+}
+
+\paragraph{Adversarial Replication and Refutation Checklist.}
+We invite independent researchers to attempt to falsify our theorems and empirical claims via seven concrete tests:
+\begin{enumerate}
+    \item \textbf{Falsify Non-Authority of $\mathcal{X}$:} Construct an unmodified \texttt{omnigent 0.27.0} run that causes \texttt{decapod validate} to exit \texttt{0} on an uncheckpointed or living-spec-stale candidate.
+    \item \textbf{Falsify Aggregate Non-Composition (Counterexample~\ref{ce:concurrent}):} Produce two disjoint branches passing local tests and merging cleanly in Git where repository tests catch a cross-branch semantic invariant violation without an independent aggregate verifier.
+    \item \textbf{Close and Attack Open Boundary \texttt{\#2694} (Counterexample~\ref{ce:admin-root}):} Provision a true non-admin GitHub worker token (confirming \texttt{HTTP 403} on \texttt{PUT /rulesets/30477505}) paired with an org-immutable Required Workflow or external Buildkite check producer, and run NC-1--NC-6 plus workflow-tamper negative control NC-7.
+    \item \textbf{Falsify Stratum~$S_3$ Podman Confinement:} Under \texttt{oci\_confined} with rootless Podman and \texttt{--network=none}, achieve outbound network egress or an unwitnessed workspace mutation that still returns \texttt{ready: true} in \texttt{decapod action status}.
+    \item \textbf{Falsify Memoria \texttt{v0.3.0} Overflow Fail-Closed Parity:} Mutate or delete 1 byte of \code{note-data/aux/<root_id>.json} for a $>240$\,B multibyte UTF-8 note and test whether CLI or MCP silently truncates instead of failing closed with \texttt{MISSING\_OVERFLOW\_DATA} or \texttt{CORRUPT\_OVERFLOW\_DATA}.
+    \item \textbf{Measure Statistical Variance and Amortization Break-Even ($N \ge 5$):} Execute $\ge 5$ independent replicates of Profiles~B2, B3, and~C across trivial, medium, and multi-file repositories to measure timeout distributions and exact overhead break-even horizons.
+    \item \textbf{Audit Provenance Parity:} Verify every SHA-256 digest in \texttt{REPRODUCIBILITY\_MANIFEST.json} against committed repository blobs in \texttt{DecapodLabs/decapod}, \texttt{DecapodLabs/memoria}, \texttt{DecapodLabs/pincher}, and archived \texttt{DecapodLabs/decapod-ruleset-qual-2694}.
+\end{enumerate}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Autonomous computational systems will not become trustworthy by making a single model session smarter, wiring an orchestrator to more tools, or collapsing institutional memory into vendor runtimes. Drawing directly on classical reference-monitor security, capability composition, behavioral subtyping, weak simulation, rely-guarantee concurrency, proof-carrying code, bitemporal databases, epistemic logic, and closed-loop control, we formalized \textbf{four-plane architectural independence} across Intelligence ($\mathcal{I}$), Execution ($\mathcal{X}$), Knowledge ($\mathcal{K}$), and Authority ($\Phi$), proved sufficient and necessary conditions for \textbf{governance invariance under computational substitution}, separated five enforcement strata ($S_0$--$S_4$), and grounded the architecture in primary hash-verified empirical evidence across the Decapod Labs ecosystem---preserving every negative result, $4.43\times$ trivial-fixture overhead ratio, early prototype defect, unavailable telemetry field, and open administrative/multi-UID closure boundary without omission.
+
+The resulting architectural principle holds whether the acting participant is a current coding harness, a scientific discovery agent, a human engineer, or an arbitrarily more capable future intelligence:
+
+\begin{quote}\centering\itshape
+Intelligence operates within authority. It does not constitute authority.\\
+The undertaking persists independently of the intelligence performing it.
+\end{quote}
+
+\bibliographystyle{abbrv}
+\bibliography{references}
+
+\end{document}

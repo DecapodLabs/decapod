@@ -70,7 +70,7 @@
   },
   "research_corpus_separation": {
     "canonical_public_research_corpus": "https://github.com/DecapodLabs/research",
-    "inaugural_empirical_companion_path": "studies/DL-RES-002-omnigent-governance-continuity/",
+    "inaugural_empirical_companion_path": "studies/DL-RES-002-authority-is-not-intelligence/",
     "corpus_mixed_into_openresearch_fork": false,
     "distribution_venue": "https://www.alphaxiv.org/",
     "distribution_mcp_endpoint": "https://api.alphaxiv.org/mcp/v1",
@@ -193,14 +193,14 @@
       "notes": "Published v0.3.0 binaries verified 18/18; PR #257 verified 12/12 lifecycle and MCP strictness checks."
     },
     {
-      "id": "omnigent_companion_manuscript_package",
-      "capability": "Inaugural empirical companion manuscript, LaTeX/PDF, reproducibility manifest, citations, and author review package (#2857)",
+      "id": "authority_is_not_intelligence_manuscript_package",
+      "capability": "Authority Is Not Intelligence (DL-RES-002) architectural theory & empirical manuscript, LaTeX/PDF with 2 TikZ figures, reproducibility manifest, citations, and author review package (#2857)",
       "status": "verified_today",
       "artifact_refs": [
-        "docs/research/omnigent-companion/Independent_Governance_Omnigent.tex",
-        "docs/research/omnigent-companion/Independent_Governance_Omnigent.pdf",
-        "docs/research/omnigent-companion/REPRODUCIBILITY_MANIFEST.json",
-        "docs/research/omnigent-companion/AUTHOR_REVIEW_PACKAGE.md"
+        "docs/research/authority-independence/Authority_Is_Not_Intelligence.tex",
+        "docs/research/authority-independence/Authority_Is_Not_Intelligence.pdf",
+        "docs/research/authority-independence/REPRODUCIBILITY_MANIFEST.json",
+        "docs/research/authority-independence/AUTHOR_REVIEW_PACKAGE.md"
       ],
       "notes": "Ready for author review; not yet deposited to DecapodLabs/research or submitted to alphaXiv."
     },
@@ -250,7 +250,7 @@
       "substatus": "pending_author_review_and_deposit",
       "artifact_refs": [
         "https://github.com/DecapodLabs/research",
-        "docs/research/omnigent-companion/AUTHOR_REVIEW_PACKAGE.md"
+        "docs/research/authority-independence/AUTHOR_REVIEW_PACKAGE.md"
       ],
       "notes": "Requires explicit human author review and approval prior to external distribution."
     }

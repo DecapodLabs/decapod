@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline integrity & public-safety verifier for docs/research/{openresearch-harness,omnigent-companion}."""
+"""Offline integrity & public-safety verifier for docs/research/{openresearch-harness,authority-independence}."""
 import hashlib
 import json
 import os
@@ -8,23 +8,24 @@ import sys
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ORX_DIR = os.path.join(REPO_ROOT, "docs", "research", "openresearch-harness")
-OMNI_DIR = os.path.join(REPO_ROOT, "docs", "research", "omnigent-companion")
+AUTH_DIR = os.path.join(REPO_ROOT, "docs", "research", "authority-independence")
+SUPERSEDED_DIR = os.path.join(REPO_ROOT, "docs", "research", "omnigent-companion")
 
 REQUIRED_JSON = [
     os.path.join(ORX_DIR, "qualification.v1.json"),
-    os.path.join(OMNI_DIR, "REPRODUCIBILITY_MANIFEST.json"),
+    os.path.join(AUTH_DIR, "REPRODUCIBILITY_MANIFEST.json"),
 ]
 
 NO_EM_DASH_FILES = [
     os.path.join(ORX_DIR, "qualification-report.md"),
     os.path.join(ORX_DIR, "qualification.v1.json"),
-    os.path.join(OMNI_DIR, "ABSTRACT.md"),
-    os.path.join(OMNI_DIR, "REPRODUCIBILITY_MANIFEST.json"),
-    os.path.join(OMNI_DIR, "CITATION.cff"),
-    os.path.join(OMNI_DIR, "citation.bib"),
-    os.path.join(OMNI_DIR, "AUTHOR_REVIEW_PACKAGE.md"),
-    os.path.join(OMNI_DIR, "references.bib"),
-    os.path.join(OMNI_DIR, "Independent_Governance_Omnigent.tex"),
+    os.path.join(AUTH_DIR, "ABSTRACT.md"),
+    os.path.join(AUTH_DIR, "REPRODUCIBILITY_MANIFEST.json"),
+    os.path.join(AUTH_DIR, "CITATION.cff"),
+    os.path.join(AUTH_DIR, "citation.bib"),
+    os.path.join(AUTH_DIR, "AUTHOR_REVIEW_PACKAGE.md"),
+    os.path.join(AUTH_DIR, "references.bib"),
+    os.path.join(AUTH_DIR, "Authority_Is_Not_Intelligence.tex"),
 ]
 
 FORBIDDEN_PATTERNS = [
@@ -33,6 +34,7 @@ FORBIDDEN_PATTERNS = [
     (r"local_01[A-Z0-9]{20,}", "ephemeral local session token"),
     (r"DECAPOD_SESSION_PASSWORD\s*=\s*['\"]?[0-9a-f]{16,}", "ephemeral local session password"),
     (r"BEGIN [A-Z ]*PRIVATE KEY", "private key material"),
+    (r"(?i)ai_disclosure|ai-disclosure|AI_DISCLOSURE", "forbidden AI disclosure boilerplate"),
 ]
 
 
@@ -47,7 +49,17 @@ def sha256_file(path: str) -> str:
 def main() -> int:
     errors = []
 
-    # 1. Validate JSON files
+    # 1. Ensure superseded duplicate directory and deprecated AI_DISCLOSURE.json are absent
+    if os.path.exists(SUPERSEDED_DIR):
+        errors.append(f"SUPERSEDED duplicate directory present: {SUPERSEDED_DIR}")
+    for candidate in (
+        os.path.join(AUTH_DIR, "AI_DISCLOSURE.json"),
+        os.path.join(ORX_DIR, "AI_DISCLOSURE.json"),
+    ):
+        if os.path.exists(candidate):
+            errors.append(f"FORBIDDEN artifact present: {candidate}")
+
+    # 2. Validate JSON files
     parsed = {}
     for p in REQUIRED_JSON:
         if not os.path.isfile(p):
@@ -59,13 +71,8 @@ def main() -> int:
         except Exception as exc:
             errors.append(f"INVALID JSON {p}: {exc}")
 
-    # 2. Ensure deprecated AI_DISCLOSURE.json is absent
-    ai_path = os.path.join(OMNI_DIR, "AI_DISCLOSURE.json")
-    if os.path.exists(ai_path):
-        errors.append(f"FORBIDDEN artifact present: {ai_path}")
-
     # 3. Validate compiled PDF exists, has valid header, and matches manifest SHA-256
-    manifest_path = os.path.join(OMNI_DIR, "REPRODUCIBILITY_MANIFEST.json")
+    manifest_path = os.path.join(AUTH_DIR, "REPRODUCIBILITY_MANIFEST.json")
     if manifest_path in parsed:
         ma = parsed[manifest_path].get("manuscript_artifacts", {})
         for key_path, key_sha in [
@@ -101,7 +108,7 @@ def main() -> int:
                             f"Decapod artifact SHA256 mismatch for {item['path']}: got {got}, manifest {item['sha256']}"
                         )
 
-    # 4. Enforce zero U+2014 em-dashes and zero forbidden private/secret leaks
+    # 4. Enforce zero U+2014 em-dashes and zero forbidden private/secret/disclosure patterns
     for p in NO_EM_DASH_FILES:
         if not os.path.isfile(p):
             errors.append(f"MISSING text file: {p}")
@@ -115,18 +122,20 @@ def main() -> int:
                 errors.append(f"Forbidden pattern ({desc}) found in {os.path.relpath(p, REPO_ROOT)}")
 
     # 5. Confirm canonical corpus URL points to DecapodLabs/research (not alexhraber/OpenResearch)
-    cff_path = os.path.join(OMNI_DIR, "CITATION.cff")
+    cff_path = os.path.join(AUTH_DIR, "CITATION.cff")
     if os.path.isfile(cff_path):
         cff_txt = open(cff_path, "r", encoding="utf-8").read()
         if "https://github.com/DecapodLabs/research" not in cff_txt:
             errors.append("CITATION.cff missing canonical DecapodLabs/research repository URL")
+        if "studies/DL-RES-002-authority-is-not-intelligence" not in cff_txt:
+            errors.append("CITATION.cff missing canonical DL-RES-002-authority-is-not-intelligence study path")
 
     if errors:
         for e in errors:
             print(f"FAIL: {e}", file=sys.stderr)
         return 1
 
-    print("OK: All OpenResearch (#2856) and Omnigent companion (#2857) artifacts verified.")
+    print("OK: All OpenResearch (#2856) and Authority Is Not Intelligence (#2857, DL-RES-002) artifacts verified.")
     return 0
 
 

@@ -1366,13 +1366,13 @@
   },
   "claims": {
     "claim:omnigent-empirical-companion-2857": {
-      "statement": "Inaugural empirical companion manuscript DL-RES-002 (companion to Accountable Agentic Engineering DL-RES-001) consolidates Decapod #2693/#2694 and Memoria #212/#182/#172/#170 evidence against primary SHA-256 receipts, compiles cleanly to PDF with zero undefined references/citations, and preserves unavailable telemetry, overhead trade-offs, early anomalies, and open closure boundaries.",
-      "falsifier": "Any fabricated citation, unverified quantitative claim contradicting primary receipts, omission of open #2694/#212/#182 boundaries or unavailable telemetry, private internal leakage, or failed PDF/manifest verification.",
+      "statement": "Elevated DL-RES-002 monograph 'Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems' (docs/research/authority-independence/) establishes formal four-plane architectural independence (I, X, K, Phi), proves sufficient/necessary conditions for governance invariance under computational substitution (Theorems 1-2), defines the 5-stratum enforcement ladder (S0-S4) and 6 counterexamples, grounds 15 verified classical CS works (39 total refs), includes 2 original TikZ vector figures, cleanly compiles to a 23-page PDF with zero undefined refs/citations, strictly separates Class I routine observations from Classes II-IV controlled SHA-256 qualifications, and preserves all negative results, overhead trade-offs, unavailable telemetry, and open closure gates.",
+      "falsifier": "Any fabricated citation, unverified quantitative claim contradicting primary receipts, conflation of Class I routine observations with controlled metrics, omission of open #2694/#212/#182 boundaries or unavailable telemetry, private internal leakage, or failed PDF/manifest verification.",
       "status": "supported",
       "proof_refs": [
-        "docs/research/omnigent-companion/Independent_Governance_Omnigent.pdf",
-        "docs/research/omnigent-companion/Independent_Governance_Omnigent.tex",
-        "docs/research/omnigent-companion/REPRODUCIBILITY_MANIFEST.json",
+        "docs/research/authority-independence/Authority_Is_Not_Intelligence.pdf",
+        "docs/research/authority-independence/Authority_Is_Not_Intelligence.tex",
+        "docs/research/authority-independence/REPRODUCIBILITY_MANIFEST.json",
         "docs/research/verify_research_packages.py"
       ]
     },
@@ -1412,6 +1412,11 @@
       "id": "chk_2857_title_sync_and_no_ai_disclosure",
       "summary": "Synchronized DL-RES-001 canonical title (Accountable Agentic Engineering, Dec 2026; superseding July 2026 v1 archival report), deleted AI_DISCLOSURE.json and all ai_disclosure boilerplate, recompiled 19-page PDF (SHA-256 be06eab051a5ddb9b77e34edc6cf325aa3a0051074edf74a7f4436e35fb4a3fa), refreshed specs, and passed verify_research_packages.py.",
       "input_digest": "sha256:50927f4990e358e790da3841585470f47d4995e5b6ba97f7c9bb2a9e4a9df25a"
+    },
+    {
+      "id": "chk_2857_authority_is_not_intelligence_monograph",
+      "summary": "Elevated DL-RES-002 (#2857) to general CS monograph 'Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems' (23 pages, 2 original TikZ figures, 39 verified refs incl. 15 classical CS foundations, SHA-256 50be3e265dd163f67729325f501a3cd16e326d496f818e3a26ed7788947f534f), removed superseded omnigent-companion duplicate, updated OpenResearch (#2856) cross-refs and living specs.",
+      "input_digest": "sha256:8e26432bb609224fb65e69ccfa3229576b48ce79be1efbf4b987c6d16cb9e1c3"
     }
   ],
   "intents": {
@@ -1455,34 +1460,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reflects OpenResearch harness boundary (#2856) and DL-RES-002 empirical companion package (#2857) without AI disclosure artifacts.",
-          "reviewed_code_fingerprint": "58144025e3a8ca63435d397ff26876719446e9f69e24c213f6c931b446544460",
-          "reviewed_diff_fingerprint": "08d4249fef2bf4f277e644dc0d26423a802f468f8f0dab2de5b710b4316e3d9f",
-          "spec_material_hash": "5e9c6f49d0433163eed7edde2149a602e9991e1b2af1c134c7b5e5620616daab"
+          "reason": "Elevated DL-RES-002 to four-plane architectural independence (I, X, K, Phi), substitution invariance (Theorems 1-2), and five-stratum enforcement ladder (S0-S4).",
+          "reviewed_code_fingerprint": "fe8ac15cd5f2ffd133d66b628283476b3e85d1ca80391a90e8c2bd440fa3a22b",
+          "reviewed_diff_fingerprint": "d71a1ade34d15277a75e4c91f283a8b25e2abd2de0a07ddebeff626a83fd6b21",
+          "spec_material_hash": "ee159a46d6bc13a2300851e4ba26f684276af17272a3dcdb5b3ab2a62fd926cb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Removed deprecated AI_DISCLOSURE.json surface and documented verified DL-RES-002 deliverables.",
-          "reviewed_code_fingerprint": "58144025e3a8ca63435d397ff26876719446e9f69e24c213f6c931b446544460",
-          "reviewed_diff_fingerprint": "08d4249fef2bf4f277e644dc0d26423a802f468f8f0dab2de5b710b4316e3d9f",
-          "spec_material_hash": "343cfc640c19ccc019edf576a48093cec73e109de9e1541275ceaead764ea8bf"
+          "reason": "Published docs/research/authority-independence/ contract (23-page PDF, 2 TikZ figures, 39 verified refs) and removed superseded docs/research/omnigent-companion/.",
+          "reviewed_code_fingerprint": "fe8ac15cd5f2ffd133d66b628283476b3e85d1ca80391a90e8c2bd440fa3a22b",
+          "reviewed_diff_fingerprint": "d71a1ade34d15277a75e4c91f283a8b25e2abd2de0a07ddebeff626a83fd6b21",
+          "spec_material_hash": "0f61d5f5d3e756ccf43d532da22ff86838e9b6d575a1b27cbe11543899428103"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated research verification runbook to enforce absence of AI_DISCLOSURE.json and exact PDF SHA-256 parity.",
-          "reviewed_code_fingerprint": "58144025e3a8ca63435d397ff26876719446e9f69e24c213f6c931b446544460",
-          "reviewed_diff_fingerprint": "08d4249fef2bf4f277e644dc0d26423a802f468f8f0dab2de5b710b4316e3d9f",
-          "spec_material_hash": "7737c233cb0ce0c240f332bed1bf5ff9f946a08aeb10f990f853c25899d0f7b5"
+          "reason": "Updated research verification and human-gated review runbooks for Authority_Is_Not_Intelligence.pdf and DecapodLabs/research deposit.",
+          "reviewed_code_fingerprint": "fe8ac15cd5f2ffd133d66b628283476b3e85d1ca80391a90e8c2bd440fa3a22b",
+          "reviewed_diff_fingerprint": "d71a1ade34d15277a75e4c91f283a8b25e2abd2de0a07ddebeff626a83fd6b21",
+          "spec_material_hash": "39b16a230f70039dc7b250ee9e653aab4fcbec7b3eed9b997fa0eef8a9b6f0e6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves selective disclosure public-safety screen and zero private/credential leak checks across docs/research/.",
-          "reviewed_code_fingerprint": "58144025e3a8ca63435d397ff26876719446e9f69e24c213f6c931b446544460",
-          "reviewed_diff_fingerprint": "08d4249fef2bf4f277e644dc0d26423a802f468f8f0dab2de5b710b4316e3d9f",
-          "spec_material_hash": "4eeb590a20da2ad0e94ac4470d82f1e84374548b3e6933caa9f6026bfb26bcc5"
+          "reason": "Preserved selective-disclosure checks, strict Class I vs. Classes II-IV epistemic separation, and open #2694/#212/#182/#2855 boundaries.",
+          "reviewed_code_fingerprint": "fe8ac15cd5f2ffd133d66b628283476b3e85d1ca80391a90e8c2bd440fa3a22b",
+          "reviewed_diff_fingerprint": "d71a1ade34d15277a75e4c91f283a8b25e2abd2de0a07ddebeff626a83fd6b21",
+          "spec_material_hash": "72b185702e18ff12d480b449382d25ff3c361462ddd43b02a8113e0895a26918"
         }
       ],
       "state": "APPROVED",
@@ -1493,14 +1498,18 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798590792Z"
+      "updated_at": "1798592283Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:71bae7babf9bd725b3de1880298ddea884adfb4fe548106a0337559465565d85",
+      "artifact_hash": "sha256:a1deb22f27404050f913802fbd1555dd075264398b7b0eeb53e6d9f5185eb459",
       "checks": [
+        {
+          "name": "tectonic_compile_authority_pdf_23pp_2tikz",
+          "status": "passed"
+        },
         {
           "name": "tectonic_compile_pdf_19pp",
           "status": "passed"
@@ -1518,11 +1527,19 @@
           "status": "passed"
         },
         {
+          "name": "verify_research_packages_authority_independence",
+          "status": "passed"
+        },
+        {
           "name": "verify_research_packages_final",
           "status": "passed"
         },
         {
           "name": "verify_research_packages_no_ai_disclosure",
+          "status": "passed"
+        },
+        {
+          "name": "visual_pdf_audit_pages_1_to_23_and_tikz",
           "status": "passed"
         }
       ],
@@ -1561,10 +1578,17 @@
             "intent_id": "intent:change_01MB23P8YCF5N7DQMFZJR0X7EN",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MB23P998JR2F9STH4665B6EV",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MB23P8YCF5N7DQMFZJR0X7EN",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB23P998JR2F9STH4665B6EV": {
@@ -1650,6 +1674,34 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "docs/research/authority-independence/Authority_Is_Not_Intelligence.tex",
+                  "docs/research/authority-independence/Authority_Is_Not_Intelligence.pdf",
+                  "docs/research/authority-independence/references.bib",
+                  "docs/research/authority-independence/ABSTRACT.md",
+                  "docs/research/authority-independence/REPRODUCIBILITY_MANIFEST.json",
+                  "docs/research/authority-independence/CITATION.cff",
+                  "docs/research/authority-independence/citation.bib",
+                  "docs/research/authority-independence/AUTHOR_REVIEW_PACKAGE.md",
+                  "docs/research/openresearch-harness/qualification-report.md",
+                  "docs/research/openresearch-harness/qualification.v1.json",
+                  "docs/research/verify_research_packages.py",
+                  "Authority_Is_Not_Intelligence.pdf:sha256:50be3e265dd163f67729325f501a3cd16e326d496f818e3a26ed7788947f534f:23_pages:2_tikz_figures:39_verified_refs:0_undefined;superseded_omnigent_companion_removed"
+                ],
+                "proof_refs": [
+                  "tectonic_compile_authority_pdf_23pp_2tikz",
+                  "visual_pdf_audit_pages_1_to_23_and_tikz",
+                  "verify_research_packages_authority_independence"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1661,6 +1713,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Authority_Is_Not_Intelligence.pdf:sha256:50be3e265dd163f67729325f501a3cd16e326d496f818e3a26ed7788947f534f:23_pages:2_tikz_figures:39_verified_refs:0_undefined;superseded_omnigent_companion_removed",
         "Independent_Governance_Omnigent.pdf:sha256:2aaa422192175976db7fc3283d955ab78f1c5b725d6d712759c47e6c3d71d1a4:18_pages:0_undefined_refs",
         "Independent_Governance_Omnigent.pdf:sha256:be06eab051a5ddb9b77e34edc6cf325aa3a0051074edf74a7f4436e35fb4a3fa:19_pages:0_undefined_refs;AI_DISCLOSURE.json_deleted;DL-RES-001_canonical_title_synced",
         "Independent_Governance_Omnigent.pdf:sha256:cb7f1ce996a721f2c06b4da05b35160c59d77b8d7dd96570aa59ce548c8688e2:19_pages:0_undefined_refs",
@@ -1674,6 +1727,14 @@
       ],
       "intent_id": "intent:change_01MB23P8YCF5N7DQMFZJR0X7EN",
       "modified_files": [
+        "docs/research/authority-independence/ABSTRACT.md",
+        "docs/research/authority-independence/AUTHOR_REVIEW_PACKAGE.md",
+        "docs/research/authority-independence/Authority_Is_Not_Intelligence.pdf",
+        "docs/research/authority-independence/Authority_Is_Not_Intelligence.tex",
+        "docs/research/authority-independence/CITATION.cff",
+        "docs/research/authority-independence/REPRODUCIBILITY_MANIFEST.json",
+        "docs/research/authority-independence/citation.bib",
+        "docs/research/authority-independence/references.bib",
         "docs/research/omnigent-companion/ABSTRACT.md",
         "docs/research/omnigent-companion/AI_DISCLOSURE.json",
         "docs/research/omnigent-companion/AUTHOR_REVIEW_PACKAGE.md",

@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you cite this architectural theory and empirical study, please cite it using the metadata below."
+type: article
+title: "Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems"
+authors:
+  - family-names: "Raber"
+    given-names: "Alex H."
+    affiliation: "Decapod Labs"
+    email: "alexhraber@gmail.com"
+date-released: "2026-12-30"
+version: "0.2.0-pre-submission"
+repository-code: "https://github.com/DecapodLabs/research"
+url: "https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-002-authority-is-not-intelligence"
+keywords:
+  - architectural-independence
+  - governance-invariance
+  - computational-substitution
+  - reference-monitor
+  - autonomous-systems
+  - temporal-memory
+  - decapod
+  - memoria
+  - omnigent
+  - pincher
+license: "CC-BY-4.0"
+references:
+  - type: article
+    title: "Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems"
+    authors:
+      - family-names: "Raber"
+        given-names: "Alex H."
+        affiliation: "Decapod Labs"
+    year: 2026
+    repository-code: "https://github.com/DecapodLabs/accountable-agentic-execution"

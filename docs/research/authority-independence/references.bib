@@ -1,7 +1,9 @@
 % Verified bibliography for:
-% "Independent Governance and Knowledge Continuity Across Transient Coding Agents:
-%  An Empirical Qualification of Decapod and Memoria on Omnigent"
-% Every entry is verified against primary publication records or pinned repositories.
+% "Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems"
+% Study ID: DL-RES-002 (Alex H. Raber, Decapod Labs, December 2026)
+% Every entry is verified against primary publication records, ISBNs, DOIs, or pinned repositories.
+
+% --- Foundational Companion & Ecosystem References ---
 
 @misc{raber2026accountable,
   author       = {Raber, Alex H.},
@@ -10,6 +12,45 @@
   month        = dec,
   year         = {2026},
   url          = {https://github.com/DecapodLabs/accountable-agentic-execution}
+}
+
+@misc{raber2026codexrfc,
+  author       = {Raber, Alex H.},
+  title        = {{RFC}: Make Repository-Owned Governance a First-Class Agent Primitive -- Beyond {AGENTS}.md},
+  howpublished = {OpenAI Codex GitHub Issue \#65305},
+  month        = dec,
+  year         = {2026},
+  url          = {https://github.com/openai/codex/issues/65305}
+}
+
+@misc{raber2026omnigentdisc,
+  author       = {Raber, Alex H.},
+  title        = {Execution and Governance as Independently Composable Layers},
+  howpublished = {Omnigent GitHub Discussion \#19237},
+  month        = dec,
+  year         = {2026},
+  url          = {https://github.com/omnigent-ai/omnigent/discussions/19237}
+}
+
+@misc{pincher2026repo,
+  author       = {{Decapod Labs}},
+  title        = {Pincher: Rust-First Agent Execution Engine Built on {Decapod} (Release \texttt{v0.3.1}, Commit \texttt{4f12c096})},
+  howpublished = {Open-source software repository},
+  month        = dec,
+  year         = {2026},
+  url          = {https://github.com/DecapodLabs/pincher/releases/tag/v0.3.1}
+}
+
+% --- Classical Computer Science Lineage: Security, Capabilities & Reference Monitors ---
+
+@techreport{anderson1972study,
+  author      = {Anderson, James P.},
+  title       = {Computer Security Technology Planning Study},
+  institution = {Deputy for Command and Management Systems, HQ Electronic Systems Division (AFSC), L. G. Hanscom Field},
+  number      = {ESD-TR-73-51, Vol. I--II},
+  month       = oct,
+  year        = {1972},
+  address     = {Bedford, MA}
 }
 
 @article{saltzer1975protection,
@@ -23,6 +64,92 @@
   doi     = {10.1109/PROC.1975.9939}
 }
 
+@article{dennis1966multiprogrammed,
+  author  = {Dennis, Jack B. and Van Horn, Earl C.},
+  title   = {Programming Semantics for Multiprogrammed Computations},
+  journal = {Communications of the ACM},
+  volume  = {9},
+  number  = {3},
+  pages   = {143--155},
+  month   = mar,
+  year    = {1966},
+  doi     = {10.1145/365230.365252}
+}
+
+@book{levy1984capability,
+  author    = {Levy, Henry M.},
+  title     = {Capability-Based Computer Systems},
+  publisher = {Digital Press},
+  year      = {1984},
+  isbn      = {978-0-932376-22-0}
+}
+
+@phdthesis{miller2006robust,
+  author  = {Miller, Mark S.},
+  title   = {Robust Composition: Towards a Unified Approach to Access Control and Concurrency Control},
+  school  = {Johns Hopkins University},
+  address = {Baltimore, MD},
+  month   = may,
+  year    = {2006}
+}
+
+% --- Classical Computer Science Lineage: Subtyping, Concurrency, Refinement & Verification ---
+
+@article{liskov1994behavioral,
+  author  = {Liskov, Barbara H. and Wing, Jeannette M.},
+  title   = {A Behavioral Notion of Subtyping},
+  journal = {ACM Transactions on Programming Languages and Systems (TOPLAS)},
+  volume  = {16},
+  number  = {6},
+  pages   = {1811--1841},
+  month   = nov,
+  year    = {1994},
+  doi     = {10.1145/197320.197383}
+}
+
+@book{milner1989communication,
+  author    = {Milner, Robin},
+  title     = {Communication and Concurrency},
+  series    = {Prentice Hall International Series in Computer Science},
+  publisher = {Prentice Hall},
+  year      = {1989},
+  isbn      = {978-0-13-114984-7}
+}
+
+@article{abadi1991refinement,
+  author  = {Abadi, Mart{\'i}n and Lamport, Leslie},
+  title   = {The Existence of Refinement Mappings},
+  journal = {Theoretical Computer Science},
+  volume  = {82},
+  number  = {2},
+  pages   = {253--284},
+  year    = {1991},
+  doi     = {10.1016/0304-3975(91)90224-P}
+}
+
+@article{jones1983rely,
+  author  = {Jones, Cliff B.},
+  title   = {Tentative Steps Toward a Development Method for Interfering Programs},
+  journal = {ACM Transactions on Programming Languages and Systems (TOPLAS)},
+  volume  = {5},
+  number  = {4},
+  pages   = {596--619},
+  month   = oct,
+  year    = {1983},
+  doi     = {10.1145/69575.69577}
+}
+
+@inproceedings{necula1997pcc,
+  author    = {Necula, George C.},
+  title     = {Proof-Carrying Code},
+  booktitle = {Proceedings of the 24th ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages (POPL '97)},
+  pages     = {106--119},
+  month     = jan,
+  year      = {1997},
+  publisher = {ACM},
+  doi       = {10.1145/263699.263712}
+}
+
 @article{lamport1978time,
   author  = {Lamport, Leslie},
   title   = {Time, Clocks, and the Ordering of Events in a Distributed System},
@@ -34,6 +161,62 @@
   doi     = {10.1145/359545.359563}
 }
 
+% --- Classical Computer Science Lineage: Transactions, Temporal Data, Epistemic Logic, Control & Effects ---
+
+@book{gray1993transaction,
+  author    = {Gray, Jim and Reuter, Andreas},
+  title     = {Transaction Processing: Concepts and Techniques},
+  publisher = {Morgan Kaufmann},
+  year      = {1993},
+  isbn      = {978-1-55860-190-1}
+}
+
+@book{snodgrass1999temporal,
+  author    = {Snodgrass, Richard T.},
+  title     = {Developing Time-Oriented Database Applications in {SQL}},
+  publisher = {Morgan Kaufmann},
+  year      = {1999},
+  isbn      = {978-1-55860-436-0}
+}
+
+@book{fagin1995knowledge,
+  author    = {Fagin, Ronald and Halpern, Joseph Y. and Moses, Yoram and Vardi, Moshe Y.},
+  title     = {Reasoning About Knowledge},
+  publisher = {MIT Press},
+  year      = {1995},
+  isbn      = {978-0-262-06162-9}
+}
+
+@book{astrom2008feedback,
+  author    = {{\AA}str{\"o}m, Karl Johan and Murray, Richard M.},
+  title     = {Feedback Systems: An Introduction for Scientists and Engineers},
+  publisher = {Princeton University Press},
+  year      = {2008},
+  isbn      = {978-0-691-13576-2}
+}
+
+@article{moggi1991monads,
+  author  = {Moggi, Eugenio},
+  title   = {Notions of Computation and Monads},
+  journal = {Information and Computation},
+  volume  = {93},
+  number  = {1},
+  pages   = {55--92},
+  year    = {1991},
+  doi     = {10.1016/0890-5401(91)90052-4}
+}
+
+@article{plotkin2003algebraic,
+  author  = {Plotkin, Gordon and Power, John},
+  title   = {Algebraic Operations and Generic Effects},
+  journal = {Applied Categorical Structures},
+  volume  = {11},
+  number  = {1},
+  pages   = {69--94},
+  year    = {2003},
+  doi     = {10.1023/A:1023064908962}
+}
+
 @inproceedings{torresarias2019intoto,
   author    = {Torres-Arias, Santiago and Afzali, Hammad and Kuppusamy, Trishank Karthik and Curtmola, Reza and Cappos, Justin},
   title     = {in-toto: Providing Farm-to-Table Guarantees for Bits and Bytes},
@@ -42,6 +225,8 @@
   year      = {2019},
   publisher = {USENIX Association}
 }
+
+% --- Contemporary Autonomous Agent, Memory, Benchmark, and Protocol Literature ---
 
 @inproceedings{yao2023react,
   author    = {Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and Du, Nan and Shafran, Izhak and Narasimhan, Karthik and Cao, Yuan},

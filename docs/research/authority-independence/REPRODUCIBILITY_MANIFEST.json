@@ -1,7 +1,7 @@
 {
   "schema_version": "decapod.research-reproducibility-manifest.v1",
   "study_id": "DL-RES-002",
-  "title": "Independent Governance and Knowledge Continuity Across Transient Coding Agents: An Empirical Qualification of Decapod and Memoria on Omnigent",
+  "title": "Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems",
   "author": "Alex H. Raber",
   "affiliation": "Decapod Labs",
   "companion_to": {
@@ -17,7 +17,7 @@
   },
   "canonical_public_corpus": {
     "repository": "https://github.com/DecapodLabs/research",
-    "study_path": "studies/DL-RES-002-omnigent-governance-continuity/",
+    "study_path": "studies/DL-RES-002-authority-is-not-intelligence/",
     "deposit_status": "pending_author_review_and_deposit"
   },
   "upstream_openresearch_fork": {
@@ -28,21 +28,49 @@
     "upstream_modifications": 0
   },
   "manuscript_artifacts": {
-    "tex_path": "docs/research/omnigent-companion/Independent_Governance_Omnigent.tex",
-    "tex_sha256": "c7aab98c4496d606bcf0be5a9c222ceeb482ef84f133f2cbd1a38ac5766eaa7c",
-    "bib_path": "docs/research/omnigent-companion/references.bib",
-    "bib_sha256": "2691b06eaea48bf1ea0de095654cbb3a23a36203d27247d9c7a6c57a831483c1",
-    "pdf_path": "docs/research/omnigent-companion/Independent_Governance_Omnigent.pdf",
-    "pdf_sha256": "be06eab051a5ddb9b77e34edc6cf325aa3a0051074edf74a7f4436e35fb4a3fa",
-    "pdf_page_count": 19,
+    "tex_path": "docs/research/authority-independence/Authority_Is_Not_Intelligence.tex",
+    "tex_sha256": "d8d9dd01bb0cbf263974229099b97b01290c544f845526f7c53783780d2b207c",
+    "bib_path": "docs/research/authority-independence/references.bib",
+    "bib_sha256": "2439a745d0ed1f97c519088495c66737c46bcc73aca0714364ce42126217d609",
+    "pdf_path": "docs/research/authority-independence/Authority_Is_Not_Intelligence.pdf",
+    "pdf_sha256": "50be3e265dd163f67729325f501a3cd16e326d496f818e3a26ed7788947f534f",
+    "pdf_page_count": 23,
+    "tikz_vector_figures": 2,
+    "verified_bibliography_entries": 39,
     "pdf_compiler": "Tectonic 0.17.0",
     "undefined_citations_or_refs": 0
+  },
+  "public_ecosystem_discourse_and_routine_references": {
+    "codex_governance_rfc": {
+      "url": "https://github.com/openai/codex/issues/65305",
+      "title": "RFC: Make repository-owned governance a first-class agent primitive -- beyond AGENTS.md",
+      "evidence_class": "class_1_public_architecture_discourse"
+    },
+    "omnigent_composability_discussion": {
+      "url": "https://github.com/omnigent-ai/omnigent/discussions/19237",
+      "title": "Execution and governance as independently composable layers",
+      "evidence_class": "class_1_public_architecture_discourse"
+    },
+    "pincher_v0_3_1": {
+      "repository": "https://github.com/DecapodLabs/pincher",
+      "tag": "v0.3.1",
+      "merge_commit_sha": "4f12c0960326715990f524fb08516e6ef77f0ce1",
+      "macos_arm64_binary_sha256": "fd8200958c7468a913679a1c7fa0d876a9e9d62d0ef98370bd0f5853c99d3c06",
+      "pinned_decapod_crate_version": "0.180.4",
+      "pinned_decapod_crate_sha256": "82de9af68058351fd5bf581fa9be4fa844fccd06c1b8076bf8e5450f0ed6e50b",
+      "evidence_class": "class_1_routine_engineering_observation_non_controlled"
+    }
   },
   "pinned_software_and_commits": {
     "decapod_origin_master_base": "9485e27bdf8db19ed313d89710a37ccfa4d5ab45",
     "decapod_pr_2701_merge_sha": "e58e5f386641ca70ee6c7c0339f5dfd75494333f",
     "decapod_assurance_2704_base_sha": "31895f41cd11ef535c79ed912efe30031001f656",
     "decapod_versions_evaluated": [
+      {
+        "version": "0.183.0",
+        "binary_sha256": "a4f44db83771dcc46c51da0a1a977e23d27ccce06c7a1a1e05fdc73b0a6d0e01",
+        "role": "#2239 read-only non-mutating observation qualification (decapod.observe.v1)"
+      },
       {
         "version": "0.199.0",
         "binary_sha256": "0ee4d25f01576430ad131da93f789d94b9fe6ccdb2a69f76550762a994e30339",
@@ -241,7 +269,7 @@
     },
     {
       "logical_name": "runs/memoria/adversarial_matrix.json",
-      "sha256": "87300a538a660156b7cf8718c2bba60e28acaf5d4e19d5229fbc0c6c42dc68e1",
+      "sha256": "87300a538a660156b7cf8718c2bba60e28acaf5d4e19d5229fbc0c6c42dc868e1",
       "status": "RECOVERED_OPERATOR_ARCHIVE"
     },
     {
@@ -274,7 +302,7 @@
     {
       "item": "dec_23_ephemeral_disposable_temp_repo_checkouts",
       "status": "UNAVAILABLE_CLEANED",
-      "reason": "Disposable /tmp/qual-* trial directories were ephemeral and cleaned after oracle JSON capture."
+      "reason": "Disposable temp trial directories were ephemeral and cleaned after oracle JSON capture."
     },
     {
       "item": "dec_25_issue_2694_local_runner_json_logs",
