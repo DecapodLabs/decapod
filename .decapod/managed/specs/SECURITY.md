@@ -1,3 +1,12 @@
+## Non-Authoritative `context.resolve` Display Projections & Fail-Closed Expansion (#2822)
+
+- **Strict non-authority boundary (`src/decapod/core/context_display.rs::{is_display_only_projection, reject_display_only_for_authority, verify_context_resolve_receipt}`, `src/decapod/lib.rs::parse_rpc_request`)**:
+  - `display_only: true` envelopes are strictly presentation views derived from an already authorized, redacted reply. They can never authorize an action, satisfy a check, pass original receipt hash verification (`ContextDisplayError::DisplayOnlyNotAuthoritative`), or be accepted as RPC requests via `decapod rpc --stdin` (`CONTEXT_DISPLAY_NOT_AUTHORITATIVE`).
+  - Original receipt hashes (`receipt.outputs_hash`, `receipt.inputs_hash`) continue to commit to the complete unprojected `result` and request `params`; an unexpanded `reply` missing deduplicated `result/scoped_fragments` fails `ReceiptOutputsHashMismatch` until independently expanded and verified.
+- **No general-purpose reference interpreter & strict ambiguity rejection (`src/decapod/core/context_display.rs::{parse_json_value_strict, expand_context_resolve_display, CONTEXT_RESOLVE_SAME_REPLY_COPIES}`)**:
+  - Same-reply sharing is restricted exclusively to a fixed, acyclic, code-owned allowlist of `(destination, source)` pairs and never interprets `$ref` keys or instructions inside caller/user text.
+  - Duplicate JSON object keys, excessive nesting depth (`> 64`), oversized payloads (`> 512 KiB`), trailing tokens, extra/missing envelope keys, disallowed or duplicate references, missing/null sources, pre-existing destinations, minimal-tier or error inner replies, and differing citations, revisions, permissions, visibility, staleness, denied status, array order, multiplicity, whitespace, number types, or unknown fields all fail closed or refuse sharing.
+
 ## Fail-Closed Prerequisite Verification, Custody & Tamper Boundaries (#2479, #2781)
 
 - **No fabricated or cross-repository proof acceptance (`src/decapod/core/todo_state.rs`, `src/decapod/core/validation_history.rs`)**: Eliminates synthetic `"sha256:state-validated:..."` completion proofs and hardcoded `Some("verified")` projections on terminal receipts. Every verified completion and dependent readiness check binds candidate commit SHA, canonical validation record ID and digest, and canonical repository identity, rejecting cross-repository reuse, tampered duplicate validation events, bare migrated IDs, and revoked or superseded proofs fail-closed.
@@ -2149,8 +2158,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb73611c62c89128f4e762972246286eabe69a375a66a3709ba3b1bc49c42dc5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (395 files)
+- Repository signal fingerprint: `f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

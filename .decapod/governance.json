@@ -1406,6 +1406,14 @@
       "proof_refs": [
         "cargo test --locked --lib -- core::workspace_prune_merged core::validate_slot core::workspace_capacity::host_reserve_tests"
       ]
+    },
+    {
+      "id": "cp-2845-2846-merge-283f600e9",
+      "summary": "Merge origin/master (283f600e9, #2838) and reconcile living specs",
+      "input_digest": "sha256:33c5ad6b6db8c9d013e63230fe98664e301c029109b985a79d6916435f3f5949",
+      "proof_refs": [
+        "cargo test --locked --lib -- core::workspace_prune_merged core::validate_slot core::workspace_capacity::host_reserve_tests"
+      ]
     }
   ],
   "intents": {

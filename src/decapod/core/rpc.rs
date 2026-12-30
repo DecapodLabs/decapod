@@ -337,6 +337,18 @@ pub enum ContextProjectionTier {
     Full,
 }
 
+pub use crate::core::context_display::{
+    CONTEXT_DISPLAY_MAX_INPUT_BYTES, CONTEXT_DISPLAY_MAX_JSON_DEPTH,
+    CONTEXT_DISPLAY_MIN_SHARED_BYTES, CONTEXT_RESOLVE_SAME_REPLY_COPIES, ContextDisplayError,
+    ContextDisplayFallbackReason, ContextDisplayMode, ContextDisplayOutcome,
+    ContextResolveReceiptVerification, DecodedContextResolveReply, RenderedContextDisplay,
+    compact_json_preserving_strings, decode_context_resolve_reply_str,
+    eligible_context_resolve_reply, expand_context_resolve_display,
+    expand_context_resolve_display_str, is_display_only_projection, parse_json_value_strict,
+    project_context_resolve_display, reject_display_only_for_authority,
+    render_context_resolve_display_json, verify_context_resolve_receipt,
+};
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ContextResolveParams {
     #[serde(default)]
@@ -360,6 +372,15 @@ pub struct ContextResolveParams {
     pub tier: Option<ContextProjectionTier>,
     #[serde(default)]
     pub host_administered_duties: Option<Vec<String>>,
+    /// Explicit opt-in display rendering for `context.resolve` (#2822).
+    ///
+    /// Default (`None` or `"default"`) preserves the exact existing pretty JSON
+    /// output. `"compact_json"` strips insignificant whitespace outside strings.
+    /// `"one_copy_display"` emits a reversible, allowlisted `display_only`
+    /// projection for eligible standard/full replies and falls back safely on
+    /// errors, minimal tier, unsupported schemas, invalid input, or growth.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display_mode: Option<ContextDisplayMode>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

@@ -10,6 +10,16 @@
   - `list_active_slots` probes lockfiles non-blockingly via `try_lock_exclusive()`, immediately unlocking and ignoring stale/unlocked files while reading metadata only from actively contended locks.
   - `enter_validation_slot` runs in `lib.rs::run_validate_command` before local/remote validation dispatch: when `--wait-for-slot` (or `DECAPOD_VALIDATE_MAX_LOCAL_SLOTS`) is active, `acquire_slot_blocking` waits up to the resolved validation timeout (`INV-BOUNDED-VALIDATE`) emitting periodic status lines on `stderr`; when disabled, it emits a non-blocking `stderr` notice if other active local PIDs hold slots and acquires an observational slot non-blockingly.
 
+## Reversible Opt-In `context.resolve` Display Projections (#2822)
+
+- **Dedicated offline display-projection kernel (`src/decapod/core/context_display.rs`, re-exported via `src/decapod/core/rpc.rs`)**:
+  - Operates strictly on the already authorized, redacted `context.resolve` / `context.scope` reply for a single request with zero cross-message state, zero network calls, and zero new crate dependencies.
+  - `parse_json_value_strict` enforces bounded input size (`CONTEXT_DISPLAY_MAX_INPUT_BYTES = 512 KiB`), bounded nesting depth (`CONTEXT_DISPLAY_MAX_JSON_DEPTH = 64`), unique object keys at every nesting depth (rejecting duplicate-key smuggling), and no trailing tokens.
+  - `compact_json_preserving_strings` removes RFC 8259 insignificant whitespace outside quoted strings while preserving exact object key order, exact number spellings, and every byte inside strings, and self-verifies decoded JSON equivalence.
+  - `project_context_resolve_display` and `expand_context_resolve_display` enforce a fixed, code-owned, acyclic allowlist (`CONTEXT_RESOLVE_SAME_REPLY_COPIES`) covering only verbatim cloned fields between `result` and `context_capsule` (or `result/scoped_fragments`) with minimum compact size `CONTEXT_DISPLAY_MIN_SHARED_BYTES = 160`, exact value + serialized-byte equality, non-null guards, and immediate round-trip verification. Mandates, receipts, blockers, interlocks, security summaries, governed plans, knowledge, and `allowed_next_ops` remain directly readable at the primary paths in `reply`.
+  - `render_context_resolve_display_json` applies explicit opt-in rendering at the CLI/RPC serialization boundary (`src/decapod/lib.rs::run_rpc_command`), guaranteeing `projected.len() < compact.len()` before emitting a `one_copy_display` envelope and automatically falling back to compact or original JSON on errors, `tier: "minimal"`, unsupported schemas, ambiguous input, failed round-trip, or payload expansion.
+  - `verify_context_resolve_receipt`, `reject_display_only_for_authority`, `decode_context_resolve_reply_str`, and `parse_rpc_request` enforce non-authority of `display_only` envelopes so display projections can never verify as original receipts or substitute for original replies in write, replay, or proof paths.
+
 ## Work-Claim Coherent Observation, Archival Separation & Sidecar Commit-Bound Validation Proof Architecture (#2479, #2781)
 
 - **Separated archival vs. completion frontier & deterministic receipt ordering (`src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_backend.rs`, `src/decapod/core/state_migrate.rs`)**:
@@ -3263,7 +3273,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (238): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+222 more)
+- Core modules (237): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+221 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3272,8 +3282,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb73611c62c89128f4e762972246286eabe69a375a66a3709ba3b1bc49c42dc5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (395 files)
+- Repository signal fingerprint: `f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
