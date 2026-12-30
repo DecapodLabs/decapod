@@ -1421,6 +1421,11 @@
       "id": "chk_2803_merge_2850",
       "summary": "Merge origin/master (#2850, 4d7ee2d38), update MODULE.bazel.lock, and reconcile reviewed_sources_digest",
       "input_digest": "sha256:ee1c5297b8ae10bb19b6a5521d13a26f4f9201842ce3bb7345eea016abc9d4f3"
+    },
+    {
+      "id": "chk_2803_bind_reviews_2850",
+      "summary": "Bind canonical spec reviews to #2850 merge",
+      "input_digest": "sha256:59f41421adf958f0b37cdf046a2e78632fb051c26ab96967b82196f42dabc486"
     }
   ],
   "intents": {
@@ -1464,33 +1469,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Aligned entrypoint_correctness lease_state assertions with #2840 get_work_claim_local expired/released lifecycle semantics",
-          "reviewed_code_fingerprint": "32563ffe9fb85ddec50deb676aeb5ee41fb4533c24fe15bc733f9ceaa3f87780",
-          "reviewed_diff_fingerprint": "02eaf0198ad8da56c202280127d991d75d86413f69280dbc54739cfa12c7a67d",
+          "reason": "Bind canonical spec review to merged #2850 (4d7ee2d38, dactyl-db 0.30.3 / memoria-core 0.5.6) tree for #2766/#2767/#2803",
+          "reviewed_code_fingerprint": "5005e50b9c45f57d7195337c0946924d8e8291d934734b464911bd3629f31b18",
+          "reviewed_diff_fingerprint": "d92ba6a71eaa3d4e4c62cfb5ba5c799469fb113827c589ee29a4aadde020a12e",
           "spec_material_hash": "f8993062a995d46b5efeaa1078d3ce119a0b15a2d51b5a9a3faab7604b2d834b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Aligned entrypoint_correctness lease_state assertions with #2840 get_work_claim_local expired/released lifecycle semantics",
-          "reviewed_code_fingerprint": "32563ffe9fb85ddec50deb676aeb5ee41fb4533c24fe15bc733f9ceaa3f87780",
-          "reviewed_diff_fingerprint": "02eaf0198ad8da56c202280127d991d75d86413f69280dbc54739cfa12c7a67d",
-          "spec_material_hash": "b1de54eb23eeb7733e8dcf9b2fcb6ba6f089d05d7f2ef8dfd3ecf14b969a01db"
+          "reason": "Bind canonical spec review to merged #2850 (4d7ee2d38, dactyl-db 0.30.3 / memoria-core 0.5.6) tree for #2766/#2767/#2803",
+          "reviewed_code_fingerprint": "5005e50b9c45f57d7195337c0946924d8e8291d934734b464911bd3629f31b18",
+          "reviewed_diff_fingerprint": "d92ba6a71eaa3d4e4c62cfb5ba5c799469fb113827c589ee29a4aadde020a12e",
+          "spec_material_hash": "cc83b24c7be9bb8adb87ce711a9edf5e520335a37b5c59664d92e078e155757a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Aligned entrypoint_correctness lease_state assertions with #2840 get_work_claim_local expired/released lifecycle semantics",
-          "reviewed_code_fingerprint": "32563ffe9fb85ddec50deb676aeb5ee41fb4533c24fe15bc733f9ceaa3f87780",
-          "reviewed_diff_fingerprint": "02eaf0198ad8da56c202280127d991d75d86413f69280dbc54739cfa12c7a67d",
+          "reason": "Bind canonical spec review to merged #2850 (4d7ee2d38, dactyl-db 0.30.3 / memoria-core 0.5.6) tree for #2766/#2767/#2803",
+          "reviewed_code_fingerprint": "5005e50b9c45f57d7195337c0946924d8e8291d934734b464911bd3629f31b18",
+          "reviewed_diff_fingerprint": "d92ba6a71eaa3d4e4c62cfb5ba5c799469fb113827c589ee29a4aadde020a12e",
           "spec_material_hash": "30ee6f386df30a1d1581af43539a714dfc22190a82d392144d71797739e5b908"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Aligned entrypoint_correctness lease_state assertions with #2840 get_work_claim_local expired/released lifecycle semantics",
-          "reviewed_code_fingerprint": "32563ffe9fb85ddec50deb676aeb5ee41fb4533c24fe15bc733f9ceaa3f87780",
-          "reviewed_diff_fingerprint": "02eaf0198ad8da56c202280127d991d75d86413f69280dbc54739cfa12c7a67d",
+          "reason": "Bind canonical spec review to merged #2850 (4d7ee2d38, dactyl-db 0.30.3 / memoria-core 0.5.6) tree for #2766/#2767/#2803",
+          "reviewed_code_fingerprint": "5005e50b9c45f57d7195337c0946924d8e8291d934734b464911bd3629f31b18",
+          "reviewed_diff_fingerprint": "d92ba6a71eaa3d4e4c62cfb5ba5c799469fb113827c589ee29a4aadde020a12e",
           "spec_material_hash": "d34c4b110f2fa6f183f628bd25f02ed3655a675f756b119120d5af617840c47f"
         }
       ],
@@ -1502,7 +1507,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798588357Z"
+      "updated_at": "1798591415Z"
     },
     "trajectory": {
       "active_boundaries": [
