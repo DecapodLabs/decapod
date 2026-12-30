@@ -277,6 +277,15 @@ pub(super) fn dependency_readiness_from_snapshot(
                     validation_status: None,
                     proof_refs: Vec::new(),
                 });
+            } else if receipt.migrated_no_proof {
+                // A bare migrated/legacy ID without a verifiable receipt leaves the exact
+                // disposition unknown and must NEVER satisfy a proof-bearing prerequisite.
+                deps.push(DependencyNodeView {
+                    task_id: dep_id.clone(),
+                    status: "unknown".to_string(),
+                    validation_status: None,
+                    proof_refs: Vec::new(),
+                });
             } else {
                 let proof_status =
                     crate::core::validation_history::evaluate_receipt_proof_applicability_local(
@@ -342,7 +351,13 @@ pub(super) fn dependency_readiness_state_for_repo(
     }
     let local = sidecar.clone().local_only();
     let (_, frontier) = local.load_frontier_with_oid()?;
-    let receipts = local.load_completed_tasks_map_local()?;
+    let tasks_oid = local.resolve_governance_ref_oid("tasks")?;
+    let needed_ids = frontier
+        .tasks
+        .get(task_id)
+        .map(|t| t.depends_on.clone())
+        .unwrap_or_default();
+    let receipts = local.load_completed_tasks_for_ids_at_oid(tasks_oid.as_deref(), &needed_ids)?;
     dependency_readiness_from_snapshot(&local, expected_repository, &frontier, &receipts, task_id)
 }
 
@@ -648,7 +663,13 @@ pub(super) fn get_work_claim_state_for_root(
     let tasks_oid = local.resolve_governance_ref_oid("tasks")?;
     let verification_oid = local.resolve_governance_ref_oid("verification")?;
     let requirements_oid = local.resolve_governance_ref_oid("requirements")?;
-    let receipts = local.load_completed_tasks_map_at_oid(tasks_oid.as_deref())?;
+    let needed_receipt_ids: Vec<String> = frontier
+        .tasks
+        .get(id)
+        .map(|t| t.depends_on.clone())
+        .unwrap_or_else(|| vec![id.to_string()]);
+    let receipts =
+        local.load_completed_tasks_for_ids_at_oid(tasks_oid.as_deref(), &needed_receipt_ids)?;
 
     if let Some(active) =
         local.task_from_frontier_checked(frontier_oid.as_deref(), &frontier, id)?
@@ -1492,7 +1513,9 @@ pub(crate) fn complete_task_state_from_verified_proof(
     }
 
     // Already terminal: allow proof repair for a CLAIMED `done` task while rejecting archived tasks.
-    let receipts = local_check.load_completed_tasks_map_local()?;
+    let tasks_oid = local_check.resolve_governance_ref_oid("tasks")?;
+    let receipts = local_check
+        .load_completed_tasks_for_ids_at_oid(tasks_oid.as_deref(), &[task_id.to_string()])?;
     let Some(existing) = receipts.get(task_id) else {
         return Err(error::DecapodError::NotFound(format!(
             "task '{task_id}' not found in sidecar state"
@@ -1933,7 +1956,11 @@ pub(super) fn check_validation_binding_state(
         return Ok(());
     }
     if allow_lifecycle_progress {
-        let receipts = local.load_completed_tasks_map_local()?;
+        let tasks_oid = local.resolve_governance_ref_oid("tasks")?;
+        let receipts = local.load_completed_tasks_for_ids_at_oid(
+            tasks_oid.as_deref(),
+            std::slice::from_ref(&binding.task_id),
+        )?;
         if let Some(receipt) = receipts.get(&binding.task_id) {
             if receipt.is_archived() {
                 return Err(error::DecapodError::ValidationError(

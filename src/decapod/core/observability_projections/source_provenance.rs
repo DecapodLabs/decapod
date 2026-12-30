@@ -17,6 +17,8 @@
 //! - Separates file-level attribution from line-level proof and separates
 //!   historical validity from current applicability (`grants_current_readiness = false`).
 
+pub mod knowledge_trace;
+
 use crate::core::error::DecapodError;
 use crate::core::governance_document::GOVERNANCE_PATH;
 use crate::core::observability_projections::provenance::redact_provenance_text;
@@ -1441,6 +1443,17 @@ pub fn project_decision_version_trace(
     repo_root: &Path,
     query: &DecisionVersionTraceQuery,
 ) -> Result<DecisionVersionTraceProjection, DecapodError> {
+    project_decision_version_trace_as_of(repo_root, query, None)
+}
+
+/// Strictly read-only offline reverse trace evaluated as of an optional RFC 3339 timestamp
+/// `as_of_ts` so future-effective adoptions (`effective_at > as_of_ts`) do not prematurely
+/// supersede the currently governing rule (#2494, #2725, #2737).
+pub fn project_decision_version_trace_as_of(
+    repo_root: &Path,
+    query: &DecisionVersionTraceQuery,
+    as_of_ts: Option<&str>,
+) -> Result<DecisionVersionTraceProjection, DecapodError> {
     let limit = query.limit.clamp(1, HARD_SOURCE_PROVENANCE_LIMIT);
     let max_rows = query
         .max_rows_scanned
@@ -1448,7 +1461,7 @@ pub fn project_decision_version_trace(
 
     let (snapshot, inner) = capture_observation_with(repo_root, |root, data_root| {
         Ok(collect_decision_version_trace_inner(
-            root, data_root, query, max_rows,
+            root, data_root, query, max_rows, as_of_ts,
         ))
     })?;
 
@@ -1787,6 +1800,7 @@ fn collect_decision_version_trace_inner(
     data_root: &Path,
     query: &DecisionVersionTraceQuery,
     max_rows: usize,
+    as_of_ts: Option<&str>,
 ) -> DecisionTraceInner {
     let decision_id = query.decision_id.trim();
     let decision_version = query.decision_version.trim();
@@ -1913,24 +1927,54 @@ fn collect_decision_version_trace_inner(
     let target_scope = target_record.account.scope.clone();
     let target_repo = target_record.account.repo_id.clone();
 
-    // Follow explicit authorized supersession chain within the exact (repo_id, decision_id, scope).
-    let by_record_id: BTreeMap<String, crate::plugins::decide::AdoptedDecisionRecord> = all_adopted
+    // Follow explicit authorized supersession chain within the exact (repo_id, decision_id, scope),
+    // honoring optional `as_of_ts` (future-effective adoptions do not supersede early) and
+    // refusing unresolved competing branches without choosing by clock, arrival order, or text.
+    let scope_lineage: Vec<crate::plugins::decide::AdoptedDecisionRecord> = all_adopted
         .iter()
         .filter(|r| {
             r.account.repo_id == target_repo
                 && r.account.decision_id == decision_id
                 && r.account.scope == target_scope
+                && as_of_ts.is_none_or(|ts| r.account.effective_at.as_str() <= ts)
         })
-        .map(|r| (r.record_id.clone(), r.clone()))
+        .cloned()
         .collect();
+    let by_record_id: BTreeMap<String, crate::plugins::decide::AdoptedDecisionRecord> =
+        scope_lineage
+            .iter()
+            .map(|r| (r.record_id.clone(), r.clone()))
+            .collect();
+    let mut children_by_prev: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for rec in &scope_lineage {
+        if let Some(ref prev_id) = rec.account.supersedes_decision_id {
+            children_by_prev
+                .entry(prev_id.clone())
+                .or_default()
+                .push(rec.record_id.clone());
+        }
+    }
 
     let mut active_record = target_record.clone();
     let mut visited_ids = BTreeSet::from([active_record.record_id.clone()]);
     for _ in 0..32 {
-        let Some(next_id) = active_record.superseded_by_record_id.as_deref() else {
+        let Some(children) = children_by_prev.get(&active_record.record_id) else {
             break;
         };
-        if !visited_ids.insert(next_id.to_string()) {
+        if children.len() > 1 {
+            return DecisionTraceInner::Error {
+                status: SourceProvenanceStatus::Unavailable,
+                reason_code: "DECISION_TRACE_CONFLICT_UNRESOLVED",
+                recovery_hint: "Unresolved competing accepted decision branches exist; reconcile explicitly without selecting by timestamp, arrival order, or text.".into(),
+                observed_max_event_seq,
+                diagnostics: vec![format!(
+                    "competing_branches_from_{}={children:?}",
+                    active_record.record_id
+                )],
+            };
+        }
+        let next_id = &children[0];
+        if !visited_ids.insert(next_id.clone()) {
             break;
         }
         if let Some(next_rec) = by_record_id.get(next_id) {

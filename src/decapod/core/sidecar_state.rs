@@ -34,7 +34,7 @@ use crate::core::state_backend::{
     KnowledgePlaneStore, LeaseAuthority, LeaseReceipt, MachineRegistrationRecord,
     MirroredTaskFlowTaint, PolicyApprovalRecord, PolicyGrantStore, PolicyTransitionReceiptState,
     PresenceRecord, RequirementVersionRecord, RequirementVersionStatus, ResolvedStateRepoTarget,
-    TaskCommentRecord, TaskCompletionReceipt, verify_offline_ed25519_lease,
+    TaskCommentRecord, TaskCompletionReceipt, TaskDecisionBinding, verify_offline_ed25519_lease,
 };
 use fs2::FileExt;
 use memoria_core::{
@@ -61,6 +61,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
 pub const SIDECAR_SCHEMA_VERSION: &str = "decapod.sidecar-state.v1";
+pub const TASK_ARCHIVE_INDEX_SCHEMA_VERSION: &str = "decapod.task-archive-index.v1";
+pub const TASK_ARCHIVE_INDEX_MANIFEST_PATH: &str = "note-data/index/tasks/_manifest.json";
+pub const DEFAULT_MAX_UNINDEXED_SCAN_SEGMENTS: usize = 16_384;
 pub const REF_MANIFEST: &str = "refs/decapod/meta/manifest";
 pub const REF_FRONTIER_ACTIVE: &str = "refs/decapod/frontier/active";
 pub const REF_POLICY_GRANTS: &str = "refs/decapod/policy/grants";
@@ -90,11 +93,14 @@ pub struct SidecarManifest {
 
 /// Hot active frontier state persisted at `refs/decapod/frontier/active:frontier/active.json`.
 ///
-/// Only non-terminal tasks live in `tasks`; completed (`done`) task IDs live in
-/// `completed_ids` while unfinished archived task IDs stay strictly separated in
-/// `archived_ids` so archiving unfinished work can never satisfy completion or
-/// prerequisite checks. Full receipts live immutably in Glacier `ControlPlane`
-/// (`refs/decapod/governance/tasks`).
+/// Only non-terminal tasks live in `tasks`; completed (`done`) task IDs live in `completed_ids`
+/// (bounded to IDs referenced by active tasks' `depends_on` edges plus any legacy unindexed
+/// migrated IDs) while unfinished archived task IDs stay strictly separated in `archived_ids`
+/// (similarly bounded to active-referenced edges so archiving unfinished work can never satisfy
+/// completion or prerequisite checks while keeping active frontier size O(|active| + |active_deps|)).
+/// Full receipts and O(1) exact task indexes live immutably in Glacier `ControlPlane`
+/// (`refs/decapod/governance/tasks`). Bulk-seeded Glacier archive counts (`seeded_archive_count`)
+/// are tracked separately from actual task closures (`actual_closed_task_count`) (#2479, #2652, #2811).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ActiveFrontierState {
     pub schema_version: String,
@@ -103,6 +109,12 @@ pub struct ActiveFrontierState {
     #[serde(default)]
     pub archived_ids: BTreeSet<String>,
     pub archived_task_count: u64,
+    #[serde(default)]
+    pub actual_closed_task_count: u64,
+    #[serde(default)]
+    pub seeded_archive_count: u64,
+    #[serde(default)]
+    pub migrated_terminal_count: u64,
 }
 
 /// Optional commit-bound proof and requirement metadata attached to a sidecar
@@ -196,8 +208,142 @@ pub struct SidecarStatusReport {
     pub governance_streams: usize,
     pub completed_tasks_tracked: usize,
     pub archived_task_count: u64,
+    #[serde(default)]
+    pub actual_closed_task_count: u64,
+    #[serde(default)]
+    pub seeded_archive_count: u64,
+    #[serde(default)]
+    pub migrated_terminal_count: u64,
+    #[serde(default)]
+    pub frontier_serialized_bytes: usize,
     pub policy_approvals: usize,
     pub disk_bytes: u64,
+}
+
+/// Sharded O(1) exact-ID index entry persisted at
+/// `note-data/index/tasks/<sha[0..2]>/<sha[2..4]>/<sha>.json` under `refs/decapod/governance/tasks`
+/// (#2811).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TaskArchiveIndexEntry {
+    pub schema_version: String,
+    pub task_id: String,
+    pub status: String,
+    pub completed_at: u64,
+    pub final_revision: u64,
+    pub proof_digest: String,
+    pub receipt_sha256: String,
+    pub record_id_hex: String,
+    #[serde(default)]
+    pub migrated_no_proof: bool,
+    #[serde(default)]
+    pub restricted: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decision_binding: Option<TaskDecisionBinding>,
+}
+
+/// Manifest describing completeness of the sharded exact-ID task archive index (#2811).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TaskArchiveIndexManifest {
+    pub schema_version: String,
+    pub indexed_commit_count: u64,
+    pub indexed_task_count: u64,
+    pub complete: bool,
+    pub rebuilt_at_secs: u64,
+    #[serde(default)]
+    pub compacted_archive_count: u64,
+}
+
+/// Caller scope and budget options for exact cold archived task lookup (#2811).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ArchivedTaskReadScope {
+    /// Optional repository name pin; mismatch returns `UnavailableOrRestricted` without leaking IDs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_repo_name: Option<String>,
+    /// When `false`, tasks tagged `private`/`restricted`/`local-only` return the exact same
+    /// `AuthoritativeMiss` outcome as non-existent IDs so restricted records cannot be discovered
+    /// by probing IDs.
+    #[serde(default)]
+    pub allow_restricted: bool,
+    /// Bounded scan ceiling when the acceleration index is missing or stale.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_unindexed_scan_segments: Option<usize>,
+}
+
+/// Distinct recorded disposition of a historical archived/completed task (#2811, #2652, #2479).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ArchivedTaskDisposition {
+    CompletedWithProof,
+    CompletedClaimedOnly,
+    ArchivedUnfinished,
+    MigratedTerminalNoProof,
+    Unknown,
+}
+
+/// Measured I/O and path telemetry for an exact archived task lookup (#2811).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ExactTaskLookupMetrics {
+    pub lookup_path: String,
+    pub objects_read: u64,
+    pub bytes_read: u64,
+    pub segments_scanned: u64,
+    pub archives_scanned: u64,
+    pub index_present: bool,
+    pub index_complete: bool,
+}
+
+/// Typed read-only result distinguishing found, authoritative miss, incomplete history,
+/// and scope denial (#2811).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "outcome", rename_all = "snake_case")]
+pub enum ExactArchivedTaskOutcome {
+    Found {
+        receipt: Box<TaskCompletionReceipt>,
+        disposition: ArchivedTaskDisposition,
+        archive_commit_oid: String,
+    },
+    AuthoritativeMiss {
+        archive_commit_oid: Option<String>,
+    },
+    IncompleteHistory {
+        reason_code: String,
+        diagnostic: String,
+        recovery_hint: String,
+    },
+    UnavailableOrRestricted {
+        reason_code: String,
+    },
+}
+
+/// Envelope returned by `SidecarStateRepo::resolve_archived_task_exact` (#2811).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ExactArchivedTaskResult {
+    pub task_id: String,
+    pub outcome: ExactArchivedTaskOutcome,
+    pub metrics: ExactTaskLookupMetrics,
+}
+
+/// Summary returned by bounded `SidecarStateRepo::rebuild_task_archive_index` (#2811).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TaskArchiveIndexRebuildReport {
+    pub archive_commit_oid: String,
+    pub segments_scanned: usize,
+    pub archives_scanned: usize,
+    pub indexed_tasks: usize,
+    pub corrupt_entries_skipped: usize,
+    pub complete: bool,
+}
+
+/// Summary returned by `SidecarStateRepo::compact_completed_task_history` (#2811, #2652).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TaskHistoryCompactionReport {
+    pub archive_commit_oid: String,
+    pub segments_compacted: usize,
+    pub segments_retained_active: usize,
+    pub records_sealed: usize,
+    pub archives_created: usize,
+    pub indexed_tasks_preserved: usize,
+    pub bytes_copied_to_archives: u64,
 }
 
 type CommitFileEntry = (String, Vec<u8>);
@@ -373,6 +519,9 @@ impl SidecarStateRepo {
                 completed_ids: BTreeSet::new(),
                 archived_ids: BTreeSet::new(),
                 archived_task_count: 0,
+                actual_closed_task_count: 0,
+                seeded_archive_count: 0,
+                migrated_terminal_count: 0,
             };
             let bytes = serde_json::to_vec(&frontier)
                 .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
@@ -450,6 +599,9 @@ impl SidecarStateRepo {
                 completed_ids: BTreeSet::new(),
                 archived_ids: BTreeSet::new(),
                 archived_task_count: 0,
+                actual_closed_task_count: 0,
+                seeded_archive_count: 0,
+                migrated_terminal_count: 0,
             };
             let bytes = serde_json::to_vec(&frontier)
                 .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
@@ -724,6 +876,8 @@ impl SidecarStateRepo {
             && state.completed_ids.is_empty()
             && state.archived_ids.is_empty()
             && state.archived_task_count == 0
+            && state.actual_closed_task_count == 0
+            && state.seeded_archive_count == 0
     }
 
     /// Zero-loss staged control-ref sync (`#2772`):
@@ -1021,6 +1175,9 @@ impl SidecarStateRepo {
                 completed_ids: BTreeSet::new(),
                 archived_ids: BTreeSet::new(),
                 archived_task_count: 0,
+                actual_closed_task_count: 0,
+                seeded_archive_count: 0,
+                migrated_terminal_count: 0,
             });
         };
         if let Some((cached_oid, cached_state)) = self
@@ -1040,6 +1197,9 @@ impl SidecarStateRepo {
                 completed_ids: BTreeSet::new(),
                 archived_ids: BTreeSet::new(),
                 archived_task_count: 0,
+                actual_closed_task_count: 0,
+                seeded_archive_count: 0,
+                migrated_terminal_count: 0,
             });
         };
         let state: ActiveFrontierState = serde_json::from_slice(&bytes).map_err(|e| {
@@ -1134,6 +1294,52 @@ impl SidecarStateRepo {
             return Ok(BTreeMap::new());
         };
         let mut by_id: BTreeMap<String, (u64, RecordId, TaskCompletionReceipt)> = BTreeMap::new();
+        let mut ingest_record = |rec: GlacierV2Record| -> Result<(), DecapodError> {
+            if rec.plane != DatagramPlane::ControlPlane {
+                return Ok(());
+            }
+            if let Some(ref sha) = rec.overflow_sha256
+                && sha.len() >= 4
+            {
+                let aux_rel = format!("note-data/aux/{}/{sha}.blob", &sha[..2]);
+                if let Some(blob) = self.read_blob_pooled(commit_oid, &aux_rel)?
+                    && let Ok(parsed) = serde_json::from_slice::<TaskCompletionReceipt>(&blob)
+                {
+                    let recorded_at = rec
+                        .bitemporal
+                        .as_ref()
+                        .map(|b| b.recorded_at_unix)
+                        .unwrap_or(rec.time_unix);
+                    let replace = match by_id.get(&parsed.task_id) {
+                        None => true,
+                        Some((prev_recorded_at, prev_rec_id, prev)) => {
+                            // Deterministic total order: prefer newer completion, higher
+                            // revision, newer proof-repair revision, verified over claimed,
+                            // and newer Glacier recording metadata on exact ties.
+                            (
+                                parsed.completed_at,
+                                parsed.final_revision,
+                                parsed.proof_revision,
+                                parsed.has_commit_bound_proof(),
+                                recorded_at,
+                                rec.record_id,
+                            ) > (
+                                prev.completed_at,
+                                prev.final_revision,
+                                prev.proof_revision,
+                                prev.has_commit_bound_proof(),
+                                *prev_recorded_at,
+                                *prev_rec_id,
+                            )
+                        }
+                    };
+                    if replace {
+                        by_id.insert(parsed.task_id.clone(), (recorded_at, rec.record_id, parsed));
+                    }
+                }
+            }
+            Ok(())
+        };
         for seg_path in self
             .list_tree_paths(commit_oid, "note-data/active/writers")?
             .into_iter()
@@ -1141,51 +1347,18 @@ impl SidecarStateRepo {
         {
             if let Some(seg_bytes) = self.read_blob_pooled(commit_oid, &seg_path)? {
                 for rec in decode_v2_records(&seg_bytes).map_err(DecapodError::ValidationError)? {
-                    if rec.plane != DatagramPlane::ControlPlane {
-                        continue;
-                    }
-                    if let Some(ref sha) = rec.overflow_sha256 {
-                        let aux_rel = format!("note-data/aux/{}/{sha}.blob", &sha[..2]);
-                        if let Some(blob) = self.read_blob_pooled(commit_oid, &aux_rel)?
-                            && let Ok(parsed) =
-                                serde_json::from_slice::<TaskCompletionReceipt>(&blob)
-                        {
-                            let recorded_at = rec
-                                .bitemporal
-                                .as_ref()
-                                .map(|b| b.recorded_at_unix)
-                                .unwrap_or(rec.time_unix);
-                            let replace = match by_id.get(&parsed.task_id) {
-                                None => true,
-                                Some((prev_recorded_at, prev_rec_id, prev)) => {
-                                    // Deterministic total order: prefer newer completion, higher
-                                    // revision, newer proof-repair revision, verified over claimed,
-                                    // and newer Glacier recording metadata on exact ties.
-                                    (
-                                        parsed.completed_at,
-                                        parsed.final_revision,
-                                        parsed.proof_revision,
-                                        parsed.has_commit_bound_proof(),
-                                        recorded_at,
-                                        rec.record_id,
-                                    ) > (
-                                        prev.completed_at,
-                                        prev.final_revision,
-                                        prev.proof_revision,
-                                        prev.has_commit_bound_proof(),
-                                        *prev_recorded_at,
-                                        *prev_rec_id,
-                                    )
-                                }
-                            };
-                            if replace {
-                                by_id.insert(
-                                    parsed.task_id.clone(),
-                                    (recorded_at, rec.record_id, parsed),
-                                );
-                            }
-                        }
-                    }
+                    ingest_record(rec)?;
+                }
+            }
+        }
+        for arch_path in self
+            .list_tree_paths(commit_oid, "note-data/archives")?
+            .into_iter()
+            .filter(|p| p.ends_with(".mba"))
+        {
+            if let Some(arch_bytes) = self.read_blob_pooled(commit_oid, &arch_path)? {
+                for rec in decode_mmba_v2_records(&arch_bytes)? {
+                    ingest_record(rec)?;
                 }
             }
         }
@@ -1193,6 +1366,74 @@ impl SidecarStateRepo {
             .into_iter()
             .map(|(id, (_, _, receipt))| (id, receipt))
             .collect())
+    }
+
+    /// Bounded O(|ids|) pinned snapshot lookup of terminal task receipts at `commit_oid`
+    /// using the sharded exact-ID index (`note-data/index/tasks/...`) with automatic
+    /// fallback to `load_completed_tasks_map_at_oid` only when the index manifest is absent
+    /// or incomplete (#2652, #2781, #2811).
+    pub(crate) fn load_completed_tasks_for_ids_at_oid(
+        &self,
+        commit_oid: Option<&str>,
+        ids: &[String],
+    ) -> Result<BTreeMap<String, TaskCompletionReceipt>, DecapodError> {
+        let Some(commit_oid) = commit_oid else {
+            return Ok(BTreeMap::new());
+        };
+        if ids.is_empty() {
+            return Ok(BTreeMap::new());
+        }
+        let unique_ids: BTreeSet<&str> = ids
+            .iter()
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty())
+            .collect();
+        if unique_ids.is_empty() {
+            return Ok(BTreeMap::new());
+        }
+        let mut out: BTreeMap<String, TaskCompletionReceipt> = BTreeMap::new();
+        let mut missing: Vec<&str> = Vec::new();
+        for task_id in unique_ids {
+            let idx_path = task_archive_index_path(task_id);
+            if let Some(idx_bytes) = self.read_blob_pooled(commit_oid, &idx_path)?
+                && let Ok(entry) = serde_json::from_slice::<TaskArchiveIndexEntry>(&idx_bytes)
+                && entry.schema_version == TASK_ARCHIVE_INDEX_SCHEMA_VERSION
+                && entry.task_id == task_id
+                && entry.receipt_sha256.len() >= 4
+            {
+                let aux_rel = format!(
+                    "note-data/aux/{}/{}.blob",
+                    &entry.receipt_sha256[..2],
+                    entry.receipt_sha256
+                );
+                if let Some(blob) = self.read_blob_pooled(commit_oid, &aux_rel)?
+                    && sha256_hex(&blob) == entry.receipt_sha256
+                    && let Ok(receipt) = serde_json::from_slice::<TaskCompletionReceipt>(&blob)
+                    && receipt.task_id == task_id
+                {
+                    out.insert(task_id.to_string(), receipt);
+                    continue;
+                }
+            }
+            missing.push(task_id);
+        }
+        if missing.is_empty() {
+            return Ok(out);
+        }
+        let index_complete = self
+            .read_blob_pooled(commit_oid, TASK_ARCHIVE_INDEX_MANIFEST_PATH)?
+            .and_then(|b| serde_json::from_slice::<TaskArchiveIndexManifest>(&b).ok())
+            .is_some_and(|m| m.schema_version == TASK_ARCHIVE_INDEX_SCHEMA_VERSION && m.complete);
+        if index_complete {
+            return Ok(out);
+        }
+        let full = self.load_completed_tasks_map_at_oid(Some(commit_oid))?;
+        for task_id in missing {
+            if let Some(receipt) = full.get(task_id) {
+                out.insert(task_id.to_string(), receipt.clone());
+            }
+        }
+        Ok(out)
     }
 
     /// Load all terminal task receipts currently visible at `refs/decapod/governance/tasks`
@@ -1908,6 +2149,7 @@ impl SidecarStateRepo {
                 dir_size_bytes(&self.repo_root),
             )
         };
+        let frontier_serialized_bytes = serde_json::to_vec(&frontier).map(|v| v.len()).unwrap_or(0);
         Ok(SidecarStatusReport {
             schema_version: SIDECAR_SCHEMA_VERSION.to_string(),
             state_repo_path: self.repo_root.clone(),
@@ -1922,6 +2164,10 @@ impl SidecarStateRepo {
             governance_streams: governance.len(),
             completed_tasks_tracked: frontier.completed_ids.len(),
             archived_task_count: frontier.archived_task_count,
+            actual_closed_task_count: frontier.actual_closed_task_count,
+            seeded_archive_count: frontier.seeded_archive_count,
+            migrated_terminal_count: frontier.migrated_terminal_count,
+            frontier_serialized_bytes,
             policy_approvals: approvals.len(),
             disk_bytes,
         })
@@ -2263,8 +2509,15 @@ impl SidecarStateRepo {
             }
 
             frontier.tasks.remove(task_id);
-            frontier.archived_ids.insert(task_id.to_string());
+            frontier.completed_ids.remove(task_id);
+            if frontier_references_task(&frontier, task_id) {
+                frontier.archived_ids.insert(task_id.to_string());
+            } else {
+                frontier.archived_ids.remove(task_id);
+            }
             frontier.archived_task_count += 1;
+            frontier.actual_closed_task_count += 1;
+            self.prune_unreferenced_cold_completed_ids(&mut frontier, &task.depends_on);
             let frontier_bytes = serde_json::to_vec(&frontier)
                 .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
             let new_frontier_oid = self.create_unattached_commit(
@@ -2292,6 +2545,7 @@ impl SidecarStateRepo {
                     "archived",
                     &archive_provenance,
                     now_secs,
+                    None,
                 )?;
 
             let mut ops = vec![
@@ -2773,23 +3027,25 @@ impl SidecarStateRepo {
     /// Check basic sidecar prerequisite completion invariants:
     /// - A prerequisite archived unfinished (`archived_ids` or receipt `is_archived()`) NEVER satisfies completion.
     /// - A prerequisite that was only claimed complete (`receipt.is_claimed_only()`) NEVER satisfies completion.
+    /// - Unreferenced closed prerequisites pruned from hot `frontier.completed_ids` (#2652) are resolved
+    ///   through pinned `receipts` (O(|depends_on|)) or exact cold lookup (#2811).
     fn check_frontier_dependencies_for_completion(
         &self,
         frontier: &ActiveFrontierState,
+        receipts: &BTreeMap<String, TaskCompletionReceipt>,
         task_id: &str,
         depends_on: &[String],
     ) -> Result<(), DecapodError> {
         if depends_on.is_empty() {
             return Ok(());
         }
-        let receipts = self.load_completed_tasks_map_local()?;
         for dep in depends_on {
             if frontier.archived_ids.contains(dep) {
                 return Err(DecapodError::ValidationError(format!(
                     "UNRESOLVED_DEPENDENCY: task '{task_id}' cannot complete because dependency '{dep}' was archived unfinished"
                 )));
             }
-            if !frontier.completed_ids.contains(dep) {
+            if frontier.tasks.contains_key(dep) {
                 return Err(DecapodError::ValidationError(format!(
                     "UNRESOLVED_DEPENDENCY: task '{task_id}' cannot complete while dependency '{dep}' is not done"
                 )));
@@ -2805,6 +3061,10 @@ impl SidecarStateRepo {
                         "VALIDATION_HISTORY_DEPENDENCIES_BLOCKED: task '{task_id}' cannot complete because dependency '{dep}' is claimed-only without verified proof"
                     )));
                 }
+                continue;
+            }
+            if !frontier.completed_ids.contains(dep) {
+                self.ensure_dependency_satisfied_for_completion(frontier, task_id, dep)?;
             }
         }
         Ok(())
@@ -2937,14 +3197,26 @@ impl SidecarStateRepo {
             };
 
             let tasks_oid = self.resolve_governance_ref_oid("tasks")?;
-            let receipts = self.load_completed_tasks_map_at_oid(tasks_oid.as_deref())?;
-            self.check_frontier_dependencies_for_completion(&frontier, task_id, &task.depends_on)?;
+            let receipts =
+                self.load_completed_tasks_for_ids_at_oid(tasks_oid.as_deref(), &task.depends_on)?;
+            self.check_frontier_dependencies_for_completion(
+                &frontier,
+                &receipts,
+                task_id,
+                &task.depends_on,
+            )?;
             verify_prerequisites(&frontier, &receipts)?;
 
             frontier.tasks.remove(task_id);
             frontier.archived_ids.remove(task_id);
-            frontier.completed_ids.insert(task_id.to_string());
+            if frontier_references_task(&frontier, task_id) {
+                frontier.completed_ids.insert(task_id.to_string());
+            } else {
+                frontier.completed_ids.remove(task_id);
+            }
             frontier.archived_task_count += 1;
+            frontier.actual_closed_task_count += 1;
+            self.prune_unreferenced_cold_completed_ids(&mut frontier, &task.depends_on);
             let frontier_bytes = serde_json::to_vec(&frontier)
                 .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
             let frontier_files = vec![("frontier/active.json".to_string(), frontier_bytes)];
@@ -2960,6 +3232,7 @@ impl SidecarStateRepo {
                 effective_proof,
                 provenance,
                 now_secs,
+                None,
             )?;
             let commit_oids = self.create_unattached_commits_batch(&[
                 (frontier_oid.as_deref(), &frontier_files, &frontier_msg),
@@ -3041,7 +3314,22 @@ impl SidecarStateRepo {
             }
             let archive_ref = format!("{REF_GOVERNANCE_PREFIX}/tasks");
             let archive_base = self.resolve_ref_fast(&archive_ref)?;
-            let receipts = self.load_completed_tasks_map_at_oid(archive_base.as_deref())?;
+            let prev_manifest = archive_base
+                .as_deref()
+                .and_then(|oid| {
+                    self.read_blob_pooled(oid, TASK_ARCHIVE_INDEX_MANIFEST_PATH)
+                        .ok()
+                        .flatten()
+                })
+                .and_then(|b| serde_json::from_slice::<TaskArchiveIndexManifest>(&b).ok());
+            let index_stays_complete = archive_base.is_none()
+                || prev_manifest.as_ref().is_some_and(|m| {
+                    m.schema_version == TASK_ARCHIVE_INDEX_SCHEMA_VERSION && m.complete
+                });
+            let receipts = self.load_completed_tasks_for_ids_at_oid(
+                archive_base.as_deref(),
+                &[task_id.to_string()],
+            )?;
             let Some(existing) = receipts.get(task_id).cloned() else {
                 return Err(DecapodError::NotFound(format!(
                     "completed task '{task_id}' not found in governance archive"
@@ -3081,9 +3369,14 @@ impl SidecarStateRepo {
                 .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
             let receipt_sha = sha256_hex(&receipt_bytes);
             let rec_id = RecordId::generate("governance-tasks");
+            let rec_hex = rec_id.to_hex();
             let mut meta = Metadata::default();
             meta.set(NodeKind::Task);
-            meta.set(Sensitivity::Internal);
+            if is_restricted_task_receipt(&updated) {
+                meta.set(Sensitivity::Restricted);
+            } else {
+                meta.set(Sensitivity::Internal);
+            }
             let glacier_rec = GlacierV2Record {
                 record_id: rec_id,
                 legacy_id: None,
@@ -3113,18 +3406,39 @@ impl SidecarStateRepo {
                 redacted: false,
             };
             let seg_bytes = encode_v2_records(&[glacier_rec]);
+            let idx_entry = build_task_archive_index_entry(&updated, &receipt_sha, &rec_hex);
+            let idx_bytes = serde_json::to_vec(&idx_entry)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let manifest = TaskArchiveIndexManifest {
+                schema_version: TASK_ARCHIVE_INDEX_SCHEMA_VERSION.to_string(),
+                indexed_commit_count: prev_manifest
+                    .as_ref()
+                    .map(|m| m.indexed_commit_count + 1)
+                    .unwrap_or(1),
+                indexed_task_count: prev_manifest
+                    .as_ref()
+                    .map(|m| m.indexed_task_count.max(1))
+                    .unwrap_or(1),
+                complete: index_stays_complete,
+                rebuilt_at_secs: now_unix_secs(),
+                compacted_archive_count: prev_manifest
+                    .as_ref()
+                    .map(|m| m.compacted_archive_count)
+                    .unwrap_or(0),
+            };
+            let manifest_bytes = serde_json::to_vec(&manifest)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
             let files = vec![
                 (
-                    format!(
-                        "note-data/active/writers/governance/{}.seg",
-                        rec_id.to_hex()
-                    ),
+                    format!("note-data/active/writers/governance/{rec_hex}.seg"),
                     seg_bytes,
                 ),
                 (
                     format!("note-data/aux/{}/{receipt_sha}.blob", &receipt_sha[..2]),
                     receipt_bytes,
                 ),
+                (task_archive_index_path(&updated.task_id), idx_bytes),
+                (TASK_ARCHIVE_INDEX_MANIFEST_PATH.to_string(), manifest_bytes),
             ];
             let new_archive_oid = self.create_unattached_commit(
                 archive_base.as_deref(),
@@ -3154,7 +3468,12 @@ impl SidecarStateRepo {
         ))
     }
 
-    /// List completed/archived task receipts from Glacier `ControlPlane` (`refs/decapod/governance/tasks`).
+    /// List recent completed/archived task receipts from Glacier `ControlPlane`
+    /// (`refs/decapod/governance/tasks`) with independent bounded pagination (#2811).
+    ///
+    /// Inspects segment and compacted-archive headers first and reads overflow `.blob`
+    /// receipts ONLY for the top `limit` deduplicated entries so list pagination never
+    /// forces O(N) blob reads across deep history.
     pub fn list_completed_tasks(
         &self,
         limit: usize,
@@ -3178,24 +3497,1309 @@ impl SidecarStateRepo {
                 return Err(err);
             }
         }
-        let by_id = self.load_completed_tasks_map_local()?;
+        let target_ref = format!("{REF_GOVERNANCE_PREFIX}/tasks");
+        let Some(commit_oid) = self.resolve_ref_fast(&target_ref)? else {
+            return Ok(Vec::new());
+        };
+        let cap = limit.max(1);
+        // Header-first dedupe: task_id -> (completed_at, recorded_at, record_id, overflow_sha)
+        let mut header_by_id: BTreeMap<String, (u64, u64, RecordId, String)> = BTreeMap::new();
+        let mut unparsed_blobs: Vec<String> = Vec::new();
+
+        let mut collect_rec = |rec: GlacierV2Record| {
+            if rec.plane != DatagramPlane::ControlPlane {
+                return;
+            }
+            let Some(sha) = rec.overflow_sha256 else {
+                return;
+            };
+            if let Some(tid) = parse_glacier_task_payload_id(&rec.payload) {
+                let recorded_at = rec
+                    .bitemporal
+                    .as_ref()
+                    .map(|b| b.recorded_at_unix)
+                    .unwrap_or(rec.time_unix);
+                let replace =
+                    header_by_id
+                        .get(&tid)
+                        .is_none_or(|(prev_ts, prev_recorded_at, prev_id, _)| {
+                            (rec.time_unix, recorded_at, rec.record_id)
+                                >= (*prev_ts, *prev_recorded_at, *prev_id)
+                        });
+                if replace {
+                    header_by_id.insert(tid, (rec.time_unix, recorded_at, rec.record_id, sha));
+                }
+            } else {
+                unparsed_blobs.push(sha);
+            }
+        };
+
+        for seg_path in self
+            .list_tree_paths(&commit_oid, "note-data/active/writers")?
+            .into_iter()
+            .filter(|p| p.ends_with(".seg"))
+        {
+            if let Some(seg_bytes) = self.read_blob_pooled(&commit_oid, &seg_path)? {
+                for rec in decode_v2_records(&seg_bytes).map_err(DecapodError::ValidationError)? {
+                    collect_rec(rec);
+                }
+            }
+        }
+        // Also inspect sealed compacted `MMBA0002` archives if present (newest archive first)
+        // when active segments do not alone satisfy or cover history.
+        let mut archive_paths: Vec<String> = self
+            .list_tree_paths(&commit_oid, "note-data/archives")?
+            .into_iter()
+            .filter(|p| p.ends_with(".mba"))
+            .collect();
+        archive_paths.sort();
+        archive_paths.reverse();
+        for arch_path in archive_paths {
+            if let Some(arch_bytes) = self.read_blob_pooled(&commit_oid, &arch_path)? {
+                for rec in decode_mmba_v2_records(&arch_bytes)? {
+                    collect_rec(rec);
+                }
+            }
+        }
+
+        let mut ranked: Vec<(String, u64, String)> = header_by_id
+            .into_iter()
+            .map(|(tid, (ts, _, _, sha))| (tid, ts, sha))
+            .collect();
+        ranked.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+
+        let mut by_id: BTreeMap<String, TaskCompletionReceipt> = BTreeMap::new();
+        for (_, _, sha) in ranked.into_iter().take(cap) {
+            let aux_rel = format!("note-data/aux/{}/{sha}.blob", &sha[..2]);
+            if let Some(blob) = self.read_blob_pooled(&commit_oid, &aux_rel)?
+                && let Ok(parsed) = serde_json::from_slice::<TaskCompletionReceipt>(&blob)
+            {
+                let replace = by_id.get(&parsed.task_id).is_none_or(|prev| {
+                    (
+                        parsed.completed_at,
+                        parsed.final_revision,
+                        parsed.proof_revision,
+                        parsed.has_commit_bound_proof(),
+                    ) >= (
+                        prev.completed_at,
+                        prev.final_revision,
+                        prev.proof_revision,
+                        prev.has_commit_bound_proof(),
+                    )
+                });
+                if replace {
+                    by_id.insert(parsed.task_id.clone(), parsed);
+                }
+            }
+        }
+        for sha in unparsed_blobs.into_iter().take(cap) {
+            let aux_rel = format!("note-data/aux/{}/{sha}.blob", &sha[..2]);
+            if let Some(blob) = self.read_blob_pooled(&commit_oid, &aux_rel)?
+                && let Ok(parsed) = serde_json::from_slice::<TaskCompletionReceipt>(&blob)
+            {
+                let replace = by_id.get(&parsed.task_id).is_none_or(|prev| {
+                    (
+                        parsed.completed_at,
+                        parsed.final_revision,
+                        parsed.proof_revision,
+                        parsed.has_commit_bound_proof(),
+                    ) >= (
+                        prev.completed_at,
+                        prev.final_revision,
+                        prev.proof_revision,
+                        prev.has_commit_bound_proof(),
+                    )
+                });
+                if replace {
+                    by_id.insert(parsed.task_id.clone(), parsed);
+                }
+            }
+        }
         let mut out: Vec<TaskCompletionReceipt> = by_id.into_values().collect();
         out.sort_by(|a, b| {
             b.completed_at
                 .cmp(&a.completed_at)
                 .then_with(|| a.task_id.cmp(&b.task_id))
         });
-        out.truncate(limit.max(1));
+        out.truncate(cap);
         Ok(out)
     }
 
-    /// Retrieve a completed/archived task receipt by `task_id`.
+    /// Strictly read-only, bounded O(1) exact cold archived task lookup by `task_id` (#2811).
+    ///
+    /// Uses the sharded exact-ID index (`note-data/index/tasks/<h0..2>/<h2..4>/<h>.json`)
+    /// to resolve archived/completed/migrated tasks beyond any recent-history list window
+    /// in strictly 2 blob reads without enumerating unrelated receipts. Falls back to a
+    /// bounded scan when the acceleration index is missing or stale, distinguishing
+    /// `Found`, `AuthoritativeMiss`, `IncompleteHistory`, and `UnavailableOrRestricted`
+    /// while ensuring restricted records are never discoverable by probing IDs.
+    pub fn resolve_archived_task_exact(
+        &self,
+        task_id: &str,
+        scope: &ArchivedTaskReadScope,
+    ) -> Result<ExactArchivedTaskResult, DecapodError> {
+        let mut metrics = ExactTaskLookupMetrics {
+            lookup_path: "indexed_exact".to_string(),
+            ..Default::default()
+        };
+        if task_id.trim().is_empty() {
+            return Ok(ExactArchivedTaskResult {
+                task_id: task_id.to_string(),
+                outcome: ExactArchivedTaskOutcome::UnavailableOrRestricted {
+                    reason_code: "ARCHIVED_TASK_INVALID_ID".to_string(),
+                },
+                metrics,
+            });
+        }
+        if let Some(expected_repo) = scope.expected_repo_name.as_deref() {
+            let manifest = match self.read_manifest() {
+                Ok(m) => m,
+                Err(_) => {
+                    return Ok(ExactArchivedTaskResult {
+                        task_id: task_id.to_string(),
+                        outcome: ExactArchivedTaskOutcome::UnavailableOrRestricted {
+                            reason_code: "ARCHIVED_TASK_REPO_SCOPE_UNAVAILABLE".to_string(),
+                        },
+                        metrics,
+                    });
+                }
+            };
+            if manifest.project_repo_name != expected_repo {
+                return Ok(ExactArchivedTaskResult {
+                    task_id: task_id.to_string(),
+                    outcome: ExactArchivedTaskOutcome::UnavailableOrRestricted {
+                        reason_code: "ARCHIVED_TASK_REPO_SCOPE_MISMATCH".to_string(),
+                    },
+                    metrics,
+                });
+            }
+        }
+        if self.remote.is_some() {
+            let _ = self.sync_control_refs(false);
+        }
+        let target_ref = format!("{REF_GOVERNANCE_PREFIX}/tasks");
+        let Some(commit_oid) = self.resolve_ref_fast(&target_ref)? else {
+            metrics.lookup_path = "empty_archive".to_string();
+            return Ok(ExactArchivedTaskResult {
+                task_id: task_id.to_string(),
+                outcome: ExactArchivedTaskOutcome::AuthoritativeMiss {
+                    archive_commit_oid: None,
+                },
+                metrics,
+            });
+        };
+
+        // 1. O(1) sharded index lookup (1 blob read).
+        let idx_path = task_archive_index_path(task_id);
+        metrics.objects_read += 1;
+        if let Some(idx_bytes) = self.read_blob_pooled(&commit_oid, &idx_path)? {
+            metrics.bytes_read += idx_bytes.len() as u64;
+            metrics.index_present = true;
+            let entry: TaskArchiveIndexEntry = match serde_json::from_slice(&idx_bytes) {
+                Ok(e) => e,
+                Err(err) => {
+                    metrics.lookup_path = "failed_recovery".to_string();
+                    return Ok(ExactArchivedTaskResult {
+                        task_id: task_id.to_string(),
+                        outcome: ExactArchivedTaskOutcome::IncompleteHistory {
+                            reason_code: "TASK_ARCHIVE_INDEX_CORRUPT".to_string(),
+                            diagnostic: format!("corrupt index entry at {idx_path}: {err}"),
+                            recovery_hint: "Run SidecarStateRepo::rebuild_task_archive_index() to rebuild the exact task archive index.".to_string(),
+                        },
+                        metrics,
+                    });
+                }
+            };
+            if entry.schema_version != TASK_ARCHIVE_INDEX_SCHEMA_VERSION
+                || entry.task_id != task_id
+                || entry.receipt_sha256.len() < 4
+            {
+                metrics.lookup_path = "failed_recovery".to_string();
+                return Ok(ExactArchivedTaskResult {
+                    task_id: task_id.to_string(),
+                    outcome: ExactArchivedTaskOutcome::IncompleteHistory {
+                        reason_code: "TASK_ARCHIVE_INDEX_IDENTITY_MISMATCH".to_string(),
+                        diagnostic: format!(
+                            "index entry identity mismatch for '{task_id}' (found '{}')",
+                            entry.task_id
+                        ),
+                        recovery_hint: "Run SidecarStateRepo::rebuild_task_archive_index() to rebuild the exact task archive index.".to_string(),
+                    },
+                    metrics,
+                });
+            }
+            if entry.restricted && !scope.allow_restricted {
+                // Uniformly hide restricted records as AuthoritativeMiss with normalized
+                // probe metrics so restricted IDs cannot be discovered by probing IDs.
+                metrics.objects_read = 2;
+                metrics.bytes_read = 0;
+                metrics.index_complete = true;
+                return Ok(ExactArchivedTaskResult {
+                    task_id: task_id.to_string(),
+                    outcome: ExactArchivedTaskOutcome::AuthoritativeMiss {
+                        archive_commit_oid: Some(commit_oid),
+                    },
+                    metrics,
+                });
+            }
+            let aux_rel = format!(
+                "note-data/aux/{}/{}.blob",
+                &entry.receipt_sha256[..2],
+                entry.receipt_sha256
+            );
+            metrics.objects_read += 1;
+            let Some(blob) = self.read_blob_pooled(&commit_oid, &aux_rel)? else {
+                metrics.lookup_path = "failed_recovery".to_string();
+                return Ok(ExactArchivedTaskResult {
+                    task_id: task_id.to_string(),
+                    outcome: ExactArchivedTaskOutcome::IncompleteHistory {
+                        reason_code: "TASK_ARCHIVE_RECEIPT_BLOB_MISSING".to_string(),
+                        diagnostic: format!(
+                            "indexed task '{task_id}' references missing receipt blob '{aux_rel}'"
+                        ),
+                        recovery_hint: "Fetch missing archive objects from the authoritative state remote or restore from backup before retrying.".to_string(),
+                    },
+                    metrics,
+                });
+            };
+            metrics.bytes_read += blob.len() as u64;
+            let actual_sha = sha256_hex(&blob);
+            if actual_sha != entry.receipt_sha256 {
+                metrics.lookup_path = "failed_recovery".to_string();
+                return Ok(ExactArchivedTaskResult {
+                    task_id: task_id.to_string(),
+                    outcome: ExactArchivedTaskOutcome::IncompleteHistory {
+                        reason_code: "TASK_ARCHIVE_RECEIPT_DIGEST_MISMATCH".to_string(),
+                        diagnostic: format!(
+                            "receipt blob digest mismatch for '{task_id}': expected {}, observed {actual_sha}",
+                            entry.receipt_sha256
+                        ),
+                        recovery_hint: "Verify state repository object integrity and rebuild from an uncorrupted mirror.".to_string(),
+                    },
+                    metrics,
+                });
+            }
+            let receipt: TaskCompletionReceipt = match serde_json::from_slice(&blob) {
+                Ok(r) => r,
+                Err(err) => {
+                    metrics.lookup_path = "failed_recovery".to_string();
+                    return Ok(ExactArchivedTaskResult {
+                        task_id: task_id.to_string(),
+                        outcome: ExactArchivedTaskOutcome::IncompleteHistory {
+                            reason_code: "TASK_ARCHIVE_RECEIPT_CORRUPT".to_string(),
+                            diagnostic: format!("corrupt receipt JSON for '{task_id}': {err}"),
+                            recovery_hint: "Verify state repository integrity; partial or corrupt receipts cannot prove completion.".to_string(),
+                        },
+                        metrics,
+                    });
+                }
+            };
+            if receipt.task_id != task_id {
+                metrics.lookup_path = "failed_recovery".to_string();
+                return Ok(ExactArchivedTaskResult {
+                    task_id: task_id.to_string(),
+                    outcome: ExactArchivedTaskOutcome::IncompleteHistory {
+                        reason_code: "TASK_ARCHIVE_RECEIPT_IDENTITY_MISMATCH".to_string(),
+                        diagnostic: format!(
+                            "receipt payload task_id '{}' does not match requested '{task_id}'",
+                            receipt.task_id
+                        ),
+                        recovery_hint: "Run SidecarStateRepo::rebuild_task_archive_index() to repair index bindings.".to_string(),
+                    },
+                    metrics,
+                });
+            }
+            if is_restricted_task_receipt(&receipt) && !scope.allow_restricted {
+                metrics.objects_read = 2;
+                metrics.bytes_read = 0;
+                metrics.index_complete = true;
+                return Ok(ExactArchivedTaskResult {
+                    task_id: task_id.to_string(),
+                    outcome: ExactArchivedTaskOutcome::AuthoritativeMiss {
+                        archive_commit_oid: Some(commit_oid),
+                    },
+                    metrics,
+                });
+            }
+            metrics.index_complete = true;
+            let disposition = classify_archived_task_disposition(&receipt);
+            return Ok(ExactArchivedTaskResult {
+                task_id: task_id.to_string(),
+                outcome: ExactArchivedTaskOutcome::Found {
+                    receipt: Box::new(receipt),
+                    disposition,
+                    archive_commit_oid: commit_oid,
+                },
+                metrics,
+            });
+        }
+
+        // 2. Index entry absent -> check index manifest completeness (2nd blob read).
+        metrics.objects_read += 1;
+        if let Some(manifest_bytes) =
+            self.read_blob_pooled(&commit_oid, TASK_ARCHIVE_INDEX_MANIFEST_PATH)?
+        {
+            metrics.bytes_read += manifest_bytes.len() as u64;
+            metrics.index_present = true;
+            if let Ok(manifest) =
+                serde_json::from_slice::<TaskArchiveIndexManifest>(&manifest_bytes)
+                && manifest.schema_version == TASK_ARCHIVE_INDEX_SCHEMA_VERSION
+                && manifest.complete
+            {
+                metrics.index_complete = true;
+                return Ok(ExactArchivedTaskResult {
+                    task_id: task_id.to_string(),
+                    outcome: ExactArchivedTaskOutcome::AuthoritativeMiss {
+                        archive_commit_oid: Some(commit_oid),
+                    },
+                    metrics,
+                });
+            }
+        }
+
+        // 3. Index missing, corrupt, or incomplete -> bounded read-only fallback scan!
+        //    Inspects segment and compacted-archive headers first and reads overflow blobs
+        //    ONLY for matching task IDs. Never exceeds `max_scan` and never fabricates an
+        //    authoritative miss when truncated or corrupt.
+        metrics.lookup_path = "bounded_fallback_scan".to_string();
+        let max_scan = scope
+            .max_unindexed_scan_segments
+            .unwrap_or(DEFAULT_MAX_UNINDEXED_SCAN_SEGMENTS)
+            .max(1);
+        let seg_paths: Vec<String> = self
+            .list_tree_paths(&commit_oid, "note-data/active/writers")?
+            .into_iter()
+            .filter(|p| p.ends_with(".seg"))
+            .collect();
+        let arch_paths: Vec<String> = self
+            .list_tree_paths(&commit_oid, "note-data/archives")?
+            .into_iter()
+            .filter(|p| p.ends_with(".mba"))
+            .collect();
+
+        let mut best: Option<(u64, String, TaskCompletionReceipt)> = None;
+        let mut scanned_units = 0usize;
+
+        for seg_path in &seg_paths {
+            if scanned_units >= max_scan {
+                return Ok(ExactArchivedTaskResult {
+                    task_id: task_id.to_string(),
+                    outcome: ExactArchivedTaskOutcome::IncompleteHistory {
+                        reason_code: "TASK_ARCHIVE_INDEX_MISSING_SCAN_BOUND_EXCEEDED".to_string(),
+                        diagnostic: format!(
+                            "acceleration index missing/stale and bounded fallback scan stopped at {max_scan} units ({} active segments, {} archives present)",
+                            seg_paths.len(),
+                            arch_paths.len()
+                        ),
+                        recovery_hint: "Run SidecarStateRepo::rebuild_task_archive_index() to restore O(1) exact lookups.".to_string(),
+                    },
+                    metrics,
+                });
+            }
+            scanned_units += 1;
+            metrics.segments_scanned += 1;
+            metrics.objects_read += 1;
+            let Some(seg_bytes) = self.read_blob_pooled(&commit_oid, seg_path)? else {
+                return Ok(ExactArchivedTaskResult {
+                    task_id: task_id.to_string(),
+                    outcome: ExactArchivedTaskOutcome::IncompleteHistory {
+                        reason_code: "TASK_ARCHIVE_SEGMENT_MISSING".to_string(),
+                        diagnostic: format!(
+                            "missing segment '{seg_path}' during bounded fallback scan"
+                        ),
+                        recovery_hint:
+                            "Fetch missing state objects and rebuild the task archive index."
+                                .to_string(),
+                    },
+                    metrics,
+                });
+            };
+            metrics.bytes_read += seg_bytes.len() as u64;
+            let recs = match decode_v2_records(&seg_bytes) {
+                Ok(r) => r,
+                Err(err) => {
+                    return Ok(ExactArchivedTaskResult {
+                        task_id: task_id.to_string(),
+                        outcome: ExactArchivedTaskOutcome::IncompleteHistory {
+                            reason_code: "TASK_ARCHIVE_SEGMENT_CORRUPT".to_string(),
+                            diagnostic: format!("corrupt segment '{seg_path}': {err}"),
+                            recovery_hint: "Restore uncorrupted history before concluding absence."
+                                .to_string(),
+                        },
+                        metrics,
+                    });
+                }
+            };
+            for rec in recs {
+                if rec.plane != DatagramPlane::ControlPlane {
+                    continue;
+                }
+                if let Some(parsed_id) = parse_glacier_task_payload_id(&rec.payload)
+                    && parsed_id != task_id
+                {
+                    continue;
+                }
+                if let Some(ref sha) = rec.overflow_sha256 {
+                    let aux_rel = format!("note-data/aux/{}/{sha}.blob", &sha[..2]);
+                    metrics.objects_read += 1;
+                    let Some(blob) = self.read_blob_pooled(&commit_oid, &aux_rel)? else {
+                        return Ok(ExactArchivedTaskResult {
+                            task_id: task_id.to_string(),
+                            outcome: ExactArchivedTaskOutcome::IncompleteHistory {
+                                reason_code: "TASK_ARCHIVE_RECEIPT_BLOB_MISSING".to_string(),
+                                diagnostic: format!("missing overflow blob '{aux_rel}'"),
+                                recovery_hint: "Fetch missing archive blobs before retrying."
+                                    .to_string(),
+                            },
+                            metrics,
+                        });
+                    };
+                    metrics.bytes_read += blob.len() as u64;
+                    if let Ok(parsed) = serde_json::from_slice::<TaskCompletionReceipt>(&blob)
+                        && parsed.task_id == task_id
+                    {
+                        let rec_hex = rec.record_id.to_hex();
+                        let replace = best.as_ref().is_none_or(|(prev_ts, prev_hex, _)| {
+                            parsed.completed_at > *prev_ts
+                                || (parsed.completed_at == *prev_ts && rec_hex >= *prev_hex)
+                        });
+                        if replace {
+                            best = Some((parsed.completed_at, rec_hex, parsed));
+                        }
+                    }
+                }
+            }
+        }
+
+        for arch_path in &arch_paths {
+            if scanned_units >= max_scan {
+                return Ok(ExactArchivedTaskResult {
+                    task_id: task_id.to_string(),
+                    outcome: ExactArchivedTaskOutcome::IncompleteHistory {
+                        reason_code: "TASK_ARCHIVE_INDEX_MISSING_SCAN_BOUND_EXCEEDED".to_string(),
+                        diagnostic: format!(
+                            "acceleration index missing/stale and bounded fallback scan stopped at {max_scan} units"
+                        ),
+                        recovery_hint: "Run SidecarStateRepo::rebuild_task_archive_index() to restore O(1) exact lookups.".to_string(),
+                    },
+                    metrics,
+                });
+            }
+            scanned_units += 1;
+            metrics.archives_scanned += 1;
+            metrics.objects_read += 1;
+            let Some(arch_bytes) = self.read_blob_pooled(&commit_oid, arch_path)? else {
+                return Ok(ExactArchivedTaskResult {
+                    task_id: task_id.to_string(),
+                    outcome: ExactArchivedTaskOutcome::IncompleteHistory {
+                        reason_code: "TASK_ARCHIVE_MMBA_MISSING".to_string(),
+                        diagnostic: format!("missing sealed archive '{arch_path}'"),
+                        recovery_hint: "Fetch missing archive objects and rebuild index."
+                            .to_string(),
+                    },
+                    metrics,
+                });
+            };
+            metrics.bytes_read += arch_bytes.len() as u64;
+            let recs = match decode_mmba_v2_records(&arch_bytes) {
+                Ok(r) => r,
+                Err(err) => {
+                    return Ok(ExactArchivedTaskResult {
+                        task_id: task_id.to_string(),
+                        outcome: ExactArchivedTaskOutcome::IncompleteHistory {
+                            reason_code: "TASK_ARCHIVE_MMBA_CORRUPT".to_string(),
+                            diagnostic: format!("corrupt sealed archive '{arch_path}': {err}"),
+                            recovery_hint:
+                                "Restore uncorrupted archives before concluding absence."
+                                    .to_string(),
+                        },
+                        metrics,
+                    });
+                }
+            };
+            for rec in recs {
+                if rec.plane != DatagramPlane::ControlPlane {
+                    continue;
+                }
+                if let Some(parsed_id) = parse_glacier_task_payload_id(&rec.payload)
+                    && parsed_id != task_id
+                {
+                    continue;
+                }
+                if let Some(ref sha) = rec.overflow_sha256 {
+                    let aux_rel = format!("note-data/aux/{}/{sha}.blob", &sha[..2]);
+                    metrics.objects_read += 1;
+                    let Some(blob) = self.read_blob_pooled(&commit_oid, &aux_rel)? else {
+                        return Ok(ExactArchivedTaskResult {
+                            task_id: task_id.to_string(),
+                            outcome: ExactArchivedTaskOutcome::IncompleteHistory {
+                                reason_code: "TASK_ARCHIVE_RECEIPT_BLOB_MISSING".to_string(),
+                                diagnostic: format!("missing overflow blob '{aux_rel}'"),
+                                recovery_hint: "Fetch missing archive blobs before retrying."
+                                    .to_string(),
+                            },
+                            metrics,
+                        });
+                    };
+                    metrics.bytes_read += blob.len() as u64;
+                    if let Ok(parsed) = serde_json::from_slice::<TaskCompletionReceipt>(&blob)
+                        && parsed.task_id == task_id
+                    {
+                        let rec_hex = rec.record_id.to_hex();
+                        let replace = best.as_ref().is_none_or(|(prev_ts, prev_hex, _)| {
+                            parsed.completed_at > *prev_ts
+                                || (parsed.completed_at == *prev_ts && rec_hex >= *prev_hex)
+                        });
+                        if replace {
+                            best = Some((parsed.completed_at, rec_hex, parsed));
+                        }
+                    }
+                }
+            }
+        }
+
+        if let Some((_, _, receipt)) = best {
+            if is_restricted_task_receipt(&receipt) && !scope.allow_restricted {
+                metrics.bytes_read = 0;
+                return Ok(ExactArchivedTaskResult {
+                    task_id: task_id.to_string(),
+                    outcome: ExactArchivedTaskOutcome::AuthoritativeMiss {
+                        archive_commit_oid: Some(commit_oid),
+                    },
+                    metrics,
+                });
+            }
+            let disposition = classify_archived_task_disposition(&receipt);
+            return Ok(ExactArchivedTaskResult {
+                task_id: task_id.to_string(),
+                outcome: ExactArchivedTaskOutcome::Found {
+                    receipt: Box::new(receipt),
+                    disposition,
+                    archive_commit_oid: commit_oid,
+                },
+                metrics,
+            });
+        }
+
+        Ok(ExactArchivedTaskResult {
+            task_id: task_id.to_string(),
+            outcome: ExactArchivedTaskOutcome::AuthoritativeMiss {
+                archive_commit_oid: Some(commit_oid),
+            },
+            metrics,
+        })
+    }
+
+    /// Retrieve a completed/archived task receipt by exact `task_id` beyond any recent window (#2811).
     pub fn get_completed_task(
         &self,
         task_id: &str,
     ) -> Result<Option<TaskCompletionReceipt>, DecapodError> {
-        let tasks = self.list_completed_tasks(10_000)?;
-        Ok(tasks.into_iter().find(|t| t.task_id == task_id))
+        let res = self.resolve_archived_task_exact(
+            task_id,
+            &ArchivedTaskReadScope {
+                expected_repo_name: None,
+                allow_restricted: true,
+                max_unindexed_scan_segments: None,
+            },
+        )?;
+        match res.outcome {
+            ExactArchivedTaskOutcome::Found { receipt, .. } => Ok(Some(*receipt)),
+            ExactArchivedTaskOutcome::AuthoritativeMiss { .. }
+            | ExactArchivedTaskOutcome::UnavailableOrRestricted { .. } => Ok(None),
+            ExactArchivedTaskOutcome::IncompleteHistory {
+                reason_code,
+                diagnostic,
+                recovery_hint,
+            } => Err(DecapodError::ValidationError(format!(
+                "{reason_code}: {diagnostic}. {recovery_hint}"
+            ))),
+        }
+    }
+
+    /// Check in O(1) whether `task_id` already exists in the cold task archive.
+    fn has_cold_archived_task_exact(&self, task_id: &str) -> Result<bool, DecapodError> {
+        let res = self.resolve_archived_task_exact(
+            task_id,
+            &ArchivedTaskReadScope {
+                expected_repo_name: None,
+                allow_restricted: true,
+                max_unindexed_scan_segments: None,
+            },
+        )?;
+        match res.outcome {
+            ExactArchivedTaskOutcome::Found { .. } => Ok(true),
+            ExactArchivedTaskOutcome::AuthoritativeMiss { .. }
+            | ExactArchivedTaskOutcome::UnavailableOrRestricted { .. } => Ok(false),
+            ExactArchivedTaskOutcome::IncompleteHistory {
+                reason_code,
+                diagnostic,
+                recovery_hint,
+            } => Err(DecapodError::ValidationError(format!(
+                "{reason_code}: {diagnostic}. {recovery_hint}"
+            ))),
+        }
+    }
+
+    /// Verify a prerequisite task is satisfied either in `frontier.completed_ids` or via
+    /// exact cold archive resolution (rejecting unfinished archived tasks and incomplete history).
+    fn ensure_dependency_satisfied_for_completion(
+        &self,
+        frontier: &ActiveFrontierState,
+        task_id: &str,
+        dep: &str,
+    ) -> Result<(), DecapodError> {
+        if frontier.completed_ids.contains(dep) {
+            return Ok(());
+        }
+        if frontier.tasks.contains_key(dep) {
+            return Err(DecapodError::ValidationError(format!(
+                "UNRESOLVED_DEPENDENCY: task '{task_id}' cannot complete while dependency '{dep}' is still active"
+            )));
+        }
+        let cold = self.resolve_archived_task_exact(
+            dep,
+            &ArchivedTaskReadScope {
+                expected_repo_name: None,
+                allow_restricted: true,
+                max_unindexed_scan_segments: None,
+            },
+        )?;
+        match cold.outcome {
+            ExactArchivedTaskOutcome::Found {
+                disposition:
+                    ArchivedTaskDisposition::CompletedWithProof
+                    | ArchivedTaskDisposition::MigratedTerminalNoProof,
+                ..
+            } => Ok(()),
+            ExactArchivedTaskOutcome::Found {
+                disposition: ArchivedTaskDisposition::CompletedClaimedOnly,
+                ..
+            } => Err(DecapodError::ValidationError(format!(
+                "VALIDATION_HISTORY_DEPENDENCIES_BLOCKED: task '{task_id}' cannot complete because dependency '{dep}' is claimed-only without verified proof"
+            ))),
+            ExactArchivedTaskOutcome::Found {
+                disposition: ArchivedTaskDisposition::ArchivedUnfinished,
+                ..
+            } => Err(DecapodError::ValidationError(format!(
+                "UNRESOLVED_DEPENDENCY: task '{task_id}' cannot complete because dependency '{dep}' was archived unfinished"
+            ))),
+            ExactArchivedTaskOutcome::IncompleteHistory {
+                reason_code,
+                diagnostic,
+                recovery_hint,
+            } => Err(DecapodError::ValidationError(format!(
+                "{reason_code}: cannot verify dependency '{dep}' for '{task_id}': {diagnostic}. {recovery_hint}"
+            ))),
+            _ => Err(DecapodError::ValidationError(format!(
+                "UNRESOLVED_DEPENDENCY: task '{task_id}' cannot complete while dependency '{dep}' is not done"
+            ))),
+        }
+    }
+
+    /// Prune any completed or archived IDs from hot frontier sets that are no longer referenced
+    /// by any active task in `frontier.tasks` AND are confirmed present in the cold exact index.
+    fn prune_unreferenced_cold_completed_ids(
+        &self,
+        frontier: &mut ActiveFrontierState,
+        candidates: &[String],
+    ) {
+        if candidates.is_empty()
+            || (frontier.completed_ids.is_empty() && frontier.archived_ids.is_empty())
+        {
+            return;
+        }
+        let target_ref = format!("{REF_GOVERNANCE_PREFIX}/tasks");
+        let Ok(Some(commit_oid)) = self.resolve_ref_fast(&target_ref) else {
+            return;
+        };
+        for dep in candidates {
+            if (frontier.completed_ids.contains(dep) || frontier.archived_ids.contains(dep))
+                && !frontier_references_task(frontier, dep)
+                && self
+                    .read_blob_pooled(&commit_oid, &task_archive_index_path(dep))
+                    .ok()
+                    .flatten()
+                    .is_some()
+            {
+                frontier.completed_ids.remove(dep);
+                frontier.archived_ids.remove(dep);
+            }
+        }
+    }
+
+    /// Bounded explicit recovery: rebuild the sharded O(1) exact task archive index
+    /// (`note-data/index/tasks/...` + `_manifest.json`) from all active `.seg` segments and
+    /// compacted `MMBA0002` `.mba` archives under `refs/decapod/governance/tasks` (#2811).
+    pub fn rebuild_task_archive_index(
+        &self,
+    ) -> Result<TaskArchiveIndexRebuildReport, DecapodError> {
+        let target_ref = format!("{REF_GOVERNANCE_PREFIX}/tasks");
+        for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
+            let _ = self.sync_control_refs_for_write();
+            let Some(base_oid) = self.resolve_ref_fast(&target_ref)? else {
+                return Err(DecapodError::NotFound(
+                    "no archived task history ref found to index".to_string(),
+                ));
+            };
+            let seg_paths: Vec<String> = self
+                .list_tree_paths(&base_oid, "note-data/active/writers")?
+                .into_iter()
+                .filter(|p| p.ends_with(".seg"))
+                .collect();
+            let arch_paths: Vec<String> = self
+                .list_tree_paths(&base_oid, "note-data/archives")?
+                .into_iter()
+                .filter(|p| p.ends_with(".mba"))
+                .collect();
+
+            type ReceiptRank = (u64, u64, u64, bool, u64, RecordId);
+            let mut best_by_id: BTreeMap<String, (ReceiptRank, TaskArchiveIndexEntry)> =
+                BTreeMap::new();
+            let mut corrupt_entries_skipped = 0usize;
+
+            let mut ingest_records = |recs: Vec<GlacierV2Record>,
+                                      corrupt: &mut usize|
+             -> Result<(), DecapodError> {
+                for rec in recs {
+                    if rec.plane != DatagramPlane::ControlPlane {
+                        continue;
+                    }
+                    let Some(ref sha) = rec.overflow_sha256 else {
+                        continue;
+                    };
+                    if sha.len() < 4 {
+                        *corrupt += 1;
+                        continue;
+                    }
+                    let aux_rel = format!("note-data/aux/{}/{sha}.blob", &sha[..2]);
+                    let Some(blob) = self.read_blob_pooled(&base_oid, &aux_rel)? else {
+                        *corrupt += 1;
+                        continue;
+                    };
+                    if sha256_hex(&blob) != *sha {
+                        *corrupt += 1;
+                        continue;
+                    }
+                    let Ok(receipt) = serde_json::from_slice::<TaskCompletionReceipt>(&blob) else {
+                        *corrupt += 1;
+                        continue;
+                    };
+                    let rec_hex = rec.record_id.to_hex();
+                    let recorded_at = rec
+                        .bitemporal
+                        .as_ref()
+                        .map(|b| b.recorded_at_unix)
+                        .unwrap_or(rec.time_unix);
+                    let rank = (
+                        receipt.completed_at,
+                        receipt.final_revision,
+                        receipt.proof_revision,
+                        receipt.has_commit_bound_proof(),
+                        recorded_at,
+                        rec.record_id,
+                    );
+                    let entry = build_task_archive_index_entry(&receipt, sha, &rec_hex);
+                    let replace = best_by_id
+                        .get(&receipt.task_id)
+                        .is_none_or(|(prev_rank, _)| rank >= *prev_rank);
+                    if replace {
+                        best_by_id.insert(receipt.task_id.clone(), (rank, entry));
+                    }
+                }
+                Ok(())
+            };
+
+            for seg_path in &seg_paths {
+                let Some(seg_bytes) = self.read_blob_pooled(&base_oid, seg_path)? else {
+                    corrupt_entries_skipped += 1;
+                    continue;
+                };
+                match decode_v2_records(&seg_bytes) {
+                    Ok(recs) => ingest_records(recs, &mut corrupt_entries_skipped)?,
+                    Err(_) => corrupt_entries_skipped += 1,
+                }
+            }
+            for arch_path in &arch_paths {
+                let Some(arch_bytes) = self.read_blob_pooled(&base_oid, arch_path)? else {
+                    corrupt_entries_skipped += 1;
+                    continue;
+                };
+                match decode_mmba_v2_records(&arch_bytes) {
+                    Ok(recs) => ingest_records(recs, &mut corrupt_entries_skipped)?,
+                    Err(_) => corrupt_entries_skipped += 1,
+                }
+            }
+
+            let complete = corrupt_entries_skipped == 0;
+            let mut files: Vec<CommitFileEntry> = Vec::with_capacity(best_by_id.len() + 1);
+            for (tid, (_, entry)) in &best_by_id {
+                let bytes = serde_json::to_vec(entry)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+                files.push((task_archive_index_path(tid), bytes));
+            }
+            let manifest = TaskArchiveIndexManifest {
+                schema_version: TASK_ARCHIVE_INDEX_SCHEMA_VERSION.to_string(),
+                indexed_commit_count: (seg_paths.len() + arch_paths.len()) as u64,
+                indexed_task_count: best_by_id.len() as u64,
+                complete,
+                rebuilt_at_secs: now_unix_secs(),
+                compacted_archive_count: arch_paths.len() as u64,
+            };
+            files.push((
+                TASK_ARCHIVE_INDEX_MANIFEST_PATH.to_string(),
+                serde_json::to_vec(&manifest)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?,
+            ));
+
+            let new_oid = self.create_unattached_commit(
+                Some(&base_oid),
+                &files,
+                &format!(
+                    "governance.tasks.rebuild_index ({} tasks, complete={complete})",
+                    best_by_id.len()
+                ),
+            )?;
+            let ops = vec![RefCasOp::Update {
+                ref_name: target_ref.clone(),
+                new_oid: new_oid.clone(),
+                expected_old_oid: Some(base_oid),
+            }];
+            match self.execute_multi_ref_cas(&ops) {
+                Ok(_) => {
+                    return Ok(TaskArchiveIndexRebuildReport {
+                        archive_commit_oid: new_oid,
+                        segments_scanned: seg_paths.len(),
+                        archives_scanned: arch_paths.len(),
+                        indexed_tasks: best_by_id.len(),
+                        corrupt_entries_skipped,
+                        complete,
+                    });
+                }
+                Err(DecapodError::ValidationError(msg))
+                    if msg.starts_with("CAS_CONFLICT:")
+                        && attempt + 1 < MAX_FRONTIER_CAS_RETRIES =>
+                {
+                    continue;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Err(DecapodError::ValidationError(
+            "CAS_CONFLICT: exceeded retries rebuilding task archive index".to_string(),
+        ))
+    }
+
+    /// Roll over / compact older active task writer segments in `refs/decapod/governance/tasks`
+    /// into immutable sealed `MMBA0002` Glacier v2 archives while preserving 100% of
+    /// `note-data/aux/*.blob` receipts and sharded `note-data/index/tasks/` O(1) lookup pointers
+    /// (#2811, #2652).
+    pub fn compact_completed_task_history(
+        &self,
+        keep_recent_segments: usize,
+    ) -> Result<TaskHistoryCompactionReport, DecapodError> {
+        let target_ref = format!("{REF_GOVERNANCE_PREFIX}/tasks");
+        for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
+            let _ = self.sync_control_refs_for_write();
+            let Some(base_oid) = self.resolve_ref_fast(&target_ref)? else {
+                return Ok(TaskHistoryCompactionReport {
+                    archive_commit_oid: String::new(),
+                    segments_compacted: 0,
+                    segments_retained_active: 0,
+                    records_sealed: 0,
+                    archives_created: 0,
+                    indexed_tasks_preserved: 0,
+                    bytes_copied_to_archives: 0,
+                });
+            };
+            let seg_paths: Vec<String> = self
+                .list_tree_paths(&base_oid, "note-data/active/writers")?
+                .into_iter()
+                .filter(|p| p.ends_with(".seg"))
+                .collect();
+            if seg_paths.len() <= keep_recent_segments {
+                let idx_count = self
+                    .list_tree_paths(&base_oid, "note-data/index/tasks")?
+                    .into_iter()
+                    .filter(|p| p.ends_with(".json") && p != TASK_ARCHIVE_INDEX_MANIFEST_PATH)
+                    .count();
+                return Ok(TaskHistoryCompactionReport {
+                    archive_commit_oid: base_oid,
+                    segments_compacted: 0,
+                    segments_retained_active: seg_paths.len(),
+                    records_sealed: 0,
+                    archives_created: 0,
+                    indexed_tasks_preserved: idx_count,
+                    bytes_copied_to_archives: 0,
+                });
+            }
+
+            let mut seg_entries: Vec<(u64, String, Vec<GlacierV2Record>)> =
+                Vec::with_capacity(seg_paths.len());
+            for seg_path in &seg_paths {
+                let Some(seg_bytes) = self.read_blob_pooled(&base_oid, seg_path)? else {
+                    continue;
+                };
+                let recs = decode_v2_records(&seg_bytes).map_err(DecapodError::ValidationError)?;
+                let max_ts = recs.iter().map(|r| r.time_unix).max().unwrap_or(0);
+                seg_entries.push((max_ts, seg_path.clone(), recs));
+            }
+            // Oldest first so we compact the oldest segments and retain the newest `keep_recent_segments`.
+            seg_entries.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+            let compact_count = seg_entries.len().saturating_sub(keep_recent_segments);
+            let mut records_to_seal: Vec<GlacierV2Record> = Vec::new();
+            let mut delete_paths: Vec<String> = Vec::with_capacity(compact_count);
+            for (_, path, recs) in seg_entries.into_iter().take(compact_count) {
+                delete_paths.push(path);
+                records_to_seal.extend(recs);
+            }
+            if records_to_seal.is_empty() {
+                return Ok(TaskHistoryCompactionReport {
+                    archive_commit_oid: base_oid,
+                    segments_compacted: 0,
+                    segments_retained_active: seg_paths.len(),
+                    records_sealed: 0,
+                    archives_created: 0,
+                    indexed_tasks_preserved: 0,
+                    bytes_copied_to_archives: 0,
+                });
+            }
+
+            let existing_archives: Vec<String> = self
+                .list_tree_paths(&base_oid, "note-data/archives")?
+                .into_iter()
+                .filter(|p| p.ends_with(".mba"))
+                .collect();
+            let next_archive_seq = existing_archives.len() as u32;
+
+            let stage = tempfile::tempdir().map_err(DecapodError::IoError)?;
+            let store = ScaleStore::open(stage.path()).map_err(DecapodError::ValidationError)?;
+            let mut archives_created = 0usize;
+            for chunk in records_to_seal.chunks(memoria_core::scale_store::ARCHIVE_CAPACITY) {
+                let mut batch = chunk.to_vec();
+                store
+                    .seal_v2_archive_tiered(&mut batch)
+                    .map_err(DecapodError::ValidationError)?;
+                archives_created += 1;
+            }
+            let mut staged_files = Vec::new();
+            collect_dir_files(stage.path(), stage.path(), "note-data", &mut staged_files)?;
+
+            // Namespace newly sealed archives sequentially so repeated compactions never overwrite earlier archives.
+            let mut commit_files: Vec<CommitFileEntry> = Vec::new();
+            let mut bytes_copied_to_archives = 0u64;
+            let mut seq_offset = 0u32;
+            for (rel, bytes) in staged_files {
+                if rel.ends_with(".mba") {
+                    let unique_id = next_archive_seq + seq_offset;
+                    seq_offset += 1;
+                    bytes_copied_to_archives += bytes.len() as u64;
+                    commit_files.push((
+                        format!("note-data/archives/v2_task_{unique_id:06}.mba"),
+                        bytes,
+                    ));
+                }
+            }
+
+            // Ensure every compacted record has an exact index entry preserved!
+            let mut indexed_seen: BTreeSet<String> = BTreeSet::new();
+            for rec in &records_to_seal {
+                if let Some(ref sha) = rec.overflow_sha256
+                    && sha.len() >= 4
+                {
+                    let aux_rel = format!("note-data/aux/{}/{sha}.blob", &sha[..2]);
+                    if let Some(blob) = self.read_blob_pooled(&base_oid, &aux_rel)?
+                        && let Ok(receipt) = serde_json::from_slice::<TaskCompletionReceipt>(&blob)
+                    {
+                        let idx_rel = task_archive_index_path(&receipt.task_id);
+                        if self.read_blob_pooled(&base_oid, &idx_rel)?.is_none()
+                            && indexed_seen.insert(receipt.task_id.clone())
+                        {
+                            let entry = build_task_archive_index_entry(
+                                &receipt,
+                                sha,
+                                &rec.record_id.to_hex(),
+                            );
+                            commit_files.push((
+                                idx_rel,
+                                serde_json::to_vec(&entry)
+                                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?,
+                            ));
+                        }
+                    }
+                }
+            }
+
+            let prev_manifest = self
+                .read_blob_pooled(&base_oid, TASK_ARCHIVE_INDEX_MANIFEST_PATH)?
+                .and_then(|b| serde_json::from_slice::<TaskArchiveIndexManifest>(&b).ok());
+            let prev_complete = prev_manifest.as_ref().is_some_and(|m| m.complete);
+            let idx_count = self
+                .list_tree_paths(&base_oid, "note-data/index/tasks")?
+                .into_iter()
+                .filter(|p| p.ends_with(".json") && p != TASK_ARCHIVE_INDEX_MANIFEST_PATH)
+                .count()
+                + indexed_seen.len();
+            let updated_manifest = TaskArchiveIndexManifest {
+                schema_version: TASK_ARCHIVE_INDEX_SCHEMA_VERSION.to_string(),
+                indexed_commit_count: prev_manifest
+                    .as_ref()
+                    .map(|m| m.indexed_commit_count + 1)
+                    .unwrap_or(1),
+                indexed_task_count: idx_count as u64,
+                complete: prev_complete,
+                rebuilt_at_secs: now_unix_secs(),
+                compacted_archive_count: (existing_archives.len() + archives_created) as u64,
+            };
+            commit_files.push((
+                TASK_ARCHIVE_INDEX_MANIFEST_PATH.to_string(),
+                serde_json::to_vec(&updated_manifest)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?,
+            ));
+
+            let new_oid = self.create_unattached_commit_with_deletions(
+                Some(&base_oid),
+                &commit_files,
+                &delete_paths,
+                &format!(
+                    "governance.tasks.compact ({} segments -> {} MMBA0002 archives, {} retained)",
+                    delete_paths.len(),
+                    archives_created,
+                    keep_recent_segments
+                ),
+            )?;
+            let ops = vec![RefCasOp::Update {
+                ref_name: target_ref.clone(),
+                new_oid: new_oid.clone(),
+                expected_old_oid: Some(base_oid),
+            }];
+            match self.execute_multi_ref_cas(&ops) {
+                Ok(_) => {
+                    return Ok(TaskHistoryCompactionReport {
+                        archive_commit_oid: new_oid,
+                        segments_compacted: delete_paths.len(),
+                        segments_retained_active: seg_paths
+                            .len()
+                            .saturating_sub(delete_paths.len()),
+                        records_sealed: records_to_seal.len(),
+                        archives_created,
+                        indexed_tasks_preserved: idx_count,
+                        bytes_copied_to_archives,
+                    });
+                }
+                Err(DecapodError::ValidationError(msg))
+                    if msg.starts_with("CAS_CONFLICT:")
+                        && attempt + 1 < MAX_FRONTIER_CAS_RETRIES =>
+                {
+                    continue;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Err(DecapodError::ValidationError(
+            "CAS_CONFLICT: exceeded retries compacting task history".to_string(),
+        ))
+    }
+
+    /// Faithfully record a batch of closed `TaskCompletionReceipt` records into
+    /// `refs/decapod/governance/tasks` (writing full `.seg`, content-addressed `.blob`,
+    /// sharded O(1) index entries, and `_manifest.json`) while updating frontier closure
+    /// accounting (`actual_closed_task_count`, `archived_task_count`, `migrated_terminal_count`)
+    /// WITHOUT bloating `frontier.completed_ids` with unreferenced historical IDs (#2811, #2652).
+    pub fn record_completed_tasks_batch(
+        &self,
+        receipts: &[TaskCompletionReceipt],
+    ) -> Result<usize, DecapodError> {
+        if receipts.is_empty() {
+            return Ok(0);
+        }
+        let archive_ref = format!("{REF_GOVERNANCE_PREFIX}/tasks");
+        for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
+            let _ = self.sync_control_refs_for_write();
+            let frontier_oid = self.resolve_ref_fast(REF_FRONTIER_ACTIVE)?;
+            let mut frontier = self.load_frontier_raw()?;
+            let archive_base = self.resolve_ref_fast(&archive_ref)?;
+
+            let prev_manifest = archive_base
+                .as_deref()
+                .and_then(|oid| {
+                    self.read_blob_pooled(oid, TASK_ARCHIVE_INDEX_MANIFEST_PATH)
+                        .ok()
+                        .flatten()
+                })
+                .and_then(|b| serde_json::from_slice::<TaskArchiveIndexManifest>(&b).ok());
+            let index_stays_complete = archive_base.is_none()
+                || prev_manifest.as_ref().is_some_and(|m| {
+                    m.schema_version == TASK_ARCHIVE_INDEX_SCHEMA_VERSION && m.complete
+                });
+
+            let mut archive_files: Vec<CommitFileEntry> =
+                Vec::with_capacity(receipts.len() * 2 + 64);
+            let mut latest_by_id: BTreeMap<String, (u64, String, TaskArchiveIndexEntry)> =
+                BTreeMap::new();
+            let mut glacier_records: Vec<GlacierV2Record> = Vec::with_capacity(receipts.len());
+            let mut migrated_added = 0u64;
+
+            for (i, receipt) in receipts.iter().enumerate() {
+                let receipt_bytes = serde_json::to_vec(receipt)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+                let receipt_sha = sha256_hex(&receipt_bytes);
+                let rec_id = RecordId::generate(&format!("governance-tasks-batch-{i}"));
+                let rec_hex = rec_id.to_hex();
+                let mut meta = Metadata::default();
+                meta.set(NodeKind::Task);
+                if is_restricted_task_receipt(receipt) {
+                    meta.set(Sensitivity::Restricted);
+                } else {
+                    meta.set(Sensitivity::Internal);
+                }
+                let label_name = if receipt.status == "archived" {
+                    "task.archived"
+                } else {
+                    "task.completed"
+                };
+                let glacier_rec = GlacierV2Record {
+                    record_id: rec_id,
+                    legacy_id: None,
+                    plane: DatagramPlane::ControlPlane,
+                    metadata_bits: meta.bits(),
+                    metadata_present: meta.presence(),
+                    time_unix: receipt.completed_at,
+                    source_id: fnv1a32(&receipt.completed_by),
+                    labels: vec![fnv1a32(label_name)],
+                    payload: truncate_utf8(
+                        &format!(
+                            "{}:{}:gen={}:proof={}",
+                            receipt.status,
+                            receipt.task_id,
+                            receipt.lease_generation,
+                            receipt.proof_digest
+                        ),
+                        MAX_DATAGRAM_PAYLOAD_BYTES,
+                    ),
+                    provenance: format!(
+                        "decapod:control:todo.{}:{}",
+                        receipt.status, receipt.completed_by
+                    ),
+                    bitemporal: Some(GlacierBitemporal {
+                        valid_from_unix: Some(receipt.completed_at),
+                        valid_until_unix: None,
+                        recorded_at_unix: receipt.completed_at,
+                        status: GlacierBitemporalStatus::Active,
+                        superseded_by: None,
+                    }),
+                    overflow_sha256: Some(receipt_sha.clone()),
+                    overflow_len: receipt_bytes.len() as u64,
+                    redacted: false,
+                };
+                glacier_records.push(glacier_rec);
+                archive_files.push((
+                    format!("note-data/aux/{}/{receipt_sha}.blob", &receipt_sha[..2]),
+                    receipt_bytes,
+                ));
+                let idx_entry = build_task_archive_index_entry(receipt, &receipt_sha, &rec_hex);
+                let replace =
+                    latest_by_id
+                        .get(&receipt.task_id)
+                        .is_none_or(|(prev_ts, prev_hex, _)| {
+                            receipt.completed_at > *prev_ts
+                                || (receipt.completed_at == *prev_ts && rec_hex >= *prev_hex)
+                        });
+                if replace {
+                    latest_by_id.insert(
+                        receipt.task_id.clone(),
+                        (receipt.completed_at, rec_hex, idx_entry),
+                    );
+                }
+
+                frontier.tasks.remove(&receipt.task_id);
+                if receipt.status != "archived"
+                    && frontier_references_task(&frontier, &receipt.task_id)
+                {
+                    frontier.completed_ids.insert(receipt.task_id.clone());
+                }
+                if receipt.migrated_no_proof {
+                    migrated_added += 1;
+                }
+            }
+            for chunk in glacier_records.chunks(256) {
+                let seg_id = chunk[0].record_id.to_hex();
+                let seg_bytes = encode_v2_records(chunk);
+                archive_files.push((
+                    format!("note-data/active/writers/governance/{seg_id}.seg"),
+                    seg_bytes,
+                ));
+            }
+
+            for (tid, (_, _, entry)) in &latest_by_id {
+                archive_files.push((
+                    task_archive_index_path(tid),
+                    serde_json::to_vec(entry)
+                        .map_err(|e| DecapodError::ValidationError(e.to_string()))?,
+                ));
+            }
+            let manifest = TaskArchiveIndexManifest {
+                schema_version: TASK_ARCHIVE_INDEX_SCHEMA_VERSION.to_string(),
+                indexed_commit_count: prev_manifest
+                    .as_ref()
+                    .map(|m| m.indexed_commit_count + 1)
+                    .unwrap_or(1),
+                indexed_task_count: prev_manifest
+                    .as_ref()
+                    .map(|m| m.indexed_task_count + latest_by_id.len() as u64)
+                    .unwrap_or(latest_by_id.len() as u64),
+                complete: index_stays_complete,
+                rebuilt_at_secs: now_unix_secs(),
+                compacted_archive_count: prev_manifest
+                    .as_ref()
+                    .map(|m| m.compacted_archive_count)
+                    .unwrap_or(0),
+            };
+            archive_files.push((
+                TASK_ARCHIVE_INDEX_MANIFEST_PATH.to_string(),
+                serde_json::to_vec(&manifest)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?,
+            ));
+
+            frontier.archived_task_count += receipts.len() as u64;
+            frontier.actual_closed_task_count += receipts.len() as u64;
+            frontier.migrated_terminal_count += migrated_added;
+            let frontier_bytes = serde_json::to_vec(&frontier)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            let frontier_files = vec![("frontier/active.json".to_string(), frontier_bytes)];
+            let frontier_msg = format!("todo.close_batch ({} tasks)", receipts.len());
+            let archive_msg = format!("governance.task.batch ({} receipts)", receipts.len());
+
+            let commit_oids = self.create_unattached_commits_batch(&[
+                (frontier_oid.as_deref(), &frontier_files, &frontier_msg),
+                (archive_base.as_deref(), &archive_files, &archive_msg),
+            ])?;
+            let ops = vec![
+                RefCasOp::Update {
+                    ref_name: REF_FRONTIER_ACTIVE.to_string(),
+                    new_oid: commit_oids[0].clone(),
+                    expected_old_oid: frontier_oid,
+                },
+                RefCasOp::Update {
+                    ref_name: archive_ref.clone(),
+                    new_oid: commit_oids[1].clone(),
+                    expected_old_oid: archive_base,
+                },
+            ];
+            match self.execute_multi_ref_cas(&ops) {
+                Ok(_) => return Ok(receipts.len()),
+                Err(DecapodError::ValidationError(msg))
+                    if msg.starts_with("CAS_CONFLICT:")
+                        && attempt + 1 < MAX_FRONTIER_CAS_RETRIES =>
+                {
+                    continue;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Err(DecapodError::ValidationError(
+            "CAS_CONFLICT: exceeded retries recording completed tasks batch".to_string(),
+        ))
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -3209,9 +4813,22 @@ impl SidecarStateRepo {
         proof_digest: &str,
         provenance: &TaskCompletionProvenance,
         now_secs: u64,
+        decision_binding: Option<TaskDecisionBinding>,
     ) -> Result<PreparedArchiveCommit, DecapodError> {
         let archive_ref = format!("{REF_GOVERNANCE_PREFIX}/tasks");
         let archive_base = self.resolve_ref_fast(&archive_ref)?;
+        let prev_manifest = archive_base
+            .as_deref()
+            .and_then(|oid| {
+                self.read_blob_pooled(oid, TASK_ARCHIVE_INDEX_MANIFEST_PATH)
+                    .ok()
+                    .flatten()
+            })
+            .and_then(|b| serde_json::from_slice::<TaskArchiveIndexManifest>(&b).ok());
+        let index_stays_complete = archive_base.is_none()
+            || prev_manifest.as_ref().is_some_and(|m| {
+                m.schema_version == TASK_ARCHIVE_INDEX_SCHEMA_VERSION && m.complete
+            });
         let default_verification_status = if status == "archived" {
             Some("ARCHIVED".to_string())
         } else if proof_digest.trim().is_empty() || proof_digest.trim().starts_with("cli:claimed") {
@@ -3243,6 +4860,8 @@ impl SidecarStateRepo {
             proof_digest: proof_digest.to_string(),
             completed_at: now_secs,
             archive_ref: archive_ref.clone(),
+            migrated_no_proof: false,
+            decision_binding,
             verification_status: provenance
                 .verification_status
                 .clone()
@@ -3259,9 +4878,14 @@ impl SidecarStateRepo {
             .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
         let receipt_sha = sha256_hex(&receipt_bytes);
         let rec_id = RecordId::generate("governance-tasks");
+        let rec_hex = rec_id.to_hex();
         let mut meta = Metadata::default();
         meta.set(NodeKind::Task);
-        meta.set(Sensitivity::Internal);
+        if is_restricted_task_receipt(&receipt) {
+            meta.set(Sensitivity::Restricted);
+        } else {
+            meta.set(Sensitivity::Internal);
+        }
         let label_name = if status == "archived" {
             "task.archived"
         } else {
@@ -3296,18 +4920,42 @@ impl SidecarStateRepo {
             redacted: false,
         };
         let seg_bytes = encode_v2_records(&[glacier_rec]);
+        let idx_entry = build_task_archive_index_entry(&receipt, &receipt_sha, &rec_hex);
+        let idx_bytes = serde_json::to_vec(&idx_entry)
+            .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+        let manifest = TaskArchiveIndexManifest {
+            schema_version: TASK_ARCHIVE_INDEX_SCHEMA_VERSION.to_string(),
+            indexed_commit_count: prev_manifest
+                .as_ref()
+                .map(|m| m.indexed_commit_count + 1)
+                .unwrap_or(1),
+            indexed_task_count: prev_manifest
+                .as_ref()
+                .map(|m| m.indexed_task_count + 1)
+                .unwrap_or(1),
+            complete: index_stays_complete,
+            rebuilt_at_secs: prev_manifest
+                .as_ref()
+                .map(|m| m.rebuilt_at_secs)
+                .unwrap_or(now_secs),
+            compacted_archive_count: prev_manifest
+                .as_ref()
+                .map(|m| m.compacted_archive_count)
+                .unwrap_or(0),
+        };
+        let manifest_bytes = serde_json::to_vec(&manifest)
+            .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
         let files = vec![
             (
-                format!(
-                    "note-data/active/writers/governance/{}.seg",
-                    rec_id.to_hex()
-                ),
+                format!("note-data/active/writers/governance/{rec_hex}.seg"),
                 seg_bytes,
             ),
             (
                 format!("note-data/aux/{}/{receipt_sha}.blob", &receipt_sha[..2]),
                 receipt_bytes,
             ),
+            (task_archive_index_path(&task.id), idx_bytes),
+            (TASK_ARCHIVE_INDEX_MANIFEST_PATH.to_string(), manifest_bytes),
         ];
         let message = format!("governance.task.{status} {}", task.id);
         Ok(PreparedArchiveCommit {
@@ -3330,6 +4978,7 @@ impl SidecarStateRepo {
         proof_digest: &str,
         provenance: &TaskCompletionProvenance,
         now_secs: u64,
+        decision_binding: Option<TaskDecisionBinding>,
     ) -> Result<(String, Option<String>, String, TaskCompletionReceipt), DecapodError> {
         let prepared = self.prepare_task_archive_spec(
             task,
@@ -3340,6 +4989,7 @@ impl SidecarStateRepo {
             proof_digest,
             provenance,
             now_secs,
+            decision_binding,
         )?;
         let new_archive_oid = self.create_unattached_commit(
             prepared.archive_base.as_deref(),
@@ -3438,8 +5088,12 @@ impl SidecarStateRepo {
             ),
         )?;
 
-        // Also update archived_task_count on the frontier manifest without adding rows to active tasks.
-        self.mutate_frontier_cas("archive: bump archived_task_count", |f| {
+        // Distinguish bulk-seeded Glacier archive records from actual task closures (#2652):
+        // - `seeded_archive_count` records bulk-seeded Glacier archive records ONLY.
+        // - `actual_closed_task_count` remains untouched (only actual closures increment it).
+        // - `archived_task_count` continues reflecting the combined total for compatibility.
+        self.mutate_frontier_cas("archive: bump seeded_archive_count", |f| {
+            f.seeded_archive_count += records.len() as u64;
             f.archived_task_count += records.len() as u64;
             Ok(())
         })?;
@@ -3614,10 +5268,42 @@ impl SidecarStateRepo {
                     if frontier.tasks.contains_key(&task.id)
                         || frontier.completed_ids.contains(&task.id)
                         || frontier.archived_ids.contains(&task.id)
+                        || self.has_cold_archived_task_exact(&task.id)?
                     {
                         continue;
                     }
                     task.depends_on.retain(|d| d != &task.id);
+                    // Recover any previously unreferenced closed or archived prerequisite cited by this task (#2479, #2652).
+                    for dep in &task.depends_on {
+                        if !frontier.tasks.contains_key(dep)
+                            && !frontier.completed_ids.contains(dep)
+                            && !frontier.archived_ids.contains(dep)
+                        {
+                            let cold = self.resolve_archived_task_exact(
+                                dep,
+                                &ArchivedTaskReadScope {
+                                    expected_repo_name: None,
+                                    allow_restricted: true,
+                                    max_unindexed_scan_segments: None,
+                                },
+                            )?;
+                            if let ExactArchivedTaskOutcome::Found { disposition, .. } =
+                                cold.outcome
+                            {
+                                match disposition {
+                                    ArchivedTaskDisposition::CompletedWithProof
+                                    | ArchivedTaskDisposition::CompletedClaimedOnly
+                                    | ArchivedTaskDisposition::MigratedTerminalNoProof => {
+                                        frontier.completed_ids.insert(dep.clone());
+                                    }
+                                    ArchivedTaskDisposition::ArchivedUnfinished => {
+                                        frontier.archived_ids.insert(dep.clone());
+                                    }
+                                    ArchivedTaskDisposition::Unknown => {}
+                                }
+                            }
+                        }
+                    }
                     task.revision = task.revision.max(1);
                     frontier.tasks.insert(task.id.clone(), task);
                     inserted += 1;
@@ -3642,7 +5328,9 @@ impl SidecarStateRepo {
         )
     }
 
-    /// Idempotently seed migrated completed task IDs into `refs/decapod/frontier/active`.
+    /// Idempotently seed migrated completed task IDs into the cold exact archive
+    /// (`refs/decapod/governance/tasks` with `migrated_no_proof = true`, zero fabricated proof)
+    /// and retain in `frontier.completed_ids` ONLY IDs currently referenced by active tasks (#2652, #2811).
     pub fn seed_migrated_completed_ids(
         &self,
         completed_ids: &[String],
@@ -3650,19 +5338,59 @@ impl SidecarStateRepo {
         if completed_ids.is_empty() {
             return Ok(0);
         }
-        self.mutate_frontier_cas(
-            &format!("migrate.completed_ids ({} tasks)", completed_ids.len()),
-            |frontier| {
-                let mut added = 0usize;
-                for id in completed_ids {
-                    if !id.trim().is_empty() && frontier.completed_ids.insert(id.clone()) {
-                        frontier.archived_task_count += 1;
-                        added += 1;
-                    }
-                }
-                Ok(added)
-            },
-        )
+        let now_secs = now_unix_secs();
+        let archive_ref = format!("{REF_GOVERNANCE_PREFIX}/tasks");
+        let mut unique_new: Vec<TaskCompletionReceipt> = Vec::new();
+        let mut seen: BTreeSet<String> = BTreeSet::new();
+        for raw_id in completed_ids {
+            let id = raw_id.trim();
+            if id.is_empty() || !seen.insert(id.to_string()) {
+                continue;
+            }
+            if self.has_cold_archived_task_exact(id)? {
+                continue;
+            }
+            unique_new.push(TaskCompletionReceipt {
+                task_id: id.to_string(),
+                hash: id.to_string(),
+                title: format!("Migrated terminal task {id}"),
+                description: String::new(),
+                status: "done".to_string(),
+                priority: "medium".to_string(),
+                category: String::new(),
+                component: String::new(),
+                scope: "repo".to_string(),
+                dir_path: String::new(),
+                owner: String::new(),
+                r#ref: String::new(),
+                parent_task_id: None,
+                due: None,
+                one_shot: 0,
+                tags: vec!["migrated_no_proof".to_string()],
+                created_at: 0,
+                completed_by: "migration".to_string(),
+                lease_generation: 0,
+                final_revision: 1,
+                proof_digest: String::new(),
+                completed_at: 0,
+                archive_ref: archive_ref.clone(),
+                migrated_no_proof: true,
+                decision_binding: None,
+                verification_status: None,
+                validated_commit_sha: None,
+                validation_record_id: None,
+                validation_record_digest: None,
+                repository_identity: None,
+                requirement_rule_id: None,
+                requirement_version_id: None,
+                proof_revision: 0,
+            });
+        }
+        let _ = now_secs;
+        if unique_new.is_empty() {
+            return Ok(0);
+        }
+        self.record_completed_tasks_batch(&unique_new)
     }
 
     /// Idempotently seed migrated archived (unfinished) task IDs into `archived_ids`,
@@ -3839,6 +5567,96 @@ impl SidecarStateRepo {
         oids.pop().ok_or_else(|| {
             DecapodError::ValidationError("git fast-import returned no commit oid".into())
         })
+    }
+
+    /// Build a standalone unattached commit supporting both file writes and deletions (`D <path>`).
+    fn create_unattached_commit_with_deletions(
+        &self,
+        parent_oid: Option<&str>,
+        files: &[(String, Vec<u8>)],
+        delete_paths: &[String],
+        message: &str,
+    ) -> Result<String, DecapodError> {
+        if delete_paths.is_empty() {
+            return self.create_unattached_commit(parent_oid, files, message);
+        }
+        if let Some(driver) = &self.cloud {
+            return driver.stage_unattached_commit_with_deletions(
+                parent_oid,
+                files,
+                delete_paths,
+                Vec::new(),
+                message,
+            );
+        }
+        let pid = std::process::id();
+        let nanos = now_unix_nanos();
+        let seq = STAGING_COMMIT_SEQ.fetch_add(1, Ordering::Relaxed);
+        let staging_ref = format!("refs/decapod-staging/cd-{pid}-{seq}-{nanos}");
+        let ident = format!(
+            "Decapod State <state@decapod.local> {} +0000",
+            now_unix_secs()
+        );
+        let mut stream = Vec::with_capacity(
+            message.len()
+                + files
+                    .iter()
+                    .map(|(p, b)| p.len() + b.len() + 64)
+                    .sum::<usize>()
+                + delete_paths.iter().map(|p| p.len() + 4).sum::<usize>()
+                + 256,
+        );
+        let _ = write!(
+            stream,
+            "commit {staging_ref}\nmark :1\ncommitter {ident}\ndata {}\n{message}\n",
+            message.len()
+        );
+        if let Some(p) = parent_oid {
+            let _ = writeln!(stream, "from {p}");
+        }
+        for del in delete_paths {
+            let clean = del.trim_start_matches('/');
+            let _ = writeln!(stream, "D {clean}");
+        }
+        for (rel, bytes) in files {
+            let clean = rel.trim_start_matches('/');
+            let _ = write!(stream, "M 100644 inline {clean}\ndata {}\n", bytes.len());
+            stream.extend_from_slice(bytes);
+            stream.push(b'\n');
+        }
+        stream.extend_from_slice(b"get-mark :1\ndone\n");
+
+        let out = git_in_dir(
+            &self.repo_root,
+            &[
+                "-c",
+                "pack.compression=1",
+                "-c",
+                "core.compression=1",
+                "fast-import",
+                "--quiet",
+                "--done",
+            ],
+            &stream,
+        )
+        .map_err(DecapodError::ValidationError)?;
+
+        let git_dir = self.git_dir_fast();
+        let removed_fast = git_dir.as_ref().is_some_and(|gd| {
+            let p = gd.join(&staging_ref);
+            p.is_file() && fs::remove_file(p).is_ok()
+        });
+        if !removed_fast {
+            let _ = git_in_dir(&self.repo_root, &["update-ref", "-d", &staging_ref], &[]);
+        }
+        String::from_utf8_lossy(&out)
+            .lines()
+            .map(str::trim)
+            .find(|s| !s.is_empty())
+            .map(str::to_string)
+            .ok_or_else(|| {
+                DecapodError::ValidationError("git fast-import returned no commit oid".into())
+            })
     }
 
     /// Build multiple standalone unattached commits in ONE single `git fast-import` process
@@ -4608,6 +6426,7 @@ impl FrontierTodoStore for SidecarStateRepo {
             if frontier.tasks.contains_key(&task.id)
                 || frontier.completed_ids.contains(&task.id)
                 || frontier.archived_ids.contains(&task.id)
+                || self.has_cold_archived_task_exact(&task.id)?
             {
                 return Err(DecapodError::ValidationError(format!(
                     "TASK_ALREADY_EXISTS: task '{}' already exists",
@@ -4622,10 +6441,35 @@ impl FrontierTodoStore for SidecarStateRepo {
                 )));
             }
             for dep in &task.depends_on {
-                if let Some(dep_task) = frontier.tasks.get_mut(dep)
-                    && !dep_task.blocks.contains(&task.id)
+                if let Some(dep_task) = frontier.tasks.get_mut(dep) {
+                    if !dep_task.blocks.contains(&task.id) {
+                        dep_task.blocks.push(task.id.clone());
+                    }
+                } else if !frontier.completed_ids.contains(dep)
+                    && !frontier.archived_ids.contains(dep)
                 {
-                    dep_task.blocks.push(task.id.clone());
+                    // Recover previously unreferenced closed or archived prerequisite on demand (#2479, #2652).
+                    let cold = self.resolve_archived_task_exact(
+                        dep,
+                        &ArchivedTaskReadScope {
+                            expected_repo_name: None,
+                            allow_restricted: true,
+                            max_unindexed_scan_segments: None,
+                        },
+                    )?;
+                    if let ExactArchivedTaskOutcome::Found { disposition, .. } = cold.outcome {
+                        match disposition {
+                            ArchivedTaskDisposition::CompletedWithProof
+                            | ArchivedTaskDisposition::CompletedClaimedOnly
+                            | ArchivedTaskDisposition::MigratedTerminalNoProof => {
+                                frontier.completed_ids.insert(dep.clone());
+                            }
+                            ArchivedTaskDisposition::ArchivedUnfinished => {
+                                frontier.archived_ids.insert(dep.clone());
+                            }
+                            ArchivedTaskDisposition::Unknown => {}
+                        }
+                    }
                 }
             }
             task.revision = task.revision.max(1);
@@ -4650,9 +6494,46 @@ impl FrontierTodoStore for SidecarStateRepo {
                 && !frontier.completed_ids.contains(depends_on)
                 && !frontier.archived_ids.contains(depends_on)
             {
-                return Err(DecapodError::NotFound(format!(
-                    "dependency target '{depends_on}' not found"
-                )));
+                let cold = self.resolve_archived_task_exact(
+                    depends_on,
+                    &ArchivedTaskReadScope {
+                        expected_repo_name: None,
+                        allow_restricted: true,
+                        max_unindexed_scan_segments: None,
+                    },
+                )?;
+                match cold.outcome {
+                    ExactArchivedTaskOutcome::Found { disposition, .. } => {
+                        // Only promote genuinely completed or migrated prerequisites into
+                        // hot `completed_ids`; unfinished archived tasks stay in `archived_ids`!
+                        match disposition {
+                            ArchivedTaskDisposition::CompletedWithProof
+                            | ArchivedTaskDisposition::CompletedClaimedOnly
+                            | ArchivedTaskDisposition::MigratedTerminalNoProof => {
+                                frontier.completed_ids.insert(depends_on.to_string());
+                            }
+                            ArchivedTaskDisposition::ArchivedUnfinished => {
+                                frontier.archived_ids.insert(depends_on.to_string());
+                            }
+                            ArchivedTaskDisposition::Unknown => {}
+                        }
+                    }
+                    ExactArchivedTaskOutcome::IncompleteHistory {
+                        reason_code,
+                        diagnostic,
+                        recovery_hint,
+                    } => {
+                        return Err(DecapodError::ValidationError(format!(
+                            "{reason_code}: cannot verify dependency target '{depends_on}': {diagnostic}. {recovery_hint}"
+                        )));
+                    }
+                    ExactArchivedTaskOutcome::AuthoritativeMiss { .. }
+                    | ExactArchivedTaskOutcome::UnavailableOrRestricted { .. } => {
+                        return Err(DecapodError::NotFound(format!(
+                            "dependency target '{depends_on}' not found"
+                        )));
+                    }
+                }
             }
             // DFS cycle detection: check if `depends_on` transitively reaches `task_id`.
             if reaches_dependency(&frontier.tasks, depends_on, task_id) {
@@ -4891,6 +6772,33 @@ impl FrontierTodoStore for SidecarStateRepo {
         proof_digest: &str,
         now_secs: u64,
     ) -> Result<TaskCompletionReceipt, DecapodError> {
+        self.complete_task_with_decision_binding(
+            task_id,
+            agent_id,
+            expected_generation,
+            expected_revision,
+            proof_digest,
+            now_secs,
+            None,
+        )
+    }
+}
+
+impl SidecarStateRepo {
+    /// Complete a leased task atomically while optionally pinning its exact adopted
+    /// `TaskDecisionBinding` (e.g., D1 version & digest) onto the immutable archived receipt
+    /// (#2811, #2737).
+    #[allow(clippy::too_many_arguments)]
+    pub fn complete_task_with_decision_binding(
+        &self,
+        task_id: &str,
+        agent_id: &str,
+        expected_generation: u64,
+        expected_revision: u64,
+        proof_digest: &str,
+        now_secs: u64,
+        decision_binding: Option<TaskDecisionBinding>,
+    ) -> Result<TaskCompletionReceipt, DecapodError> {
         if proof_digest.trim().is_empty() {
             return Err(DecapodError::ValidationError(
                 "PROOF_REQUIRED: complete_task requires a non-empty verified proof_digest"
@@ -4951,20 +6859,35 @@ impl FrontierTodoStore for SidecarStateRepo {
                     "TASK_REVISION_MISMATCH: expected revision={expected_revision}, actual revision={current_rev}"
                 )));
             }
-            self.check_frontier_dependencies_for_completion(&frontier, task_id, &task.depends_on)?;
+            let tasks_oid = self.resolve_governance_ref_oid("tasks")?;
+            let receipts =
+                self.load_completed_tasks_for_ids_at_oid(tasks_oid.as_deref(), &task.depends_on)?;
+            self.check_frontier_dependencies_for_completion(
+                &frontier,
+                &receipts,
+                task_id,
+                &task.depends_on,
+            )?;
 
-            // Build updated hot frontier (removing completed task -> O(|active|) invariant!).
+            // Build updated hot frontier (removing completed task and keeping completed_ids
+            // bounded to IDs actively referenced by remaining frontier tasks -> O(|active|) invariant!).
             frontier.tasks.remove(task_id);
             frontier.archived_ids.remove(task_id);
-            frontier.completed_ids.insert(task_id.to_string());
+            if frontier_references_task(&frontier, task_id) {
+                frontier.completed_ids.insert(task_id.to_string());
+            } else {
+                frontier.completed_ids.remove(task_id);
+            }
             frontier.archived_task_count += 1;
+            frontier.actual_closed_task_count += 1;
+            self.prune_unreferenced_cold_completed_ids(&mut frontier, &task.depends_on);
             let frontier_bytes = serde_json::to_vec(&frontier)
                 .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
             let frontier_files = vec![("frontier/active.json".to_string(), frontier_bytes)];
             let frontier_msg =
                 format!("todo.done {task_id} by {agent_id} gen={expected_generation}");
 
-            // Build immutable Glacier v2 `ControlPlane` completion receipt in the SAME fast-import!
+            // Build immutable Glacier v2 `ControlPlane` completion receipt + O(1) index entry in the SAME fast-import!
             let final_revision = current_rev + 1;
             let is_claimed =
                 proof_digest.trim().is_empty() || proof_digest.trim().starts_with("cli:claimed");
@@ -4983,6 +6906,7 @@ impl FrontierTodoStore for SidecarStateRepo {
                 proof_digest,
                 &provenance,
                 now_secs,
+                decision_binding.clone(),
             )?;
             let commit_oids = self.create_unattached_commits_batch(&[
                 (frontier_oid.as_deref(), &frontier_files, &frontier_msg),
@@ -5888,6 +7812,135 @@ fn dir_size_bytes(path: &Path) -> u64 {
         }
     }
     total
+}
+
+/// Deterministic 2-level hex-sharded path for O(1) exact archived task lookup (#2811).
+pub fn task_archive_index_path(task_id: &str) -> String {
+    let h = sha256_hex(task_id.as_bytes());
+    format!("note-data/index/tasks/{}/{}/{h}.json", &h[..2], &h[2..4])
+}
+
+fn frontier_references_task(frontier: &ActiveFrontierState, task_id: &str) -> bool {
+    frontier
+        .tasks
+        .values()
+        .any(|t| t.depends_on.iter().any(|d| d == task_id))
+}
+
+fn is_restricted_task_receipt(receipt: &TaskCompletionReceipt) -> bool {
+    receipt.tags.iter().any(|tag| {
+        matches!(
+            tag.trim().to_ascii_lowercase().as_str(),
+            "private" | "restricted" | "local-only"
+        )
+    })
+}
+
+pub fn classify_archived_task_disposition(
+    receipt: &TaskCompletionReceipt,
+) -> ArchivedTaskDisposition {
+    if receipt.migrated_no_proof {
+        return ArchivedTaskDisposition::MigratedTerminalNoProof;
+    }
+    if receipt.is_archived() {
+        return ArchivedTaskDisposition::ArchivedUnfinished;
+    }
+    match receipt.status.trim().to_ascii_lowercase().as_str() {
+        "done" | "completed" => {
+            if receipt.is_claimed_only() {
+                ArchivedTaskDisposition::CompletedClaimedOnly
+            } else {
+                ArchivedTaskDisposition::CompletedWithProof
+            }
+        }
+        _ => ArchivedTaskDisposition::Unknown,
+    }
+}
+
+fn build_task_archive_index_entry(
+    receipt: &TaskCompletionReceipt,
+    receipt_sha256: &str,
+    record_id_hex: &str,
+) -> TaskArchiveIndexEntry {
+    TaskArchiveIndexEntry {
+        schema_version: TASK_ARCHIVE_INDEX_SCHEMA_VERSION.to_string(),
+        task_id: receipt.task_id.clone(),
+        status: receipt.status.clone(),
+        completed_at: receipt.completed_at,
+        final_revision: receipt.final_revision,
+        proof_digest: receipt.proof_digest.clone(),
+        receipt_sha256: receipt_sha256.to_string(),
+        record_id_hex: record_id_hex.to_string(),
+        migrated_no_proof: receipt.migrated_no_proof,
+        restricted: is_restricted_task_receipt(receipt),
+        decision_binding: receipt.decision_binding.clone(),
+    }
+}
+
+fn parse_glacier_task_payload_id(payload: &str) -> Option<String> {
+    // Format written by prepare_task_archive_spec / record_completed_tasks_batch:
+    // "{status}:{task_id}:gen={lease_generation}:proof={proof_digest}"
+    let (_, rest) = payload.split_once(':')?;
+    let (task_id, _) = rest.split_once(":gen=")?;
+    let trimmed = task_id.trim();
+    (!trimmed.is_empty()).then(|| trimmed.to_string())
+}
+
+/// Decode all `GlacierV2Record` entries from a sealed `MMBA0002` binary archive blob.
+fn decode_mmba_v2_records(mba_bytes: &[u8]) -> Result<Vec<GlacierV2Record>, DecapodError> {
+    use std::io::Read as _;
+    if mba_bytes.len() < 20 || &mba_bytes[0..8] != b"MMBA0002" {
+        return Err(DecapodError::ValidationError(
+            "invalid MMBA0002 Glacier archive header".to_string(),
+        ));
+    }
+    let block_count = u32::from_le_bytes(mba_bytes[16..20].try_into().unwrap_or([0; 4])) as usize;
+    if block_count > 4096 {
+        return Err(DecapodError::ValidationError(format!(
+            "MMBA0002 archive block_count {block_count} exceeds safety cap"
+        )));
+    }
+    let header_end = 20usize
+        .checked_add(block_count.saturating_mul(12))
+        .ok_or_else(|| DecapodError::ValidationError("MMBA0002 header overflow".to_string()))?;
+    if header_end > mba_bytes.len() {
+        return Err(DecapodError::ValidationError(
+            "truncated MMBA0002 block directory".to_string(),
+        ));
+    }
+    let mut out = Vec::new();
+    for b in 0..block_count {
+        let row_off = 20 + b * 12;
+        let off = u32::from_le_bytes(mba_bytes[row_off..row_off + 4].try_into().unwrap()) as usize;
+        let comp_len =
+            u32::from_le_bytes(mba_bytes[row_off + 4..row_off + 8].try_into().unwrap()) as usize;
+        let end = off
+            .checked_add(comp_len)
+            .ok_or_else(|| DecapodError::ValidationError("MMBA0002 block overflow".to_string()))?;
+        if off < header_end || end > mba_bytes.len() {
+            return Err(DecapodError::ValidationError(
+                "corrupt MMBA0002 block bounds".to_string(),
+            ));
+        }
+        let mut decoder = flate2::read::GzDecoder::new(&mba_bytes[off..end]);
+        let mut raw = Vec::new();
+        // Bound single-block decompression at 32 MiB to prevent zip-bomb OOM.
+        decoder
+            .by_ref()
+            .take((32 * 1024 * 1024) + 1)
+            .read_to_end(&mut raw)
+            .map_err(|e| {
+                DecapodError::ValidationError(format!("corrupt MMBA0002 gzip block: {e}"))
+            })?;
+        if raw.len() > 32 * 1024 * 1024 {
+            return Err(DecapodError::ValidationError(
+                "MMBA0002 block exceeded decompressed safety budget".to_string(),
+            ));
+        }
+        let recs = decode_v2_records(&raw).map_err(DecapodError::ValidationError)?;
+        out.extend(recs);
+    }
+    Ok(out)
 }
 
 #[cfg(test)]

@@ -2101,13 +2101,49 @@ pub enum UpstreamVisibilityPolicy {
 }
 
 /// Lifecycle status of an authorized repository-adopted decision (#2494).
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Default, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
 pub enum AdoptedDecisionStatus {
+    #[default]
     Active,
     Superseded,
     Revoked,
     ReviewRequired,
+    /// Explicitly retired with no replacement rule (#2494 A->B->A extension, #2725).
+    Retired,
+}
+
+/// Optional governed adoption, reversal, and archival metadata carried inside
+/// `AdoptedDecisionAccount` (stored in the existing `decisions` table — zero second store).
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AdoptedDecisionGovernanceMeta {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proposer_principal: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authorizing_principal: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authority_basis: Option<String>,
+    /// When set on a rule lineage, ONLY this designated owner principal may accept a
+    /// replacement, reversal, or retirement. Agents may propose drafts but never self-accept.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner_reserved_principal: Option<String>,
+    /// Recording timestamp kept strictly separate from `effective_at` (future effective dates).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recorded_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proposal_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proposal_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub idempotency_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub permitted_evidence_refs: Vec<String>,
+    /// True once an archived historical decision's optional payload bytes were removed while
+    /// preserving its permitted rationale chain (never recreated on audit reads).
+    #[serde(default)]
+    pub archived_payload_removed: bool,
 }
 
 /// Strictly advisory reference to a local document or external search result (#2494).
@@ -2162,6 +2198,9 @@ pub struct AdoptedDecisionAccount {
     /// Independent governance revision coordinate (separate from evaluated software commit+tree).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub governance_revision: Option<String>,
+    /// Optional governed adoption, reversal, authority, and archival metadata (#2494, #2725, #2737).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub governance_meta: Option<AdoptedDecisionGovernanceMeta>,
 }
 
 /// Materialized adopted decision record paired with repository-wide supersession state (#2494).
@@ -2177,6 +2216,10 @@ pub struct AdoptedDecisionRecord {
     pub superseded_by_record_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub superseded_by_version: Option<String>,
+    /// All direct accepted child decision IDs referencing this record as predecessor.
+    /// When `len() > 1`, an unresolved competing branch exists and must NOT be settled by clock/arrival/text.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub superseded_by_children: Vec<String>,
     pub effective_status: AdoptedDecisionStatus,
     pub account: AdoptedDecisionAccount,
 }
@@ -2547,6 +2590,7 @@ pub fn record_adopted_decision(
         created_at: now,
         superseded_by_record_id: None,
         superseded_by_version: None,
+        superseded_by_children: Vec::new(),
         effective_status: account.status,
         account: account.clone(),
     })
@@ -2596,16 +2640,16 @@ pub fn read_adopted_decisions_readonly(
         .map(|it| it.flatten().collect())
         .unwrap_or_default();
 
-    let mut superseded_by: std::collections::BTreeMap<String, (String, String)> =
+    let mut children_by_prev: std::collections::BTreeMap<String, Vec<(String, String)>> =
         std::collections::BTreeMap::new();
     let mut parsed: Vec<(Decision, AdoptedDecisionAccount)> = Vec::new();
     for d in rows {
         if let Some(acc) = parse_adopted_decision(&d) {
             if let Some(ref prev_id) = acc.supersedes_decision_id {
-                superseded_by.insert(
-                    prev_id.clone(),
-                    (d.id.clone(), acc.decision_version.clone()),
-                );
+                children_by_prev
+                    .entry(prev_id.clone())
+                    .or_default()
+                    .push((d.id.clone(), acc.decision_version.clone()));
             }
             parsed.push((d, acc));
         }
@@ -2615,8 +2659,11 @@ pub fn read_adopted_decisions_readonly(
         .into_iter()
         .filter(|(_, acc)| scope_filter.is_none_or(|s| acc.scope == s))
         .map(|(d, acc)| {
-            let sup = superseded_by.get(&d.id).cloned();
-            let effective_status = if sup.is_some() {
+            let children = children_by_prev.get(&d.id).cloned().unwrap_or_default();
+            // Only emit a deterministic single successor link when there is exactly one child;
+            // competing branches stay preserved in `superseded_by_children` without settling by arrival/clock.
+            let single_sup = (children.len() == 1).then(|| children[0].clone());
+            let effective_status = if !children.is_empty() {
                 AdoptedDecisionStatus::Superseded
             } else {
                 acc.status
@@ -2628,8 +2675,9 @@ pub fn read_adopted_decisions_readonly(
                 chosen_value: d.chosen_value,
                 actor: d.actor,
                 created_at: d.created_at,
-                superseded_by_record_id: sup.as_ref().map(|(id, _)| id.clone()),
-                superseded_by_version: sup.map(|(_, ver)| ver),
+                superseded_by_record_id: single_sup.as_ref().map(|(id, _)| id.clone()),
+                superseded_by_version: single_sup.map(|(_, ver)| ver),
+                superseded_by_children: children.into_iter().map(|(id, _)| id).collect(),
                 effective_status,
                 account: acc,
             }
@@ -2889,6 +2937,1295 @@ pub fn record_decision_check_observation(
         },
     )?;
     Ok(event_id)
+}
+
+// ============================================================================
+// Governed Decision Reversal (A -> B -> A), Authority Enforcement,
+// Competing Branches, Retirement & Read-Only Separation (#2494, #2725, #2737)
+//
+// Operates strictly on the EXISTING `decisions` and `events` tables (plus
+// SidecarStateRepo ControlPlane streams when local sidecar runs without SQLite).
+// Introduces ZERO second decision store.
+// ============================================================================
+
+/// Non-governing draft decision proposal stored in `events(stream='federation')` (#2494, #2725).
+/// A proposal can NEVER govern, supersede, or appoint a successor until explicitly accepted
+/// under current authority and expected predecessor.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DecisionProposalAccount {
+    pub proposal_id: String,
+    pub repo_id: String,
+    pub decision_id: String,
+    pub proposed_version: String,
+    pub scope: String,
+    pub expected_predecessor_record_id: String,
+    pub criterion_summary: String,
+    pub reason: String,
+    pub proposer_principal: String,
+    pub effective_at: String,
+    pub recorded_at: String,
+    #[serde(default)]
+    pub status: AdoptedDecisionStatus,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub permitted_evidence_refs: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub governance_revision: Option<String>,
+}
+
+/// Explicit owner/principal consent cryptographically bound to one exact proposal digest
+/// and expected predecessor (#2494, #2725). An edited proposal carrying old consent fails
+/// digest verification fail-closed.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DecisionConsentAttestation {
+    pub proposal_id: String,
+    pub proposal_digest: String,
+    pub expected_predecessor_record_id: String,
+    pub authorizing_principal: String,
+    pub authority_basis: String,
+    pub granted_at: String,
+    pub decision_id: String,
+    pub scope: String,
+}
+
+/// Governed adoption/reversal/retirement request processed atomically against the existing
+/// `decisions` table (#2494, #2725).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct GovernedDecisionAdoptionRequest {
+    pub account: AdoptedDecisionAccount,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_predecessor_record_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proposal: Option<DecisionProposalAccount>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub consent: Option<DecisionConsentAttestation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub idempotency_key: Option<String>,
+    /// Optional explicit record ID replay probe (rejected if already present in lineage).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub requested_record_id: Option<String>,
+}
+
+/// Canonical status for fresh-reader query **(a) "what governs now?"** (#2494, #2725).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum GoverningDecisionStatus {
+    Governing,
+    RetiredNoActiveRule,
+    ConflictUnresolved,
+    Unavailable,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CompetingBranchSummary {
+    pub record_id: String,
+    pub decision_version: String,
+    pub criterion_summary: String,
+    pub supersedes_decision_id: Option<String>,
+    pub effective_at: String,
+    pub recorded_at: Option<String>,
+}
+
+/// Strictly read-only answer to **(a) "what governs now?"** (#2494, #2725).
+/// Never emits a former rule, draft proposal, or not-yet-effective rule as `current_rule`.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct GoverningDecisionResolution {
+    pub repo_id: String,
+    pub decision_id: String,
+    pub scope: String,
+    pub as_of_ts: String,
+    pub status: GoverningDecisionStatus,
+    pub reason_code: String,
+    /// Strictly at most ONE currently in-force rule. Former rules NEVER appear here.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_rule: Option<AdoptedDecisionRecord>,
+    /// Accepted future-effective adoptions (`effective_at > as_of_ts`) held separate from `current_rule`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pending_future_adoptions: Vec<AdoptedDecisionRecord>,
+    /// Unresolved competing accepted branches preserved without settling by clock, arrival, or text.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub competing_heads: Vec<CompetingBranchSummary>,
+    /// Always `false`: structurally impossible for former rules to be emitted as current instructions.
+    pub former_rules_emitted_as_current: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed_max_event_seq: Option<u64>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum DecisionPayloadAvailability {
+    Available,
+    ArchivedPayloadRemoved,
+    WithheldUnavailable,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DecisionLineageStep {
+    pub record_id: String,
+    pub decision_id: String,
+    pub decision_version: String,
+    pub decision_digest: String,
+    pub scope: String,
+    pub status: AdoptedDecisionStatus,
+    pub criterion_summary: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supersedes_decision_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supersedes_version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proposer_principal: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authorizing_principal: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authority_basis: Option<String>,
+    pub effective_at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recorded_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub permitted_evidence_refs: Vec<String>,
+    pub payload_availability: DecisionPayloadAvailability,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advisory_source: Option<AdvisorySourceRef>,
+}
+
+/// Strictly read-only answer to **(b) "why was the earlier choice made?"** in either direction
+/// (#2494, #2725, #2737), keeping historical reliance strictly separate from current governance.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DecisionLineageExplanation {
+    pub repo_id: String,
+    pub decision_id: String,
+    pub scope: String,
+    pub as_of_ts: String,
+    pub start_selector: String,
+    pub governing_status: GoverningDecisionStatus,
+    /// Exact version actually used at `start_selector` (never overwritten by later wording).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub used_version: Option<DecisionLineageStep>,
+    /// Currently applicable governing rule kept strictly separate from `used_version`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub currently_applicable_successor: Option<DecisionLineageStep>,
+    /// Ordered rationale chain walking backward from `start_selector` to its exact predecessors
+    /// (e.g., `[D3, D2, D1]`), preserving permitted rationale even when D2's payload was archived.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rationale_chain: Vec<DecisionLineageStep>,
+    pub payload_recreated_for_audit: bool,
+}
+
+/// Compute the deterministic SHA-256 digest binding explicit owner consent to one exact
+/// proposal payload and expected predecessor (#2494, #2725).
+pub fn compute_decision_proposal_digest(proposal: &DecisionProposalAccount) -> String {
+    let payload = format!(
+        "decision-proposal:v1\nproposal_id={}\nrepo={}\ndecision_id={}\nversion={}\nscope={}\npredecessor={}\nstatus={:?}\ncriterion={}\nreason={}\nproposer={}\neffective_at={}",
+        proposal.proposal_id.trim(),
+        proposal.repo_id.trim(),
+        proposal.decision_id.trim(),
+        proposal.proposed_version.trim(),
+        proposal.scope.trim(),
+        proposal.expected_predecessor_record_id.trim(),
+        proposal.status,
+        proposal.criterion_summary.trim(),
+        proposal.reason.trim(),
+        proposal.proposer_principal.trim(),
+        proposal.effective_at.trim(),
+    );
+    let mut hasher = Sha256::new();
+    hasher.update(payload.as_bytes());
+    format!("sha256:{:x}", hasher.finalize())
+}
+
+/// Record a non-governing draft decision proposal in `events(stream='federation')` (#2494, #2725).
+/// Draft proposals NEVER modify `decisions` and NEVER govern or appoint a successor.
+pub fn submit_decision_proposal(
+    store: &Store,
+    session_id: &str,
+    actor: &str,
+    proposal: &DecisionProposalAccount,
+) -> Result<(String, String), error::DecapodError> {
+    if proposal.proposal_id.trim().is_empty()
+        || proposal.repo_id.trim().is_empty()
+        || proposal.decision_id.trim().is_empty()
+        || proposal.proposed_version.trim().is_empty()
+        || proposal.scope.trim().is_empty()
+        || proposal.expected_predecessor_record_id.trim().is_empty()
+        || proposal.criterion_summary.trim().is_empty()
+        || proposal.proposer_principal.trim().is_empty()
+        || proposal.effective_at.trim().is_empty()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "DECISION_PROPOSAL_INVALID: required proposal fields must be non-empty".into(),
+        ));
+    }
+    let digest = compute_decision_proposal_digest(proposal);
+    let db_path = decide_db_path(&store.root);
+    let broker = DbBroker::new(&store.root);
+    let event_id = format!("ev_dp_{}", crate::core::ulid::new_ulid());
+    let ev_id_db = event_id.clone();
+    let digest_db = digest.clone();
+    let prop_db = proposal.clone();
+    let sess_db = session_id.to_string();
+    let actor_db = actor.to_string();
+    broker.with_conn(
+        &db_path,
+        actor,
+        None,
+        "decide.proposal.submit",
+        move |conn| {
+            crate::core::events::ensure_tables(conn)?;
+            crate::core::events::append_on_conn(
+                conn,
+                crate::core::events::FEDERATION,
+                &serde_json::json!({
+                    "event_id": ev_id_db,
+                    "event_type": "decision.proposal.created",
+                    "session_id": sess_db,
+                    "proposal_id": prop_db.proposal_id,
+                    "proposal_digest": digest_db,
+                    "governs_current_rule": false,
+                    "proposal": prop_db,
+                    "ts": prop_db.recorded_at,
+                    "actor": actor_db,
+                }),
+            )?;
+            Ok(())
+        },
+    )?;
+    Ok((event_id, digest))
+}
+
+/// Record explicit rejection of a draft proposal (`decision.proposal.rejected`).
+/// A rejected proposal can NEVER govern or be accepted later.
+pub fn reject_decision_proposal(
+    store: &Store,
+    actor: &str,
+    proposal_id: &str,
+    reason: &str,
+) -> Result<String, error::DecapodError> {
+    if proposal_id.trim().is_empty() || reason.trim().is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "DECISION_PROPOSAL_REJECTION_INVALID: proposal_id and reason are required".into(),
+        ));
+    }
+    let db_path = decide_db_path(&store.root);
+    let broker = DbBroker::new(&store.root);
+    let event_id = format!("ev_dpr_{}", crate::core::ulid::new_ulid());
+    let ev_id_db = event_id.clone();
+    let pid_db = proposal_id.to_string();
+    let reason_db = reason.to_string();
+    let actor_db = actor.to_string();
+    let ts = now_ts();
+    broker.with_conn(
+        &db_path,
+        actor,
+        None,
+        "decide.proposal.reject",
+        move |conn| {
+            crate::core::events::ensure_tables(conn)?;
+            crate::core::events::append_on_conn(
+                conn,
+                crate::core::events::FEDERATION,
+                &serde_json::json!({
+                    "event_id": ev_id_db,
+                    "event_type": "decision.proposal.rejected",
+                    "proposal_id": pid_db,
+                    "reason": reason_db,
+                    "governs_current_rule": false,
+                    "ts": ts,
+                    "actor": actor_db,
+                }),
+            )?;
+            Ok(())
+        },
+    )?;
+    Ok(event_id)
+}
+
+fn canonical_governed_adoption_fingerprint(account: &AdoptedDecisionAccount) -> String {
+    let meta = account.governance_meta.as_ref();
+    let payload = format!(
+        "gov-adopt:v1|repo={}|id={}|ver={}|scope={}|status={:?}|eff={}|prev={}|crit={}|reason={}|prop={}|auth={}|basis={}",
+        account.repo_id.trim(),
+        account.decision_id.trim(),
+        account.decision_version.trim(),
+        account.scope.trim(),
+        account.status,
+        account.effective_at.trim(),
+        account.supersedes_decision_id.as_deref().unwrap_or(""),
+        account.criterion_summary.trim(),
+        meta.and_then(|m| m.reason.as_deref()).unwrap_or("").trim(),
+        meta.and_then(|m| m.proposer_principal.as_deref())
+            .unwrap_or("")
+            .trim(),
+        meta.and_then(|m| m.authorizing_principal.as_deref())
+            .unwrap_or("")
+            .trim(),
+        meta.and_then(|m| m.authority_basis.as_deref())
+            .unwrap_or("")
+            .trim(),
+    );
+    let mut hasher = Sha256::new();
+    hasher.update(payload.as_bytes());
+    format!("sha256:{:x}", hasher.finalize())
+}
+
+/// Atomically accept a governed repository decision adoption, reversal (e.g. 30 -> 7 -> 30),
+/// future-effective adoption, or retirement without replacement inside the existing `decisions`
+/// table (#2494, #2725).
+///
+/// Enforces:
+/// - Idempotent duplicate delivery (returns existing record; rejects conflicting payload).
+/// - Non-empty reason for every supersession, reversal, or retirement.
+/// - Distinct decision version and record ID across lineage (replayed D1 cannot become D3).
+/// - Owner-reserved authority (agents may propose but never self-accept; rejected proposals fail;
+///   edited proposals carrying old consent fail digest verification).
+/// - Expected predecessor CAS (refuses stale attempts when predecessor is already superseded).
+pub fn accept_governed_decision_adoption(
+    store: &Store,
+    session_id: &str,
+    actor: &str,
+    req: &GovernedDecisionAdoptionRequest,
+) -> Result<AdoptedDecisionRecord, error::DecapodError> {
+    let mut account = req.account.clone();
+    if let Some(ref idem) = req.idempotency_key {
+        let meta = account
+            .governance_meta
+            .get_or_insert_with(AdoptedDecisionGovernanceMeta::default);
+        if meta.idempotency_key.is_none() {
+            meta.idempotency_key = Some(idem.clone());
+        }
+    }
+    let encoded_rationale = validate_adopted_decision_account(&account)?;
+    crate::core::storage_contracts::validate_decide_record_write(
+        session_id,
+        &account.decision_id,
+        &account.decision_version,
+        &encoded_rationale,
+        actor,
+    )?;
+
+    let effective_idem = req
+        .idempotency_key
+        .as_deref()
+        .or_else(|| {
+            account
+                .governance_meta
+                .as_ref()
+                .and_then(|m| m.idempotency_key.as_deref())
+        })
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string);
+
+    let req_fp = canonical_governed_adoption_fingerprint(&account);
+    let expected_prev_id = req
+        .expected_predecessor_record_id
+        .clone()
+        .or_else(|| account.supersedes_decision_id.clone());
+
+    if let (Some(exp), Some(sup)) = (
+        req.expected_predecessor_record_id.as_deref(),
+        account.supersedes_decision_id.as_deref(),
+    ) && exp != sup
+    {
+        return Err(error::DecapodError::ValidationError(format!(
+            "DECISION_PREDECESSOR_MISMATCH: expected_predecessor '{exp}' != supersedes_decision_id '{sup}'"
+        )));
+    }
+
+    // Require explicit non-empty reason for any supersession, reversal, or retirement.
+    let reason_text = account
+        .governance_meta
+        .as_ref()
+        .and_then(|m| m.reason.as_deref())
+        .map(str::trim)
+        .unwrap_or("");
+    if (expected_prev_id.is_some() || account.status == AdoptedDecisionStatus::Retired)
+        && reason_text.is_empty()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "DECISION_REASON_REQUIRED: superseding, reversing, or retiring a decision requires a non-empty reason".into(),
+        ));
+    }
+
+    // Verify proposal/consent cryptographic binding if either is supplied.
+    if let Some(ref prop) = req.proposal {
+        let computed = compute_decision_proposal_digest(prop);
+        if prop.repo_id != account.repo_id
+            || prop.decision_id != account.decision_id
+            || prop.scope != account.scope
+            || prop.proposed_version != account.decision_version
+            || prop.criterion_summary != account.criterion_summary
+            || prop.effective_at != account.effective_at
+            || prop.reason.trim() != reason_text
+        {
+            return Err(error::DecapodError::ValidationError(
+                "DECISION_PROPOSAL_CONTENT_MISMATCH: adoption account diverges from referenced proposal".into(),
+            ));
+        }
+        if let Some(ref consent) = req.consent {
+            if consent.proposal_id != prop.proposal_id || consent.proposal_digest != computed {
+                return Err(error::DecapodError::ValidationError(
+                    "DECISION_CONSENT_PROPOSAL_MISMATCH: consent attestation does not match the current proposal digest (edited proposal carrying old consent rejected)".into(),
+                ));
+            }
+            if expected_prev_id.as_deref() != Some(consent.expected_predecessor_record_id.as_str())
+                || consent.decision_id != account.decision_id
+                || consent.scope != account.scope
+            {
+                return Err(error::DecapodError::ValidationError(
+                    "DECISION_CONSENT_PREDECESSOR_MISMATCH: consent attestation does not match expected predecessor or scope".into(),
+                ));
+            }
+        }
+    } else if let Some(ref consent) = req.consent {
+        // Consent supplied without proposal struct: still enforce proposal_digest in governance_meta.
+        let meta_digest = account
+            .governance_meta
+            .as_ref()
+            .and_then(|m| m.proposal_digest.as_deref())
+            .unwrap_or("");
+        if meta_digest.is_empty() || meta_digest != consent.proposal_digest {
+            return Err(error::DecapodError::ValidationError(
+                "DECISION_CONSENT_PROPOSAL_MISMATCH: consent digest does not match account proposal_digest".into(),
+            ));
+        }
+    }
+
+    let db_path = decide_db_path(&store.root);
+    let broker = DbBroker::new(&store.root);
+
+    let session_id_s = session_id.to_string();
+    let actor_s = actor.to_string();
+    let proposal_opt = req.proposal.clone();
+    let consent_opt = req.consent.clone();
+    let requested_rec_id = req.requested_record_id.clone();
+
+    let (inserted, prev_fed_link) = broker.with_conn(
+        &db_path,
+        actor,
+        None,
+        "decide.adopted.governed_accept",
+        move |conn| {
+            let mut stmt = conn.prepare(
+                "SELECT tree_id, federation_node_id, status FROM sessions WHERE id = ?1",
+            )?;
+            let (tree_id, _session_fed, sess_status) = stmt
+                .query_row(params![session_id_s], |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, Option<String>>(1)?,
+                        row.get::<_, String>(2)?,
+                    ))
+                })
+                .map_err(|_| {
+                    error::DecapodError::NotFound(format!("Session '{session_id_s}' not found"))
+                })?;
+            if sess_status != "active" {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "Session '{session_id_s}' is '{sess_status}', not 'active'"
+                )));
+            }
+
+            let all_lineage: Vec<AdoptedDecisionRecord> =
+                read_adopted_decisions_readonly(conn, Some(&account.scope))
+                    .into_iter()
+                    .filter(|r| {
+                        r.account.repo_id == account.repo_id
+                            && r.account.decision_id == account.decision_id
+                    })
+                    .collect();
+
+            // 1. Idempotency / duplicate delivery check -> strictly ONE adoption.
+            if let Some(ref idem) = effective_idem {
+                for existing in &all_lineage {
+                    if existing
+                        .account
+                        .governance_meta
+                        .as_ref()
+                        .and_then(|m| m.idempotency_key.as_deref())
+                        == Some(idem.as_str())
+                    {
+                        let existing_fp =
+                            canonical_governed_adoption_fingerprint(&existing.account);
+                        if existing_fp == req_fp {
+                            return Ok((existing.clone(), None));
+                        }
+                        return Err(error::DecapodError::ValidationError(format!(
+                            "DECISION_IDEMPOTENCY_CONFLICT: idempotency_key '{idem}' already adopted a different payload"
+                        )));
+                    }
+                }
+            }
+
+            // 2. Reject replayed proposal that was explicitly rejected.
+            if let Some(ref prop) = proposal_opt {
+                let rejected_exists: bool = conn
+                    .query_row(
+                        "SELECT 1 FROM events WHERE stream = 'federation' AND event_type = 'decision.proposal.rejected' AND payload LIKE ?1 LIMIT 1",
+                        params![format!("%\"proposal_id\":\"{}\"%", prop.proposal_id)],
+                        |_| Ok(true),
+                    )
+                    .unwrap_or(false);
+                if rejected_exists {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "DECISION_PROPOSAL_REJECTED: proposal '{}' was rejected and cannot govern or be accepted",
+                        prop.proposal_id
+                    )));
+                }
+            }
+
+            // 3. Reject replayed decision_version OR replayed record_id anywhere in lineage!
+            if let Some(ref req_id) = requested_rec_id
+                && all_lineage.iter().any(|r| r.record_id == *req_id)
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "DECISION_IDENTITY_REPLAY_DENIED: record_id '{req_id}' already exists in lineage; a reversal must create a distinct decision record"
+                )));
+            }
+            if all_lineage
+                .iter()
+                .any(|r| r.account.decision_version == account.decision_version)
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "DECISION_IDENTITY_REPLAY_DENIED: decision_version '{}' already exists in ({}, {}, {}); a reversal back to prior wording must use a new distinct version",
+                    account.decision_version, account.repo_id, account.decision_id, account.scope
+                )));
+            }
+
+            // 4. Determine owner-reserved authority from lineage / predecessor and check expected predecessor CAS.
+            let mut prev_fed_id: Option<String> = None;
+            let mut inherited_owner: Option<String> = None;
+            if let Some(ref prev_id) = expected_prev_id {
+                let prev = all_lineage
+                    .iter()
+                    .find(|r| r.record_id == *prev_id)
+                    .ok_or_else(|| {
+                        error::DecapodError::ValidationError(format!(
+                            "DECISION_PREDECESSOR_NOT_FOUND: expected predecessor '{prev_id}' not found in ({}, {}, {})",
+                            account.repo_id, account.decision_id, account.scope
+                        ))
+                    })?;
+
+                // Expected predecessor CAS: refuse stale attempts when predecessor already has a successor!
+                if !prev.superseded_by_children.is_empty() {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "DECISION_STALE_PREDECESSOR: predecessor '{}' ({}) has already been superseded by {:?}; reconcile before retrying",
+                        prev.record_id, prev.account.decision_version, prev.superseded_by_children
+                    )));
+                }
+
+                // Walk backward to collect any owner_reserved_principal bound to this lineage.
+                inherited_owner = prev
+                    .account
+                    .governance_meta
+                    .as_ref()
+                    .and_then(|m| m.owner_reserved_principal.clone());
+                if inherited_owner.is_none() {
+                    for anc in all_lineage.iter().rev() {
+                        if let Some(o) = anc
+                            .account
+                            .governance_meta
+                            .as_ref()
+                            .and_then(|m| m.owner_reserved_principal.clone())
+                        {
+                            inherited_owner = Some(o);
+                            break;
+                        }
+                    }
+                }
+                prev_fed_id = conn
+                    .query_row(
+                        "SELECT federation_node_id FROM decisions WHERE id = ?1",
+                        params![prev_id],
+                        |r| r.get::<_, Option<String>>(0),
+                    )
+                    .ok()
+                    .flatten();
+            } else if !all_lineage.is_empty() {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "DECISION_PREDECESSOR_REQUIRED: lineage ({}, {}, {}) already has {} adoption(s); specify expected_predecessor_record_id",
+                    account.repo_id,
+                    account.decision_id,
+                    account.scope,
+                    all_lineage.len()
+                )));
+            }
+
+            if let Some(ref owner) = inherited_owner {
+                let auth_principal = consent_opt
+                    .as_ref()
+                    .map(|c| c.authorizing_principal.as_str())
+                    .or_else(|| {
+                        account
+                            .governance_meta
+                            .as_ref()
+                            .and_then(|m| m.authorizing_principal.as_deref())
+                    })
+                    .unwrap_or("");
+                let actor_is_owner = actor_s == *owner;
+                let has_owner_consent = consent_opt
+                    .as_ref()
+                    .is_some_and(|c| c.authorizing_principal == *owner);
+                if auth_principal != owner || (!actor_is_owner && !has_owner_consent) {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "DECISION_OWNER_AUTHORITY_REQUIRED: rule '{}' in scope '{}' is owner-reserved to '{}'; principal '{}' (authorizing='{}') cannot self-accept or replace it",
+                        account.decision_id, account.scope, owner, actor_s, auth_principal
+                    )));
+                }
+                // Carry owner_reserved_principal forward across every accepted revision in lineage.
+                let meta = account
+                    .governance_meta
+                    .get_or_insert_with(AdoptedDecisionGovernanceMeta::default);
+                if meta.owner_reserved_principal.is_none() {
+                    meta.owner_reserved_principal = Some(owner.clone());
+                }
+            }
+
+            let now = now_ts();
+            {
+                let meta = account
+                    .governance_meta
+                    .get_or_insert_with(AdoptedDecisionGovernanceMeta::default);
+                if meta.recorded_at.is_none() {
+                    meta.recorded_at = Some(now.clone());
+                }
+                if let Some(ref prop) = proposal_opt {
+                    meta.proposal_id = Some(prop.proposal_id.clone());
+                    meta.proposal_digest = Some(compute_decision_proposal_digest(prop));
+                    if meta.proposer_principal.is_none() {
+                        meta.proposer_principal = Some(prop.proposer_principal.clone());
+                    }
+                }
+                if let Some(ref consent) = consent_opt {
+                    meta.authorizing_principal = Some(consent.authorizing_principal.clone());
+                    meta.authority_basis = Some(consent.authority_basis.clone());
+                }
+            }
+            account.supersedes_decision_id = expected_prev_id.clone();
+
+            let final_encoded = validate_adopted_decision_account(&account)?;
+            let record_id = requested_rec_id
+                .filter(|s| !s.trim().is_empty())
+                .unwrap_or_else(|| format!("DD_{}", crate::core::ulid::new_ulid()));
+            let question_text = format!(
+                "Adopt repository decision '{}' in scope '{}'",
+                account.decision_id, account.scope
+            );
+
+            conn.execute(
+                "INSERT INTO decisions(id, session_id, question_id, tree_id, question_text, chosen_value, chosen_label, rationale, federation_node_id, created_at, actor)
+                 VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, NULL, ?9, ?10)",
+                params![
+                    record_id,
+                    session_id_s,
+                    account.decision_id,
+                    tree_id,
+                    question_text,
+                    account.decision_version,
+                    account.criterion_summary,
+                    final_encoded,
+                    now,
+                    actor_s,
+                ],
+            )?;
+            conn.execute(
+                "UPDATE sessions SET updated_at = ?1 WHERE id = ?2",
+                params![now, session_id_s],
+            )?;
+            crate::core::events::ensure_tables(conn)?;
+            crate::core::events::append_on_conn(
+                conn,
+                crate::core::events::FEDERATION,
+                &serde_json::json!({
+                    "event_id": format!("ev_ad_{}", crate::core::ulid::new_ulid()),
+                    "event_type": match account.status {
+                        AdoptedDecisionStatus::Retired => "decision.adopted.retired",
+                        _ if expected_prev_id.is_some() => "decision.adopted.superseded",
+                        _ => "decision.adopted",
+                    },
+                    "node_id": record_id,
+                    "decision_record_id": record_id,
+                    "repo_id": account.repo_id,
+                    "decision_id": account.decision_id,
+                    "decision_version": account.decision_version,
+                    "decision_digest": account.decision_digest,
+                    "scope": account.scope,
+                    "status": account.status,
+                    "effective_at": account.effective_at,
+                    "supersedes_decision_id": expected_prev_id,
+                    "session_id": session_id_s,
+                    "issuer_principal": account.issuer_principal,
+                    "authority_domain": account.authority_domain,
+                    "governance_revision": account.governance_revision,
+                    "ts": now,
+                    "actor": actor_s,
+                }),
+            )?;
+
+            Ok((
+                AdoptedDecisionRecord {
+                    record_id,
+                    session_id: session_id_s,
+                    question_id: account.decision_id.clone(),
+                    chosen_value: account.decision_version.clone(),
+                    actor: actor_s,
+                    created_at: now,
+                    superseded_by_record_id: None,
+                    superseded_by_version: None,
+                    superseded_by_children: Vec::new(),
+                    effective_status: account.status,
+                    account,
+                },
+                prev_fed_id,
+            ))
+        },
+    )?;
+    let _ = prev_fed_link;
+    Ok(inserted)
+}
+
+/// Record a partitioned / concurrent competing branch pointing at an existing predecessor
+/// so readers MUST preserve the unresolved conflict without choosing by clock, arrival, or text (#2494).
+pub fn record_competing_decision_branch(
+    store: &Store,
+    session_id: &str,
+    actor: &str,
+    account: &AdoptedDecisionAccount,
+) -> Result<AdoptedDecisionRecord, error::DecapodError> {
+    record_adopted_decision(store, session_id, actor, account)
+}
+
+/// Archive/compact a historical decision's optional payload bytes (`advisory_source = None`,
+/// `archived_payload_removed = true`) while preserving its permitted rationale chain
+/// (`record_id`, `decision_version`, `supersedes_decision_id`, `reason`, `proposer_principal`,
+/// `authorizing_principal`, `authority_basis`, `effective_at`, `recorded_at`, `permitted_evidence_refs`).
+/// Audits MUST report `ArchivedPayloadRemoved` and NEVER recreate removed payload bytes (#2494).
+pub fn archive_decision_payload_preserving_lineage(
+    store: &Store,
+    actor: &str,
+    record_id: &str,
+) -> Result<AdoptedDecisionRecord, error::DecapodError> {
+    let db_path = decide_db_path(&store.root);
+    let broker = DbBroker::new(&store.root);
+    let rec_id = record_id.to_string();
+    let actor_s = actor.to_string();
+    broker.with_conn(
+        &db_path,
+        actor,
+        None,
+        "decide.adopted.archive_payload",
+        move |conn| {
+            let d = conn
+                .query_row(
+                    "SELECT id, session_id, question_id, tree_id, question_text, chosen_value, chosen_label,
+                            COALESCE(rationale, ''), COALESCE(user_note, ''), federation_node_id, created_at, actor
+                     FROM decisions WHERE id = ?1",
+                    params![rec_id],
+                    |row| {
+                        Ok(Decision {
+                            id: row.get(0)?,
+                            session_id: row.get(1)?,
+                            question_id: row.get(2)?,
+                            tree_id: row.get(3)?,
+                            question_text: row.get(4)?,
+                            chosen_value: row.get(5)?,
+                            chosen_label: row.get(6)?,
+                            rationale: row.get(7)?,
+                            user_note: row.get(8)?,
+                            federation_node_id: row.get(9)?,
+                            created_at: row.get(10)?,
+                            actor: row.get(11)?,
+                        })
+                    },
+                )
+                .map_err(|_| {
+                    error::DecapodError::NotFound(format!("Decision '{rec_id}' not found"))
+                })?;
+            let mut acc = parse_adopted_decision(&d).ok_or_else(|| {
+                error::DecapodError::ValidationError(format!(
+                    "Decision '{rec_id}' is not an adopted repository decision"
+                ))
+            })?;
+            // Remove optional payload bytes while keeping permitted rationale & lineage intact.
+            acc.advisory_source = None;
+            let meta = acc
+                .governance_meta
+                .get_or_insert_with(AdoptedDecisionGovernanceMeta::default);
+            meta.archived_payload_removed = true;
+            let encoded = validate_adopted_decision_account(&acc)?;
+            conn.execute(
+                "UPDATE decisions SET rationale = ?1 WHERE id = ?2",
+                params![encoded, rec_id],
+            )?;
+            crate::core::events::ensure_tables(conn)?;
+            crate::core::events::append_on_conn(
+                conn,
+                crate::core::events::FEDERATION,
+                &serde_json::json!({
+                    "event_id": format!("ev_arch_{}", crate::core::ulid::new_ulid()),
+                    "event_type": "decision.adopted.payload_archived",
+                    "decision_record_id": rec_id,
+                    "decision_id": acc.decision_id,
+                    "decision_version": acc.decision_version,
+                    "scope": acc.scope,
+                    "archived_payload_removed": true,
+                    "ts": now_ts(),
+                    "actor": actor_s,
+                }),
+            )?;
+            let all = read_adopted_decisions_readonly(conn, Some(&acc.scope));
+            all.into_iter()
+                .find(|r| r.record_id == rec_id)
+                .ok_or_else(|| error::DecapodError::NotFound(format!("Decision '{rec_id}' not found")))
+        },
+    )
+}
+
+fn decision_record_to_lineage_step(rec: &AdoptedDecisionRecord) -> DecisionLineageStep {
+    let meta = rec.account.governance_meta.as_ref();
+    let payload_availability = if meta.is_some_and(|m| m.archived_payload_removed) {
+        DecisionPayloadAvailability::ArchivedPayloadRemoved
+    } else {
+        DecisionPayloadAvailability::Available
+    };
+    DecisionLineageStep {
+        record_id: rec.record_id.clone(),
+        decision_id: rec.account.decision_id.clone(),
+        decision_version: rec.account.decision_version.clone(),
+        decision_digest: rec.account.decision_digest.clone(),
+        scope: rec.account.scope.clone(),
+        status: rec.effective_status,
+        criterion_summary: rec.account.criterion_summary.clone(),
+        supersedes_decision_id: rec.account.supersedes_decision_id.clone(),
+        supersedes_version: rec.account.supersedes_version.clone(),
+        reason: meta.and_then(|m| m.reason.clone()),
+        proposer_principal: meta
+            .and_then(|m| m.proposer_principal.clone())
+            .or_else(|| Some(rec.actor.clone())),
+        authorizing_principal: meta
+            .and_then(|m| m.authorizing_principal.clone())
+            .or_else(|| Some(rec.account.issuer_principal.clone())),
+        authority_basis: meta
+            .and_then(|m| m.authority_basis.clone())
+            .or_else(|| Some(rec.account.authority_domain.clone())),
+        effective_at: rec.account.effective_at.clone(),
+        recorded_at: meta
+            .and_then(|m| m.recorded_at.clone())
+            .or_else(|| Some(rec.created_at.clone())),
+        permitted_evidence_refs: meta
+            .map(|m| m.permitted_evidence_refs.clone())
+            .unwrap_or_default(),
+        payload_availability,
+        advisory_source: if payload_availability == DecisionPayloadAvailability::Available {
+            rec.account.advisory_source.clone()
+        } else {
+            None
+        },
+    }
+}
+
+/// Strictly read-only answer to **(a) "what governs now?"** at `as_of_ts` (#2494, #2725).
+///
+/// Guarantees:
+/// - Never emits a former rule, draft proposal, or future-effective adoption as `current_rule`.
+/// - Future-effective adoptions (`effective_at > as_of_ts`) stay in `pending_future_adoptions`.
+/// - Retirement with no replacement (`AdoptedDecisionStatus::Retired`) returns `RetiredNoActiveRule`
+///   with `current_rule = None` once `as_of_ts >= effective_at`.
+/// - Unresolved competing heads return `ConflictUnresolved` with `current_rule = None` (never
+///   choosing by clock, arrival order, or text).
+/// - Stale/unreconciled snapshots (`observed_max_event_seq < expected_min_event_seq`) or broken
+///   predecessor links return `Unavailable` (`current_rule = None`).
+pub fn resolve_governing_decision_readonly(
+    conn: &crate::core::db::Connection,
+    repo_id: &str,
+    decision_id: &str,
+    scope: &str,
+    as_of_ts: &str,
+    expected_min_event_seq: Option<u64>,
+) -> GoverningDecisionResolution {
+    let observed_max_event_seq = conn
+        .query_row("SELECT MAX(seq) FROM events", [], |r| {
+            r.get::<_, Option<u64>>(0)
+        })
+        .ok()
+        .flatten();
+
+    if let Some(min_seq) = expected_min_event_seq
+        && observed_max_event_seq.unwrap_or(0) < min_seq
+    {
+        return GoverningDecisionResolution {
+            repo_id: repo_id.to_string(),
+            decision_id: decision_id.to_string(),
+            scope: scope.to_string(),
+            as_of_ts: as_of_ts.to_string(),
+            status: GoverningDecisionStatus::Unavailable,
+            reason_code: "DECISION_CURRENT_APPLICABILITY_UNAVAILABLE_STALE_SNAPSHOT".to_string(),
+            current_rule: None,
+            pending_future_adoptions: Vec::new(),
+            competing_heads: Vec::new(),
+            former_rules_emitted_as_current: false,
+            observed_max_event_seq,
+        };
+    }
+
+    let lineage: Vec<AdoptedDecisionRecord> = read_adopted_decisions_readonly(conn, Some(scope))
+        .into_iter()
+        .filter(|r| r.account.repo_id == repo_id && r.account.decision_id == decision_id)
+        .collect();
+
+    if lineage.is_empty() {
+        return GoverningDecisionResolution {
+            repo_id: repo_id.to_string(),
+            decision_id: decision_id.to_string(),
+            scope: scope.to_string(),
+            as_of_ts: as_of_ts.to_string(),
+            status: GoverningDecisionStatus::Unavailable,
+            reason_code: "DECISION_LINEAGE_NOT_FOUND".to_string(),
+            current_rule: None,
+            pending_future_adoptions: Vec::new(),
+            competing_heads: Vec::new(),
+            former_rules_emitted_as_current: false,
+            observed_max_event_seq,
+        };
+    }
+
+    let all_ids: std::collections::BTreeSet<&str> =
+        lineage.iter().map(|r| r.record_id.as_str()).collect();
+    // Broken lineage check: if any decision references a missing predecessor, applicability is unavailable.
+    for rec in &lineage {
+        if let Some(ref prev_id) = rec.account.supersedes_decision_id
+            && !all_ids.contains(prev_id.as_str())
+        {
+            return GoverningDecisionResolution {
+                repo_id: repo_id.to_string(),
+                decision_id: decision_id.to_string(),
+                scope: scope.to_string(),
+                as_of_ts: as_of_ts.to_string(),
+                status: GoverningDecisionStatus::Unavailable,
+                reason_code: "DECISION_LINEAGE_BROKEN_PREDECESSOR".to_string(),
+                current_rule: None,
+                pending_future_adoptions: Vec::new(),
+                competing_heads: Vec::new(),
+                former_rules_emitted_as_current: false,
+                observed_max_event_seq,
+            };
+        }
+    }
+
+    let mut effective_records: Vec<AdoptedDecisionRecord> = Vec::new();
+    let mut pending_future: Vec<AdoptedDecisionRecord> = Vec::new();
+    for rec in lineage {
+        if rec.account.effective_at.as_str() <= as_of_ts {
+            effective_records.push(rec);
+        } else {
+            pending_future.push(rec);
+        }
+    }
+
+    if effective_records.is_empty() {
+        return GoverningDecisionResolution {
+            repo_id: repo_id.to_string(),
+            decision_id: decision_id.to_string(),
+            scope: scope.to_string(),
+            as_of_ts: as_of_ts.to_string(),
+            status: GoverningDecisionStatus::Unavailable,
+            reason_code: "DECISION_NOT_YET_EFFECTIVE".to_string(),
+            current_rule: None,
+            pending_future_adoptions: pending_future,
+            competing_heads: Vec::new(),
+            former_rules_emitted_as_current: false,
+            observed_max_event_seq,
+        };
+    }
+
+    // Only effective records can supersede another effective record as of `as_of_ts`.
+    let superseded_effective: std::collections::BTreeSet<String> = effective_records
+        .iter()
+        .filter_map(|r| r.account.supersedes_decision_id.clone())
+        .collect();
+    let effective_heads: Vec<AdoptedDecisionRecord> = effective_records
+        .into_iter()
+        .filter(|r| !superseded_effective.contains(&r.record_id))
+        .collect();
+
+    if effective_heads.len() > 1 {
+        let competing = effective_heads
+            .iter()
+            .map(|r| CompetingBranchSummary {
+                record_id: r.record_id.clone(),
+                decision_version: r.account.decision_version.clone(),
+                criterion_summary: r.account.criterion_summary.clone(),
+                supersedes_decision_id: r.account.supersedes_decision_id.clone(),
+                effective_at: r.account.effective_at.clone(),
+                recorded_at: r
+                    .account
+                    .governance_meta
+                    .as_ref()
+                    .and_then(|m| m.recorded_at.clone())
+                    .or_else(|| Some(r.created_at.clone())),
+            })
+            .collect();
+        return GoverningDecisionResolution {
+            repo_id: repo_id.to_string(),
+            decision_id: decision_id.to_string(),
+            scope: scope.to_string(),
+            as_of_ts: as_of_ts.to_string(),
+            status: GoverningDecisionStatus::ConflictUnresolved,
+            reason_code: "DECISION_CONFLICT_UNRESOLVED_COMPETING_BRANCHES".to_string(),
+            current_rule: None,
+            pending_future_adoptions: pending_future,
+            competing_heads: competing,
+            former_rules_emitted_as_current: false,
+            observed_max_event_seq,
+        };
+    }
+
+    let head = effective_heads.into_iter().next().unwrap();
+    if head.account.status == AdoptedDecisionStatus::Retired
+        || head.account.status == AdoptedDecisionStatus::Revoked
+    {
+        return GoverningDecisionResolution {
+            repo_id: repo_id.to_string(),
+            decision_id: decision_id.to_string(),
+            scope: scope.to_string(),
+            as_of_ts: as_of_ts.to_string(),
+            status: GoverningDecisionStatus::RetiredNoActiveRule,
+            reason_code: if head.account.status == AdoptedDecisionStatus::Retired {
+                "DECISION_RETIRED_NO_REPLACEMENT".to_string()
+            } else {
+                "DECISION_REVOKED_NO_REPLACEMENT".to_string()
+            },
+            current_rule: None,
+            pending_future_adoptions: pending_future,
+            competing_heads: Vec::new(),
+            former_rules_emitted_as_current: false,
+            observed_max_event_seq,
+        };
+    }
+
+    let mut current = head;
+    // Reflect current in-force status at `as_of_ts` (even if a future-dated decision exists in DB).
+    current.effective_status = current.account.status;
+    GoverningDecisionResolution {
+        repo_id: repo_id.to_string(),
+        decision_id: decision_id.to_string(),
+        scope: scope.to_string(),
+        as_of_ts: as_of_ts.to_string(),
+        status: GoverningDecisionStatus::Governing,
+        reason_code: "DECISION_GOVERNING_RESOLVED".to_string(),
+        current_rule: Some(current),
+        pending_future_adoptions: pending_future,
+        competing_heads: Vec::new(),
+        former_rules_emitted_as_current: false,
+        observed_max_event_seq,
+    }
+}
+
+/// Strictly read-only answer to **(b) "why was the earlier choice made?"** in EITHER direction
+/// (#2494, #2725, #2737):
+/// - Pass `start_record_or_version` as today's rule (e.g. `"D3"` or `d3.record_id`) to walk backward
+///   through exact predecessors (`D3 -> D2 -> D1`) with rationale, authority, and archival state.
+/// - Pass `start_record_or_version` as earlier work's rule (e.g. `"D1"` or `d1.record_id`) to
+///   receive `used_version` (`D1`) strictly separate from `currently_applicable_successor` (`D3` or `None`).
+pub fn explain_decision_lineage_readonly(
+    conn: &crate::core::db::Connection,
+    repo_id: &str,
+    decision_id: &str,
+    scope: &str,
+    start_record_or_version: &str,
+    as_of_ts: &str,
+    expected_min_event_seq: Option<u64>,
+) -> DecisionLineageExplanation {
+    let governing = resolve_governing_decision_readonly(
+        conn,
+        repo_id,
+        decision_id,
+        scope,
+        as_of_ts,
+        expected_min_event_seq,
+    );
+    let lineage: Vec<AdoptedDecisionRecord> = read_adopted_decisions_readonly(conn, Some(scope))
+        .into_iter()
+        .filter(|r| r.account.repo_id == repo_id && r.account.decision_id == decision_id)
+        .collect();
+    let by_id: std::collections::BTreeMap<String, AdoptedDecisionRecord> = lineage
+        .iter()
+        .map(|r| (r.record_id.clone(), r.clone()))
+        .collect();
+
+    let start_rec = lineage
+        .iter()
+        .find(|r| {
+            r.record_id == start_record_or_version
+                || r.account.decision_version == start_record_or_version
+        })
+        .cloned();
+
+    let mut chain = Vec::new();
+    let mut visited = std::collections::BTreeSet::new();
+    let mut cursor = start_rec.clone();
+    while let Some(rec) = cursor {
+        if !visited.insert(rec.record_id.clone()) {
+            break;
+        }
+        chain.push(decision_record_to_lineage_step(&rec));
+        cursor = rec
+            .account
+            .supersedes_decision_id
+            .as_deref()
+            .and_then(|pid| by_id.get(pid).cloned());
+    }
+
+    let used_version = start_rec.as_ref().map(decision_record_to_lineage_step);
+    let currently_applicable_successor = governing
+        .current_rule
+        .as_ref()
+        .map(decision_record_to_lineage_step);
+
+    DecisionLineageExplanation {
+        repo_id: repo_id.to_string(),
+        decision_id: decision_id.to_string(),
+        scope: scope.to_string(),
+        as_of_ts: as_of_ts.to_string(),
+        start_selector: start_record_or_version.to_string(),
+        governing_status: governing.status,
+        used_version,
+        currently_applicable_successor,
+        rationale_chain: chain,
+        payload_recreated_for_audit: false,
+    }
+}
+
+/// Persist an adopted decision record to `SidecarStateRepo` Plane 2 `ControlPlane`
+/// (`adopted_decisions` stream) for local sidecar repositories operating without legacy SQLite (#2737).
+pub fn record_adopted_decision_sidecar(
+    sidecar: &crate::core::sidecar_state::SidecarStateRepo,
+    session_id: &str,
+    actor: &str,
+    account: &AdoptedDecisionAccount,
+) -> Result<AdoptedDecisionRecord, error::DecapodError> {
+    use crate::core::state_backend::{AuditDatasetLog, GovernanceAuditRecord};
+    let _ = validate_adopted_decision_account(account)?;
+    let record_id = format!("DD_{}", crate::core::ulid::new_ulid());
+    let now = now_ts();
+    let rec = AdoptedDecisionRecord {
+        record_id: record_id.clone(),
+        session_id: session_id.to_string(),
+        question_id: account.decision_id.clone(),
+        chosen_value: account.decision_version.clone(),
+        actor: actor.to_string(),
+        created_at: now,
+        superseded_by_record_id: None,
+        superseded_by_version: None,
+        superseded_by_children: Vec::new(),
+        effective_status: account.status,
+        account: account.clone(),
+    };
+    let payload_json = serde_json::to_string(&rec).map_err(|e| {
+        error::DecapodError::ValidationError(format!("serialize sidecar adopted decision: {e}"))
+    })?;
+    let audit = GovernanceAuditRecord {
+        stream: "adopted_decisions".to_string(),
+        event_id: format!("ev_sad_{}", crate::core::ulid::new_ulid()),
+        actor: actor.to_string(),
+        op: "decision.adopted".to_string(),
+        subject_id: Some(record_id),
+        recorded_at_secs: std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0),
+        payload_json,
+        metadata: std::collections::BTreeMap::new(),
+    };
+    let _ = sidecar.append_control_record(&audit)?;
+    Ok(rec)
+}
+
+/// Strictly read-only read of adopted decision records from `SidecarStateRepo` Plane 2
+/// (`adopted_decisions` stream) with zero SQLite fallback (#2737).
+pub fn read_adopted_decisions_sidecar(
+    sidecar: &crate::core::sidecar_state::SidecarStateRepo,
+    scope_filter: Option<&str>,
+) -> Result<Vec<AdoptedDecisionRecord>, error::DecapodError> {
+    use crate::core::state_backend::AuditDatasetLog;
+    let raw = sidecar.list_control_records("adopted_decisions", 512)?;
+    let mut parsed: Vec<AdoptedDecisionRecord> = Vec::new();
+    let mut children_by_prev: std::collections::BTreeMap<String, Vec<(String, String)>> =
+        std::collections::BTreeMap::new();
+    for entry in raw {
+        if let Ok(rec) = serde_json::from_str::<AdoptedDecisionRecord>(&entry.payload_json) {
+            if let Some(ref prev_id) = rec.account.supersedes_decision_id {
+                children_by_prev
+                    .entry(prev_id.clone())
+                    .or_default()
+                    .push((rec.record_id.clone(), rec.account.decision_version.clone()));
+            }
+            parsed.push(rec);
+        }
+    }
+    Ok(parsed
+        .into_iter()
+        .filter(|r| scope_filter.is_none_or(|s| r.account.scope == s))
+        .map(|mut r| {
+            let children = children_by_prev
+                .get(&r.record_id)
+                .cloned()
+                .unwrap_or_default();
+            let single_sup = (children.len() == 1).then(|| children[0].clone());
+            r.superseded_by_record_id = single_sup.as_ref().map(|(id, _)| id.clone());
+            r.superseded_by_version = single_sup.map(|(_, ver)| ver);
+            r.superseded_by_children = children.into_iter().map(|(id, _)| id).collect();
+            if !r.superseded_by_children.is_empty() {
+                r.effective_status = AdoptedDecisionStatus::Superseded;
+            }
+            r
+        })
+        .collect())
+}
+
+/// Persist an independent check observation to `SidecarStateRepo` Plane 2 (`decision_checks` stream)
+/// for local sidecar repositories without legacy SQLite (#2737).
+pub fn record_decision_check_observation_sidecar(
+    sidecar: &crate::core::sidecar_state::SidecarStateRepo,
+    observation: &DecisionCheckObservationEvent,
+    actor: &str,
+) -> Result<String, error::DecapodError> {
+    use crate::core::state_backend::{AuditDatasetLog, GovernanceAuditRecord};
+    let event_id = format!("ev_sdco_{}", crate::core::ulid::new_ulid());
+    let payload_json = serde_json::to_string(observation).map_err(|e| {
+        error::DecapodError::ValidationError(format!("serialize sidecar check observation: {e}"))
+    })?;
+    let audit = GovernanceAuditRecord {
+        stream: "decision_checks".to_string(),
+        event_id: event_id.clone(),
+        actor: actor.to_string(),
+        op: "decision.check.observed".to_string(),
+        subject_id: Some(observation.decision_record_id.clone()),
+        recorded_at_secs: std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0),
+        payload_json,
+        metadata: std::collections::BTreeMap::new(),
+    };
+    let _ = sidecar.append_control_record(&audit)?;
+    Ok(event_id)
+}
+
+/// Strictly read-only read of check observations from `SidecarStateRepo` Plane 2 (`decision_checks`).
+pub fn read_decision_check_observations_sidecar(
+    sidecar: &crate::core::sidecar_state::SidecarStateRepo,
+) -> Result<Vec<(String, DecisionCheckObservationEvent)>, error::DecapodError> {
+    use crate::core::state_backend::AuditDatasetLog;
+    let raw = sidecar.list_control_records("decision_checks", 2048)?;
+    let mut out = Vec::new();
+    for entry in raw {
+        if let Ok(obs) = serde_json::from_str::<DecisionCheckObservationEvent>(&entry.payload_json)
+        {
+            out.push((entry.event_id, obs));
+        }
+    }
+    Ok(out)
 }
 
 /// Close the institutional feedback loop by binding a recorded lesson to a
