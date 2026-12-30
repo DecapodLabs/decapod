@@ -51,6 +51,12 @@ The Docker job previously exhausted a 15-minute allowance while Rust was still c
 
 A newly initialized store can publish its first task to an empty bare sidecar. Attaching an empty replacement to an established local frontier requires explicit recovery or migration. Preserve the local tip and investigate the missing remote history before retrying.
 
+## Extending active sidecar reviews (#2596)
+
+For more validation time under the same owner, use `todo renew --heartbeat` and check the current deadline with `todo claim-status`. An extension preserves the active review and its resume handle. A shorter request leaves the deadline in place. Confirm the review with `govern plan reflect --status` and `govern plan check-execute`.
+
+Ordinary renewal rotates the lease generation and requires a new review. After expiry obtain a new claim. Upgrading cannot reconstruct an earlier deadline already discarded by an older writer.
+
 ## Sidecar task lease conflicts (#2799)
 
 After a blocked claim, use `todo claim-status` to inspect current custody. The reported owner or generation may have changed since the refusal. After release or expiry, obtain a successful claim before beginning work.

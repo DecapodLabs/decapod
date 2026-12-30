@@ -99,6 +99,12 @@ For a live review during a merge, Git still reports the first parent as HEAD. Wh
 
 When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.
 
+## Stable review across Git sidecar heartbeats (#2596)
+
+A lease has a live deadline and a deadline used to identify its checkpoint. On the first extension in a generation the sidecar saves the preceding deadline as an optional `heartbeat_anchor` in the same `lease.json` compare-and-swap. Further heartbeats preserve it. An older record without this field uses its current deadline. The execution and validation checkpoint digests use that original deadline. Generation-changing renewal clears it. A new lease begins without an anchor.
+
+Both heartbeat writers preserve the longer deadline. Live custody checks, remaining time, resource locks and claim status use the actual expiry. The anchor cannot authorize execution or revive an expired lease.
+
 ## Sidecar task lease conflicts (#2799)
 
 The sidecar decides a claim from the task lease ref. When another agent holds an active lease, the decision carries that observation’s holder and generation to the CLI. A second read could describe a later lease. The storage trait continues to return a validation error for this refusal.

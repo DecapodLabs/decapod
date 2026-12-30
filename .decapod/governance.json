@@ -1443,6 +1443,11 @@
       "id": "cp-m-13-codex-2572-2658",
       "summary": "Merge Codex #2572/#2658 bound advisory context and reviewed merge fingerprints (1867aa30a2)",
       "input_digest": "sha256:898fed74d70719c27a10fcb50085df865caf1870de2442ce63d392429e75aae9"
+    },
+    {
+      "id": "cp-m-14-codex-2596",
+      "summary": "Merge Codex #2596 preserve sidecar reviews on same-generation heartbeats (a605399bd6)",
+      "input_digest": "sha256:89d78146736e39688fde3c32cc5241daa275fc1c78cb0b07f49dfbb40b461187"
     }
   ],
   "intents": {

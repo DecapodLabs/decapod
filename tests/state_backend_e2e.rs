@@ -3459,3 +3459,148 @@ fn sidecar_post_transition_activate_clears_version_pending_without_sqlite_and_pr
             .any(|c| c.as_str() == Some("VERSION_COUNTER_INVALID"))
     );
 }
+
+#[test]
+fn sidecar_heartbeat_preserves_review_until_custody_rotates() {
+    let parent = tempfile::tempdir().unwrap();
+    let repo = parent.path().join("heartbeat");
+    init_git_repo(&repo);
+    let agent = "review-owner";
+    run_decapod_ok(&repo, agent, None, &[], &["init", "--backend", "local"]);
+    append_workspace_capacity_for_test(&repo);
+    commit_all(&repo, "Initialize sidecar");
+    let pw = acquire_session(&repo, agent);
+    let run = |dir: &Path, args: &[&str]| run_decapod_ok(dir, agent, Some(&pw), &[], args);
+    let task = parse_json_output(&run(
+        &repo,
+        &[
+            "todo",
+            "add",
+            "Check heartbeat continuity",
+            "--format",
+            "json",
+        ],
+    ));
+    let id = task["id"].as_str().unwrap();
+    let claim = parse_json_output(&run(
+        &repo,
+        &["todo", "claim", "--id", id, "--format", "json"],
+    ));
+    let branch = format!("agent/{agent}/{id}-review");
+    let workspace = parse_json_output(&run(&repo, &["workspace", "ensure", "--branch", &branch]));
+    let dir = Path::new(workspace["worktree_path"].as_str().unwrap());
+    let review = serde_json::json!({
+        "task_id": id, "submission_id": "heartbeat", "op": "change",
+        "touched_paths": ["README.md"], "rationale": "Verify the active review across an extension."
+    });
+    let receipt = parse_json_output(&run(
+        dir,
+        &[
+            "govern",
+            "plan",
+            "reflect",
+            "--request",
+            &review.to_string(),
+            "--format",
+            "json",
+        ],
+    ));
+    assert_eq!(receipt["disposition"], "proceed");
+    run(dir, &["govern", "plan", "approve"]);
+    let gate = ["govern", "plan", "check-execute"];
+    run(dir, &gate);
+    let status = || {
+        parse_json_output(&run(
+            dir,
+            &[
+                "govern",
+                "plan",
+                "reflect",
+                "--status",
+                "--task-id",
+                id,
+                "--format",
+                "json",
+            ],
+        ))
+    };
+    let before = status();
+    assert_eq!(before["state"], "resolved");
+    let mut expiry = claim["result"]["lease_expires_at"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    for ttl in ["3600", "7200", "60"] {
+        let hb = parse_json_output(&run(
+            dir,
+            &[
+                "todo",
+                "renew",
+                "--heartbeat",
+                "--id",
+                id,
+                "--lease-seconds",
+                ttl,
+                "--format",
+                "json",
+            ],
+        ));
+        assert_eq!(hb["result"]["lease_generation"], 1);
+        let live = hb["result"]["lease_expires_at"].as_str().unwrap();
+        if ttl == "60" {
+            assert_eq!(live, expiry);
+        } else {
+            assert!(live > expiry.as_str());
+        }
+        expiry = live.to_owned();
+        let current = parse_json_output(&run(
+            dir,
+            &["todo", "claim-status", "--id", id, "--format", "json"],
+        ));
+        assert_eq!(current["claim_status"]["lease_expires_at"], expiry);
+        let after = status();
+        assert_eq!(after["state"], "resolved");
+        assert_eq!(after["resume_handle"], before["resume_handle"]);
+        run(dir, &gate);
+    }
+    // The trait writer and the CLI share the same persisted lease.
+    use decapod::core::sidecar_state::SidecarStateRepo;
+    use decapod::core::state_backend::FrontierTodoStore;
+    let store = SidecarStateRepo::open(&parent.path().join("heartbeat.decapod")).unwrap();
+    let deadline = store
+        .get_task(id)
+        .unwrap()
+        .unwrap()
+        .lease_expires_at
+        .unwrap();
+    let just_before = deadline - 2;
+    for (holder, generation, now, expected) in [
+        ("another-owner", 1, just_before, "LEASE_FENCING_MISMATCH"),
+        (agent, 2, just_before, "LEASE_FENCING_MISMATCH"),
+        (agent, 1, deadline, "LEASE_EXPIRED"),
+    ] {
+        let error = store
+            .heartbeat_lease(id, holder, generation, 300, now)
+            .unwrap_err();
+        assert!(error.to_string().contains(expected), "{error}");
+    }
+    let short = store.heartbeat_lease(id, agent, 1, 1, just_before).unwrap();
+    assert_eq!(short.lease_expires_at, deadline);
+    let extended = store
+        .heartbeat_lease(id, agent, 1, 300, just_before)
+        .unwrap();
+    assert_eq!(extended.lease_expires_at, just_before + 300);
+    assert_eq!(status()["resume_handle"], before["resume_handle"]);
+    run(dir, &gate);
+    let renewed = parse_json_output(&run(
+        dir,
+        &["todo", "renew", "--id", id, "--format", "json"],
+    ));
+    assert_eq!(renewed["result"]["lease_generation"], 2);
+    assert_eq!(status()["state"], "stale");
+    assert!(
+        !run_decapod(dir, agent, Some(&pw), &[], &gate)
+            .status
+            .success()
+    );
+}
