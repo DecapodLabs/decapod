@@ -7,6 +7,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.207.0](https://github.com/DecapodLabs/decapod/compare/v0.206.2...v0.207.0) - 2026-12-30
+
+### Added
+
+- *(rpc)* add reversible opt-in context.resolve display projections ([#2822](https://github.com/DecapodLabs/decapod/pull/2822))
+
+### Fixed
+
+- *(deps)* cascade upgrade (dactyl-db 0.30.2->0.30.3, memoria-core 0.5.3->0.5.6)
+- *(validation)* bound multi-GiB snapshot Git timeouts ([#2817](https://github.com/DecapodLabs/decapod/pull/2817)), owner-authorized Layer B contract transitions ([#2818](https://github.com/DecapodLabs/decapod/pull/2818)), and Go verifier scoping ([#2821](https://github.com/DecapodLabs/decapod/pull/2821))
+- *(clippy)* simplify boolean check and group sidecar proof disposition input
+- *(sidecar)* record version transitions on activate without SQLite and fail closed on corrupt migration artifacts
+- *(todo,verify)* preserve completion/archival semantics and retain sidecar commit-bound proof (#2479, #2781)
+- *(state)* create the first remote frontier and refresh completion queries ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+
+### Other
+
+- *(govern)* refresh specs, reviews, and checkpoint after master merge 4d7ee2d38 ([#2822](https://github.com/DecapodLabs/decapod/pull/2822))
+- *(entrypoint)* align lease_state assertions with PR #2840 work-claim projection ([#2822](https://github.com/DecapodLabs/decapod/pull/2822))
+- *(govern)* refresh specs, reviews, and checkpoint after master merge 9485e27bd ([#2822](https://github.com/DecapodLabs/decapod/pull/2822))
+- *(govern)* refresh specs, reviews, and checkpoint after master merge 4dc3c6e12 ([#2822](https://github.com/DecapodLabs/decapod/pull/2822))
+- Merge origin/master (4dc3c6e12) and reconcile governance journal ([#2822](https://github.com/DecapodLabs/decapod/pull/2822))
+- *(merge)* integrate master ([#2837](https://github.com/DecapodLabs/decapod/pull/2837)) and reconcile governance
+- Integrate current master (05cd2b5d4, #2839) and reconcile spec projections
+- *(merge)* integrate master ([#2839](https://github.com/DecapodLabs/decapod/pull/2839)) and reconcile governance
+- *(native_proof)* align diagnostic unit test hash budget with 2 GiB suite tests
+- *(govern)* refresh specs, reviews, and checkpoint after master merge ([#2822](https://github.com/DecapodLabs/decapod/pull/2822))
+- Merge origin/master (03b9168d0) and reconcile sidecar version-transition specs
+- Integrate current master (03b9168d0) and reconcile spec projections
+- *(merge)* integrate master ([#2823](https://github.com/DecapodLabs/decapod/pull/2823)) and reconcile governance
+- *(merge)* integrate master ([#2800](https://github.com/DecapodLabs/decapod/pull/2800)) and reconcile governance
+- Integrate current master and reconcile reviewed obligations ([#2642](https://github.com/DecapodLabs/decapod/pull/2642))
+- Integrate current master and reconcile reviewed obligations ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- Integrate current master and reconcile reviewed obligations ([#2642](https://github.com/DecapodLabs/decapod/pull/2642))
+- Integrate current master and reconcile reviewed obligations ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- Integrate current master and reconcile reviewed obligations ([#2642](https://github.com/DecapodLabs/decapod/pull/2642))
+- Integrate the signed journal contention repair from #2805 ([#2642](https://github.com/DecapodLabs/decapod/pull/2642))
+- Admit the reviewed Docker lifecycle timeout before workflow activation ([#2642](https://github.com/DecapodLabs/decapod/pull/2642))
+- Integrate current master and reconcile reviewed obligations ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- Integrate current master and reconcile reviewed obligations ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- Integrate the signed journal contention repair from #2805 ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+- Integrate current master and reconcile reviewed obligations ([#2800](https://github.com/DecapodLabs/decapod/pull/2800))
+
 ## [0.206.2](https://github.com/DecapodLabs/decapod/compare/v0.206.1...v0.206.2) - 2026-12-28
 
 ### Fixed
