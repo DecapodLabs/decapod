@@ -1398,6 +1398,11 @@
       "id": "cp-m-04-pr2807",
       "summary": "Merge PR #2807 cloud exact knowledge ref (69be427f37)",
       "input_digest": "sha256:d06bec578b1f8e29e6ff2b1fcbbe8b3010229d7c54bc88eac077e00ff85ec30b"
+    },
+    {
+      "id": "cp-m-05-pr2484",
+      "summary": "Merge PR #2484 signed action instructions and witnessed writes (4e3ff00de2)",
+      "input_digest": "sha256:e6074324cff95d19668358eae194cffc125651fb52f4b6e19a3160bd96f1f584"
     }
   ],
   "intents": {

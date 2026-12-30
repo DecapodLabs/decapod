@@ -907,6 +907,26 @@ available bytes at that time, without reserving space.
 - **Authoritative Cloud security evidence stream (`src/decapod/core/action_admission.rs`, `src/decapod/core/dactyl.rs`, `src/decapod/core/cloud_client.rs`, `tests/cloud_security_evidence_2179.rs`)**: Cloud security readiness streams bounded, hash-chain-verified pages from `action_receipt_stream_id(org_id, repo_id)` (`action-receipts:<org>/<repo>`), decoding typed `CloudSecurityEvidencePayload` records (`ActionAdmission`, `ExecutionClaim`, `ExecutionWitness`, `ReconcileReceipt`, `FlowTaint`) while enforcing witness digest verification (`compute_kernel_execution_witness_digest`), envelope-status consistency, and fail-closed refusal (`SECURITY_CLOUD_EVIDENCE_UNAVAILABLE` when required Cloud evidence cannot be loaded or fails chain verification; `SECURITY_ADVERSE_RECEIPT` and `SECURITY_UNRECONCILED_EXECUTION` for adverse/unresolved Cloud envelopes) without discarding Local evidence or manufacturing positive proof.
 - **Cross-agent continuation, task-scoped flow taint & Dactyl receipt transport**: `admit_action_authoritative` persists durable flow taint under both worktree (`action_flow_taint:*`) and task (`action_task_flow_taint:*`) keys and derives canonical main-repo identity across worktrees (`derive_kernel_repo_identity`), while `reconcile_action_effect_authoritative` mirrors reconciled receipts onto `dactyl-db` `dactyl_action_receipts` append-only hash-chained streams.
 
+In `src/decapod/core/action_admission.rs`, authoritative reconciliation
+builds a redacted execution reference from the admission, verified witness
+and receipt within the successful transaction. It checks the selected task
+and live custody against the recorded operation. The existing best-effort
+local Dactyl mirror can carry this reference after commit. Its absence
+does not establish that no action occurred. The mirror supplies no new
+permission and cannot substitute for the canonical execution evidence.
+
+The local action RPC accepts a signed assignment through
+`src/decapod/core/action_admission/assignment.rs`. The kernel derives the
+subject from live custody and the canonical target. It verifies that subject
+using the existing policy signature verifier and the accepted repository's
+pinned keys, then consumes the assignment identifier atomically with the
+admission nonce. Rechecking the same subject at confined execution protects
+against changed custody, altered instructions, expired signatures and changes
+to the accepted trust root. The operation ID includes the subject digest,
+which binds the existing admission and witness without changing legacy hashes.
+The action receipt carries an optional redacted signature reference. Only
+the local admission retains the signed envelope and document reference.
+
 ## Historical task completion grants (#2065)
 
 The historical preparation path in `src/decapod/plugins/verify.rs` supplies a

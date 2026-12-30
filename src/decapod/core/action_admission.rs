@@ -19,6 +19,10 @@
 //!    host enforcement modes never collapse, and a valid downstream result produced
 //!    through a bypassed or disabled hook cannot retroactively become governed readiness.
 
+mod assignment;
+pub use assignment::SignedAssignment;
+use assignment::StoredAdmission;
+
 use crate::core::bounded_process::{
     BUILD_TIMEOUT, BoundedCommand, CONTROL_TIMEOUT, Cancellation, ProcessLimits, Termination,
 };
@@ -3735,7 +3739,16 @@ pub fn admit_action_authoritative(
     request: &ActionAdmissionRequest,
     ambient_env: &BTreeMap<String, String>,
 ) -> Result<ActionAdmissionDecision, DecapodError> {
-    admit_action_authoritative_with_spec(ctx, request, ambient_env, None)
+    admit_action_authoritative_with_spec_and_assignment(ctx, None, request, ambient_env, None)
+}
+
+pub(crate) fn admit_with_assignment(
+    ctx: &KernelCustodyContext,
+    assignment: Option<&SignedAssignment>,
+    request: &ActionAdmissionRequest,
+    ambient_env: &BTreeMap<String, String>,
+) -> Result<ActionAdmissionDecision, DecapodError> {
+    admit_action_authoritative_with_spec_and_assignment(ctx, assignment, request, ambient_env, None)
 }
 
 /// Repository-relative path of the accepted project configuration.
@@ -3817,6 +3830,16 @@ pub(crate) fn admit_action_authoritative_with_spec(
     ambient_env: &BTreeMap<String, String>,
     spec: Option<&ConfinedExecutionSpec>,
 ) -> Result<ActionAdmissionDecision, DecapodError> {
+    admit_action_authoritative_with_spec_and_assignment(ctx, None, request, ambient_env, spec)
+}
+
+fn admit_action_authoritative_with_spec_and_assignment(
+    ctx: &KernelCustodyContext,
+    assignment: Option<&SignedAssignment>,
+    request: &ActionAdmissionRequest,
+    ambient_env: &BTreeMap<String, String>,
+    spec: Option<&ConfinedExecutionSpec>,
+) -> Result<ActionAdmissionDecision, DecapodError> {
     let mut derived = derive_kernel_boundary_policy(ctx)?;
     match kernel_verified_config_reconciliation(&derived.canonical_root, request, spec) {
         Ok(Some(summary)) => {
@@ -3837,6 +3860,9 @@ pub(crate) fn admit_action_authoritative_with_spec(
     let mut effective_request = request.clone();
     let (canonical_cwd, canonical_targets) =
         canonicalize_request_paths_for_persistence(&effective_request, &derived.canonical_root);
+    let assignment = assignment
+        .map(|signed| signed.bind(ctx, &derived.policy, &effective_request, &canonical_targets))
+        .transpose()?;
     if let Some(ov) = effective_request.operator_override.as_mut() {
         let backed_by_db = derived
             .verified_approvals
@@ -4461,7 +4487,49 @@ pub(crate) fn admit_action_authoritative_with_spec(
                     baseline_git_head,
                     decision: stored_decision,
                 };
-                let envelope = serde_json::to_string(&persisted).map_err(|e| {
+                if let Some(bound) = &assignment {
+                    let replay_key = bound.replay_key(&derived.policy)?;
+                    let now_assign = time::now_epoch_z();
+                    if let Some(conn) = conn {
+                        let consumed = conn.execute(
+                            "INSERT OR IGNORE INTO request_dedupe (request_id,payload_hash,status,commit_marker,result_envelope,created_at)
+                             VALUES (?1, ?2, 'assigned', ?3, '{}', ?4)",
+                            crate::core::db::params![&replay_key, &admitted_digest, &decision_id, &now_assign],
+                        )?;
+                        if consumed != 1 {
+                            return Err(DecapodError::ValidationError(
+                                "ACTION_ASSIGNMENT_REPLAY: repository assignment already consumed"
+                                    .into(),
+                            ));
+                        }
+                    } else if witness_exists(
+                        &ctx.store_root,
+                        None,
+                        WitnessKind::AdmissionNonce,
+                        &replay_key,
+                    )? {
+                        return Err(DecapodError::ValidationError(
+                            "ACTION_ASSIGNMENT_REPLAY: repository assignment already consumed"
+                                .into(),
+                        ));
+                    }
+                    witness_persist_plane4(
+                        &ctx.store_root,
+                        WitnessKind::AdmissionNonce,
+                        &replay_key,
+                        &admitted_digest,
+                        "assigned",
+                        &decision_id,
+                        "{}",
+                        &now_assign,
+                        true,
+                    )?;
+                }
+                let envelope = serde_json::to_string(&StoredAdmission {
+                    admission: persisted,
+                    assignment,
+                })
+                .map_err(|e| {
                     DecapodError::ValidationError(format!(
                         "failed to serialize persisted admission record: {e}"
                     ))
@@ -4974,7 +5042,10 @@ pub fn execute_admitted_action_confined(
                         .to_string(),
                 ));
             };
-            let rec: PersistedAdmissionRecord = serde_json::from_str(&raw).map_err(|e| {
+            let StoredAdmission {
+                admission: rec,
+                assignment,
+            } = serde_json::from_str(&raw).map_err(|e| {
                 DecapodError::ValidationError(format!("EXECUTION_WITNESS_CORRUPT_ADMISSION: {e}"))
             })?;
 
@@ -4993,6 +5064,9 @@ pub fn execute_admitted_action_confined(
                     "EXECUTION_WITNESS_CUSTODY_STALE: custody, session, workspace, or TTL expired before confined execution"
                         .to_string(),
                 ));
+            }
+            if let Some(bound) = assignment {
+                bound.check_execution(ctx, &derived.policy, request, &rec)?;
             }
             if rec.normalized_argument_digest != spec_digest {
                 return Err(DecapodError::ValidationError(
@@ -5566,6 +5640,7 @@ pub fn reconcile_action_effect_authoritative(
     // Execute admission lookup, causal witness verification, live filesystem readback,
     // and single-winner receipt insertion atomically so concurrent reconciliation
     // invocations serialize cleanly with exactly one winner.
+    let mut execution_ref = None;
     let receipt = run_action_store_tx(
         &ctx.store_root,
         &ctx.agent_id,
@@ -5580,8 +5655,8 @@ pub fn reconcile_action_effect_authoritative(
                 WitnessKind::AdmissionNonce,
                 &scope_hash,
             )?;
-            let persisted_opt = envelope
-                .and_then(|raw| serde_json::from_str::<PersistedAdmissionRecord>(&raw).ok());
+            let persisted_opt =
+                envelope.and_then(|raw| serde_json::from_str::<StoredAdmission>(&raw).ok());
             let persisted_denial_opt =
                 if persisted_opt.is_none() && obs.decision.verdict == AdmissionVerdict::Deny {
                     witness_read_envelope(
@@ -5721,7 +5796,11 @@ pub fn reconcile_action_effect_authoritative(
             }
 
             // Require a real kernel-persisted admission record matching the presented admitted_digest.
-            let Some(persisted) = persisted_opt else {
+            let Some(StoredAdmission {
+                admission: persisted,
+                assignment,
+            }) = persisted_opt
+            else {
                 let mut receipt = reconcile_action_effect(request, &derived.policy, obs);
                 receipt.governed_ready = false;
                 receipt.reconciliation_status = ReconciliationStatus::UnverifiedProvenance;
@@ -6059,6 +6138,30 @@ pub fn reconcile_action_effect_authoritative(
                 false,
             )?;
 
+            execution_ref = witness_opt.as_ref().and_then(|witness| {
+                let mut reference = action_execution_ref(
+                    ctx.task_id.as_deref(),
+                    &derived.policy,
+                    request,
+                    &persisted,
+                    witness,
+                    &receipt,
+                )?;
+                if let Some(bound) = assignment {
+                    // Keep the witnessed operation independently visible if
+                    // the signed instruction can no longer be reconstructed.
+                    let mut at_execution = ctx.clone();
+                    at_execution.now_epoch = witness.executed_at_epoch;
+                    if bound
+                        .check_execution(&at_execution, &derived.policy, request, &persisted)
+                        .is_ok()
+                        && let Ok(link) = serde_json::to_value(&bound.reference)
+                    {
+                        reference["assignment_ref"] = link;
+                    }
+                }
+                Some(reference)
+            });
             Ok(receipt)
         },
     )?;
@@ -6067,10 +6170,86 @@ pub fn reconcile_action_effect_authoritative(
     // append-only receipt stream (`dactyl_action_receipts`, DecapodLabs/dactyl#163)
     // for local SQLite repositories only (never creating `decapod.db` in `state` mode).
     if !crate::core::state_runtime::is_state_store_root(&ctx.store_root) {
-        append_dactyl_action_receipt_mirror(&db_path, &derived.policy, request, &receipt);
+        append_dactyl_action_receipt_mirror(
+            &db_path,
+            &derived.policy,
+            request,
+            &receipt,
+            execution_ref,
+        );
     }
 
     Ok(receipt)
+}
+
+/// Project the verified transaction's exact subjects. This reference identifies
+/// an operation, never a grant, a task-wide attempt or a human authorizer.
+/// Only called after the durable causal witness and effect have been verified.
+fn action_execution_ref(
+    task_id: Option<&str>,
+    policy: &BoundaryPolicy,
+    request: &ActionAdmissionRequest,
+    admission: &PersistedAdmissionRecord,
+    witness: &KernelExecutionWitness,
+    receipt: &ActionEffectReceipt,
+) -> Option<serde_json::Value> {
+    let task_id = task_id.filter(|id| !id.trim().is_empty())?;
+    let revision: i64 = admission
+        .obligation_revision
+        .strip_prefix("task-rev:")?
+        .parse()
+        .ok()?;
+    if revision <= 0
+        || admission.decision_id.trim().is_empty()
+        || witness.witness_id.trim().is_empty()
+        || admission.task_id.as_deref() != Some(task_id)
+        || admission.org_id != policy.org_id
+        || admission.repo_id != policy.repo_id
+        || admission.intent_revision != policy.accepted_intent_revision
+        || admission.obligation_revision != policy.accepted_obligation_revision
+        || admission.custody_generation != policy.active_custody_generation
+        || admission.principal_id != policy.active_principal_id
+        || admission.operation_id != request.operation_id
+        || admission.normalized_argument_digest != request.normalized_argument_digest
+        || admission.action_class != request.action_class
+        || admission.canonical_targets != witness.canonical_targets
+        || admission.principal_id != witness.principal_id
+        || admission.custody_generation != witness.custody_generation
+        || admission.operation_id != witness.operation_id
+        || admission.admitted_digest != witness.admitted_digest
+        || witness.executed_at_epoch < admission.issued_at_epoch
+        || witness.executed_at_epoch > admission.expires_at_epoch
+        || witness.executed_at_epoch > policy.authoritative_now_epoch
+        || receipt.admitted_digest.as_ref() != Some(&admission.admitted_digest)
+        || receipt.executed_digest != admission.admitted_digest
+        || receipt.observed_effect_digest.as_ref() != Some(&witness.post_effect_digest)
+        || receipt.operation_id != admission.operation_id
+        || receipt.principal_id != admission.principal_id
+        || !receipt.governed_ready
+        || receipt.reconciliation_status != ReconciliationStatus::GovernedVerified
+        || !receipt.provenance.authoritative
+        || receipt.provenance.simulated_profile
+    {
+        return None;
+    }
+    Some(serde_json::json!({
+        "schema_version": "decapod.action.execution_ref.v1",
+        "org_id": admission.org_id,
+        "repo_id": admission.repo_id,
+        "task_id": task_id,
+        "task_revision": revision,
+        "principal_id": admission.principal_id,
+        "custody_generation": admission.custody_generation,
+        "admission_id": admission.decision_id,
+        "admitted_digest": admission.admitted_digest,
+        "operation_id": admission.operation_id,
+        "action_class": admission.action_class,
+        "witness_id": witness.witness_id,
+        "witness_digest": witness.witness_digest,
+        "executed_at_epoch": witness.executed_at_epoch,
+        "receipt_digest": receipt.receipt_digest,
+        "effect_digest": witness.post_effect_digest,
+    }))
 }
 
 fn append_dactyl_action_receipt_mirror(
@@ -6078,6 +6257,7 @@ fn append_dactyl_action_receipt_mirror(
     policy: &BoundaryPolicy,
     request: &ActionAdmissionRequest,
     receipt: &ActionEffectReceipt,
+    execution_ref: Option<serde_json::Value>,
 ) {
     let status = match receipt.reconciliation_status {
         ReconciliationStatus::GovernedVerified => {
@@ -6105,7 +6285,7 @@ fn append_dactyl_action_receipt_mirror(
         "{}:{}:{}:gen={}",
         receipt.principal_id, policy.org_id, policy.repo_id, policy.active_custody_generation
     );
-    let payload = serde_json::json!({
+    let mut payload = serde_json::json!({
         "receipt_digest": receipt.receipt_digest,
         "operation_id": receipt.operation_id,
         "reconciliation_status": receipt.reconciliation_status,
@@ -6113,6 +6293,9 @@ fn append_dactyl_action_receipt_mirror(
         "authoritative": receipt.provenance.authoritative,
         "governed_ready": receipt.governed_ready,
     });
+    if let Some(reference) = execution_ref {
+        payload["execution_ref"] = reference;
+    }
     let append_req = memoria_core::data_handler::ActionReceiptAppendRequest {
         schema_version: memoria_core::data_handler::ACTION_RECEIPT_ENVELOPE_VERSION,
         stream_id,

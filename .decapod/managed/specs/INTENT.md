@@ -460,6 +460,17 @@ the new checkout and leaves existing worktrees available.
 
 Independently established execution authority, confinement, causal execution witnesses, effect reconciliation, and provenance-aware egress are integrated into Decapod's ordinary engineering lifecycle rather than remaining standalone opt-in RPCs. Repositories opt into `host_mediated` or `oci_confined` under `[security]` in `.decapod/config.toml` (preserving `cooperative` as the backwards-compatible default without false assurance claims). Orientation (`agent.init`, `context.resolve`, `infer orientation`, `action status`) surfaces the active security boundary automatically, `decapod action write|exec` routes authored changes through authoritative `admit -> execute_confined -> reconcile`, reconciled receipts mirror onto `dactyl-db 0.23.0` append-only hash-chained streams (`DecapodLabs/dactyl#163`), and `decapod validate` / `workspace publish` fail closed on unwitnessed mutations, unreconciled or adverse executions, cross-epoch mismatches, or candidate policy downgrades.
 
+An engineer inspecting a local action receipt should be able to trace a
+verified effect back to one agent, task revision, lease generation and causal
+execution witness without retrieving a session token, a command or source.
+An operation reference describes one execution. Human authorization and
+task-wide attempt history require separate evidence.
+
+For an explicitly commissioned write, an agent may present the instruction
+and a repository signer's decision before work starts. Keep this restriction
+optional. Ordinary actions continue to use their existing admission policy,
+and a signature cannot turn a denied action into an allowed one.
+
 ## Post-merge TODO completion after lease expiry (#2065)
 
 A Local task owner can complete an accepted, previously validated commit after
@@ -2115,6 +2126,9 @@ These declarations select authoring and proof obligations; they do not attest im
 
 - Tracked significant codebase files: 862 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (388), `tests/` (395)
 - Core modules: 236 | Workflows: 12 | Integration targets: 267
+
+- Tracked significant codebase files: 754 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (347), `tests/` (333)
+- Core modules: 199 | Workflows: 10 | Integration targets: 214
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->

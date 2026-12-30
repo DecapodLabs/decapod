@@ -2240,6 +2240,18 @@ Scope checks require exactly one accepted merge source and no unresolved index e
 
 The local task transaction creates only the fixed commitment derived from the creation event. The standalone federation write retains its existing trust policy. Recovery accepts a bounded set of successful canonical task creation events and refers existing federation-event projection gaps to the federation rebuild path.
 
+## Signed instruction scope for a single mediated write
+
+`src/decapod/core/repository_policy_approval.rs` uses separate signed domains
+for repository policy transitions and action assignments. The latter only
+accepts keys pinned in the accepted repository commit. A caller-provided
+policy, working-tree key or machine fallback cannot supply this evidence.
+A signed instruction binds one recipient and target. It never overrides
+live custody, isolation or policy. The verified public key identifies the
+signer. A human identity, role, historical eligibility or relationship to a
+later commit requires independent evidence. No implicit authorization follows
+from a current role, an operation ID, or an unavailable assignment.
+
 ## Action admission boundary, causal execution witness, and guarantee-to-enforcement discipline (#2031, #1964, #2032, #2130)
 
 Five security boundaries bind published guarantees in `docs/security-assurance-matrix.md` to actual enforcement mechanisms:
