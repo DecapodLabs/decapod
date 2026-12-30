@@ -1418,6 +1418,11 @@
       "id": "cp-m-08-pr2831",
       "summary": "Merge PR #2831 custody and proof boundaries across setup, handoff, and resumption (af7ea28a10)",
       "input_digest": "sha256:201399f0ba8f9c8ca14370f406226036694104545ee022de1e708ef26b3d2573"
+    },
+    {
+      "id": "cp-m-09-dx2845-2846",
+      "summary": "Merge #2845 workspace prune-merged and #2846 flock validate slot (cfdbc7a7da)",
+      "input_digest": "sha256:2cde28d1378a67fac4252471b3b3caae5f7510bb02660cb6b2ebb72545579b2a"
     }
   ],
   "intents": {

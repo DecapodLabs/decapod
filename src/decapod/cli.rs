@@ -88,6 +88,13 @@ pub(crate) struct ValidateCli {
     /// Mechanical clarity profile: 'ste-lite' (default), 'ste-strict', or 'custom'.
     #[clap(long, value_name = "PROFILE", requires = "clarity")]
     pub profile: Option<String>,
+    /// Wait for a host-local validation slot via daemonless OS flock before validating (#2846).
+    /// Also enabled automatically when DECAPOD_VALIDATE_MAX_LOCAL_SLOTS is set.
+    #[clap(long = "wait-for-slot")]
+    pub wait_for_slot: bool,
+    /// Maximum concurrent host-local validation slots when --wait-for-slot is enabled (>= 1, default 1) (#2846).
+    #[clap(long = "max-local-slots", value_name = "N")]
+    pub max_local_slots: Option<usize>,
 }
 
 #[derive(clap::Args, Debug)]
@@ -219,6 +226,16 @@ pub(crate) enum WorkspaceCommand {
         /// Force removal of worktrees with local changes
         #[clap(long)]
         force: bool,
+    },
+    /// Prune clean, merged, unleased Decapod-managed local worktrees (#2845)
+    #[clap(name = "prune-merged")]
+    PruneMerged {
+        /// Report every inspected worktree classification and reclaimable bytes without deleting anything
+        #[clap(long = "dry-run")]
+        dry_run: bool,
+        /// Output format: 'text' or 'json'
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
     },
     /// Attach an externally provisioned Git worktree into Decapod authoring custody (#2215)
     Attach {

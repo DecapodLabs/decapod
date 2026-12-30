@@ -5890,6 +5890,7 @@ fn should_record_sidecar_version_transition(
                 | WorkspaceCommand::Attach { .. }
                 | WorkspaceCommand::Detach
                 | WorkspaceCommand::Prune { .. }
+                | WorkspaceCommand::PruneMerged { dry_run: false, .. }
                 | WorkspaceCommand::Gc { .. }
         ),
         Command::Data(data_cli) => match &data_cli.command {
@@ -6126,6 +6127,7 @@ fn is_cloud_file_only_command(
                 | WorkspaceCommand::Diagnose { .. }
                 | WorkspaceCommand::Publish { .. }
                 | WorkspaceCommand::Prune { .. }
+                | WorkspaceCommand::PruneMerged { .. }
                 | WorkspaceCommand::Attach { .. }
                 | WorkspaceCommand::Detach
                 | WorkspaceCommand::Gc { .. }
@@ -11136,6 +11138,22 @@ fn run_validate_command(
     {
         return Err(error::DecapodError::ValidationError(err));
     }
+    let (wait_for_slot, max_local_slots) = core::validate_slot::resolve_slot_policy(
+        validate_cli.wait_for_slot,
+        validate_cli.max_local_slots,
+    )?;
+    let slot_timeout_secs = validate_timeout_secs_from_env()
+        .unwrap_or_else(|| derive_validate_timeout_secs_from_config(&candidate_cfg));
+    let slot_branch = core::workspace::get_current_branch(workspace_root)
+        .unwrap_or_else(|_| "<detached>".to_string());
+    let slot_config = core::validate_slot::ValidateSlotConfig::for_run(
+        workspace_root,
+        slot_branch,
+        wait_for_slot,
+        max_local_slots,
+        std::time::Duration::from_secs(slot_timeout_secs),
+    );
+    let _validate_slot_guard = core::validate_slot::enter_validation_slot(&slot_config)?;
     let proof = &candidate_cfg.proof;
     scope.dispatch(
         proof.uses_remote_preflight(),
@@ -20770,6 +20788,22 @@ fn run_workspace_command(
                     "skipped": report.skipped,
                 })
             );
+        }
+        WorkspaceCommand::PruneMerged { dry_run, format } => {
+            let report =
+                core::workspace_prune_merged::prune_merged_workspaces(project_root, dry_run)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "{}",
+                    core::workspace_prune_merged::format_prune_merged_text(&report)
+                );
+            }
         }
         WorkspaceCommand::Attach {
             task_id,

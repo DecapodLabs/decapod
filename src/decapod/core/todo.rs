@@ -1486,6 +1486,113 @@ pub fn todo_db_path(root: &Path) -> PathBuf {
     root.join(schemas::LOCAL_DB_NAME)
 }
 
+/// Active, unexpired todo lease reference used by workspace pruning safety gates (#2845).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ActiveLeaseRef {
+    pub task_id: String,
+    pub hash: String,
+    pub assigned_to: String,
+    pub dir_path: String,
+    pub lease_expires_at: Option<String>,
+}
+
+/// Return all open/in-progress tasks holding an active, unexpired exclusive lease.
+///
+/// Legacy assigned tasks with no `lease_expires_at` (`LeaseState::Unspecified`) are
+/// treated fail-closed as active leases. Tasks whose lease timestamp is in the past
+/// (`LeaseState::Expired`) or whose lifecycle is `yielded`/`expired`/`released` are
+/// excluded.
+pub fn list_active_unexpired_lease_refs(
+    root: &Path,
+) -> Result<Vec<ActiveLeaseRef>, error::DecapodError> {
+    let now_ts = now_iso();
+    if crate::core::state_runtime::is_memoria_backed_store_root(root) {
+        let sidecar = match crate::core::state_runtime::open_memoria_state_for_store(root) {
+            Ok(repo) => repo,
+            Err(error::DecapodError::NotFound(_)) => return Ok(vec![]),
+            Err(err) => return Err(err),
+        };
+        let (_, active) = sidecar.local_only().load_active_frontier_snapshot()?;
+        let mut out = Vec::new();
+        for task in active {
+            let Some(assigned_to) = task.assigned_to.filter(|a| !a.trim().is_empty()) else {
+                continue;
+            };
+            if matches!(task.status.as_str(), "done" | "archived") {
+                continue;
+            }
+            let lease_expires_at = task.lease_expires_at.map(|secs| format!("{secs}Z"));
+            if matches!(
+                fleet_coord::lease_state(lease_expires_at.as_deref(), &now_ts),
+                fleet_coord::LeaseState::Expired
+            ) {
+                continue;
+            }
+            out.push(ActiveLeaseRef {
+                task_id: task.id,
+                hash: task.hash,
+                assigned_to,
+                dir_path: task.dir_path,
+                lease_expires_at,
+            });
+        }
+        return Ok(out);
+    }
+
+    let db_path = todo_db_path(root);
+    if !db_path.is_file() {
+        return Ok(vec![]);
+    }
+    let conn = connect_todo(root)?;
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, COALESCE(hash, ''), COALESCE(assigned_to, ''), COALESCE(dir_path, ''),
+                    lease_expires_at, COALESCE(lease_lifecycle, '')
+             FROM tasks
+             WHERE status NOT IN ('done', 'archived')
+               AND assigned_to IS NOT NULL AND assigned_to != ''",
+        )
+        .map_err(error::DecapodError::StorageError)?;
+    let rows = stmt
+        .query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, Option<String>>(4)?,
+                row.get::<_, String>(5)?,
+            ))
+        })
+        .map_err(error::DecapodError::StorageError)?;
+
+    let mut out = Vec::new();
+    for row in rows {
+        let (task_id, hash, assigned_to, dir_path, lease_expires_at, lifecycle_raw) =
+            row.map_err(error::DecapodError::StorageError)?;
+        if matches!(
+            lifecycle_raw.trim().to_ascii_lowercase().as_str(),
+            "yielded" | "expired" | "released"
+        ) {
+            continue;
+        }
+        if matches!(
+            fleet_coord::lease_state(lease_expires_at.as_deref(), &now_ts),
+            fleet_coord::LeaseState::Expired
+        ) {
+            continue;
+        }
+        out.push(ActiveLeaseRef {
+            task_id,
+            hash,
+            assigned_to,
+            dir_path,
+            lease_expires_at,
+        });
+    }
+    Ok(out)
+}
+
 fn connect_todo(root: &Path) -> Result<Connection, error::DecapodError> {
     let db_path = todo_db_path(root);
     crate::db::db_connect(&db_path.to_string_lossy())

@@ -6,6 +6,13 @@ Reduces repeated serialized context inside a single `context.resolve` / `context
 - **Explicit opt-in whitespace compaction and reversible same-reply deduplication (`src/decapod/core/context_display.rs`)**: Adds `ContextDisplayMode` (`default` | `compact_json` | `one_copy_display`) on `ContextResolveParams`. `compact_json` removes RFC 8259 insignificant whitespace outside strings while preserving exact field order, number spellings, and string bytes. `one_copy_display` shares only genuinely identical non-null allowlisted values (`>= 160` bytes) within the same reply inside a strictly non-authoritative `display_only: true` wrapper while preserving direct readability of mandates, receipts, security orientation, governed plans, blockers, and `allowed_next_ops`, verifying exact round-trip recovery, and falling back safely on errors, minimal tier, unsupported schemas, malformed/ambiguous input, or payload growth.
 - **Cold independent recovery and negative controls (`tests/context_resolve_display_2822.rs`)**: Verifies changed citations, differing revisions with identical text, changed permissions/visibility, stale fragments, denied content, absent/null/empty distinctions, escaped and multilingual strings, significant whitespace and exact number spellings, reordered arrays and multiplicity, unknown fields, malformed/unauthorized/duplicate references, inert caller `$ref` text, non-authoritative `display_only` rejection, anti-growth fallback, and cold independent reader recovery with original receipt verification (coordinating handoff testing with #2572).
 
+## Governed Merged-Worktree Pruning (`#2845`) & Daemonless `flock` Host Validation Slot Coordination (`#2846`)
+
+Improves host-local multi-agent ergonomics and disk hygiene without weakening any Decapod custody, isolation, or proof invariant:
+
+- **Governed `decapod workspace prune-merged` & actionable `WORKSPACE_DISK_SPACE_LOW` hints (`#2845`, `src/decapod/core/workspace_prune_merged.rs`, `src/decapod/core/workspace_capacity.rs`, `src/decapod/core/todo.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Introduces `decapod workspace prune-merged [--dry-run] [--format text|json]` to inspect and safely reclaim clean, merged, unleased Decapod-managed local worktrees under `.decapod/workspaces/` (never touching the root checkout, current `cwd` worktree, dirty worktrees, unmerged branches, externally owned worktrees, or active unexpired todo leases). Enhances `WORKSPACE_DISK_SPACE_LOW` diagnostics to report the count and estimated reclaimable bytes of eligible clean merged local worktrees and recommend `decapod workspace prune-merged --dry-run`.
+- **Daemonless OS-kernel `flock` validation slot coordination (`#2846`, `src/decapod/core/validate_slot.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds opt-in `--wait-for-slot` and `--max-local-slots <N>` (also enabled via `DECAPOD_VALIDATE_MAX_LOCAL_SLOTS`) on `decapod validate` backed by per-user OS kernel `flock` lockfiles (`$TMPDIR/decapod-validate-slots/slot-<idx>.lock`, overridable via `DECAPOD_VALIDATE_SLOT_DIR`). Preserves `INV-DAEMONLESS` (zero background daemons; automatic kernel release on `SIGKILL`) and `INV-BOUNDED-VALIDATE` (bounded wait timeout), while emitting concise non-blocking `stderr` notices when concurrent local validations are detected without interfering with JSON `stdout` or weakening any proof budget.
+
 ## Honest Completion, Archival & Unknown-Prerequisite Semantics Across Task Adapters & Isolated Sidecar Proof Retention (#2479, #2781)
 
 Preserves truthful completion, archival, and prerequisite readiness across Rust work-claim reads and task adapters (`#2479`) and retains commit-bound task validation proof when required validation runs in an isolated environment or sidecar-backed repository (`#2781`):
@@ -2156,6 +2163,9 @@ These declarations select authoring and proof obligations; they do not attest im
 
 - Tracked significant codebase files: 754 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (347), `tests/` (333)
 - Core modules: 199 | Workflows: 10 | Integration targets: 214
+
+- Tracked significant codebase files: 864 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (390), `tests/` (395)
+- Core modules: 238 | Workflows: 12 | Integration targets: 268
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->

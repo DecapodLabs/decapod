@@ -4,6 +4,19 @@
 - **Safe fallback and rollback**: Unsupported clients, minimal-tier requests (`tier: "minimal"`), error replies, small payloads that would grow, and invalid or ambiguous JSON automatically fall back to compact or original output without emitting a `display_only` wrapper. Rolling back a client requires only omitting `display_mode` (or setting `"display_mode": "default"`).
 - **Offline verification**: Run `cargo test --locked --test context_resolve_display_2822 --test context_capsule_rpc` to exercise all negative controls, cold independent reader recovery, original receipt verification, and free offline local-backend (#2766) end-to-end behavior with zero network or external service dependencies.
 
+## Operating Governed Merged-Worktree Pruning (`#2845`) & Local Validation Slot Coordination (`#2846`)
+
+- **Reclaiming disk space from merged local worktrees (`#2845`)**:
+  1. Preview eligible clean merged worktrees without mutating disk:
+     `decapod workspace prune-merged --dry-run --format json` (or `--format text`).
+  2. Verify classifications (`eligible_merged` vs `skipped_dirty`, `skipped_active_lease`, `skipped_unmerged`, `skipped_current_worktree`) and estimated reclaimable bytes.
+  3. Execute governed removal: `decapod workspace prune-merged --format json` (removes only `eligible_merged` worktrees via `git worktree remove` + `git worktree prune`; root checkout, dirty trees, unmerged branches, active unexpired leases, and current `cwd` worktree are always preserved).
+  4. When `decapod workspace ensure` fails with `WORKSPACE_DISK_SPACE_LOW`, inspect `eligible_merged_worktrees` and `prune_merged_hint` in the diagnostic output to reclaim merged worktrees before retrying.
+- **Coordinating concurrent local `decapod validate` runs on a shared host (`#2846`)**:
+  - Default behavior (`decapod validate`) remains non-blocking and emits a concise `stderr` notice if other local `decapod validate` processes are active on the host.
+  - To serialize host-local validation runs without a daemon, pass `--wait-for-slot` (default `--max-local-slots 1`) or export `DECAPOD_VALIDATE_MAX_LOCAL_SLOTS=1` (or `2` on higher-capacity hosts).
+  - Lockfiles live under `$TMPDIR/decapod-validate-slots/slot-<idx>.lock` (overridable via `DECAPOD_VALIDATE_SLOT_DIR`) and are automatically released by the OS kernel if a process exits or receives `SIGKILL`.
+
 ## Operating Owner-Authorized Layer B Contract Transitions (#2818), Multi-GiB Snapshot Diagnostics (#2817) & Go Dual-Root Suites (#2821)
 
 - **Authorizing an intentional breaking behavioral contract transition (`#2818`)**:

@@ -8,6 +8,18 @@
   - `render_context_resolve_display_json` applies explicit opt-in rendering at the CLI/RPC serialization boundary (`src/decapod/lib.rs::run_rpc_command`), guaranteeing `projected.len() < compact.len()` before emitting a `one_copy_display` envelope and automatically falling back to compact or original JSON on errors, `tier: "minimal"`, unsupported schemas, ambiguous input, failed round-trip, or payload expansion.
   - `verify_context_resolve_receipt`, `reject_display_only_for_authority`, `decode_context_resolve_reply_str`, and `parse_rpc_request` enforce non-authority of `display_only` envelopes so display projections can never verify as original receipts or substitute for original replies in write, replay, or proof paths.
 
+## Governed Merged-Worktree Pruning (`#2845`) & Daemonless `flock` Validation Slot Coordination Architecture (`#2846`)
+
+- **Fail-closed merged-worktree reclamation (`#2845`, `src/decapod/core/workspace_prune_merged.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/workspace_capacity.rs`)**:
+  - `workspace_prune_merged::prune_merged_workspaces_with_process_dir` enumerates entries strictly inside canonical `<main_repo>/.decapod/workspaces/` (rejecting symlinks, non-registered directories, externally provisioned worktrees, the root checkout, and the worktree containing process `cwd`).
+  - Eligibility requires all four checks to pass fail-closed: (1) registered Decapod-managed worktree, (2) clean working tree via `workspace::worktree_is_dirty`, (3) no matching active unexpired lease from `todo::list_active_unexpired_lease_refs` (which excludes `done`/`archived` tasks, `yielded`/`expired`/`released` lifecycles, and expired `fleet_coord::LeaseState::Expired` timestamps while keeping `Active` and legacy `Unspecified` leases protected), and (4) `git merge-base --is-ancestor <HEAD> <accepted_base>` against `origin/<base_branch>`, `origin/main`, or `origin/master`.
+  - Apply mode invokes `git worktree remove` (never `--force`) followed by `workspace::prune_stale_worktree_config` (`git worktree prune`), preserving every non-eligible worktree.
+  - `workspace_capacity::inspect_eligible_merged_hint` queries `workspace_prune_merged::inspect_merged_workspaces` when `WORKSPACE_DISK_SPACE_LOW` triggers, populating `AdmissionDiagnostics.{eligible_merged_worktrees, eligible_merged_reclaimable_bytes, prune_merged_hint}` and appending the `decapod workspace prune-merged --dry-run` hint.
+- **Daemonless kernel `flock` validation slot coordinator (`#2846`, `src/decapod/core/validate_slot.rs`, `src/decapod/lib.rs`)**:
+  - `ValidateSlotGuard` holds an open `File` with an exclusive `fs2::FileExt::try_lock_exclusive()` lock on `<slot_dir>/slot-<idx>.lock` and writes JSON `ValidateSlotMetadata` (`slot_index`, `pid`, `repo_root`, `branch`, `started_at_utc`); `Drop` clears metadata and unlocks, and the OS kernel auto-reclaims locks on `SIGKILL` with zero background daemon (`INV-DAEMONLESS`).
+  - `list_active_slots` probes lockfiles non-blockingly via `try_lock_exclusive()`, immediately unlocking and ignoring stale/unlocked files while reading metadata only from actively contended locks.
+  - `enter_validation_slot` runs in `lib.rs::run_validate_command` before local/remote validation dispatch: when `--wait-for-slot` (or `DECAPOD_VALIDATE_MAX_LOCAL_SLOTS`) is active, `acquire_slot_blocking` waits up to the resolved validation timeout (`INV-BOUNDED-VALIDATE`) emitting periodic status lines on `stderr`; when disabled, it emits a non-blocking `stderr` notice if other active local PIDs hold slots and acquires an observational slot non-blockingly.
+
 ## Work-Claim Coherent Observation, Archival Separation & Sidecar Commit-Bound Validation Proof Architecture (#2479, #2781)
 
 - **Separated archival vs. completion frontier & deterministic receipt ordering (`src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_backend.rs`, `src/decapod/core/state_migrate.rs`)**:
@@ -3345,6 +3357,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - Core modules (237): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+221 more)
+
+- Core modules (238): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+222 more)
 - Plugin/extension modules (28): `ambient_learning`, `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, (+16 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
