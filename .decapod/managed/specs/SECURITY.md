@@ -106,7 +106,7 @@ An explicit Git directory, common directory or worktree, a bare HEAD, a gitfile,
 
 ## Local container validation without database backup (#2592, #2641)
 
-The accepted policy view excludes host remotes, hooks, unrelated blobs and history. The runner rejects stale authority and conflicting policy proposals. A candidate cannot grant backup to itself. The existing local runner shares coordination data, so use a trusted image and command.
+The accepted policy view excludes host remotes, hooks, unrelated blobs and history. Its local branch and remote-tracking names both point to the captured commit. HEAD stays detached. A later host branch update cannot alter either isolated name and invalidates a new admission against the old target (#2785). The runner rejects stale authority and conflicting policy proposals. A candidate cannot grant backup to itself. The existing local runner shares coordination data, so use a trusted image and command.
 
 ## Four-Plane `[repo] backend = "state"` Custody, Broker Write-Guard & `changelog_reader` Egress Boundaries (#2648, #2650, #2652, #2660)
 

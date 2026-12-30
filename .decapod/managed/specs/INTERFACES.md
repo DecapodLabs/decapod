@@ -56,6 +56,10 @@
   - Exports `core::migration::record_sidecar_version_transition(decapod_root: &Path) -> Result<MigrationReport, DecapodError>` and crate-internal `core::todo::is_mutating_command(&TodoCli) -> bool`.
   - Verified by `core::migration::tests::record_sidecar_version_transition_advances_once_without_sqlite_and_fails_closed_on_corruption`, `tests/state_backend_e2e.rs::sidecar_post_transition_activate_clears_version_pending_without_sqlite_and_preserves_warnings`, and `tests/trajectory_cli.rs` (10/10).
 
+## Container policy refs for local validation (#2785)
+
+A local validation command can read `refs/heads/<configured-base>:.decapod/config.toml` and resolve that branch to a commit in the isolated policy view. The corresponding `refs/remotes/origin/<configured-base>` and detached HEAD name that same commit. No extra CLI flag or remote is needed.
+
 ### Docker lifecycle build time (#2642)
 
 The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change.

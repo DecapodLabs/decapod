@@ -18,6 +18,10 @@
 - **Triaging multi-GiB snapshot materialization timeouts (`#2817`)**: If `decapod validate` reports `bounded material Git query failed: TimedOut`, inspect the emitted `subcommand`, `class` (`metadata` 60s vs `materialization` 300s), `elapsed_ms`, and `timeout_ms` to distinguish host I/O saturation during `bundle create`/`bundle unbundle` from outer `DECAPOD_VALIDATE_TIMEOUT_SECS` exhaustion.
 - **Operating Go repositories under `repo.pr-readiness.v1` (`#2821`)**: Standard Go commands (`go build ./...`, `go vet ./...`, `go test ./...`, `go test ./internal/backend`) remain intact in Pass 1 dual-root verification while keeping candidate production `.go` edits out of Pass 1 overlays and continuing to enforce accepted-base `*_test.go`, `testdata/*`, and dedicated `tests/` files.
 
+## Container policy refs for local validation (#2785)
+
+If canonical local validation reports `LOCAL_TARGET_UNAVAILABLE`, compare the configured local branch, its remote-tracking ref and detached HEAD inside the policy view. All three must equal the captured accepted object. Recreate the view on target movement. Leave the host checkout, remotes and protected branch untouched.
+
 ### Docker lifecycle build time (#2642)
 
 The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step.

@@ -48,6 +48,10 @@
   - When `state_runtime::is_state_project(governance_root)` is active with zero `.decapod/data/decapod.db`, zero `LEGACY_LOCAL_DATABASES`, and no pending legacy todo reconciliation, absent SQLite-only `applied.json`/`catalog.json` ledgers do not fabricate `APPLIED_LEDGER_ABSENT`, `CATALOG_ABSENT`, or `MIGRATIONS_PENDING` debt.
   - Genuine legacy SQLite database artifacts (including unretired `decapod.db` or any `LEGACY_LOCAL_DATABASES` entry alongside a sidecar) still emit `LEGACY_DATABASES_PRESENT` with `action_required = true`, and corrupt/unreadable migration artifacts always preserve their blocking error codes.
 
+## Container policy refs for local validation (#2785)
+
+The container runner prepares a temporary read-only Git view with the captured commit, its root tree, the governance directory tree and the configuration blob. It creates both branch names from the accepted base configuration. One serves the canonical local repository resolver. The other serves accepted policy lookup. Neither reads the proposed branch or copies the host ref namespace.
+
 ### Docker lifecycle build time (#2642)
 
 The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs.

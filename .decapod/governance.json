@@ -1383,6 +1383,11 @@
       "id": "cp-m-01-pr2838",
       "summary": "Merge PR #2838 context.resolve display projections (52a64c17eb)",
       "input_digest": "sha256:de0bfa080af0258c1e639a7c386a9d9f14c15913f86a4180a9357645bb459f44"
+    },
+    {
+      "id": "cp-m-02-pr2824",
+      "summary": "Merge PR #2824 container accepted-base ref binding (0d44cd0af4)",
+      "input_digest": "sha256:1797313d8fcf7f87e005025c2e58d6d563f314daf24a927b86690e9e2de08758"
     }
   ],
   "intents": {

@@ -42,7 +42,9 @@ pub(super) fn prepare(repo: &Path, base: &str) -> Result<TempDir, DecapodError> 
     }
     let branch = cfg.repo.base_branch.as_deref().unwrap_or("master");
     let reference = format!("refs/remotes/origin/{branch}");
+    let local = format!("refs/heads/{branch}");
     run_git(repo, &["check-ref-format", &reference])?;
+    run_git(repo, &["check-ref-format", &local])?;
     let view = tempfile::Builder::new()
         .prefix("decapod-policy-")
         .tempdir()?;
@@ -92,5 +94,8 @@ pub(super) fn prepare(repo: &Path, base: &str) -> Result<TempDir, DecapodError> 
         &["symbolic-ref", "refs/remotes/origin/HEAD", &reference],
     )?;
     run_git(root, &["update-ref", "--no-deref", "HEAD", base])?;
+    // Canonical local readiness reads refs/heads/<base>. Both names must
+    // resolve to the same captured object without attaching HEAD to either.
+    run_git(root, &["update-ref", &local, base])?;
     Ok(view)
 }
