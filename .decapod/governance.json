@@ -1463,6 +1463,11 @@
       "id": "chk_merge_origin_master_4d7ee2d38",
       "summary": "Merge origin/master 4d7ee2d38 (#2850 cascade deps upgrade: dactyl-db 0.30.3, memoria-core 0.5.6), regenerate MODULE.bazel.lock, reconcile reviewed_sources_digest, and update INTERFACES.md pins",
       "input_digest": "sha256:34eff1ff7a7b233a62b84fd489414b48b5a44de4bd9ba77623853ef14f501059"
+    },
+    {
+      "id": "chk_bind_spec_reviews_4d7ee2d38",
+      "summary": "Bind canonical spec reviews to merged origin/master 4d7ee2d38",
+      "input_digest": "sha256:459499a05095733e6c523bcf50de43be803434fde254c1b145de302f5c243ce7"
     }
   ],
   "intents": {
@@ -1506,33 +1511,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Architecture spec remains accurate after tightening ProjectPluginsConfig::allows_auto_route to require explicit [plugins].enabled.",
-          "reviewed_code_fingerprint": "950d6df801e7cc24de8cae90603a1b3c9088da77f8d919976382babb330fa798",
-          "reviewed_diff_fingerprint": "56300d3bb9dc328e0b47b5c2d1668747bf5c37aff8c2f0e3e856614ba1630813",
+          "reason": "Merged origin/master 4d7ee2d38 (#2850 dactyl-db 0.30.3 + memoria-core 0.5.6 cascade upgrade); architecture spec remains complete and exact.",
+          "reviewed_code_fingerprint": "6d507fe9fa7e38be029675f57e0b305e8c6c65c4604152a9408c6c784d57b99b",
+          "reviewed_diff_fingerprint": "fb401f5303fbfa2786c0ae499c9da2072411f217c505de2e7c81ef24fa4fe6e6",
           "spec_material_hash": "b8bc0a678806dfa6694eda552ea79138a002eb7693305f917da76d111f5a0401"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Interfaces spec remains accurate after tightening ProjectPluginsConfig::allows_auto_route to require explicit [plugins].enabled.",
-          "reviewed_code_fingerprint": "950d6df801e7cc24de8cae90603a1b3c9088da77f8d919976382babb330fa798",
-          "reviewed_diff_fingerprint": "56300d3bb9dc328e0b47b5c2d1668747bf5c37aff8c2f0e3e856614ba1630813",
-          "spec_material_hash": "b6590cdd17595a2b4d128d16f37b7f6771cf51c8b63c2c625fe18c83f86d26fb"
+          "reason": "Updated INTERFACES.md upstream cascade pin table to memoria-core =0.5.6 and dactyl-db =0.30.3 from origin/master 4d7ee2d38 (#2850) while preserving all host marketplace, plugin, canonical route, and Ring-0 watcher interfaces.",
+          "reviewed_code_fingerprint": "6d507fe9fa7e38be029675f57e0b305e8c6c65c4604152a9408c6c784d57b99b",
+          "reviewed_diff_fingerprint": "fb401f5303fbfa2786c0ae499c9da2072411f217c505de2e7c81ef24fa4fe6e6",
+          "spec_material_hash": "e8c3c1b6c3308a828b79086ed423229fd65b69cecac73236ffb93954f1547162"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operations spec remains accurate after tightening ProjectPluginsConfig::allows_auto_route to require explicit [plugins].enabled.",
-          "reviewed_code_fingerprint": "950d6df801e7cc24de8cae90603a1b3c9088da77f8d919976382babb330fa798",
-          "reviewed_diff_fingerprint": "56300d3bb9dc328e0b47b5c2d1668747bf5c37aff8c2f0e3e856614ba1630813",
+          "reason": "Merged origin/master 4d7ee2d38 (#2850); operations spec remains complete and exact.",
+          "reviewed_code_fingerprint": "6d507fe9fa7e38be029675f57e0b305e8c6c65c4604152a9408c6c784d57b99b",
+          "reviewed_diff_fingerprint": "fb401f5303fbfa2786c0ae499c9da2072411f217c505de2e7c81ef24fa4fe6e6",
           "spec_material_hash": "e4ad6c4e73fc069ec188a0266eb02fc72ae11713577c4b2dbd43a2687d72e54e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md Project-scoped legacy auto-routing isolation to specify that only explicit [plugins].enabled activates auto-routing and preserved pins/provider_overrides never activate disabled plugins.",
-          "reviewed_code_fingerprint": "950d6df801e7cc24de8cae90603a1b3c9088da77f8d919976382babb330fa798",
-          "reviewed_diff_fingerprint": "56300d3bb9dc328e0b47b5c2d1668747bf5c37aff8c2f0e3e856614ba1630813",
+          "reason": "Merged origin/master 4d7ee2d38 (#2850); security spec preserves all host marketplace, TOCTOU, hold/refund, and explicit [plugins].enabled auto-routing boundaries.",
+          "reviewed_code_fingerprint": "6d507fe9fa7e38be029675f57e0b305e8c6c65c4604152a9408c6c784d57b99b",
+          "reviewed_diff_fingerprint": "fb401f5303fbfa2786c0ae499c9da2072411f217c505de2e7c81ef24fa4fe6e6",
           "spec_material_hash": "b994cf6b0454c92915a3503a6e0844a1bb891d2612bd8d9c491f14e41ff41845"
         }
       ],
@@ -1544,7 +1549,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798586283Z"
+      "updated_at": "1798591723Z"
     },
     "trajectory": {
       "active_boundaries": [
