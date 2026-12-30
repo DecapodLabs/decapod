@@ -1,12 +1,13 @@
-# Cloud Parity, Fail-Closed Boundaries, Hosted Fixtures & `#1220` Architectural Boundary
+# Cloud Parity, Fail-Closed Boundaries & Hosted Fixture Limits
 
-This note reconciles the remaining Section 10 storage/parity trackers (`#1110`, `#1120`, `#1221`, `#1369`, `#1378`, `#1220`) truthfully against `v0.166`.
+This note documents the public storage parity boundaries, fail-closed cloud
+guards, hosted fixture limits, and single-datastore architecture contract.
 
-## 1. Non-Todo Store Cloud Parity vs Explicit Fail-Closed Boundaries (`#1110`, `#1120`, `#1221`)
+## 1. Non-Todo Store Cloud Parity vs Explicit Fail-Closed Boundaries
 
 - **One authoritative backend per repository**:
-  - `backend = "local"` persists all subsystems into canonical `.decapod/data/decapod.db`.
-  - `backend = "darkmatter"` delegates governed tasks, claims, releases, completions, custody binding, and proof capture exclusively to Propodus/Dactyl HTTP/Supabase contracts.
+  - `backend = "local"` persists repository state locally without cloud credentials.
+  - `backend = "darkmatter"` delegates governed tasks, claims, releases, completions, custody binding, and proof capture exclusively to the hosted cloud service via Dactyl HTTP/Supabase contracts.
 - **Explicit Fail-Closed Non-Todo Boundaries**:
   - `src/decapod/core/cloud_parity_matrix.rs` enumerates supported operations and remaining Local-only surfaces. The latter return a typed refusal without accessing SQLite in Cloud mode.
 
@@ -31,7 +32,7 @@ The backend selector changes which authority Decapod contacts. A lossless Local-
     2. Session auto-renewal (`ensure_session_valid`), skipping `todo::cleanup_stale_agent_assignments` on `&store_root` when `is_cloud == true` so expired session renewal never creates `.decapod/data/decapod.db`.
     3. Defense-in-depth guards inside `rpc_handlers::handle_store_upsert` and `rpc_handlers::handle_store_query`.
 
-## 2. Hosted Supabase End-to-End Proof Boundary (`#1369`, `#1378`)
+## 2. Hosted Supabase End-to-End Proof Boundary
 
 - `tests/supabase_service.rs` remains gated behind `#[ignore]` + `DECAPOD_SUPABASE_HOSTED_PROOF=1` and fail-closed `require_managed_cli_fixture()` (`MANAGED_CLI_FIXTURE_UNAVAILABLE`).
 - Legacy env-token fixtures cannot bind managed DPoP/device-gateway custody without bypassing fail-closed security invariants. Live hosted verification remains `unavailable_local_only` until an authorized managed Cloud endpoint/fixture is provided (read-only checks only; zero `$0/mo` spend or customer/billing mutations, zero `BYPASSRLS`).
@@ -44,10 +45,10 @@ The backend selector changes which authority Decapod contacts. A lossless Local-
 - **`virtiofs` vs. `UNSUPPORTED_FS_TYPES` & container SELinux recovery boundaries**: `core::db::UNSUPPORTED_FS_TYPES` (`["nfs", "nfs4", "cifs", "smbfs", "9p", "vboxsf"]`) rejects network/VM-legacy filesystems via `/proc/self/mountinfo` (`STORAGE_PREFLIGHT_UNSUPPORTED_FS`), while intentionally allowing `virtiofs`, `fuse`, `fuseblk`, and `fuse.sshfs` (`intentional_shared_filesystems_remain_outside_the_existing_denylist`; verified live inside Podman `uid=0` with `decapod todo add` / `todo list` on a `virtiofs` mount). Inside rootless SELinux Podman containers (`container_file_t`), `dactyl-db 0.21.0::recover_from_dump_reload` intentionally refuses dump/reload recovery with `recovery_metadata_unsupported` (`Capability`) rather than dropping MAC/ACL metadata.
 - **Host-to-container `DECAPOD_CONTAINER_SIGNER_SOCKET` boundary**: `plugins::container::prepare_container_signer_server` (`HostContainerSignerServer::bind_with_relay`) bind-mounts the private socket parent directory onto `/run/decapod-signer`. On native Linux hosts (Podman/Docker), guest `AF_UNIX` `connect()` reaches the host listener directly; under macOS `podman machine` (`vfkit` + `virtiofs`), `AF_UNIX` sockets cannot traverse the VM hypervisor filesystem boundary natively, so macOS-to-VM host relays fail closed (`container_signer_unavailable`) rather than leaking host bearer tokens into the container environment.
 
-## 4. `#1220` Pure-Rust / No-SQLite-Family Boundary: Explicit Irreducible Conflict
+## 4. Pure-Rust / Single-Datastore Architectural Boundary
 
-- **Tracker Conflict**: `#1220` requests a pure-Rust datastore without SQLite-family C dependencies, whereas Decapod's accepted architecture in `Cargo.toml` (`dactyl-db = { features = ["sqlite", "neon"] }`), `src/decapod/core/dactyl.rs` (`LOCAL_SQLITE_RUNTIME_REQUIRED`), and `docs/datastore-v2/architecture.md` mandates `dactyl-db` SQLite as the single authoritative local datastore (`#1118`, `#1132`) alongside Propodus/Dactyl Cloud parity.
-- **Decision**: Do NOT introduce a competing embedded datastore engine. Preserve the single authoritative SQLite/Dactyl boundary, keep `cloud_parity_matrix` and `local_sqlite_path_present` isolation airtight, and report `#1220` truthfully as an irreducible architectural conflict with the accepted Dactyl contract unless maintainers explicitly supersede Dactyl.
+- **Architecture Contract**: Decapod's accepted architecture in `Cargo.toml`, `src/decapod/core/dactyl.rs` (`LOCAL_SQLITE_RUNTIME_REQUIRED`), and `docs/datastore-v2/architecture.md` mandates `dactyl-db` as the single authoritative datastore boundary across local and hosted modes.
+- **Decision**: Do NOT introduce a competing embedded datastore engine. Preserve the single authoritative datastore boundary, keep `cloud_parity_matrix` and `local_sqlite_path_present` isolation airtight, and treat alternative embedded engines as out of scope unless maintainers explicitly supersede Dactyl.
 
 ## 5. Cloud Claim Option Guardrails
 

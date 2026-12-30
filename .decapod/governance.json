@@ -1493,6 +1493,11 @@
       "id": "cp-m-23-docs2668-2828",
       "summary": "Merge #2668/#2828 canonical intent paragraphs and right-to-leave docs (f3233502e8)",
       "input_digest": "sha256:2e746e5752785463a0fd3d376c63f12208b9da65fac744f2d7ca56c0fef669f6"
+    },
+    {
+      "id": "cp-m-24-docs2802",
+      "summary": "Merge #2802 public selective disclosure boundary cleanup (15fd19bbd9)",
+      "input_digest": "sha256:44c8e3e5e4f5bbf0c19e4487c15b6878367a9bd1d18a787ddc867c3411f53f51"
     }
   ],
   "intents": {

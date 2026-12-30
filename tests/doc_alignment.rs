@@ -409,3 +409,142 @@ fn test_public_onboarding_flow_and_embedded_product_field_guide_2710() {
     assert!(field_guide.contains("https://github.com/DecapodLabs/memoria/issues/212"));
     assert!(field_guide.contains("https://decapodlabs.ai/docs/decapod/"));
 }
+
+fn find_public_doc_disclosure_violations(path: &str, content: &str) -> Vec<String> {
+    let lower = content.to_ascii_lowercase();
+    let restricted_patterns: &[(&str, &str)] = &[
+        (
+            "github.com/decapodlabs/propodus",
+            "restricted private repository URL",
+        ),
+        (
+            "decapodlabs/propodus#",
+            "restricted private repository issue reference",
+        ),
+        (
+            "editorial-and-brand-doctrine.md",
+            "restricted internal doctrine file marker",
+        ),
+        (
+            "private-qualification-1011.md",
+            "restricted internal qualification marker",
+        ),
+        ("do not publish", "restricted do-not-publish marker"),
+    ];
+
+    let mut violations = Vec::new();
+    for (needle, reason) in restricted_patterns {
+        if lower.contains(needle) {
+            violations.push(format!("{path}: contains {reason} ('{needle}')"));
+        }
+    }
+    violations
+}
+
+fn collect_markdown_files(
+    dir: &std::path::Path,
+    recursive: bool,
+    out: &mut Vec<std::path::PathBuf>,
+) {
+    let mut entries: Vec<_> = fs::read_dir(dir)
+        .unwrap_or_else(|err| panic!("failed to read directory {}: {err}", dir.display()))
+        .map(|entry| entry.expect("read dir entry").path())
+        .collect();
+    entries.sort();
+
+    for path in entries {
+        if path.is_dir() {
+            if recursive {
+                collect_markdown_files(&path, true, out);
+            }
+        } else if path.extension().and_then(|ext| ext.to_str()) == Some("md") {
+            out.push(path);
+        }
+    }
+}
+
+#[test]
+fn test_public_docs_selective_disclosure_boundary() {
+    // Negative controls: synthetic restricted markers must always be detected.
+    for (label, sample) in [
+        (
+            "synthetic-private-repo-url",
+            "See https://github.com/DecapodLabs/propodus/blob/main/internal/backend/http.go",
+        ),
+        (
+            "synthetic-private-issue-ref",
+            "Tracked in DecapodLabs/propodus#999 for server verification.",
+        ),
+        (
+            "synthetic-internal-doctrine",
+            "Refer to editorial-and-brand-doctrine.md before publishing.",
+        ),
+        (
+            "synthetic-private-qualification",
+            "Details recorded in private-qualification-1011.md.",
+        ),
+        (
+            "synthetic-do-not-publish",
+            "Internal draft — DO NOT PUBLISH externally.",
+        ),
+    ] {
+        let violations = find_public_doc_disclosure_violations(label, sample);
+        assert!(
+            !violations.is_empty(),
+            "negative control '{label}' must be flagged by selective-disclosure scanner"
+        );
+    }
+
+    // Positive controls: legitimate public technical references, CLI usage, and reproducible proof must pass.
+    for (label, sample) in [
+        (
+            "synthetic-public-repo-link",
+            "See https://github.com/DecapodLabs/decapod/issues/1937 and DecapodLabs/dactyl#146.",
+        ),
+        (
+            "synthetic-cli-usage",
+            "Run `decapod todo claim --id <task-id>` followed by `decapod validate`.",
+        ),
+        (
+            "synthetic-reproducible-proof",
+            "Verified via `cargo test --test doc_alignment` (`proven_for_exact_subject`).",
+        ),
+    ] {
+        let violations = find_public_doc_disclosure_violations(label, sample);
+        assert!(
+            violations.is_empty(),
+            "positive control '{label}' must pass selective-disclosure scanner, got: {violations:?}"
+        );
+    }
+
+    // Scan public documentation surfaces across the repository.
+    let mut files = vec![
+        std::path::PathBuf::from("README.md"),
+        std::path::PathBuf::from("docs/encoding-compatibility.md"),
+        std::path::PathBuf::from("docs/security-assurance-matrix.md"),
+    ];
+    collect_markdown_files(std::path::Path::new("docs/agent"), false, &mut files);
+    collect_markdown_files(std::path::Path::new("docs/book/src"), true, &mut files);
+    collect_markdown_files(std::path::Path::new("docs/datastore-v2"), false, &mut files);
+    collect_markdown_files(std::path::Path::new("docs/architecture"), false, &mut files);
+
+    assert!(
+        files.len() >= 10,
+        "expected public doc scan set to cover at least 10 markdown files, found {}",
+        files.len()
+    );
+
+    let mut all_violations = Vec::new();
+    for path in &files {
+        let path_str = path.to_string_lossy();
+        let content = fs::read_to_string(path)
+            .unwrap_or_else(|err| panic!("failed to read public doc {path_str}: {err}"));
+        all_violations.extend(find_public_doc_disclosure_violations(&path_str, &content));
+    }
+
+    assert!(
+        all_violations.is_empty(),
+        "public documentation selective-disclosure boundary violations:\n{}",
+        all_violations.join("\n")
+    );
+}
