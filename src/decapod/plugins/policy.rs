@@ -146,6 +146,11 @@ pub enum PolicyCommand {
         #[clap(subcommand)]
         command: ContractTransitionSubcommand,
     },
+    /// Maintainer-only Ed25519 signing key enrollment and signer trust-store inspection (#2867).
+    MaintainerSigner {
+        #[clap(subcommand)]
+        command: MaintainerSignerSubcommand,
+    },
     /// Manage the risk map (blast-radius zones).
     Riskmap {
         #[clap(subcommand)]
@@ -223,6 +228,40 @@ pub enum ContractTransitionSubcommand {
     },
 }
 
+#[derive(Subcommand, Debug)]
+pub enum MaintainerSignerSubcommand {
+    /// Generate a 0600 Ed25519 PKCS#8 private key strictly outside the repository and enroll its 64-hex public key (maintainer-only; explicitly rejects DECAPOD_AGENT_ID / agent callers).
+    Init {
+        /// Human maintainer signer key_id (alphanumeric, `-`, `_`, <= 64 chars; agent prefixes rejected).
+        #[clap(long)]
+        key_id: String,
+        /// Optional external path for the 0600 PKCS#8 DER private key (defaults to ~/.config/decapod/keys/<key_id>.pk8.der; must reside strictly outside the repo).
+        #[clap(long)]
+        private_key_out: Option<PathBuf>,
+        /// Optional explicit signer trust-store JSON file (defaults to ~/.config/decapod/maintainer-signers.json).
+        #[clap(long)]
+        signers_file: Option<PathBuf>,
+        /// Enroll into the repository's `.decapod/repository-policy-signers.json` instead of the machine-local trust store.
+        #[clap(long, default_value_t = false)]
+        repo_signers: bool,
+        /// Rotate/overwrite an existing key file or key_id entry.
+        #[clap(long, default_value_t = false)]
+        force: bool,
+        /// Output format (text or json).
+        #[clap(long, value_enum, default_value = "text")]
+        format: GrantOutputFormat,
+    },
+    /// Read-only inspection of enrolled Ed25519 and WebAuthn maintainer signer keys.
+    Status {
+        /// Optional explicit local signer trust-store JSON file.
+        #[clap(long)]
+        signers_file: Option<PathBuf>,
+        /// Output format (text or json).
+        #[clap(long, value_enum, default_value = "text")]
+        format: GrantOutputFormat,
+    },
+}
+
 /// Canonical CLI command path for initializing the blast-radius risk map.
 pub const RISKMAP_INIT_COMMAND: &str = "decapod govern policy riskmap init";
 
@@ -241,6 +280,109 @@ pub enum RiskmapSubcommand {
 
 pub fn run_policy_cli(store: &Store, cli: PolicyCli) -> Result<(), error::DecapodError> {
     run_policy_cli_as(store, cli, &crate::current_agent_id())
+}
+
+/// Dispatch `decapod govern policy maintainer-signer {init, status}` without requiring
+/// a Decapod agent session or repository bootstrap (#2867).
+pub fn run_maintainer_signer_cli(
+    repo_root: Option<&Path>,
+    command: MaintainerSignerSubcommand,
+) -> Result<(), error::DecapodError> {
+    use crate::core::repository_profile::transition_approval::{
+        init_maintainer_ed25519_signer, inspect_maintainer_signers_status,
+    };
+    match command {
+        MaintainerSignerSubcommand::Init {
+            key_id,
+            private_key_out,
+            signers_file,
+            repo_signers,
+            force,
+            format,
+        } => {
+            let res = init_maintainer_ed25519_signer(
+                repo_root,
+                &key_id,
+                private_key_out.as_deref(),
+                signers_file.as_deref(),
+                repo_signers,
+                force,
+            )?;
+            match format {
+                GrantOutputFormat::Json => {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&res).map_err(|e| {
+                            error::DecapodError::ValidationError(format!(
+                                "failed serializing maintainer signer init result: {e}"
+                            ))
+                        })?
+                    );
+                }
+                GrantOutputFormat::Text => {
+                    println!("Enrolled Maintainer Ed25519 Signer: {}", res.key_id);
+                    println!("Public Key (64-hex): {}", res.public_key_hex);
+                    println!("Private Key (0600): {}", res.private_key_path.display());
+                    println!("Signers Store: {}", res.signers_file_path.display());
+                    if !res.preserved_webauthn_key_ids.is_empty() {
+                        println!(
+                            "Preserved WebAuthn Keys: {}",
+                            res.preserved_webauthn_key_ids.join(", ")
+                        );
+                    }
+                    for step in &res.next_steps {
+                        println!("Next: {step}");
+                    }
+                }
+            }
+            Ok(())
+        }
+        MaintainerSignerSubcommand::Status {
+            signers_file,
+            format,
+        } => {
+            let report = inspect_maintainer_signers_status(repo_root, signers_file.as_deref())?;
+            match format {
+                GrantOutputFormat::Json => {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&report).map_err(|e| {
+                            error::DecapodError::ValidationError(format!(
+                                "failed serializing maintainer signer status: {e}"
+                            ))
+                        })?
+                    );
+                }
+                GrantOutputFormat::Text => {
+                    println!(
+                        "Ed25519 Signing Ready: {}",
+                        if report.ed25519_signing_ready {
+                            "yes"
+                        } else {
+                            "no"
+                        }
+                    );
+                    if let Some(p) = &report.repo_signers_path {
+                        println!(
+                            "Repo Signers ({}): {:?}",
+                            p.display(),
+                            report.repo_ed25519_key_ids
+                        );
+                    }
+                    if let Some(p) = &report.local_signers_path {
+                        println!(
+                            "Local Signers ({}): ed25519={:?} webauthn={:?}",
+                            p.display(),
+                            report.local_ed25519_key_ids,
+                            report.local_webauthn_key_ids
+                        );
+                    }
+                    println!("Guidance: {}", report.guidance);
+                }
+            }
+            Ok(())
+        }
+    }
 }
 
 pub(crate) fn run_policy_cli_in_workspace(
@@ -442,6 +584,9 @@ pub(crate) fn run_policy_cli_in_workspace(
     if let PolicyCommand::ContractTransition { command } = cli.command {
         return run_contract_transition_cli_in_workspace(store, workspace, &caller, command);
     }
+    if let PolicyCommand::MaintainerSigner { command } = cli.command {
+        return run_maintainer_signer_cli(Some(workspace), command);
+    }
     if let PolicyCommand::Approve {
         id,
         scope,
@@ -615,6 +760,9 @@ pub fn run_policy_cli_as(
             return Err(error::DecapodError::ValidationError(
                 "CONTRACT_TRANSITION_WORKSPACE_REQUIRED: run `decapod govern policy contract-transition` inside a governed Git repository workspace".into(),
             ));
+        }
+        PolicyCommand::MaintainerSigner { command } => {
+            return run_maintainer_signer_cli(None, command);
         }
         PolicyCommand::Riskmap { command } => {
             let risk_map_path = store.root.join("RISKMAP.json");

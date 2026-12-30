@@ -263,12 +263,14 @@ impl ApprovalInput {
     }
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 struct Signers {
     schema: String,
     #[serde(default)]
     keys: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    webauthn_keys: BTreeMap<String, serde_json::Value>,
 }
 
 #[derive(Deserialize)]
@@ -312,7 +314,7 @@ fn verify_signed_subject(
 ) -> Option<(SignedApproval, [u8; 32])> {
     use ring::signature::{ED25519, UnparsedPublicKey};
 
-    if keys.len() > 16 * 1024 || envelope.len() > 4096 {
+    if keys.len() > 32 * 1024 || envelope.len() > 4096 {
         return None;
     }
     let signers = serde_json::from_slice::<Signers>(keys).ok()?;
@@ -2873,14 +2875,26 @@ fn is_disallowed_agent_principal_handle(handle: &str) -> bool {
         || lower.starts_with("agent:")
         || lower.starts_with("agent-")
         || lower.starts_with("agent_")
+        || lower.ends_with("-agent")
+        || lower.ends_with("_agent")
         || lower.starts_with("bot:")
         || lower.starts_with("bot-")
         || lower.starts_with("bot_")
+        || lower.ends_with("-bot")
+        || lower.ends_with("_bot")
         || lower.starts_with("self:")
         || lower.starts_with("self-")
         || lower.starts_with("self_")
         || lower.starts_with("auto:")
         || lower.starts_with("auto-")
+        || lower.starts_with("agy-")
+        || lower.starts_with("agy_")
+        || lower.starts_with("claude-")
+        || lower.starts_with("claude_")
+        || lower.starts_with("codex-")
+        || lower.starts_with("codex_")
+        || lower.starts_with("llm-")
+        || lower.starts_with("assistant-")
 }
 
 /// Fail-closed validation that `authorizing_principal` and `authority_basis`
@@ -3080,9 +3094,9 @@ pub(crate) fn verify_signed_contract_transition_record(
         ));
     }
     let pubkey_hex = signers.keys.get(&approval.key_id).ok_or_else(|| {
-        DecapodError::ValidationError(format!(
-            "CONTRACT_TRANSITION_UNTRUSTED_SIGNER: key_id '{}' is not present in trusted maintainer signers",
-            approval.key_id
+        DecapodError::ValidationError(format_untrusted_signer_diagnostic(
+            &approval.key_id,
+            &signers,
         ))
     })?;
     let pubkey = decode_hex::<32>(pubkey_hex).ok_or_else(|| {
@@ -3291,6 +3305,15 @@ pub(crate) fn sign_contract_transition_envelope(
         )));
     }
     let key_id = key_id.trim();
+    if let Some(caller) = active_caller
+        .map(str::trim)
+        .filter(|c| !c.is_empty() && !c.eq_ignore_ascii_case("unknown"))
+        && is_disallowed_agent_principal_handle(caller)
+    {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_SELF_APPROVAL_DENIED: refusing contract-transition signing from agent caller '{caller}'; a human maintainer must sign outside agent sessions"
+        )));
+    }
     validate_human_authorizing_principal(
         &format!("ed25519:{key_id}"),
         "ed25519_signed_receipt",
@@ -3327,16 +3350,18 @@ pub(crate) fn sign_contract_transition_envelope(
 
     let subject = prepare_contract_transition_subject(root, paths, reason)?;
     let trusted_keys_bytes = load_trusted_signers(root, &subject.accepted_base_sha, false)
-        .map_err(|e| DecapodError::ValidationError(format!("{e}")))?;
+        .map_err(|e| {
+            DecapodError::ValidationError(format!(
+                "{e}. Run `decapod govern policy maintainer-signer init --key-id {key_id}` as a human maintainer (with DECAPOD_AGENT_ID unset) to enroll an external 0600 Ed25519 key, or approve via `--github-pr` / `--cloud-decision-id`."
+            ))
+        })?;
     let signers = serde_json::from_slice::<Signers>(&trusted_keys_bytes).map_err(|e| {
         DecapodError::ValidationError(format!(
             "CONTRACT_TRANSITION_SIGNERS_INVALID: failed parsing trusted signers: {e}"
         ))
     })?;
     let expected_pub = signers.keys.get(key_id).ok_or_else(|| {
-        DecapodError::ValidationError(format!(
-            "CONTRACT_TRANSITION_UNTRUSTED_SIGNER: key_id '{key_id}' is not registered in trusted maintainer signers"
-        ))
+        DecapodError::ValidationError(format_untrusted_signer_diagnostic(key_id, &signers))
     })?;
     let actual_pub: String = keypair
         .public_key()
@@ -3411,6 +3436,400 @@ pub(crate) fn verify_signed_contract_transition_input(
         ci_local,
         now,
     )
+}
+
+fn format_untrusted_signer_diagnostic(key_id: &str, signers: &Signers) -> String {
+    if !signers.webauthn_keys.is_empty() {
+        let webauthn_ids: Vec<&str> = signers.webauthn_keys.keys().map(String::as_str).collect();
+        let ed25519_ids: Vec<&str> = signers.keys.keys().map(String::as_str).collect();
+        return format!(
+            "CONTRACT_TRANSITION_UNTRUSTED_SIGNER: key_id '{key_id}' is not present in trusted Ed25519 maintainer 'keys' (enrolled Ed25519 keys: {:?}; found {} WebAuthn passkey(s) in 'webauthn_keys': {:?}, which cannot sign offline PKCS#8 Ed25519 receipts directly). Enroll an external 0600 Ed25519 maintainer key as a human outside agent sessions via `decapod govern policy maintainer-signer init --key-id {key_id}` (preserving existing webauthn_keys), or approve via `--github-pr` / `--cloud-decision-id`.",
+            ed25519_ids,
+            webauthn_ids.len(),
+            webauthn_ids
+        );
+    }
+    format!(
+        "CONTRACT_TRANSITION_UNTRUSTED_SIGNER: key_id '{key_id}' is not present in trusted maintainer signers. Run `decapod govern policy maintainer-signer init --key-id {key_id}` as a human maintainer (with DECAPOD_AGENT_ID unset) to enroll an external 0600 Ed25519 key."
+    )
+}
+
+fn default_maintainer_private_key_path(key_id: &str) -> Option<PathBuf> {
+    if let Some(xdg) = std::env::var_os("XDG_CONFIG_HOME").filter(|v| !v.is_empty()) {
+        return Some(PathBuf::from(xdg).join(format!("decapod/keys/{key_id}.pk8.der")));
+    }
+    std::env::var_os("HOME")
+        .filter(|v| !v.is_empty())
+        .map(|home| PathBuf::from(home).join(format!(".config/decapod/keys/{key_id}.pk8.der")))
+}
+
+fn canonicalize_existing_ancestor_path(path: &Path) -> Result<PathBuf, DecapodError> {
+    let abs = if path.is_absolute() {
+        path.to_path_buf()
+    } else {
+        std::env::current_dir()
+            .map_err(DecapodError::IoError)?
+            .join(path)
+    };
+    let mut suffix = Vec::new();
+    let mut cursor = abs.as_path();
+    while !cursor.exists() {
+        let Some(name) = cursor.file_name() else {
+            break;
+        };
+        suffix.push(name.to_os_string());
+        let Some(parent) = cursor.parent() else {
+            break;
+        };
+        cursor = parent;
+    }
+    let mut resolved = cursor.canonicalize().map_err(DecapodError::IoError)?;
+    for part in suffix.into_iter().rev() {
+        resolved.push(part);
+    }
+    Ok(resolved)
+}
+
+fn ensure_path_outside_repo(path: &Path, repo_root: Option<&Path>) -> Result<(), DecapodError> {
+    let Some(root) = repo_root else {
+        return Ok(());
+    };
+    let canonical_target = canonicalize_existing_ancestor_path(path)?;
+    let canonical_root = root.canonicalize().map_err(DecapodError::IoError)?;
+    if canonical_target.starts_with(&canonical_root) {
+        return Err(DecapodError::ValidationError(format!(
+            "MAINTAINER_SIGNER_UNSAFE_KEY_PATH: private key path '{}' must reside strictly outside repository checkout '{}'",
+            path.display(),
+            canonical_root.display()
+        )));
+    }
+    if let Ok(common_git) = git_rev_text(
+        root,
+        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    ) && let Ok(canonical_git) = PathBuf::from(common_git).canonicalize()
+        && canonical_target.starts_with(&canonical_git)
+    {
+        return Err(DecapodError::ValidationError(format!(
+            "MAINTAINER_SIGNER_UNSAFE_KEY_PATH: private key path '{}' must reside strictly outside Git metadata '{}'",
+            path.display(),
+            canonical_git.display()
+        )));
+    }
+    Ok(())
+}
+
+fn write_regular_file_atomic_no_follow(
+    path: &Path,
+    bytes: &[u8],
+    mode: u32,
+    dir_mode: u32,
+    allow_overwrite: bool,
+) -> Result<(), DecapodError> {
+    use std::io::Write;
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(DecapodError::IoError)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = std::fs::set_permissions(parent, std::fs::Permissions::from_mode(dir_mode));
+        }
+    }
+    match std::fs::symlink_metadata(path) {
+        Ok(meta) => {
+            if meta.file_type().is_symlink() || !meta.is_file() {
+                return Err(DecapodError::ValidationError(format!(
+                    "MAINTAINER_SIGNER_UNSAFE_PATH: refusing symlink or non-regular file at '{}'",
+                    path.display()
+                )));
+            }
+            if !allow_overwrite {
+                return Err(DecapodError::ValidationError(format!(
+                    "MAINTAINER_SIGNER_KEY_EXISTS: '{}' already exists (pass --force to rotate/overwrite)",
+                    path.display()
+                )));
+            }
+        }
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+        Err(err) => return Err(DecapodError::IoError(err)),
+    }
+    let tmp_name = format!(
+        ".{}.tmp.{}",
+        path.file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("signer"),
+        std::process::id()
+    );
+    let tmp_path = path
+        .parent()
+        .unwrap_or_else(|| Path::new("."))
+        .join(tmp_name);
+    let _ = std::fs::remove_file(&tmp_path);
+    let mut opts = std::fs::OpenOptions::new();
+    opts.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(mode).custom_flags(libc::O_NOFOLLOW);
+    }
+    let mut file = opts.open(&tmp_path).map_err(DecapodError::IoError)?;
+    file.write_all(bytes).map_err(DecapodError::IoError)?;
+    file.sync_all().map_err(DecapodError::IoError)?;
+    drop(file);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&tmp_path, std::fs::Permissions::from_mode(mode))
+            .map_err(DecapodError::IoError)?;
+    }
+    std::fs::rename(&tmp_path, path).map_err(DecapodError::IoError)?;
+    Ok(())
+}
+
+/// Result returned by `decapod govern policy maintainer-signer init` (#2867).
+/// Never includes private key bytes.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MaintainerSignerInitResult {
+    pub schema: String,
+    pub key_id: String,
+    pub public_key_hex: String,
+    pub private_key_path: PathBuf,
+    pub signers_file_path: PathBuf,
+    pub preserved_webauthn_key_ids: Vec<String>,
+    pub next_steps: Vec<String>,
+}
+
+/// Read-only status report returned by `decapod govern policy maintainer-signer status` (#2867).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MaintainerSignerStatusReport {
+    pub schema: String,
+    pub repo_signers_path: Option<PathBuf>,
+    pub local_signers_path: Option<PathBuf>,
+    pub repo_ed25519_key_ids: Vec<String>,
+    pub local_ed25519_key_ids: Vec<String>,
+    pub local_webauthn_key_ids: Vec<String>,
+    pub ed25519_signing_ready: bool,
+    pub guidance: String,
+}
+
+/// Maintainer-only guided Ed25519 key enrollment (#2867).
+/// Strictly rejects agent callers (`DECAPOD_AGENT_ID` set or agent-prefixed `key_id`),
+/// writes an external `0600` PKCS#8 DER private key strictly outside the repository,
+/// and registers the raw 64-hex Ed25519 public key into `~/.config/decapod/maintainer-signers.json`
+/// (or `.decapod/repository-policy-signers.json` with `--repo-signers`) while preserving
+/// existing `keys` and `webauthn_keys` entries untouched.
+pub(crate) fn init_maintainer_ed25519_signer(
+    repo_root: Option<&Path>,
+    key_id: &str,
+    private_key_out: Option<&Path>,
+    signers_file: Option<&Path>,
+    repo_signers: bool,
+    force: bool,
+) -> Result<MaintainerSignerInitResult, DecapodError> {
+    use ring::rand::SystemRandom;
+    use ring::signature::{Ed25519KeyPair, KeyPair};
+
+    if let Some(agent_env) = std::env::var_os("DECAPOD_AGENT_ID")
+        && !agent_env.to_string_lossy().trim().is_empty()
+    {
+        return Err(DecapodError::ValidationError(format!(
+            "MAINTAINER_SIGNER_AGENT_CALLER_DENIED: refusing maintainer signer enrollment while DECAPOD_AGENT_ID='{}' is set; a human maintainer must run `unset DECAPOD_AGENT_ID && decapod govern policy maintainer-signer init --key-id <human-id>` outside agent sessions",
+            agent_env.to_string_lossy().trim()
+        )));
+    }
+    let key_id = key_id.trim();
+    validate_human_authorizing_principal(
+        &format!("ed25519:{key_id}"),
+        "ed25519_signed_receipt",
+        None,
+    )
+    .map_err(|e| {
+        DecapodError::ValidationError(format!(
+            "MAINTAINER_SIGNER_AGENT_CALLER_DENIED: invalid maintainer key_id '{key_id}': {e}"
+        ))
+    })?;
+
+    let private_key_path = match private_key_out {
+        Some(p) => p.to_path_buf(),
+        None => default_maintainer_private_key_path(key_id).ok_or_else(|| {
+            DecapodError::ValidationError(
+                "MAINTAINER_SIGNER_PATH_UNAVAILABLE: could not resolve ~/.config/decapod/keys/ (set HOME, XDG_CONFIG_HOME, or --private-key-out)".into(),
+            )
+        })?,
+    };
+    ensure_path_outside_repo(&private_key_path, repo_root)?;
+
+    let signers_path = if repo_signers {
+        let root = repo_root.ok_or_else(|| {
+            DecapodError::ValidationError(
+                "MAINTAINER_SIGNER_REPO_REQUIRED: --repo-signers requires running inside a Decapod repository checkout".into(),
+            )
+        })?;
+        root.join(SIGNERS_PATH)
+    } else if let Some(explicit) = signers_file {
+        explicit.to_path_buf()
+    } else {
+        local_maintainer_signers_path().ok_or_else(|| {
+            DecapodError::ValidationError(
+                "MAINTAINER_SIGNER_PATH_UNAVAILABLE: could not resolve ~/.config/decapod/maintainer-signers.json (set HOME, XDG_CONFIG_HOME, or --signers-file)".into(),
+            )
+        })?
+    };
+
+    let mut signers = if signers_path.exists() {
+        let raw = read_bounded_regular_file(&signers_path, 32 * 1024)?;
+        let parsed = serde_json::from_slice::<Signers>(&raw).map_err(|e| {
+            DecapodError::ValidationError(format!(
+                "MAINTAINER_SIGNER_STORE_INVALID: failed parsing '{}': {e}",
+                signers_path.display()
+            ))
+        })?;
+        if parsed.schema != SIGNERS_SCHEMA {
+            return Err(DecapodError::ValidationError(format!(
+                "MAINTAINER_SIGNER_STORE_INVALID: unsupported schema '{}' in '{}'",
+                parsed.schema,
+                signers_path.display()
+            )));
+        }
+        parsed
+    } else {
+        Signers {
+            schema: SIGNERS_SCHEMA.to_string(),
+            keys: BTreeMap::new(),
+            webauthn_keys: BTreeMap::new(),
+        }
+    };
+
+    if signers.keys.contains_key(key_id) && !force {
+        return Err(DecapodError::ValidationError(format!(
+            "MAINTAINER_SIGNER_KEY_ID_EXISTS: key_id '{key_id}' is already enrolled in '{}' (pass --force to rotate)",
+            signers_path.display()
+        )));
+    }
+
+    let rng = SystemRandom::new();
+    let pkcs8 = Ed25519KeyPair::generate_pkcs8(&rng).map_err(|_| {
+        DecapodError::ValidationError(
+            "MAINTAINER_SIGNER_KEYGEN_FAILED: failed generating Ed25519 PKCS#8 keypair".into(),
+        )
+    })?;
+    let keypair = Ed25519KeyPair::from_pkcs8(pkcs8.as_ref()).map_err(|_| {
+        DecapodError::ValidationError(
+            "MAINTAINER_SIGNER_KEYGEN_FAILED: generated PKCS#8 bytes failed verification".into(),
+        )
+    })?;
+    let public_key_hex: String = keypair
+        .public_key()
+        .as_ref()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+
+    write_regular_file_atomic_no_follow(&private_key_path, pkcs8.as_ref(), 0o600, 0o700, force)?;
+
+    signers
+        .keys
+        .insert(key_id.to_string(), public_key_hex.clone());
+    let encoded_signers = serde_json::to_vec_pretty(&signers)
+        .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+    let store_mode = if repo_signers { 0o644 } else { 0o600 };
+    let store_dir_mode = if repo_signers { 0o755 } else { 0o700 };
+    write_regular_file_atomic_no_follow(
+        &signers_path,
+        &encoded_signers,
+        store_mode,
+        store_dir_mode,
+        true,
+    )?;
+
+    let preserved_webauthn_key_ids: Vec<String> = signers.webauthn_keys.keys().cloned().collect();
+    let mut next_steps = vec![format!(
+        "Sign a Layer B contract transition offline: decapod govern policy contract-transition sign --key-id {key_id} --private-key {} --path <retired-verifier-path> --reason \"<reason>\" --output /tmp/transition-receipt.json",
+        private_key_path.display()
+    )];
+    if repo_signers {
+        next_steps.push(
+            "Commit and merge .decapod/repository-policy-signers.json onto the protected base branch before relying on repository-pinned signer verification."
+                .to_string(),
+        );
+    }
+    Ok(MaintainerSignerInitResult {
+        schema: "decapod.maintainer-signer-init.v1".to_string(),
+        key_id: key_id.to_string(),
+        public_key_hex,
+        private_key_path,
+        signers_file_path: signers_path,
+        preserved_webauthn_key_ids,
+        next_steps,
+    })
+}
+
+/// Strictly read-only inspection of enrolled maintainer Ed25519 & WebAuthn signer keys (#2867).
+pub(crate) fn inspect_maintainer_signers_status(
+    repo_root: Option<&Path>,
+    signers_file: Option<&Path>,
+) -> Result<MaintainerSignerStatusReport, DecapodError> {
+    let parse_store = |path: &Path| -> Result<Option<Signers>, DecapodError> {
+        if !path.exists() {
+            return Ok(None);
+        }
+        let raw = read_bounded_regular_file(path, 32 * 1024)?;
+        let parsed = serde_json::from_slice::<Signers>(&raw).map_err(|e| {
+            DecapodError::ValidationError(format!(
+                "MAINTAINER_SIGNER_STORE_INVALID: failed parsing '{}': {e}",
+                path.display()
+            ))
+        })?;
+        Ok(Some(parsed))
+    };
+
+    let repo_signers_path = repo_root
+        .map(|r| r.join(SIGNERS_PATH))
+        .filter(|p| p.exists());
+    let repo_ed25519_key_ids = match &repo_signers_path {
+        Some(p) => parse_store(p)?
+            .map(|s| s.keys.keys().cloned().collect())
+            .unwrap_or_default(),
+        None => Vec::new(),
+    };
+
+    let local_signers_path = signers_file
+        .map(Path::to_path_buf)
+        .or_else(local_maintainer_signers_path);
+    let (local_ed25519_key_ids, local_webauthn_key_ids) = match &local_signers_path {
+        Some(p) => match parse_store(p)? {
+            Some(s) => (
+                s.keys.keys().cloned().collect(),
+                s.webauthn_keys.keys().cloned().collect(),
+            ),
+            None => (Vec::new(), Vec::new()),
+        },
+        None => (Vec::new(), Vec::new()),
+    };
+
+    let ed25519_signing_ready =
+        !repo_ed25519_key_ids.is_empty() || !local_ed25519_key_ids.is_empty();
+    let guidance = if ed25519_signing_ready {
+        "Ed25519 maintainer signer(s) enrolled and ready for `decapod govern policy contract-transition sign`.".to_string()
+    } else if !local_webauthn_key_ids.is_empty() {
+        format!(
+            "Found {} WebAuthn passkey(s) ({:?}) in local maintainer-signers.json, but 'keys' (Ed25519) is empty. Run `unset DECAPOD_AGENT_ID && decapod govern policy maintainer-signer init --key-id <human-id>` as a human maintainer to enroll an external 0600 Ed25519 key (existing webauthn_keys are preserved), or approve via `--github-pr` / `--cloud-decision-id`.",
+            local_webauthn_key_ids.len(),
+            local_webauthn_key_ids
+        )
+    } else {
+        "No Ed25519 maintainer signers enrolled. Run `unset DECAPOD_AGENT_ID && decapod govern policy maintainer-signer init --key-id <human-id>` as a human maintainer to enroll an external 0600 Ed25519 key.".to_string()
+    };
+
+    Ok(MaintainerSignerStatusReport {
+        schema: "decapod.maintainer-signer-status.v1".to_string(),
+        repo_signers_path,
+        local_signers_path,
+        repo_ed25519_key_ids,
+        local_ed25519_key_ids,
+        local_webauthn_key_ids,
+        ed25519_signing_ready,
+        guidance,
+    })
 }
 
 #[cfg(test)]
@@ -3808,5 +4227,77 @@ mod tests {
             verify_signed_contract_transition_record(&keys, &too_long, &base_sha, None, 150)
                 .is_err()
         );
+    }
+
+    #[test]
+    fn signers_with_webauthn_keys_parses_alongside_ed25519_keys_2867() {
+        use ring::signature::{Ed25519KeyPair, KeyPair};
+        let issuer = Ed25519KeyPair::from_seed_unchecked(&[7u8; 32]).unwrap();
+        let pub_hex: String = issuer
+            .public_key()
+            .as_ref()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        let signers_json = serde_json::to_vec(&serde_json::json!({
+            "schema": SIGNERS_SCHEMA,
+            "keys": { "owner-bob": pub_hex },
+            "webauthn_keys": {
+                "workstation-passkey": {
+                    "credential_id": "cred_demo_123",
+                    "rp_id": "localhost"
+                }
+            }
+        }))
+        .unwrap();
+        let base_sha = "a".repeat(40);
+        let entry = RetiredVerifierEntry {
+            path: "tests/legacy.test.js".into(),
+            candidate_sha256: format!("sha256:{}", "b".repeat(64)),
+        };
+        let tid = compute_contract_transition_id(
+            &base_sha,
+            std::slice::from_ref(&entry),
+            "contract shift",
+        )
+        .unwrap();
+        let msg = contract_transition_signing_message(
+            "owner-bob",
+            &tid,
+            &base_sha,
+            std::slice::from_ref(&entry),
+            "contract shift",
+            100,
+            200,
+        )
+        .unwrap();
+        let sig_hex: String = issuer
+            .sign(&msg)
+            .as_ref()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        let env = serde_json::to_vec(&SignedContractTransitionApproval {
+            schema: CONTRACT_TRANSITION_APPROVAL_SCHEMA.into(),
+            key_id: "owner-bob".into(),
+            transition_id: tid,
+            accepted_base_sha: base_sha.clone(),
+            retired_verifiers: vec![entry],
+            reason: "contract shift".into(),
+            issued_at: 100,
+            expires_at: 200,
+            signature: sig_hex,
+        })
+        .unwrap();
+
+        let verified = verify_signed_contract_transition_record(
+            &signers_json,
+            &env,
+            &base_sha,
+            Some("coder-1"),
+            150,
+        )
+        .expect("Signers file carrying webauthn_keys alongside keys must parse and verify");
+        assert_eq!(verified.key_id, "owner-bob");
     }
 }

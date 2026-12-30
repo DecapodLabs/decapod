@@ -1287,7 +1287,7 @@ pub(crate) struct SidecarProofDispositionInput<'a> {
 /// `CompletionRecord` intact while withdrawing its ongoing applicability (#2781).
 #[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn revoke_sidecar_validation_proof(
-    sidecar: &super::sidecar_state::SidecarStateRepo,
+    sidecar: &crate::core::sidecar_state::SidecarStateRepo,
     input: &SidecarProofDispositionInput<'_>,
 ) -> Result<(), DecapodError> {
     require_sha(input.candidate_sha)?;
@@ -1321,7 +1321,7 @@ pub(crate) fn revoke_sidecar_validation_proof(
 /// `CompletionRecord` intact while marking it superseded (#2781).
 #[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn supersede_sidecar_validation_proof(
-    sidecar: &super::sidecar_state::SidecarStateRepo,
+    sidecar: &crate::core::sidecar_state::SidecarStateRepo,
     input: &SidecarProofDispositionInput<'_>,
     superseded_by_record_id: Option<&str>,
 ) -> Result<(), DecapodError> {
@@ -1356,7 +1356,7 @@ pub(crate) fn supersede_sidecar_validation_proof(
 ///
 /// Strictly read-only: never creates, refreshes, or mutates evidence or refs.
 pub(crate) fn evaluate_receipt_proof_applicability_local(
-    sidecar: &super::sidecar_state::SidecarStateRepo,
+    sidecar: &crate::core::sidecar_state::SidecarStateRepo,
     expected_repository: Option<&str>,
     receipt: &super::state_backend::TaskCompletionReceipt,
 ) -> Result<SidecarProofStatus, DecapodError> {
@@ -1532,7 +1532,7 @@ pub(crate) fn evaluate_receipt_proof_applicability_local(
 /// a task on a sidecar repository (checks revocation/supersession and any in-force or
 /// pinned binding requirement version) (#2781).
 pub(crate) fn check_sidecar_proof_applicable_for_completion(
-    sidecar: &super::sidecar_state::SidecarStateRepo,
+    sidecar: &crate::core::sidecar_state::SidecarStateRepo,
     proof: &HistoricalValidationProof,
     task_tags: &[String],
     proof_requirement_version: Option<(&str, &str)>,
@@ -2112,13 +2112,49 @@ pub(crate) fn lookup_for_target(
 ) -> Result<HistoricalValidationProof, DecapodError> {
     require_sha(sha)?;
     require_local(store, root)?;
+    let repository = repository_identity(root)?.canonical_name;
+    if history_uses_sidecar(store, root)? {
+        let sidecar = super::state_runtime::open_sidecar_for_store(&store.root)?;
+        let events = sidecar.list_validation_history_events()?;
+        let mut selected = None;
+        for ev in events
+            .iter()
+            .filter(|ev| ev.op == EVENT_TYPE && ev.subject_id.as_deref() == Some(sha))
+        {
+            let record = decode_sidecar_completion_record(ev)?;
+            if record.candidate_sha != sha || record.proof.material.repository != repository {
+                return Err(invalid(
+                    "subject journal contains another commit or repository",
+                ));
+            }
+            if check_sidecar_disposition(&events, &record.event_id, &record.record_digest).is_some()
+            {
+                continue;
+            }
+            if record
+                .proof
+                .target_scope
+                .as_ref()
+                .is_some_and(|scope| scope.target == target)
+            {
+                selected = Some(record);
+            }
+        }
+        return Ok(HistoricalValidationProof {
+            record: selected.ok_or_else(|| {
+                invalid(format!(
+                    "TARGET_SCOPED_PROOF_MISSING: no validation record for candidate {sha} and deployment target {target:?}"
+                ))
+            })?,
+            store_root: store.root.clone(),
+        });
+    }
     let path = events::canonical_db_path(&store.root);
     if !path.is_file() {
         return Err(invalid(
             "TARGET_SCOPED_PROOF_MISSING: no canonical validation proof was recorded for this commit",
         ));
     }
-    let repository = repository_identity(root)?.canonical_name;
     let conn = db::db_connect_for_validate(&path.to_string_lossy())?;
     let history =
         events::query_subject_on_conn(&conn, events::VERIFICATION, "commit", sha, MAX_RECORDS)?;
@@ -2326,6 +2362,63 @@ fn lookup_current_workunit(
 ) -> Result<HistoricalValidationProof, DecapodError> {
     require_sha(&binding.candidate_sha)?;
     require_local(store, root)?;
+    if history_uses_sidecar(store, root)? {
+        let sidecar = super::state_runtime::open_sidecar_for_store(&store.root)?;
+        let events = sidecar.list_validation_history_events()?;
+        let subject_events: Vec<_> = events
+            .iter()
+            .filter(|ev| {
+                ev.op == EVENT_TYPE
+                    && ev.subject_id.as_deref() == Some(binding.candidate_sha.as_str())
+            })
+            .collect();
+        if subject_events.is_empty() {
+            return Err(invalid(
+                "no canonical full validation proof was recorded for this commit",
+            ));
+        }
+        let mut selected = None;
+        let mut target_only = None;
+        for ev in subject_events {
+            let record = decode_sidecar_completion_record(ev)?;
+            if record.candidate_sha != binding.candidate_sha
+                || record.proof.material.repository != binding.repository
+            {
+                return Err(invalid(
+                    "subject journal contains another commit or repository",
+                ));
+            }
+            if check_sidecar_disposition(&events, &record.event_id, &record.record_digest).is_some()
+            {
+                continue;
+            }
+            let task_matches = if record.task_binding == binding.task {
+                true
+            } else if record.task_binding.same_custody_authority(&binding.task) {
+                todo::check_validation_binding_state(&store.root, &record.task_binding, false)
+                    .is_ok()
+            } else {
+                false
+            };
+            if !task_matches {
+                continue;
+            }
+            if let Some(scope) = record.proof.target_scope() {
+                target_only = Some(scope.target.clone());
+            } else {
+                selected = Some(record);
+            }
+        }
+        return Ok(HistoricalValidationProof {
+            record: selected.ok_or_else(|| match target_only {
+                Some(target) => invalid(target_only_message(&target)),
+                None => invalid(
+                    "WORKUNIT_PROOF_STALE: no successful full validation for current task and custody; obtain fresh full validation",
+                ),
+            })?,
+            store_root: store.root.clone(),
+        });
+    }
     let path = events::canonical_db_path(&store.root);
     if !path.is_file() {
         return Err(invalid(
@@ -3137,7 +3230,7 @@ pub(crate) mod test_fixture {
     }
     #[allow(dead_code)]
     pub(crate) fn persist_sidecar(
-        sidecar: &super::super::sidecar_state::SidecarStateRepo,
+        sidecar: &crate::core::sidecar_state::SidecarStateRepo,
         store_root: &Path,
         material: MaterialIdentity,
         task: HistoricalTaskBinding,
@@ -4131,6 +4224,353 @@ mod tests {
         assert!(lookup_for_target(&repo, &store, &"f".repeat(40), "linux").is_err());
         run_git(&["commit", "--allow-empty", "-m", "advance candidate"]);
         assert!(current_target_only_diagnostic(&repo, &store).is_none());
+    }
+
+    #[test]
+    fn sidecar_lookup_for_target_and_current_workunit_2868() {
+        let dir = tempfile::tempdir().unwrap();
+        let remote_bare = dir.path().join("app.decapod.git");
+        std::fs::create_dir_all(&remote_bare).unwrap();
+
+        let git_bin = crate::readiness_installed_tool(dir.path(), "git").unwrap();
+        let run_git_in = |cwd: &Path, args: &[&str]| {
+            let out = Command::new(&git_bin)
+                .current_dir(cwd)
+                .args(args)
+                .env_remove("GIT_DIR")
+                .env_remove("GIT_WORK_TREE")
+                .env_remove("GIT_INDEX_FILE")
+                .env("GIT_CONFIG_NOSYSTEM", "1")
+                .env("GIT_CONFIG_GLOBAL", "/dev/null")
+                .env("GIT_AUTHOR_NAME", "History Test")
+                .env("GIT_COMMITTER_NAME", "History Test")
+                .env("GIT_AUTHOR_EMAIL", "history@example.invalid")
+                .env("GIT_COMMITTER_EMAIL", "history@example.invalid")
+                .output()
+                .unwrap();
+            assert!(out.status.success(), "{args:?} in {cwd:?}: {out:?}");
+            String::from_utf8(out.stdout).unwrap().trim().to_string()
+        };
+        run_git_in(&remote_bare, &["init", "--bare", "--quiet"]);
+
+        let sidecar_cfg = |remote_url: &str| {
+            format!(
+                "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[state]\nbackend = \"sidecar\"\nprivate_only = true\nremote_url = \"{remote_url}\"\n"
+            )
+        };
+        let remote_url = remote_bare.to_str().unwrap();
+
+        // Clone A (producer) and Clone B (isolated observer with zero decapod.db).
+        let clone_a_parent = dir.path().join("host-a");
+        let clone_b_parent = dir.path().join("host-b");
+        let repo_a = clone_a_parent.join("app");
+        let repo_b = clone_b_parent.join("app");
+        std::fs::create_dir_all(repo_a.join(".decapod/data")).unwrap();
+        std::fs::write(repo_a.join(".decapod/config.toml"), sidecar_cfg(remote_url)).unwrap();
+        run_git_in(&repo_a, &["init", "-b", "master"]);
+        run_git_in(
+            &repo_a,
+            &[
+                "remote",
+                "add",
+                "origin",
+                "https://github.com/DecapodLabs/decapod.git",
+            ],
+        );
+        run_git_in(&repo_a, &["add", "."]);
+        run_git_in(&repo_a, &["commit", "-m", "init"]);
+        let head_full = run_git_in(&repo_a, &["rev-parse", "HEAD"]);
+        run_git_in(
+            &repo_a,
+            &["commit", "--allow-empty", "-m", "target-only commit"],
+        );
+        let head_target_only = run_git_in(&repo_a, &["rev-parse", "HEAD"]);
+
+        std::fs::create_dir_all(repo_b.join(".decapod/data")).unwrap();
+        std::fs::write(repo_b.join(".decapod/config.toml"), sidecar_cfg(remote_url)).unwrap();
+        run_git_in(&repo_b, &["init", "-b", "master"]);
+        run_git_in(
+            &repo_b,
+            &[
+                "remote",
+                "add",
+                "origin",
+                "https://github.com/DecapodLabs/decapod.git",
+            ],
+        );
+        run_git_in(&repo_b, &["add", "."]);
+        run_git_in(&repo_b, &["commit", "-m", "init-b"]);
+
+        let sidecar_a_dir = clone_a_parent.join("app.decapod");
+        let sidecar_b_dir = clone_b_parent.join("app.decapod");
+        let mut sidecar_a =
+            crate::core::sidecar_state::SidecarStateRepo::init_or_open(&sidecar_a_dir, "app", true)
+                .unwrap();
+        sidecar_a.attach_remote_url(remote_url).unwrap();
+        sidecar_a.push_bootstrap_refs().unwrap();
+        crate::core::sidecar_state::SidecarStateRepo::clone_partial_from_remote(
+            remote_url,
+            &sidecar_b_dir,
+            true,
+        )
+        .unwrap();
+
+        let make_record = |event_id: &str, sha: &str, target: Option<&str>, task_id: &str| {
+            let mut rec = record();
+            let mut material = rec.proof.material.clone();
+            material.head_revision = sha.to_string();
+            let mut plan = rec.proof.expected_plan.clone();
+            let mut suite = rec.proof.suite.clone();
+            let mut laya = rec.proof.laya.clone();
+            if target.is_some() {
+                plan.checks.truncate(1);
+                plan.checks[0].kind = evidence::CheckKind::RepositoryLocal;
+                plan.checks[0].executor = evidence::Provider::Native;
+                plan.checks[0].key = evidence::CheckKey {
+                    provider: evidence::Provider::Native,
+                    workflow: ".decapod/config.toml".into(),
+                    job: "check-linux".into(),
+                    matrix: BTreeMap::new(),
+                    profile: super::super::repository_profile::REQUIRED_PROFILE.into(),
+                };
+                let mut result = suite.results[0].clone();
+                result.key = plan.checks[0].key.clone();
+                if let evidence::Observation::Executed {
+                    artifact_digest, ..
+                } = &mut result.observation
+                {
+                    *artifact_digest = None;
+                }
+                suite.results = vec![result];
+                suite.expected_plan_digest = plan.digest().unwrap();
+            }
+            suite.before = material.clone();
+            suite.after = material.clone();
+            for res in &mut suite.results {
+                res.identity = material.clone();
+            }
+            laya.binding.material = material.clone();
+            laya.binding.proof_plan_digest = plan.digest().unwrap();
+            laya.binding.evidence_digest = evidence::digest(&suite).unwrap();
+            laya.request_id = evidence::digest(&laya.binding).unwrap();
+
+            let (scope_name, target_scope) = match target {
+                Some(t) => (
+                    super::super::repository_profile::TARGET_READINESS_SCOPE,
+                    Some(TargetProofScope {
+                        target: t.to_string(),
+                        resolved_targets: vec![t.to_string()],
+                    }),
+                ),
+                None => (validation_runtime::READINESS_SCOPE, None),
+            };
+            rec.proof = CompletedReadinessEvidence::from_runtime(
+                event_id,
+                scope_name,
+                target_scope,
+                &material,
+                &rec.proof.governance_digest,
+                &rec.proof.trajectory_digest,
+                &plan,
+                &suite,
+                &laya,
+                None,
+            )
+            .unwrap();
+            rec.candidate_sha = sha.to_string();
+            rec.event_id = event_id.to_string();
+            rec.task_binding.task_id = task_id.to_string();
+            rec.record_digest = rec.calculated_digest().unwrap();
+            rec.verify().unwrap();
+            rec
+        };
+
+        let append_rec =
+            |sc: &crate::core::sidecar_state::SidecarStateRepo, rec: &CompletionRecord, ts: u64| {
+                let payload = serde_json::to_string(rec).unwrap();
+                sc.append_validation_history_event(
+                    &rec.event_id,
+                    &rec.actor,
+                    &rec.candidate_sha,
+                    &rec.event_type,
+                    &rec.record_digest,
+                    &payload,
+                    ts,
+                )
+                .unwrap();
+            };
+
+        let rec_target_v1 = make_record("evt-target-v1", &head_full, Some("linux"), "task_a");
+        let rec_target_v2 = make_record("evt-target-v2", &head_full, Some("linux"), "task_a");
+        let rec_full_v1 = make_record("evt-full-v1", &head_full, None, "task_a");
+        let rec_full_v2 = make_record("evt-full-v2", &head_full, None, "task_a");
+        let rec_target_only = make_record(
+            "evt-target-only",
+            &head_target_only,
+            Some("linux"),
+            "task_a",
+        );
+
+        append_rec(&sidecar_a, &rec_target_v1, 100);
+        append_rec(&sidecar_a, &rec_target_v2, 101);
+        append_rec(&sidecar_a, &rec_full_v1, 102);
+        append_rec(&sidecar_a, &rec_full_v2, 103);
+        append_rec(&sidecar_a, &rec_target_only, 104);
+
+        let store_b = Store {
+            kind: super::super::store::StoreKind::Repo,
+            root: repo_b.join(".decapod/data"),
+        };
+        assert!(
+            !events::canonical_db_path(&store_b.root).exists(),
+            "isolated clone B must have zero SQLite decapod.db"
+        );
+        assert!(history_uses_sidecar(&store_b, &repo_b).unwrap());
+
+        // 1. Target-scoped sidecar lookup across isolated clone B returns latest deterministic v2.
+        let found_target = lookup_for_target(&repo_b, &store_b, &head_full, "linux").unwrap();
+        assert_eq!(found_target.record_id(), "evt-target-v2");
+        assert_eq!(found_target.target_scope().unwrap().target, "linux");
+        assert!(
+            lookup_for_target(&repo_b, &store_b, &head_full, "macos")
+                .unwrap_err()
+                .to_string()
+                .contains("TARGET_SCOPED_PROOF_MISSING")
+        );
+
+        // 2. Workunit lookup across isolated clone B returns latest full-repo v2 for matching custody.
+        let binding_match = ValidationBinding {
+            repository: rec_full_v2.proof.material.repository.clone(),
+            candidate_sha: head_full.clone(),
+            governance_digest: rec_full_v2.proof.governance_digest.clone(),
+            trajectory_digest: rec_full_v2.proof.trajectory_digest.clone(),
+            trajectory_run_id: "run-trajectory".into(),
+            task: rec_full_v2.task_binding.clone(),
+            epoch: rec_full_v2.validation_epoch.clone(),
+            workunit_subject: None,
+            requirement_binding: None,
+        };
+        let found_wu = lookup_current_workunit(&repo_b, &store_b, &binding_match).unwrap();
+        assert_eq!(found_wu.record_id(), "evt-full-v2");
+
+        // Mismatched task binding fails closed with WORKUNIT_PROOF_STALE.
+        let mut binding_wrong_task = binding_match.clone();
+        binding_wrong_task.task.task_id = "task_other".into();
+        assert!(
+            lookup_current_workunit(&repo_b, &store_b, &binding_wrong_task)
+                .unwrap_err()
+                .to_string()
+                .contains("WORKUNIT_PROOF_STALE")
+        );
+
+        // Target-only commit fails closed in lookup_current_workunit with TARGET_SCOPED_PROOF_REJECTED.
+        let mut binding_target_only = binding_match.clone();
+        binding_target_only.candidate_sha = head_target_only.clone();
+        assert!(
+            lookup_current_workunit(&repo_b, &store_b, &binding_target_only)
+                .unwrap_err()
+                .to_string()
+                .contains("TARGET_SCOPED_PROOF_REJECTED")
+        );
+
+        // 3. Disposition filtering: revoking v2 falls back to active v1; revoking/superseding v1 fails closed.
+        revoke_sidecar_validation_proof(
+            &sidecar_a,
+            &SidecarProofDispositionInput {
+                target_record_id: &rec_target_v2.event_id,
+                target_record_digest: &rec_target_v2.record_digest,
+                target_task_id: &rec_target_v2.task_binding.task_id,
+                candidate_sha: &head_full,
+                actor: "reviewer",
+                reason: "target v2 invalidated",
+                now_secs: 200,
+            },
+        )
+        .unwrap();
+        let after_revoke_v2 = lookup_for_target(&repo_b, &store_b, &head_full, "linux").unwrap();
+        assert_eq!(after_revoke_v2.record_id(), "evt-target-v1");
+
+        supersede_sidecar_validation_proof(
+            &sidecar_a,
+            &SidecarProofDispositionInput {
+                target_record_id: &rec_target_v1.event_id,
+                target_record_digest: &rec_target_v1.record_digest,
+                target_task_id: &rec_target_v1.task_binding.task_id,
+                candidate_sha: &head_full,
+                actor: "reviewer",
+                reason: "target v1 superseded",
+                now_secs: 201,
+            },
+            Some("evt-target-v3"),
+        )
+        .unwrap();
+        assert!(
+            lookup_for_target(&repo_b, &store_b, &head_full, "linux")
+                .unwrap_err()
+                .to_string()
+                .contains("TARGET_SCOPED_PROOF_MISSING")
+        );
+
+        revoke_sidecar_validation_proof(
+            &sidecar_a,
+            &SidecarProofDispositionInput {
+                target_record_id: &rec_full_v2.event_id,
+                target_record_digest: &rec_full_v2.record_digest,
+                target_task_id: &rec_full_v2.task_binding.task_id,
+                candidate_sha: &head_full,
+                actor: "reviewer",
+                reason: "full v2 revoked",
+                now_secs: 202,
+            },
+        )
+        .unwrap();
+        let wu_fallback = lookup_current_workunit(&repo_b, &store_b, &binding_match).unwrap();
+        assert_eq!(wu_fallback.record_id(), "evt-full-v1");
+
+        revoke_sidecar_validation_proof(
+            &sidecar_a,
+            &SidecarProofDispositionInput {
+                target_record_id: &rec_full_v1.event_id,
+                target_record_digest: &rec_full_v1.record_digest,
+                target_task_id: &rec_full_v1.task_binding.task_id,
+                candidate_sha: &head_full,
+                actor: "reviewer",
+                reason: "full v1 revoked",
+                now_secs: 203,
+            },
+        )
+        .unwrap();
+        assert!(
+            lookup_current_workunit(&repo_b, &store_b, &binding_match)
+                .unwrap_err()
+                .to_string()
+                .contains("WORKUNIT_PROOF_STALE")
+        );
+
+        // 4. Fail-closed cloud backend refusal for both helpers.
+        let cloud_repo = dir.path().join("cloud-app");
+        std::fs::create_dir_all(cloud_repo.join(".decapod/data")).unwrap();
+        std::fs::write(
+            cloud_repo.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"darkmatter\"\nbase_branch = \"master\"\n",
+        )
+        .unwrap();
+        let cloud_store = Store {
+            kind: super::super::store::StoreKind::Repo,
+            root: cloud_repo.join(".decapod/data"),
+        };
+        assert!(
+            lookup_for_target(&cloud_repo, &cloud_store, &head_full, "linux")
+                .unwrap_err()
+                .to_string()
+                .contains("VALIDATION_HISTORY_BACKEND_UNSUPPORTED")
+        );
+        assert!(
+            lookup_current_workunit(&cloud_repo, &cloud_store, &binding_match)
+                .unwrap_err()
+                .to_string()
+                .contains("VALIDATION_HISTORY_BACKEND_UNSUPPORTED")
+        );
     }
 }
 

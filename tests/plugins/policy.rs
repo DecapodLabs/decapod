@@ -2045,3 +2045,260 @@ fn contract_transition_cli_prepare_sign_consume_status_and_negative_controls_281
         "expected digest mismatch in rejected_transitions: {stale_json}"
     );
 }
+
+#[test]
+fn maintainer_signer_init_enrolls_0600_key_preserves_webauthn_and_rejects_agents_2867() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("repo");
+    let xdg_home = temp.path().join("xdg");
+    let decapod_cfg_dir = xdg_home.join("decapod");
+    fs::create_dir_all(&root).unwrap();
+    fs::create_dir_all(&decapod_cfg_dir).unwrap();
+
+    let run_git = |args: &[&str]| {
+        let out = std::process::Command::new("git")
+            .args(args)
+            .current_dir(&root)
+            .output()
+            .expect("run git");
+        assert!(
+            out.status.success(),
+            "git {:?} failed: {}",
+            args,
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    };
+
+    run_git(&["init", "--initial-branch=main"]);
+    run_git(&["config", "user.name", "Maintainer Test"]);
+    run_git(&["config", "user.email", "maintainer@example.invalid"]);
+    run_git(&["config", "commit.gpgsign", "false"]);
+    fs::create_dir_all(root.join(".decapod")).unwrap();
+    fs::create_dir_all(root.join("scripts")).unwrap();
+    fs::write(
+        root.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\nbase_branch = \"main\"\n",
+    )
+    .unwrap();
+    fs::write(root.join("scripts/verify.sh"), "#!/bin/sh\nexit 0\n").unwrap();
+    run_git(&["add", "."]);
+    run_git(&["commit", "-m", "initial base"]);
+    run_git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    run_git(&["checkout", "-b", "feature-2867"]);
+    fs::write(
+        root.join("scripts/verify.sh"),
+        "#!/bin/sh\nexit 0\n# updated\n",
+    )
+    .unwrap();
+    run_git(&["add", "scripts/verify.sh"]);
+    run_git(&["commit", "-m", "update verify script"]);
+
+    // Seed machine-local maintainer-signers.json with populated webauthn_keys and empty keys.
+    let signers_path = decapod_cfg_dir.join("maintainer-signers.json");
+    fs::write(
+        &signers_path,
+        serde_json::to_vec_pretty(&serde_json::json!({
+            "schema": "decapod.repository-policy-signers.v1",
+            "keys": {},
+            "webauthn_keys": {
+                "workstation-passkey": {
+                    "credential_id": "cred_demo_1",
+                    "rp_id": "localhost"
+                }
+            }
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+
+    let run_bin = |agent_env: Option<&str>, args: &[&str]| {
+        let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_decapod"));
+        cmd.current_dir(&root)
+            .env("XDG_CONFIG_HOME", &xdg_home)
+            .env_remove("DECAPOD_AGENT_ID")
+            .env_remove("DECAPOD_SESSION_PASSWORD")
+            .args(args);
+        if let Some(agent) = agent_env {
+            cmd.env("DECAPOD_AGENT_ID", agent);
+        }
+        cmd.output().expect("run decapod")
+    };
+
+    // 1. Negative control: agent caller (DECAPOD_AGENT_ID set) MUST be rejected!
+    let agent_init = run_bin(
+        Some("coder-agent"),
+        &[
+            "govern",
+            "policy",
+            "maintainer-signer",
+            "init",
+            "--key-id",
+            "owner-alice",
+        ],
+    );
+    assert!(!agent_init.status.success());
+    let agent_stderr = String::from_utf8_lossy(&agent_init.stderr);
+    assert!(
+        agent_stderr.contains("MAINTAINER_SIGNER_AGENT_CALLER_DENIED"),
+        "expected MAINTAINER_SIGNER_AGENT_CALLER_DENIED, got: {agent_stderr}"
+    );
+
+    // 2. Negative control: agent-prefixed key_id MUST be rejected even without DECAPOD_AGENT_ID!
+    let agent_key_id = run_bin(
+        None,
+        &[
+            "govern",
+            "policy",
+            "maintainer-signer",
+            "init",
+            "--key-id",
+            "agent-sneaky",
+        ],
+    );
+    assert!(!agent_key_id.status.success());
+    assert!(
+        String::from_utf8_lossy(&agent_key_id.stderr)
+            .contains("MAINTAINER_SIGNER_AGENT_CALLER_DENIED")
+    );
+
+    // 3. Negative control: private key path inside repo checkout MUST be rejected!
+    let in_repo_out = run_bin(
+        None,
+        &[
+            "govern",
+            "policy",
+            "maintainer-signer",
+            "init",
+            "--key-id",
+            "owner-alice",
+            "--private-key-out",
+            root.join("leaked-key.pk8.der").to_str().unwrap(),
+        ],
+    );
+    assert!(!in_repo_out.status.success());
+    assert!(
+        String::from_utf8_lossy(&in_repo_out.stderr).contains("MAINTAINER_SIGNER_UNSAFE_KEY_PATH")
+    );
+    assert!(!root.join("leaked-key.pk8.der").exists());
+
+    // 4. Read-only status before Ed25519 enrollment clearly surfaces webauthn_keys + guidance.
+    let pre_status = run_bin(
+        None,
+        &[
+            "govern",
+            "policy",
+            "maintainer-signer",
+            "status",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        pre_status.status.success(),
+        "{}",
+        String::from_utf8_lossy(&pre_status.stderr)
+    );
+    let pre_json: serde_json::Value = serde_json::from_slice(&pre_status.stdout).unwrap();
+    assert_eq!(pre_json["ed25519_signing_ready"], false);
+    assert_eq!(
+        pre_json["local_webauthn_key_ids"],
+        serde_json::json!(["workstation-passkey"])
+    );
+    assert!(
+        pre_json["guidance"]
+            .as_str()
+            .unwrap()
+            .contains("maintainer-signer init")
+    );
+
+    // 5. Maintainer (no DECAPOD_AGENT_ID) enrolls 0600 Ed25519 key outside repo,
+    //    preserving existing webauthn_keys untouched.
+    let init_out = run_bin(
+        None,
+        &[
+            "govern",
+            "policy",
+            "maintainer-signer",
+            "init",
+            "--key-id",
+            "owner-alice",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        init_out.status.success(),
+        "maintainer-signer init failed: {}",
+        String::from_utf8_lossy(&init_out.stderr)
+    );
+    let init_json: serde_json::Value = serde_json::from_slice(&init_out.stdout).unwrap();
+    assert_eq!(init_json["key_id"], "owner-alice");
+    assert_eq!(init_json["public_key_hex"].as_str().unwrap().len(), 64);
+    assert_eq!(
+        init_json["preserved_webauthn_key_ids"],
+        serde_json::json!(["workstation-passkey"])
+    );
+    let priv_path = std::path::PathBuf::from(init_json["private_key_path"].as_str().unwrap());
+    assert!(priv_path.is_file());
+    assert!(!priv_path.starts_with(&root));
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = fs::metadata(&priv_path).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600, "private key must be mode 0600, got {mode:o}");
+    }
+
+    // 6. Newly enrolled key immediately signs a valid Layer B contract transition!
+    //    And agent caller trying to invoke contract-transition sign with owner-alice is rejected!
+    let agent_sign = run_bin(
+        Some("coder-agent"),
+        &[
+            "govern",
+            "policy",
+            "contract-transition",
+            "sign",
+            "--key-id",
+            "owner-alice",
+            "--private-key",
+            priv_path.to_str().unwrap(),
+            "--path",
+            "scripts/verify.sh",
+            "--reason",
+            "Agent attempting to use owner key",
+        ],
+    );
+    assert!(!agent_sign.status.success());
+    assert!(
+        String::from_utf8_lossy(&agent_sign.stderr)
+            .contains("CONTRACT_TRANSITION_SELF_APPROVAL_DENIED")
+    );
+
+    let owner_sign = run_bin(
+        Some("human-owner-session"),
+        &[
+            "govern",
+            "policy",
+            "contract-transition",
+            "sign",
+            "--key-id",
+            "owner-alice",
+            "--private-key",
+            priv_path.to_str().unwrap(),
+            "--path",
+            "scripts/verify.sh",
+            "--reason",
+            "Owner-approved transition using enrolled key",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        owner_sign.status.success(),
+        "owner sign with newly enrolled key failed: {}",
+        String::from_utf8_lossy(&owner_sign.stderr)
+    );
+    let signed_json: serde_json::Value = serde_json::from_slice(&owner_sign.stdout).unwrap();
+    assert_eq!(signed_json["key_id"], "owner-alice");
+    assert_eq!(signed_json["signature"].as_str().unwrap().len(), 128);
+}

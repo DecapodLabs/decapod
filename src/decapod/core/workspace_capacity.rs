@@ -289,6 +289,82 @@ pub fn require_worktree_disk_headroom(
     check_min_free_floor(repo, &policy, workspace_parent, None)
 }
 
+fn evaluate_validate_disk_headroom(
+    main_repo: &Path,
+    policy: &WorkspaceConfigSection,
+    base_floor: u64,
+    headroom_margin: u64,
+    available: u64,
+) -> Result<(), DecapodError> {
+    if base_floor == 0 {
+        return Ok(());
+    }
+    let required = base_floor.saturating_add(headroom_margin);
+    if available >= required {
+        return Ok(());
+    }
+    let floor_label = if policy.min_free_bytes.is_some() {
+        "committed workspace.min_free_bytes"
+    } else {
+        "default host reserve"
+    };
+    let margin_note = if headroom_margin > 0 {
+        format!(" (base {base_floor} + validate_headroom_bytes {headroom_margin})")
+    } else {
+        String::new()
+    };
+    let (eligible_count, eligible_bytes, hint) = inspect_eligible_merged_hint(main_repo);
+    let reclaim_guidance = if let Some(h) = hint {
+        format!(
+            "; eligible_merged_worktrees={eligible_count}; eligible_merged_reclaimable_bytes={eligible_bytes}; hint={h}"
+        )
+    } else {
+        "; hint=Free disk space or reclaim merged workspaces with `decapod workspace prune-merged --dry-run` / `decapod workspace prune-merged` (inspect budgets with `decapod workspace storage --json`) before rerunning `decapod validate`.".to_string()
+    };
+    Err(DecapodError::ValidationError(format!(
+        "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available} available bytes; the {floor_label} requires {required}{margin_note} before launching validation suites{reclaim_guidance}"
+    )))
+}
+
+/// Fast (<50ms) startup disk-headroom preflight invoked at the start of `decapod validate`
+/// before spawning multi-minute proof suites (#2869). Reads `[workspace]` policy strictly from
+/// `base_commit` so candidate edits can never lower or weaken the 32 GiB default or committed
+/// reserve, optionally adding `workspace.validate_headroom_bytes`, and surfaces `#2845`
+/// `decapod workspace prune-merged` reclaim hints on denial.
+pub(crate) fn require_validate_disk_headroom(
+    repo_root: &Path,
+    base_commit: &str,
+) -> Result<(), DecapodError> {
+    let main_repo = crate::core::workspace::get_main_repo_root(repo_root)
+        .unwrap_or_else(|_| repo_root.to_path_buf());
+    let policy = load_committed_workspace_policy(&main_repo, base_commit)?;
+    if policy.min_free_bytes == Some(0) {
+        return Ok(());
+    }
+    let parent = main_repo.join(".decapod/workspaces");
+    if parent.is_symlink() || main_repo.join(".decapod").is_symlink() {
+        return Err(DecapodError::ValidationError(
+            "WORKSPACE_DISK_SPACE_UNAVAILABLE: refusing symlinked .decapod workspace path".into(),
+        ));
+    }
+    let check_path = parent
+        .ancestors()
+        .find(|p| p.is_dir())
+        .unwrap_or(main_repo.as_path());
+    let base_floor = effective_disk_floor(&policy, check_path)
+        .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+    if base_floor == 0 {
+        return Ok(());
+    }
+    let headroom_margin = policy.validate_headroom_bytes.unwrap_or(0);
+    let available = fs2::available_space(check_path).map_err(|error| {
+        DecapodError::ValidationError(format!(
+            "WORKSPACE_DISK_SPACE_UNAVAILABLE: could not measure available bytes on the worktree filesystem: {error}"
+        ))
+    })?;
+    evaluate_validate_disk_headroom(&main_repo, &policy, base_floor, headroom_margin, available)
+}
+
 fn check_min_free_floor(
     repo: &Path,
     policy: &WorkspaceConfigSection,
@@ -1165,5 +1241,136 @@ min_free_bytes = 0
             err.contains("decapod workspace prune-merged --dry-run"),
             "{err}"
         );
+    }
+
+    #[test]
+    fn validate_preflight_fails_fast_on_workspace_disk_space_low_2869() {
+        let temp = tempfile::tempdir().unwrap();
+        let origin = temp.path().join("origin.git");
+        let repo = temp.path().join("repo");
+        std::fs::create_dir_all(&origin).unwrap();
+        std::fs::create_dir_all(&repo).unwrap();
+
+        let run_git = |dir: &Path, args: &[&str]| {
+            let out = Command::new("git")
+                .args(args)
+                .current_dir(dir)
+                .output()
+                .unwrap();
+            assert!(
+                out.status.success(),
+                "{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+        };
+        run_git(&origin, &["init", "--bare", "--initial-branch=master"]);
+        run_git(&repo, &["init", "--quiet", "--initial-branch=master"]);
+        run_git(&repo, &["config", "user.name", "Capacity Fixture"]);
+        run_git(&repo, &["config", "user.email", "capacity@example.invalid"]);
+        run_git(&repo, &["config", "commit.gpgsign", "false"]);
+        run_git(
+            &repo,
+            &["remote", "add", "origin", origin.to_str().unwrap()],
+        );
+
+        let ws_parent = repo.join(".decapod/workspaces");
+        std::fs::create_dir_all(&ws_parent).unwrap();
+        std::fs::write(
+            repo.join(".decapod/config.toml"),
+            format!(
+                "[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[workspace]\nmin_free_bytes = {}\n",
+                u64::MAX / 2
+            ),
+        )
+        .unwrap();
+        run_git(&repo, &["add", ".decapod/config.toml"]);
+        run_git(&repo, &["commit", "--quiet", "-m", "commit huge floor"]);
+        run_git(&repo, &["push", "--quiet", "-u", "origin", "master"]);
+
+        // One clean merged worktree (reclaimable) and one candidate feature worktree with a new commit.
+        let wt_merged = ws_parent.join("wt-clean-merged");
+        run_git(
+            &repo,
+            &[
+                "worktree",
+                "add",
+                "-b",
+                "agent/test/clean-merged",
+                wt_merged.to_str().unwrap(),
+                "origin/master",
+            ],
+        );
+        let wt_cand = ws_parent.join("wt-candidate");
+        run_git(
+            &repo,
+            &[
+                "worktree",
+                "add",
+                "-b",
+                "agent/test/candidate-2869",
+                wt_cand.to_str().unwrap(),
+                "origin/master",
+            ],
+        );
+        std::fs::write(wt_cand.join("README.md"), "candidate change\n").unwrap();
+        run_git(&wt_cand, &["add", "README.md"]);
+        run_git(&wt_cand, &["commit", "--quiet", "-m", "candidate commit"]);
+
+        let started = std::time::Instant::now();
+        let err =
+            crate::core::workspace::verify_fast_structural_readiness_prerequisites(&wt_cand, false)
+                .expect_err("validate startup preflight must fail fast on WORKSPACE_DISK_SPACE_LOW")
+                .to_string();
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(5),
+            "disk preflight must fail fast"
+        );
+        assert!(err.contains("WORKSPACE_DISK_SPACE_LOW"), "{err}");
+        assert!(
+            err.contains("decapod workspace prune-merged"),
+            "must surface prune-merged reclaim hint: {err}"
+        );
+
+        // Verify headroom margin adds on top of 32 GiB default reserve (never lowering it),
+        // and explicit committed min_free_bytes = 0 opts out cleanly.
+        let default_policy = WorkspaceConfigSection {
+            validate_headroom_bytes: Some(2 * GIB),
+            ..Default::default()
+        };
+        let default_floor = default_host_reserve(1024 * GIB);
+        assert_eq!(default_floor, 32 * GIB);
+        let margin_err = evaluate_validate_disk_headroom(
+            &repo,
+            &default_policy,
+            default_floor,
+            2 * GIB,
+            33 * GIB,
+        )
+        .expect_err("33 GiB available must fail when 32 GiB reserve + 2 GiB headroom = 34 GiB")
+        .to_string();
+        assert!(
+            margin_err.contains("WORKSPACE_DISK_SPACE_LOW"),
+            "{margin_err}"
+        );
+        assert!(margin_err.contains("default host reserve"), "{margin_err}");
+        assert!(
+            margin_err.contains("validate_headroom_bytes"),
+            "{margin_err}"
+        );
+        assert!(
+            evaluate_validate_disk_headroom(
+                &repo,
+                &default_policy,
+                default_floor,
+                2 * GIB,
+                34 * GIB,
+            )
+            .is_ok()
+        );
+        let zero_policy = WorkspaceConfigSection {
+            min_free_bytes: Some(0),
+            ..Default::default()
+        };
+        assert!(evaluate_validate_disk_headroom(&repo, &zero_policy, 0, 2 * GIB, 0).is_ok());
     }
 }

@@ -3793,6 +3793,56 @@ fn collect_suite_runner_changed_test_paths(
     changed
 }
 
+fn is_go_test_command(cmd: &ProofDef) -> bool {
+    let base = Path::new(&cmd.command)
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or(&cmd.command);
+    if base.eq_ignore_ascii_case("go") {
+        return true;
+    }
+    cmd.args
+        .iter()
+        .any(|arg| arg.contains("_test.go") || go_recursive_package_selector_root(arg).is_some())
+}
+
+/// Collect net-new candidate-only `*_test.go` files that did not exist at
+/// `accepted_base_sha` so Pass 1 (`accepted_base_verifier_overlay`) excludes
+/// them from whole-package Go test compilation (#2871).
+///
+/// Never excludes files that existed at `accepted_base_sha` and never excludes
+/// production `.go` source files; Pass 2 still runs 100% of candidate tests.
+pub(crate) fn collect_candidate_only_go_test_paths(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    candidate_head_sha: &str,
+    base_verifier_paths: &BTreeSet<String>,
+    accepted_commands: &[ProofDef],
+    accepted_contract: Option<&RepositoryContract>,
+) -> BTreeSet<String> {
+    let has_go_context = base_verifier_paths.iter().any(|p| p.ends_with("_test.go"))
+        || accepted_commands.iter().any(is_go_test_command);
+    if !has_go_context {
+        return BTreeSet::new();
+    }
+    let is_exempt = |path: &str| {
+        accepted_contract
+            .is_some_and(|c| path_matches_accepted_non_verification(path, accepted_commands, c))
+    };
+    let mut excluded = BTreeSet::new();
+    for path in git_diff_changed_paths(checkout_root, accepted_base_sha, candidate_head_sha, None) {
+        if is_exempt(&path) || !path.ends_with("_test.go") || base_verifier_paths.contains(&path) {
+            continue;
+        }
+        if git_blob_entry_at_rev(checkout_root, accepted_base_sha, &path).is_none()
+            && git_blob_entry_at_rev(checkout_root, candidate_head_sha, &path).is_some()
+        {
+            excluded.insert(path);
+        }
+    }
+    excluded
+}
+
 /// Detect unapproved historical rollbacks or deletions of previously accepted
 /// verifier files (`R1 -> R0`) so a two-step verifier downgrade cannot silently
 /// strip accepted invariants when candidate source still passes both revisions (#2587).

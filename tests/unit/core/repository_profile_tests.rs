@@ -3390,6 +3390,42 @@ mod release_only_inventory_transition_tests {
             missing_pkg,
             vec![("missing-pkg".to_string(), "nonexistent_pkg".to_string())]
         );
+
+        // 7. #2871: Modifying existing `internal/backend/engine_test.go` AND adding net-new
+        //    `internal/backend/extra_test.go` + production `internal/backend/feature.go`:
+        //    Pass 1 overlays `engine_test.go` and excludes ONLY net-new `extra_test.go`
+        //    (NEVER excluding accepted-base tests or production `.go` files).
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("internal/backend/engine_test.go"),
+            "package backend\n\nimport \"testing\"\n\nfunc newHelper() int { return 42 }\nfunc TestEngine(t *testing.T) {}\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("internal/backend/extra_test.go"),
+            "package backend\n\nimport \"testing\"\n\nfunc TestExtra(t *testing.T) { _ = newHelper() }\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("internal/backend/feature.go"),
+            "package backend\n\nfunc Feature() int { return 1 }\n",
+        )
+        .unwrap();
+        let two_file_sha = commit_all(root, "test: modify engine_test.go and add extra_test.go");
+        let base_verifiers = BTreeSet::from(["internal/backend/engine_test.go".to_string()]);
+        let excluded = collect_candidate_only_go_test_paths(
+            root,
+            &base_sha,
+            &two_file_sha,
+            &base_verifiers,
+            &cmds,
+            Some(&contract),
+        );
+        assert_eq!(
+            excluded,
+            BTreeSet::from(["internal/backend/extra_test.go".to_string()]),
+            "only net-new candidate-only *_test.go files may be excluded from Pass 1 overlay"
+        );
     }
 }
 

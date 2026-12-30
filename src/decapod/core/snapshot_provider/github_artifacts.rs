@@ -14,11 +14,20 @@ pub struct GithubArtifactSelection {
     pub repository: Repository,
     pub repository_id: u64,
     pub run_id: u64,
+    /// Current workflow run attempt observed on the provider (rechecked to detect concurrent reruns).
     pub run_attempt: u32,
+    /// Exact attempt on which the producer job executed (`1..=run_attempt`),
+    /// allowing verified per-job custody across `gh run rerun --failed` mixed attempts (#2870).
+    pub job_run_attempt: Option<u32>,
     pub head_sha: String,
     pub branch: String,
     pub artifact_id: u64,
     pub artifact_name: String,
+}
+impl GithubArtifactSelection {
+    pub fn effective_job_run_attempt(&self) -> u32 {
+        self.job_run_attempt.unwrap_or(self.run_attempt)
+    }
 }
 #[derive(Debug, Deserialize, PartialEq, Eq)]
 struct Repo {
@@ -212,7 +221,7 @@ fn verify_zip_reply(
             "github:{}/runs/{}/attempts/{}/artifacts/{}",
             selection.repository.full_name(),
             selection.run_id,
-            selection.run_attempt,
+            selection.effective_job_run_attempt(),
             selection.artifact_id
         ),
         expected_digest,
@@ -267,10 +276,13 @@ pub fn download(
     Ok(files)
 }
 fn validate_selection(selection: &GithubArtifactSelection) -> Result<()> {
+    let job_attempt = selection.effective_job_run_attempt();
     ensure(
         selection.repository_id > 0
             && selection.run_id > 0
             && selection.run_attempt > 0
+            && job_attempt > 0
+            && job_attempt <= selection.run_attempt
             && selection.artifact_id > 0
             && oid(&selection.head_sha)
             && branch(&format!("refs/heads/{}", selection.branch))
@@ -329,7 +341,7 @@ pub fn verify_handoff(
             "github:{}/runs/{}/attempts/{}/artifacts/{}",
             selection.repository.full_name(),
             selection.run_id,
-            selection.run_attempt,
+            selection.effective_job_run_attempt(),
             selection.artifact_id
         ),
         &before.digest,
@@ -393,6 +405,9 @@ pub struct GithubObservedJob {
 impl GithubObservedJob {
     pub fn id(&self) -> u64 {
         self.id
+    }
+    pub fn run_attempt(&self) -> u32 {
+        self.run_attempt
     }
     pub fn name(&self) -> &str {
         &self.name
@@ -575,6 +590,18 @@ impl GithubWorkflowInventory {
     }
 
     fn resolve_artifact(&self, name: &str) -> Result<Option<(GithubArtifactSelection, &Metadata)>> {
+        self.resolve_artifact_for_attempt(name, self.run.run_attempt)
+    }
+
+    fn resolve_artifact_for_attempt(
+        &self,
+        name: &str,
+        job_run_attempt: u32,
+    ) -> Result<Option<(GithubArtifactSelection, &Metadata)>> {
+        ensure(
+            job_run_attempt > 0 && job_run_attempt <= self.run.run_attempt,
+            "GitHub job attempt outside authenticated workflow run attempts",
+        )?;
         let rows: Vec<_> = self.artifacts.iter().filter(|a| a.name == name).collect();
         ensure(rows.len() <= 1, "ambiguous GitHub artifact name")?;
         let Some(&m) = rows.first() else {
@@ -585,6 +612,7 @@ impl GithubWorkflowInventory {
             repository_id: self.run.repository.id,
             run_id: self.run.id,
             run_attempt: self.run.run_attempt,
+            job_run_attempt: Some(job_run_attempt),
             head_sha: self.run.head_sha.clone(),
             branch: self.run.head_branch.clone(),
             artifact_id: m.id,
@@ -597,9 +625,21 @@ impl GithubWorkflowInventory {
 
     /// Artifact metadata does not carry job ID/attempt. Reviewed unique upload
     /// naming, actual required upload step, and inner producer manifests must
-    /// bind the selection to the exact job and current attempt before use.
+    /// bind the selection to the exact job and its authenticated attempt before use.
     pub fn artifact_selection(&self, name: &str) -> Result<Option<GithubArtifactSelection>> {
         Ok(self.resolve_artifact(name)?.map(|(selection, _)| selection))
+    }
+
+    /// Resolve a GitHub artifact bound to a specific verified job attempt
+    /// (`1..=self.run_attempt()`) within the same immutable `(run_id, head_sha)` (#2870).
+    pub fn artifact_selection_for_attempt(
+        &self,
+        name: &str,
+        job_run_attempt: u32,
+    ) -> Result<Option<GithubArtifactSelection>> {
+        Ok(self
+            .resolve_artifact_for_attempt(name, job_run_attempt)?
+            .map(|(selection, _)| selection))
     }
 
     pub fn artifact_snapshot(&self, name: &str) -> Result<Option<(u64, String, u64)>> {
@@ -650,6 +690,23 @@ impl GithubWorkflowInventory {
         names: &[&str],
         budget: &Budget<'_>,
     ) -> Vec<DownloadedArtifactOutcome> {
+        let requests: Vec<(&str, u32)> = names
+            .iter()
+            .map(|&name| (name, self.run.run_attempt))
+            .collect();
+        self.download_artifacts_batch_for_attempts(runner, root, &requests, budget)
+    }
+
+    /// Batch-download and SHA-256 verify artifacts resolved from the discovered
+    /// workflow inventory, binding each artifact's custody origin to its exact
+    /// verified producer job `run_attempt` (`1..=self.run_attempt()`) (#2870).
+    pub fn download_artifacts_batch_for_attempts(
+        &self,
+        runner: &mut impl Runner,
+        root: &Path,
+        requests: &[(&str, u32)],
+        budget: &Budget<'_>,
+    ) -> Vec<DownloadedArtifactOutcome> {
         enum Entry<'a> {
             Skip(Box<DownloadedArtifactOutcome>),
             Fetch {
@@ -658,9 +715,9 @@ impl GithubWorkflowInventory {
                 spec: Box<CommandSpec>,
             },
         }
-        let mut entries = Vec::with_capacity(names.len());
-        for &name in names {
-            match self.resolve_artifact(name) {
+        let mut entries = Vec::with_capacity(requests.len());
+        for &(name, job_attempt) in requests {
+            match self.resolve_artifact_for_attempt(name, job_attempt) {
                 Ok(None) => entries.push(Entry::Skip(Box::new(Ok(None)))),
                 Ok(Some((selection, meta))) => {
                     match artifact_zip_spec(root, &selection, meta.size_in_bytes, budget) {
@@ -851,19 +908,54 @@ pub fn rerun_workflow(
     status: &GithubWorkflowStatus,
     budget: &Budget<'_>,
 ) -> Result<()> {
+    rerun_workflow_inner(runner, snapshot, status, false, budget)
+}
+
+/// Request a bounded GitHub Actions failed-jobs-only rerun (`POST .../rerun-failed-jobs`)
+/// for the exact verified run identity bound to `snapshot`, preserving prior-attempt
+/// passing jobs on the same immutable `(run_id, head_sha)` (#2870).
+pub fn rerun_workflow_failed_jobs(
+    runner: &mut impl Runner,
+    snapshot: &snapshot::PreparedSnapshot,
+    status: &GithubWorkflowStatus,
+    budget: &Budget<'_>,
+) -> Result<()> {
+    rerun_workflow_inner(runner, snapshot, status, true, budget)
+}
+
+fn rerun_workflow_inner(
+    runner: &mut impl Runner,
+    snapshot: &snapshot::PreparedSnapshot,
+    status: &GithubWorkflowStatus,
+    failed_jobs_only: bool,
+    budget: &Budget<'_>,
+) -> Result<()> {
     budget.remaining()?;
     check_discovered_run(&status.run, snapshot, &status.workflow)?;
     let request = snapshot.request();
-    let authorization = read_authorization::AuthorizedGithubWorkflowRerun::new(
-        snapshot.root().to_path_buf(),
-        request.repository.clone(),
-        status.workflow_path().to_string(),
-        status.run_id(),
-        status.run_attempt(),
-        snapshot.transport_head().to_string(),
-        request.transport_ref(),
-        request.accepted_base.clone(),
-    )?;
+    let authorization = if failed_jobs_only {
+        read_authorization::AuthorizedGithubWorkflowRerun::new_failed_jobs(
+            snapshot.root().to_path_buf(),
+            request.repository.clone(),
+            status.workflow_path().to_string(),
+            status.run_id(),
+            status.run_attempt(),
+            snapshot.transport_head().to_string(),
+            request.transport_ref(),
+            request.accepted_base.clone(),
+        )?
+    } else {
+        read_authorization::AuthorizedGithubWorkflowRerun::new(
+            snapshot.root().to_path_buf(),
+            request.repository.clone(),
+            status.workflow_path().to_string(),
+            status.run_id(),
+            status.run_attempt(),
+            snapshot.transport_head().to_string(),
+            request.transport_ref(),
+            request.accepted_base.clone(),
+        )?
+    };
     let spec = authorization.command();
     spec.authorize_github_workflow_rerun()?;
     let reply = captured(runner, &spec, budget)?;
@@ -1011,7 +1103,8 @@ fn read_jobs(
             job.id > 0
                 && ids.insert(job.id)
                 && job.run_id == run.id
-                && job.run_attempt == run.run_attempt
+                && job.run_attempt >= 1
+                && job.run_attempt <= run.run_attempt
                 && job.head_sha == run.head_sha
                 && !job.name.is_empty(),
             "job identity does not bind exact run attempt",
@@ -1038,6 +1131,7 @@ fn confirms_upload(
     let original = before.steps.iter().find(|step| step.name == upload_name);
     let mut uploads = after.steps.iter().filter(|step| step.name == upload_name);
     before.id == after.id
+        && before.run_attempt == after.run_attempt
         && before.name == after.name
         && before.status == after.status
         && before.conclusion == after.conclusion
@@ -1160,6 +1254,7 @@ mod tests {
             repository_id: 1,
             run_id: 7,
             run_attempt: 1,
+            job_run_attempt: None,
             head_sha: "a".repeat(40),
             branch: "work".into(),
             artifact_id: 9,
@@ -1797,5 +1892,228 @@ mod tests {
         let error = outcomes[0].as_ref().err().unwrap();
         assert_eq!(error.kind(), io::ErrorKind::TimedOut);
         assert_eq!(runner.calls, 2);
+    }
+
+    #[test]
+    fn discover_workflow_admits_verified_mixed_attempt_failed_rerun_2870() {
+        let mut r = discovery_fixture();
+        // Simulate `gh run rerun --failed`: run is now attempt 2, job 10 passed in attempt 1,
+        // and job 11 was re-executed and passed in attempt 2 — same run_id=7 and same head_sha.
+        let run_path = r
+            .bodies
+            .keys()
+            .find(|p| p.contains("/workflows/99/runs?"))
+            .unwrap()
+            .clone();
+        r.bodies.get_mut(&run_path).unwrap()["workflow_runs"][0]["run_attempt"] = 2.into();
+        r.bodies.get_mut("repos/org/repo/actions/runs/7").unwrap()["run_attempt"] = 2.into();
+
+        let sha = "a".repeat(40);
+        r.bodies.insert(
+            "repos/org/repo/actions/runs/7/attempts/2/jobs?per_page=100&page=1".into(),
+            json!({
+                "total_count": 2,
+                "jobs": [
+                    {
+                        "id": 10,
+                        "run_id": 7,
+                        "run_attempt": 1,
+                        "head_sha": sha,
+                        "name": "fmt",
+                        "status": "completed",
+                        "conclusion": "success",
+                        "steps": [
+                            {"name": "Run fmt", "number": 1, "status": "completed", "conclusion": "success"},
+                            {"name": "Upload source custody", "number": 2, "status": "completed", "conclusion": "success"}
+                        ]
+                    },
+                    {
+                        "id": 11,
+                        "run_id": 7,
+                        "run_attempt": 2,
+                        "head_sha": sha,
+                        "name": "clippy",
+                        "status": "completed",
+                        "conclusion": "success",
+                        "steps": [
+                            {"name": "Run clippy", "number": 1, "status": "completed", "conclusion": "success"},
+                            {"name": "Upload source custody", "number": 2, "status": "completed", "conclusion": "success"}
+                        ]
+                    }
+                ]
+            }),
+        );
+
+        let c = Cancellation::default();
+        let b = Budget::new(Duration::from_secs(3), 1024 * 1024, &c).unwrap();
+        let inventory = discover_workflow(&mut r, &prepared(), ".github/workflows/ci.yml", &b)
+            .expect("legitimate --failed rerun with mixed attempt 1 & attempt 2 jobs for same (run_id, head_sha) must be admitted")
+            .expect("inventory present");
+        assert_eq!(inventory.run_attempt(), 2);
+        assert_eq!(inventory.jobs().len(), 2);
+        assert_eq!(inventory.jobs()[0].run_attempt(), 1);
+        assert_eq!(inventory.jobs()[1].run_attempt(), 2);
+
+        // Verify per-job attempt artifact binding & batch download origin isolation:
+        // job 10 (attempt 1) binds /attempts/1/ and job 11 (attempt 2) binds /attempts/2/.
+        let zip_a1 = super::super::artifact_archive::tests::zip(
+            "fmt/preparation/preparation.json",
+            b"{\"attempt\":1}",
+            0x8000,
+        );
+        let zip_a2 = super::super::artifact_archive::tests::zip(
+            "clippy/preparation/preparation.json",
+            b"{\"attempt\":2}",
+            0x8000,
+        );
+        let branch = prepared()
+            .request()
+            .transport_ref()
+            .trim_start_matches("refs/heads/")
+            .to_string();
+        r.bodies.insert(
+            "repos/org/repo/actions/runs/7/artifacts?per_page=100&page=1".into(),
+            json!({
+                "total_count": 2,
+                "artifacts": [
+                    {
+                        "id": 91,
+                        "node_id": "n1",
+                        "name": "fmt-a1",
+                        "size_in_bytes": zip_a1.len(),
+                        "url": "https://api.github.com/repos/org/repo/actions/artifacts/91",
+                        "archive_download_url": "https://api.github.com/repos/org/repo/actions/artifacts/91/zip",
+                        "expired": false,
+                        "digest": hash(&zip_a1),
+                        "workflow_run": {"id": 7, "repository_id": 1, "head_repository_id": 1, "head_branch": branch, "head_sha": sha}
+                    },
+                    {
+                        "id": 92,
+                        "node_id": "n2",
+                        "name": "clippy-a2",
+                        "size_in_bytes": zip_a2.len(),
+                        "url": "https://api.github.com/repos/org/repo/actions/artifacts/92",
+                        "archive_download_url": "https://api.github.com/repos/org/repo/actions/artifacts/92/zip",
+                        "expired": false,
+                        "digest": hash(&zip_a2),
+                        "workflow_run": {"id": 7, "repository_id": 1, "head_repository_id": 1, "head_branch": branch, "head_sha": sha}
+                    }
+                ]
+            }),
+        );
+        let inventory = discover_workflow(&mut r, &prepared(), ".github/workflows/ci.yml", &b)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            inventory
+                .artifact_selection_for_attempt("fmt-a1", 1)
+                .unwrap()
+                .unwrap()
+                .effective_job_run_attempt(),
+            1
+        );
+        // Out-of-bounds job attempts (0 or > run_attempt=2) MUST fail closed.
+        assert!(
+            inventory
+                .artifact_selection_for_attempt("fmt-a1", 0)
+                .is_err()
+        );
+        assert!(
+            inventory
+                .artifact_selection_for_attempt("fmt-a1", 3)
+                .is_err()
+        );
+
+        struct MixedZipRunner {
+            discovery: DiscoveryMock,
+            zips: std::collections::BTreeMap<u64, Vec<u8>>,
+        }
+        impl Runner for MixedZipRunner {
+            fn execute(&mut self, spec: &CommandSpec, b: &Budget<'_>) -> Result<Reply> {
+                if let Some(ProviderRequest::GithubArtifactZip { artifact_id, .. }) =
+                    spec.provider_request()
+                {
+                    spec.authorize_provider_read()?;
+                    return Ok(Reply {
+                        exit_code: 0,
+                        stdout: self.zips[artifact_id].clone(),
+                    });
+                }
+                self.discovery.execute(spec, b)
+            }
+        }
+        let mut zip_runner = MixedZipRunner {
+            discovery: r,
+            zips: std::collections::BTreeMap::from([(91, zip_a1), (92, zip_a2.clone())]),
+        };
+        let outcomes = inventory.download_artifacts_batch_for_attempts(
+            &mut zip_runner,
+            Path::new("."),
+            &[("fmt-a1", 1), ("clippy-a2", 2)],
+            &b,
+        );
+        let (sel1, _, _, files1) = outcomes[0].as_ref().unwrap().as_ref().unwrap();
+        let (sel2, _, _, files2) = outcomes[1].as_ref().unwrap().as_ref().unwrap();
+        assert_eq!(sel1.effective_job_run_attempt(), 1);
+        assert_eq!(sel2.effective_job_run_attempt(), 2);
+        assert!(files1.origin().ends_with("/runs/7/attempts/1/artifacts/91"));
+        assert!(files2.origin().ends_with("/runs/7/attempts/2/artifacts/92"));
+
+        // Tampered ZIP bytes for attempt-1 artifact MUST fail closed on SHA-256 verification.
+        let mut bad_a1 = zip_runner.zips[&91].clone();
+        bad_a1[0] ^= 0xff;
+        zip_runner.zips.insert(91, bad_a1);
+        let tampered = inventory.download_artifacts_batch_for_attempts(
+            &mut zip_runner,
+            Path::new("."),
+            &[("fmt-a1", 1)],
+            &b,
+        );
+        assert!(
+            tampered[0].is_err(),
+            "tampered attempt-1 artifact must be rejected"
+        );
+
+        // Adversarial mixed-attempt mutations: cross-SHA, cross-run, attempt 0, future attempt 3 -> ALL REJECTED.
+        for case in ["cross_sha", "cross_run", "attempt_zero", "future_attempt"] {
+            let mut adv = discovery_fixture();
+            let run_path = adv
+                .bodies
+                .keys()
+                .find(|p| p.contains("/workflows/99/runs?"))
+                .unwrap()
+                .clone();
+            adv.bodies.get_mut(&run_path).unwrap()["workflow_runs"][0]["run_attempt"] = 2.into();
+            adv.bodies.get_mut("repos/org/repo/actions/runs/7").unwrap()["run_attempt"] = 2.into();
+            let (j_run_id, j_attempt, j_sha) = match case {
+                "cross_sha" => (7u64, 1u32, "b".repeat(40)),
+                "cross_run" => (8u64, 1u32, sha.clone()),
+                "attempt_zero" => (7u64, 0u32, sha.clone()),
+                _ => (7u64, 3u32, sha.clone()),
+            };
+            adv.bodies.insert(
+                "repos/org/repo/actions/runs/7/attempts/2/jobs?per_page=100&page=1".into(),
+                json!({
+                    "total_count": 1,
+                    "jobs": [{
+                        "id": 10,
+                        "run_id": j_run_id,
+                        "run_attempt": j_attempt,
+                        "head_sha": j_sha,
+                        "name": "fmt",
+                        "status": "completed",
+                        "conclusion": "success",
+                        "steps": [
+                            {"name": "Run fmt", "number": 1, "status": "completed", "conclusion": "success"},
+                            {"name": "Upload source custody", "number": 2, "status": "completed", "conclusion": "success"}
+                        ]
+                    }]
+                }),
+            );
+            assert!(
+                discover_workflow(&mut adv, &prepared(), ".github/workflows/ci.yml", &b).is_err(),
+                "adversarial case {case} must fail closed"
+            );
+        }
     }
 }

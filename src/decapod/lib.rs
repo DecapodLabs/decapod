@@ -3285,6 +3285,7 @@ fn init_with_from_config(
         existing_ci_attested: config.proof.ci_attested.clone(),
         existing_carrier: config.proof.carrier.clone(),
         existing_github_actions_preflights: config.proof.validation_github_actions_preflights,
+        existing_advisory_ci_jobs: config.proof.advisory_ci_jobs.clone(),
         existing_allow_basic_shared_claims: config.governance.allow_basic_shared_claims,
         existing_main_merge: config.governance.main_merge,
         existing_standing_pr_merge: config.governance.standing_pr_merge,
@@ -3411,6 +3412,7 @@ fn preserve_unspecified_init_options(
     init.existing_ci_attested = existing.existing_ci_attested;
     init.existing_carrier = existing.existing_carrier;
     init.existing_github_actions_preflights = existing.existing_github_actions_preflights;
+    init.existing_advisory_ci_jobs = existing.existing_advisory_ci_jobs;
     init.existing_allow_basic_shared_claims = existing.existing_allow_basic_shared_claims;
     init.existing_main_merge = existing.existing_main_merge;
     init.existing_standing_pr_merge = existing.existing_standing_pr_merge;
@@ -3528,6 +3530,7 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
             carrier: init.existing_carrier.clone(),
             validation_github_actions_preflights: init.existing_github_actions_preflights,
             skip_validation: false,
+            advisory_ci_jobs: init.existing_advisory_ci_jobs.clone(),
             commands: proof_commands,
         },
         custody: CustodyConfig {
@@ -4699,6 +4702,17 @@ pub fn run() -> Result<(), error::DecapodError> {
         Command::Auth(auth_cli) => {
             return run_auth_command(auth_cli);
         }
+        Command::Govern(GovernCli {
+            command:
+                GovernCommand::Policy(policy::PolicyCli {
+                    command: policy::PolicyCommand::MaintainerSigner { command },
+                }),
+        }) => {
+            let repo_root = std::env::current_dir()
+                .ok()
+                .and_then(|cwd| find_decapod_project_root(&cwd).ok());
+            return policy::run_maintainer_signer_cli(repo_root.as_deref(), command);
+        }
         Command::Config(config_cli) => {
             return run_config_command(config_cli);
         }
@@ -5283,6 +5297,7 @@ pub fn run() -> Result<(), error::DecapodError> {
                             existing_ci_attested: None,
                             existing_carrier: None,
                             existing_github_actions_preflights: false,
+                            existing_advisory_ci_jobs: Vec::new(),
                             existing_allow_basic_shared_claims: false,
                             existing_main_merge: false,
                             existing_standing_pr_merge: false,
@@ -6248,7 +6263,8 @@ fn is_workspace_file_operation(
                         command: policy::ContractTransitionSubcommand::Prepare { .. }
                             | policy::ContractTransitionSubcommand::Sign { .. }
                             | policy::ContractTransitionSubcommand::Status { .. },
-                    },
+                    }
+                    | policy::PolicyCommand::MaintainerSigner { .. },
             }),
         })
     ) || matches!(command, Command::Todo(todo_cli) if todo::is_readonly_claim_command(todo_cli))
@@ -11565,6 +11581,8 @@ fn emit_fast_fail_structural_gate(
     let blocker_code = [
         core::validation_runtime::local_preflight::LOCAL_PREFLIGHT_GOVERNANCE_FAILED,
         core::validation_runtime::local_preflight::LOCAL_PREFLIGHT_FMT_FAILED,
+        "WORKSPACE_DISK_SPACE_LOW",
+        "WORKSPACE_DISK_SPACE_UNAVAILABLE",
         "STALE_SPECS_MANIFEST",
         "STALE_SPEC_REVIEW",
         "SPEC_REVIEW_DISPOSITION_MISMATCH",
@@ -30012,6 +30030,7 @@ fn initialize_project_library_inner(
         existing_ci_attested: None,
         existing_carrier: None,
         existing_github_actions_preflights: false,
+        existing_advisory_ci_jobs: Vec::new(),
         existing_allow_basic_shared_claims: false,
         existing_main_merge: false,
         existing_standing_pr_merge: false,
@@ -30042,6 +30061,7 @@ fn initialize_project_library_inner(
         init_with.existing_carrier = config.proof.carrier.clone();
         init_with.existing_github_actions_preflights =
             config.proof.validation_github_actions_preflights;
+        init_with.existing_advisory_ci_jobs = config.proof.advisory_ci_jobs.clone();
         init_with.existing_allow_basic_shared_claims = config.governance.allow_basic_shared_claims;
         init_with.existing_main_merge = config.governance.main_merge;
         init_with.existing_standing_pr_merge = config.governance.standing_pr_merge;

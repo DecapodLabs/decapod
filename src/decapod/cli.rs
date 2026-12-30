@@ -627,6 +627,8 @@ pub(crate) struct InitWithCli {
     pub existing_carrier: Option<crate::core::proof_carrier::ProofCarrierConfig>,
     #[clap(skip)]
     pub existing_github_actions_preflights: bool,
+    #[clap(skip)]
+    pub existing_advisory_ci_jobs: Vec<String>,
     /// Preserve the configured shared-claim policy during reinitialization.
     #[clap(skip)]
     pub existing_allow_basic_shared_claims: bool,
@@ -1041,6 +1043,11 @@ pub struct WorkspaceConfigSection {
     /// Minimum available bytes on the local worktree/clone destination filesystem (hard floor).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub min_free_bytes: Option<u64>,
+    /// Additional free-space headroom margin (in bytes) required at `decapod validate` startup
+    /// preflight on top of the active committed/default disk reserve to account for temporary
+    /// dual-root/readiness checkouts (#2869). Never lowers `min_free_bytes` or the 32 GiB reserve.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub validate_headroom_bytes: Option<u64>,
     /// Soft free-space threshold that triggers bounded automatic GC before admission.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub soft_free_bytes: Option<u64>,
@@ -1068,6 +1075,7 @@ impl WorkspaceConfigSection {
     pub fn is_default(&self) -> bool {
         self.credentials.is_default()
             && self.min_free_bytes.is_none()
+            && self.validate_headroom_bytes.is_none()
             && self.soft_free_bytes.is_none()
             && self.repo_budget_bytes.is_none()
             && self.workstream_budget_bytes.is_none()

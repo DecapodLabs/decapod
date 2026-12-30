@@ -30,6 +30,7 @@ fn plan() -> SourceRunPlan {
             pipeline_id: PIPE.into(),
             workflows,
         }],
+        ..SourceRunPlan::default()
     }
 }
 struct Gh {
@@ -686,6 +687,7 @@ fn empty_provider_plan_is_rejected_without_external_reads() {
     let plan = SourceRunPlan {
         github_workflows: Vec::new(),
         buildkite_pipelines: Vec::new(),
+        ..SourceRunPlan::default()
     };
     assert!(
         wait_for_source_runs(
@@ -747,6 +749,7 @@ fn terminal(state: PollState, plan: &SourceRunPlan) -> TerminalSourceRuns {
         source_binding: source_binding(&snapshot()).unwrap(),
         plan_binding: plan_binding(plan),
         github: state.github,
+        github_advisory_warnings: state.github_advisory_warnings,
         buildkite: state.buildkite,
     }
 }
@@ -1683,6 +1686,7 @@ fn github_only_plan() -> SourceRunPlan {
             ".github/workflows/security.yml".into(),
         ],
         buildkite_pipelines: vec![],
+        ..SourceRunPlan::default()
     }
 }
 
@@ -2076,4 +2080,157 @@ fn hosted_runner_retry_policy_backoff_and_bounds_are_enforced() {
         max_backoff: Duration::from_secs(10),
     };
     assert!(inverted_backoff.validate().is_err());
+}
+
+#[test]
+fn advisory_ci_job_flake_surfaces_warning_without_weakening_required_jobs_2870() {
+    let mut attempts = BTreeMap::new();
+    attempts.insert(
+        1,
+        AttemptScenario {
+            status: "completed",
+            conclusion: Some("failure"),
+            jobs: vec![
+                job_json(
+                    2001,
+                    1,
+                    "Lint (fmt)",
+                    "success",
+                    json!(1000210001),
+                    json!("GitHub Actions 1000210001"),
+                    &["ubuntu-latest"],
+                    json!([{"name": "Run fmt", "number": 1, "status": "completed", "conclusion": "success"}]),
+                ),
+                job_json(
+                    2002,
+                    1,
+                    "Optional Smoke (macos-latest)",
+                    "cancelled",
+                    json!(0),
+                    json!(""),
+                    &["macos-latest"],
+                    json!([]),
+                ),
+            ],
+        },
+    );
+
+    // 1. Advisory-only flake completes with non-blocking warning (0 reruns) when all required jobs pass.
+    let mut plan = github_only_plan();
+    plan.required_github_jobs.insert(
+        ".github/workflows/ci.yml".into(),
+        BTreeSet::from(["Lint (fmt)".into()]),
+    );
+    plan.advisory_github_jobs.insert(
+        ".github/workflows/ci.yml".into(),
+        BTreeSet::from(["Optional Smoke (macos-latest)".into()]),
+    );
+    let mut gh = CapacityRetryGh::new(attempts.clone());
+    let mut bk = Bk::default();
+    let cancel = Cancellation::default();
+    let b = budget(&cancel);
+    let mut retry_log = HostedRunnerRetryLog::default();
+    let terminal = wait_for_source_runs_with_retry_policy(
+        &mut gh,
+        &mut bk,
+        &snapshot(),
+        &plan,
+        Duration::from_secs(1),
+        fast_retry_policy(2),
+        &mut retry_log,
+        &b,
+    )
+    .expect("advisory-only runner flake must not block when every required job passes");
+    assert!(gh.rerun_requests.is_empty());
+    assert!(terminal.allows_advisory_workflow_conclusion(".github/workflows/ci.yml"));
+    assert_eq!(
+        terminal.advisory_warnings()[".github/workflows/ci.yml"].len(),
+        1
+    );
+    assert_eq!(
+        terminal.advisory_warnings()[".github/workflows/ci.yml"][0].job_name,
+        "Optional Smoke (macos-latest)"
+    );
+    assert!(terminal.advisory_warnings()[".github/workflows/ci.yml"][0].unacquired_runner);
+
+    // 2. Negative control: listing a REQUIRED job in advisory_github_jobs MUST NOT downgrade it!
+    let mut forged_attempts = BTreeMap::new();
+    forged_attempts.insert(
+        1,
+        AttemptScenario {
+            status: "completed",
+            conclusion: Some("failure"),
+            jobs: vec![job_json(
+                2001,
+                1,
+                "Lint (fmt)",
+                "failure",
+                json!(1000210001),
+                json!("GitHub Actions 1000210001"),
+                &["ubuntu-latest"],
+                json!([{"name": "Run fmt", "number": 1, "status": "completed", "conclusion": "failure"}]),
+            )],
+        },
+    );
+    let mut overlap_plan = github_only_plan();
+    overlap_plan.required_github_jobs.insert(
+        ".github/workflows/ci.yml".into(),
+        BTreeSet::from(["Lint (fmt)".into()]),
+    );
+    overlap_plan.advisory_github_jobs.insert(
+        ".github/workflows/ci.yml".into(),
+        BTreeSet::from(["Lint (fmt)".into()]),
+    );
+    let mut gh_req = CapacityRetryGh::new(forged_attempts);
+    let err = wait_for_source_runs_with_retry_policy(
+        &mut gh_req,
+        &mut bk,
+        &snapshot(),
+        &overlap_plan,
+        Duration::from_secs(1),
+        fast_retry_policy(1),
+        &mut HostedRunnerRetryLog::default(),
+        &b,
+    )
+    .unwrap_err();
+    assert!(
+        err.to_string().contains("Lint (fmt)"),
+        "failed required check must remain blocking even if listed in advisory_github_jobs: {err}"
+    );
+    assert!(gh_req.rerun_requests.is_empty());
+
+    // 3. Negative control: missing required job cannot be masked by an advisory failure.
+    let mut missing_req_attempts = BTreeMap::new();
+    missing_req_attempts.insert(
+        1,
+        AttemptScenario {
+            status: "completed",
+            conclusion: Some("failure"),
+            jobs: vec![job_json(
+                2002,
+                1,
+                "Optional Smoke (macos-latest)",
+                "failure",
+                json!(1000210002),
+                json!("GitHub Actions 1000210002"),
+                &["macos-latest"],
+                json!([{"name": "Run smoke", "number": 1, "status": "completed", "conclusion": "failure"}]),
+            )],
+        },
+    );
+    let mut gh_missing = CapacityRetryGh::new(missing_req_attempts);
+    assert!(
+        wait_for_source_runs_with_retry_policy(
+            &mut gh_missing,
+            &mut bk,
+            &snapshot(),
+            &plan,
+            Duration::from_secs(1),
+            fast_retry_policy(1),
+            &mut HostedRunnerRetryLog::default(),
+            &b,
+        )
+        .is_err(),
+        "absent required job must fail closed even when only advisory job failed"
+    );
 }
