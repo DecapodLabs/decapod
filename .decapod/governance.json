@@ -1468,6 +1468,11 @@
       "id": "fix-2874-noninteractive-sidecar-git-and-policy-bazel-bin",
       "summary": "Force GIT_TERMINAL_PROMPT=0 and GCM_INTERACTIVE=never across sidecar_state.rs git helpers (#2874), fix Bazel binary resolution in plugins_policy_tests (#2867), refresh v0.207.0 specs, and re-bind 4 canonical spec reviews",
       "input_digest": "sha256:b01060557fce9505329a79f6141358f703cd749bf311adff6524e02953713e38"
+    },
+    {
+      "id": "restore-v02070-dockerfile-pin",
+      "summary": "Restore v0.207.0 DECAPOD_IMAGE and DECAPOD_VERSION pin in .decapod/managed/Dockerfile.decapod and align .manifest.json with zero v0.207.0 projection drift",
+      "input_digest": "sha256:039645fd4260ce20fd76c3589899bdf15fca53065003e17e190813f6d2a797a6"
     }
   ],
   "intents": {
@@ -1511,33 +1516,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #2874 non-interactive sidecar Git wrappers and re-bound after Bazel policy test binary resolution fix",
+          "reason": "Re-bound canonical ARCHITECTURE.md review after restoring v0.207.0 Dockerfile.decapod pin",
           "reviewed_code_fingerprint": "75dc8618459c3ac40fd949bf080b51ac509227091c73d3713da81b089cb3d71c",
-          "reviewed_diff_fingerprint": "2b0c23cd11d95b1c2512597ecf1da3fe7f0faba71b4fa4b9c5299acec6a71c26",
+          "reviewed_diff_fingerprint": "2c7f0f2d18e054d18384fe913850424ce195d87ed3bf6ead815a462baff26680",
           "spec_material_hash": "442062cabdf43beb2c59754656051853d5f20e686019b470a055156960b1e81d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound canonical INTERFACES.md spec review after #2874 and policy test Bazel fix",
+          "reason": "Re-bound canonical INTERFACES.md review after restoring v0.207.0 Dockerfile.decapod pin",
           "reviewed_code_fingerprint": "75dc8618459c3ac40fd949bf080b51ac509227091c73d3713da81b089cb3d71c",
-          "reviewed_diff_fingerprint": "2b0c23cd11d95b1c2512597ecf1da3fe7f0faba71b4fa4b9c5299acec6a71c26",
+          "reviewed_diff_fingerprint": "2c7f0f2d18e054d18384fe913850424ce195d87ed3bf6ead815a462baff26680",
           "spec_material_hash": "7ddf33937473110e8062647dc0ab5aa8ee7556930a906861fa25bad07d1c4b3a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md for #2874 headless CI/container sidecar operation without external GIT_TERMINAL_PROMPT workarounds",
+          "reason": "Re-bound canonical OPERATIONS.md review after restoring v0.207.0 Dockerfile.decapod pin",
           "reviewed_code_fingerprint": "75dc8618459c3ac40fd949bf080b51ac509227091c73d3713da81b089cb3d71c",
-          "reviewed_diff_fingerprint": "2b0c23cd11d95b1c2512597ecf1da3fe7f0faba71b4fa4b9c5299acec6a71c26",
+          "reviewed_diff_fingerprint": "2c7f0f2d18e054d18384fe913850424ce195d87ed3bf6ead815a462baff26680",
           "spec_material_hash": "9cae6f3711d0205ce7f06a934f8ecab51a68ce4f88c35aa1ba39d30381f06a2a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for #2874 bounded non-interactive sidecar Git credential boundary",
+          "reason": "Re-bound canonical SECURITY.md review after restoring v0.207.0 Dockerfile.decapod pin",
           "reviewed_code_fingerprint": "75dc8618459c3ac40fd949bf080b51ac509227091c73d3713da81b089cb3d71c",
-          "reviewed_diff_fingerprint": "2b0c23cd11d95b1c2512597ecf1da3fe7f0faba71b4fa4b9c5299acec6a71c26",
+          "reviewed_diff_fingerprint": "2c7f0f2d18e054d18384fe913850424ce195d87ed3bf6ead815a462baff26680",
           "spec_material_hash": "5fa483b2432f62c33846b46a27d17955dedbb527368374fe05a485ca4cd4c90a"
         }
       ],
@@ -1549,7 +1554,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798627586Z"
+      "updated_at": "1798631669Z"
     },
     "trajectory": {
       "active_boundaries": [
