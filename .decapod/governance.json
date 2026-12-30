@@ -1453,6 +1453,11 @@
       "id": "cp-m-15-2811",
       "summary": "Merge #2811/#2652/#2725/#2737/#2494 cold archive exact lookup and A->B->A reversal (074e41137a)",
       "input_digest": "sha256:877fa05a7b2d9375468c4c3257ab3c078aecfebe83a03ffac17d825e94175c1d"
+    },
+    {
+      "id": "cp-m-16-2833",
+      "summary": "Merge #2833 ecdysis_v1_sidecar_empirical_eval eval_07b fix (84f6afe9ba)",
+      "input_digest": "sha256:ac664e8835083bd8134a67cb0eb28992193ab25c95fa417eb808e4ac66836a76"
     }
   ],
   "intents": {

@@ -1,3 +1,12 @@
+## Ecdysis Empirical Eval Migration Checkpoint Consolidation (#2833) Verification
+
+- **RED -> GREEN reproduction (`tests/ecdysis_v1_sidecar_empirical_eval.rs`)**:
+  - **RED baseline** on `4dc3c6e12934`: `cargo test --locked --offline --test ecdysis_v1_sidecar_empirical_eval` panicked in `eval_07_pristine_pre_v1_sqlite_migration_crash_resume_verify_rollback` (`line 1681`) and `eval_07b_100k_event_migration_crash_resume_parity_rollback` (`line 2024`) on `assertion failed: data_dir.join("migration_checkpoint.json").exists()`.
+  - **GREEN verification**:
+    - `cargo test --locked --offline --test ecdysis_v1_sidecar_empirical_eval eval_07 -- --nocapture` -> `2/2` passed (`10.40s`), verifying consolidated `witnesses.db` (`host_kv_meta`) `MigrationCheckpoint` (`completed_tables == 5`, intact backup SHA-256), fail-closed `MIGRATION_IN_PROGRESS` write fence during simulated crash, absence of legacy `.decapod/data/migration_{checkpoint,receipt}.json`, checkpoint removal + `MigrationReceipt` persistence on resume, and non-destructive rollback fence clearance.
+    - `cargo test --locked --offline --test ecdysis_v1_sidecar_empirical_eval -- --test-threads=2` -> `10/10` passed (`0` failed).
+    - `rustfmt --edition 2024 --check tests/ecdysis_v1_sidecar_empirical_eval.rs` and `cargo clippy --locked --offline --test ecdysis_v1_sidecar_empirical_eval -- -D warnings` -> exit `0`, zero warnings.
+
 ## Completion/Archival Semantics & Isolated Sidecar Proof Qualification (#2479, #2781)
 
 - **Red-before-green integration regression suite (`tests/completion_and_proof_2479_2781.rs`, `4/4` passed)**:
