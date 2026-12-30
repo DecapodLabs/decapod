@@ -2112,12 +2112,19 @@ fn maintainer_signer_init_enrolls_0600_key_preserves_webauthn_and_rejects_agents
     )
     .unwrap();
 
+    let bin = resolve_decapod_bin_2294();
     let run_bin = |agent_env: Option<&str>, args: &[&str]| {
-        let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_decapod"));
-        cmd.current_dir(&root)
+        let mut cmd = std::process::Command::new(&bin);
+        cmd.current_dir(&root);
+        for (k, _) in std::env::vars_os() {
+            let name = k.to_string_lossy();
+            if name.starts_with("DECAPOD_") || name.starts_with("GIT_") {
+                cmd.env_remove(k);
+            }
+        }
+        cmd.env("HOME", temp.path())
             .env("XDG_CONFIG_HOME", &xdg_home)
-            .env_remove("DECAPOD_AGENT_ID")
-            .env_remove("DECAPOD_SESSION_PASSWORD")
+            .env("DECAPOD_CLAIM_AUTORUN", "0")
             .args(args);
         if let Some(agent) = agent_env {
             cmd.env("DECAPOD_AGENT_ID", agent);

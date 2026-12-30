@@ -2222,6 +2222,7 @@ Decapod's local-first governance kernel now exposes decoupled Houseboat primitiv
 - **Fail-fast `validate` startup disk-headroom preflight (`#2869`)**: `workspace_capacity::require_validate_disk_headroom` (`src/decapod/core/workspace_capacity.rs`, wired in `src/decapod/core/workspace.rs`) enforces the committed 32 GiB host reserve plus optional `[workspace].validate_headroom_bytes` during fast structural preflight before launching multi-minute native/dual-root/remote suites, surfacing `decapod workspace prune-merged` reclaim hints without lowering the 32 GiB reserve.
 - **Verified mixed-attempt CI custody and accepted advisory CI job classification (`#2870`)**: `snapshot_provider/{github_artifacts,provider,read_authorization,automatic}.rs` and `validation_runtime/snapshot/source_import.rs` bind each required job's artifact custody to its own verified `job.run_attempt()` (`1..=run.run_attempt`) on the same immutable `(run_id, head_sha)` across `/rerun-failed-jobs`, and classify accepted-base `[proof].advisory_ci_jobs` non-blocking warnings strictly disjoint from required catalog obligations.
 - **Go whole-package Pass 1 dual-root overlay scoping (`#2871`)**: `repository_profile::collect_candidate_only_go_test_paths` and `native_proof::snapshot::overlay_accepted_base_verifiers` exclude net-new candidate-only `*_test.go` files absent at `accepted_base_sha` from the Pass 1 snapshot while keeping every accepted-base test file overlaid and Pass 2 executing all candidate tests.
+- **Non-interactive sidecar Git execution (`#2874`)**: `sidecar_state.rs` unconditionally forces `GIT_TERMINAL_PROMPT=0` and `GCM_INTERACTIVE=never` across `git_in_dir`, `partial_clone_blobless`, `fetch_targeted_refs`, `atomic_push_refs_cas`, and `push_writer_ref_with_retry` so unauthenticated remote sidecar fetches in CI/container runners fail fast under `INV-BOUNDED-VALIDATE` instead of deadlocking on `/dev/tty`.
 
 <!-- decapod:declared-capabilities:start -->
 
@@ -2254,7 +2255,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee`
+- Repository signal fingerprint: `75dc8618459c3ac40fd949bf080b51ac509227091c73d3713da81b089cb3d71c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

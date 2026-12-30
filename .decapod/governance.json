@@ -1415,6 +1415,15 @@
         "tests/plugins/policy.rs"
       ]
     },
+    "sidecar-git-noninteractive-prompt-2874": {
+      "statement": "All sidecar_state.rs Git subprocesses (git_in_dir, partial_clone_blobless, fetch_targeted_refs, atomic_push_refs_cas, push_writer_ref_with_retry) unconditionally force GIT_TERMINAL_PROMPT=0 and GCM_INTERACTIVE=never so unauthenticated remote fetches fail fast without /dev/tty deadlocks",
+      "falsifier": "Any sidecar git helper runs without GIT_TERMINAL_PROMPT=0 or GCM_INTERACTIVE=never, or hangs waiting for interactive credentials against an HTTP 401 Basic Auth remote",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/sidecar_state.rs",
+        "tests/unit/core/sidecar_state_tests.rs"
+      ]
+    },
     "sidecar-validation-history-target-workunit-2868": {
       "statement": "validation_history::lookup_for_target and lookup_current_workunit read refs/decapod/governance/verification when history_uses_sidecar() is true, preserving deterministic total order, disposition/revocation filtering, and fail-closed cloud refusal",
       "falsifier": "Target-scoped or workunit-indexed lookup misses sidecar proofs across isolated clones, accepts revoked/superseded or wrong-target proofs, or fails to reject cloud backends",
@@ -1454,6 +1463,11 @@
       "id": "refresh-v02070-projections-2866-2871",
       "summary": "Refresh .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod to v0.207.0 and re-bind canonical spec reviews",
       "input_digest": "sha256:b5580955ff4797a7e8797608256bb6c9da8229a630f8ef56fdca5b32c49caeab"
+    },
+    {
+      "id": "fix-2874-noninteractive-sidecar-git-and-policy-bazel-bin",
+      "summary": "Force GIT_TERMINAL_PROMPT=0 and GCM_INTERACTIVE=never across sidecar_state.rs git helpers (#2874), fix Bazel binary resolution in plugins_policy_tests (#2867), refresh v0.207.0 specs, and re-bind 4 canonical spec reviews",
+      "input_digest": "sha256:b01060557fce9505329a79f6141358f703cd749bf311adff6524e02953713e38"
     }
   ],
   "intents": {
@@ -1497,34 +1511,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound canonical spec review after v0.207.0 managed manifest and Dockerfile pin refresh (#2866-#2871)",
-          "reviewed_code_fingerprint": "cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee",
-          "reviewed_diff_fingerprint": "78d86a79717be08e6a8d9554975ef2dfa258bd33760d863468799f57d1fbc1ca",
-          "spec_material_hash": "d321b4006b9763acf07fe9f26f8a132d0e7a0d36d8f5425c9109bbdfaedfe7ca"
+          "reason": "Updated ARCHITECTURE.md for #2874 non-interactive sidecar Git wrappers and re-bound after Bazel policy test binary resolution fix",
+          "reviewed_code_fingerprint": "75dc8618459c3ac40fd949bf080b51ac509227091c73d3713da81b089cb3d71c",
+          "reviewed_diff_fingerprint": "2b0c23cd11d95b1c2512597ecf1da3fe7f0faba71b4fa4b9c5299acec6a71c26",
+          "spec_material_hash": "442062cabdf43beb2c59754656051853d5f20e686019b470a055156960b1e81d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound canonical spec review after v0.207.0 managed manifest and Dockerfile pin refresh (#2866-#2871)",
-          "reviewed_code_fingerprint": "cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee",
-          "reviewed_diff_fingerprint": "78d86a79717be08e6a8d9554975ef2dfa258bd33760d863468799f57d1fbc1ca",
+          "reason": "Re-bound canonical INTERFACES.md spec review after #2874 and policy test Bazel fix",
+          "reviewed_code_fingerprint": "75dc8618459c3ac40fd949bf080b51ac509227091c73d3713da81b089cb3d71c",
+          "reviewed_diff_fingerprint": "2b0c23cd11d95b1c2512597ecf1da3fe7f0faba71b4fa4b9c5299acec6a71c26",
           "spec_material_hash": "7ddf33937473110e8062647dc0ab5aa8ee7556930a906861fa25bad07d1c4b3a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound canonical spec review after v0.207.0 managed manifest and Dockerfile pin refresh (#2866-#2871)",
-          "reviewed_code_fingerprint": "cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee",
-          "reviewed_diff_fingerprint": "78d86a79717be08e6a8d9554975ef2dfa258bd33760d863468799f57d1fbc1ca",
-          "spec_material_hash": "8d9da2c12bdd02fc1307e6da7759d1faeeb3fb17de8cdac11dfcb1373bdd6581"
+          "reason": "Updated OPERATIONS.md for #2874 headless CI/container sidecar operation without external GIT_TERMINAL_PROMPT workarounds",
+          "reviewed_code_fingerprint": "75dc8618459c3ac40fd949bf080b51ac509227091c73d3713da81b089cb3d71c",
+          "reviewed_diff_fingerprint": "2b0c23cd11d95b1c2512597ecf1da3fe7f0faba71b4fa4b9c5299acec6a71c26",
+          "spec_material_hash": "9cae6f3711d0205ce7f06a934f8ecab51a68ce4f88c35aa1ba39d30381f06a2a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound canonical spec review after v0.207.0 managed manifest and Dockerfile pin refresh (#2866-#2871)",
-          "reviewed_code_fingerprint": "cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee",
-          "reviewed_diff_fingerprint": "78d86a79717be08e6a8d9554975ef2dfa258bd33760d863468799f57d1fbc1ca",
-          "spec_material_hash": "6ebae620d19721d0eecc77c34f9714aa6a5374a1eb2adc11bcb5b6947dda7b30"
+          "reason": "Updated SECURITY.md for #2874 bounded non-interactive sidecar Git credential boundary",
+          "reviewed_code_fingerprint": "75dc8618459c3ac40fd949bf080b51ac509227091c73d3713da81b089cb3d71c",
+          "reviewed_diff_fingerprint": "2b0c23cd11d95b1c2512597ecf1da3fe7f0faba71b4fa4b9c5299acec6a71c26",
+          "spec_material_hash": "5fa483b2432f62c33846b46a27d17955dedbb527368374fe05a485ca4cd4c90a"
         }
       ],
       "state": "APPROVED",
@@ -1535,13 +1549,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798624972Z"
+      "updated_at": "1798627586Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:fd17a180c34767cf71284603b27ca36c4c3d0d9ef3d3023b8b64583bff529921",
+      "artifact_hash": "sha256:b5b9c8408425ec5481a8d089002077bffa79d53e8b48992398392d28ed2d71e0",
       "checks": [
         {
           "name": "clippy_1_96_1_all_targets_all_features",
@@ -1564,7 +1578,15 @@
           "status": "passed"
         },
         {
+          "name": "plugins_policy_tests_27_of_27",
+          "status": "passed"
+        },
+        {
           "name": "rustfmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "sidecar_noninteractive_git_2874",
           "status": "passed"
         }
       ],
@@ -1589,10 +1611,17 @@
             "intent_id": "intent:change_01MB2YYZRN0YJP9582PEAFM6SJ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB2YYZZTQP40D7SZ07850BZN",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB2YYZRN0YJP9582PEAFM6SJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB2YYZZTQP40D7SZ07850BZN": {
@@ -1651,6 +1680,34 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "env -u GIT_TERMINAL_PROMPT -u GCM_INTERACTIVE cargo test --locked --offline --lib -- sidecar_git_helpers_force_noninteractive_env_and_fail_fast_on_401_remote_2874",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/sidecar_state.rs",
+                  "tests/unit/core/sidecar_state_tests.rs",
+                  "tests/plugins/policy.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "tests/unit/core/sidecar_state_tests.rs",
+                  "tests/plugins/policy.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "RED unset|unset -> GREEN 0|never and 0.51s fail-fast on loopback HTTP 401 Basic remote for #2874; fixed Bazel relative CARGO_BIN_EXE_decapod resolution in tests/plugins/policy.rs (27/27 passed); clippy 1.96.1 -D warnings and cargo fmt passed cleanly"
+                ],
+                "proof_refs": [
+                  "sidecar_noninteractive_git_2874",
+                  "plugins_policy_tests_27_of_27"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1659,22 +1716,28 @@
       "declared_commands": [
         "CLIPPY_CONF_DIR=.config cargo clippy --locked --offline --all-targets --all-features -- -D warnings",
         "cargo test --locked --offline --lib -- validation_history workspace_capacity repository_profile snapshot_provider validation_runtime",
-        "cargo test --locked --offline --test consumer_readiness --test plugins_policy_tests --test doc_alignment --test docs_manifest_parity"
+        "cargo test --locked --offline --test consumer_readiness --test plugins_policy_tests --test doc_alignment --test docs_manifest_parity",
+        "cargo test --locked --offline --test plugins_policy_tests -- --test-threads=1",
+        "env -u GIT_TERMINAL_PROMPT -u GCM_INTERACTIVE cargo test --locked --offline --lib -- sidecar_git_helpers_force_noninteractive_env_and_fail_fast_on_401_remote_2874"
       ],
       "destination": "pull request",
       "evidence": [
-        "110 targeted unit tests, consumer_readiness (#2871/#2818), plugins_policy_tests (#2867/#2818/#2294), doc_alignment, docs_manifest_parity, cargo fmt, and rustc 1.96.1 clippy --all-targets --all-features -D warnings all passed with 0 failures"
+        "110 targeted unit tests, consumer_readiness (#2871/#2818), plugins_policy_tests (#2867/#2818/#2294), doc_alignment, docs_manifest_parity, cargo fmt, and rustc 1.96.1 clippy --all-targets --all-features -D warnings all passed with 0 failures",
+        "RED unset|unset -> GREEN 0|never and 0.51s fail-fast on loopback HTTP 401 Basic remote for #2874; fixed Bazel relative CARGO_BIN_EXE_decapod resolution in tests/plugins/policy.rs (27/27 passed); clippy 1.96.1 -D warnings and cargo fmt passed cleanly"
       ],
       "inspected_files": [
         "src/decapod/core/docs_cli.rs",
         "src/decapod/core/repository_policy_approval.rs",
         "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/sidecar_state.rs",
         "src/decapod/core/snapshot_provider/automatic.rs",
         "src/decapod/core/snapshot_provider/github_artifacts.rs",
         "src/decapod/core/validation_history.rs",
         "src/decapod/core/validation_runtime/snapshot/source_import.rs",
         "src/decapod/core/workspace.rs",
-        "src/decapod/core/workspace_capacity.rs"
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/plugins/policy.rs",
+        "tests/unit/core/sidecar_state_tests.rs"
       ],
       "intent_id": "intent:change_01MB2YYZRN0YJP9582PEAFM6SJ",
       "modified_files": [
@@ -1690,6 +1753,7 @@
         "src/decapod/core/proof.rs",
         "src/decapod/core/repository_policy_approval.rs",
         "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/sidecar_state.rs",
         "src/decapod/core/snapshot_provider/automatic.rs",
         "src/decapod/core/snapshot_provider/github_artifacts.rs",
         "src/decapod/core/snapshot_provider/provider.rs",
@@ -1699,7 +1763,9 @@
         "src/decapod/core/validation_runtime/snapshot/source_import.rs",
         "src/decapod/core/workspace.rs",
         "src/decapod/core/workspace_capacity.rs",
-        "src/decapod/plugins/policy.rs"
+        "src/decapod/plugins/policy.rs",
+        "tests/plugins/policy.rs",
+        "tests/unit/core/sidecar_state_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"

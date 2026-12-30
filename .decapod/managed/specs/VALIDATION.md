@@ -3410,6 +3410,7 @@ The local Git regression covers a metadata-only release, the next ordinary candi
 - **Startup disk-headroom preflight (`#2869`, `src/decapod/core/workspace_capacity.rs`)**: `validate_preflight_fails_fast_on_workspace_disk_space_low_2869` proves sub-second `WORKSPACE_DISK_SPACE_LOW` refusal in `verify_fast_structural_readiness_prerequisites`, `validate_headroom_bytes` margin enforcement above the 32 GiB default reserve, `decapod workspace prune-merged` hints, and explicit `min_free_bytes = 0` opt-out.
 - **Mixed-attempt CI custody & advisory CI jobs (`#2870`, `src/decapod/core/snapshot_provider/{github_artifacts,read_authorization,source_execution/tests,automatic/tests}.rs`, `src/decapod/core/validation_runtime/tests.rs`)**: Proves mixed attempt-1/attempt-2 job discovery and per-job `/attempts/{job_attempt}/artifacts/{id}` origin verification on identical `(run_id, head_sha)`, `/rerun-failed-jobs` authorization, advisory-only non-blocking warnings, and fail-closed rejection of cross-SHA, cross-run, attempt-0, future-attempt, tampered-ZIP, candidate-modified `advisory_ci_jobs`, and required-job downgrade attempts.
 - **Go whole-package Pass 1 dual-root overlay (`#2871`, `tests/unit/core/repository_profile_tests.rs`, `tests/consumer_readiness.rs`)**: `go_package_selectors_and_mixed_dir_verifier_scoping_2821` and `dual_root_go_pass1_excludes_net_new_candidate_test_files_2871` verify net-new candidate-only `*_test.go` files are excluded from Pass 1 (logged in `excluded_candidate_only_paths`), Pass 2 executes all candidate tests, and breaking production code while weakening an accepted-base test still fails closed with `ACCEPTED_BASE_VERIFIER_FAILED`.
+- **Non-interactive sidecar Git fail-fast (`#2874`, `tests/unit/core/sidecar_state_tests.rs`)**: `sidecar_git_helpers_force_noninteractive_env_and_fail_fast_on_401_remote_2874` proves `git_in_dir` unconditionally injects `GIT_TERMINAL_PROMPT=0` and `GCM_INTERACTIVE=never` even when unset in parent env, and verifies `fetch_targeted_refs` and `partial_clone_blobless` fail promptly (`< 10s`, measured `0.51s`) against an in-process loopback HTTP `401 Unauthorized` (`Basic`) server without blocking on `/dev/tty`.
 
 <!-- decapod:capability-overlay:background-processing:start -->
 
@@ -3467,7 +3468,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee`
+- Repository signal fingerprint: `75dc8618459c3ac40fd949bf080b51ac509227091c73d3713da81b089cb3d71c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

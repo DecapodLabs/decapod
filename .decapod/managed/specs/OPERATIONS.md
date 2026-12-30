@@ -926,6 +926,7 @@ Do not install or run the compaction candidate against the machine coordination 
 - **Startup disk-headroom failure triage (`#2869`)**: When `decapod validate` fails fast with `WORKSPACE_DISK_SPACE_LOW` before executing test suites, inspect eligible merged worktrees reported in the error detail and run `decapod workspace prune-merged` (or free volume space above the 32 GiB reserve + `[workspace].validate_headroom_bytes`) before retrying.
 - **Failed-jobs-only CI recovery and advisory warnings (`#2870`)**: When an unacquired hosted-runner capacity cancellation triggers automatic retry, Decapod requests `POST .../rerun-failed-jobs` so passing prior-attempt jobs preserve verified custody without redundant execution. Accepted-base `[proof].advisory_ci_jobs` flakes emit `stage=advisory_job_warning` diagnostics without stalling required publication proof.
 - **Sidecar migration witness inspection (`#2866`)**: Active cutover checkpoints and receipts reside in `<parent>/<repo>.decapod/.local/witnesses.db` (`host_kv_meta`, namespace `state_migration`) under exclusive lock `$TMPDIR/decapod-locks/state-migrate-<repo-hash>.lock` (not `.decapod/data/migration_checkpoint.json`).
+- **Headless CI/container sidecar operation (`#2874`)**: Non-interactive containers (including `nektos/act` and headless Linux CI runners) no longer require external `GIT_TERMINAL_PROMPT=0` environment workarounds to avoid `/dev/tty` hangs on unauthenticated sidecar remotes; `sidecar_state.rs` enforces non-interactive Git subprocesses unconditionally.
 
 <!-- decapod:capability-overlay:background-processing:start -->
 
@@ -979,7 +980,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee`
+- Repository signal fingerprint: `75dc8618459c3ac40fd949bf080b51ac509227091c73d3713da81b089cb3d71c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -41,10 +41,9 @@ use memoria_core::{
     DatagramPlane, Metadata, NodeKind, RecordId, Sensitivity,
     codec::sha256_hex,
     git_transport::{
-        GitBatchReader, PartialCloneOptions, RefCasOp, atomic_push_refs_cas,
-        atomic_update_refs_local, commit_files_to_writer_ref, fetch_targeted_refs, git_in_dir,
-        is_bare_git_repository, is_git_repository, partial_clone_blobless,
-        push_writer_ref_with_retry, resolve_ref_opt, writer_ref_name,
+        GitBatchReader, PartialCloneOptions, RefCasOp, atomic_update_refs_local,
+        commit_files_to_writer_ref, git_in_dir_with_env, is_bare_git_repository, is_git_repository,
+        resolve_ref_opt, writer_ref_name,
     },
     scale_store::{
         GlacierBitemporal, GlacierBitemporalStatus, GlacierV2Record, MAX_DATAGRAM_PAYLOAD_BYTES,
@@ -82,6 +81,159 @@ const MAX_FRONTIER_CAS_RETRIES: usize = 12;
 const MAX_POOLED_BATCH_READERS: usize = 6;
 static STAGING_COMMIT_SEQ: AtomicU64 = AtomicU64::new(1);
 static OPEN_POOLED_BATCH_READERS: AtomicUsize = AtomicUsize::new(0);
+
+/// Environment variables forced unconditionally on every sidecar Git subprocess so
+/// non-interactive CI/container runs never open `/dev/tty` or hang on credential
+/// prompts when accessing an unauthenticated or private remote (`#2874`).
+const NONINTERACTIVE_GIT_ENV: &[(&str, &str)] =
+    &[("GIT_TERMINAL_PROMPT", "0"), ("GCM_INTERACTIVE", "never")];
+
+/// Run a sidecar Git command scoped to `repo_root` with interactive credential
+/// prompts unconditionally disabled (`GIT_TERMINAL_PROMPT=0`, `GCM_INTERACTIVE=never`).
+fn git_in_dir(repo_root: &Path, args: &[&str], input: &[u8]) -> Result<Vec<u8>, String> {
+    git_in_dir_with_env(repo_root, args, input, NONINTERACTIVE_GIT_ENV)
+}
+
+fn validate_sidecar_git_ref_name(ref_name: &str) -> Result<(), String> {
+    if ref_name.is_empty()
+        || !ref_name.starts_with("refs/")
+        || ref_name.contains("..")
+        || ref_name.contains('\0')
+        || ref_name.chars().any(char::is_whitespace)
+    {
+        return Err(format!("invalid git ref name: {ref_name:?}"));
+    }
+    Ok(())
+}
+
+fn validate_sidecar_git_oid(oid: &str) -> Result<(), String> {
+    if oid.len() != 40 || !oid.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(format!("invalid git oid: {oid:?}"));
+    }
+    Ok(())
+}
+
+fn partial_clone_blobless(
+    remote_url: &str,
+    dest: &Path,
+    opts: &PartialCloneOptions,
+) -> Result<PathBuf, String> {
+    if let Some(parent) = dest.parent() {
+        fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
+    }
+    let mut args: Vec<&str> = vec!["clone", "--filter=blob:none"];
+    if opts.bare {
+        args.push("--bare");
+    } else if opts.no_checkout {
+        args.push("--no-checkout");
+    }
+    if let Some(ref br) = opts.single_branch {
+        args.push("--single-branch");
+        args.push("--branch");
+        args.push(br.as_str());
+    }
+    args.push(remote_url);
+    let dest_str = dest
+        .to_str()
+        .ok_or_else(|| "destination path contains non-UTF-8 characters".to_string())?;
+    args.push(dest_str);
+    let clone_parent = dest.parent().unwrap_or_else(|| Path::new("."));
+    git_in_dir(clone_parent, &args, &[]).map_err(|e| format!("partial clone failed: {e}"))?;
+    Ok(dest.to_path_buf())
+}
+
+fn fetch_targeted_refs(
+    repo_root: &Path,
+    remote: &str,
+    refspecs: &[&str],
+    filter_blobless: bool,
+) -> Result<(), String> {
+    if refspecs.is_empty() {
+        return Err("fetch_targeted_refs requires at least one refspec".into());
+    }
+    let mut args: Vec<&str> = vec!["fetch", "--no-tags"];
+    if filter_blobless {
+        args.push("--filter=blob:none");
+    }
+    args.push(remote);
+    args.extend_from_slice(refspecs);
+    git_in_dir(repo_root, &args, &[])?;
+    Ok(())
+}
+
+fn atomic_push_refs_cas(repo_root: &Path, remote: &str, ops: &[RefCasOp]) -> Result<(), String> {
+    if ops.is_empty() {
+        return Ok(());
+    }
+    let mut owned_args: Vec<String> = vec!["push".into(), "--atomic".into()];
+    let mut refspecs: Vec<String> = Vec::with_capacity(ops.len());
+    for op in ops {
+        match op {
+            RefCasOp::Update {
+                ref_name,
+                new_oid,
+                expected_old_oid,
+            } => {
+                validate_sidecar_git_ref_name(ref_name)?;
+                validate_sidecar_git_oid(new_oid)?;
+                match expected_old_oid {
+                    Some(old) => {
+                        validate_sidecar_git_oid(old)?;
+                        owned_args.push(format!("--force-with-lease={ref_name}:{old}"));
+                    }
+                    None => {
+                        owned_args.push(format!("--force-with-lease={ref_name}:"));
+                    }
+                }
+                refspecs.push(format!("{new_oid}:{ref_name}"));
+            }
+            RefCasOp::Delete {
+                ref_name,
+                expected_old_oid,
+            } => {
+                validate_sidecar_git_ref_name(ref_name)?;
+                validate_sidecar_git_oid(expected_old_oid)?;
+                owned_args.push(format!("--force-with-lease={ref_name}:{expected_old_oid}"));
+                refspecs.push(format!(":{ref_name}"));
+            }
+        }
+    }
+    owned_args.push(remote.to_owned());
+    owned_args.extend(refspecs);
+    let arg_refs: Vec<&str> = owned_args.iter().map(String::as_str).collect();
+    git_in_dir(repo_root, &arg_refs, &[])
+        .map_err(|e| format!("cas failed: remote atomic push rejected ({e})"))?;
+    Ok(())
+}
+
+fn push_writer_ref_with_retry(
+    repo_root: &Path,
+    remote: &str,
+    writer_ref: &str,
+    max_attempts: usize,
+) -> Result<usize, String> {
+    validate_sidecar_git_ref_name(writer_ref)?;
+    let attempts = max_attempts.max(1);
+    let refspec = format!("{writer_ref}:{writer_ref}");
+    let mut last_err = String::new();
+    for attempt in 1..=attempts {
+        match git_in_dir(repo_root, &["push", remote, &refspec], &[]) {
+            Ok(_) => return Ok(attempt),
+            Err(e) => {
+                last_err = e;
+                if attempt < attempts {
+                    let jitter_ms =
+                        ((std::process::id() as u64).wrapping_mul(31) + (attempt as u64) * 17) % 25;
+                    let delay_ms = (10u64 << (attempt - 1).min(4)) + jitter_ms;
+                    std::thread::sleep(std::time::Duration::from_millis(delay_ms));
+                }
+            }
+        }
+    }
+    Err(format!(
+        "push_writer_ref_with_retry failed after {attempts} attempts: {last_err}"
+    ))
+}
 
 /// Lifecycle status of a registered per-repository machine descriptor (`#2775`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

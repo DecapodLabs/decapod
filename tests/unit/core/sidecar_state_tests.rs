@@ -180,3 +180,96 @@ fn reconcile_provisional_leases_promotes_and_clears_provisional_ref() {
         "reconcile_provisional_leases must delete promoted provisional ref"
     );
 }
+
+#[test]
+fn sidecar_git_helpers_force_noninteractive_env_and_fail_fast_on_401_remote_2874() {
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+
+    let root = TempDir::new().unwrap();
+    let repo_dir = root.path().join("sidecar.decapod");
+    let mut sidecar = SidecarStateRepo::init_or_open(&repo_dir, "demo", true).unwrap();
+
+    // 1. Prove `sidecar_state::git_in_dir` unconditionally injects GIT_TERMINAL_PROMPT=0
+    //    and GCM_INTERACTIVE=never into spawned git subprocesses even if unset in parent.
+    let probe = git_in_dir(
+        &repo_dir,
+        &[
+            "-c",
+            "alias.envprobe=!sh -c 'printf \"%s|%s\" \"${GIT_TERMINAL_PROMPT:-unset}\" \"${GCM_INTERACTIVE:-unset}\"'",
+            "envprobe",
+        ],
+        &[],
+    )
+    .expect("git env probe must succeed");
+    assert_eq!(
+        String::from_utf8_lossy(&probe).trim(),
+        "0|never",
+        "sidecar git_in_dir must unconditionally set GIT_TERMINAL_PROMPT=0 and GCM_INTERACTIVE=never"
+    );
+
+    // 2. Prove an actual unauthenticated HTTP 401 Basic Auth remote fails promptly
+    //    without blocking on /dev/tty across fetch_targeted_refs / partial_clone_blobless.
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback");
+    let addr = listener.local_addr().unwrap();
+    let server = std::thread::spawn(move || {
+        // Handle up to 4 sequential HTTP probes (fetch + partial clone).
+        for _ in 0..4 {
+            let Ok((mut stream, _)) = listener.accept() else {
+                break;
+            };
+            let _ = stream.set_read_timeout(Some(std::time::Duration::from_secs(2)));
+            let mut buf = [0u8; 2048];
+            let _ = stream.read(&mut buf);
+            let _ = stream.write_all(
+                b"HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Basic realm=\"private\"\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            );
+            let _ = stream.flush();
+        }
+    });
+
+    let remote_url = format!("http://127.0.0.1:{}/org/repo.decapod.git", addr.port());
+    sidecar.attach_remote_url(&remote_url).unwrap();
+
+    let started = std::time::Instant::now();
+    let fetch_err = fetch_targeted_refs(
+        &repo_dir,
+        "origin",
+        &["+refs/decapod/meta/*:refs/decapod/meta/*"],
+        false,
+    )
+    .expect_err("unauthenticated 401 remote fetch must fail closed");
+    assert!(
+        started.elapsed() < std::time::Duration::from_secs(10),
+        "fetch must fail fast without /dev/tty prompt hang (elapsed {:?})",
+        started.elapsed()
+    );
+    assert!(
+        is_remote_access_denied_error(&fetch_err) || is_remote_unreachable_error(&fetch_err),
+        "unexpected non-interactive 401 fetch error: {fetch_err}"
+    );
+
+    let clone_dest = root.path().join("cloned.decapod");
+    let started_clone = std::time::Instant::now();
+    let clone_err = partial_clone_blobless(
+        &remote_url,
+        &clone_dest,
+        &PartialCloneOptions {
+            bare: true,
+            no_checkout: true,
+            single_branch: None,
+        },
+    )
+    .expect_err("unauthenticated 401 partial clone must fail closed");
+    assert!(
+        started_clone.elapsed() < std::time::Duration::from_secs(10),
+        "partial clone must fail fast without /dev/tty prompt hang (elapsed {:?})",
+        started_clone.elapsed()
+    );
+    assert!(
+        is_remote_access_denied_error(&clone_err) || is_remote_unreachable_error(&clone_err),
+        "unexpected non-interactive 401 partial clone error: {clone_err}"
+    );
+
+    drop(server);
+}
