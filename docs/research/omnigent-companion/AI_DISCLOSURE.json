@@ -1,0 +1,42 @@
+{
+  "schema_note": "Matches the alphaXiv MCP publish_paper ai_disclosure schema (https://www.alphaxiv.org/docs/mcp): stages rates idea, literature, experiments, analysis, and writing as 'ai', 'mixed', or 'human'; tools lists up to 10 entries with model, harness (or null), and contribution.",
+  "publication_hold": {
+    "status": "pending_human_author_review",
+    "automated_submission_permitted": false,
+    "recommended_alphaxiv_track": "ai_track_or_human_review_gated",
+    "track_rationale": "Because AI coding agents executed the empirical host qualification harnesses, audited raw artifacts, and drafted the initial LaTeX manuscript under human direction, alphaXiv submission policy requires either (a) routing to the AI Track via publish_paper with this ai_disclosure object, or (b) substantial human author rewriting by Alex H. Raber prior to any Human-Written Track consideration. Do NOT submit to the Human-Written Track while prose remains predominantly AI-drafted."
+  },
+  "publish_paper_payload_template": {
+    "title": "Independent Governance and Knowledge Continuity Across Transient Coding Agents: An Empirical Qualification of Decapod and Memoria on Omnigent",
+    "authors": [
+      "Alex H. Raber"
+    ],
+    "url_slug": "independent-governance-knowledge-continuity-omnigent",
+    "ai_disclosure": {
+      "stages": {
+        "idea": "human",
+        "literature": "mixed",
+        "experiments": "mixed",
+        "analysis": "mixed",
+        "writing": "mixed"
+      },
+      "tools": [
+        {
+          "model": "gpt-6.3-astra",
+          "harness": "Omnigent 0.27.0 (codex-native-ui / codex-cli 0.179.0)",
+          "contribution": "Executed subject trials in Profiles B1, B2, C, and Memoria #212 forward/reverse CLI recall evaluations."
+        },
+        {
+          "model": "opencode/deepseek-v4.1-flash-free",
+          "harness": "Omnigent 0.27.0 (opencode-native-ui / @opencode/cli@2.0.32)",
+          "contribution": "Executed heterogeneous native harness trials in Profile B3 (#2693) and hosted GitHub ruleset positive delivery PR #7 (#2694)."
+        },
+        {
+          "model": "Antigravity agent",
+          "harness": "Google Antigravity CLI (agy 1.6.3)",
+          "contribution": "Executed external second-host Profile D, cold handoff trials, Memoria cross-harness reader/writer trials, primary-artifact provenance audit, LaTeX manuscript drafting, and verification scripting under human direction."
+        }
+      ]
+    }
+  }
+}

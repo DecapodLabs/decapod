@@ -897,8 +897,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
+- Repository signal fingerprint: `44d050bb63c179116cced8cb6bf39a7319504a098ac3baa914fa7319d642acab`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1078,3 +1078,8 @@ after the allocation lease is released.
 ## Retired Deploy Docs Migration & Controller Bootstrap Path (#2653, #2654)
 - **Reviewed digest transition (`src/decapod/core/readiness_profile.rs`):** Updates `.github/workflows/docs_sync.yml` to its reviewed digest (`sha256:152e9686c844bcf5c09a37c82b2b0a4baf645dd7f8594c0690dc20908407c2e9`) while retaining the prior `docs_sync.yml` digest (`sha256:c3953bd209b16656640984051555c61941a210fb7d9549419e79c6cd1a7f05fe`) in `reviewed_next_hop_workflow_digests()`.
 - **Bootstrap sequence for existing installed controllers:** Controllers cut before this change read `origin/master`'s prior `source_ci_profile.rs` referencing retired `docs.yml`. Once this PR merges to `master` and a new Decapod release is cut, installed controllers upgraded via `decapod session acquire` automatically require `docs-build` from active `docs_sync.yml` without reactivating retired `docs.yml`.
+
+## Research Publication Admission, Author Review & Offline Package Verification (#2856, #2857)
+- **Human-gated external publication workflow (`docs/research/omnigent-companion/AUTHOR_REVIEW_PACKAGE.md`, `AI_DISCLOSURE.json`):** Manuscripts staged under `docs/research/` remain in `DRAFT_PENDING_AUTHOR_REVIEW` until explicit human author sign-off completes track selection (alphaXiv AI Track via `publish_paper` vs. Human-Written Track only after predominantly human prose authorship), provenance audit review, and selective-disclosure verification. Automated external submission to alphaXiv, `DecapodLabs/research`, or `omnigent-ai/omnigent#19237` is prohibited.
+- **Deterministic local package check (`python3 docs/research/verify_research_packages.py`):** Operators and reviewers verify manifest JSON integrity, compiled PDF header/SHA-256 parity (`tectonic 0.17.0` build), committed conformance receipt digests, and public-safety filters offline before committing or depositing research packages into `https://github.com/DecapodLabs/research`.
+- **OpenResearch telemetry & workspace hygiene:** When using `orx` alongside confidential research repositories, operators disable opt-out analytics and feedback via `orx telemetry off` and preserve `alexhraber/OpenResearch` as an untouched upstream fork separate from institutional research corpora.

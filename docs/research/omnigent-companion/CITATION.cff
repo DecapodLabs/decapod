@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use this empirical study or its reproducibility package, please cite it using the metadata below."
+type: software
+title: "Independent Governance and Knowledge Continuity Across Transient Coding Agents: An Empirical Qualification of Decapod and Memoria on Omnigent"
+version: "0.1.0-preprint"
+date-released: "2026-12-29"
+authors:
+  - family-names: "Raber"
+    given-names: "Alex H."
+    affiliation: "Decapod Labs"
+    email: "alexhraber@gmail.com"
+repository-code: "https://github.com/DecapodLabs/research"
+url: "https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-002-omnigent-governance-continuity"
+license: "MIT"
+keywords:
+  - "agentic software engineering"
+  - "governance kernel"
+  - "reproducible evaluation"
+  - "knowledge continuity"
+  - "Decapod"
+  - "Memoria"
+  - "Omnigent"
+abstract: >-
+  Inaugural empirical companion study (DL-RES-002) to Intent, Custody,
+  Trajectory, and Proof: Toward Accountable Execution in Agentic Software
+  Engineering (Raber, 2026). Evaluates independent governance (Decapod
+  v0.199.0-v0.201.2) and cross-harness temporal knowledge continuity (Memoria
+  v0.1.1-v0.3.0) over unmodified Omnigent 0.27.0 coding agents across local
+  worktrees, rootless Podman OCI confinement, hosted GitHub repository rulesets,
+  and native Rust stdio MCP interfaces, while preserving negative results,
+  overhead trade-offs, missing telemetry, and open enforcement boundaries.
+references:
+  - type: report
+    title: "Intent, Custody, Trajectory, and Proof: Toward Accountable Execution in Agentic Software Engineering"
+    authors:
+      - family-names: "Raber"
+        given-names: "Alex H."
+        affiliation: "Decapod Labs"
+    year: 2026
+    url: "https://github.com/DecapodLabs/accountable-agentic-execution"

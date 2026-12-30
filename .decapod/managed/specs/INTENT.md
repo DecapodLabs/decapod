@@ -2098,7 +2098,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 862 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (388), `tests/` (395)
+- Tracked significant codebase files: 863 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (4), `examples/` (1), `packages/` (4), `src/` (388), `tests/` (395)
 - Core modules: 236 | Workflows: 12 | Integration targets: 268
 <!-- decapod:codebase-contract:end -->
 
@@ -2106,8 +2106,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
+- Repository signal fingerprint: `44d050bb63c179116cced8cb6bf39a7319504a098ac3baa914fa7319d642acab`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2358,3 +2358,8 @@ Qualifies decentralized multi-principal collaboration over Decapod's existing da
 - **Authenticated sender enforcement on shared-state writes (`src/decapod/lib.rs`, `src/decapod/core/todo.rs`, `src/decapod/plugins/federation.rs`, `src/decapod/core/obligation.rs`)**: Closes forged-sender and wrong-password silent auto-acquire gaps so explicit mismatched session credentials and spoofed `--agent`/`--actor` flags fail closed (`INVALID_SESSION` / `AGENT_IDENTITY_FORGED`), while `todo comment` and `obligation add` record the authenticated session actor.
 - **Delegation withdrawal & revocation fencing (`src/decapod/core/effective_grant.rs`)**: Persists `task.delegation.revoke` events in the canonical `events` table (`events::TODO`) and monotonically fences target and descendant grants with `GrantRejectionReason::DelegationRevoked`.
 - **Non-authoritative peer handoffs, concurrent gap reconciliation, composed verification, and cold-session durability (`src/decapod/core/peer_collaboration.rs`)**: Persists bounded `ScopedPeerRequest` proposals (`peer.request.propose` / `peer.request.withdraw`), concurrent `PeerGapProposal` reconciliations (`peer.gap.propose`), exact `(composed_head_sha, composed_tree_sha)` composed integration verdicts (`evaluate_composed_integration`), and epistemic impossibility/blocked records (`peer.obligation.impossibility_claim` / `peer.obligation.blocked`), ensuring proposals or knowledge notes never create custody, rewrite intent, widen scope, grant authority, or satisfy checks, green local checks alone never discharge broken or behavior-omitting composed integration, unsubstantiated impossibility claims downgrade to non-discharging hypotheses, and substantiated explicit `blocked` dispositions remain unresolved across cold session replacement.
+
+## Governed Scientific Research Harness Qualification & Omnigent Empirical Companion (#2856, #2857)
+Establishes Decapod's empirical research qualification posture without introducing upstream coupling into third-party research harnesses or conflating execution completion with scientific claim validity:
+- **OpenResearch governed harness qualification (`docs/research/openresearch-harness/qualification-report.md`, `qualification.v1.json`, `#2856`)**: Inspects the pristine upstream fork `alexhraber/OpenResearch` (`v0.3.0`, commit `98dc88ba81467a23c8443ae65d7b98b6768fc9d0`, zero upstream modifications) and defines six governed research lifecycle contracts separating local run tracking (`crates/runs`) from commit-anchored governance proofs, scientific claim validity, verifiable citation provenance, selective-disclosure publication admission, and negative-result preservation. Separates `alexhraber/OpenResearch` from Decapod Labs' canonical public research corpus (`https://github.com/DecapodLabs/research`) and keeps OpenComputer (`#2855`) explicitly marked `planned_not_executed`.
+- **Inaugural Omnigent empirical companion manuscript (`docs/research/omnigent-companion/`, `#2857`)**: Consolidates `#2693`, `#2694`, and companion Memoria `#212`/`#182`/`#172`/`#170` evidence into one publication-grade empirical companion (`DL-RES-002`) to *Intent, Custody, Trajectory, and Proof* (`DecapodLabs/accountable-agentic-execution`), auditing every quantitative claim against primary SHA-256 artifacts while explicitly preserving unavailable telemetry (`codex exec` USD cost, `agy` usage), negative overhead trade-offs (`4.43x` cost / `5.59x` time on trivial fixtures), early prototype anomalies, and open closure gates (`#2694` admin/workflow boundary, `#212` multi-OS-UID, `#182` real-world held-out benchmark).
