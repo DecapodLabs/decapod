@@ -57,7 +57,7 @@ fn memoria_core_release_uses_registry_version_and_matching_lockfile() {
     let version = dependency
         .as_str()
         .or_else(|| dependency.get("version").and_then(|v| v.as_str()));
-    assert_eq!(version, Some("=0.5.6"));
+    assert_eq!(version, Some("=0.6.0"));
     if let Some(table) = dependency.as_table() {
         for source in ["git", "rev", "branch", "tag", "path"] {
             assert!(
@@ -75,14 +75,14 @@ fn memoria_core_release_uses_registry_version_and_matching_lockfile() {
         .filter(|package| package["name"].as_str() == Some("memoria-core"))
         .collect();
     assert_eq!(memoria.len(), 1, "one canonical memoria-core dependency");
-    assert_eq!(memoria[0]["version"].as_str(), Some("0.5.6"));
+    assert_eq!(memoria[0]["version"].as_str(), Some("0.6.0"));
     assert_eq!(
         memoria[0]["source"].as_str(),
         Some("registry+https://github.com/rust-lang/crates.io-index")
     );
     assert_eq!(
         memoria[0]["checksum"].as_str(),
-        Some("7a8d73228f03a2d9f6084196712a4b250394fc2c1b2834b4bbc8753a10f8920a")
+        Some("517dfed2551f7ec91f5b16b289846c37dc37935b90efdcbd5dc4a01ec68114d5")
     );
 }
 
