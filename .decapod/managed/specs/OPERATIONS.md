@@ -1,3 +1,9 @@
+## Operating Consolidated Workstreams & OpenResearch Verification (#2856, #2857, #2479, #2781, #2811)
+
+- **Migrated legacy SQLite prerequisites (`src/decapod/core/sidecar_state.rs`, `tests/ecdysis_v1_sidecar_empirical_eval.rs`)**: Legacy `status='done'` tasks imported via `seed_migrated_completed_ids` carry `migrated_no_proof: true` and block dependent task completion fail-closed (`VALIDATION_HISTORY_DEPENDENCIES_BLOCKED`) until repaired with verified commit-bound proof (`repair_completed_task_proof`, which clears `migrated_no_proof` upon attaching verified proof). Replaying an identical completion binding after a lost acknowledgement returns the existing receipt without inflating `proof_revision`.
+- **OpenResearch package integrity (`docs/research/verify_research_packages.py`, `#2856`, `#2857`)**: Run `python3 docs/research/verify_research_packages.py` to verify all public OpenResearch packages, author contact metadata, and the immutable SHA-256 digest of `Authority_Is_Not_Intelligence.pdf` before publication.
+- **Bazel lockfile & reviewed workflow digest hygiene (`.decapod/config.toml`, `MODULE.bazel.lock`)**: Verify `bazelisk query --lockfile_mode=error //:all` succeeds after any `Cargo.toml`/`Cargo.lock` change and keep `.decapod/config.toml` `reviewed_sources_digest` aligned with accepted `.github/workflows/*.yml`.
+
 ## Operating Opt-In `context.resolve` Display Modes & Rollback (#2822)
 
 - **Default stability and explicit opt-in**: Existing callers continue receiving unchanged pretty-printed JSON from `decapod rpc --op context.resolve`. Supported readers may opt into `{"display_mode": "compact_json"}` (whitespace-only compaction) or `{"display_mode": "one_copy_display"}` (reversible same-reply deduplication for `standard`/`full` tiers) and expand via `decode_context_resolve_reply_str` / `expand_context_resolve_display_str` without session history.
@@ -966,8 +972,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
+- Repository signal fingerprint: `dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

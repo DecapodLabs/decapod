@@ -1,3 +1,12 @@
+## Unified Multi-Workstream Consolidation Verification
+
+- **History custody & zero-squash invariant**: All 24 consolidated feature/PR tips plus synced `origin/master` (`283f600e9`) are preserved as true Git ancestors via `git merge --no-ff`, verified by `git merge-base --is-ancestor` and `decapod govern artifacts verify-checkpoints --base-branch origin/master --head-ref HEAD --target-base master` (`status=ok`).
+- **Cross-workstream automated verification**:
+  - `cargo fmt --all -- --check` and `CLIPPY_CONF_DIR=.config cargo clippy --locked --offline --all-targets --all-features -- -D warnings` (`0` warnings).
+  - `bazelisk query --lockfile_mode=error //:all` (`263` targets) and `@crates//:all` pass with `.config/build/bazelrc` `--lockfile_mode=error`.
+  - `python3 docs/research/verify_research_packages.py` exits `0` with `Authority_Is_Not_Intelligence.pdf` SHA-256 unchanged.
+  - Targeted regression suites verified green across all merged workstreams: `decision_version_trace_2494` (`2/2`, Ring-0 `core::decide_compat` A→B→A 30→7→30 reversal), `archived_task_exact_lookup_2811` (`3/3`, including archived-prerequisite rejection on both closure paths), `ecdysis_v1_sidecar_empirical_eval` `eval_07` & `eval_07b` (`2/2`, including fail-closed migrated-no-proof dependency rejection), `completion_and_proof_2479_2781` (`4/4`), `context_resolve_display_2822` (`12/12`), `context_capsule_rpc` (`14/14`, `decapod-lex-v1` token budgeting), `action_admission_2031` (`15/15`), `sidecar_host_mediated_loads_witnesses_from_sidecar_local_dir_2851`, `constitution_memoria_qualification_2767` (`4/4`), `slim_kernel_constitution_provider` (`3/3`), `host_marketplace_live_execution_2765_2768_2816` (`6/6`), `wave2a_marketplace_plugin_machines` (`8/8`), `horizon1_wave3_secrets_ext_pqc` (`4/4`), `knowledge_trace_2737` (`6/6`), `local_preflight_2848` (`1/1`), `release_cli_parity_2849` (`3/3`), `watcher_core_2803` (`2/2`), `doc_alignment` (`7/7`), `docs_manifest_parity` (`1/1`), `entrypoint_correctness` (`29/29`), `observability_projections` (`26/26`), `trust_egress_gate` (`10/10`), `source_ci_profile_policy` (`60/60`), `contract_conformance` (`12/12`), `constitution_claims` (`4/4`), `spec_conformance` (`15/15`), `substrate_integrity` (`9/9`), `integration_sharding_policy` (`23/23`), `integration_custody_policy` (`15/15`), and `release_dependency_policy` (`13/13`).
+
 ## Ecdysis Empirical Eval Migration Checkpoint Consolidation (#2833) Verification
 
 - **RED -> GREEN reproduction (`tests/ecdysis_v1_sidecar_empirical_eval.rs`)**:
@@ -3442,21 +3451,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (12): `.github/workflows/cascade-upgrade.yml`, `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/emit-release-cascade.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (269): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+253 more)
-
-- Integration test targets (270): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/archived_task_exact_lookup_2811.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, (+254 more)
-
-- Integration test targets (266): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, `tests/canonical_evidence_gate.rs`, (+250 more)
-
-- Integration test targets (270): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/ambient_learning_e2e_2625.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+254 more)
+- Integration test targets (273): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/archived_task_exact_lookup_2811.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+257 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
+- Repository signal fingerprint: `dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,3 +1,9 @@
+## Consolidated Security Boundaries (Public Hygiene, Archived/Migrated Prerequisites, Egress Inventory & SDK Admission Separation)
+
+- **Public/private disclosure enforcement (`tests/doc_alignment.rs::test_public_docs_selective_disclosure_boundary`, `#2802`, `#2856`)**: Public source, test fixtures, documentation, and Living Specs contain zero private repository URLs, internal server paths, or private issue references.
+- **No bare-frontier or migrated-no-proof prerequisite bypass (`src/decapod/core/sidecar_state.rs::{verify_dependencies_for_completion, ensure_dependency_satisfied_for_completion}`)**: Both completion closure paths verify prerequisite receipts against cold archive truth rather than trusting `frontier.completed_ids`, rejecting unfinished archives (`UNRESOLVED_DEPENDENCY`), claimed-only completions, and migrated no-proof receipts (`VALIDATION_HISTORY_DEPENDENCIES_BLOCKED`).
+- **Egress inventory & SSRF sentinel scoping (`docs/trust-and-egress-inventory.md`, `tests/trust_egress_gate.rs`)**: Every network-touching module (`workspace_diagnostic.rs`, `workspace_gc.rs`) is explicitly registered in the trust-and-egress inventory; only RFC 2606 `.invalid` test sentinels, schema URI `slsa.dev`, and the `ADVERSARIAL_SSRF_VECTORS` negative-control table in `extension_sdk.rs` are exempted from live egress rejection.
+
 ## Non-Authoritative `context.resolve` Display Projections & Fail-Closed Expansion (#2822)
 
 - **Strict non-authority boundary (`src/decapod/core/context_display.rs::{is_display_only_projection, reject_display_only_for_authority, verify_context_resolve_receipt}`, `src/decapod/lib.rs::parse_rpc_request`)**:
@@ -19,7 +25,7 @@
 - **Zero-initialization, no-fallback advice tracing & withheld-intermediate protection (`#2737`, `#2788`, `#2765`, `src/decapod/core/observability_projections/source_provenance/knowledge_trace.rs`, `src/decapod/plugins/memoria_bridge.rs::RepoMemoriaStore::trace_source`)**:
   - `decapod data knowledge trace` executes pre-startup and strictly read-only without creating or migrating `decapod.db`, `.decapod/memoria/`, or `<repo>.decapod`, and never falls back to legacy SQLite when `.decapod/memoria/` is configured but unavailable.
   - Restricted or revoked Memoria records and withheld intermediate dependencies never leak restricted body contents or claim zero affected work (`coverage_incomplete = true`, `withheld_intermediate_detected = true`), and presentation changes (`presentation_id`) never mint new revisions, applications, or corroboration.
-- **Owner-reserved A→B→A authority, consent-digest binding, race fencing & audit non-fabrication (`#2494`, `src/decapod/plugins/decide.rs`, `src/decapod/core/observability_projections/source_provenance.rs`)**:
+- **Owner-reserved A→B→A authority, consent-digest binding, race fencing & audit non-fabrication (`#2494`, `src/decapod/core/decide_compat.rs`, `src/decapod/core/decide_compat/governed_lineage.rs`, `src/decapod/core/observability_projections/source_provenance.rs`)**:
   - `accept_governed_decision_adoption` refuses non-owner self-acceptance, draft/rejected proposals, reasonless changes, edited proposals whose content digest disagrees with signed `DecisionConsentAttestation.proposal_digest` (`compute_decision_proposal_digest`), replayed predecessor/prior IDs (e.g., reusing `D1` as `D3`), and stale-predecessor races (`expected_predecessor_record_id` mismatch).
   - Unresolved competing branches (`record_competing_decision_branch`, `superseded_by_children`) are preserved order-independently without clock/arrival/text tie-breaking (`DECISION_TRACE_CONFLICT_UNRESOLVED`); `resolve_governing_decision_readonly` never emits a former or future-effective or retired rule as current (`former_rules_emitted_as_current = false`); and `archive_decision_payload_preserving_lineage` + `explain_decision_lineage_readonly` preserve permitted rationale chains while guaranteeing removed payloads are never recreated to satisfy audit (`payload_recreated_for_audit = false`).
 
@@ -2215,8 +2221,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
+- Repository signal fingerprint: `dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

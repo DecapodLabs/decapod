@@ -1,5 +1,11 @@
 # Semantics
 
+## Completion Replay Idempotency & Migrated No-Proof Prerequisite Semantics (#2479, #2781, #2811)
+
+- **Whole-binding completion replay idempotency**: Replaying `repair_completed_task_proof` with an unchanged verified binding after revision verification returns the existing `TaskCompletionReceipt` unchanged without advancing `proof_revision`; attaching verified commit-bound proof to a migrated no-proof receipt clears `migrated_no_proof` and increments `proof_revision` monotonically.
+- **No bare-frontier prerequisite trust**: Membership in `ActiveFrontierState.completed_ids` never by itself satisfies a prerequisite during task completion; both completion paths require cold-archive verification of `ArchivedTaskDisposition::CompletedWithProof`, failing closed on `ArchivedUnfinished`, `CompletedClaimedOnly`, and `MigratedTerminalNoProof`.
+- **Advisory token estimation vs. authority (`#2572`, `#2766`)**: Deterministic `decapod-lex-v1` token counts in `budget_advisory` bound optional advisory excerpts offline without altering authoritative directives or claiming delivery/consumption proof.
+
 ## Completion, Unfinished Archival, Unknown Prerequisites & Proof Applicability (#2479, #2781)
 
 - **Unfinished archival vs. claimed completion vs. verified commit-bound completion**: Archiving an unfinished task terminates active work (`WorkClaimStatus::Abandoned`, `ActiveFrontierState.archived_ids`, `verification_status = "ARCHIVED"`) and NEVER satisfies dependent prerequisites or verified readiness. Claiming completion (`todo done` without commit-bound proof, `verification_status = "CLAIMED"`) marks a task closed without establishing independent proof and keeps dependent readiness blocked until repaired with verified commit-bound proof (`repair_completed_task_proof`). Only a verified commit-bound completion (`verification_status = "VERIFIED"`, valid canonical `CompletionRecord` matching candidate commit SHA, record digest, repository identity, and active requirement applicability) satisfies dependent readiness.
@@ -485,7 +491,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f93989026b2455b73c14640a4354327478ce440fe608c41783a8f64081ce4f0a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (396 files)
+- Repository signal fingerprint: `dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

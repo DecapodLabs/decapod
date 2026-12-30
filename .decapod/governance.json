@@ -1373,6 +1373,29 @@
     "base_commit": "4d7ee2d38c86c0c1905d6f2e776a244984433e18",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:consolidated-multi-workstream-custody": {
+      "statement": "All 24 open non-release branches/PRs and origin/master are consolidated via true --no-ff merges with zero squashed ancestors, zero private-repo disclosure leaks, and intact Bazel/Cargo lockfiles.",
+      "falsifier": "Any of the 24 branch SHAs fails git merge-base --is-ancestor, squashed 660aad2aa appears in ancestry, verify-checkpoints fails, bazelisk --lockfile_mode=error fails, or public disclosure scanner finds violations.",
+      "status": "supported",
+      "proof_refs": [
+        "docs/research/verify_research_packages.py",
+        "tests/doc_alignment.rs"
+      ]
+    },
+    "claim:slim-kernel-ring0-lineage-and-sidecar-closure": {
+      "statement": "Slim kernel extraction preserves Ring-0 watcher, Ring-0 #2494 A->B->A decision reversal in core::decide_compat, zero-dependency decapod-lex-v1 advisory budgeting, #2851 sidecar witness resolution, idempotent completion replay, and fail-closed archived/migrated prerequisite checks.",
+      "falsifier": "Interactive plugins/decide.rs is re-added, #2494 30->7->30 reversal fails, migrated no-proof or archived-unfinished tasks satisfy dependent prerequisites, or sidecar host_mediated witnesses fail readback.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/archived_task_exact_lookup_2811.rs",
+        "tests/decision_version_trace_2494.rs",
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs",
+        "tests/host_marketplace_live_execution_2765_2768_2816.rs",
+        "tests/slim_kernel_constitution_provider.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-init-consolidation",
@@ -1513,6 +1536,11 @@
       "id": "cp-m-27-sync-master",
       "summary": "Sync consolidation branch with origin/master (283f600e9d57c549db0a3bd6dbc0265b207269f4)",
       "input_digest": "sha256:5514425637c62d8bcd69f946d5cc7eeb69c5e6a88a75b17e5e9a8a95a4dc7492"
+    },
+    {
+      "id": "cp-m-28-final-specs-governance",
+      "summary": "Author unified Living Specs, refresh manifest via candidate binary, record claims/trajectory, and bind all 4 canonical spec reviews",
+      "input_digest": "sha256:33b6c77ec3f9581b83a931dd8afbd5deb0f771a143c0cfb68a504526a2167305"
     }
   ],
   "intents": {
@@ -1552,6 +1580,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated .decapod/managed/specs/ARCHITECTURE.md with material source-grounded prose covering all 24 consolidated workstreams, Ring-0 core::decide_compat::governed_lineage (#2494), zero-dependency decapod-lex-v1 advisory budgeting (#2572/#2766), completion-replay idempotency & archived/migrated prerequisite enforcement, #2764 SDK conformance vs admission separation, #2851 sidecar witness resolution, egress inventory, and #2856/#2857 OpenResearch verification.",
+          "reviewed_code_fingerprint": "dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19",
+          "reviewed_diff_fingerprint": "2e53cabca4d0220d34d5d74fec40d8fc71cddef65a50bb5da3aaf5340ef5f06b",
+          "spec_material_hash": "2b1bd630d9994ee06893e95d9f18e0dc41ec16e1d0400aca00ac912bd81cccd1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated .decapod/managed/specs/INTERFACES.md with material source-grounded prose covering all 24 consolidated workstreams, Ring-0 core::decide_compat::governed_lineage (#2494), zero-dependency decapod-lex-v1 advisory budgeting (#2572/#2766), completion-replay idempotency & archived/migrated prerequisite enforcement, #2764 SDK conformance vs admission separation, #2851 sidecar witness resolution, egress inventory, and #2856/#2857 OpenResearch verification.",
+          "reviewed_code_fingerprint": "dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19",
+          "reviewed_diff_fingerprint": "2e53cabca4d0220d34d5d74fec40d8fc71cddef65a50bb5da3aaf5340ef5f06b",
+          "spec_material_hash": "2761fc1cc8b87d0411eae082bd8b01a7e1f1237151fce76be33e1331bb055b62"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Updated .decapod/managed/specs/OPERATIONS.md with material source-grounded prose covering all 24 consolidated workstreams, Ring-0 core::decide_compat::governed_lineage (#2494), zero-dependency decapod-lex-v1 advisory budgeting (#2572/#2766), completion-replay idempotency & archived/migrated prerequisite enforcement, #2764 SDK conformance vs admission separation, #2851 sidecar witness resolution, egress inventory, and #2856/#2857 OpenResearch verification.",
+          "reviewed_code_fingerprint": "dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19",
+          "reviewed_diff_fingerprint": "2e53cabca4d0220d34d5d74fec40d8fc71cddef65a50bb5da3aaf5340ef5f06b",
+          "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated .decapod/managed/specs/SECURITY.md with material source-grounded prose covering all 24 consolidated workstreams, Ring-0 core::decide_compat::governed_lineage (#2494), zero-dependency decapod-lex-v1 advisory budgeting (#2572/#2766), completion-replay idempotency & archived/migrated prerequisite enforcement, #2764 SDK conformance vs admission separation, #2851 sidecar witness resolution, egress inventory, and #2856/#2857 OpenResearch verification.",
+          "reviewed_code_fingerprint": "dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19",
+          "reviewed_diff_fingerprint": "2e53cabca4d0220d34d5d74fec40d8fc71cddef65a50bb5da3aaf5340ef5f06b",
+          "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Consolidate 10 open non-release PRs (#2838 #2824 #2807 #2484 #2835 #2836 #2808 #2831 #2740 #2482) preserving all commits",
@@ -1560,15 +1622,36 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798595267Z"
+      "updated_at": "1798606105Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d21d860b576e8eab9a619c155fa284a846a3b9e5e255cda22d943c754356de73",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:694f68de1f560fe13d926a1ab0f0e0be2d556e1656259af6174bd21ae25027c2",
+      "checks": [
+        {
+          "name": "bazel-lockfile-query",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-clippy-all-targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-fmt",
+          "status": "passed"
+        },
+        {
+          "name": "targeted-cross-workstream-suites",
+          "status": "passed"
+        },
+        {
+          "name": "verify-research-packages",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1582,20 +1665,87 @@
             "intent_id": "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MB29Z5PSBG7ZZR6KEW9VH5AY",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MB29Z5PSBG7ZZR6KEW9VH5AY": {
+            "evidence_only": true,
+            "id": "branch_01MB29Z5PSBG7ZZR6KEW9VH5AY",
+            "intent_id": "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP",
+            "steps": [
+              {
+                "action": "verification",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/decide_compat.rs",
+                  "src/decapod/core/docs.rs",
+                  "src/decapod/core/action_admission.rs",
+                  "src/decapod/core/marketplace.rs",
+                  ".decapod/config.toml",
+                  "src/decapod/core/decide_compat/governed_lineage.rs",
+                  "tests/decision_version_trace_2494.rs",
+                  "tests/ecdysis_v1_sidecar_empirical_eval.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "24/24 true --no-ff ancestors preserved; clippy 0 warnings; bazelisk --lockfile_mode=error 263 targets ok; decision_version_trace_2494 2/2, ecdysis eval_07/07b 2/2, slim_kernel 3/3, host_marketplace 6/6, constitution_memoria_qualification_2767 4/4, doc_alignment 7/7, trust_egress_gate 10/10, source_ci_profile_policy 60/60, conformance & policy suites passing"
+                ],
+                "proof_refs": [
+                  "cargo-fmt",
+                  "cargo-clippy-all-targets",
+                  "bazel-lockfile-query",
+                  "verify-research-packages",
+                  "targeted-cross-workstream-suites"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
+      "evidence": [
+        "24/24 true --no-ff ancestors preserved; clippy 0 warnings; bazelisk --lockfile_mode=error 263 targets ok; decision_version_trace_2494 2/2, ecdysis eval_07/07b 2/2, slim_kernel 3/3, host_marketplace 6/6, constitution_memoria_qualification_2767 4/4, doc_alignment 7/7, trust_egress_gate 10/10, source_ci_profile_policy 60/60, conformance & policy suites passing"
+      ],
+      "inspected_files": [
+        ".decapod/config.toml",
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/decide_compat.rs",
+        "src/decapod/core/docs.rs",
+        "src/decapod/core/marketplace.rs",
+        "src/decapod/core/sidecar_state.rs"
+      ],
       "intent_id": "intent:change_01MB29Z5H29Y0CNMQ5TYVB28EP",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/decide_compat/governed_lineage.rs",
+        "tests/decision_version_trace_2494.rs",
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs"
+      ],
       "next_transitions": [
+        "Checkpoint final specs and governance, then execute decapod validate for full remote source-CI proof",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
