@@ -1483,6 +1483,11 @@
       "id": "cp-m-21-pr2835",
       "summary": "Merge PR #2835 Wave 2A marketplace/plugin/machine foundation preserving #2816 and Ring-0 invariants (5f6980c0a2)",
       "input_digest": "sha256:dedbf4d0f974d6a075389ed5fbeacc2a86277bebf7ee138ebcdd2ce4bf181097"
+    },
+    {
+      "id": "cp-m-22-pr2836",
+      "summary": "Merge PR #2836 SDK conformance vs signed release admission separation (b7508649c5)",
+      "input_digest": "sha256:dc6c698c90915f301f09e33ec5e002210d95ca597467579aa601be3fdfaa282d"
     }
   ],
   "intents": {

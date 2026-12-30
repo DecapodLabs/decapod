@@ -136,6 +136,10 @@ decapod marketplace logout
 3. Track listing revision status via `decapod marketplace inspect <listing_id>`.
 4. Withdrawing a listing or revoking a digest advances the monotonic `policy_epoch`; clients observing the updated epoch mark local installs revoked and refuse rollback to older epochs or revisions.
 
+### SDK Conformance Scope vs. Signed Release Admission (`#2764`)
+
+Manifest-only verification (`decapod ext verify --manifest ...` and `ext.verify` RPC) reports `artifact.sha256_format` for the declared digest. Supplying `--artifact <file>` additionally reports `artifact.sha256_integrity` over the actual bytes (empty files and mismatched bytes fail, and format-only vs. byte-checked reports produce distinct report digests). A conformance report never approves a release or authorizes execution; the separate Marketplace verifier requires an authenticated listed release, a current account grant, and the selected bytes, and fails closed when platform trust roots are unavailable.
+
 List shipped open-source reference infrastructure providers anchored to `decapod.infra.graph.v1` with:
 
 ```bash
