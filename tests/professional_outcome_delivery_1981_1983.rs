@@ -433,10 +433,10 @@ fn issue_1981_1982_1983_short_outcome_autonomous_delivery_and_verified_handoff()
 #[test]
 fn issue_1983_closed_unmerged_and_all_truthful_handoff_states_with_fresh_invalidation() {
     let (_d, xdg, _root, wt, task_id, pw) = setup_repo_with_worktree(
-        None,
+        Some("require_human_pr_review = true\nstanding_pr_merge = true"),
         true,
         "roll the dice on the agy tui ux",
-        Some("PR workflow without standing merge delegation"),
+        Some("Accepted human review takes precedence over standing PR delegation"),
     );
 
     let plan = run_json(

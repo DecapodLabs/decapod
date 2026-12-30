@@ -39,6 +39,10 @@ If canonical local validation reports `LOCAL_TARGET_UNAVAILABLE`, compare the co
 
 Use the saved session of the selected repository. Treat a failed read as unknown. Check the repository, access and ref name before retrying. Compare both generation and target so a delete and recreate cannot be mistaken for continuity.
 
+## Merging a verified pull request (#2783)
+
+Check the accepted base configuration and the forge rules for the current PR head and target. When all required checks and approvals are satisfied, use the protected merge route and read back the accepted result. If the accepted repository sets `[governance].require_human_pr_review = true`, stop for that review. Revalidate when either revision changes. If the provider response is lost, query the PR and target before another merge attempt.
+
 ### Docker lifecycle build time (#2642)
 
 The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step.

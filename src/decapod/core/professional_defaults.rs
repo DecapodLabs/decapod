@@ -156,6 +156,8 @@ pub struct DeliveryResolutionInput {
     pub governing_request: String,
     pub accepted_main_merge: bool,
     pub candidate_main_merge: bool,
+    #[serde(default)]
+    pub candidate_policy_widening: bool,
     pub requires_pr_workflow: bool,
     pub standing_pr_merge_delegated: bool,
     pub requires_review: bool,
@@ -372,7 +374,8 @@ pub fn classify_task_profile(
 /// user narrowing without requiring "commit", "push", or "merge" verbs.
 pub fn resolve_delivery_endpoint(input: &DeliveryResolutionInput) -> ResolvedDeliveryContract {
     let req_lower = input.governing_request.to_lowercase();
-    let candidate_attempted_elevation = !input.accepted_main_merge && input.candidate_main_merge;
+    let candidate_attempted_elevation = input.candidate_policy_widening
+        || (!input.accepted_main_merge && input.candidate_main_merge);
 
     if req_lower.contains("cancel") && !req_lower.contains("cancellation test") {
         return ResolvedDeliveryContract {
@@ -456,13 +459,13 @@ pub fn resolve_delivery_endpoint(input: &DeliveryResolutionInput) -> ResolvedDel
                 "open_pr_and_report_missing_merge_authority".to_string(),
             ],
             policy_revision: input.policy_revision.clone(),
-            rationale: "Candidate branch attempted governance.main_merge self-authorization; merge remains blocked under accepted policy."
+            rationale: "The candidate attempted to expand merge authority beyond accepted policy."
                 .to_string(),
         };
     }
 
-    if input.requires_pr_workflow {
-        if input.standing_pr_merge_delegated {
+    if input.requires_pr_workflow || input.requires_review {
+        if input.standing_pr_merge_delegated && !input.requires_review {
             return ResolvedDeliveryContract {
                 endpoint: DeliveryEndpointKind::PullRequestThenMerge,
                 standing_delegation_source: "accepted_repo_pr_merge_delegation".to_string(),
@@ -481,7 +484,7 @@ pub fn resolve_delivery_endpoint(input: &DeliveryResolutionInput) -> ResolvedDel
                     "merge_pr_and_read_back_target".to_string(),
                 ],
                 policy_revision: input.policy_revision.clone(),
-                rationale: "Repository requires PR workflow and standing delegation authorizes PR completion through merge once checks and reviews pass."
+                rationale: "Agents may merge the validated PR after all required checks and forge review rules pass."
                     .to_string(),
             };
         }
@@ -499,11 +502,20 @@ pub fn resolve_delivery_endpoint(input: &DeliveryResolutionInput) -> ResolvedDel
                 "decapod_validate".to_string(),
                 "commit_and_push_branch".to_string(),
                 "open_or_reuse_pr".to_string(),
-                "await_human_pr_merge_authority".to_string(),
+                if input.requires_review {
+                    "await_human_pr_review"
+                } else {
+                    "verify_accepted_pr_policy"
+                }
+                .to_string(),
             ],
             policy_revision: input.policy_revision.clone(),
-            rationale: "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts."
-                .to_string(),
+            rationale: if input.requires_review {
+                "Accepted governance.require_human_pr_review requires human review before merge."
+            } else {
+                "Verify the accepted PR workflow and policy before merging."
+            }
+            .to_string(),
         };
     }
 
@@ -1448,6 +1460,16 @@ pub fn advance_delivery_progression(
     }
 
     if !input.main_merge_input.full_validation_passed
+        || input
+            .main_merge_input
+            .current_candidate_commit
+            .trim()
+            .is_empty()
+        || input
+            .main_merge_input
+            .current_target_commit
+            .trim()
+            .is_empty()
         || input.main_merge_input.validated_candidate_commit
             != input.main_merge_input.current_candidate_commit
         || input.main_merge_input.validated_target_commit
@@ -1557,8 +1579,24 @@ pub fn advance_delivery_progression(
                 permitted_to_advance: false,
                 requires_human_followup_prompt: false,
                 status: DeliveryPhaseStatus::StoppedMissingAuthority,
-                next_action: "await_human_pr_merge_approval".to_string(),
-                blocking_code: Some("MERGE_DELEGATION_NOT_GRANTED".to_string()),
+                next_action: if input.contract.requires_review
+                    && !input.contract.candidate_attempted_elevation
+                {
+                    "await_human_pr_merge_approval"
+                } else {
+                    "verify_accepted_pr_policy"
+                }
+                .to_string(),
+                blocking_code: Some(
+                    if input.contract.candidate_attempted_elevation {
+                        "POLICY_SELF_AUTHORIZATION_REJECTED"
+                    } else if input.contract.requires_review {
+                        "MERGE_DELEGATION_NOT_GRANTED"
+                    } else {
+                        "PR_POLICY_UNVERIFIED"
+                    }
+                    .to_string(),
+                ),
                 must_query_remote_first: false,
                 reuse_operation_id: input.operation_id.clone(),
                 reuse_pr_number: input.pr_number,
@@ -2136,6 +2174,25 @@ pub fn build_outcome_handoff(input: &OutcomeHandoffInput) -> OutcomeHandoffSumma
             "resolve_delivery_blocker".to_string(),
             human_req,
         )
+    } else if input.contract.endpoint == DeliveryEndpointKind::PullRequest
+        && (!input.contract.requires_review || input.contract.candidate_attempted_elevation)
+        && (input.phase_status == DeliveryPhaseStatus::StoppedMissingAuthority
+            || input.phase_status == DeliveryPhaseStatus::PrOpened)
+    {
+        (
+            OutcomeHandoffState::BlockedAuthorityOrEnvironment,
+            "Verify accepted policy before merging the validated PR.".to_string(),
+            Some(
+                if input.contract.candidate_attempted_elevation {
+                    "POLICY_SELF_AUTHORIZATION_REJECTED"
+                } else {
+                    "PR_POLICY_UNVERIFIED"
+                }
+                .to_string(),
+            ),
+            "verify_accepted_pr_policy".to_string(),
+            None,
+        )
     } else if input.phase_status == DeliveryPhaseStatus::StoppedMissingAuthority
         || (input.contract.endpoint == DeliveryEndpointKind::PullRequest
             && input.pr_number.is_some()
@@ -2325,9 +2382,10 @@ mod tests {
             governing_request: String::new(),
             accepted_main_merge,
             candidate_main_merge,
+            candidate_policy_widening: false,
             requires_pr_workflow,
             standing_pr_merge_delegated,
-            requires_review: requires_pr_workflow,
+            requires_review: requires_pr_workflow && !standing_pr_merge_delegated,
             requires_ci_checks: requires_pr_workflow,
             policy_revision: "sha256:policy-v1".to_string(),
         }
@@ -2570,6 +2628,46 @@ mod tests {
     }
 
     #[test]
+    fn green_pr_still_requires_exact_proof_and_satisfied_forge_rules() {
+        let mut input = DeliveryProgressionInput {
+            contract: resolve_delivery_endpoint(&base_policy(false, false, true, true)),
+            phase_status: DeliveryPhaseStatus::PrOpened,
+            duty_coverage_ready: true,
+            main_merge_input: MainMergeAuthorizationInput {
+                accepted_base_main_merge: false,
+                candidate_main_merge: false,
+                validated_candidate_commit: "c1".into(),
+                current_candidate_commit: "c1".into(),
+                validated_target_commit: "t1".into(),
+                current_target_commit: "t1".into(),
+                full_validation_passed: true,
+            },
+            pr_number: Some(42),
+            pr_checks_green: false,
+            pr_reviews_satisfied: false,
+            operation_id: None,
+            forge_merge_observed: None,
+        };
+        let blocked = |i: &DeliveryProgressionInput, code: &str| {
+            let decision = advance_delivery_progression(i);
+            assert!(!decision.permitted_to_advance);
+            assert_eq!(decision.blocking_code.as_deref(), Some(code));
+        };
+        blocked(&input, "PR_CHECKS_PENDING_OR_FAILED");
+        input.pr_checks_green = true;
+        blocked(&input, "PR_REVIEW_REQUIRED");
+        input.pr_reviews_satisfied = true;
+        let decision = advance_delivery_progression(&input);
+        assert!(decision.permitted_to_advance);
+        assert!(!decision.requires_human_followup_prompt);
+        input.main_merge_input.current_target_commit = "t2".into();
+        blocked(&input, "FRESH_EXACT_CANDIDATE_VALIDATION_REQUIRED");
+        input.main_merge_input.current_target_commit.clear();
+        input.main_merge_input.validated_target_commit.clear();
+        blocked(&input, "FRESH_EXACT_CANDIDATE_VALIDATION_REQUIRED");
+    }
+
+    #[test]
     fn unit_1983_closed_unmerged_and_canonical_outcome_handoff_states() {
         let pr_del = resolve_delivery_endpoint(&DeliveryResolutionInput {
             governing_request: "roll the dice on the agy tui ux".to_string(),
@@ -2670,7 +2768,7 @@ mod tests {
             EvidenceApplicability::StaleSource
         );
 
-        // Missing merge delegation emits exactly one actionable human request.
+        // Explicit human review emits exactly one actionable human request.
         let pr_only = resolve_delivery_endpoint(&DeliveryResolutionInput {
             governing_request: "roll the dice".to_string(),
             ..base_policy(false, false, true, false)

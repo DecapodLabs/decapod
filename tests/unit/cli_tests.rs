@@ -720,3 +720,25 @@ quaternary = { harness = "codex" }
         );
     }
 }
+
+#[test]
+fn human_pr_review_is_an_independent_opt_in() {
+    use super::GovernanceConfig;
+
+    let defaults: GovernanceConfig = toml::from_str("").unwrap();
+    assert!(!defaults.require_human_pr_review);
+    assert!(
+        !toml::to_string(&defaults)
+            .unwrap()
+            .contains("require_human_pr_review")
+    );
+    let required: GovernanceConfig = toml::from_str("require_human_pr_review = true").unwrap();
+    let saved = toml::to_string(&required).unwrap();
+    let restored: GovernanceConfig = toml::from_str(&saved).unwrap();
+    assert!(restored.require_human_pr_review);
+    assert!(!restored.standing_pr_merge);
+    assert!(!restored.main_merge);
+    assert!(defaults.merge_policy_widening(&restored).is_some());
+    assert!(restored.merge_policy_widening(&defaults).is_none());
+    assert!(toml::from_str::<GovernanceConfig>("require_human_pr_review = 1").is_err());
+}

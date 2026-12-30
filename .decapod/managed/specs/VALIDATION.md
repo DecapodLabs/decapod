@@ -27,6 +27,10 @@
 
 Check default branch parsing and explicit tags. Exercise missing, duplicate and mismatched rows, invalid identifiers, zero generations, and SHA-1 and SHA-256 targets. Verify the packaged help surface separately from a successful authenticated remote read.
 
+## PR review policy verification (#2783)
+
+The professional delivery tests exercise a green workflow without a standing grant and a repository that explicitly requires human review. Policy fixtures bind the decision to committed bytes and cover omitted and false review settings on a candidate. Progression must reject red checks, unknown forge approvals, a changed target and missing commit identities. Exercise unknown remote outcomes with the existing operation identifier before retrying.
+
 ### Docker lifecycle build time (#2642)
 
 Compare the complete parsed workflow against the accepted workflow after changing only the Docker job timeout from 15 to 25 minutes. Verify that the recovery assertions and inner deadlines remain unchanged and require a complete hosted run. Check both source catalogs against the original catalog. Prove that the new digest rejects a one-minute variation and cannot admit another workflow path.

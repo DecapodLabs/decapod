@@ -348,8 +348,10 @@ fn issue_1981_terse_request_parity_and_lossless_request_preservation() {
     assert!(orig.contains("Focus on keyboard discovery and clean terminal state"));
     assert_eq!(
         pkt1["delivery_endpoint"]["endpoint"],
-        serde_json::to_value(DeliveryEndpointKind::PullRequest).unwrap()
+        serde_json::to_value(DeliveryEndpointKind::PullRequestThenMerge).unwrap()
     );
+    assert_eq!(pkt1["delivery_endpoint"]["requires_review"], false);
+    assert_eq!(pkt1["delivery_endpoint"]["requires_ci_checks"], true);
 
     // Initialize governed plan with --derive-duties and verify >5 duties survive context.resolve & plan status without truncation.
     let plan = run_json(
@@ -829,9 +831,9 @@ fn issue_1982_flagship_green_tests_broken_ux_vacuous_and_stale_falsifiers() {
 
 #[test]
 fn issue_1983_and_1367_standing_delivery_elevation_rejection_and_cold_continuation() {
-    // 1) Repo with PR workflow + accepted standing_pr_merge = true delegates PullRequestThenMerge autonomously.
+    // 1) A verified PR workflow delegates merge without an extra human prompt.
     let (_d_pr, xdg_pr, _r_pr, wt_pr, task_pr, pw_pr) = setup_repo_with_worktree(
-        Some("standing_pr_merge = true"),
+        None,
         true,
         "roll the dice on the agy tui ux",
         Some("Deliver cohesive onboarding improvement"),

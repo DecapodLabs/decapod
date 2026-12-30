@@ -1428,6 +1428,11 @@
       "id": "cp-m-10-p0-2851",
       "summary": "Merge P0 #2851 sidecar action witness store path fix (48560e0c60)",
       "input_digest": "sha256:2bc2cf4056da5bb9d72caca4ee8c80700ed911c2a38e6eab029ba507ce6bc01b"
+    },
+    {
+      "id": "cp-m-11-codex-2783",
+      "summary": "Merge Codex #2783 passed source CI branch (fa586f679c)",
+      "input_digest": "sha256:f364b6e2038e29a885ff8afb61d049c6241067a62f9629cea58dcb8f20689535"
     }
   ],
   "intents": {

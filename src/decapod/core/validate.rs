@@ -4344,6 +4344,18 @@ fn check_org_overlay_candidate_downgrade(
     Ok(())
 }
 
+pub(crate) fn check_merge_policy_candidate(
+    accepted: &crate::cli::GovernanceConfig,
+    candidate: &crate::cli::GovernanceConfig,
+) -> Result<(), error::DecapodError> {
+    if let Some(detail) = candidate.merge_policy_widening(accepted) {
+        return Err(error::DecapodError::ValidationError(format!(
+            "POLICY_SELF_AUTHORIZATION_REJECTED: candidate .decapod/config.toml cannot {detail}"
+        )));
+    }
+    Ok(())
+}
+
 pub fn validate_project_config_downgrade_check(
     repo_root: &Path,
 ) -> Result<(), error::DecapodError> {
@@ -4352,16 +4364,7 @@ pub fn validate_project_config_downgrade_check(
         crate::core::db_maintenance::resolve_accepted_project_config(repo_root).map_err(
             |(code, msg)| error::DecapodError::ValidationError(format!("{code}: {msg}")),
         )?;
-    if !accepted_cfg.governance.main_merge && candidate.governance.main_merge {
-        return Err(error::DecapodError::ValidationError(
-            "POLICY_SELF_AUTHORIZATION_REJECTED: candidate .decapod/config.toml cannot enable governance.main_merge = true beyond accepted policy (#1468)".to_string(),
-        ));
-    }
-    if !accepted_cfg.governance.standing_pr_merge && candidate.governance.standing_pr_merge {
-        return Err(error::DecapodError::ValidationError(
-            "POLICY_SELF_AUTHORIZATION_REJECTED: candidate .decapod/config.toml cannot enable governance.standing_pr_merge = true beyond accepted policy (#1983)".to_string(),
-        ));
-    }
+    check_merge_policy_candidate(&accepted_cfg.governance, &candidate.governance)?;
     check_org_overlay_candidate_downgrade(&accepted_cfg, &candidate)?;
     crate::core::action_admission::check_security_policy_candidate_downgrade(
         &accepted_cfg,

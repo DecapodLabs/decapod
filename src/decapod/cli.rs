@@ -620,6 +620,9 @@ pub(crate) struct InitWithCli {
     /// Preserve the configured standing PR-merge delegation opt-in during reinitialization.
     #[clap(skip)]
     pub existing_standing_pr_merge: bool,
+    /// Preserve explicit human review requirements on init refresh.
+    #[clap(skip)]
+    pub existing_require_human_pr_review: bool,
     /// Preserve human-authored exceptional grants during init refresh.
     #[clap(skip)]
     pub existing_rbac: GovernanceRbac,
@@ -1152,10 +1155,12 @@ pub struct GovernanceConfig {
     /// Defaults to false (fail-closed) and cannot be self-authorized by a candidate branch.
     #[serde(default, skip_serializing_if = "is_false")]
     pub main_merge: bool,
-    /// Accepted standing repo delegation to merge a passing PR automatically once required
-    /// checks and approvals are green (#1983). Defaults to false (fail-closed).
+    /// Legacy explicit PR workflow delegation. Also used for autonomous hook grants.
     #[serde(default, skip_serializing_if = "is_false")]
     pub standing_pr_merge: bool,
+    /// Require human review before integrating a PR, even with a standing merge grant.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub require_human_pr_review: bool,
     /// Optional `[governance]` alias for `skip_validation` (see `[proof].skip_validation`).
     /// Defaults to false (fail-closed) and cannot be self-authorized by a candidate branch.
     #[serde(default, skip_serializing_if = "is_false")]
@@ -1174,6 +1179,21 @@ pub struct GovernanceConfig {
     /// must stay out of tracked config, use `.decapod/data/publication-deny.txt`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub publication_deny_identifiers: Vec<String>,
+}
+
+impl GovernanceConfig {
+    /// Compare merge permissions with accepted policy before allowing a candidate to use them.
+    pub(crate) fn merge_policy_widening(&self, accepted: &Self) -> Option<&'static str> {
+        if self.main_merge && !accepted.main_merge {
+            Some("enable governance.main_merge = true beyond accepted policy (#1468)")
+        } else if self.standing_pr_merge && !accepted.standing_pr_merge {
+            Some("enable governance.standing_pr_merge = true beyond accepted policy (#1983)")
+        } else if accepted.require_human_pr_review && !self.require_human_pr_review {
+            Some("remove governance.require_human_pr_review from accepted policy (#2783)")
+        } else {
+            None
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -2857,6 +2877,7 @@ pub(crate) enum PlanCommand {
         pr_number: Option<u64>,
         #[clap(long, default_value_t = false)]
         pr_checks_green: bool,
+        /// The forge confirms all applicable review rules are satisfied, including no required reviews.
         #[clap(long, default_value_t = false)]
         pr_reviews_satisfied: bool,
         #[clap(long)]
