@@ -474,7 +474,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- State/schema/migration modules (44): `src/decapod/core/broker.rs`, `src/decapod/core/constitution_schema.rs`, `src/decapod/core/group_broker.rs`, `src/decapod/core/migration.rs`, `src/decapod/core/schemas.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/sql/todo_one_shot_column_migration.sql`, `src/decapod/core/sql/todo_task_id_v15_migration.sql`, `src/decapod/core/state.rs`, `src/decapod/core/state_backend.rs`, `src/decapod/core/state_commit.rs`, `src/decapod/core/state_migrate.rs`, `src/decapod/core/state_runtime.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/workunit.rs`, `tests/assets_schema_contract.rs`, (+28 more)
+- State/schema/migration modules (45): `src/decapod/core/broker.rs`, `src/decapod/core/constitution_schema.rs`, `src/decapod/core/group_broker.rs`, `src/decapod/core/migration.rs`, `src/decapod/core/schemas.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/sql/todo_one_shot_column_migration.sql`, `src/decapod/core/sql/todo_task_id_v15_migration.sql`, `src/decapod/core/state.rs`, `src/decapod/core/state_backend.rs`, `src/decapod/core/state_commit.rs`, `src/decapod/core/state_migrate.rs`, `src/decapod/core/state_runtime.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/workunit.rs`, `tests/assets_schema_contract.rs`, (+29 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->

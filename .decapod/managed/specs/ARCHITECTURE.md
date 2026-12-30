@@ -52,6 +52,15 @@
 
 The container runner prepares a temporary read-only Git view with the captured commit, its root tree, the governance directory tree and the configuration blob. It creates both branch names from the accepted base configuration. One serves the canonical local repository resolver. The other serves accepted policy lookup. Neither reads the proposed branch or copies the host ref namespace.
 
+## Provisional Offline Lease Reconciliation & Spec-Review Fingerprint Diagnostics (#2801, #2658)
+
+- **Automatic provisional lease cleanup on authoritative remote CAS (`#2801`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/validate.rs`)**:
+  - `SidecarStateRepo::clear_provisional_lease_if_present` atomically deletes any local `refs/decapod/provisional/leases/<task-id>` ref via `atomic_update_refs_local` whenever `claim_task` or `release_lease` succeeds with `LeaseAuthority::RemoteCasAuthoritative` (and when `release_task_by_actor` releases an offline-only provisional lease while online), preventing stale local provisional refs from blocking publication after connectivity returns.
+  - `validate.rs` and `sidecar_state.rs` emit actionable `PROVISIONAL_LEASE_UNRECONCILED` recovery guidance pointing directly to `decapod state reconcile-leases`.
+- **Self-referential metadata exclusion & `STALE_SPEC_REVIEW` diagnostics (`#2658`, `src/decapod/core/project_specs.rs`)**:
+  - `is_self_referential_governance_or_spec_meta_path` excludes `.decapod/managed/governance-document.lock` and `.decapod/generated/` alongside `.decapod/governance.json`, `.decapod/managed/.manifest.json`, and `.decapod/managed/specs/*`, keeping `compute_diff_fingerprint` invariant across governance lockfile and metadata updates between working-tree (`None`) and committed (`Some("HEAD")`) evaluations.
+  - Both `evaluate_spec_materiality` and `verify_publication_spec_reviews` include `base_ref` and `head_ref` (`WORKTREE` when `None`) in `STALE_SPEC_REVIEW` error messages for immediate root-cause diagnosis.
+
 ### Docker lifecycle build time (#2642)
 
 The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs.

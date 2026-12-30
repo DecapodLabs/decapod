@@ -60,6 +60,16 @@
 
 A local validation command can read `refs/heads/<configured-base>:.decapod/config.toml` and resolve that branch to a commit in the isolated policy view. The corresponding `refs/remotes/origin/<configured-base>` and detached HEAD name that same commit. No extra CLI flag or remote is needed.
 
+## Provisional Lease Reconciliation CLI & Spec-Review Diagnostic Contracts (#2801, #2658)
+
+- **`decapod state reconcile-leases [--dir <DIR>] [--format {text,json}]` (`src/decapod/cli.rs::StateCommand::ReconcileLeases`, `src/decapod/lib.rs`, `src/decapod/core/sidecar_state.rs::SidecarStateRepo::reconcile_provisional_leases`)**:
+  - Reconciles all local `refs/decapod/provisional/leases/*` refs against the configured remote CAS, promoting winners to `LeaseAuthority::RemoteCasAuthoritative`, deleting reconciled provisional refs, and returning a structured `ProvisionalReconcileReport` (`promoted`, `conflicts`) in JSON or human-readable text.
+  - Authoritative online `claim_task` and `release_lease` / `release_task_by_actor` (`LeaseAuthority::RemoteCasAuthoritative`) automatically delete any stale local `refs/decapod/provisional/leases/<task-id>` ref for the same task.
+  - `PROVISIONAL_LEASE_UNRECONCILED` errors in `src/decapod/core/validate.rs` and `src/decapod/core/sidecar_state.rs` direct operators to run `decapod state reconcile-leases`.
+- **`STALE_SPEC_REVIEW` diagnostic payload (`src/decapod/core/project_specs.rs::{evaluate_spec_materiality, verify_publication_spec_reviews, compute_diff_fingerprint}`)**:
+  - `STALE_SPEC_REVIEW` error strings include `base_ref=<ref>; head_ref=<ref|WORKTREE>` alongside `observed_diff_fingerprint`, `reviewed_diff_fingerprint`, `observed_code_fingerprint`, `reviewed_code_fingerprint`, `observed_spec_hash`, and `reviewed_spec_hash`.
+  - `compute_diff_fingerprint` excludes `.decapod/managed/governance-document.lock` and `.decapod/generated/` in addition to `.decapod/governance.json`, `.decapod/managed/.manifest.json`, and `.decapod/managed/specs/*`.
+
 ### Docker lifecycle build time (#2642)
 
 The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change.

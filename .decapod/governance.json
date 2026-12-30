@@ -1388,6 +1388,11 @@
       "id": "cp-m-02-pr2824",
       "summary": "Merge PR #2824 container accepted-base ref binding (0d44cd0af4)",
       "input_digest": "sha256:1797313d8fcf7f87e005025c2e58d6d563f314daf24a927b86690e9e2de08758"
+    },
+    {
+      "id": "cp-m-03-pr2808",
+      "summary": "Merge PR #2808 offline provisional leases and STALE_SPEC_REVIEW (30bcd285eb)",
+      "input_digest": "sha256:07b93a504e1ebcf4c816a9215bff72d42ab65cc17db7b1db701e3ad76268fd9f"
     }
   ],
   "intents": {

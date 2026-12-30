@@ -822,3 +822,146 @@ fn repo_signal_fingerprint_and_spec_input_hash_are_deterministic_across_worktree
         "spec_input_hash must normalize CRLF/LF line endings"
     );
 }
+
+fn run_git_checked(root: &Path, args: &[&str]) -> String {
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(args)
+        .output()
+        .expect("run git");
+    assert!(
+        out.status.success(),
+        "git {:?} failed: {}",
+        args,
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8_lossy(&out.stdout).trim().to_string()
+}
+
+#[test]
+fn diff_fingerprint_matches_worktree_and_head_and_ignores_governance_meta() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    run_git_checked(root, &["init", "-b", "master"]);
+    run_git_checked(root, &["config", "user.email", "test@example.com"]);
+    run_git_checked(root, &["config", "user.name", "Test"]);
+
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/lib.rs"), "pub fn v() -> u32 { 1 }\n").unwrap();
+    run_git_checked(root, &["add", "."]);
+    run_git_checked(root, &["commit", "-m", "base"]);
+    let base = run_git_checked(root, &["rev-parse", "HEAD"]);
+
+    run_git_checked(root, &["checkout", "-b", "feature"]);
+    fs::write(root.join("src/lib.rs"), "pub fn v() -> u32 { 2 }\n").unwrap();
+    run_git_checked(root, &["add", "src/lib.rs"]);
+    run_git_checked(root, &["commit", "-m", "feat"]);
+
+    let fp_worktree = compute_diff_fingerprint(root, &base, None).unwrap();
+    let fp_head = compute_diff_fingerprint(root, &base, Some("HEAD")).unwrap();
+    assert_eq!(
+        fp_worktree, fp_head,
+        "clean working tree and HEAD must produce identical diff fingerprints"
+    );
+
+    // Mutating self-referential governance/spec metadata must not perturb diff fingerprint.
+    fs::create_dir_all(root.join(".decapod/managed/specs")).unwrap();
+    fs::write(root.join(".decapod/governance.json"), "{\"plan\":{}}\n").unwrap();
+    fs::write(root.join(LOCAL_PROJECT_SPECS_MANIFEST), "{\"v\":1}\n").unwrap();
+    fs::write(root.join(".decapod/managed/governance-document.lock"), "").unwrap();
+    fs::write(
+        root.join(LOCAL_PROJECT_SPECS_ARCHITECTURE),
+        "# Architecture\nUpdated prose\n",
+    )
+    .unwrap();
+
+    let fp_after_meta = compute_diff_fingerprint(root, &base, None).unwrap();
+    assert_eq!(
+        fp_head, fp_after_meta,
+        "governance.json, manifest, lockfile, and spec prose must not alter diff fingerprint"
+    );
+}
+
+#[test]
+fn stale_spec_review_diagnostic_reports_base_ref_and_head_ref() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    run_git_checked(root, &["init", "-b", "master"]);
+    run_git_checked(root, &["config", "user.email", "test@example.com"]);
+    run_git_checked(root, &["config", "user.name", "Test"]);
+
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/lib.rs"), "pub fn v() -> u32 { 1 }\n").unwrap();
+    fs::create_dir_all(root.join(LOCAL_PROJECT_SPECS_DIR)).unwrap();
+    for spec_path in crate::plan_governance::PUBLICATION_REVIEW_SPECS {
+        fs::write(
+            root.join(spec_path),
+            format!("# Spec {spec_path}\n\nInitial authored prose.\n"),
+        )
+        .unwrap();
+    }
+    run_git_checked(root, &["add", "."]);
+    run_git_checked(root, &["commit", "-m", "base"]);
+    let base = run_git_checked(root, &["rev-parse", "HEAD"]);
+
+    run_git_checked(root, &["checkout", "-b", "feature"]);
+    fs::write(root.join("src/lib.rs"), "pub fn v() -> u32 { 2 }\n").unwrap();
+
+    // Initialize plan and record a spec review with a deliberately stale diff fingerprint.
+    crate::plan_governance::init_plan(
+        root,
+        crate::plan_governance::InitPlanInput {
+            title: "test stale diagnostics".to_string(),
+            intent: "verify base_ref and head_ref appear in STALE_SPEC_REVIEW".to_string(),
+            todo_ids: vec![],
+            proof_hooks: vec![],
+            unknowns: vec![],
+            human_questions: vec![],
+            stop_conditions: vec![],
+            unresolved_contradictions: vec![],
+            deferred_questions: vec![],
+            constraints: crate::plan_governance::ScopeConstraints::default(),
+            phases: vec![],
+        },
+    )
+    .unwrap();
+    for spec_path in crate::plan_governance::PUBLICATION_REVIEW_SPECS {
+        let _ = crate::plan_governance::review_spec(
+            root,
+            spec_path,
+            crate::plan_governance::SpecReviewDisposition::UnchangedWithReason,
+            "Reviewed src/lib.rs change; public contract and architecture boundaries are unchanged.",
+        )
+        .unwrap();
+    }
+
+    // Mutate src/lib.rs after review so diff fingerprint becomes stale.
+    fs::write(root.join("src/lib.rs"), "pub fn v() -> u32 { 3 }\n").unwrap();
+    run_git_checked(root, &["add", "."]);
+    run_git_checked(root, &["commit", "-m", "post-review edit"]);
+
+    let err_worktree = verify_publication_spec_reviews(root, &base, None)
+        .unwrap_err()
+        .to_string();
+    assert!(
+        err_worktree.contains("STALE_SPEC_REVIEW"),
+        "expected STALE_SPEC_REVIEW, got: {err_worktree}"
+    );
+    assert!(
+        err_worktree.contains(&format!("base_ref={base}")),
+        "expected base_ref in diagnostic, got: {err_worktree}"
+    );
+    assert!(
+        err_worktree.contains("head_ref=WORKTREE"),
+        "expected head_ref=WORKTREE in diagnostic, got: {err_worktree}"
+    );
+
+    let err_head = verify_publication_spec_reviews(root, &base, Some("HEAD"))
+        .unwrap_err()
+        .to_string();
+    assert!(
+        err_head.contains("head_ref=HEAD"),
+        "expected head_ref=HEAD in diagnostic, got: {err_head}"
+    );
+}

@@ -4108,6 +4108,15 @@ pub(crate) enum StateCommand {
         #[clap(long, default_value = "text", value_parser = ["text", "json"])]
         format: String,
     },
+    /// Reconcile local offline provisional lease refs (`refs/decapod/provisional/leases/*`) against remote CAS.
+    ReconcileLeases {
+        /// Project repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
 }
 
 #[derive(clap::Args, Debug)]
