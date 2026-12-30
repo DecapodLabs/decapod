@@ -1414,6 +1414,14 @@
       "proof_refs": [
         "cargo test --locked --lib -- core::workspace_prune_merged core::validate_slot core::workspace_capacity::host_reserve_tests"
       ]
+    },
+    {
+      "id": "cp-2845-2846-post-merge-283f600e9-reviews",
+      "summary": "Refresh specs, spec reviews, and checkpoint after master merge 283f600e9",
+      "input_digest": "sha256:9153efc61f67f1ecef5d19ea60c8200dbcfb43b850a578fe8ad490df21e62b91",
+      "proof_refs": [
+        "cargo test --locked --lib -- core::workspace_prune_merged core::validate_slot core::workspace_capacity::host_reserve_tests"
+      ]
     }
   ],
   "intents": {
@@ -1457,34 +1465,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented workspace_prune_merged fail-closed reclamation (#2845) and daemonless flock validate_slot architecture (#2846) against synced origin/master.",
-          "reviewed_code_fingerprint": "cb73611c62c89128f4e762972246286eabe69a375a66a3709ba3b1bc49c42dc5",
-          "reviewed_diff_fingerprint": "be8f46f8eee9bb2fb75dc81dd47137bd56760f2f2856d8228b0f6371fa7165c0",
-          "spec_material_hash": "67ddf5d3f99696cae832de85de25e966f86ff12a0c0af2a159446512c09ab95f"
+          "reason": "Documented workspace_prune_merged fail-closed reclamation (#2845) and daemonless flock validate_slot architecture (#2846) against synced origin/master 283f600e9.",
+          "reviewed_code_fingerprint": "2708cc15e1be4c2537b54908392393a6b3231446de2e5a4b9d68b2f492e40453",
+          "reviewed_diff_fingerprint": "eecc824599f9683479659a20d76c6c86e41fa643fb6d95716075cc08020f8764",
+          "spec_material_hash": "5d601eedb1272adb7ca807e2bc3452e587795c53b5545b24312c18166a3f4b34"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented decapod workspace prune-merged CLI/types, WORKSPACE_DISK_SPACE_LOW hint fields, decapod validate slot interfaces, and synced upstream-pins block against origin/master.",
-          "reviewed_code_fingerprint": "cb73611c62c89128f4e762972246286eabe69a375a66a3709ba3b1bc49c42dc5",
-          "reviewed_diff_fingerprint": "be8f46f8eee9bb2fb75dc81dd47137bd56760f2f2856d8228b0f6371fa7165c0",
-          "spec_material_hash": "9271dfa544613f1d99897af83904d9eaa363cd6b91cefad34b30ce7d5c8a21a2"
+          "reason": "Documented decapod workspace prune-merged CLI/types, WORKSPACE_DISK_SPACE_LOW hint fields, and decapod validate slot interfaces against synced origin/master 283f600e9.",
+          "reviewed_code_fingerprint": "2708cc15e1be4c2537b54908392393a6b3231446de2e5a4b9d68b2f492e40453",
+          "reviewed_diff_fingerprint": "eecc824599f9683479659a20d76c6c86e41fa643fb6d95716075cc08020f8764",
+          "spec_material_hash": "5ce64ece0a6c2506bf475986b931e74a92a4d180539b08809614bc452f2545a7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented operator workflow for prune-merged dry-run/apply and host-local validation slot coordination against synced origin/master.",
-          "reviewed_code_fingerprint": "cb73611c62c89128f4e762972246286eabe69a375a66a3709ba3b1bc49c42dc5",
-          "reviewed_diff_fingerprint": "be8f46f8eee9bb2fb75dc81dd47137bd56760f2f2856d8228b0f6371fa7165c0",
-          "spec_material_hash": "9dec8fe299d02b97035498a482be6ae61ccd6ee5c5be2694e7ee13d1ac619991"
+          "reason": "Documented operator workflow for prune-merged dry-run/apply and host-local validation slot coordination against synced origin/master 283f600e9.",
+          "reviewed_code_fingerprint": "2708cc15e1be4c2537b54908392393a6b3231446de2e5a4b9d68b2f492e40453",
+          "reviewed_diff_fingerprint": "eecc824599f9683479659a20d76c6c86e41fa643fb6d95716075cc08020f8764",
+          "spec_material_hash": "99aa2f81ae890833b38323095c0e93dca97e50cdf8c0d4c95463d12891868d33"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No security or custody boundaries were relaxed: prune-merged is fail-closed against dirty/unmerged/leased/root worktrees and validate_slot uses per-user OS kernel flock without a daemon.",
-          "reviewed_code_fingerprint": "cb73611c62c89128f4e762972246286eabe69a375a66a3709ba3b1bc49c42dc5",
-          "reviewed_diff_fingerprint": "be8f46f8eee9bb2fb75dc81dd47137bd56760f2f2856d8228b0f6371fa7165c0",
-          "spec_material_hash": "7a6a0634f4d34dbcb46169edbff4c7740c5652968945d9d89e479b6d801e1495"
+          "reviewed_code_fingerprint": "2708cc15e1be4c2537b54908392393a6b3231446de2e5a4b9d68b2f492e40453",
+          "reviewed_diff_fingerprint": "eecc824599f9683479659a20d76c6c86e41fa643fb6d95716075cc08020f8764",
+          "spec_material_hash": "f0cd7f68daf8e5d49877fa44f2b3ef65249d8ca285b2daa794e202c76a648c27"
         }
       ],
       "state": "APPROVED",
@@ -1495,7 +1503,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798602048Z"
+      "updated_at": "1798603458Z"
     },
     "trajectory": {
       "active_boundaries": [
