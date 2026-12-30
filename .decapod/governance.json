@@ -1546,6 +1546,11 @@
       "id": "cp-m-29-reconcile-sources-digest",
       "summary": "Reconcile proof.required_profile.reviewed_sources_digest for reviewed Cargo/Bazel/build/parity inventory changes and refresh canonical spec reviews",
       "input_digest": "sha256:c22ba3e109e86faf6b3d67954835e3b4c5f4673d85399f22ff8f083e18aa7fc9"
+    },
+    {
+      "id": "cp-m-30-docs-build-config-schema",
+      "summary": "Regenerate docs/agent/config-schema.md via source-built decapod docs build to eliminate sync-docs drift and refresh canonical spec reviews",
+      "input_digest": "sha256:24210a9e75f7e850affbee2948e1470f76d7e5ac349c4da8f56f6b4ad10815c5"
     }
   ],
   "intents": {
@@ -1589,33 +1594,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled .decapod/config.toml reviewed_sources_digest (sha256:69b8dbb00aa99787...) after reviewing all 6 changed source-inventory files (.config/build/decapod.BUILD.bzl, Cargo.toml, Cargo.lock, MODULE.bazel.lock, assets/build/compress_constitution.rs, assets/tools/verify_release_cli_parity.sh) with zero workflow or source_ci weakening, and refreshed manifest projections.",
+          "reason": "Regenerated docs/agent/config-schema.md via source-built decapod docs build (removing 12 duplicate DecapodProjectConfig lines left over from merge resolution), verified doc_alignment/contract_conformance/specs_refresh_docs/docs_manifest_parity green, and refreshed manifest projections.",
           "reviewed_code_fingerprint": "dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19",
-          "reviewed_diff_fingerprint": "20c5b45a7be1dc043f8f43bf14c3d5953ebd7d5ae43f400f667348b6268d23ee",
+          "reviewed_diff_fingerprint": "b58e567be151d513b494d38f8f3542bcb0547381deb44260df705c26f7dd9646",
           "spec_material_hash": "2b1bd630d9994ee06893e95d9f18e0dc41ec16e1d0400aca00ac912bd81cccd1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled .decapod/config.toml reviewed_sources_digest (sha256:69b8dbb00aa99787...) after reviewing all 6 changed source-inventory files (.config/build/decapod.BUILD.bzl, Cargo.toml, Cargo.lock, MODULE.bazel.lock, assets/build/compress_constitution.rs, assets/tools/verify_release_cli_parity.sh) with zero workflow or source_ci weakening, and refreshed manifest projections.",
+          "reason": "Regenerated docs/agent/config-schema.md via source-built decapod docs build (removing 12 duplicate DecapodProjectConfig lines left over from merge resolution), verified doc_alignment/contract_conformance/specs_refresh_docs/docs_manifest_parity green, and refreshed manifest projections.",
           "reviewed_code_fingerprint": "dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19",
-          "reviewed_diff_fingerprint": "20c5b45a7be1dc043f8f43bf14c3d5953ebd7d5ae43f400f667348b6268d23ee",
+          "reviewed_diff_fingerprint": "b58e567be151d513b494d38f8f3542bcb0547381deb44260df705c26f7dd9646",
           "spec_material_hash": "2761fc1cc8b87d0411eae082bd8b01a7e1f1237151fce76be33e1331bb055b62"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled .decapod/config.toml reviewed_sources_digest (sha256:69b8dbb00aa99787...) after reviewing all 6 changed source-inventory files (.config/build/decapod.BUILD.bzl, Cargo.toml, Cargo.lock, MODULE.bazel.lock, assets/build/compress_constitution.rs, assets/tools/verify_release_cli_parity.sh) with zero workflow or source_ci weakening, and refreshed manifest projections.",
+          "reason": "Regenerated docs/agent/config-schema.md via source-built decapod docs build (removing 12 duplicate DecapodProjectConfig lines left over from merge resolution), verified doc_alignment/contract_conformance/specs_refresh_docs/docs_manifest_parity green, and refreshed manifest projections.",
           "reviewed_code_fingerprint": "dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19",
-          "reviewed_diff_fingerprint": "20c5b45a7be1dc043f8f43bf14c3d5953ebd7d5ae43f400f667348b6268d23ee",
+          "reviewed_diff_fingerprint": "b58e567be151d513b494d38f8f3542bcb0547381deb44260df705c26f7dd9646",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled .decapod/config.toml reviewed_sources_digest (sha256:69b8dbb00aa99787...) after reviewing all 6 changed source-inventory files (.config/build/decapod.BUILD.bzl, Cargo.toml, Cargo.lock, MODULE.bazel.lock, assets/build/compress_constitution.rs, assets/tools/verify_release_cli_parity.sh) with zero workflow or source_ci weakening, and refreshed manifest projections.",
+          "reason": "Regenerated docs/agent/config-schema.md via source-built decapod docs build (removing 12 duplicate DecapodProjectConfig lines left over from merge resolution), verified doc_alignment/contract_conformance/specs_refresh_docs/docs_manifest_parity green, and refreshed manifest projections.",
           "reviewed_code_fingerprint": "dce1d79ef14ff12bb35c958258e0bd31cd788fe8a619c70bb3f8eaf6f6acbe19",
-          "reviewed_diff_fingerprint": "20c5b45a7be1dc043f8f43bf14c3d5953ebd7d5ae43f400f667348b6268d23ee",
+          "reviewed_diff_fingerprint": "b58e567be151d513b494d38f8f3542bcb0547381deb44260df705c26f7dd9646",
           "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
         }
       ],
@@ -1627,7 +1632,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798606459Z"
+      "updated_at": "1798609099Z"
     },
     "trajectory": {
       "active_boundaries": [
