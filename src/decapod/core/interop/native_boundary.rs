@@ -723,6 +723,7 @@ fn execute_begin_run(
         tier: None,
         host_administered_duties: None,
         inquisition_queries: None,
+        display_mode: None,
     };
     let context_args = rpc_args(
         "context.resolve",

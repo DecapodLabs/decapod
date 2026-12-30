@@ -1378,6 +1378,11 @@
       "id": "cp-init-consolidation",
       "summary": "Initialize consolidation workstream for 10 open non-release PRs off master 4d7ee2d38c",
       "input_digest": "sha256:ab56532dcd5ec3412eb8b58e7217c5cb15a343803bb49895372add8e83098110"
+    },
+    {
+      "id": "cp-m-01-pr2838",
+      "summary": "Merge PR #2838 context.resolve display projections (52a64c17eb)",
+      "input_digest": "sha256:de0bfa080af0258c1e639a7c386a9d9f14c15913f86a4180a9357645bb459f44"
     }
   ],
   "intents": {
