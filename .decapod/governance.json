@@ -1406,6 +1406,11 @@
       "id": "cp-merge-4d7ee2d38",
       "summary": "Integrate origin/master (4d7ee2d38) and reconcile spec projections (#2668, #2828).",
       "input_digest": "sha256:ceec8af64c3d82bc13c8daed6ab3a98983e40726f8f7fa2e745c884b104e2553"
+    },
+    {
+      "id": "cp-bind-4d7ee2d38",
+      "summary": "Bind canonical spec reviews to committed master integration (4d7ee2d38) (#2668, #2828).",
+      "input_digest": "sha256:cdb02931dae36048d1c68784a6d96077f78365b3c5932c8e88bf558a052ca27e"
     }
   ],
   "intents": {
@@ -1449,18 +1454,18 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bind architecture spec review to committed master integration 9485e27bd (#2668, #2828).",
-          "reviewed_code_fingerprint": "2d19ced115ea9a23e78dc255c8686abdf381389102e779730995b358be9cc49a",
-          "reviewed_diff_fingerprint": "1722a1e0952e53356bb05ad6df12558ec5499931bd60c4f4f0a5d50241efb775",
+          "reason": "Bind architecture spec review to committed master integration 4d7ee2d38 (#2668, #2828).",
+          "reviewed_code_fingerprint": "01851a765cbd8a5cba557720e3150f2a15eb732a407cea5f1b79b4252e53d989",
+          "reviewed_diff_fingerprint": "3d77f977b5c77409660e99e00a40ac5a1af878bb6eb2eb75033c73fefdec9b85",
           "spec_material_hash": "0d6599ebe7246640eb58a843f9bf5de0b8f8cc0779f9118e70489be89ce13ca9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bind interfaces spec review to committed master integration 9485e27bd (#2668, #2828).",
-          "reviewed_code_fingerprint": "2d19ced115ea9a23e78dc255c8686abdf381389102e779730995b358be9cc49a",
-          "reviewed_diff_fingerprint": "1722a1e0952e53356bb05ad6df12558ec5499931bd60c4f4f0a5d50241efb775",
-          "spec_material_hash": "d6ea52948ed7f887c88ee0508108ea683d7ff83dd9c8cdcf0307015c9b375be9"
+          "reason": "Bind interfaces spec review to committed master integration 4d7ee2d38 (#2668, #2828).",
+          "reviewed_code_fingerprint": "01851a765cbd8a5cba557720e3150f2a15eb732a407cea5f1b79b4252e53d989",
+          "reviewed_diff_fingerprint": "3d77f977b5c77409660e99e00a40ac5a1af878bb6eb2eb75033c73fefdec9b85",
+          "spec_material_hash": "4c7bb698feb03ae81d1af3911d6e2a2513dbe42f6108467deb4d3f6dc7a071fa"
         }
       ],
       "state": "DRAFT",
@@ -1471,7 +1476,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798578684Z"
+      "updated_at": "1798590489Z"
     },
     "trajectory": {
       "active_boundaries": [
