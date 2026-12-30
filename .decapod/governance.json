@@ -1411,6 +1411,11 @@
       "id": "ckpt-consolidate-open-prs-v2-merge-4d7ee2d38",
       "summary": "Merge origin/master 4d7ee2d38 (#2850 cascade deps upgrade, identical to #2827) and refresh living specs",
       "input_digest": "sha256:f2b662c974bd56263f0663d20faf0ea7243456783c843d10c9349d66a6c671a4"
+    },
+    {
+      "id": "ckpt-consolidate-open-prs-v2-specs-4d7ee2d38",
+      "summary": "Bind canonical spec reviews to committed master integration 4d7ee2d38 (#2850)",
+      "input_digest": "sha256:ea04c7127592c99f8df3170c7db499416e954aa3d0236f1e9333650ff968df8a"
     }
   ],
   "intents": {
@@ -1454,33 +1459,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebound canonical spec review after merging origin/master 9485e27bd (#2840) into the consolidated rollup; both #2840 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
+          "reason": "Rebound canonical spec review after merging origin/master 4d7ee2d38 (#2850 cascade deps upgrade) into the consolidated rollup; all architecture, interface, operational, and security prose remains accurate and verified.",
           "reviewed_code_fingerprint": "708c4210f50d9944ed9e6e2496951188db2f837874a96eb2e1d82523c120536d",
-          "reviewed_diff_fingerprint": "023062361bdb34bd0a9e4b99622a0453de51a9ed82fe63a8496929ef67727c43",
+          "reviewed_diff_fingerprint": "014936876d7e874f88eced626208347ba88bee48c8c46141a130f75afeb9ca88",
           "spec_material_hash": "502955cbaf46196327fea2560f862e4d8d21f2aef8cfacc693224440ba0ec3c5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebound canonical spec review after merging origin/master 9485e27bd (#2840) into the consolidated rollup; both #2840 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
+          "reason": "Rebound canonical spec review after merging origin/master 4d7ee2d38 (#2850 cascade deps upgrade) into the consolidated rollup; all architecture, interface, operational, and security prose remains accurate and verified.",
           "reviewed_code_fingerprint": "708c4210f50d9944ed9e6e2496951188db2f837874a96eb2e1d82523c120536d",
-          "reviewed_diff_fingerprint": "023062361bdb34bd0a9e4b99622a0453de51a9ed82fe63a8496929ef67727c43",
+          "reviewed_diff_fingerprint": "014936876d7e874f88eced626208347ba88bee48c8c46141a130f75afeb9ca88",
           "spec_material_hash": "4bc0303f6e446872b0556b9467ae9ce7927d69605af5cf35c14408d8c49d5255"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebound canonical spec review after merging origin/master 9485e27bd (#2840) into the consolidated rollup; both #2840 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
+          "reason": "Rebound canonical spec review after merging origin/master 4d7ee2d38 (#2850 cascade deps upgrade) into the consolidated rollup; all architecture, interface, operational, and security prose remains accurate and verified.",
           "reviewed_code_fingerprint": "708c4210f50d9944ed9e6e2496951188db2f837874a96eb2e1d82523c120536d",
-          "reviewed_diff_fingerprint": "023062361bdb34bd0a9e4b99622a0453de51a9ed82fe63a8496929ef67727c43",
+          "reviewed_diff_fingerprint": "014936876d7e874f88eced626208347ba88bee48c8c46141a130f75afeb9ca88",
           "spec_material_hash": "f377763adae0ccc8206ef08e7788c732928215607b8d59b4aa52051ff9e7e4d3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebound canonical spec review after merging origin/master 9485e27bd (#2840) into the consolidated rollup; both #2840 and consolidated rollup architecture, interface, operational, and security prose are preserved and verified.",
+          "reason": "Rebound canonical spec review after merging origin/master 4d7ee2d38 (#2850 cascade deps upgrade) into the consolidated rollup; all architecture, interface, operational, and security prose remains accurate and verified.",
           "reviewed_code_fingerprint": "708c4210f50d9944ed9e6e2496951188db2f837874a96eb2e1d82523c120536d",
-          "reviewed_diff_fingerprint": "023062361bdb34bd0a9e4b99622a0453de51a9ed82fe63a8496929ef67727c43",
+          "reviewed_diff_fingerprint": "014936876d7e874f88eced626208347ba88bee48c8c46141a130f75afeb9ca88",
           "spec_material_hash": "6eb4888dc8ba50aa94d4a41c700964c3d62f1b56fbe6ed75e6751570bb8b8aee"
         }
       ],
@@ -1492,7 +1497,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798578961Z"
+      "updated_at": "1798590680Z"
     },
     "trajectory": {
       "active_boundaries": [
