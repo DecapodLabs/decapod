@@ -2,63 +2,35 @@
 
 Even with a single engineer driving the work, Decapod prevents context loss, silent scope drift, and unverified completion claims across agent handoffs.
 
-It also lets you switch coding agents mid-task without losing recorded constraints or proof state (see [Agent-First Architecture](../concepts/agent-first.md) and [BYOA & Interoperability](../concepts/interoperability.md)).
+> **Human/agent boundary:** Humans do not run Decapod CLI commands. You state the desired outcome to your coding agent and inspect committed results in Git, pull requests, or Darkmatter. Your coding agent drives Decapod autonomously at every custody, orientation, checkpoint, and validation boundary.
+
+It also lets you switch coding agents mid-task without losing recorded constraints or proof state (see [Agent-First Architecture](../concepts/agent-first.md), [BYOA & Interoperability](../concepts/interoperability.md), and [Clean-Clone Continuity](clean-clone-continuity.md)).
 
 ## The Decision-Time Loop
 
-The human describes the goal to their preferred coding agent. The agent invokes Decapod at decision and state boundaries:
+You describe the goal in ordinary language to your preferred coding agent. The coding agent drives Decapod autonomously at decision and state boundaries:
 
-1. **Prompt Gate & Session Custody:**
-   ```bash
-   printf '%s' '<incoming prompt>' | decapod eval --stdin --format json
-   decapod docs ingest
-   decapod session acquire
-   ```
-2. **Task Claim & Workspace Isolation:**
-   ```bash
-   decapod todo claim --id <task-id> --lease-seconds 3600
-   decapod workspace ensure --branch agent/<agent-id>/<task-id>-<topic>
-   cd <reported-worktree-path>
-   ```
-3. **Orientation & Bounded Reflection:** Before editing source files, the agent gathers constraints, plan state, and optional reflection checks:
-   ```bash
-   decapod infer orientation --task-id <task-id>
-   decapod rpc --op context.resolve
-   # Optional at risky or forbidden-path boundaries:
-   decapod infer orientation --task-id <task-id> --reflection '<request-json>'
-   ```
-   When engineering tradeoffs or doctrine apply, the agent queries the embedded [Constitution](../concepts/constitution.md) (`decapod constitution get core/DECAPOD`).
-4. **Implementation, Trajectory & Checkpoint:** Inside the worktree, the agent updates code and living specs (`.decapod/managed/specs/*`), records trajectory evidence, reviews changed contracts, and checkpoints staged material before committing:
-   ```bash
-   decapod govern trajectory record --run-id <run-id> --modified-file <path> --check "unit=passed"
-   decapod govern plan review-spec --path .decapod/managed/specs/ARCHITECTURE.md --disposition updated --reason "..."
-   git add <authored-paths>
-   decapod govern artifacts checkpoint --id <checkpoint-id> --summary "What changed and was verified"
-   git add .decapod/governance.json
-   git commit -m "Describe the governed change"
-   ```
-5. **Exact-Commit Validation & Failure Recovery:**
-   ```bash
-   decapod validate
-   ```
-6. **Publication & Completion:** Only after required gates pass for the exact candidate commit:
-   ```bash
-   decapod workspace publish
-   decapod todo done --id <task-id> --validated
-   ```
+1. **Prompt Gate & Session Custody:** Before reading repository files or making edits, the agent evaluates the prompt safety gate, ingests current kernel contracts, and acquires a custody session.
+2. **Task Claim & Workspace Isolation:** The agent claims a scoped task with an explicit lease and provisions an isolated Git worktree (`agent/<agent-id>/<task-id>-<topic>`) so `main`/`master` remains untouched.
+3. **Orientation & Bounded Reflection:** Before editing source files, the agent resolves task constraints, living specs, plan state, and optional bounded reflection challenges, consulting the embedded [Constitution](../concepts/constitution.md) when engineering tradeoffs apply.
+4. **Implementation, Trajectory & Checkpoint:** Inside the isolated worktree, the agent updates code, tests, and living specs (`.decapod/managed/specs/*`), records trajectory observations and spec reviews, and binds staged material with a governance checkpoint in `.decapod/governance.json` before committing.
+5. **Exact-Commit Validation & Failure Recovery:** The agent runs Decapod's validation gate against the exact committed `HEAD` and accepted target branch.
+6. **Publication & Completion:** Only after required gates pass for the exact candidate commit does the agent publish the work branch, open a PR, and mark the task verified.
+
+For the exact machine-facing command contracts used by agents, see the [CLI Reference](../reference/cli.md).
 
 ## Concrete journey: switching between two agents on one repo
 
-An engineer starts a bugfix in **Cursor** or **Codex**, then switches to **Claude Code** or **Antigravity** to finish and validate it:
+You start a bugfix in **Cursor** or **Codex**, stop midway, and open **Claude Code** or **Antigravity** to finish and validate it:
 
-1. **Agent A** records the plan, claims `<task-id>`, works in the isolated worktree, and either runs `decapod todo handoff --id <task-id> --to <agent-b> --summary "Parser fix implemented; unit tests still failing"` or `decapod todo yield --id <task-id>`. Unresolved obligations and checkpoints remain in `.decapod/governance.json` and `.decapod/managed/specs/*`.
-2. **Agent B** runs `decapod session acquire`, claims or resumes `<task-id>`, and inspects `decapod todo get --id <task-id>`, `decapod govern artifacts status`, and `decapod infer orientation --task-id <task-id>`.
-3. Agent B inherits the exact scope, prior edits, and remaining proof gaps without asking the human to re-explain the whole project, and it must still pass `decapod validate` on its own final commit.
+1. **Agent A leaves durable state:** Agent A recorded the plan and originating intent, claimed the task, worked in an isolated worktree, committed its work-in-progress with recorded check status, and yielded or handed off the task. Unresolved obligations and checkpoints remain in `.decapod/governance.json` and `.decapod/managed/specs/*`.
+2. **You open Agent B with zero recap:** Tell Agent B to continue the task. Agent B acquires its own custody session, claims or accepts the handoff, and reads the committed task state, governance artifacts, and orientation context directly from the repository.
+3. **Fresh proof on the final commit:** Agent B inherits the exact scope, prior commits, and remaining proof gaps without asking you to re-explain the project, and it must earn fresh exact-commit validation on its own final commit before opening a PR.
 
 ## Concrete journey: recovering from failed verification
 
-When `decapod validate` fails on a candidate commit:
+When exact-commit validation fails on a candidate commit:
 
-1. **Do not claim completion or bypass gates:** Validation exits nonzero and prints typed error codes and recovery guidance (see [Proof & Validation](../concepts/proof.md) and [Error Handling](../reference/errors.md)).
-2. **Fix the root cause on the same work branch:** The agent inspects the failure, repairs the code, spec, or governance artifact inside the claimed worktree, refreshes specs if needed (`decapod rpc --op specs.refresh`), and records a new trajectory entry and checkpoint before committing the fix.
-3. **Recheck the exact revised commit:** Prior proof from before the edit is stale. The agent re-runs `decapod validate` against the new `HEAD` commit and accepted target, publishing only after the revised commit passes.
+1. **No silent completion or gate bypass:** Validation exits nonzero and returns typed error codes and recovery guidance to the agent (see [Proof & Validation](../concepts/proof.md) and [Error Handling](../reference/errors.md)).
+2. **Repair on the same work branch:** The agent inspects the failure, repairs the code, spec, or governance artifact inside the claimed worktree, refreshes generated spec projections if needed, and records a new trajectory entry and checkpoint before committing the fix.
+3. **Recheck the exact revised commit:** Prior proof from before the edit is stale. The agent revalidates against the new `HEAD` commit and accepted target, publishing only after the revised commit passes.

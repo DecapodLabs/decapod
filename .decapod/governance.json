@@ -1488,6 +1488,11 @@
       "id": "cp-m-22-pr2836",
       "summary": "Merge PR #2836 SDK conformance vs signed release admission separation (b7508649c5)",
       "input_digest": "sha256:dc6c698c90915f301f09e33ec5e002210d95ca597467579aa601be3fdfaa282d"
+    },
+    {
+      "id": "cp-m-23-docs2668-2828",
+      "summary": "Merge #2668/#2828 canonical intent paragraphs and right-to-leave docs (f3233502e8)",
+      "input_digest": "sha256:2e746e5752785463a0fd3d376c63f12208b9da65fac744f2d7ca56c0fef669f6"
     }
   ],
   "intents": {

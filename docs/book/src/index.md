@@ -2,7 +2,7 @@
   <div class="decapod-docs-hero-copy">
     <div class="decapod-docs-kicker">DECAPOD DOCUMENTATION</div>
     <h1>PROOF-GATED WORK FOR <em class="decapod-docs-metacognition">CODING AGENTS.</em></h1>
-    <p>Tell your coding agent what to build. Decapod keeps project rules, task ownership, isolated Git worktrees, and exact-commit verification inside your repository, powered by a <strong>local-first metacognitive governance kernel</strong> that you can inspect locally or across teams in Darkmatter.</p>
+    <p><strong>Humans do not interface with Decapod. Decapod is an agent interface</strong>: an industrial-grade governance kernel and control-plane driver operated autonomously by coding agents. Tell your coding agent what to build. Decapod keeps project rules, task ownership, isolated Git worktrees, and exact-commit verification inside your repository, powered by a <strong>local-first metacognitive governance kernel</strong> that you can inspect in Git, PRs, or Darkmatter.</p>
     <div class="decapod-docs-actions">
       <a class="decapod-docs-btn primary" href="quickstart.html">Start in your repo <span aria-hidden="true">→</span></a>
       <a class="decapod-docs-btn secondary" href="introduction.html">Architecture overview <span aria-hidden="true">→</span></a>
@@ -17,7 +17,7 @@
   <a class="decapod-docs-tile tile-orange" href="quickstart.html">
     <span class="tile-mark" aria-hidden="true">01</span>
     <strong>Start locally with your agent</strong>
-    <span>Install Decapod with Homebrew, paste <code>use decapod in this repo</code> into your coding agent, and let it handle setup, worktrees, and exact-commit validation.</span>
+    <span>Install Decapod with Homebrew, paste <code>use decapod in this repo</code> into your coding agent, and let it handle setup, worktrees, and exact-commit validation autonomously.</span>
   </a>
   <a class="decapod-docs-tile tile-cream" href="reference/propodus.html">
     <span class="tile-mark" aria-hidden="true">02</span>
@@ -34,9 +34,10 @@
 <section class="decapod-metacog-callout" aria-labelledby="decapod-why-metacognition">
   <div class="decapod-metacog-kicker">METACOGNITION FOR CODING AGENTS</div>
   <h2 id="decapod-why-metacognition">Why Metacognition?</h2>
-  <p>Code generation is fast, while keeping autonomous work aligned across sessions and agent tools is hard. Decapod puts agentic metacognition into explicit, repo-native calls: <code>decapod infer orientation</code>, <code>decapod govern plan reflect</code>, the embedded Constitution, agent-authored living specifications, trajectory custody, and exact-commit <code>decapod validate</code> gates. Codex, Claude Code, Cursor, Antigravity, and custom agent clients check assumptions before changing files and verify evidence before shipping.</p>
+  <p>Code generation is fast, while keeping autonomous work aligned across sessions and agent tools is hard. Decapod gives coding agents an explicit, repo-native governance kernel: pre-inference orientation, bounded reflection, the embedded Constitution, agent-authored living specifications, trajectory custody, and exact-commit validation gates. Codex, Claude Code, Cursor, Antigravity, and custom agent clients check assumptions before changing files and verify evidence before shipping.</p>
   <div class="decapod-metacog-links">
     <a href="concepts/convergence.html">Closed-Loop Metacognitive Governance <span aria-hidden="true">→</span></a>
+    <a href="concepts/intent.html">Intent-First Engineering <span aria-hidden="true">→</span></a>
     <a href="mental-model.html">Mental Model <span aria-hidden="true">→</span></a>
   </div>
 </section>
@@ -54,9 +55,9 @@
         <h3>Decapod Local</h3>
         <span class="decapod-offering-badge badge-free">Free · Offline · No signup</span>
       </div>
-      <p>One engineer can use Decapod and Darkmatter locally for free with multiple coding agents. Local governance uses SQLite and Git. No account or hosted service is required.</p>
+      <p>One engineer can use Decapod and Darkmatter locally for free with multiple coding agents. Local governance uses Git and host-local state. No account or hosted service is required.</p>
       <ul class="decapod-offering-points">
-        <li>Default <code>backend = "local"</code> (agent-initialized, SQLite + Git, no account required)</li>
+        <li>Default <code>backend = "local"</code> (agent-initialized, Git-native, no account required)</li>
         <li>Embedded Constitution, governed plans, isolated worktrees, and proof gates</li>
       </ul>
       <a class="decapod-offering-action" href="quickstart.html">Start locally <span aria-hidden="true">↗</span></a>
@@ -81,7 +82,7 @@
 
 ## Quick install
 
-Install Decapod with Homebrew (prebuilt native binaries for Apple Silicon and Intel macOS and ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap), with no Rust toolchain required):
+Humans install the binary once and never run Decapod subcommands on the CLI. Install Decapod with Homebrew (prebuilt native binaries for Apple Silicon and Intel macOS and ARM64 and x86-64 Linux via [`DecapodLabs/homebrew-tap`](https://github.com/DecapodLabs/homebrew-tap), with no Rust toolchain required):
 
 ```sh
 brew install DecapodLabs/tap/decapod
@@ -93,21 +94,24 @@ Open your preferred coding agent in the project repository and paste:
 use decapod in this repo
 ```
 
-Your coding agent inspects the repository (`decapod onboarding --format json`), preserves existing project instructions and authority, initializes `.decapod/` when needed, and operates Decapod at decision, workspace, and validation boundaries.
+Your coding agent inspects the repository, preserves existing project instructions and authority, initializes `.decapod/` when needed, and operates Decapod autonomously at decision, workspace, and validation boundaries.
 
 Alternative package managers:
 
 - **Cargo:** `cargo binstall decapod` (prebuilt binary) or `cargo install decapod --locked` (from source)
 - **Nix:** `nix profile install github:DecapodLabs/decapod`
+- **Darkmatter (optional human workspace):** `brew install decapodlabs/tap/darkmatter && darkmatter`
 
 See [Quickstart](quickstart.md) for prerequisites, agent boundary details, and your first governed result walkthrough.
 
 ## Core documentation
 
-- **[Quickstart & First Governed Result](quickstart.md):** Install with Homebrew, prompt your coding agent, and follow a complete candidate commit from claim through validation.
+- **[Quickstart & First Governed Result](quickstart.md):** Install with Homebrew, prompt your coding agent, and inspect a complete candidate commit from claim through validation.
+- **[Intent](concepts/intent.md):** Canonical definition of intent-first engineering and commit-bound convergence.
 - **[Mental Model](mental-model.md):** How the Human → Agent → Kernel → Repository boundary works and what Decapod does not guarantee.
 - **[Proof & Verification Gates](concepts/proof.md):** Exact-commit receipts, stale-evidence invalidation, and failure recovery.
 - **[Single-Agent & Handoff Workflow](workflows/single-agent.md):** Switch coding agents mid-task without stranding context.
-- **[Concurrent Multi-Agent Workflow](workflows/multi-agent.md):** Coordinate parallel work with leases, `todo fleet`, and isolated worktrees.
-- **[CLI Reference](reference/cli.md)** & **[Configuration](configuration.md):** Command contracts, `.decapod/config.toml`, and legacy upgrade behavior.
+- **[Clean-Clone Continuity](workflows/clean-clone-continuity.md):** The right to leave: recover intent, constraints, decisions, and failures from a clean Git clone.
+- **[Concurrent Multi-Agent Workflow](workflows/multi-agent.md):** Coordinate parallel work with leases, overlap checks, and isolated worktrees.
+- **[CLI Reference](reference/cli.md)** & **[Configuration](configuration.md):** Agent command contracts, `.decapod/config.toml`, and legacy upgrade behavior.
 - **[Contributing](contributing.md)** & **[Sponsor DecapodLabs](https://github.com/sponsors/DecapodLabs):** Contribute code or documentation, or optionally sponsor ongoing maintenance.
