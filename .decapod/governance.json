@@ -1423,6 +1423,11 @@
       "id": "cp-m-09-dx2845-2846",
       "summary": "Merge #2845 workspace prune-merged and #2846 flock validate slot (cfdbc7a7da)",
       "input_digest": "sha256:2cde28d1378a67fac4252471b3b3caae5f7510bb02660cb6b2ebb72545579b2a"
+    },
+    {
+      "id": "cp-m-10-p0-2851",
+      "summary": "Merge P0 #2851 sidecar action witness store path fix (48560e0c60)",
+      "input_digest": "sha256:2bc2cf4056da5bb9d72caca4ee8c80700ed911c2a38e6eab029ba507ce6bc01b"
     }
   ],
   "intents": {

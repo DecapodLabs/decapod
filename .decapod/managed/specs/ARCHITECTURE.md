@@ -20,6 +20,10 @@
   - `list_active_slots` probes lockfiles non-blockingly via `try_lock_exclusive()`, immediately unlocking and ignoring stale/unlocked files while reading metadata only from actively contended locks.
   - `enter_validation_slot` runs in `lib.rs::run_validate_command` before local/remote validation dispatch: when `--wait-for-slot` (or `DECAPOD_VALIDATE_MAX_LOCAL_SLOTS`) is active, `acquire_slot_blocking` waits up to the resolved validation timeout (`INV-BOUNDED-VALIDATE`) emitting periodic status lines on `stderr`; when disabled, it emits a non-blocking `stderr` notice if other active local PIDs hold slots and acquires an observational slot non-blockingly.
 
+## Sidecar Plane 4 Witness Path Resolution (`#2851`)
+
+- **Unified witness path routing (`src/decapod/core/action_admission.rs::{load_local_security_evidence, run_action_store_tx}`, `src/decapod/core/state_runtime.rs::witness_db_path_for_store`)**: Aligns security evidence readback and sidecar action-store transaction locking with `HostWitnessStore::open_for_store(store_root)` by routing through `state_runtime::witness_db_path_for_store(store_root)`, ensuring Plane 4 witnesses written to `<parent>/<project>.decapod/.local/witnesses.db` are observed by `verify_security_readiness_for_candidate` without requiring or creating `.decapod/data/witnesses.db`.
+
 ## Work-Claim Coherent Observation, Archival Separation & Sidecar Commit-Bound Validation Proof Architecture (#2479, #2781)
 
 - **Separated archival vs. completion frontier & deterministic receipt ordering (`src/decapod/core/sidecar_state.rs`, `src/decapod/core/state_backend.rs`, `src/decapod/core/state_migrate.rs`)**:
