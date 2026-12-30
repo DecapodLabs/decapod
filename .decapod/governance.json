@@ -1458,6 +1458,11 @@
       "id": "chk_bind_spec_reviews_2816_disable_fix",
       "summary": "Bind canonical spec reviews after #2816 allows_auto_route disable boundary fix",
       "input_digest": "sha256:a966a4b2d0c48ef7ab274670e1eff89fc28abc39fad5ec80fc8418748684b55b"
+    },
+    {
+      "id": "chk_merge_origin_master_4d7ee2d38",
+      "summary": "Merge origin/master 4d7ee2d38 (#2850 cascade deps upgrade: dactyl-db 0.30.3, memoria-core 0.5.6), regenerate MODULE.bazel.lock, reconcile reviewed_sources_digest, and update INTERFACES.md pins",
+      "input_digest": "sha256:34eff1ff7a7b233a62b84fd489414b48b5a44de4bd9ba77623853ef14f501059"
     }
   ],
   "intents": {
