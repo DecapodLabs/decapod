@@ -1265,6 +1265,7 @@
       "trajectory:2815464be8cb3ccc": "Hosted Supabase e2e proof (#1369/#1378) requires authorized managed fixture; #1220 pure-Rust no-SQLite irreducibly conflicts with dactyl-db SQLite",
       "trajectory:306f3433d7e5e778": "Final candidate and provider proof remain required; local macOS failures are not waived.",
       "trajectory:308bef2f77b39c87": "Integrate accepted master 9767ae9a3ff1c7452101482218a17c55cf569b71 after accepted release v0.144.5 with issue1568. Preserve current task journal/checkpoints and authored specs from both branches; regenerate projections through the kernel. Previous candidate readiness does not apply; no local tests.",
+      "trajectory:308c696e12758aab": "Full repository CI and migration validation will execute inside plain decapod validate against origin/master.",
       "trajectory:30ef4cc2d51da604": "The new already-authorized retry wording still needs generation by its exact updated binary; the existing controller can now admit the source catalog and own remote verification.",
       "trajectory:331b4335c37f48d2": "New source and its tests require first execution through prescribed validate. No candidate output is an independent label, no old private proof is imported, and collection-only command success is not scientific acceptance. F64 resource cap4096 is not measured full-context equivalence. Corpus23lineages/proxy labels/observed false-ready keep calibration unsatisfied. CUDA hardware and full production loader-companion routing are not verified by M1 component fallback.",
       "trajectory:3a6dea5555de34d1": "Encoding profile is a bounded independent-decoder correction, not complete governance-envelope or authenticated conformance proof. Bazel change only declares actual fixture inputs; required recipes unchanged.",
@@ -1464,6 +1465,11 @@
       "id": "cp-2811-2737-aba-spec-reviews-2840",
       "summary": "Bound spec reviews for INTERFACES.md, ARCHITECTURE.md, and SECURITY.md after #2840 merge",
       "input_digest": "sha256:f3d787ddb54e374eaf62c097f9624c57dfba2331340ddbf9c6bdf3017e8fed0b"
+    },
+    {
+      "id": "cp-2811-2737-aba-merge-2850",
+      "summary": "Merged origin/master (#2850: memoria-core 0.5.6 / dactyl-db 0.30.3 cascade upgrade) and refreshed specs",
+      "input_digest": "sha256:adf68e90c7fd6a26af059789174aa290881d43bed73c494ad4962c794209ff18"
     }
   ],
   "intents": {
