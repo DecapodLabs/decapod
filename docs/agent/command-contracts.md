@@ -70,6 +70,7 @@ product field guide reference (`docs/agent/product-field-guide.md`).
 
 ### Darkmatter Onboarding & Administration (`decapod cloud ...` / `cloud.*` RPC)
 
+- **Remote knowledge revision (#2795)** — `decapod cloud knowledge-ref [REFERENCE]` reads one branch or tag using the current repository session. The default is `refs/heads/main`. A short name selects a branch. Use `refs/tags/NAME` for a tag. A successful JSON result contains `project`, `ref`, `oid` and `generation`. Missing access, an absent ref or an inconsistent reply fails the command. It never substitutes the local checkout or starts interactive sign-in.
 - **Control-plane surface:** `decapod cloud {orgs,members,invites,identity,billing,admins,recovery,policies,upgrades}` plus `decapod cloud project enroll`, `decapod cloud projection {publish,status,recover,readback}` (`#2405`), and matching JSON RPC ops (`cloud.orgs`, `cloud.members`, `cloud.invites`, `cloud.identity`, `cloud.billing`, `cloud.enroll`, `cloud.admins`, `cloud.recovery`, `cloud.policies`, `cloud.upgrades`, `cloud.projection.{publish,status,recover,readback}`) route through Dactyl's authenticated transport. Operational data stays in the selected Darkmatter service.
 - **Revision-bound observation publication (#2405):** Repositories opting in via `[repo.observation_publication]` under `backend = "cloud"` publish opaque, bounded (`<= 256 KiB` per unit) schema-versioned observations via `decapod cloud projection publish --stdin|--file|--rev` (with `--dry-run`, `--operation-id`, `--scope`), inspect durable revision-bound obligation status via `decapod cloud projection status`, chronologically recover pending/failed/unknown obligations via `decapod cloud projection recover`, and perform independent readback via `decapod cloud projection readback`. Explicit `backend = "local"` repositories refuse hosted observation publication with zero network egress (`OBSERVATION_LOCAL_BACKEND_DENIED`); Cloud mode never silently falls back to local SQLite and never fabricates verified readback when a service readback RPC is unsupported (`readback_status = unsupported_by_service`). Workspace retirement (`workspace gc`) preserves unique unrecovered observation evidence if the merged commit is not yet published or present in accepted Git history.
 - **Repository contributor access:** A Cloud-configured checkout uses its Git remote for repository routing. Dactyl forwards the contributor authentication purpose. Propodus verifies the GitHub identity and activates the existing repository grant. The agent resumes the originating action after authorization.
@@ -137,7 +138,7 @@ product field guide reference (`docs/agent/product-field-guide.md`).
 - **Prerequisites:** Once source and required governance material are ready, checkpoint and commit the candidate, then run plain `decapod validate`. Validation owns configured build prerequisites and tests; do not run a separate manual build or shadow preflight. `decapod govern project-check` runs bounded project/governance prerequisites for bootstrap and finite native/CI recipe execution. Its partial success never grants publication readiness. Complete workbranch validation runs outside CI and aggregates actual source checks without recursion.
 - **Providers:** `proof.validation_buildkite_preflights = false` selects native execution; true selects remote execution on the current Decapod workspace branch. The `decapod.pr-readiness.v1` profile retains the complete finite source-CI contract on either route. Consumer `repo.pr-readiness.v1` instead proves explicitly reviewed required local commands with `scope=repository_local_readiness`; it cannot select Buildkite or attest hosted CI, release or deployment execution. Explicitly accepted `canonical_local_target = true` on the canonical local branch selects `scope=repository_local_git_readiness` with forge `publication_ready=false`; candidate-only activation and cloud/strict-profile fallback are rejected. Missing capabilities and unknown or unreconciled contracts fail explicitly.
 - **Automatic provider execution:** With Buildkite validation enabled outside CI, `validate` pushes or reuses the exact current workspace branch commit, waits for every required imported Buildkite workflow, collects authenticated execution artifacts once, and rechecks the candidate, accepted target and provider attempt identities before returning success. The required project checks execute on Buildkite; this route neither runs a duplicate local prerequisite suite nor requires a fresh local validation receipt before submission. It uses already configured official Git access, repository check URLs only to locate Buildkite runs, and the reviewed Buildkite reader; missing tools, access denial, timeout, cancellation, failed jobs or incomplete custody return nonzero. It never installs credentials or falls back after an authorization failure.
-- **Host handoff:** `validate --snapshot-prepare` prepares private metadata for the existing workspace branch and returns nonzero while proof is pending. An authorized host may push only the same exact candidate commit to that branch. `validate --snapshot-resume <HANDOFF> --snapshot-adopt <H>` independently verifies the unchanged source/tree/target and the exact remote branch tip; it cannot accept a different commit or a temporary branch. If a host object API changes commit identity, first checkpoint and review that real source identity before preparing a new handoff. Never edit a handoff to assert success. `validate --snapshot-resume <HANDOFF>` independently verifies Buildkite identities, raw artifact digests and execution evidence. No per-run branch or synthetic commit is created, and validation cleanup never deletes the workspace branch. Existing GitHub workflows may run independently; their results and artifacts neither satisfy nor block this Buildkite profile. This is not a compatibility claim for a separate `bk preflight` command.
+- **Host handoff:** `validate --snapshot-prepare` prepares private metadata for the existing workspace branch and returns nonzero while proof is pending. An authorized host may push only the same exact candidate commit to that branch. `validate --snapshot-resume <HANDOFF> --snapshot-adopt <H>` independently verifies the unchanged source/tree/target and the exact remote branch tip; it cannot accept a different commit or a temporary branch. If a host object API changes commit identity, first checkpoint and review that real source identity before preparing a new handoff. Never edit a handoff to assert success. `validate --snapshot-resume <HANDOFF>` independently verifies Buildkite identities, raw artifact digests and execution evidence. No per-run branch or synthetic commit is created, and validation cleanup never deletes the workspace branch. Existing GitHub workflows may run independently; GitHub workflow results and artifacts never satisfy or block this Buildkite validation profile. This is not a compatibility claim for a separate `bk preflight` command.
 - **Boundaries:** Validation may perform the authorized non-forced push of its existing workspace branch. It does not open a PR, create a release/tag, upload a package/image or deploy. Remote CI submission needs existing authorized access and remains subject to external-action policy. The core source-PR profile requires actual compile, test and build execution. Release-only packaging is outside this profile and has no packaging-assurance claim; publish/deploy dispositions describe simulation only, never actual delivery.
 - **Todo-scoped `/tmp` cleanup:** Once validation passes and PR creation completes (`decapod workspace publish` or post-validation PR creation), flush ONLY the current todo's `/tmp` build and scratch directories (such as `/tmp/decapod_validate/<task-id>` and any todo-scoped `CARGO_TARGET_DIR` under `/tmp`). Never perform wildcard or root-level deletion of `/tmp`, never delete another concurrent agent's or sibling todo's `/tmp` path, and never remove shared `/tmp/decapod` controller sockets/state or active sibling directories.
 - **Recovery:** Do not ask again before an already-authorized configured validation push or a supported, safely replayable retry to the same repository and workspace branch. Recheck the exact source and accepted target; stop on explicit cancellation, access or authorization denial, or a change that requires new authority. Follow the validation report's actionable recovery instructions, preserve blockers requiring human input, repair root causes or missing proof, and rerun against the exact candidate. For supported remote source-CI contracts, validation uses the accepted target’s independently verified executor to build and test the candidate, even when candidate helper bytes change. The controller keeps the required graph and final verdict; candidate output cannot authorize itself. `CONTROLLER_CONTRACT_UNSUPPORTED` identifies an unsupported carrier, protocol or accepted executor. Rerunning the same controller, repinning configuration or running a manual build cannot resolve that blocker; use an independently supported controller for this exact contract, and preserve the blocker if none is available. No automatic controller replacement is performed. Do not mark unexecuted checks green, weaken the required profile to pass, or replace unavailable provider evidence with a local receipt.
@@ -223,7 +224,7 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`.
 
 
 ## `decapod data`
-- **Intent:** Data: archives, knowledge, context, schemas
+- **Intent:** Data: knowledge, schemas, repo, broker, database, federation
 
 ### Governed Local Database Maintenance (`decapod data db ...`)
 
@@ -239,8 +240,14 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`.
 - **Liveness classification:** `decapod data broker verify` and `decapod data broker repair` establish `writer_liveness = "stopped"` only when provenance proves either (a) same host/boot/PID-namespace with an absent PID or a different observed `writer_start_id` (PID reuse), or (b) a different prior boot on the same verified host. Event age alone and bare PID checks without start-identity/boot correlation never establish writer termination.
 - **Fail-closed unknown handling:** Active writers (`writer_liveness = "active"`) are always refused. Legacy provenance-free, cross-host, or unverifiable pending events report `writer_liveness = "unknown"` (`human_review_required = true`) in `verify` and `repair` preview, and `decapod data broker repair --apply` refuses unless `--acknowledge-unknown-writer` is explicitly provided after human review.
 
+### Exact Advice-to-Decision Reverse Trace (`decapod data knowledge trace`, `#2737`)
+
+- **Strictly read-only & non-initializing:** `decapod data knowledge trace --scope <repo|root> (--item-id <ID> --item-revision <REV> | --decision-record-id <RECORD>) [--repo-id <ID>] [--cursor <CURSOR>] [--limit <N>] [--format json]` runs before startup migrations or session acquisition, never creates or migrates datastores, and never falls back across backends.
+- **Bounded response (`decapod.knowledge-trace.v1`):** Returns up to `64` rows per page with snapshot-bound cursor pagination, rechecking visibility on every page. Keeps `stage`, `presentation` (`"unknown"` when unobserved; rendering changes never create new revisions or corroboration), optional bound `application` receipt, `support_state` (`active|archived|suppressed|superseded`), visible local `correction_paths`, two-hop `derived_dependents`, and `independent_checks` verdicts strictly separate.
+- **Storage routes & honesty:** Supports legacy SQLite, project `.decapod/memoria/`, and local `<repo>.decapod` sidecar stores (without requiring `decapod.db`); hosted cloud backends report `unsupported` without silent fallback. An unversioned decision reference returns `item_revision: null` with zero inferred work; stale cursors, scope denials, and unavailable/revoked records return zero rows (`coverage_incomplete = true`).
+
 ## `decapod auto`
-- **Intent:** Automation: scheduled and event-driven
+- **Intent:** Automation: ephemeral container execution
 
 ### `decapod auto container run`
 
@@ -251,9 +258,6 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`.
 
 ## `decapod qa`
 - **Intent:** Quality assurance: verification and checks
-
-## `decapod decide`
-- **Intent:** Architecture decision prompting
 
 ## `decapod workspace`
 - **Intent:** Agent workspace management
@@ -332,7 +336,7 @@ always stops at a decision gate; Decapod never force-pushes silently.
 - **Version inspection (`decapod system version [--format {text,json}]`):** Emits Decapod's version and compiled `memoria-core` engine version (`memoria_core_version`, `memoria_core`, and `memoria` metadata in JSON mode; backwards-compatible `Decapod version: <ver>` header in text mode) without opening or mutating `.decapod/`.
 
 ## `decapod context`
-- **Intent:** Context: infer, lcm, internalize, preflight, impact
+- **Intent:** Context: infer, preflight, impact
 
 ## `decapod integration`
 - **Intent:** Preview, reversibly remove, or restore repository integration without deleting project state
@@ -412,12 +416,33 @@ always stops at a decision gate; Decapod never force-pushes silently.
 - `decapod secret ref list|inspect|drift` (RPC: `secret.ref.list`, `secret.ref.inspect`, `secret.ref.drift`) operate strictly read-only on metadata and classify all 7 drift states (`undeclared`, `orphaned`, `missing_in_target`, `unrotated`, `expired`, `over_scoped`, `auth_unavailable`).
 
 ## `decapod ext`
-- **Intent:** Universal Extension SDK manifest verification and provider-neutral infra catalog (#2450)
+- **Intent:** Universal Extension SDK manifest verification, author SDK, simulator & runtime admission (#2450, #2764, #2765)
 
-### Universal Extension SDK & Target Infrastructure Taxonomy (`decapod ext ...`, `#2450`)
+### Universal Extension SDK, Author Simulator & Runtime Admission (`decapod ext ...`, `#2450`, `#2764`, `#2765`)
 
-- `decapod ext verify --manifest <PATH> [--artifact <PATH>]` (RPC: `ext.verify`) runs the adversarial conformance harness enforcing `grants_readiness: false`, `wasm32-wasip2` / scrubbed stdio JSON-RPC (`decapod.plugin.rpc.v1`) confinement bounds, default-deny HTTPS egress (SSRF/IP-literal/IMDS/redirect negative vectors), secret-canary redaction, and deterministic canonical digests.
+- Explicit machine-readable stage and artifact-state separation: `valid_author_draft` (`decapod ext skill-preview <PATH>`, `decapod ext lint`, RPC `ext.lint`), `conforming_dev_build` (`decapod ext verify --manifest <PATH> [--artifact <PATH>]`, `decapod ext simulate`, `decapod ext package`), and `admitted_installed_release` (`decapod ext admit` / `#2768` marketplace install). Every stage unconditionally enforces `grants_readiness: false`.
+- `decapod ext skill-preview <PATH>` runs completely offline with zero account or upload: parses one self-contained UTF-8 `SKILL.md` (frontmatter + markdown), emits content SHA-256, metadata, `decapod.plugin-capabilities.v1`, compatibility, inert-text audit, and actionable errors while refusing multi-file packages, scripts, local dependency links, undeclared resources, ambiguous metadata, or unsupported frontmatter.
+- `decapod ext init <DIR> --name <ID> --carrier <stdio|wasm> [--license <open|closed>]` scaffolds a deterministic starter plugin, manifest, capability declaration, and `decapod.plugin.rpc.v1` fixture.
+- `decapod ext simulate` executes strictly offline with scrubbed environment, ephemeral working directory, zero host credentials, zero project writes, and zero trust-root bypass.
 - `decapod ext providers` lists the open-source Tier-1 and Tier-2 read-only reference infrastructure providers anchored to `decapod.infra.graph.v1`.
+
+## `decapod marketplace`
+- **Intent:** Public Marketplace plugin client, governed live host & verified outside-repo binary installer (#2768, #2816)
+
+### Public Marketplace Client, Verified Installer & Governed Live Plugin Host (`decapod marketplace|plugin|plugins ...`, `#2768`, `#2816`)
+
+- Commands & RPC parity: `search`, `inspect`, `login`, `library`, `restore`, `install`, `update`, `pin`, `status`, `rollback`, `remove`, `logout`, `sync`, `run`, `verify-receipt` (`marketplace.*`; aliases `decapod plugin`, `decapod plugins`).
+- Downloaded binaries and declared resources live strictly outside the source repository and outside `<project>.decapod` sidecars (XDG user data dir or `DECAPOD_MARKETPLACE_HOME`), staged non-executably under per-listing exclusive locks (single-flight deduplication), re-sampling wall time at admission after transfer completes, and verifying exact length + SHA-256 + dual-root admission before atomic promotion (`MARKET_ROOTS_UNPROVISIONED` fails closed when trust roots are unprovisioned).
+- `decapod plugin sync [--repo]` synchronizes declarative `[plugins]` pins from `.decapod/config.toml` idempotently without silently editing pins/config or purchasing, reporting conflicts, incompatible targets, and unavailable versions.
+- `decapod plugin run <ID> <METHOD>` (and project-opted-in canonical legacy CLI/RPC routing) executes through ONE admitted `decapod.plugin.rpc.v1` host with TOCTOU-proof `0500` immutable ephemeral staging, scrubbed env, zero-egress guards, bounded stdout/stderr, wall-time/cancel enforcement, post-execution mid-run refund and emergency security hold/quarantine re-verification (`MARKET_RUN_REVOKED_MID_FLIGHT` / `MARKET_RUN_HELD_MID_FLIGHT`, forbidding rollback to held bytes with `MARKET_ROLLBACK_TARGET_HELD`), explicit offline exposure disclosure (`instant_airgapped_recall_possible: false`), and offline-verifiable run receipts (`decapod.plugin-run-receipt.v1`, `decapod plugin verify-receipt <ID>`).
+
+## `decapod machines`
+- **Intent:** Per-repository <project>.decapod machine registration & cached offline lease status (#2775)
+
+### Per-Repository Machine Registration & Offline Signed Leases (`decapod machines ...`, `#2775`)
+
+- `decapod machines status|list|retire` (RPC: `machines.status`, `machines.list`, `machines.retire`) inspects and manages disjoint per-machine descriptors (`refs/decapod/machines/<machine_id>`) using privacy-preserving domain-separated SHA-256 host IDs, debounced host-locally under `<project>.decapod/.local/`.
+- Optional Ed25519 signed offline leases (`<project>.decapod/.local/lease.json`) and offline signed Site License bundles verify completely offline; read-only CI validation and offline receipt replay remain unconditionally permitted even on `slot_limit_reached`.
 
 ## `decapod crypto`
 - **Intent:** Post-Quantum crypto-agility descriptors and zero-write repository CBOM scanner (#2454)
@@ -594,6 +619,16 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ### Operation: `SecretRefInspect`
 ### Operation: `SecretRefDrift`
 ### Operation: `ExtVerify`
+### Operation: `ExtLint`
+### Operation: `ExtAdmit`
+### Operation: `MarketplaceSearch`
+### Operation: `MarketplaceInspect`
+### Operation: `MarketplaceLogin`
+### Operation: `MarketplaceInstall`
+### Operation: `MarketplacePin`
+### Operation: `MarketplaceListing`
+### Operation: `MachinesQuery`
+### Operation: `MachinesRetire`
 ### Operation: `CryptoCbom`
 ### Operation: `ComplianceCheck`
 ### Operation: `ComplianceVerifyPack`

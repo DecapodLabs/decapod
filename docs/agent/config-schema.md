@@ -72,6 +72,28 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::state_backend::StateRepoConfig::is_default"
     )]
     pub state: crate::core::state_backend::StateRepoConfig,
+    /// Opt-in bounded optional capability discovery preferences (#2769).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::optional_capabilities::OptionalDiscoveryConfig::is_default"
+    )]
+    pub capabilities: crate::core::optional_capabilities::OptionalDiscoveryConfig,
+    /// Optional per-repository machine registration and offline lease preferences (#2775).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::machine_lease::MachinesConfig::is_default"
+    )]
+    pub machines: crate::core::machine_lease::MachinesConfig,
+    /// Optional versioned Constitution content provider pin (`decapod.plugin.rpc.v1`, #2767).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::constitution_provider::ConstitutionProviderConfig::is_default"
+    )]
+    pub constitution: crate::core::constitution_provider::ConstitutionProviderConfig,
+    /// Optional declarative project plugin pins, enablement, and explicit provider overrides (#2816).
+    /// NEVER stores tokens, credentials, or secrets.
+    #[serde(default, skip_serializing_if = "ProjectPluginsConfig::is_default")]
+    pub plugins: ProjectPluginsConfig,
     /// Optional top-level shorthand for `[proof].skip_validation`.
     /// Defaults to false (fail-closed): Decapod-managed repos refuse to submit
     /// GitHub PRs until local validation passes green. Setting `skip_validation = true`
@@ -84,14 +106,21 @@ pub struct DecapodProjectConfig {
 
 ## Minimum disk space and capacity budgets for managed workspaces (#2035)
 
-Set `workspace.min_free_bytes` to an optional floor in bytes on the filesystem
-that holds the managed worktree or container clone directory. Decapod reads the
-value from the exact committed base selected for the new workspace. An absent or
-zero value leaves the check disabled. A configured floor denies new allocation
-when the available bytes fall below it or the filesystem measurement is
-unavailable. Reusing an existing registered worktree does not allocate another
-checkout. The measurement is a point-in-time check. It does not reserve
-filesystem space.
+For each new managed worktree or container clone, Decapod reads the selected
+committed base's `workspace.min_free_bytes`. When omitted, the default floor is
+5% of the destination volume's total capacity, rounded down to bytes and
+clamped between 512 MiB and 32 GiB. A 100 GiB volume therefore requires 5 GiB
+free. An explicit positive value sets the floor in bytes. An explicit zero
+disables this floor. Other configured budgets still apply.
+
+Use `decapod workspace storage --json` for the local default base's
+`disk_floor` observation (base_commit, min_free_bytes, available_bytes and
+source, either committed or default). Null means unknown. This read does
+not fetch or allocate. A different base or a later fetch can change the floor.
+
+Admission refuses allocation below the floor or when it cannot measure the
+required space. Reuse of a registered worktree does not allocate another
+checkout. This point-in-time check does not reserve filesystem space.
 
 Additional optional committed-base `[workspace]` keys govern #2034/#2035 storage
 budgets and N-agent admission:
@@ -165,6 +194,20 @@ repository's `.decapod/config.toml`. A candidate workbranch cannot self-authoriz
 `main_merge = true` beyond accepted policy (`POLICY_SELF_AUTHORIZATION_REJECTED`),
 and direct merge always fails closed if the target base moves after validation.
 
+## Pull request review
+
+An agent may merge a PR in an accepted PR workflow after exact candidate and
+target validation passes and the forge confirms every required check and
+approval. Set `require_human_pr_review = true` under `[governance]` on the
+accepted base to require a human review before merge. The default is `false`.
+This requirement takes precedence over `standing_pr_merge` and `main_merge`.
+A candidate cannot remove it to authorize itself. The legacy
+`standing_pr_merge` setting still declares a PR workflow and retains its
+separate effect on autonomous hook permissions.
+
+For `govern plan advance-delivery`, pass `--pr-reviews-satisfied` when the
+forge confirms all applicable reviews are satisfied, including a confirmed
+empty set of required reviews. Unknown or pending requirements block merge.
 ## Local validation before GitHub PR submission (`skip_validation`)
 
 By default (`skip_validation = false`), Decapod-managed repositories refuse to
@@ -448,17 +491,12 @@ using an independently supported released controller before publication.
 Validation establishes whether the agent's work has converged on the user's
 declared intent and satisfies the conditions for integration. Its assurance is
 bounded by the declared requirements and checks. A subsequent readiness decision
-evaluates that result; the project principal controls standing delegation and
-the agent publishes through the applicable gate. By default
-(`[governance].main_merge = false` without standing PR merge delegation), the
-human retains merge authority. When accepted base policy explicitly delegates
-direct merge (`[governance].main_merge = true`) or standing PR auto-merge
-authority and exact candidate/target validation passes cleanly, the agent
-advances autonomously to the authorized terminal delivery endpoint without
-asking redundant follow-up confirmation, while candidate edits can never expand
-merge authority beyond accepted policy. Required reviews, checks, and merge
-queues still apply to the repository's delivery path. This principle adds no
-unimplemented guarantee.
+evaluates that result. In an accepted PR workflow, an agent may merge the
+exact validated candidate once required checks, forge reviews and merge
+queue rules are satisfied. A repository can require a human review with
+`[governance].require_human_pr_review = true`. Direct merge still requires
+`[governance].main_merge = true` and a route that permits direct delivery.
+Candidate edits cannot expand authority. Release gates remain separate.
 
 ## Optional Laya post-validation assessment
 
@@ -667,4 +705,24 @@ model = "claude-sonnet-4-5"
 [agent.routing.tertiary]
 harness = "pincher"
 model = "meta/llama-3.3-70b-instruct"
+```
+
+## Declarative Project Plugin Pins (`[plugins]`, `#2816`)
+
+Optional repository-level declaration of Marketplace plugins enabled for this project, exact version pins, and explicit canonical provider overrides. Never stores tokens, credentials, or secrets (`MARKET_SYNC_SECRET_FORBIDDEN`).
+
+- **`enabled`**: Optional list of Marketplace listing IDs enabled for this repository (for example `["official.qa-suite", "official.handoff"]`).
+- **`pins`**: Optional map of `listing_id = "exact-semver"` version pins synchronized by `decapod plugin sync --repo` without silently altering pins, initiating purchases, or editing user/project configuration.
+- **`provider_overrides`**: Optional map of explicit route capability overrides (for example `selective_test = "official.fleet-ops"` to select `official.fleet-ops` `fleet.plan_selective_tests` instead of default `official.qa-suite` `qa.selective_test_plan`).
+- **Project-scoped auto-routing:** Legacy extracted CLI/RPC commands auto-route through the governed `decapod.plugin.rpc.v1` host only when the resolved plugin is installed AND explicitly listed in `[plugins].enabled`; preserved `[plugins.pins]` or `[plugins.provider_overrides]` entries alone never activate auto-routing when a plugin is disabled, and globally installed plugins never hijack kernel-only repositories.
+
+```toml
+[plugins]
+enabled = ["official.qa-suite"]
+
+[plugins.pins]
+"official.qa-suite" = "1.0.0"
+
+[plugins.provider_overrides]
+selective_test = "official.fleet-ops"
 ```

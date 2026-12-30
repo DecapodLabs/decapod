@@ -3,6 +3,7 @@
 //! and dependent obligations requiring revalidation — with ZERO task IDs supplied.
 
 use decapod::core::db::Connection;
+use decapod::core::decide_compat as decide;
 use decapod::core::evidence_query::{
     TraversalSupportClass, descriptor_traversal_support, lookup_relation_descriptor,
 };
@@ -13,7 +14,7 @@ use decapod::core::observability_projections::source_provenance::{
 };
 use decapod::core::store::{Store, StoreKind};
 use decapod::core::{events, obligation, schemas, storage_scope, todo};
-use decapod::plugins::{decide, federation};
+use decapod::plugins::federation;
 use sha2::{Digest, Sha256};
 use std::path::Path;
 use std::process::Command;
@@ -320,6 +321,7 @@ fn offline_adopted_decision_version_reverse_trace_without_task_ids_2494() {
             visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
             advisory_source: Some(local_doc_source.clone()),
             governance_revision: Some("gov-rev-1".to_string()),
+            governance_meta: None,
         },
     )
     .unwrap();
@@ -356,6 +358,7 @@ fn offline_adopted_decision_version_reverse_trace_without_task_ids_2494() {
                 decide::UpstreamVisibilityPolicy::RevalidationRequiredOnVisibilityLoss,
             advisory_source: Some(external_search_source.clone()),
             governance_revision: Some("gov-rev-1".to_string()),
+            governance_meta: None,
         },
     )
     .unwrap();
@@ -391,6 +394,7 @@ fn offline_adopted_decision_version_reverse_trace_without_task_ids_2494() {
             visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
             advisory_source: None,
             governance_revision: Some("gov-rev-1".to_string()),
+            governance_meta: None,
         },
     )
     .unwrap();
@@ -612,6 +616,7 @@ fn offline_adopted_decision_version_reverse_trace_without_task_ids_2494() {
             visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
             advisory_source: None,
             governance_revision: Some("gov-rev-2".to_string()),
+            governance_meta: None,
         },
     )
     .unwrap();
@@ -1039,4 +1044,1428 @@ fn offline_adopted_decision_version_reverse_trace_without_task_ids_2494() {
             TraversalSupportClass::ReverseTraversable
         );
     }
+}
+
+/// Offline executable acceptance & adversarial control suite for the #2494 / #2725 / #2737
+/// 30 -> 7 -> 30 (A -> B -> A) decision reversal on the EXISTING `decisions`/`events` store
+/// (zero second decision store).
+#[test]
+fn offline_aba_decision_reversal_30_7_30_authority_and_adversarial_controls_2494() {
+    use decapod::core::observability_projections::source_provenance::project_decision_version_trace_as_of;
+
+    let tmp = tempdir().unwrap();
+    let root = tmp.path().join("repo-primary");
+    std::fs::create_dir_all(&root).unwrap();
+
+    // 1. Clean Git repository with paid-account eligibility implementation pinned to D1 (days <= 30).
+    git(&root, &["init", "-q"]);
+    git(&root, &["config", "user.name", "Fixture Engineer"]);
+    git(&root, &["config", "user.email", "fixture@example.invalid"]);
+    let eligibility_path = root.join("eligibility.py");
+    std::fs::write(
+        &eligibility_path,
+        "def eligible(days, paid): return paid and days <= 30\n",
+    )
+    .unwrap();
+    git(&root, &["add", "eligibility.py"]);
+    git(&root, &["commit", "-qm", "Accepted 30-day eligibility"]);
+    let head_sha = git(&root, &["rev-parse", "HEAD"]);
+    let tree_sha = git(&root, &["rev-parse", "HEAD^{tree}"]);
+
+    // Independent behavioral evaluation: paid at days 7, 8, 30, 31 + unpaid at day 7.
+    assert_eq!(
+        run_eligibility_fixture_check(&eligibility_path, 30),
+        Vec::<i32>::new()
+    );
+    assert_eq!(
+        run_eligibility_fixture_check(&eligibility_path, 7),
+        vec![8, 30]
+    );
+
+    let data = root.join(".decapod/data");
+    std::fs::create_dir_all(&data).unwrap();
+    todo::initialize_todo_db(&data).unwrap();
+    federation::initialize_federation_db(&data).unwrap();
+    decide::initialize_decide_db(&data).unwrap();
+    obligation::initialize_obligation_db(&data).unwrap();
+    {
+        let conn = Connection::open(data.join(schemas::LOCAL_DB_NAME)).unwrap();
+        storage_scope::ensure(&conn, &data).unwrap();
+        events::ensure_tables(&conn).unwrap();
+        for actor in ["policy-owner", "agent-proposer", "stale-offline-writer"] {
+            conn.execute(
+                "INSERT OR REPLACE INTO agents(agent_id, trust_level, trust_granted_by, status, updated_at)
+                 VALUES(?1, 'verified', 'operator', 'active', '2026-12-20T08:00:00Z')",
+                [actor],
+            )
+            .unwrap();
+        }
+    }
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: data.clone(),
+    };
+    let repo_id = compute_repo_id(&root);
+    let session = decide::start_session(
+        &store,
+        "microservice",
+        "A-B-A 30->7->30 decision reversal fixture",
+        "Governed reversal qualification",
+        "policy-owner",
+    )
+    .unwrap();
+
+    let decision_id = "eligibility.paid_active_window";
+    let billing_scope = "billing.eligibility";
+    let sibling_scope = "analytics.eligibility";
+    let db_path = data.join(schemas::LOCAL_DB_NAME);
+
+    // Hold a sibling scope constant throughout the entire A -> B -> A + retirement lifecycle!
+    let sib_d1_digest = decide::compute_adopted_decision_digest(
+        &repo_id,
+        decision_id,
+        "D1",
+        sibling_scope,
+        "paid_and_days_lte_30",
+    );
+    let sib_d1 = decide::accept_governed_decision_adoption(
+        &store,
+        &session.id,
+        "policy-owner",
+        &decide::GovernedDecisionAdoptionRequest {
+            account: decide::AdoptedDecisionAccount {
+                schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+                repo_id: repo_id.clone(),
+                decision_id: decision_id.into(),
+                decision_version: "D1".into(),
+                decision_digest: sib_d1_digest,
+                scope: sibling_scope.into(),
+                status: decide::AdoptedDecisionStatus::Active,
+                effective_at: "2026-12-20T08:00:00Z".into(),
+                expiry: None,
+                supersedes_decision_id: None,
+                supersedes_version: None,
+                issuer_principal: "policy-owner".into(),
+                authority_domain: "analytics_policy".into(),
+                criterion_summary: "paid_and_days_lte_30".into(),
+                visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+                advisory_source: None,
+                governance_revision: Some("gov-sib-1".into()),
+                governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                    reason: Some("Initial analytics 30-day cohort rule".into()),
+                    proposer_principal: Some("policy-owner".into()),
+                    authorizing_principal: Some("policy-owner".into()),
+                    authority_basis: Some("owner_reserved_policy_approval".into()),
+                    owner_reserved_principal: Some("policy-owner".into()),
+                    recorded_at: Some("2026-12-20T08:00:00Z".into()),
+                    permitted_evidence_refs: vec!["proof_sib_d1".into()],
+                    ..Default::default()
+                }),
+            },
+            expected_predecessor_record_id: None,
+            proposal: None,
+            consent: None,
+            idempotency_key: Some("idem-sib-d1".into()),
+            requested_record_id: None,
+        },
+    )
+    .unwrap();
+
+    // Also create a second repository using the exact same rule name, pinned at D1 (#2737).
+    let root_repo2 = tmp.path().join("repo-pinned");
+    std::fs::create_dir_all(&root_repo2).unwrap();
+    git(&root_repo2, &["init", "-q"]);
+    git(&root_repo2, &["config", "user.name", "Fixture Engineer"]);
+    git(
+        &root_repo2,
+        &["config", "user.email", "fixture@example.invalid"],
+    );
+    std::fs::write(
+        root_repo2.join("eligibility.py"),
+        "def eligible(days, paid): return paid and days <= 30\n",
+    )
+    .unwrap();
+    git(&root_repo2, &["add", "eligibility.py"]);
+    git(&root_repo2, &["commit", "-qm", "Pinned D1 repo"]);
+    let data2 = root_repo2.join(".decapod/data");
+    std::fs::create_dir_all(&data2).unwrap();
+    todo::initialize_todo_db(&data2).unwrap();
+    federation::initialize_federation_db(&data2).unwrap();
+    decide::initialize_decide_db(&data2).unwrap();
+    {
+        let conn2 = Connection::open(data2.join(schemas::LOCAL_DB_NAME)).unwrap();
+        storage_scope::ensure(&conn2, &data2).unwrap();
+        events::ensure_tables(&conn2).unwrap();
+        conn2
+            .execute(
+                "INSERT OR REPLACE INTO agents(agent_id, trust_level, trust_granted_by, status, updated_at)
+                 VALUES('policy-owner', 'verified', 'operator', 'active', '2026-12-20T08:00:00Z')",
+                [],
+            )
+            .unwrap();
+    }
+    let store2 = Store {
+        kind: StoreKind::Repo,
+        root: data2.clone(),
+    };
+    let repo2_id = compute_repo_id(&root_repo2);
+    let sess2 = decide::start_session(
+        &store2,
+        "microservice",
+        "Repo 2 pinned D1",
+        "Pinned",
+        "policy-owner",
+    )
+    .unwrap();
+    let repo2_d1_digest = decide::compute_adopted_decision_digest(
+        &repo2_id,
+        decision_id,
+        "D1",
+        billing_scope,
+        "paid_and_days_lte_30",
+    );
+    let _repo2_d1 = decide::accept_governed_decision_adoption(
+        &store2,
+        &sess2.id,
+        "policy-owner",
+        &decide::GovernedDecisionAdoptionRequest {
+            account: decide::AdoptedDecisionAccount {
+                schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+                repo_id: repo2_id.clone(),
+                decision_id: decision_id.into(),
+                decision_version: "D1".into(),
+                decision_digest: repo2_d1_digest,
+                scope: billing_scope.into(),
+                status: decide::AdoptedDecisionStatus::Active,
+                effective_at: "2026-12-20T08:00:00Z".into(),
+                expiry: None,
+                supersedes_decision_id: None,
+                supersedes_version: None,
+                issuer_principal: "policy-owner".into(),
+                authority_domain: "repository_policy".into(),
+                criterion_summary: "paid_and_days_lte_30".into(),
+                visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+                advisory_source: None,
+                governance_revision: Some("gov-r2-1".into()),
+                governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                    reason: Some("Repo 2 stays pinned to 30-day rule".into()),
+                    proposer_principal: Some("policy-owner".into()),
+                    authorizing_principal: Some("policy-owner".into()),
+                    authority_basis: Some("owner_reserved_policy_approval".into()),
+                    owner_reserved_principal: Some("policy-owner".into()),
+                    recorded_at: Some("2026-12-20T08:00:00Z".into()),
+                    ..Default::default()
+                }),
+            },
+            expected_predecessor_record_id: None,
+            proposal: None,
+            consent: None,
+            idempotency_key: Some("idem-r2-d1".into()),
+            requested_record_id: None,
+        },
+    )
+    .unwrap();
+
+    // 2. Step A (D1): Owner adopts 30 days (owner-reserved to "policy-owner") and binds D1 check!
+    let d1_digest = decide::compute_adopted_decision_digest(
+        &repo_id,
+        decision_id,
+        "D1",
+        billing_scope,
+        "paid_and_days_lte_30",
+    );
+    let d1 = decide::accept_governed_decision_adoption(
+        &store,
+        &session.id,
+        "policy-owner",
+        &decide::GovernedDecisionAdoptionRequest {
+            account: decide::AdoptedDecisionAccount {
+                schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+                repo_id: repo_id.clone(),
+                decision_id: decision_id.into(),
+                decision_version: "D1".into(),
+                decision_digest: d1_digest.clone(),
+                scope: billing_scope.into(),
+                status: decide::AdoptedDecisionStatus::Active,
+                effective_at: "2026-12-20T08:05:00Z".into(),
+                expiry: None,
+                supersedes_decision_id: None,
+                supersedes_version: None,
+                issuer_principal: "policy-owner".into(),
+                authority_domain: "repository_policy".into(),
+                criterion_summary: "paid_and_days_lte_30".into(),
+                visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+                advisory_source: None,
+                governance_revision: Some("gov-1".into()),
+                governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                    reason: Some("Initial 30-day paid account grace window".into()),
+                    proposer_principal: Some("policy-owner".into()),
+                    authorizing_principal: Some("policy-owner".into()),
+                    authority_basis: Some("owner_reserved_policy_approval".into()),
+                    owner_reserved_principal: Some("policy-owner".into()),
+                    recorded_at: Some("2026-12-20T08:05:00Z".into()),
+                    permitted_evidence_refs: vec!["proof_d1_30d".into()],
+                    ..Default::default()
+                }),
+            },
+            expected_predecessor_record_id: None,
+            proposal: None,
+            consent: None,
+            idempotency_key: Some("idem-d1".into()),
+            requested_record_id: None,
+        },
+    )
+    .unwrap();
+
+    let ob_elig =
+        obligation::add_obligation(&store, "intent:aba-eligibility", "high", "", "[]").unwrap();
+    decide::record_decision_check_binding(
+        &store,
+        &decide::DecisionCheckBindingEvent {
+            check_id: "check-aba-eligibility".into(),
+            proof_id: "proof-aba-d1".into(),
+            obligation_id: ob_elig.clone(),
+            decision_record_id: d1.record_id.clone(),
+            decision_id: decision_id.into(),
+            decision_version: "D1".into(),
+            decision_digest: d1_digest.clone(),
+            scope: billing_scope.into(),
+            candidate_commit: head_sha.clone(),
+            candidate_tree: tree_sha.clone(),
+            governance_revision: Some("gov-1".into()),
+            definition_digest: sha256_bytes(b"eligibility_aba"),
+            invocation_digest: sha256_bytes(b"cases=[(7,T),(8,T),(30,T),(31,T),(7,F)]"),
+            observation_digest: sha256_bytes(b"mismatches=[]"),
+            verdict_hash: sha256_bytes(b"D1:pass"),
+            input_scope: "eligibility.py".into(),
+            historical_passed: true,
+            evidence_ref: "receipt://aba/d1-pass".into(),
+            recorded_at: "2026-12-20T08:06:00Z".into(),
+        },
+        "policy-owner",
+    )
+    .unwrap();
+
+    // Capture a clean D1-era DB snapshot on disk for later snapshot-restore adversarial control!
+    let d1_snapshot_bytes = {
+        let conn = Connection::open(&db_path).unwrap();
+        let _ = conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);");
+        std::fs::read(&db_path).unwrap()
+    };
+
+    // Fresh reader at Step A (D1): (a) what governs now -> D1 ONLY; (b) why D1 was made.
+    {
+        let conn = Connection::open(&db_path).unwrap();
+        let gov = decide::resolve_governing_decision_readonly(
+            &conn,
+            &repo_id,
+            decision_id,
+            billing_scope,
+            "2026-12-20T08:10:00Z",
+            None,
+        );
+        assert_eq!(gov.status, decide::GoverningDecisionStatus::Governing);
+        assert!(!gov.former_rules_emitted_as_current);
+        assert_eq!(gov.current_rule.as_ref().unwrap().record_id, d1.record_id);
+        assert_eq!(
+            gov.current_rule.as_ref().unwrap().account.criterion_summary,
+            "paid_and_days_lte_30"
+        );
+    }
+
+    // 3. Agent proposes 7 days: draft, rejection, and attempted self-acceptance CANNOT govern!
+    let prop_d2_rejected = decide::DecisionProposalAccount {
+        proposal_id: "prop-d2-rejected".into(),
+        repo_id: repo_id.clone(),
+        decision_id: decision_id.into(),
+        proposed_version: "D2".into(),
+        scope: billing_scope.into(),
+        expected_predecessor_record_id: d1.record_id.clone(),
+        criterion_summary: "paid_and_days_lte_7".into(),
+        reason: "Agent draft tightening active window to 7 days".into(),
+        proposer_principal: "agent-proposer".into(),
+        effective_at: "2026-12-20T08:15:00Z".into(),
+        recorded_at: "2026-12-20T08:11:00Z".into(),
+        status: decide::AdoptedDecisionStatus::Active,
+        permitted_evidence_refs: vec!["ev_draft_d2".into()],
+        governance_revision: Some("gov-2-draft".into()),
+    };
+    let (_, rejected_prop_digest) =
+        decide::submit_decision_proposal(&store, &session.id, "agent-proposer", &prop_d2_rejected)
+            .unwrap();
+
+    // Draft proposal alone MUST NOT change what governs now!
+    {
+        let conn = Connection::open(&db_path).unwrap();
+        let gov = decide::resolve_governing_decision_readonly(
+            &conn,
+            &repo_id,
+            decision_id,
+            billing_scope,
+            "2026-12-20T08:12:00Z",
+            None,
+        );
+        assert_eq!(gov.current_rule.as_ref().unwrap().record_id, d1.record_id);
+    }
+
+    // Attempted self-acceptance by agent fails closed (`DECISION_OWNER_AUTHORITY_REQUIRED`)!
+    let d2_digest = decide::compute_adopted_decision_digest(
+        &repo_id,
+        decision_id,
+        "D2",
+        billing_scope,
+        "paid_and_days_lte_7",
+    );
+    let self_accept_err = decide::accept_governed_decision_adoption(
+        &store,
+        &session.id,
+        "agent-proposer",
+        &decide::GovernedDecisionAdoptionRequest {
+            account: decide::AdoptedDecisionAccount {
+                schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+                repo_id: repo_id.clone(),
+                decision_id: decision_id.into(),
+                decision_version: "D2".into(),
+                decision_digest: d2_digest.clone(),
+                scope: billing_scope.into(),
+                status: decide::AdoptedDecisionStatus::Active,
+                effective_at: "2026-12-20T08:15:00Z".into(),
+                expiry: None,
+                supersedes_decision_id: Some(d1.record_id.clone()),
+                supersedes_version: Some("D1".into()),
+                issuer_principal: "agent-proposer".into(),
+                authority_domain: "repository_policy".into(),
+                criterion_summary: "paid_and_days_lte_7".into(),
+                visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+                advisory_source: None,
+                governance_revision: Some("gov-2".into()),
+                governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                    reason: Some("Agent draft tightening active window to 7 days".into()),
+                    proposer_principal: Some("agent-proposer".into()),
+                    authorizing_principal: Some("agent-proposer".into()),
+                    authority_basis: Some("agent_self_accept".into()),
+                    recorded_at: Some("2026-12-20T08:12:00Z".into()),
+                    ..Default::default()
+                }),
+            },
+            expected_predecessor_record_id: Some(d1.record_id.clone()),
+            proposal: Some(prop_d2_rejected.clone()),
+            consent: None,
+            idempotency_key: Some("idem-self-accept".into()),
+            requested_record_id: None,
+        },
+    )
+    .unwrap_err();
+    assert!(
+        self_accept_err
+            .to_string()
+            .contains("DECISION_OWNER_AUTHORITY_REQUIRED"),
+        "agent self-acceptance must fail closed: {self_accept_err}"
+    );
+
+    // Reject the first proposal -> rejected proposal CANNOT be accepted even with consent!
+    decide::reject_decision_proposal(
+        &store,
+        "policy-owner",
+        "prop-d2-rejected",
+        "Needs billing impact review first",
+    )
+    .unwrap();
+    let rejected_accept_err = decide::accept_governed_decision_adoption(
+        &store,
+        &session.id,
+        "policy-owner",
+        &decide::GovernedDecisionAdoptionRequest {
+            account: decide::AdoptedDecisionAccount {
+                schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+                repo_id: repo_id.clone(),
+                decision_id: decision_id.into(),
+                decision_version: "D2".into(),
+                decision_digest: d2_digest.clone(),
+                scope: billing_scope.into(),
+                status: decide::AdoptedDecisionStatus::Active,
+                effective_at: "2026-12-20T08:15:00Z".into(),
+                expiry: None,
+                supersedes_decision_id: Some(d1.record_id.clone()),
+                supersedes_version: Some("D1".into()),
+                issuer_principal: "policy-owner".into(),
+                authority_domain: "repository_policy".into(),
+                criterion_summary: "paid_and_days_lte_7".into(),
+                visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+                advisory_source: None,
+                governance_revision: Some("gov-2".into()),
+                governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                    reason: Some("Agent draft tightening active window to 7 days".into()),
+                    proposer_principal: Some("agent-proposer".into()),
+                    authorizing_principal: Some("policy-owner".into()),
+                    authority_basis: Some("owner_reserved_policy_approval".into()),
+                    recorded_at: Some("2026-12-20T08:14:00Z".into()),
+                    ..Default::default()
+                }),
+            },
+            expected_predecessor_record_id: Some(d1.record_id.clone()),
+            proposal: Some(prop_d2_rejected),
+            consent: Some(decide::DecisionConsentAttestation {
+                proposal_id: "prop-d2-rejected".into(),
+                proposal_digest: rejected_prop_digest,
+                expected_predecessor_record_id: d1.record_id.clone(),
+                authorizing_principal: "policy-owner".into(),
+                authority_basis: "owner_reserved_policy_approval".into(),
+                granted_at: "2026-12-20T08:14:00Z".into(),
+                decision_id: decision_id.into(),
+                scope: billing_scope.into(),
+            }),
+            idempotency_key: None,
+            requested_record_id: None,
+        },
+    )
+    .unwrap_err();
+    assert!(
+        rejected_accept_err
+            .to_string()
+            .contains("DECISION_PROPOSAL_REJECTED"),
+        "rejected proposal must not be accepted: {rejected_accept_err}"
+    );
+
+    // 4. Step B (D2 = 7 days): Agent submits revised proposal; OWNER explicitly accepts D2!
+    let prop_d2 = decide::DecisionProposalAccount {
+        proposal_id: "prop-d2-approved".into(),
+        repo_id: repo_id.clone(),
+        decision_id: decision_id.into(),
+        proposed_version: "D2".into(),
+        scope: billing_scope.into(),
+        expected_predecessor_record_id: d1.record_id.clone(),
+        criterion_summary: "paid_and_days_lte_7".into(),
+        reason: "Reduce unpaid exposure window to 7 days after Q4 review".into(),
+        proposer_principal: "agent-proposer".into(),
+        effective_at: "2026-12-20T08:20:00Z".into(),
+        recorded_at: "2026-12-20T08:18:00Z".into(),
+        status: decide::AdoptedDecisionStatus::Active,
+        permitted_evidence_refs: vec!["proof_d2_risk_memo".into()],
+        governance_revision: Some("gov-2".into()),
+    };
+    let (_, prop_d2_digest) =
+        decide::submit_decision_proposal(&store, &session.id, "agent-proposer", &prop_d2).unwrap();
+    let d2_advisory_payload = decide::AdvisorySourceRef {
+        source_namespace: "local_doc".into(),
+        stable_id: "docs/q4_billing_memo.md".into(),
+        observation_granularity: "document_version".into(),
+        observed_version_or_digest: Some("v2".into()),
+        observed_digest: sha256_bytes(b"q4 risk memo payload bytes"),
+        scope: billing_scope.into(),
+        observed_at: "2026-12-20T08:17:00Z".into(),
+        authority_class: "advisory".into(),
+        partial_observation: false,
+        version_missing: false,
+        title: Some("Q4 Risk Memo".into()),
+    };
+    let d2 = decide::accept_governed_decision_adoption(
+        &store,
+        &session.id,
+        "policy-owner",
+        &decide::GovernedDecisionAdoptionRequest {
+            account: decide::AdoptedDecisionAccount {
+                schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+                repo_id: repo_id.clone(),
+                decision_id: decision_id.into(),
+                decision_version: "D2".into(),
+                decision_digest: d2_digest.clone(),
+                scope: billing_scope.into(),
+                status: decide::AdoptedDecisionStatus::Active,
+                effective_at: "2026-12-20T08:20:00Z".into(),
+                expiry: None,
+                supersedes_decision_id: Some(d1.record_id.clone()),
+                supersedes_version: Some("D1".into()),
+                issuer_principal: "policy-owner".into(),
+                authority_domain: "repository_policy".into(),
+                criterion_summary: "paid_and_days_lte_7".into(),
+                visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+                advisory_source: Some(d2_advisory_payload),
+                governance_revision: Some("gov-2".into()),
+                governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                    reason: Some("Reduce unpaid exposure window to 7 days after Q4 review".into()),
+                    proposer_principal: Some("agent-proposer".into()),
+                    authorizing_principal: Some("policy-owner".into()),
+                    authority_basis: Some("owner_reserved_policy_approval".into()),
+                    recorded_at: Some("2026-12-20T08:19:00Z".into()),
+                    permitted_evidence_refs: vec!["proof_d2_risk_memo".into()],
+                    ..Default::default()
+                }),
+            },
+            expected_predecessor_record_id: Some(d1.record_id.clone()),
+            proposal: Some(prop_d2),
+            consent: Some(decide::DecisionConsentAttestation {
+                proposal_id: "prop-d2-approved".into(),
+                proposal_digest: prop_d2_digest,
+                expected_predecessor_record_id: d1.record_id.clone(),
+                authorizing_principal: "policy-owner".into(),
+                authority_basis: "owner_reserved_policy_approval".into(),
+                granted_at: "2026-12-20T08:19:00Z".into(),
+                decision_id: decision_id.into(),
+                scope: billing_scope.into(),
+            }),
+            idempotency_key: Some("idem-d2".into()),
+            requested_record_id: None,
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        d2.account.supersedes_decision_id.as_deref(),
+        Some(d1.record_id.as_str())
+    );
+
+    // Racing stale proposal against D1 after D2 was accepted MUST be refused!
+    let race_stale_err = decide::accept_governed_decision_adoption(
+        &store,
+        &session.id,
+        "policy-owner",
+        &decide::GovernedDecisionAdoptionRequest {
+            account: decide::AdoptedDecisionAccount {
+                schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+                repo_id: repo_id.clone(),
+                decision_id: decision_id.into(),
+                decision_version: "D2-RACE".into(),
+                decision_digest: decide::compute_adopted_decision_digest(
+                    &repo_id,
+                    decision_id,
+                    "D2-RACE",
+                    billing_scope,
+                    "paid_and_days_lte_14",
+                ),
+                scope: billing_scope.into(),
+                status: decide::AdoptedDecisionStatus::Active,
+                effective_at: "2026-12-20T08:21:00Z".into(),
+                expiry: None,
+                supersedes_decision_id: Some(d1.record_id.clone()),
+                supersedes_version: Some("D1".into()),
+                issuer_principal: "policy-owner".into(),
+                authority_domain: "repository_policy".into(),
+                criterion_summary: "paid_and_days_lte_14".into(),
+                visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+                advisory_source: None,
+                governance_revision: Some("gov-2-race".into()),
+                governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                    reason: Some("Raced proposal against stale D1".into()),
+                    proposer_principal: Some("agent-proposer".into()),
+                    authorizing_principal: Some("policy-owner".into()),
+                    authority_basis: Some("owner_reserved_policy_approval".into()),
+                    ..Default::default()
+                }),
+            },
+            expected_predecessor_record_id: Some(d1.record_id.clone()),
+            proposal: None,
+            consent: None,
+            idempotency_key: None,
+            requested_record_id: None,
+        },
+    )
+    .unwrap_err();
+    assert!(
+        race_stale_err
+            .to_string()
+            .contains("DECISION_STALE_PREDECESSOR"),
+        "raced proposal against superseded D1 must fail closed: {race_stale_err}"
+    );
+
+    // Fresh reader at Step B (D2): (a) governs now = D2 only; (b) rationale chain = [D2, D1].
+    {
+        let conn = Connection::open(&db_path).unwrap();
+        let gov = decide::resolve_governing_decision_readonly(
+            &conn,
+            &repo_id,
+            decision_id,
+            billing_scope,
+            "2026-12-20T08:25:00Z",
+            None,
+        );
+        assert_eq!(gov.status, decide::GoverningDecisionStatus::Governing);
+        assert_eq!(gov.current_rule.as_ref().unwrap().record_id, d2.record_id);
+        assert!(!gov.former_rules_emitted_as_current);
+
+        let exp = decide::explain_decision_lineage_readonly(
+            &conn,
+            &repo_id,
+            decision_id,
+            billing_scope,
+            "D2",
+            "2026-12-20T08:25:00Z",
+            None,
+        );
+        let versions: Vec<&str> = exp
+            .rationale_chain
+            .iter()
+            .map(|s| s.decision_version.as_str())
+            .collect();
+        assert_eq!(versions, vec!["D2", "D1"]);
+    }
+
+    // 5. Adversarial controls blocking invalid D3 attempts:
+    //    (i) Reasonless change; (ii) Edited proposal carrying old consent; (iii) Replayed D1 identity!
+    let d3_digest = decide::compute_adopted_decision_digest(
+        &repo_id,
+        decision_id,
+        "D3",
+        billing_scope,
+        "paid_and_days_lte_30",
+    );
+    let reasonless_err = decide::accept_governed_decision_adoption(
+        &store,
+        &session.id,
+        "policy-owner",
+        &decide::GovernedDecisionAdoptionRequest {
+            account: decide::AdoptedDecisionAccount {
+                schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+                repo_id: repo_id.clone(),
+                decision_id: decision_id.into(),
+                decision_version: "D3".into(),
+                decision_digest: d3_digest.clone(),
+                scope: billing_scope.into(),
+                status: decide::AdoptedDecisionStatus::Active,
+                effective_at: "2026-12-20T08:30:00Z".into(),
+                expiry: None,
+                supersedes_decision_id: Some(d2.record_id.clone()),
+                supersedes_version: Some("D2".into()),
+                issuer_principal: "policy-owner".into(),
+                authority_domain: "repository_policy".into(),
+                criterion_summary: "paid_and_days_lte_30".into(),
+                visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+                advisory_source: None,
+                governance_revision: Some("gov-3".into()),
+                governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                    reason: Some("   ".into()),
+                    authorizing_principal: Some("policy-owner".into()),
+                    ..Default::default()
+                }),
+            },
+            expected_predecessor_record_id: Some(d2.record_id.clone()),
+            proposal: None,
+            consent: None,
+            idempotency_key: None,
+            requested_record_id: None,
+        },
+    )
+    .unwrap_err();
+    assert!(
+        reasonless_err
+            .to_string()
+            .contains("DECISION_REASON_REQUIRED")
+    );
+
+    let prop_d3_orig = decide::DecisionProposalAccount {
+        proposal_id: "prop-d3-reversal".into(),
+        repo_id: repo_id.clone(),
+        decision_id: decision_id.into(),
+        proposed_version: "D3".into(),
+        scope: billing_scope.into(),
+        expected_predecessor_record_id: d2.record_id.clone(),
+        criterion_summary: "paid_and_days_lte_30".into(),
+        reason: "Restore 30-day window due to enterprise renewal friction".into(),
+        proposer_principal: "agent-proposer".into(),
+        effective_at: "2026-12-20T08:30:00Z".into(),
+        recorded_at: "2026-12-20T08:28:00Z".into(),
+        status: decide::AdoptedDecisionStatus::Active,
+        permitted_evidence_refs: vec!["proof_d3_renewal_audit".into()],
+        governance_revision: Some("gov-3".into()),
+    };
+    let (_, orig_d3_digest) =
+        decide::submit_decision_proposal(&store, &session.id, "agent-proposer", &prop_d3_orig)
+            .unwrap();
+    let old_consent_for_d3 = decide::DecisionConsentAttestation {
+        proposal_id: "prop-d3-reversal".into(),
+        proposal_digest: orig_d3_digest.clone(),
+        expected_predecessor_record_id: d2.record_id.clone(),
+        authorizing_principal: "policy-owner".into(),
+        authority_basis: "owner_reserved_policy_approval".into(),
+        granted_at: "2026-12-20T08:29:00Z".into(),
+        decision_id: decision_id.into(),
+        scope: billing_scope.into(),
+    };
+    // Edited proposal carrying old consent MUST fail closed!
+    let mut edited_prop = prop_d3_orig.clone();
+    edited_prop.reason = "Silently edited rationale after consent".into();
+    let edited_err = decide::accept_governed_decision_adoption(
+        &store,
+        &session.id,
+        "policy-owner",
+        &decide::GovernedDecisionAdoptionRequest {
+            account: decide::AdoptedDecisionAccount {
+                schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+                repo_id: repo_id.clone(),
+                decision_id: decision_id.into(),
+                decision_version: "D3".into(),
+                decision_digest: d3_digest.clone(),
+                scope: billing_scope.into(),
+                status: decide::AdoptedDecisionStatus::Active,
+                effective_at: "2026-12-20T08:30:00Z".into(),
+                expiry: None,
+                supersedes_decision_id: Some(d2.record_id.clone()),
+                supersedes_version: Some("D2".into()),
+                issuer_principal: "policy-owner".into(),
+                authority_domain: "repository_policy".into(),
+                criterion_summary: "paid_and_days_lte_30".into(),
+                visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+                advisory_source: None,
+                governance_revision: Some("gov-3".into()),
+                governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                    reason: Some(edited_prop.reason.clone()),
+                    proposer_principal: Some("agent-proposer".into()),
+                    authorizing_principal: Some("policy-owner".into()),
+                    authority_basis: Some("owner_reserved_policy_approval".into()),
+                    ..Default::default()
+                }),
+            },
+            expected_predecessor_record_id: Some(d2.record_id.clone()),
+            proposal: Some(edited_prop),
+            consent: Some(old_consent_for_d3.clone()),
+            idempotency_key: None,
+            requested_record_id: None,
+        },
+    )
+    .unwrap_err();
+    assert!(
+        edited_err
+            .to_string()
+            .contains("DECISION_CONSENT_PROPOSAL_MISMATCH"),
+        "edited proposal carrying old consent must fail: {edited_err}"
+    );
+
+    // Replayed D1 identity (version "D1" OR record_id == d1.record_id) CANNOT become D3!
+    let replay_ver_err = decide::accept_governed_decision_adoption(
+        &store,
+        &session.id,
+        "policy-owner",
+        &decide::GovernedDecisionAdoptionRequest {
+            account: decide::AdoptedDecisionAccount {
+                schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+                repo_id: repo_id.clone(),
+                decision_id: decision_id.into(),
+                decision_version: "D1".into(),
+                decision_digest: d1_digest.clone(),
+                scope: billing_scope.into(),
+                status: decide::AdoptedDecisionStatus::Active,
+                effective_at: "2026-12-20T08:30:00Z".into(),
+                expiry: None,
+                supersedes_decision_id: Some(d2.record_id.clone()),
+                supersedes_version: Some("D2".into()),
+                issuer_principal: "policy-owner".into(),
+                authority_domain: "repository_policy".into(),
+                criterion_summary: "paid_and_days_lte_30".into(),
+                visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+                advisory_source: None,
+                governance_revision: Some("gov-3".into()),
+                governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                    reason: Some("Attempted D1 replay".into()),
+                    authorizing_principal: Some("policy-owner".into()),
+                    ..Default::default()
+                }),
+            },
+            expected_predecessor_record_id: Some(d2.record_id.clone()),
+            proposal: None,
+            consent: None,
+            idempotency_key: None,
+            requested_record_id: None,
+        },
+    )
+    .unwrap_err();
+    assert!(
+        replay_ver_err
+            .to_string()
+            .contains("DECISION_IDENTITY_REPLAY_DENIED")
+    );
+
+    let replay_id_err = decide::accept_governed_decision_adoption(
+        &store,
+        &session.id,
+        "policy-owner",
+        &decide::GovernedDecisionAdoptionRequest {
+            account: decide::AdoptedDecisionAccount {
+                schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+                repo_id: repo_id.clone(),
+                decision_id: decision_id.into(),
+                decision_version: "D3".into(),
+                decision_digest: d3_digest.clone(),
+                scope: billing_scope.into(),
+                status: decide::AdoptedDecisionStatus::Active,
+                effective_at: "2026-12-20T08:30:00Z".into(),
+                expiry: None,
+                supersedes_decision_id: Some(d2.record_id.clone()),
+                supersedes_version: Some("D2".into()),
+                issuer_principal: "policy-owner".into(),
+                authority_domain: "repository_policy".into(),
+                criterion_summary: "paid_and_days_lte_30".into(),
+                visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+                advisory_source: None,
+                governance_revision: Some("gov-3".into()),
+                governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                    reason: Some("Attempted D1 record_id replay".into()),
+                    authorizing_principal: Some("policy-owner".into()),
+                    ..Default::default()
+                }),
+            },
+            expected_predecessor_record_id: Some(d2.record_id.clone()),
+            proposal: None,
+            consent: None,
+            idempotency_key: None,
+            requested_record_id: Some(d1.record_id.clone()),
+        },
+    )
+    .unwrap_err();
+    assert!(
+        replay_id_err
+            .to_string()
+            .contains("DECISION_IDENTITY_REPLAY_DENIED")
+    );
+
+    // 6. Step A' (D3 = 30 days): Owner accepts D3 returning to 30 days with DISTINCT identity!
+    //    Duplicate delivery yields strictly ONE adoption!
+    let d3_req = decide::GovernedDecisionAdoptionRequest {
+        account: decide::AdoptedDecisionAccount {
+            schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+            repo_id: repo_id.clone(),
+            decision_id: decision_id.into(),
+            decision_version: "D3".into(),
+            decision_digest: d3_digest.clone(),
+            scope: billing_scope.into(),
+            status: decide::AdoptedDecisionStatus::Active,
+            effective_at: "2026-12-20T08:30:00Z".into(),
+            expiry: None,
+            supersedes_decision_id: Some(d2.record_id.clone()),
+            supersedes_version: Some("D2".into()),
+            issuer_principal: "policy-owner".into(),
+            authority_domain: "repository_policy".into(),
+            criterion_summary: "paid_and_days_lte_30".into(),
+            visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+            advisory_source: None,
+            governance_revision: Some("gov-3".into()),
+            governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                reason: Some("Restore 30-day window due to enterprise renewal friction".into()),
+                proposer_principal: Some("agent-proposer".into()),
+                authorizing_principal: Some("policy-owner".into()),
+                authority_basis: Some("owner_reserved_policy_approval".into()),
+                recorded_at: Some("2026-12-20T08:29:30Z".into()),
+                permitted_evidence_refs: vec!["proof_d3_renewal_audit".into()],
+                ..Default::default()
+            }),
+        },
+        expected_predecessor_record_id: Some(d2.record_id.clone()),
+        proposal: Some(prop_d3_orig),
+        consent: Some(old_consent_for_d3),
+        idempotency_key: Some("idem-d3-reversal".into()),
+        requested_record_id: None,
+    };
+    let d3 =
+        decide::accept_governed_decision_adoption(&store, &session.id, "policy-owner", &d3_req)
+            .unwrap();
+    let d3_dup =
+        decide::accept_governed_decision_adoption(&store, &session.id, "policy-owner", &d3_req)
+            .unwrap();
+    assert_eq!(
+        d3.record_id, d3_dup.record_id,
+        "duplicate delivery must yield ONE adoption"
+    );
+    assert_ne!(d3.record_id, d1.record_id);
+    assert_ne!(d3.account.decision_digest, d1.account.decision_digest);
+    assert_eq!(
+        d3.account.supersedes_decision_id.as_deref(),
+        Some(d2.record_id.as_str())
+    );
+    assert_eq!(d3.account.criterion_summary, "paid_and_days_lte_30");
+
+    // Reversal back to identical wording ("paid_and_days_lte_30") MUST NOT revive D1's historical
+    // pass automatically by text match!
+    let trace_from_d1_under_d3 = project_decision_version_trace(
+        &root,
+        &DecisionVersionTraceQuery {
+            decision_id: decision_id.into(),
+            decision_version: "D1".into(),
+            scope: Some(billing_scope.into()),
+            expected_repo_id: Some(repo_id.clone()),
+            evaluated_commit_sha: Some(head_sha.clone()),
+            evaluated_tree_sha: Some(tree_sha.clone()),
+            limit: 16,
+            cursor: None,
+            expected_min_event_seq: None,
+            max_rows_scanned: 256,
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        trace_from_d1_under_d3
+            .target
+            .superseded_by_version
+            .as_deref(),
+        Some("D3")
+    );
+    assert_eq!(
+        trace_from_d1_under_d3.dependents[0].current_disposition,
+        DependentWorkDisposition::ReassessmentRequired,
+        "reversing back to D1 wording in D3 must NOT automatically transfer D1 historical proof"
+    );
+
+    // 7. Archive D2 payload, verify fresh client reads preserved rationale chain WITHOUT recreating
+    //    removed payload, restore D1-era snapshot, and refuse stale offline writer!
+    decide::archive_decision_payload_preserving_lineage(&store, "policy-owner", &d2.record_id)
+        .unwrap();
+    let reconciled_watermark = {
+        let conn = Connection::open(&db_path).unwrap();
+        let gov = decide::resolve_governing_decision_readonly(
+            &conn,
+            &repo_id,
+            decision_id,
+            billing_scope,
+            "2026-12-20T08:35:00Z",
+            None,
+        );
+        assert_eq!(gov.status, decide::GoverningDecisionStatus::Governing);
+        assert_eq!(gov.current_rule.as_ref().unwrap().record_id, d3.record_id);
+
+        // Explain in BOTH directions:
+        // (a) Starting from today's rule (D3) -> D3 -> D2 (ArchivedPayloadRemoved) -> D1
+        let exp_from_d3 = decide::explain_decision_lineage_readonly(
+            &conn,
+            &repo_id,
+            decision_id,
+            billing_scope,
+            "D3",
+            "2026-12-20T08:35:00Z",
+            None,
+        );
+        assert!(!exp_from_d3.payload_recreated_for_audit);
+        let chain_vers: Vec<&str> = exp_from_d3
+            .rationale_chain
+            .iter()
+            .map(|s| s.decision_version.as_str())
+            .collect();
+        assert_eq!(chain_vers, vec!["D3", "D2", "D1"]);
+        let d2_step = &exp_from_d3.rationale_chain[1];
+        assert_eq!(
+            d2_step.payload_availability,
+            decide::DecisionPayloadAvailability::ArchivedPayloadRemoved
+        );
+        assert!(
+            d2_step.advisory_source.is_none(),
+            "archived D2 payload must NEVER be recreated to satisfy audit"
+        );
+        assert_eq!(
+            d2_step.reason.as_deref(),
+            Some("Reduce unpaid exposure window to 7 days after Q4 review")
+        );
+        assert_eq!(
+            d2_step.proposer_principal.as_deref(),
+            Some("agent-proposer")
+        );
+        assert_eq!(
+            d2_step.authorizing_principal.as_deref(),
+            Some("policy-owner")
+        );
+        assert_eq!(
+            d2_step.authority_basis.as_deref(),
+            Some("owner_reserved_policy_approval")
+        );
+        assert_eq!(d2_step.permitted_evidence_refs, vec!["proof_d2_risk_memo"]);
+
+        // (b) Starting from earlier work (D1) -> used_version = D1, currently_applicable_successor = D3!
+        let exp_from_d1 = decide::explain_decision_lineage_readonly(
+            &conn,
+            &repo_id,
+            decision_id,
+            billing_scope,
+            "D1",
+            "2026-12-20T08:35:00Z",
+            None,
+        );
+        assert_eq!(
+            exp_from_d1.used_version.as_ref().unwrap().decision_version,
+            "D1"
+        );
+        assert_eq!(
+            exp_from_d1
+                .currently_applicable_successor
+                .as_ref()
+                .unwrap()
+                .decision_version,
+            "D3"
+        );
+
+        // Sibling scope remains untouched at D1; Repo 2 remains pinned at D1!
+        let sib_gov = decide::resolve_governing_decision_readonly(
+            &conn,
+            &repo_id,
+            decision_id,
+            sibling_scope,
+            "2026-12-20T08:35:00Z",
+            None,
+        );
+        assert_eq!(
+            sib_gov.current_rule.as_ref().unwrap().record_id,
+            sib_d1.record_id
+        );
+
+        let conn2 = Connection::open(data2.join(schemas::LOCAL_DB_NAME)).unwrap();
+        let repo2_gov = decide::resolve_governing_decision_readonly(
+            &conn2,
+            &repo2_id,
+            decision_id,
+            billing_scope,
+            "2026-12-20T08:35:00Z",
+            None,
+        );
+        assert_eq!(
+            repo2_gov
+                .current_rule
+                .as_ref()
+                .unwrap()
+                .account
+                .decision_version,
+            "D1"
+        );
+
+        gov.observed_max_event_seq.unwrap()
+    };
+
+    // Restoring D1-era snapshot behind reconciled high-water mark MUST return Unavailable!
+    let restored_dir = tmp.path().join("restored-d1-snapshot");
+    std::fs::create_dir_all(&restored_dir).unwrap();
+    let restored_db = restored_dir.join("decapod.db");
+    std::fs::write(&restored_db, &d1_snapshot_bytes).unwrap();
+    {
+        let conn_restored = Connection::open(&restored_db).unwrap();
+        let unrec = decide::resolve_governing_decision_readonly(
+            &conn_restored,
+            &repo_id,
+            decision_id,
+            billing_scope,
+            "2026-12-20T08:35:00Z",
+            Some(reconciled_watermark),
+        );
+        assert_eq!(unrec.status, decide::GoverningDecisionStatus::Unavailable);
+        assert!(unrec.current_rule.is_none());
+        assert_eq!(
+            unrec.reason_code,
+            "DECISION_CURRENT_APPLICABILITY_UNAVAILABLE_STALE_SNAPSHOT"
+        );
+    }
+
+    // Replaying a stale offline writer expecting predecessor D1 against the reconciled store fails closed!
+    let stale_offline_err = decide::accept_governed_decision_adoption(
+        &store,
+        &session.id,
+        "policy-owner",
+        &decide::GovernedDecisionAdoptionRequest {
+            account: decide::AdoptedDecisionAccount {
+                schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+                repo_id: repo_id.clone(),
+                decision_id: decision_id.into(),
+                decision_version: "D2-OFFLINE-STALE".into(),
+                decision_digest: decide::compute_adopted_decision_digest(
+                    &repo_id,
+                    decision_id,
+                    "D2-OFFLINE-STALE",
+                    billing_scope,
+                    "paid_and_days_lte_10",
+                ),
+                scope: billing_scope.into(),
+                status: decide::AdoptedDecisionStatus::Active,
+                effective_at: "2026-12-20T08:36:00Z".into(),
+                expiry: None,
+                supersedes_decision_id: Some(d1.record_id.clone()),
+                supersedes_version: Some("D1".into()),
+                issuer_principal: "policy-owner".into(),
+                authority_domain: "repository_policy".into(),
+                criterion_summary: "paid_and_days_lte_10".into(),
+                visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+                advisory_source: None,
+                governance_revision: Some("gov-offline".into()),
+                governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                    reason: Some("Stale offline replay".into()),
+                    authorizing_principal: Some("policy-owner".into()),
+                    ..Default::default()
+                }),
+            },
+            expected_predecessor_record_id: Some(d1.record_id.clone()),
+            proposal: None,
+            consent: None,
+            idempotency_key: None,
+            requested_record_id: None,
+        },
+    )
+    .unwrap_err();
+    assert!(
+        stale_offline_err
+            .to_string()
+            .contains("DECISION_STALE_PREDECESSOR")
+    );
+
+    // 8. Future effective date (D4) AND Retirement with no replacement (D5)!
+    let d4_digest = decide::compute_adopted_decision_digest(
+        &repo_id,
+        decision_id,
+        "D4",
+        billing_scope,
+        "paid_and_days_lte_15",
+    );
+    let d4 = decide::accept_governed_decision_adoption(
+        &store,
+        &session.id,
+        "policy-owner",
+        &decide::GovernedDecisionAdoptionRequest {
+            account: decide::AdoptedDecisionAccount {
+                schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+                repo_id: repo_id.clone(),
+                decision_id: decision_id.into(),
+                decision_version: "D4".into(),
+                decision_digest: d4_digest,
+                scope: billing_scope.into(),
+                status: decide::AdoptedDecisionStatus::Active,
+                effective_at: "2027-01-15T00:00:00Z".into(),
+                expiry: None,
+                supersedes_decision_id: Some(d3.record_id.clone()),
+                supersedes_version: Some("D3".into()),
+                issuer_principal: "policy-owner".into(),
+                authority_domain: "repository_policy".into(),
+                criterion_summary: "paid_and_days_lte_15".into(),
+                visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+                advisory_source: None,
+                governance_revision: Some("gov-4".into()),
+                governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                    reason: Some("Scheduled Q1 2027 transition to 15 days".into()),
+                    proposer_principal: Some("policy-owner".into()),
+                    authorizing_principal: Some("policy-owner".into()),
+                    authority_basis: Some("owner_reserved_policy_approval".into()),
+                    recorded_at: Some("2026-12-20T09:00:00Z".into()),
+                    ..Default::default()
+                }),
+            },
+            expected_predecessor_record_id: Some(d3.record_id.clone()),
+            proposal: None,
+            consent: None,
+            idempotency_key: Some("idem-d4-future".into()),
+            requested_record_id: None,
+        },
+    )
+    .unwrap();
+
+    // Before 2027-01-15: D3 STILL governs; D4 stays in pending_future_adoptions!
+    {
+        let conn = Connection::open(&db_path).unwrap();
+        let before_eff = decide::resolve_governing_decision_readonly(
+            &conn,
+            &repo_id,
+            decision_id,
+            billing_scope,
+            "2026-12-25T00:00:00Z",
+            None,
+        );
+        assert_eq!(
+            before_eff.status,
+            decide::GoverningDecisionStatus::Governing
+        );
+        assert_eq!(
+            before_eff.current_rule.as_ref().unwrap().record_id,
+            d3.record_id
+        );
+        assert_eq!(before_eff.pending_future_adoptions.len(), 1);
+        assert_eq!(
+            before_eff.pending_future_adoptions[0].record_id,
+            d4.record_id
+        );
+
+        // project_decision_version_trace_as_of also honors effective_at!
+        let trace_before = project_decision_version_trace_as_of(
+            &root,
+            &DecisionVersionTraceQuery {
+                decision_id: decision_id.into(),
+                decision_version: "D1".into(),
+                scope: Some(billing_scope.into()),
+                expected_repo_id: Some(repo_id.clone()),
+                evaluated_commit_sha: Some(head_sha.clone()),
+                evaluated_tree_sha: Some(tree_sha.clone()),
+                limit: 16,
+                cursor: None,
+                expected_min_event_seq: None,
+                max_rows_scanned: 256,
+            },
+            Some("2026-12-25T00:00:00Z"),
+        )
+        .unwrap();
+        assert_eq!(
+            trace_before.target.superseded_by_version.as_deref(),
+            Some("D3")
+        );
+
+        let after_eff = decide::resolve_governing_decision_readonly(
+            &conn,
+            &repo_id,
+            decision_id,
+            billing_scope,
+            "2027-01-20T00:00:00Z",
+            None,
+        );
+        assert_eq!(
+            after_eff.current_rule.as_ref().unwrap().record_id,
+            d4.record_id
+        );
+        assert!(after_eff.pending_future_adoptions.is_empty());
+    }
+
+    // Retirement with no replacement (D5):
+    let d5_digest = decide::compute_adopted_decision_digest(
+        &repo_id,
+        decision_id,
+        "D5-RETIRE",
+        billing_scope,
+        "retired_no_replacement",
+    );
+    let _d5 = decide::accept_governed_decision_adoption(
+        &store,
+        &session.id,
+        "policy-owner",
+        &decide::GovernedDecisionAdoptionRequest {
+            account: decide::AdoptedDecisionAccount {
+                schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+                repo_id: repo_id.clone(),
+                decision_id: decision_id.into(),
+                decision_version: "D5-RETIRE".into(),
+                decision_digest: d5_digest,
+                scope: billing_scope.into(),
+                status: decide::AdoptedDecisionStatus::Retired,
+                effective_at: "2027-02-01T00:00:00Z".into(),
+                expiry: None,
+                supersedes_decision_id: Some(d4.record_id.clone()),
+                supersedes_version: Some("D4".into()),
+                issuer_principal: "policy-owner".into(),
+                authority_domain: "repository_policy".into(),
+                criterion_summary: "retired_no_replacement".into(),
+                visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+                advisory_source: None,
+                governance_revision: Some("gov-5-retire".into()),
+                governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                    reason: Some("Grace period program sunset with no replacement rule".into()),
+                    proposer_principal: Some("policy-owner".into()),
+                    authorizing_principal: Some("policy-owner".into()),
+                    authority_basis: Some("owner_reserved_policy_approval".into()),
+                    recorded_at: Some("2027-01-25T00:00:00Z".into()),
+                    ..Default::default()
+                }),
+            },
+            expected_predecessor_record_id: Some(d4.record_id.clone()),
+            proposal: None,
+            consent: None,
+            idempotency_key: Some("idem-d5-retire".into()),
+            requested_record_id: None,
+        },
+    )
+    .unwrap();
+    {
+        let conn = Connection::open(&db_path).unwrap();
+        let retired_gov = decide::resolve_governing_decision_readonly(
+            &conn,
+            &repo_id,
+            decision_id,
+            billing_scope,
+            "2027-02-05T00:00:00Z",
+            None,
+        );
+        assert_eq!(
+            retired_gov.status,
+            decide::GoverningDecisionStatus::RetiredNoActiveRule
+        );
+        assert!(
+            retired_gov.current_rule.is_none(),
+            "retired rule with no replacement must NEVER fall back to D1/D2/D3/D4"
+        );
+        // Sibling scope STILL untouched at D1!
+        let sib_after = decide::resolve_governing_decision_readonly(
+            &conn,
+            &repo_id,
+            decision_id,
+            sibling_scope,
+            "2027-02-05T00:00:00Z",
+            None,
+        );
+        assert_eq!(
+            sib_after.current_rule.as_ref().unwrap().record_id,
+            sib_d1.record_id
+        );
+    }
+
+    // 9. Preserve unresolved competing branches without choosing by clock, arrival, or text!
+    let branch_digest = decide::compute_adopted_decision_digest(
+        &repo_id,
+        decision_id,
+        "D4-COMPETING-BRANCH",
+        billing_scope,
+        "paid_and_days_lte_21",
+    );
+    let _branch = decide::record_competing_decision_branch(
+        &store,
+        &session.id,
+        "policy-owner",
+        &decide::AdoptedDecisionAccount {
+            schema_version: decide::ADOPTED_DECISION_SCHEMA_VERSION.into(),
+            repo_id: repo_id.clone(),
+            decision_id: decision_id.into(),
+            decision_version: "D4-COMPETING-BRANCH".into(),
+            decision_digest: branch_digest,
+            scope: billing_scope.into(),
+            status: decide::AdoptedDecisionStatus::Active,
+            effective_at: "2027-01-16T00:00:00Z".into(),
+            expiry: None,
+            supersedes_decision_id: Some(d3.record_id.clone()),
+            supersedes_version: Some("D3".into()),
+            issuer_principal: "policy-owner".into(),
+            authority_domain: "repository_policy".into(),
+            criterion_summary: "paid_and_days_lte_21".into(),
+            visibility_policy: decide::UpstreamVisibilityPolicy::PinnedLocal,
+            advisory_source: None,
+            governance_revision: Some("gov-4-branch".into()),
+            governance_meta: Some(decide::AdoptedDecisionGovernanceMeta {
+                reason: Some("Partitioned competing branch from D3".into()),
+                authorizing_principal: Some("policy-owner".into()),
+                ..Default::default()
+            }),
+        },
+    )
+    .unwrap();
+    {
+        let conn = Connection::open(&db_path).unwrap();
+        let conflict = decide::resolve_governing_decision_readonly(
+            &conn,
+            &repo_id,
+            decision_id,
+            billing_scope,
+            "2027-02-05T00:00:00Z",
+            None,
+        );
+        assert_eq!(
+            conflict.status,
+            decide::GoverningDecisionStatus::ConflictUnresolved
+        );
+        assert!(
+            conflict.current_rule.is_none(),
+            "unresolved competing branches must NOT select a winner by clock/arrival/text"
+        );
+        assert_eq!(conflict.competing_heads.len(), 2);
+    }
+    let trace_conflict = project_decision_version_trace(
+        &root,
+        &DecisionVersionTraceQuery {
+            decision_id: decision_id.into(),
+            decision_version: "D1".into(),
+            scope: Some(billing_scope.into()),
+            expected_repo_id: Some(repo_id),
+            evaluated_commit_sha: Some(head_sha),
+            evaluated_tree_sha: Some(tree_sha),
+            limit: 16,
+            cursor: None,
+            expected_min_event_seq: None,
+            max_rows_scanned: 256,
+        },
+    )
+    .unwrap();
+    assert_eq!(trace_conflict.status, SourceProvenanceStatus::Unavailable);
+    assert_eq!(
+        trace_conflict.reason_code,
+        "DECISION_TRACE_CONFLICT_UNRESOLVED"
+    );
 }

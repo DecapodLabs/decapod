@@ -166,23 +166,17 @@ Existing task command, wire, idempotency, and explicit adapter tests retain
 their narrower contracts.
 
 These fixtures establish client behavior only. They are not real PostgreSQL,
-RLS, hosted policy, or production readiness evidence. Those separate gates
-remain in [#1377](https://github.com/DecapodLabs/decapod/issues/1377),
-[#1378](https://github.com/DecapodLabs/decapod/issues/1378), and
-[#1369](https://github.com/DecapodLabs/decapod/issues/1369). See
+RLS, hosted policy, or production readiness evidence; live hosted verification
+is governed separately outside offline source CI. See
 [Supabase consumer validation](supabase-validation.md) for protected service
 profiles and their explicit evidence requirements.
 
-Connector-enabled builds pin the published `dactyl-db 0.23.0` registry API,
-including the patched `quinn-proto >= 0.11.19` floor tracked by
-[Decapod #1638](https://github.com/DecapodLabs/decapod/issues/1638). The SDK
-requires Rust 1.85; Decapod retains its existing Rust 1.96.1 toolchain. HTTP/3
-remains disabled. Its registry version, checksum and locked protocol floor are
-checked by the release dependency policy. Required
-dependency, compilation and fixture checks still have to pass on the exact
-candidate; a release alone does not establish client readiness. The dependency
-handoff remains tracked in [#1380](https://github.com/DecapodLabs/decapod/issues/1380).
-No Git/path override or source-overlay diagnostic substitutes for those gates.
+Connector-enabled builds pin the published Dactyl registry dependency with
+HTTP/3 disabled, and the release dependency policy verifies the exact locked
+version and checksum. Required dependency, compilation, and fixture checks must
+pass on the exact candidate; a release alone does not establish client
+readiness, and no Git/path override or source-overlay diagnostic substitutes
+for those gates.
 
 ## Local SQLite maintenance
 

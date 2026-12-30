@@ -17,7 +17,6 @@ use crate::core::schemas; // Import the new schemas module
 use crate::core::storage::{Task as StorageTask, TodoStore};
 use crate::core::store::Store;
 use crate::core::work_claim;
-use crate::plugins::aptitude;
 use crate::plugins::container;
 use crate::plugins::federation;
 use crate::plugins::knowledge;
@@ -550,7 +549,12 @@ fn capture_execution_custody_inner(
     bind_checkpoint: bool,
 ) -> Result<JsonValue, error::DecapodError> {
     if let Some(sidecar) = todo_state::state_runtime(root)? {
-        return todo_state::capture_execution_custody_state(&sidecar, task_id, actor);
+        return todo_state::capture_execution_custody_state(
+            &sidecar,
+            task_id,
+            actor,
+            bind_checkpoint,
+        );
     }
     let path = todo_db_path(root);
     let conn = crate::core::db::db_connect_for_validate(path.to_str().ok_or_else(|| {
@@ -1484,6 +1488,113 @@ fn reconcile_commit_to_agent_branch(
 
 pub fn todo_db_path(root: &Path) -> PathBuf {
     root.join(schemas::LOCAL_DB_NAME)
+}
+
+/// Active, unexpired todo lease reference used by workspace pruning safety gates (#2845).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ActiveLeaseRef {
+    pub task_id: String,
+    pub hash: String,
+    pub assigned_to: String,
+    pub dir_path: String,
+    pub lease_expires_at: Option<String>,
+}
+
+/// Return all open/in-progress tasks holding an active, unexpired exclusive lease.
+///
+/// Legacy assigned tasks with no `lease_expires_at` (`LeaseState::Unspecified`) are
+/// treated fail-closed as active leases. Tasks whose lease timestamp is in the past
+/// (`LeaseState::Expired`) or whose lifecycle is `yielded`/`expired`/`released` are
+/// excluded.
+pub fn list_active_unexpired_lease_refs(
+    root: &Path,
+) -> Result<Vec<ActiveLeaseRef>, error::DecapodError> {
+    let now_ts = now_iso();
+    if crate::core::state_runtime::is_memoria_backed_store_root(root) {
+        let sidecar = match crate::core::state_runtime::open_memoria_state_for_store(root) {
+            Ok(repo) => repo,
+            Err(error::DecapodError::NotFound(_)) => return Ok(vec![]),
+            Err(err) => return Err(err),
+        };
+        let (_, active) = sidecar.local_only().load_active_frontier_snapshot()?;
+        let mut out = Vec::new();
+        for task in active {
+            let Some(assigned_to) = task.assigned_to.filter(|a| !a.trim().is_empty()) else {
+                continue;
+            };
+            if matches!(task.status.as_str(), "done" | "archived") {
+                continue;
+            }
+            let lease_expires_at = task.lease_expires_at.map(|secs| format!("{secs}Z"));
+            if matches!(
+                fleet_coord::lease_state(lease_expires_at.as_deref(), &now_ts),
+                fleet_coord::LeaseState::Expired
+            ) {
+                continue;
+            }
+            out.push(ActiveLeaseRef {
+                task_id: task.id,
+                hash: task.hash,
+                assigned_to,
+                dir_path: task.dir_path,
+                lease_expires_at,
+            });
+        }
+        return Ok(out);
+    }
+
+    let db_path = todo_db_path(root);
+    if !db_path.is_file() {
+        return Ok(vec![]);
+    }
+    let conn = connect_todo(root)?;
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, COALESCE(hash, ''), COALESCE(assigned_to, ''), COALESCE(dir_path, ''),
+                    lease_expires_at, COALESCE(lease_lifecycle, '')
+             FROM tasks
+             WHERE status NOT IN ('done', 'archived')
+               AND assigned_to IS NOT NULL AND assigned_to != ''",
+        )
+        .map_err(error::DecapodError::StorageError)?;
+    let rows = stmt
+        .query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, Option<String>>(4)?,
+                row.get::<_, String>(5)?,
+            ))
+        })
+        .map_err(error::DecapodError::StorageError)?;
+
+    let mut out = Vec::new();
+    for row in rows {
+        let (task_id, hash, assigned_to, dir_path, lease_expires_at, lifecycle_raw) =
+            row.map_err(error::DecapodError::StorageError)?;
+        if matches!(
+            lifecycle_raw.trim().to_ascii_lowercase().as_str(),
+            "yielded" | "expired" | "released"
+        ) {
+            continue;
+        }
+        if matches!(
+            fleet_coord::lease_state(lease_expires_at.as_deref(), &now_ts),
+            fleet_coord::LeaseState::Expired
+        ) {
+            continue;
+        }
+        out.push(ActiveLeaseRef {
+            task_id,
+            hash,
+            assigned_to,
+            dir_path,
+            lease_expires_at,
+        });
+    }
+    Ok(out)
 }
 
 fn connect_todo(root: &Path) -> Result<Connection, error::DecapodError> {
@@ -2781,19 +2892,8 @@ fn summarize_task_context(
     store: &Store,
     task: &Task,
 ) -> Result<serde_json::Value, error::DecapodError> {
-    let repo_root = crate::plugins::memoria_bridge::repo_root_from_store(store)
-        .unwrap_or_else(|| store.root.clone());
-    let target_scopes = if task.scope.trim().is_empty() {
-        Vec::new()
-    } else {
-        crate::core::fleet_coord::parse_scope_entries(&task.scope).unwrap_or_default()
-    };
-    let ambient = crate::plugins::ambient_learning::resolve_orientation_knowledge(
-        &repo_root,
-        Some(&task.title),
-        Some(&task.id),
-        &target_scopes,
-    );
+    let _ = store;
+    let ambient = serde_json::Value::Null;
 
     Ok(serde_json::json!({
         "task_id": task.id,
@@ -7569,8 +7669,6 @@ fn handoff_task_impl(
                 knowledge_id, id
             );
         }
-        let obs = format!("Task {id} handoff to {to}: {summary}");
-        let _ = aptitude::record_observation(store, &obs, Some("multi_agent"));
 
         // Attempt cross-branch reconciliation: commit current changes and mirror to target agent branch.
         let repo_root = root
@@ -8265,7 +8363,7 @@ struct TaskObservation {
 // Read lifecycle, last holder, expiry and generation in the same SQLite row. No
 // mutable task text, owner list, comments or tags are needed for this projection.
 fn load_task_on_conn(
-    conn: &crate::core::db::Connection,
+    conn: &Connection,
     id: &str,
 ) -> Result<Option<TaskObservation>, error::DecapodError> {
     if !conn.has_table("tasks")? {

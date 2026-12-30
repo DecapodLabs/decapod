@@ -2,7 +2,7 @@
 
 Status: incremental implementation and audit, not completion of phases A–E.
 Accepted source inspected: Decapod `7035a854`, Dactyl `1fa52a2` / published
-`dactyl-db 0.11.1`, Propodus `0bf9e42`. This document distinguishes implemented
+`dactyl-db 0.11.1`, and the hosted cloud wire contract. This document distinguishes implemented
 behavior, proposed contracts and unmeasured work. `entities.json` is the source
 classification companion to the effective SQLite catalog in the measured report.
 It explicitly leaves column-level deletion authority unresolved.
@@ -17,11 +17,11 @@ establish the later release's production readiness.
 
 Keep one logical contract with independently chosen SQLite/PostgreSQL layouts.
 Decapod judges admissibility and completion. Dactyl binds parameters, opens a
-physical route, executes transactions and reports typed results. Propodus derives
-organization/repository authorization from trusted identity and enforces ordinary
-integrity inside a restricted RPC transaction. Local operation has no dependency
-on Auth, entitlements or a network. Git continues to own repository artifacts,
-living specifications and existing file-based proof encodings.
+physical route, executes transactions and reports typed results. The hosted
+service derives organization/repository authorization from trusted identity and
+enforces ordinary integrity inside a restricted RPC transaction. Local operation
+has no dependency on Auth, entitlements or a network. Git continues to own
+repository artifacts, living specifications and existing file-based proof encodings.
 
 The following logical entities need independent constraints; table count is not a
 design objective:
@@ -98,34 +98,28 @@ unchanged. A transactional counter is not justified merely because the SQL says
 
 ## Cloud differences and compatibility gaps
 
-Propodus's canonical native backend is `internal/backend/schema/001` through
-`005`, applied by `internal/backend/migrate.go` under a checksum ledger and
-transactional advisory migration lock. The older `migrations/001..010` and
-`pkg/dactyl/canonical_schema.go` describe another compatibility surface; matching
-that broad catalog is not native RPC capability evidence.
+The hosted cloud backend exposes a versioned native RPC wire contract behind
+Dactyl rather than direct SQLite-equivalent table access. Matching an older
+compatibility DDL surface is not native RPC capability evidence.
 
-Native task rows have tenant keys and a `version` counter. They omit local lease
-generation, intent anchor, checkout bindings, dependency/verification semantics
-and much of the local task model. Native events have a task foreign key and
-nonnullable subjects, so general workunit, assurance, federation and broker
-streams are not equivalent. Native Auth sessions are distinct from local
-decision-session rows with the same table name. Entitlements are server-only.
-The historical quota-meter schema is not proof that the native boundary enforces
-equivalent quotas. These capabilities require explicit versioned expansion.
+At the public client/wire boundary, native cloud task operations carry tenant
+scope and a `version` counter, while omitting local-only lease generation,
+intent anchor, checkout bindings, and parts of the local task/event model.
+Native event streams are task-scoped with non-nullable subjects, so general
+workunit, assurance, federation, and broker streams are not equivalent. Hosted
+authentication sessions and entitlements remain strictly server-owned, and
+expanding cloud parity requires explicit versioned contract updates.
 
-The v1 SQL profile is an exact allowlist with parameter binding, forced tenant
-RLS, separate API/executor roles, Auth/session verification and entitlements.
-Native RPC requires atomic state/event pairs and uses a repository-scoped advisory lock;
-unrelated repositories have no intentional shared sequencing lock. Results are
-limited to 1,000 rows / 4 MiB and requests to 1 MiB / 32 operations. These bounds
-reject oversized lists; they do not provide keyset pagination. Never add local
-authority fallback when a cloud capability is missing.
+The v1 wire profile enforces an allowlisted operation set with parameter
+binding, server-side tenant isolation, authenticated session verification, and
+atomic state/event pairing under repository-scoped serialization. Wire responses
+are bounded to 1,000 rows / 4 MiB and requests to 1 MiB / 32 operations. These
+bounds reject oversized lists; they do not provide keyset pagination. Never add
+local authority fallback when a cloud capability is missing.
 
-The native unique `(org_id,repo_id,stream,seq)` constraint already supplies the
-sequence tree. Do not apply this SQLite DROP migration to native PostgreSQL or
-claim equivalent PostgreSQL savings. The historical PostgreSQL compatibility
-schema has its own redundant-index candidates and needs separate measurements.
-No Dactyl or Propodus implementation change is needed for this index increment.
+Do not apply this SQLite `DROP INDEX` migration to hosted PostgreSQL or claim
+equivalent server-side storage savings. No Dactyl or hosted service change is
+needed for this local SQLite index increment.
 
 ## Bounds, compression and retention
 
@@ -171,9 +165,10 @@ loss is an acceptable cost control.
    traces, allocation/peak-memory metrics, real historical fixtures, complete
    task/knowledge/proof/mixed workloads and disposable PostgreSQL catalogs/plans.
    Existing broad migration tests supplement, not replace, those fixtures.
-5. Versioned bounded cloud paging/projections and field validation in Decapod
-   plus Propodus. Preserve v1 client SQL until explicit migration. Measure wire
-   bytes through actual Dactyl/PostgREST, including retry and UNKNOWN behavior.
+5. Versioned bounded cloud paging/projections and field validation across
+   Decapod and the hosted service. Preserve v1 client SQL until explicit
+   migration. Measure wire bytes through actual Dactyl/PostgREST, including
+   retry and UNKNOWN behavior.
 6. Structural ownership/category/dependency and event/receipt experiments only
    after the baseline selects a justified representation. Require 32–64 competing
    claimants, stale fencing, failure injection and tenant-isolation evidence.

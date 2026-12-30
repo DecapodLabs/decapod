@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://decapod.dev/schemas/marketplace-admission-v1.schema.json",
+  "title": "Decapod Marketplace Runtime Admission Decision (decapod.marketplace-admission.v1)",
+  "description": "Structured machine-readable verdict emitted by runtime marketplace admission (`decapod ext admit`, `ext.admit`, and marketplace installer verification). Distinct from author_lint and conformance; unconditionally grants_readiness: false.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "stage",
+    "admitted",
+    "grants_readiness",
+    "reason_code",
+    "carrier",
+    "target",
+    "manifest_digest_sha256",
+    "artifact_sha256",
+    "release_id",
+    "listing_revision",
+    "policy_epoch",
+    "operation",
+    "detail"
+  ],
+  "properties": {
+    "schema": { "const": "decapod.marketplace-admission.v1" },
+    "stage": { "const": "runtime_admission" },
+    "admitted": { "type": "boolean" },
+    "grants_readiness": { "const": false },
+    "reason_code": { "type": "string", "minLength": 1, "maxLength": 96 },
+    "carrier": {
+      "type": "string",
+      "enum": ["wasm_component_wasip2", "scrubbed_stdio_json_rpc"]
+    },
+    "target": { "type": "string", "maxLength": 96 },
+    "manifest_digest_sha256": { "type": "string", "maxLength": 64 },
+    "artifact_sha256": { "type": "string", "maxLength": 64 },
+    "release_id": { "type": "string", "maxLength": 192 },
+    "listing_revision": { "type": "integer", "minimum": 0 },
+    "policy_epoch": { "type": "integer", "minimum": 0 },
+    "operation": {
+      "type": "string",
+      "enum": ["install", "run"]
+    },
+    "detail": { "type": "string", "maxLength": 512 }
+  }
+}

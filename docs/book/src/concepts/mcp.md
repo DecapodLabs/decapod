@@ -14,7 +14,7 @@ Decapod provides a CLI, a Decapod-specific structured RPC interface (`decapod rp
 - **Stdio framing:** `auto` (default), `jsonl`, or `content-length`. Incoming request frames default to a `262144`-byte (`256 KiB`) limit (`DEFAULT_MAX_FRAME_BYTES`) and responses default to a `262144`-byte (`256 KiB`) cap (`DEFAULT_MAX_RESPONSE_BYTES`).
 - **Lifecycle methods:** `initialize`, `notifications/initialized`, `notifications/cancelled`, `ping`, `shutdown`, `tools/list`, `tools/call`, `resources/list`, and `resources/read`.
 
-### Bounded tools (11) and redacted resources (4)
+### Bounded tools (11) and redacted resources (5)
 
 | Surface | Type | Access / Guard |
 | --- | --- | --- |
@@ -30,7 +30,8 @@ Decapod provides a CLI, a Decapod-specific structured RPC interface (`decapod rp
 | `decapod_inquisition_handoff` | Tool | Read-only; zero-write, zero-transcript `PortableContextBundle` v2 handoff envelope composition. |
 | `decapod_governed_mutate` | Tool | **Denied by default** (`read_only_session_denied`). Opt-in `--allow-mutations` enforces an authenticated Decapod session (`session_required`), an isolated `.decapod/workspaces/*` worktree (`worktree_isolation_required`), registered `RPC_OPS` membership (`unknown_op`), and fail-closed `cloud_backend_unavailable` rejection on unsupported non-todo ops when `[repo].backend = "darkmatter"`. |
 | `decapod://manifest` | Resource | Redacted read-only `application/json` interoperability manifest. |
-| `decapod://constitution/core/DECAPOD` | Resource | Redacted read-only `text/markdown` excerpt of the core router contract. |
+| `decapod://constitution/core/KERNEL_ORIENTATION` | Resource | Redacted read-only `application/json` embedded minimum orientation for the slim governance kernel. |
+| `decapod://constitution/core/DECAPOD` | Resource | Redacted read-only `text/markdown` excerpt of the core router contract (resolves via installed Constitution provider or falls back to kernel orientation). |
 | `decapod://rules/taxonomy` | Resource | Redacted read-only `application/json` coding-rule taxonomy matrix. |
 | `decapod://harness/matrix` | Resource | Redacted read-only `application/json` host compatibility matrix. |
 

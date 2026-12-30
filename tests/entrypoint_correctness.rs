@@ -70,7 +70,7 @@ fn generated_entrypoints_distinguish_authored_specs_from_machine_state() {
         assert!(
             content.contains(
                 "Agents may read and edit authored semantic prose in `.decapod/managed/specs/*.md`"
-            ),
+            ) || content.contains("edit authored prose in `.decapod/managed/specs/*.md`"),
             "{file} must document the authored living-spec exception"
         );
         assert!(
@@ -694,27 +694,34 @@ fn test_expired_linked_session_preserves_other_worktree_custody() {
         observed["item"].clone()
     };
     let db = decapod::core::db::Connection::open(repo.join(".decapod/data/decapod.db")).unwrap();
-    let persisted_lease = |id: &str| -> (Option<String>, String) {
+    let persisted_lease = |id: &str| -> (Option<String>, String, i64) {
         db.query_row(
-            "SELECT lease_expires_at, lease_lifecycle FROM tasks WHERE id = ?1",
+            "SELECT lease_expires_at, lease_lifecycle, lease_generation FROM tasks WHERE id = ?1",
             [id],
-            |row| Ok((row.get(0)?, row.get(1)?)),
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .unwrap()
     };
-    assert_eq!(persisted_lease(&expired_id), (None, "expired".into()));
-    let (peer_deadline, peer_lifecycle) = persisted_lease(&peer_id);
+    let (deadline, lifecycle, generation) = persisted_lease(&expired_id);
+    assert_eq!(deadline, None);
+    assert_eq!(lifecycle, "expired");
+    let (peer_deadline, peer_lifecycle, peer_generation) = persisted_lease(&peer_id);
     assert!(peer_deadline.is_some());
     assert_eq!(peer_lifecycle, "claimed");
 
-    let released = claim(&expired_id);
-    assert!(released["agent"].is_null());
-    assert!(released["lease_expires_at"].is_null());
-    assert_eq!(released["lease_state"], "expired");
+    // Clearing a deadline does not erase the recorded reason custody ended.
+    let expired = claim(&expired_id);
+    assert!(expired["agent"].is_null());
+    assert!(expired["lease_expires_at"].is_null());
+    assert_eq!(expired["lease_state"], "expired");
+    assert_eq!(expired["lease_lifecycle"], lifecycle);
+    assert_eq!(expired["lease_generation"], generation);
     let peer = claim(&peer_id);
     assert_eq!(peer["agent"], actor);
     assert!(!peer["lease_expires_at"].is_null());
     assert_eq!(peer["lease_state"], "active");
+    assert_eq!(peer["lease_lifecycle"], peer_lifecycle);
+    assert_eq!(peer["lease_generation"], peer_generation);
 
     invoke(&repo, &["todo", "claim", "--id", &expired_id]);
     assert_eq!(owner(&expired_id), actor);
@@ -722,11 +729,15 @@ fn test_expired_linked_session_preserves_other_worktree_custody() {
     assert_eq!(owner(&expired_id), "");
     assert_eq!(owner(&peer_id), "");
     for id in [&expired_id, &peer_id] {
-        assert_eq!(persisted_lease(id), (None, "released".into()));
+        let (deadline, lifecycle, generation) = persisted_lease(id);
+        assert_eq!(deadline, None);
+        assert_eq!(lifecycle, "released");
         let revoked = claim(id);
         assert!(revoked["agent"].is_null());
         assert!(revoked["lease_expires_at"].is_null());
         assert_eq!(revoked["lease_state"], "released");
+        assert_eq!(revoked["lease_lifecycle"], lifecycle);
+        assert_eq!(revoked["lease_generation"], generation);
     }
 }
 
@@ -821,10 +832,12 @@ fn test_validate_fails_on_missing_invariant() {
     assert!(success, "decapod init should succeed");
     acquire_session(&temp_path);
 
-    // Tamper with AGENTS.md - remove canonical router reference
+    // Tamper with AGENTS.md - remove canonical orientation/router reference
     let agents_path = temp_path.join("AGENTS.md");
     let content = fs::read_to_string(&agents_path).expect("Failed to read AGENTS.md");
-    let tampered = content.replace("core/DECAPOD", "MISSING/ROUTER");
+    let tampered = content
+        .replace("core/KERNEL_ORIENTATION", "MISSING/ORIENTATION")
+        .replace("core/DECAPOD", "MISSING/ROUTER");
     fs::write(&agents_path, tampered).expect("Failed to write tampered AGENTS.md");
 
     // Run decapod validate (should fail)
@@ -837,7 +850,7 @@ fn test_validate_fails_on_missing_invariant() {
 
     // Check that it detected the missing invariant
     assert!(
-        output.contains("Invariant missing: Router pointer to core/DECAPOD"),
+        output.contains("Invariant missing: Router pointer to"),
         "Validation should detect missing router invariant. Output:\n{output}"
     );
 }
@@ -1375,13 +1388,14 @@ fn test_top_level_docs_reference_existing_embedded_constitution_nodes() {
 fn test_intent_context_spec_contract_alignment() {
     let repo_root = resolve_repo_root();
     let readme = fs::read_to_string(repo_root.join("README.md")).expect("read README.md");
+    let section = decapod::core::assets::active_orientation_id();
     let output = Command::new(resolve_decapod_bin())
         .args([
             "rpc",
             "--op",
             "constitution.get",
             "--params",
-            r#"{"section":"core/DECAPOD"}"#,
+            &format!(r#"{{"section":"{section}"}}"#),
         ])
         .output()
         .expect("run decapod constitution.get");

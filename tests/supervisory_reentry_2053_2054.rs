@@ -5,7 +5,7 @@
 use decapod::core::db::Connection;
 use decapod::core::observability_projections as obs;
 use decapod::core::{events, obligation, schemas, storage_scope, todo};
-use decapod::plugins::{decide, federation, health, policy};
+use decapod::plugins::{federation, health, policy};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 use std::fs;
@@ -44,7 +44,6 @@ fn init_git_repo_with_db(root: &Path) -> std::path::PathBuf {
     todo::initialize_todo_db(&data).unwrap();
     health::initialize_health_db(&data).unwrap();
     federation::initialize_federation_db(&data).unwrap();
-    decide::initialize_decide_db(&data).unwrap();
     policy::initialize_policy_db(&data).unwrap();
     obligation::initialize_obligation_db(&data).unwrap();
     let conn = Connection::open(data.join(schemas::LOCAL_DB_NAME)).unwrap();

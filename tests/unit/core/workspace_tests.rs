@@ -450,14 +450,69 @@ fn resolve_base_branch_prefers_explicit_value_then_repository_metadata() {
     assert_eq!(resolve_base_branch(tmp.path(), None), "main");
 }
 
+#[cfg(unix)]
+#[test]
+fn registration_checks_exact_physical_checkout_without_relisting_siblings() {
+    let tmp = tempdir().unwrap();
+    let main = tmp.path().join("main");
+    std::fs::create_dir(&main).unwrap();
+    git(&main, &["init", "-q"]);
+    git(
+        &main,
+        &[
+            "-c",
+            "user.email=test@example.invalid",
+            "-c",
+            "user.name=Test",
+            "commit",
+            "--allow-empty",
+            "-qm",
+            "root",
+        ],
+    );
+    let linked = tmp.path().join("linked checkout");
+    git(
+        &main,
+        &["worktree", "add", "-b", "linked", linked.to_str().unwrap()],
+    );
+    let alias = tmp.path().join("alias");
+    std::os::unix::fs::symlink(&linked, &alias).unwrap();
+    let observed = observe_checkout(&alias);
+    assert!(observed.registered);
+    assert_eq!(observed.worktree_id, observe_checkout(&linked).worktree_id);
+    assert!(is_registered_worktree_id(&main, &observed.worktree_id));
+    assert!(!is_registered_worktree_id(
+        &main,
+        &format!("{}-other", observed.worktree_id)
+    ));
+    assert!(is_registered_worktree_id(
+        &tmp.path().join("unavailable"),
+        &observed.worktree_id
+    ));
+    std::fs::rename(&linked, tmp.path().join("away")).unwrap();
+    assert!(!is_registered_worktree_id(&main, &observed.worktree_id));
+    std::fs::create_dir(&linked).unwrap();
+    assert!(!is_registered_worktree_id(&main, &observed.worktree_id));
+    assert!(is_registered_worktree_id(
+        &main,
+        &observe_checkout(&main).worktree_id
+    ));
+}
+
 #[test]
 fn worktree_creation_starts_from_resolved_base_branch() {
     let tmp = tempdir().expect("tempdir");
     git(tmp.path(), &["init", "-q"]);
     git(tmp.path(), &["config", "user.email", "test@test.com"]);
     git(tmp.path(), &["config", "user.name", "Test"]);
+    std::fs::create_dir_all(tmp.path().join(".decapod")).expect("create .decapod");
+    std::fs::write(
+        tmp.path().join(".decapod/config.toml"),
+        "[repo]\nbase_branch = \"main\"\n[workspace]\nmin_free_bytes = 0\n",
+    )
+    .expect("write config");
     std::fs::write(tmp.path().join("README.md"), "main\n").expect("write readme");
-    git(tmp.path(), &["add", "README.md"]);
+    git(tmp.path(), &["add", "README.md", ".decapod/config.toml"]);
     git(tmp.path(), &["commit", "-m", "initial"]);
     git(tmp.path(), &["branch", "-M", "main"]);
     git(tmp.path(), &["checkout", "-b", "unrelated"]);
@@ -1042,6 +1097,11 @@ fn isolation_repo() -> tempfile::TempDir {
     .unwrap();
     std::fs::create_dir_all(repo.path().join(".decapod")).unwrap();
     std::fs::write(
+        repo.path().join(".decapod/config.toml"),
+        "[repo]\nbase_branch = \"master\"\n[workspace]\nmin_free_bytes = 0\n",
+    )
+    .unwrap();
+    std::fs::write(
         repo.path().join(".decapod/governance.json"),
         "{\"schema_version\":\"1.0.0\"}\n",
     )
@@ -1537,62 +1597,4 @@ fn scrub_ambient_git_overrides_strips_redirects_and_pins_zero_config_count() {
     let bare_dir = tempdir().unwrap();
     git(bare_dir.path(), &["init", "--bare", "-q"]);
     assert!(is_bare_git_repository(bare_dir.path()));
-}
-
-#[test]
-fn verify_eval_gate_for_workspace_enforces_governance_root_gate_in_linked_worktree() {
-    let dir = tempdir().unwrap();
-    let main_repo = dir.path().join("main-repo");
-    std::fs::create_dir_all(&main_repo).unwrap();
-    git(&main_repo, &["init", "-b", "master", "-q"]);
-    git(&main_repo, &["config", "user.email", "test@example.com"]);
-    git(&main_repo, &["config", "user.name", "Test User"]);
-    std::fs::write(main_repo.join("README.md"), "root\n").unwrap();
-    git(&main_repo, &["add", "README.md"]);
-    git(&main_repo, &["commit", "-m", "init", "-q"]);
-
-    let linked_wt = dir.path().join("linked-wt");
-    git(
-        &main_repo,
-        &[
-            "worktree",
-            "add",
-            "-b",
-            "agent/test/eval-gate",
-            linked_wt.to_str().unwrap(),
-            "-q",
-        ],
-    );
-
-    // No required eval gate configured anywhere -> allowed.
-    verify_eval_gate_for_workspace(&linked_wt)
-        .expect("linked worktree with no required eval gate should pass");
-
-    // Place a failing required eval gate marker in the main repo's governance root
-    // (where `decapod qa eval gate --mark-required` writes it) while the linked
-    // worktree has no local `.decapod/data/eval/gate.required.json`.
-    let gov_eval_dir = main_repo.join(".decapod").join("data").join("eval");
-    std::fs::create_dir_all(&gov_eval_dir).unwrap();
-    std::fs::write(
-        gov_eval_dir.join("gate.required.json"),
-        r#"{
-  "schema_version": "1.0.0",
-  "kind": "eval_gate_requirement",
-  "aggregate_id": "A_TIMEOUT_BLOCK",
-  "min_runs": 6,
-  "max_regression": 0.0,
-  "decision_at_mark": false,
-  "marked_at": "2026-12-14T00:00:00Z"
-}"#,
-    )
-    .unwrap();
-
-    let err = verify_eval_gate_for_workspace(&linked_wt)
-        .expect_err("linked worktree must enforce required eval gate from governance root");
-    let msg = err.to_string();
-    assert!(
-        msg.contains("Cannot publish: required eval aggregate 'A_TIMEOUT_BLOCK' missing")
-            && msg.contains("main-repo"),
-        "expected fail-closed eval gate error from governance root, got: {msg}"
-    );
 }

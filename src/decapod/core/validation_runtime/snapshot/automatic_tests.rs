@@ -620,7 +620,11 @@ impl Fixture {
             },
         )
         .unwrap();
-        fs::write(root.join(GOVERNANCE), "{}\n").unwrap();
+        fs::write(
+            root.join(GOVERNANCE),
+            "{\"schema_version\":\"1.0.0\",\"claims\":{},\"sections\":{\"plan\":{},\"trajectory\":{}}}\n",
+        )
+        .unwrap();
         fs::write(root.join("source"), "base").unwrap();
         command(&root, &["add", "."]);
         command(&root, &["commit", "-m", "base"]);

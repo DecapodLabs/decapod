@@ -1221,6 +1221,48 @@ mod lifecycle_inventory_tests {
     }
 
     #[test]
+    fn storage_reports_only_committed_floor_without_allocating_a_workspace() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let git = |args: &[&str]| {
+            assert!(
+                Command::new("git")
+                    .args([
+                        "-c",
+                        "user.name=Test",
+                        "-c",
+                        "user.email=test@example.invalid"
+                    ])
+                    .args(args)
+                    .current_dir(root)
+                    .status()
+                    .unwrap()
+                    .success()
+            );
+        };
+        git(&["init", "-q", "-b", "main"]);
+        fs::create_dir(root.join(".decapod")).unwrap();
+        let path = root.join(".decapod/config.toml");
+        fs::write(&path, "[repo]\nbase_branch = \"main\"\n").unwrap();
+        git(&["add", ".decapod/config.toml"]);
+        git(&["commit", "-qm", "default"]);
+        fs::write(
+            &path,
+            "[repo]\nbase_branch = \"main\"\n[workspace]\nmin_free_bytes = 0\n",
+        )
+        .unwrap();
+        let floor = crate::core::workspace_capacity::preview_disk_floor(root).unwrap();
+        assert_eq!(floor.source, "default");
+        assert!(floor.min_free_bytes > 0);
+        git(&["commit", "-qam", "explicit"]);
+        let zero = crate::core::workspace_capacity::preview_disk_floor(root).unwrap();
+        assert_eq!(zero.source, "committed");
+        assert_eq!(zero.min_free_bytes, 0);
+        assert_ne!(floor.base_commit, zero.base_commit);
+        assert!(!root.join(".decapod/workspaces").exists());
+    }
+
+    #[test]
     fn cooperative_directory_byte_scan_defers_without_partial_totals_after_deadline() {
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path().join("tree");

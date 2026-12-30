@@ -41,7 +41,12 @@ use tempfile::tempdir;
 #[test]
 fn assets_docs_and_templates_resolve() {
     let docs = assets::list_docs();
-    assert!(docs.contains(&"core/DECAPOD".to_string()));
+    assert!(docs.contains(&assets::KERNEL_ORIENTATION_ID.to_string()));
+    if assets::is_bundled_constitution_enabled() {
+        assert!(docs.contains(&"core/DECAPOD".to_string()));
+    } else {
+        assert!(!docs.contains(&"core/DECAPOD".to_string()));
+    }
 
     for doc in docs {
         let content = assets::get_doc(&doc).expect("listed doc should be readable");

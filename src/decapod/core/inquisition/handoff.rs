@@ -9,6 +9,11 @@
 use crate::core::causal_graph::{CausalGraphQuery, RevisionAnchor, project_causal_graph_readonly};
 use crate::core::cloud_observation::canonical_json_sha256;
 use crate::core::db_maintenance::redact_secrets;
+use crate::core::decide_compat::{
+    DecisionAssumption, DecisionProvenanceClass, LessonRegressionBinding,
+    MaterialDecisionDisposition, RejectedAlternative, read_lesson_regression_bindings_readonly,
+    read_material_decisions_readonly,
+};
 use crate::core::error::DecapodError;
 use crate::core::evidence_query::SemanticEntityKind;
 use crate::core::inquisition::coverage::{
@@ -27,10 +32,6 @@ use crate::core::observability_projections::snapshot::{
     read_tasks_readonly_for_backend, resolve_data_root_readonly,
 };
 use crate::core::trace::redact_string;
-use crate::plugins::decide::{
-    DecisionAssumption, LessonRegressionBinding, RejectedAlternative,
-    read_lesson_regression_bindings_readonly, read_material_decisions_readonly,
-};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value as JsonValue, json};
 use std::collections::BTreeSet;
@@ -328,7 +329,7 @@ pub fn run_handoff_inquisition(
                 if let Some(s) = a.as_str() {
                     unresolved_assumptions.push(DecisionAssumption {
                         statement: sanitize_text(s),
-                        provenance_class: crate::plugins::decide::DecisionProvenanceClass::Unknown,
+                        provenance_class: DecisionProvenanceClass::Unknown,
                         verified: false,
                         falsifier: "Unverified trajectory assumption".to_string(),
                     });
@@ -350,8 +351,7 @@ pub fn run_handoff_inquisition(
         for d in decisions {
             if matches!(
                 d.effective_disposition,
-                crate::plugins::decide::MaterialDecisionDisposition::Superseded
-                    | crate::plugins::decide::MaterialDecisionDisposition::Abandoned
+                MaterialDecisionDisposition::Superseded | MaterialDecisionDisposition::Abandoned
             ) {
                 continue;
             }

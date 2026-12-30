@@ -1095,9 +1095,10 @@ fn local_and_hosted_logical_schema_parity_preserves_semantics_without_engine_byt
     );
     assert!(!temp.path().join(".decapod/data/decapod.db").exists());
 
-    // Documentation explicitly links Dactyl wire evolution and Propodus deployment skew without claiming engine byte equality.
+    // Documentation explicitly links Dactyl wire evolution and notes hosted deployment skew without claiming engine byte equality or leaking private repo issue links.
     assert!(ENCODING_COMPAT_DOC.contains("DecapodLabs/dactyl#146"));
-    assert!(ENCODING_COMPAT_DOC.contains("DecapodLabs/propodus#227"));
+    assert!(ENCODING_COMPAT_DOC.contains("hosted service boundary"));
+    assert!(!ENCODING_COMPAT_DOC.contains("DecapodLabs/propodus#"));
     assert!(
         ENCODING_COMPAT_DOC.contains("without imposing physical DDL or byte-level engine equality")
     );

@@ -19,6 +19,10 @@
 //!    host enforcement modes never collapse, and a valid downstream result produced
 //!    through a bypassed or disabled hook cannot retroactively become governed readiness.
 
+mod assignment;
+pub use assignment::SignedAssignment;
+use assignment::StoredAdmission;
+
 use crate::core::bounded_process::{
     BUILD_TIMEOUT, BoundedCommand, CONTROL_TIMEOUT, Cancellation, ProcessLimits, Termination,
 };
@@ -2656,20 +2660,19 @@ where
 {
     if crate::core::state_runtime::is_state_store_root(store_root) {
         use fs2::FileExt;
-        std::fs::create_dir_all(store_root).map_err(DecapodError::IoError)?;
+        let witness_db_path = crate::core::state_runtime::witness_db_path_for_store(store_root);
+        let lock_dir = witness_db_path.parent().unwrap_or(store_root);
+        std::fs::create_dir_all(lock_dir).map_err(DecapodError::IoError)?;
         #[cfg(unix)]
-        let lock_file = std::fs::File::open(store_root).map_err(DecapodError::IoError)?;
+        let lock_file = std::fs::File::open(lock_dir).map_err(DecapodError::IoError)?;
         #[cfg(not(unix))]
-        let lock_file = {
-            let db_path = store_root.join(crate::core::witness_store::WITNESS_DB_NAME);
-            std::fs::OpenOptions::new()
-                .create(true)
-                .read(true)
-                .write(true)
-                .truncate(false)
-                .open(&db_path)
-                .map_err(DecapodError::IoError)?
-        };
+        let lock_file = std::fs::OpenOptions::new()
+            .create(true)
+            .read(true)
+            .write(true)
+            .truncate(false)
+            .open(&witness_db_path)
+            .map_err(DecapodError::IoError)?;
         lock_file.lock_exclusive().map_err(DecapodError::IoError)?;
         let result = f(None);
         let _ = lock_file.unlock();
@@ -3735,7 +3738,16 @@ pub fn admit_action_authoritative(
     request: &ActionAdmissionRequest,
     ambient_env: &BTreeMap<String, String>,
 ) -> Result<ActionAdmissionDecision, DecapodError> {
-    admit_action_authoritative_with_spec(ctx, request, ambient_env, None)
+    admit_action_authoritative_with_spec_and_assignment(ctx, None, request, ambient_env, None)
+}
+
+pub(crate) fn admit_with_assignment(
+    ctx: &KernelCustodyContext,
+    assignment: Option<&SignedAssignment>,
+    request: &ActionAdmissionRequest,
+    ambient_env: &BTreeMap<String, String>,
+) -> Result<ActionAdmissionDecision, DecapodError> {
+    admit_action_authoritative_with_spec_and_assignment(ctx, assignment, request, ambient_env, None)
 }
 
 /// Repository-relative path of the accepted project configuration.
@@ -3817,6 +3829,16 @@ pub(crate) fn admit_action_authoritative_with_spec(
     ambient_env: &BTreeMap<String, String>,
     spec: Option<&ConfinedExecutionSpec>,
 ) -> Result<ActionAdmissionDecision, DecapodError> {
+    admit_action_authoritative_with_spec_and_assignment(ctx, None, request, ambient_env, spec)
+}
+
+fn admit_action_authoritative_with_spec_and_assignment(
+    ctx: &KernelCustodyContext,
+    assignment: Option<&SignedAssignment>,
+    request: &ActionAdmissionRequest,
+    ambient_env: &BTreeMap<String, String>,
+    spec: Option<&ConfinedExecutionSpec>,
+) -> Result<ActionAdmissionDecision, DecapodError> {
     let mut derived = derive_kernel_boundary_policy(ctx)?;
     match kernel_verified_config_reconciliation(&derived.canonical_root, request, spec) {
         Ok(Some(summary)) => {
@@ -3837,6 +3859,9 @@ pub(crate) fn admit_action_authoritative_with_spec(
     let mut effective_request = request.clone();
     let (canonical_cwd, canonical_targets) =
         canonicalize_request_paths_for_persistence(&effective_request, &derived.canonical_root);
+    let assignment = assignment
+        .map(|signed| signed.bind(ctx, &derived.policy, &effective_request, &canonical_targets))
+        .transpose()?;
     if let Some(ov) = effective_request.operator_override.as_mut() {
         let backed_by_db = derived
             .verified_approvals
@@ -4461,7 +4486,49 @@ pub(crate) fn admit_action_authoritative_with_spec(
                     baseline_git_head,
                     decision: stored_decision,
                 };
-                let envelope = serde_json::to_string(&persisted).map_err(|e| {
+                if let Some(bound) = &assignment {
+                    let replay_key = bound.replay_key(&derived.policy)?;
+                    let now_assign = time::now_epoch_z();
+                    if let Some(conn) = conn {
+                        let consumed = conn.execute(
+                            "INSERT OR IGNORE INTO request_dedupe (request_id,payload_hash,status,commit_marker,result_envelope,created_at)
+                             VALUES (?1, ?2, 'assigned', ?3, '{}', ?4)",
+                            crate::core::db::params![&replay_key, &admitted_digest, &decision_id, &now_assign],
+                        )?;
+                        if consumed != 1 {
+                            return Err(DecapodError::ValidationError(
+                                "ACTION_ASSIGNMENT_REPLAY: repository assignment already consumed"
+                                    .into(),
+                            ));
+                        }
+                    } else if witness_exists(
+                        &ctx.store_root,
+                        None,
+                        WitnessKind::AdmissionNonce,
+                        &replay_key,
+                    )? {
+                        return Err(DecapodError::ValidationError(
+                            "ACTION_ASSIGNMENT_REPLAY: repository assignment already consumed"
+                                .into(),
+                        ));
+                    }
+                    witness_persist_plane4(
+                        &ctx.store_root,
+                        WitnessKind::AdmissionNonce,
+                        &replay_key,
+                        &admitted_digest,
+                        "assigned",
+                        &decision_id,
+                        "{}",
+                        &now_assign,
+                        true,
+                    )?;
+                }
+                let envelope = serde_json::to_string(&StoredAdmission {
+                    admission: persisted,
+                    assignment,
+                })
+                .map_err(|e| {
                     DecapodError::ValidationError(format!(
                         "failed to serialize persisted admission record: {e}"
                     ))
@@ -4974,7 +5041,10 @@ pub fn execute_admitted_action_confined(
                         .to_string(),
                 ));
             };
-            let rec: PersistedAdmissionRecord = serde_json::from_str(&raw).map_err(|e| {
+            let StoredAdmission {
+                admission: rec,
+                assignment,
+            } = serde_json::from_str(&raw).map_err(|e| {
                 DecapodError::ValidationError(format!("EXECUTION_WITNESS_CORRUPT_ADMISSION: {e}"))
             })?;
 
@@ -4993,6 +5063,9 @@ pub fn execute_admitted_action_confined(
                     "EXECUTION_WITNESS_CUSTODY_STALE: custody, session, workspace, or TTL expired before confined execution"
                         .to_string(),
                 ));
+            }
+            if let Some(bound) = assignment {
+                bound.check_execution(ctx, &derived.policy, request, &rec)?;
             }
             if rec.normalized_argument_digest != spec_digest {
                 return Err(DecapodError::ValidationError(
@@ -5566,6 +5639,7 @@ pub fn reconcile_action_effect_authoritative(
     // Execute admission lookup, causal witness verification, live filesystem readback,
     // and single-winner receipt insertion atomically so concurrent reconciliation
     // invocations serialize cleanly with exactly one winner.
+    let mut execution_ref = None;
     let receipt = run_action_store_tx(
         &ctx.store_root,
         &ctx.agent_id,
@@ -5580,8 +5654,8 @@ pub fn reconcile_action_effect_authoritative(
                 WitnessKind::AdmissionNonce,
                 &scope_hash,
             )?;
-            let persisted_opt = envelope
-                .and_then(|raw| serde_json::from_str::<PersistedAdmissionRecord>(&raw).ok());
+            let persisted_opt =
+                envelope.and_then(|raw| serde_json::from_str::<StoredAdmission>(&raw).ok());
             let persisted_denial_opt =
                 if persisted_opt.is_none() && obs.decision.verdict == AdmissionVerdict::Deny {
                     witness_read_envelope(
@@ -5721,7 +5795,11 @@ pub fn reconcile_action_effect_authoritative(
             }
 
             // Require a real kernel-persisted admission record matching the presented admitted_digest.
-            let Some(persisted) = persisted_opt else {
+            let Some(StoredAdmission {
+                admission: persisted,
+                assignment,
+            }) = persisted_opt
+            else {
                 let mut receipt = reconcile_action_effect(request, &derived.policy, obs);
                 receipt.governed_ready = false;
                 receipt.reconciliation_status = ReconciliationStatus::UnverifiedProvenance;
@@ -6059,6 +6137,30 @@ pub fn reconcile_action_effect_authoritative(
                 false,
             )?;
 
+            execution_ref = witness_opt.as_ref().and_then(|witness| {
+                let mut reference = action_execution_ref(
+                    ctx.task_id.as_deref(),
+                    &derived.policy,
+                    request,
+                    &persisted,
+                    witness,
+                    &receipt,
+                )?;
+                if let Some(bound) = assignment {
+                    // Keep the witnessed operation independently visible if
+                    // the signed instruction can no longer be reconstructed.
+                    let mut at_execution = ctx.clone();
+                    at_execution.now_epoch = witness.executed_at_epoch;
+                    if bound
+                        .check_execution(&at_execution, &derived.policy, request, &persisted)
+                        .is_ok()
+                        && let Ok(link) = serde_json::to_value(&bound.reference)
+                    {
+                        reference["assignment_ref"] = link;
+                    }
+                }
+                Some(reference)
+            });
             Ok(receipt)
         },
     )?;
@@ -6067,10 +6169,86 @@ pub fn reconcile_action_effect_authoritative(
     // append-only receipt stream (`dactyl_action_receipts`, DecapodLabs/dactyl#163)
     // for local SQLite repositories only (never creating `decapod.db` in `state` mode).
     if !crate::core::state_runtime::is_state_store_root(&ctx.store_root) {
-        append_dactyl_action_receipt_mirror(&db_path, &derived.policy, request, &receipt);
+        append_dactyl_action_receipt_mirror(
+            &db_path,
+            &derived.policy,
+            request,
+            &receipt,
+            execution_ref,
+        );
     }
 
     Ok(receipt)
+}
+
+/// Project the verified transaction's exact subjects. This reference identifies
+/// an operation, never a grant, a task-wide attempt or a human authorizer.
+/// Only called after the durable causal witness and effect have been verified.
+fn action_execution_ref(
+    task_id: Option<&str>,
+    policy: &BoundaryPolicy,
+    request: &ActionAdmissionRequest,
+    admission: &PersistedAdmissionRecord,
+    witness: &KernelExecutionWitness,
+    receipt: &ActionEffectReceipt,
+) -> Option<serde_json::Value> {
+    let task_id = task_id.filter(|id| !id.trim().is_empty())?;
+    let revision: i64 = admission
+        .obligation_revision
+        .strip_prefix("task-rev:")?
+        .parse()
+        .ok()?;
+    if revision <= 0
+        || admission.decision_id.trim().is_empty()
+        || witness.witness_id.trim().is_empty()
+        || admission.task_id.as_deref() != Some(task_id)
+        || admission.org_id != policy.org_id
+        || admission.repo_id != policy.repo_id
+        || admission.intent_revision != policy.accepted_intent_revision
+        || admission.obligation_revision != policy.accepted_obligation_revision
+        || admission.custody_generation != policy.active_custody_generation
+        || admission.principal_id != policy.active_principal_id
+        || admission.operation_id != request.operation_id
+        || admission.normalized_argument_digest != request.normalized_argument_digest
+        || admission.action_class != request.action_class
+        || admission.canonical_targets != witness.canonical_targets
+        || admission.principal_id != witness.principal_id
+        || admission.custody_generation != witness.custody_generation
+        || admission.operation_id != witness.operation_id
+        || admission.admitted_digest != witness.admitted_digest
+        || witness.executed_at_epoch < admission.issued_at_epoch
+        || witness.executed_at_epoch > admission.expires_at_epoch
+        || witness.executed_at_epoch > policy.authoritative_now_epoch
+        || receipt.admitted_digest.as_ref() != Some(&admission.admitted_digest)
+        || receipt.executed_digest != admission.admitted_digest
+        || receipt.observed_effect_digest.as_ref() != Some(&witness.post_effect_digest)
+        || receipt.operation_id != admission.operation_id
+        || receipt.principal_id != admission.principal_id
+        || !receipt.governed_ready
+        || receipt.reconciliation_status != ReconciliationStatus::GovernedVerified
+        || !receipt.provenance.authoritative
+        || receipt.provenance.simulated_profile
+    {
+        return None;
+    }
+    Some(serde_json::json!({
+        "schema_version": "decapod.action.execution_ref.v1",
+        "org_id": admission.org_id,
+        "repo_id": admission.repo_id,
+        "task_id": task_id,
+        "task_revision": revision,
+        "principal_id": admission.principal_id,
+        "custody_generation": admission.custody_generation,
+        "admission_id": admission.decision_id,
+        "admitted_digest": admission.admitted_digest,
+        "operation_id": admission.operation_id,
+        "action_class": admission.action_class,
+        "witness_id": witness.witness_id,
+        "witness_digest": witness.witness_digest,
+        "executed_at_epoch": witness.executed_at_epoch,
+        "receipt_digest": receipt.receipt_digest,
+        "effect_digest": witness.post_effect_digest,
+    }))
 }
 
 fn append_dactyl_action_receipt_mirror(
@@ -6078,6 +6256,7 @@ fn append_dactyl_action_receipt_mirror(
     policy: &BoundaryPolicy,
     request: &ActionAdmissionRequest,
     receipt: &ActionEffectReceipt,
+    execution_ref: Option<serde_json::Value>,
 ) {
     let status = match receipt.reconciliation_status {
         ReconciliationStatus::GovernedVerified => {
@@ -6105,7 +6284,7 @@ fn append_dactyl_action_receipt_mirror(
         "{}:{}:{}:gen={}",
         receipt.principal_id, policy.org_id, policy.repo_id, policy.active_custody_generation
     );
-    let payload = serde_json::json!({
+    let mut payload = serde_json::json!({
         "receipt_digest": receipt.receipt_digest,
         "operation_id": receipt.operation_id,
         "reconciliation_status": receipt.reconciliation_status,
@@ -6113,6 +6292,9 @@ fn append_dactyl_action_receipt_mirror(
         "authoritative": receipt.provenance.authoritative,
         "governed_ready": receipt.governed_ready,
     });
+    if let Some(reference) = execution_ref {
+        payload["execution_ref"] = reference;
+    }
     let append_req = memoria_core::data_handler::ActionReceiptAppendRequest {
         schema_version: memoria_core::data_handler::ACTION_RECEIPT_ENVELOPE_VERSION,
         stream_id,
@@ -6563,7 +6745,7 @@ fn load_local_security_evidence(
     let mut loaded = LoadedSecurityEvidence::default();
     let is_state = crate::core::state_runtime::is_state_store_root(store_root);
     let db_path = store_root.join(schemas::LOCAL_DB_NAME);
-    let witness_db_path = store_root.join(crate::core::witness_store::WITNESS_DB_NAME);
+    let witness_db_path = crate::core::state_runtime::witness_db_path_for_store(store_root);
     if is_state {
         if !witness_db_path.exists() {
             return Ok(loaded);
@@ -8723,5 +8905,172 @@ mod tests {
         let detail = fail_outcome.detail.expect("expected uncertainty detail");
         assert!(detail.contains("badc0ffee1095fail"));
         assert!(detail.contains("permission denied removing container"));
+    }
+
+    #[test]
+    fn sidecar_host_mediated_loads_witnesses_from_sidecar_local_dir_2851() {
+        let parent = tempfile::tempdir().expect("temp parent");
+        let repo = parent.path().join("demo-sidecar");
+        fs::create_dir_all(repo.join(".decapod")).expect("create .decapod");
+        let run_git = |args: &[&str]| {
+            let out = Command::new("git")
+                .current_dir(&repo)
+                .args(args)
+                .output()
+                .expect("run git");
+            assert!(
+                out.status.success(),
+                "git {:?} failed: {}",
+                args,
+                String::from_utf8_lossy(&out.stderr)
+            );
+        };
+        run_git(&["init", "-b", "main"]);
+        run_git(&["config", "user.name", "Decapod Test"]);
+        run_git(&["config", "user.email", "test@decapod.local"]);
+        run_git(&["config", "commit.gpgsign", "false"]);
+        fs::write(
+            repo.join(".decapod/config.toml"),
+            r#"schema_version = "1.0.0"
+
+[repo]
+backend = "local"
+base_branch = "main"
+
+[security]
+enforcement_profile = "host_mediated"
+require_causal_witness = true
+
+[state]
+backend = "sidecar"
+suffix = ".decapod"
+private_only = true
+"#,
+        )
+        .expect("write config.toml");
+        fs::write(repo.join("app.txt"), "value=broken\n").expect("write app.txt");
+        run_git(&["add", "-A"]);
+        run_git(&["commit", "-m", "baseline"]);
+        run_git(&[
+            "checkout",
+            "-q",
+            "-b",
+            "agent/test-actor-2851/bugs_2851-fix",
+        ]);
+
+        let now_secs = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(1_798_586_500);
+        let sidecar_dir = parent.path().join("demo-sidecar.decapod");
+        let sidecar = crate::core::sidecar_state::SidecarStateRepo::init_or_open(
+            &sidecar_dir,
+            "demo-sidecar",
+            true,
+        )
+        .expect("init sibling sidecar repo");
+        use crate::core::state_backend::{FrontierTask, FrontierTodoStore};
+        let task: FrontierTask = serde_json::from_value(serde_json::json!({
+            "id": "bugs_2851",
+            "title": "Fix sidecar witness path",
+            "status": "open",
+            "priority": "high",
+            "category": "bugs",
+            "scope": "root",
+            "dir_path": ".",
+            "revision": 1,
+            "created_at": now_secs,
+            "updated_at": now_secs,
+            "intent_anchor": "intent:todo:bugs_2851"
+        }))
+        .expect("build frontier task");
+        sidecar.add_task(task).expect("add sidecar task");
+        sidecar
+            .claim_task("bugs_2851", "test-actor-2851", 3600, &[], now_secs)
+            .expect("claim sidecar task");
+
+        let store_root = repo.join(".decapod").join("data");
+        assert!(
+            crate::core::state_runtime::is_state_store_root(&store_root),
+            "sidecar config must resolve as state store root"
+        );
+        let sidecar_witness_db = crate::core::state_runtime::witness_db_path_for_store(&store_root);
+        assert!(
+            sidecar_witness_db.ends_with(".local/witnesses.db"),
+            "sidecar witness DB must live under <repo>.decapod/.local/witnesses.db, got {}",
+            sidecar_witness_db.display()
+        );
+        assert!(
+            !store_root
+                .join(crate::core::witness_store::WITNESS_DB_NAME)
+                .exists(),
+            "legacy .decapod/data/witnesses.db must not exist"
+        );
+
+        let ctx = KernelCustodyContext {
+            project_root: fs::canonicalize(&repo).expect("canonicalize repo"),
+            store_root: store_root.clone(),
+            agent_id: "test-actor-2851".to_string(),
+            active_session_token: Some("sess_2851".to_string()),
+            task_id: Some("bugs_2851".to_string()),
+            now_epoch: now_secs,
+        };
+        let write_outcome = execute_mediated_workspace_write(
+            &ctx,
+            "app.txt",
+            "value=fixed\n",
+            "Fix app.txt under sidecar host_mediated profile (#2851)",
+            None,
+        )
+        .expect("mediated write should succeed in sidecar mode");
+        assert!(
+            write_outcome.witness.is_some()
+                && write_outcome.receipt.is_some()
+                && write_outcome.governed_ready,
+            "expected governed_ready mediated write outcome, got: {write_outcome:?}"
+        );
+        assert!(
+            sidecar_witness_db.exists(),
+            "witness must be persisted at {}",
+            sidecar_witness_db.display()
+        );
+        assert!(
+            !store_root
+                .join(crate::core::witness_store::WITNESS_DB_NAME)
+                .exists(),
+            "mediated write must not require or create legacy .decapod/data/witnesses.db"
+        );
+
+        let (org_id, repo_id) = derive_kernel_repo_identity(&ctx.project_root);
+        let worktree_id = derive_kernel_worktree_id(&ctx.project_root);
+        let loaded = load_local_security_evidence(
+            &store_root,
+            &org_id,
+            &repo_id,
+            &worktree_id,
+            Some("bugs_2851"),
+        )
+        .expect("load_local_security_evidence");
+        assert!(
+            !loaded.persisted_witnesses.is_empty(),
+            "load_local_security_evidence must load witnesses from sidecar .local/witnesses.db"
+        );
+        assert!(
+            !loaded.persisted_receipts.is_empty(),
+            "load_local_security_evidence must load reconcile receipts from sidecar .local/witnesses.db"
+        );
+
+        let readiness =
+            verify_security_readiness_for_candidate(&repo, &store_root, Some("bugs_2851"))
+                .expect("verify_security_readiness_for_candidate");
+        assert!(
+            readiness.blockers.is_empty(),
+            "sidecar host_mediated candidate must not report SECURITY_UNWITNESSED_MUTATION, got: {:?}",
+            readiness.blockers
+        );
+        assert!(
+            readiness.witnessed_files.iter().any(|p| p == "app.txt"),
+            "app.txt must be recognized as witnessed"
+        );
     }
 }

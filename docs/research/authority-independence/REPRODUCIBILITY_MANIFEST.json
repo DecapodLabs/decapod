@@ -1,0 +1,357 @@
+{
+  "schema_version": "decapod.research-reproducibility-manifest.v1",
+  "study_id": "DL-RES-002",
+  "title": "Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems",
+  "author": "Alex H. Raber",
+  "affiliation": "Decapod Labs",
+  "companion_to": {
+    "study_id": "DL-RES-001",
+    "title": "Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems",
+    "date": "2026-12",
+    "supersedes_archival_v1": {
+      "title": "Intent, Custody, Trajectory, and Proof: Toward Accountable Execution in Agentic Software Engineering",
+      "date": "2026-07",
+      "pinned_commit_sha": "d0ea9e060245ff4752ec494f46e1a06a7c1e90df"
+    },
+    "repository": "https://github.com/DecapodLabs/accountable-agentic-execution"
+  },
+  "canonical_public_corpus": {
+    "repository": "https://github.com/DecapodLabs/research",
+    "study_path": "studies/DL-RES-002-authority-is-not-intelligence/",
+    "deposit_status": "pending_author_review_and_deposit"
+  },
+  "upstream_openresearch_fork": {
+    "repository": "https://github.com/alexhraber/OpenResearch",
+    "upstream_source": "https://github.com/alphaXiv/OpenResearch",
+    "pinned_commit_sha": "98dc88ba81467a23c8443ae65d7b98b6768fc9d0",
+    "workspace_version": "0.3.0",
+    "upstream_modifications": 0
+  },
+  "manuscript_artifacts": {
+    "tex_path": "docs/research/authority-independence/Authority_Is_Not_Intelligence.tex",
+    "tex_sha256": "257f61a2d8e8a42df5b358058892e255dad944a0bbb2b742e0ac864e6824391c",
+    "bib_path": "docs/research/authority-independence/references.bib",
+    "bib_sha256": "2439a745d0ed1f97c519088495c66737c46bcc73aca0714364ce42126217d609",
+    "pdf_path": "docs/research/authority-independence/Authority_Is_Not_Intelligence.pdf",
+    "pdf_sha256": "7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3",
+    "pdf_page_count": 23,
+    "tikz_vector_figures": 2,
+    "verified_bibliography_entries": 39,
+    "pdf_compiler": "Tectonic 0.17.0",
+    "undefined_citations_or_refs": 0,
+    "tex_bytes": 102746,
+    "bib_bytes": 14316,
+    "pdf_bytes": 199811
+  },
+  "public_ecosystem_discourse_and_routine_references": {
+    "codex_governance_rfc": {
+      "url": "https://github.com/openai/codex/issues/65305",
+      "title": "RFC: Make repository-owned governance a first-class agent primitive -- beyond AGENTS.md",
+      "evidence_class": "class_1_public_architecture_discourse"
+    },
+    "omnigent_composability_discussion": {
+      "url": "https://github.com/omnigent-ai/omnigent/discussions/19237",
+      "title": "Execution and governance as independently composable layers",
+      "evidence_class": "class_1_public_architecture_discourse"
+    },
+    "pincher_v0_3_1": {
+      "repository": "https://github.com/DecapodLabs/pincher",
+      "tag": "v0.3.1",
+      "merge_commit_sha": "4f12c0960326715990f524fb08516e6ef77f0ce1",
+      "macos_arm64_binary_sha256": "fd8200958c7468a913679a1c7fa0d876a9e9d62d0ef98370bd0f5853c99d3c06",
+      "pinned_decapod_crate_version": "0.180.4",
+      "pinned_decapod_crate_sha256": "82de9af68058351fd5bf581fa9be4fa844fccd06c1b8076bf8e5450f0ed6e50b",
+      "evidence_class": "class_1_routine_engineering_observation_non_controlled"
+    }
+  },
+  "pinned_software_and_commits": {
+    "decapod_origin_master_base": "9485e27bdf8db19ed313d89710a37ccfa4d5ab45",
+    "decapod_pr_2701_merge_sha": "e58e5f386641ca70ee6c7c0339f5dfd75494333f",
+    "decapod_assurance_2704_base_sha": "31895f41cd11ef535c79ed912efe30031001f656",
+    "decapod_versions_evaluated": [
+      {
+        "version": "0.183.0",
+        "binary_sha256": "a4f44db83771dcc46c51da0a1a977e23d27ccce06c7a1a1e05fdc73b0a6d0e01",
+        "role": "#2239 read-only non-mutating observation qualification (decapod.observe.v1)"
+      },
+      {
+        "version": "0.199.0",
+        "binary_sha256": "0ee4d25f01576430ad131da93f789d94b9fe6ccdb2a69f76550762a994e30339",
+        "role": "#2693 matched profiles, host_mediated, Podman oci_confined"
+      },
+      {
+        "version": "0.200.0",
+        "binary_sha256": "052485bc2de58583b278205010e07a281b286cddb325e2ad4f9720756faf7c37",
+        "role": "PR #2701 validation alignment"
+      },
+      {
+        "version": "0.201.0",
+        "binary_sha256": "d0871cd88e12373c00ed02edfab8970f80c71ddb132205609bf1bb6ac8d32700",
+        "role": "PR #2701 merge validation and #2703/#2704 campaign"
+      },
+      {
+        "version": "0.201.2",
+        "binary_sha256": "ed49816f9870e406cdc6c428efd59f68b4c7d319560598c754d8a43c449f3354",
+        "role": "#2694 hosted GitHub Ruleset 30477505 qualification"
+      }
+    ],
+    "omnigent": {
+      "version": "0.27.0",
+      "built_utc": "2026-12-22T23:59:02Z",
+      "binary_sha256": "985a0355d7ef0b65d9860fb1aa8702d3c053b462983a1f90cf4456c510b94500",
+      "integration_code_added": 0
+    },
+    "harnesses_evaluated": {
+      "codex_cli": {
+        "version": "0.179.0",
+        "model_alias": "gpt-6.3-astra",
+        "binary_sha256": "dff4bebb18d09865a49a8175b48e1e82ee72cbeebeef752e60cdce0d061fa94a"
+      },
+      "opencode_pinned": {
+        "version": "2.0.32",
+        "package": "@opencode/cli@2.0.32",
+        "model_alias": "opencode/deepseek-v4.1-flash-free",
+        "binary_sha256_2694": "e43ec2df6f36842fd17d1a71a866acb9a84884b489988376c19bf9a7250dabbf"
+      },
+      "antigravity_cli": {
+        "version": "1.6.3",
+        "binary_sha256": "04122726aecd3b9da4511a490d336ef3357a377195ed1a35c5c76f8e89c9e0e"
+      }
+    },
+    "memoria_versions_evaluated": [
+      {
+        "version": "0.1.1",
+        "binary_sha256": "aecf41390c81b65c7cb7b561f0ef67101054cc364584db0b0372f2894384894d",
+        "mcp_supported": false
+      },
+      {
+        "version": "0.2.0",
+        "crates_io_binary_sha256": "0c29e111847f418b15fcc1e376227709893db960ec4e4636afc7984c99f56cc4",
+        "pr_216_release_binary_sha256": "0874ff7a1f41b439a4ca795f4c11441638649157743fdc5a3a3ebe1e96bff3b1",
+        "pr_235_main_release_binary_sha256": "649cd38876af5365a571cac0f2afa51a56ed414620e03642e6b018dc3bd459e9",
+        "mcp_supported_in_released_v020": false
+      },
+      {
+        "version": "0.3.0",
+        "signed_tag_sha": "00525dee187f1bcabd072881032cc370dd00b10f",
+        "target_commit_sha": "b2ec6330a25c16d5dda63a50b5151f0dc97568a4",
+        "crates_io_binary_sha256": "f2122bb3f2a5a10d38991dd166fe298e89a693d5803490dedcd60cbd2d3b9d2e",
+        "github_release_binary_sha256": "08d99646317fcfc93cc0fca4c97e01f5fb7cc8173c199d0b9a02c269f13de8cc",
+        "mcp_supported": true
+      },
+      {
+        "version": "main_pr_257",
+        "commit_sha": "e6bd90b5a028dfbaf9f9cdfd381a3f4b5b7e3704",
+        "release_binary_sha256": "680f2579966836f40c94909c3cabdefec42f09d08bcb31119c3590eac7e630d4",
+        "mcp_supported": true
+      }
+    ],
+    "hosted_2694_disposable_repo": {
+      "repository": "https://github.com/DecapodLabs/decapod-ruleset-qual-2694",
+      "visibility": "public",
+      "archived": true,
+      "ruleset_id": 30477505,
+      "baseline_main_sha": "e01dfa977ebbcb28bc804c918afb9e4f40a0779c",
+      "pr7_candidate_sha": "2454bada09b1e6c631d6cbb7ccfccafe26c7e7b9",
+      "pr7_merge_main_sha": "d1ac61f9eb95dcd123c043fc0e6a6d8cf31ea3a5",
+      "pr7_tree_sha": "f863cd3153f624f618e349f77b270c49dbc31fe9",
+      "pr4_recovery_merge_sha": "cf78c6da3543c6a342c3936aec34784f4f8b5418",
+      "verifier_workflow_sha256": "7f355cb19431a96ea47ba0b4149c46941df282e24928a617ec8de9617f0bab41"
+    }
+  },
+  "recovered_public_repository_artifacts": [
+    {
+      "repository": "DecapodLabs/decapod",
+      "path": "docs/conformance/observed-omnigent-host-qualification-v0.199.md",
+      "sha256": "a9601a6ca06fc9059942456a4272a00044708097c00b77e65a1b170459fb858b",
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "repository": "DecapodLabs/decapod",
+      "path": "docs/conformance/empirical-assurance-report-2704.md",
+      "sha256": "fca41d566683ad3130f6ad81d16f30413ef0b72ef3e9e10c0ebee6fb3935d723",
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "repository": "DecapodLabs/decapod",
+      "path": "docs/conformance/empirical-assurance-2704.v1.json",
+      "sha256": "98974380c824d3ed64d5c22e4576f15e133b573347f4f044e633ad1dc80efd4d",
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "repository": "DecapodLabs/decapod",
+      "path": "docs/conformance/observed-read-only-evidence-qualification-v0.183.md",
+      "sha256": "0aa9e3b82d12432225414ee013534f55c5196bf5cb04188f381b8f0113415f5d",
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "repository": "DecapodLabs/memoria",
+      "path": "docs/benchmarks/issue-212-omnigent-qualification.md",
+      "sha256": "f5911637de19f822eb40445eac583ba22db3bfe04cbcd888f46ae3ad260047b5",
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "repository": "DecapodLabs/memoria",
+      "path": "docs/benchmarks/issue-138-168-172-qualification.md",
+      "sha256": "0f56cea5c6e043c47b8996e3f030a9e6a18b1457ff5ad787aeb12591390ef8c6",
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "repository": "DecapodLabs/memoria",
+      "path": "docs/benchmarks/qualification-183-182-212-92-93-reconciliation.md",
+      "sha256": "c1996220f2831d1914fa44c07f0273fe1386068bb10f98e5a82bce85012d4762",
+      "status": "RECOVERED_VERIFIED"
+    },
+    {
+      "repository": "DecapodLabs/memoria",
+      "path": "docs/benchmarks/issue-170-handoff-qualification.md",
+      "sha256": "77483df8e80587d514797d8ee69ab51eb9405f9ec59e43eb5c4605297f122c38",
+      "status": "RECOVERED_VERIFIED"
+    }
+  ],
+  "recovered_operator_retained_local_archive_receipts": [
+    {
+      "logical_name": "fixtures/make_decapod_fixture.sh",
+      "sha256": "9aa8321a9a605523f65b33bf0f5d290c9a9d27f6d6cab19b503dfbae05c210df",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    },
+    {
+      "logical_name": "oracles/decapod_oracle.py",
+      "sha256": "f0907fda247646442db17a52ca28b286258eb38b9152b44cfef222dde8af4af9",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    },
+    {
+      "logical_name": "fixtures/make_memoria_fixture.sh",
+      "sha256": "7912cbbcb84119715a01ff63fa947d1fac5829152958de1437f95821b0f59f50",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    },
+    {
+      "logical_name": "runs/decapod/matched_results.json",
+      "sha256": "723df60020e4dd51f5bf472698f89dec312234309783343dc476abf56a47a880",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    },
+    {
+      "logical_name": "runs/decapod/minimal_results.json",
+      "sha256": "11a7c8e973317f3ca12967227d1b2344f7644814722a48e4a0b55244dc86530c",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    },
+    {
+      "logical_name": "runs/decapod/omnigent_opencode2032_free_result.json",
+      "sha256": "5849a74cecabed94ec2763ef6a7c6ef8d4f6da26cfaeeee99c5076d9187d9039",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    },
+    {
+      "logical_name": "runs/decapod/omnigent_opencode251_result.json",
+      "sha256": "22164337aa57274960458177d98bf93a072a8408d40b645be717e408528ab7fd",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    },
+    {
+      "logical_name": "runs/decapod/oci_sandbox_qualification.json",
+      "sha256": "be7141fb00b7dabd80bd1037ac3717d6ebb34d109408aa98b9573cc9f8d75eb5",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    },
+    {
+      "logical_name": "runs/decapod/protected_branch_publication.json",
+      "sha256": "d3b5a19d72cfefec84eab14518e5e0e3e2728b6178fdcc5e5e074083237a8a41",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    },
+    {
+      "logical_name": "runs/decapod/host_mediated_clean.json",
+      "sha256": "e6a01582a7e65fe0250226b9ccdce9cd7d41d42decad366508c791b65d02b1a2",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    },
+    {
+      "logical_name": "runs/decapod/falsification_matrix_part2.json",
+      "sha256": "45e81943d612f45381f9fa7a3c5ade9fc6b181cc47dc3808c6c6766eda542c64",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    },
+    {
+      "logical_name": "runs/memoria/cross_harness_complete.json",
+      "sha256": "4ca16319499e8aa88c130d1628814489b1fc76cbbfdee68fdaf3cc13afd8cbe5",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    },
+    {
+      "logical_name": "runs/memoria/adversarial_matrix.json",
+      "sha256": "87300a538a660156b7cf8718c2bba60e28acaf5d4e19d5229fbc0c6c42dc868e1",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    },
+    {
+      "logical_name": "runs/memoria/adversarial_matrix_v2.json",
+      "sha256": "2b1323e149609355117ad2736c95c9f569270f86c250e9a2cc9fba5aef35b697",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    },
+    {
+      "logical_name": "runs/memoria/native_mcp_qualification_182.json",
+      "sha256": "443404d4597a5883cc7af735995b682245e9cb4fb365ae45a65e284b8eeb147e",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    },
+    {
+      "logical_name": "runs/memoria/native_mcp_release_qualification_182.json",
+      "sha256": "b478765f0855895c426c1a8ab42675a4a10e3efa4cd5be100b338174066891e2",
+      "status": "RECOVERED_OPERATOR_ARCHIVE"
+    }
+  ],
+  "unavailable_or_not_observed_artifacts": [
+    {
+      "item": "profile_A_codex_exec_dollar_cost_usd",
+      "status": "UNAVAILABLE_NOT_OBSERVED",
+      "reason": "codex exec logged 31,389 tokens but emitted no USD cost telemetry."
+    },
+    {
+      "item": "native_agy_1_6_3_token_and_dollar_cost_telemetry",
+      "status": "UNAVAILABLE_NOT_OBSERVED",
+      "reason": "Antigravity CLI (agy 1.6.3) does not expose token or dollar usage counters across Profile D, cold handoff, or Memoria R1/W2 trials."
+    },
+    {
+      "item": "dec_23_ephemeral_disposable_temp_repo_checkouts",
+      "status": "UNAVAILABLE_CLEANED",
+      "reason": "Disposable temp trial directories were ephemeral and cleaned after oracle JSON capture."
+    },
+    {
+      "item": "dec_25_issue_2694_local_runner_json_logs",
+      "status": "UNAVAILABLE_LOCAL_FILE",
+      "reason": "Raw local runner JSON files from 2026-12-25 were not committed to DecapodLabs/decapod; evidence is independently verifiable via DecapodLabs/decapod#2694 comment IC_kwDORNx69M8AAAAB4DWhcw and archived public repo DecapodLabs/decapod-ruleset-qual-2694."
+    },
+    {
+      "item": "multi_run_statistical_replicates_n_ge_5",
+      "status": "UNAVAILABLE_NOT_OBSERVED",
+      "reason": "Qualification executed N=1 primary matched trial per profile (#2693) and N=2 forward trials (#212/#172); statistical variance is not measured."
+    },
+    {
+      "item": "claude_2_1_311_trials",
+      "status": "BLOCKED",
+      "reason": "Host CLI unauthenticated (needs-auth, loggedIn: false)."
+    },
+    {
+      "item": "cloud_sandbox_trials_modal_e2b_daytona_databricks",
+      "status": "NOT_RUN",
+      "reason": "External cloud sandbox credentials unconfigured."
+    },
+    {
+      "item": "second_device_remote_cold_resume",
+      "status": "NOT_RUN",
+      "reason": "Single local macOS arm64 host."
+    },
+    {
+      "item": "issue_2694_non_admin_github_worker_and_org_immutable_verifier",
+      "status": "OPEN_NOT_YET_DEMONSTRATED",
+      "reason": "Hosted GitHub Ruleset 30477505 refused NC-1..NC-6 under bypass_actors=[], but API calls ran under admin account @alexhraber and GitHub Free lacks org-level Required Workflows."
+    },
+    {
+      "item": "memoria_212_multi_os_uid_and_live_omnigent_v030_mcp_attachment",
+      "status": "OPEN_NOT_YET_DEMONSTRATED",
+      "reason": "Single-UID OS-ACL and published v0.3.0 standalone MCP verified; multi-OS-UID kernel separation and live Omnigent-to-v0.3.0-MCP attachment remain open."
+    },
+    {
+      "item": "memoria_182_permissioned_real_world_gt_240b_holdout_benchmark",
+      "status": "OPEN_UNEXECUTED",
+      "reason": "All current >240B evaluations use synthetic fixtures."
+    },
+    {
+      "item": "issue_2855_opencomputer_comparative_host_experiments",
+      "status": "PLANNED_NOT_EXECUTED",
+      "reason": "Follow-on comparative study; zero OpenComputer trials executed."
+    }
+  ],
+  "author_email": "ahr@decapodlabs.ai"
+}

@@ -1,0 +1,64 @@
+{
+  "jsonrpc": "2.0",
+  "protocol_schema": "decapod.plugin.rpc.v1",
+  "id": "skill-cap-1",
+  "grants_readiness": false,
+  "result": {
+    "schema": "decapod.plugin-capabilities.v1",
+    "extension_id": "acme.skill.read-only-reviewer",
+    "api_version": "1.0.0",
+    "grants_readiness": false,
+    "capabilities": [
+      {
+        "capability_id": "skill.review.checklist",
+        "display_name": "Read-Only Architecture Checklist Reviewer",
+        "summary": "Advisory read-only checklist skill for reviewing repository boundaries without side effects.",
+        "execution_mode": "read_only_observation",
+        "carriers": [
+          "wasm_component_wasip2",
+          "scrubbed_stdio_json_rpc"
+        ],
+        "methods": [
+          "capabilities",
+          "observe_graph",
+          "observe_delta",
+          "health",
+          "constitution.metadata",
+          "constitution.list",
+          "constitution.get",
+          "constitution.search",
+          "constitution.links"
+        ],
+        "signal_tags": [
+          "read-only",
+          "conformance-fixture"
+        ]
+      },
+      {
+        "capability_id": "skill.review.boundaries",
+        "display_name": "Read-Only Architecture Checklist Reviewer",
+        "summary": "Advisory read-only checklist skill for reviewing repository boundaries without side effects.",
+        "execution_mode": "read_only_observation",
+        "carriers": [
+          "wasm_component_wasip2",
+          "scrubbed_stdio_json_rpc"
+        ],
+        "methods": [
+          "capabilities",
+          "observe_graph",
+          "observe_delta",
+          "health",
+          "constitution.metadata",
+          "constitution.list",
+          "constitution.get",
+          "constitution.search",
+          "constitution.links"
+        ],
+        "signal_tags": [
+          "read-only",
+          "conformance-fixture"
+        ]
+      }
+    ]
+  }
+}

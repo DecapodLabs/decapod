@@ -699,8 +699,14 @@ fn prepare_workspace_clone_inherits_parent_github_remote_and_remote_tip() {
     git(&parent, &["config", "user.email", "test@test.com"]);
     git(&parent, &["config", "user.name", "Test"]);
     git(&parent, &["checkout", "-q", "-b", "master"]);
+    fs::create_dir_all(parent.join(".decapod")).expect("create .decapod");
+    fs::write(
+        parent.join(".decapod/config.toml"),
+        "[repo]\nbase_branch = \"master\"\n[workspace]\nmin_free_bytes = 0\n",
+    )
+    .expect("write config.toml");
     fs::write(parent.join("README.md"), "stale\n").expect("readme");
-    git(&parent, &["add", "README.md"]);
+    git(&parent, &["add", "README.md", ".decapod/config.toml"]);
     git(&parent, &["commit", "-m", "stale local main"]);
     git(
         &parent,
@@ -1282,9 +1288,18 @@ fn cleanup_fixture() -> (tempfile::TempDir, WorkspaceSpec) {
         temp.path(),
         &["config", "user.email", "test@example.invalid"],
     );
+    fs::create_dir_all(temp.path().join(".decapod")).unwrap();
+    fs::write(
+        temp.path().join(".decapod/config.toml"),
+        "[repo]\nbase_branch = \"master\"\n[workspace]\nmin_free_bytes = 0\n",
+    )
+    .unwrap();
     fs::write(temp.path().join("README"), "accepted\n").unwrap();
     fs::write(temp.path().join(".gitignore"), "ignored-output/\n").unwrap();
-    git(temp.path(), &["add", "README", ".gitignore"]);
+    git(
+        temp.path(),
+        &["add", "README", ".gitignore", ".decapod/config.toml"],
+    );
     git(temp.path(), &["commit", "-m", "accepted"]);
     let workspace = prepare_workspace_clone(temp.path(), "agent/test", "master", "docker")
         .expect("owned clone without running a container");
@@ -2431,6 +2446,36 @@ fn prepare_container_signer_server_splices_flags_before_image_arg() {
 }
 
 #[test]
+fn local_policy_view_pins_a_non_default_branch_across_host_movement() {
+    let temp = tempdir().unwrap();
+    let repo = temp.path();
+    git(repo, &["init", "-b", "base/stable"]);
+    fs::create_dir(repo.join(".decapod")).unwrap();
+    let accepted = "schema_version = \"1.0.0\"\n[repo]\nbase_branch = \"base/stable\"\n";
+    commit_workspace_file(repo, ".decapod/config.toml", accepted);
+    let base = git_value(repo, &["rev-parse", "HEAD"]);
+    // A proposed config cannot establish its own nonstandard default.
+    assert!(policy_view::prepare(repo, &base).is_err());
+    let remote = "refs/remotes/origin/base/stable";
+    git(repo, &["update-ref", remote, &base]);
+    git(repo, &["symbolic-ref", "refs/remotes/origin/HEAD", remote]);
+    let view = policy_view::prepare(repo, &base).unwrap();
+    commit_workspace_file(repo, "later.txt", "later");
+    assert_eq!(
+        git_value(view.path(), &["rev-parse", "refs/heads/base/stable"]),
+        base
+    );
+    assert_eq!(
+        git_value(
+            view.path(),
+            &["show", "refs/heads/base/stable:.decapod/config.toml"]
+        ),
+        accepted.trim()
+    );
+    assert!(policy_view::prepare(repo, &base).is_err());
+}
+
+#[test]
 fn container_policy_view_pins_the_accepted_commit_without_host_git_state() {
     let temp = tempdir().unwrap();
     let repo = temp.path();
@@ -2452,7 +2497,39 @@ fn container_policy_view_pins_the_accepted_commit_without_host_git_state() {
     );
     let view = policy_view::prepare(repo, &base).unwrap();
     let root = view.path();
+    let read = |args: &[&str]| {
+        crate::core::workspace::read_canonical_local_git(root, Path::new("git"), args).unwrap()
+    };
+    assert_eq!(
+        read(&["show", "refs/heads/main:.decapod/config.toml"]),
+        accepted.trim()
+    );
+    assert_eq!(
+        read(&["rev-parse", "--verify", "refs/heads/main^{commit}"]),
+        base
+    );
+    assert_eq!(read(&["rev-parse", "refs/remotes/origin/main"]), base);
+    assert_eq!(read(&["rev-parse", "--abbrev-ref", "HEAD"]), "HEAD");
     fs::create_dir(root.join(".decapod")).unwrap();
+    assert_eq!(
+        git_value(root, &["rev-parse", "--verify", "refs/heads/main^{commit}"]),
+        base
+    );
+    assert_eq!(
+        git_value(
+            root,
+            &["rev-parse", "--verify", "refs/remotes/origin/main^{commit}"]
+        ),
+        base
+    );
+    assert_eq!(
+        git_value(root, &["show", "refs/heads/main:.decapod/config.toml"]),
+        accepted.trim()
+    );
+    assert_eq!(
+        git_value(root, &["rev-parse", "--abbrev-ref", "HEAD"]),
+        "HEAD"
+    );
     // Even if the local configuration changes, the immutable Git view decides.
     fs::write(
         root.join(config),
@@ -2481,6 +2558,14 @@ fn container_policy_view_pins_the_accepted_commit_without_host_git_state() {
     )
     .unwrap();
     assert!(policy_view::prepare(repo, &base).is_err());
+    fs::write(repo.join(config), accepted).unwrap();
+    commit_workspace_file(repo, "move.txt", "later host target");
+    assert_ne!(git_value(repo, &["rev-parse", "HEAD"]), base);
+    assert!(policy_view::prepare(repo, &base).is_err());
+    assert_eq!(
+        read(&["rev-parse", "--verify", "refs/heads/main^{commit}"]),
+        base
+    );
     let path = root.to_path_buf();
     drop(view);
     assert!(!path.exists());
@@ -2493,6 +2578,12 @@ fn local_candidate_requires_exact_task_tip_and_accepted_ancestry() {
     let task = "code_01mad1ccp3dp970v";
     let branch = format!("agent/test/{task}-topic");
     git(repo, &["init", "-b", "main"]);
+    fs::create_dir_all(repo.join(".decapod")).unwrap();
+    commit_workspace_file(
+        repo,
+        ".decapod/config.toml",
+        "[repo]\nbase_branch = \"main\"\n[workspace]\nmin_free_bytes = 0\n",
+    );
     commit_workspace_file(repo, "README", "initial");
     let old = git_value(repo, &["rev-parse", "HEAD"]);
     commit_workspace_file(repo, "README", "accepted");

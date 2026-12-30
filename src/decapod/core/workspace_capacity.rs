@@ -16,6 +16,7 @@ use crate::core::entrypoint_integrity::history_git;
 use crate::core::error::DecapodError;
 use crate::core::workspace_gc;
 use crate::core::workspace_ledger::{self, IsolationMode, ManagedResourceState};
+use crate::core::workspace_prune_merged;
 use crate::core::workspace_storage::{self, FilesystemStats};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
@@ -27,6 +28,46 @@ const GIB: u64 = 1024 * 1024 * 1024;
 
 fn default_host_reserve(total_bytes: u64) -> u64 {
     (total_bytes / 20).clamp(GIB / 2, 32 * GIB)
+}
+
+/// A point-in-time observation of the locally resolved base. Admission rechecks
+/// the exact selected commit and the destination filesystem after any fetch.
+#[derive(Serialize)]
+pub(crate) struct DiskFloor {
+    pub base_commit: String,
+    pub min_free_bytes: u64,
+    pub available_bytes: u64,
+    pub source: String,
+}
+
+pub(crate) fn preview_disk_floor(repo: &Path) -> Option<DiskFloor> {
+    let branch = crate::core::workspace::resolve_base_branch(repo, None);
+    let reference = crate::core::workspace::base_ref_for_branch(repo, &branch)?;
+    let resolved = history_git(
+        repo,
+        &["rev-parse", "--verify", &format!("{reference}^{{commit}}")],
+    )?;
+    if !resolved.status.success() {
+        return None;
+    }
+    let base_commit = String::from_utf8(resolved.stdout).ok()?.trim().to_owned();
+    let policy = load_committed_workspace_policy(repo, &base_commit).ok()?;
+    let parent = repo.join(".decapod/workspaces");
+    if parent.is_symlink() || repo.join(".decapod").is_symlink() {
+        return None;
+    }
+    let path = parent.ancestors().find(|path| path.is_dir())?;
+    Some(DiskFloor {
+        base_commit,
+        min_free_bytes: effective_disk_floor(&policy, path).ok()?,
+        available_bytes: fs2::available_space(path).ok()?,
+        source: if policy.min_free_bytes.is_some() {
+            "committed"
+        } else {
+            "default"
+        }
+        .into(),
+    })
 }
 
 /// Explicit outcome of the bounded GC pass attempted during capacity admission (#2319).
@@ -144,7 +185,35 @@ pub struct AdmissionDiagnostics {
     pub retry_disposition: AdmissionRetryDisposition,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub retry_guidance: String,
+    #[serde(default, skip_serializing_if = "is_zero_usize")]
+    pub eligible_merged_worktrees: usize,
+    #[serde(default, skip_serializing_if = "is_zero_u64")]
+    pub eligible_merged_reclaimable_bytes: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prune_merged_hint: Option<String>,
     pub override_authority_required: Option<String>,
+}
+
+fn is_zero_usize(v: &usize) -> bool {
+    *v == 0
+}
+
+fn is_zero_u64(v: &u64) -> bool {
+    *v == 0
+}
+
+fn inspect_eligible_merged_hint(repo: &Path) -> (usize, u64, Option<String>) {
+    let Ok(report) = workspace_prune_merged::inspect_merged_workspaces(repo) else {
+        return (0, 0, None);
+    };
+    if report.eligible_count == 0 {
+        return (0, 0, None);
+    }
+    let hint = format!(
+        "{} clean merged local worktree(s) (~{} bytes) can be reclaimed safely; run `decapod workspace prune-merged --dry-run` to inspect and `decapod workspace prune-merged` to remove them.",
+        report.eligible_count, report.reclaimable_bytes
+    );
+    (report.eligible_count, report.reclaimable_bytes, Some(hint))
 }
 
 #[derive(Debug, Clone)]
@@ -217,10 +286,11 @@ pub fn require_worktree_disk_headroom(
     base_commit: &str,
 ) -> Result<(), DecapodError> {
     let policy = load_committed_workspace_policy(repo, base_commit)?;
-    check_min_free_floor(&policy, workspace_parent, None)
+    check_min_free_floor(repo, &policy, workspace_parent, None)
 }
 
 fn check_min_free_floor(
+    repo: &Path,
     policy: &WorkspaceConfigSection,
     workspace_parent: &Path,
     diag_context: Option<&AdmissionDiagnostics>,
@@ -234,14 +304,25 @@ fn check_min_free_floor(
         ))
     })?;
     if available < required {
+        let (eligible_count, eligible_bytes, hint) = inspect_eligible_merged_hint(repo);
+        let hint_suffix = hint
+            .as_ref()
+            .map(|h| format!("; eligible_merged_worktrees={eligible_count}; hint={h}"))
+            .unwrap_or_default();
         if let Some(diag) = diag_context {
-            let diag_json = serde_json::to_string(diag).unwrap_or_default();
+            let mut d = diag.clone();
+            if eligible_count > 0 {
+                d.eligible_merged_worktrees = eligible_count;
+                d.eligible_merged_reclaimable_bytes = eligible_bytes;
+                d.prune_merged_hint = hint;
+            }
+            let diag_json = serde_json::to_string(&d).unwrap_or_default();
             return Err(DecapodError::ValidationError(format!(
-                "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available} available bytes; the committed workspace.min_free_bytes requires {required} | diagnostics={diag_json}"
+                "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available} available bytes; the committed workspace.min_free_bytes requires {required}{hint_suffix} | diagnostics={diag_json}"
             )));
         }
         return Err(DecapodError::ValidationError(format!(
-            "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available} available bytes; the committed workspace.min_free_bytes requires {required}"
+            "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available} available bytes; the committed workspace.min_free_bytes requires {required}{hint_suffix}"
         )));
     }
     Ok(())
@@ -491,6 +572,9 @@ where
         gc_error,
         retry_disposition,
         retry_guidance,
+        eligible_merged_worktrees: 0,
+        eligible_merged_reclaimable_bytes: 0,
+        prune_merged_hint: None,
         override_authority_required: policy.override_authority.clone(),
     };
 
@@ -500,13 +584,23 @@ where
     {
         let mut d = diag;
         d.code = "WORKSPACE_DISK_SPACE_LOW".to_string();
+        let (eligible_count, eligible_bytes, hint) = inspect_eligible_merged_hint(repo);
+        if eligible_count > 0 {
+            d.eligible_merged_worktrees = eligible_count;
+            d.eligible_merged_reclaimable_bytes = eligible_bytes;
+            d.prune_merged_hint = hint.clone();
+        }
+        let hint_suffix = hint
+            .as_ref()
+            .map(|h| format!(" eligible_merged_worktrees={eligible_count} hint=\"{h}\""))
+            .unwrap_or_default();
         let authority = if default_reserve {
             "the default host reserve"
         } else {
             "the committed workspace.min_free_bytes"
         };
         return Err(DecapodError::ValidationError(format!(
-            "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available_bytes} available bytes; {authority} requires {required}; gc_outcome={} gc_budget_exhausted={} gc_remaining_candidates={} retry_disposition={} | diagnostics={}",
+            "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available_bytes} available bytes; {authority} requires {required}; gc_outcome={} gc_budget_exhausted={} gc_remaining_candidates={} retry_disposition={}{hint_suffix} | diagnostics={}",
             d.gc_outcome.as_str(),
             d.gc_budget_exhausted,
             d.gc_remaining_candidates,
@@ -653,7 +747,9 @@ fn classify_retry_disposition(
             ),
         ),
         AdmissionGcOutcome::NoEligibleWork => {
-            let guidance = if gc_skipped_reasons.is_empty() {
+            let guidance = if gc_evaluated_candidates == 0 {
+                    format!("Bounded GC evaluated no candidates ({gc_elapsed_ms}ms, skipped={gc_skipped_count}). Reclaimable capacity is unknown. Inspect workspace storage before retrying.")
+                } else if gc_skipped_reasons.is_empty() {
                 format!(
                     "Bounded GC completed within budget ({gc_elapsed_ms}ms, evaluated={gc_evaluated_candidates}, skipped={gc_skipped_count}) with no eligible reclaimable work; merge/complete live workspaces or adjust committed capacity policy."
                 )
@@ -890,6 +986,28 @@ mod host_reserve_tests {
     }
 
     #[test]
+    fn capacity_pressure_uses_the_floor_and_does_not_infer_reclaimable_space() {
+        let policy = WorkspaceConfigSection {
+            min_free_bytes: Some(default_host_reserve(100 * GIB)),
+            ..Default::default()
+        };
+        assert!(pressure_exceeds_policy(&policy, 4 * GIB, 1, 0, 0, 0));
+        assert!(!pressure_exceeds_policy(&policy, 6 * GIB, 1, 0, 0, 0));
+        let (_, guidance) = classify_retry_disposition(
+            false,
+            AdmissionGcOutcome::NoEligibleWork,
+            0,
+            0,
+            0,
+            0,
+            0,
+            &[],
+            0,
+        );
+        assert!(guidance.contains("unknown"));
+    }
+
+    #[test]
     fn admission_requires_storage_evidence_when_disk_floor_is_omitted() {
         let temp = tempfile::tempdir().unwrap();
         let repo = temp.path();
@@ -956,5 +1074,96 @@ min_free_bytes = 0
         ]);
         let admission = admit_new_workspace(repo, &missing, "HEAD", false, None).unwrap();
         assert_eq!(admission.policy.min_free_bytes, Some(0));
+    }
+
+    #[test]
+    fn disk_space_low_surfaces_eligible_merged_worktrees_and_prune_merged_hint() {
+        let temp = tempfile::tempdir().unwrap();
+        let origin = temp.path().join("origin.git");
+        let repo = temp.path().join("repo");
+        std::fs::create_dir_all(&origin).unwrap();
+        std::fs::create_dir_all(&repo).unwrap();
+
+        let run_git = |dir: &Path, args: &[&str]| {
+            let out = Command::new("git")
+                .args(args)
+                .current_dir(dir)
+                .output()
+                .unwrap();
+            assert!(
+                out.status.success(),
+                "{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+        };
+        run_git(&origin, &["init", "--bare", "--initial-branch=master"]);
+        run_git(&repo, &["init", "--quiet", "--initial-branch=master"]);
+        run_git(&repo, &["config", "user.name", "Capacity Fixture"]);
+        run_git(&repo, &["config", "user.email", "capacity@example.invalid"]);
+        run_git(&repo, &["config", "commit.gpgsign", "false"]);
+        run_git(
+            &repo,
+            &["remote", "add", "origin", origin.to_str().unwrap()],
+        );
+
+        let ws_parent = repo.join(".decapod/workspaces");
+        std::fs::create_dir_all(&ws_parent).unwrap();
+        let config = repo.join(".decapod/config.toml");
+        // Set an impossibly large disk floor so WORKSPACE_DISK_SPACE_LOW triggers deterministically.
+        std::fs::write(
+            &config,
+            format!(
+                "[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[workspace]\nmin_free_bytes = {}\n",
+                u64::MAX / 2
+            ),
+        )
+        .unwrap();
+        run_git(&repo, &["add", ".decapod/config.toml"]);
+        run_git(
+            &repo,
+            &["commit", "--quiet", "-m", "commit huge disk floor"],
+        );
+        run_git(&repo, &["push", "--quiet", "-u", "origin", "master"]);
+
+        // Create one clean merged local worktree under .decapod/workspaces/.
+        let wt_merged = ws_parent.join("wt-clean-merged");
+        run_git(
+            &repo,
+            &[
+                "worktree",
+                "add",
+                "-b",
+                "agent/test/clean-merged",
+                wt_merged.to_str().unwrap(),
+                "origin/master",
+            ],
+        );
+
+        let err = admit_new_workspace_with_gc(&repo, &ws_parent, "HEAD", false, None, |_| {
+            Ok(workspace_gc::GcReport {
+                dry_run: false,
+                trigger: "test".to_string(),
+                debounced: false,
+                budget_exhausted: false,
+                evaluated_candidates: 0,
+                remaining_candidates: 0,
+                elapsed_ms: 0,
+                physical_bytes_reclaimed: 0,
+                apparent_bytes_reclaimed: 0,
+                reclaimed: vec![],
+                would_reclaim: vec![],
+                skipped: vec![],
+                legacy_plan: vec![],
+            })
+        })
+        .unwrap_err()
+        .to_string();
+
+        assert!(err.contains("WORKSPACE_DISK_SPACE_LOW"), "{err}");
+        assert!(err.contains("eligible_merged_worktrees=1"), "{err}");
+        assert!(
+            err.contains("decapod workspace prune-merged --dry-run"),
+            "{err}"
+        );
     }
 }
