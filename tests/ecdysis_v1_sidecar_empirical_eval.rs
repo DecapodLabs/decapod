@@ -2226,11 +2226,12 @@ fn eval_07b_100k_event_migration_crash_resume_parity_rollback() {
             && l.lease_generation == 3),
         "migrated active lease must preserve holder and lease_generation=3"
     );
-    // Verify migrated DAG edges + completed_ids satisfaction!
+    // Verify migrated DAG edges + fail-closed proof enforcement on migrated prerequisites!
     let dag_child = sidecar.get_task("T-OPEN100K-01").unwrap().unwrap();
     assert_eq!(dag_child.depends_on, vec!["T-OPEN100K-00".to_string()]);
-    // T-LEASED-00 depends on T-DONE100K-00 (already done in pre-v1 DB) -> can complete cleanly!
-    let done_migrated = sidecar
+    // T-LEASED-00 depends on T-DONE100K-00 (migrated legacy row with no commit-bound proof):
+    // must fail closed rather than treating a bare migrated ID as verified proof (#2479/#2781).
+    let blocked_err = sidecar
         .complete_task(
             "T-LEASED-00",
             "agent-holder-00",
@@ -2239,8 +2240,25 @@ fn eval_07b_100k_event_migration_crash_resume_parity_rollback() {
             "sha256:post_migrate_proof",
             now_secs + 10,
         )
+        .expect_err("dependency on migrated no-proof task must fail closed");
+    assert!(
+        blocked_err
+            .to_string()
+            .contains("VALIDATION_HISTORY_DEPENDENCIES_BLOCKED"),
+        "expected VALIDATION_HISTORY_DEPENDENCIES_BLOCKED, got: {blocked_err}"
+    );
+    // T-LEASED-02 has no unverified prerequisites and holds a migrated live lease -> completes cleanly!
+    let done_migrated = sidecar
+        .complete_task(
+            "T-LEASED-02",
+            "agent-holder-02",
+            3,
+            5,
+            "sha256:post_migrate_proof",
+            now_secs + 10,
+        )
         .unwrap();
-    assert_eq!(done_migrated.task_id, "T-LEASED-00");
+    assert_eq!(done_migrated.task_id, "T-LEASED-02");
 
     // 5. Non-destructive `--rollback` with byte-identical backup verification & zero data loss!
     let rollback = rollback_migration(&project_root).unwrap();

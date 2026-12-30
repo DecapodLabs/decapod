@@ -1503,6 +1503,11 @@
       "id": "cp-m-25-research2856",
       "summary": "Merge #2856/#2857 OpenResearch packages and verification script (7226239a94)",
       "input_digest": "sha256:cbab08935255684ffad4242d05ac63a0dc4745878b5873bf4318ecd461e09a90"
+    },
+    {
+      "id": "cp-m-26-integration-fixes",
+      "summary": "Reconcile cross-branch integration, Ring-0 #2494 A->B->A lineage in decide_compat, reviewed_sources_digest, privacy/egress bounds, and test fixtures",
+      "input_digest": "sha256:5514425637c62d8bcd69f946d5cc7eeb69c5e6a88a75b17e5e9a8a95a4dc7492"
     }
   ],
   "intents": {

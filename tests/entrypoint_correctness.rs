@@ -70,7 +70,7 @@ fn generated_entrypoints_distinguish_authored_specs_from_machine_state() {
         assert!(
             content.contains(
                 "Agents may read and edit authored semantic prose in `.decapod/managed/specs/*.md`"
-            ),
+            ) || content.contains("edit authored prose in `.decapod/managed/specs/*.md`"),
             "{file} must document the authored living-spec exception"
         );
         assert!(
@@ -832,10 +832,12 @@ fn test_validate_fails_on_missing_invariant() {
     assert!(success, "decapod init should succeed");
     acquire_session(&temp_path);
 
-    // Tamper with AGENTS.md - remove canonical router reference
+    // Tamper with AGENTS.md - remove canonical orientation/router reference
     let agents_path = temp_path.join("AGENTS.md");
     let content = fs::read_to_string(&agents_path).expect("Failed to read AGENTS.md");
-    let tampered = content.replace("core/DECAPOD", "MISSING/ROUTER");
+    let tampered = content
+        .replace("core/KERNEL_ORIENTATION", "MISSING/ORIENTATION")
+        .replace("core/DECAPOD", "MISSING/ROUTER");
     fs::write(&agents_path, tampered).expect("Failed to write tampered AGENTS.md");
 
     // Run decapod validate (should fail)
@@ -848,7 +850,7 @@ fn test_validate_fails_on_missing_invariant() {
 
     // Check that it detected the missing invariant
     assert!(
-        output.contains("Invariant missing: Router pointer to core/DECAPOD"),
+        output.contains("Invariant missing: Router pointer to"),
         "Validation should detect missing router invariant. Output:\n{output}"
     );
 }
@@ -1386,13 +1388,14 @@ fn test_top_level_docs_reference_existing_embedded_constitution_nodes() {
 fn test_intent_context_spec_contract_alignment() {
     let repo_root = resolve_repo_root();
     let readme = fs::read_to_string(repo_root.join("README.md")).expect("read README.md");
+    let section = decapod::core::assets::active_orientation_id();
     let output = Command::new(resolve_decapod_bin())
         .args([
             "rpc",
             "--op",
             "constitution.get",
             "--params",
-            r#"{"section":"core/DECAPOD"}"#,
+            &format!(r#"{{"section":"{section}"}}"#),
         ])
         .output()
         .expect("run decapod constitution.get");

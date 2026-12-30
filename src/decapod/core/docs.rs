@@ -51,12 +51,44 @@ pub struct AdvisoryTokens {
     pub by_fragment: BTreeMap<String, usize>,
 }
 
+pub const ADVISORY_TOKEN_ENCODING: &str = "decapod-lex-v1";
+
+/// Deterministic zero-dependency lexical token counter for slim-kernel advisory
+/// excerpt budgeting (#2572, #2766). Counts ASCII alphanumeric runs (chunked at
+/// 4 bytes for long identifiers), non-whitespace punctuation, and non-ASCII
+/// scalar chunks so empty text is 0 and non-empty text is strictly positive.
+pub fn estimate_advisory_tokens(text: &str) -> usize {
+    let mut tokens = 0usize;
+    let mut word_bytes = 0usize;
+    for ch in text.chars() {
+        if ch.is_ascii_alphanumeric() {
+            word_bytes += 1;
+            if word_bytes == 4 {
+                tokens += 1;
+                word_bytes = 0;
+            }
+        } else {
+            if word_bytes > 0 {
+                tokens += 1;
+                word_bytes = 0;
+            }
+            if !ch.is_whitespace() {
+                tokens += 1;
+            }
+        }
+    }
+    if word_bytes > 0 {
+        tokens += 1;
+    }
+    tokens
+}
+
 impl ContextSelection {
     /// Both resolvers construct parallel fragment and evidence lists in rank order.
     /// Keep complete excerpts so the existing fragment hashes remain valid.
     pub fn budget_advisory(&mut self, fragments: &mut Vec<DocFragment>, budget: usize) {
         let mut receipt = AdvisoryTokens {
-            encoding: "cl100k_base".into(),
+            encoding: ADVISORY_TOKEN_ENCODING.into(),
             policy: "advisory-excerpts-v1".into(),
             budget,
             used: 0,
@@ -70,9 +102,7 @@ impl ContextSelection {
                 .expect("each resolved fragment has evidence");
             debug_assert_eq!(fragment.r#ref, selection.fragment_ref);
             if selection.binding == "advisory" {
-                let cost = tiktoken_rs::cl100k_base_singleton()
-                    .encode_ordinary(&fragment.excerpt)
-                    .len();
+                let cost = estimate_advisory_tokens(&fragment.excerpt);
                 if cost > budget - receipt.used {
                     dropped += 1;
                     self.context_bytes -= fragment.excerpt.len();

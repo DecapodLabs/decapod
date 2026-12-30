@@ -137,6 +137,10 @@ fn setup_feature_repo() -> FeatureFixture {
         ],
         &[],
     );
+    let cfg_path = main_root.join(".decapod/config.toml");
+    let mut cfg = fs::read_to_string(&cfg_path).expect("read config.toml");
+    cfg.push_str("\n[workspace]\nmin_free_bytes = 0\n");
+    fs::write(&cfg_path, cfg).expect("write workspace min_free_bytes");
 
     let acquire_out = run_decapod_ok(&main_root, &["session", "acquire"], &[]);
     let password = acquire_out

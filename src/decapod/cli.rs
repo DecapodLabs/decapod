@@ -5627,18 +5627,6 @@ pub(crate) enum InquisitionCommand {
 }
 
 #[derive(clap::Args, Debug)]
-pub(crate) struct WatcherCli {
-    #[clap(subcommand)]
-    pub command: WatcherCommand,
-}
-
-#[derive(Subcommand, Debug)]
-pub(crate) enum WatcherCommand {
-    /// Execute read-only one-shot watchlist probes and emit canonical watcher observation
-    Run,
-}
-
-#[derive(clap::Args, Debug)]
 pub(crate) struct IntegrationCli {
     #[clap(subcommand)]
     pub command: IntegrationCommand,

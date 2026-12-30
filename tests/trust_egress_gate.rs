@@ -771,6 +771,11 @@ fn whole_src_outbound_network_and_telemetry_sinks_are_inventoried_and_fail_close
         ),
         ("src/decapod/core/validate.rs", "validate.rs"),
         (
+            "src/decapod/core/workspace_diagnostic.rs",
+            "workspace_diagnostic.rs",
+        ),
+        ("src/decapod/core/workspace_gc.rs", "workspace_gc.rs"),
+        (
             "src/decapod/core/workspace_publication.rs",
             "workspace_publication.rs",
         ),
@@ -787,6 +792,9 @@ fn whole_src_outbound_network_and_telemetry_sinks_are_inventoried_and_fail_close
         "img.shields.io",
         "index.crates.io",
         "json-schema.org",
+        "local.decapod.invalid",
+        "remote.decapod.invalid",
+        "slsa.dev",
     ];
 
     let sink_needles = [
@@ -817,6 +825,7 @@ fn whole_src_outbound_network_and_telemetry_sinks_are_inventoried_and_fail_close
         let prod = strip_cfg_test_items(&raw);
 
         let mut matched_sink = false;
+        let mut in_offline_ssrf_vectors = false;
         for line in prod.lines() {
             let trimmed = line.trim();
             if trimmed.starts_with("//") {
@@ -824,6 +833,18 @@ fn whole_src_outbound_network_and_telemetry_sinks_are_inventoried_and_fail_close
             }
             if sink_needles.iter().any(|needle| line.contains(needle)) {
                 matched_sink = true;
+            }
+            if rel == "src/decapod/core/extension_sdk.rs" {
+                if trimmed.starts_with("pub const ADVERSARIAL_SSRF_VECTORS:") {
+                    in_offline_ssrf_vectors = true;
+                    continue;
+                }
+                if in_offline_ssrf_vectors {
+                    if trimmed == "];" {
+                        in_offline_ssrf_vectors = false;
+                    }
+                    continue;
+                }
             }
             let mut rest = line;
             while let Some(pos) = rest.find("https://") {

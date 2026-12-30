@@ -210,7 +210,14 @@ fn setup_authoritative_decapod_repo() -> AuthoritativeRepoFixture {
         .current_dir(&ws)
         .env("XDG_CONFIG_HOME", &xdg)
         .env("DECAPOD_AGENT_ID", &agent_id)
-        .args(["init", "--force", "--no-specs", "--no-container-workspaces"])
+        .args([
+            "init",
+            "--force",
+            "--backend",
+            "sqlite",
+            "--no-specs",
+            "--no-container-workspaces",
+        ])
         .bounded_output(BUILD_TIMEOUT)
         .expect("decapod init");
     assert!(
@@ -999,7 +1006,14 @@ fn cli_rpc_action_admit_reconcile_and_matrix_round_trip() {
     let init = Command::new(&bin)
         .current_dir(&ws)
         .env("XDG_CONFIG_HOME", &xdg)
-        .args(["init", "--force", "--no-specs", "--no-container-workspaces"])
+        .args([
+            "init",
+            "--force",
+            "--backend",
+            "sqlite",
+            "--no-specs",
+            "--no-container-workspaces",
+        ])
         .bounded_output(BUILD_TIMEOUT)
         .expect("decapod init");
     assert!(
@@ -3061,11 +3075,14 @@ fn lifecycle_security_2145_orientation_validate_policy_downgrade_witness_and_cro
         "decapod init failed: {}",
         String::from_utf8_lossy(&init_out.stderr)
     );
-    let cfg_text = fs::read_to_string(repo.join(".decapod/config.toml")).expect("read config");
+    let cfg_path = repo.join(".decapod/config.toml");
+    let mut cfg_text = fs::read_to_string(&cfg_path).expect("read config");
     assert!(
         cfg_text.contains("enforcement_profile = \"host_mediated\""),
         "expected host_mediated profile in config.toml:\n{cfg_text}"
     );
+    cfg_text.push_str("\n[workspace]\nmin_free_bytes = 0\n");
+    fs::write(&cfg_path, &cfg_text).expect("write workspace min_free_bytes");
     run_git(&repo, &["add", "-A"]);
     run_git(
         &repo,
@@ -3439,7 +3456,7 @@ fn lifecycle_security_2145_oci_confined_refuses_host_downgrade_and_executes_real
     // Pin a default oci_image inside the [security] table of accepted baseline config.toml
     let cfg_path = repo.join(".decapod/config.toml");
     let cfg = fs::read_to_string(&cfg_path).expect("read config");
-    let updated_cfg = cfg.replace(
+    let mut updated_cfg = cfg.replace(
         "enforcement_profile = \"oci_confined\"",
         "enforcement_profile = \"oci_confined\"\noci_image = \"docker.io/library/debian:trixie-slim\"",
     );
@@ -3447,6 +3464,7 @@ fn lifecycle_security_2145_oci_confined_refuses_host_downgrade_and_executes_real
         updated_cfg.contains("oci_image = \"docker.io/library/debian:trixie-slim\""),
         "expected [security] section in config.toml:\n{cfg}"
     );
+    updated_cfg.push_str("\n[workspace]\nmin_free_bytes = 0\n");
     fs::write(&cfg_path, updated_cfg).expect("write oci_image in [security]");
     run_git(&repo, &["add", "-A"]);
     run_git(
@@ -4526,7 +4544,14 @@ fn issue_2578_live_delegation_ceiling_flows_into_authoritative_kernel_admission(
         .current_dir(&ws)
         .env("XDG_CONFIG_HOME", &xdg)
         .env("DECAPOD_AGENT_ID", parent_agent)
-        .args(["init", "--force", "--no-specs", "--no-container-workspaces"])
+        .args([
+            "init",
+            "--force",
+            "--backend",
+            "sqlite",
+            "--no-specs",
+            "--no-container-workspaces",
+        ])
         .bounded_output(BUILD_TIMEOUT)
         .expect("decapod init");
     assert!(init.status.success(), "decapod init failed");
@@ -5327,7 +5352,14 @@ fn confined_post_admission_delegation_ceiling_narrowing_and_revocation_fail_clos
         .current_dir(&ws)
         .env("XDG_CONFIG_HOME", &xdg)
         .env("DECAPOD_AGENT_ID", &agent_id)
-        .args(["init", "--force", "--no-specs", "--no-container-workspaces"])
+        .args([
+            "init",
+            "--force",
+            "--backend",
+            "sqlite",
+            "--no-specs",
+            "--no-container-workspaces",
+        ])
         .bounded_output(BUILD_TIMEOUT)
         .expect("decapod init");
     assert!(init.status.success(), "decapod init failed");

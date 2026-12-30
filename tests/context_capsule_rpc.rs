@@ -312,6 +312,10 @@ fn setup_repo() -> (TempDir, std::path::PathBuf) {
         "decapod init failed: {}",
         String::from_utf8_lossy(&decapod_init.stderr)
     );
+    let cfg_path = dir.join(".decapod/config.toml");
+    let mut cfg = std::fs::read_to_string(&cfg_path).expect("read config.toml");
+    cfg.push_str("\n[workspace]\nmin_free_bytes = 0\n");
+    std::fs::write(&cfg_path, cfg).expect("write workspace min_free_bytes");
     let git_name = run_git(&dir, &["config", "user.name", "Decapod Test"]);
     assert!(
         git_name.status.success(),
@@ -1874,11 +1878,8 @@ fn rpc_context_resolve_advisory_token_budget_retains_bindings_and_receipts() {
         .collect();
     assert!(!base["mandates"].as_array().unwrap().is_empty());
     assert!(!bindings.is_empty());
-    let cost = |f: &Value| {
-        tiktoken_rs::cl100k_base_singleton()
-            .encode_ordinary(f["excerpt"].as_str().unwrap())
-            .len()
-    };
+    let cost =
+        |f: &Value| decapod::core::docs::estimate_advisory_tokens(f["excerpt"].as_str().unwrap());
     let first = selections
         .iter()
         .position(|s| s["binding"] == "advisory")
@@ -1901,7 +1902,10 @@ fn rpc_context_resolve_advisory_token_budget_retains_bindings_and_receipts() {
         );
         let receipt = &selection["advisory_tokens"];
         assert_eq!(receipt["budget"], limit);
-        assert_eq!(receipt["encoding"], "cl100k_base");
+        assert_eq!(
+            receipt["encoding"],
+            decapod::core::docs::ADVISORY_TOKEN_ENCODING
+        );
         let mut used = 0;
         let mut size = 0;
         for (entry, fragment) in selected.iter().zip(fragments) {

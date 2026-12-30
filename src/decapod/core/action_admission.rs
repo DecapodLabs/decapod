@@ -8951,6 +8951,43 @@ private_only = true
         fs::write(repo.join("app.txt"), "value=broken\n").expect("write app.txt");
         run_git(&["add", "-A"]);
         run_git(&["commit", "-m", "baseline"]);
+        run_git(&[
+            "checkout",
+            "-q",
+            "-b",
+            "agent/test-actor-2851/bugs_2851-fix",
+        ]);
+
+        let now_secs = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(1_798_586_500);
+        let sidecar_dir = parent.path().join("demo-sidecar.decapod");
+        let sidecar = crate::core::sidecar_state::SidecarStateRepo::init_or_open(
+            &sidecar_dir,
+            "demo-sidecar",
+            true,
+        )
+        .expect("init sibling sidecar repo");
+        use crate::core::state_backend::{FrontierTask, FrontierTodoStore};
+        let task: FrontierTask = serde_json::from_value(serde_json::json!({
+            "id": "bugs_2851",
+            "title": "Fix sidecar witness path",
+            "status": "open",
+            "priority": "high",
+            "category": "bugs",
+            "scope": "root",
+            "dir_path": ".",
+            "revision": 1,
+            "created_at": now_secs,
+            "updated_at": now_secs,
+            "intent_anchor": "intent:todo:bugs_2851"
+        }))
+        .expect("build frontier task");
+        sidecar.add_task(task).expect("add sidecar task");
+        sidecar
+            .claim_task("bugs_2851", "test-actor-2851", 3600, &[], now_secs)
+            .expect("claim sidecar task");
 
         let store_root = repo.join(".decapod").join("data");
         assert!(
@@ -8976,7 +9013,7 @@ private_only = true
             agent_id: "test-actor-2851".to_string(),
             active_session_token: Some("sess_2851".to_string()),
             task_id: Some("bugs_2851".to_string()),
-            now_epoch: 1_798_586_500,
+            now_epoch: now_secs,
         };
         let write_outcome = execute_mediated_workspace_write(
             &ctx,
@@ -8989,7 +9026,8 @@ private_only = true
         assert!(
             write_outcome.witness.is_some()
                 && write_outcome.receipt.is_some()
-                && write_outcome.governed_ready
+                && write_outcome.governed_ready,
+            "expected governed_ready mediated write outcome, got: {write_outcome:?}"
         );
         assert!(
             sidecar_witness_db.exists(),

@@ -699,8 +699,14 @@ fn prepare_workspace_clone_inherits_parent_github_remote_and_remote_tip() {
     git(&parent, &["config", "user.email", "test@test.com"]);
     git(&parent, &["config", "user.name", "Test"]);
     git(&parent, &["checkout", "-q", "-b", "master"]);
+    fs::create_dir_all(parent.join(".decapod")).expect("create .decapod");
+    fs::write(
+        parent.join(".decapod/config.toml"),
+        "[repo]\nbase_branch = \"master\"\n[workspace]\nmin_free_bytes = 0\n",
+    )
+    .expect("write config.toml");
     fs::write(parent.join("README.md"), "stale\n").expect("readme");
-    git(&parent, &["add", "README.md"]);
+    git(&parent, &["add", "README.md", ".decapod/config.toml"]);
     git(&parent, &["commit", "-m", "stale local main"]);
     git(
         &parent,
@@ -1282,9 +1288,18 @@ fn cleanup_fixture() -> (tempfile::TempDir, WorkspaceSpec) {
         temp.path(),
         &["config", "user.email", "test@example.invalid"],
     );
+    fs::create_dir_all(temp.path().join(".decapod")).unwrap();
+    fs::write(
+        temp.path().join(".decapod/config.toml"),
+        "[repo]\nbase_branch = \"master\"\n[workspace]\nmin_free_bytes = 0\n",
+    )
+    .unwrap();
     fs::write(temp.path().join("README"), "accepted\n").unwrap();
     fs::write(temp.path().join(".gitignore"), "ignored-output/\n").unwrap();
-    git(temp.path(), &["add", "README", ".gitignore"]);
+    git(
+        temp.path(),
+        &["add", "README", ".gitignore", ".decapod/config.toml"],
+    );
     git(temp.path(), &["commit", "-m", "accepted"]);
     let workspace = prepare_workspace_clone(temp.path(), "agent/test", "master", "docker")
         .expect("owned clone without running a container");
@@ -2563,6 +2578,12 @@ fn local_candidate_requires_exact_task_tip_and_accepted_ancestry() {
     let task = "code_01mad1ccp3dp970v";
     let branch = format!("agent/test/{task}-topic");
     git(repo, &["init", "-b", "main"]);
+    fs::create_dir_all(repo.join(".decapod")).unwrap();
+    commit_workspace_file(
+        repo,
+        ".decapod/config.toml",
+        "[repo]\nbase_branch = \"main\"\n[workspace]\nmin_free_bytes = 0\n",
+    );
     commit_workspace_file(repo, "README", "initial");
     let old = git_value(repo, &["rev-parse", "HEAD"]);
     commit_workspace_file(repo, "README", "accepted");

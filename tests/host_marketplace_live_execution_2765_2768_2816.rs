@@ -163,9 +163,9 @@ struct MockRegistryState {
     entitlements: BTreeSet<(u64, String)>,
     /// `(github_user_id, listing_id) -> revocation reason code` (refund / chargeback / revoke)
     revoked_entitlements: BTreeMap<(u64, String), String>,
-    /// `(listing_id, version) -> hold reason` (emergency security hold / quarantine, #1141)
+    /// `(listing_id, version) -> hold reason` (emergency security hold / quarantine)
     held_releases: BTreeMap<(String, String), String>,
-    /// Quarantined artifact SHA-256 digests (#1141)
+    /// Quarantined artifact SHA-256 digests
     held_digests: BTreeSet<String>,
     /// `(github_user_id, listing_id, version)` in library
     library: Vec<(u64, String, String, String, u64)>,
@@ -2836,11 +2836,11 @@ fn canonical_route_table_ring0_watcher_auto_routing_and_official_binary_probe() 
 }
 
 // ============================================================================
-// 5. Clean-Machine `official.handoff@1.0.0` End-to-End Proof (#1070/#1131/#2768/#2816)
+// 5. Clean-Machine `official.handoff@1.0.0` End-to-End Proof (#2768/#2816)
 // ============================================================================
 
 #[test]
-fn t1070_1131_2768_2816_clean_machine_official_handoff_e2e_proof() {
+fn t2768_2816_clean_machine_official_handoff_e2e_proof() {
     let real_handoff_path = PathBuf::from(
         "/Users/arx/.local/share/decapod/marketplace/plugins/official.handoff/1.0.0/bin/official-handoff",
     );
@@ -3191,21 +3191,21 @@ fn t1070_1131_2768_2816_clean_machine_official_handoff_e2e_proof() {
 }
 
 // ============================================================================
-// TEST 6 (#1141, #1144 Parts 40-42, #1131#issuecomment-8174108994, decapod.decapod#1):
+// TEST 6 (#2768, #2816, #2849): Emergency Security Holds, Offline Exposure & CLI Parity
 //   Emergency Security Hold Enforcement (Pre-Delivery Hold Gate, Two Device Profiles,
 //   Rollback-to-Held Refusal, Unaffected Plugin Preservation, Post-Uninstall/Logout/
 //   Issuer-Shutdown Offline Receipt Verification, Offline Exposure Disclosure,
 //   and Published CLI Capability Parity).
 // ============================================================================
 #[test]
-fn t1141_1144_emergency_security_hold_pre_delivery_gate_two_devices_rollback_and_offline_disclosure()
+fn t2768_2816_emergency_security_hold_pre_delivery_gate_two_devices_rollback_and_offline_disclosure()
  {
     let tmp = tempfile::tempdir().unwrap();
     let target = current_host_target_triple().to_string();
     let worktree = tmp.path().join("hold-wt");
     fs::create_dir_all(&worktree).unwrap();
 
-    // 0. Published CLI vs CI Binary Capability Parity (#1131#issuecomment-8174108994 / #1144 Part 42):
+    // 0. Published CLI vs CI Binary Capability Parity (#2849):
     //    Verify the compiled `decapod` binary exposes `marketplace` / `plugin` / `plugins` AND
     //    `ext skill-preview` cleanly, while preserving fail-closed `MARKET_ROOTS_UNPROVISIONED`
     //    when production trust roots are unprovisioned (zero hardcoded test keys!).
@@ -3388,7 +3388,7 @@ fn t1141_1144_emergency_security_hold_pre_delivery_gate_two_devices_rollback_and
     let run_receipts_before_hold = dev1.status().run_receipts_count;
     assert_eq!(run_receipts_before_hold, 1);
 
-    // 1. PRE-DELIVERY EMERGENCY SECURITY HOLD GATE (#1141 / #1144 Part 40):
+    // 1. PRE-DELIVERY EMERGENCY SECURITY HOLD GATE:
     //    Launch Plugin A v2.0.0; while in flight (`on_after_spawn`), place Emergency Security Hold
     //    on BOTH v2.0.0 AND v1.0.0! Assert late result is WITHHELD and ZERO success receipt is written!
     let srv_state_hold = Arc::clone(&server.state);
@@ -3572,7 +3572,7 @@ fn t1141_1144_emergency_security_hold_pre_delivery_gate_two_devices_rollback_and
         "unaffected Plugin B must run with zero extra downloads"
     );
 
-    // 5. EXPLICIT OFFLINE EXPOSURE DISCLOSURE on status (#1141 / #1144 Part 40)
+    // 5. EXPLICIT OFFLINE EXPOSURE DISCLOSURE on status
     let dev1_st = dev1.status();
     assert!(
         !dev1_st

@@ -207,14 +207,19 @@ fn record_legacy_decision_check_observation(
     observation: &decide::DecisionCheckObservationEvent,
     actor: &str,
 ) {
-    let payload = serde_json::json!({
-        "event_id": format!("ev_dco_{}", decapod::core::ulid::new_ulid()),
-        "ts": observation.observed_at,
-        "event_type": "decision.check.observed",
-        "actor": actor,
-        "observation": observation,
-    });
-    events::append(&store.root, events::DECIDE, &payload).unwrap();
+    let mut payload = serde_json::to_value(observation).unwrap();
+    let obj = payload.as_object_mut().unwrap();
+    obj.insert(
+        "event_id".into(),
+        serde_json::json!(format!("ev_dco_{}", decapod::core::ulid::new_ulid())),
+    );
+    obj.insert("ts".into(), serde_json::json!(observation.observed_at));
+    obj.insert(
+        "event_type".into(),
+        serde_json::json!("decision.check.observed"),
+    );
+    obj.insert("actor".into(), serde_json::json!(actor));
+    events::append(&store.root, events::VERIFICATION, &payload).unwrap();
 }
 
 fn adopt(root: &Path, store: &Store, rev: Option<&str>) -> String {

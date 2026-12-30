@@ -10,6 +10,9 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 
+mod governed_lineage;
+pub use governed_lineage::*;
+
 pub const MATERIAL_DECISION_SCHEMA_VERSION: &str = "decapod.material-decision.v1";
 pub const MATERIAL_DECISION_MARKER: &str = "<!-- decapod:material-decision:v1 -->\n";
 pub const MAX_MATERIAL_DECISION_BYTES: usize = 3_584;

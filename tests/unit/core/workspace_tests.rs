@@ -505,8 +505,14 @@ fn worktree_creation_starts_from_resolved_base_branch() {
     git(tmp.path(), &["init", "-q"]);
     git(tmp.path(), &["config", "user.email", "test@test.com"]);
     git(tmp.path(), &["config", "user.name", "Test"]);
+    std::fs::create_dir_all(tmp.path().join(".decapod")).expect("create .decapod");
+    std::fs::write(
+        tmp.path().join(".decapod/config.toml"),
+        "[repo]\nbase_branch = \"main\"\n[workspace]\nmin_free_bytes = 0\n",
+    )
+    .expect("write config");
     std::fs::write(tmp.path().join("README.md"), "main\n").expect("write readme");
-    git(tmp.path(), &["add", "README.md"]);
+    git(tmp.path(), &["add", "README.md", ".decapod/config.toml"]);
     git(tmp.path(), &["commit", "-m", "initial"]);
     git(tmp.path(), &["branch", "-M", "main"]);
     git(tmp.path(), &["checkout", "-b", "unrelated"]);
@@ -1090,6 +1096,11 @@ fn isolation_repo() -> tempfile::TempDir {
     )
     .unwrap();
     std::fs::create_dir_all(repo.path().join(".decapod")).unwrap();
+    std::fs::write(
+        repo.path().join(".decapod/config.toml"),
+        "[repo]\nbase_branch = \"master\"\n[workspace]\nmin_free_bytes = 0\n",
+    )
+    .unwrap();
     std::fs::write(
         repo.path().join(".decapod/governance.json"),
         "{\"schema_version\":\"1.0.0\"}\n",

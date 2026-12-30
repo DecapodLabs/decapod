@@ -38,7 +38,7 @@ use core::{
     store::{Store, StoreKind, find_decapod_project_root, find_governance_root},
     todo, trace, validate, workspace,
 };
-use plugins::{container, doctor, federation, health, knowledge, policy, verify, watcher};
+use plugins::{container, doctor, federation, health, knowledge, policy, verify};
 
 use clap::{CommandFactory, FromArgMatches};
 use serde::{Deserialize, Serialize};

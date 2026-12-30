@@ -526,7 +526,7 @@ pub struct OfflineInstallReceipt {
     pub receipt_digest_sha256: String,
 }
 
-/// Explicit honest disclosure of air-gapped / offline exposure limits (`#1141`, `#1144` Part 40).
+/// Explicit honest disclosure of air-gapped / offline exposure limits.
 /// Decapod NEVER claims instant recall of already-delivered bytes while air-gapped.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OfflineExposureDisclosure {
@@ -562,10 +562,10 @@ pub struct LocalPolicyState {
     pub revoked_listings: BTreeSet<String>,
     #[serde(default)]
     pub revoked_digests: BTreeSet<String>,
-    /// Quarantined / emergency-held releases keyed as `<listing_id>@<version>` or `<listing_id>` (`#1141`).
+    /// Quarantined / emergency-held releases keyed as `<listing_id>@<version>` or `<listing_id>`.
     #[serde(default)]
     pub held_releases: BTreeSet<String>,
-    /// Exact artifact or manifest SHA-256 digests subject to an emergency security hold (`#1141`).
+    /// Exact artifact or manifest SHA-256 digests subject to an emergency security hold.
     #[serde(default)]
     pub held_digests: BTreeSet<String>,
     #[serde(default)]
@@ -743,7 +743,7 @@ pub struct RunReceiptVerificationReport {
     #[serde(default)]
     pub plugin_currently_held: bool,
     /// Unconditional invariant: a prior completed receipt NEVER satisfies a subsequent
-    /// or interrupted run (`#1141`, `#1144` Part 40).
+    /// or interrupted run.
     #[serde(default)]
     pub satisfies_other_runs: bool,
     pub executions_performed: usize,
@@ -2707,7 +2707,7 @@ impl MarketplaceClient {
 
     /// `marketplace.rollback` — atomically switches active version back to `previous_version`
     /// after reverifying stored artifact SHA-256, non-revoked status, AND non-held status.
-    /// Explicitly FORBIDS rolling back to held/quarantined bytes (`#1141`).
+    /// Explicitly FORBIDS rolling back to held/quarantined bytes.
     pub fn rollback(&self, listing_id: &str) -> Result<InstalledPluginState, String> {
         let _listing_lock = self.acquire_listing_lock(listing_id)?;
         let mut state = self
@@ -2735,7 +2735,7 @@ impl MarketplaceClient {
             ));
         }
         // When online, verify the rollback target has not been placed on emergency
-        // security hold or revoked remotely since it was originally installed (#1141).
+        // security hold or revoked remotely since it was originally installed.
         if self.config.endpoint.is_some()
             && let Ok(remote_inspect) = self.inspect(listing_id, Some(&prev))
         {
@@ -2914,7 +2914,7 @@ impl MarketplaceClient {
             }
 
             // Already synced at exact pinned version & verified on disk -> ZERO artifact download!
-            // When online, still check lightweight catalog metadata for emergency holds/revocations (#1141).
+            // When online, still check lightweight catalog metadata for emergency holds/revocations.
             let mut live_policy_state = self.load_policy_state();
             if live_policy_state.is_release_held(&listing_id, pinned_ver, None, None) {
                 synced_ok = false;
@@ -3799,7 +3799,7 @@ impl MarketplaceClient {
             return Err(format!("MARKET_RUN_PLUGIN_ERROR:{err_msg}"));
         }
 
-        // CRITICAL (#2816 Mid-Run Refund Isolation & #1141/#1144 Part 40 Pre-Delivery Hold Gate):
+        // CRITICAL (#2816 Mid-Run Refund Isolation & Pre-Delivery Hold Gate):
         // Re-verify local hold/revocation, active account identity, AND fresh post-execution
         // runtime grant BEFORE accepting/delivering the plugin's result or writing a run receipt!
         let current_session = self

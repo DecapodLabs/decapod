@@ -74,8 +74,6 @@ pub const REF_PROVISIONAL_LEASES_PREFIX: &str = "refs/decapod/provisional/leases
 pub const REF_GOVERNANCE_PREFIX: &str = "refs/decapod/governance";
 pub const REF_PRESENCE_PREFIX: &str = "refs/decapod/presence";
 pub const REF_MACHINES_PREFIX: &str = "refs/decapod/machines";
-pub const MACHINE_DESCRIPTOR_SCHEMA: &str = "decapod.machine-descriptor.v1";
-pub const DEFAULT_MACHINE_HEARTBEAT_DEBOUNCE_SECS: u64 = 300;
 pub const REF_TAINTS_PREFIX: &str = "refs/decapod/taints";
 pub const MACHINE_DESCRIPTOR_SCHEMA: &str = "decapod.machine-descriptor.v1";
 pub const DEFAULT_MACHINE_HEARTBEAT_DEBOUNCE_SECS: u64 = 300;
@@ -3613,6 +3611,9 @@ impl SidecarStateRepo {
             updated.repository_identity = provenance.repository_identity.clone();
             updated.requirement_rule_id = provenance.requirement_rule_id.clone();
             updated.requirement_version_id = provenance.requirement_version_id.clone();
+            if !updated.is_claimed_only() {
+                updated.migrated_no_proof = false;
+            }
             // A lost acknowledgement may replay an already verified completion.
             // Compare the whole binding after the revision check and before writing.
             if updated == existing {
