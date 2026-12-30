@@ -1390,6 +1390,14 @@
       "proof_refs": [
         "cargo test --locked --lib -- core::workspace_prune_merged core::validate_slot core::workspace_capacity::host_reserve_tests"
       ]
+    },
+    {
+      "id": "cp-2845-2846-sync-master",
+      "summary": "Merge origin/master (#2850 deps cascade) and refresh living specs and spec reviews",
+      "input_digest": "sha256:37d99d79755754f8abe1efabaaa9ecf6753e81c2897e941b3c7f14ed7b6ea88e",
+      "proof_refs": [
+        "cargo test --locked --lib -- core::workspace_prune_merged core::validate_slot core::workspace_capacity::host_reserve_tests"
+      ]
     }
   ],
   "intents": {
@@ -1433,33 +1441,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented workspace_prune_merged fail-closed reclamation (#2845) and daemonless flock validate_slot architecture (#2846).",
-          "reviewed_code_fingerprint": "1cbf6b5bd3fc4df83af23625a379da011d6876931620ead0db0267927f5180bd",
-          "reviewed_diff_fingerprint": "ad9b0a5ec3f69bec92272e91671c439dd2dba9cb37e2fca711533a460329265b",
+          "reason": "Documented workspace_prune_merged fail-closed reclamation (#2845) and daemonless flock validate_slot architecture (#2846) after syncing origin/master.",
+          "reviewed_code_fingerprint": "cb73611c62c89128f4e762972246286eabe69a375a66a3709ba3b1bc49c42dc5",
+          "reviewed_diff_fingerprint": "7a44220630bc30a02fc6b5716c31ecf388c5beef30c8808ce44ba6707eabd554",
           "spec_material_hash": "67ddf5d3f99696cae832de85de25e966f86ff12a0c0af2a159446512c09ab95f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented decapod workspace prune-merged CLI/types, WORKSPACE_DISK_SPACE_LOW hint fields, and decapod validate --wait-for-slot/--max-local-slots interfaces.",
-          "reviewed_code_fingerprint": "1cbf6b5bd3fc4df83af23625a379da011d6876931620ead0db0267927f5180bd",
-          "reviewed_diff_fingerprint": "ad9b0a5ec3f69bec92272e91671c439dd2dba9cb37e2fca711533a460329265b",
-          "spec_material_hash": "66e64d59eab692a2d3b0b7c7c652fc6f3da1e872c56caa39f59d86ad722b20c4"
+          "reason": "Documented decapod workspace prune-merged CLI/types, WORKSPACE_DISK_SPACE_LOW hint fields, decapod validate slot interfaces, and preserved synced upstream-pins block.",
+          "reviewed_code_fingerprint": "cb73611c62c89128f4e762972246286eabe69a375a66a3709ba3b1bc49c42dc5",
+          "reviewed_diff_fingerprint": "7a44220630bc30a02fc6b5716c31ecf388c5beef30c8808ce44ba6707eabd554",
+          "spec_material_hash": "9271dfa544613f1d99897af83904d9eaa363cd6b91cefad34b30ce7d5c8a21a2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented operator workflow for prune-merged dry-run/apply and host-local validation slot coordination.",
-          "reviewed_code_fingerprint": "1cbf6b5bd3fc4df83af23625a379da011d6876931620ead0db0267927f5180bd",
-          "reviewed_diff_fingerprint": "ad9b0a5ec3f69bec92272e91671c439dd2dba9cb37e2fca711533a460329265b",
+          "reason": "Documented operator workflow for prune-merged dry-run/apply and host-local validation slot coordination after syncing origin/master.",
+          "reviewed_code_fingerprint": "cb73611c62c89128f4e762972246286eabe69a375a66a3709ba3b1bc49c42dc5",
+          "reviewed_diff_fingerprint": "7a44220630bc30a02fc6b5716c31ecf388c5beef30c8808ce44ba6707eabd554",
           "spec_material_hash": "9dec8fe299d02b97035498a482be6ae61ccd6ee5c5be2694e7ee13d1ac619991"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No security or custody boundaries were relaxed: prune-merged is fail-closed against dirty/unmerged/leased/root worktrees and validate_slot uses per-user OS kernel flock without a daemon.",
-          "reviewed_code_fingerprint": "1cbf6b5bd3fc4df83af23625a379da011d6876931620ead0db0267927f5180bd",
-          "reviewed_diff_fingerprint": "ad9b0a5ec3f69bec92272e91671c439dd2dba9cb37e2fca711533a460329265b",
+          "reviewed_code_fingerprint": "cb73611c62c89128f4e762972246286eabe69a375a66a3709ba3b1bc49c42dc5",
+          "reviewed_diff_fingerprint": "7a44220630bc30a02fc6b5716c31ecf388c5beef30c8808ce44ba6707eabd554",
           "spec_material_hash": "7a6a0634f4d34dbcb46169edbff4c7740c5652968945d9d89e479b6d801e1495"
         }
       ],
@@ -1471,7 +1479,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798588396Z"
+      "updated_at": "1798590616Z"
     },
     "trajectory": {
       "active_boundaries": [
