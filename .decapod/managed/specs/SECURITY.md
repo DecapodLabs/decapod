@@ -44,6 +44,10 @@ Only a fresh observation of an empty control namespace and the same empty local 
 
 A blocked claim leaves the lease and resource refs unchanged. The observed agent ID and generation do not authorize a write, release or takeover. A resource conflict alone cannot establish who owns a task.
 
+## Typed password scans in large files (#2814)
+
+Typed binding checks cover every file extension. Only a runtime source established for the exact initializer may discharge a finding. Failure to evaluate an initializer remains a blocking finding.
+
 ## Git discovery during journal updates (#2805)
 
 An explicit Git directory, common directory or worktree, a bare HEAD, a gitfile, or an uncertain filesystem result retains Git discovery. Canonical workspace host resolution runs first. The five-second governance lock deadline, journal lock and generation preconditions remain unchanged.

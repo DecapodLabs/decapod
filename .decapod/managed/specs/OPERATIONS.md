@@ -55,6 +55,10 @@ A newly initialized store can publish its first task to an empty bare sidecar. A
 
 After a blocked claim, use `todo claim-status` to inspect current custody. The reported owner or generation may have changed since the refusal. After release or expiry, obtain a successful claim before beginning work.
 
+## Typed password scans in large files (#2814)
+
+An incomplete typed binding check still blocks validation. Recheck the complete file with the updated detector. A large release changelog must scan successfully when it contains no findings.
+
 ## Git discovery during journal updates (#2805)
 
 Discovery checks the filesystem on every call. Initializing a parent repository or attaching a worktree takes effect on the next lookup. Concurrent journal attachment checks compare every submitted reference and verify the nine journal records for initialization plus eight updates.

@@ -105,6 +105,10 @@ When another agent holds an active task lease, the state backend returns `status
   - When a non-holder invokes `decapod todo release --id <id> --format json` against an actively leased sidecar task (`TASK_LEASE_HELD:`), `release_task_state` likewise populates `result.assigned_to` alongside `status = "conflict"` and `reason = "not_assignee"`.
   - Verified end-to-end by `tests/state_backend_e2e.rs::sidecar_competing_todo_claim_conflict_reports_assigned_to_and_lease_metadata`.
 
+## Typed password scans in large files (#2814)
+
+Gatekeeper reports the line of the initializer value in the original file. It measures offsets in bytes so that Unicode text before a declaration does not shift source attribution.
+
 ## Git discovery during journal updates (#2805)
 
 Outside a Git repository, main-root discovery reports the existing repository error. State target resolution still validates the configured path and remote with no inferred origin. Linked worktrees and subdirectories resolve through Git.

@@ -17,7 +17,7 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 pub const GATEKEEPER_DETECTOR_ID: &str = "gatekeeper.safety";
-pub const GATEKEEPER_DETECTOR_VERSION: &str = "1.1.0";
+pub const GATEKEEPER_DETECTOR_VERSION: &str = "1.1.1";
 
 mod runtime_credentials;
 mod rust_context;
@@ -141,6 +141,8 @@ pub fn gatekeeper_ruleset_digest(config: &GatekeeperConfig) -> String {
             payload.push_str(pat.as_str());
             payload.push('\n');
         }
+        payload.push_str(TYPED_PASSWORD_PREFIX);
+        payload.push('\n');
         for pat in typed_password_patterns() {
             payload.push_str("typed_pwd_re=");
             payload.push_str(pat.as_str());
@@ -664,6 +666,7 @@ fn scan_for_secrets(
     paths: &[PathBuf],
 ) -> Result<Vec<Violation>, error::DecapodError> {
     let patterns = secret_patterns();
+    let typed_prefix = Regex::new(TYPED_PASSWORD_PREFIX).unwrap();
     let typed_password_patterns = typed_password_patterns();
     let mut violations = Vec::new();
 
@@ -736,10 +739,23 @@ fn scan_for_secrets(
         // source without making successful Rust parsing a detection precondition.
         // Provenance can discharge only the exact initializer candidate, just
         // as for the ordinary assignment patterns above.
-        for pattern in &typed_password_patterns {
-            for captures in pattern.captures_iter(&content) {
-                let captures = match captures {
-                    Ok(captures) => captures,
+        // Find declaration prefixes in linear time. Only anchored initializer
+        // checks need backtracking, so unrelated text cannot exhaust their budget.
+        for binding in typed_prefix.find_iter(&content) {
+            let Ok(binding) = binding else {
+                violations.push(Violation {
+                    kind: ViolationKind::SecretDetected,
+                    path: path.clone(),
+                    line: None,
+                    message: "Secret scan incomplete: typed password prefix evaluation failed; explicit review is required".to_string(),
+                });
+                break;
+            };
+            let start = binding.end();
+            for pattern in &typed_password_patterns {
+                let captures = match pattern.captures(&content[start..]) {
+                    Ok(Some(captures)) => captures,
+                    Ok(None) => continue,
                     Err(_) => {
                         violations.push(Violation {
                             kind: ViolationKind::SecretDetected,
@@ -760,7 +776,7 @@ fn scan_for_secrets(
                         RustContext::default()
                     }
                 });
-                if context.password_value(value.start()..value.end())
+                if context.password_value(start + value.start()..start + value.end())
                     == PasswordContext::RuntimeEnvironment
                 {
                     continue;
@@ -769,7 +785,7 @@ fn scan_for_secrets(
                     kind: ViolationKind::SecretDetected,
                     path: path.clone(),
                     line: Some(
-                        content[..value.start()]
+                        content[..start + value.start()]
                             .bytes()
                             .filter(|byte| *byte == b'\n')
                             .count()
@@ -923,21 +939,27 @@ fn secret_patterns() -> Vec<Regex> {
 
 /// Additive detection of explicit Rust bindings, including newline-separated
 /// type annotations. Do not consume another statement or a braced type body;
-/// this is a bounded textual recognizer, not a replacement for the Rust parser.
+/// the Rust parser independently establishes runtime value provenance.
+// A Unicode word boundary forces fancy-regex to backtrack across the
+// entire file. Consume the preceding delimiter instead, leaving the
+// colon for the anchored check so adjacent candidates remain visible.
+const TYPED_PASSWORD_PREFIX: &str = r"(?i)(?:^|\W)(?:let\s+(?:ref\s+)?(?:mut\s+)?|const\s+|static\s+(?:mut\s+)?)(?:r#)?(?:password|passwd|pwd)";
+
 fn typed_password_patterns() -> Vec<Regex> {
     // An array's length separator is not a statement separator. Recognize
     // simple arrays/slices as a balanced unit, with a literal or named length,
     // rather than allowing arbitrary semicolons in the annotation.
     let annotation = r"(?:[^\[\]=;{}]|\[[^\[\]=;{}]+(?:;\s*[A-Za-z0-9_:]+\s*)?\])+?";
-    let binding = format!(
-        r"(?i)\b(?:let\s+(?:ref\s+)?(?:mut\s+)?|const\s+|static\s+(?:mut\s+)?)(?:r#)?(?:password|passwd|pwd)\s*:\s*{annotation}\s*=(?!=|>)\s*"
-    );
+    let binding = format!(r"(?i)\s*:\s*{annotation}\s*=(?!=|>)\s*");
+    // Even with an anchor, a failed search in fancy-regex 0.13 retries
+    // at every byte. A greedy optional match stops at offset zero on a
+    // miss, leaving password_value unset. Evaluation errors still fail.
     vec![
         Regex::new(&format!(
-            r#"{binding}(?P<password_quote>\\?['"])(?P<password_value>(?:(?!\k<password_quote>)(?:\\[\s\S]|[^\\]))+)\k<password_quote>"#
+            r#"\A(?:{binding}(?P<password_quote>\\?['"])(?P<password_value>(?:(?!\k<password_quote>)(?:\\[\s\S]|[^\\]))+)\k<password_quote>)?"#
         )).unwrap(),
         Regex::new(&format!(
-            r#"{binding}(?!\\?['"])(?P<password_value>[^\s'";,]+)"#
+            r#"\A(?:{binding}(?!\\?['"])(?P<password_value>[^\s'";,]+))?"#
         )).unwrap(),
     ]
 }

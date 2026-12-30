@@ -100,6 +100,10 @@ The sidecar decides a claim from the task lease ref. When another agent holds an
 - A held task lease returns the deciding observation through `ClaimDecision::Held`. In the validation-error fallback, `claim_task_state` reads task context through `sidecar.get_task(id)` after attempting a control-ref refresh on remote `CAS_CONFLICT:`. A later read cannot establish who held the lease at refusal. The multi-ref CAS checks remain authoritative.
 - **Remote-tracking CAS expectation alignment (`SidecarStateRepo::align_op_for_remote_cas`, `to_remote_tracking_ops`, `execute_multi_ref_cas`)**: Because `#2786`'s staged `fetch_control_refs` intentionally preserves local `refs/decapod/*` across unseeded or behind remotes under `refs/remotes/<remote>/decapod/*`, `execute_multi_ref_cas` aligns each remote push CAS `expected_old_oid` with the actual remote-tracking ref when the remote is unseeded (`None`) or a strict ancestor of local (`is_commit_ancestor`), and mirrors successful remote pushes back into `refs/remotes/<remote>/decapod/*` without weakening remote CAS exclusivity.
 
+## Typed password scans in large files (#2814)
+
+Gatekeeper locates typed password declarations with a linear scan across the entire file. It checks each initializer at the end of the matching declaration prefix, preserving multiline matches. The prefix and both initializer patterns participate in the detector fingerprint.
+
 ## Git discovery during journal updates (#2805)
 
 Workunit journal updates repeatedly resolve the main workspace and state target. Both paths inspect the canonical directory and its ancestors for Git markers before launching subprocesses. A standalone directory with no markers uses the existing non-repository result.
