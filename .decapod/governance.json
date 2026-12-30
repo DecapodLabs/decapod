@@ -1449,6 +1449,11 @@
       "id": "bind-post-merge-spec-reviews-2866-2871",
       "summary": "Bind canonical spec reviews (ARCHITECTURE, INTERFACES, SECURITY, OPERATIONS) to post-merge diff against origin/master v0.207.0 (a6fa80c22fda)",
       "input_digest": "sha256:0cfb3268e0130059c711915a91ad049687b2e4d855711b68a9674daef70fbd1f"
+    },
+    {
+      "id": "refresh-v02070-projections-2866-2871",
+      "summary": "Refresh .decapod/managed/.manifest.json and .decapod/managed/Dockerfile.decapod to v0.207.0 and re-bind canonical spec reviews",
+      "input_digest": "sha256:b5580955ff4797a7e8797608256bb6c9da8229a630f8ef56fdca5b32c49caeab"
     }
   ],
   "intents": {
@@ -1492,33 +1497,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Post-merge spec review bound to origin/master v0.207.0 (a6fa80c22fda): sidecar validation_history (#2868), fail-fast disk preflight (#2869), Go Pass 1 test exclusion (#2871), maintainer-signer enrollment (#2867), mixed-attempt CI custody & advisory jobs (#2870)",
+          "reason": "Re-bound canonical spec review after v0.207.0 managed manifest and Dockerfile pin refresh (#2866-#2871)",
           "reviewed_code_fingerprint": "cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee",
-          "reviewed_diff_fingerprint": "a4a03bfe6483374505540ae448fbbc314aab7c8e180b7af69abec170e744e69d",
+          "reviewed_diff_fingerprint": "78d86a79717be08e6a8d9554975ef2dfa258bd33760d863468799f57d1fbc1ca",
           "spec_material_hash": "d321b4006b9763acf07fe9f26f8a132d0e7a0d36d8f5425c9109bbdfaedfe7ca"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Post-merge spec review bound to origin/master v0.207.0 (a6fa80c22fda): maintainer-signer CLI (#2867), validate_headroom_bytes (#2869), advisory_ci_jobs & /rerun-failed-jobs (#2870), excluded_candidate_only_paths (#2871), witnesses.db docs (#2866)",
+          "reason": "Re-bound canonical spec review after v0.207.0 managed manifest and Dockerfile pin refresh (#2866-#2871)",
           "reviewed_code_fingerprint": "cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee",
-          "reviewed_diff_fingerprint": "a4a03bfe6483374505540ae448fbbc314aab7c8e180b7af69abec170e744e69d",
+          "reviewed_diff_fingerprint": "78d86a79717be08e6a8d9554975ef2dfa258bd33760d863468799f57d1fbc1ca",
           "spec_material_hash": "7ddf33937473110e8062647dc0ab5aa8ee7556930a906861fa25bad07d1c4b3a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Post-merge spec review bound to origin/master v0.207.0 (a6fa80c22fda): maintainer-signer provisioning (#2867), WORKSPACE_DISK_SPACE_LOW prune-merged triage (#2869), failed-jobs-only CI recovery & advisory warnings (#2870), witnesses.db migration ops (#2866)",
+          "reason": "Re-bound canonical spec review after v0.207.0 managed manifest and Dockerfile pin refresh (#2866-#2871)",
           "reviewed_code_fingerprint": "cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee",
-          "reviewed_diff_fingerprint": "a4a03bfe6483374505540ae448fbbc314aab7c8e180b7af69abec170e744e69d",
+          "reviewed_diff_fingerprint": "78d86a79717be08e6a8d9554975ef2dfa258bd33760d863468799f57d1fbc1ca",
           "spec_material_hash": "8d9da2c12bdd02fc1307e6da7759d1faeeb3fb17de8cdac11dfcb1373bdd6581"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Post-merge spec review bound to origin/master v0.207.0 (a6fa80c22fda): agent caller refusal (#2867), anti-self-authorized advisory_ci_jobs & mixed-attempt custody (#2870), Pass 1 accepted-base exclusion guard (#2871), sidecar custody (#2868), committed base disk reserve (#2869)",
+          "reason": "Re-bound canonical spec review after v0.207.0 managed manifest and Dockerfile pin refresh (#2866-#2871)",
           "reviewed_code_fingerprint": "cf00f1d675ab47646a6e44e61c619b62bc62624aad4e7aa88e85f4d6870263ee",
-          "reviewed_diff_fingerprint": "a4a03bfe6483374505540ae448fbbc314aab7c8e180b7af69abec170e744e69d",
+          "reviewed_diff_fingerprint": "78d86a79717be08e6a8d9554975ef2dfa258bd33760d863468799f57d1fbc1ca",
           "spec_material_hash": "6ebae620d19721d0eecc77c34f9714aa6a5374a1eb2adc11bcb5b6947dda7b30"
         }
       ],
@@ -1530,7 +1535,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798624423Z"
+      "updated_at": "1798624972Z"
     },
     "trajectory": {
       "active_boundaries": [
