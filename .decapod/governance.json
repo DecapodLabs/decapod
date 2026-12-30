@@ -1438,6 +1438,11 @@
       "id": "cp-m-12-codex-2814",
       "summary": "Merge Codex #2814 passed source CI branch (ea58e2e904)",
       "input_digest": "sha256:44d097ada0ddda4743919fde2579a8e0938aebcfefefedcb62908044e65f68f5"
+    },
+    {
+      "id": "cp-m-13-codex-2572-2658",
+      "summary": "Merge Codex #2572/#2658 bound advisory context and reviewed merge fingerprints (1867aa30a2)",
+      "input_digest": "sha256:898fed74d70719c27a10fcb50085df865caf1870de2442ce63d392429e75aae9"
     }
   ],
   "intents": {

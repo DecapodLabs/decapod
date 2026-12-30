@@ -358,6 +358,9 @@ pub struct ContextResolveParams {
     pub intent_tags: Option<Vec<String>>,
     pub query: Option<String>,
     pub limit: Option<usize>,
+    /// Sum of ordinary cl100k_base tokens across distinct selected advisory excerpts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advisory_token_budget: Option<usize>,
     /// Optional point-in-time evaluation instant (`<epoch>Z` or RFC3339 with
     /// explicit offset) separating "what was accepted at that time?" from
     /// "what is authorized now?" (#2051).

@@ -41,6 +41,14 @@ An operator can tell whether a task ended, whether its proof is independently av
 
 A receiving agent needs a strictly later lease generation. A project owner can preview the selected setup changes and preserve existing instructions and backups. Neither a preview nor a handoff packet grants permission to act. Reviewers should see release mismatches before recording a decision. Local container proofs must be able to read the same accepted policy at the same branch as the host (#2774, #2785).
 
+## Measured optional excerpts
+
+A caller with a small working context can bound advisory excerpts while preserving the authoritative instructions for the current operation. A selected excerpt carries no evidence that a host delivered it or that an agent used it.
+
+## Spec review during accepted merges (#2658)
+
+A reviewer resolving an accepted change can review the resulting source before committing the merge. The same source must pass the same comparison in a clean checkout. A later change requires fresh review.
+
 ## Validation DX Hardening (#2758–#2763), Mandatory Local Validation Before GitHub PR Submission & Accepted `skip_validation` Opt-In
 
 Eliminates six high-friction validation, custody, CLI, and process-hygiene defects filed in DecapodLabs/decapod `#2758`–`#2763` and closes the remote-preflight PR submission gap where Decapod-managed repositories could submit GitHub PRs before local validation passed green, while adding an explicit accepted-base `skip_validation` opt-in for teams that intentionally permit unvalidated PRs:

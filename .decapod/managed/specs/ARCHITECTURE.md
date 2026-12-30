@@ -87,6 +87,14 @@ The packaged command uses the registry release of `memoria-core` 0.5.5. Only Mem
 
 The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs.
 
+## Advisory excerpt accounting
+
+The RPC applies an optional token limit after resolution and before projecting fragments into the standard, minimal and full results. Whole excerpts preserve source identity and resolver order. The embedded cl100k_base counter encodes each excerpt as ordinary text. Binding fragments, mandates and the separate governance and repository summaries stay outside this limit. The existing byte and envelope limits still apply.
+
+## Spec review during accepted merges (#2658)
+
+For a live review during a merge, Git still reports the first parent as HEAD. When MERGE_HEAD resolves to the exact accepted commit and the index has no unresolved entries, use that commit as the merge base. Explicit revisions continue to use their own ancestry. Keep the existing path, mode and content comparison intact.
+
 ## First sidecar publication and completion reads (#2800)
 
 When a fresh control-ref fetch finds no staged control refs and the local frontier is an empty root, the first task commit retains that local parent. Its atomic remote update requires an absent frontier. The local mirror compares against the original root. Subsequent updates compare against the accepted tip.

@@ -22261,6 +22261,9 @@ mod rpc_handlers {
             context.selection.advisory_status = "omitted_by_minimal_tier".into();
             omitted_sections.push("fragments".to_string());
         }
+        if let Some(budget) = params.advisory_token_budget {
+            context.selection.budget_advisory(&mut fragments, budget);
+        }
 
         let local_specs = core::project_specs::local_project_specs_context(ctx.project_root);
         let security_summary = core::action_admission::build_security_orientation_summary(
