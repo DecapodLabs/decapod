@@ -1478,6 +1478,11 @@
       "id": "cp-m-20-parity2848",
       "summary": "Merge #2848 local preflight and #2849 release CLI parity gate (c3947316a0)",
       "input_digest": "sha256:7dc79faf39af9aabb7f4c420760127de014cbf22000dd40168edaa5d7b0033f6"
+    },
+    {
+      "id": "cp-m-21-pr2835",
+      "summary": "Merge PR #2835 Wave 2A marketplace/plugin/machine foundation preserving #2816 and Ring-0 invariants (5f6980c0a2)",
+      "input_digest": "sha256:dedbf4d0f974d6a075389ed5fbeacc2a86277bebf7ee138ebcdd2ce4bf181097"
     }
   ],
   "intents": {

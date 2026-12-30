@@ -101,6 +101,18 @@ pub struct DecapodProjectConfig {
     /// unvalidated/broken PR submissions; candidate branches cannot self-authorize it.
     #[serde(default, skip_serializing_if = "is_false")]
     pub skip_validation: bool,
+    /// Opt-in bounded optional capability discovery preferences (#2769).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::optional_capabilities::OptionalDiscoveryConfig::is_default"
+    )]
+    pub capabilities: crate::core::optional_capabilities::OptionalDiscoveryConfig,
+    /// Optional per-repository machine registration and offline lease preferences (#2775).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::machine_lease::MachinesConfig::is_default"
+    )]
+    pub machines: crate::core::machine_lease::MachinesConfig,
 }
 ```
 
