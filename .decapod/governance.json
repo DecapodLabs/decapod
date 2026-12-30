@@ -1458,6 +1458,11 @@
       "id": "cp-m-16-2833",
       "summary": "Merge #2833 ecdysis_v1_sidecar_empirical_eval eval_07b fix (84f6afe9ba)",
       "input_digest": "sha256:ac664e8835083bd8134a67cb0eb28992193ab25c95fa417eb808e4ac66836a76"
+    },
+    {
+      "id": "cp-m-17-review-patches",
+      "summary": "Apply completion replay idempotency and archived prerequisite verification review patches",
+      "input_digest": "sha256:4ff5906fe4a0f8418df1deea3d7c4667d350882dbd08d24be3d5afb69bf0c9a3"
     }
   ],
   "intents": {

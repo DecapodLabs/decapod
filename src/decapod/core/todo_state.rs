@@ -3001,6 +3001,27 @@ private_only = true
         .unwrap();
         assert_eq!(repaired["verification_status"], "VERIFIED");
 
+        let retry = |expected| {
+            complete_task_state_from_verified_proof(
+                &f.sidecar,
+                &f.store.root,
+                Some(&f.repo_name),
+                "agent-owner",
+                "dep_a",
+                &looked_up,
+                expected,
+                now + 5,
+            )
+        };
+        let task_ref = || f.sidecar.resolve_governance_ref_oid("tasks").unwrap();
+        let repaired_ref = task_ref();
+        let revision = repaired["revision"].as_i64().unwrap();
+        assert!(retry(Some(revision + 1)).is_err());
+        let replay = retry(Some(revision)).unwrap();
+        assert_eq!(replay["record_digest"], repaired["record_digest"]);
+        assert_eq!(replay["revision"], repaired["revision"]);
+        assert_eq!(task_ref(), repaired_ref, "replay must not append a receipt");
+
         let claim_a_verified =
             get_work_claim_state_for_root(&f.sidecar, Some(&f.store.root), "dep_a")
                 .unwrap()
@@ -3074,6 +3095,8 @@ private_only = true
                 .unwrap()
                 .unwrap();
         assert_eq!(claim_a_revoked.status, WorkClaimStatus::Blocked);
+        assert!(retry(None).is_err(), "replay must recheck revocation");
+        assert_eq!(task_ref(), repaired_ref);
         assert_eq!(
             claim_a_revoked.validation_status,
             WorkClaimValidationStatus::Stale

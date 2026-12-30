@@ -831,3 +831,85 @@ fn active_frontier_bounded_cost_and_seeded_vs_actual_closures_2652_2725() {
         })
     );
 }
+
+#[test]
+fn prerequisite_read_and_completion_reject_archived_claimed_migrated_and_absent_receipts() {
+    use decapod::core::todo;
+    for state in ["archived", "claimed", "migrated", "absent", "completed"] {
+        for claimed in [false, true] {
+            let tmp = tempfile::tempdir().unwrap();
+            let project = tmp.path().join("example");
+            let store = project.join(".decapod/data");
+            std::fs::create_dir_all(&store).unwrap();
+            git_cmd(&project, &["init", "-q", "-b", "main"]);
+            std::fs::write(
+                project.join(".decapod/config.toml"),
+                "[repo]\nbackend = \"local\"\n[state]\nbackend = \"sidecar\"\n",
+            )
+            .unwrap();
+            let path = tmp.path().join("example.decapod");
+            let repo = SidecarStateRepo::init_or_open(&path, "example", true).unwrap();
+            let mut task = make_task("B", "Dependent", 100);
+            task.depends_on = vec!["A".to_string()];
+            if state == "migrated" {
+                repo.seed_migrated_completed_ids(&["A".to_string()])
+                    .unwrap();
+            } else {
+                repo.add_task(make_task("A", "Required", 100)).unwrap();
+            }
+            repo.add_task(task).unwrap();
+            if claimed {
+                repo.claim_task("B", "worker", 3600, &[], 101).unwrap();
+            }
+            match state {
+                "archived" => {
+                    repo.archive_task("A", "author", Some(1), 102).unwrap();
+                }
+                "claimed" => {
+                    repo.complete_task_for_cli("A", "author", "cli:claimed:A:102", Some(1), 102)
+                        .unwrap();
+                }
+                "migrated" => (),
+                _ => {
+                    repo.complete_task_for_cli("A", "author", "sha256:recorded", Some(1), 102)
+                        .unwrap();
+                }
+            }
+            drop(repo);
+            // Older frontiers can retain a completion ID without any
+            // corresponding receipt in the restored archive.
+            if state == "absent" {
+                git_cmd(
+                    &path,
+                    &[
+                        "update-ref",
+                        "-d",
+                        &format!("{REF_GOVERNANCE_PREFIX}/tasks"),
+                    ],
+                );
+            }
+            let repo = SidecarStateRepo::open(&path).unwrap();
+            let refs_before = git_cmd(&path, &["show-ref"]);
+            let read = todo::get_work_claim(&store, "B").unwrap().unwrap();
+            assert_eq!(git_cmd(&path, &["show-ref"]), refs_before);
+            // Only canonical commit-bound proof renders work-claim readiness true;
+            // archived, claimed-only, migrated-without-proof, and absent-receipt
+            // states must NEVER appear ready.
+            assert!(
+                !read.dependency_readiness.is_ready(),
+                "read {state} leased={claimed} must not be ready without canonical verification proof"
+            );
+            let result = repo.complete_task_for_cli("B", "worker", "sha256:dependent", None, 104);
+            let expected_complete = state == "completed";
+            assert_eq!(
+                result.is_ok(),
+                expected_complete,
+                "complete {state} leased={claimed}: {result:?}"
+            );
+            if !expected_complete {
+                assert_eq!(git_cmd(&path, &["show-ref"]), refs_before);
+                assert!(repo.get_task("B").unwrap().is_some());
+            }
+        }
+    }
+}

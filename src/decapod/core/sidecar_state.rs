@@ -3056,16 +3056,14 @@ impl SidecarStateRepo {
                         "UNRESOLVED_DEPENDENCY: task '{task_id}' cannot complete because dependency '{dep}' was archived unfinished"
                     )));
                 }
-                if receipt.is_claimed_only() {
+                if receipt.migrated_no_proof || receipt.is_claimed_only() {
                     return Err(DecapodError::ValidationError(format!(
-                        "VALIDATION_HISTORY_DEPENDENCIES_BLOCKED: task '{task_id}' cannot complete because dependency '{dep}' is claimed-only without verified proof"
+                        "VALIDATION_HISTORY_DEPENDENCIES_BLOCKED: task '{task_id}' cannot complete because dependency '{dep}' lacks verified proof"
                     )));
                 }
                 continue;
             }
-            if !frontier.completed_ids.contains(dep) {
-                self.ensure_dependency_satisfied_for_completion(frontier, task_id, dep)?;
-            }
+            self.ensure_dependency_satisfied_for_completion(frontier, task_id, dep)?;
         }
         Ok(())
     }
@@ -3351,8 +3349,7 @@ impl SidecarStateRepo {
                     "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
                 ));
             }
-            let mut updated = existing;
-            updated.proof_revision = updated.proof_revision.saturating_add(1);
+            let mut updated = existing.clone();
             updated.proof_digest = proof_digest.to_string();
             updated.verification_status = provenance
                 .verification_status
@@ -3364,6 +3361,12 @@ impl SidecarStateRepo {
             updated.repository_identity = provenance.repository_identity.clone();
             updated.requirement_rule_id = provenance.requirement_rule_id.clone();
             updated.requirement_version_id = provenance.requirement_version_id.clone();
+            // A lost acknowledgement may replay an already verified completion.
+            // Compare the whole binding after the revision check and before writing.
+            if updated == existing {
+                return Ok(existing);
+            }
+            updated.proof_revision = updated.proof_revision.saturating_add(1);
 
             let receipt_bytes = serde_json::to_vec(&updated)
                 .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
@@ -4141,23 +4144,22 @@ impl SidecarStateRepo {
         }
     }
 
-    /// Verify a prerequisite task is satisfied either in `frontier.completed_ids` or via
-    /// exact cold archive resolution (rejecting unfinished archived tasks and incomplete history).
+    /// Verify a prerequisite task via exact cold archive resolution on the
+    /// already-synchronized local mirror. Legacy frontiers may contain unfinished
+    /// archives or bare migrated IDs in `completed_ids`, so membership in
+    /// `frontier.completed_ids` alone never proves completion.
     fn ensure_dependency_satisfied_for_completion(
         &self,
         frontier: &ActiveFrontierState,
         task_id: &str,
         dep: &str,
     ) -> Result<(), DecapodError> {
-        if frontier.completed_ids.contains(dep) {
-            return Ok(());
-        }
         if frontier.tasks.contains_key(dep) {
             return Err(DecapodError::ValidationError(format!(
                 "UNRESOLVED_DEPENDENCY: task '{task_id}' cannot complete while dependency '{dep}' is still active"
             )));
         }
-        let cold = self.resolve_archived_task_exact(
+        let cold = self.clone().local_only().resolve_archived_task_exact(
             dep,
             &ArchivedTaskReadScope {
                 expected_repo_name: None,
@@ -4167,16 +4169,16 @@ impl SidecarStateRepo {
         )?;
         match cold.outcome {
             ExactArchivedTaskOutcome::Found {
-                disposition:
-                    ArchivedTaskDisposition::CompletedWithProof
-                    | ArchivedTaskDisposition::MigratedTerminalNoProof,
+                disposition: ArchivedTaskDisposition::CompletedWithProof,
                 ..
             } => Ok(()),
             ExactArchivedTaskOutcome::Found {
-                disposition: ArchivedTaskDisposition::CompletedClaimedOnly,
+                disposition:
+                    ArchivedTaskDisposition::CompletedClaimedOnly
+                    | ArchivedTaskDisposition::MigratedTerminalNoProof,
                 ..
             } => Err(DecapodError::ValidationError(format!(
-                "VALIDATION_HISTORY_DEPENDENCIES_BLOCKED: task '{task_id}' cannot complete because dependency '{dep}' is claimed-only without verified proof"
+                "VALIDATION_HISTORY_DEPENDENCIES_BLOCKED: task '{task_id}' cannot complete because dependency '{dep}' lacks verified proof"
             ))),
             ExactArchivedTaskOutcome::Found {
                 disposition: ArchivedTaskDisposition::ArchivedUnfinished,
