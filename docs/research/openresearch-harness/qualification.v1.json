@@ -136,7 +136,6 @@
       "id": "manuscript_disclosure_publication_admission",
       "required_controls": [
         "selective_disclosure_public_safety_screen",
-        "accurate_alphaxiv_ai_disclosure_schema",
         "explicit_human_author_review_before_submission"
       ],
       "grants_scientific_validity": false
@@ -201,7 +200,6 @@
         "docs/research/omnigent-companion/Independent_Governance_Omnigent.tex",
         "docs/research/omnigent-companion/Independent_Governance_Omnigent.pdf",
         "docs/research/omnigent-companion/REPRODUCIBILITY_MANIFEST.json",
-        "docs/research/omnigent-companion/AI_DISCLOSURE.json",
         "docs/research/omnigent-companion/AUTHOR_REVIEW_PACKAGE.md"
       ],
       "notes": "Ready for author review; not yet deposited to DecapodLabs/research or submitted to alphaXiv."

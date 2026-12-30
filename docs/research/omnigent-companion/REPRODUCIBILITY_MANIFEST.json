@@ -5,9 +5,15 @@
   "author": "Alex H. Raber",
   "affiliation": "Decapod Labs",
   "companion_to": {
-    "title": "Intent, Custody, Trajectory, and Proof: Toward Accountable Execution in Agentic Software Engineering",
-    "repository": "https://github.com/DecapodLabs/accountable-agentic-execution",
-    "pinned_commit_sha": "d0ea9e060245ff4752ec494f46e1a06a7c1e90df"
+    "study_id": "DL-RES-001",
+    "title": "Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems",
+    "date": "2026-12",
+    "supersedes_archival_v1": {
+      "title": "Intent, Custody, Trajectory, and Proof: Toward Accountable Execution in Agentic Software Engineering",
+      "date": "2026-07",
+      "pinned_commit_sha": "d0ea9e060245ff4752ec494f46e1a06a7c1e90df"
+    },
+    "repository": "https://github.com/DecapodLabs/accountable-agentic-execution"
   },
   "canonical_public_corpus": {
     "repository": "https://github.com/DecapodLabs/research",
@@ -23,11 +29,11 @@
   },
   "manuscript_artifacts": {
     "tex_path": "docs/research/omnigent-companion/Independent_Governance_Omnigent.tex",
-    "tex_sha256": "2ea2f3137c7cde993803e6f9837fe1c8231fe8e6fb596a110a5243394000e4c0",
+    "tex_sha256": "c7aab98c4496d606bcf0be5a9c222ceeb482ef84f133f2cbd1a38ac5766eaa7c",
     "bib_path": "docs/research/omnigent-companion/references.bib",
-    "bib_sha256": "a46e257d5e4425000a7583572db077109d76f597c90a1ee23d24ba2216a75d82",
+    "bib_sha256": "2691b06eaea48bf1ea0de095654cbb3a23a36203d27247d9c7a6c57a831483c1",
     "pdf_path": "docs/research/omnigent-companion/Independent_Governance_Omnigent.pdf",
-    "pdf_sha256": "cb7f1ce996a721f2c06b4da05b35160c59d77b8d7dd96570aa59ce548c8688e2",
+    "pdf_sha256": "be06eab051a5ddb9b77e34edc6cf325aa3a0051074edf74a7f4436e35fb4a3fa",
     "pdf_page_count": 19,
     "pdf_compiler": "Tectonic 0.17.0",
     "undefined_citations_or_refs": 0

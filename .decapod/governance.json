@@ -1366,11 +1366,10 @@
   },
   "claims": {
     "claim:omnigent-empirical-companion-2857": {
-      "statement": "Inaugural empirical companion manuscript DL-RES-002 consolidates Decapod #2693/#2694 and Memoria #212/#182/#172/#170 evidence against primary SHA-256 receipts, compiles cleanly to PDF with zero undefined references/citations, preserves unavailable telemetry, overhead trade-offs, early anomalies, and open closure boundaries, and conforms to alphaXiv ai_disclosure schema.",
+      "statement": "Inaugural empirical companion manuscript DL-RES-002 (companion to Accountable Agentic Engineering DL-RES-001) consolidates Decapod #2693/#2694 and Memoria #212/#182/#172/#170 evidence against primary SHA-256 receipts, compiles cleanly to PDF with zero undefined references/citations, and preserves unavailable telemetry, overhead trade-offs, early anomalies, and open closure boundaries.",
       "falsifier": "Any fabricated citation, unverified quantitative claim contradicting primary receipts, omission of open #2694/#212/#182 boundaries or unavailable telemetry, private internal leakage, or failed PDF/manifest verification.",
       "status": "supported",
       "proof_refs": [
-        "docs/research/omnigent-companion/AI_DISCLOSURE.json",
         "docs/research/omnigent-companion/Independent_Governance_Omnigent.pdf",
         "docs/research/omnigent-companion/Independent_Governance_Omnigent.tex",
         "docs/research/omnigent-companion/REPRODUCIBILITY_MANIFEST.json",
@@ -1408,6 +1407,11 @@
       "id": "chk_2856_2857_final_discipline_framing",
       "summary": "Propagate computational organization of intelligence discipline framing, recompile 19-page PDF, update manifest SHA-256, and bind Decapod 0.206.2 spec reviews",
       "input_digest": "sha256:09d77dd1db9bd81c3fa10479a66ff283b71ea7d101d1613ad92125aacebe8348"
+    },
+    {
+      "id": "chk_2857_title_sync_and_no_ai_disclosure",
+      "summary": "Synchronized DL-RES-001 canonical title (Accountable Agentic Engineering, Dec 2026; superseding July 2026 v1 archival report), deleted AI_DISCLOSURE.json and all ai_disclosure boilerplate, recompiled 19-page PDF (SHA-256 be06eab051a5ddb9b77e34edc6cf325aa3a0051074edf74a7f4436e35fb4a3fa), refreshed specs, and passed verify_research_packages.py.",
+      "input_digest": "sha256:50927f4990e358e790da3841585470f47d4995e5b6ba97f7c9bb2a9e4a9df25a"
     }
   ],
   "intents": {
@@ -1451,33 +1455,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated #2856 OpenResearch qualification and #2857 Omnigent empirical companion manuscript with computational organization of intelligence framing, recompiled 19-page PDF, and Decapod 0.206.2 projections.",
-          "reviewed_code_fingerprint": "44d050bb63c179116cced8cb6bf39a7319504a098ac3baa914fa7319d642acab",
-          "reviewed_diff_fingerprint": "28b36daee0f6b64a45c113aa5cea45a7776aefc38e44c953fcd3fcbf9ff65f95",
+          "reason": "Reflects OpenResearch harness boundary (#2856) and DL-RES-002 empirical companion package (#2857) without AI disclosure artifacts.",
+          "reviewed_code_fingerprint": "58144025e3a8ca63435d397ff26876719446e9f69e24c213f6c931b446544460",
+          "reviewed_diff_fingerprint": "08d4249fef2bf4f277e644dc0d26423a802f468f8f0dab2de5b710b4316e3d9f",
           "spec_material_hash": "5e9c6f49d0433163eed7edde2149a602e9991e1b2af1c134c7b5e5620616daab"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated #2856 OpenResearch qualification and #2857 Omnigent empirical companion manuscript with computational organization of intelligence framing, recompiled 19-page PDF, and Decapod 0.206.2 projections.",
-          "reviewed_code_fingerprint": "44d050bb63c179116cced8cb6bf39a7319504a098ac3baa914fa7319d642acab",
-          "reviewed_diff_fingerprint": "28b36daee0f6b64a45c113aa5cea45a7776aefc38e44c953fcd3fcbf9ff65f95",
-          "spec_material_hash": "6af716de78d03927ca58f63781b778cf8ddbc57cdfcbd228cf9ec11845f4f163"
+          "reason": "Removed deprecated AI_DISCLOSURE.json surface and documented verified DL-RES-002 deliverables.",
+          "reviewed_code_fingerprint": "58144025e3a8ca63435d397ff26876719446e9f69e24c213f6c931b446544460",
+          "reviewed_diff_fingerprint": "08d4249fef2bf4f277e644dc0d26423a802f468f8f0dab2de5b710b4316e3d9f",
+          "spec_material_hash": "343cfc640c19ccc019edf576a48093cec73e109de9e1541275ceaead764ea8bf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated #2856 OpenResearch qualification and #2857 Omnigent empirical companion manuscript with computational organization of intelligence framing, recompiled 19-page PDF, and Decapod 0.206.2 projections.",
-          "reviewed_code_fingerprint": "44d050bb63c179116cced8cb6bf39a7319504a098ac3baa914fa7319d642acab",
-          "reviewed_diff_fingerprint": "28b36daee0f6b64a45c113aa5cea45a7776aefc38e44c953fcd3fcbf9ff65f95",
-          "spec_material_hash": "ddae76ac0b697ee7bc84914167cc353f03862dba66ad6946a0a8393af4bbe261"
+          "reason": "Updated research verification runbook to enforce absence of AI_DISCLOSURE.json and exact PDF SHA-256 parity.",
+          "reviewed_code_fingerprint": "58144025e3a8ca63435d397ff26876719446e9f69e24c213f6c931b446544460",
+          "reviewed_diff_fingerprint": "08d4249fef2bf4f277e644dc0d26423a802f468f8f0dab2de5b710b4316e3d9f",
+          "spec_material_hash": "7737c233cb0ce0c240f332bed1bf5ff9f946a08aeb10f990f853c25899d0f7b5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated #2856 OpenResearch qualification and #2857 Omnigent empirical companion manuscript with computational organization of intelligence framing, recompiled 19-page PDF, and Decapod 0.206.2 projections.",
-          "reviewed_code_fingerprint": "44d050bb63c179116cced8cb6bf39a7319504a098ac3baa914fa7319d642acab",
-          "reviewed_diff_fingerprint": "28b36daee0f6b64a45c113aa5cea45a7776aefc38e44c953fcd3fcbf9ff65f95",
+          "reason": "Preserves selective disclosure public-safety screen and zero private/credential leak checks across docs/research/.",
+          "reviewed_code_fingerprint": "58144025e3a8ca63435d397ff26876719446e9f69e24c213f6c931b446544460",
+          "reviewed_diff_fingerprint": "08d4249fef2bf4f277e644dc0d26423a802f468f8f0dab2de5b710b4316e3d9f",
           "spec_material_hash": "4eeb590a20da2ad0e94ac4470d82f1e84374548b3e6933caa9f6026bfb26bcc5"
         }
       ],
@@ -1489,14 +1493,18 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798589667Z"
+      "updated_at": "1798590792Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:603b9d510c750f54401d2d21ce24b9adcfec3e457a0c996e2398344adeaa7b1d",
+      "artifact_hash": "sha256:71bae7babf9bd725b3de1880298ddea884adfb4fe548106a0337559465565d85",
       "checks": [
+        {
+          "name": "tectonic_compile_pdf_19pp",
+          "status": "passed"
+        },
         {
           "name": "tectonic_pdf_compile",
           "status": "passed"
@@ -1511,6 +1519,10 @@
         },
         {
           "name": "verify_research_packages_final",
+          "status": "passed"
+        },
+        {
+          "name": "verify_research_packages_no_ai_disclosure",
           "status": "passed"
         }
       ],
@@ -1542,10 +1554,17 @@
             "intent_id": "intent:change_01MB23P8YCF5N7DQMFZJR0X7EN",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MB23P998JR2F9STH4665B6EV",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MB23P8YCF5N7DQMFZJR0X7EN",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB23P998JR2F9STH4665B6EV": {
@@ -1604,6 +1623,33 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "docs/research/omnigent-companion/Independent_Governance_Omnigent.tex",
+                  "docs/research/omnigent-companion/Independent_Governance_Omnigent.pdf",
+                  "docs/research/omnigent-companion/references.bib",
+                  "docs/research/omnigent-companion/ABSTRACT.md",
+                  "docs/research/omnigent-companion/AUTHOR_REVIEW_PACKAGE.md",
+                  "docs/research/omnigent-companion/CITATION.cff",
+                  "docs/research/omnigent-companion/citation.bib",
+                  "docs/research/omnigent-companion/REPRODUCIBILITY_MANIFEST.json",
+                  "docs/research/openresearch-harness/qualification-report.md",
+                  "docs/research/openresearch-harness/qualification.v1.json",
+                  "docs/research/verify_research_packages.py",
+                  "Independent_Governance_Omnigent.pdf:sha256:be06eab051a5ddb9b77e34edc6cf325aa3a0051074edf74a7f4436e35fb4a3fa:19_pages:0_undefined_refs;AI_DISCLOSURE.json_deleted;DL-RES-001_canonical_title_synced"
+                ],
+                "proof_refs": [
+                  "tectonic_compile_pdf_19pp",
+                  "verify_research_packages_no_ai_disclosure"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1616,6 +1662,7 @@
       "destination": "pull request",
       "evidence": [
         "Independent_Governance_Omnigent.pdf:sha256:2aaa422192175976db7fc3283d955ab78f1c5b725d6d712759c47e6c3d71d1a4:18_pages:0_undefined_refs",
+        "Independent_Governance_Omnigent.pdf:sha256:be06eab051a5ddb9b77e34edc6cf325aa3a0051074edf74a7f4436e35fb4a3fa:19_pages:0_undefined_refs;AI_DISCLOSURE.json_deleted;DL-RES-001_canonical_title_synced",
         "Independent_Governance_Omnigent.pdf:sha256:cb7f1ce996a721f2c06b4da05b35160c59d77b8d7dd96570aa59ce548c8688e2:19_pages:0_undefined_refs",
         "verify_research_packages.py:exit_0:all_json_sha256_public_safety_passed"
       ],

@@ -897,7 +897,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `44d050bb63c179116cced8cb6bf39a7319504a098ac3baa914fa7319d642acab`
+- Repository signal fingerprint: `58144025e3a8ca63435d397ff26876719446e9f69e24c213f6c931b446544460`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1080,6 +1080,6 @@ after the allocation lease is released.
 - **Bootstrap sequence for existing installed controllers:** Controllers cut before this change read `origin/master`'s prior `source_ci_profile.rs` referencing retired `docs.yml`. Once this PR merges to `master` and a new Decapod release is cut, installed controllers upgraded via `decapod session acquire` automatically require `docs-build` from active `docs_sync.yml` without reactivating retired `docs.yml`.
 
 ## Research Publication Admission, Author Review & Offline Package Verification (#2856, #2857)
-- **Human-gated external publication workflow (`docs/research/omnigent-companion/AUTHOR_REVIEW_PACKAGE.md`, `AI_DISCLOSURE.json`):** Manuscripts staged under `docs/research/` remain in `DRAFT_PENDING_AUTHOR_REVIEW` until explicit human author sign-off completes track selection (alphaXiv AI Track via `publish_paper` vs. Human-Written Track only after predominantly human prose authorship), provenance audit review, and selective-disclosure verification. Automated external submission to alphaXiv, `DecapodLabs/research`, or `omnigent-ai/omnigent#19237` is prohibited.
+- **Human-gated external publication workflow (`docs/research/omnigent-companion/AUTHOR_REVIEW_PACKAGE.md`):** Manuscripts staged under `docs/research/` remain in `DRAFT_PENDING_AUTHOR_REVIEW` until explicit human author sign-off completes provenance audit review and selective-disclosure verification. Automated external submission to alphaXiv, `DecapodLabs/research`, or `omnigent-ai/omnigent#19237` is prohibited.
 - **Deterministic local package check (`python3 docs/research/verify_research_packages.py`):** Operators and reviewers verify manifest JSON integrity, compiled PDF header/SHA-256 parity (`tectonic 0.17.0` build), committed conformance receipt digests, and public-safety filters offline before committing or depositing research packages into `https://github.com/DecapodLabs/research`.
 - **OpenResearch telemetry & workspace hygiene:** When using `orx` alongside confidential research repositories, operators disable opt-out analytics and feedback via `orx telemetry off` and preserve `alexhraber/OpenResearch` as an untouched upstream fork separate from institutional research corpora.

@@ -13,7 +13,6 @@ OMNI_DIR = os.path.join(REPO_ROOT, "docs", "research", "omnigent-companion")
 REQUIRED_JSON = [
     os.path.join(ORX_DIR, "qualification.v1.json"),
     os.path.join(OMNI_DIR, "REPRODUCIBILITY_MANIFEST.json"),
-    os.path.join(OMNI_DIR, "AI_DISCLOSURE.json"),
 ]
 
 NO_EM_DASH_FILES = [
@@ -21,7 +20,6 @@ NO_EM_DASH_FILES = [
     os.path.join(ORX_DIR, "qualification.v1.json"),
     os.path.join(OMNI_DIR, "ABSTRACT.md"),
     os.path.join(OMNI_DIR, "REPRODUCIBILITY_MANIFEST.json"),
-    os.path.join(OMNI_DIR, "AI_DISCLOSURE.json"),
     os.path.join(OMNI_DIR, "CITATION.cff"),
     os.path.join(OMNI_DIR, "citation.bib"),
     os.path.join(OMNI_DIR, "AUTHOR_REVIEW_PACKAGE.md"),
@@ -61,24 +59,10 @@ def main() -> int:
         except Exception as exc:
             errors.append(f"INVALID JSON {p}: {exc}")
 
-    # 2. Validate AI_DISCLOSURE.json conforms to alphaXiv MCP schema
+    # 2. Ensure deprecated AI_DISCLOSURE.json is absent
     ai_path = os.path.join(OMNI_DIR, "AI_DISCLOSURE.json")
-    if ai_path in parsed:
-        ad = parsed[ai_path].get("publish_paper_payload_template", {}).get("ai_disclosure", {})
-        stages = ad.get("stages", {})
-        expected_stages = {"idea", "literature", "experiments", "analysis", "writing"}
-        allowed_vals = {"ai", "mixed", "human"}
-        if set(stages.keys()) != expected_stages:
-            errors.append(f"AI_DISCLOSURE stages mismatch: {sorted(stages.keys())}")
-        for k, v in stages.items():
-            if v not in allowed_vals:
-                errors.append(f"AI_DISCLOSURE invalid stage value {k}={v}")
-        tools = ad.get("tools", [])
-        if not isinstance(tools, list) or not (1 <= len(tools) <= 10):
-            errors.append("AI_DISCLOSURE tools must be a list of 1..10 entries")
-        for t in tools:
-            if not all(k in t for k in ("model", "harness", "contribution")):
-                errors.append(f"AI_DISCLOSURE tool missing required key: {t}")
+    if os.path.exists(ai_path):
+        errors.append(f"FORBIDDEN artifact present: {ai_path}")
 
     # 3. Validate compiled PDF exists, has valid header, and matches manifest SHA-256
     manifest_path = os.path.join(OMNI_DIR, "REPRODUCIBILITY_MANIFEST.json")

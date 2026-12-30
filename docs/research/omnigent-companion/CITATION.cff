@@ -21,20 +21,24 @@ keywords:
   - "Memoria"
   - "Omnigent"
 abstract: >-
-  Inaugural empirical companion study (DL-RES-002) to Intent, Custody,
-  Trajectory, and Proof: Toward Accountable Execution in Agentic Software
-  Engineering (Raber, 2026). Evaluates independent governance (Decapod
-  v0.199.0-v0.201.2) and cross-harness temporal knowledge continuity (Memoria
-  v0.1.1-v0.3.0) over unmodified Omnigent 0.27.0 coding agents across local
-  worktrees, rootless Podman OCI confinement, hosted GitHub repository rulesets,
-  and native Rust stdio MCP interfaces, while preserving negative results,
-  overhead trade-offs, missing telemetry, and open enforcement boundaries.
+  Inaugural empirical companion study (DL-RES-002) to Accountable Agentic
+  Engineering: Architectural Foundations of Cognitive Coherence in Autonomous
+  Systems (DL-RES-001, Raber, December 2026; superseding the preserved July
+  2026 archival v1 report Intent, Custody, Trajectory, and Proof: Toward
+  Accountable Execution in Agentic Software Engineering). Evaluates independent
+  governance (Decapod v0.199.0-v0.201.2) and cross-harness temporal knowledge
+  continuity (Memoria v0.1.1-v0.3.0) over unmodified Omnigent 0.27.0 coding
+  agents across local worktrees, rootless Podman OCI confinement, hosted GitHub
+  repository rulesets, and native Rust stdio MCP interfaces, while preserving
+  negative results, overhead trade-offs, missing telemetry, and open
+  enforcement boundaries.
 references:
   - type: report
-    title: "Intent, Custody, Trajectory, and Proof: Toward Accountable Execution in Agentic Software Engineering"
+    title: "Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems"
     authors:
       - family-names: "Raber"
         given-names: "Alex H."
         affiliation: "Decapod Labs"
     year: 2026
+    notes: "DL-RES-001 (December 2026); supersedes preserved July 2026 archival v1 report Intent, Custody, Trajectory, and Proof: Toward Accountable Execution in Agentic Software Engineering."
     url: "https://github.com/DecapodLabs/accountable-agentic-execution"
