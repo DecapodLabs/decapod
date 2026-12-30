@@ -132,13 +132,13 @@ Outside a Git repository, main-root discovery reports the existing repository er
 <!-- decapod-upstream-pins:start -->
 ### Upstream Cascade Dependency Pins (`dactyl -> memoria -> decapod`)
 
-- **Canonical Upstream Driver:** `DecapodLabs/memoria` (`memoria-core = "=0.5.3"`, verified against `memoria-ai` crates.io parity and `DecapodLabs/memoria` GitHub Releases)
-- **Declared Transitive Substrate Pin:** `dactyl-db = "=0.30.2"` (transitive via `memoria-core` with zero direct `Cargo.toml` edge, resolved from `memoria-core` crates.io dependency metadata and independently verified against `crates.io` and `DecapodLabs/dactyl` GitHub Releases)
+- **Canonical Upstream Driver:** `DecapodLabs/memoria` (`memoria-core = "=0.5.6"`, verified against `memoria-ai` crates.io parity and `DecapodLabs/memoria` GitHub Releases)
+- **Declared Transitive Substrate Pin:** `dactyl-db = "=0.30.3"` (transitive via `memoria-core` with zero direct `Cargo.toml` edge, resolved from `memoria-core` crates.io dependency metadata and independently verified against `crates.io` and `DecapodLabs/dactyl` GitHub Releases)
 
 | Crate | Upstream Repository | Exact Pin | Verified `Cargo.lock` SHA-256 (`crates.io`) |
 | --- | --- | --- | --- |
-| `memoria-core` | `DecapodLabs/memoria` | `=0.5.3` (direct `Cargo.toml`) | `27c9193b297ce89b431a0ba2ef0f099e7016bfe93f74dade8bc4f0c71d95e7b6` |
-| `dactyl-db` | `DecapodLabs/dactyl` | `=0.30.2` (transitive via `memoria-core`) | `e2d3c2962fad11c3f4cfb8de6a9f6f7fb5dc2d344ed5aa54c0fa157526465a1f` |
+| `memoria-core` | `DecapodLabs/memoria` | `=0.5.6` (direct `Cargo.toml`) | `7a8d73228f03a2d9f6084196712a4b250394fc2c1b2834b4bbc8753a10f8920a` |
+| `dactyl-db` | `DecapodLabs/dactyl` | `=0.30.3` (transitive via `memoria-core`) | `44ccfaa08dc711d27828bbbac93e15fe5fb10fdf636209a5be983997c1d9b152` |
 <!-- decapod-upstream-pins:end -->
 
 ## Canonical `[repo].backend = "local"` (Memoria Sidecar), Legacy SQLite & ETL Cutover Contracts (#2725, #2722)
@@ -4044,7 +4044,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f910777ec31bf7ba56f446625fdb9eb7d86a253c4330e3cdccde66a6def615c7`
+- Repository signal fingerprint: `e687c2a7a06af35c95a6308291d535c9c1152db73a79fc21fde2004c776ee8c1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (395 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
