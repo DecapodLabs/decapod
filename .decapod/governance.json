@@ -1470,6 +1470,11 @@
       "id": "cp-2811-2737-aba-merge-2850",
       "summary": "Merged origin/master (#2850: memoria-core 0.5.6 / dactyl-db 0.30.3 cascade upgrade) and refreshed specs",
       "input_digest": "sha256:adf68e90c7fd6a26af059789174aa290881d43bed73c494ad4962c794209ff18"
+    },
+    {
+      "id": "cp-2811-2737-aba-spec-reviews-2850",
+      "summary": "Bound spec reviews after #2850 cascade merge",
+      "input_digest": "sha256:5ab6a5e49ab6737a0c965977ca1a6e7c4c586a5c42097cca3ac5bf4217293b3e"
     }
   ],
   "intents": {
@@ -1513,25 +1518,25 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md documenting unified #2811/#2652/#2725/#2737/#2494 and #2479/#2781 sidecar archive index, repair parity, and migrated_no_proof unknown-prereq semantics",
-          "reviewed_code_fingerprint": "038196d14933c6f9f0659b5136890e618e78651b8c2d65a48af3aa0bed0fc643",
-          "reviewed_diff_fingerprint": "fd939981fb78b66a10292639edbdb2ae39a7c48ccb7d66d21b1535a151380cf4",
+          "reason": "Refreshed ARCHITECTURE.md after #2850 cascade merge",
+          "reviewed_code_fingerprint": "4c34df5cd3d4ba57e487d6be99f043e7d3489ef32da7c889fa60ecb194d5805d",
+          "reviewed_diff_fingerprint": "252d73aa59aeb2b36ddf0c22ae8ccfce9415346b47fa0447d5dafbeb1b86d9cd",
           "spec_material_hash": "c1556241880d60270e9eb14ac21721cbf7a3668330ec3756b89e19b183292e0b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md preserving #2811/#2652/#2725/#2737/#2494 and #2479/#2781 contracts including pinned O(1) load_completed_tasks_for_ids_at_oid",
-          "reviewed_code_fingerprint": "038196d14933c6f9f0659b5136890e618e78651b8c2d65a48af3aa0bed0fc643",
-          "reviewed_diff_fingerprint": "fd939981fb78b66a10292639edbdb2ae39a7c48ccb7d66d21b1535a151380cf4",
-          "spec_material_hash": "5ac7b2bd89ab683e55eabf46a89ef956bd478f24e031f02fb1fd94d118f2914b"
+          "reason": "Refreshed INTERFACES.md after #2850 memoria-core 0.5.6 / dactyl-db 0.30.3 cascade merge",
+          "reviewed_code_fingerprint": "4c34df5cd3d4ba57e487d6be99f043e7d3489ef32da7c889fa60ecb194d5805d",
+          "reviewed_diff_fingerprint": "252d73aa59aeb2b36ddf0c22ae8ccfce9415346b47fa0447d5dafbeb1b86d9cd",
+          "spec_material_hash": "13f149f3b38e27b8c988bcb75940bc09ee92033db19eabd783703b8065d04815"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md preserving #2811/#2737/#2494 non-discoverability/authority boundaries alongside #2479/#2781 fail-closed verification boundaries",
-          "reviewed_code_fingerprint": "038196d14933c6f9f0659b5136890e618e78651b8c2d65a48af3aa0bed0fc643",
-          "reviewed_diff_fingerprint": "fd939981fb78b66a10292639edbdb2ae39a7c48ccb7d66d21b1535a151380cf4",
+          "reason": "Refreshed SECURITY.md after #2850 cascade merge",
+          "reviewed_code_fingerprint": "4c34df5cd3d4ba57e487d6be99f043e7d3489ef32da7c889fa60ecb194d5805d",
+          "reviewed_diff_fingerprint": "252d73aa59aeb2b36ddf0c22ae8ccfce9415346b47fa0447d5dafbeb1b86d9cd",
           "spec_material_hash": "0296a65b3c512c7e2386b253df18a00da1c02a641e8add09754c55e232ec61ae"
         }
       ],
@@ -1543,7 +1548,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798579969Z"
+      "updated_at": "1798590574Z"
     },
     "trajectory": {
       "active_boundaries": [
