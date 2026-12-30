@@ -22,6 +22,10 @@
 
 If canonical local validation reports `LOCAL_TARGET_UNAVAILABLE`, compare the configured local branch, its remote-tracking ref and detached HEAD inside the policy view. All three must equal the captured accepted object. Recreate the view on target movement. Leave the host checkout, remotes and protected branch untouched.
 
+## Remote knowledge revision (#2795)
+
+Use the saved session of the selected repository. Treat a failed read as unknown. Check the repository, access and ref name before retrying. Compare both generation and target so a delete and recreate cannot be mistaken for continuity.
+
 ### Docker lifecycle build time (#2642)
 
 The Docker job previously exhausted a 15-minute allowance while Rust was still compiling. Allow 25 minutes for the complete job. A hosted runner that never starts is a separate capacity failure. First release the controller with the new digest. Activate the reviewed one-line change only after verifying the released controller. Keep the original workflow during this first step.

@@ -24,6 +24,10 @@
 - **Strictly bounded Git materialization (`#2817`, `src/decapod/core/native_proof.rs`)**: Heavy Git object-materialization operations (`bundle create|unbundle|verify`, `archive`, `checkout`, `read-tree`, `hash-object`, `index-pack`, `pack-objects`, `unpack-objects`) remain hard-capped at `min(Budget::remaining(), 300s)` and lightweight metadata queries at `min(Budget::remaining(), 60s)`; no unbounded subprocess waits or unvalidated working-tree reads are permitted.
 - **Verifier-scoped Pass 1 overlays (`#2821`, `src/decapod/core/repository_profile.rs`)**: Mixed package directories passed to generic suite runners overlay only verifier/test files (`*_test.go`, `testdata/*`, `*.test.*`, etc.) while keeping modified accepted-base test files and dedicated `tests/`/`scripts/`/`tools/` directories fully enforced.
 
+## Remote knowledge revision (#2795)
+
+Reject invalid names before connecting. Require exactly one matching ref with a positive generation and a non-null Git object ID. Never include raw provider responses, session material or updater metadata in the answer. An unavailable transport or missing cloud feature must fail without changing authority.
+
 ### Docker lifecycle build time (#2642)
 
 A longer build allowance gives no permission to accept missing evidence. Interrupted jobs still fail closed, and all required custody records must belong to the current execution. The controller binds the new digest to its workflow path. Reject a different timeout or a replay under a different workflow path.

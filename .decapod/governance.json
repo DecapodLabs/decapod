@@ -1393,6 +1393,11 @@
       "id": "cp-m-03-pr2808",
       "summary": "Merge PR #2808 offline provisional leases and STALE_SPEC_REVIEW (30bcd285eb)",
       "input_digest": "sha256:07b93a504e1ebcf4c816a9215bff72d42ab65cc17db7b1db701e3ad76268fd9f"
+    },
+    {
+      "id": "cp-m-04-pr2807",
+      "summary": "Merge PR #2807 cloud exact knowledge ref (69be427f37)",
+      "input_digest": "sha256:d06bec578b1f8e29e6ff2b1fcbbe8b3010229d7c54bc88eac077e00ff85ec30b"
     }
   ],
   "intents": {

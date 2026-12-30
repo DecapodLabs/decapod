@@ -70,6 +70,10 @@ A local validation command can read `refs/heads/<configured-base>:.decapod/confi
   - `STALE_SPEC_REVIEW` error strings include `base_ref=<ref>; head_ref=<ref|WORKTREE>` alongside `observed_diff_fingerprint`, `reviewed_diff_fingerprint`, `observed_code_fingerprint`, `reviewed_code_fingerprint`, `observed_spec_hash`, and `reviewed_spec_hash`.
   - `compute_diff_fingerprint` excludes `.decapod/managed/governance-document.lock` and `.decapod/generated/` in addition to `.decapod/governance.json`, `.decapod/managed/.manifest.json`, and `.decapod/managed/specs/*`.
 
+## Remote knowledge revision (#2795)
+
+`decapod cloud knowledge-ref [REFERENCE]` defaults to `refs/heads/main`. Short names designate branches. Fully qualified names must identify a branch or tag. The JSON fields are `project`, `ref`, `oid` and `generation`. The OID names the ref target, including an annotated tag object when applicable.
+
 ### Docker lifecycle build time (#2642)
 
 The workspace-lifecycle-docker job retains the same check identifier and invokes the existing source CI profile. Its outer deadline is 25 minutes. The Docker test still opts in explicitly and uses the exact ignored test selector. Only the reviewed successor on .github/workflows/ci.yml may use the new allowance. The active workflow remains at 15 minutes in this controller change.
@@ -160,11 +164,15 @@ Outside a Git repository, main-root discovery reports the existing repository er
 ### Upstream Cascade Dependency Pins (`dactyl -> memoria -> decapod`)
 
 - **Canonical Upstream Driver:** `DecapodLabs/memoria` (`memoria-core = "=0.5.6"`, verified against `memoria-ai` crates.io parity and `DecapodLabs/memoria` GitHub Releases)
+
+- **Canonical Upstream Driver:** `DecapodLabs/memoria` (`memoria-core = "=0.5.5"`, verified against `memoria-ai` crates.io parity and `DecapodLabs/memoria` GitHub Releases)
 - **Declared Transitive Substrate Pin:** `dactyl-db = "=0.30.3"` (transitive via `memoria-core` with zero direct `Cargo.toml` edge, resolved from `memoria-core` crates.io dependency metadata and independently verified against `crates.io` and `DecapodLabs/dactyl` GitHub Releases)
 
 | Crate | Upstream Repository | Exact Pin | Verified `Cargo.lock` SHA-256 (`crates.io`) |
 | --- | --- | --- | --- |
 | `memoria-core` | `DecapodLabs/memoria` | `=0.5.6` (direct `Cargo.toml`) | `7a8d73228f03a2d9f6084196712a4b250394fc2c1b2834b4bbc8753a10f8920a` |
+
+| `memoria-core` | `DecapodLabs/memoria` | `=0.5.5` (direct `Cargo.toml`) | `6e0b42aba0d4d3f30da7fd9d7fdc19a046d1304c022f773a7a6fb1edaa5edef1` |
 | `dactyl-db` | `DecapodLabs/dactyl` | `=0.30.3` (transitive via `memoria-core`) | `44ccfaa08dc711d27828bbbac93e15fe5fb10fdf636209a5be983997c1d9b152` |
 <!-- decapod-upstream-pins:end -->
 

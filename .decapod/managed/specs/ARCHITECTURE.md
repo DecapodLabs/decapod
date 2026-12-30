@@ -61,6 +61,12 @@ The container runner prepares a temporary read-only Git view with the captured c
   - `is_self_referential_governance_or_spec_meta_path` excludes `.decapod/managed/governance-document.lock` and `.decapod/generated/` alongside `.decapod/governance.json`, `.decapod/managed/.manifest.json`, and `.decapod/managed/specs/*`, keeping `compute_diff_fingerprint` invariant across governance lockfile and metadata updates between working-tree (`None`) and committed (`Some("HEAD")`) evaluations.
   - Both `evaluate_spec_materiality` and `verify_publication_spec_reviews` include `base_ref` and `head_ref` (`WORKTREE` when `None`) in `STALE_SPEC_REVIEW` error messages for immediate root-cause diagnosis.
 
+## Remote knowledge revision (#2795)
+
+The cloud command resolves repository identity and uses the existing noninteractive read path in `src/decapod/core/cloud_client.rs`. Memoria requests one exact ref through its configured transport. The command never publishes or updates a local ref.
+
+The packaged command uses the registry release of `memoria-core` 0.5.5. Only Memoria depends on `dactyl-db` 0.30.3. Cargo and Bazel must resolve the same archives. The `supabase-cloud` feature enables the provider through Memoria. A successful read establishes ref identity only. Reconstruct and verify the graph separately before admitting a revision.
+
 ### Docker lifecycle build time (#2642)
 
 The real Docker lifecycle check runs in one hosted job. A cold build of the test executable shares its time allowance with image preparation, interruption of the parent process, recovery and evidence upload. This controller update recognizes the exact successor workflow before activation. Both digests select separate consumer and library jobs.

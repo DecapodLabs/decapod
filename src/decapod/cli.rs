@@ -1676,6 +1676,12 @@ pub(crate) enum CloudCommand {
         #[clap(long)]
         live: bool,
     },
+    /// Resolve an exact remote Git ref using the current managed repository session.
+    KnowledgeRef {
+        /// A branch or a fully qualified branch or tag ref.
+        #[clap(default_value = "refs/heads/main")]
+        reference: String,
+    },
     /// Clear the local repository-scoped cloud session without exposing tokens.
     Logout,
     /// Revoke the enrolled device key or DPoP session and clear local cloud credentials.

@@ -23,6 +23,10 @@
   - `plugins_policy_tests::contract_transition_cli_prepare_sign_consume_status_and_negative_controls_2818` (`2/2` passed with `#2294` regression): verifies compiled `decapod govern policy contract-transition {prepare,sign,consume,status}` CLI, forbidden-path/in-repo-key/self-sign denials, 5-way separated consumption, and post-approval digest invalidation.
   - `native_proof_execution` (`43/43` passed): confirms zero regressions across all snapshot isolation, secret-scanning, streaming, and execution invariants.
 
+## Remote knowledge revision (#2795)
+
+Check default branch parsing and explicit tags. Exercise missing, duplicate and mismatched rows, invalid identifiers, zero generations, and SHA-1 and SHA-256 targets. Verify the packaged help surface separately from a successful authenticated remote read.
+
 ### Docker lifecycle build time (#2642)
 
 Compare the complete parsed workflow against the accepted workflow after changing only the Docker job timeout from 15 to 25 minutes. Verify that the recovery assertions and inner deadlines remain unchanged and require a complete hosted run. Check both source catalogs against the original catalog. Prove that the new digest rejects a one-minute variation and cannot admit another workflow path.
