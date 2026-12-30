@@ -1265,6 +1265,7 @@
       "trajectory:2815464be8cb3ccc": "Hosted Supabase e2e proof (#1369/#1378) requires authorized managed fixture; #1220 pure-Rust no-SQLite irreducibly conflicts with dactyl-db SQLite",
       "trajectory:306f3433d7e5e778": "Final candidate and provider proof remain required; local macOS failures are not waived.",
       "trajectory:308bef2f77b39c87": "Integrate accepted master 9767ae9a3ff1c7452101482218a17c55cf569b71 after accepted release v0.144.5 with issue1568. Preserve current task journal/checkpoints and authored specs from both branches; regenerate projections through the kernel. Previous candidate readiness does not apply; no local tests.",
+      "trajectory:308c696e12758aab": "Full repository CI and migration validation will execute inside plain decapod validate against origin/master.",
       "trajectory:30ef4cc2d51da604": "The new already-authorized retry wording still needs generation by its exact updated binary; the existing controller can now admit the source catalog and own remote verification.",
       "trajectory:331b4335c37f48d2": "New source and its tests require first execution through prescribed validate. No candidate output is an independent label, no old private proof is imported, and collection-only command success is not scientific acceptance. F64 resource cap4096 is not measured full-context equivalence. Corpus23lineages/proxy labels/observed false-ready keep calibration unsatisfied. CUDA hardware and full production loader-companion routing are not verified by M1 component fallback.",
       "trajectory:3a6dea5555de34d1": "Encoding profile is a bounded independent-decoder correction, not complete governance-envelope or authenticated conformance proof. Bazel change only declares actual fixture inputs; required recipes unchanged.",
@@ -1448,6 +1449,16 @@
       "summary": "Align tests/entrypoint_correctness.rs:713,729 lease_state assertions (expired/released) with origin/master PR #2840 WorkClaim projection and re-bind spec reviews (#2822)",
       "input_digest": "sha256:d108a729ba21079982422e3b79a9f4d6415ef25b69971211cea8bbaa1c9e1ad7",
       "proof_refs": [
+        "tests/context_resolve_display_2822.rs",
+        "tests/entrypoint_correctness.rs"
+      ]
+    },
+    {
+      "id": "chk_2822_merge_4d7ee2d38",
+      "summary": "Merge origin/master (4d7ee2d38, cascade upgrade) and reconcile governance journal and living specs (#2822)",
+      "input_digest": "sha256:31acd4ea6d013fe08c0422d94d8833739caa41a0bd981e1fbd64c12b4197ae59",
+      "proof_refs": [
+        "src/decapod/core/context_display.rs",
         "tests/context_resolve_display_2822.rs",
         "tests/entrypoint_correctness.rs"
       ]
