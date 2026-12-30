@@ -6,7 +6,7 @@ authors:
   - family-names: "Raber"
     given-names: "Alex H."
     affiliation: "Decapod Labs"
-    email: "alexhraber@gmail.com"
+    email: "ahr@decapodlabs.ai"
 date-released: "2026-12-30"
 version: "0.2.0-pre-submission"
 repository-code: "https://github.com/DecapodLabs/research"

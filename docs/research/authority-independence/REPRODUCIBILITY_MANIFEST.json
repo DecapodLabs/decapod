@@ -29,16 +29,19 @@
   },
   "manuscript_artifacts": {
     "tex_path": "docs/research/authority-independence/Authority_Is_Not_Intelligence.tex",
-    "tex_sha256": "d8d9dd01bb0cbf263974229099b97b01290c544f845526f7c53783780d2b207c",
+    "tex_sha256": "257f61a2d8e8a42df5b358058892e255dad944a0bbb2b742e0ac864e6824391c",
     "bib_path": "docs/research/authority-independence/references.bib",
     "bib_sha256": "2439a745d0ed1f97c519088495c66737c46bcc73aca0714364ce42126217d609",
     "pdf_path": "docs/research/authority-independence/Authority_Is_Not_Intelligence.pdf",
-    "pdf_sha256": "50be3e265dd163f67729325f501a3cd16e326d496f818e3a26ed7788947f534f",
+    "pdf_sha256": "7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3",
     "pdf_page_count": 23,
     "tikz_vector_figures": 2,
     "verified_bibliography_entries": 39,
     "pdf_compiler": "Tectonic 0.17.0",
-    "undefined_citations_or_refs": 0
+    "undefined_citations_or_refs": 0,
+    "tex_bytes": 102746,
+    "bib_bytes": 14316,
+    "pdf_bytes": 199811
   },
   "public_ecosystem_discourse_and_routine_references": {
     "codex_governance_rfc": {
@@ -349,5 +352,6 @@
       "status": "PLANNED_NOT_EXECUTED",
       "reason": "Follow-on comparative study; zero OpenComputer trials executed."
     }
-  ]
+  ],
+  "author_email": "ahr@decapodlabs.ai"
 }

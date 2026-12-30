@@ -10,7 +10,7 @@
 ## Pre-Submission Author Verification Checklist (Alex H. Raber)
 
 ### 1. Authorship, Positioning, and Independence Verification
-- [ ] Confirm author line (`Alex H. Raber`), affiliation (`Decapod Labs`), and contact email (`alexhraber@gmail.com`).
+- [ ] Confirm author line (`Alex H. Raber`), affiliation (`Decapod Labs`), and contact email (`ahr@decapodlabs.ai`).
 - [ ] Confirm explicit independence notice remains prominent on Page 1 (mentions of Omnigent, Codex, OpenCode, Antigravity, and GitHub reflect independent engineering observation, not vendor endorsement).
 - [ ] Confirm distinct positioning relative to `DL-RES-001` (*Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems*, Alex H. Raber, Decapod Labs, December 2026; superseding preserved July 2026 archival v1 report *Intent, Custody, Trajectory, and Proof: Toward Accountable Execution in Agentic Software Engineering*, `DecapodLabs/accountable-agentic-execution`): `DL-RES-001` establishes cognitive coherence, governing state `G_t`, spatial intent, and externally mediated metacognition; `DL-RES-002` establishes four-plane architectural independence `(I, X, K, Phi)` and governance invariance under computational substitution.
 

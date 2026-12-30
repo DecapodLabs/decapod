@@ -1417,6 +1417,11 @@
       "id": "chk_2857_authority_is_not_intelligence_monograph",
       "summary": "Elevated DL-RES-002 (#2857) to general CS monograph 'Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems' (23 pages, 2 original TikZ figures, 39 verified refs incl. 15 classical CS foundations, SHA-256 50be3e265dd163f67729325f501a3cd16e326d496f818e3a26ed7788947f534f), removed superseded omnigent-companion duplicate, updated OpenResearch (#2856) cross-refs and living specs.",
       "input_digest": "sha256:8e26432bb609224fb65e69ccfa3229576b48ce79be1efbf4b987c6d16cb9e1c3"
+    },
+    {
+      "id": "chk_2857_author_email_ahr_decapodlabs_ai",
+      "summary": "Updated author research email to ahr@decapodlabs.ai across Authority_Is_Not_Intelligence.tex, CITATION.cff, AUTHOR_REVIEW_PACKAGE.md, and REPRODUCIBILITY_MANIFEST.json; enforced ahr@decapodlabs.ai in verify_research_packages.py; recompiled 23-page PDF (199,811 bytes, SHA-256 7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3).",
+      "input_digest": "sha256:82d256a4bff775e9873e57254ac00cd13daacdac9bae2940903cfde29b0852a9"
     }
   ],
   "intents": {
@@ -1504,8 +1509,12 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a1deb22f27404050f913802fbd1555dd075264398b7b0eeb53e6d9f5185eb459",
+      "artifact_hash": "sha256:8d8c97e15f00955cda88aed0de0171b7dd449c125273b9ce158189c9b91f9d5f",
       "checks": [
+        {
+          "name": "tectonic_compile_ahr_email_23pp",
+          "status": "passed"
+        },
         {
           "name": "tectonic_compile_authority_pdf_23pp_2tikz",
           "status": "passed"
@@ -1524,6 +1533,10 @@
         },
         {
           "name": "verify_research_packages",
+          "status": "passed"
+        },
+        {
+          "name": "verify_research_packages_ahr_email_enforced",
           "status": "passed"
         },
         {
@@ -1585,10 +1598,17 @@
             "intent_id": "intent:change_01MB23P8YCF5N7DQMFZJR0X7EN",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MB23P998JR2F9STH4665B6EV",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MB23P8YCF5N7DQMFZJR0X7EN",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB23P998JR2F9STH4665B6EV": {
@@ -1702,6 +1722,28 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "docs/research/authority-independence/Authority_Is_Not_Intelligence.tex",
+                  "docs/research/authority-independence/Authority_Is_Not_Intelligence.pdf",
+                  "docs/research/authority-independence/CITATION.cff",
+                  "docs/research/authority-independence/AUTHOR_REVIEW_PACKAGE.md",
+                  "docs/research/authority-independence/REPRODUCIBILITY_MANIFEST.json",
+                  "docs/research/verify_research_packages.py",
+                  "Authority_Is_Not_Intelligence.pdf:sha256:7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3:199811_bytes:23_pages;author_email=ahr@decapodlabs.ai"
+                ],
+                "proof_refs": [
+                  "tectonic_compile_ahr_email_23pp",
+                  "verify_research_packages_ahr_email_enforced"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1714,6 +1756,7 @@
       "destination": "pull request",
       "evidence": [
         "Authority_Is_Not_Intelligence.pdf:sha256:50be3e265dd163f67729325f501a3cd16e326d496f818e3a26ed7788947f534f:23_pages:2_tikz_figures:39_verified_refs:0_undefined;superseded_omnigent_companion_removed",
+        "Authority_Is_Not_Intelligence.pdf:sha256:7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3:199811_bytes:23_pages;author_email=ahr@decapodlabs.ai",
         "Independent_Governance_Omnigent.pdf:sha256:2aaa422192175976db7fc3283d955ab78f1c5b725d6d712759c47e6c3d71d1a4:18_pages:0_undefined_refs",
         "Independent_Governance_Omnigent.pdf:sha256:be06eab051a5ddb9b77e34edc6cf325aa3a0051074edf74a7f4436e35fb4a3fa:19_pages:0_undefined_refs;AI_DISCLOSURE.json_deleted;DL-RES-001_canonical_title_synced",
         "Independent_Governance_Omnigent.pdf:sha256:cb7f1ce996a721f2c06b4da05b35160c59d77b8d7dd96570aa59ce548c8688e2:19_pages:0_undefined_refs",

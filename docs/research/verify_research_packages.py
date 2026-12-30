@@ -35,6 +35,7 @@ FORBIDDEN_PATTERNS = [
     (r"DECAPOD_SESSION_PASSWORD\s*=\s*['\"]?[0-9a-f]{16,}", "ephemeral local session password"),
     (r"BEGIN [A-Z ]*PRIVATE KEY", "private key material"),
     (r"(?i)ai_disclosure|ai-disclosure|AI_DISCLOSURE", "forbidden AI disclosure boilerplate"),
+    (r"(?i)alexhraber@gmail\.com", "superseded personal email address (must use ahr@decapodlabs.ai)"),
 ]
 
 
@@ -121,7 +122,7 @@ def main() -> int:
             if re.search(pat, txt):
                 errors.append(f"Forbidden pattern ({desc}) found in {os.path.relpath(p, REPO_ROOT)}")
 
-    # 5. Confirm canonical corpus URL points to DecapodLabs/research (not alexhraber/OpenResearch)
+    # 5. Confirm canonical corpus URL and institutional research email (ahr@decapodlabs.ai)
     cff_path = os.path.join(AUTH_DIR, "CITATION.cff")
     if os.path.isfile(cff_path):
         cff_txt = open(cff_path, "r", encoding="utf-8").read()
@@ -129,6 +130,17 @@ def main() -> int:
             errors.append("CITATION.cff missing canonical DecapodLabs/research repository URL")
         if "studies/DL-RES-002-authority-is-not-intelligence" not in cff_txt:
             errors.append("CITATION.cff missing canonical DL-RES-002-authority-is-not-intelligence study path")
+    for req_email_file in (
+        os.path.join(AUTH_DIR, "Authority_Is_Not_Intelligence.tex"),
+        os.path.join(AUTH_DIR, "CITATION.cff"),
+        os.path.join(AUTH_DIR, "AUTHOR_REVIEW_PACKAGE.md"),
+    ):
+        if os.path.isfile(req_email_file):
+            txt = open(req_email_file, "r", encoding="utf-8").read()
+            if "ahr@decapodlabs.ai" not in txt:
+                errors.append(
+                    f"Missing required institutional research email ahr@decapodlabs.ai in {os.path.relpath(req_email_file, REPO_ROOT)}"
+                )
 
     if errors:
         for e in errors:
