@@ -1398,6 +1398,11 @@
       "id": "chk_2856_2857_release_02062_sync",
       "summary": "Reconcile managed projections and spec reviews with Decapod 0.206.2",
       "input_digest": "sha256:607b8fb7ce09d983d9290d8862700b7d78131a380e1c75a280a041f4d70001eb"
+    },
+    {
+      "id": "chk_2856_2857_dockerfile_02062",
+      "summary": "Regenerate managed Dockerfile.decapod pin and projections with Decapod 0.206.2",
+      "input_digest": "sha256:4ed837a171e4f4e11f61563b02e7b0e47b039d0ebad4b8a3507798e906d9f92c"
     }
   ],
   "intents": {
@@ -1441,33 +1446,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled OpenResearch (#2856) and Omnigent empirical companion (#2857) living specs and generated projections with Decapod 0.206.2.",
+          "reason": "Reconciled managed Dockerfile pin and spec projections with Decapod 0.206.2 for #2856 and #2857.",
           "reviewed_code_fingerprint": "44d050bb63c179116cced8cb6bf39a7319504a098ac3baa914fa7319d642acab",
-          "reviewed_diff_fingerprint": "8e885f7fa284917dab4070e528c39e729c604a43b89220d8b66ba227362df159",
+          "reviewed_diff_fingerprint": "3c217ba978cf5c30f9a8d11667608f9ece6052a164659055e24cdeec94528b11",
           "spec_material_hash": "5e9c6f49d0433163eed7edde2149a602e9991e1b2af1c134c7b5e5620616daab"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled OpenResearch (#2856) and Omnigent empirical companion (#2857) living specs and generated projections with Decapod 0.206.2.",
+          "reason": "Reconciled managed Dockerfile pin and spec projections with Decapod 0.206.2 for #2856 and #2857.",
           "reviewed_code_fingerprint": "44d050bb63c179116cced8cb6bf39a7319504a098ac3baa914fa7319d642acab",
-          "reviewed_diff_fingerprint": "8e885f7fa284917dab4070e528c39e729c604a43b89220d8b66ba227362df159",
+          "reviewed_diff_fingerprint": "3c217ba978cf5c30f9a8d11667608f9ece6052a164659055e24cdeec94528b11",
           "spec_material_hash": "d3c4c131120ac3442315da984f9325fb3b2d5e0bf86381e91e817c7cb977db76"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled OpenResearch (#2856) and Omnigent empirical companion (#2857) living specs and generated projections with Decapod 0.206.2.",
+          "reason": "Reconciled managed Dockerfile pin and spec projections with Decapod 0.206.2 for #2856 and #2857.",
           "reviewed_code_fingerprint": "44d050bb63c179116cced8cb6bf39a7319504a098ac3baa914fa7319d642acab",
-          "reviewed_diff_fingerprint": "8e885f7fa284917dab4070e528c39e729c604a43b89220d8b66ba227362df159",
+          "reviewed_diff_fingerprint": "3c217ba978cf5c30f9a8d11667608f9ece6052a164659055e24cdeec94528b11",
           "spec_material_hash": "ddae76ac0b697ee7bc84914167cc353f03862dba66ad6946a0a8393af4bbe261"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled OpenResearch (#2856) and Omnigent empirical companion (#2857) living specs and generated projections with Decapod 0.206.2.",
+          "reason": "Reconciled managed Dockerfile pin and spec projections with Decapod 0.206.2 for #2856 and #2857.",
           "reviewed_code_fingerprint": "44d050bb63c179116cced8cb6bf39a7319504a098ac3baa914fa7319d642acab",
-          "reviewed_diff_fingerprint": "8e885f7fa284917dab4070e528c39e729c604a43b89220d8b66ba227362df159",
+          "reviewed_diff_fingerprint": "3c217ba978cf5c30f9a8d11667608f9ece6052a164659055e24cdeec94528b11",
           "spec_material_hash": "4eeb590a20da2ad0e94ac4470d82f1e84374548b3e6933caa9f6026bfb26bcc5"
         }
       ],
@@ -1479,7 +1484,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798589326Z"
+      "updated_at": "1798589518Z"
     },
     "trajectory": {
       "active_boundaries": [
