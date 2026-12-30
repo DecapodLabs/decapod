@@ -512,20 +512,30 @@ fn issue_1772_and_1774_constitution_relevance_resists_repetition_bias_and_verifi
         "keyword-stuffed rejected phrase must not trigger false-positive constitution matches"
     );
 
-    // #1774: Verify core/SPECS.sections.apply is present in the embedded binary corpus,
-    // binding, and explicitly gated under authority_review.control_id == "core/SPECS".
-    let out = Command::new(decapod_bin())
-        .args(["constitution", "get", "core/SPECS"])
-        .output()
-        .unwrap();
-    assert!(out.status.success());
-    let specs_node: Value = serde_json::from_slice(&out.stdout).unwrap();
-    assert_eq!(specs_node["binding"], "binding");
-    assert_eq!(specs_node["authority_review"]["control_id"], "core/SPECS");
-    assert!(
-        specs_node["sections"].get("apply").is_some(),
-        "core/SPECS.sections.apply must be present in embedded constitution"
-    );
+    // #1774: Verify core/SPECS.sections.apply when bundled constitution is enabled,
+    // or verify embedded core/KERNEL_ORIENTATION in the slim kernel (#2767).
+    if decapod::core::assets::is_bundled_constitution_enabled() {
+        let out = Command::new(decapod_bin())
+            .args(["constitution", "get", "core/SPECS"])
+            .output()
+            .unwrap();
+        assert!(out.status.success());
+        let specs_node: Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(specs_node["binding"], "binding");
+        assert_eq!(specs_node["authority_review"]["control_id"], "core/SPECS");
+        assert!(
+            specs_node["sections"].get("apply").is_some(),
+            "core/SPECS.sections.apply must be present in embedded constitution"
+        );
+    } else {
+        let out = Command::new(decapod_bin())
+            .args(["constitution", "get", "core/KERNEL_ORIENTATION"])
+            .output()
+            .unwrap();
+        assert!(out.status.success());
+        let orientation_node: Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(orientation_node["binding"], "binding");
+    }
 }
 
 #[test]

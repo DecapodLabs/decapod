@@ -1,15 +1,19 @@
 //! Exact reverse attribution through the real CLI, legacy SQLite, project `.decapod/memoria/`,
 //! and local `<repo>.decapod` sidecar (without legacy SQLite) (`DecapodLabs/decapod#2737`).
 
+use decapod::core::decide_compat as decide;
 use decapod::core::observability_projections::snapshot::compute_repo_id;
-use decapod::core::observability_projections::source_provenance::knowledge_trace::analyze_trace_for_review;
+use decapod::core::observability_projections::source_provenance::knowledge_trace::{
+    ItemFeedbackPolarity, ItemStageObservation, KnowledgeStage, OUTCOME_ATTRIBUTION_SCHEMA_VERSION,
+    analyze_trace_for_review, record_item_application, record_item_stage_observation,
+};
 use decapod::core::sidecar_state::SidecarStateRepo;
 use decapod::core::state_backend::{
     AdvisoryKnowledgeInput, AdvisoryKnowledgeMetadata, FrontierTask, FrontierTodoStore,
 };
 use decapod::core::store::{Store, StoreKind};
 use decapod::core::{db, events, schemas, storage_scope, todo};
-use decapod::plugins::{decide, knowledge_outcome::*, memoria_bridge::*};
+use decapod::plugins::memoria_bridge::*;
 use serde_json::Value;
 use std::{fs, path::Path, process::Command};
 use tempfile::TempDir;
@@ -122,13 +126,20 @@ fn initialize(root: &Path, project: bool) -> (Store, RepoMemoriaStore) {
     db::initialize_knowledge_db(&data).unwrap();
     todo::initialize_todo_db(&data).unwrap();
     decapod::plugins::federation::initialize_federation_db(&data).unwrap();
-    decide::initialize_decide_db(&data).unwrap();
     let store = Store {
         kind: StoreKind::Repo,
         root: data.clone(),
     };
     {
         let conn = db::Connection::open(data.join(schemas::LOCAL_DB_NAME)).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE IF NOT EXISTS decisions (
+                id TEXT PRIMARY KEY, session_id TEXT, question_id TEXT, tree_id TEXT,
+                question_text TEXT, chosen_value TEXT, chosen_label TEXT, rationale TEXT,
+                user_note TEXT, federation_node_id TEXT, created_at TEXT, actor TEXT
+            );",
+        )
+        .unwrap();
         storage_scope::ensure(&conn, &data).unwrap();
         events::ensure_tables(&conn).unwrap();
         conn.execute(
@@ -164,20 +175,54 @@ fn initialize(root: &Path, project: bool) -> (Store, RepoMemoriaStore) {
     (store, mem)
 }
 
+fn record_legacy_adopted_decision(
+    store: &Store,
+    session_id: &str,
+    actor: &str,
+    account: &decide::AdoptedDecisionAccount,
+) -> String {
+    let encoded_rationale = decide::validate_adopted_decision_account(account).unwrap();
+    let record_id = format!("DD_{}", decapod::core::ulid::new_ulid());
+    let conn = db::Connection::open(store.root.join(schemas::LOCAL_DB_NAME)).unwrap();
+    conn.execute(
+        "INSERT INTO decisions(id, session_id, question_id, tree_id, question_text, chosen_value, chosen_label, rationale, user_note, federation_node_id, created_at, actor)
+         VALUES(?1, ?2, ?3, 'adopted', ?4, ?5, ?5, ?6, '', NULL, ?7, ?8)",
+        db::params![
+            &record_id,
+            session_id,
+            &account.decision_id,
+            &account.criterion_summary,
+            &account.decision_version,
+            &encoded_rationale,
+            NOW,
+            actor,
+        ],
+    )
+    .unwrap();
+    record_id
+}
+
+fn record_legacy_decision_check_observation(
+    store: &Store,
+    observation: &decide::DecisionCheckObservationEvent,
+    actor: &str,
+) {
+    let payload = serde_json::json!({
+        "event_id": format!("ev_dco_{}", decapod::core::ulid::new_ulid()),
+        "ts": observation.observed_at,
+        "event_type": "decision.check.observed",
+        "actor": actor,
+        "observation": observation,
+    });
+    events::append(&store.root, events::DECIDE, &payload).unwrap();
+}
+
 fn adopt(root: &Path, store: &Store, rev: Option<&str>) -> String {
     let subject = if rev.is_some() {
         "retry.policy"
     } else {
         "retry.legacy"
     };
-    let session = decide::start_session(
-        store,
-        "microservice",
-        subject,
-        "bounded retries",
-        "engineer",
-    )
-    .unwrap();
     let repo_id = compute_repo_id(root);
     let decision_digest =
         decide::compute_adopted_decision_digest(&repo_id, subject, "D1", "repo", "bound retries");
@@ -213,9 +258,7 @@ fn adopt(root: &Path, store: &Store, rev: Option<&str>) -> String {
             title: None,
         }),
     };
-    decide::record_adopted_decision(store, &session.id, "engineer", &account)
-        .unwrap()
-        .record_id
+    record_legacy_adopted_decision(store, "DS_FIXTURE", "engineer", &account)
 }
 
 fn observation(task: &str, stage: KnowledgeStage) -> ItemStageObservation {
@@ -364,7 +407,7 @@ fn run_exact_use_route_fixture(project: bool) {
             evidence_ref: receipt.into(),
             observed_at: NOW.into(),
         };
-        decide::record_decision_check_observation(&store, &check, "checker").unwrap();
+        record_legacy_decision_check_observation(&store, &check, "checker");
         assert_eq!(
             trace(root, &[REV1, &["--cursor", cursor]].concat())["status"],
             "stale_cursor"
@@ -436,7 +479,7 @@ fn presentation_separation_plugin_analyzer_and_support_loss_lifecycle_2737_2788(
         evidence_ref: "receipt-unrelated-task-1".into(),
         observed_at: NOW.into(),
     };
-    decide::record_decision_check_observation(&store, &unrelated_check, "checker").unwrap();
+    record_legacy_decision_check_observation(&store, &unrelated_check, "checker");
 
     let mut t2_app = observation("task-2", KnowledgeStage::Applied);
     t2_app.idempotency_key = "pres-t2-app".into();

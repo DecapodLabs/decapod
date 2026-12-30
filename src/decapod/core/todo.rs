@@ -17,7 +17,6 @@ use crate::core::schemas; // Import the new schemas module
 use crate::core::storage::{Task as StorageTask, TodoStore};
 use crate::core::store::Store;
 use crate::core::work_claim;
-use crate::plugins::aptitude;
 use crate::plugins::container;
 use crate::plugins::federation;
 use crate::plugins::knowledge;
@@ -2893,19 +2892,8 @@ fn summarize_task_context(
     store: &Store,
     task: &Task,
 ) -> Result<serde_json::Value, error::DecapodError> {
-    let repo_root = crate::plugins::memoria_bridge::repo_root_from_store(store)
-        .unwrap_or_else(|| store.root.clone());
-    let target_scopes = if task.scope.trim().is_empty() {
-        Vec::new()
-    } else {
-        crate::core::fleet_coord::parse_scope_entries(&task.scope).unwrap_or_default()
-    };
-    let ambient = crate::plugins::ambient_learning::resolve_orientation_knowledge(
-        &repo_root,
-        Some(&task.title),
-        Some(&task.id),
-        &target_scopes,
-    );
+    let _ = store;
+    let ambient = serde_json::Value::Null;
 
     Ok(serde_json::json!({
         "task_id": task.id,
@@ -7681,8 +7669,6 @@ fn handoff_task_impl(
                 knowledge_id, id
             );
         }
-        let obs = format!("Task {id} handoff to {to}: {summary}");
-        let _ = aptitude::record_observation(store, &obs, Some("multi_agent"));
 
         // Attempt cross-branch reconciliation: commit current changes and mirror to target agent branch.
         let repo_root = root

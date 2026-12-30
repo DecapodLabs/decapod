@@ -98,31 +98,44 @@ fn verification_guide_pins_jit_capsule_flow() {
         ],
     );
 
-    let output = Command::new(env!("CARGO_BIN_EXE_decapod"))
-        .args([
-            "rpc",
-            "--op",
-            "constitution.get",
-            "--params",
-            r#"{"section":"interfaces/AGENT_CONTEXT_PACK"}"#,
-        ])
-        .output()
-        .expect("run decapod constitution.get");
-    assert!(output.status.success(), "constitution.get failed");
-    let capsule_contract = String::from_utf8_lossy(&output.stdout);
-
     assert!(
         guide.contains("decapod govern capsule query"),
         "verification guide must include governed capsule query flow"
     );
-    assert!(
-        capsule_contract.contains(".decapod/managed/policy/context_capsule_policy.json"),
-        "verification guide must pin capsule policy contract artifact path"
-    );
-    assert!(
-        capsule_contract.contains("CAPSULE_SCOPE_DENIED"),
-        "verification guide must include fail-closed policy denial marker"
-    );
+    if decapod::core::assets::is_bundled_constitution_enabled() {
+        let output = Command::new(env!("CARGO_BIN_EXE_decapod"))
+            .args([
+                "rpc",
+                "--op",
+                "constitution.get",
+                "--params",
+                r#"{"section":"interfaces/AGENT_CONTEXT_PACK"}"#,
+            ])
+            .output()
+            .expect("run decapod constitution.get");
+        assert!(output.status.success(), "constitution.get failed");
+        let capsule_contract = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            capsule_contract.contains(".decapod/managed/policy/context_capsule_policy.json"),
+            "verification guide must pin capsule policy contract artifact path"
+        );
+        assert!(
+            capsule_contract.contains("CAPSULE_SCOPE_DENIED"),
+            "verification guide must include fail-closed policy denial marker"
+        );
+    } else {
+        let output = Command::new(env!("CARGO_BIN_EXE_decapod"))
+            .args([
+                "rpc",
+                "--op",
+                "constitution.get",
+                "--params",
+                r#"{"section":"core/KERNEL_ORIENTATION"}"#,
+            ])
+            .output()
+            .expect("run decapod constitution.get");
+        assert!(output.status.success(), "kernel orientation get failed");
+    }
 }
 
 #[test]

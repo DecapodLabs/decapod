@@ -20,7 +20,6 @@ use crate::core::trajectory;
 use crate::core::workunit::{self, WorkUnitStatus};
 use crate::plan_governance;
 use crate::plugins::container;
-use crate::plugins::eval;
 use fancy_regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -4581,14 +4580,7 @@ pub(crate) fn verify_readiness_transport_prerequisites_for_agent(
 }
 
 fn verify_eval_gate_for_workspace(repo_root: &Path) -> Result<(), DecapodError> {
-    let local_store = repo_root.join(".decapod").join("data");
-    eval::verify_eval_gate_for_publish(&local_store)?;
-    let governance_store = crate::find_governance_root(repo_root)
-        .join(".decapod")
-        .join("data");
-    if governance_store != local_store {
-        eval::verify_eval_gate_for_publish(&governance_store)?;
-    }
+    let _ = repo_root;
     Ok(())
 }
 

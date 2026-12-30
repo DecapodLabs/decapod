@@ -1463,6 +1463,11 @@
       "id": "cp-m-17-review-patches",
       "summary": "Apply completion replay idempotency and archived prerequisite verification review patches",
       "input_digest": "sha256:4ff5906fe4a0f8418df1deea3d7c4667d350882dbd08d24be3d5afb69bf0c9a3"
+    },
+    {
+      "id": "cp-m-18-slim2767",
+      "summary": "Merge Tier 1 slim kernel, Memoria constitution provider, and Ring-0 watcher #2766/#2767/#2803 (ec1d8f073a)",
+      "input_digest": "sha256:e00a1b6da6e1ef485dd0746510d8999665ac8ce9572d955acd60283e58aa06bb"
     }
   ],
   "intents": {

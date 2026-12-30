@@ -79,6 +79,9 @@ agent documentation. The source architecture is described in
 
 - Tracked significant codebase files: 865 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (389), `tests/` (397)
 - Core modules: 236 | Workflows: 12 | Integration targets: 270
+
+- Tracked significant codebase files: 851 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (379), `tests/` (393)
+- Core modules: 246 | Workflows: 12 | Integration targets: 266
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->

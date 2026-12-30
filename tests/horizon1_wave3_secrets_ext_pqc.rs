@@ -716,6 +716,37 @@ fn cli_and_rpc_end_to_end_smoke_across_secret_ext_crypto_compliance() {
         String::from_utf8_lossy(&ext_ok.stderr)
     );
 
+    // The same manifest has a different evidence scope without --artifact.
+    let lint = Command::new(decapod_bin())
+        .args([
+            "ext",
+            "verify",
+            "--manifest",
+            manifest_path.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(lint.status.success());
+    let lint: serde_json::Value = serde_json::from_slice(&lint.stdout).unwrap();
+    let checked: serde_json::Value = serde_json::from_slice(&ext_ok.stdout).unwrap();
+    assert_eq!(lint["passed"], true);
+    assert_eq!(checked["passed"], true);
+    assert_eq!(lint["grants_readiness"], false);
+    assert_eq!(checked["grants_readiness"], false);
+    assert_ne!(
+        lint["report_digest_sha256"],
+        checked["report_digest_sha256"]
+    );
+    let has_integrity = |report: &serde_json::Value| {
+        report["checks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c["check_id"] == "artifact.sha256_integrity" && c["passed"] == true)
+    };
+    assert!(!has_integrity(&lint));
+    assert!(has_integrity(&checked));
+
     let mut bad_manifest = manifest;
     bad_manifest.grants_readiness = true;
     let bad_manifest_path = tmp.path().join("bad-manifest.json");

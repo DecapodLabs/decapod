@@ -72,6 +72,24 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::state_backend::StateRepoConfig::is_default"
     )]
     pub state: crate::core::state_backend::StateRepoConfig,
+    /// Opt-in bounded optional capability discovery preferences (#2769).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::optional_capabilities::OptionalDiscoveryConfig::is_default"
+    )]
+    pub capabilities: crate::core::optional_capabilities::OptionalDiscoveryConfig,
+    /// Optional per-repository machine registration and offline lease preferences (#2775).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::machine_lease::MachinesConfig::is_default"
+    )]
+    pub machines: crate::core::machine_lease::MachinesConfig,
+    /// Optional versioned Constitution content provider pin (`decapod.plugin.rpc.v1`, #2767).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::core::constitution_provider::ConstitutionProviderConfig::is_default"
+    )]
+    pub constitution: crate::core::constitution_provider::ConstitutionProviderConfig,
     /// Optional top-level shorthand for `[proof].skip_validation`.
     /// Defaults to false (fail-closed): Decapod-managed repos refuse to submit
     /// GitHub PRs until local validation passes green. Setting `skip_validation = true`

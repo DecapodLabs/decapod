@@ -70,10 +70,46 @@ fn build_validation_epoch(
     let evaluator_identity = format!("decapod-validate@{}", env!("CARGO_PKG_VERSION"));
     let proof_rubric = "decapod-validate/current-proof-v1".to_string();
 
-    let constitution_body = assets::get_doc("core/DECAPOD").unwrap_or_default();
-    let constitution_hash = sha256_hex(constitution_body.as_bytes());
-    let constitution_version = extract_version(&constitution_body)
-        .unwrap_or_else(|| format!("embedded-docs@{}", env!("CARGO_PKG_VERSION")));
+    let orientation_body = assets::get_doc(assets::KERNEL_ORIENTATION_ID).unwrap_or_default();
+    let orientation_hash = sha256_hex(orientation_body.as_bytes());
+    let bundled_constitution_body = assets::get_doc("core/DECAPOD");
+    let provider_status = crate::cli::DecapodProjectConfig::load(project_root)
+        .ok()
+        .and_then(|cfg| {
+            crate::core::constitution_provider::inspect_provider_status(
+                project_root,
+                &cfg.constitution,
+            )
+            .ok()
+        });
+
+    let (constitution_version, constitution_hash) = if let Some(ref st) = provider_status
+        && matches!(
+            st.state,
+            crate::core::constitution_provider::ConstitutionProviderState::ActivePinned
+                | crate::core::constitution_provider::ConstitutionProviderState::ActiveUnpinned
+        )
+        && let (Some(pid), Some(ver), Some(dig)) = (
+            st.provider_id.as_deref(),
+            st.release_version.as_deref(),
+            st.content_digest.as_deref(),
+        ) {
+        (format!("provider:{pid}@{ver}"), dig.to_string())
+    } else if let Some(ref body) = bundled_constitution_body {
+        (
+            extract_version(body)
+                .unwrap_or_else(|| format!("embedded-docs@{}", env!("CARGO_PKG_VERSION"))),
+            sha256_hex(body.as_bytes()),
+        )
+    } else {
+        (
+            format!(
+                "kernel-orientation@{}",
+                assets::kernel_orientation_version()
+            ),
+            orientation_hash.clone(),
+        )
+    };
 
     let generated_specs_manifest_hash = hash_specs_manifest_using(
         project_root.join(LOCAL_PROJECT_SPECS_MANIFEST).as_path(),
@@ -83,9 +119,10 @@ fn build_validation_epoch(
 
     let mut material_hashes = BTreeMap::new();
     material_hashes.insert(
-        "constitution:core/DECAPOD".to_string(),
-        constitution_hash.clone(),
+        format!("orientation:{}", assets::KERNEL_ORIENTATION_ID),
+        orientation_hash,
     );
+    material_hashes.insert("constitution:active".to_string(), constitution_hash.clone());
     material_hashes.insert(
         "validation_profile".to_string(),
         sha256_hex(validation_profile.as_bytes()),

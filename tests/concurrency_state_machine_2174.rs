@@ -2781,7 +2781,7 @@ fn prod_2126_real_binary_cli_rpc_parity_and_ack_loss_conditional_cas() {
             "--op",
             "constitution.get",
             "--params",
-            r#"{"section":"core/DECAPOD"}"#,
+            r#"{"section":"core/KERNEL_ORIENTATION"}"#,
         ],
         &base_env,
     );

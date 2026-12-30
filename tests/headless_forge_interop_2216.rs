@@ -1030,7 +1030,7 @@ impl DeliveryFixture {
             "--op",
             "constitution.get",
             "--params",
-            r#"{"section":"core/DECAPOD"}"#,
+            r#"{"section":"core/KERNEL_ORIENTATION"}"#,
         ]);
         assert!(cg.success(), "constitution.get failed:\n{}", cg.combined);
         let cr = self.decapod(&["rpc", "--op", "context.resolve"]);
