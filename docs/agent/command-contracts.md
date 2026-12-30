@@ -420,19 +420,21 @@ always stops at a decision gate; Decapod never force-pushes silently.
 
 ### Universal Extension SDK, Author Simulator & Runtime Admission (`decapod ext ...`, `#2450`, `#2764`, `#2765`)
 
-- Explicit machine-readable stage separation: `author_lint` (`decapod ext lint`, RPC `ext.lint`), `conformance` (`decapod ext verify --manifest <PATH> [--artifact <PATH>]`, RPC `ext.verify` with optional `artifact_path`/`artifact_hex`), offline simulation (`decapod ext simulate`), immutable packaging (`decapod ext package`), and `runtime_admission` (`decapod ext admit`, RPC `ext.admit`, schema `decapod.marketplace-admission.v1`). Every stage unconditionally enforces `grants_readiness: false`.
+- Explicit machine-readable stage and artifact-state separation: `valid_author_draft` (`decapod ext skill-preview <PATH>`, `decapod ext lint`, RPC `ext.lint`), `conforming_dev_build` (`decapod ext verify --manifest <PATH> [--artifact <PATH>]`, `decapod ext simulate`, `decapod ext package`), and `admitted_installed_release` (`decapod ext admit` / `#2768` marketplace install). Every stage unconditionally enforces `grants_readiness: false`.
+- `decapod ext skill-preview <PATH>` runs completely offline with zero account or upload: parses one self-contained UTF-8 `SKILL.md` (frontmatter + markdown), emits content SHA-256, metadata, `decapod.plugin-capabilities.v1`, compatibility, inert-text audit, and actionable errors while refusing multi-file packages, scripts, local dependency links, undeclared resources, ambiguous metadata, or unsupported frontmatter.
 - `decapod ext init <DIR> --name <ID> --carrier <stdio|wasm> [--license <open|closed>]` scaffolds a deterministic starter plugin, manifest, capability declaration, and `decapod.plugin.rpc.v1` fixture.
 - `decapod ext simulate` executes strictly offline with scrubbed environment, ephemeral working directory, zero host credentials, zero project writes, and zero trust-root bypass.
 - `decapod ext providers` lists the open-source Tier-1 and Tier-2 read-only reference infrastructure providers anchored to `decapod.infra.graph.v1`.
 
 ## `decapod marketplace`
-- **Intent:** Public Marketplace plugin client & verified outside-repo binary installer (#2768)
+- **Intent:** Public Marketplace plugin client, governed live host & verified outside-repo binary installer (#2768, #2816)
 
-### Public Marketplace Client & Verified Binary Installer (`decapod marketplace ...`, `#2768`)
+### Public Marketplace Client, Verified Installer & Governed Live Plugin Host (`decapod marketplace|plugin|plugins ...`, `#2768`, `#2816`)
 
-- Commands & RPC parity: `search`, `inspect`, `login`, `library`, `restore`, `install`, `update`, `pin`, `status`, `rollback`, `remove`, `logout` (`marketplace.*`).
-- Downloaded binaries live strictly outside the source repository and outside `<project>.decapod` sidecars (XDG user data dir or `DECAPOD_MARKETPLACE_HOME`), staged non-executably with bounded transfers and exact length + SHA-256 + dual-root admission verification before atomic promotion.
-- Failed, corrupt, truncated, or unauthorized updates abort in staging and preserve the prior admissible version; independent offline install receipts remain replayable after `remove`.
+- Commands & RPC parity: `search`, `inspect`, `login`, `library`, `restore`, `install`, `update`, `pin`, `status`, `rollback`, `remove`, `logout`, `sync`, `run`, `verify-receipt` (`marketplace.*`; aliases `decapod plugin`, `decapod plugins`).
+- Downloaded binaries and declared resources live strictly outside the source repository and outside `<project>.decapod` sidecars (XDG user data dir or `DECAPOD_MARKETPLACE_HOME`), staged non-executably under per-listing exclusive locks (single-flight deduplication), re-sampling wall time at admission after transfer completes, and verifying exact length + SHA-256 + dual-root admission before atomic promotion (`MARKET_ROOTS_UNPROVISIONED` fails closed when trust roots are unprovisioned).
+- `decapod plugin sync [--repo]` synchronizes declarative `[plugins]` pins from `.decapod/config.toml` idempotently without silently editing pins/config or purchasing, reporting conflicts, incompatible targets, and unavailable versions.
+- `decapod plugin run <ID> <METHOD>` (and project-opted-in canonical legacy CLI/RPC routing) executes through ONE admitted `decapod.plugin.rpc.v1` host with TOCTOU-proof `0500` immutable ephemeral staging, scrubbed env, zero-egress guards, bounded stdout/stderr, wall-time/cancel enforcement, post-execution mid-run refund and emergency security hold/quarantine re-verification (`MARKET_RUN_REVOKED_MID_FLIGHT` / `MARKET_RUN_HELD_MID_FLIGHT`, forbidding rollback to held bytes with `MARKET_ROLLBACK_TARGET_HELD`), explicit offline exposure disclosure (`instant_airgapped_recall_possible: false`), and offline-verifiable run receipts (`decapod.plugin-run-receipt.v1`, `decapod plugin verify-receipt <ID>`).
 
 ## `decapod machines`
 - **Intent:** Per-repository <project>.decapod machine registration & cached offline lease status (#2775)

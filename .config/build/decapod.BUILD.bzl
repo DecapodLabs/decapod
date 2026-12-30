@@ -170,6 +170,7 @@ def decapod_targets():
         + ["assets/tools/docs_seo.py"]
         + native.glob(["assets/schemas/*.schema.json"])
         + native.glob(["assets/schemas/examples/*.json"])
+        + native.glob(["assets/fixtures/skill_author_conformance/**"])
         + [
             "assets/tools/source_ci_profile.rs",
                 "assets/tools/source_ci_custody.rs",
@@ -450,7 +451,7 @@ def decapod_targets():
                 "assets/constitution.json",
                 "src/decapod/cli.rs",
                 "src/decapod/lib.rs",
-            ] + ([
+            ] + (native.glob(["assets/fixtures/skill_author_conformance/**"]) if path == "tests/host_marketplace_live_execution_2765_2768_2816.rs" else []) + ([
                 # This policy reads repository fixtures and executes only the
                 # checked-in plan helper against mocked cargo binaries.
                 "Cargo.toml",

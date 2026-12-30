@@ -1468,6 +1468,11 @@
       "id": "cp-m-18-slim2767",
       "summary": "Merge Tier 1 slim kernel, Memoria constitution provider, and Ring-0 watcher #2766/#2767/#2803 (ec1d8f073a)",
       "input_digest": "sha256:e00a1b6da6e1ef485dd0746510d8999665ac8ce9572d955acd60283e58aa06bb"
+    },
+    {
+      "id": "cp-m-19-host2816",
+      "summary": "Merge Marketplace Plugin Host, canonical replacement routes, and #2816 disable boundary fix (9067ba6b75)",
+      "input_digest": "sha256:b9f137bdcedb78bc39951dc7139ce6253edae9cbd940516f9bc367078fcb3ca9"
     }
   ],
   "intents": {

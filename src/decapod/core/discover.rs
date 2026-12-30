@@ -1668,6 +1668,7 @@ fn build_discover_optional_capability_hints(
                     max_artifact_bytes: crate::core::marketplace::DEFAULT_MAX_ARTIFACT_BYTES,
                     host_api: "v1".to_string(),
                     pins: None,
+                    clock: None,
                 },
             )
             .ok()

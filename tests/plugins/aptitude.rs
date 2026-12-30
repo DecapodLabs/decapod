@@ -10,6 +10,10 @@ fn aptitude_surface_reports_optional_plugin_not_installed() {
         .collect();
     let diag = diagnose_extracted_cli_args(&args).expect("aptitude diagnostic");
     assert_eq!(diag.code, "OPTIONAL_PLUGIN_NOT_INSTALLED");
-    assert_eq!(diag.plugin_id, "decapod.plugin.aptitude");
+    assert_eq!(diag.plugin_id, "official.memory-pack");
+    assert_eq!(
+        diag.operation.as_deref(),
+        Some("memory.correction_guidance")
+    );
     assert!(diag.historical_data_preserved);
 }

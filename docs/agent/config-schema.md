@@ -90,6 +90,10 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::constitution_provider::ConstitutionProviderConfig::is_default"
     )]
     pub constitution: crate::core::constitution_provider::ConstitutionProviderConfig,
+    /// Optional declarative project plugin pins, enablement, and explicit provider overrides (#2816).
+    /// NEVER stores tokens, credentials, or secrets.
+    #[serde(default, skip_serializing_if = "ProjectPluginsConfig::is_default")]
+    pub plugins: ProjectPluginsConfig,
     /// Optional top-level shorthand for `[proof].skip_validation`.
     /// Defaults to false (fail-closed): Decapod-managed repos refuse to submit
     /// GitHub PRs until local validation passes green. Setting `skip_validation = true`
@@ -701,4 +705,24 @@ model = "claude-sonnet-4-5"
 [agent.routing.tertiary]
 harness = "pincher"
 model = "meta/llama-3.3-70b-instruct"
+```
+
+## Declarative Project Plugin Pins (`[plugins]`, `#2816`)
+
+Optional repository-level declaration of Marketplace plugins enabled for this project, exact version pins, and explicit canonical provider overrides. Never stores tokens, credentials, or secrets (`MARKET_SYNC_SECRET_FORBIDDEN`).
+
+- **`enabled`**: Optional list of Marketplace listing IDs enabled for this repository (for example `["official.qa-suite", "official.handoff"]`).
+- **`pins`**: Optional map of `listing_id = "exact-semver"` version pins synchronized by `decapod plugin sync --repo` without silently altering pins, initiating purchases, or editing user/project configuration.
+- **`provider_overrides`**: Optional map of explicit route capability overrides (for example `selective_test = "official.fleet-ops"` to select `official.fleet-ops` `fleet.plan_selective_tests` instead of default `official.qa-suite` `qa.selective_test_plan`).
+- **Project-scoped auto-routing:** Legacy extracted CLI/RPC commands auto-route through the governed `decapod.plugin.rpc.v1` host only when the resolved plugin is installed AND explicitly listed in `[plugins].enabled`; preserved `[plugins.pins]` or `[plugins.provider_overrides]` entries alone never activate auto-routing when a plugin is disabled, and globally installed plugins never hijack kernel-only repositories.
+
+```toml
+[plugins]
+enabled = ["official.qa-suite"]
+
+[plugins.pins]
+"official.qa-suite" = "1.0.0"
+
+[plugins.provider_overrides]
+selective_test = "official.fleet-ops"
 ```

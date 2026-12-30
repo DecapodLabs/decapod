@@ -863,7 +863,8 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                     writeln!(
                         file,
                         "\n### Universal Extension SDK, Author Simulator & Runtime Admission (`decapod ext ...`, `#2450`, `#2764`, `#2765`)\n\n\
-                         - Explicit machine-readable stage separation: `author_lint` (`decapod ext lint`, RPC `ext.lint`), `conformance` (`decapod ext verify --manifest <PATH> [--artifact <PATH>]`, RPC `ext.verify` with optional `artifact_path`/`artifact_hex`), offline simulation (`decapod ext simulate`), immutable packaging (`decapod ext package`), and `runtime_admission` (`decapod ext admit`, RPC `ext.admit`, schema `decapod.marketplace-admission.v1`). Every stage unconditionally enforces `grants_readiness: false`.\n\
+                         - Explicit machine-readable stage and artifact-state separation: `valid_author_draft` (`decapod ext skill-preview <PATH>`, `decapod ext lint`, RPC `ext.lint`), `conforming_dev_build` (`decapod ext verify --manifest <PATH> [--artifact <PATH>]`, `decapod ext simulate`, `decapod ext package`), and `admitted_installed_release` (`decapod ext admit` / `#2768` marketplace install). Every stage unconditionally enforces `grants_readiness: false`.\n\
+                         - `decapod ext skill-preview <PATH>` runs completely offline with zero account or upload: parses one self-contained UTF-8 `SKILL.md` (frontmatter + markdown), emits content SHA-256, metadata, `decapod.plugin-capabilities.v1`, compatibility, inert-text audit, and actionable errors while refusing multi-file packages, scripts, local dependency links, undeclared resources, ambiguous metadata, or unsupported frontmatter.\n\
                          - `decapod ext init <DIR> --name <ID> --carrier <stdio|wasm> [--license <open|closed>]` scaffolds a deterministic starter plugin, manifest, capability declaration, and `decapod.plugin.rpc.v1` fixture.\n\
                          - `decapod ext simulate` executes strictly offline with scrubbed environment, ephemeral working directory, zero host credentials, zero project writes, and zero trust-root bypass.\n\
                          - `decapod ext providers` lists the open-source Tier-1 and Tier-2 read-only reference infrastructure providers anchored to `decapod.infra.graph.v1`."
@@ -872,10 +873,11 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 "marketplace" => {
                     writeln!(
                         file,
-                        "\n### Public Marketplace Client & Verified Binary Installer (`decapod marketplace ...`, `#2768`)\n\n\
-                         - Commands & RPC parity: `search`, `inspect`, `login`, `library`, `restore`, `install`, `update`, `pin`, `status`, `rollback`, `remove`, `logout` (`marketplace.*`).\n\
-                         - Downloaded binaries live strictly outside the source repository and outside `<project>.decapod` sidecars (XDG user data dir or `DECAPOD_MARKETPLACE_HOME`), staged non-executably with bounded transfers and exact length + SHA-256 + dual-root admission verification before atomic promotion.\n\
-                         - Failed, corrupt, truncated, or unauthorized updates abort in staging and preserve the prior admissible version; independent offline install receipts remain replayable after `remove`."
+                        "\n### Public Marketplace Client, Verified Installer & Governed Live Plugin Host (`decapod marketplace|plugin|plugins ...`, `#2768`, `#2816`)\n\n\
+                         - Commands & RPC parity: `search`, `inspect`, `login`, `library`, `restore`, `install`, `update`, `pin`, `status`, `rollback`, `remove`, `logout`, `sync`, `run`, `verify-receipt` (`marketplace.*`; aliases `decapod plugin`, `decapod plugins`).\n\
+                         - Downloaded binaries and declared resources live strictly outside the source repository and outside `<project>.decapod` sidecars (XDG user data dir or `DECAPOD_MARKETPLACE_HOME`), staged non-executably under per-listing exclusive locks (single-flight deduplication), re-sampling wall time at admission after transfer completes, and verifying exact length + SHA-256 + dual-root admission before atomic promotion (`MARKET_ROOTS_UNPROVISIONED` fails closed when trust roots are unprovisioned).\n\
+                         - `decapod plugin sync [--repo]` synchronizes declarative `[plugins]` pins from `.decapod/config.toml` idempotently without silently editing pins/config or purchasing, reporting conflicts, incompatible targets, and unavailable versions.\n\
+                         - `decapod plugin run <ID> <METHOD>` (and project-opted-in canonical legacy CLI/RPC routing) executes through ONE admitted `decapod.plugin.rpc.v1` host with TOCTOU-proof `0500` immutable ephemeral staging, scrubbed env, zero-egress guards, bounded stdout/stderr, wall-time/cancel enforcement, post-execution mid-run refund and emergency security hold/quarantine re-verification (`MARKET_RUN_REVOKED_MID_FLIGHT` / `MARKET_RUN_HELD_MID_FLIGHT`, forbidding rollback to held bytes with `MARKET_ROLLBACK_TARGET_HELD`), explicit offline exposure disclosure (`instant_airgapped_recall_possible: false`), and offline-verifiable run receipts (`decapod.plugin-run-receipt.v1`, `decapod plugin verify-receipt <ID>`)."
                     )?;
                 }
                 "machines" => {
@@ -1003,6 +1005,7 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
             supply_chain_and_delivery_config_contract().trim_end()
         )?;
         writeln!(file, "\n{}", agent_routing_config_contract().trim_end())?;
+        writeln!(file, "\n{}", project_plugins_config_contract().trim_end())?;
     }
 
     Ok(())
@@ -1846,6 +1849,28 @@ model = "claude-sonnet-4-5"
 [agent.routing.tertiary]
 harness = "pincher"
 model = "meta/llama-3.3-70b-instruct"
+```"#
+}
+
+fn project_plugins_config_contract() -> &'static str {
+    r#"## Declarative Project Plugin Pins (`[plugins]`, `#2816`)
+
+Optional repository-level declaration of Marketplace plugins enabled for this project, exact version pins, and explicit canonical provider overrides. Never stores tokens, credentials, or secrets (`MARKET_SYNC_SECRET_FORBIDDEN`).
+
+- **`enabled`**: Optional list of Marketplace listing IDs enabled for this repository (for example `["official.qa-suite", "official.handoff"]`).
+- **`pins`**: Optional map of `listing_id = "exact-semver"` version pins synchronized by `decapod plugin sync --repo` without silently altering pins, initiating purchases, or editing user/project configuration.
+- **`provider_overrides`**: Optional map of explicit route capability overrides (for example `selective_test = "official.fleet-ops"` to select `official.fleet-ops` `fleet.plan_selective_tests` instead of default `official.qa-suite` `qa.selective_test_plan`).
+- **Project-scoped auto-routing:** Legacy extracted CLI/RPC commands auto-route through the governed `decapod.plugin.rpc.v1` host only when the resolved plugin is installed AND explicitly listed in `[plugins].enabled`; preserved `[plugins.pins]` or `[plugins.provider_overrides]` entries alone never activate auto-routing when a plugin is disabled, and globally installed plugins never hijack kernel-only repositories.
+
+```toml
+[plugins]
+enabled = ["official.qa-suite"]
+
+[plugins.pins]
+"official.qa-suite" = "1.0.0"
+
+[plugins.provider_overrides]
+selective_test = "official.fleet-ops"
 ```"#
 }
 fn verify_admission_command_contract() -> &'static str {

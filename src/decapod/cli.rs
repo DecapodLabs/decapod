@@ -782,6 +782,10 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::constitution_provider::ConstitutionProviderConfig::is_default"
     )]
     pub constitution: crate::core::constitution_provider::ConstitutionProviderConfig,
+    /// Optional declarative project plugin pins, enablement, and explicit provider overrides (#2816).
+    /// NEVER stores tokens, credentials, or secrets.
+    #[serde(default, skip_serializing_if = "ProjectPluginsConfig::is_default")]
+    pub plugins: ProjectPluginsConfig,
     /// Optional top-level shorthand for `[proof].skip_validation`.
     /// Defaults to false (fail-closed): Decapod-managed repos refuse to submit
     /// GitHub PRs until local validation passes green. Setting `skip_validation = true`
@@ -1690,8 +1694,46 @@ impl Default for DecapodProjectConfig {
             capabilities: crate::core::optional_capabilities::OptionalDiscoveryConfig::default(),
             machines: crate::core::machine_lease::MachinesConfig::default(),
             constitution: crate::core::constitution_provider::ConstitutionProviderConfig::default(),
+            plugins: ProjectPluginsConfig::default(),
             skip_validation: false,
         }
+    }
+}
+
+/// Declarative repository-level plugin enablement, explicit version pins, and
+/// explicit provider overrides in `.decapod/config.toml` (`[plugins]`, `#2816`).
+/// Strictly forbidden from carrying credentials, tokens, or secrets.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectPluginsConfig {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub enabled: Vec<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub pins: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub provider_overrides: BTreeMap<String, String>,
+}
+
+impl ProjectPluginsConfig {
+    pub fn is_default(&self) -> bool {
+        self.enabled.is_empty() && self.pins.is_empty() && self.provider_overrides.is_empty()
+    }
+
+    pub fn to_sync_spec(&self) -> crate::core::marketplace::ProjectPluginSyncSpec {
+        crate::core::marketplace::ProjectPluginSyncSpec {
+            enabled: self.enabled.clone(),
+            pins: self.pins.clone(),
+            provider_overrides: self.provider_overrides.clone(),
+        }
+    }
+
+    /// Returns true ONLY when this repository explicitly enables `listing_id`
+    /// in `[plugins].enabled`. Preserved `[plugins.pins]` and
+    /// `[plugins.provider_overrides]` entries never activate auto-routing when
+    /// a plugin is absent from `[plugins].enabled`, preventing disabled or
+    /// globally-installed plugins from silently hijacking repository commands.
+    pub fn allows_auto_route(&self, listing_id: &str) -> bool {
+        self.enabled.iter().any(|id| id.trim() == listing_id)
     }
 }
 
@@ -3880,8 +3922,8 @@ pub(crate) enum Command {
     #[clap(name = "ext")]
     Ext(ExtCli),
 
-    /// Public Marketplace plugin client & verified outside-repo binary installer (#2768)
-    #[clap(name = "marketplace")]
+    /// Public Marketplace plugin client, governed live host & verified outside-repo binary installer (#2768, #2816)
+    #[clap(name = "marketplace", visible_aliases = ["plugin", "plugins"])]
     Marketplace(MarketplaceCli),
 
     /// Per-repository <project>.decapod machine registration & cached offline lease status (#2775)
@@ -4768,6 +4810,15 @@ pub(crate) enum ExtCommand {
         #[clap(long, default_value = "json", value_parser = ["json", "text"])]
         format: String,
     },
+    /// Preview a single self-contained `SKILL.md` offline before any account or upload (#2765).
+    #[clap(name = "skill-preview")]
+    SkillPreview {
+        /// Path to a self-contained UTF-8 `SKILL.md` file.
+        path: PathBuf,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
 }
 
 #[derive(clap::Args, Debug)]
@@ -4868,6 +4919,58 @@ pub(crate) enum MarketplaceCommand {
         #[clap(long, default_value = "json", value_parser = ["json", "text"])]
         format: String,
     },
+    /// Synchronize explicit `[plugins]` pins from `.decapod/config.toml` via `#2768` (#2816).
+    Sync {
+        /// Synchronize from the current repository's `.decapod/config.toml` `[plugins]` pins.
+        #[clap(long)]
+        repo: bool,
+        /// Optional target triple override.
+        #[clap(long)]
+        target: Option<String>,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Execute an admitted installed plugin through the governed `decapod.plugin.rpc.v1` host (#2816).
+    Run {
+        /// Installed plugin listing identifier (e.g. `official.handoff`).
+        listing_id: String,
+        /// Strict `decapod.plugin.rpc.v1` method (`capabilities`, `observe_graph`, `observe_delta`, `health`).
+        method: String,
+        /// Optional JSON parameter payload.
+        #[clap(long)]
+        params: Option<String>,
+        /// Optional domain operation name wrapped in `decapod.official.operation.v1` for `observe_delta`/`observe_graph`.
+        #[clap(long)]
+        operation: Option<String>,
+        /// Optional explicit worktree directory bound to this invocation.
+        #[clap(long)]
+        worktree: Option<PathBuf>,
+        /// Optional wall-time deadline override in milliseconds (clamped to manifest bounds).
+        #[clap(long)]
+        timeout_ms: Option<u64>,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Verify a retained plugin run or install receipt offline with zero execution, network, or state mutation (#2816).
+    #[clap(name = "verify-receipt")]
+    VerifyReceipt {
+        /// Retained receipt identifier (`run-...` or `rcpt-...`).
+        receipt_id: String,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct WatcherCli {
+    #[clap(subcommand)]
+    pub command: WatcherCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum WatcherCommand {
+    /// Run all checks in the offline one-shot watchlist
+    Run,
 }
 
 #[derive(clap::Args, Debug)]

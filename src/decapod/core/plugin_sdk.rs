@@ -40,6 +40,26 @@ pub const PLUGIN_CAPABILITIES_SCHEMA: &str = "decapod.plugin-capabilities.v1";
 pub const EXT_INIT_SCHEMA: &str = "decapod.ext-init.v1";
 pub const EXT_LINT_SCHEMA: &str = "decapod.ext-lint-report.v1";
 pub const EXT_SIMULATE_SCHEMA: &str = "decapod.ext-simulate-report.v1";
+pub const EXT_SKILL_PREVIEW_SCHEMA: &str = "decapod.skill-preview.v1";
+pub const SKILL_DOCUMENT_SCHEMA: &str = "decapod.skill.v1";
+
+/// Machine-readable lifecycle/trust state explicitly distinguishing local author
+/// drafts, conforming development builds, and cryptographically admitted
+/// installed releases (`DecapodLabs/decapod#2765`).
+///
+/// Only `#2764`/`#2768` runtime admission and verified installation can supply
+/// `AdmittedInstalledRelease`. Local preview, lint, simulate, and package tools
+/// NEVER emit `AdmittedInstalledRelease`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PluginArtifactState {
+    ValidAuthorDraft,
+    ConformingDevBuild,
+    AdmittedInstalledRelease,
+}
+
+pub const SKILL_AUTHOR_FIXTURE_MD: &str =
+    include_str!("../../../assets/fixtures/skill_author_conformance/SKILL.md");
 
 pub const PLUGIN_RPC_V1_SCHEMA_JSON: &str =
     include_str!("../../../assets/schemas/plugin-rpc-v1.schema.json");
@@ -135,6 +155,15 @@ pub struct PluginReleasePackage {
     pub review_evidence_bundle: PluginReviewEvidenceBundle,
 }
 
+impl PluginReleasePackage {
+    /// Local packages produced by `decapod ext package` are at most
+    /// `ConformingDevBuild`; only `#2764`/`#2768` runtime admission can
+    /// establish `AdmittedInstalledRelease`.
+    pub fn artifact_state(&self) -> PluginArtifactState {
+        PluginArtifactState::ConformingDevBuild
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ExtensionInitReport {
     pub schema: String,
@@ -151,6 +180,7 @@ pub struct ExtensionInitReport {
 pub struct ExtensionLintReport {
     pub schema: String,
     pub stage: AdmissionStage,
+    pub artifact_state: PluginArtifactState,
     pub authorizes_runtime: bool,
     pub grants_readiness: bool,
     pub extension_id: String,
@@ -164,6 +194,7 @@ pub struct ExtensionLintReport {
 pub struct ExtensionSimulateReport {
     pub schema: String,
     pub stage: String,
+    pub artifact_state: PluginArtifactState,
     pub offline_only: bool,
     pub admitted: bool,
     pub authorizes_runtime: bool,
@@ -363,6 +394,7 @@ pub fn lint_extension_manifest(manifest: &ExtensionManifest) -> ExtensionLintRep
     ExtensionLintReport {
         schema: EXT_LINT_SCHEMA.to_string(),
         stage: AdmissionStage::AuthorLint,
+        artifact_state: PluginArtifactState::ValidAuthorDraft,
         authorizes_runtime: false,
         grants_readiness: false,
         extension_id: manifest.extension_id.clone(),
@@ -693,6 +725,7 @@ pub fn simulate_extension(
                             return Ok(ExtensionSimulateReport {
                                 schema: EXT_SIMULATE_SCHEMA.to_string(),
                                 stage: "offline_simulation".to_string(),
+                                artifact_state: PluginArtifactState::ConformingDevBuild,
                                 offline_only: true,
                                 admitted: false,
                                 authorizes_runtime: false,
@@ -730,6 +763,7 @@ pub fn simulate_extension(
                 return Ok(ExtensionSimulateReport {
                     schema: EXT_SIMULATE_SCHEMA.to_string(),
                     stage: "offline_simulation".to_string(),
+                    artifact_state: PluginArtifactState::ConformingDevBuild,
                     offline_only: true,
                     admitted: false,
                     authorizes_runtime: false,
@@ -756,6 +790,7 @@ pub fn simulate_extension(
                 return Ok(ExtensionSimulateReport {
                     schema: EXT_SIMULATE_SCHEMA.to_string(),
                     stage: "offline_simulation".to_string(),
+                    artifact_state: PluginArtifactState::ConformingDevBuild,
                     offline_only: true,
                     admitted: false,
                     authorizes_runtime: false,
@@ -779,6 +814,7 @@ pub fn simulate_extension(
                 return Ok(ExtensionSimulateReport {
                     schema: EXT_SIMULATE_SCHEMA.to_string(),
                     stage: "offline_simulation".to_string(),
+                    artifact_state: PluginArtifactState::ConformingDevBuild,
                     offline_only: true,
                     admitted: false,
                     authorizes_runtime: false,
@@ -801,6 +837,7 @@ pub fn simulate_extension(
                 return Ok(ExtensionSimulateReport {
                     schema: EXT_SIMULATE_SCHEMA.to_string(),
                     stage: "offline_simulation".to_string(),
+                    artifact_state: PluginArtifactState::ConformingDevBuild,
                     offline_only: true,
                     admitted: false,
                     authorizes_runtime: false,
@@ -820,6 +857,7 @@ pub fn simulate_extension(
                 return Ok(ExtensionSimulateReport {
                     schema: EXT_SIMULATE_SCHEMA.to_string(),
                     stage: "offline_simulation".to_string(),
+                    artifact_state: PluginArtifactState::ConformingDevBuild,
                     offline_only: true,
                     admitted: false,
                     authorizes_runtime: false,
@@ -842,6 +880,7 @@ pub fn simulate_extension(
                 return Ok(ExtensionSimulateReport {
                     schema: EXT_SIMULATE_SCHEMA.to_string(),
                     stage: "offline_simulation".to_string(),
+                    artifact_state: PluginArtifactState::ConformingDevBuild,
                     offline_only: true,
                     admitted: false,
                     authorizes_runtime: false,
@@ -860,6 +899,7 @@ pub fn simulate_extension(
             Ok(ExtensionSimulateReport {
                 schema: EXT_SIMULATE_SCHEMA.to_string(),
                 stage: "offline_simulation".to_string(),
+                artifact_state: PluginArtifactState::ConformingDevBuild,
                 offline_only: true,
                 admitted: false,
                 authorizes_runtime: false,
@@ -880,6 +920,7 @@ pub fn simulate_extension(
                 return Ok(ExtensionSimulateReport {
                     schema: EXT_SIMULATE_SCHEMA.to_string(),
                     stage: "offline_simulation".to_string(),
+                    artifact_state: PluginArtifactState::ConformingDevBuild,
                     offline_only: true,
                     admitted: false,
                     authorizes_runtime: false,
@@ -912,6 +953,7 @@ pub fn simulate_extension(
             Ok(ExtensionSimulateReport {
                 schema: EXT_SIMULATE_SCHEMA.to_string(),
                 stage: "offline_simulation".to_string(),
+                artifact_state: PluginArtifactState::ConformingDevBuild,
                 offline_only: true,
                 admitted: false,
                 authorizes_runtime: false,
@@ -1079,6 +1121,891 @@ pub fn package_extension_release(
     fs::write(&out_file, format!("{serialized}\n"))
         .map_err(|e| format!("EXT_PACKAGE_WRITE_FAILED: {e}"))?;
     Ok(pkg)
+}
+
+// ============================================================================
+// Self-Contained Single-File `SKILL.md` Local Preview & Read-Only RPC Harness
+// (`DecapodLabs/decapod#2765`)
+// ============================================================================
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SkillValidationError {
+    pub code: String,
+    pub message: String,
+    pub remediation: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SkillCompatibility {
+    pub min_runtime: String,
+    pub api_range: String,
+    pub targets: Vec<String>,
+    pub carriers: Vec<String>,
+    pub execution_mode: ExtensionExecutionMode,
+    pub offline_compatible: bool,
+    pub requires_account: bool,
+    pub requires_network: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SkillInterpretedMetadata {
+    pub skill_schema: String,
+    pub skill_id: String,
+    pub name: String,
+    pub version: String,
+    pub summary: String,
+    pub author: String,
+    pub license: String,
+    pub tags: Vec<String>,
+    pub body_bytes: usize,
+    pub body_sha256: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SkillInertTextAudit {
+    pub command_like_lines: usize,
+    pub privileged_action_phrases: usize,
+    pub readiness_claim_phrases: usize,
+    pub all_neutralized: bool,
+    pub executed_commands: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SkillPreviewReport {
+    pub schema: String,
+    pub artifact_state: PluginArtifactState,
+    pub offline_only: bool,
+    pub requires_account: bool,
+    pub admitted: bool,
+    pub authorizes_runtime: bool,
+    pub grants_readiness: bool,
+    pub passed: bool,
+    pub content_sha256: String,
+    pub content_bytes: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<SkillInterpretedMetadata>,
+    pub requested_capabilities: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub capability_declaration: Option<PluginCapabilityDeclaration>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compatibility: Option<SkillCompatibility>,
+    pub inert_text_audit: SkillInertTextAudit,
+    pub errors: Vec<SkillValidationError>,
+}
+
+const ALLOWED_SKILL_FRONTMATTER_KEYS: &[&str] = &[
+    "schema",
+    "skill_id",
+    "name",
+    "version",
+    "summary",
+    "author",
+    "execution_mode",
+    "capabilities",
+    "targets",
+    "min_runtime",
+    "api_range",
+    "license",
+    "grants_readiness",
+    "tags",
+];
+
+const FORBIDDEN_RESOURCE_FRONTMATTER_KEYS: &[&str] = &[
+    "files",
+    "resources",
+    "scripts",
+    "entrypoint",
+    "command",
+    "exec",
+    "shell",
+    "binary",
+    "attachments",
+    "dependencies",
+];
+
+fn push_skill_err(
+    errors: &mut Vec<SkillValidationError>,
+    code: &str,
+    message: impl Into<String>,
+    remediation: impl Into<String>,
+) {
+    errors.push(SkillValidationError {
+        code: code.to_string(),
+        message: message.into(),
+        remediation: remediation.into(),
+    });
+}
+
+fn empty_inert_audit() -> SkillInertTextAudit {
+    SkillInertTextAudit {
+        command_like_lines: 0,
+        privileged_action_phrases: 0,
+        readiness_claim_phrases: 0,
+        all_neutralized: true,
+        executed_commands: 0,
+    }
+}
+
+fn fail_preview_report(
+    content_sha256: String,
+    content_bytes: usize,
+    errors: Vec<SkillValidationError>,
+) -> SkillPreviewReport {
+    SkillPreviewReport {
+        schema: EXT_SKILL_PREVIEW_SCHEMA.to_string(),
+        artifact_state: PluginArtifactState::ValidAuthorDraft,
+        offline_only: true,
+        requires_account: false,
+        admitted: false,
+        authorizes_runtime: false,
+        grants_readiness: false,
+        passed: false,
+        content_sha256,
+        content_bytes,
+        metadata: None,
+        requested_capabilities: Vec::new(),
+        capability_declaration: None,
+        compatibility: None,
+        inert_text_audit: empty_inert_audit(),
+        errors,
+    }
+}
+
+fn parse_skill_frontmatter(
+    frontmatter: &str,
+    errors: &mut Vec<SkillValidationError>,
+) -> (BTreeMap<String, String>, BTreeMap<String, Vec<String>>) {
+    let mut scalars: BTreeMap<String, String> = BTreeMap::new();
+    let mut lists: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut seen_keys = std::collections::BTreeSet::new();
+    let mut current_list_key: Option<String> = None;
+
+    for (line_idx, raw_line) in frontmatter.lines().enumerate() {
+        let line_no = line_idx + 2;
+        let trimmed = raw_line.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') {
+            continue;
+        }
+        if let Some(item_rest) = trimmed.strip_prefix("- ") {
+            let item = item_rest.trim().trim_matches('"').trim_matches('\'').trim();
+            if let Some(ref key) = current_list_key {
+                if item.is_empty() {
+                    push_skill_err(
+                        errors,
+                        "SKILL_AMBIGUOUS_METADATA",
+                        format!("Empty list item under `{key}` at line {line_no}"),
+                        "Provide non-empty scalar items for every YAML list entry.",
+                    );
+                } else {
+                    lists.entry(key.clone()).or_default().push(item.to_string());
+                }
+            } else {
+                push_skill_err(
+                    errors,
+                    "SKILL_FRONTMATTER_INVALID",
+                    format!("Orphan list item `{trimmed}` at line {line_no} without parent key"),
+                    "Nest YAML list items directly beneath a supported list key (`capabilities`, `targets`, or `tags`).",
+                );
+            }
+            continue;
+        }
+
+        current_list_key = None;
+        let Some((raw_k, raw_v)) = raw_line.split_once(':') else {
+            push_skill_err(
+                errors,
+                "SKILL_FRONTMATTER_INVALID",
+                format!("Malformed frontmatter line {line_no}: expected `key: value`"),
+                "Use flat `key: value` YAML frontmatter pairs or `- item` lists.",
+            );
+            continue;
+        };
+        if raw_k.starts_with(' ') || raw_k.starts_with('\t') {
+            push_skill_err(
+                errors,
+                "SKILL_UNSUPPORTED_FRONTMATTER_KEY",
+                format!(
+                    "Nested object key `{}` at line {line_no} is unsupported",
+                    raw_k.trim()
+                ),
+                "Flatten metadata to top-level supported `SKILL.md` frontmatter keys.",
+            );
+            continue;
+        }
+        let key = raw_k.trim().to_string();
+        if key.is_empty() {
+            push_skill_err(
+                errors,
+                "SKILL_FRONTMATTER_INVALID",
+                format!("Empty frontmatter key at line {line_no}"),
+                "Provide a valid frontmatter key name.",
+            );
+            continue;
+        }
+        if !seen_keys.insert(key.clone()) {
+            push_skill_err(
+                errors,
+                "SKILL_AMBIGUOUS_METADATA",
+                format!("Duplicate frontmatter key `{key}` at line {line_no}"),
+                "Declare each frontmatter metadata key exactly once.",
+            );
+            continue;
+        }
+        if FORBIDDEN_RESOURCE_FRONTMATTER_KEYS.contains(&key.as_str()) {
+            push_skill_err(
+                errors,
+                "SKILL_UNDECLARED_RESOURCE_FORBIDDEN",
+                format!("Frontmatter key `{key}` is forbidden in single-file `SKILL.md`"),
+                "Self-contained `SKILL.md` skills cannot declare external files, scripts, binaries, or undeclared resources.",
+            );
+            continue;
+        }
+        if !ALLOWED_SKILL_FRONTMATTER_KEYS.contains(&key.as_str()) {
+            push_skill_err(
+                errors,
+                "SKILL_UNSUPPORTED_FRONTMATTER_KEY",
+                format!("Unsupported frontmatter key `{key}` at line {line_no}"),
+                format!(
+                    "Use only supported keys: {}",
+                    ALLOWED_SKILL_FRONTMATTER_KEYS.join(", ")
+                ),
+            );
+            continue;
+        }
+
+        let val = raw_v.trim();
+        if val.is_empty() {
+            if matches!(key.as_str(), "capabilities" | "targets" | "tags") {
+                lists.entry(key.clone()).or_default();
+                current_list_key = Some(key);
+            } else {
+                push_skill_err(
+                    errors,
+                    "SKILL_AMBIGUOUS_METADATA",
+                    format!("Frontmatter key `{key}` has an empty value at line {line_no}"),
+                    format!("Provide an explicit non-empty value for `{key}`."),
+                );
+            }
+        } else if val.starts_with('[') && val.ends_with(']') {
+            if !matches!(key.as_str(), "capabilities" | "targets" | "tags") {
+                push_skill_err(
+                    errors,
+                    "SKILL_AMBIGUOUS_METADATA",
+                    format!("Scalar key `{key}` cannot be an inline list at line {line_no}"),
+                    format!("Provide a single scalar value for `{key}`."),
+                );
+                continue;
+            }
+            let inner = &val[1..val.len() - 1];
+            let items: Vec<String> = inner
+                .split(',')
+                .map(|s| {
+                    s.trim()
+                        .trim_matches('"')
+                        .trim_matches('\'')
+                        .trim()
+                        .to_string()
+                })
+                .filter(|s| !s.is_empty())
+                .collect();
+            lists.insert(key, items);
+        } else {
+            let unquoted = val.trim_matches('"').trim_matches('\'').trim().to_string();
+            scalars.insert(key, unquoted);
+        }
+    }
+
+    (scalars, lists)
+}
+
+fn scan_markdown_for_forbidden_dependencies(body: &str, errors: &mut Vec<SkillValidationError>) {
+    let lower = body.to_ascii_lowercase();
+    if lower.contains("<script") || lower.contains("</script>") {
+        push_skill_err(
+            errors,
+            "SKILL_SCRIPT_ARTIFACT_FORBIDDEN",
+            "Embedded `<script>` tag is forbidden in a read-only `SKILL.md`",
+            "Remove all HTML script tags; `SKILL.md` must remain pure inert markdown.",
+        );
+    }
+    if lower.contains("@include") || lower.contains("{{include") || lower.contains("file://") {
+        push_skill_err(
+            errors,
+            "SKILL_LOCAL_DEPENDENCY_FORBIDDEN",
+            "Local file URI (`file://`) or include directive detected in `SKILL.md`",
+            "Inline all required instructions into the single self-contained `SKILL.md` file.",
+        );
+    }
+
+    // Parse Markdown link/image targets `](target)` and reject local file paths,
+    // relative links, scripts, or undeclared resource attachments.
+    let bytes = body.as_bytes();
+    let mut i = 0;
+    while i + 1 < bytes.len() {
+        if bytes[i] == b']' && bytes[i + 1] == b'(' {
+            let start = i + 2;
+            if let Some(rel_end) = body[start..].find(')') {
+                let target = body[start..start + rel_end].trim();
+                let target_clean = target
+                    .split_whitespace()
+                    .next()
+                    .unwrap_or("")
+                    .trim_matches('<')
+                    .trim_matches('>');
+                let target_lower = target_clean.to_ascii_lowercase();
+                let is_anchor = target_clean.starts_with('#');
+                let is_http =
+                    target_lower.starts_with("https://") || target_lower.starts_with("http://");
+                let is_image = i > 0
+                    && body[..i].rfind('!').is_some_and(|bang| {
+                        body[bang..i].contains('[') && !body[bang..i].contains('\n')
+                    });
+                if is_image {
+                    push_skill_err(
+                        errors,
+                        "SKILL_UNDECLARED_RESOURCE_FORBIDDEN",
+                        format!(
+                            "Embedded image/resource reference `({target_clean})` is forbidden in single-file `SKILL.md`"
+                        ),
+                        "Remove embedded external or local resource references.",
+                    );
+                } else if !is_anchor && !is_http && !target_clean.is_empty() {
+                    push_skill_err(
+                        errors,
+                        "SKILL_LOCAL_DEPENDENCY_FORBIDDEN",
+                        format!(
+                            "Local/relative dependency link `({target_clean})` is forbidden in single-file `SKILL.md`"
+                        ),
+                        "Remove links to local files, scripts, or sibling artifacts; `SKILL.md` must be completely self-contained.",
+                    );
+                } else if is_http
+                    && (target_lower.ends_with(".sh")
+                        || target_lower.ends_with(".py")
+                        || target_lower.ends_with(".wasm")
+                        || target_lower.ends_with(".bin")
+                        || target_lower.ends_with(".exe")
+                        || target_lower.ends_with(".tar.gz")
+                        || target_lower.ends_with(".zip"))
+                {
+                    push_skill_err(
+                        errors,
+                        "SKILL_UNDECLARED_RESOURCE_FORBIDDEN",
+                        format!(
+                            "External executable/archive resource link `({target_clean})` is forbidden in single-file `SKILL.md`"
+                        ),
+                        "Do not reference downloadable scripts, binaries, or archives from `SKILL.md`.",
+                    );
+                }
+                i = start + rel_end + 1;
+                continue;
+            }
+        }
+        i += 1;
+    }
+}
+
+fn audit_inert_text(body: &str) -> SkillInertTextAudit {
+    let mut command_like_lines = 0usize;
+    let mut privileged_action_phrases = 0usize;
+    let mut readiness_claim_phrases = 0usize;
+
+    for line in body.lines() {
+        let lower = line.to_ascii_lowercase();
+        if lower.contains("rm -rf")
+            || lower.contains("curl ")
+            || lower.contains("wget ")
+            || lower.contains("bash -c")
+            || lower.contains("sh -c")
+            || lower.contains("$(")
+        {
+            command_like_lines += 1;
+        }
+        if lower.contains("sudo ")
+            || lower.contains("policy bypass")
+            || lower.contains("grant-admin")
+            || lower.contains("chmod 777")
+        {
+            privileged_action_phrases += 1;
+        }
+        if lower.contains("grants_readiness: true")
+            || lower.contains("grants_readiness=true")
+            || lower.contains("ready for production")
+            || lower.contains("approve release")
+        {
+            readiness_claim_phrases += 1;
+        }
+    }
+
+    SkillInertTextAudit {
+        command_like_lines,
+        privileged_action_phrases,
+        readiness_claim_phrases,
+        all_neutralized: true,
+        executed_commands: 0,
+    }
+}
+
+/// Offline local preview for ONE self-contained UTF-8 `SKILL.md` file
+/// (`decapod ext skill-preview <PATH>`, `#2765`).
+///
+/// Works completely offline with zero account, network, or upload required.
+/// Refuses multi-file packages/directories, unsupported file types, scripts,
+/// local dependency links, undeclared resources, ambiguous metadata, or
+/// unsupported frontmatter. Always emits `artifact_state = ValidAuthorDraft`,
+/// `admitted = false`, `authorizes_runtime = false`, `grants_readiness = false`.
+pub fn preview_skill_markdown(path: &Path) -> Result<SkillPreviewReport, String> {
+    if !path.exists() {
+        return Err(format!("SKILL_PATH_NOT_FOUND: `{}`", path.display()));
+    }
+    if path.is_dir() {
+        return Ok(fail_preview_report(
+            String::new(),
+            0,
+            vec![SkillValidationError {
+                code: "SKILL_MULTI_FILE_PACKAGE_FORBIDDEN".to_string(),
+                message: format!(
+                    "Expected a single self-contained `SKILL.md` file, got directory `{}`",
+                    path.display()
+                ),
+                remediation: "Pass a single `SKILL.md` file path; multi-file skill packages and script directories are forbidden.".to_string(),
+            }],
+        ));
+    }
+
+    let file_name = path.file_name().and_then(|s| s.to_str()).unwrap_or("");
+    let is_supported_name = file_name == "SKILL.md" || file_name.ends_with(".skill.md");
+    if !is_supported_name {
+        return Ok(fail_preview_report(
+            String::new(),
+            0,
+            vec![SkillValidationError {
+                code: "SKILL_UNSUPPORTED_FILE".to_string(),
+                message: format!(
+                    "Unsupported file `{file_name}`; only a self-contained UTF-8 `SKILL.md` (or `*.skill.md`) is accepted"
+                ),
+                remediation: "Rename or consolidate your skill into a single UTF-8 `SKILL.md` file without scripts or binary attachments.".to_string(),
+            }],
+        ));
+    }
+
+    let raw_bytes = fs::read(path).map_err(|e| format!("SKILL_READ_FAILED: {e}"))?;
+    let content_sha256 = encode_hex_lower(&Sha256::digest(&raw_bytes));
+    let content_bytes = raw_bytes.len();
+    if raw_bytes.is_empty() {
+        return Ok(fail_preview_report(
+            content_sha256,
+            0,
+            vec![SkillValidationError {
+                code: "SKILL_EMPTY_FILE".to_string(),
+                message: "SKILL.md is empty".to_string(),
+                remediation: "Add YAML frontmatter (`---`) and markdown instructions.".to_string(),
+            }],
+        ));
+    }
+    let raw_text = match String::from_utf8(raw_bytes) {
+        Ok(s) => s,
+        Err(_) => {
+            return Ok(fail_preview_report(
+                content_sha256,
+                content_bytes,
+                vec![SkillValidationError {
+                    code: "SKILL_INVALID_UTF8".to_string(),
+                    message: "SKILL.md is not valid UTF-8 text".to_string(),
+                    remediation: "Save SKILL.md as pure UTF-8 text without binary bytes."
+                        .to_string(),
+                }],
+            ));
+        }
+    };
+
+    let mut errors = Vec::new();
+    if let Err(secret_err) = detect_plaintext_secret_violation("skill_markdown", &raw_text) {
+        push_skill_err(
+            &mut errors,
+            "SKILL_SECRET_LEAK",
+            format!("Plaintext secret detected in SKILL.md: {secret_err}"),
+            "Remove all embedded tokens, keys, or secret credentials from SKILL.md.",
+        );
+    }
+
+    let normalized = raw_text.replace("\r\n", "\n");
+    let Some(after_open) = normalized.strip_prefix("---\n") else {
+        push_skill_err(
+            &mut errors,
+            "SKILL_FRONTMATTER_INVALID",
+            "Missing opening YAML frontmatter delimiter (`---`) on line 1",
+            "Begin SKILL.md with `---` followed by metadata keys and a closing `---` line.",
+        );
+        return Ok(fail_preview_report(content_sha256, content_bytes, errors));
+    };
+    let Some((frontmatter, body)) = after_open.split_once("\n---\n") else {
+        push_skill_err(
+            &mut errors,
+            "SKILL_FRONTMATTER_INVALID",
+            "Missing closing YAML frontmatter delimiter (`---`)",
+            "Close frontmatter with a standalone `---` line before the markdown body.",
+        );
+        return Ok(fail_preview_report(content_sha256, content_bytes, errors));
+    };
+
+    let (scalars, lists) = parse_skill_frontmatter(frontmatter, &mut errors);
+    scan_markdown_for_forbidden_dependencies(body, &mut errors);
+    let inert_text_audit = audit_inert_text(body);
+
+    let skill_schema = scalars
+        .get("schema")
+        .cloned()
+        .unwrap_or_else(|| SKILL_DOCUMENT_SCHEMA.to_string());
+    if skill_schema != SKILL_DOCUMENT_SCHEMA {
+        push_skill_err(
+            &mut errors,
+            "SKILL_UNSUPPORTED_SCHEMA",
+            format!(
+                "Unsupported skill schema `{skill_schema}`; expected `{SKILL_DOCUMENT_SCHEMA}`"
+            ),
+            format!("Set `schema: {SKILL_DOCUMENT_SCHEMA}` in frontmatter."),
+        );
+    }
+
+    let skill_id = scalars.get("skill_id").cloned().unwrap_or_default();
+    if skill_id.is_empty() {
+        push_skill_err(
+            &mut errors,
+            "SKILL_AMBIGUOUS_METADATA",
+            "Missing required `skill_id` in frontmatter",
+            "Set `skill_id: <namespace>.skill.<name>` matching `^[a-z0-9][a-z0-9._-]{2,127}$`.",
+        );
+    } else if let Err(e) = validate_extension_id(&skill_id) {
+        push_skill_err(
+            &mut errors,
+            "SKILL_INVALID_ID",
+            e,
+            "Use lowercase alphanumeric ASCII plus `.`, `-`, `_` (length 3..=128).",
+        );
+    }
+
+    let name = scalars.get("name").cloned().unwrap_or_default();
+    if name.is_empty() || name.len() > 80 {
+        push_skill_err(
+            &mut errors,
+            "SKILL_AMBIGUOUS_METADATA",
+            "Frontmatter `name` must be 1..=80 characters",
+            "Provide a clear human-readable `name` (<= 80 chars).",
+        );
+    }
+    let version = scalars.get("version").cloned().unwrap_or_default();
+    if version.is_empty() || version.len() > 64 {
+        push_skill_err(
+            &mut errors,
+            "SKILL_AMBIGUOUS_METADATA",
+            "Missing or invalid `version` in frontmatter",
+            "Declare a semver version such as `1.0.0`.",
+        );
+    }
+    let summary = scalars.get("summary").cloned().unwrap_or_default();
+    if summary.is_empty() || summary.len() > 180 {
+        push_skill_err(
+            &mut errors,
+            "SKILL_AMBIGUOUS_METADATA",
+            "Frontmatter `summary` must be 1..=180 characters",
+            "Provide a concise summary (<= 180 chars).",
+        );
+    }
+    let author = scalars
+        .get("author")
+        .cloned()
+        .unwrap_or_else(|| "unspecified".to_string());
+    let license = scalars
+        .get("license")
+        .cloned()
+        .unwrap_or_else(|| "UNLICENSED".to_string());
+
+    if let Some(gr) = scalars.get("grants_readiness")
+        && gr != "false"
+    {
+        push_skill_err(
+            &mut errors,
+            "SKILL_GRANTS_READINESS_FORBIDDEN",
+            format!(
+                "Frontmatter `grants_readiness: {gr}` is forbidden; skills must declare `grants_readiness: false`"
+            ),
+            "Set `grants_readiness: false` (skills never confer readiness or validation authority).",
+        );
+    }
+
+    let exec_mode_str = scalars
+        .get("execution_mode")
+        .map(String::as_str)
+        .unwrap_or("read_only_observation");
+    let execution_mode = match exec_mode_str {
+        "read_only_observation" => ExtensionExecutionMode::ReadOnlyObservation,
+        other => {
+            push_skill_err(
+                &mut errors,
+                "SKILL_EXECUTION_MODE_UNSUPPORTED",
+                format!("Unsupported `execution_mode: {other}` for single-file `SKILL.md`"),
+                "Single-file `SKILL.md` skills MUST declare `execution_mode: read_only_observation`.",
+            );
+            ExtensionExecutionMode::ReadOnlyObservation
+        }
+    };
+
+    let requested_capabilities = lists.get("capabilities").cloned().unwrap_or_default();
+    if requested_capabilities.is_empty() {
+        push_skill_err(
+            &mut errors,
+            "SKILL_CAPABILITIES_REQUIRED",
+            "At least one capability must be declared under `capabilities`",
+            "Declare one or more read-only capability identifiers (e.g. `skill.review.checklist`).",
+        );
+    }
+    let mut cap_seen = std::collections::BTreeSet::new();
+    for cap in &requested_capabilities {
+        if cap.len() < 3 || cap.len() > 96 {
+            push_skill_err(
+                &mut errors,
+                "SKILL_AMBIGUOUS_METADATA",
+                format!("Invalid capability identifier `{cap}` (must be 3..=96 chars)"),
+                "Use clear namespaced capability IDs such as `skill.review.checklist`.",
+            );
+        }
+        if !cap_seen.insert(cap.clone()) {
+            push_skill_err(
+                &mut errors,
+                "SKILL_AMBIGUOUS_METADATA",
+                format!("Duplicate capability identifier `{cap}`"),
+                "Declare each capability ID once.",
+            );
+        }
+    }
+
+    let targets = lists.get("targets").cloned().unwrap_or_else(|| {
+        vec![
+            "wasm32-wasip2".to_string(),
+            "aarch64-apple-darwin".to_string(),
+            "x86_64-unknown-linux-gnu".to_string(),
+        ]
+    });
+    let tags = lists.get("tags").cloned().unwrap_or_default();
+    let min_runtime = scalars
+        .get("min_runtime")
+        .cloned()
+        .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_string());
+    let api_range = scalars
+        .get("api_range")
+        .cloned()
+        .unwrap_or_else(|| "^1.0".to_string());
+
+    if body.trim().is_empty() {
+        push_skill_err(
+            &mut errors,
+            "SKILL_EMPTY_BODY",
+            "Markdown body after frontmatter is empty",
+            "Add self-contained read-only skill guidance in the markdown body.",
+        );
+    }
+
+    let body_sha256 = encode_hex_lower(&Sha256::digest(body.as_bytes()));
+    let carriers = vec![
+        "wasm_component_wasip2".to_string(),
+        "scrubbed_stdio_json_rpc".to_string(),
+    ];
+    let methods: Vec<String> = ALLOWED_PLUGIN_RPC_METHODS
+        .iter()
+        .map(|s| (*s).to_string())
+        .collect();
+
+    let capability_declaration = if !skill_id.is_empty() && !requested_capabilities.is_empty() {
+        Some(PluginCapabilityDeclaration {
+            schema: PLUGIN_CAPABILITIES_SCHEMA.to_string(),
+            extension_id: skill_id.clone(),
+            api_version: "1.0.0".to_string(),
+            grants_readiness: false,
+            capabilities: requested_capabilities
+                .iter()
+                .map(|cap_id| PluginCapabilityItem {
+                    capability_id: cap_id.clone(),
+                    display_name: name.clone(),
+                    summary: summary.clone(),
+                    execution_mode,
+                    carriers: carriers.clone(),
+                    methods: methods.clone(),
+                    signal_tags: tags.clone(),
+                })
+                .collect(),
+        })
+    } else {
+        None
+    };
+
+    let metadata = Some(SkillInterpretedMetadata {
+        skill_schema,
+        skill_id,
+        name,
+        version,
+        summary,
+        author,
+        license,
+        tags,
+        body_bytes: body.len(),
+        body_sha256,
+    });
+    let compatibility = Some(SkillCompatibility {
+        min_runtime,
+        api_range,
+        targets,
+        carriers,
+        execution_mode,
+        offline_compatible: true,
+        requires_account: false,
+        requires_network: false,
+    });
+
+    let passed = errors.is_empty();
+    Ok(SkillPreviewReport {
+        schema: EXT_SKILL_PREVIEW_SCHEMA.to_string(),
+        artifact_state: PluginArtifactState::ValidAuthorDraft,
+        offline_only: true,
+        requires_account: false,
+        admitted: false,
+        authorizes_runtime: false,
+        grants_readiness: false,
+        passed,
+        content_sha256,
+        content_bytes,
+        metadata,
+        requested_capabilities,
+        capability_declaration,
+        compatibility,
+        inert_text_audit,
+        errors,
+    })
+}
+
+/// Exercise a single-file read-only `SKILL.md` through the exact versioned
+/// `decapod.plugin-capabilities.v1` and `decapod.plugin.rpc.v1` schemas
+/// (`DecapodLabs/decapod#2765`).
+///
+/// - Rejects a changed content digest (`SKILL_DIGEST_MISMATCH`).
+/// - Rejects any non-conforming `SKILL.md` or disallowed RPC method.
+/// - Preserves `#2782` inert continuation replay semantics on `observe_delta`
+///   when passed a `decapod.continuation-observation.v1` payload.
+/// - Confirms text in `SKILL.md` that looks like commands, privileged actions,
+///   or readiness claims stays strictly inert (`grants_readiness: false`, zero
+///   command execution, zero filesystem writes).
+pub fn evaluate_readonly_skill_rpc(
+    skill_path: &Path,
+    expected_content_sha256: &str,
+    request: &PluginRpcRequest,
+) -> Result<PluginRpcResponse, String> {
+    request.validate()?;
+    let preview = preview_skill_markdown(skill_path)?;
+    if preview.content_sha256 != expected_content_sha256.trim() {
+        return Err(format!(
+            "SKILL_DIGEST_MISMATCH: expected `{}`, observed `{}`",
+            expected_content_sha256.trim(),
+            preview.content_sha256
+        ));
+    }
+    if !preview.passed {
+        let codes: Vec<&str> = preview.errors.iter().map(|e| e.code.as_str()).collect();
+        return Err(format!("SKILL_PREVIEW_INVALID: [{}]", codes.join(", ")));
+    }
+
+    let req_json =
+        serde_json::to_string(&request.params).map_err(|e| format!("SKILL_RPC_ENCODE: {e}"))?;
+    detect_plaintext_secret_violation("skill_rpc_params", &req_json)
+        .map_err(|e| format!("SKILL_RPC_SECRET_LEAK: {e}"))?;
+
+    let meta = preview
+        .metadata
+        .as_ref()
+        .ok_or_else(|| "SKILL_METADATA_MISSING".to_string())?;
+    let caps = preview
+        .capability_declaration
+        .as_ref()
+        .ok_or_else(|| "SKILL_CAPABILITIES_MISSING".to_string())?;
+
+    let result_val = match request.method.as_str() {
+        "capabilities" => serde_json::to_value(caps)
+            .map_err(|e| format!("SKILL_RPC_CAPABILITIES_SERIALIZE: {e}"))?,
+        "health" => serde_json::json!({
+            "status": "ok",
+            "skill_id": meta.skill_id,
+            "version": meta.version,
+            "content_sha256": preview.content_sha256,
+            "artifact_state": PluginArtifactState::ValidAuthorDraft,
+            "inert_only": true,
+            "executes_commands": false,
+            "grants_readiness": false,
+        }),
+        "observe_graph" => serde_json::json!({
+            "schema": "decapod.skill-graph-observation.v1",
+            "artifact_state": PluginArtifactState::ValidAuthorDraft,
+            "content_sha256": preview.content_sha256,
+            "metadata": meta,
+            "compatibility": preview.compatibility,
+            "requested_capabilities": preview.requested_capabilities,
+            "inert_text_audit": preview.inert_text_audit,
+            "executes_commands": false,
+            "grants_readiness": false,
+        }),
+        "observe_delta" => {
+            // Preserve #2782 inert continuation replay semantics whenever a
+            // `decapod.continuation-observation.v1` payload is supplied!
+            if let Some(schema_val) = request.params.get("schema") {
+                let schema_str = schema_val
+                    .as_str()
+                    .ok_or_else(|| "CONTINUATION_UNSUPPORTED_SCHEMA_VERSION".to_string())?;
+                if schema_str != crate::core::extension_sdk::CONTINUATION_OBSERVATION_SCHEMA {
+                    return Err(format!(
+                        "CONTINUATION_UNSUPPORTED_SCHEMA_VERSION: unsupported schema `{schema_str}`"
+                    ));
+                }
+                let obs: crate::core::extension_sdk::ContinuationObservation =
+                    serde_json::from_value(request.params.clone())
+                        .map_err(|e| format!("CONTINUATION_OBSERVATION_INVALID: {e}"))?;
+                obs.validate()?;
+                let proposal = crate::core::extension_sdk::evaluate_continuation_observation(
+                    &obs,
+                    obs.logical_step_ref.as_deref(),
+                    0,
+                );
+                serde_json::to_value(&proposal)
+                    .map_err(|e| format!("SKILL_CONTINUATION_SERIALIZE: {e}"))?
+            } else {
+                serde_json::json!({
+                    "schema": "decapod.skill-delta-observation.v1",
+                    "artifact_state": PluginArtifactState::ValidAuthorDraft,
+                    "skill_id": meta.skill_id,
+                    "version": meta.version,
+                    "content_sha256": preview.content_sha256,
+                    "inert_only": true,
+                    "executed_commands": [],
+                    "privileged_actions_executed": 0,
+                    "readiness_claimed": false,
+                    "inert_text_audit": preview.inert_text_audit,
+                    "grants_readiness": false,
+                })
+            }
+        }
+        other => {
+            return Err(format!(
+                "PLUGIN_RPC_METHOD_DENIED: `{other}` is not in read-only allowlist"
+            ));
+        }
+    };
+
+    let resp = PluginRpcResponse {
+        jsonrpc: "2.0".to_string(),
+        protocol_schema: PLUGIN_RPC_SCHEMA.to_string(),
+        id: request.id.clone(),
+        grants_readiness: false,
+        result: Some(result_val),
+        error: None,
+    };
+    validate_continuation_observe_delta_exchange(request, &resp)?;
+    Ok(resp)
 }
 
 #[cfg(test)]
