@@ -1384,6 +1384,11 @@
       "id": "cp-sidecar-witness-2851-claim",
       "summary": "Record falsifiable claim for sidecar Plane 4 witness DB resolution (#2851)",
       "input_digest": "sha256:3dc135155b7bdca9b5aef5cf5fc38cbca50c1a6d67b07b76ad7f99f71e3a81bd"
+    },
+    {
+      "id": "cp-sidecar-witness-2851-merge-4d7ee2d",
+      "summary": "Merge origin/master (4d7ee2d38), refresh specs, and re-bind spec reviews (#2851)",
+      "input_digest": "sha256:72b9beec3c4b949f4f4efd11d396ecb50a382d84be71248533c06bf17c21ae4c"
     }
   ],
   "intents": {
@@ -1428,32 +1433,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented unified witness path routing for sidecar repositories (#2851).",
-          "reviewed_code_fingerprint": "ca2b64d941033d44143444a2a82be1dd57bca071eed75401b82b08bb0e387e70",
-          "reviewed_diff_fingerprint": "b8bd42b4c71418362082f572812d38c352da333d053e45777ee703b0428bc6a6",
+          "reviewed_code_fingerprint": "b24baaa62889b09ae0d75239b47bfad2c200d6d56dc4e3d30d1153be5e46ed53",
+          "reviewed_diff_fingerprint": "5d1a82cc3e97992f69b90748a9342c75334f885446e088b5f1b8ac84d50a274e",
           "spec_material_hash": "e1460fd1a61e4d690105fb0fb7b5c5337f4a07755b72ff771e111e3a68e1d874"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Bug fix aligns internal witness_db_path_for_store path resolution in action_admission.rs with HostWitnessStore::open_for_store; CLI/RPC/schema interfaces remain unchanged (#2851).",
-          "reviewed_code_fingerprint": "ca2b64d941033d44143444a2a82be1dd57bca071eed75401b82b08bb0e387e70",
-          "reviewed_diff_fingerprint": "b8bd42b4c71418362082f572812d38c352da333d053e45777ee703b0428bc6a6",
-          "spec_material_hash": "0dd13202bc25ab16573176ccbd90273ac3387b8ca248785962ef7db71e47d2fd"
+          "reviewed_code_fingerprint": "b24baaa62889b09ae0d75239b47bfad2c200d6d56dc4e3d30d1153be5e46ed53",
+          "reviewed_diff_fingerprint": "5d1a82cc3e97992f69b90748a9342c75334f885446e088b5f1b8ac84d50a274e",
+          "spec_material_hash": "0763a7ad391a61247ddbff07917a176b6ba8d084d63f22633e559fc9ff9332d0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Bug fix restores documented sidecar Plane 4 witness behavior without changing deployment, build, or operational workflows (#2851).",
-          "reviewed_code_fingerprint": "ca2b64d941033d44143444a2a82be1dd57bca071eed75401b82b08bb0e387e70",
-          "reviewed_diff_fingerprint": "b8bd42b4c71418362082f572812d38c352da333d053e45777ee703b0428bc6a6",
+          "reviewed_code_fingerprint": "b24baaa62889b09ae0d75239b47bfad2c200d6d56dc4e3d30d1153be5e46ed53",
+          "reviewed_diff_fingerprint": "5d1a82cc3e97992f69b90748a9342c75334f885446e088b5f1b8ac84d50a274e",
           "spec_material_hash": "a00762bf7d8089b46255fbb84654068902e3fa455de5d48e60764d6e56b5bfe3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented sidecar Plane 4 witness_db_path_for_store resolution in load_local_security_evidence and run_action_store_tx (#2851).",
-          "reviewed_code_fingerprint": "ca2b64d941033d44143444a2a82be1dd57bca071eed75401b82b08bb0e387e70",
-          "reviewed_diff_fingerprint": "b8bd42b4c71418362082f572812d38c352da333d053e45777ee703b0428bc6a6",
+          "reviewed_code_fingerprint": "b24baaa62889b09ae0d75239b47bfad2c200d6d56dc4e3d30d1153be5e46ed53",
+          "reviewed_diff_fingerprint": "5d1a82cc3e97992f69b90748a9342c75334f885446e088b5f1b8ac84d50a274e",
           "spec_material_hash": "edc72c58a9c8ab62799a3e132ca488579d84e33c44eb9e39a55c715a23ebd673"
         }
       ],
@@ -1465,7 +1470,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798586787Z"
+      "updated_at": "1798590561Z"
     },
     "trajectory": {
       "active_boundaries": [
