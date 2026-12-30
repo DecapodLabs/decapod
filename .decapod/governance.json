@@ -1395,6 +1395,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "chk-2833-merge-2850",
+      "summary": "Integrate origin/master (4d7ee2d38, #2850) while preserving #2833 ecdysis eval_07/07b witnesses.db checkpoint assertions and Living Specs",
+      "input_digest": "sha256:fba3e15e7b5bb26c43d56b175448252a33e56d35238bc8ee9d323ec0ed85481b",
+      "proof_refs": [
+        "tests/ecdysis_v1_sidecar_empirical_eval.rs"
+      ]
     }
   ],
   "intents": {
