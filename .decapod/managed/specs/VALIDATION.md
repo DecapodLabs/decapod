@@ -96,6 +96,17 @@ Exercise absent nested state with and without blockers, a conflicting ready flag
 - **Doc alignment, index parity & egress gates (`tests/doc_alignment.rs`, `tests/contract_conformance.rs`, `tests/trust_egress_gate.rs`, `tests/specs_refresh_docs.rs`)**: Verifies `README.md`, `docs/book/src/{index,quickstart,introduction,concepts/faq,configuration,reference/nix,reference/cli,reference/propodus}.md`, `docs/docs.json`, `docs/agent/{README.md,api-index.md,llms.txt,product-field-guide.md,command-contracts.md}`, zero U+2014 em-dashes in `index.md` and `quickstart.md`, `Documentation Sync` (`docs_sync.yml` / `docs-drift` + mdBook build), and full `decapod validate` on the exact candidate commit.
 - **Governed docs auto-sync release-policy gate (`assets/tools/docs_autosync_governed.sh`, `tests/docs_sync_checkpoint_boundary.rs`)**: Passes `SESSION_PASSWORD` into `decapod session acquire --password-stdin` so subsequent governed commands do not fail with `AGENT_IDENTITY_FORGED` under `#2681` session anti-forgery enforcement, and sets `[workspace] min_free_bytes = 0` in the disposable test fixture so all six scenarios (`scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios`) execute deterministically across hosts and runners.
 
+## Host replacement and merge-order evidence (#2889)
+
+Compare each aggregate against the independent behavior check. Preserve the
+original contribution tips before merging and verify the ordered parents of
+each result. A fast-forward can otherwise count the same merge twice.
+`docs/conformance/ibm-bob-codex-controls-v0.207.md` demonstrates the failure
+with split invoice lines. Keep the evaluator outside the candidate tree.
+An offline rejection, a client label in `tests/daemonless_lifecycle.rs`, or a
+green local suite cannot establish fresh client custody or accepted delivery.
+Each live direction needs its own observed claim, check and target readback.
+
 ## Observed-Failure Regression Fixture Qualification Verification (`tests/regression_fixture_qualification_2696.rs`, `tests/eval_kernel.rs`, #2696)
 
 - **Offline regression fixture qualification suite (`tests/regression_fixture_qualification_2696.rs`, `8/8` passed) & non-regression preservation (`tests/eval_kernel.rs`, `11/11` passed)**:

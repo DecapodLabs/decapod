@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b36fc4c78e3bfa40b3e46182b78cdef287b9405e",
+    "accepted_commit": "9f338766162e8b32a304d840263ce012ae9c11c6",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1378,89 +1378,42 @@
     }
   },
   "change": {
-    "id": "change_01MB4TATKBPADS3TMGBFPC2ZK5",
-    "base_commit": "b36fc4c78e3bfa40b3e46182b78cdef287b9405e",
+    "id": "change_01MB5A135MPB3VEJH9T8GBKXG2",
+    "base_commit": "9f338766162e8b32a304d840263ce012ae9c11c6",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-offline-constitution-2803-2767-2832": {
-      "statement": "The default offline Decapod build packages and embeds all 241 assets/constitution.json nodes, enforces CLI/RPC parity without override-only fallback or extension-store shadowing, preserves handwritten markerless OVERRIDE.md files verbatim on re-init, and validates OVERRIDE.md directives before updating cached checksums.",
-      "falsifier": "Any missing/divergent embedded node in bundled_constitution_matches_the_authored_graph_without_a_provider, any CLI/RPC mismatch or override-only read in offline_clean_home_cli_rpc_constitution_and_override_e2e_2767_2832, or any overwritten markerless OVERRIDE.md or cached malformed directive in override_preservation_and_validation_before_checksum_cache_2832.",
+    "cli-custody-2889": {
+      "statement": "In direct CLI controls, a fresh clone of a main-only origin listed no tasks. A second clone with an explicit state remote discovered the work, and the stale lease renewal left generation two unchanged.",
+      "falsifier": "The plain clone recovers the ticket, the configured clone does not, an early claim grants authority, or stale renewal changes the second lease.",
       "status": "supported",
       "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
+        "docs/conformance/ibm-bob-codex-controls-v0.207.json"
+      ]
+    },
+    "merged-invoice-2889": {
+      "statement": "Two clean merges with reversed parents have the same invoice tree and independent grouping test failure.",
+      "falsifier": "The parents coincide in the same order, the trees differ, or either merged tree passes the grouping cases.",
+      "status": "supported",
+      "proof_refs": [
+        "docs/conformance/ibm-bob-codex-controls-v0.207.json",
+        "docs/conformance/ibm-bob-codex-controls-v0.207.md"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-offline-constitution-2803-2767-2832",
-      "summary": "Embed full 241-node offline Constitution, fix CLI/RPC parity and store shadowing, preserve handwritten OVERRIDE.md on re-init, and validate directives before checksum caching",
-      "input_digest": "sha256:e5e977678f0bc83ed561136eb1be22e05451242e42e2bbf07395166d0ae4601a",
+      "id": "invoice-order-controls",
+      "summary": "Document #2889 preflight, cli custody and daemonless controls, show both independent #2585 merge orders and the external grouping failure, and leave live host qualification open.",
+      "input_digest": "sha256:91e5d1b1f1643a3262eddf3492e2d60b9afcfd726f5859f7e240825f2827c570",
       "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
-      ]
-    },
-    {
-      "id": "chk-offline-constitution-2803-2767-2832-r2",
-      "summary": "Restore 0.207.0 Dockerfile pin, refresh 0.207.0 spec manifest, and record explicit spec reviews for INTENT/ARCHITECTURE/INTERFACES",
-      "input_digest": "sha256:204b698e936a4b661d327706df42a94df1ff58cbf2c00301ef79554c2a45bf90",
-      "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
-      ]
-    },
-    {
-      "id": "chk-offline-constitution-2803-2767-2832-final",
-      "summary": "Keep built-in 241-node offline Constitution (#2803), enforce CLI/RPC parity and non-shadowing Memoria fallback (#2767), preserve handwritten markerless OVERRIDE.md on re-init and validate directives before caching checksums (#2832)",
-      "input_digest": "sha256:76c61949f592d2a9f364d7223c60e9dd7540d13c3d67a7aebb440c40f5832926",
-      "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
-      ]
-    },
-    {
-      "id": "chk-offline-constitution-2803-2767-2832-v3",
-      "summary": "Keep built-in 241-node offline Constitution (#2803), enforce CLI/RPC parity and non-shadowing Memoria fallback (#2767), preserve handwritten markerless OVERRIDE.md on re-init and validate directives before caching checksums (#2832), and reconcile reviewed_sources_digest",
-      "input_digest": "sha256:7116032927e704bd16e26703dfcd6e483bc4d32a8b72b084cb27f88f499e9282",
-      "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
-      ]
-    },
-    {
-      "id": "chk-offline-constitution-2803-2767-2832-v4",
-      "summary": "Keep built-in 241-node offline Constitution (#2803), enforce CLI/RPC parity and non-shadowing Memoria fallback (#2767), preserve handwritten markerless OVERRIDE.md on re-init and validate directives before caching checksums (#2832), rebased on v0.207.1",
-      "input_digest": "sha256:47a430eeb95a2b1c6cd5b6034a95dc7ca74ba02125884b79ead952140169a71c",
-      "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
-      ]
-    },
-    {
-      "id": "chk-offline-constitution-2803-2767-2832-v5",
-      "summary": "Keep built-in 241-node offline Constitution (#2803), enforce CLI/RPC parity and non-shadowing Memoria fallback (#2767), preserve handwritten markerless OVERRIDE.md on re-init and validate directives before caching checksums (#2832), with 0.207.1 projections refreshed",
-      "input_digest": "sha256:922288d56ae2c0bb96af397abea98a34f60d653e4219678ab51cbc4fec425027",
-      "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
-      ]
-    },
-    {
-      "id": "chk-offline-constitution-2803-2767-2832-bazel-lock",
-      "summary": "Sync MODULE.bazel.lock after Cargo.toml package.include update and reconcile reviewed_sources_digest",
-      "input_digest": "sha256:3dab150ae264b0cf36f7a28bd9bb02685e65d5c445224b3050acf2f54e89f9cc",
-      "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
-      ]
-    },
-    {
-      "id": "chk-offline-constitution-2803-2767-2832-trailing-comment",
-      "summary": "Allow trailing HTML comments/separators after closed OVERRIDE.md four-backtick fences while keeping unclosed fences fail-closed",
-      "input_digest": "sha256:7fc033f85c1120fe171865c0a7f3d5b3950927b8400f23bc7e7a102231af2d29",
-      "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs",
-        "tests/validate_termination.rs"
+        "docs/conformance/ibm-bob-codex-controls-v0.207.json",
+        "docs/conformance/ibm-bob-codex-controls-v0.207.md"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5": {
+    "intent:change_01MB5A135MPB3VEJH9T8GBKXG2": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1470,14 +1423,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
+      "id": "intent:change_01MB5A135MPB3VEJH9T8GBKXG2",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Keep built-in offline Constitution and fix OVERRIDE.md preservation/validation (#2803, #2767, #2832)",
-      "refined_intent": "Keep built-in offline Constitution and fix OVERRIDE.md preservation/validation (#2803, #2767, #2832)",
+      "raw_intent": "Run #2889 Decapod calibration and daemonless cold-handoff controls",
+      "refined_intent": "Run #2889 Decapod calibration and daemonless cold-handoff controls",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1490,190 +1443,274 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Keep built-in offline Constitution and fix OVERRIDE.md preservation/validation (#2803, #2767, #2832)",
+      "intent": "Record the #2889 IBM Bob Shell and Codex control evidence, reproduce real reversed parents in #2585, keep unavailable host trials open and preserve old observations.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "Reproduce both #2585 parent orders and reject the aggregate with the #2889 external check"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #2803, #2767, and #2832; parse_override_sections trims trailing HTML comments and separators after closed four-backtick fences.",
+          "reason": "The invoice replay runs in a disposable Git repository. It adds no host adapter and leaves the cross-harness checkpoint and stale-proof handling in workunit.rs unchanged.",
           "reviewed_code_fingerprint": "b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef",
-          "reviewed_diff_fingerprint": "e95a85e864c813daa2dfce55656412794bfdb645e6816ad53f0830c2ca49eeb6",
+          "reviewed_diff_fingerprint": "247919cf0bc39a1b931d2ba82fa6b694b5f41cbea7ddb5cf06a8e4404541eb24",
           "spec_material_hash": "81f8b54f2df710cd5070210fbb40398d789fbba8f3fba48790554f40a9ef85cf"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for built-in offline 241-node Constitution packaging (#2803), CLI/RPC resolved lookup parity and non-shadowing Memoria store fallback (#2767), and handwritten OVERRIDE.md preservation plus pre-cache directive validation (#2832), including trailing HTML comments after closed four-backtick fences.",
+          "reason": "The conformance report records existing CLI and source test observations. The host activation matrix contract, external harness protocol, command arguments and RPC payloads remain unchanged.",
           "reviewed_code_fingerprint": "b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef",
-          "reviewed_diff_fingerprint": "e95a85e864c813daa2dfce55656412794bfdb645e6816ad53f0830c2ca49eeb6",
+          "reviewed_diff_fingerprint": "247919cf0bc39a1b931d2ba82fa6b694b5f41cbea7ddb5cf06a8e4404541eb24",
           "spec_material_hash": "e8cdb15245a8f4d10d85d686ee9888fdfad91d0b2d1fa21de72ce5c0b4f806cf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md against trailing-comment fix in parse_override_sections: no operational contract changes.",
+          "reason": "The temporary replay and CLI custody checks use local disposable Git repositories and existing commands. They do not alter service deployment, validation carriers or runtime defaults.",
           "reviewed_code_fingerprint": "b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef",
-          "reviewed_diff_fingerprint": "e95a85e864c813daa2dfce55656412794bfdb645e6816ad53f0830c2ca49eeb6",
+          "reviewed_diff_fingerprint": "247919cf0bc39a1b931d2ba82fa6b694b5f41cbea7ddb5cf06a8e4404541eb24",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md against trailing-comment fix in parse_override_sections: unclosed body fences still fail closed with OVERRIDE_UNCLOSED_BODY_FENCE.",
+          "reason": "The trust boundary stays intact. The historical invoice inputs and synthetic merges earn no live client credit, and the grouping check operates outside the candidate tree.",
           "reviewed_code_fingerprint": "b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef",
-          "reviewed_diff_fingerprint": "e95a85e864c813daa2dfce55656412794bfdb645e6816ad53f0830c2ca49eeb6",
+          "reviewed_diff_fingerprint": "247919cf0bc39a1b931d2ba82fa6b694b5f41cbea7ddb5cf06a8e4404541eb24",
           "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Keep built-in offline Constitution and fix OVERRIDE.md preservation/validation (#2803, #2767, #2832)",
+      "title": "Record IBM Bob and Codex qualification controls for #2889",
       "todo_ids": [
-        "bugs_01mb4t8h0xdg1x7w"
+        "code_01mb59j1jvvpq7tt"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798688830Z"
+      "updated_at": "1798696674Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Local synthetic controls only. Live directions require independent evidence from authorized agents."
       ],
-      "artifact_hash": "sha256:69bc7bbe6e2a0cd8a9dfcc09ac1ab9f07ba3366dc818ba4f7c3614c2dab319e4",
+      "artifact_hash": "sha256:a59615855761ea8863eb56605f34e5eb541ce333a0fba0580c00f18ae872f94b",
       "checks": [
         {
-          "name": "cli_contract_enforcement",
+          "name": "cli-custody-readback",
           "status": "passed"
         },
         {
-          "name": "constitution_claims",
+          "name": "distinct-merge-orders",
           "status": "passed"
         },
         {
-          "name": "constitution_doctrine_2400",
+          "name": "distinct-parent-order-in-supplied-snippet",
+          "status": "failed"
+        },
+        {
+          "name": "independent-six-row-replay",
           "status": "passed"
         },
         {
-          "name": "constitution_memoria_qualification_2767",
+          "name": "live-hosts",
+          "status": "unavailable"
+        },
+        {
+          "name": "receipt-digests",
           "status": "passed"
         },
         {
-          "name": "constitution_scaffolding",
-          "status": "passed"
+          "name": "registered-live-slots",
+          "status": "unavailable"
         },
         {
-          "name": "gate_admission_and_resilience",
-          "status": "passed"
-        },
-        {
-          "name": "obligation_ledger_tests",
-          "status": "passed"
-        },
-        {
-          "name": "org_constitution_overlay_877",
-          "status": "passed"
-        },
-        {
-          "name": "slim_kernel_constitution_provider",
+          "name": "selected-daemonless-regression",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
+            "intent_id": "intent:change_01MB5A135MPB3VEJH9T8GBKXG2",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
+            "intent_id": "intent:change_01MB5A135MPB3VEJH9T8GBKXG2",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB4TATRPBMQW2GDK1SG1DB5V",
+            "detail": "trajectory:branch_01MB5A13FFYHX0V8DXJQVGZQR8",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
+            "intent_id": "intent:change_01MB5A135MPB3VEJH9T8GBKXG2",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB5A13FFYHX0V8DXJQVGZQR8",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB5A135MPB3VEJH9T8GBKXG2",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MB5A13FFYHX0V8DXJQVGZQR8",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MB5A135MPB3VEJH9T8GBKXG2",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MB5A13FFYHX0V8DXJQVGZQR8",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MB5A135MPB3VEJH9T8GBKXG2",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB4TATRPBMQW2GDK1SG1DB5V": {
+          "branch_01MB5A13FFYHX0V8DXJQVGZQR8": {
             "evidence_only": true,
-            "id": "branch_01MB4TATRPBMQW2GDK1SG1DB5V",
-            "intent_id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
+            "id": "branch_01MB5A13FFYHX0V8DXJQVGZQR8",
+            "intent_id": "intent:change_01MB5A135MPB3VEJH9T8GBKXG2",
             "steps": [
               {
                 "action": "trajectory.record",
+                "command": "python3 -I -B calibrate.py",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "Cargo.toml",
-                  "assets/build/compress_constitution.rs",
-                  "src/decapod/core/assets.rs",
-                  "src/decapod/core/constitution_cli.rs",
-                  "src/decapod/core/constitution_provider.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/core/extracted_plugins.rs",
-                  "src/decapod/lib.rs"
+                  "docs/conformance/observed-omnigent-host-qualification-v0.199.md",
+                  "tests/daemonless_lifecycle.rs",
+                  "docs/research/authority-independence/REPRODUCIBILITY_MANIFEST.json",
+                  "The second merge fast-forwarded to the first merge."
                 ],
                 "proof_refs": [
-                  "slim_kernel_constitution_provider",
-                  "constitution_memoria_qualification_2767",
-                  "constitution_claims",
-                  "constitution_doctrine_2400",
-                  "constitution_scaffolding",
-                  "org_constitution_overlay_877",
-                  "cli_contract_enforcement",
-                  "obligation_ledger_tests",
-                  "gate_admission_and_resilience"
+                  "distinct-parent-order-in-supplied-snippet"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "python3 -I -B markdown-replay.py",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "docs/conformance/ibm-bob-codex-controls-v0.207.md",
+                  "docs/conformance/ibm-bob-codex-controls-v0.207.json",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "The two original tips in reverse order produced the same tree bcaaf768584a279fa0ac5b69165ce0cd89514e63. Both split-line orders failed the independent grouping check. The verifier rejected four altered records.",
+                  "docs/conformance/ibm-bob-codex-controls-v0.207.json"
+                ],
+                "proof_refs": [
+                  "distinct-merge-orders",
+                  "independent-six-row-replay",
+                  "live-hosts"
+                ],
+                "scope": [
+                  "Conformance documentation and validation specification",
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": [
+                  "Two labels in the original replay referenced a single merge. Inspect exact ordered parents."
+                ]
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "The retained project and explicit state remote both returned TASK_LEASE_HELD before yield. Generation 2 survived a LEASE_FENCING_MISMATCH refusal, and the remote lease ref cleared at final yield. No installed-host credit.",
+                  "docs/conformance/ibm-bob-codex-controls-v0.207.json"
+                ],
+                "proof_refs": [
+                  "cli-custody-readback",
+                  "registered-live-slots",
+                  "receipt-digests"
+                ],
+                "scope": [
+                  "Conformance documentation and validation specification",
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "cargo test --locked --test daemonless_lifecycle independent_unregistered_client_cli_rpc_parity_and_cold_handoff_2121",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "The daemonless_lifecycle test binary executed exactly one selected client parity control. This is a source test, and no IBM Bob or Codex session participated.",
+                  "docs/conformance/ibm-bob-codex-controls-v0.207.json"
+                ],
+                "proof_refs": [
+                  "selected-daemonless-regression"
+                ],
+                "scope": [
+                  "Conformance documentation and validation specification",
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "Cargo.toml",
-        "assets/build/compress_constitution.rs",
-        "src/decapod/core/assets.rs",
-        "src/decapod/core/constitution_cli.rs",
-        "src/decapod/core/constitution_provider.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/extracted_plugins.rs",
-        "src/decapod/lib.rs"
+      "declared_commands": [
+        "cargo test --locked --test daemonless_lifecycle independent_unregistered_client_cli_rpc_parity_and_cold_handoff_2121",
+        "git fsck --full",
+        "python3 -I -B calibrate.py",
+        "python3 -I -B markdown-replay.py"
       ],
-      "intent_id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
-      "modified_files": [],
+      "destination": "pull request",
+      "evidence": [
+        "The daemonless_lifecycle test binary executed exactly one selected client parity control. This is a source test, and no IBM Bob or Codex session participated.",
+        "The retained project and explicit state remote both returned TASK_LEASE_HELD before yield. Generation 2 survived a LEASE_FENCING_MISMATCH refusal, and the remote lease ref cleared at final yield. No installed-host credit.",
+        "The second merge fast-forwarded to the first merge.",
+        "The two original tips in reverse order produced the same tree bcaaf768584a279fa0ac5b69165ce0cd89514e63. Both split-line orders failed the independent grouping check. The verifier rejected four altered records.",
+        "docs/conformance/ibm-bob-codex-controls-v0.207.json"
+      ],
+      "inspected_files": [
+        "docs/conformance/observed-omnigent-host-qualification-v0.199.md",
+        "docs/research/authority-independence/REPRODUCIBILITY_MANIFEST.json",
+        "tests/daemonless_lifecycle.rs"
+      ],
+      "intent_id": "intent:change_01MB5A135MPB3VEJH9T8GBKXG2",
+      "modified_files": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "docs/conformance/ibm-bob-codex-controls-v0.207.json",
+        "docs/conformance/ibm-bob-codex-controls-v0.207.md"
+      ],
       "next_transitions": [
+        "Checkpoint and run full validation on the branch against master",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
+        "Conformance documentation and validation specification",
         "root"
       ],
-      "run_id": "branch_01MB4TATRPBMQW2GDK1SG1DB5V",
+      "run_id": "branch_01MB5A13FFYHX0V8DXJQVGZQR8",
       "schema_version": "1.1.0",
-      "shortcut_risk_signals": [],
-      "task_id": "bugs_01mb4t8h0xdg1x7w",
+      "shortcut_risk_signals": [
+        "Two labels in the original replay referenced a single merge. Inspect exact ordered parents."
+      ],
+      "task_id": "code_01mb59j1jvvpq7tt",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
