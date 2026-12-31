@@ -1598,3 +1598,143 @@ fn scrub_ambient_git_overrides_strips_redirects_and_pins_zero_config_count() {
     git(bare_dir.path(), &["init", "--bare", "-q"]);
     assert!(is_bare_git_repository(bare_dir.path()));
 }
+
+#[test]
+fn canonical_local_target_resolves_strictly_behind_origin_readonly_and_rejects_drift() {
+    let dir = tempdir().unwrap();
+    let root = dir.path().join("root");
+    let bare = dir.path().join("origin.git");
+    let peer = dir.path().join("peer");
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::create_dir_all(&bare).unwrap();
+
+    let run_git = |cwd: &Path, args: &[&str]| -> String {
+        let out = Command::new("git")
+            .current_dir(cwd)
+            .args(args)
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_AUTHOR_NAME", "Canonical Local Target Test")
+            .env("GIT_COMMITTER_NAME", "Canonical Local Target Test")
+            .env("GIT_AUTHOR_EMAIL", "target-2682@example.invalid")
+            .env("GIT_COMMITTER_EMAIL", "target-2682@example.invalid")
+            .output()
+            .expect("git");
+        assert!(
+            out.status.success(),
+            "git {args:?} failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8(out.stdout).unwrap().trim().to_string()
+    };
+
+    run_git(&bare, &["init", "--bare", "-q", "-b", "main"]);
+    run_git(&root, &["init", "-q", "-b", "main"]);
+    std::fs::write(root.join("README.md"), "base\n").unwrap();
+    run_git(&root, &["add", "-A"]);
+    run_git(&root, &["commit", "-q", "-m", "initial base"]);
+    let base_a = run_git(&root, &["rev-parse", "refs/heads/main"]);
+
+    let git_bin = crate::readiness_installed_tool(&root, "git").unwrap();
+
+    // 1. Pure local repo (no origin/main tracking ref): resolves to refs/heads/main.
+    let pure_local = resolve_canonical_local_target_oid(&root, &git_bin, "main").unwrap();
+    assert_eq!(pure_local.oid, base_a);
+    assert_eq!(pure_local.authoritative_ref, "refs/heads/main");
+    assert_eq!(pure_local.remote_tracking_oid, None);
+    assert!(!pure_local.local_strictly_behind_origin);
+
+    // 2. Synchronized repo (local == origin/main): resolves to refs/heads/main.
+    run_git(&root, &["remote", "add", "origin", bare.to_str().unwrap()]);
+    run_git(&root, &["push", "-q", "-u", "origin", "main"]);
+    let synced = resolve_canonical_local_target_oid(&root, &git_bin, "main").unwrap();
+    assert_eq!(synced.oid, base_a);
+    assert_eq!(synced.authoritative_ref, "refs/heads/main");
+    assert_eq!(synced.remote_tracking_oid.as_deref(), Some(base_a.as_str()));
+    assert!(!synced.local_strictly_behind_origin);
+
+    // 3. Strictly behind (origin/main advances via merged PR, fetched into root without
+    //    mutating refs/heads/main — INV-ROOT-ISOLATION): resolves read-only to origin/main.
+    run_git(
+        dir.path(),
+        &[
+            "clone",
+            "-q",
+            bare.to_str().unwrap(),
+            peer.to_str().unwrap(),
+        ],
+    );
+    std::fs::write(peer.join("merged.txt"), "merged PR commit\n").unwrap();
+    run_git(&peer, &["add", "-A"]);
+    run_git(&peer, &["commit", "-q", "-m", "merged PR on origin/main"]);
+    run_git(&peer, &["push", "-q", "origin", "main"]);
+    let origin_b = run_git(&peer, &["rev-parse", "refs/heads/main"]);
+    assert_ne!(base_a, origin_b);
+
+    run_git(&root, &["fetch", "-q", "origin", "main"]);
+    assert_eq!(
+        run_git(&root, &["rev-parse", "refs/heads/main"]),
+        base_a,
+        "precondition: root refs/heads/main stays untouched"
+    );
+
+    let strictly_behind = resolve_canonical_local_target_oid(&root, &git_bin, "main").unwrap();
+    assert_eq!(strictly_behind.oid, origin_b);
+    assert_eq!(
+        strictly_behind.authoritative_ref,
+        "refs/remotes/origin/main"
+    );
+    assert_eq!(strictly_behind.local_oid, base_a);
+    assert_eq!(
+        strictly_behind.remote_tracking_oid.as_deref(),
+        Some(origin_b.as_str())
+    );
+    assert!(strictly_behind.local_strictly_behind_origin);
+    // INV-ROOT-ISOLATION: read-only resolution MUST NOT mutate local refs/heads/main.
+    assert_eq!(
+        run_git(&root, &["rev-parse", "refs/heads/main"]),
+        base_a,
+        "resolve_canonical_local_target_oid must never mutate refs/heads/main"
+    );
+
+    // 4. Diverged (local main gets an independent commit off base_a while origin/main is at origin_b):
+    //    MUST fail closed with STALE_ACCEPTED_BASE + LOCAL_TARGET_DRIFT (diverged).
+    std::fs::write(
+        root.join("local-diverged.txt"),
+        "independent local commit\n",
+    )
+    .unwrap();
+    run_git(&root, &["add", "-A"]);
+    run_git(&root, &["commit", "-q", "-m", "diverged local main"]);
+    let local_diverged = run_git(&root, &["rev-parse", "refs/heads/main"]);
+    let diverged_err = resolve_canonical_local_target_oid(&root, &git_bin, "main")
+        .unwrap_err()
+        .to_string();
+    assert!(
+        diverged_err.contains("STALE_ACCEPTED_BASE"),
+        "{diverged_err}"
+    );
+    assert!(
+        diverged_err.contains("LOCAL_TARGET_DRIFT"),
+        "{diverged_err}"
+    );
+    assert!(diverged_err.contains("diverged"), "{diverged_err}");
+    assert!(diverged_err.contains(&local_diverged), "{diverged_err}");
+    assert!(diverged_err.contains(&origin_b), "{diverged_err}");
+
+    // 5. Local strictly ahead of origin/main (origin_b is ancestor of local_ahead):
+    //    MUST also fail closed with STALE_ACCEPTED_BASE + LOCAL_TARGET_DRIFT (local_ahead_of_origin).
+    run_git(&root, &["reset", "--hard", "-q", &origin_b]);
+    std::fs::write(root.join("local-ahead.txt"), "unpushed local commit\n").unwrap();
+    run_git(&root, &["add", "-A"]);
+    run_git(&root, &["commit", "-q", "-m", "local ahead of origin"]);
+    let local_ahead = run_git(&root, &["rev-parse", "refs/heads/main"]);
+    let ahead_err = resolve_canonical_local_target_oid(&root, &git_bin, "main")
+        .unwrap_err()
+        .to_string();
+    assert!(ahead_err.contains("STALE_ACCEPTED_BASE"), "{ahead_err}");
+    assert!(ahead_err.contains("LOCAL_TARGET_DRIFT"), "{ahead_err}");
+    assert!(ahead_err.contains("local_ahead_of_origin"), "{ahead_err}");
+    assert!(ahead_err.contains(&local_ahead), "{ahead_err}");
+    assert!(ahead_err.contains(&origin_b), "{ahead_err}");
+}

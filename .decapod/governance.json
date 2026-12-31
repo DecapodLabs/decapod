@@ -1452,6 +1452,11 @@
       "id": "cp-merge-9-2895",
       "summary": "Merge Branch #9 (#2895, 3b725915d: required-results completeness gate in peer_collaboration.rs and tests) preserving ancestry.",
       "input_digest": "sha256:c6610db92f1510d2d5c44011bc23b93f9fc2354ab11f2143a57b4ef21602a839"
+    },
+    {
+      "id": "cp-merge-11-2901",
+      "summary": "Merge Branch #11 (6e1078fac: #2901 load-aware preflight/VirtioFS timeouts, #2682 canonical-local target, #2642 observability timeout, #2882/#2871 error-recovery.md) preserving ancestry.",
+      "input_digest": "sha256:bb440d25cf20e29fe2ae90b78f4216d93a8d7b86d54775e0fd7b49d721db57e9"
     }
   ],
   "intents": {

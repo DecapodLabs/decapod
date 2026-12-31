@@ -341,12 +341,12 @@ impl CurrentEvidenceInputs {
             let target = repository
                 .local_target_root
                 .ok_or_else(|| invalid("local target authority changed"))?;
-            let reference = format!("refs/heads/{}^{{commit}}", expected.base_branch);
-            let current = workspace::read_canonical_local_git(
+            let current = workspace::resolve_canonical_local_target_oid(
                 &target,
                 &self.inputs.git_program,
-                &["rev-parse", "--verify", &reference],
-            )?;
+                &expected.base_branch,
+            )?
+            .oid;
             if repository.canonical_name != expected.repository
                 || current != expected.accepted_base_revision
             {
@@ -2930,12 +2930,12 @@ impl HistoricalValidationProof {
             &program.to_string_lossy(),
         )?;
         let remote = if let Some(local_root) = &repository.local_target_root {
-            let oid = workspace::read_canonical_local_git(
+            let resolved = workspace::resolve_canonical_local_target_oid(
                 local_root,
                 &program,
-                &["rev-parse", "--verify", &format!("{branch_ref}^{{commit}}")],
+                &material.base_branch,
             )?;
-            format!("{oid}\t{branch_ref}")
+            format!("{}\t{branch_ref}", resolved.oid)
         } else {
             accepted_target_for_repository(
                 root,

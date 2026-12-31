@@ -1,3 +1,12 @@
+## Bounded Fail-Closed Timeout Ceilings (#2901) & Read-Only Canonical Local Target Drift Boundaries (#2682)
+
+- **Strict `INV-BOUNDED-VALIDATE` ceiling & fail-closed integrity (`#2901`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/core/entrypoint_integrity/history.rs`, `src/decapod/core/validation_runtime.rs`)**:
+  - `DECAPOD_LOCAL_PREFLIGHT_FMT_TIMEOUT_SECS` (`[5, 300]s`) and `DECAPOD_GIT_CAT_FILE_TIMEOUT_SECS` (`[15, 300]s`) reject `0`, negative, non-numeric, and oversized values from disabling or exceeding bounded ceilings.
+  - Timeouts (`LOCAL_PREFLIGHT_FMT_TIMEOUT_UNDER_LOAD`, `ENTRYPOINT_COMMIT_DISCIPLINE: TIMEOUT_UNDER_LOAD`) ALWAYS fail closed and never skip formatting or entrypoint commit-discipline checks; clean-commit `rustfmt` deduplication requires verified `HEAD^{commit}`, `HEAD^{tree}`, and empty `git status --porcelain=1` within the same process and can never grant readiness authority.
+- **Root isolation & drift refusal on `canonical_local_target = true` (`#2682`, `src/decapod/core/workspace.rs`, `src/decapod/core/validation_runtime/repository_host.rs`, `src/decapod/core/validation_history.rs`)**:
+  - `resolve_canonical_local_target_oid` executes purely read-only local Git reads (`protocol.allow=never`, `GIT_NO_REPLACE_OBJECTS=1`, `GIT_GRAFT_FILE=/dev/null`, `env_clear()`) and never mutates `refs/heads/<target>` or the root checkout (`INV-ROOT-ISOLATION`).
+  - Only strict ancestry (`local != origin && is_ancestor(local, origin)`) resolves to `refs/remotes/origin/<target>`; revoked local policy still fails closed with `LOCAL_TARGET_POLICY_UNACCEPTED`, base movement mid-validation still fails closed with `STALE_ACCEPTED_BASE`, and local-ahead or diverged branches always fail closed with `STALE_ACCEPTED_BASE: LOCAL_TARGET_DRIFT`.
+
 ## Shared-Obligation Required-Result Completeness & Anti-Omission Boundaries (#2895)
 
 - **Intent-bound expected result set (`src/decapod/core/peer_collaboration.rs::evaluate_composed_integration`)**: The required result set is derived strictly from `candidate.accepted_criteria[*].required_results` bound to `candidate.intent_ref`. Workers cannot shrink the expected set by omitting a contribution, repeating a satisfied contribution, or submitting optional non-required results; unauthorized `IntentResultAmendment` payloads (missing concrete principal, `authorization_ref`, `reason`, or matching `intent_ref`) fail closed with `UnauthorizedIntentAmendment` without mutating `effective_required_results`.

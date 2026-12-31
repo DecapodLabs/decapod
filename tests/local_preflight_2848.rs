@@ -425,3 +425,148 @@ fn validate_cli_fails_fast_on_missing_claims_and_unformatted_rust_before_remote_
         "clean candidate should pass local preflight and proceed to remote readiness gate: {clean_report}"
     );
 }
+
+#[test]
+fn local_preflight_wait_for_slot_serializes_before_cargo_fmt_2901() {
+    use decapod::core::validate_slot::{ValidateSlotConfig, acquire_slot_blocking};
+    use std::os::unix::fs::PermissionsExt;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    let fixture = PreflightFixture::new();
+    let creds = fixture.acquire_session("agent-preflight-2901");
+    let worktree = fixture.claim_and_ensure_worktree(&creds, "slot-serialized-fmt");
+
+    fixture.run_ok(&worktree, &["govern", "plan", "approve"], Some(&creds));
+    fixture.run_ok(
+        &worktree,
+        &[
+            "govern",
+            "artifacts",
+            "claim",
+            "--id",
+            "claim:fixture-2901",
+            "--statement",
+            "Slot acquisition serializes local cargo fmt preflight",
+            "--falsifier",
+            "cargo fmt runs while validation slot 0 is exclusively held",
+            "--status",
+            "open",
+            "--proof-ref",
+            "src/lib.rs",
+        ],
+        Some(&creds),
+    );
+    // Commit unformatted Rust so local preflight deterministically invokes `cargo fmt`.
+    fs::write(
+        worktree.join("src/lib.rs"),
+        "pub fn   slot_test()->i32{7}\n",
+    )
+    .unwrap();
+    fixture.review_all_canonical_specs(&worktree, &creds);
+    fixture.checkpoint_and_commit(&worktree, &creds, "ckpt-2901-1", "feat: unformatted rust");
+
+    let slot_dir = tempfile::tempdir().unwrap();
+    let wrapper_dir = tempfile::tempdir().unwrap();
+    let stamp_file = wrapper_dir.path().join("cargo-start-ms.txt");
+    let real_cargo = std::env::var_os("PATH")
+        .and_then(|p| {
+            std::env::split_paths(&p)
+                .map(|d| d.join("cargo"))
+                .find(|c| c.is_file())
+        })
+        .expect("real cargo in PATH");
+
+    // Recording wrapper logs monotonic epoch-ms BEFORE exec'ing real cargo.
+    let cargo_wrapper = wrapper_dir.path().join("cargo");
+    fs::write(
+        &cargo_wrapper,
+        format!(
+            "#!/bin/sh\npython3 -c 'import time; print(int(time.time()*1000))' >> '{}'\nexec '{}' \"$@\"\n",
+            stamp_file.display(),
+            real_cargo.display()
+        ),
+    )
+    .unwrap();
+    fs::set_permissions(&cargo_wrapper, fs::Permissions::from_mode(0o755)).unwrap();
+
+    // Acquire exclusive slot 0 before launching `decapod validate --wait-for-slot`.
+    let holder_cfg = ValidateSlotConfig {
+        slot_dir: slot_dir.path().to_path_buf(),
+        max_local_slots: 1,
+        wait_for_slot: true,
+        timeout: Duration::from_secs(10),
+        poll_interval: Duration::from_millis(20),
+        status_interval: Duration::from_secs(5),
+        repo_root: worktree.display().to_string(),
+        branch: "holder/slot-0".to_string(),
+    };
+    let guard = acquire_slot_blocking(&holder_cfg).unwrap();
+
+    let slot_release_ms = std::sync::Arc::new(std::sync::Mutex::new(0u128));
+    let slot_release_ms_bg = std::sync::Arc::clone(&slot_release_ms);
+    let release_handle = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(600));
+        let now_ms = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_millis();
+        *slot_release_ms_bg.lock().unwrap() = now_ms;
+        drop(guard);
+    });
+
+    let orig_path = std::env::var("PATH").unwrap_or_default();
+    let wrapped_path = format!("{}:{orig_path}", wrapper_dir.path().display());
+
+    let mut cmd = Command::new(decapod_bin());
+    cmd.current_dir(&worktree)
+        .args([
+            "validate",
+            "--wait-for-slot",
+            "--max-local-slots",
+            "1",
+            "--format",
+            "json",
+        ])
+        .env("HOME", &fixture.home)
+        .env("XDG_CONFIG_HOME", &fixture.xdg)
+        .env("DECAPOD_SKIP_VERSION_CHECK", "1")
+        .env("DECAPOD_AGENT_ID", &creds.agent_id)
+        .env("DECAPOD_SESSION_PASSWORD", &creds.password)
+        .env("DECAPOD_VALIDATE_SLOT_DIR", slot_dir.path())
+        .env("PATH", &wrapped_path);
+    for key in CLEAR_ENVS {
+        if *key != "DECAPOD_AGENT_ID" && *key != "DECAPOD_SESSION_PASSWORD" {
+            cmd.env_remove(key);
+        }
+    }
+    let out = cmd.bounded_output(Duration::from_secs(60)).unwrap();
+    release_handle.join().unwrap();
+
+    assert!(
+        !out.status.success(),
+        "unformatted Rust must still fail closed after slot wait:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let report: Value = serde_json::from_slice(&out.stdout).expect("valid JSON failure report");
+    assert_eq!(
+        report["readiness"]["blockers"][0]["code"], "LOCAL_PREFLIGHT_FMT_FAILED",
+        "expected LOCAL_PREFLIGHT_FMT_FAILED, got: {report}"
+    );
+    let released_at = *slot_release_ms.lock().unwrap();
+    let stamps: Vec<u128> = fs::read_to_string(&stamp_file)
+        .expect("wrapper cargo must have executed once after slot release")
+        .lines()
+        .filter_map(|line| line.trim().parse::<u128>().ok())
+        .collect();
+    assert_eq!(
+        stamps.len(),
+        1,
+        "cargo fmt must run once, not redundantly: {stamps:?}"
+    );
+    assert!(
+        stamps[0] + 25 >= released_at,
+        "cargo fmt started ({}) before validation slot 0 was released ({released_at})",
+        stamps[0]
+    );
+}

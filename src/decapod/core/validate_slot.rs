@@ -12,7 +12,26 @@ use serde::{Deserialize, Serialize};
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
+
+/// Count of active validation slot guards held by the current process so nested
+/// preflight helpers do not re-acquire and self-deadlock when `max_local_slots == 1`.
+static ACTIVE_PROCESS_SLOT_GUARDS: AtomicUsize = AtomicUsize::new(0);
+
+/// Returns `true` when the current process already holds at least one validation slot guard.
+pub fn current_process_holds_slot() -> bool {
+    ACTIVE_PROCESS_SLOT_GUARDS.load(Ordering::SeqCst) > 0
+}
+
+/// Count live validation slots currently held by other processes on this host.
+pub fn active_other_slot_count(slot_dir: &Path) -> usize {
+    let current_pid = std::process::id();
+    list_active_slots(slot_dir)
+        .into_iter()
+        .filter(|m| m.pid != current_pid)
+        .count()
+}
 
 /// Override environment variable for the slot lockfile directory (primarily for deterministic tests).
 pub const VALIDATE_SLOT_DIR_ENV: &str = "DECAPOD_VALIDATE_SLOT_DIR";
@@ -82,6 +101,7 @@ impl Drop for ValidateSlotGuard {
         let _ = self.file.set_len(0);
         let _ = self.file.flush();
         let _ = FileExt::unlock(&self.file);
+        ACTIVE_PROCESS_SLOT_GUARDS.fetch_sub(1, Ordering::SeqCst);
     }
 }
 
@@ -313,6 +333,7 @@ fn try_acquire_slot_index(
             let _ = file.seek(SeekFrom::Start(0));
             let _ = file.write_all(json.as_bytes());
             let _ = file.flush();
+            ACTIVE_PROCESS_SLOT_GUARDS.fetch_add(1, Ordering::SeqCst);
             Ok(Some(ValidateSlotGuard {
                 file,
                 path,

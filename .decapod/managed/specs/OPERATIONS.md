@@ -1,3 +1,14 @@
+## Operating Load-Aware Preflight & VirtioFS Timeouts (#2901), Strictly-Behind Canonical Local Targets (#2682) & Verifier Recovery (#2882, #2871)
+
+- **Handling local preflight or containerized VirtioFS timeouts under heavy load (`#2901`)**:
+  - Serialize concurrent validations on a shared host using `decapod validate --wait-for-slot` or `DECAPOD_VALIDATE_MAX_LOCAL_SLOTS=1`. Local `cargo fmt` preflight acquires the configured slot before executing and deduplicates repeated checks on the exact same clean commit.
+  - When `LOCAL_PREFLIGHT_FMT_TIMEOUT_UNDER_LOAD` or `ENTRYPOINT_COMMIT_DISCIPLINE: TIMEOUT_UNDER_LOAD` fires on a heavily contended host or VirtioFS container mount, inspect load/slot concurrency and optionally raise `DECAPOD_LOCAL_PREFLIGHT_FMT_TIMEOUT_SECS` (up to `300`) or `DECAPOD_GIT_CAT_FILE_TIMEOUT_SECS` (up to `300`), then rerun `decapod validate`. Neither timeout is ever treated as a pass.
+- **Operating `canonical_local_target = true` repositories under `INV-ROOT-ISOLATION` (`#2682`)**:
+  - When `origin/<target>` advances after a PR merges and agents run `git fetch origin <target>` without touching the root checkout, both pre-merge `decapod validate` and post-merge `decapod todo done --validated --commit <sha>` read fetched `refs/remotes/origin/<target>` read-only while leaving `refs/heads/<target>` untouched.
+  - If `STALE_ACCEPTED_BASE: LOCAL_TARGET_DRIFT` fires (`local_ahead_of_origin` or `diverged`), reconcile the operator checkout outside agent worktrees before revalidating or closing the task.
+- **Recovering from `ACCEPTED_BASE_VERIFIER_FAILED` (`#2882`, `#2871`, `docs/agent/error-recovery.md`)**:
+  - Use a 2-step monotonic fixture-pin PR (Step 1 pin backwards-compatible fixture field on base -> merge; Step 2 land fail-closed check) whenever Pass 1 fails solely due to an omitted backwards-compatible fixture field — zero `#2818` ceremony needed. Reserve `#2818` Layer B transitions (preferring `#2882`'s `--github-issue <N>` or Darkmatter Touch ID WebAuthn approval) for genuine behavioral breaks or exact-count pre-fix base assertions.
+
 ## Operating Required-Result Completeness Checks on Shared Obligations (#2895)
 
 - **Diagnosing denied composed-integration discharge (`decapod rpc --op peer.integration.evaluate`)**: Inspect `required_results_diagnostics` alongside `violations` (`MissingRequiredResult`, `SupersededRequiredResult`, `StaleRequiredResultCandidate`, `ConflictingRequiredResults`, `UnauthorizedIntentAmendment`). `missing_required_results` lists expected inputs still lacking valid current evidence, `optional_results` separates non-required contributions, `authorized_replacements` records accepted replacements/resolutions, and `authorized_intent_changes` vs `rejected_intent_amendment_ids` distinguish principal-authorized scope changes from unauthorized attempts to drop required inputs.

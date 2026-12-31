@@ -1066,17 +1066,35 @@ fn git_output(
             "protocol.allow=never",
         ])
         .args(args);
+    let subcmd = args.first().copied().unwrap_or("read");
+    let cat_file_limit = crate::core::entrypoint_integrity::resolve_git_cat_file_timeout();
+    let command_limit = if subcmd == "cat-file" {
+        cat_file_limit
+    } else {
+        Duration::from_secs(30).max(cat_file_limit.min(Duration::from_secs(120)))
+    };
+    let effective_timeout = budget.remaining()?.min(command_limit);
     let capture = command.bounded_capture(
         ProcessLimits {
-            timeout: budget.remaining()?.min(Duration::from_secs(30)),
+            timeout: effective_timeout,
             max_output_bytes: budget.max_output_bytes,
         },
         budget.cancel,
     )?;
     if capture.termination != Termination::Exited {
+        if capture.termination == Termination::TimedOut {
+            return Err(invalid(
+                crate::core::entrypoint_integrity::format_git_timeout_under_load(
+                    subcmd,
+                    effective_timeout,
+                    capture.termination,
+                    capture.output.status.code(),
+                ),
+            ));
+        }
         return Err(invalid(format!(
             "bounded Git {} failed ({:?}, {:?})",
-            args.first().unwrap_or(&"read"),
+            subcmd,
             capture.termination,
             capture.output.status.code()
         )));

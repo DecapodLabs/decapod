@@ -625,3 +625,76 @@ fn authenticated_private_repo_transport_redacts_errors_when_unavailable() {
     assert!(!msg.contains("ghp_"));
     assert!(!msg.contains("github_pat_"));
 }
+
+#[test]
+fn canonical_local_target_post_merge_integration_uses_strictly_ahead_origin_readonly_and_rejects_diverged()
+ {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("root");
+    std::fs::create_dir_all(&root).unwrap();
+    git(&root, &["init", "--quiet", "--initial-branch=main"]);
+    git(
+        &root,
+        &[
+            "remote",
+            "add",
+            "origin",
+            "https://github.com/DecapodLabs/decapod.git",
+        ],
+    );
+
+    // 1. Seed older local refs/heads/main at A (kept untouched to enforce INV-ROOT-ISOLATION).
+    let tree_a = source_tree(&root, "older root main\n");
+    let commit_a = commit(&root, &tree_a, &[], "older root main");
+    git(&root, &["update-ref", "refs/heads/main", &commit_a]);
+
+    // 2. Fetched origin/main is strictly ahead at B (accepted base for candidate).
+    let tree_b = source_tree(&root, "fetched origin base\n");
+    let commit_b = commit(&root, &tree_b, &[&commit_a], "fetched origin base");
+
+    // 3. Candidate C builds on B, then PR merges C into origin/main at M.
+    let tree_c = source_tree(&root, "validated candidate payload\n");
+    let commit_c = commit(&root, &tree_c, &[&commit_b], "validated candidate");
+    let commit_m = commit(
+        &root,
+        &tree_c,
+        &[&commit_b, &commit_c],
+        "merged PR on origin/main",
+    );
+    git(
+        &root,
+        &["update-ref", "refs/remotes/origin/main", &commit_m],
+    );
+
+    let git_bin = crate::readiness_installed_tool(&root, "git").unwrap();
+
+    // Post-merge resolution: local refs/heads/main (A) is strictly behind origin/main (M).
+    let resolved = workspace::resolve_canonical_local_target_oid(&root, &git_bin, "main").unwrap();
+    assert_eq!(resolved.oid, commit_m);
+    assert!(resolved.local_strictly_behind_origin);
+    // INV-ROOT-ISOLATION: refs/heads/main MUST remain untouched at A.
+    assert_eq!(git(&root, &["rev-parse", "refs/heads/main"]), commit_a);
+
+    let mut material = test_fixture::record().proof.material;
+    material.base_branch = "main".into();
+    material.accepted_base_revision = commit_b.clone();
+    material.head_revision = commit_c.clone();
+
+    let witness = integration_for_target(&root, &material, &resolved.oid).unwrap();
+    assert_eq!(witness.mode, "ancestor");
+    assert_eq!(witness.candidate_sha, commit_c);
+    assert_eq!(witness.accepted_sha, commit_m);
+    assert_eq!(witness.accepted_base, commit_b);
+    witness.recheck_local(&root).unwrap();
+
+    // Adversarial control: diverge local refs/heads/main off A onto D (neither ancestor of M).
+    let tree_d = source_tree(&root, "diverged local main\n");
+    let commit_d = commit(&root, &tree_d, &[&commit_a], "diverged local main");
+    git(&root, &["update-ref", "refs/heads/main", &commit_d]);
+    let drift_err = workspace::resolve_canonical_local_target_oid(&root, &git_bin, "main")
+        .unwrap_err()
+        .to_string();
+    assert!(drift_err.contains("STALE_ACCEPTED_BASE"), "{drift_err}");
+    assert!(drift_err.contains("LOCAL_TARGET_DRIFT"), "{drift_err}");
+    assert!(drift_err.contains("diverged"), "{drift_err}");
+}
