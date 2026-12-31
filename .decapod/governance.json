@@ -1423,6 +1423,11 @@
       "id": "cp-2642-2849-2879-merge-2896",
       "summary": "Merged origin/master (#2896 / #2881 handoff at 41fe41061) cleanly and refreshed specs at Decapod 0.208.0",
       "input_digest": "sha256:c8aaa06fb4babda6861075bf5f5814129dc5d0ca8bf19acddd2c06bac86d4182"
+    },
+    {
+      "id": "cp-2642-2849-2879-reviews-2896",
+      "summary": "Bound all 4 canonical spec reviews after #2896 merge",
+      "input_digest": "sha256:4f8df5bf238d0f0b293fb21473b733abf83799591734ba87760a14e97a6853cc"
     }
   ],
   "intents": {
@@ -1466,33 +1471,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Step-2 activations for #2642 and #2849, reconciled reviewed_sources_digest, and Step-1 controller admission for #2879 draft-gated release workflow",
-          "reviewed_code_fingerprint": "1f7370e18481aeca71187cb69f9537ba6197bc8eb52e822d5feb02ade19857cf",
-          "reviewed_diff_fingerprint": "a18a4a68ec5c2d0b03f9ea30aeed718b5f36e48778faf1dafc800eb8489f5fe0",
-          "spec_material_hash": "48787d8a2e0688588e5771a6db908427f97d9a0093440065af7344178d882c62"
+          "reason": "Reconciled ARCHITECTURE.md after #2896 merge preserving #2642/#2849/#2879 and #2881 sections",
+          "reviewed_code_fingerprint": "6ed19bcfd1c8ed031ac9b7ce7fdc952c77cc068f2563633e21dc92f81bf7ca57",
+          "reviewed_diff_fingerprint": "b69503ef1f6d476592b47f6d20820261932535351579c315cff52559e8cf8d0e",
+          "spec_material_hash": "11a2bd43fe14e0cd2141c8a0eb8f153628e1e0927e3b832afc7fa5066ca8bdc2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented activated #2642/#2849 workflow digests, reconciled reviewed_sources_digest, and new DRAFT_GATED_RELEASE_WORKFLOW_DIGEST contract for #2879",
-          "reviewed_code_fingerprint": "1f7370e18481aeca71187cb69f9537ba6197bc8eb52e822d5feb02ade19857cf",
-          "reviewed_diff_fingerprint": "a18a4a68ec5c2d0b03f9ea30aeed718b5f36e48778faf1dafc800eb8489f5fe0",
-          "spec_material_hash": "929814f43a30e35c7eeda6043f0c834db1115b818153c304ebfa42b52f595ba1"
+          "reason": "Reconciled INTERFACES.md after #2896 merge preserving #2642/#2849/#2879 and #2881 contracts",
+          "reviewed_code_fingerprint": "6ed19bcfd1c8ed031ac9b7ce7fdc952c77cc068f2563633e21dc92f81bf7ca57",
+          "reviewed_diff_fingerprint": "b69503ef1f6d476592b47f6d20820261932535351579c315cff52559e8cf8d0e",
+          "spec_material_hash": "5fa87488c08a8024fcc3ffb51653e64a6e0aa45f519996fd81c661924ea92e17"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2642/#2849 live workflow behavior and Step-1 vs Step-2 atomic rollout boundary for #2879 (.github/release.toml unchanged in Step 1)",
-          "reviewed_code_fingerprint": "1f7370e18481aeca71187cb69f9537ba6197bc8eb52e822d5feb02ade19857cf",
-          "reviewed_diff_fingerprint": "a18a4a68ec5c2d0b03f9ea30aeed718b5f36e48778faf1dafc800eb8489f5fe0",
+          "reason": "Confirmed OPERATIONS.md #2642/#2849/#2879 rollout playbook after #2896 merge",
+          "reviewed_code_fingerprint": "6ed19bcfd1c8ed031ac9b7ce7fdc952c77cc068f2563633e21dc92f81bf7ca57",
+          "reviewed_diff_fingerprint": "b69503ef1f6d476592b47f6d20820261932535351579c315cff52559e8cf8d0e",
           "spec_material_hash": "70cb8f3f200cd2d31a5c6e81db9de73ffb207fc46ea498b08b16703a11ead1c1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented path-bound SHA-256 workflow digest custody and fail-closed non-zero asset verification before --draft=false in #2879",
-          "reviewed_code_fingerprint": "1f7370e18481aeca71187cb69f9537ba6197bc8eb52e822d5feb02ade19857cf",
-          "reviewed_diff_fingerprint": "a18a4a68ec5c2d0b03f9ea30aeed718b5f36e48778faf1dafc800eb8489f5fe0",
+          "reason": "Confirmed SECURITY.md #2642/#2849/#2879 path-bound workflow custody after #2896 merge",
+          "reviewed_code_fingerprint": "6ed19bcfd1c8ed031ac9b7ce7fdc952c77cc068f2563633e21dc92f81bf7ca57",
+          "reviewed_diff_fingerprint": "b69503ef1f6d476592b47f6d20820261932535351579c315cff52559e8cf8d0e",
           "spec_material_hash": "789d9cb8ee7460b8ad2c3ef5854c270df4982ec53a67f28b64994f5bfd61d71d"
         }
       ],
@@ -1504,7 +1509,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798712747Z"
+      "updated_at": "1798751574Z"
     },
     "trajectory": {
       "active_boundaries": [
