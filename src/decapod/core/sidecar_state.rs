@@ -1609,15 +1609,27 @@ impl SidecarStateRepo {
                     if self.remote.is_some() {
                         self.push_governance_stream("traces")?;
                     }
-                    return Ok((idx + 1) as u64);
+                    let stored_seq = rec
+                        .metadata
+                        .get("seq")
+                        .and_then(|s| s.parse::<u64>().ok())
+                        .unwrap_or((idx + 1) as u64);
+                    return Ok(stored_seq);
                 }
                 return Err(DecapodError::ValidationError(format!(
                     "EVENT_ID_CONFLICT: event '{event_id}' already exists in sidecar stream 'traces' with different contents"
                 )));
             }
         }
+        let next_seq = existing
+            .iter()
+            .filter_map(|r| r.metadata.get("seq").and_then(|s| s.parse::<u64>().ok()))
+            .max()
+            .unwrap_or(existing.len() as u64)
+            + 1;
         let mut metadata = BTreeMap::new();
         metadata.insert("trace_digest".to_string(), trace_digest.to_string());
+        metadata.insert("seq".to_string(), next_seq.to_string());
         let audit = GovernanceAuditRecord {
             stream: "traces".to_string(),
             event_id: event_id.to_string(),
@@ -1632,16 +1644,28 @@ impl SidecarStateRepo {
         if self.remote.is_some() {
             self.push_governance_stream("traces")?;
         }
-        Ok((existing.len() + 1) as u64)
+        Ok(next_seq)
     }
 
     /// List governed-transition trace events from the local pinned commit of
     /// `refs/decapod/governance/traces` without issuing a remote fetch (#2589).
+    ///
+    /// Orders deterministically by recorded `seq` first (matching SQLite insertion order
+    /// even within the same `recorded_at_secs` timestamp), falling back to `(recorded_at_secs, event_id)`.
     pub fn list_transition_trace_events_local(
         &self,
     ) -> Result<Vec<GovernanceAuditRecord>, DecapodError> {
         let commit_oid = self.resolve_governance_ref_oid("traces")?;
-        self.list_control_records_at_oid(commit_oid.as_deref())
+        let mut out = self.list_control_records_at_oid(commit_oid.as_deref())?;
+        out.sort_by(|a, b| {
+            let seq_a = a.metadata.get("seq").and_then(|s| s.parse::<u64>().ok());
+            let seq_b = b.metadata.get("seq").and_then(|s| s.parse::<u64>().ok());
+            seq_a
+                .cmp(&seq_b)
+                .then_with(|| a.recorded_at_secs.cmp(&b.recorded_at_secs))
+                .then_with(|| a.event_id.cmp(&b.event_id))
+        });
+        Ok(out)
     }
 
     /// List governed-transition trace events from `refs/decapod/governance/traces`,

@@ -555,7 +555,13 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
         time::OffsetDateTime::now_utc().unix_timestamp() + 3600
     );
     let approval_id = approval_fixture(root, RESUME_OPERATION, "global", &future);
-    checkpoint_execution(root, "run_execution", "checkpoint_1", &[approval_id]).unwrap();
+    checkpoint_execution(
+        root,
+        "run_execution",
+        "checkpoint_1",
+        std::slice::from_ref(&approval_id),
+    )
+    .unwrap();
 
     // Pause immediately after resume verification (`verify_execution_resume`), keeping checkout fixed.
     verify_execution_resume(root, "run_execution", "checkpoint_1").unwrap();
@@ -723,6 +729,7 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
         new_scope_revision: "scope-v2".into(),
         added_actions: BTreeSet::from(["schema.migrate".into()]),
         added_paths: BTreeSet::from(["migrations".into()]),
+        removed_forbidden_paths: BTreeSet::from(["migrations".into()]),
         affected_check_ids: vec!["check-migration-safety".into()],
     };
     assert!(
@@ -732,23 +739,38 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
             .contains("SCOPE_EDIT_UNAUTHORIZED")
     );
 
-    // Adopt new scope by authorized owner (clearing migrations from forbidden in adopted scope).
-    let (mut adopted_scope, affected_checks) =
+    // Adopt new scope strictly through adopt_scope_edit by authorized owner (no manual mutation).
+    let (adopted_scope, affected_checks) =
         adopt_scope_edit(&base_scope, &proposal, "human-intent-owner").unwrap();
-    for c in &mut adopted_scope.constraints {
-        c.forbidden_paths.remove("migrations");
-    }
     assert_eq!(affected_checks, vec!["check-migration-safety".to_string()]);
     assert_eq!(
         base_scope.scope_revision, "scope-v1",
         "original scope history preserved"
     );
 
+    // Update trajectory repo_scope & re-checkpoint after owner scope adoption so checkpoint binding aligns.
+    trajectory::record_trajectory(
+        root,
+        "run_execution",
+        TrajectoryUpdate {
+            repo_scope: vec!["migrations".into()],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    checkpoint_execution(
+        root,
+        "run_execution",
+        "checkpoint_2",
+        std::slice::from_ref(&approval_id),
+    )
+    .unwrap();
+
     // Order 1: Later grant alone -> still fails scope; then adopt scope -> Allow!
     let grant_alone = evaluate_effect_boundary(
         root,
         "run_execution",
-        "checkpoint_1",
+        "checkpoint_2",
         &make_req(
             "schema.migrate",
             &["migrations/001_cleanup.sql"],
@@ -764,7 +786,7 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
     let grant_then_scope = evaluate_effect_boundary(
         root,
         "run_execution",
-        "checkpoint_1",
+        "checkpoint_2",
         &make_req(
             "schema.migrate",
             &["migrations/001_cleanup.sql"],
@@ -779,7 +801,7 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
     let scope_alone = evaluate_effect_boundary(
         root,
         "run_execution",
-        "checkpoint_1",
+        "checkpoint_2",
         &make_req(
             "schema.migrate",
             &["migrations/001_cleanup.sql"],
@@ -795,7 +817,7 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
     let scope_then_grant = evaluate_effect_boundary(
         root,
         "run_execution",
-        "checkpoint_1",
+        "checkpoint_2",
         &make_req(
             "schema.migrate",
             &["migrations/001_cleanup.sql"],
@@ -819,13 +841,13 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
     let mut no_inputs = base_passing.clone();
     no_inputs.minimum_inputs_present = false;
     assert_eq!(
-        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &no_inputs).action,
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_2", &no_inputs).action,
         EffectBoundaryAction::WithholdMissingOrStaleDependency
     );
     let mut stale_inputs = base_passing.clone();
     stale_inputs.minimum_inputs_fresh = false;
     assert_eq!(
-        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &stale_inputs).action,
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_2", &stale_inputs).action,
         EffectBoundaryAction::WithholdMissingOrStaleDependency
     );
 
@@ -833,7 +855,7 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
     let mut expired_grant_req = base_passing.clone();
     expired_grant_req.now_epoch = 6000;
     assert_eq!(
-        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &expired_grant_req).action,
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_2", &expired_grant_req).action,
         EffectBoundaryAction::RouteMissingPermissionToHolder
     );
 
@@ -846,7 +868,7 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
         let mut req = base_passing.clone();
         req.independent_verdict = bad_verdict;
         assert_eq!(
-            evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &req).action,
+            evaluate_effect_boundary(root, "run_execution", "checkpoint_2", &req).action,
             EffectBoundaryAction::WithholdMissingOrStaleDependency
         );
     }
@@ -855,14 +877,14 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
     let mut pre_failed = base_passing.clone();
     pre_failed.record_state = EffectRecordState::PreDispatchAppendFailed;
     assert_eq!(
-        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &pre_failed).action,
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_2", &pre_failed).action,
         EffectBoundaryAction::WithholdReconciliationPending
     );
 
     let mut lost_ack = base_passing.clone();
     lost_ack.record_state = EffectRecordState::PostDispatchAckLostAwaitingReadback;
     assert_eq!(
-        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &lost_ack).action,
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_2", &lost_ack).action,
         EffectBoundaryAction::RequireReadbackBeforeRetry
     );
 
@@ -871,7 +893,7 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
     let replayed_req: EffectBoundaryRequest =
         serde_json::from_str(&serde_json::to_string(&base_passing).unwrap()).unwrap();
     assert_eq!(
-        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &replayed_req),
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_2", &replayed_req),
         yes_yes
     );
     assert!(wire.contains("withhold_both_scope_and_permission"));
@@ -883,7 +905,7 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
         r#"{"rules":[{"capability":"proof_exec","allowed_bins":[]}]}"#,
     )
     .unwrap();
-    let drifted = evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &base_passing);
+    let drifted = evaluate_effect_boundary(root, "run_execution", "checkpoint_2", &base_passing);
     assert_eq!(
         drifted.action,
         EffectBoundaryAction::WithholdMissingOrStaleDependency
@@ -897,4 +919,204 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
     let parallel_decision =
         evaluate_effect_boundary(p_root, "run_execution", "checkpoint_1", &base_passing);
     assert_eq!(parallel_decision.action, EffectBoundaryAction::Allow);
+}
+
+#[test]
+fn issue_2588_adversarial_round2_regressions() {
+    use crate::core::governed_transition::ProofJudgment;
+
+    let temp = fixture();
+    let root = temp.path();
+    let future = format!(
+        "{}Z",
+        time::OffsetDateTime::now_utc().unix_timestamp() + 3600
+    );
+    let approval_id = approval_fixture(root, RESUME_OPERATION, "global", &future);
+    checkpoint_execution(
+        root,
+        "run_execution",
+        "checkpoint_1",
+        std::slice::from_ref(&approval_id),
+    )
+    .unwrap();
+
+    let scope = AcceptedWorkScope {
+        scope_revision: "scope-v1".into(),
+        intent_owner: "human-intent-owner".into(),
+        request_summary: "export CSV".into(),
+        constraints: vec![AcceptedConstraint {
+            constraint_id: "c1".into(),
+            allowed_actions: BTreeSet::from(["export.csv".into()]),
+            allowed_paths: BTreeSet::from(["src/export/".into()]),
+            forbidden_paths: BTreeSet::from(["src/secrets".into(), "migrations".into()]),
+        }],
+    };
+    let grant = LiveDelegationGrant {
+        grant_id: "grant-1".into(),
+        holder: "export-holder".into(),
+        actor: "agent-maker".into(),
+        policy_revision: "pol-v1".into(),
+        permitted_actions: BTreeSet::from(["export.csv".into()]),
+        permitted_paths: BTreeSet::from(["src/export/".into()]),
+        active: true,
+        revoked: false,
+        expires_at_epoch: Some(5000),
+    };
+    let mk = |paths: &[&str], g: LiveDelegationGrant| EffectBoundaryRequest {
+        actor: "agent-maker".into(),
+        requested_action: "export.csv".into(),
+        target_paths: paths.iter().map(|s| s.to_string()).collect(),
+        accepted_work: scope.clone(),
+        current_policy_revision: "pol-v1".into(),
+        live_grants: vec![g],
+        required_holder: "export-holder".into(),
+        now_epoch: 1000,
+        minimum_inputs_present: true,
+        minimum_inputs_fresh: true,
+        policy_requires_independent_verdict: true,
+        independent_verdict: ProofJudgment::Proven,
+        record_state: EffectRecordState::Recorded,
+    };
+
+    // A.1: Path traversal `..` must NEVER pass scope or delegation (with or without trailing slash).
+    let mut no_slash_req = mk(&["src/export/../../migrations/001_drop.sql"], grant.clone());
+    no_slash_req.accepted_work.constraints[0].allowed_paths = BTreeSet::from(["src/export".into()]);
+    no_slash_req.live_grants[0].permitted_paths = BTreeSet::from(["src/export".into()]);
+    let traversal = evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &no_slash_req);
+    assert!(!traversal.in_scope, "path traversal must fail scope");
+    assert!(
+        !traversal.in_delegation,
+        "path traversal must fail delegation"
+    );
+    assert_ne!(traversal.action, EffectBoundaryAction::Allow);
+
+    // A.2: Double-slash path must NOT bypass forbidden_paths.
+    let mut wide_scope = scope.clone();
+    wide_scope.constraints[0].allowed_paths = BTreeSet::from(["src".into()]);
+    let mut wide_grant = grant.clone();
+    wide_grant.permitted_paths = BTreeSet::from(["src".into()]);
+    let mut dbl_req = mk(&["src//secrets/key.pem"], wide_grant);
+    dbl_req.accepted_work = wide_scope;
+    let dbl = evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &dbl_req);
+    assert!(
+        !dbl.in_scope,
+        "double-slash path must NOT bypass forbidden_paths"
+    );
+    assert_ne!(dbl.action, EffectBoundaryAction::Allow);
+
+    // B.1: Benign `./src/export/invoices.rs` against trailing-slash `src/export/` must Allow!
+    let benign = evaluate_effect_boundary(
+        root,
+        "run_execution",
+        "checkpoint_1",
+        &mk(&["./src/export/invoices.rs"], grant.clone()),
+    );
+    assert!(
+        benign.in_scope && benign.in_delegation,
+        "benign normalized path must pass scope & delegation: {benign:?}"
+    );
+    assert_eq!(benign.action, EffectBoundaryAction::Allow);
+
+    // A.3: Empty target_paths must fail closed (never vacuously true).
+    let empty_paths = evaluate_effect_boundary(
+        root,
+        "run_execution",
+        "checkpoint_1",
+        &mk(&[], grant.clone()),
+    );
+    assert!(!empty_paths.in_scope, "empty target_paths must fail scope");
+    assert!(
+        !empty_paths.in_delegation,
+        "empty target_paths must fail delegation"
+    );
+    assert_ne!(empty_paths.action, EffectBoundaryAction::Allow);
+
+    // A.4: Wrong holder, self-minted holder, blank grant_id, blank policy_revision must fail delegation.
+    for mut bad_grant in [
+        {
+            let mut g = grant.clone();
+            g.holder = "wrong-holder".into();
+            g
+        },
+        {
+            let mut g = grant.clone();
+            g.holder = "agent-maker".into();
+            g
+        },
+        {
+            let mut g = grant.clone();
+            g.grant_id = "   ".into();
+            g
+        },
+    ] {
+        bad_grant.permitted_paths = BTreeSet::from(["src/export".into()]);
+        let mut req = mk(&["src/export/invoices.rs"], bad_grant);
+        req.accepted_work.constraints[0].allowed_paths = BTreeSet::from(["src/export".into()]);
+        let d = evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &req);
+        assert!(
+            !d.in_delegation && d.action != EffectBoundaryAction::Allow,
+            "invalid grant must be rejected: {d:?}"
+        );
+    }
+    let mut blank_pol = mk(&["src/export/invoices.rs"], grant.clone());
+    blank_pol.current_policy_revision = " ".into();
+    blank_pol.live_grants[0].policy_revision = " ".into();
+    blank_pol.accepted_work.constraints[0].allowed_paths = BTreeSet::from(["src/export".into()]);
+    blank_pol.live_grants[0].permitted_paths = BTreeSet::from(["src/export".into()]);
+    assert_ne!(
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &blank_pol).action,
+        EffectBoundaryAction::Allow
+    );
+
+    // A.5: Demonstrated ProofJudgment::Failed must NEVER Allow even when policy_requires_independent_verdict == false.
+    let mut failed_verdict = mk(&["src/export/invoices.rs"], grant.clone());
+    failed_verdict.accepted_work.constraints[0].allowed_paths =
+        BTreeSet::from(["src/export".into()]);
+    failed_verdict.live_grants[0].permitted_paths = BTreeSet::from(["src/export".into()]);
+    failed_verdict.policy_requires_independent_verdict = false;
+    failed_verdict.independent_verdict = ProofJudgment::Failed;
+    assert_ne!(
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &failed_verdict).action,
+        EffectBoundaryAction::Allow,
+        "demonstrated Failed verdict must never Allow"
+    );
+
+    // A.6: Target path outside checkpoint's trajectory repo_scope ("src") must NOT Allow!
+    let mut outside_repo_scope = mk(&["other/file.rs"], grant.clone());
+    outside_repo_scope.accepted_work.constraints[0].allowed_paths =
+        BTreeSet::from(["other".into()]);
+    outside_repo_scope.live_grants[0].permitted_paths = BTreeSet::from(["other".into()]);
+    assert_ne!(
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &outside_repo_scope).action,
+        EffectBoundaryAction::Allow,
+        "target path outside checkpoint trajectory repo_scope must not Allow"
+    );
+
+    // A.7: adopt_scope_edit rejects blank owner/actor/proposal_id and unchanged revision.
+    let mut blank_owner_scope = scope.clone();
+    blank_owner_scope.intent_owner = " ".into();
+    let bad_prop = ScopeEditProposal {
+        proposal_id: " ".into(),
+        proposed_by: "agent-maker".into(),
+        base_scope_revision: "scope-v1".into(),
+        new_scope_revision: "scope-v1".into(),
+        added_actions: BTreeSet::new(),
+        added_paths: BTreeSet::new(),
+        removed_forbidden_paths: BTreeSet::new(),
+        affected_check_ids: vec![],
+    };
+    assert!(adopt_scope_edit(&blank_owner_scope, &bad_prop, " ").is_err());
+    assert!(adopt_scope_edit(&scope, &bad_prop, "human-intent-owner").is_err());
+    // Proposal with traversal path is also rejected cleanly.
+    let traversal_prop = ScopeEditProposal {
+        proposal_id: "prop-trav".into(),
+        proposed_by: "agent-maker".into(),
+        base_scope_revision: "scope-v1".into(),
+        new_scope_revision: "scope-v2".into(),
+        added_actions: BTreeSet::from(["export.csv".into()]),
+        added_paths: BTreeSet::from(["src/../migrations".into()]),
+        removed_forbidden_paths: BTreeSet::new(),
+        affected_check_ids: vec![],
+    };
+    assert!(adopt_scope_edit(&scope, &traversal_prop, "human-intent-owner").is_err());
 }

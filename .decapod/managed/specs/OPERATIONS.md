@@ -8,9 +8,10 @@
   - `#2868` sidecar verification history lookups & byte-identical governance documents: `cargo test --locked --lib core::validation_history::tests::issue_2868_`
 - **Operational recovery semantics**:
   - When `record_transition_durable` returns `TransitionRecordOutcome::ReconciliationPending`, withhold completion claims and reconcile durable trace state before retrying.
-  - When `evaluate_effect_boundary` returns `RequireReadbackAfterLostAck` or `PendingAttempt::can_retry()` is `false` after a late effect, perform explicit state readback (`record_readback_confirmed`) before dispatching any retry.
-  - When `lookup_for_target` or `lookup_current_workunit` reports `VALIDATION_HISTORY_UNAVAILABLE` (e.g., unreachable or corrupt sidecar verification ref), treat status as `unavailable` rather than demonstrated test failure and restore sidecar ref availability before re-querying.
-  - Legacy `1.0.0` and `1.1.0` trajectory artifacts remain readable and hash-verifiable without migration rewrites; new trajectories initialized by `1.2.0` writers start with `verdicts.intent_alignment = Unassessed` until revision-bound independent criterion assessments are recorded.
+  - When `evaluate_effect_boundary` returns `EffectBoundaryAction::RequireReadbackBeforeRetry` or `PendingAttempt::can_retry()` is `false` after a late or conflicting effect, perform explicit state readback backed by a valid evidence digest (`PendingAttempt::record_readback_confirmed(&mut self, readback_evidence_hash)`) before dispatching any retry.
+  - When `lookup_for_target`, `lookup_current_workunit`, or `evaluate_target_verification_status` reports `VALIDATION_HISTORY_UNAVAILABLE` / `TargetVerificationStatus::Unavailable` (unreachable/corrupt sidecar ref, tampered digest, invalid SHA, or unsupported cloud backend), treat status as unavailable rather than missing or demonstrated test failure, and restore authentic sidecar history before re-querying.
+  - Legacy `1.0.0` and `1.1.0` trajectory artifacts remain readable and hash-verifiable without migration rewrites; writing or mutating a trajectory via `write_trajectory` or `append_instruction` upgrades it to `1.2.0` (`TrajectoryVerdict::Unassessed` until revision-bound independent criterion assessments covering non-empty `required_obligations` are recorded).
+  - Note: Standalone Ring-0 kernel evaluators (`evaluate_effect_boundary`, `decide_governed_transition`, `PendingAttempt`, `qualify_claim_independence`, `evaluate_target_verification_status`) are invoked via Rust library APIs and tests in this change; CLI/harness orchestration wiring is follow-up scope.
 
 ## Operating Consolidated Workstreams & OpenResearch Verification (#2856, #2857, #2479, #2781, #2811)
 
@@ -986,7 +987,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `83872668aa401a98529e1d8e39ac4ba651335e9d495d94accda16f5b7d76f500`
+- Repository signal fingerprint: `d819faaf98c4937a29146243e9970fd7c6043a8612f93b6bf4881f4fc7799b66`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

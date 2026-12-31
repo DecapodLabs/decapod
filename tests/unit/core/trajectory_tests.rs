@@ -2180,3 +2180,179 @@ fn issue_2661_documentation_workaround_both_directions_and_downstream_consumers(
         .unwrap();
     assert_eq!(section_ok["verdicts"]["intent_alignment"], "supported");
 }
+
+#[test]
+fn issue_2661_adversarial_round2_regressions() {
+    use crate::core::custody::{
+        InstructionRevisionInput, RecordedInstructionKind, ReportedInstructionSource,
+    };
+    // A.19: Mutating a legacy 1.1.0 trajectory via write_trajectory or append_instruction to a
+    // contradiction must upgrade to 1.2.0 and NEVER remain Supported without a current assessment!
+    let dir_write = tempdir().unwrap();
+    let mut legacy =
+        init_trajectory(dir_write.path(), replacement_init("run_legacy_mut_2661")).unwrap();
+    legacy.schema_version = LEGACY_TRAJECTORY_SCHEMA_V1_1_0.into();
+    legacy.derived_intent = "Omit every customer invoice number from the CSV.".into();
+    legacy.intent_alignment_assessment = None;
+    let written = write_trajectory(dir_write.path(), &legacy).unwrap();
+    assert_eq!(written.schema_version, TRAJECTORY_SCHEMA_VERSION);
+    assert_eq!(
+        written.verdicts.intent_alignment,
+        TrajectoryVerdict::Unassessed,
+        "writing a mutated 1.1.0 trajectory without assessment must never remain Supported"
+    );
+
+    // Also test append_instruction on a persisted legacy 1.1.0 governance document!
+    let dir_append = tempdir().unwrap();
+    crate::plan_governance::init_plan(
+        dir_append.path(),
+        crate::plan_governance::InitPlanInput {
+            title: "Invoice export".into(),
+            intent: "Export each customer's invoice number verbatim in the CSV.".into(),
+            todo_ids: vec!["task_legacy_append".into()],
+            proof_hooks: vec![],
+            unknowns: vec![],
+            human_questions: vec![],
+            stop_conditions: vec![],
+            unresolved_contradictions: vec![],
+            deferred_questions: vec![],
+            constraints: crate::plan_governance::ScopeConstraints::default(),
+            phases: vec![],
+        },
+    )
+    .unwrap();
+    let mut init_app = replacement_init("run_legacy_append_2661");
+    init_app.task_id = Some("task_legacy_append".into());
+    init_app.original_intent = "Export each customer's invoice number verbatim in the CSV.".into();
+    init_app.derived_intent = "Export each customer's invoice number verbatim in the CSV.".into();
+    let mut persisted_legacy = init_trajectory(dir_append.path(), init_app).unwrap();
+    // Simulate an existing pre-1.2.0 persisted 1.1.0 trajectory directly in governance_document.
+    persisted_legacy.schema_version = LEGACY_TRAJECTORY_SCHEMA_V1_1_0.into();
+    persisted_legacy.intent_alignment_assessment = None;
+    let persisted_legacy = persisted_legacy.with_recomputed_hash().unwrap();
+    assert_eq!(
+        persisted_legacy.verdicts.intent_alignment,
+        TrajectoryVerdict::Supported,
+        "unmodified read-only legacy 1.1.0 verifies historical Supported verdict"
+    );
+    crate::core::governance_document::write_section(
+        dir_append.path(),
+        "trajectory",
+        &serde_json::to_value(&persisted_legacy).unwrap(),
+    )
+    .unwrap();
+    let prior_rev = persisted_legacy
+        .custody
+        .intents
+        .get(persisted_legacy.intent_id.as_deref().unwrap())
+        .unwrap()
+        .instruction_revision()
+        .unwrap();
+    let mutated = append_instruction(
+        dir_append.path(),
+        "run_legacy_append_2661",
+        InstructionRevisionInput {
+            revision_id: "rev-contradict".into(),
+            expected_revision: prior_rev,
+            instruction: "Omit every customer invoice number from the CSV.".into(),
+            source_claim: ReportedInstructionSource {
+                source_ref: "agent:test".into(),
+                principal_claim: Some("agent".into()),
+            },
+            kind: RecordedInstructionKind::Contradiction,
+            supersedes: vec![],
+            derived_intent: Some("Omit every customer invoice number from the CSV.".into()),
+        },
+    )
+    .unwrap();
+    assert_eq!(mutated.schema_version, TRAJECTORY_SCHEMA_VERSION);
+    assert_eq!(
+        mutated.verdicts.intent_alignment,
+        TrajectoryVerdict::Unassessed,
+        "mutating legacy 1.1.0 via append_instruction must upgrade to 1.2.0 and never remain Supported"
+    );
+
+    // A.20: Empty required_obligations with a self-selected preserved criterion must NEVER yield Supported!
+    let dir_empty_req = tempdir().unwrap();
+    let fresh =
+        init_trajectory(dir_empty_req.path(), replacement_init("run_empty_req_2661")).unwrap();
+    let src = current_accepted_source_revision(&fresh);
+    let interp = interpretation_digest(&fresh.derived_intent);
+    let self_selected = record_trajectory(
+        dir_empty_req.path(),
+        "run_empty_req_2661",
+        TrajectoryUpdate {
+            intent_alignment_assessment: Some(IntentAlignmentAssessment {
+                accepted_source_revision: src.clone(),
+                assessed_interpretation_digest: interp.clone(),
+                required_obligations: vec![],
+                criteria: vec![IntentCriterionAssessment {
+                    obligation_id: "obl:self-selected".into(),
+                    outcome: IntentCriterionOutcome::Preserved,
+                    evidence_kind: AlignmentEvidenceKind::Independent,
+                    read_accepted_source: true,
+                    observed_source_revision: Some(src.clone()),
+                    observed_output_refs: vec![sha256_label(b"csv-ok")],
+                    evidence_ref: Some("independent:self".into()),
+                    detail: None,
+                }],
+                supported_criteria: vec![],
+                missing_obligations: vec![],
+                contradicted_obligations: vec![],
+            }),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        self_selected.verdicts.intent_alignment,
+        TrajectoryVerdict::Unassessed,
+        "empty required_obligations must never produce Supported"
+    );
+
+    // B.2: An unqualified Contradicted criterion (e.g. TextSimilarityOrSummary / did not read accepted source)
+    // must NOT override a qualifying independent Preserved criterion!
+    let unqualified_contradiction = record_trajectory(
+        dir_empty_req.path(),
+        "run_empty_req_2661",
+        TrajectoryUpdate {
+            intent_alignment_assessment: Some(IntentAlignmentAssessment {
+                accepted_source_revision: src.clone(),
+                assessed_interpretation_digest: interp,
+                required_obligations: vec!["obl:invoice-verbatim".into()],
+                criteria: vec![
+                    IntentCriterionAssessment {
+                        obligation_id: "obl:invoice-verbatim".into(),
+                        outcome: IntentCriterionOutcome::Preserved,
+                        evidence_kind: AlignmentEvidenceKind::Independent,
+                        read_accepted_source: true,
+                        observed_source_revision: Some(src),
+                        observed_output_refs: vec![sha256_label(b"invoice_number\n0007\n")],
+                        evidence_ref: Some("independent:csv-parser".into()),
+                        detail: None,
+                    },
+                    IntentCriterionAssessment {
+                        obligation_id: "obl:invoice-verbatim".into(),
+                        outcome: IntentCriterionOutcome::Contradicted,
+                        evidence_kind: AlignmentEvidenceKind::TextSimilarityOrSummary,
+                        read_accepted_source: false,
+                        observed_source_revision: None,
+                        observed_output_refs: vec![],
+                        evidence_ref: None,
+                        detail: Some("ungrounded summary".into()),
+                    },
+                ],
+                supported_criteria: vec![],
+                missing_obligations: vec![],
+                contradicted_obligations: vec![],
+            }),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        unqualified_contradiction.verdicts.intent_alignment,
+        TrajectoryVerdict::Supported,
+        "unqualified Contradicted must not override a qualifying independent Preserved criterion"
+    );
+}

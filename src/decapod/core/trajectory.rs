@@ -873,8 +873,7 @@ pub fn write_trajectory(
     let path = trajectory_path(project_root, &artifact.run_id)?;
     let mut candidate = artifact.clone();
     if candidate.schema_version == LEGACY_TRAJECTORY_SCHEMA_VERSION
-        || (candidate.schema_version == LEGACY_TRAJECTORY_SCHEMA_V1_1_0
-            && candidate.intent_alignment_assessment.is_some())
+        || candidate.schema_version == LEGACY_TRAJECTORY_SCHEMA_V1_1_0
     {
         candidate.schema_version = TRAJECTORY_SCHEMA_VERSION.to_string();
     }
@@ -1178,6 +1177,11 @@ fn append_instruction_from_source(
         if let Some(derived) = &revision.derived_intent {
             artifact.derived_intent = derived.clone();
         }
+        if artifact.schema_version == LEGACY_TRAJECTORY_SCHEMA_VERSION
+            || artifact.schema_version == LEGACY_TRAJECTORY_SCHEMA_V1_1_0
+        {
+            artifact.schema_version = TRAJECTORY_SCHEMA_VERSION.to_string();
+        }
         artifact.custody = custody.into_state();
         artifact = artifact
             .with_recomputed_hash()
@@ -1369,12 +1373,11 @@ fn compute_proof_status(checks: &[TrajectoryCheck]) -> TrajectoryProofStatus {
     TrajectoryProofStatus::Partial
 }
 
-fn criterion_qualifies_independent(
+fn criterion_evidence_qualifies(
     criterion: &IntentCriterionAssessment,
     current_source: &str,
 ) -> bool {
-    criterion.outcome == IntentCriterionOutcome::Preserved
-        && criterion.evidence_kind == AlignmentEvidenceKind::Independent
+    criterion.evidence_kind == AlignmentEvidenceKind::Independent
         && criterion.read_accepted_source
         && criterion.observed_source_revision.as_deref() == Some(current_source)
         && !criterion.observed_output_refs.is_empty()
@@ -1424,10 +1427,14 @@ fn canonicalize_intent_alignment_assessment(artifact: &mut TrajectoryArtifact) {
         }
         match criterion.outcome {
             IntentCriterionOutcome::Contradicted => {
-                contradicted.insert(criterion.obligation_id.clone());
+                if criterion_evidence_qualifies(criterion, &current_source) {
+                    contradicted.insert(criterion.obligation_id.clone());
+                } else {
+                    observed_non_preserved.insert(criterion.obligation_id.clone());
+                }
             }
             IntentCriterionOutcome::Preserved => {
-                if criterion_qualifies_independent(criterion, &current_source) {
+                if criterion_evidence_qualifies(criterion, &current_source) {
                     preserved.insert(criterion.obligation_id.clone());
                 } else {
                     observed_non_preserved.insert(criterion.obligation_id.clone());
@@ -1439,7 +1446,7 @@ fn canonicalize_intent_alignment_assessment(artifact: &mut TrajectoryArtifact) {
         }
     }
 
-    // Contradiction always overrides any preservation claim for the same obligation.
+    // Qualified contradiction always overrides any preservation claim for the same obligation.
     for id in &contradicted {
         preserved.remove(id);
     }
@@ -1488,13 +1495,15 @@ fn compute_intent_alignment_verdict(artifact: &TrajectoryArtifact) -> Trajectory
     if !assessment.missing_obligations.is_empty() {
         return TrajectoryVerdict::Unassessed;
     }
-    if assessment.required_obligations.is_empty() {
-        if assessment.supported_criteria.is_empty() {
-            TrajectoryVerdict::Unassessed
-        } else {
-            TrajectoryVerdict::Supported
-        }
-    } else if assessment
+    if assessment.required_obligations.is_empty()
+        || assessment
+            .required_obligations
+            .iter()
+            .any(|req| req.trim().is_empty())
+    {
+        return TrajectoryVerdict::Unassessed;
+    }
+    if assessment
         .required_obligations
         .iter()
         .all(|req| assessment.supported_criteria.contains(req))

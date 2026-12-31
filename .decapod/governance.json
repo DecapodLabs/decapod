@@ -1454,6 +1454,20 @@
       "proof_refs": [
         "tests/obligation_ledger_tests.rs"
       ]
+    },
+    {
+      "id": "cp-formal-factory-round2-hardening",
+      "summary": "Close all 23 Round-2 adversarial false acceptances, 6 misclassifications, and Living Specs symbol/signature drift across #2661, #2589, #2588, #2578, and #2868.",
+      "input_digest": "sha256:268267460789e26613d93b1c4e086c28ebe737e9c738bdfbccedebefaed884be",
+      "proof_refs": [
+        "src/decapod/core/governed_transition.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/trajectory.rs",
+        "src/decapod/core/trajectory/execution.rs",
+        "src/decapod/core/validation_history.rs",
+        "tests/unit/core/execution_checkpoint_tests.rs",
+        "tests/unit/core/trajectory_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1648,34 +1662,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified architecture spec alignment after clippy slice::from_ref fix in tests/obligation_ledger_tests.rs.",
-          "reviewed_code_fingerprint": "83872668aa401a98529e1d8e39ac4ba651335e9d495d94accda16f5b7d76f500",
-          "reviewed_diff_fingerprint": "85a130a843018787fa26d47e994cca974d92a6df3fc6e7058ee02b39d61ab3ad",
-          "spec_material_hash": "e7d34665e752bd01736730c60736a9543c6a34ea8a93b2787100e4d64730de49"
+          "reason": "Reconciled Formal Factory Round-2 hardening and exact Rust symbols/signatures across #2661, #2589, #2588, #2578, and #2868, distinguishing implemented Ring-0 primitives from follow-up CLI/harness wiring.",
+          "reviewed_code_fingerprint": "d819faaf98c4937a29146243e9970fd7c6043a8612f93b6bf4881f4fc7799b66",
+          "reviewed_diff_fingerprint": "09164d02f05b3a0701ba404b32b551138e46810e7c83c9c213549dd234b65328",
+          "spec_material_hash": "d5d0b2a4be5a575b70bacbe3e32b4f0b8c4d47b108903e0c5190071369c95678"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified interfaces spec alignment after clippy slice::from_ref fix in tests/obligation_ledger_tests.rs.",
-          "reviewed_code_fingerprint": "83872668aa401a98529e1d8e39ac4ba651335e9d495d94accda16f5b7d76f500",
-          "reviewed_diff_fingerprint": "85a130a843018787fa26d47e994cca974d92a6df3fc6e7058ee02b39d61ab3ad",
-          "spec_material_hash": "e9f05b88eaf5a13530548c337026ae489ca9fc0ab7d8583d0c4e59ef504c1585"
+          "reason": "Reconciled exact enum variants, struct fields, and method signatures (EffectRecordState, EffectBoundaryAction, TrajectoryVerdict, AlignmentEvidenceKind, StagnationObservation, PendingAttempt, ScopeEditProposal) and documented Ring-0 library boundary.",
+          "reviewed_code_fingerprint": "d819faaf98c4937a29146243e9970fd7c6043a8612f93b6bf4881f4fc7799b66",
+          "reviewed_diff_fingerprint": "09164d02f05b3a0701ba404b32b551138e46810e7c83c9c213549dd234b65328",
+          "spec_material_hash": "0ab7c3b60878e0476e7c2f9c2e55881b06cb4ba3512b06893051af664dff58b7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified operations spec alignment after clippy slice::from_ref fix in tests/obligation_ledger_tests.rs.",
-          "reviewed_code_fingerprint": "83872668aa401a98529e1d8e39ac4ba651335e9d495d94accda16f5b7d76f500",
-          "reviewed_diff_fingerprint": "85a130a843018787fa26d47e994cca974d92a6df3fc6e7058ee02b39d61ab3ad",
-          "spec_material_hash": "2acf24c562a74559476ab6e33c9a1db247c10314a5c41bfa6753ec60b5c50fb5"
+          "reason": "Reconciled operational recovery guidance for readback-evidence-gated retries, legacy 1.1.0 write upgrades, Unavailable vs Missing classification, and Round-2 regression suites.",
+          "reviewed_code_fingerprint": "d819faaf98c4937a29146243e9970fd7c6043a8612f93b6bf4881f4fc7799b66",
+          "reviewed_diff_fingerprint": "09164d02f05b3a0701ba404b32b551138e46810e7c83c9c213549dd234b65328",
+          "spec_material_hash": "eb9736f345fea7c1207388a9ec4431907d8bf5f371c0522173acec4796cdab42"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified security spec alignment after clippy slice::from_ref fix in tests/obligation_ledger_tests.rs.",
-          "reviewed_code_fingerprint": "83872668aa401a98529e1d8e39ac4ba651335e9d495d94accda16f5b7d76f500",
-          "reviewed_diff_fingerprint": "85a130a843018787fa26d47e994cca974d92a6df3fc6e7058ee02b39d61ab3ad",
-          "spec_material_hash": "b0f662256b8b0543bb6fc64350db5c04f0e42148735fb6c2af1db441a5a87fed"
+          "reason": "Documented all Round-2 fail-closed security hardening across path traversal/empty target_paths (#2588), canonicalized evidence_ref and blinded verdict/attribution enforcement (#2578), Git-verified release exemptions and explicit-reference revocation (#2868), legacy write upgrades and empty obligations (#2661), and unkeyed stops/conflicting completion hashes (#2589).",
+          "reviewed_code_fingerprint": "d819faaf98c4937a29146243e9970fd7c6043a8612f93b6bf4881f4fc7799b66",
+          "reviewed_diff_fingerprint": "09164d02f05b3a0701ba404b32b551138e46810e7c83c9c213549dd234b65328",
+          "spec_material_hash": "0c1af52866c22d65bbc18f61d81d27db83a9ef30fdcdd38e5b41ea333ef8ca7c"
         }
       ],
       "state": "APPROVED",
@@ -1686,16 +1700,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798718333Z"
+      "updated_at": "1798726543Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Public repository confidentiality; INV-ROOT-ISOLATION; no new daemon/scheduler/second ledger/mandatory model judge; preserve legacy 1.0.0/1.1.0 trajectory hashes."
       ],
-      "artifact_hash": "sha256:76edb23b1ef3c4d0306689b2e7946cf72ae60c692925e0e396cb4ad64adf2fb7",
+      "artifact_hash": "sha256:4d9327e58f1693d2452a917d5f8542b4b1cf66c78e33e19de72e6cb47496e828",
       "checks": [
         {
           "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "clippy_modified_files",
           "status": "passed"
         },
         {
@@ -1717,9 +1735,13 @@
         {
           "name": "issue_2868_sidecar_verification_history",
           "status": "passed"
+        },
+        {
+          "name": "round2_adversarial_regressions_2588_2578_2868_2661_2589",
+          "status": "passed"
         }
       ],
-      "current_phase": "clippy_fix_and_revalidate",
+      "current_phase": "round2_hardening_verified",
       "custody": {
         "events": [
           {
@@ -1747,10 +1769,17 @@
             "intent_id": "intent:run_ff_2661_2589_2588_2578_2868",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:run_ff_2661_2589_2588_2578_2868",
+            "event_id": "event:6",
+            "intent_id": "intent:run_ff_2661_2589_2588_2578_2868",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "run_ff_2661_2589_2588_2578_2868": {
@@ -1819,12 +1848,48 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "round2_hardening_verified",
+                "command": "CARGO_INCREMENTAL=0 cargo test --locked --lib core::trajectory:: -- --test-threads=4",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/trajectory/execution.rs",
+                  "src/decapod/core/trajectory.rs",
+                  "src/decapod/core/governed_transition.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/validation_history.rs",
+                  "tests/unit/core/execution_checkpoint_tests.rs",
+                  "tests/unit/core/trajectory_tests.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Reproduced all 5 negative-case-first Round-2 adversarial regression suites failing (0/5) before fixes, closed all 23 false acceptances and 6 misclassifications plus Living Specs symbol/signature drift, and verified 52/52 trajectory, 47/47 governed_transition, 15/15 validation_history::tests, 80/80 governance_document, 23/23 obligation_ledger_tests, cargo fmt, and zero clippy findings in modified files."
+                ],
+                "proof_refs": [
+                  "round2_adversarial_regressions_2588_2578_2868_2661_2589",
+                  "cargo_fmt",
+                  "clippy_modified_files"
+                ],
+                "scope": [
+                  "src/decapod/core/{trajectory.rs,trajectory/execution.rs,governance_document.rs,governance_document/merge_reconcile.rs,obligation_ledger.rs,governed_transition.rs,sidecar_state.rs,validation_history.rs},src/decapod/lib.rs,tests/*,.decapod/managed/specs/*"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "CARGO_INCREMENTAL=0 cargo test --locked --lib core::governance_document:: -- --test-threads=1",
+        "CARGO_INCREMENTAL=0 cargo test --locked --lib core::governed_transition:: -- --test-threads=4",
+        "CARGO_INCREMENTAL=0 cargo test --locked --lib core::trajectory:: -- --test-threads=4",
+        "CARGO_INCREMENTAL=0 cargo test --locked --lib core::validation_history::tests:: -- --test-threads=2",
+        "CARGO_INCREMENTAL=0 cargo test --locked --test obligation_ledger_tests -- --test-threads=4",
+        "CLIPPY_CONF_DIR=.config cargo clippy --locked --lib --tests --all-features",
         "cargo fmt --all -- --check",
         "cargo test --locked --lib core::governed_transition::tests::issue_2578_",
         "cargo test --locked --lib core::governed_transition::tests::issue_2589_",
@@ -1836,7 +1901,8 @@
       "destination": "Publication-ready governed PR against DecapodLabs/decapod master referencing #2661, #2589, #2588, #2578, and #2868.",
       "evidence": [
         "All five failing-first regressions reproduced before implementation and all targeted kernel suites passed after implementation (50/50 trajectory, 23/23 obligation_ledger, 45/45 governed_transition, 41/41 validation_history, 80/80 governance_document, 7/7 doc_alignment); full CI verification delegated to decapod validate.",
-        "Fixed clippy::cloned_ref_to_slice_refs at tests/obligation_ledger_tests.rs:708 reported by CI run 52944404161 job 163928617814."
+        "Fixed clippy::cloned_ref_to_slice_refs at tests/obligation_ledger_tests.rs:708 reported by CI run 52944404161 job 163928617814.",
+        "Reproduced all 5 negative-case-first Round-2 adversarial regression suites failing (0/5) before fixes, closed all 23 false acceptances and 6 misclassifications plus Living Specs symbol/signature drift, and verified 52/52 trajectory, 47/47 governed_transition, 15/15 validation_history::tests, 80/80 governance_document, 23/23 obligation_ledger_tests, cargo fmt, and zero clippy findings in modified files."
       ],
       "inspected_files": [
         "src/decapod/core/governance_document.rs",
