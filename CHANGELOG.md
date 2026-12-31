@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.208.0](https://github.com/DecapodLabs/decapod/compare/v0.207.1...v0.208.0) - 2026-12-31
+
+### Fixed
+
+- *(override)* allow trailing HTML comments after closed OVERRIDE.md fences ([#2832](https://github.com/DecapodLabs/decapod/pull/2832))
+- *(constitution)* keep built-in offline Constitution and harden OVERRIDE.md custody (#2803, #2767, #2832)
+
+### Other
+
+- Merge the offline constitution update and preserve the Marketplace host contracts
+- Isolate marketplace fixture sessions and echo the outer request ID
+- Accept bounded plugin JSON on stdin and bind the operation in run receipts to the dispatched request
+
 ## [0.207.1](https://github.com/DecapodLabs/decapod/compare/v0.207.0...v0.207.1) - 2026-12-31
 
 ### Fixed

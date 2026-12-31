@@ -1421,6 +1421,15 @@
         "docs/book/src/workflows/clean-clone-continuity.md",
         "tests/test_research_packages.py"
       ]
+    },
+    {
+      "id": "chk-reconcile-9256cefe3c4a",
+      "summary": "Integrate the accepted v0.208.0 package version without changing evidence or tests",
+      "input_digest": "sha256:72b3816e103e51edd8f9a0aef7339cc49a303557433566a95c3be7df8d29a1cc",
+      "proof_refs": [
+        "docs/book/src/workflows/clean-clone-continuity.md",
+        "tests/test_research_packages.py"
+      ]
     }
   ],
   "intents": {
@@ -1464,25 +1473,25 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The offline checker and public archive retain separate responsibilities. Both that boundary and the accepted Marketplace runtime grant design survive the merge.",
-          "reviewed_code_fingerprint": "89401bc12616f5a0994d9f488e8468f6d7392324dd0d2fda30fa12ed65a3e9d7",
-          "reviewed_diff_fingerprint": "25acc68d8400be6ac4f62262aedfce6a6e63ad9ae728d7300f0a311ded268d16",
+          "reason": "The release version does not change how local evidence binds the public research archive or the independent replay.",
+          "reviewed_code_fingerprint": "e191872bebed6a985d9167adb31f3b11547830705a034ec92f43eba40f4f9a96",
+          "reviewed_diff_fingerprint": "cc3041992cd890f3b7a74b1cb0ec6492672b4aef87288be65bffef8d3afc0857",
           "spec_material_hash": "3d6c702283c56e7ffb90aa645909b426aa6d532be3c69bbe8e175262b2462626"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The inventory still requires original-session hashes. The accepted Marketplace stdin contract remains intact after reconciliation.",
-          "reviewed_code_fingerprint": "89401bc12616f5a0994d9f488e8468f6d7392324dd0d2fda30fa12ed65a3e9d7",
-          "reviewed_diff_fingerprint": "25acc68d8400be6ac4f62262aedfce6a6e63ad9ae728d7300f0a311ded268d16",
+          "reason": "Rechecked the raw transcript inventory contract after accepting the release changelog and package version. It still binds each run to its own original bytes.",
+          "reviewed_code_fingerprint": "e191872bebed6a985d9167adb31f3b11547830705a034ec92f43eba40f4f9a96",
+          "reviewed_diff_fingerprint": "cc3041992cd890f3b7a74b1cb0ec6492672b4aef87288be65bffef8d3afc0857",
           "spec_material_hash": "216794cc6c9f9e6e1435aa5cfaa971469a4dac68f7d432432eb2f93fddc06c68"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No product or access changes relative to the accepted base. Retain its Marketplace identity checks and keep sensitive source transcripts private.",
-          "reviewed_code_fingerprint": "89401bc12616f5a0994d9f488e8468f6d7392324dd0d2fda30fa12ed65a3e9d7",
-          "reviewed_diff_fingerprint": "25acc68d8400be6ac4f62262aedfce6a6e63ad9ae728d7300f0a311ded268d16",
+          "reason": "The accepted version update and this evidence repair leave access controls intact. Raw transcripts remain private.",
+          "reviewed_code_fingerprint": "e191872bebed6a985d9167adb31f3b11547830705a034ec92f43eba40f4f9a96",
+          "reviewed_diff_fingerprint": "cc3041992cd890f3b7a74b1cb0ec6492672b4aef87288be65bffef8d3afc0857",
           "spec_material_hash": "f803067614ecce23eccf85ea2c1a6ff153a55ab2a028546d74977e1d92571232"
         }
       ],
@@ -1494,14 +1503,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798706298Z"
+      "updated_at": "1798710583Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve historical observations and do not publish private transcripts or machine identifiers."
       ],
-      "artifact_hash": "sha256:a2b2cda930e8001b3e4495a6ee5c43983c8d3bfa618f7efa6163628a94788593",
+      "artifact_hash": "sha256:c488169fbd4320620cecfb517ebfe0b29b622b6a06c6a63f46785c2e0d991646",
       "checks": [
         {
           "name": "anonymous-downloads",
@@ -1510,6 +1519,10 @@
         {
           "name": "archived-receipts",
           "status": "partial"
+        },
+        {
+          "name": "format-retry",
+          "status": "passed"
         },
         {
           "name": "guide-links",
@@ -1528,6 +1541,18 @@
           "status": "passed"
         },
         {
+          "name": "post-release-file-comparison",
+          "status": "passed"
+        },
+        {
+          "name": "pre-release-base",
+          "status": "failed"
+        },
+        {
+          "name": "precommit-project-check",
+          "status": "failed"
+        },
+        {
           "name": "public-corpus",
           "status": "passed"
         },
@@ -1537,6 +1562,14 @@
         },
         {
           "name": "raw-archive",
+          "status": "passed"
+        },
+        {
+          "name": "staged-secret-inspection",
+          "status": "passed"
+        },
+        {
+          "name": "v0.208.0-controller-digest",
           "status": "passed"
         }
       ],
@@ -1582,10 +1615,17 @@
             "intent_id": "intent:change_01MB5FTDAX4TAADBTW19VXDN8F",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MB5FTDTQCJG5MT2AZYRKGPFS",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MB5FTDAX4TAADBTW19VXDN8F",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB5FTDTQCJG5MT2AZYRKGPFS": {
@@ -1694,15 +1734,41 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod workspace reconcile --apply --base-branch master --json",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "Formatting passed after a local timeout. The provider then detected the accepted release commit in #2888. Decapod reconciled the new target. The v0.208.0 arm64 CLI from tag build 52939161001 refreshed the release projections after archive verification. The staged scan flagged three ordinary words after bearer and a Rust parameter type. All four lines match the accepted specs. The merged HEAD and hosted workspace checks still require validation. Documentation, tests and checksums remain unchanged."
+                ],
+                "proof_refs": [
+                  "v0.208.0-controller-digest",
+                  "precommit-project-check",
+                  "staged-secret-inspection",
+                  "format-retry",
+                  "pre-release-base",
+                  "post-release-file-comparison",
+                  "public-corpus"
+                ],
+                "scope": [
+                  "docs, evidence verifier, tests, living specifications and generated governance",
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "cargo fmt --all -- --check",
         "decapod govern artifacts reconcile-merge",
+        "decapod govern project-check --refresh-specs --format json",
         "decapod infer orientation",
         "decapod rpc --op specs.refresh --params '{}'",
+        "decapod workspace reconcile --apply --base-branch master --json",
         "decapod workspace reconcile --dry-run --base-branch master --json",
         "python3 -I -B tests/test_research_packages.py",
         "python3 replay.py",
@@ -1712,6 +1778,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Formatting passed after a local timeout. The provider then detected the accepted release commit in #2888. Decapod reconciled the new target. The v0.208.0 arm64 CLI from tag build 52939161001 refreshed the release projections after archive verification. The staged scan flagged three ordinary words after bearer and a Rust parameter type. All four lines match the accepted specs. The merged HEAD and hosted workspace checks still require validation. Documentation, tests and checksums remain unchanged.",
         "PR validation detected a move to accepted Marketplace changes in #2893. Both authored spec sections survived. Decapod regenerated conflicting projections from the prior valid manifest. The signed report, JSON inventory, continuity walkthrough and study manifest remain byte-identical.",
         "The 16 retained inputs matched after two corrections. All 18 bundle files matched anonymous downloads at 58cee336d65b66c55dccf2539a4fc6166d035efb, with 17 checksums and 14 archive mappings. Four pinned Memoria report digests agreed. All six measured transcript bindings match the public manifest. Offline and native setup passed. The six Python tests cover 21 JSON files and reject mutations.",
         "The guide pins the signed report revision a45125c591e1f1437896cd46452942640aefc800 and study 58cee336d65b66c55dccf2539a4fc6166d035efb. Six offline tests passed including the authored living-spec path scan.",
