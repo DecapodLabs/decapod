@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.207.1](https://github.com/DecapodLabs/decapod/compare/v0.207.0...v0.207.1) - 2026-12-31
+
+### Fixed
+
+- *(deps)* cascade upgrade (memoria-core 0.5.6->0.6.0)
+
 ## [0.207.0](https://github.com/DecapodLabs/decapod/compare/v0.206.2...v0.207.0) - 2026-12-30
 
 ### Added
