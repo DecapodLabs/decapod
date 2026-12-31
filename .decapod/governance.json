@@ -1394,6 +1394,11 @@
       "id": "history2872",
       "summary": "Stage native Git cloud histories and check observed ref generations (#2872)",
       "input_digest": "sha256:f6e2678b75ff4f7368cf77f5d4419203093731b029f1fcc9ada22a950310046b"
+    },
+    {
+      "id": "review2872",
+      "summary": "Bind cloud history review to the v0.208.0 project release (#2872)",
+      "input_digest": "sha256:f148acb190d6234b060da8cbf0677a285e8b0fc464ed4887821496c9b06429a0"
     }
   ],
   "intents": {
@@ -1434,6 +1439,40 @@
         "Native object, ancestry, delete and generation tests plus disposable transport verification"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "New histories use native staging with the locked core and keep index rows in the atomic publication. Existing manifest descendants retain the legacy format.",
+          "reviewed_code_fingerprint": "080fae27768724e3734340218a6de121792245b4e9bed83e531d7350f7742b99",
+          "reviewed_diff_fingerprint": "c2464763fbbb9329ee7367e65646417d39f0d134687f09c85e506aed45cc372e",
+          "spec_material_hash": "01d70a0e972b137bf49711a217d1a147d8a085d69f56b6ea53e36781a2b67433"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The driver exposes observations and generation-bound publication alongside the compatible OID-only call.",
+          "reviewed_code_fingerprint": "080fae27768724e3734340218a6de121792245b4e9bed83e531d7350f7742b99",
+          "reviewed_diff_fingerprint": "c2464763fbbb9329ee7367e65646417d39f0d134687f09c85e506aed45cc372e",
+          "spec_material_hash": "9b879f5070f6036b8bab802bf84f997649caef485616414a09d61b2cd473dadc"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The existing manifest lineage stays writable without an automatic migration. Unattached objects do not imply a published ref.",
+          "reviewed_code_fingerprint": "080fae27768724e3734340218a6de121792245b4e9bed83e531d7350f7742b99",
+          "reviewed_diff_fingerprint": "c2464763fbbb9329ee7367e65646417d39f0d134687f09c85e506aed45cc372e",
+          "spec_material_hash": "99f9da7e71b276353cb95ed60a431b0393221bbe06d944a93c3094dba57a6d0b"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reject missing parent state and inconsistent original observations. The atomic response must verify the requested updates before success.",
+          "reviewed_code_fingerprint": "080fae27768724e3734340218a6de121792245b4e9bed83e531d7350f7742b99",
+          "reviewed_diff_fingerprint": "c2464763fbbb9329ee7367e65646417d39f0d134687f09c85e506aed45cc372e",
+          "spec_material_hash": "6151e8337bd1ca6f8d7000b3427249e6b631e1c1d1d72017b407966e833944ac"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Use native Memoria Git objects for new cloud history and preserve archive semantics (#2872)",
@@ -1442,7 +1481,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798709391Z"
+      "updated_at": "1798710882Z"
     },
     "trajectory": {
       "active_boundaries": [
