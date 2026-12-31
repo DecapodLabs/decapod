@@ -1,3 +1,7 @@
+## Native cloud history (#2872)
+
+Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together. Pass that original observation to `execute_multi_ref_cas_at` for each existing ref. The older OID-only entry point retains its original comparison semantics. File reads and listings select the stored revision format, including historical manifests.
+
 ## Built-In Offline Constitution & `OVERRIDE.md` Custody Contracts (#2803, #2767, #2832)
 
 - **Build-time & runtime bundling invariants (`Cargo.toml`, `assets/build/compress_constitution.rs`, `src/decapod/core/assets.rs`, `src/decapod/core/extracted_plugins.rs`)**:
@@ -4296,7 +4300,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b`
+- Repository signal fingerprint: `080fae27768724e3734340218a6de121792245b4e9bed83e531d7350f7742b99`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

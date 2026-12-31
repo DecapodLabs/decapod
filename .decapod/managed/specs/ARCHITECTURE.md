@@ -1,3 +1,7 @@
+## Native cloud history (#2872)
+
+New cloud histories use Git commits, trees and blobs through the locked Memoria core. The storage backend holds unattached objects before an atomic ref update. Only the raw segments required for direct indexed reads accompany their lookup rows. Existing JSON manifest histories follow their original parent chain. No background conversion or local checkout is required.
+
 ## Built-In Offline Constitution & `OVERRIDE.md` Preservation Architecture (#2803, #2767, #2832)
 
 - **Build-time graph admission and single-source bundling flag (`Cargo.toml`, `assets/build/compress_constitution.rs`, `src/decapod/core/extracted_plugins.rs`)**:
@@ -3490,7 +3494,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b`
+- Repository signal fingerprint: `080fae27768724e3734340218a6de121792245b4e9bed83e531d7350f7742b99`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

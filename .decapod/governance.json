@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
+    "accepted_commit": "9256cefe3c4a27f08e56477189fc271747a67ad8",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1378,62 +1378,43 @@
     }
   },
   "change": {
-    "id": "change_01MB57MXH18D1RTTGPSNB7ZKTB",
-    "base_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
+    "id": "change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
+    "base_commit": "9256cefe3c4a27f08e56477189fc271747a67ad8",
     "target_base": "origin/master"
   },
   "claims": {
-    "plugin-workflows": {
-      "statement": "Marketplace execution accepts one bounded JSON input from stdin and rejects operation conflicts before dispatch.",
-      "falsifier": "An operation mismatch dispatches or the host accepts multiple JSON values from stdin.",
-      "status": "supported",
-      "proof_refs": [
-        "cargo test --locked --lib core::marketplace::tests",
-        "cargo test --locked --test host_marketplace_live_execution_2765_2768_2816"
-      ]
+    "history-2872": {
+      "statement": "A fresh cloud history can be read as Git across writers without a new synthetic commit manifest.",
+      "falsifier": "A missing parent silently becomes a root, a deleted path returns, an inherited file disappears, or the stored revision is not a Git commit.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "plugin-workflows",
-      "summary": "Accept bounded plugin JSON on stdin and bind the operation in run receipts to the dispatched request",
-      "input_digest": "sha256:9a4a71c6a6724cc662cc7fea6a80fd850d2a5e1867dd149cec498093e1bb8a6a"
-    },
-    {
-      "id": "marketplace-spec-placement",
-      "summary": "Place plugin usage notes beside host documentation and preserve concurrent project changes",
-      "input_digest": "sha256:564e35707b56ff32fcfcb7345fd54d3665fa68f65d90d27b8c4adb83894f311e"
-    },
-    {
-      "id": "marketplace-test-fixtures",
-      "summary": "Isolate the watcher test session and preserve the top-level RPC request ID in the fallback fixture",
-      "input_digest": "sha256:336a7333a359bae1dd91f635d943174f8c8783fc36df7a5c01e47afc0602c472"
-    },
-    {
-      "id": "plugin-host-reviewed",
-      "summary": "Reconcile the host Marketplace interface with the offline constitution update and record the local test results",
-      "input_digest": "sha256:298ca7ddd44cc3c513df29300e02221e1aa114a072aeb3ebbec6a34114987e81"
+      "id": "history2872",
+      "summary": "Stage native Git cloud histories and check observed ref generations (#2872)",
+      "input_digest": "sha256:f6e2678b75ff4f7368cf77f5d4419203093731b029f1fcc9ada22a950310046b"
     }
   ],
   "intents": {
-    "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB": {
+    "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "src/decapod/core/memoria_cloud.rs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+      "id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Support reliable operator input and operation binding for Marketplace plugin runs\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
-      "refined_intent": "Support reliable operator input and operation binding for Marketplace plugin runs\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
+      "raw_intent": "Use native Memoria Git objects for new cloud history and preserve archive semantics (#2872)",
+      "refined_intent": "Use native Memoria Git objects for new cloud history and preserve archive semantics (#2872)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1446,73 +1427,31 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Support reliable operator input and operation binding for Marketplace plugin runs\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
+      "intent": "Use the locked Memoria core for native Git staging, path reads and atomic publication of new cloud histories. Keep legacy data readable, preserve indexed record lookups and guard archive replacements and observed ref generations. Do not migrate existing histories implicitly.",
       "phases": [],
       "proof_hooks": [
-        "cargo test --test host_marketplace_live_execution_2765_2768_2816",
-        "decapod validate"
+        "decapod validate",
+        "Native object, ancestry, delete and generation tests plus disposable transport verification"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "`src/decapod/core/marketplace.rs` reads a limited parameter stream and binds operation identity before requesting a fresh runtime grant. Legacy wrapped calls avoid double wrapping. Explicit and embedded operation names must agree. Existing admission, runtime confinement, output controls and final receipt checks still apply.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
-          "spec_material_hash": "b8c911c176d2f27abc28feae81fdb171988cbda3ffbb10ddb38222f356a1e1c6"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "`decapod marketplace run <id> observe_delta --operation <name> --params -` reads one JSON value from standard input. Input and serialized RPC size limits apply independently. Inline JSON remains supported. An operation flag on a non-observation method or an envelope naming a different operation fails before dispatch. The host acceptance suite uses an explicitly configured test fixture directory for real binaries.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
-          "spec_material_hash": "35508f607fe2264298eef20e41888ad3b30690c7d38c1eefc017a3848521e164"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Marketplace examples use the existing distribution and runtime channels. There are no new deployments, scheduled jobs, configuration switches, or infrastructure prerequisites.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
-          "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "`bind_run_operation` rejects conflicting envelope and flag identities before requesting runtime authorization. `parse_run_params` limits stdin reads to the RPC byte budget plus one byte for overflow detection. The full request must still satisfy `PluginRpcRequest::validate`. The test suite uses explicit fixture paths and never searches a developer account for installed plugins.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
-          "spec_material_hash": "f803067614ecce23eccf85ea2c1a6ff153a55ab2a028546d74977e1d92571232"
-        }
-      ],
-      "state": "DONE",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Support reliable operator input and operation binding for Marketplace plugin runs",
+      "title": "Use native Memoria Git objects for new cloud history and preserve archive semantics (#2872)",
       "todo_ids": [
-        "code_01mb57ajpk33dyw7"
+        "feat_01mb5pk0t23j1pw3"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798696486Z"
+      "updated_at": "1798709391Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:62c7a4efa238dceee22abdb298826c9cc132f11fb9a8596ed5f848a62b05a2de",
+      "artifact_hash": "sha256:c2a8918310f97778292affbdcb2fb2a1447994dd0bff6fb33c872b97612d77aa",
       "checks": [
         {
-          "name": "compiled-host-integration",
-          "status": "passed"
-        },
-        {
-          "name": "fallback-protocol",
-          "status": "passed"
-        },
-        {
-          "name": "plugin-workflows",
+          "name": "rustfmt",
           "status": "passed"
         }
       ],
@@ -1521,104 +1460,55 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB57MXQF7HB19SGR3EB368J8",
+            "detail": "trajectory:branch_01MB5PP16SWRYZC98V0NYN6KKR",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MB57MXQF7HB19SGR3EB368J8",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MB57MXQF7HB19SGR3EB368J8",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB57MXQF7HB19SGR3EB368J8": {
+          "branch_01MB5PP16SWRYZC98V0NYN6KKR": {
             "evidence_only": true,
-            "id": "branch_01MB57MXQF7HB19SGR3EB368J8",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "id": "branch_01MB5PP16SWRYZC98V0NYN6KKR",
+            "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "cargo test --locked --test host_marketplace_live_execution_2765_2768_2816",
+                "command": "decapod validate",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "docs/book/src/reference/extensions.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/marketplace.rs",
-                  "src/decapod/lib.rs",
-                  "tests/host_marketplace_live_execution_2765_2768_2816.rs",
-                  "docs/book/src/reference/extensions.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/marketplace.rs",
-                  "src/decapod/lib.rs",
-                  "tests/host_marketplace_live_execution_2765_2768_2816.rs",
-                  "Rust formatting passed. The thirteen local plugin fixtures were verified over stdio. Rust acceptance and unit tests are compiling."
+                  "src/decapod/core/sidecar_state.rs",
+                  "Cargo.lock",
+                  "src/decapod/core/memoria_cloud.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Added filesystem-backed compatibility, fresh clone and stale generation cases. Runtime evidence pending validation."
                 ],
                 "proof_refs": [
-                  "plugin-workflows"
+                  "rustfmt"
                 ],
                 "scope": [
-                  "root"
+                  "src/decapod/core/memoria_cloud.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "All six host tests passed against compiled plugin fixtures. The default simulated response matched nested IDs, so the fixture now preserves the top-level request ID. Shell probes for four payload shapes passed. Full rerun pending."
-                ],
-                "proof_refs": [
-                  "compiled-host-integration",
-                  "fallback-protocol"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "cargo test --locked --lib core::marketplace::tests",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "Three unit tests passed. Six host tests passed with all thirteen compiled official fixtures and the same six passed with deterministic fallback fixtures. Checks covered Handoff stdin, discovery on restore, and offline verification."
-                ],
-                "proof_refs": [
-                  "plugin-workflows",
-                  "fallback-protocol"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
                 "validation_findings": []
               }
             ]
@@ -1626,40 +1516,35 @@
         }
       },
       "declared_commands": [
-        "cargo test --locked --lib core::marketplace::tests",
-        "cargo test --locked --test host_marketplace_live_execution_2765_2768_2816"
+        "decapod validate"
       ],
       "destination": "pull request",
       "evidence": [
-        "All six host tests passed against compiled plugin fixtures. The default simulated response matched nested IDs, so the fixture now preserves the top-level request ID. Shell probes for four payload shapes passed. Full rerun pending.",
-        "Rust formatting passed. The thirteen local plugin fixtures were verified over stdio. Rust acceptance and unit tests are compiling.",
-        "Three unit tests passed. Six host tests passed with all thirteen compiled official fixtures and the same six passed with deterministic fallback fixtures. Checks covered Handoff stdin, discovery on restore, and offline verification."
+        "Added filesystem-backed compatibility, fresh clone and stale generation cases. Runtime evidence pending validation."
       ],
       "inspected_files": [
-        "docs/book/src/reference/extensions.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/marketplace.rs",
-        "src/decapod/lib.rs",
-        "tests/host_marketplace_live_execution_2765_2768_2816.rs"
+        "Cargo.lock",
+        "src/decapod/core/sidecar_state.rs"
       ],
-      "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+      "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
       "modified_files": [
-        "docs/book/src/reference/extensions.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/marketplace.rs",
-        "src/decapod/lib.rs",
-        "tests/host_marketplace_live_execution_2765_2768_2816.rs"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/memoria_cloud.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        "src/decapod/core/memoria_cloud.rs"
       ],
-      "run_id": "branch_01MB57MXQF7HB19SGR3EB368J8",
+      "run_id": "branch_01MB5PP16SWRYZC98V0NYN6KKR",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mb57ajpk33dyw7",
+      "task_id": "feat_01mb5pk0t23j1pw3",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

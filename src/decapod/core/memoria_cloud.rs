@@ -6,7 +6,7 @@
 //! -> Propodus Migration 136/137 `propodus_memoria_write_v1` / `propodus_memoria_read_v1`).
 //!
 //! Architectural invariants (`DecapodLabs/decapod#2725` Part 2):
-//! - Inverted crate graph: `decapod -> memoria-core (=0.5.0) -> dactyl-db (=0.30.0) -> propodus`.
+//! - Inverted crate graph: `decapod -> memoria-core -> dactyl-db -> propodus`.
 //! - Zero Git subprocesses, zero `<repo>.decapod` sibling Git repository, zero `.decapod/memoria/`
 //!   tracking gates, and zero `.decapod/data/decapod.db` SQLite fallback.
 //! - Fail-closed on unconfigured/missing cloud origins, credential-bearing URIs (`user:pass@host`),
@@ -22,6 +22,10 @@ use crate::core::state_backend::LeaseAuthority;
 use memoria_core::dactyl_transport::DactylCloudTransport;
 use memoria_core::{
     codec::sha256_hex,
+    git_object_store::{
+        GitCommitDraft, GitFileEdit, GitHashAlgo, git_object_key, list_git_files, read_git_file,
+        read_remote_git_head, stage_git_commit, validate_git_oid,
+    },
     git_transport::RefCasOp,
     scale_store::{GlacierV2Record, normalize_words},
     storage_backend::{
@@ -29,7 +33,7 @@ use memoria_core::{
         CloudObjectStoreBackend, CloudRpcTransport, InMemoryBackend, LedgerAppendRequest,
         LedgerEntry, LedgerPage, LedgerReadQuery, MemoriaBackendKind, MemoriaStorageBackend,
         ReadLookupRequest, ReadLookupResponse, RecordIndexHints, RecordLookupQuery,
-        RecordLookupRow, StorageRefCasOp, StoredObjectKind,
+        RecordLookupRow, RefState, StorageRefCasOp, StoredObjectKind,
     },
 };
 use serde_json::Value as JsonValue;
@@ -494,14 +498,14 @@ impl CloudRpcTransport for InMemoryCloudWireTransport {
 #[derive(Debug, Clone)]
 struct StagedCommit {
     objects: Vec<BinaryObjectRecord>,
-    manifest: BTreeMap<String, String>,
+    legacy_manifest: Option<BTreeMap<String, String>>,
     index_rows: Vec<RecordLookupRow>,
     message: String,
 }
 
 /// Unified Memoria Cloud storage driver plugged into `SidecarStateRepo`.
 ///
-/// Maps every Decapod binary object, commit tree manifest, Glacier v2 lookup row,
+/// Maps every Decapod binary object, Git revision, Glacier v2 lookup row,
 /// multi-ref CAS operation, hash-chained ledger, and sealed chunked archive strictly
 /// onto `memoria_core::storage_backend::MemoriaStorageBackend`.
 pub struct MemoriaCloudDriver {
@@ -651,12 +655,14 @@ impl MemoriaCloudDriver {
         DecapodError::ValidationError(err)
     }
 
-    pub fn resolve_ref(&self, ref_name: &str) -> Result<Option<String>, DecapodError> {
-        let rs = self
-            .backend
+    pub fn observe_ref(&self, ref_name: &str) -> Result<Option<RefState>, DecapodError> {
+        self.backend
             .get_ref(ref_name)
-            .map_err(|e| self.map_backend_error(e))?;
-        Ok(rs.map(|r| r.target_oid))
+            .map_err(|e| self.map_backend_error(e))
+    }
+
+    pub fn resolve_ref(&self, ref_name: &str) -> Result<Option<String>, DecapodError> {
+        Ok(self.observe_ref(ref_name)?.map(|r| r.target_oid))
     }
 
     pub fn list_refs_with_oids(&self, prefix: &str) -> Result<Vec<(String, String)>, DecapodError> {
@@ -681,6 +687,13 @@ impl MemoriaCloudDriver {
         Ok(obj.map(|o| o.bytes))
     }
 
+    // Both formats can have a 40-character id. Prefer the immutable Git object
+    // whenever it exists. A corrupt native object must never fall back to JSON.
+    fn is_native_commit(&self, oid: &str) -> Result<bool, DecapodError> {
+        let key = git_object_key(oid).map_err(DecapodError::ValidationError)?;
+        Ok(self.fetch_object_bytes(&key)?.is_some())
+    }
+
     fn load_commit_manifest(
         &self,
         commit_oid: &str,
@@ -691,7 +704,7 @@ impl MemoriaCloudDriver {
             .unwrap_or_else(|p| p.into_inner())
             .get(commit_oid)
         {
-            return Ok(Some(staged.manifest.clone()));
+            return Ok(staged.legacy_manifest.clone());
         }
         if let Some(cached) = self
             .manifest_cache
@@ -723,12 +736,16 @@ impl MemoriaCloudDriver {
         rel_path: &str,
     ) -> Result<Option<Vec<u8>>, DecapodError> {
         let clean = rel_path.trim_start_matches('/');
+        if self.is_native_commit(commit_oid)? {
+            return read_git_file(self.backend.as_ref(), commit_oid, clean)
+                .map_err(|e| self.map_backend_error(e));
+        }
         if let Some(staged) = self
             .staged_commits
             .lock()
             .unwrap_or_else(|p| p.into_inner())
             .get(commit_oid)
-            && let Some(obj_key) = staged.manifest.get(clean)
+            && let Some(obj_key) = staged.legacy_manifest.as_ref().and_then(|m| m.get(clean))
             && let Some(found) = staged.objects.iter().find(|o| &o.object_key == obj_key)
         {
             return Ok(Some(found.bytes.clone()));
@@ -747,10 +764,14 @@ impl MemoriaCloudDriver {
         commit_oid: &str,
         subdir: &str,
     ) -> Result<Vec<String>, DecapodError> {
+        let clean_sub = subdir.trim_matches('/');
+        if self.is_native_commit(commit_oid)? {
+            return list_git_files(self.backend.as_ref(), commit_oid, clean_sub)
+                .map_err(|e| self.map_backend_error(e));
+        }
         let Some(manifest) = self.load_commit_manifest(commit_oid)? else {
             return Ok(Vec::new());
         };
-        let clean_sub = subdir.trim_matches('/');
         let prefix = if clean_sub.is_empty() {
             String::new()
         } else {
@@ -807,11 +828,114 @@ impl MemoriaCloudDriver {
         mut index_rows: Vec<RecordLookupRow>,
         message: &str,
     ) -> Result<String, DecapodError> {
-        let mut manifest = if let Some(parent) = parent_oid {
-            self.load_commit_manifest(parent)?.unwrap_or_default()
-        } else {
-            BTreeMap::new()
+        // Keep an existing synthetic lineage writable without inventing a Git
+        // parent for it. Missing evidence is never permission to start over.
+        if let Some(parent) = parent_oid
+            && !self.is_native_commit(parent)?
+        {
+            let manifest = self
+                .load_commit_manifest(parent)?
+                .ok_or_else(|| DecapodError::ValidationError("MEMORIA_PARENT_NOT_FOUND".into()))?;
+            return self.extend_legacy(parent, manifest, files, delete_paths, index_rows, message);
+        }
+
+        let backend = self.backend.as_ref();
+        let hash = match parent_oid {
+            Some(parent) => validate_git_oid(parent).map_err(DecapodError::ValidationError)?,
+            None => read_remote_git_head(backend)
+                .map_err(|e| self.map_backend_error(e))?
+                .map_or(GitHashAlgo::Sha1, |head| head.git_hash),
         };
+        // Archive compaction can request the same deletion multiple times or
+        // replace a file in the same batch. Apply only effective removals.
+        let writes: BTreeMap<_, _> = files
+            .iter()
+            .map(|(path, bytes)| (path.trim_start_matches('/'), bytes.as_slice()))
+            .collect();
+        let mut edits = Vec::with_capacity(files.len() + delete_paths.len());
+        if let Some(parent) = parent_oid {
+            for path in delete_paths
+                .iter()
+                .map(|p| p.trim_start_matches('/'))
+                .collect::<BTreeSet<_>>()
+            {
+                if !writes.contains_key(path)
+                    && read_git_file(backend, parent, path)
+                        .map_err(|e| self.map_backend_error(e))?
+                        .is_some()
+                {
+                    edits.push(GitFileEdit::Delete { path });
+                }
+            }
+        }
+        for (&path, &bytes) in &writes {
+            edits.push(GitFileEdit::Put {
+                path,
+                bytes,
+                executable: false,
+            });
+        }
+
+        // Indexed reads expect unframed segment bytes. Keep only these lookup
+        // objects alongside Git and publish them atomically with their rows.
+        let mut objects = BTreeMap::new();
+        for row in &mut index_rows {
+            let path = row.object_key.trim_start_matches('/');
+            let bytes = writes.get(path).ok_or_else(|| {
+                DecapodError::ValidationError("MEMORIA_INDEX_SOURCE_MISSING".into())
+            })?;
+            let sha = sha256_hex(bytes);
+            let key = format!("objects/{}/{sha}.bin", &sha[..2]);
+            let object = BinaryObjectRecord::new(
+                key.clone(),
+                Self::classify_object_kind(path),
+                bytes.to_vec(),
+            )
+            .map_err(DecapodError::ValidationError)?;
+            objects.insert(key.clone(), object);
+            row.object_key = key;
+        }
+        let seconds = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(|e| DecapodError::ValidationError(e.to_string()))?
+            .as_secs();
+        // Actor attribution remains on the storage request. Never interpolate
+        // untrusted client labels or identities into a Git header.
+        let ident = format!("Decapod <state@decapod.invalid> {seconds} +0000");
+        let draft = GitCommitDraft {
+            hash,
+            parents: parent_oid.as_slice(),
+            author: &ident,
+            committer: &ident,
+            edits: &edits,
+            message,
+        };
+        let oid = stage_git_commit(backend, &draft, &self.actor)
+            .map_err(|e| self.map_backend_error(e))?;
+        self.staged_commits
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .insert(
+                oid.clone(),
+                StagedCommit {
+                    objects: objects.into_values().collect(),
+                    legacy_manifest: None,
+                    index_rows,
+                    message: message.to_owned(),
+                },
+            );
+        Ok(oid)
+    }
+
+    fn extend_legacy(
+        &self,
+        parent_oid: &str,
+        mut manifest: BTreeMap<String, String>,
+        files: &[(String, Vec<u8>)],
+        delete_paths: &[String],
+        mut index_rows: Vec<RecordLookupRow>,
+        message: &str,
+    ) -> Result<String, DecapodError> {
         for del in delete_paths {
             manifest.remove(del.trim_start_matches('/'));
         }
@@ -861,7 +985,7 @@ impl MemoriaCloudDriver {
                 commit_oid.clone(),
                 StagedCommit {
                     objects,
-                    manifest,
+                    legacy_manifest: Some(manifest),
                     index_rows,
                     message: message.to_string(),
                 },
@@ -870,6 +994,37 @@ impl MemoriaCloudDriver {
     }
 
     pub fn execute_multi_ref_cas(&self, ops: &[RefCasOp]) -> Result<LeaseAuthority, DecapodError> {
+        self.publish(ops, None)
+    }
+
+    /// Bind each update or deletion of an existing ref to its original read.
+    /// Missing and mismatched observations fail before any ref is changed.
+    pub fn execute_multi_ref_cas_at(
+        &self,
+        ops: &[RefCasOp],
+        observed: &[RefState],
+    ) -> Result<LeaseAuthority, DecapodError> {
+        self.publish(ops, Some(observed))
+    }
+
+    fn publish(
+        &self,
+        ops: &[RefCasOp],
+        observed: Option<&[RefState]>,
+    ) -> Result<LeaseAuthority, DecapodError> {
+        let generation = |name: &str, old: Option<&str>| -> Result<Option<u64>, DecapodError> {
+            let Some(observed) = observed else {
+                return Ok(None);
+            };
+            let mut matches = observed.iter().filter(|s| s.ref_name == name);
+            let state = matches.next();
+            if matches.next().is_some() || state.map(|s| s.target_oid.as_str()) != old {
+                return Err(DecapodError::ValidationError(
+                    "CAS_CONFLICT: missing or inconsistent observation".into(),
+                ));
+            }
+            Ok(state.map(|s| s.generation))
+        };
         let mut objects_by_key: BTreeMap<String, BinaryObjectRecord> = BTreeMap::new();
         let mut index_rows: Vec<RecordLookupRow> = Vec::new();
         let mut ref_ops: Vec<StorageRefCasOp> = Vec::with_capacity(ops.len());
@@ -902,7 +1057,7 @@ impl MemoriaCloudDriver {
                             ref_name: ref_name.clone(),
                             new_oid: new_oid.clone(),
                             expected_oid: expected_old_oid.clone(),
-                            expected_generation: None,
+                            expected_generation: generation(ref_name, expected_old_oid.as_deref())?,
                         });
                     }
                     RefCasOp::Delete {
@@ -912,7 +1067,7 @@ impl MemoriaCloudDriver {
                         ref_ops.push(StorageRefCasOp::Delete {
                             ref_name: ref_name.clone(),
                             expected_oid: expected_old_oid.clone(),
-                            expected_generation: None,
+                            expected_generation: generation(ref_name, Some(expected_old_oid))?,
                         });
                     }
                 }
@@ -934,7 +1089,9 @@ impl MemoriaCloudDriver {
 
         self.backend
             .commit_atomic(&commit_req)
-            .map_err(|e| self.map_backend_error(e))?;
+            .map_err(|e| self.map_backend_error(e))?
+            .verify_ref_updates(&commit_req.ref_ops)
+            .map_err(DecapodError::ValidationError)?;
 
         let mut staged = self
             .staged_commits
@@ -945,8 +1102,10 @@ impl MemoriaCloudDriver {
             .lock()
             .unwrap_or_else(|p| p.into_inner());
         for oid in committed_oids {
-            if let Some(sc) = staged.remove(&oid) {
-                cache.insert(oid, sc.manifest);
+            if let Some(sc) = staged.remove(&oid)
+                && let Some(legacy) = sc.legacy_manifest
+            {
+                cache.insert(oid, legacy);
             }
         }
 
@@ -963,7 +1122,8 @@ impl MemoriaCloudDriver {
         message: &str,
     ) -> Result<String, DecapodError> {
         for attempt in 0..8 {
-            let base = self.resolve_ref(ref_name)?;
+            let observed = self.observe_ref(ref_name)?;
+            let base = observed.as_ref().map(|r| r.target_oid.clone());
             let new_oid =
                 self.stage_unattached_commit(base.as_deref(), files, index_rows.clone(), message)?;
             let op = RefCasOp::Update {
@@ -971,11 +1131,18 @@ impl MemoriaCloudDriver {
                 new_oid: new_oid.clone(),
                 expected_old_oid: base,
             };
-            match self.execute_multi_ref_cas(&[op]) {
+            match self.execute_multi_ref_cas_at(&[op], observed.as_slice()) {
                 Ok(_) => return Ok(new_oid),
                 Err(DecapodError::ValidationError(msg))
                     if msg.starts_with("CAS_CONFLICT:") && attempt + 1 < 8 =>
                 {
+                    self.staged_commits
+                        .lock()
+                        .unwrap_or_else(|p| p.into_inner())
+                        .remove(&new_oid);
+                    if self.resolve_ref(ref_name)? == observed.map(|r| r.target_oid) {
+                        return Err(DecapodError::ValidationError(msg));
+                    }
                     continue;
                 }
                 Err(e) => return Err(e),
@@ -1092,4 +1259,182 @@ pub fn build_glacier_lookup_row(
     };
     RecordLookupRow::from_v2_record(writer_id, seg_object_key, rec, &hints)
         .map_err(DecapodError::ValidationError)
+}
+
+#[cfg(test)]
+mod native_history {
+    use super::*;
+    use memoria_core::git_object_store::{GitCloudCloneOptions, clone_from_cloud};
+    use memoria_core::storage_backend::GitFsBackend;
+
+    const MAIN: &str = "refs/heads/main";
+
+    fn open(root: &Path, actor: &str) -> MemoriaCloudDriver {
+        let storage = GitFsBackend::open_repo(root).unwrap();
+        MemoriaCloudDriver::new("native-history", Arc::new(storage), actor)
+    }
+
+    fn update(new_oid: &str, base: Option<&RefState>) -> RefCasOp {
+        RefCasOp::Update {
+            ref_name: MAIN.into(),
+            new_oid: new_oid.into(),
+            expected_old_oid: base.map(|r| r.target_oid.clone()),
+        }
+    }
+
+    #[test]
+    fn two_writers_preserve_files_and_ancestry_in_a_cold_git_clone() {
+        let root = tempfile::tempdir().unwrap();
+        let a = open(root.path(), "a");
+        let old = a
+            .commit_files_to_ref(
+                MAIN,
+                &[
+                    ("keep".into(), b"kept".to_vec()),
+                    ("change".into(), b"old".to_vec()),
+                ],
+                vec![],
+                "first",
+            )
+            .unwrap();
+        let b = open(root.path(), "b");
+        let new = b
+            .commit_files_to_ref(
+                MAIN,
+                &[("change".into(), b"new".to_vec())],
+                vec![],
+                "second",
+            )
+            .unwrap();
+        let cold = open(root.path(), "reader");
+        assert_eq!(
+            cold.read_commit_blob(&old, "change").unwrap().unwrap(),
+            b"old"
+        );
+        assert_eq!(
+            cold.read_commit_blob(&new, "keep").unwrap().unwrap(),
+            b"kept"
+        );
+        for oid in [&old, &new] {
+            assert!(
+                cold.fetch_object_bytes(&format!("commits/{oid}.json"))
+                    .unwrap()
+                    .is_none()
+            );
+        }
+        let copy = tempfile::tempdir().unwrap();
+        clone_from_cloud(
+            cold.backend().as_ref(),
+            copy.path(),
+            &GitCloudCloneOptions::default(),
+        )
+        .unwrap();
+        let git = |args: &[&str]| {
+            let result = std::process::Command::new("git")
+                .current_dir(copy.path())
+                .args(args)
+                .output()
+                .unwrap();
+            assert!(result.status.success(), "git {args:?} failed");
+            String::from_utf8(result.stdout).unwrap().trim().to_string()
+        };
+        assert_eq!(git(&["rev-parse", "HEAD"]), new);
+        assert_eq!(git(&["rev-parse", "HEAD^"]), old);
+        assert_eq!(git(&["show", "HEAD:keep"]), "kept");
+        assert_eq!(git(&["show", "HEAD:change"]), "new");
+        assert_eq!(git(&["show", "HEAD^:change"]), "old");
+    }
+
+    #[test]
+    fn existing_manifest_history_retains_its_format() {
+        let root = tempfile::tempdir().unwrap();
+        let writer = open(root.path(), "legacy");
+        let prior = writer
+            .extend_legacy(
+                &"0".repeat(40),
+                BTreeMap::new(),
+                &[("first".into(), vec![1])],
+                &[],
+                vec![],
+                "existing",
+            )
+            .unwrap();
+        writer
+            .execute_multi_ref_cas(&[update(&prior, None)])
+            .unwrap();
+        let next = open(root.path(), "upgrade")
+            .commit_files_to_ref(MAIN, &[("second".into(), vec![2])], vec![], "append")
+            .unwrap();
+        let reader = open(root.path(), "cold");
+        assert!(!reader.is_native_commit(&next).unwrap());
+        assert_eq!(
+            reader.read_commit_blob(&next, "first").unwrap(),
+            Some(vec![1])
+        );
+        assert_eq!(
+            reader.read_commit_blob(&next, "second").unwrap(),
+            Some(vec![2])
+        );
+        assert_eq!(reader.read_commit_blob(&prior, "second").unwrap(), None);
+    }
+
+    #[test]
+    fn archive_cleanup_keeps_rewrites_and_rejects_recreated_refs() {
+        let root = tempfile::tempdir().unwrap();
+        let a = open(root.path(), "a");
+        let old = a
+            .commit_files_to_ref(
+                MAIN,
+                &[("old".into(), vec![1]), ("archive/segment".into(), vec![2])],
+                vec![],
+                "seed",
+            )
+            .unwrap();
+        let seen = a.observe_ref(MAIN).unwrap().unwrap();
+        let paths = ["old", "old", "missing", "archive/segment"].map(str::to_string);
+        let next = a
+            .stage_unattached_commit_with_deletions(
+                Some(&old),
+                &[("archive/segment".into(), vec![3])],
+                &paths,
+                vec![],
+                "compact",
+            )
+            .unwrap();
+        assert_eq!(a.list_commit_paths(&next, "").unwrap(), ["archive/segment"]);
+        assert_eq!(
+            a.read_commit_blob(&next, "archive/segment").unwrap(),
+            Some(vec![3])
+        );
+        assert_eq!(a.read_commit_blob(&old, "old").unwrap(), Some(vec![1]));
+        assert!(
+            a.stage_unattached_commit(Some(&"a".repeat(40)), &[], vec![], "missing")
+                .is_err()
+        );
+        let b = open(root.path(), "b");
+        b.execute_multi_ref_cas_at(
+            &[RefCasOp::Delete {
+                ref_name: MAIN.into(),
+                expected_old_oid: old.clone(),
+            }],
+            std::slice::from_ref(&seen),
+        )
+        .unwrap();
+        b.execute_multi_ref_cas_at(&[update(&old, None)], &[])
+            .unwrap();
+        let now = b.observe_ref(MAIN).unwrap().unwrap();
+        assert!(now.generation > seen.generation);
+        assert!(
+            a.execute_multi_ref_cas_at(&[update(&next, Some(&seen))], &[])
+                .is_err()
+        );
+        assert!(
+            a.execute_multi_ref_cas_at(&[update(&next, Some(&seen))], std::slice::from_ref(&seen))
+                .is_err()
+        );
+        assert_eq!(b.observe_ref(MAIN).unwrap().unwrap(), now);
+        a.execute_multi_ref_cas_at(&[update(&next, Some(&now))], &[now])
+            .unwrap();
+        assert_eq!(b.resolve_ref(MAIN).unwrap().unwrap(), next);
+    }
 }

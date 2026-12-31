@@ -1,3 +1,7 @@
+## Native cloud history (#2872)
+
+An absent parent cannot start a new history. A native revision takes precedence over any legacy manifest with the same identifier. A failed native read propagates its error. Generation-bound writes reject stale observations after a ref is deleted and recreated. Only verified update receipts allow a successful publication result.
+
 ## Marketplace plugin workflows
 
 `bind_run_operation` rejects conflicting envelope and flag identities before requesting runtime authorization. `parse_run_params` limits stdin reads to the RPC byte budget plus one byte for overflow detection. The full request must still satisfy `PluginRpcRequest::validate`. The test suite uses explicit fixture paths and never searches a developer account for installed plugins.
@@ -2225,7 +2229,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b`
+- Repository signal fingerprint: `080fae27768724e3734340218a6de121792245b4e9bed83e531d7350f7742b99`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,3 +1,7 @@
+## Native cloud history (#2872)
+
+Exercise two independently opened stores over the same disposable filesystem backend. Hydrate a fresh clone, verify its parent and both file versions with Git, and require absence of JSON commit manifests for the new lineage. Test legacy reads and appends, repeated archive removal, replacement priority, missing parents and stale observations after recreation. A local clone cannot attest a deployed transport.
+
 ## Unified Multi-Workstream Consolidation Verification
 
 - **History custody & zero-squash invariant**: All 24 consolidated feature/PR tips plus synced `origin/master` (`283f600e9`) are preserved as true Git ancestors via `git merge --no-ff`, verified by `git merge-base --is-ancestor` and `decapod govern artifacts verify-checkpoints --base-branch origin/master --head-ref HEAD --target-base master` (`status=ok`).
@@ -3458,7 +3462,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b`
+- Repository signal fingerprint: `080fae27768724e3734340218a6de121792245b4e9bed83e531d7350f7742b99`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
