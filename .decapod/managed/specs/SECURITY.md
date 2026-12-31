@@ -2222,6 +2222,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **Committed base disk reserve (`#2869`)**: Startup disk preflight reads `min_free_bytes` and `validate_headroom_bytes` strictly from the committed accepted base, preventing candidate branches from disabling the 32 GiB reserve.
 - **Bounded non-interactive sidecar Git credential boundary (`#2874`)**: Forcing `GIT_TERMINAL_PROMPT=0` and `GCM_INTERACTIVE=never` per-child in `src/decapod/core/sidecar_state.rs` prevents headless/CI validation subprocesses from prompting on `/dev/tty` or hanging on unauthenticated remotes while keeping remote access errors classified fail-closed via `is_remote_access_denied_error`.
 - **Truthful Darkmatter/Cloud backend attribution without local fallback (`#2875`)**: `todo_state::todo_backend_label` reports `"darkmatter"` strictly from verified `SidecarStateRepo::is_cloud_memoria()`, preserving fail-closed `DECAPOD_CLOUD_TEST_ORIGIN` loopback gating (`DECAPOD_TEST_MODE=1`) with zero silent local Git sidecar or SQLite fallback.
+- **Pre-PR GitHub Issue approval boundary & PKCS#8 v1 validation (`#2882`, `#2867`)**: `verify_github_issue_comment_payload` rejects PRs masquerading as issues (`GITHUB_ISSUE_APPROVAL_IS_PR`), closed issues, cross-repository URLs, bots (`user.type != "User"`), agent-handle logins (`is_disallowed_agent_principal_handle`), self-approval matching `requesting_agent`, unprivileged commenters (`permission` outside `ADMIN`/`MAINTAIN`/`WRITE`), missing/wrong `transition_id`, comments lacking explicit `approve`/`approved` intent or containing negation/revocation, later revocations by the same maintainer, expired timestamps, and network/API errors; `load_ed25519_pkcs8_keypair` restricts `from_pkcs8_maybe_unchecked` strictly to 48-byte PKCS#8 v1 DER followed by enrolled public-key verification so corrupted PKCS#8 v2 files still fail closed.
 
 <!-- decapod:codebase-contract:start -->
 
@@ -2234,7 +2235,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `66e928a78a23fef854d74f516d53c7a9c15f23b11c5e61d7539546dd19288937`
+- Repository signal fingerprint: `114ab66674da6f21fab619901f1283d933b88993029b586d6b67f299bf1b8ebb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

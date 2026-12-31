@@ -3402,7 +3402,11 @@ The local Git regression covers a metadata-only release, the next ordinary candi
 - **Governed docs auto-sync (`tests/docs_sync_checkpoint_boundary.rs`)**: Exercises all six lifecycle scenarios against a real bare Git remote and compiled `decapod` binary (no-drift, first PR, repeated open-PR updates, post-merge reset, validation failure fail-closed, concurrent/diverged branch fail-closed).
 - **ETag conditional polling & GHA carrier policy (`src/decapod/core/snapshot_provider/github_quota.rs`, `src/decapod/core/snapshot_provider/public_buildkite/ci_attested/real_metadata_tests.rs`)**: Verifies `If-None-Match` / HTTP 304 zero-quota revalidation, fail-closed unexpected 304 handling, and `.decapod/config.toml` GitHub Actions carrier selection without Buildkite `ci_attested`.
 
-## Validation Hardening & Custody Verification Matrix (#2866-#2871, #2874, #2875)
+## Validation Hardening & Custody Verification Matrix (#2866-#2871, #2874, #2875, #2882)
+
+- **Zero-CLI pre-PR GitHub Issue approval & PKCS#8 v1 tolerance (`#2882`, `#2867`, `src/decapod/core/repository_policy_approval.rs`, `tests/plugins/policy.rs`)**:
+  - RED baseline (`tests/plugins/policy.rs:2449`): `contract_transition_github_issue_cli_and_pkcs8_v1_signing_2882` failed on unmodified `v0.207.1` with `CONTRACT_TRANSITION_KEY_INVALID` on a 48-byte RFC 5208 / RFC 8410 PKCS#8 v1 Ed25519 DER key and lacked `--github-issue`.
+  - GREEN verification: `core::repository_profile::transition_approval::tests` (`6/6` passed, including `github_issue_comment_approval_verifies_maintainer_and_rejects_unprivileged_bots_and_revocations_2882` and `load_ed25519_pkcs8_keypair_accepts_48_byte_v1_and_rejects_corrupted_v2_2867`) and `tests/plugins/policy.rs` (`28/28` passed, including `contract_transition_github_issue_cli_and_pkcs8_v1_signing_2882`) prove maintainer `ADMIN`/`MAINTAIN`/`WRITE` approval, unprivileged/bot/agent/self-approval/missing-or-wrong-`transition_id`/negated/revoked/closed-issue/PR-as-issue/network-error fail-closed rejections, 48-byte PKCS#8 v1 acceptance with enrolled pubkey verification, and corrupted PKCS#8 v2 rejection.
 
 - **Witness-store docs alignment (`#2866`, `tests/doc_alignment.rs`, `tests/docs_manifest_parity.rs`)**: Verifies `docs/agent/config-schema.md` regenerated via source-built `decapod docs build` reflects `<parent>/<repo>.decapod/.local/witnesses.db` and `$TMPDIR/decapod-locks/state-migrate-<repo-hash>.lock` with zero doc-alignment drift.
 - **Maintainer signer enrollment & negative controls (`#2867`, `src/decapod/core/repository_policy_approval.rs`, `tests/plugins/policy.rs`)**: `signers_with_webauthn_keys_parses_alongside_ed25519_keys_2867` and `maintainer_signer_init_enrolls_0600_key_preserves_webauthn_and_rejects_agents_2867` verify `0600` external key enrollment, preservation of `webauthn_keys`, immediate offline `#2818` contract-transition signing, and fail-closed rejection of `DECAPOD_AGENT_ID`, agent key IDs, in-repo key paths, and agent-session signing.
@@ -3469,7 +3473,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `66e928a78a23fef854d74f516d53c7a9c15f23b11c5e61d7539546dd19288937`
+- Repository signal fingerprint: `114ab66674da6f21fab619901f1283d933b88993029b586d6b67f299bf1b8ebb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

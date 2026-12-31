@@ -196,11 +196,14 @@ pub enum ContractTransitionSubcommand {
         #[clap(long, value_enum, default_value = "json")]
         format: GrantOutputFormat,
     },
-    /// Consume an independently authenticated owner contract-transition receipt (Ed25519 signed receipt, GitHub PR maintainer review, or Cloud governance decision).
+    /// Consume an independently authenticated owner contract-transition receipt (pre-PR GitHub Issue maintainer approval, GitHub PR review, Darkmatter Cloud governance decision, or legacy Ed25519 signed receipt).
     Consume {
-        /// Maintainer-signed Ed25519 contract-transition receipt (file path or inline JSON).
+        /// Maintainer-signed Ed25519 contract-transition receipt (file path or inline JSON; legacy Channel A).
         #[clap(long)]
         receipt: Option<String>,
+        /// Pre-PR GitHub Issue number carrying a live maintainer (ADMIN/MAINTAIN/WRITE) approval comment referencing the exact transition_id with explicit approve/approved intent (#2882).
+        #[clap(long)]
+        github_issue: Option<u64>,
         /// GitHub PR number carrying a live maintainer APPROVED review referencing the exact contract transition_id.
         #[clap(long)]
         github_pr: Option<u64>,
@@ -210,10 +213,10 @@ pub enum ContractTransitionSubcommand {
         /// Explicit Darkmatter governance decision UUID to verify and consume.
         #[clap(long)]
         cloud_decision_id: Option<String>,
-        /// Retired verifier path(s) (required for --github-pr / --cloud-decision-id / --cloud-lookup; derived from --receipt when using Ed25519 receipts).
+        /// Retired verifier path(s) (required for --github-issue / --github-pr / --cloud-decision-id / --cloud-lookup; derived from --receipt when using Ed25519 receipts).
         #[clap(long = "path")]
         paths: Vec<String>,
-        /// Non-empty contract transition rationale (required for --github-pr / --cloud-decision-id / --cloud-lookup).
+        /// Non-empty contract transition rationale (required for --github-issue / --github-pr / --cloud-decision-id / --cloud-lookup).
         #[clap(long)]
         reason: Option<String>,
         /// Output format (text or json).
@@ -862,6 +865,10 @@ pub struct ConsumedTransitionReceipt {
     pub github_pr_number: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub github_review_id: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub github_issue_number: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub github_comment_id: Option<u64>,
     /// Exact-tuple Layer B contract-transition payload when `decision_subject.scope`
     /// is `repo.pr-readiness.v1.contract-transition` (#2818).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2335,6 +2342,10 @@ fn run_contract_transition_cli_in_workspace(
                     for entry in &subject.retired_verifiers {
                         println!("  - {} ({})", entry.path, entry.candidate_sha256);
                     }
+                    println!(
+                        "Zero-CLI Pre-PR Approval: ask a repo maintainer (ADMIN/MAINTAIN/WRITE) to post an explicit approval comment referencing Transition ID {} on the tracked GitHub issue, then consume with `decapod govern policy contract-transition consume --github-issue <ISSUE_NUMBER> --path <PATH>... --reason \"<REASON>\"`.",
+                        subject.transition_id
+                    );
                 }
             }
             Ok(())
@@ -2394,6 +2405,7 @@ fn run_contract_transition_cli_in_workspace(
         }
         ContractTransitionSubcommand::Consume {
             receipt,
+            github_issue,
             github_pr,
             cloud_lookup,
             cloud_decision_id,
@@ -2401,14 +2413,17 @@ fn run_contract_transition_cli_in_workspace(
             reason,
             format,
         } => {
-            let consumed = consume_contract_transition_receipt_in_workspace(
+            let consumed = consume_contract_transition_receipt_with_carriers(
                 store,
                 workspace,
                 caller,
-                receipt.as_deref(),
-                github_pr,
-                cloud_lookup,
-                cloud_decision_id.as_deref(),
+                ContractTransitionConsumeCarriers {
+                    receipt: receipt.as_deref(),
+                    github_pr,
+                    github_issue,
+                    cloud_lookup,
+                    cloud_decision_id: cloud_decision_id.as_deref(),
+                },
                 &paths,
                 reason.as_deref(),
             )?;
@@ -2512,6 +2527,16 @@ fn run_contract_transition_cli_in_workspace(
     }
 }
 
+/// Receipt carriers supported by `decapod govern policy contract-transition consume` (#2818, #2882).
+#[derive(Debug, Default, Clone, Copy)]
+pub struct ContractTransitionConsumeCarriers<'a> {
+    pub receipt: Option<&'a str>,
+    pub github_pr: Option<u64>,
+    pub github_issue: Option<u64>,
+    pub cloud_lookup: bool,
+    pub cloud_decision_id: Option<&'a str>,
+}
+
 /// Fail-closed verification & persistence of an independently authenticated owner
 /// Layer B contract-transition decision receipt (#2818).
 #[allow(clippy::too_many_arguments)]
@@ -2526,6 +2551,34 @@ pub fn consume_contract_transition_receipt_in_workspace(
     paths: &[String],
     reason: Option<&str>,
 ) -> Result<ConsumedTransitionReceipt, error::DecapodError> {
+    consume_contract_transition_receipt_with_carriers(
+        store,
+        workspace,
+        requesting_agent,
+        ContractTransitionConsumeCarriers {
+            receipt,
+            github_pr,
+            github_issue: None,
+            cloud_lookup,
+            cloud_decision_id,
+        },
+        paths,
+        reason,
+    )
+}
+
+/// Fail-closed verification & persistence of an independently authenticated owner
+/// Layer B contract-transition decision receipt across all supported carriers
+/// (`--github-issue`, `--github-pr`, `--cloud-decision-id`, `--cloud-lookup`,
+/// and legacy Ed25519 `--receipt`) (#2818, #2882).
+pub fn consume_contract_transition_receipt_with_carriers(
+    store: &Store,
+    workspace: &Path,
+    requesting_agent: &str,
+    carriers: ContractTransitionConsumeCarriers<'_>,
+    paths: &[String],
+    reason: Option<&str>,
+) -> Result<ConsumedTransitionReceipt, error::DecapodError> {
     use crate::core::repository_profile::transition_approval;
 
     let caller = requesting_agent.trim();
@@ -2534,17 +2587,18 @@ pub fn consume_contract_transition_receipt_in_workspace(
             "POLICY_CONSUME_CALLER_INVALID: requesting agent identity must not be empty".into(),
         ));
     }
-    let carrier_count = usize::from(receipt.is_some())
-        + usize::from(github_pr.is_some())
-        + usize::from(cloud_lookup)
-        + usize::from(cloud_decision_id.is_some());
+    let carrier_count = usize::from(carriers.receipt.is_some())
+        + usize::from(carriers.github_issue.is_some())
+        + usize::from(carriers.github_pr.is_some())
+        + usize::from(carriers.cloud_lookup)
+        + usize::from(carriers.cloud_decision_id.is_some());
     if carrier_count != 1 {
         return Err(error::DecapodError::ValidationError(
-            "CONTRACT_TRANSITION_CARRIER_REQUIRED: specify exactly one receipt carrier: --receipt <path-or-json>, --github-pr <number>, --cloud-lookup, or --cloud-decision-id <uuid>".into(),
+            "CONTRACT_TRANSITION_CARRIER_REQUIRED: specify exactly one receipt carrier: --github-issue <number>, --github-pr <number>, --cloud-lookup, --cloud-decision-id <uuid>, or --receipt <path-or-json>".into(),
         ));
     }
 
-    let (verified, payload) = if let Some(receipt_arg) = receipt {
+    let (verified, payload) = if let Some(receipt_arg) = carriers.receipt {
         let branch = crate::core::workspace::resolve_base_branch(workspace, None);
         let base_ref =
             crate::core::workspace::base_ref_for_branch(workspace, &branch).ok_or_else(|| {
@@ -2573,7 +2627,7 @@ pub fn consume_contract_transition_receipt_in_workspace(
     } else {
         let why = reason.ok_or_else(|| {
             error::DecapodError::ValidationError(
-                "CONTRACT_TRANSITION_REASON_REQUIRED: --reason and --path are required with --github-pr / --cloud-decision-id / --cloud-lookup".into(),
+                "CONTRACT_TRANSITION_REASON_REQUIRED: --reason and --path are required with --github-issue / --github-pr / --cloud-decision-id / --cloud-lookup".into(),
             )
         })?;
         let prepared =
@@ -2585,7 +2639,16 @@ pub fn consume_contract_transition_receipt_in_workspace(
             tree_oid: prepared.tree_oid.clone(),
             transition_id: prepared.transition_id.clone(),
         };
-        let verified = if let Some(pr_number) = github_pr {
+        let verified = if let Some(issue_number) = carriers.github_issue {
+            transition_approval::verify_github_issue_comment(
+                workspace,
+                &subject,
+                transition_approval::CONTRACT_TRANSITION_SCOPE,
+                issue_number,
+                None,
+                Some(caller),
+            )?
+        } else if let Some(pr_number) = carriers.github_pr {
             transition_approval::verify_github_pr_review(
                 workspace,
                 &subject,
@@ -2593,7 +2656,7 @@ pub fn consume_contract_transition_receipt_in_workspace(
                 pr_number,
                 None,
             )?
-        } else if let Some(decision_id) = cloud_decision_id {
+        } else if let Some(decision_id) = carriers.cloud_decision_id {
             transition_approval::verify_cloud_receipt(
                 workspace,
                 &subject,
@@ -2637,6 +2700,8 @@ pub fn consume_contract_transition_receipt_in_workspace(
         receipt.signed_envelope_json = verified.signed_envelope_json.clone();
         receipt.github_pr_number = verified.github_pr_number;
         receipt.github_review_id = verified.github_review_id;
+        receipt.github_issue_number = verified.github_issue_number;
+        receipt.github_comment_id = verified.github_comment_id;
         let normalized_tid = verified.transition_id.trim().to_ascii_lowercase();
         let rec = PolicyApprovalRecord {
             approval_id: receipt.approval_id.clone(),
@@ -2736,6 +2801,8 @@ fn build_cloud_consumed_receipt_with_payload(
         cloud_decision_id: verified.cloud_decision_id.clone(),
         github_pr_number: None,
         github_review_id: None,
+        github_issue_number: None,
+        github_comment_id: None,
         contract_transition,
     })
 }
@@ -2837,6 +2904,8 @@ fn persist_verified_transition_receipt_with_payload(
                 cloud_decision_id: verified.cloud_decision_id.clone(),
                 github_pr_number: verified.github_pr_number,
                 github_review_id: verified.github_review_id,
+                github_issue_number: verified.github_issue_number,
+                github_comment_id: verified.github_comment_id,
                 contract_transition,
             };
 

@@ -1452,6 +1452,17 @@
         "src/decapod/core/workspace.rs",
         "src/decapod/core/workspace_capacity.rs"
       ]
+    },
+    "zero-cli-github-issue-contract-transition-and-pkcs8-v1-2882": {
+      "statement": "decapod govern policy contract-transition consume --github-issue <N> verifies live open non-PR GitHub Issue maintainer (ADMIN/MAINTAIN/WRITE) approval comments with exact transition_id and explicit approve/approved intent fail-closed without requiring human CLI commands, and contract-transition sign accepts 48-byte PKCS#8 v1 Ed25519 DER keys after verifying enrolled public key parity.",
+      "falsifier": "An unprivileged commenter, bot, agent handle, self-approver, missing/wrong transition_id, negated/revoked comment, closed issue, PR-as-issue, or API failure is admitted under --github-issue, or a 48-byte PKCS#8 v1 key fails when matching an enrolled signer or succeeds with a mismatched/corrupted v2 key.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/repository_policy_approval.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/plugins/policy.rs",
+        "tests/plugins/policy.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1505,6 +1516,17 @@
       "id": "merge-origin-master-8c8bdf47b-v0-207-1",
       "summary": "Merge origin/master 8c8bdf47b (PR #2877 release v0.207.1) and refresh v0.207.1 Dockerfile.decapod and .manifest.json projections.",
       "input_digest": "sha256:7cf60ba79463eb496a0dc497132ebcdf3e1a6994c9573ae6342391dfa306ebd5"
+    },
+    {
+      "id": "feat-2882-github-issue-contract-transition-and-pkcs8-v1",
+      "summary": "Implement #2882 zero-CLI pre-PR GitHub Issue maintainer approval (--github-issue) for Layer B contract transitions and #2867 48-byte PKCS#8 v1 Ed25519 DER signing tolerance with RED->GREEN tests atop v0.207.1 (8c8bdf47b).",
+      "input_digest": "sha256:76b40680170a998ee2f1960ba597b5347ebfa06eb549ac7765a48dc723dd2926",
+      "proof_refs": [
+        "src/decapod/core/repository_policy_approval.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/plugins/policy.rs",
+        "tests/plugins/policy.rs"
+      ]
     }
   ],
   "intents": {
@@ -1548,34 +1570,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Synced origin/master 8c8bdf47b (v0.207.1) and refreshed v0.207.1 Dockerfile/manifest projections.",
-          "reviewed_code_fingerprint": "66e928a78a23fef854d74f516d53c7a9c15f23b11c5e61d7539546dd19288937",
-          "reviewed_diff_fingerprint": "32f0eaee8e54ea140c9d83de081ba71149b140929644d770fe35279fb7a68926",
-          "spec_material_hash": "ade95a7b2712c3447895369eecef2debaaa71c961a141f238c1ac51b572dab3b"
+          "reason": "Updated ARCHITECTURE.md for #2882 zero-CLI pre-PR GitHub Issue approval carrier (github_issue_comment) and #2867 48-byte PKCS#8 v1 loader atop origin/master 8c8bdf47b (v0.207.1).",
+          "reviewed_code_fingerprint": "114ab66674da6f21fab619901f1283d933b88993029b586d6b67f299bf1b8ebb",
+          "reviewed_diff_fingerprint": "65c664c03920db04d9181146a80fa172c1bf4e5aa4e50298cc4f59751bc6adc0",
+          "spec_material_hash": "64746aa53623d7cbb7d6d63d5d3037741736ddede841b169e7c251f0c449c147"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Synced origin/master 8c8bdf47b (v0.207.1) and refreshed v0.207.1 Dockerfile/manifest projections.",
-          "reviewed_code_fingerprint": "66e928a78a23fef854d74f516d53c7a9c15f23b11c5e61d7539546dd19288937",
-          "reviewed_diff_fingerprint": "32f0eaee8e54ea140c9d83de081ba71149b140929644d770fe35279fb7a68926",
-          "spec_material_hash": "5a87e2061fdf9b5c0a03ebcfd39f77d3dd0f372956c1f3193ff005bec0c209c2"
+          "reason": "Updated INTERFACES.md for --github-issue <ISSUE_NUMBER>, ContractTransitionConsumeCarriers, github_issue_number/github_comment_id receipt fields, and 48-byte PKCS#8 v1 tolerance atop v0.207.1.",
+          "reviewed_code_fingerprint": "114ab66674da6f21fab619901f1283d933b88993029b586d6b67f299bf1b8ebb",
+          "reviewed_diff_fingerprint": "65c664c03920db04d9181146a80fa172c1bf4e5aa4e50298cc4f59751bc6adc0",
+          "spec_material_hash": "dedcd8cdbf5de6c293fd8bd36855b8313eb6fea56f71727146cab0bc9453493d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Synced origin/master 8c8bdf47b (v0.207.1) and refreshed v0.207.1 Dockerfile/manifest projections.",
-          "reviewed_code_fingerprint": "66e928a78a23fef854d74f516d53c7a9c15f23b11c5e61d7539546dd19288937",
-          "reviewed_diff_fingerprint": "32f0eaee8e54ea140c9d83de081ba71149b140929644d770fe35279fb7a68926",
-          "spec_material_hash": "9cae6f3711d0205ce7f06a934f8ecab51a68ce4f88c35aa1ba39d30381f06a2a"
+          "reason": "Updated OPERATIONS.md documenting zero-CLI pre-PR GitHub Issue maintainer approval workflow (#2882) and legacy PKCS#8 v1 tolerance (#2867).",
+          "reviewed_code_fingerprint": "114ab66674da6f21fab619901f1283d933b88993029b586d6b67f299bf1b8ebb",
+          "reviewed_diff_fingerprint": "65c664c03920db04d9181146a80fa172c1bf4e5aa4e50298cc4f59751bc6adc0",
+          "spec_material_hash": "f72883fe520e9f0ba574ddc2f0fad2535656681daed4eb4569dbf947634aaac4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Synced origin/master 8c8bdf47b (v0.207.1) and refreshed v0.207.1 Dockerfile/manifest projections.",
-          "reviewed_code_fingerprint": "66e928a78a23fef854d74f516d53c7a9c15f23b11c5e61d7539546dd19288937",
-          "reviewed_diff_fingerprint": "32f0eaee8e54ea140c9d83de081ba71149b140929644d770fe35279fb7a68926",
-          "spec_material_hash": "f18d6f7c9293e446ec0477b1744070b915a5173c9b8b0744418422b4e633d687"
+          "reason": "Updated SECURITY.md for #2882 fail-closed GitHub Issue maintainer approval boundary (PR-as-issue/bot/agent/unprivileged/revocation rejection) and #2867 PKCS#8 v1/v2 validation boundary.",
+          "reviewed_code_fingerprint": "114ab66674da6f21fab619901f1283d933b88993029b586d6b67f299bf1b8ebb",
+          "reviewed_diff_fingerprint": "65c664c03920db04d9181146a80fa172c1bf4e5aa4e50298cc4f59751bc6adc0",
+          "spec_material_hash": "26385271405b910659e5f3b2514266d85916d3f7c16d66538a96c5b009635d5c"
         }
       ],
       "state": "APPROVED",
@@ -1586,16 +1608,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798687432Z"
+      "updated_at": "1798692489Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:91a62669a3918f8fbbc8d370da02fa93afd3bc9cd8f7edc5cfaa7cd9eb0feab5",
+      "artifact_hash": "sha256:c2a277627a63106f2244b8237082ebff995696be96983f7a7f6cafad1625cd34",
       "checks": [
         {
           "name": "clippy_1_96_1_all_targets_all_features",
+          "status": "passed"
+        },
+        {
+          "name": "clippy_all_targets_and_rustfmt",
           "status": "passed"
         },
         {
@@ -1608,6 +1634,10 @@
         },
         {
           "name": "consumer_readiness_2818_2871",
+          "status": "passed"
+        },
+        {
+          "name": "consumer_readiness_dual_root",
           "status": "passed"
         },
         {
@@ -1631,6 +1661,10 @@
           "status": "passed"
         },
         {
+          "name": "plugins_policy_tests",
+          "status": "passed"
+        },
+        {
           "name": "plugins_policy_tests_27_of_27",
           "status": "passed"
         },
@@ -1648,6 +1682,14 @@
         },
         {
           "name": "sidecar_noninteractive_git_2874",
+          "status": "passed"
+        },
+        {
+          "name": "transition_approval_unit_tests",
+          "status": "passed"
+        },
+        {
+          "name": "trust_egress_gate",
           "status": "passed"
         }
       ],
@@ -1686,10 +1728,17 @@
             "intent_id": "intent:change_01MB2YYZRN0YJP9582PEAFM6SJ",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MB2YYZZTQP40D7SZ07850BZN",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MB2YYZRN0YJP9582PEAFM6SJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB2YYZZTQP40D7SZ07850BZN": {
@@ -1810,6 +1859,40 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "src/decapod/core/repository_policy_approval.rs",
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/plugins/policy.rs",
+                  "tests/plugins/policy.rs",
+                  "src/decapod/core/repository_policy_approval.rs",
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/plugins/policy.rs",
+                  "tests/plugins/policy.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "RED baseline failed tests/plugins/policy.rs:2449 with CONTRACT_TRANSITION_KEY_INVALID on 48-byte PKCS#8 v1; GREEN after #2882 + PKCS#8 v1 fix atop v0.207.1 (8c8bdf47b): transition_approval unit 6/6, plugins_policy_tests 28/28, consumer_readiness dual_root 5/5, trust_egress_gate 10/10, doc_alignment 7/7, docs_manifest_parity 1/1, cargo fmt 0 diffs, clippy --all-targets --all-features -D warnings 0 warnings"
+                ],
+                "proof_refs": [
+                  "transition_approval_unit_tests",
+                  "plugins_policy_tests",
+                  "consumer_readiness_dual_root",
+                  "trust_egress_gate",
+                  "doc_alignment_and_manifest_parity",
+                  "clippy_all_targets_and_rustfmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1826,6 +1909,7 @@
       "evidence": [
         "110 targeted unit tests, consumer_readiness (#2871/#2818), plugins_policy_tests (#2867/#2818/#2294), doc_alignment, docs_manifest_parity, cargo fmt, and rustc 1.96.1 clippy --all-targets --all-features -D warnings all passed with 0 failures",
         "RED baseline failed tests/cloud_dpop_e2e_1878.rs:1477 with backend=state instead of darkmatter; GREEN after todo_backend_label fix: cloud_dpop_e2e_1878 6/6, doc_alignment 7/7, docs_manifest_parity 1/1, release_dependency_policy 13/13 (memoria-core 0.6.0), sidecar 2874+2868 2/2, fmt+clippy 0 warnings",
+        "RED baseline failed tests/plugins/policy.rs:2449 with CONTRACT_TRANSITION_KEY_INVALID on 48-byte PKCS#8 v1; GREEN after #2882 + PKCS#8 v1 fix atop v0.207.1 (8c8bdf47b): transition_approval unit 6/6, plugins_policy_tests 28/28, consumer_readiness dual_root 5/5, trust_egress_gate 10/10, doc_alignment 7/7, docs_manifest_parity 1/1, cargo fmt 0 diffs, clippy --all-targets --all-features -D warnings 0 warnings",
         "RED unset|unset -> GREEN 0|never and 0.51s fail-fast on loopback HTTP 401 Basic remote for #2874; fixed Bazel relative CARGO_BIN_EXE_decapod resolution in tests/plugins/policy.rs (27/27 passed); clippy 1.96.1 -D warnings and cargo fmt passed cleanly"
       ],
       "inspected_files": [
@@ -1842,6 +1926,7 @@
         "src/decapod/core/validation_runtime/snapshot/source_import.rs",
         "src/decapod/core/workspace.rs",
         "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/plugins/policy.rs",
         "tests/cloud_dpop_e2e_1878.rs",
         "tests/plugins/policy.rs",
         "tests/unit/core/sidecar_state_tests.rs"

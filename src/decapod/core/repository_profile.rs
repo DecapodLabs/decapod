@@ -1815,7 +1815,7 @@ pub(crate) fn inspect_persisted_contract_transitions(
                     "CONTRACT_TRANSITION_ENVELOPE_MISSING: persisted Ed25519 receipt lacks signed_envelope_json".into(),
                 )),
             },
-            "github_pr_review" | "cloud_governance_decision" => {
+            "github_pr_review" | "github_issue_comment" | "cloud_governance_decision" => {
                 // Verify every retired verifier digest against live candidate HEAD first.
                 let mut digest_ok = Ok(());
                 for entry in &payload.retired_verifiers {
@@ -1892,6 +1892,31 @@ pub(crate) fn inspect_persisted_contract_transitions(
                                     }
                                     None => Err(crate::core::error::DecapodError::ValidationError(
                                         "CONTRACT_TRANSITION_GITHUB_METADATA_MISSING".into(),
+                                    )),
+                                }
+                            } else if receipt.authority_basis == "github_issue_comment" {
+                                match receipt.github_issue_number.zip(receipt.github_comment_id) {
+                                    Some((issue_num, comment_id)) => {
+                                        transition_approval::verify_github_issue_comment(
+                                            checkout_root,
+                                            &resolved,
+                                            transition_approval::CONTRACT_TRANSITION_SCOPE,
+                                            issue_num,
+                                            Some(comment_id),
+                                            Some(&receipt.requesting_agent),
+                                        )
+                                        .and_then(|live| {
+                                            if live.receipt_digest == receipt.receipt_digest {
+                                                Ok(())
+                                            } else {
+                                                Err(crate::core::error::DecapodError::ValidationError(
+                                                    "CONTRACT_TRANSITION_RECEIPT_MISMATCH: live GitHub Issue approval comment digest changed".into(),
+                                                ))
+                                            }
+                                        })
+                                    }
+                                    None => Err(crate::core::error::DecapodError::ValidationError(
+                                        "CONTRACT_TRANSITION_GITHUB_ISSUE_METADATA_MISSING".into(),
                                     )),
                                 }
                             } else {

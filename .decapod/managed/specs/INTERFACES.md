@@ -4267,7 +4267,12 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **Dactyl task claim status** can read live custody in `supabase-cloud` builds. Its persisted custody fallback remains available when the live connector is disabled at compile time.
 - **`docs/trust-and-egress-inventory.md`**: Lists all reviewed outbound `curl`/`gh` sinks (`validate.rs`, `workspace_publication.rs`, `snapshot_provider/{mod,public_buildkite}.rs`, `model_assets.rs`, `propodus.rs`, `rpc.rs`, `lib.rs`) alongside `container_signer.rs` and `derived_release_driver.rs`.
 
-## CLI, Config, and Provider Contract Additions (#2866-#2871, #2874, #2875)
+## CLI, Config, and Provider Contract Additions (#2866-#2871, #2874, #2875, #2882)
+
+- **Zero-CLI pre-PR GitHub Issue contract-transition carrier (`decapod govern policy contract-transition consume --github-issue <ISSUE_NUMBER>`, `#2882`)**:
+  - Adds `--github-issue <ISSUE_NUMBER>` to `ContractTransitionSubcommand::Consume` (mutually exclusive with `--github-pr`, `--cloud-decision-id`, `--cloud-lookup`, `--receipt`; requires `--path` and `--reason`), `ContractTransitionConsumeCarriers`, `consume_contract_transition_receipt_with_carriers`, `authority_basis = "github_issue_comment"`, and additive optional `github_issue_number` / `github_comment_id` fields on `VerifiedReceiptDetails` and `ConsumedTransitionReceipt`.
+  - Fail-closed diagnostics: `GITHUB_ISSUE_APPROVAL_REPO_UNSUPPORTED`, `GITHUB_ISSUE_APPROVAL_REPO_MISMATCH`, `GITHUB_ISSUE_APPROVAL_IS_PR`, `GITHUB_ISSUE_APPROVAL_INVALID`, `GITHUB_ISSUE_APPROVAL_IDENTITY_CHANGED`, `GITHUB_ISSUE_APPROVAL_NOT_FOUND`, `CONTRACT_TRANSITION_GITHUB_ISSUE_METADATA_MISSING`.
+  - Legacy `decapod govern policy contract-transition sign` accepts both 83-byte PKCS#8 v2 and 48-byte PKCS#8 v1 Ed25519 DER private keys (`#2867`) after verifying the derived public key against trusted signers.
 
 - **Maintainer signer CLI (`decapod govern policy maintainer-signer {init, status}`, `#2867`)**:
   - `init --key-id <id> [--key-out <path>] [--repo-signers] [--force] [--format json|text]`: generates a `0600` PKCS#8 DER Ed25519 private key strictly outside the repository checkout / `.git` common dir and writes its 64-hex public key to `~/.config/decapod/maintainer-signers.json` (or `.decapod/repository-policy-signers.json` with `--repo-signers`), preserving existing `keys` and `webauthn_keys`. Fails closed with `MAINTAINER_SIGNER_AGENT_CALLER_DENIED` whenever `DECAPOD_AGENT_ID` is set or `--key-id` matches an agent handle.
@@ -4291,7 +4296,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `66e928a78a23fef854d74f516d53c7a9c15f23b11c5e61d7539546dd19288937`
+- Repository signal fingerprint: `114ab66674da6f21fab619901f1283d933b88993029b586d6b67f299bf1b8ebb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

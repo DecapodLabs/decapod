@@ -2309,3 +2309,243 @@ fn maintainer_signer_init_enrolls_0600_key_preserves_webauthn_and_rejects_agents
     assert_eq!(signed_json["key_id"], "owner-alice");
     assert_eq!(signed_json["signature"].as_str().unwrap().len(), 128);
 }
+
+#[test]
+fn contract_transition_github_issue_cli_and_pkcs8_v1_signing_2882() {
+    use ring::signature::{Ed25519KeyPair, KeyPair};
+
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("repo");
+    let xdg_home = temp.path().join("xdg");
+    let decapod_cfg_dir = xdg_home.join("decapod");
+    fs::create_dir_all(&root).unwrap();
+    fs::create_dir_all(&decapod_cfg_dir).unwrap();
+
+    let run_git = |args: &[&str]| {
+        let out = std::process::Command::new("git")
+            .args(args)
+            .current_dir(&root)
+            .output()
+            .expect("run git");
+        assert!(
+            out.status.success(),
+            "git {:?} failed: {}",
+            args,
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    };
+
+    run_git(&["init", "--initial-branch=main"]);
+    run_git(&["config", "user.name", "Maintainer Test"]);
+    run_git(&["config", "user.email", "maintainer@example.invalid"]);
+    run_git(&["config", "commit.gpgsign", "false"]);
+    run_git(&[
+        "remote",
+        "add",
+        "origin",
+        "https://example.invalid/org/repo.git",
+    ]);
+    fs::create_dir_all(root.join(".decapod")).unwrap();
+    fs::create_dir_all(root.join("scripts")).unwrap();
+    fs::write(
+        root.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\nbase_branch = \"main\"\n",
+    )
+    .unwrap();
+    fs::write(root.join("scripts/verify.sh"), "#!/bin/sh\nexit 0\n").unwrap();
+    run_git(&["add", "."]);
+    run_git(&["commit", "-m", "initial base"]);
+    run_git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    run_git(&["checkout", "-b", "feature-2882"]);
+    fs::write(
+        root.join("scripts/verify.sh"),
+        "#!/bin/sh\nexit 0\n# breaking change\n",
+    )
+    .unwrap();
+    run_git(&["add", "scripts/verify.sh"]);
+    run_git(&["commit", "-m", "update verify script"]);
+
+    // Construct a standard 48-byte RFC 5208 / RFC 8410 PKCS#8 v1 Ed25519 DER key
+    // (identical layout to `openssl genpkey -algorithm ED25519 -outform DER`).
+    let seed = [0x42u8; 32];
+    let mut pkcs8_v1 = vec![
+        0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04,
+        0x20,
+    ];
+    pkcs8_v1.extend_from_slice(&seed);
+    assert_eq!(pkcs8_v1.len(), 48);
+    let expected_kp = Ed25519KeyPair::from_seed_unchecked(&seed).unwrap();
+    let expected_pub_hex: String = expected_kp
+        .public_key()
+        .as_ref()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    let key_path = temp.path().join("owner-v1.pk8.der");
+    fs::write(&key_path, &pkcs8_v1).unwrap();
+
+    // Also create a second 48-byte PKCS#8 v1 key whose pubkey does NOT match the enrolled key.
+    let wrong_seed = [0x99u8; 32];
+    let mut wrong_pkcs8_v1 = vec![
+        0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04,
+        0x20,
+    ];
+    wrong_pkcs8_v1.extend_from_slice(&wrong_seed);
+    let wrong_key_path = temp.path().join("wrong-v1.pk8.der");
+    fs::write(&wrong_key_path, &wrong_pkcs8_v1).unwrap();
+
+    // Enroll expected_pub_hex in machine-local maintainer-signers.json.
+    fs::write(
+        decapod_cfg_dir.join("maintainer-signers.json"),
+        serde_json::to_vec_pretty(&serde_json::json!({
+            "schema": "decapod.repository-policy-signers.v1",
+            "keys": { "owner-alice": expected_pub_hex }
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+
+    let bin = resolve_decapod_bin_2294();
+    let run_bin = |agent_env: Option<&str>, args: &[&str]| {
+        let mut cmd = std::process::Command::new(&bin);
+        cmd.current_dir(&root);
+        for (k, _) in std::env::vars_os() {
+            let name = k.to_string_lossy();
+            if name.starts_with("DECAPOD_") || name.starts_with("GIT_") {
+                cmd.env_remove(k);
+            }
+        }
+        cmd.env("HOME", temp.path())
+            .env("XDG_CONFIG_HOME", &xdg_home)
+            .env("DECAPOD_CLAIM_AUTORUN", "0")
+            .args(args);
+        if let Some(agent) = agent_env {
+            cmd.env("DECAPOD_AGENT_ID", agent);
+        }
+        cmd.output().expect("run decapod")
+    };
+
+    // 1. #2867: 48-byte PKCS#8 v1 Ed25519 DER signs cleanly when derived pubkey matches enrolled signer.
+    let sign_v1 = run_bin(
+        None,
+        &[
+            "govern",
+            "policy",
+            "contract-transition",
+            "sign",
+            "--key-id",
+            "owner-alice",
+            "--private-key",
+            key_path.to_str().unwrap(),
+            "--path",
+            "scripts/verify.sh",
+            "--reason",
+            "Owner approves breaking change via PKCS#8 v1 key",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        sign_v1.status.success(),
+        "48-byte PKCS#8 v1 signing must succeed: {}",
+        String::from_utf8_lossy(&sign_v1.stderr)
+    );
+    let signed_json: serde_json::Value = serde_json::from_slice(&sign_v1.stdout).unwrap();
+    assert_eq!(signed_json["key_id"], "owner-alice");
+    assert_eq!(signed_json["signature"].as_str().unwrap().len(), 128);
+
+    // 2. Negative control: mismatched 48-byte PKCS#8 v1 key MUST fail closed with KEY_MISMATCH.
+    let sign_wrong = run_bin(
+        None,
+        &[
+            "govern",
+            "policy",
+            "contract-transition",
+            "sign",
+            "--key-id",
+            "owner-alice",
+            "--private-key",
+            wrong_key_path.to_str().unwrap(),
+            "--path",
+            "scripts/verify.sh",
+            "--reason",
+            "Mismatched PKCS#8 v1 key must fail",
+        ],
+    );
+    assert!(!sign_wrong.status.success());
+    assert!(
+        String::from_utf8_lossy(&sign_wrong.stderr).contains("CONTRACT_TRANSITION_KEY_MISMATCH"),
+        "expected KEY_MISMATCH, got: {}",
+        String::from_utf8_lossy(&sign_wrong.stderr)
+    );
+
+    // 3. #2882: `consume --github-issue` CLI carrier exists, requires --path/--reason,
+    //    enforces mutual exclusion with --github-pr, and fails closed on non-GitHub origin.
+    let dual_carrier = run_bin(
+        Some("coder-agent"),
+        &[
+            "govern",
+            "policy",
+            "contract-transition",
+            "consume",
+            "--github-issue",
+            "2882",
+            "--github-pr",
+            "42",
+            "--path",
+            "scripts/verify.sh",
+            "--reason",
+            "Dual carrier must fail",
+        ],
+    );
+    assert!(!dual_carrier.status.success());
+    assert!(
+        String::from_utf8_lossy(&dual_carrier.stderr)
+            .contains("CONTRACT_TRANSITION_CARRIER_REQUIRED"),
+        "expected CARRIER_REQUIRED, got: {}",
+        String::from_utf8_lossy(&dual_carrier.stderr)
+    );
+
+    let missing_reason = run_bin(
+        Some("coder-agent"),
+        &[
+            "govern",
+            "policy",
+            "contract-transition",
+            "consume",
+            "--github-issue",
+            "2882",
+        ],
+    );
+    assert!(!missing_reason.status.success());
+    assert!(
+        String::from_utf8_lossy(&missing_reason.stderr)
+            .contains("CONTRACT_TRANSITION_REASON_REQUIRED"),
+        "expected REASON_REQUIRED, got: {}",
+        String::from_utf8_lossy(&missing_reason.stderr)
+    );
+
+    let non_github_origin = run_bin(
+        Some("coder-agent"),
+        &[
+            "govern",
+            "policy",
+            "contract-transition",
+            "consume",
+            "--github-issue",
+            "2882",
+            "--path",
+            "scripts/verify.sh",
+            "--reason",
+            "Pre-PR issue approval on non-GitHub origin must fail closed",
+        ],
+    );
+    assert!(!non_github_origin.status.success());
+    assert!(
+        String::from_utf8_lossy(&non_github_origin.stderr)
+            .contains("GITHUB_ISSUE_APPROVAL_REPO_UNSUPPORTED"),
+        "expected GITHUB_ISSUE_APPROVAL_REPO_UNSUPPORTED, got: {}",
+        String::from_utf8_lossy(&non_github_origin.stderr)
+    );
+}
