@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a6fa80c22fdafaff9bac3b6ad3d094236c6a8bb8",
+    "accepted_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -225,6 +225,15 @@
           "tests/release_dependency_policy.rs"
         ],
         "statement": "Lockstep cascade upgrade pins memoria-core=0.5.6 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
+        "status": "open"
+      },
+      "claim:claim:cascade-deps-0.6.0-0.30.3": {
+        "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "tests/release_dependency_policy.rs"
+        ],
+        "statement": "Lockstep cascade upgrade pins memoria-core=0.6.0 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
         "status": "open"
       },
       "claim:claim:cascade-v2-step1-memoria-driver": {
@@ -1369,34 +1378,19 @@
     }
   },
   "change": {
-    "id": "change_01MB48CGK0RX1F62P35BB5N08N",
-    "base_commit": "a6fa80c22fdafaff9bac3b6ad3d094236c6a8bb8",
+    "id": "change_01MB51VR8X55E5DZH2NMQ8XYCA",
+    "base_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "claim:cascade-deps-0.6.0-0.30.3": {
-      "statement": "Lockstep cascade upgrade pins memoria-core=0.6.0 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
-      "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
-      "status": "open",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "cp-cascade-52825555851",
-      "summary": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
-      "input_digest": "sha256:835a7d4a288049d0c3d1948eded4dda8277220de711e50f05ebd7adc233793c5",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
-      ]
+      "id": "cp-2881-red-baseline",
+      "summary": "Add separable #2881 red-before-fix regression tests reproducing custody loss at row 65 and open obligation loss at row 129 on origin/master 8c8bdf47b",
+      "input_digest": "sha256:ce8a5762cdf3d1b16626ae9cf06f389db55a724c61bd452c2de1b00107e9bd1c"
     }
   ],
   "intents": {
-    "intent:change_01MB48CGK0RX1F62P35BB5N08N": {
+    "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1406,14 +1400,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+      "id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
-      "refined_intent": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
+      "raw_intent": "Fix selected handoff losing active task at row 65 and open obligation at row 129 (#2881)",
+      "refined_intent": "Fix selected handoff losing active task at row 65 and open obligation at row 129 (#2881)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1426,73 +1420,31 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Synchronize Decapod crates.io registry pins with memoria-core 0.6.0 and its declared dactyl-db 0.30.3",
+      "intent": "Fix selected handoff losing active task at row 65 and open obligation at row 129 (#2881)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; architecture unchanged",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
-          "spec_material_hash": "2b1bd630d9994ee06893e95d9f18e0dc41ec16e1d0400aca00ac912bd81cccd1"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated bounded upstream dependency pin block in INTERFACES.md for memoria-core 0.5.6->0.6.0",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
-          "spec_material_hash": "58ae7ff92f8694614ae992675734cb72debe7a890144348013fa534870fc2b73"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; operations unchanged",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
-          "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; security boundaries unchanged",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
-          "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
+      "title": "Fix selected handoff losing active task at row 65 and open obligation at row 129 (#2881)",
       "todo_ids": [
-        "bugs_01mb48ce239sc97c"
+        "bugs_01mb51r3yx3e2945"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798660579Z"
+      "updated_at": "1798689414Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:324af2933073071f6ccbbff7b06b2eee2b87d810f66fe4c7f3c2696b45f746de",
+      "artifact_hash": "sha256:02c0398e6ee651dd752cbe9e9f96edbeaa4fc14bd13053a0eacaf624ee85b772",
       "checks": [
         {
-          "name": "cargo_check_all_features_tests",
-          "status": "passed"
-        },
-        {
-          "name": "cascade_upgrade_deps_unittest",
-          "status": "passed"
-        },
-        {
-          "name": "release_dependency_policy",
-          "status": "passed"
+          "name": "baseline_red_2881",
+          "status": "failed"
         }
       ],
       "current_phase": "intent",
@@ -1500,20 +1452,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB48CGM55ED0BFV30XP4AW4F",
+            "detail": "trajectory:branch_01MB51VRH8CQTA5JQZ1H7F1PJ1",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1522,32 +1474,24 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB48CGM55ED0BFV30XP4AW4F": {
+          "branch_01MB51VRH8CQTA5JQZ1H7F1PJ1": {
             "evidence_only": true,
-            "id": "branch_01MB48CGM55ED0BFV30XP4AW4F",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "id": "branch_01MB51VRH8CQTA5JQZ1H7F1PJ1",
+            "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md"
+                  "src/decapod/core/inquisition/handoff.rs",
+                  "src/decapod/core/causal_graph.rs",
+                  "src/decapod/core/observability_projections/snapshot.rs",
+                  "tests/observability_projections.rs",
+                  "tests/observability_projections.rs",
+                  "Reproduced #2881 on unmodified origin/master 8c8bdf47b: selected_handoff_keeps_custody_past_a_completed_task_prefix failed at row 65 (left=[], right=[(task_01, agent-a, 1)]) and selected_handoff_keeps_an_open_check_past_a_met_prefix failed at row 129 (left=0, right=1), both while receipt falsely claimed totals_semantics=Exact and partial_response=false"
                 ],
                 "proof_refs": [
-                  "cascade_upgrade_deps_unittest",
-                  "release_dependency_policy",
-                  "cargo_check_all_features_tests"
+                  "baseline_red_2881"
                 ],
                 "scope": [
                   "root"
@@ -1561,23 +1505,18 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
+      "evidence": [
+        "Reproduced #2881 on unmodified origin/master 8c8bdf47b: selected_handoff_keeps_custody_past_a_completed_task_prefix failed at row 65 (left=[], right=[(task_01, agent-a, 1)]) and selected_handoff_keeps_an_open_check_past_a_met_prefix failed at row 129 (left=0, right=1), both while receipt falsely claimed totals_semantics=Exact and partial_response=false"
       ],
-      "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+      "inspected_files": [
+        "src/decapod/core/causal_graph.rs",
+        "src/decapod/core/inquisition/handoff.rs",
+        "src/decapod/core/observability_projections/snapshot.rs",
+        "tests/observability_projections.rs"
+      ],
+      "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
       "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
+        "tests/observability_projections.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1585,10 +1524,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB48CGM55ED0BFV30XP4AW4F",
+      "run_id": "branch_01MB51VRH8CQTA5JQZ1H7F1PJ1",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mb48ce239sc97c",
+      "task_id": "bugs_01mb51r3yx3e2945",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

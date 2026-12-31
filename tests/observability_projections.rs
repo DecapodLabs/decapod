@@ -353,6 +353,125 @@ base_branch = "master"
     (tmp, root, base_sha)
 }
 
+// The selected task stays the same. Only unrelated work changes.
+// Exercise the handoff producer itself, independently of a model or presentation.
+fn assert_selected_handoff(root: &Path) {
+    use decapod::core::inquisition::{HandoffInquisitionQuery, run_handoff_inquisition};
+
+    let (receipt, result) = run_handoff_inquisition(
+        root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            ..Default::default()
+        },
+    )
+    .expect("read task_01 handoff");
+    let bundle = result.bundle;
+    assert!(receipt.read_only);
+    assert!(!receipt.grants_current_readiness && !bundle.grants_current_readiness);
+    assert!(!bundle.transcript_included);
+    assert_eq!(bundle.converged_intent.intent_id.as_deref(), Some("intent:1"));
+    let custody: Vec<_> = bundle
+        .active_custody
+        .iter()
+        .map(|t| (t.task_id.as_str(), t.owner.as_str(), t.lease_generation))
+        .collect();
+    assert_eq!(custody, vec![("task_01", "agent-a", 1)], "{receipt:?}");
+    let count = bundle
+        .open_obligations
+        .iter()
+        .filter(|o| o.obligation_id == "obl_required" && o.status == "open")
+        .count();
+    assert_eq!(count, 1, "selected check lost or duplicated: {receipt:?}");
+    assert!(!bundle.open_obligations.iter().any(|o| o.status == "met"));
+}
+
+fn selected_handoff_fixture() -> (TempDir, PathBuf) {
+    let (tmp, root, _) = init_fixture_repo();
+    let path = root.join(".decapod/data/decapod.db");
+    let conn = decapod::core::db::db_connect(&path.to_string_lossy()).unwrap();
+    conn.execute_batch(schemas::GOVERNANCE_DB_SCHEMA_OBLIGATIONS)
+        .unwrap();
+    conn.execute_batch(
+        "CREATE INDEX IF NOT EXISTS obligation_intent_ref_v1 ON obligations(intent_ref, id);
+         UPDATE tasks SET status='done', completed_at=updated_at WHERE id='task_02';
+         INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+         VALUES('obl_required', 'intent:1', 'high', '[\"fixture-check\"]', 'open',
+                '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z');",
+    )
+    .unwrap();
+    drop(conn);
+    assert_selected_handoff(&root);
+    (tmp, root)
+}
+
+#[test]
+fn selected_handoff_keeps_custody_past_a_completed_task_prefix() {
+    let (_tmp, root) = selected_handoff_fixture();
+    let path = root.join(".decapod/data/decapod.db");
+    let mut count = 0;
+    for next in [63, 64, 127, 128, 129] {
+        let conn = decapod::core::db::db_connect(&path.to_string_lossy()).unwrap();
+        for i in count..next {
+            let key = format!("a_done_{i:04}");
+            conn.execute(
+                "INSERT INTO tasks(id, hash, title, status, created_at, updated_at, completed_at,
+                                   dir_path, scope, intent_anchor)
+                 VALUES(?1, ?1, ?1, 'done', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z',
+                        '2026-11-22T00:00:00Z', 'src', 'repo', 'intent:other')",
+                [key.as_str()],
+            )
+            .unwrap();
+        }
+        count = next;
+        drop(conn);
+        assert_selected_handoff(&root);
+    }
+    // A status-only prefilter would pass the closed-history control.
+    // Keep unrelated work live to require selection by task and intent.
+    let conn = decapod::core::db::db_connect(&path.to_string_lossy()).unwrap();
+    conn.execute(
+        "UPDATE tasks SET status='open', completed_at=NULL WHERE id GLOB 'a_done_*'",
+        [],
+    )
+    .unwrap();
+    drop(conn);
+    assert_selected_handoff(&root);
+}
+
+#[test]
+fn selected_handoff_keeps_an_open_check_past_a_met_prefix() {
+    let (_tmp, root) = selected_handoff_fixture();
+    let path = root.join(".decapod/data/decapod.db");
+    let mut count = 0;
+    for next in [127, 128, 129] {
+        let conn = decapod::core::db::db_connect(&path.to_string_lossy()).unwrap();
+        for i in count..next {
+            let key = format!("a_met_{i:04}");
+            conn.execute(
+                "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+                 VALUES(?1, 'intent:other', 'low', '[]', 'met',
+                        '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z')",
+                [key.as_str()],
+            )
+            .unwrap();
+        }
+        count = next;
+        drop(conn);
+        assert_selected_handoff(&root);
+    }
+    // A status-only prefilter would pass the closed-history control.
+    // Keep unrelated work live to require selection by task and intent.
+    let conn = decapod::core::db::db_connect(&path.to_string_lossy()).unwrap();
+    conn.execute(
+        "UPDATE obligations SET status='open' WHERE id GLOB 'a_met_*'",
+        [],
+    )
+    .unwrap();
+    drop(conn);
+    assert_selected_handoff(&root);
+}
+
 fn send_http(addr: SocketAddr, raw: &str) -> (u16, String, String) {
     let mut stream = TcpStream::connect(addr).expect("connect");
     stream
