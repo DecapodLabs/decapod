@@ -4309,7 +4309,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bad4a479d25c0bcef2c2429722c230c7508035ca8efd1609c1d6beaa0dd71f49`
+- Repository signal fingerprint: `a70bfc9e8547878f4041fb1c1fd90b641d5daab30dc2dcfc9d666bce1f1ba0ae`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

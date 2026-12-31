@@ -145,6 +145,7 @@ fn now_secs() -> u64 {
         .unwrap_or(0)
 }
 
+#[allow(clippy::disallowed_types)]
 fn handle_connection(stream: &mut std::net::TcpStream, state: &Arc<Mutex<MockServerState>>) {
     let mut buf = Vec::new();
     let mut chunk = [0u8; 4096];
