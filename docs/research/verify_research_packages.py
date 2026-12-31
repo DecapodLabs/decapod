@@ -119,6 +119,8 @@ def check_manifest(data, path):
 def check_documents(root):
     errors = []
     documents = list(root.glob("*.md"))
+    specs = root / ".decapod/managed/specs"
+    documents.extend(specs.glob("*.md"))
     for folder in ("docs", "bindings", "packages", "assets", "src", "tests", ".github"):
         documents.extend((root / folder).rglob("*" if folder == "docs" else "*.md"))
     for p in sorted(documents):
@@ -131,6 +133,8 @@ def check_documents(root):
         for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
             if LOCAL.search(unquote(line)):
                 errors.append(f"{rel}:{n} contains a workstation reference")
+            if p.parent == specs:
+                continue
             if p.suffix in (".md", ".mdx") or rel == "docs/agent/llms.txt":
                 for link in re.findall(r"\]\(([^ )]+)", line):
                     target = unquote(link.split("#")[0])

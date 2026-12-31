@@ -24,6 +24,20 @@ When a repository is cloned cleanly at a specific Git SHA, ephemeral machine sta
 
 Because local runtime files, uncommitted edits, and chat transcripts never ship in Git, a clean clone recovers **only** what was actually committed at that revision — never unverified local state from a vanished session.
 
+## Check the Omnigent evidence from a fresh clone
+
+The [Decapod v0.199 qualification](https://github.com/DecapodLabs/decapod/blob/a45125c591e1f1437896cd46452942640aefc800/docs/conformance/observed-omnigent-host-qualification-v0.199.md)
+and [Memoria qualification](https://github.com/DecapodLabs/memoria/blob/b267cd0474a9f1a01d2ee767c5436cc1955d94b9/docs/benchmarks/issue-212-omnigent-qualification.md)
+describe historical runs. Follow the [versioned DL-RES-002 replay guide](https://github.com/DecapodLabs/research/blob/58cee336d65b66c55dccf2539a4fc6166d035efb/studies/DL-RES-002-authority-is-not-intelligence/reproduction/omnigent-v0.199.0/README.md)
+to verify the public checksums, clone the invoice fixture and run its oracle
+without signing in to a model provider. The visible tests pass on an invoice
+that the oracle rejects at 38.50. The synthetic repair gives 37.00.
+
+The [profile inventory](https://github.com/DecapodLabs/decapod/blob/a45125c591e1f1437896cd46452942640aefc800/docs/conformance/observed-omnigent-host-qualification-v0.199.json)
+ties timing, usage and cost observations to private session files by digest.
+A clean clone supplies the published receipts. It cannot recover the original
+worktrees or expose the raw sessions needed to independently recalculate usage.
+
 ## The right to leave: mid-task failed-check handoff
 
 > Changing AI providers should leave your team able to recover the goal, the rules, the decisions and the evidence behind the work.

@@ -1403,6 +1403,15 @@
         "docs/conformance/observed-omnigent-host-qualification-v0.199.json",
         "tests/test_research_packages.py"
       ]
+    },
+    {
+      "id": "continuity-2862",
+      "summary": "Pin clean-clone guide to the corrected report and public replay, check living specs for local citations",
+      "input_digest": "sha256:6e5379a2d59496af081a33573319fff98e7286f7d72a2af29eb7bf2df09ddd3d",
+      "proof_refs": [
+        "docs/book/src/workflows/clean-clone-continuity.md",
+        "tests/test_research_packages.py"
+      ]
     }
   ],
   "intents": {
@@ -1446,25 +1455,25 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented provenance boundaries between the Decapod report, private measurements, and public study bytes.",
-          "reviewed_code_fingerprint": "2f24fac2ddc0fb92186d57b833031f555f9148467d1cbcd55c42788ae57fc1c5",
-          "reviewed_diff_fingerprint": "5236d0b714bae1fa4a8dd7adade9d006b87f6c3f02a703fd035e66eb29c2e44b",
+          "reason": "The updated guide follows public archive and private evidence boundaries.",
+          "reviewed_code_fingerprint": "00c57041b39e2a77eee934d44da0e3154486b4d118907750febfb6d4561fac41",
+          "reviewed_diff_fingerprint": "02978a682b39548a9ee389b49a5899a4f100c9fa3ae080d3c32bf60ab902d7fd",
           "spec_material_hash": "1d84a3e964b4418126f824f88a5efec2fe27f0825fdd29d85d138880bcbbfea8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented lowercase SHA-256, typed missing values and direct session transcript references for #2862.",
-          "reviewed_code_fingerprint": "2f24fac2ddc0fb92186d57b833031f555f9148467d1cbcd55c42788ae57fc1c5",
-          "reviewed_diff_fingerprint": "5236d0b714bae1fa4a8dd7adade9d006b87f6c3f02a703fd035e66eb29c2e44b",
+          "reason": "The SHA-256 and raw transcript contract remains current after linking the clean-clone guide.",
+          "reviewed_code_fingerprint": "00c57041b39e2a77eee934d44da0e3154486b4d118907750febfb6d4561fac41",
+          "reviewed_diff_fingerprint": "02978a682b39548a9ee389b49a5899a4f100c9fa3ae080d3c32bf60ab902d7fd",
           "spec_material_hash": "178f9ebab3eb2a6fde66e5a52f09394b531637ce304cfebdcdab81f95c5f4c66"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Existing selective disclosure still applies. The public inventory contains logical filenames, counts and hashes only. The offline verifier has no network or repository mutation privileges.",
-          "reviewed_code_fingerprint": "2f24fac2ddc0fb92186d57b833031f555f9148467d1cbcd55c42788ae57fc1c5",
-          "reviewed_diff_fingerprint": "5236d0b714bae1fa4a8dd7adade9d006b87f6c3f02a703fd035e66eb29c2e44b",
+          "reason": "The guide and offline check keep private logs outside Git under the existing selective disclosure contract.",
+          "reviewed_code_fingerprint": "00c57041b39e2a77eee934d44da0e3154486b4d118907750febfb6d4561fac41",
+          "reviewed_diff_fingerprint": "02978a682b39548a9ee389b49a5899a4f100c9fa3ae080d3c32bf60ab902d7fd",
           "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
         }
       ],
@@ -1476,14 +1485,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798702489Z"
+      "updated_at": "1798702683Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve historical observations and do not publish private transcripts or machine identifiers."
       ],
-      "artifact_hash": "sha256:18db8c9423a389021a3331b8655ff68312a636dbafb1a0f5e5404e5ed4c751e2",
+      "artifact_hash": "sha256:be7393650ed074981f7d9bdb223233345abac6e78cfc9f465cfc56208fd00bb0",
       "checks": [
         {
           "name": "anonymous-downloads",
@@ -1492,6 +1501,10 @@
         {
           "name": "archived-receipts",
           "status": "partial"
+        },
+        {
+          "name": "guide-links",
+          "status": "passed"
         },
         {
           "name": "native-and-offline-replay",
@@ -1534,10 +1547,17 @@
             "intent_id": "intent:change_01MB5FTDAX4TAADBTW19VXDN8F",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MB5FTDTQCJG5MT2AZYRKGPFS",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MB5FTDAX4TAADBTW19VXDN8F",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB5FTDTQCJG5MT2AZYRKGPFS": {
@@ -1607,6 +1627,26 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "python3 -I -B tests/test_research_packages.py",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "docs/book/src/workflows/clean-clone-continuity.md",
+                  "docs/research/verify_research_packages.py",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "The guide pins the signed report revision a45125c591e1f1437896cd46452942640aefc800 and study 58cee336d65b66c55dccf2539a4fc6166d035efb. Six offline tests passed including the authored living-spec path scan."
+                ],
+                "proof_refs": [
+                  "guide-links"
+                ],
+                "scope": [
+                  "docs, evidence verifier, tests, living specifications and generated governance",
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1623,6 +1663,7 @@
       "destination": "pull request",
       "evidence": [
         "The 16 retained inputs matched after two corrections. All 18 bundle files matched anonymous downloads at 58cee336d65b66c55dccf2539a4fc6166d035efb, with 17 checksums and 14 archive mappings. Four pinned Memoria report digests agreed. All six measured transcript bindings match the public manifest. Offline and native setup passed. The six Python tests cover 21 JSON files and reject mutations.",
+        "The guide pins the signed report revision a45125c591e1f1437896cd46452942640aefc800 and study 58cee336d65b66c55dccf2539a4fc6166d035efb. Six offline tests passed including the authored living-spec path scan.",
         "Verified 16 local archive receipts against the checked-in manifest. Two Memoria digests differ. Six session transcripts located, CLI 1.6.3 binary identity unavailable."
       ],
       "inspected_files": [
@@ -1644,6 +1685,7 @@
         ".decapod/managed/specs/VALIDATION.md",
         "docs/audits/governed-state-machine-audit.md",
         "docs/benchmarks/v1-ecdysis-sidecar-evaluation.md",
+        "docs/book/src/workflows/clean-clone-continuity.md",
         "docs/conformance/observed-interop-receipts-v0.163.md",
         "docs/conformance/observed-omnigent-host-qualification-v0.199.json",
         "docs/conformance/observed-omnigent-host-qualification-v0.199.md",
