@@ -1440,6 +1440,14 @@
       "proof_refs": [
         "tests/slim_kernel_constitution_provider.rs"
       ]
+    },
+    {
+      "id": "chk-offline-constitution-2803-2767-2832-bazel-lock",
+      "summary": "Sync MODULE.bazel.lock after Cargo.toml package.include update and reconcile reviewed_sources_digest",
+      "input_digest": "sha256:3dab150ae264b0cf36f7a28bd9bb02685e65d5c445224b3050acf2f54e89f9cc",
+      "proof_refs": [
+        "tests/slim_kernel_constitution_provider.rs"
+      ]
     }
   ],
   "intents": {
@@ -1483,33 +1491,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #2803, #2767, and #2832.",
+          "reason": "Updated ARCHITECTURE.md for #2803, #2767, and #2832; synchronized MODULE.bazel.lock.",
           "reviewed_code_fingerprint": "74828f4a0dcf318cb5f4c1be08967bbd63bcbb2c6b2c38cf31a5234b5565c518",
-          "reviewed_diff_fingerprint": "55dd9854187255cb218b0353af35c4da5e054742ee2b23fbf96fd65839b54aa1",
+          "reviewed_diff_fingerprint": "bda2044864390e492417ccd815403c0557abbdfff5f3de94edb103b263267f50",
           "spec_material_hash": "81f8b54f2df710cd5070210fbb40398d789fbba8f3fba48790554f40a9ef85cf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for built-in offline 241-node Constitution packaging (#2803), CLI/RPC resolved lookup parity and non-shadowing Memoria store fallback (#2767), and handwritten OVERRIDE.md preservation plus pre-cache directive validation (#2832), verified by tests/slim_kernel_constitution_provider.rs.",
+          "reason": "Updated INTERFACES.md for built-in offline 241-node Constitution packaging (#2803), CLI/RPC resolved lookup parity and non-shadowing Memoria store fallback (#2767), and handwritten OVERRIDE.md preservation plus pre-cache directive validation (#2832); synchronized MODULE.bazel.lock for Cargo.toml.",
           "reviewed_code_fingerprint": "74828f4a0dcf318cb5f4c1be08967bbd63bcbb2c6b2c38cf31a5234b5565c518",
-          "reviewed_diff_fingerprint": "55dd9854187255cb218b0353af35c4da5e054742ee2b23fbf96fd65839b54aa1",
+          "reviewed_diff_fingerprint": "bda2044864390e492417ccd815403c0557abbdfff5f3de94edb103b263267f50",
           "spec_material_hash": "e8cdb15245a8f4d10d85d686ee9888fdfad91d0b2d1fa21de72ce5c0b4f806cf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md against #2803/#2767/#2832 changes: offline local operation and existing CLI/RPC operational commands remain unchanged aside from preserving markerless OVERRIDE.md and failing closed on malformed directives.",
+          "reason": "Reviewed OPERATIONS.md against #2803/#2767/#2832 and MODULE.bazel.lock update: no new operational requirements.",
           "reviewed_code_fingerprint": "74828f4a0dcf318cb5f4c1be08967bbd63bcbb2c6b2c38cf31a5234b5565c518",
-          "reviewed_diff_fingerprint": "55dd9854187255cb218b0353af35c4da5e054742ee2b23fbf96fd65839b54aa1",
+          "reviewed_diff_fingerprint": "bda2044864390e492417ccd815403c0557abbdfff5f3de94edb103b263267f50",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md against #2803/#2767/#2832 changes: build-time constitution_admission::validate remains enforced, revoked/tampered pinned Memoria stores and providers still fail closed, markerless OVERRIDE.md never invents authority, and malformed directives fail closed before checksum caching with no new security boundary changes.",
+          "reason": "Reviewed SECURITY.md against #2803/#2767/#2832 and MODULE.bazel.lock Cargo.toml hash update: no security boundary changes.",
           "reviewed_code_fingerprint": "74828f4a0dcf318cb5f4c1be08967bbd63bcbb2c6b2c38cf31a5234b5565c518",
-          "reviewed_diff_fingerprint": "55dd9854187255cb218b0353af35c4da5e054742ee2b23fbf96fd65839b54aa1",
+          "reviewed_diff_fingerprint": "bda2044864390e492417ccd815403c0557abbdfff5f3de94edb103b263267f50",
           "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
         }
       ],
@@ -1521,7 +1529,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798682945Z"
+      "updated_at": "1798685292Z"
     },
     "trajectory": {
       "active_boundaries": [
