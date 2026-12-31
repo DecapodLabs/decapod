@@ -1427,6 +1427,11 @@
       "id": "cp-merge-6-pr2894",
       "summary": "Merge PR #2894 (a44fcf0f9: Omnigent evidence and v0.199 reproducibility) preserving ancestry.",
       "input_digest": "sha256:415f5e243fce11a928d6aa4e4b3932c9777889ed37cdda83c9fafda5db568f4c"
+    },
+    {
+      "id": "cp-merge-7-pr2892",
+      "summary": "Merge PR #2892 (40986cc79: invoice merge orders and custody controls #2889) preserving ancestry.",
+      "input_digest": "sha256:3254797250eeafac1d74737adc8177a745039ec0237c884d9228aad624ea7ba7"
     }
   ],
   "intents": {

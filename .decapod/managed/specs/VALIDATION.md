@@ -1,3 +1,14 @@
+## Host replacement and merge-order evidence (#2889)
+
+Compare each aggregate against the independent behavior check. Preserve the
+original contribution tips before merging and verify the ordered parents of
+each result. A fast-forward can otherwise count the same merge twice.
+`docs/conformance/ibm-bob-codex-controls-v0.207.md` demonstrates the failure
+with split invoice lines. Keep the evaluator outside the candidate tree.
+An offline rejection, a client label in `tests/daemonless_lifecycle.rs`, or a
+green local suite cannot establish fresh client custody or accepted delivery.
+Each live direction needs its own observed claim, check and target readback.
+
 ## Public research regression (#2862)
 
 The CI library suite exercises `docs/research/verify_research_packages.py`

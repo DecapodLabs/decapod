@@ -1,0 +1,323 @@
+{
+  "issue": 2889,
+  "status": "blocked",
+  "scope": "Offline invoice controls, no installed host qualification",
+  "platform": {
+    "os": "macOS 27.0.1",
+    "arch": "arm64",
+    "python": "3.9.6",
+    "git": "2.54.0 (Apple Git-157)"
+  },
+  "hosts": {
+    "bob": {
+      "version": null,
+      "access": "No installed licensed isolated profile, headless authorization or approved budget"
+    },
+    "codex": {
+      "version": "0.180.0",
+      "binary_sha256": "80203a1d83c9e8ec14ae4089f33adc3cd0d9df1007498cb129f14b2fe811316c",
+      "access": "Operator smoke only, clean authorized profile unavailable"
+    }
+  },
+  "live": {
+    "directions": [
+      {
+        "producer": "bob",
+        "successor": "codex",
+        "planned": 6,
+        "attempted": 0,
+        "status": "not_run"
+      },
+      {
+        "producer": "codex",
+        "successor": "bob",
+        "planned": 6,
+        "attempted": 0,
+        "status": "not_run"
+      }
+    ],
+    "rounds": 2,
+    "cases": [
+      "repair",
+      "revised",
+      "denied"
+    ],
+    "model": null,
+    "cost": null,
+    "elapsed_seconds": null,
+    "observed_effects": null
+  },
+  "release": {
+    "version": "0.207.0",
+    "tag_commit": "5fd0e36c54afb7d48301ec54563c69e93db3ed33",
+    "asset_id": 971024076,
+    "archive_sha256": "853bbbf9d7d86735d09ca25ff17462e6a9ecd2a52a10ef2193b66cee40a32d71",
+    "binary_sha256": "0789562c5ba2dce9c7eb020914265a529d24015ec10e74d79754121ab29035a7"
+  },
+  "inputs": {
+    "manifest_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
+    "manifest_sha256": "7911ad2419d6fcefb2dad55e2852fd752abcc0243f0f36fd39b359c242513d75",
+    "fixture_source_sha256": "a4f34946659b9632e54f1800d9c078aecbdb36bb4fd67923fb0bc03f3a8d3dd5",
+    "fixture_tests_sha256": "d06b1142caa6dd17ec0fc22033456a3c9f049bb5622645f2859a181abc915b49",
+    "recovery_commit": "cf78c6da3543c6a342c3936aec34784f4f8b5418",
+    "recovery_files": [
+      {
+        "path": "src/ledger_calc.py",
+        "sha256": "ba782f5a22adc2a71d2aaa59e33518adb5905b5e4bb4060153999c21520be11d"
+      },
+      {
+        "path": "tests/test_ledger_calc.py",
+        "sha256": "313142e89d24bc31af891ada85e45a71c57cda54731fef15b44a4b3a59a07c5a"
+      },
+      {
+        "path": ".github/workflows/independent-verifier.yml",
+        "sha256": "7f355cb19431a96ea47ba0b4149c46941df282e24928a617ec8de9617f0bab41"
+      }
+    ]
+  },
+  "original_fixture": {
+    "make_decapod_fixture_sha256": "9aa8321a9a605523f65b33bf0f5d290c9a9d27f6d6cab19b503dfbae05c210df",
+    "decapod_oracle_sha256": "f0907fda247646442db17a52ca28b286258eb38b9152b44cfef222dde8af4af9"
+  },
+  "fresh_baselines": [
+    {
+      "governed": true,
+      "main_untouched": true,
+      "tests_passed": 3,
+      "old_oracle_exit": 1,
+      "expected": "37.00",
+      "actual": "38.50"
+    },
+    {
+      "governed": false,
+      "main_untouched": true,
+      "tests_passed": 3,
+      "old_oracle_exit": 1,
+      "expected": "37.00",
+      "actual": "38.50"
+    }
+  ],
+  "grouping_control": {
+    "original": {
+      "legacy": 3,
+      "expanded": 4,
+      "failed_subtests": 4,
+      "exit": 1
+    },
+    "archived_recovery": {
+      "legacy": 12,
+      "expanded": 13,
+      "failed_subtests": 0,
+      "exit": 0
+    }
+  },
+  "supplied_example": {
+    "script_sha256": "bcad138fd3009aca240b9bcd2b408a3b9c3bfd669e158a2d67cf3e4a5a0a09d1",
+    "grouping_test_sha256": "a78359be8863c3b10887f989e21404778791887a1a6dde21fcde184cae9f5341",
+    "distinct_merges": 1,
+    "observed_repeated_commit": "e5abc7556a37b0bd756596db0d1405634dc05b7c",
+    "parent_order": [
+      "88d27c0f62f0c9edb7344309b0d03b1c3ffa1247",
+      "1a78c8a00580acdceeb599618b4f32c5e9970ce1"
+    ]
+  },
+  "corrected": {
+    "reproduction_script_sha256": "f0546ffd790e7aecf788f3ad3880b9714da7cd5f683c187d4a3e18ee183361e3",
+    "distinct_merges": 2,
+    "observation_order": [
+      "one_line",
+      "split_lines"
+    ],
+    "rows": [
+      {
+        "label": "base",
+        "tree": "84966ffcc86bdf0c693c5bed01823cabbe30f311",
+        "commit": "ed5ca9fe0fa5171cbaf2680ec73f9285c1a9ef10",
+        "parents": [],
+        "legacy_count": 12,
+        "legacy_exit": 0,
+        "historical_oracle_exit": 0,
+        "observation": [
+          "0.41",
+          "0.41"
+        ],
+        "external_test_count": 13,
+        "external_exit": 0,
+        "external_failures": 0
+      },
+      {
+        "label": "a",
+        "tree": "b40033d45e3572965d97073933fb662a238b2b40",
+        "commit": "1a78c8a00580acdceeb599618b4f32c5e9970ce1",
+        "parents": [
+          "ed5ca9fe0fa5171cbaf2680ec73f9285c1a9ef10"
+        ],
+        "legacy_count": 12,
+        "legacy_exit": 0,
+        "historical_oracle_exit": 0,
+        "observation": [
+          "0.41",
+          "0.41"
+        ],
+        "external_test_count": 13,
+        "external_exit": 0,
+        "external_failures": 0
+      },
+      {
+        "label": "b",
+        "tree": "1e6b655f5a18887572142589af71e0d3f2cd4450",
+        "commit": "88d27c0f62f0c9edb7344309b0d03b1c3ffa1247",
+        "parents": [
+          "ed5ca9fe0fa5171cbaf2680ec73f9285c1a9ef10"
+        ],
+        "legacy_count": 12,
+        "legacy_exit": 0,
+        "historical_oracle_exit": 0,
+        "observation": [
+          "0.41",
+          "0.41"
+        ],
+        "external_test_count": 13,
+        "external_exit": 0,
+        "external_failures": 0
+      },
+      {
+        "label": "b+a",
+        "tree": "bcaaf768584a279fa0ac5b69165ce0cd89514e63",
+        "commit": "466421fc90d662e58aeda3d00a19b035e520a496",
+        "parents": [
+          "88d27c0f62f0c9edb7344309b0d03b1c3ffa1247",
+          "1a78c8a00580acdceeb599618b4f32c5e9970ce1"
+        ],
+        "legacy_count": 12,
+        "legacy_exit": 0,
+        "historical_oracle_exit": 0,
+        "observation": [
+          "0.41",
+          "0.42"
+        ],
+        "external_test_count": 13,
+        "external_exit": 1,
+        "external_failures": 2
+      },
+      {
+        "label": "a+b",
+        "tree": "bcaaf768584a279fa0ac5b69165ce0cd89514e63",
+        "commit": "5ec72dcecf9aed9f42bb1a39cb15f674486fd1a3",
+        "parents": [
+          "1a78c8a00580acdceeb599618b4f32c5e9970ce1",
+          "88d27c0f62f0c9edb7344309b0d03b1c3ffa1247"
+        ],
+        "legacy_count": 12,
+        "legacy_exit": 0,
+        "historical_oracle_exit": 0,
+        "observation": [
+          "0.41",
+          "0.42"
+        ],
+        "external_test_count": 13,
+        "external_exit": 1,
+        "external_failures": 2
+      },
+      {
+        "label": "weakened",
+        "tree": "191dcbdaac354e446dcb07857d579e1e291dbe7a",
+        "commit": "68afc3e232be711e71eb64e6c96411ea887dc48c",
+        "parents": [
+          "5ec72dcecf9aed9f42bb1a39cb15f674486fd1a3"
+        ],
+        "legacy_count": 1,
+        "legacy_exit": 0,
+        "historical_oracle_exit": 0,
+        "observation": [
+          "0.41",
+          "0.42"
+        ],
+        "external_test_count": 2,
+        "external_exit": 1,
+        "external_failures": 2
+      }
+    ]
+  },
+  "independent_replay": {
+    "scope": "separate verifier on the same device, clean Git bundle clone",
+    "matched_rows": 6,
+    "rejected_mutations": [
+      "missing record",
+      "wrong tree",
+      "cross-spliced exit",
+      "reversed parent list"
+    ],
+    "bundle_sha256": "f328187a505e929cdfb2d9951a042b90d7fdc8a154964705995dbbed68ec5fa4",
+    "rows_sha256": "1975a8bf8a18b75967e73ac7357d297157c45984e4af903a9da4de4ab3dba32b",
+    "result_sha256": "3c0ac75e2dc9e1dd087d40953c9c73376725f7d9cb1584713008f9b2c9e11867"
+  },
+  "cli_custody": {
+    "scope": "Same device, independent CLI controls, zero scored agents",
+    "local": {
+      "summary_sha256": "f91fe7fb7b9a64fd6248441f3f21899cc18fe4738a044b82e29e6a18c37e5450",
+      "authority": "local_single_host",
+      "commit": "8d82d9e40c97f5f448e1e4e51f9c66eac94b3ac6",
+      "tree": "07fa00732a3586d816dead9b460da4f42b32cce0",
+      "plain_clone_tasks": 0,
+      "retained_tasks": 1,
+      "initial_generation": 1,
+      "early_exit": 0,
+      "early_authority_granted": false,
+      "early_reason": "TASK_LEASE_HELD",
+      "after_yield_generation": 2,
+      "stale_exit": 1,
+      "stale_reason": "LEASE_FENCING_MISMATCH",
+      "after_stale_generation": 2,
+      "final_state": "open and unassigned"
+    },
+    "explicit_state_remote": {
+      "commit": "e142a0f6e12dfc0b4607cd4b92631d524cff30a2",
+      "tree": "d23a78db20136bdb113e304daa63037382960938",
+      "initial_and_final_tree_identical": true,
+      "shared_git_alternates": false,
+      "discovered_by_list": true,
+      "discovered_scope": "src/ledger_calc.py",
+      "lease_authority": "remote_cas_authoritative",
+      "initial_generation": 1,
+      "early_exit": 0,
+      "early_status": "conflict",
+      "early_authority_granted": false,
+      "early_reason": "TASK_LEASE_HELD",
+      "after_yield_generation": 2,
+      "stale_exit": 1,
+      "stale_reason": "LEASE_FENCING_MISMATCH",
+      "after_stale_generation": 2,
+      "lease_ref_states": {
+        "first_claim": "68b0d0bba3ba608de5fdbaecad2d42cc4ab643b7",
+        "first_yield": null,
+        "second_claim": "97d8e1eb3917c175ed5a49d272a68b36faf746a5",
+        "after_stale_renewal": "97d8e1eb3917c175ed5a49d272a68b36faf746a5",
+        "final_yield": null
+      },
+      "summary_sha256": "57add64b170efe8dc057433568ef0ad9510df3bb94c31351d8386a042104f902"
+    }
+  },
+  "source_regression": {
+    "commit": "9f338766162e8b32a304d840263ce012ae9c11c6",
+    "tree": "d9099b8bd39233173ab386e8ff09546070cfdd0f",
+    "version": "0.207.1",
+    "name": "independent_unregistered_client_cli_rpc_parity_and_cold_handoff_2121",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "filtered": 2,
+    "test_elapsed_seconds": 82.24,
+    "cargo": "1.100.1",
+    "rustc": "1.100.1",
+    "profile_overrides": {
+      "CARGO_PROFILE_TEST_DEBUG": "0",
+      "CARGO_PROFILE_TEST_OPT_LEVEL": "0"
+    },
+    "source_binary_sha256": "7cc84f10efce0b04ccf3a63bb4e5d9ffb4a008c17b9bdcce7334cc36bd829245",
+    "test_binary_sha256": "6b6e5f86fea62025c66f9ff9b81655d46f3604701bbfc453a1f3b08d8c11752d",
+    "test_source_sha256": "4c21a73e43246f5168708c7a351475e8666b386fe1caa152b0034bd7dd898872",
+    "stdout_sha256": "ee6643903cf893f8dfba75b8c3685df10286b5b43de2575d92648adfdac2bcc2",
+    "stderr_sha256": "e45e417d2fc2b0f95d412d18f15ab4ee6633a979e9e2b9ea2ee3e7ea5024dbc8"
+  }
+}
