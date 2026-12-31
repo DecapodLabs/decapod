@@ -240,11 +240,9 @@ fn slim_kernel_feature_and_surface_invariants() {
     );
     assert_eq!(assets::kernel_orientation_sha256().len(), 64);
 
-    if !is_bundled_constitution_enabled() {
-        assert!(!assets::is_bundled_constitution_enabled());
-        assert_eq!(assets::bundled_constitution_node_count(), 0);
-        assert!(assets::get_embedded_doc("core/DECAPOD").is_none());
-    }
+    assert!(is_bundled_constitution_enabled());
+    assert!(assets::is_bundled_constitution_enabled());
+    assert_eq!(assets::active_orientation_id(), "core/DECAPOD");
 
     if !is_legacy_bundled_plugins_enabled() {
         let tmp = TempDir::new().unwrap();
@@ -380,7 +378,13 @@ fn offline_clean_slim_kernel_end_to_end_governed_workflow_and_historical_replay(
             .material_hashes
             .contains_key("orientation:core/KERNEL_ORIENTATION")
     );
-    if !is_bundled_constitution_enabled() {
+    if is_bundled_constitution_enabled() {
+        let router = assets::get_embedded_doc("core/DECAPOD").expect("bundled router");
+        assert_eq!(
+            epoch.constitution_hash,
+            format!("sha256:{:x}", Sha256::digest(router.as_bytes()))
+        );
+    } else {
         assert!(
             epoch
                 .constitution_version
@@ -847,4 +851,328 @@ fn constitution_content_provider_full_lifecycle_security_pinning_upgrade_rollbac
             .unwrap()
             .contains("Project-specific rule")
     );
+}
+
+#[test]
+fn bundled_constitution_matches_the_authored_graph_without_a_provider() {
+    // Read the source independently. A generated ID registry alone cannot supply the bodies.
+    let source: serde_json::Value =
+        serde_json::from_slice(include_bytes!("../assets/constitution.json")).unwrap();
+    let expected = source["nodes"].as_object().unwrap();
+    assert!(expected.contains_key("core/DECAPOD"));
+    assert_eq!(assets::bundled_constitution_node_count(), expected.len());
+    for (id, authored) in expected {
+        let raw = assets::get_embedded_doc(id)
+            .unwrap_or_else(|| panic!("missing embedded Constitution node {id}"));
+        let found: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(&found, authored, "embedded content diverged for {id}");
+    }
+}
+
+#[test]
+fn override_preservation_and_validation_before_checksum_cache_2832() {
+    use decapod::core::docs_cli::{OverrideChecksumStatus, sync_override_checksum};
+    use decapod::core::scaffold::{FileAction, blend_overrides};
+
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    fs::create_dir_all(root.join(".decapod")).unwrap();
+
+    // 1. Missing OVERRIDE.md reports MissingOverride distinctly.
+    assert_eq!(
+        sync_override_checksum(root, false, false).unwrap(),
+        OverrideChecksumStatus::MissingOverride
+    );
+
+    // 2. Handwritten markerless prose file is preserved byte-for-byte on blend/re-init
+    //    and reported distinctly as UnmarkedInactive without inventing authority.
+    let prose = "Always keep local QA notes human-readable.\n";
+    let override_path = root.join(".decapod/OVERRIDE.md");
+    fs::write(&override_path, prose).unwrap();
+    assert_eq!(
+        assets::render_fenced_override_upgrade(prose).unwrap(),
+        prose
+    );
+    assert!(matches!(
+        blend_overrides(root, true).unwrap(),
+        FileAction::Unchanged
+    ));
+    assert!(matches!(
+        blend_overrides(root, false).unwrap(),
+        FileAction::Unchanged
+    ));
+    assert_eq!(fs::read_to_string(&override_path).unwrap(), prose);
+    assert!(assets::resolved_override_evidence(root).unwrap().is_empty());
+    assert_eq!(
+        sync_override_checksum(root, false, false).unwrap(),
+        OverrideChecksumStatus::UnmarkedInactive
+    );
+    assert_eq!(
+        sync_override_checksum(root, true, false).unwrap(),
+        OverrideChecksumStatus::UnmarkedInactive
+    );
+
+    // 3. Handwritten markerless file with a fenced directive + nested code fence is also
+    //    preserved verbatim and remains inactive (zero inferred targets).
+    let unmarked_fenced =
+        "### core/DECAPOD\n````markdown\nNested example:\n```sh\necho hi\n```\n````\n";
+    fs::write(&override_path, unmarked_fenced).unwrap();
+    assert!(matches!(
+        blend_overrides(root, false).unwrap(),
+        FileAction::Unchanged
+    ));
+    assert_eq!(fs::read_to_string(&override_path).unwrap(), unmarked_fenced);
+    assert!(assets::resolved_override_evidence(root).unwrap().is_empty());
+    assert_eq!(
+        sync_override_checksum(root, false, false).unwrap(),
+        OverrideChecksumStatus::UnmarkedInactive
+    );
+
+    // 4. Warm valid checksum cache with a valid marked OVERRIDE.md.
+    let valid_marked = concat!(
+        "<!-- CHANGES ARE NOT PERMITTED ABOVE THIS LINE -->\n",
+        "### core/DECAPOD\n",
+        "````markdown\n",
+        "Valid local override rule.\n",
+        "````\n"
+    );
+    fs::write(&override_path, valid_marked).unwrap();
+    assert_eq!(
+        sync_override_checksum(root, false, false).unwrap(),
+        OverrideChecksumStatus::Cached
+    );
+    assert_eq!(
+        sync_override_checksum(root, false, false).unwrap(),
+        OverrideChecksumStatus::Unchanged
+    );
+
+    // 5. Malformed directives (duplicate ID, unknown ID, unclosed fence) MUST fail
+    //    validation BEFORE touching the cached checksum, even with --force.
+    let malformed_cases = [
+        (
+            "duplicate",
+            "<!-- CHANGES ARE NOT PERMITTED ABOVE THIS LINE -->\n### core/DECAPOD\n````markdown\nA\n````\n### core/DECAPOD\n````markdown\nB\n````\n",
+            "OVERRIDE_DUPLICATE_DIRECTIVE",
+        ),
+        (
+            "unknown",
+            "<!-- CHANGES ARE NOT PERMITTED ABOVE THIS LINE -->\n### core/DOES_NOT_EXIST_2832\n````markdown\nUnknown rule\n````\n",
+            "OVERRIDE_MALFORMED_DIRECTIVE",
+        ),
+        (
+            "unclosed",
+            "<!-- CHANGES ARE NOT PERMITTED ABOVE THIS LINE -->\n### core/DECAPOD\n````markdown\nUnclosed body\n",
+            "OVERRIDE_UNCLOSED_BODY_FENCE",
+        ),
+    ];
+
+    for (label, bad_body, expected_code) in malformed_cases {
+        fs::write(&override_path, bad_body).unwrap();
+        let err_normal = sync_override_checksum(root, false, false)
+            .expect_err(&format!("{label} must fail sync_override_checksum"));
+        assert!(
+            err_normal.to_string().contains(expected_code),
+            "{label}: expected {expected_code}, got {err_normal}"
+        );
+        let err_force = sync_override_checksum(root, true, false)
+            .expect_err(&format!("{label} must fail sync_override_checksum --force"));
+        assert!(
+            err_force.to_string().contains(expected_code),
+            "{label} (--force): expected {expected_code}, got {err_force}"
+        );
+        // blend_overrides must also fail closed without mutating the file.
+        assert!(blend_overrides(root, false).is_err());
+        assert_eq!(fs::read_to_string(&override_path).unwrap(), bad_body);
+    }
+
+    // 6. Restoring the original valid file hits the preserved last-valid cache cleanly!
+    fs::write(&override_path, valid_marked).unwrap();
+    assert_eq!(
+        sync_override_checksum(root, false, false).unwrap(),
+        OverrideChecksumStatus::Unchanged
+    );
+
+    // 7. Missing base directive cannot produce an override-only merged document.
+    assert!(assets::get_merged_doc(root, "core/NONEXISTENT_2767").is_none());
+}
+
+#[test]
+fn offline_clean_home_cli_rpc_constitution_and_override_e2e_2767_2832() {
+    use std::process::Command;
+
+    let bin = env!("CARGO_BIN_EXE_decapod");
+    let source: serde_json::Value =
+        serde_json::from_slice(include_bytes!("../assets/constitution.json")).unwrap();
+    let nodes = source["nodes"].as_object().unwrap();
+
+    let tmp = TempDir::new().unwrap();
+    let home = tmp.path().join("home");
+    let repo = tmp.path().join("repo");
+    fs::create_dir_all(&home).unwrap();
+    fs::create_dir_all(&repo).unwrap();
+
+    let run = |program: &str, args: &[&str]| -> std::process::Output {
+        Command::new(program)
+            .args(args)
+            .current_dir(&repo)
+            .env("HOME", &home)
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env_remove("DECAPOD_CONSTITUTION_HOME")
+            .output()
+            .expect("spawn command")
+    };
+
+    assert!(run("git", &["init", "-q", "-b", "main"]).status.success());
+    assert!(
+        run(
+            "git",
+            &[
+                "-c",
+                "user.name=QA",
+                "-c",
+                "user.email=qa@example.invalid",
+                "commit",
+                "--allow-empty",
+                "-qm",
+                "fixture",
+            ]
+        )
+        .status
+        .success()
+    );
+
+    let init_out = run(bin, &["init", "with", "--all", "--proof", "--no-ci"]);
+    assert!(
+        init_out.status.success(),
+        "init failed: {}",
+        String::from_utf8_lossy(&init_out.stderr)
+    );
+
+    let read_pair = |key: &str| -> String {
+        let cli_out = run(bin, &["constitution", "get", key, "--resolved"]);
+        assert!(
+            cli_out.status.success(),
+            "CLI constitution get {key} --resolved failed: {}",
+            String::from_utf8_lossy(&cli_out.stderr)
+        );
+        let cli_json: serde_json::Value =
+            serde_json::from_slice(&cli_out.stdout).expect("parse CLI JSON");
+
+        let params = serde_json::json!({ "section": key, "resolved": true }).to_string();
+        let rpc_out = run(
+            bin,
+            &["rpc", "--op", "constitution.get", "--params", &params],
+        );
+        assert!(
+            rpc_out.status.success(),
+            "RPC constitution.get {key} failed: {}",
+            String::from_utf8_lossy(&rpc_out.stderr)
+        );
+        let rpc_json: serde_json::Value =
+            serde_json::from_slice(&rpc_out.stdout).expect("parse RPC JSON");
+        assert_eq!(
+            rpc_json["success"], true,
+            "RPC failed for {key}: {rpc_json}"
+        );
+
+        let rpc_res = &rpc_json["result"];
+        assert_eq!(
+            cli_json["embedded"], nodes[key],
+            "embedded mismatch for {key}"
+        );
+        assert_eq!(
+            cli_json["authority_chain"], rpc_res["authority_chain"],
+            "authority_chain mismatch for {key}"
+        );
+        let cli_md = cli_json["merged_markdown"]
+            .as_str()
+            .expect("CLI merged_markdown");
+        let rpc_md = rpc_res["content"]["merged_markdown"]
+            .as_str()
+            .expect("RPC merged_markdown");
+        assert!(!cli_md.is_empty());
+        assert_eq!(cli_md, rpc_md, "CLI/RPC merged_markdown mismatch for {key}");
+        cli_md.to_string()
+    };
+
+    let base_router = read_pair("core/DECAPOD");
+    let base_neighbor = read_pair("methodology/TESTING");
+
+    // Apply a valid populated core/DECAPOD override and verify CLI/RPC parity + neighbor isolation.
+    let marker = "Preserve the local QA example at interval 197.";
+    let override_path = repo.join(".decapod/OVERRIDE.md");
+    fs::write(
+        &override_path,
+        format!(
+            "<!-- CHANGES ARE NOT PERMITTED ABOVE THIS LINE -->\n### core/DECAPOD\n````markdown\n{marker}\n````\n"
+        ),
+    )
+    .unwrap();
+
+    let resolved_router = read_pair("core/DECAPOD");
+    assert!(resolved_router.contains(base_router.trim()));
+    assert!(resolved_router.contains(marker));
+    assert_eq!(read_pair("methodology/TESTING"), base_neighbor);
+
+    // Raw lookup must expose the original embedded node without project override text.
+    let raw_out = run(bin, &["constitution", "get", "core/DECAPOD"]);
+    assert!(raw_out.status.success());
+    let raw_json: serde_json::Value = serde_json::from_slice(&raw_out.stdout).unwrap();
+    assert_eq!(raw_json, nodes["core/DECAPOD"]);
+
+    // Missing base directive must fail closed in both CLI --resolved and RPC.
+    let missing_cli = run(
+        bin,
+        &[
+            "constitution",
+            "get",
+            "core/DOES_NOT_EXIST_2767",
+            "--resolved",
+        ],
+    );
+    assert!(!missing_cli.status.success());
+    let missing_rpc = run(
+        bin,
+        &[
+            "rpc",
+            "--op",
+            "constitution.get",
+            "--params",
+            r#"{"section":"core/DOES_NOT_EXIST_2767","resolved":true}"#,
+        ],
+    );
+    let missing_rpc_json: serde_json::Value = serde_json::from_slice(&missing_rpc.stdout).unwrap();
+    assert_eq!(missing_rpc_json["success"], false);
+
+    // Handwritten unmarked OVERRIDE.md must survive repeated re-init byte-for-byte (#2832).
+    let handwritten =
+        "Handwritten repo note without boundary marker.\n```md\n### core/DECAPOD\n```\n";
+    fs::write(&override_path, handwritten).unwrap();
+    for _ in 0..2 {
+        let reinit = run(bin, &["init", "with", "--all", "--proof", "--no-ci"]);
+        assert!(
+            reinit.status.success(),
+            "re-init failed: {}",
+            String::from_utf8_lossy(&reinit.stderr)
+        );
+        assert_eq!(fs::read_to_string(&override_path).unwrap(), handwritten);
+    }
+
+    // `decapod docs override` reports unmarked text distinctly as inactive.
+    let docs_unmarked = run(bin, &["docs", "override"]);
+    assert!(docs_unmarked.status.success());
+    let docs_unmarked_out = String::from_utf8_lossy(&docs_unmarked.stdout);
+    assert!(
+        docs_unmarked_out.contains("inactive"),
+        "expected inactive notice, got: {docs_unmarked_out}"
+    );
+
+    // `decapod docs override` (and `--force`) MUST exit non-zero on malformed directives.
+    fs::write(
+        &override_path,
+        "<!-- CHANGES ARE NOT PERMITTED ABOVE THIS LINE -->\n### core/UNKNOWN_2832\n````markdown\nBad\n````\n",
+    )
+    .unwrap();
+    assert!(!run(bin, &["docs", "override"]).status.success());
+    assert!(!run(bin, &["docs", "override", "--force"]).status.success());
 }

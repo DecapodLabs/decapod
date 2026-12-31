@@ -7,6 +7,8 @@ use std::fs::{self, File};
 use std::io::Write;
 use std::path::Path;
 
+mod constitution_admission;
+
 // Every map here is a BTreeMap, not a HashMap. serde writes these maps into the
 // JSON that the binary embeds, and HashMap iteration order changes from build to
 // build, so identical inputs would give different binaries (#1176).
@@ -54,9 +56,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let out_dir = env::var("OUT_DIR")?;
     let manifest_root = Path::new(&manifest_dir);
 
-    let mut graph = ConstitutionGraph {
-        nodes: BTreeMap::new(),
-    };
+    println!("cargo:rerun-if-changed=assets/constitution.json");
+    println!("cargo:rerun-if-changed=assets/build/constitution_admission.rs");
+    let bytes = fs::read(manifest_root.join("assets/constitution.json"))?;
+    let input: Value = serde_json::from_slice(&bytes)?;
+    constitution_admission::validate(&input)?;
+    let mut graph: ConstitutionGraph = serde_json::from_value(input)?;
+    let base_count = graph.nodes.len();
+    if !graph.nodes.contains_key("core/DECAPOD") {
+        return Err("Missing required core/DECAPOD router".into());
+    }
+    if graph.nodes.keys().any(|id| id.starts_with("docs/agent/")) {
+        return Err("Agent manual namespace overlaps base".into());
+    }
 
     // 1. Always embed the tiny Kernel Minimum Orientation (`core/KERNEL_ORIENTATION`, ~3 KB).
     let kernel_orientation_path = manifest_root.join("assets/kernel_orientation.json");
@@ -67,6 +79,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let kernel_orientation_raw = fs::read_to_string(&kernel_orientation_path)?;
     let kernel_orientation_node: ConstitutionNode = serde_json::from_str(&kernel_orientation_raw)?;
+    if graph.nodes.contains_key("core/KERNEL_ORIENTATION") {
+        return Err("Orientation ID collides with base".into());
+    }
     graph.nodes.insert(
         "core/KERNEL_ORIENTATION".to_string(),
         kernel_orientation_node,
@@ -79,8 +94,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ingest_docs_recursive(&docs_root, &agent_docs_dir, &mut graph)?;
     }
 
-    // 4. Load the compact stable historical directive ID registry (~6 KB, zero doctrine prose)
-    //    so existing `.decapod/OVERRIDE.md` files validate cleanly without embedding doctrine text.
+    // Keep historical identifiers for migration diagnostics and earlier evidence.
     let directive_ids_path = manifest_root.join("assets/constitution_directive_ids.json");
     let historical_directive_ids: Vec<String> = if directive_ids_path.exists() {
         let raw = fs::read_to_string(&directive_ids_path)?;
@@ -96,6 +110,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &graph,
         &changelog_slice,
         &historical_directive_ids,
+        base_count,
         Path::new(&out_dir),
     )?;
 
@@ -171,6 +186,7 @@ fn generate_rust_module(
     graph: &ConstitutionGraph,
     changelog_slice: &str,
     historical_directive_ids: &[String],
+    base_count: usize,
     out_dir: &Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let out_path = out_dir.join("constitution_compressed.rs");
@@ -187,19 +203,11 @@ fn generate_rust_module(
     writeln!(file)?;
     writeln!(
         file,
-        "/// Whether the full legacy `assets/constitution.json` corpus was embedded at compile time (permanently false after #2803)."
+        "pub const BUNDLED_CONSTITUTION_INCLUDED: bool = true;"
     )?;
     writeln!(
         file,
-        "pub const BUNDLED_CONSTITUTION_INCLUDED: bool = false;"
-    )?;
-    writeln!(
-        file,
-        "/// Number of doctrine nodes embedded from `assets/constitution.json` (permanently 0 after #2803)."
-    )?;
-    writeln!(
-        file,
-        "pub const BUNDLED_CONSTITUTION_NODE_COUNT: usize = 0;"
+        "pub const BUNDLED_CONSTITUTION_NODE_COUNT: usize = {base_count};"
     )?;
     writeln!(file)?;
     writeln!(

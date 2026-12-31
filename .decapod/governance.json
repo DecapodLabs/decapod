@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a6fa80c22fdafaff9bac3b6ad3d094236c6a8bb8",
+    "accepted_commit": "b36fc4c78e3bfa40b3e46182b78cdef287b9405e",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -225,6 +225,15 @@
           "tests/release_dependency_policy.rs"
         ],
         "statement": "Lockstep cascade upgrade pins memoria-core=0.5.6 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
+        "status": "open"
+      },
+      "claim:claim:cascade-deps-0.6.0-0.30.3": {
+        "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "tests/release_dependency_policy.rs"
+        ],
+        "statement": "Lockstep cascade upgrade pins memoria-core=0.6.0 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
         "status": "open"
       },
       "claim:claim:cascade-v2-step1-memoria-driver": {
@@ -1369,34 +1378,72 @@
     }
   },
   "change": {
-    "id": "change_01MB48CGK0RX1F62P35BB5N08N",
-    "base_commit": "a6fa80c22fdafaff9bac3b6ad3d094236c6a8bb8",
+    "id": "change_01MB4TATKBPADS3TMGBFPC2ZK5",
+    "base_commit": "b36fc4c78e3bfa40b3e46182b78cdef287b9405e",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:cascade-deps-0.6.0-0.30.3": {
-      "statement": "Lockstep cascade upgrade pins memoria-core=0.6.0 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
-      "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
-      "status": "open",
+    "claim-offline-constitution-2803-2767-2832": {
+      "statement": "The default offline Decapod build packages and embeds all 241 assets/constitution.json nodes, enforces CLI/RPC parity without override-only fallback or extension-store shadowing, preserves handwritten markerless OVERRIDE.md files verbatim on re-init, and validates OVERRIDE.md directives before updating cached checksums.",
+      "falsifier": "Any missing/divergent embedded node in bundled_constitution_matches_the_authored_graph_without_a_provider, any CLI/RPC mismatch or override-only read in offline_clean_home_cli_rpc_constitution_and_override_e2e_2767_2832, or any overwritten markerless OVERRIDE.md or cached malformed directive in override_preservation_and_validation_before_checksum_cache_2832.",
+      "status": "supported",
       "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
+        "tests/slim_kernel_constitution_provider.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-cascade-52825555851",
-      "summary": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
-      "input_digest": "sha256:835a7d4a288049d0c3d1948eded4dda8277220de711e50f05ebd7adc233793c5",
+      "id": "chk-offline-constitution-2803-2767-2832",
+      "summary": "Embed full 241-node offline Constitution, fix CLI/RPC parity and store shadowing, preserve handwritten OVERRIDE.md on re-init, and validate directives before checksum caching",
+      "input_digest": "sha256:e5e977678f0bc83ed561136eb1be22e05451242e42e2bbf07395166d0ae4601a",
       "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
+        "tests/slim_kernel_constitution_provider.rs"
+      ]
+    },
+    {
+      "id": "chk-offline-constitution-2803-2767-2832-r2",
+      "summary": "Restore 0.207.0 Dockerfile pin, refresh 0.207.0 spec manifest, and record explicit spec reviews for INTENT/ARCHITECTURE/INTERFACES",
+      "input_digest": "sha256:204b698e936a4b661d327706df42a94df1ff58cbf2c00301ef79554c2a45bf90",
+      "proof_refs": [
+        "tests/slim_kernel_constitution_provider.rs"
+      ]
+    },
+    {
+      "id": "chk-offline-constitution-2803-2767-2832-final",
+      "summary": "Keep built-in 241-node offline Constitution (#2803), enforce CLI/RPC parity and non-shadowing Memoria fallback (#2767), preserve handwritten markerless OVERRIDE.md on re-init and validate directives before caching checksums (#2832)",
+      "input_digest": "sha256:76c61949f592d2a9f364d7223c60e9dd7540d13c3d67a7aebb440c40f5832926",
+      "proof_refs": [
+        "tests/slim_kernel_constitution_provider.rs"
+      ]
+    },
+    {
+      "id": "chk-offline-constitution-2803-2767-2832-v3",
+      "summary": "Keep built-in 241-node offline Constitution (#2803), enforce CLI/RPC parity and non-shadowing Memoria fallback (#2767), preserve handwritten markerless OVERRIDE.md on re-init and validate directives before caching checksums (#2832), and reconcile reviewed_sources_digest",
+      "input_digest": "sha256:7116032927e704bd16e26703dfcd6e483bc4d32a8b72b084cb27f88f499e9282",
+      "proof_refs": [
+        "tests/slim_kernel_constitution_provider.rs"
+      ]
+    },
+    {
+      "id": "chk-offline-constitution-2803-2767-2832-v4",
+      "summary": "Keep built-in 241-node offline Constitution (#2803), enforce CLI/RPC parity and non-shadowing Memoria fallback (#2767), preserve handwritten markerless OVERRIDE.md on re-init and validate directives before caching checksums (#2832), rebased on v0.207.1",
+      "input_digest": "sha256:47a430eeb95a2b1c6cd5b6034a95dc7ca74ba02125884b79ead952140169a71c",
+      "proof_refs": [
+        "tests/slim_kernel_constitution_provider.rs"
+      ]
+    },
+    {
+      "id": "chk-offline-constitution-2803-2767-2832-v5",
+      "summary": "Keep built-in 241-node offline Constitution (#2803), enforce CLI/RPC parity and non-shadowing Memoria fallback (#2767), preserve handwritten markerless OVERRIDE.md on re-init and validate directives before caching checksums (#2832), with 0.207.1 projections refreshed",
+      "input_digest": "sha256:922288d56ae2c0bb96af397abea98a34f60d653e4219678ab51cbc4fec425027",
+      "proof_refs": [
+        "tests/slim_kernel_constitution_provider.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MB48CGK0RX1F62P35BB5N08N": {
+    "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1406,14 +1453,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+      "id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
-      "refined_intent": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
+      "raw_intent": "Keep built-in offline Constitution and fix OVERRIDE.md preservation/validation (#2803, #2767, #2832)",
+      "refined_intent": "Keep built-in offline Constitution and fix OVERRIDE.md preservation/validation (#2803, #2767, #2832)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1426,7 +1473,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Synchronize Decapod crates.io registry pins with memoria-core 0.6.0 and its declared dactyl-db 0.30.3",
+      "intent": "Keep built-in offline Constitution and fix OVERRIDE.md preservation/validation (#2803, #2767, #2832)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1434,64 +1481,88 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; architecture unchanged",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
-          "spec_material_hash": "2b1bd630d9994ee06893e95d9f18e0dc41ec16e1d0400aca00ac912bd81cccd1"
+          "reason": "Updated ARCHITECTURE.md for #2803, #2767, and #2832.",
+          "reviewed_code_fingerprint": "74828f4a0dcf318cb5f4c1be08967bbd63bcbb2c6b2c38cf31a5234b5565c518",
+          "reviewed_diff_fingerprint": "55dd9854187255cb218b0353af35c4da5e054742ee2b23fbf96fd65839b54aa1",
+          "spec_material_hash": "81f8b54f2df710cd5070210fbb40398d789fbba8f3fba48790554f40a9ef85cf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated bounded upstream dependency pin block in INTERFACES.md for memoria-core 0.5.6->0.6.0",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
-          "spec_material_hash": "58ae7ff92f8694614ae992675734cb72debe7a890144348013fa534870fc2b73"
+          "reason": "Updated INTERFACES.md for built-in offline 241-node Constitution packaging (#2803), CLI/RPC resolved lookup parity and non-shadowing Memoria store fallback (#2767), and handwritten OVERRIDE.md preservation plus pre-cache directive validation (#2832), verified by tests/slim_kernel_constitution_provider.rs.",
+          "reviewed_code_fingerprint": "74828f4a0dcf318cb5f4c1be08967bbd63bcbb2c6b2c38cf31a5234b5565c518",
+          "reviewed_diff_fingerprint": "55dd9854187255cb218b0353af35c4da5e054742ee2b23fbf96fd65839b54aa1",
+          "spec_material_hash": "e8cdb15245a8f4d10d85d686ee9888fdfad91d0b2d1fa21de72ce5c0b4f806cf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; operations unchanged",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
+          "reason": "Reviewed OPERATIONS.md against #2803/#2767/#2832 changes: offline local operation and existing CLI/RPC operational commands remain unchanged aside from preserving markerless OVERRIDE.md and failing closed on malformed directives.",
+          "reviewed_code_fingerprint": "74828f4a0dcf318cb5f4c1be08967bbd63bcbb2c6b2c38cf31a5234b5565c518",
+          "reviewed_diff_fingerprint": "55dd9854187255cb218b0353af35c4da5e054742ee2b23fbf96fd65839b54aa1",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; security boundaries unchanged",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
+          "reason": "Reviewed SECURITY.md against #2803/#2767/#2832 changes: build-time constitution_admission::validate remains enforced, revoked/tampered pinned Memoria stores and providers still fail closed, markerless OVERRIDE.md never invents authority, and malformed directives fail closed before checksum caching with no new security boundary changes.",
+          "reviewed_code_fingerprint": "74828f4a0dcf318cb5f4c1be08967bbd63bcbb2c6b2c38cf31a5234b5565c518",
+          "reviewed_diff_fingerprint": "55dd9854187255cb218b0353af35c4da5e054742ee2b23fbf96fd65839b54aa1",
           "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
+      "title": "Keep built-in offline Constitution and fix OVERRIDE.md preservation/validation (#2803, #2767, #2832)",
       "todo_ids": [
-        "bugs_01mb48ce239sc97c"
+        "bugs_01mb4t8h0xdg1x7w"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798660579Z"
+      "updated_at": "1798682945Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:324af2933073071f6ccbbff7b06b2eee2b87d810f66fe4c7f3c2696b45f746de",
+      "artifact_hash": "sha256:69bc7bbe6e2a0cd8a9dfcc09ac1ab9f07ba3366dc818ba4f7c3614c2dab319e4",
       "checks": [
         {
-          "name": "cargo_check_all_features_tests",
+          "name": "cli_contract_enforcement",
           "status": "passed"
         },
         {
-          "name": "cascade_upgrade_deps_unittest",
+          "name": "constitution_claims",
           "status": "passed"
         },
         {
-          "name": "release_dependency_policy",
+          "name": "constitution_doctrine_2400",
+          "status": "passed"
+        },
+        {
+          "name": "constitution_memoria_qualification_2767",
+          "status": "passed"
+        },
+        {
+          "name": "constitution_scaffolding",
+          "status": "passed"
+        },
+        {
+          "name": "gate_admission_and_resilience",
+          "status": "passed"
+        },
+        {
+          "name": "obligation_ledger_tests",
+          "status": "passed"
+        },
+        {
+          "name": "org_constitution_overlay_877",
+          "status": "passed"
+        },
+        {
+          "name": "slim_kernel_constitution_provider",
           "status": "passed"
         }
       ],
@@ -1500,20 +1571,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "intent_id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "intent_id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB48CGM55ED0BFV30XP4AW4F",
+            "detail": "trajectory:branch_01MB4TATRPBMQW2GDK1SG1DB5V",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "intent_id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1522,32 +1593,34 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB48CGM55ED0BFV30XP4AW4F": {
+          "branch_01MB4TATRPBMQW2GDK1SG1DB5V": {
             "evidence_only": true,
-            "id": "branch_01MB48CGM55ED0BFV30XP4AW4F",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "id": "branch_01MB4TATRPBMQW2GDK1SG1DB5V",
+            "intent_id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
                   "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md"
+                  "assets/build/compress_constitution.rs",
+                  "src/decapod/core/assets.rs",
+                  "src/decapod/core/constitution_cli.rs",
+                  "src/decapod/core/constitution_provider.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/core/extracted_plugins.rs",
+                  "src/decapod/lib.rs"
                 ],
                 "proof_refs": [
-                  "cascade_upgrade_deps_unittest",
-                  "release_dependency_policy",
-                  "cargo_check_all_features_tests"
+                  "slim_kernel_constitution_provider",
+                  "constitution_memoria_qualification_2767",
+                  "constitution_claims",
+                  "constitution_doctrine_2400",
+                  "constitution_scaffolding",
+                  "org_constitution_overlay_877",
+                  "cli_contract_enforcement",
+                  "obligation_ledger_tests",
+                  "gate_admission_and_resilience"
                 ],
                 "scope": [
                   "root"
@@ -1563,32 +1636,27 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
         "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
+        "assets/build/compress_constitution.rs",
+        "src/decapod/core/assets.rs",
+        "src/decapod/core/constitution_cli.rs",
+        "src/decapod/core/constitution_provider.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/extracted_plugins.rs",
+        "src/decapod/lib.rs"
       ],
-      "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
-      "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
-      ],
+      "intent_id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB48CGM55ED0BFV30XP4AW4F",
+      "run_id": "branch_01MB4TATRPBMQW2GDK1SG1DB5V",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mb48ce239sc97c",
+      "task_id": "bugs_01mb4t8h0xdg1x7w",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

@@ -1192,7 +1192,7 @@ pub fn is_legacy_bundled_plugins_enabled() -> bool {
 }
 
 pub fn is_bundled_constitution_enabled() -> bool {
-    false
+    crate::core::assets::is_bundled_constitution_enabled()
 }
 
 #[cfg(test)]
