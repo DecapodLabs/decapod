@@ -1541,6 +1541,11 @@
       "id": "merge-origin-master-9f3387661-pr2887",
       "summary": "Merge origin/master 9f3387661 (PR #2887 offline Constitution + #2832 OVERRIDE.md custody), refresh v0.207.1 manifest/specs, re-bind 4/4 canonical spec reviews, and re-verify fmt, clippy, and all affected suites.",
       "input_digest": "sha256:27806f18cfe91909ef27e1afd127a2b952e886aeb4f2be59b8d6168546b5bfa1"
+    },
+    {
+      "id": "merge-origin-master-70a3a0a78-pr2893",
+      "summary": "Merge origin/master 70a3a0a78 (PR #2893 plugin workflows atop PR #2887), refresh v0.207.1 manifest/specs, re-bind 4/4 canonical spec reviews, and verify overlap clippy and tests.",
+      "input_digest": "sha256:4dd33769382f0e4e3a8cb7464a1b62ce03b4eb1df93cffbfae2693bfd15ad23a"
     }
   ],
   "intents": {
@@ -1584,34 +1589,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/master 9f3387661 (PR #2887 offline Constitution + #2832 OVERRIDE.md custody) and refreshed v0.207.1 specs preserving both #2887 and #2866-#2882.",
-          "reviewed_code_fingerprint": "ef415365897e7b48299b2c565072eb1ce98bae64e909172ccdb2f9e93f3e9b54",
-          "reviewed_diff_fingerprint": "15f9d8004d70994e6d73a852565400626e3866154c5952c8b5781fc57b20576a",
-          "spec_material_hash": "ac467ed19ad140cc3cd1ec3acf0a97b7e61dc6f7635239609026e6295ecd4617"
+          "reason": "Merged origin/master 70a3a0a78 (PR #2887 offline Constitution + PR #2893 plugin workflows) and refreshed v0.207.1 specs preserving both upstream PRs and #2866-#2882.",
+          "reviewed_code_fingerprint": "19d70fe18459c6e01125b1009947e302e0ceece1e304a43da83fc1c7aa2839cd",
+          "reviewed_diff_fingerprint": "b7b52f81582d0f26eeba793353a5961a4f1e31e8db98b4eecc05ca8ff729a52e",
+          "spec_material_hash": "80d1c8e8d39b33fa725d9419ab2b357c72c4f8bd6d18d0fe4a0393944fa55e78"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master 9f3387661 (PR #2887) and refreshed v0.207.1 specs preserving both #2887 and #2866-#2882.",
-          "reviewed_code_fingerprint": "ef415365897e7b48299b2c565072eb1ce98bae64e909172ccdb2f9e93f3e9b54",
-          "reviewed_diff_fingerprint": "15f9d8004d70994e6d73a852565400626e3866154c5952c8b5781fc57b20576a",
-          "spec_material_hash": "d6b6d113db0ab8fb237f36c92b5b755a3400f8858db2f95dc5b6b23b9a8ba35a"
+          "reason": "Merged origin/master 70a3a0a78 (PR #2887 + PR #2893) and refreshed v0.207.1 specs.",
+          "reviewed_code_fingerprint": "19d70fe18459c6e01125b1009947e302e0ceece1e304a43da83fc1c7aa2839cd",
+          "reviewed_diff_fingerprint": "b7b52f81582d0f26eeba793353a5961a4f1e31e8db98b4eecc05ca8ff729a52e",
+          "spec_material_hash": "7dedb77fa6a646ca83bd8a96d0a31e1d88f62b12dd609534724a744177b43576"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Merged origin/master 9f3387661 (PR #2887) and refreshed v0.207.1 specs preserving both #2887 and #2866-#2882.",
-          "reviewed_code_fingerprint": "ef415365897e7b48299b2c565072eb1ce98bae64e909172ccdb2f9e93f3e9b54",
-          "reviewed_diff_fingerprint": "15f9d8004d70994e6d73a852565400626e3866154c5952c8b5781fc57b20576a",
+          "reason": "Merged origin/master 70a3a0a78 (PR #2887 + PR #2893) and refreshed v0.207.1 specs.",
+          "reviewed_code_fingerprint": "19d70fe18459c6e01125b1009947e302e0ceece1e304a43da83fc1c7aa2839cd",
+          "reviewed_diff_fingerprint": "b7b52f81582d0f26eeba793353a5961a4f1e31e8db98b4eecc05ca8ff729a52e",
           "spec_material_hash": "f72883fe520e9f0ba574ddc2f0fad2535656681daed4eb4569dbf947634aaac4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Merged origin/master 9f3387661 (PR #2887) and refreshed v0.207.1 specs preserving both #2887 and #2866-#2882.",
-          "reviewed_code_fingerprint": "ef415365897e7b48299b2c565072eb1ce98bae64e909172ccdb2f9e93f3e9b54",
-          "reviewed_diff_fingerprint": "15f9d8004d70994e6d73a852565400626e3866154c5952c8b5781fc57b20576a",
-          "spec_material_hash": "26385271405b910659e5f3b2514266d85916d3f7c16d66538a96c5b009635d5c"
+          "reason": "Merged origin/master 70a3a0a78 (PR #2887 + PR #2893) and refreshed v0.207.1 specs.",
+          "reviewed_code_fingerprint": "19d70fe18459c6e01125b1009947e302e0ceece1e304a43da83fc1c7aa2839cd",
+          "reviewed_diff_fingerprint": "b7b52f81582d0f26eeba793353a5961a4f1e31e8db98b4eecc05ca8ff729a52e",
+          "spec_material_hash": "4a4d1c248e9bc9e1d9d34637ba4944641f44adc349918f5f59fd6f02d019b1e1"
         }
       ],
       "state": "APPROVED",
@@ -1622,13 +1627,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798707297Z"
+      "updated_at": "1798709792Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:80ad8b28ed2132ac8285f18f42983897b5141c343d7d671c215e49722928b879",
+      "artifact_hash": "sha256:e9aaa7e2b86b79fde41f5b12805efb5aa1c78d9d9575d7f4c239699aecd3d78a",
       "checks": [
         {
           "name": "clippy_1_96_1_all_targets_all_features",
@@ -1640,6 +1645,10 @@
         },
         {
           "name": "clippy_and_rustfmt",
+          "status": "passed"
+        },
+        {
+          "name": "clippy_and_rustfmt_on_70a3a0a78",
           "status": "passed"
         },
         {
@@ -1664,6 +1673,10 @@
         },
         {
           "name": "docs_manifest_parity",
+          "status": "passed"
+        },
+        {
+          "name": "host_marketplace_live_execution_2765_2768_2816",
           "status": "passed"
         },
         {
@@ -1764,10 +1777,17 @@
             "intent_id": "intent:change_01MB2YYZRN0YJP9582PEAFM6SJ",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01MB2YYZZTQP40D7SZ07850BZN",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01MB2YYZRN0YJP9582PEAFM6SJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB2YYZZTQP40D7SZ07850BZN": {
@@ -1943,6 +1963,23 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "Merged origin/master 70a3a0a78 (PR #2893 atop PR #2887): cargo fmt 0 diffs, clippy --lib --bins --test host_marketplace_live_execution_2765_2768_2816 --test plugins_policy_tests --all-features -D warnings 0 warnings, host_marketplace_live_execution 6/6, doc_alignment 7/7, docs_manifest_parity 1/1."
+                ],
+                "proof_refs": [
+                  "host_marketplace_live_execution_2765_2768_2816",
+                  "doc_alignment_and_manifest_parity",
+                  "clippy_and_rustfmt_on_70a3a0a78"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -1958,6 +1995,7 @@
       "destination": "pull request",
       "evidence": [
         "110 targeted unit tests, consumer_readiness (#2871/#2818), plugins_policy_tests (#2867/#2818/#2294), doc_alignment, docs_manifest_parity, cargo fmt, and rustc 1.96.1 clippy --all-targets --all-features -D warnings all passed with 0 failures",
+        "Merged origin/master 70a3a0a78 (PR #2893 atop PR #2887): cargo fmt 0 diffs, clippy --lib --bins --test host_marketplace_live_execution_2765_2768_2816 --test plugins_policy_tests --all-features -D warnings 0 warnings, host_marketplace_live_execution 6/6, doc_alignment 7/7, docs_manifest_parity 1/1.",
         "Merged origin/master 9f3387661 (PR #2887): cargo fmt 0 diffs, clippy --all-targets --all-features -D warnings 0 warnings, slim_kernel_constitution_provider 6/6, plugins_policy_tests 28/28, cloud_dpop_e2e_1878 6/6, doc_alignment 7/7, docs_manifest_parity 1/1, trust_egress_gate 10/10, targeted unit tests 8/8.",
         "RED baseline failed tests/cloud_dpop_e2e_1878.rs:1477 with backend=state instead of darkmatter; GREEN after todo_backend_label fix: cloud_dpop_e2e_1878 6/6, doc_alignment 7/7, docs_manifest_parity 1/1, release_dependency_policy 13/13 (memoria-core 0.6.0), sidecar 2874+2868 2/2, fmt+clippy 0 warnings",
         "RED baseline failed tests/plugins/policy.rs:2449 with CONTRACT_TRANSITION_KEY_INVALID on 48-byte PKCS#8 v1; GREEN after #2882 + PKCS#8 v1 fix atop v0.207.1 (8c8bdf47b): transition_approval unit 6/6, plugins_policy_tests 28/28, consumer_readiness dual_root 5/5, trust_egress_gate 10/10, doc_alignment 7/7, docs_manifest_parity 1/1, cargo fmt 0 diffs, clippy --all-targets --all-features -D warnings 0 warnings",

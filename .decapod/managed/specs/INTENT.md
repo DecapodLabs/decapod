@@ -103,6 +103,10 @@ A reviewer resolving an accepted change can review the resulting source before c
 
 ## Validation DX Hardening (#2758–#2763), Mandatory Local Validation Before GitHub PR Submission & Accepted `skip_validation` Opt-In
 
+## Marketplace plugin workflows
+
+Engineers can supply structured input to an installed plugin without placing its contents in process arguments. The operation in the receipt must describe the operation sent to the plugin.
+
 ## Host Marketplace, `SKILL.md` Local Conformance, Live Governed Plugin Execution & Canonical Replacement Route Table (#2765, #2768, #2816, #2803)
 
 Delivers Decapod's complete host-side plugin authoring, clean-client acquisition, governed live execution, and audited legacy-to-Official replacement routing while preserving offline free local Ring-0 governance, zero commercial authority over project readiness (`grants_readiness = false`), and strict fail-closed trust boundaries:
@@ -2264,7 +2268,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ef415365897e7b48299b2c565072eb1ce98bae64e909172ccdb2f9e93f3e9b54`
+- Repository signal fingerprint: `19d70fe18459c6e01125b1009947e302e0ceece1e304a43da83fc1c7aa2839cd`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
