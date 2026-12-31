@@ -287,6 +287,26 @@ jobs:
               "$bin" --help >/dev/null
               "$bin" capabilities --format json >/dev/null
             '
+      - name: Verify release archive CLI subcommand-surface parity (#2849)
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$(jq --raw-output '.upload_files[] | select(endswith(".tar.xz") or endswith(".tar.gz") or endswith(".zip"))' dist-manifest.json | head -n 1)"
+          test -n "$archive"
+          parity_args=(
+            --archive "$archive"
+            --cargo-toml Cargo.toml
+            --source-cli src/decapod/cli.rs
+            --target "${{ matrix.targets }}"
+          )
+          if [ "${{ runner.os }}" = "Linux" ] && [[ "${{ matrix.targets }}" == *-unknown-linux-gnu ]]; then
+            platform="linux/amd64"
+            if [ "${{ matrix.targets }}" = "aarch64-unknown-linux-gnu" ]; then
+              platform="linux/arm64"
+            fi
+            parity_args+=(--docker-image debian:bookworm-slim --docker-platform "$platform")
+          fi
+          bash assets/tools/verify_release_cli_parity.sh "${parity_args[@]}"
       - id: cargo-dist
         name: Post-build
         # We force bash here just because github makes it really hard to get values up

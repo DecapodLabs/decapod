@@ -1,3 +1,11 @@
+## Workflow Rollout Activation (#2642, #2849) & Draft-Gated GitHub Release Controller Admission (#2879)
+
+Activates two previously admitted CI/release workflow transitions on `master` and prepares controller admission for draft-gated GitHub Release publication so releases can never publish publicly with zero platform artifacts:
+
+- **Step-2 live activation of Docker workspace lifecycle timeout (`#2642`, `.github/workflows/ci.yml`)**: Activates `workspace-lifecycle-docker` `timeout-minutes: 25` (exact `DOCKER_TIMEOUT_WORKFLOW_DIGEST`, `sha256:556fd659f9e3da7f18b83b82f2f38889545e72d937fcea28f647104be58548b1`) to prevent cold-cache 15-minute outer timeouts while keeping all PR readiness obligations, custody uploads, and exclusions unchanged.
+- **Step-2 live activation of release archive CLI subcommand-surface parity (`#2849`, `.github/workflows/release.yml`)**: Promotes `tests/fixtures/release-cli-parity-2849.yml` byte-for-byte into `.github/workflows/release.yml` (exact `RELEASE_CLI_PARITY_WORKFLOW_DIGEST`, `sha256:4a573ff0e848cd659d5a7136e7efb3d2f869a5eeaf9c7d49e987e9b2de1e85cc`) so every target archive runs `assets/tools/verify_release_cli_parity.sh` before artifact upload.
+- **Step-1 controller admission for draft-gated release asset publication (`#2879`, `src/decapod/core/readiness_profile.rs`, `tests/fixtures/release-draft-gated-2879.yml`)**: Stages a reviewed `.github/workflows/release.yml` successor (`DRAFT_GATED_RELEASE_WORKFLOW_DIGEST`) built strictly atop `tests/fixtures/release-cli-parity-2849.yml` that verifies all four target `.tar.xz`/`.sha256` archives and `dist-manifest.json`, uploads or creates the GitHub Release as `--draft` first, verifies uploaded assets via `gh release view --json assets`, and flips `--draft=false` only after verified asset presence. Deliberately keeps `.github/release.toml` unchanged in Step 1 so releases cannot get stuck in draft before Step 2 atomically flips `git_release_draft = true` alongside activating the workflow.
+
 ## Built-In Offline Constitution Packaging, CLI/RPC Parity & Handwritten `OVERRIDE.md` Custody (#2803, #2767, #2832)
 
 Keeps the complete 241-node `assets/constitution.json` graph built into the default, free, offline Decapod binary while keeping optional Tier 1 plugin extraction separate, eliminates override-only read divergence between CLI and RPC, prevents extension-only Memoria stores from shadowing the built-in Constitution, and protects handwritten `.decapod/OVERRIDE.md` files from silent replacement or false-success checksum caching:
@@ -2257,7 +2265,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b`
+- Repository signal fingerprint: `1f7370e18481aeca71187cb69f9537ba6197bc8eb52e822d5feb02ade19857cf`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

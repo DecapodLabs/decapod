@@ -84,7 +84,10 @@ fn catalog_shape(catalog: &RequiredCatalog) -> Vec<(CheckKey, CheckKind, Invocat
 fn preparation_research_preserves_release_boundaries_without_self_authorization() {
     let proposed = include_bytes!("../../../../tests/fixtures/release_pinned_preparation.yml");
     let proposed_text = std::str::from_utf8(proposed).unwrap();
-    let accepted = include_str!("../../../../.github/workflows/release.yml");
+    let accepted_raw = include_str!("../../../../.github/workflows/release.yml");
+    // Strip the activated #2849 CLI parity step (when present) before comparing against
+    // the pre-#2849 historical preparation fixture so every job/trigger boundary stays exact.
+    let accepted = strip_cli_parity_step_2849(accepted_raw);
     let artifact_jobs = "\n  # Run 'cargo dist plan'";
     let proposal = proposed_text.split_once(artifact_jobs).unwrap().1;
     let image_job = "  publish-decapod-image:\n";
@@ -112,7 +115,7 @@ fn preparation_research_preserves_release_boundaries_without_self_authorization(
             .0
             .to_owned()
     };
-    assert_eq!(owner(accepted), owner(proposed_text));
+    assert_eq!(owner(&accepted), owner(proposed_text));
     let admission = |text: &str| {
         text.split_once("\n  release-publish:")
             .unwrap()
@@ -122,7 +125,7 @@ fn preparation_research_preserves_release_boundaries_without_self_authorization(
             .0
             .to_owned()
     };
-    assert_eq!(admission(accepted), admission(proposed_text));
+    assert_eq!(admission(&accepted), admission(proposed_text));
     assert!(!proposed_text.contains("vega-native"));
     assert!(!proposed_text.contains("decapod-release-native-lock"));
 
@@ -2160,10 +2163,11 @@ fn docs_dispatch_release_workflow_next_hop_digest_matches_reviewed_patch() {
     let patched_bytes = if bytes_digest(current) == DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST {
         current.to_vec()
     } else {
+        let base_str = strip_cli_parity_step_2849(std::str::from_utf8(current).unwrap());
         let temp = tempfile::tempdir().unwrap();
         let output = temp.path().join(RELEASE_WORKFLOW_PATH);
         std::fs::create_dir_all(output.parent().unwrap()).unwrap();
-        std::fs::write(&output, current).unwrap();
+        std::fs::write(&output, base_str.as_bytes()).unwrap();
         let patch_path = temp.path().join("release_announce_docs_dispatch.patch");
         std::fs::write(
             &patch_path,
@@ -2541,4 +2545,505 @@ fn release_cli_parity_workflow_next_hop_digest_matches_reviewed_fixture() {
         required_source_catalog(Some(&declaration), &sources, &facts),
         Err(PlanningFailure::MissingSource(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
     ));
+}
+
+fn strip_cli_parity_step_2849(workflow: &str) -> String {
+    let step_start = "      - name: Verify release archive CLI subcommand-surface parity (#2849)\n";
+    let next_step = "      - id: cargo-dist\n        name: Post-build\n";
+    if let Some((before, rest)) = workflow.split_once(step_start)
+        && let Some((_, after)) = rest.split_once(next_step)
+    {
+        return format!("{before}{next_step}{after}");
+    }
+    workflow.to_string()
+}
+
+#[test]
+fn live_workflows_match_activated_2642_and_2849_digests_and_admit_2879_draft_gated_fixture() {
+    let ci_bytes = include_bytes!("../../../../.github/workflows/ci.yml");
+    assert_eq!(
+        bytes_digest(ci_bytes),
+        DOCKER_TIMEOUT_WORKFLOW_DIGEST,
+        "live .github/workflows/ci.yml must be activated at #2642 DOCKER_TIMEOUT_WORKFLOW_DIGEST"
+    );
+    let release_bytes = include_bytes!("../../../../.github/workflows/release.yml");
+    assert_eq!(
+        bytes_digest(release_bytes),
+        RELEASE_CLI_PARITY_WORKFLOW_DIGEST,
+        "live .github/workflows/release.yml must be activated at #2849 RELEASE_CLI_PARITY_WORKFLOW_DIGEST"
+    );
+    let parity_fixture = include_bytes!("../../../../tests/fixtures/release-cli-parity-2849.yml");
+    assert_eq!(
+        release_bytes, parity_fixture,
+        "live .github/workflows/release.yml must match tests/fixtures/release-cli-parity-2849.yml byte-for-byte"
+    );
+    let staged_2879 = include_bytes!("../../../../tests/fixtures/release-draft-gated-2879.yml");
+    assert_eq!(
+        bytes_digest(staged_2879),
+        DRAFT_GATED_RELEASE_WORKFLOW_DIGEST,
+        "staged #2879 fixture must match DRAFT_GATED_RELEASE_WORKFLOW_DIGEST"
+    );
+    assert!(is_reviewed_workflow_digest(
+        RELEASE_WORKFLOW_PATH,
+        "prior",
+        Some(DRAFT_GATED_RELEASE_WORKFLOW_DIGEST)
+    ));
+}
+
+#[test]
+fn draft_gated_release_workflow_2879_admits_fixture_and_enforces_upload_before_undraft() {
+    // 1. Controller admission is strictly path-bound to `.github/workflows/release.yml`.
+    assert!(
+        reviewed_next_hop_workflow_digests()
+            .contains(&(RELEASE_WORKFLOW_PATH, DRAFT_GATED_RELEASE_WORKFLOW_DIGEST))
+    );
+    assert!(is_reviewed_workflow_digest(
+        RELEASE_WORKFLOW_PATH,
+        "prior",
+        Some(DRAFT_GATED_RELEASE_WORKFLOW_DIGEST)
+    ));
+    assert!(!is_reviewed_workflow_digest(
+        ".github/workflows/ci.yml",
+        "prior",
+        Some(DRAFT_GATED_RELEASE_WORKFLOW_DIGEST)
+    ));
+
+    // 2. Step-1 safety invariant: `.github/release.toml` MUST NOT set `git_release_draft = true`
+    //    until Step 2 atomically activates the `--draft=false` `host` job in `.github/workflows/release.yml`.
+    let release_toml = include_str!("../../../../.github/release.toml");
+    assert!(
+        !release_toml.contains("git_release_draft"),
+        "Step 1 must leave .github/release.toml unchanged so releases cannot get stuck in draft before Step 2"
+    );
+
+    // 3. Exact fixture digest and strict diff scope: built strictly atop `release-cli-parity-2849.yml`
+    //    preserving triggers, `release-owner`, `release-publish`, `plan`, `build-local-artifacts`
+    //    (including #2849 CLI parity), `build-global-artifacts`, and `announce` byte-for-byte.
+    let parity_text = include_str!("../../../../tests/fixtures/release-cli-parity-2849.yml");
+    let staged = include_bytes!("../../../../tests/fixtures/release-draft-gated-2879.yml");
+    assert_eq!(bytes_digest(staged), DRAFT_GATED_RELEASE_WORKFLOW_DIGEST);
+    let staged_text = std::str::from_utf8(staged).unwrap();
+
+    let (parity_before_host, parity_host_and_after) =
+        parity_text.split_once("\n  host:\n").expect("parity host");
+    let (staged_before_host, staged_host_and_after) =
+        staged_text.split_once("\n  host:\n").expect("staged host");
+    assert_eq!(
+        parity_before_host, staged_before_host,
+        "everything before `host:` (triggers, release-owner, release-publish, plan, #2849 build-local-artifacts, build-global-artifacts) must stay byte-identical"
+    );
+    let (_, parity_announce) = parity_host_and_after
+        .split_once("\n  announce:\n")
+        .expect("parity announce");
+    let (staged_host, staged_announce) = staged_host_and_after
+        .split_once("\n  announce:\n")
+        .expect("staged announce");
+    assert_eq!(
+        parity_announce, staged_announce,
+        "`announce:` job must stay byte-identical to release-cli-parity-2849.yml"
+    );
+
+    // Verify preserved jobs/steps explicitly.
+    assert!(staged_text.contains("\n  release-owner:\n"));
+    assert!(staged_text.contains("\n  release-publish:\n"));
+    assert!(staged_text.contains("bash assets/tools/verify_release_cli_parity.sh"));
+    assert!(staged_text.contains("\n  announce:\n"));
+
+    // 4. Structural fail-closed & upload-before-undraft ordering in `host`.
+    let stage_step_pos = staged_host
+        .find("RELEASE_ARTIFACTS_INCOMPLETE")
+        .expect("Stage step must enforce target archive completeness");
+    let upload_pos = staged_host
+        .find("gh release upload \"$release_tag\" \"${assets[@]}\" --clobber")
+        .expect("host must upload assets first on existing draft release");
+    let create_draft_pos = staged_host
+        .find("gh release create \"$release_tag\" --draft ")
+        .expect("host must create as --draft first when no release exists");
+    let verify_assets_pos = staged_host
+        .find("gh release view \"$release_tag\" --json assets --jq '.assets | length'")
+        .expect("host must verify non-zero uploaded assets before un-drafting");
+    let undraft_pos = staged_host
+        .find("gh release edit \"$release_tag\" --draft=false ")
+        .expect("host must publish via --draft=false only after asset upload verification");
+    assert!(stage_step_pos < upload_pos);
+    assert!(upload_pos < verify_assets_pos);
+    assert!(create_draft_pos < verify_assets_pos);
+    assert!(verify_assets_pos < undraft_pos);
+
+    // 5. Controller catalog admission with paired `release-images.yml`, zero obligation/exclusion drift,
+    //    and fail-closed rejection when `release-images.yml` is absent or when placed on the wrong path.
+    let (mut declaration, mut sources, facts, _) = inputs();
+    let original = required_source_catalog(Some(&declaration), &sources, &facts).unwrap();
+    sources.files.insert(
+        RELEASE_WORKFLOW_PATH.into(),
+        DRAFT_GATED_RELEASE_WORKFLOW_DIGEST.into(),
+    );
+    sources.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
+    );
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let admitted = required_source_catalog(Some(&declaration), &sources, &facts).unwrap();
+    assert_eq!(catalog_shape(&admitted), catalog_shape(&original));
+    assert_eq!(admitted.exclusions(), original.exclusions());
+
+    // Fails closed on a 1-byte mutation to the fixture (both with and without release-images.yml).
+    let tampered = staged_text.replace("--draft=false", "--draft=true");
+    sources.files.insert(
+        RELEASE_WORKFLOW_PATH.into(),
+        bytes_digest(tampered.as_bytes()),
+    );
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog(Some(&declaration), &sources, &facts),
+        Err(PlanningFailure::ControllerContractUnsupported(path))
+            if path == RELEASE_WORKFLOW_PATH || path == RELEASE_IMAGES_WORKFLOW_PATH
+    ));
+    sources.files.remove(RELEASE_IMAGES_WORKFLOW_PATH);
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog(Some(&declaration), &sources, &facts),
+        Err(PlanningFailure::ControllerContractUnsupported(path)) if path == RELEASE_WORKFLOW_PATH
+    ));
+
+    // Fails closed without paired `release-images.yml`.
+    sources.files.insert(
+        RELEASE_WORKFLOW_PATH.into(),
+        DRAFT_GATED_RELEASE_WORKFLOW_DIGEST.into(),
+    );
+    sources.files.remove(RELEASE_IMAGES_WORKFLOW_PATH);
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog(Some(&declaration), &sources, &facts),
+        Err(PlanningFailure::MissingSource(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
+    ));
+
+    // Fails closed if replayed onto a wrong workflow path.
+    sources.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
+    );
+    sources.files.insert(
+        ".github/workflows/ci.yml".into(),
+        DRAFT_GATED_RELEASE_WORKFLOW_DIGEST.into(),
+    );
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog(Some(&declaration), &sources, &facts),
+        Err(PlanningFailure::ControllerContractUnsupported(path)) if path == ".github/workflows/ci.yml"
+    ));
+
+    // 6. Real bash execution of extracted `host` scripts against a mock `gh` binary.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+
+        let extract_step = |step_header: &str, next_marker: &str| -> String {
+            staged_host
+                .split_once(step_header)
+                .unwrap_or_else(|| panic!("missing {step_header}"))
+                .1
+                .split_once("        run: |\n")
+                .expect("step run block")
+                .1
+                .split_once(next_marker)
+                .map(|(body, _)| body)
+                .unwrap_or_else(|| {
+                    staged_host
+                        .split_once(step_header)
+                        .unwrap()
+                        .1
+                        .split_once("        run: |\n")
+                        .unwrap()
+                        .1
+                })
+                .lines()
+                .map(|line| line.strip_prefix("          ").unwrap_or(line))
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        let stage_script = extract_step(
+            "      - name: Stage GitHub Release assets\n",
+            "\n      - name: Create GitHub Release\n",
+        );
+        let create_script =
+            extract_step("      - name: Create GitHub Release\n", "\n  announce:\n")
+                .replace("${{ needs.plan.outputs.tag }}", "v0.209.0");
+
+        let seed_complete_distrib = |root: &std::path::Path| {
+            let distrib = root.join("target/distrib");
+            std::fs::create_dir_all(&distrib).unwrap();
+            for target in [
+                "aarch64-apple-darwin",
+                "aarch64-unknown-linux-gnu",
+                "x86_64-apple-darwin",
+                "x86_64-unknown-linux-gnu",
+            ] {
+                std::fs::write(distrib.join(format!("decapod-{target}.tar.xz")), b"archive")
+                    .unwrap();
+                std::fs::write(
+                    distrib.join(format!("decapod-{target}.tar.xz.sha256")),
+                    b"sha256",
+                )
+                .unwrap();
+            }
+            std::fs::write(root.join("dist-manifest.json"), b"{\"releases\":[]}").unwrap();
+        };
+
+        let write_mock_gh = |bin_dir: &std::path::Path| {
+            std::fs::create_dir_all(bin_dir).unwrap();
+            let gh = bin_dir.join("gh");
+            std::fs::write(
+                &gh,
+                r#"#!/usr/bin/env bash
+set -euo pipefail
+printf '%s\n' "$*" >> "$MOCK_LOG"
+case "${1:-}:${2:-}" in
+  release:view)
+    if [[ "$*" == *"--json assets"* ]]; then
+      printf '%s\n' "${MOCK_UPLOADED_COUNT:-0}"
+      exit 0
+    fi
+    if [ "${MOCK_RELEASE_EXISTS:-0}" = "1" ]; then
+      exit 0
+    fi
+    exit 1
+    ;;
+  release:upload)
+    if [ "${MOCK_UPLOAD_FAIL:-0}" = "1" ]; then
+      echo "simulated upload failure" >&2
+      exit 1
+    fi
+    exit 0
+    ;;
+  release:create)
+    exit 0
+    ;;
+  release:edit)
+    exit 0
+    ;;
+  *)
+    echo "unexpected gh invocation: $*" >&2
+    exit 99
+    ;;
+esac
+"#,
+            )
+            .unwrap();
+            std::fs::set_permissions(&gh, std::fs::Permissions::from_mode(0o755)).unwrap();
+        };
+
+        // Scenario A: Missing one target archive fails closed in `Stage GitHub Release assets`.
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            seed_complete_distrib(tmp.path());
+            std::fs::remove_file(
+                tmp.path()
+                    .join("target/distrib/decapod-aarch64-unknown-linux-gnu.tar.xz"),
+            )
+            .unwrap();
+            let out = std::process::Command::new("bash")
+                .args(["-c", &stage_script])
+                .current_dir(tmp.path())
+                .output()
+                .unwrap();
+            assert!(!out.status.success(), "missing target archive must fail");
+            assert!(String::from_utf8_lossy(&out.stderr).contains("RELEASE_ARTIFACTS_INCOMPLETE"));
+        }
+
+        // Scenario B: Existing draft release uploads assets FIRST, verifies count, THEN flips `--draft=false`.
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            seed_complete_distrib(tmp.path());
+            let bin_dir = tmp.path().join("mock-bin");
+            write_mock_gh(&bin_dir);
+            let runner_temp = tmp.path().join("runner-temp");
+            std::fs::create_dir_all(&runner_temp).unwrap();
+            let log_path = tmp.path().join("gh.log");
+            let stage_out = std::process::Command::new("bash")
+                .args(["-c", &stage_script])
+                .current_dir(tmp.path())
+                .output()
+                .unwrap();
+            assert!(stage_out.status.success(), "{stage_out:?}");
+
+            let out = std::process::Command::new("bash")
+                .args(["-c", &create_script])
+                .current_dir(tmp.path())
+                .env("RUNNER_TEMP", &runner_temp)
+                .env("MOCK_LOG", &log_path)
+                .env("MOCK_RELEASE_EXISTS", "1")
+                .env("MOCK_UPLOADED_COUNT", "9")
+                .env("PRERELEASE_FLAG", "")
+                .env("ANNOUNCEMENT_TITLE", "v0.209.0")
+                .env("ANNOUNCEMENT_BODY", "Release notes")
+                .env("RELEASE_COMMIT", "a".repeat(40))
+                .env(
+                    "PATH",
+                    format!("{}:{}", bin_dir.display(), std::env::var("PATH").unwrap()),
+                )
+                .output()
+                .unwrap();
+            assert!(out.status.success(), "existing draft path failed: {out:?}");
+            let calls: Vec<String> = std::fs::read_to_string(&log_path)
+                .unwrap()
+                .lines()
+                .map(String::from)
+                .collect();
+            assert_eq!(calls.len(), 4, "expected 4 gh calls: {calls:?}");
+            assert_eq!(calls[0], "release view v0.209.0");
+            assert!(
+                calls[1].starts_with("release upload v0.209.0 ")
+                    && calls[1].ends_with(" --clobber"),
+                "call[1] must upload assets before un-drafting: {}",
+                calls[1]
+            );
+            assert!(calls[2].starts_with("release view v0.209.0 --json assets"));
+            assert!(
+                calls[3].starts_with("release edit v0.209.0 --draft=false "),
+                "call[3] must flip --draft=false only after verification: {}",
+                calls[3]
+            );
+        }
+
+        // Scenario C: Absent release creates `--draft` with assets FIRST, verifies count, THEN flips `--draft=false`.
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            seed_complete_distrib(tmp.path());
+            let bin_dir = tmp.path().join("mock-bin");
+            write_mock_gh(&bin_dir);
+            let runner_temp = tmp.path().join("runner-temp");
+            std::fs::create_dir_all(&runner_temp).unwrap();
+            let log_path = tmp.path().join("gh.log");
+            assert!(
+                std::process::Command::new("bash")
+                    .args(["-c", &stage_script])
+                    .current_dir(tmp.path())
+                    .status()
+                    .unwrap()
+                    .success()
+            );
+            let out = std::process::Command::new("bash")
+                .args(["-c", &create_script])
+                .current_dir(tmp.path())
+                .env("RUNNER_TEMP", &runner_temp)
+                .env("MOCK_LOG", &log_path)
+                .env("MOCK_RELEASE_EXISTS", "0")
+                .env("MOCK_UPLOADED_COUNT", "9")
+                .env("PRERELEASE_FLAG", "")
+                .env("ANNOUNCEMENT_TITLE", "v0.209.0")
+                .env("ANNOUNCEMENT_BODY", "Release notes")
+                .env("RELEASE_COMMIT", "a".repeat(40))
+                .env(
+                    "PATH",
+                    format!("{}:{}", bin_dir.display(), std::env::var("PATH").unwrap()),
+                )
+                .output()
+                .unwrap();
+            assert!(out.status.success(), "fresh release path failed: {out:?}");
+            let calls: Vec<String> = std::fs::read_to_string(&log_path)
+                .unwrap()
+                .lines()
+                .map(String::from)
+                .collect();
+            assert_eq!(calls.len(), 4, "expected 4 gh calls: {calls:?}");
+            assert_eq!(calls[0], "release view v0.209.0");
+            assert!(
+                calls[1].starts_with("release create v0.209.0 --draft --target "),
+                "call[1] must create as --draft first: {}",
+                calls[1]
+            );
+            assert!(calls[2].starts_with("release view v0.209.0 --json assets"));
+            assert!(calls[3].starts_with("release edit v0.209.0 --draft=false "));
+        }
+
+        // Scenario D: Failed upload keeps release in draft (never calls `--draft=false`).
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            seed_complete_distrib(tmp.path());
+            let bin_dir = tmp.path().join("mock-bin");
+            write_mock_gh(&bin_dir);
+            let runner_temp = tmp.path().join("runner-temp");
+            std::fs::create_dir_all(&runner_temp).unwrap();
+            let log_path = tmp.path().join("gh.log");
+            assert!(
+                std::process::Command::new("bash")
+                    .args(["-c", &stage_script])
+                    .current_dir(tmp.path())
+                    .status()
+                    .unwrap()
+                    .success()
+            );
+            let out = std::process::Command::new("bash")
+                .args(["-c", &create_script])
+                .current_dir(tmp.path())
+                .env("RUNNER_TEMP", &runner_temp)
+                .env("MOCK_LOG", &log_path)
+                .env("MOCK_RELEASE_EXISTS", "1")
+                .env("MOCK_UPLOAD_FAIL", "1")
+                .env("MOCK_UPLOADED_COUNT", "0")
+                .env("PRERELEASE_FLAG", "")
+                .env("ANNOUNCEMENT_TITLE", "v0.209.0")
+                .env("ANNOUNCEMENT_BODY", "Release notes")
+                .env("RELEASE_COMMIT", "a".repeat(40))
+                .env(
+                    "PATH",
+                    format!("{}:{}", bin_dir.display(), std::env::var("PATH").unwrap()),
+                )
+                .output()
+                .unwrap();
+            assert!(!out.status.success(), "upload failure must exit non-zero");
+            let log = std::fs::read_to_string(&log_path).unwrap();
+            assert!(
+                !log.contains("--draft=false"),
+                "failed upload must never flip --draft=false: {log}"
+            );
+        }
+
+        // Scenario E: Zero uploaded assets reported by GitHub fails closed (never calls `--draft=false`).
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            seed_complete_distrib(tmp.path());
+            let bin_dir = tmp.path().join("mock-bin");
+            write_mock_gh(&bin_dir);
+            let runner_temp = tmp.path().join("runner-temp");
+            std::fs::create_dir_all(&runner_temp).unwrap();
+            let log_path = tmp.path().join("gh.log");
+            assert!(
+                std::process::Command::new("bash")
+                    .args(["-c", &stage_script])
+                    .current_dir(tmp.path())
+                    .status()
+                    .unwrap()
+                    .success()
+            );
+            let out = std::process::Command::new("bash")
+                .args(["-c", &create_script])
+                .current_dir(tmp.path())
+                .env("RUNNER_TEMP", &runner_temp)
+                .env("MOCK_LOG", &log_path)
+                .env("MOCK_RELEASE_EXISTS", "1")
+                .env("MOCK_UPLOADED_COUNT", "0")
+                .env("PRERELEASE_FLAG", "")
+                .env("ANNOUNCEMENT_TITLE", "v0.209.0")
+                .env("ANNOUNCEMENT_BODY", "Release notes")
+                .env("RELEASE_COMMIT", "a".repeat(40))
+                .env(
+                    "PATH",
+                    format!("{}:{}", bin_dir.display(), std::env::var("PATH").unwrap()),
+                )
+                .output()
+                .unwrap();
+            assert!(
+                !out.status.success(),
+                "zero verified uploaded assets must fail closed"
+            );
+            assert!(String::from_utf8_lossy(&out.stderr).contains("RELEASE_ASSETS_NOT_VERIFIED"));
+            let log = std::fs::read_to_string(&log_path).unwrap();
+            assert!(
+                !log.contains("--draft=false"),
+                "0-asset release must never flip --draft=false: {log}"
+            );
+        }
+    }
 }

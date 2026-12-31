@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
+    "accepted_commit": "9256cefe3c4a27f08e56477189fc271747a67ad8",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1378,62 +1378,67 @@
     }
   },
   "change": {
-    "id": "change_01MB57MXH18D1RTTGPSNB7ZKTB",
-    "base_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
+    "id": "change_01MB5QY255E9Z9MF8Z78VJZBP0",
+    "base_commit": "9256cefe3c4a27f08e56477189fc271747a67ad8",
     "target_base": "origin/master"
   },
   "claims": {
-    "plugin-workflows": {
-      "statement": "Marketplace execution accepts one bounded JSON input from stdin and rejects operation conflicts before dispatch.",
-      "falsifier": "An operation mismatch dispatches or the host accepts multiple JSON values from stdin.",
+    "claim:workflow-2642-docker-timeout-activation": {
+      "statement": "Activating .github/workflows/ci.yml with workspace-lifecycle-docker timeout-minutes: 25 matches exact DOCKER_TIMEOUT_WORKFLOW_DIGEST (sha256:556fd659f9e3da7f18b83b82f2f38889545e72d937fcea28f647104be58548b1) without altering required PR obligations or exclusions.",
+      "falsifier": "ci.yml SHA-256 differs from DOCKER_TIMEOUT_WORKFLOW_DIGEST or any readiness_profile / source_ci_profile_policy check diverges.",
       "status": "supported",
       "proof_refs": [
-        "cargo test --locked --lib core::marketplace::tests",
-        "cargo test --locked --test host_marketplace_live_execution_2765_2768_2816"
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/source_ci_profile_policy.rs"
+      ]
+    },
+    "claim:workflow-2849-release-cli-parity-activation": {
+      "statement": "Activating .github/workflows/release.yml byte-for-byte from tests/fixtures/release-cli-parity-2849.yml matches exact RELEASE_CLI_PARITY_WORKFLOW_DIGEST (sha256:4a573ff0e848cd659d5a7136e7efb3d2f869a5eeaf9c7d49e987e9b2de1e85cc) while preserving paired release-images.yml and all release policy invariants.",
+      "falsifier": "release.yml SHA-256 differs from RELEASE_CLI_PARITY_WORKFLOW_DIGEST or release_cli_parity_2849 / release_workflow_policy / readiness_profile tests fail.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/release_cli_parity_2849.rs",
+        "tests/release_workflow_policy.rs"
+      ]
+    },
+    "claim:workflow-2879-draft-gated-release-admission": {
+      "statement": "Controller admits DRAFT_GATED_RELEASE_WORKFLOW_DIGEST bound strictly to .github/workflows/release.yml paired with release-images.yml, matching staged tests/fixtures/release-draft-gated-2879.yml which fails closed on empty/incomplete artifacts and uploads + verifies assets before flipping --draft=false, while leaving .github/release.toml unchanged in Step 1.",
+      "falsifier": "Zero-asset or partial-upload release publishes non-draft, wrong workflow path or missing release-images.yml is admitted, .github/release.toml changes in Step 1, or fixture digest mismatches DRAFT_GATED_RELEASE_WORKFLOW_DIGEST.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/release-draft-gated-2879.yml"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "plugin-workflows",
-      "summary": "Accept bounded plugin JSON on stdin and bind the operation in run receipts to the dispatched request",
-      "input_digest": "sha256:9a4a71c6a6724cc662cc7fea6a80fd850d2a5e1867dd149cec498093e1bb8a6a"
-    },
-    {
-      "id": "marketplace-spec-placement",
-      "summary": "Place plugin usage notes beside host documentation and preserve concurrent project changes",
-      "input_digest": "sha256:564e35707b56ff32fcfcb7345fd54d3665fa68f65d90d27b8c4adb83894f311e"
-    },
-    {
-      "id": "marketplace-test-fixtures",
-      "summary": "Isolate the watcher test session and preserve the top-level RPC request ID in the fallback fixture",
-      "input_digest": "sha256:336a7333a359bae1dd91f635d943174f8c8783fc36df7a5c01e47afc0602c472"
-    },
-    {
-      "id": "plugin-host-reviewed",
-      "summary": "Reconcile the host Marketplace interface with the offline constitution update and record the local test results",
-      "input_digest": "sha256:298ca7ddd44cc3c513df29300e02221e1aa114a072aeb3ebbec6a34114987e81"
+      "id": "cp-2642-2849-2879-workflows",
+      "summary": "Activated #2642 ci.yml docker timeout (25m) and #2849 release.yml CLI parity gate, admitted Step-1 #2879 DRAFT_GATED_RELEASE_WORKFLOW_DIGEST with staged fixture and bash/mock-gh tests, reconciled reviewed_sources_digest, updated 6 living specs and 0.208.0 projections, and passed 175/175 tests",
+      "input_digest": "sha256:f873155d812d346b50e12c8aacd4e1b2666d5d9b1da91463b1cf45472bf8bdf2"
     }
   ],
   "intents": {
-    "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB": {
+    "intent:change_01MB5QY255E9Z9MF8Z78VJZBP0": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "repo"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+      "id": "intent:change_01MB5QY255E9Z9MF8Z78VJZBP0",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Support reliable operator input and operation binding for Marketplace plugin runs\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
-      "refined_intent": "Support reliable operator input and operation binding for Marketplace plugin runs\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
+      "raw_intent": "Activate #2642 docker timeout and #2849 release parity workflows and admit #2879 draft-gated release controller",
+      "refined_intent": "Activate #2642 docker timeout and #2849 release parity workflows and admit #2879 draft-gated release controller",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1446,10 +1451,9 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Support reliable operator input and operation binding for Marketplace plugin runs\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
+      "intent": "Activate #2642 docker timeout and #2849 release parity workflows and admit #2879 draft-gated release controller",
       "phases": [],
       "proof_hooks": [
-        "cargo test --test host_marketplace_live_execution_2765_2768_2816",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -1457,62 +1461,90 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "`src/decapod/core/marketplace.rs` reads a limited parameter stream and binds operation identity before requesting a fresh runtime grant. Legacy wrapped calls avoid double wrapping. Explicit and embedded operation names must agree. Existing admission, runtime confinement, output controls and final receipt checks still apply.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
-          "spec_material_hash": "b8c911c176d2f27abc28feae81fdb171988cbda3ffbb10ddb38222f356a1e1c6"
+          "reason": "Documented Step-2 activations for #2642 and #2849, reconciled reviewed_sources_digest, and Step-1 controller admission for #2879 draft-gated release workflow",
+          "reviewed_code_fingerprint": "1f7370e18481aeca71187cb69f9537ba6197bc8eb52e822d5feb02ade19857cf",
+          "reviewed_diff_fingerprint": "a18a4a68ec5c2d0b03f9ea30aeed718b5f36e48778faf1dafc800eb8489f5fe0",
+          "spec_material_hash": "48787d8a2e0688588e5771a6db908427f97d9a0093440065af7344178d882c62"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "`decapod marketplace run <id> observe_delta --operation <name> --params -` reads one JSON value from standard input. Input and serialized RPC size limits apply independently. Inline JSON remains supported. An operation flag on a non-observation method or an envelope naming a different operation fails before dispatch. The host acceptance suite uses an explicitly configured test fixture directory for real binaries.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
-          "spec_material_hash": "35508f607fe2264298eef20e41888ad3b30690c7d38c1eefc017a3848521e164"
+          "reason": "Documented activated #2642/#2849 workflow digests, reconciled reviewed_sources_digest, and new DRAFT_GATED_RELEASE_WORKFLOW_DIGEST contract for #2879",
+          "reviewed_code_fingerprint": "1f7370e18481aeca71187cb69f9537ba6197bc8eb52e822d5feb02ade19857cf",
+          "reviewed_diff_fingerprint": "a18a4a68ec5c2d0b03f9ea30aeed718b5f36e48778faf1dafc800eb8489f5fe0",
+          "spec_material_hash": "929814f43a30e35c7eeda6043f0c834db1115b818153c304ebfa42b52f595ba1"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Marketplace examples use the existing distribution and runtime channels. There are no new deployments, scheduled jobs, configuration switches, or infrastructure prerequisites.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
-          "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
+          "reason": "Documented #2642/#2849 live workflow behavior and Step-1 vs Step-2 atomic rollout boundary for #2879 (.github/release.toml unchanged in Step 1)",
+          "reviewed_code_fingerprint": "1f7370e18481aeca71187cb69f9537ba6197bc8eb52e822d5feb02ade19857cf",
+          "reviewed_diff_fingerprint": "a18a4a68ec5c2d0b03f9ea30aeed718b5f36e48778faf1dafc800eb8489f5fe0",
+          "spec_material_hash": "70cb8f3f200cd2d31a5c6e81db9de73ffb207fc46ea498b08b16703a11ead1c1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "`bind_run_operation` rejects conflicting envelope and flag identities before requesting runtime authorization. `parse_run_params` limits stdin reads to the RPC byte budget plus one byte for overflow detection. The full request must still satisfy `PluginRpcRequest::validate`. The test suite uses explicit fixture paths and never searches a developer account for installed plugins.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
-          "spec_material_hash": "f803067614ecce23eccf85ea2c1a6ff153a55ab2a028546d74977e1d92571232"
+          "reason": "Documented path-bound SHA-256 workflow digest custody and fail-closed non-zero asset verification before --draft=false in #2879",
+          "reviewed_code_fingerprint": "1f7370e18481aeca71187cb69f9537ba6197bc8eb52e822d5feb02ade19857cf",
+          "reviewed_diff_fingerprint": "a18a4a68ec5c2d0b03f9ea30aeed718b5f36e48778faf1dafc800eb8489f5fe0",
+          "spec_material_hash": "789d9cb8ee7460b8ad2c3ef5854c270df4982ec53a67f28b64994f5bfd61d71d"
         }
       ],
-      "state": "DONE",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Support reliable operator input and operation binding for Marketplace plugin runs",
+      "title": "Activate #2642 docker timeout and #2849 release parity workflows and admit #2879 draft-gated release controller",
       "todo_ids": [
-        "code_01mb57ajpk33dyw7"
+        "docs_01mb5qve6pssd9at"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798696486Z"
+      "updated_at": "1798712747Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:62c7a4efa238dceee22abdb298826c9cc132f11fb9a8596ed5f848a62b05a2de",
+      "artifact_hash": "sha256:9c6a0c40f5138079754b99d79546f86c293f87927f7888b0cd56d3f3b3b7ce5e",
       "checks": [
         {
-          "name": "compiled-host-integration",
+          "name": "cargo_clippy_lib_clean",
           "status": "passed"
         },
         {
-          "name": "fallback-protocol",
+          "name": "cargo_fmt_check",
           "status": "passed"
         },
         {
-          "name": "plugin-workflows",
+          "name": "doc_alignment_7_of_7",
+          "status": "passed"
+        },
+        {
+          "name": "docs_manifest_parity_1_of_1",
+          "status": "passed"
+        },
+        {
+          "name": "init_reconciliation_tests_23_of_23",
+          "status": "passed"
+        },
+        {
+          "name": "readiness_profile_tests_52_of_52",
+          "status": "passed"
+        },
+        {
+          "name": "release_cli_parity_2849_3_of_3",
+          "status": "passed"
+        },
+        {
+          "name": "release_cpu_policy_6_of_6",
+          "status": "passed"
+        },
+        {
+          "name": "release_workflow_policy_23_of_23",
+          "status": "passed"
+        },
+        {
+          "name": "source_ci_profile_policy_60_of_60",
           "status": "passed"
         }
       ],
@@ -1521,69 +1553,57 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "intent_id": "intent:change_01MB5QY255E9Z9MF8Z78VJZBP0",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "intent_id": "intent:change_01MB5QY255E9Z9MF8Z78VJZBP0",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB57MXQF7HB19SGR3EB368J8",
+            "detail": "trajectory:branch_01MB5QY2A377AR65VAD3Z3B360",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "intent_id": "intent:change_01MB5QY255E9Z9MF8Z78VJZBP0",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01MB57MXQF7HB19SGR3EB368J8",
+            "detail": "trajectory:branch_01MB5QY2A377AR65VAD3Z3B360",
             "event_id": "event:5",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "intent_id": "intent:change_01MB5QY255E9Z9MF8Z78VJZBP0",
             "kind": "trajectory_step_recorded",
             "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MB57MXQF7HB19SGR3EB368J8",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB57MXQF7HB19SGR3EB368J8": {
+          "branch_01MB5QY2A377AR65VAD3Z3B360": {
             "evidence_only": true,
-            "id": "branch_01MB57MXQF7HB19SGR3EB368J8",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "id": "branch_01MB5QY2A377AR65VAD3Z3B360",
+            "intent_id": "intent:change_01MB5QY255E9Z9MF8Z78VJZBP0",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "cargo test --locked --test host_marketplace_live_execution_2765_2768_2816",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "docs/book/src/reference/extensions.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/marketplace.rs",
-                  "src/decapod/lib.rs",
-                  "tests/host_marketplace_live_execution_2765_2768_2816.rs",
-                  "docs/book/src/reference/extensions.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/marketplace.rs",
-                  "src/decapod/lib.rs",
-                  "tests/host_marketplace_live_execution_2765_2768_2816.rs",
-                  "Rust formatting passed. The thirteen local plugin fixtures were verified over stdio. Rust acceptance and unit tests are compiling."
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  ".github/workflows/ci.yml",
+                  ".github/workflows/release.yml",
+                  ".github/release.toml",
+                  "tests/fixtures/release-cli-parity-2849.yml",
+                  "tests/source_ci_profile_policy.rs",
+                  "tests/release_cli_parity_2849.rs",
+                  "tests/release_workflow_policy.rs"
                 ],
-                "proof_refs": [
-                  "plugin-workflows"
-                ],
+                "proof_refs": [],
                 "scope": [
-                  "root"
+                  "repo"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1592,74 +1612,80 @@
                 "action": "trajectory.record",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "All six host tests passed against compiled plugin fixtures. The default simulated response matched nested IDs, so the fixture now preserves the top-level request ID. Shell probes for four payload shapes passed. Full rerun pending."
+                  ".github/workflows/ci.yml",
+                  ".github/workflows/release.yml",
+                  ".decapod/config.toml",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "tests/fixtures/release-draft-gated-2879.yml",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md"
                 ],
                 "proof_refs": [
-                  "compiled-host-integration",
-                  "fallback-protocol"
+                  "readiness_profile_tests_52_of_52",
+                  "init_reconciliation_tests_23_of_23",
+                  "source_ci_profile_policy_60_of_60",
+                  "release_workflow_policy_23_of_23",
+                  "release_cpu_policy_6_of_6",
+                  "release_cli_parity_2849_3_of_3",
+                  "doc_alignment_7_of_7",
+                  "docs_manifest_parity_1_of_1",
+                  "cargo_fmt_check",
+                  "cargo_clippy_lib_clean"
                 ],
                 "scope": [
-                  "root"
+                  "repo"
                 ],
                 "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "cargo test --locked --lib core::marketplace::tests",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "Three unit tests passed. Six host tests passed with all thirteen compiled official fixtures and the same six passed with deterministic fallback fixtures. Checks covered Handoff stdin, discovery on restore, and offline verification."
-                ],
-                "proof_refs": [
-                  "plugin-workflows",
-                  "fallback-protocol"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "cargo test --locked --lib core::marketplace::tests",
-        "cargo test --locked --test host_marketplace_live_execution_2765_2768_2816"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "All six host tests passed against compiled plugin fixtures. The default simulated response matched nested IDs, so the fixture now preserves the top-level request ID. Shell probes for four payload shapes passed. Full rerun pending.",
-        "Rust formatting passed. The thirteen local plugin fixtures were verified over stdio. Rust acceptance and unit tests are compiling.",
-        "Three unit tests passed. Six host tests passed with all thirteen compiled official fixtures and the same six passed with deterministic fallback fixtures. Checks covered Handoff stdin, discovery on restore, and offline verification."
-      ],
+      "evidence": [],
       "inspected_files": [
-        "docs/book/src/reference/extensions.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/marketplace.rs",
-        "src/decapod/lib.rs",
-        "tests/host_marketplace_live_execution_2765_2768_2816.rs"
+        ".github/release.toml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/release.yml",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/release-cli-parity-2849.yml",
+        "tests/release_cli_parity_2849.rs",
+        "tests/release_workflow_policy.rs",
+        "tests/source_ci_profile_policy.rs"
       ],
-      "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+      "intent_id": "intent:change_01MB5QY255E9Z9MF8Z78VJZBP0",
       "modified_files": [
-        "docs/book/src/reference/extensions.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/marketplace.rs",
-        "src/decapod/lib.rs",
-        "tests/host_marketplace_live_execution_2765_2768_2816.rs"
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        ".github/workflows/ci.yml",
+        ".github/workflows/release.yml",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/release-draft-gated-2879.yml"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        "repo"
       ],
-      "run_id": "branch_01MB57MXQF7HB19SGR3EB368J8",
+      "run_id": "branch_01MB5QY2A377AR65VAD3Z3B360",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mb57ajpk33dyw7",
+      "task_id": "docs_01mb5qve6pssd9at",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
