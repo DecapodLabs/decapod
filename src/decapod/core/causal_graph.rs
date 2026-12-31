@@ -875,6 +875,7 @@ pub fn project_causal_graph_readonly(
         }
 
         // --- Stratum 1: Living Specs, Requirements, Invariants, Intents ---
+        let mut intent_node_ids: BTreeMap<String, String> = BTreeMap::new();
         let mut primary_intent_nid: Option<String> = None;
         if let Some(gov) = load_raw_governance_json_readonly(root) {
             if let Some(intents) = gov.get("intents").and_then(JsonValue::as_object) {
@@ -905,10 +906,21 @@ pub fn project_causal_graph_readonly(
                         default_temporal.clone(),
                         attrs,
                     );
-                    if primary_intent_nid.is_none() {
-                        primary_intent_nid = Some(nid);
-                    }
+                    intent_node_ids.insert(intent_id.clone(), nid);
                 }
+            }
+            // Only bind a default primary intent when there is a single unambiguous intent
+            // or an explicit trajectory intent_id matching a declared intent — never solely
+            // by lexical/map enumeration order (#2881).
+            if intent_node_ids.len() == 1 {
+                primary_intent_nid = intent_node_ids.values().next().cloned();
+            } else if let Some(traj_iid) = gov
+                .pointer("/sections/trajectory/intent_id")
+                .and_then(JsonValue::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                primary_intent_nid = intent_node_ids.get(traj_iid).cloned();
             }
 
             // Governance unresolved obligations & current-PR claims & checkpoints & validation receipt
@@ -1227,12 +1239,27 @@ pub fn project_causal_graph_readonly(
                     },
                     attrs,
                 );
-                if let Some(inid) = &primary_intent_nid {
+                let target_intent_nid = {
+                    let anchor = task.intent_anchor.trim();
+                    if !anchor.is_empty() {
+                        intent_node_ids.get(anchor).cloned()
+                    } else if intent_node_ids.len() == 1 {
+                        intent_node_ids.values().next().cloned()
+                    } else {
+                        None
+                    }
+                };
+                if let Some(inid) = target_intent_nid {
+                    let basis = if !task.intent_anchor.trim().is_empty() {
+                        RelationshipBasis::ValidatedRef
+                    } else {
+                        RelationshipBasis::RecordedAssertion
+                    };
                     acc.add_edge(
                         &tnid,
-                        inid,
+                        &inid,
                         CausalEdgeKind::DerivedFrom,
-                        RelationshipBasis::ValidatedRef,
+                        basis,
                         head_anchor.clone(),
                         default_temporal.clone(),
                         Some(format!("task:{}", task.id)),
@@ -1297,12 +1324,37 @@ pub fn project_causal_graph_readonly(
                             TemporalFacets::observed_now(updated_at.clone(), updated_at),
                             attrs,
                         );
-                        if let Some(inid) = &primary_intent_nid {
+                        let trimmed_ref = intent_ref.trim();
+                        if trimmed_ref == "shared" || trimmed_ref == "*" {
+                            for inid in intent_node_ids.values() {
+                                acc.add_edge(
+                                    &onid,
+                                    inid,
+                                    CausalEdgeKind::DerivedFrom,
+                                    RelationshipBasis::ValidatedRef,
+                                    head_anchor.clone(),
+                                    default_temporal.clone(),
+                                    Some(format!("obligation:{oid}:shared")),
+                                );
+                            }
+                        } else if let Some(inid) = intent_node_ids.get(trimmed_ref) {
                             acc.add_edge(
                                 &onid,
                                 inid,
                                 CausalEdgeKind::DerivedFrom,
                                 RelationshipBasis::ValidatedRef,
+                                head_anchor.clone(),
+                                default_temporal.clone(),
+                                Some(format!("obligation:{oid}")),
+                            );
+                        } else if trimmed_ref.is_empty() && intent_node_ids.len() == 1
+                            && let Some(inid) = intent_node_ids.values().next()
+                        {
+                            acc.add_edge(
+                                &onid,
+                                inid,
+                                CausalEdgeKind::DerivedFrom,
+                                RelationshipBasis::RecordedAssertion,
                                 head_anchor.clone(),
                                 default_temporal.clone(),
                                 Some(format!("obligation:{oid}")),

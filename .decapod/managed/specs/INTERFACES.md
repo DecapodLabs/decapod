@@ -1,3 +1,14 @@
+## Scoped Containment & Recovery (`#2880`) and Selected-Handoff Pagination (`#2881`) Interfaces
+
+- **Scoped containment & evidence-bound recovery surface (`src/decapod/core/action_admission/scoped_containment.rs`, re-exported via `decapod::core::action_admission`)**:
+  - Schemas: `SCOPED_CONTAINMENT_SCHEMA` (`decapod.scoped-containment.v1`), `CONTAINMENT_READBACK_SCHEMA` (`decapod.containment-readback.v1`), `LOST_REPLY_RECONCILIATION_SCHEMA` (`decapod.lost-reply-reconciliation.v1`), `HELPER_FANOUT_CORRELATION_SCHEMA` (`decapod.helper-fanout-correlation.v1`), `COLD_RECOVERY_BUNDLE_SCHEMA` (`decapod.cold-recovery-bundle.v1`), `CONTAINMENT_QUALIFICATION_SCHEMA` (`decapod.containment-qualification.v1`).
+  - Types: `ScopedDispositionKind`, `ScopedContainmentScope`, `RestrictionNarrowing`, `ScopedDispositionRecord`, `DispositionTransitionError`, `NonAuthorizingLifecycleEvent`, `WorkerLifecycleState`, `TransportDeliveryState`, `AdmittedEffectState`, `EvidenceQualificationStatus`, `ConfirmedObservationSnapshot`, `ContainmentReadback`, `InterruptStage`, `TargetEffectObservation`, `DurableOperationState`, `DelayedAcknowledgment`, `StaleAckRejection`, `LostReplyReconciliationAction`, `LostReplyReconciliationVerdict`, `HelperEffectDisposition`, `HelperFanOutTaskEntry`, `HelperFanOutReport`, `EvidenceRecordRef`, `ClassifiedEvidenceRef`, `ColdRecoveryBundle`, `QualificationOutcome`, `ContainmentQualificationCheck`, `ContainmentQualificationReport`.
+  - Functions: `validate_restriction_non_enlargement`, `apply_scoped_disposition`, `resolve_effective_disposition`, `build_containment_readback`, `apply_delayed_acknowledgment`, `reconcile_lost_reply_before_replacement`, `correlate_helper_revision_fanout`, and `recover_for_cold_recipient`.
+- **Selected-handoff exact lookup & continuation surface (`src/decapod/core/observability_projections/snapshot.rs`, `src/decapod/core/inquisition/handoff.rs`, `src/decapod/core/inquisition/mod.rs`)**:
+  - Exact lookup: `ReadonlyTaskLookupOutcome`, `read_task_by_id_readonly`, `read_task_by_id_readonly_for_backend`.
+  - Additive backwards-compatible fields on `HandoffInquisitionQuery` (`continuation_cursor: Option<String>`, `max_obligations_per_page: Option<usize>`) and `PortableContextBundleV2` (`coverage_status: HandoffCoverageStatus`, `has_more_obligations: bool`, `next_continuation_cursor: Option<String>`, `selected_task_in_plan: Option<bool>`).
+  - Fail-closed continuation error codes: `INVALID_HANDOFF_CONTINUATION`, `STALE_HANDOFF_CONTINUATION`, and abstention codes `AMBIGUOUS_INTENT_BINDING`, `MISSING_INTENT_BINDING`, `SOURCE_QUERY_FAILED`, `SOURCE_UNAVAILABLE`.
+
 ## Consolidated Surface Reconciliation (Ring-0 `decide_compat`, `decapod-lex-v1` Advisory Budgeting, `#2764` SDK Conformance & OpenResearch)
 
 - **Ring-0 governed decision lineage exports (`src/decapod/core/decide_compat.rs`, `src/decapod/core/decide_compat/governed_lineage.rs`, `#2494`)**: Re-exports `DecisionSession`, `Decision`, `initialize_decide_db`, `start_session`, `record_decision`, `list_decisions`, `get_decision`, `record_material_decision`, `reconstruct_material_decision_lineage`, `record_adopted_decision`, `record_advisory_source_retrieval`, `evaluate_upstream_perturbation`, `record_decision_check_binding`, `record_decision_check_observation`, `DecisionProposalAccount`, `DecisionConsentAttestation`, `GovernedDecisionAdoptionRequest`, `GoverningDecisionStatus`, `CompetingBranchSummary`, `GoverningDecisionResolution`, `DecisionPayloadAvailability`, `DecisionLineageStep`, `DecisionLineageExplanation`, `compute_decision_proposal_digest`, `submit_decision_proposal`, `reject_decision_proposal`, `accept_governed_decision_adoption`, `record_competing_decision_branch`, `archive_decision_payload_preserving_lineage`, `resolve_governing_decision_readonly`, and `explain_decision_lineage_readonly` directly under `decapod::core::decide_compat`.
@@ -4279,8 +4290,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `95e3c3725a154f06ca4661d58419acc00c97b73b810a1f4dfa84165a7abf569b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

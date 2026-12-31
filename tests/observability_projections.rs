@@ -353,6 +353,425 @@ base_branch = "master"
     (tmp, root, base_sha)
 }
 
+// The selected task stays the same. Only unrelated work changes.
+// Exercise the handoff producer itself, independently of a model or presentation.
+fn assert_selected_handoff(root: &Path) {
+    use decapod::core::inquisition::{HandoffInquisitionQuery, run_handoff_inquisition};
+
+    let (receipt, result) = run_handoff_inquisition(
+        root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            ..Default::default()
+        },
+    )
+    .expect("read task_01 handoff");
+    let bundle = result.bundle;
+    assert!(receipt.read_only);
+    assert!(!receipt.grants_current_readiness && !bundle.grants_current_readiness);
+    assert!(!bundle.transcript_included);
+    assert_eq!(
+        bundle.converged_intent.intent_id.as_deref(),
+        Some("intent:1")
+    );
+    let custody: Vec<_> = bundle
+        .active_custody
+        .iter()
+        .map(|t| (t.task_id.as_str(), t.owner.as_str(), t.lease_generation))
+        .collect();
+    assert_eq!(custody, vec![("task_01", "agent-a", 1)], "{receipt:?}");
+    let count = bundle
+        .open_obligations
+        .iter()
+        .filter(|o| o.obligation_id == "obl_required" && o.status == "open")
+        .count();
+    assert_eq!(count, 1, "selected check lost or duplicated: {receipt:?}");
+    assert!(!bundle.open_obligations.iter().any(|o| o.status == "met"));
+}
+
+fn selected_handoff_fixture() -> (TempDir, PathBuf) {
+    let (tmp, root, _) = init_fixture_repo();
+    let path = root.join(".decapod/data/decapod.db");
+    let conn = decapod::core::db::db_connect(&path.to_string_lossy()).unwrap();
+    conn.execute_batch(schemas::GOVERNANCE_DB_SCHEMA_OBLIGATIONS)
+        .unwrap();
+    conn.execute_batch(
+        "CREATE INDEX IF NOT EXISTS obligation_intent_ref_v1 ON obligations(intent_ref, id);
+         UPDATE tasks SET status='done', completed_at=updated_at WHERE id='task_02';
+         INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+         VALUES('obl_required', 'intent:1', 'high', '[\"fixture-check\"]', 'open',
+                '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z');",
+    )
+    .unwrap();
+    drop(conn);
+    assert_selected_handoff(&root);
+    (tmp, root)
+}
+
+#[test]
+fn selected_handoff_keeps_custody_past_a_completed_task_prefix() {
+    let (_tmp, root) = selected_handoff_fixture();
+    let path = root.join(".decapod/data/decapod.db");
+    let mut count = 0;
+    for next in [63, 64, 127, 128, 129] {
+        let conn = decapod::core::db::db_connect(&path.to_string_lossy()).unwrap();
+        for i in count..next {
+            let key = format!("a_done_{i:04}");
+            conn.execute(
+                "INSERT INTO tasks(id, hash, title, status, created_at, updated_at, completed_at,
+                                   dir_path, scope, intent_anchor)
+                 VALUES(?1, ?1, ?1, 'done', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z',
+                        '2026-11-22T00:00:00Z', 'src', 'repo', 'intent:other')",
+                [key.as_str()],
+            )
+            .unwrap();
+        }
+        count = next;
+        drop(conn);
+        assert_selected_handoff(&root);
+    }
+    // A status-only prefilter would pass the closed-history control.
+    // Keep unrelated work live to require selection by task and intent.
+    let conn = decapod::core::db::db_connect(&path.to_string_lossy()).unwrap();
+    conn.execute(
+        "UPDATE tasks SET status='open', completed_at=NULL WHERE id GLOB 'a_done_*'",
+        [],
+    )
+    .unwrap();
+    drop(conn);
+    assert_selected_handoff(&root);
+}
+
+#[test]
+fn selected_handoff_keeps_an_open_check_past_a_met_prefix() {
+    let (_tmp, root) = selected_handoff_fixture();
+    let path = root.join(".decapod/data/decapod.db");
+    let mut count = 0;
+    for next in [127, 128, 129] {
+        let conn = decapod::core::db::db_connect(&path.to_string_lossy()).unwrap();
+        for i in count..next {
+            let key = format!("a_met_{i:04}");
+            conn.execute(
+                "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+                 VALUES(?1, 'intent:other', 'low', '[]', 'met',
+                        '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z')",
+                [key.as_str()],
+            )
+            .unwrap();
+        }
+        count = next;
+        drop(conn);
+        assert_selected_handoff(&root);
+    }
+    // A status-only prefilter would pass the closed-history control.
+    // Keep unrelated work live to require selection by task and intent.
+    let conn = decapod::core::db::db_connect(&path.to_string_lossy()).unwrap();
+    conn.execute(
+        "UPDATE obligations SET status='open' WHERE id GLOB 'a_met_*'",
+        [],
+    )
+    .unwrap();
+    drop(conn);
+    assert_selected_handoff(&root);
+}
+
+#[test]
+fn selected_handoff_paginates_129_relevant_obligations_and_rejects_stale_continuation() {
+    use decapod::core::inquisition::{
+        HandoffCoverageStatus, HandoffInquisitionQuery, run_handoff_inquisition,
+    };
+    use decapod::core::observability_projections::qualification::TotalsSemantics;
+
+    let (_tmp, root) = selected_handoff_fixture();
+    let path = root.join(".decapod/data/decapod.db");
+
+    // 1. Exactly 128 open obligations for intent:1 -> single complete page, no continuation.
+    {
+        let conn = decapod::core::db::db_connect(&path.to_string_lossy()).unwrap();
+        for i in 0..127 {
+            let key = format!("obl_rel_{i:04}");
+            conn.execute(
+                "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+                 VALUES(?1, 'intent:1', 'medium', '[\"chk\"]', 'open',
+                        '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z')",
+                [key.as_str()],
+            )
+            .unwrap();
+        }
+    }
+    let (rcpt128, res128) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(res128.bundle.open_obligations.len(), 128);
+    assert!(!res128.bundle.has_more_obligations);
+    assert!(res128.bundle.next_continuation_cursor.is_none());
+    assert_eq!(
+        res128.bundle.coverage_status,
+        HandoffCoverageStatus::Complete
+    );
+    assert!(!rcpt128.coverage.has_more);
+    assert_eq!(rcpt128.coverage.totals_semantics, TotalsSemantics::Exact);
+    assert_eq!(res128.bundle.selected_task_in_plan, Some(true));
+
+    // 2. Full plus one (129 relevant open checks) -> Page 1 has 128 + cursor + Partial even while graph nodes < 512!
+    {
+        let conn = decapod::core::db::db_connect(&path.to_string_lossy()).unwrap();
+        conn.execute(
+            "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+             VALUES('obl_zzz_129', 'intent:1', 'high', '[\"chk-129\"]', 'open',
+                    '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+    }
+    let (rcpt_p1, res_p1) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(res_p1.bundle.open_obligations.len(), 128);
+    assert!(res_p1.bundle.has_more_obligations);
+    assert_eq!(
+        res_p1.bundle.coverage_status,
+        HandoffCoverageStatus::Partial
+    );
+    assert!(rcpt_p1.coverage.has_more);
+    assert!(rcpt_p1.coverage.partial_response);
+    assert_eq!(rcpt_p1.coverage.totals_semantics, TotalsSemantics::Capped);
+    assert!(rcpt_p1.budget_telemetry.nodes_visited < rcpt_p1.budget_telemetry.max_nodes);
+    let cursor = res_p1
+        .bundle
+        .next_continuation_cursor
+        .clone()
+        .expect("cursor on overflow");
+
+    // 3. Page 2 resumes cleanly with zero omissions and zero duplicates.
+    let (rcpt_p2, res_p2) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            continuation_cursor: Some(cursor.clone()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(res_p2.bundle.open_obligations.len(), 1);
+    assert_eq!(
+        res_p2.bundle.open_obligations[0].obligation_id,
+        "obl_zzz_129"
+    );
+    assert!(!res_p2.bundle.has_more_obligations);
+    assert!(res_p2.bundle.next_continuation_cursor.is_none());
+    assert_eq!(
+        res_p2.bundle.coverage_status,
+        HandoffCoverageStatus::Complete
+    );
+    assert!(!rcpt_p2.coverage.has_more);
+
+    let mut all_ids: std::collections::BTreeSet<String> = res_p1
+        .bundle
+        .open_obligations
+        .iter()
+        .map(|o| o.obligation_id.clone())
+        .collect();
+    for o in &res_p2.bundle.open_obligations {
+        assert!(
+            all_ids.insert(o.obligation_id.clone()),
+            "duplicate obligation"
+        );
+    }
+    assert_eq!(all_ids.len(), 129);
+    assert!(all_ids.contains("obl_required"));
+    assert!(all_ids.contains("obl_zzz_129"));
+
+    // 4. Mutate underlying obligations -> stale cursor MUST be rejected; fresh read without cursor succeeds.
+    {
+        let conn = decapod::core::db::db_connect(&path.to_string_lossy()).unwrap();
+        conn.execute(
+            "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+             VALUES('obl_zzz_130', 'intent:1', 'high', '[\"chk-130\"]', 'open',
+                    '2026-11-22T00:00:01Z', '2026-11-22T00:00:01Z')",
+            [],
+        )
+        .unwrap();
+    }
+    let stale_err = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            continuation_cursor: Some(cursor),
+            ..Default::default()
+        },
+    )
+    .expect_err("stale continuation must be rejected after mutation");
+    assert!(stale_err.to_string().contains("STALE_HANDOFF_CONTINUATION"));
+
+    // Fresh scoped recovery without cursor succeeds.
+    let (_rcpt_fresh, res_fresh) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(res_fresh.bundle.has_more_obligations);
+}
+
+#[test]
+fn selected_handoff_opposing_intents_shared_obligations_and_rpc_parity() {
+    use decapod::core::causal_graph::{
+        CausalEdgeKind, CausalGraphQuery, project_causal_graph_readonly,
+    };
+    use decapod::core::evidence_query::SemanticEntityKind;
+    use decapod::core::inquisition::{
+        HandoffCoverageStatus, HandoffInquisitionQuery, dispatch_inquisition_rpc_op,
+        run_handoff_inquisition,
+    };
+
+    let (_tmp, root) = selected_handoff_fixture();
+    let gov_path = root.join(GOVERNANCE_PATH);
+    let mut gov: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&gov_path).unwrap()).unwrap();
+    // Add a second opposing intent that sorts lexically BEFORE "intent:1"
+    gov["intents"]["a_opposing_intent"] = json!({
+        "intent_id": "a_opposing_intent",
+        "raw_intent": "Opposing intent that sorts first lexically",
+        "refined_intent": "Opposing refined plan",
+        "boundaries": ["opposing-only"],
+        "constraints": ["never-mix"]
+    });
+    fs::write(&gov_path, serde_json::to_string_pretty(&gov).unwrap()).unwrap();
+
+    // Add a shared obligation and an opposing-intent obligation
+    let db_path = root.join(".decapod/data/decapod.db");
+    {
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute(
+            "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+             VALUES('obl_shared', 'shared', 'high', '[\"shared-check\"]', 'open',
+                    '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+             VALUES('obl_opposing', 'a_opposing_intent', 'high', '[\"opp-check\"]', 'open',
+                    '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+    }
+
+    // 1. Selected task_01 (anchored to intent:1) MUST resolve intent:1, NOT a_opposing_intent!
+    let query = HandoffInquisitionQuery {
+        task_id: Some("task_01".into()),
+        ..Default::default()
+    };
+    let (rcpt, res) = run_handoff_inquisition(&root, &query).unwrap();
+    assert_eq!(
+        res.bundle.converged_intent.intent_id.as_deref(),
+        Some("intent:1")
+    );
+    assert_eq!(res.bundle.coverage_status, HandoffCoverageStatus::Complete);
+    let obl_ids: Vec<_> = res
+        .bundle
+        .open_obligations
+        .iter()
+        .map(|o| o.obligation_id.as_str())
+        .collect();
+    assert!(obl_ids.contains(&"obl_required"));
+    assert!(obl_ids.contains(&"obl_shared"));
+    assert!(!obl_ids.contains(&"obl_opposing"));
+
+    // 2. Causal graph edges must bind task_01 and obl_required to intent:1, NOT a_opposing_intent!
+    let (_snap, graph) =
+        project_causal_graph_readonly(&root, &CausalGraphQuery::default()).unwrap();
+    let intent1_nid = graph
+        .nodes
+        .iter()
+        .find(|n| n.entity_kind == SemanticEntityKind::Intent && n.entity_id == "intent:1")
+        .map(|n| n.node_id.clone())
+        .expect("intent:1 node");
+    let opp_nid = graph
+        .nodes
+        .iter()
+        .find(|n| n.entity_kind == SemanticEntityKind::Intent && n.entity_id == "a_opposing_intent")
+        .map(|n| n.node_id.clone())
+        .expect("a_opposing_intent node");
+    let task1_nid = graph
+        .nodes
+        .iter()
+        .find(|n| n.entity_kind == SemanticEntityKind::Task && n.entity_id == "task_01")
+        .map(|n| n.node_id.clone())
+        .expect("task_01 node");
+    assert!(graph.edges.iter().any(|e| {
+        e.from_node_id == task1_nid
+            && e.to_node_id == intent1_nid
+            && e.edge_kind == CausalEdgeKind::DerivedFrom
+    }));
+    assert!(!graph.edges.iter().any(|e| {
+        e.from_node_id == task1_nid
+            && e.to_node_id == opp_nid
+            && e.edge_kind == CausalEdgeKind::DerivedFrom
+    }));
+
+    // 3. Serialized RPC response matches typed producer 100%.
+    let rpc_env = dispatch_inquisition_rpc_op(
+        &root,
+        "inquisition.handoff",
+        &serde_json::to_value(&query).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(rpc_env.receipt.result_digest, rcpt.result_digest);
+    let rpc_bundle: decapod::core::inquisition::HandoffInquisitionResult =
+        serde_json::from_value(rpc_env.result).unwrap();
+    assert_eq!(rpc_bundle.bundle, res.bundle);
+
+    // 4. Task with empty intent_anchor under opposing intents MUST abstain rather than guessing!
+    {
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute(
+            "INSERT INTO tasks(id, hash, title, status, created_at, updated_at, dir_path, scope, intent_anchor)
+             VALUES('task_ambig', 'ha', 'Ambiguous task', 'open', '2026-11-22T00:00:00Z',
+                    '2026-11-22T00:00:00Z', 'src', 'repo', '')",
+            [],
+        )
+        .unwrap();
+    }
+    let (amb_rcpt, amb_res) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_ambig".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(amb_res.bundle.converged_intent.intent_id, None);
+    assert!(
+        amb_rcpt
+            .abstentions
+            .iter()
+            .any(|a| a.code == "AMBIGUOUS_INTENT_BINDING")
+    );
+    // Shared obligations are still preserved during ambiguity abstention!
+    assert!(
+        amb_res
+            .bundle
+            .open_obligations
+            .iter()
+            .any(|o| o.obligation_id == "obl_shared")
+    );
+}
+
 fn send_http(addr: SocketAddr, raw: &str) -> (u16, String, String) {
     let mut stream = TcpStream::connect(addr).expect("connect");
     stream

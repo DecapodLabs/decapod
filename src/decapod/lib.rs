@@ -20400,6 +20400,7 @@ fn run_inquisition_command(cli: InquisitionCli) -> Result<(), error::DecapodErro
                 task_id,
                 session_id,
                 environment,
+                ..Default::default()
             };
             let env = inq::dispatch_inquisition_rpc_op(
                 &root,

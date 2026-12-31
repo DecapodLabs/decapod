@@ -1,3 +1,10 @@
+## Deterministic Scoped Containment, Evidence-Bound Recovery (#2880) & Exact Selected-Handoff Resolution (#2881)
+
+Strengthens Decapod's local governance kernel so authorized owners can constrain, suspend, release, or retire governed work across interchangeable agents without conflating authority with process liveness or transport delivery (`#2880`), and ensures selected-task handoffs never drop active custody or open obligations behind unrelated history (`#2881`):
+
+- **Scoped containment & evidence-bound recovery (`#2880`, `src/decapod/core/action_admission.rs`, `src/decapod/core/action_admission/scoped_containment.rs`, `tests/scoped_containment_2880.rs`)**: Extends the existing pre-action admission, custody, lease, and receipt contracts (zero second scheduler, ledger, daemon, or plugin) with governed dispositions (`active`, `scoped_hold`, `scoped_restriction`, `revocation`, `authorized_release`, `retirement`), strict 5-layer separation (authority disposition, observed worker lifecycle, transport delivery, admitted effects, and completion/evidence state), lost-reply and replacement-worker reconciliation (rejecting stale acknowledgments, reconciling single confirmed effects without replay, permitting retries only after confirmed absence over complete independent observations, and opening scoped investigations on duplicate/conflicting effects even when final bytes match), helper-revision fan-out correlation preserving first proposals and limiting intervention strictly to proven dependencies (`#2737`), and cold independent recipient recovery without originating chat history.
+- **Exact selected-task handoff & bounded obligation pagination (`#2881`, `src/decapod/core/observability_projections/snapshot.rs`, `src/decapod/core/causal_graph.rs`, `src/decapod/core/inquisition/handoff.rs`, `tests/observability_projections.rs`)**: Resolves selected tasks by exact ID before summarizing, binds intent from verified task/trajectory anchors (abstaining rather than picking the first map key when opposing intents exist, and preserving shared obligations), queries applicable open obligations with keyset pagination (`128`-row pages with snapshot-bound continuation cursors that fail closed after mutation), propagates source-level `complete`/`partial`/`unavailable`/`denied` coverage into both the bundle and `InquisitionReceipt` even when aggregate graph budgets remain below cap, and keeps discovery-list semantics unchanged for other callers.
+
 ## Unified Multi-Workstream Consolidation & Ring-0 Preservation (#2479, #2482, #2484, #2494, #2572, #2596, #2652, #2658, #2668, #2725, #2737, #2740, #2764, #2765, #2766, #2767, #2768, #2781, #2782, #2783, #2785, #2795, #2801, #2802, #2803, #2807, #2808, #2811, #2814, #2816, #2822, #2824, #2828, #2831, #2833, #2835, #2836, #2845, #2846, #2848, #2849, #2851, #2856, #2857)
 
 Unifies the open non-release engineering, custody, slim-kernel, marketplace-host, developer-experience, public-documentation, and OpenResearch workstreams onto `origin/master` while preserving every original commit lineage and keeping zero private references in public artifacts:
@@ -2237,16 +2244,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 868 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (4), `examples/` (1), `packages/` (4), `src/` (387), `tests/` (401)
-- Core modules: 249 | Workflows: 12 | Integration targets: 273
+- Tracked significant codebase files: 870 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (4), `examples/` (1), `packages/` (4), `src/` (388), `tests/` (402)
+- Core modules: 249 | Workflows: 12 | Integration targets: 274
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `95e3c3725a154f06ca4661d58419acc00c97b73b810a1f4dfa84165a7abf569b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

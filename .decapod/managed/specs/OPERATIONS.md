@@ -1,3 +1,9 @@
+## Operating Scoped Containment Recovery (#2880) & Paginated Selected Handoffs (#2881)
+
+- **Reconciling interrupted operations & cold replacement recovery (`#2880`)**: Before a replacement worker replays an interrupted operation, evaluate `reconcile_lost_reply_before_replacement` against durable operation state, current `BoundaryPolicy`, effective `ScopedDispositionRecord`, and fresh independent target observations. On `ScopedInvestigationRequired` (duplicate/conflicting effects), halt retries and inspect target state; on `UnresolvedPendingReconciliation`, obtain a complete fresh observation rather than retrying automatically. Use `correlate_helper_revision_fanout` to contain only tasks with proven dependency on a defective helper revision (`#2737`) while keeping corrected-helper and sibling scopes operable, and `recover_for_cold_recipient` to resume eligible tasks without originating chat history.
+- **Paginating large obligation sets in `inquisition.handoff` (`#2881`)**: When `PortableContextBundleV2.has_more_obligations == true` (`coverage_status == "partial"`), pass `next_continuation_cursor` in the subsequent `inquisition.handoff` query to drain remaining pages without omissions or duplicates. If underlying obligations or snapshots mutate mid-pagination (`STALE_HANDOFF_CONTINUATION`), re-issue a fresh scoped `inquisition.handoff` query without `continuation_cursor`.
+- **Targeted verification**: Run `cargo test --locked --test observability_projections` and `cargo test --locked --test scoped_containment_2880` to verify `#2881` (row-65 task custody, row-129 open obligation pagination, opposing intents, stale continuation rejection, RPC parity) and `#2880` (dispositions, layer separation, lost-reply reconciliation, helper fan-out correlation, cold recovery).
+
 ## Operating Consolidated Workstreams & OpenResearch Verification (#2856, #2857, #2479, #2781, #2811)
 
 - **Migrated legacy SQLite prerequisites (`src/decapod/core/sidecar_state.rs`, `tests/ecdysis_v1_sidecar_empirical_eval.rs`)**: Legacy `status='done'` tasks imported via `seed_migrated_completed_ids` carry `migrated_no_proof: true` and block dependent task completion fail-closed (`VALIDATION_HISTORY_DEPENDENCIES_BLOCKED`) until repaired with verified commit-bound proof (`repair_completed_task_proof`, which clears `migrated_no_proof` upon attaching verified proof). Replaying an identical completion binding after a lost acknowledgement returns the existing receipt without inflating `proof_revision`.
@@ -972,8 +978,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `95e3c3725a154f06ca4661d58419acc00c97b73b810a1f4dfa84165a7abf569b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

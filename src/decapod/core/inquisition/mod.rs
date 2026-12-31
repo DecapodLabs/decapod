@@ -36,8 +36,9 @@ pub use delivery_chain::{
     DeliveryLinkGrade, DeliveryLinkKind, DeliveryLinkStatus, run_delivery_chain_inquisition,
 };
 pub use handoff::{
-    HandoffInquisitionQuery, HandoffInquisitionResult, LcmSummaryHandle, PortableContextBundleV2,
-    run_handoff_inquisition,
+    DEFAULT_HANDOFF_OBLIGATIONS_PAGE_SIZE, HandoffCoverageStatus, HandoffInquisitionQuery,
+    HandoffInquisitionResult, LcmSummaryHandle, MAX_HANDOFF_OBLIGATIONS_PAGE_SIZE,
+    PortableContextBundleV2, run_handoff_inquisition,
 };
 pub use impact::{
     BlastRadiusRing, ImpactInquisitionQuery, ImpactInquisitionResult, ImpactedEntity,

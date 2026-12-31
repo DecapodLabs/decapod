@@ -978,6 +978,125 @@ pub fn read_tasks_readonly_for_backend(
     read_tasks_readonly_with_remote_adapter(repo_root, data_root, is_cloud, limit, None, None)
 }
 
+/// Exact single-task read-only lookup outcome distinguishing found, genuinely
+/// absent, unavailable/query error, and remote-backend boundaries (#2881).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ReadonlyTaskLookupOutcome {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task: Option<TaskRecordView>,
+    pub source: String,
+    pub implicit_fallback_occurred: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diagnostic: Option<RemoteReadDiagnostic>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub query_error: Option<String>,
+}
+
+/// Read one exact task by ID from `.decapod/data/decapod.db` strictly read-only
+/// without mutating or initializing SQLite, and without global prefix limits (#2881).
+pub fn read_task_by_id_readonly(
+    data_root: &Path,
+    task_id: &str,
+) -> Result<Option<TaskRecordView>, String> {
+    let conn = match open_sqlite_readonly(data_root) {
+        Ok(Some(c)) => c,
+        Ok(None) => return Ok(None),
+        Err(e) => return Err(format!("sqlite_readonly_open_failed: {e}")),
+    };
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, title, status, COALESCE(owner, ''), COALESCE(assigned_to, ''),
+                    COALESCE(priority, 'medium'), COALESCE(scope, ''), COALESCE(dir_path, ''),
+                    COALESCE(depends_on, ''), COALESCE(blocks, ''), COALESCE(updated_at, ''),
+                    completed_at, lease_expires_at, COALESCE(lease_generation, 0),
+                    COALESCE(lease_lifecycle, ''), COALESCE(intent_anchor, ''), COALESCE(revision, 0),
+                    COALESCE(\"ref\", ''), COALESCE(component, '')
+             FROM tasks
+             WHERE id = ?1
+             LIMIT 1",
+        )
+        .map_err(|e| format!("sqlite_task_prepare_failed: {e}"))?;
+    let mut rows = stmt
+        .query_map([task_id], |row| {
+            let deps_raw: String = row.get(8)?;
+            let blocks_raw: String = row.get(9)?;
+            Ok(TaskRecordView {
+                id: row.get(0)?,
+                title: row.get(1)?,
+                status: row.get(2)?,
+                owner: row.get(3)?,
+                assigned_to: row.get(4)?,
+                priority: row.get(5)?,
+                scope: row.get(6)?,
+                dir_path: row.get(7)?,
+                r#ref: row.get(17)?,
+                component: row.get(18)?,
+                depends_on: split_csv(&deps_raw),
+                blocks: split_csv(&blocks_raw),
+                updated_at: row.get(10)?,
+                completed_at: row.get(11)?,
+                lease_expires_at: row.get(12)?,
+                lease_generation: row.get(13)?,
+                lease_lifecycle: row.get(14)?,
+                intent_anchor: row.get(15)?,
+                revision: row.get(16)?,
+            })
+        })
+        .map_err(|e| format!("sqlite_task_query_failed: {e}"))?;
+    match rows.next() {
+        Some(Ok(task)) => Ok(Some(task)),
+        Some(Err(e)) => Err(format!("sqlite_task_row_decode_failed: {e}")),
+        None => Ok(None),
+    }
+}
+
+/// Read one exact task by ID for either Local SQLite or a configured remote
+/// backend without ever falling back from Cloud to Local SQLite (#2881).
+pub fn read_task_by_id_readonly_for_backend(
+    repo_root: &Path,
+    data_root: &Path,
+    is_cloud: bool,
+    task_id: &str,
+) -> ReadonlyTaskLookupOutcome {
+    if !is_cloud {
+        return match read_task_by_id_readonly(data_root, task_id) {
+            Ok(task) => ReadonlyTaskLookupOutcome {
+                task,
+                source: "local_sqlite".to_string(),
+                implicit_fallback_occurred: false,
+                diagnostic: None,
+                query_error: None,
+            },
+            Err(err) => ReadonlyTaskLookupOutcome {
+                task: None,
+                source: "unavailable".to_string(),
+                implicit_fallback_occurred: false,
+                diagnostic: None,
+                query_error: Some(err),
+            },
+        };
+    }
+
+    let remote = read_tasks_readonly_for_backend(repo_root, data_root, true, 1024);
+    if remote.diagnostic.is_some() || remote.source == "unavailable" {
+        return ReadonlyTaskLookupOutcome {
+            task: None,
+            source: remote.source,
+            implicit_fallback_occurred: false,
+            diagnostic: remote.diagnostic,
+            query_error: None,
+        };
+    }
+    let found = remote.tasks.into_iter().find(|t| t.id == task_id);
+    ReadonlyTaskLookupOutcome {
+        task: found,
+        source: remote.source,
+        implicit_fallback_occurred: false,
+        diagnostic: None,
+        query_error: None,
+    }
+}
+
 /// Read tasks from `.decapod/data/decapod.db` strictly read-only without
 /// blocking writers.
 pub fn read_tasks_readonly(data_root: &Path, limit: usize) -> Vec<TaskRecordView> {
