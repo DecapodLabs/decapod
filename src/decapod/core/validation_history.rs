@@ -1245,6 +1245,7 @@ fn check_sidecar_disposition(
     record_id: &str,
     record_digest: &str,
 ) -> Option<SidecarProofStatus> {
+    let mut superseded: Option<SidecarProofStatus> = None;
     for ev in events {
         if !matches!(ev.op.as_str(), REVOKED_EVENT_TYPE | SUPERSEDED_EVENT_TYPE) {
             continue;
@@ -1261,12 +1262,12 @@ fn check_sidecar_disposition(
                     reason: disp.reason,
                 });
             }
-            return Some(SidecarProofStatus::Superseded {
+            superseded = Some(SidecarProofStatus::Superseded {
                 reason: disp.reason,
             });
         }
     }
-    None
+    superseded
 }
 
 /// Input parameters for recording an immutable revocation or supersession disposition
@@ -2630,15 +2631,25 @@ pub(crate) fn evaluate_target_verification_status(
                         .all(|p| !p.trim().is_empty());
                 let actor_authorized = !claim.actor.trim().is_empty()
                     && claim.actor.trim() == policy.require_authorized_release_actor.trim();
-                let claimed_paths_allowed = !claim.changed_paths.is_empty()
-                    && claim
-                        .changed_paths
-                        .iter()
-                        .all(|p| policy.allowed_exemption_paths.contains(p));
+                let claimed_paths_norm: Option<std::collections::BTreeSet<String>> = claim
+                    .changed_paths
+                    .iter()
+                    .map(|p| {
+                        let t = p.trim();
+                        (!t.is_empty() && !t.contains('\0')).then(|| t.to_string())
+                    })
+                    .collect();
+                let claimed_paths_allowed = claimed_paths_norm.as_ref().is_some_and(|set| {
+                    !set.is_empty()
+                        && set
+                            .iter()
+                            .all(|p| policy.allowed_exemption_paths.contains(p))
+                });
                 let git_verified_exemption = if policy_valid
                     && actor_authorized
                     && claimed_paths_allowed
                 {
+                    let claimed_set = claimed_paths_norm.as_ref().unwrap();
                     claim
                         .independently_verified_base_sha
                         .as_deref()
@@ -2667,7 +2678,7 @@ pub(crate) fn evaluate_target_verification_status(
                             if !diff_out.status.success() {
                                 return false;
                             }
-                            let actual_paths: Vec<String> =
+                            let actual_paths: std::collections::BTreeSet<String> =
                                 String::from_utf8_lossy(&diff_out.stdout)
                                     .lines()
                                     .map(str::trim)
@@ -2675,6 +2686,7 @@ pub(crate) fn evaluate_target_verification_status(
                                     .map(str::to_string)
                                     .collect();
                             !actual_paths.is_empty()
+                                && actual_paths == *claimed_set
                                 && actual_paths
                                     .iter()
                                     .all(|p| policy.allowed_exemption_paths.contains(p))
@@ -5535,6 +5547,215 @@ mod tests {
         assert!(
             req_mismatch.contains("WORKUNIT_PROOF_STALE"),
             "explicit reference lookup must reject requirement_binding mismatch: {req_mismatch}"
+        );
+    }
+
+    #[test]
+    fn issue_2868_round3_regressions() {
+        let run_git_at = |dir: &Path, args: &[&str]| -> String {
+            let out = std::process::Command::new("git")
+                .args(args)
+                .current_dir(dir)
+                .env("GIT_AUTHOR_DATE", "1700000000 +0000")
+                .env("GIT_COMMITTER_DATE", "1700000000 +0000")
+                .output()
+                .unwrap();
+            assert!(
+                out.status.success(),
+                "git {:?} failed: {}",
+                args,
+                String::from_utf8_lossy(&out.stderr)
+            );
+            String::from_utf8_lossy(&out.stdout).trim().to_string()
+        };
+
+        let parent = tempfile::tempdir().unwrap();
+        let slug = "repo-2868-r3";
+        let repo = parent.path().join(slug);
+        std::fs::create_dir_all(repo.join(".decapod/data")).unwrap();
+        run_git_at(&repo, &["init", "-b", "master"]);
+        run_git_at(&repo, &["config", "user.name", "Test"]);
+        run_git_at(&repo, &["config", "user.email", "test@example.invalid"]);
+        run_git_at(
+            &repo,
+            &[
+                "remote",
+                "add",
+                "origin",
+                &format!("https://github.com/example/{slug}.git"),
+            ],
+        );
+        std::fs::write(
+            repo.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[state]\nbackend = \"sidecar\"\nprivate_only = true\n",
+        )
+        .unwrap();
+        std::fs::write(repo.join("Cargo.toml"), "v = 1\n").unwrap();
+        std::fs::write(repo.join("Cargo.lock"), "l = 1\n").unwrap();
+        run_git_at(&repo, &["add", "."]);
+        run_git_at(&repo, &["commit", "-m", "base"]);
+        let base_sha = run_git_at(&repo, &["rev-parse", "HEAD"]);
+
+        // Release commit changes BOTH Cargo.toml and Cargo.lock.
+        std::fs::write(repo.join("Cargo.toml"), "v = 2\n").unwrap();
+        std::fs::write(repo.join("Cargo.lock"), "l = 2\n").unwrap();
+        run_git_at(&repo, &["add", "."]);
+        run_git_at(&repo, &["commit", "-m", "chore: release"]);
+        let rel_sha = run_git_at(&repo, &["rev-parse", "HEAD"]);
+
+        let sidecar_dir = parent.path().join(format!("{slug}.decapod"));
+        let sidecar =
+            super::super::sidecar_state::SidecarStateRepo::init_or_open(&sidecar_dir, slug, true)
+                .unwrap()
+                .local_only();
+        let store = Store {
+            kind: super::super::store::StoreKind::Repo,
+            root: repo.join(".decapod/data"),
+        };
+
+        let make_target_rec = |sha: &str, target: &str, event_id: &str| {
+            let mut base = record();
+            let mut plan = base.proof.expected_plan.clone();
+            plan.checks.truncate(1);
+            plan.checks[0].kind = evidence::CheckKind::RepositoryLocal;
+            plan.checks[0].executor = evidence::Provider::Native;
+            plan.checks[0].key = evidence::CheckKey {
+                provider: evidence::Provider::Native,
+                workflow: ".decapod/config.toml".into(),
+                job: format!("check-{target}"),
+                matrix: BTreeMap::new(),
+                profile: super::super::repository_profile::REQUIRED_PROFILE.into(),
+            };
+            let mut material = base.proof.material.clone();
+            material.repository = format!("example/{slug}");
+            material.head_revision = sha.to_string();
+            let mut res = base.proof.suite.results[0].clone();
+            res.key = plan.checks[0].key.clone();
+            res.identity = material.clone();
+            if let evidence::Observation::Executed {
+                artifact_digest, ..
+            } = &mut res.observation
+            {
+                *artifact_digest = None;
+            }
+            let suite = evidence::SuiteEvidence {
+                expected_plan_digest: plan.digest().unwrap(),
+                before: material.clone(),
+                after: material.clone(),
+                results: vec![res],
+                ..base.proof.suite.clone()
+            };
+            let mut laya = base.proof.laya.clone();
+            laya.binding.material = material.clone();
+            laya.binding.proof_plan_digest = plan.digest().unwrap();
+            laya.binding.evidence_digest = evidence::digest(&suite).unwrap();
+            laya.request_id = evidence::digest(&laya.binding).unwrap();
+            let completed = CompletedReadinessEvidence::from_runtime(
+                event_id,
+                super::super::repository_profile::TARGET_READINESS_SCOPE,
+                Some(TargetProofScope {
+                    target: target.into(),
+                    resolved_targets: vec![target.into()],
+                }),
+                &material,
+                &base.proof.governance_digest,
+                &base.proof.trajectory_digest,
+                &plan,
+                &suite,
+                &laya,
+                None,
+            )
+            .unwrap();
+            base.event_id = event_id.into();
+            base.candidate_sha = sha.to_string();
+            base.proof = completed;
+            base.record_digest = base.calculated_digest().unwrap();
+            base.verify().unwrap();
+            base
+        };
+
+        let rec_base = make_target_rec(&base_sha, "linux", "rec-r3-base");
+        sidecar
+            .append_validation_history_event(
+                &rec_base.event_id,
+                &rec_base.actor,
+                &rec_base.candidate_sha,
+                EVENT_TYPE,
+                &rec_base.record_digest,
+                &serde_json::to_string(&rec_base).unwrap(),
+                2000,
+            )
+            .unwrap();
+
+        // Item 7a: claim.changed_paths = {"Cargo.toml"} does NOT match actual git diff {"Cargo.toml", "Cargo.lock"} -> MUST NOT grant AuthorizedExemption!
+        let policy = ReleaseExemptionPolicy {
+            policy_revision: "pol-v1".into(),
+            exemption_rule_id: "rule-rel".into(),
+            allowed_exemption_paths: std::collections::BTreeSet::from([
+                "Cargo.toml".into(),
+                "Cargo.lock".into(),
+            ]),
+            require_authorized_release_actor: "release-bot".into(),
+            allow_byte_identical_governance_carryover: true,
+        };
+        let partial_claim = ReleaseTransitionClaim {
+            label: "chore: release".into(),
+            actor: "release-bot".into(),
+            changed_paths: std::collections::BTreeSet::from(["Cargo.toml".into()]),
+            independently_verified_base_sha: Some(base_sha.clone()),
+        };
+        assert!(
+            !matches!(
+                evaluate_target_verification_status(
+                    &repo,
+                    &store,
+                    &rel_sha,
+                    "linux",
+                    None,
+                    Some(&policy),
+                    Some(&partial_claim),
+                ),
+                TargetVerificationStatus::AuthorizedExemption { .. }
+            ),
+            "claim.changed_paths must match exact actual git diff path set"
+        );
+
+        // Item 7b: Later Revoked disposition must NOT be masked by an earlier Superseded disposition!
+        supersede_sidecar_validation_proof(
+            &sidecar,
+            &SidecarProofDispositionInput {
+                target_record_id: &rec_base.event_id,
+                target_record_digest: &rec_base.record_digest,
+                target_task_id: &rec_base.task_binding.task_id,
+                candidate_sha: &base_sha,
+                actor: "operator",
+                reason: "superseded first",
+                now_secs: 2010,
+            },
+            Some("rec-r3-replacement"),
+        )
+        .unwrap();
+        revoke_sidecar_validation_proof(
+            &sidecar,
+            &SidecarProofDispositionInput {
+                target_record_id: &rec_base.event_id,
+                target_record_digest: &rec_base.record_digest,
+                target_task_id: &rec_base.task_binding.task_id,
+                candidate_sha: &base_sha,
+                actor: "operator",
+                reason: "revoked later for defect",
+                now_secs: 2020,
+            },
+        )
+        .unwrap();
+        assert!(
+            matches!(
+                evaluate_target_verification_status(
+                    &repo, &store, &base_sha, "linux", None, None, None
+                ),
+                TargetVerificationStatus::Revoked { .. }
+            ),
+            "later Revoked event must take priority over earlier Superseded event"
         );
     }
 }

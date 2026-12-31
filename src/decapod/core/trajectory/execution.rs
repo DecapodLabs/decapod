@@ -552,6 +552,97 @@ fn governed_path_matches_prefix(normalized_path: &str, normalized_prefix: &str) 
         || normalized_path.starts_with(&format!("{normalized_prefix}/"))
 }
 
+/// Strictly normalize a repo-relative governed pattern (supporting prefix paths,
+/// root `"."`, and `*` / `**` glob segments while rejecting absolute paths, `..`,
+/// NUL bytes, backslashes, Windows drive prefixes, and blank patterns) (#2588).
+fn normalize_governed_pattern(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.contains('\0')
+        || trimmed.contains('\\')
+        || trimmed.starts_with('/')
+    {
+        return None;
+    }
+    let mut parts: Vec<&str> = Vec::new();
+    let mut saw_dot = false;
+    for segment in trimmed.split('/') {
+        if segment.is_empty() {
+            continue;
+        }
+        if segment == "." {
+            saw_dot = true;
+            continue;
+        }
+        if segment == ".." {
+            return None;
+        }
+        if parts.is_empty() && segment.contains(':') {
+            return None;
+        }
+        parts.push(segment);
+    }
+    if parts.is_empty() {
+        return saw_dot.then(|| ".".to_string());
+    }
+    if parts.len() == 1 && parts[0] == "**" {
+        return Some(".".to_string());
+    }
+    Some(parts.join("/"))
+}
+
+fn wildcard_segment_match(text: &str, pattern: &str) -> bool {
+    let t: Vec<char> = text.chars().collect();
+    let p: Vec<char> = pattern.chars().collect();
+    let (mut ti, mut pi) = (0usize, 0usize);
+    let (mut star_pi, mut star_ti) = (None, 0usize);
+    while ti < t.len() {
+        if pi < p.len() && p[pi] == '*' {
+            star_pi = Some(pi);
+            star_ti = ti;
+            pi += 1;
+        } else if pi < p.len() && p[pi] == t[ti] {
+            ti += 1;
+            pi += 1;
+        } else if let Some(sp) = star_pi {
+            star_ti += 1;
+            ti = star_ti;
+            pi = sp + 1;
+        } else {
+            return false;
+        }
+    }
+    while pi < p.len() && p[pi] == '*' {
+        pi += 1;
+    }
+    pi == p.len()
+}
+
+fn match_glob_segments(path: &[&str], pat: &[&str]) -> bool {
+    if pat.is_empty() {
+        return path.is_empty();
+    }
+    if pat[0] == "**" {
+        return match_glob_segments(path, &pat[1..])
+            || (!path.is_empty() && match_glob_segments(&path[1..], pat));
+    }
+    !path.is_empty()
+        && wildcard_segment_match(path[0], pat[0])
+        && match_glob_segments(&path[1..], &pat[1..])
+}
+
+fn governed_path_matches_pattern(normalized_path: &str, normalized_pattern: &str) -> bool {
+    if normalized_pattern == "." {
+        return true;
+    }
+    if !normalized_pattern.contains('*') {
+        return governed_path_matches_prefix(normalized_path, normalized_pattern);
+    }
+    let path_segs: Vec<&str> = normalized_path.split('/').collect();
+    let pat_segs: Vec<&str> = normalized_pattern.split('/').collect();
+    match_glob_segments(&path_segs, &pat_segs)
+}
+
 /// One applicable accepted constraint on the work that may be performed (#2588).
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct AcceptedConstraint {
@@ -842,6 +933,17 @@ pub fn adopt_scope_edit(
             "adopted scope edit must advance scope_revision to a distinct revision",
         ));
     }
+    let mut normalized_added_actions = BTreeSet::new();
+    for action in &proposal.added_actions {
+        let trimmed = action.trim();
+        if trimmed.is_empty() {
+            return Err(blocked(
+                "SCOPE_EDIT_INVALID_ACTION",
+                "proposed added action cannot be empty or whitespace",
+            ));
+        }
+        normalized_added_actions.insert(trimmed.to_string());
+    }
     let mut normalized_added_paths = BTreeSet::new();
     for path in &proposal.added_paths {
         let Some(norm) = normalize_governed_path(path) else {
@@ -864,16 +966,21 @@ pub fn adopt_scope_edit(
         };
         normalized_removed_forbidden.insert(norm);
     }
+    if normalized_added_actions.is_empty()
+        && normalized_added_paths.is_empty()
+        && normalized_removed_forbidden.is_empty()
+    {
+        return Err(blocked(
+            "SCOPE_EDIT_EMPTY_CHANGE",
+            "scope edit proposal must specify at least one valid action, path, or forbidden-path change",
+        ));
+    }
     let mut updated = current_scope.clone();
     updated.scope_revision = new_rev.to_string();
     for constraint in &mut updated.constraints {
-        constraint.allowed_actions.extend(
-            proposal
-                .added_actions
-                .iter()
-                .map(|a| a.trim().to_string())
-                .filter(|a| !a.is_empty()),
-        );
+        constraint
+            .allowed_actions
+            .extend(normalized_added_actions.iter().cloned());
         constraint
             .allowed_paths
             .extend(normalized_added_paths.iter().cloned());
@@ -1047,6 +1154,27 @@ pub fn evaluate_effect_boundary(
         },
         (true, true) => {
             let mut deficiencies = Vec::new();
+            // Cross-check the verified ExecutionCheckpoint's claimed task assignee custody
+            // against `request.actor` so an impostor actor can never execute another agent's task (#2588).
+            let mut custody_io = CaptureBudget::new();
+            match policy_owner(root, &mut custody_io).and_then(|owner| {
+                crate::core::todo::capture_execution_custody_binding(
+                    &owner.join(".decapod/data"),
+                    &checkpoint.binding.task_id,
+                    request.actor.trim(),
+                )
+            }) {
+                Ok(custody) => {
+                    if digest(&custody).ok().as_deref()
+                        != Some(checkpoint.binding.task_custody_digest.as_str())
+                    {
+                        deficiencies.push("CHECKPOINT_ACTOR_CUSTODY_MISMATCH".to_string());
+                    }
+                }
+                Err(_) => {
+                    deficiencies.push("CHECKPOINT_ACTOR_CUSTODY_MISMATCH".to_string());
+                }
+            }
             // Cross-check the verified ExecutionCheckpoint's bound trajectory/plan state.
             match load_trajectory(root, run_id) {
                 Ok(trajectory) => {
@@ -1056,21 +1184,32 @@ pub fn evaluate_effect_boundary(
                     if trajectory.active_boundaries.is_empty() {
                         deficiencies.push("CHECKPOINT_ACTIVE_BOUNDARIES_EMPTY".to_string());
                     }
-                    let normalized_repo_scope: Vec<String> = trajectory
-                        .repo_scope
-                        .iter()
-                        .filter_map(|p| normalize_governed_path(p))
-                        .collect();
                     if !trajectory.repo_scope.is_empty() {
-                        let all_within_repo_scope = request.target_paths.iter().all(|p| {
-                            normalize_governed_path(p).is_some_and(|norm_p| {
-                                normalized_repo_scope
-                                    .iter()
-                                    .any(|scope_p| governed_path_matches_prefix(&norm_p, scope_p))
-                            })
-                        });
-                        if !all_within_repo_scope {
-                            deficiencies.push("CHECKPOINT_REPO_SCOPE_VIOLATION".to_string());
+                        let mut normalized_repo_scope =
+                            Vec::with_capacity(trajectory.repo_scope.len());
+                        let mut scope_invalid = false;
+                        for entry in &trajectory.repo_scope {
+                            match normalize_governed_pattern(entry) {
+                                Some(pat) => normalized_repo_scope.push(pat),
+                                None => {
+                                    scope_invalid = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if scope_invalid {
+                            deficiencies.push("CHECKPOINT_REPO_SCOPE_INVALID".to_string());
+                        } else {
+                            let all_within_repo_scope = request.target_paths.iter().all(|p| {
+                                normalize_governed_path(p).is_some_and(|norm_p| {
+                                    normalized_repo_scope
+                                        .iter()
+                                        .any(|pat| governed_path_matches_pattern(&norm_p, pat))
+                                })
+                            });
+                            if !all_within_repo_scope {
+                                deficiencies.push("CHECKPOINT_REPO_SCOPE_VIOLATION".to_string());
+                            }
                         }
                     }
                 }
@@ -1083,21 +1222,31 @@ pub fn evaluate_effect_boundary(
                     if !plan.todo_ids.contains(&checkpoint.binding.task_id) {
                         deficiencies.push("CHECKPOINT_PLAN_TASK_MISMATCH".to_string());
                     }
-                    let plan_forbidden: Vec<String> = plan
-                        .constraints
-                        .forbidden_paths
-                        .iter()
-                        .filter_map(|p| normalize_governed_path(p))
-                        .collect();
-                    let hits_plan_forbidden = request.target_paths.iter().any(|p| {
-                        normalize_governed_path(p).is_none_or(|norm_p| {
-                            plan_forbidden
-                                .iter()
-                                .any(|f| governed_path_matches_prefix(&norm_p, f))
-                        })
-                    });
-                    if hits_plan_forbidden {
-                        deficiencies.push("CHECKPOINT_PLAN_FORBIDDEN_PATH".to_string());
+                    let mut plan_forbidden =
+                        Vec::with_capacity(plan.constraints.forbidden_paths.len());
+                    let mut forbidden_invalid = false;
+                    for entry in &plan.constraints.forbidden_paths {
+                        match normalize_governed_pattern(entry) {
+                            Some(pat) => plan_forbidden.push(pat),
+                            None => {
+                                forbidden_invalid = true;
+                                break;
+                            }
+                        }
+                    }
+                    if forbidden_invalid {
+                        deficiencies.push("CHECKPOINT_PLAN_FORBIDDEN_PATH_INVALID".to_string());
+                    } else {
+                        let hits_plan_forbidden = request.target_paths.iter().any(|p| {
+                            normalize_governed_path(p).is_none_or(|norm_p| {
+                                plan_forbidden
+                                    .iter()
+                                    .any(|pat| governed_path_matches_pattern(&norm_p, pat))
+                            })
+                        });
+                        if hits_plan_forbidden {
+                            deficiencies.push("CHECKPOINT_PLAN_FORBIDDEN_PATH".to_string());
+                        }
                     }
                 }
                 _ => {

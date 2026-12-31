@@ -819,9 +819,35 @@ pub enum TransitionRecordOutcome {
 /// event IDs; conflicting reuse of the same `attempt_id` fails closed; cloud
 /// backend without durable transition persistence fails closed rather than
 /// silently succeeding (#2589).
-pub fn record_transition(
+fn resolve_record_event_id(
+    trace: &TransitionTrace,
+) -> Result<(String, bool), crate::core::error::DecapodError> {
+    let has_explicit_attempt_id = trace
+        .attempt_id
+        .as_deref()
+        .map(str::trim)
+        .is_some_and(|s| !s.is_empty());
+    if has_explicit_attempt_id {
+        Ok((transition_event_id(trace)?, true))
+    } else {
+        // Without an explicit caller attempt_id, never silently collapse two separate
+        // occurrences on the same head into one trace (#2589).
+        Ok((
+            format!(
+                "govern-{}-occ-{}",
+                trace.prior_state,
+                crate::core::ulid::new_ulid()
+            ),
+            false,
+        ))
+    }
+}
+
+fn record_transition_for_event_id(
     store_root: &Path,
     trace: &TransitionTrace,
+    event_id: &str,
+    has_explicit_attempt_id: bool,
 ) -> Result<u64, crate::core::error::DecapodError> {
     if crate::core::broker::DbBroker::new(store_root).is_cloud() {
         return Err(crate::core::error::DecapodError::NotImplemented(
@@ -829,22 +855,6 @@ pub fn record_transition(
         ));
     }
     let trace_digest = transition_trace_digest(trace)?;
-    let has_explicit_attempt_id = trace
-        .attempt_id
-        .as_deref()
-        .map(str::trim)
-        .is_some_and(|s| !s.is_empty());
-    let event_id = if has_explicit_attempt_id {
-        transition_event_id(trace)?
-    } else {
-        // Without an explicit caller attempt_id, never silently collapse two separate
-        // occurrences on the same head into one trace (#2589).
-        format!(
-            "govern-{}-occ-{}",
-            trace.prior_state,
-            crate::core::ulid::new_ulid()
-        )
-    };
     let canonical_payload = trace_json(trace);
 
     if crate::core::state_runtime::is_state_store_root(store_root) {
@@ -859,7 +869,7 @@ pub fn record_transition(
             .unwrap_or_default()
             .as_secs();
         return sidecar.append_transition_trace_event(
-            &event_id,
+            event_id,
             &trace.actor,
             &trace.prior_state,
             TRANSITION_OP,
@@ -898,18 +908,36 @@ pub fn record_transition(
     );
     object.insert("actor".to_string(), Value::String(trace.actor.clone()));
     object.insert("status".to_string(), Value::String(trace.outcome.clone()));
-    object.insert("event_id".to_string(), Value::String(event_id));
+    object.insert("event_id".to_string(), Value::String(event_id.to_string()));
     events::append(store_root, events::TRACES, &event)
 }
 
+pub fn record_transition(
+    store_root: &Path,
+    trace: &TransitionTrace,
+) -> Result<u64, crate::core::error::DecapodError> {
+    let (event_id, has_explicit) = resolve_record_event_id(trace)?;
+    record_transition_for_event_id(store_root, trace, &event_id, has_explicit)
+}
+
 /// Attempt durable transition recording and expose explicit `ReconciliationPending`
-/// (withholding completion) if persistence fails or is unavailable (#2589).
+/// (withholding completion) if persistence fails or is unavailable, returning the
+/// exact persisted/attempted `event_id` (#2589).
 pub fn record_transition_durable(
     store_root: &Path,
     trace: &TransitionTrace,
 ) -> TransitionRecordOutcome {
-    let event_id = transition_event_id(trace).unwrap_or_else(|_| "govern-invalid".to_string());
-    match record_transition(store_root, trace) {
+    let (event_id, has_explicit) = match resolve_record_event_id(trace) {
+        Ok(pair) => pair,
+        Err(err) => {
+            return TransitionRecordOutcome::ReconciliationPending {
+                event_id: "govern-invalid".to_string(),
+                reason: err.to_string(),
+                withhold_completion: true,
+            };
+        }
+    };
+    match record_transition_for_event_id(store_root, trace, &event_id, has_explicit) {
         Ok(seq) => TransitionRecordOutcome::Recorded {
             seq,
             event_id,
@@ -1312,9 +1340,14 @@ impl PendingAttempt {
             AttemptTerminalOutcome::Completed {
                 evidence_hash: existing,
             } => {
+                if !digest_ok(&evidence_hash) {
+                    // Malformed non-digest input cannot overwrite a valid Completed outcome
+                    // or unlock retry (#2589).
+                    return &self.outcome;
+                }
                 if canonicalize_evidence_ref(&evidence_hash) != canonicalize_evidence_ref(existing)
                 {
-                    // Conflicting second completion hash must never be silently dropped (#2589).
+                    // Conflicting valid completion hash must never be silently dropped (#2589).
                     self.awaiting_readback = true;
                     self.observed_late_evidence = Some(evidence_hash);
                     self.outcome = AttemptTerminalOutcome::Stopped {
@@ -1650,12 +1683,22 @@ pub fn qualify_claim_independence(
     let mut withheld_reasons = Vec::new();
     let mut unavailable_links = Vec::new();
 
-    // Demonstrated failure always remains Failed (never collapsed into NotProven or Unknown).
+    // Demonstrated failure always remains Failed (never collapsed into NotProven, Unknown,
+    // or Proven, even when `policy.require_independent_verification == false`) (#2578).
     if ordinary_evidence_judgment == ProofJudgment::Failed {
         return IndependentQualificationResult {
             ordinary_evidence_judgment,
             independence_judgment: ProofJudgment::Failed,
             withheld_reasons: vec!["ORDINARY_EVIDENCE_FAILED".to_string()],
+            unavailable_links,
+            routine_human_wait_required: false,
+        };
+    }
+    if recorded_verdict.is_some_and(|v| v.verdict == ProofJudgment::Failed) {
+        return IndependentQualificationResult {
+            ordinary_evidence_judgment,
+            independence_judgment: ProofJudgment::Failed,
+            withheld_reasons: vec!["INDEPENDENT_VERDICT_FAILED".to_string()],
             unavailable_links,
             routine_human_wait_required: false,
         };
@@ -1809,10 +1852,18 @@ pub fn qualify_claim_independence(
     }
 
     if let Some(env) = envelope {
-        let verifier_id = norm_str(&env.verifier_identity);
-        if verifier_id.is_some() && (verifier_id == maker_actor || verifier_id == reviewer_actor) {
-            withheld_reasons.push("VERIFIER_IDENTITY_CONFLICTS_WITH_MAKER_OR_REVIEWER".to_string());
-            has_dependence = true;
+        match norm_str(&env.verifier_identity) {
+            None => {
+                unavailable_links.push("envelope.verifier_identity".to_string());
+                has_unknown = true;
+            }
+            Some(verifier_id) => {
+                if Some(verifier_id) == maker_actor || Some(verifier_id) == reviewer_actor {
+                    withheld_reasons
+                        .push("VERIFIER_IDENTITY_CONFLICTS_WITH_MAKER_OR_REVIEWER".to_string());
+                    has_dependence = true;
+                }
+            }
         }
     }
 
@@ -1961,18 +2012,29 @@ pub fn qualify_claim_independence(
                         withheld_reasons.push("MAKER_IS_EVALUATOR".to_string());
                         has_dependence = true;
                     }
-                    if let Some(env) = envelope
-                        && let Some(verifier_id) = norm_str(&env.verifier_identity)
-                        && eval_actor != Some(verifier_id)
-                    {
-                        withheld_reasons.push("EVALUATOR_DELEGATION_ACTOR_MISMATCH".to_string());
-                        has_dependence = true;
+                    if let Some(env) = envelope {
+                        match norm_str(&env.verifier_identity) {
+                            None => {
+                                has_unknown = true;
+                            }
+                            Some(verifier_id) if eval_actor != Some(verifier_id) => {
+                                withheld_reasons
+                                    .push("EVALUATOR_DELEGATION_ACTOR_MISMATCH".to_string());
+                                has_dependence = true;
+                            }
+                            Some(_) => {}
+                        }
                     }
+                }
+                let human_principal = norm_str(&del.human_principal);
+                if maker_actor.is_some() && human_principal == maker_actor {
+                    withheld_reasons.push("MAKER_IS_DELEGATING_PRINCIPAL".to_string());
+                    has_dependence = true;
                 }
                 let del_pol_rev = norm_str(&del.policy_revision);
                 if !del.active
                     || blank(&del.delegation_id)
-                    || blank(&del.human_principal)
+                    || human_principal.is_none()
                     || del_pol_rev.is_none()
                     || policy_rev.is_none()
                     || del_pol_rev != policy_rev
@@ -2394,13 +2456,16 @@ fn digest_ok(value: &str) -> bool {
     if value.is_empty() || sentinel(value) {
         return false;
     }
-    let body = value.strip_prefix("sha256:").unwrap_or(value);
-    !body.is_empty()
-        && !sentinel(body)
-        && body.len() >= 8
-        && body
-            .chars()
-            .all(|ch| ch.is_ascii_alphanumeric() || ch == '-' || ch == '_')
+    if value.len() >= 7 && value[..7].eq_ignore_ascii_case("sha256:") {
+        let body = &value[7..];
+        return !body.is_empty()
+            && !sentinel(body)
+            && body.len() >= 8
+            && body
+                .chars()
+                .all(|ch| ch.is_ascii_alphanumeric() || ch == '-' || ch == '_');
+    }
+    value.len() >= 8 && value.chars().all(|ch| ch.is_ascii_hexdigit())
 }
 
 fn sentinel(value: &str) -> bool {
@@ -4651,5 +4716,207 @@ mod tests {
                 Some("aaa-second".to_string())
             ]
         );
+    }
+
+    #[test]
+    fn issue_2578_and_2589_round3_regressions() {
+        let state = identity("s0");
+        let accepted_source_rev = "sha256:acceptedcsvreq0001";
+        let policy = FrozenIndependencePolicy {
+            policy_revision: "policy-rev-2578".to_string(),
+            selection_process_revision: "sel-proc-v1".to_string(),
+            accepted_source_revision: accepted_source_rev.to_string(),
+            required_isolation_axes: vec![
+                IsolationAxis::ParentTurns,
+                IsolationAxis::ProjectInstructions,
+            ],
+            require_independent_verification: true,
+            require_evaluator_delegation: true,
+            bound: state.clone(),
+        };
+        let mut valid_envelope = envelope(
+            excluded(
+                EvidenceSource::NativeTrace,
+                Some("sha256:parentturnexcl0001"),
+            ),
+            excluded(
+                EvidenceSource::ExternalObservation,
+                Some("sha256:projectinstrexcl01"),
+            ),
+        );
+        valid_envelope.verifier_identity = "verifier-agent".to_string();
+        let delegation = EvaluatorDelegation {
+            evaluator_actor: "verifier-agent".to_string(),
+            delegation_id: "del-2578-01".to_string(),
+            human_principal: "human-owner@example.invalid".to_string(),
+            policy_revision: "policy-rev-2578".to_string(),
+            active: true,
+            requires_routine_human_approval: false,
+        };
+        let attr = |role: &str, actor: Option<&str>, digest: Option<&str>| ArtifactAttribution {
+            role: role.to_string(),
+            producer_actor: actor.map(str::to_string),
+            artifact_digest: digest.map(str::to_string),
+            derived_from_maker_interpretation: false,
+            shared_accepted_source_revision: Some(accepted_source_rev.to_string()),
+        };
+        let base_attr = ClaimAttributionSet {
+            implementation: attr(
+                "implementation",
+                Some("maker-agent"),
+                Some("sha256:impldigest000001"),
+            ),
+            assertions: attr(
+                "assertions",
+                Some("qa-harness"),
+                Some("sha256:assertdigest0001"),
+            ),
+            expected_data: attr(
+                "expected_data",
+                Some("qa-harness"),
+                Some("sha256:expectedcsv00001"),
+            ),
+            helper: attr(
+                "helper",
+                Some("qa-harness"),
+                Some("sha256:helperdigest0001"),
+            ),
+            evaluation_instructions: attr(
+                "evaluation_instructions",
+                Some("policy-owner"),
+                Some("sha256:evalinstr0000001"),
+            ),
+            selection_process_revision: "sel-proc-v1".to_string(),
+            selection_process_author: Some("policy-owner".to_string()),
+            reviewer_actor: "reviewer-agent".to_string(),
+            verifier_session_id: "sess-fresh-02".to_string(),
+            verifier_vendor: "same-vendor".to_string(),
+            verifier_model: "same-model-v1".to_string(),
+            maker_model: "same-model-v1".to_string(),
+        };
+        let v_ok = RecordedIndependentVerdict::record_blinded(
+            "verdict-r3-ok",
+            state.clone(),
+            accepted_source_rev,
+            "sha256:independentcsvout1",
+            false,
+            ProofJudgment::Proven,
+        );
+
+        // Item 1: Blank envelope.verifier_identity must fail closed (never Proven).
+        let mut blank_env = valid_envelope.clone();
+        blank_env.verifier_identity = "   ".to_string();
+        let r_blank = qualify_claim_independence(
+            &passing_claim(),
+            &state,
+            &policy,
+            &policy.required_isolation_axes,
+            Some(&blank_env),
+            &base_attr,
+            Some(&delegation),
+            Some(&v_ok),
+        );
+        assert_ne!(
+            r_blank.independence_judgment,
+            ProofJudgment::Proven,
+            "blank envelope.verifier_identity must never return Proven"
+        );
+        assert!(
+            r_blank
+                .unavailable_links
+                .contains(&"envelope.verifier_identity".to_string())
+        );
+
+        // Item 4: RecordedIndependentVerdict::Failed must NEVER return Proven even when require_independent_verification == false!
+        let mut non_ind_policy = policy.clone();
+        non_ind_policy.require_independent_verification = false;
+        let v_failed = RecordedIndependentVerdict::record_blinded(
+            "verdict-r3-fail",
+            state.clone(),
+            accepted_source_rev,
+            "sha256:brokenout00000001",
+            false,
+            ProofJudgment::Failed,
+        );
+        let r_failed = qualify_claim_independence(
+            &passing_claim(),
+            &state,
+            &non_ind_policy,
+            &[],
+            Some(&valid_envelope),
+            &base_attr,
+            Some(&delegation),
+            Some(&v_failed),
+        );
+        assert_eq!(
+            r_failed.independence_judgment,
+            ProofJudgment::Failed,
+            "explicit RecordedIndependentVerdict::Failed must never become Proven when require_independent_verification == false"
+        );
+
+        // Item 5: Maker as EvaluatorDelegation.human_principal must be rejected!
+        let mut maker_principal_del = delegation.clone();
+        maker_principal_del.human_principal = " maker-agent ".to_string();
+        let r_mp = qualify_claim_independence(
+            &passing_claim(),
+            &state,
+            &policy,
+            &policy.required_isolation_axes,
+            Some(&valid_envelope),
+            &base_attr,
+            Some(&maker_principal_del),
+            Some(&v_ok),
+        );
+        assert_eq!(
+            r_mp.independence_judgment,
+            ProofJudgment::NotProven,
+            "maker cannot be the delegating human_principal"
+        );
+
+        // Item 9a: record_transition_durable returns the EXACT event_id persisted when attempt_id is None!
+        let root = tempfile::tempdir().unwrap();
+        let admission = Admission {
+            phase: TransitionPhase::Rejected,
+            reason: "missing grant".to_string(),
+            cause: Some(AdmissionCause::PrerequisiteNotProven),
+        };
+        let mut unkeyed = transition_trace(TraceInput {
+            actor: "agent-a",
+            requested: "stop_unkeyed_durable",
+            prior: &state,
+            admission: &admission,
+            scope: &[],
+            expected: &[],
+            observed: &[],
+            evidence_hash: None,
+            judgment: ProofJudgment::NotProven,
+            reason: "stopped without grant",
+            proof_cause: None,
+        });
+        unkeyed.attempt_id = None;
+        let outcome = record_transition_durable(root.path(), &unkeyed);
+        let TransitionRecordOutcome::Recorded { event_id, .. } = outcome else {
+            panic!("expected Recorded outcome, got {outcome:?}");
+        };
+        let stored_events = events::query(root.path(), events::TRACES, 10).unwrap();
+        assert_eq!(stored_events.len(), 1);
+        assert_eq!(
+            stored_events[0].event_id, event_id,
+            "record_transition_durable must return the exact persisted event_id"
+        );
+
+        // Item 9b: Malformed non-digest input on an already-Completed PendingAttempt must NOT overwrite Completed or unlock retry!
+        let mut completed = PendingAttempt::new("att-completed-r3", identity("s0"), 2000, 2);
+        assert!(matches!(
+            completed.receive_success_event(1500, "sha256:validhash0000001"),
+            AttemptTerminalOutcome::Completed { .. }
+        ));
+        let after_noise = completed.receive_success_event(1600, "not-a-digest");
+        assert!(
+            matches!(after_noise, AttemptTerminalOutcome::Completed { .. }),
+            "malformed non-digest noise must not overwrite Completed to Stopped: {after_noise:?}"
+        );
+        assert!(!completed.awaiting_readback);
+        assert!(!completed.can_retry());
     }
 }

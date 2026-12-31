@@ -588,10 +588,11 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
         ],
     };
 
+    let claimed_actor = crate::current_agent_id();
     let export_grant = LiveDelegationGrant {
         grant_id: "grant-export".into(),
         holder: "export-authority-holder".into(),
-        actor: "agent-maker".into(),
+        actor: claimed_actor.clone(),
         policy_revision: "pol-v1".into(),
         permitted_actions: BTreeSet::from(["export.csv".into()]),
         permitted_paths: BTreeSet::from(["src/export".into()]),
@@ -602,7 +603,7 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
     let migration_grant = LiveDelegationGrant {
         grant_id: "grant-migration".into(),
         holder: "db-authority-holder".into(),
-        actor: "agent-maker".into(),
+        actor: claimed_actor.clone(),
         policy_revision: "pol-v1".into(),
         permitted_actions: BTreeSet::from(["schema.migrate".into()]),
         permitted_paths: BTreeSet::from(["migrations".into()]),
@@ -616,7 +617,7 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
                     scope: &AcceptedWorkScope,
                     grants: Vec<LiveDelegationGrant>,
                     holder: &str| EffectBoundaryRequest {
-        actor: "agent-maker".into(),
+        actor: claimed_actor.clone(),
         requested_action: action.into(),
         target_paths: paths.iter().map(|s| s.to_string()).collect(),
         accepted_work: scope.clone(),
@@ -951,10 +952,11 @@ fn issue_2588_adversarial_round2_regressions() {
             forbidden_paths: BTreeSet::from(["src/secrets".into(), "migrations".into()]),
         }],
     };
+    let claimed_actor = crate::current_agent_id();
     let grant = LiveDelegationGrant {
         grant_id: "grant-1".into(),
         holder: "export-holder".into(),
-        actor: "agent-maker".into(),
+        actor: claimed_actor.clone(),
         policy_revision: "pol-v1".into(),
         permitted_actions: BTreeSet::from(["export.csv".into()]),
         permitted_paths: BTreeSet::from(["src/export/".into()]),
@@ -963,7 +965,7 @@ fn issue_2588_adversarial_round2_regressions() {
         expires_at_epoch: Some(5000),
     };
     let mk = |paths: &[&str], g: LiveDelegationGrant| EffectBoundaryRequest {
-        actor: "agent-maker".into(),
+        actor: claimed_actor.clone(),
         requested_action: "export.csv".into(),
         target_paths: paths.iter().map(|s| s.to_string()).collect(),
         accepted_work: scope.clone(),
@@ -1040,7 +1042,7 @@ fn issue_2588_adversarial_round2_regressions() {
         },
         {
             let mut g = grant.clone();
-            g.holder = "agent-maker".into();
+            g.holder = claimed_actor.clone();
             g
         },
         {
@@ -1119,4 +1121,155 @@ fn issue_2588_adversarial_round2_regressions() {
         affected_check_ids: vec![],
     };
     assert!(adopt_scope_edit(&scope, &traversal_prop, "human-intent-owner").is_err());
+}
+
+#[test]
+fn issue_2588_round3_regressions() {
+    use crate::core::governed_transition::ProofJudgment;
+
+    let temp = fixture();
+    let root = temp.path();
+    let future = format!(
+        "{}Z",
+        time::OffsetDateTime::now_utc().unix_timestamp() + 3600
+    );
+    let approval_id = approval_fixture(root, RESUME_OPERATION, "global", &future);
+    checkpoint_execution(
+        root,
+        "run_execution",
+        "checkpoint_1",
+        std::slice::from_ref(&approval_id),
+    )
+    .unwrap();
+
+    let scope = AcceptedWorkScope {
+        scope_revision: "scope-v1".into(),
+        intent_owner: "human-intent-owner".into(),
+        request_summary: "export CSV".into(),
+        constraints: vec![AcceptedConstraint {
+            constraint_id: "c1".into(),
+            allowed_actions: BTreeSet::from(["export.csv".into()]),
+            allowed_paths: BTreeSet::from(["src/export".into()]),
+            forbidden_paths: BTreeSet::from(["migrations".into()]),
+        }],
+    };
+    let grant_for = |actor: &str| LiveDelegationGrant {
+        grant_id: "grant-1".into(),
+        holder: "export-holder".into(),
+        actor: actor.into(),
+        policy_revision: "pol-v1".into(),
+        permitted_actions: BTreeSet::from(["export.csv".into()]),
+        permitted_paths: BTreeSet::from(["src/export".into()]),
+        active: true,
+        revoked: false,
+        expires_at_epoch: Some(5000),
+    };
+
+    // Item 2: Impostor actor (not the claimed task assignee) must NEVER return Allow!
+    let impostor_req = EffectBoundaryRequest {
+        actor: "impostor-not-task-assignee".into(),
+        requested_action: "export.csv".into(),
+        target_paths: BTreeSet::from(["src/export/invoices.rs".into()]),
+        accepted_work: scope.clone(),
+        current_policy_revision: "pol-v1".into(),
+        live_grants: vec![grant_for("impostor-not-task-assignee")],
+        required_holder: "export-holder".into(),
+        now_epoch: 1000,
+        minimum_inputs_present: true,
+        minimum_inputs_fresh: true,
+        policy_requires_independent_verdict: true,
+        independent_verdict: ProofJudgment::Proven,
+        record_state: EffectRecordState::Recorded,
+    };
+    let impostor_decision =
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &impostor_req);
+    assert_ne!(
+        impostor_decision.action,
+        EffectBoundaryAction::Allow,
+        "impostor actor not matching claimed task assignee must never Allow"
+    );
+
+    // Item 6: adopt_scope_edit rejects blank-only added_actions {"   "} and no-op proposals.
+    let blank_action_prop = ScopeEditProposal {
+        proposal_id: "prop-blank-action".into(),
+        proposed_by: "agent-maker".into(),
+        base_scope_revision: "scope-v1".into(),
+        new_scope_revision: "scope-v2".into(),
+        added_actions: BTreeSet::from(["   ".into()]),
+        added_paths: BTreeSet::new(),
+        removed_forbidden_paths: BTreeSet::new(),
+        affected_check_ids: vec![],
+    };
+    assert!(
+        adopt_scope_edit(&scope, &blank_action_prop, "human-intent-owner").is_err(),
+        "blank-only added_actions must be rejected"
+    );
+
+    // Item 3a: Unnormalizable plan.constraints.forbidden_paths (e.g. "/src/export") and
+    // glob plan.constraints.forbidden_paths (e.g. "src/export/**") MUST fail closed (NOT Allow)!
+    for bad_forbid in ["/src/export", "src/export/**"] {
+        let t = fixture();
+        let r = t.path();
+        git(r, &["branch", "main"]);
+        let aid = approval_fixture(r, RESUME_OPERATION, "global", &future);
+        let mut plan = plan_governance::load_plan(r).unwrap().unwrap();
+        plan.constraints.forbidden_paths = vec![bad_forbid.into()];
+        plan_governance::save_plan(r, &plan).unwrap();
+        checkpoint_execution(r, "run_execution", "cp_forbid", std::slice::from_ref(&aid)).unwrap();
+        let real_actor = crate::current_agent_id();
+        let req = EffectBoundaryRequest {
+            actor: real_actor.clone(),
+            requested_action: "export.csv".into(),
+            target_paths: BTreeSet::from(["src/export/invoices.rs".into()]),
+            accepted_work: scope.clone(),
+            current_policy_revision: "pol-v1".into(),
+            live_grants: vec![grant_for(&real_actor)],
+            required_holder: "export-holder".into(),
+            now_epoch: 1000,
+            minimum_inputs_present: true,
+            minimum_inputs_fresh: true,
+            policy_requires_independent_verdict: true,
+            independent_verdict: ProofJudgment::Proven,
+            record_state: EffectRecordState::Recorded,
+        };
+        let dec = evaluate_effect_boundary(r, "run_execution", "cp_forbid", &req);
+        assert_ne!(
+            dec.action,
+            EffectBoundaryAction::Allow,
+            "plan forbidden path '{bad_forbid}' must block src/export/invoices.rs"
+        );
+    }
+
+    // Item 3b: Valid glob trajectory.repo_scope (["src/**"] or ["."]) MUST admit src/export/invoices.rs!
+    for valid_scope in ["src/**", "."] {
+        let t = fixture();
+        let r = t.path();
+        let aid = approval_fixture(r, RESUME_OPERATION, "global", &future);
+        let mut traj = trajectory::load_trajectory(r, "run_execution").unwrap();
+        traj.repo_scope = vec![valid_scope.into()];
+        trajectory::write_trajectory(r, &traj).unwrap();
+        checkpoint_execution(r, "run_execution", "cp_glob", std::slice::from_ref(&aid)).unwrap();
+        let real_actor = crate::current_agent_id();
+        let req = EffectBoundaryRequest {
+            actor: real_actor.clone(),
+            requested_action: "export.csv".into(),
+            target_paths: BTreeSet::from(["src/export/invoices.rs".into()]),
+            accepted_work: scope.clone(),
+            current_policy_revision: "pol-v1".into(),
+            live_grants: vec![grant_for(&real_actor)],
+            required_holder: "export-holder".into(),
+            now_epoch: 1000,
+            minimum_inputs_present: true,
+            minimum_inputs_fresh: true,
+            policy_requires_independent_verdict: true,
+            independent_verdict: ProofJudgment::Proven,
+            record_state: EffectRecordState::Recorded,
+        };
+        let dec = evaluate_effect_boundary(r, "run_execution", "cp_glob", &req);
+        assert_eq!(
+            dec.action,
+            EffectBoundaryAction::Allow,
+            "valid trajectory repo_scope '{valid_scope}' must admit src/export/invoices.rs: {dec:?}"
+        );
+    }
 }
