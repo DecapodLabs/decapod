@@ -1397,6 +1397,11 @@
       "id": "cp-init-mega-consolidation",
       "summary": "Initialize mega-PR consolidation plan, claim, and governance baseline on origin/master 41fe41061.",
       "input_digest": "sha256:21aea84f04272d54f36d812ab41830b3a8ce1375f45959c15922adfef3eb5ae5"
+    },
+    {
+      "id": "cp-merge-1-pr2900",
+      "summary": "Merge PR #2900 (3d5c377cb: #2866-#2875, #2882 AC2) via true --no-ff ancestry.",
+      "input_digest": "sha256:c58eb799ad255395d07a647670e3815af52faf334fa6893a2a1d833e6f4c61d1"
     }
   ],
   "intents": {

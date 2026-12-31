@@ -1815,7 +1815,7 @@ pub(crate) fn inspect_persisted_contract_transitions(
                     "CONTRACT_TRANSITION_ENVELOPE_MISSING: persisted Ed25519 receipt lacks signed_envelope_json".into(),
                 )),
             },
-            "github_pr_review" | "cloud_governance_decision" => {
+            "github_pr_review" | "github_issue_comment" | "cloud_governance_decision" => {
                 // Verify every retired verifier digest against live candidate HEAD first.
                 let mut digest_ok = Ok(());
                 for entry in &payload.retired_verifiers {
@@ -1892,6 +1892,31 @@ pub(crate) fn inspect_persisted_contract_transitions(
                                     }
                                     None => Err(crate::core::error::DecapodError::ValidationError(
                                         "CONTRACT_TRANSITION_GITHUB_METADATA_MISSING".into(),
+                                    )),
+                                }
+                            } else if receipt.authority_basis == "github_issue_comment" {
+                                match receipt.github_issue_number.zip(receipt.github_comment_id) {
+                                    Some((issue_num, comment_id)) => {
+                                        transition_approval::verify_github_issue_comment(
+                                            checkout_root,
+                                            &resolved,
+                                            transition_approval::CONTRACT_TRANSITION_SCOPE,
+                                            issue_num,
+                                            Some(comment_id),
+                                            Some(&receipt.requesting_agent),
+                                        )
+                                        .and_then(|live| {
+                                            if live.receipt_digest == receipt.receipt_digest {
+                                                Ok(())
+                                            } else {
+                                                Err(crate::core::error::DecapodError::ValidationError(
+                                                    "CONTRACT_TRANSITION_RECEIPT_MISMATCH: live GitHub Issue approval comment digest changed".into(),
+                                                ))
+                                            }
+                                        })
+                                    }
+                                    None => Err(crate::core::error::DecapodError::ValidationError(
+                                        "CONTRACT_TRANSITION_GITHUB_ISSUE_METADATA_MISSING".into(),
                                     )),
                                 }
                             } else {
@@ -3791,6 +3816,56 @@ fn collect_suite_runner_changed_test_paths(
     }
 
     changed
+}
+
+fn is_go_test_command(cmd: &ProofDef) -> bool {
+    let base = Path::new(&cmd.command)
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or(&cmd.command);
+    if base.eq_ignore_ascii_case("go") {
+        return true;
+    }
+    cmd.args
+        .iter()
+        .any(|arg| arg.contains("_test.go") || go_recursive_package_selector_root(arg).is_some())
+}
+
+/// Collect net-new candidate-only `*_test.go` files that did not exist at
+/// `accepted_base_sha` so Pass 1 (`accepted_base_verifier_overlay`) excludes
+/// them from whole-package Go test compilation (#2871).
+///
+/// Never excludes files that existed at `accepted_base_sha` and never excludes
+/// production `.go` source files; Pass 2 still runs 100% of candidate tests.
+pub(crate) fn collect_candidate_only_go_test_paths(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    candidate_head_sha: &str,
+    base_verifier_paths: &BTreeSet<String>,
+    accepted_commands: &[ProofDef],
+    accepted_contract: Option<&RepositoryContract>,
+) -> BTreeSet<String> {
+    let has_go_context = base_verifier_paths.iter().any(|p| p.ends_with("_test.go"))
+        || accepted_commands.iter().any(is_go_test_command);
+    if !has_go_context {
+        return BTreeSet::new();
+    }
+    let is_exempt = |path: &str| {
+        accepted_contract
+            .is_some_and(|c| path_matches_accepted_non_verification(path, accepted_commands, c))
+    };
+    let mut excluded = BTreeSet::new();
+    for path in git_diff_changed_paths(checkout_root, accepted_base_sha, candidate_head_sha, None) {
+        if is_exempt(&path) || !path.ends_with("_test.go") || base_verifier_paths.contains(&path) {
+            continue;
+        }
+        if git_blob_entry_at_rev(checkout_root, accepted_base_sha, &path).is_none()
+            && git_blob_entry_at_rev(checkout_root, candidate_head_sha, &path).is_some()
+        {
+            excluded.insert(path);
+        }
+    }
+    excluded
 }
 
 /// Detect unapproved historical rollbacks or deletions of previously accepted

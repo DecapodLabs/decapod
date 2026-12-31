@@ -688,7 +688,7 @@ fn collect_gh(
                 && names.insert(&j.name)
                 && j.run_id == run.id
                 && j.run_attempt
-                    .is_none_or(|attempt| attempt == run.run_attempt)
+                    .is_none_or(|attempt| attempt >= 1 && attempt <= run.run_attempt)
                 && j.head_sha == s.transport_head(),
             "duplicate or mismatched GitHub job",
         )?;
@@ -754,6 +754,7 @@ fn collect_gh(
         } else {
             None
         };
+        let job_attempt = j.run_attempt.unwrap_or(run.run_attempt);
         let github_attestation = if let Some(log) = &log_digest {
             ensure(
                 hex_digest(&run.api_digest),
@@ -762,7 +763,7 @@ fn collect_gh(
             Some(GithubExecutionAttestation {
                 contract: expected.contract.clone(),
                 run_id: run.id,
-                run_attempt: u32::try_from(run.run_attempt)
+                run_attempt: u32::try_from(job_attempt)
                     .map_err(|_| invalid("GitHub attempt exceeds bound"))?,
                 job_id: j.id,
                 observed_run_head: run.head_sha.clone(),
@@ -783,7 +784,7 @@ fn collect_gh(
                 "github:{}/{}/{}/{}",
                 s.request().repository.full_name(),
                 run.id,
-                run.run_attempt,
+                job_attempt,
                 j.id
             ),
             state: job_state,

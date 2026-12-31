@@ -4296,6 +4296,23 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **Dactyl task claim status** can read live custody in `supabase-cloud` builds. Its persisted custody fallback remains available when the live connector is disabled at compile time.
 - **`docs/trust-and-egress-inventory.md`**: Lists all reviewed outbound `curl`/`gh` sinks (`validate.rs`, `workspace_publication.rs`, `snapshot_provider/{mod,public_buildkite}.rs`, `model_assets.rs`, `propodus.rs`, `rpc.rs`, `lib.rs`) alongside `container_signer.rs` and `derived_release_driver.rs`.
 
+## CLI, Config, and Provider Contract Additions (#2866-#2871, #2874, #2875, #2882)
+
+- **Zero-CLI pre-PR GitHub Issue contract-transition carrier (`decapod govern policy contract-transition consume --github-issue <ISSUE_NUMBER>`, `#2882`)**:
+  - Adds `--github-issue <ISSUE_NUMBER>` to `ContractTransitionSubcommand::Consume` (mutually exclusive with `--github-pr`, `--cloud-decision-id`, `--cloud-lookup`, `--receipt`; requires `--path` and `--reason`), `ContractTransitionConsumeCarriers`, `consume_contract_transition_receipt_with_carriers`, `authority_basis = "github_issue_comment"`, and additive optional `github_issue_number` / `github_comment_id` fields on `VerifiedReceiptDetails` and `ConsumedTransitionReceipt`.
+  - Fail-closed diagnostics: `GITHUB_ISSUE_APPROVAL_REPO_UNSUPPORTED`, `GITHUB_ISSUE_APPROVAL_REPO_MISMATCH`, `GITHUB_ISSUE_APPROVAL_IS_PR`, `GITHUB_ISSUE_APPROVAL_INVALID`, `GITHUB_ISSUE_APPROVAL_IDENTITY_CHANGED`, `GITHUB_ISSUE_APPROVAL_NOT_FOUND`, `CONTRACT_TRANSITION_GITHUB_ISSUE_METADATA_MISSING`.
+  - Legacy `decapod govern policy contract-transition sign` accepts both 83-byte PKCS#8 v2 and 48-byte PKCS#8 v1 Ed25519 DER private keys (`#2867`) after verifying the derived public key against trusted signers.
+
+- **Maintainer signer CLI (`decapod govern policy maintainer-signer {init, status}`, `#2867`)**:
+  - `init --key-id <id> [--key-out <path>] [--repo-signers] [--force] [--format json|text]`: generates a `0600` PKCS#8 DER Ed25519 private key strictly outside the repository checkout / `.git` common dir and writes its 64-hex public key to `~/.config/decapod/maintainer-signers.json` (or `.decapod/repository-policy-signers.json` with `--repo-signers`), preserving existing `keys` and `webauthn_keys`. Fails closed with `MAINTAINER_SIGNER_AGENT_CALLER_DENIED` whenever `DECAPOD_AGENT_ID` is set or `--key-id` matches an agent handle.
+  - `status [--format json|text]`: inspects trusted Ed25519 and WebAuthn signer inventories across host and repository stores without creating `.decapod/` state.
+- **Validation disk headroom config (`[workspace].validate_headroom_bytes`, `#2869`)**: Optional `u64` margin added on top of the committed host reserve (`32 GiB` default or committed `min_free_bytes`, honoring `min_free_bytes = 0` explicit opt-out) checked at `decapod validate` startup preflight (`WORKSPACE_DISK_SPACE_LOW` / `WORKSPACE_DISK_SPACE_UNAVAILABLE`).
+- **Advisory CI jobs config (`[proof].advisory_ci_jobs`, `#2870`)**: Optional list of exact GitHub Actions job display names accepted on the target base commit (candidate modifications fail closed with `ADVISORY_CI_JOBS_NOT_ACCEPTED`). Never downgrades any job present in the required catalog; non-success advisory runs emit `stage=advisory_job_warning` diagnostics and `TerminalSourceRuns::advisory_warnings()`.
+- **Sealed failed-jobs rerun & mixed-attempt artifact selection (`#2870`)**: `AuthorizedGithubWorkflowRerun::new_failed_jobs` authorizes `POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun-failed-jobs`; `GithubWorkflowInventory::{artifact_selection_for_attempt, download_artifacts_batch_for_attempts}` bind per-job `run_attempt` (`1..=run.run_attempt`) into `ArtifactFiles.origin`.
+- **Dual-root Pass 1 diagnostic field (`#2871`)**: `dual-root-base-<N>.diagnostic.json` records `excluded_candidate_only_paths` listing net-new candidate-only `*_test.go` files removed from the Pass 1 snapshot.
+- **Migration docs (`docs/agent/config-schema.md`, `#2866`)**: Documents `$TMPDIR/decapod-locks/state-migrate-<repo-hash>.lock` and `<parent>/<repo>.decapod/.local/witnesses.db` (`host_kv_meta`, namespace `state_migration`) as the live checkpoint/receipt storage.
+- **Darkmatter/Cloud `todo` JSON envelope contract (`src/decapod/core/todo_state.rs`, `docs/agent/config-schema.md`, `#2875`)**: `decapod todo` JSON responses emit `"backend": "darkmatter"` when `[repo].backend` resolves to hosted Memoria Cloud (`"darkmatter"` or CLI alias `"cloud"`, routing via `/functions/v1/decapod-onboarding/cloud-control` `memoria_write`/`memoria_read` and honoring loopback `DECAPOD_CLOUD_TEST_ORIGIN` under `DECAPOD_TEST_MODE=1`) and preserve `"backend": "state"` for local Git sidecar repositories.
+
 <!-- decapod:codebase-contract:start -->
 
 ## Codebase Contract Snapshot
@@ -4308,7 +4325,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84`
+- Repository signal fingerprint: `b0caa98c99b23eb1ad95b9c29ca586a78e25a07243f91e39961a9cb3742f2063`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

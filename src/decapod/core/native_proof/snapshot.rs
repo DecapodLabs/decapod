@@ -948,13 +948,16 @@ fn write_overlay_regular_file(path: &Path, bytes: &[u8], executable: bool) -> io
 
 /// Overlay exact `accepted_base_sha` blob bytes & modes for `base_verifier_paths`
 /// (and accepted-base `package.json` `scripts` when `overlay_package_json_scripts`
-/// is true) onto an owned frozen candidate snapshot for Pass 1 dual-root local
-/// verification (#2294, #1949).
+/// is true), removing any verified net-new candidate-only whole-package test files
+/// in `exclude_candidate_only_paths` that did not exist at `accepted_base_sha`
+/// (#2294, #1949, #2871).
+#[allow(clippy::too_many_arguments)]
 pub fn overlay_accepted_base_verifiers(
     snapshot: &OwnedExecutionSnapshot,
     inputs: &IdentityInputs,
     accepted_base_sha: &str,
     base_verifier_paths: &BTreeSet<String>,
+    exclude_candidate_only_paths: &BTreeSet<String>,
     overlay_package_json_scripts: bool,
     limits: SnapshotLimits,
     cancel: &Cancellation,
@@ -981,6 +984,24 @@ pub fn overlay_accepted_base_verifiers(
         return Err(invalid(
             "dual-root overlay accepted base revision differs from snapshot",
         ));
+    }
+
+    for relative in exclude_candidate_only_paths {
+        budget.remaining()?;
+        let target = safe_overlay_target(snapshot.root(), relative)?;
+        let raw = budget.git(
+            snapshot.root(),
+            &["ls-tree", "-z", accepted_base_sha, "--", relative],
+        )?;
+        let exists_at_base = raw.split(|b| *b == 0).any(|record| !record.is_empty());
+        if exists_at_base {
+            return Err(invalid(format!(
+                "dual-root candidate-only exclusion refused: path exists at accepted base: {relative}"
+            )));
+        }
+        if target.exists() {
+            fs::remove_file(&target)?;
+        }
     }
 
     for relative in base_verifier_paths {

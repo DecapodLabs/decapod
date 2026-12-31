@@ -920,6 +920,15 @@ Do not install or run the compaction candidate against the machine coordination 
   - **Tier 2 (`git_published`)**: non-GitHub Git remotes or explicitly accepted bare local Git remotes (`repo.allow_local_git_delivery_remote = true` under accepted `repo.pr-readiness.v1`) run exact-candidate `decapod validate` and pure-Git `decapod workspace publish` + independent `git ls-remote` readback without requiring `gh` on `PATH`, emitting `delivery_tier = "git_published"`, `remote_verified = true`, `git_published = true`, `forge_admitted = false`, `pr_verified = false`, and `forge PR admission N/A (non-GitHub remote)`.
   - **Tier 3 (`forge_admitted`)**: GitHub remotes retain existing `gh` PR admission verification (`delivery_tier = "forge_admitted"`, `forge_admitted = true`, `pr_verified = true`) and reviewed CI preflights (`decapod.pr-readiness.v1`).
 
+## Maintainer Signer Provisioning, Disk Preflight Triage, and CI Rerun Operations (#2866, #2867, #2869, #2870, #2882)
+
+- **Zero-CLI pre-PR GitHub Issue contract-transition approval (`#2882`)**: When an agent hits `ACCEPTED_BASE_VERIFIER_FAILED` for an intentional breaking change before opening a PR, the agent runs `decapod govern policy contract-transition prepare --path <PATH>... --reason "<REASON>"` and presents the diff and `transition_id` to a repo owner/maintainer; the maintainer approves from GitHub in the browser by commenting `approve <transition_id>` on the tracked issue (zero terminal commands or keyfiles), and the agent consumes it via `decapod govern policy contract-transition consume --github-issue <ISSUE_NUMBER> --path <PATH>... --reason "<REASON>"` before running `decapod validate`.
+- **Maintainer Ed25519 signer enrollment (`#2867`)**: Legacy offline signing remains available when needed: from a human terminal with `DECAPOD_AGENT_ID` unset, run `decapod govern policy maintainer-signer init --key-id <owner-id>` to generate an external `0600` key under `~/.config/decapod/keys/` and register its public key in `~/.config/decapod/maintainer-signers.json` without clobbering existing `webauthn_keys` passkey entries (`contract-transition sign` also accepts standard 48-byte PKCS#8 v1 Ed25519 DER keys matching enrolled signers). Inspect configured signers anytime via `decapod govern policy maintainer-signer status`.
+- **Startup disk-headroom failure triage (`#2869`)**: When `decapod validate` fails fast with `WORKSPACE_DISK_SPACE_LOW` before executing test suites, inspect eligible merged worktrees reported in the error detail and run `decapod workspace prune-merged` (or free volume space above the 32 GiB reserve + `[workspace].validate_headroom_bytes`) before retrying.
+- **Failed-jobs-only CI recovery and advisory warnings (`#2870`)**: When an unacquired hosted-runner capacity cancellation triggers automatic retry, Decapod requests `POST .../rerun-failed-jobs` so passing prior-attempt jobs preserve verified custody without redundant execution. Accepted-base `[proof].advisory_ci_jobs` flakes emit `stage=advisory_job_warning` diagnostics without stalling required publication proof.
+- **Sidecar migration witness inspection (`#2866`)**: Active cutover checkpoints and receipts reside in `<parent>/<repo>.decapod/.local/witnesses.db` (`host_kv_meta`, namespace `state_migration`) under exclusive lock `$TMPDIR/decapod-locks/state-migrate-<repo-hash>.lock` (not `.decapod/data/migration_checkpoint.json`).
+- **Headless CI/container sidecar operation (`#2874`)**: Non-interactive containers (including `nektos/act` and headless Linux CI runners) no longer require external `GIT_TERMINAL_PROMPT=0` environment workarounds to avoid `/dev/tty` hangs on unauthenticated sidecar remotes; `sidecar_state.rs` enforces non-interactive Git subprocesses unconditionally.
+
 <!-- decapod:capability-overlay:background-processing:start -->
 
 Generated capability obligations: `background-processing` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
@@ -972,7 +981,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84`
+- Repository signal fingerprint: `b0caa98c99b23eb1ad95b9c29ca586a78e25a07243f91e39961a9cb3742f2063`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -257,6 +257,7 @@ fn write_canonical_local_config(repo: &Path) {
         rust_workers: None,
         carrier: None,
         skip_validation: false,
+        advisory_ci_jobs: Vec::new(),
         commands,
     };
 

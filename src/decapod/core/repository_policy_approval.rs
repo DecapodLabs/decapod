@@ -126,6 +126,10 @@ pub struct VerifiedReceiptDetails {
     pub github_pr_number: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub github_review_id: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub github_issue_number: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub github_comment_id: Option<u64>,
 }
 
 /// Canonical disposition for a sender-bound Decapod Cloud consent request (#2322).
@@ -263,12 +267,14 @@ impl ApprovalInput {
     }
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 struct Signers {
     schema: String,
     #[serde(default)]
     keys: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    webauthn_keys: BTreeMap<String, serde_json::Value>,
 }
 
 #[derive(Deserialize)]
@@ -312,7 +318,7 @@ fn verify_signed_subject(
 ) -> Option<(SignedApproval, [u8; 32])> {
     use ring::signature::{ED25519, UnparsedPublicKey};
 
-    if keys.len() > 16 * 1024 || envelope.len() > 4096 {
+    if keys.len() > 32 * 1024 || envelope.len() > 4096 {
         return None;
     }
     let signers = serde_json::from_slice::<Signers>(keys).ok()?;
@@ -682,6 +688,8 @@ pub(crate) fn verify_signed_receipt_input(
         cloud_decision_id: None,
         github_pr_number: None,
         github_review_id: None,
+        github_issue_number: None,
+        github_comment_id: None,
     })
 }
 
@@ -724,6 +732,93 @@ pub(crate) struct GitHubPullReviewPayload {
     pub(crate) body: Option<String>,
     pub(crate) user: Option<GitHubReviewUser>,
     pub(crate) submitted_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub(crate) struct GitHubIssuePayload {
+    pub(crate) number: u64,
+    pub(crate) state: String,
+    #[serde(default)]
+    pub(crate) repository_url: Option<String>,
+    #[serde(default)]
+    pub(crate) html_url: Option<String>,
+    #[serde(default)]
+    pub(crate) pull_request: Option<serde_json::Value>,
+    #[serde(default)]
+    #[allow(dead_code)]
+    pub(crate) user: Option<GitHubReviewUser>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub(crate) struct GitHubIssueCommentPayload {
+    pub(crate) id: u64,
+    #[serde(default)]
+    pub(crate) body: Option<String>,
+    #[serde(default)]
+    pub(crate) user: Option<GitHubReviewUser>,
+    #[serde(default)]
+    pub(crate) created_at: Option<String>,
+    #[serde(default)]
+    pub(crate) updated_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum GitHubIssueCommentIntent {
+    Approve,
+    Revoke,
+}
+
+fn classify_github_issue_comment_intent(
+    body: &str,
+    expected_tid_lower: &str,
+) -> Option<GitHubIssueCommentIntent> {
+    let lower = body.to_ascii_lowercase();
+    if expected_tid_lower.len() != 64 || !lower.contains(expected_tid_lower) {
+        return None;
+    }
+    const NEGATED_OR_REVOCATION_PHRASES: &[&str] = &[
+        "not approve",
+        "not approved",
+        "do not approve",
+        "don't approve",
+        "cannot approve",
+        "can't approve",
+        "won't approve",
+        "never approve",
+        "unapprove",
+        "unapproved",
+        "disapprove",
+        "disapproved",
+        "revoke",
+        "revoked",
+        "rescind",
+        "rescinded",
+        "withdraw",
+        "withdrawn",
+    ];
+    if NEGATED_OR_REVOCATION_PHRASES
+        .iter()
+        .any(|phrase| lower.contains(phrase))
+    {
+        return Some(GitHubIssueCommentIntent::Revoke);
+    }
+    let mut has_approve = false;
+    let mut has_reject = false;
+    for token in lower.split(|c: char| !c.is_ascii_alphanumeric()) {
+        match token {
+            "approve" | "approved" => has_approve = true,
+            "reject" | "rejected" | "deny" | "denied" | "cancel" | "canceled" | "cancelled"
+            | "veto" | "vetoed" => has_reject = true,
+            _ => {}
+        }
+    }
+    if has_approve {
+        Some(GitHubIssueCommentIntent::Approve)
+    } else if has_reject {
+        Some(GitHubIssueCommentIntent::Revoke)
+    } else {
+        None
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -906,12 +1001,201 @@ where
             cloud_decision_id: None,
             github_pr_number: Some(pr_number),
             github_review_id: Some(review.id),
+            github_issue_number: None,
+            github_comment_id: None,
         });
     }
 
     Err(DecapodError::ValidationError(format!(
         "GITHUB_PR_APPROVAL_NOT_FOUND: PR #{pr_number} has no live non-dismissed maintainer (ADMIN/MAINTAIN/WRITE) APPROVED review on exact commit '{}' referencing transition_id '{}'",
         subject.head_sha, subject.transition_id
+    )))
+}
+
+/// Pure, fail-closed verifier for a zero-CLI pre-PR GitHub Issue maintainer
+/// approval comment (#2882).
+///
+/// Requires:
+/// - exact open non-PR GitHub Issue belonging to `slug`;
+/// - a live (latest decisive comment per human maintainer is `Approve`, not
+///   later revoked/rejected/negated), non-bot `User` commenter whose login is
+///   not an agent handle and does not match `requesting_agent`;
+/// - comment body contains the exact 64-hex `subject.transition_id` AND
+///   explicit `approve`/`approved` intent (without negation/revocation);
+/// - commenter holds `ADMIN`, `MAINTAIN`, or `WRITE` repository permission
+///   verified via GitHub's collaborator permission API;
+/// - live comment timestamp within bounded TTL (`DEFAULT_GITHUB_PR_APPROVAL_SECONDS`).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn verify_github_issue_comment_payload<F>(
+    slug: &str,
+    subject: &ResolvedTransitionSubject,
+    scope: &str,
+    issue_number: u64,
+    issue: &GitHubIssuePayload,
+    comments: &[GitHubIssueCommentPayload],
+    expected_comment_id: Option<u64>,
+    requesting_agent: Option<&str>,
+    mut fetch_permission: F,
+    now: i64,
+) -> Result<VerifiedReceiptDetails, DecapodError>
+where
+    F: FnMut(u64, &str) -> Result<String, DecapodError>,
+{
+    if issue_number == 0 || issue.number != issue_number {
+        return Err(DecapodError::ValidationError(
+            "GITHUB_ISSUE_APPROVAL_INVALID: issue number mismatch".into(),
+        ));
+    }
+    if issue.pull_request.is_some() {
+        return Err(DecapodError::ValidationError(format!(
+            "GITHUB_ISSUE_APPROVAL_IS_PR: #{issue_number} is a pull request; use `--github-pr {issue_number}` instead of `--github-issue`"
+        )));
+    }
+    if !issue.state.eq_ignore_ascii_case("open") {
+        return Err(DecapodError::ValidationError(format!(
+            "GITHUB_ISSUE_APPROVAL_INVALID: issue #{issue_number} must be open (observed state='{}')",
+            issue.state
+        )));
+    }
+    let slug_lower = slug.to_ascii_lowercase();
+    if let Some(repo_url) = issue.repository_url.as_deref() {
+        let expected_api = format!("https://api.github.com/repos/{slug_lower}");
+        if !repo_url
+            .trim_end_matches('/')
+            .eq_ignore_ascii_case(&expected_api)
+        {
+            return Err(DecapodError::ValidationError(format!(
+                "GITHUB_ISSUE_APPROVAL_INVALID: issue #{issue_number} repository_url '{repo_url}' does not match '{slug}'"
+            )));
+        }
+    }
+    if let Some(html_url) = issue.html_url.as_deref() {
+        let expected_prefix = format!("https://github.com/{slug_lower}/issues/");
+        if !html_url.to_ascii_lowercase().starts_with(&expected_prefix) {
+            return Err(DecapodError::ValidationError(format!(
+                "GITHUB_ISSUE_APPROVAL_INVALID: issue #{issue_number} html_url '{html_url}' does not match '{slug}'"
+            )));
+        }
+    }
+
+    let expected_tid_lower = subject.transition_id.to_ascii_lowercase();
+    let requester_trimmed = requesting_agent
+        .map(str::trim)
+        .filter(|a| !a.is_empty() && !a.eq_ignore_ascii_case("unknown"));
+
+    // GitHub returns issue comments chronologically. Track each human
+    // maintainer's latest decisive comment for this transition_id so a later
+    // revocation/rejection supersedes an earlier approval.
+    let mut latest_decisive_by_commenter: BTreeMap<
+        u64,
+        (&GitHubIssueCommentPayload, GitHubIssueCommentIntent),
+    > = BTreeMap::new();
+    for comment in comments {
+        if comment.id == 0 {
+            continue;
+        }
+        let Some(user) = comment.user.as_ref() else {
+            continue;
+        };
+        let login = user.login.trim();
+        if user.id == 0
+            || login.is_empty()
+            || user.user_type.as_deref() != Some("User")
+            || is_disallowed_agent_principal_handle(login)
+        {
+            continue;
+        }
+        if let Some(req) = requester_trimmed
+            && (req.eq_ignore_ascii_case(login)
+                || req.eq_ignore_ascii_case(&format!("github:{login}")))
+        {
+            continue;
+        }
+        let Some(body) = comment.body.as_deref() else {
+            continue;
+        };
+        if let Some(intent) = classify_github_issue_comment_intent(body, &expected_tid_lower) {
+            latest_decisive_by_commenter.insert(user.id, (comment, intent));
+        }
+    }
+
+    for (commenter_id, (comment, intent)) in latest_decisive_by_commenter {
+        if intent != GitHubIssueCommentIntent::Approve
+            || expected_comment_id.is_some_and(|id| id != comment.id)
+        {
+            continue;
+        }
+        let Some(issued_at) = comment
+            .updated_at
+            .as_deref()
+            .or(comment.created_at.as_deref())
+            .and_then(|timestamp| crate::core::time::parse_rfc3339(timestamp).ok())
+            .map(|timestamp| timestamp.unix_timestamp())
+        else {
+            continue;
+        };
+        let expires_at = issued_at.saturating_add(DEFAULT_GITHUB_PR_APPROVAL_SECONDS);
+        if issued_at > now || expires_at <= now {
+            continue;
+        }
+        let login = comment
+            .user
+            .as_ref()
+            .map(|u| u.login.trim())
+            .unwrap_or_default();
+        if login.is_empty() {
+            continue;
+        }
+        let permission = fetch_permission(commenter_id, login)?;
+        if !is_maintainer_github_permission(&permission) {
+            continue;
+        }
+        let perm_upper = permission.trim().to_ascii_uppercase();
+        let human_decision_maker = format!("github:{login}({perm_upper})");
+        validate_human_authorizing_principal(
+            &human_decision_maker,
+            "github_issue_comment",
+            requesting_agent,
+        )?;
+        let canonical_proof = serde_json::to_vec(&(
+            "decapod.github-issue-transition-approval.v1",
+            &slug_lower,
+            issue_number,
+            comment.id,
+            commenter_id,
+            issued_at,
+            &perm_upper,
+            &subject.base_sha,
+            &subject.head_sha,
+            &subject.tree_oid,
+            &subject.transition_id,
+        ))
+        .map_err(|e| DecapodError::ValidationError(format!("serialization error: {e}")))?;
+        let receipt_digest = format!("sha256:{:x}", Sha256::digest(&canonical_proof));
+        return Ok(VerifiedReceiptDetails {
+            human_decision_maker,
+            authority_basis: "github_issue_comment".to_string(),
+            repo: slug.to_string(),
+            base_sha: subject.base_sha.clone(),
+            head_sha: subject.head_sha.clone(),
+            tree_oid: subject.tree_oid.clone(),
+            transition_id: subject.transition_id.clone(),
+            scope: scope.to_string(),
+            issued_at_epoch: issued_at,
+            expires_at_epoch: expires_at,
+            receipt_digest,
+            signed_envelope_json: None,
+            cloud_decision_id: None,
+            github_pr_number: None,
+            github_review_id: None,
+            github_issue_number: Some(issue_number),
+            github_comment_id: Some(comment.id),
+        });
+    }
+
+    Err(DecapodError::ValidationError(format!(
+        "GITHUB_ISSUE_APPROVAL_NOT_FOUND: issue #{issue_number} has no live non-revoked maintainer (ADMIN/MAINTAIN/WRITE) approval comment referencing exact transition_id '{}' with explicit approve/approved intent",
+        subject.transition_id
     )))
 }
 
@@ -1005,6 +1289,62 @@ pub(crate) fn verify_github_pr_review(
             if payload.user.id != reviewer_id {
                 return Err(DecapodError::ValidationError(
                     "GITHUB_PR_APPROVAL_IDENTITY_CHANGED: repository permission belongs to another account".into(),
+                ));
+            }
+            Ok(payload.permission)
+        },
+        now,
+    )
+}
+
+/// Live pre-PR GitHub Issue maintainer approval verifier backed by authenticated `gh api` calls (#2882).
+pub(crate) fn verify_github_issue_comment(
+    root: &Path,
+    subject: &ResolvedTransitionSubject,
+    scope: &str,
+    issue_number: u64,
+    expected_comment_id: Option<u64>,
+    requesting_agent: Option<&str>,
+) -> Result<VerifiedReceiptDetails, DecapodError> {
+    let remote_url = git_rev_text(root, &["remote", "get-url", "origin"])?;
+    let slug = parse_github_repo_slug(&remote_url).ok_or_else(|| {
+        DecapodError::ValidationError(format!(
+            "GITHUB_ISSUE_APPROVAL_REPO_UNSUPPORTED: origin remote '{remote_url}' is not a canonical github.com repository"
+        ))
+    })?;
+    if !subject.repo.eq_ignore_ascii_case(&slug) {
+        return Err(DecapodError::ValidationError(
+            "GITHUB_ISSUE_APPROVAL_REPO_MISMATCH: recorded decision belongs to another repository"
+                .into(),
+        ));
+    }
+    let issue: GitHubIssuePayload =
+        gh_api_json(root, &format!("repos/{slug}/issues/{issue_number}"), &[])?;
+    let pages: Vec<Vec<GitHubIssueCommentPayload>> = gh_api_json(
+        root,
+        &format!("repos/{slug}/issues/{issue_number}/comments?per_page=100"),
+        &["--paginate", "--slurp"],
+    )?;
+    let comments: Vec<_> = pages.into_iter().flatten().collect();
+    let now = time::OffsetDateTime::now_utc().unix_timestamp();
+    verify_github_issue_comment_payload(
+        &slug,
+        subject,
+        scope,
+        issue_number,
+        &issue,
+        &comments,
+        expected_comment_id,
+        requesting_agent,
+        |commenter_id, login| {
+            let payload: GitHubCollaboratorPermissionPayload = gh_api_json(
+                root,
+                &format!("repos/{slug}/collaborators/{login}/permission"),
+                &[],
+            )?;
+            if payload.user.id != commenter_id {
+                return Err(DecapodError::ValidationError(
+                    "GITHUB_ISSUE_APPROVAL_IDENTITY_CHANGED: repository permission belongs to another account".into(),
                 ));
             }
             Ok(payload.permission)
@@ -2529,6 +2869,8 @@ fn build_cloud_verified_receipt(
         cloud_decision_id: Some(decision.decision_id),
         github_pr_number: None,
         github_review_id: None,
+        github_issue_number: None,
+        github_comment_id: None,
     })
 }
 
@@ -2873,14 +3215,26 @@ fn is_disallowed_agent_principal_handle(handle: &str) -> bool {
         || lower.starts_with("agent:")
         || lower.starts_with("agent-")
         || lower.starts_with("agent_")
+        || lower.ends_with("-agent")
+        || lower.ends_with("_agent")
         || lower.starts_with("bot:")
         || lower.starts_with("bot-")
         || lower.starts_with("bot_")
+        || lower.ends_with("-bot")
+        || lower.ends_with("_bot")
         || lower.starts_with("self:")
         || lower.starts_with("self-")
         || lower.starts_with("self_")
         || lower.starts_with("auto:")
         || lower.starts_with("auto-")
+        || lower.starts_with("agy-")
+        || lower.starts_with("agy_")
+        || lower.starts_with("claude-")
+        || lower.starts_with("claude_")
+        || lower.starts_with("codex-")
+        || lower.starts_with("codex_")
+        || lower.starts_with("llm-")
+        || lower.starts_with("assistant-")
 }
 
 /// Fail-closed validation that `authorizing_principal` and `authority_basis`
@@ -2899,11 +3253,11 @@ pub(crate) fn validate_human_authorizing_principal(
     }
     let expected_prefix = match authority_basis {
         "ed25519_signed_receipt" => "ed25519:",
-        "github_pr_review" => "github:",
+        "github_pr_review" | "github_issue_comment" => "github:",
         "cloud_governance_decision" => "cloud:",
         other => {
             return Err(DecapodError::ValidationError(format!(
-                "CONTRACT_TRANSITION_AUTHORITY_INVALID: unsupported authority_basis '{other}'; require independently authenticated human authority (ed25519_signed_receipt, github_pr_review, or cloud_governance_decision)"
+                "CONTRACT_TRANSITION_AUTHORITY_INVALID: unsupported authority_basis '{other}'; require independently authenticated human authority (github_issue_comment, github_pr_review, cloud_governance_decision, or ed25519_signed_receipt)"
             )));
         }
     };
@@ -3080,9 +3434,9 @@ pub(crate) fn verify_signed_contract_transition_record(
         ));
     }
     let pubkey_hex = signers.keys.get(&approval.key_id).ok_or_else(|| {
-        DecapodError::ValidationError(format!(
-            "CONTRACT_TRANSITION_UNTRUSTED_SIGNER: key_id '{}' is not present in trusted maintainer signers",
-            approval.key_id
+        DecapodError::ValidationError(format_untrusted_signer_diagnostic(
+            &approval.key_id,
+            &signers,
         ))
     })?;
     let pubkey = decode_hex::<32>(pubkey_hex).ok_or_else(|| {
@@ -3184,6 +3538,8 @@ pub(crate) fn verify_signed_contract_transition_envelope(
         cloud_decision_id: None,
         github_pr_number: None,
         github_review_id: None,
+        github_issue_number: None,
+        github_comment_id: None,
     };
     Ok((details, payload))
 }
@@ -3269,6 +3625,27 @@ pub(crate) fn prepare_contract_transition_subject(
     })
 }
 
+/// Parse an Ed25519 PKCS#8 DER private key, accepting strict PKCS#8 v2 (83-byte)
+/// envelopes first and falling back to `from_pkcs8_maybe_unchecked` strictly for
+/// standard 48-byte RFC 5208 / RFC 8410 PKCS#8 v1 Ed25519 DER keys (e.g. OpenSSL)
+/// whose derived public key is then verified against the enrolled signer store (#2867).
+fn load_ed25519_pkcs8_keypair(
+    key_bytes: &[u8],
+) -> Result<ring::signature::Ed25519KeyPair, DecapodError> {
+    use ring::signature::Ed25519KeyPair;
+    if let Ok(kp) = Ed25519KeyPair::from_pkcs8(key_bytes) {
+        return Ok(kp);
+    }
+    if key_bytes.len() == 48
+        && let Ok(kp) = Ed25519KeyPair::from_pkcs8_maybe_unchecked(key_bytes)
+    {
+        return Ok(kp);
+    }
+    Err(DecapodError::ValidationError(
+        "CONTRACT_TRANSITION_KEY_INVALID: --private-key must be a valid Ed25519 PKCS#8 DER file (v2 or 48-byte v1)".into(),
+    ))
+}
+
 /// Human/owner offline signing helper for a Layer B contract transition (#2818).
 /// Strictly rejects keys inside the repository checkout, rejects agent/self
 /// principals, and verifies the signing key already matches the trusted
@@ -3283,7 +3660,7 @@ pub(crate) fn sign_contract_transition_envelope(
     expires_in_seconds: u64,
     active_caller: Option<&str>,
 ) -> Result<SignedContractTransitionApproval, DecapodError> {
-    use ring::signature::{Ed25519KeyPair, KeyPair};
+    use ring::signature::KeyPair;
 
     if !(60..=MAX_APPROVAL_SECONDS as u64).contains(&expires_in_seconds) {
         return Err(DecapodError::ValidationError(format!(
@@ -3291,6 +3668,15 @@ pub(crate) fn sign_contract_transition_envelope(
         )));
     }
     let key_id = key_id.trim();
+    if let Some(caller) = active_caller
+        .map(str::trim)
+        .filter(|c| !c.is_empty() && !c.eq_ignore_ascii_case("unknown"))
+        && is_disallowed_agent_principal_handle(caller)
+    {
+        return Err(DecapodError::ValidationError(format!(
+            "CONTRACT_TRANSITION_SELF_APPROVAL_DENIED: refusing contract-transition signing from agent caller '{caller}'; a human maintainer must sign outside agent sessions"
+        )));
+    }
     validate_human_authorizing_principal(
         &format!("ed25519:{key_id}"),
         "ed25519_signed_receipt",
@@ -3318,25 +3704,22 @@ pub(crate) fn sign_contract_transition_envelope(
     }
 
     let key_bytes = read_bounded_regular_file(private_key_path, 4096)?;
-    let keypair = Ed25519KeyPair::from_pkcs8(&key_bytes).map_err(|_| {
-        DecapodError::ValidationError(
-            "CONTRACT_TRANSITION_KEY_INVALID: --private-key must be a valid Ed25519 PKCS#8 DER file"
-                .into(),
-        )
-    })?;
+    let keypair = load_ed25519_pkcs8_keypair(&key_bytes)?;
 
     let subject = prepare_contract_transition_subject(root, paths, reason)?;
     let trusted_keys_bytes = load_trusted_signers(root, &subject.accepted_base_sha, false)
-        .map_err(|e| DecapodError::ValidationError(format!("{e}")))?;
+        .map_err(|e| {
+            DecapodError::ValidationError(format!(
+                "{e}. Prefer zero-CLI human approval via `--github-issue <ISSUE_NUMBER>` (pre-PR) / `--github-pr <PR>` / `--cloud-decision-id <UUID>`, or run `decapod govern policy maintainer-signer init --key-id {key_id}` as a human maintainer (with DECAPOD_AGENT_ID unset) to enroll an external 0600 Ed25519 key."
+            ))
+        })?;
     let signers = serde_json::from_slice::<Signers>(&trusted_keys_bytes).map_err(|e| {
         DecapodError::ValidationError(format!(
             "CONTRACT_TRANSITION_SIGNERS_INVALID: failed parsing trusted signers: {e}"
         ))
     })?;
     let expected_pub = signers.keys.get(key_id).ok_or_else(|| {
-        DecapodError::ValidationError(format!(
-            "CONTRACT_TRANSITION_UNTRUSTED_SIGNER: key_id '{key_id}' is not registered in trusted maintainer signers"
-        ))
+        DecapodError::ValidationError(format_untrusted_signer_diagnostic(key_id, &signers))
     })?;
     let actual_pub: String = keypair
         .public_key()
@@ -3411,6 +3794,400 @@ pub(crate) fn verify_signed_contract_transition_input(
         ci_local,
         now,
     )
+}
+
+fn format_untrusted_signer_diagnostic(key_id: &str, signers: &Signers) -> String {
+    if !signers.webauthn_keys.is_empty() {
+        let webauthn_ids: Vec<&str> = signers.webauthn_keys.keys().map(String::as_str).collect();
+        let ed25519_ids: Vec<&str> = signers.keys.keys().map(String::as_str).collect();
+        return format!(
+            "CONTRACT_TRANSITION_UNTRUSTED_SIGNER: key_id '{key_id}' is not present in trusted Ed25519 maintainer 'keys' (enrolled Ed25519 keys: {:?}; found {} WebAuthn passkey(s) in 'webauthn_keys': {:?}, which cannot sign offline PKCS#8 Ed25519 receipts directly). Prefer zero-CLI human approval via `--github-issue <ISSUE_NUMBER>` (pre-PR) / `--github-pr` / `--cloud-decision-id`, or enroll an external 0600 Ed25519 maintainer key via `decapod govern policy maintainer-signer init --key-id {key_id}` (preserving existing webauthn_keys).",
+            ed25519_ids,
+            webauthn_ids.len(),
+            webauthn_ids
+        );
+    }
+    format!(
+        "CONTRACT_TRANSITION_UNTRUSTED_SIGNER: key_id '{key_id}' is not present in trusted maintainer signers. Run `decapod govern policy maintainer-signer init --key-id {key_id}` as a human maintainer (with DECAPOD_AGENT_ID unset) to enroll an external 0600 Ed25519 key."
+    )
+}
+
+fn default_maintainer_private_key_path(key_id: &str) -> Option<PathBuf> {
+    if let Some(xdg) = std::env::var_os("XDG_CONFIG_HOME").filter(|v| !v.is_empty()) {
+        return Some(PathBuf::from(xdg).join(format!("decapod/keys/{key_id}.pk8.der")));
+    }
+    std::env::var_os("HOME")
+        .filter(|v| !v.is_empty())
+        .map(|home| PathBuf::from(home).join(format!(".config/decapod/keys/{key_id}.pk8.der")))
+}
+
+fn canonicalize_existing_ancestor_path(path: &Path) -> Result<PathBuf, DecapodError> {
+    let abs = if path.is_absolute() {
+        path.to_path_buf()
+    } else {
+        std::env::current_dir()
+            .map_err(DecapodError::IoError)?
+            .join(path)
+    };
+    let mut suffix = Vec::new();
+    let mut cursor = abs.as_path();
+    while !cursor.exists() {
+        let Some(name) = cursor.file_name() else {
+            break;
+        };
+        suffix.push(name.to_os_string());
+        let Some(parent) = cursor.parent() else {
+            break;
+        };
+        cursor = parent;
+    }
+    let mut resolved = cursor.canonicalize().map_err(DecapodError::IoError)?;
+    for part in suffix.into_iter().rev() {
+        resolved.push(part);
+    }
+    Ok(resolved)
+}
+
+fn ensure_path_outside_repo(path: &Path, repo_root: Option<&Path>) -> Result<(), DecapodError> {
+    let Some(root) = repo_root else {
+        return Ok(());
+    };
+    let canonical_target = canonicalize_existing_ancestor_path(path)?;
+    let canonical_root = root.canonicalize().map_err(DecapodError::IoError)?;
+    if canonical_target.starts_with(&canonical_root) {
+        return Err(DecapodError::ValidationError(format!(
+            "MAINTAINER_SIGNER_UNSAFE_KEY_PATH: private key path '{}' must reside strictly outside repository checkout '{}'",
+            path.display(),
+            canonical_root.display()
+        )));
+    }
+    if let Ok(common_git) = git_rev_text(
+        root,
+        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    ) && let Ok(canonical_git) = PathBuf::from(common_git).canonicalize()
+        && canonical_target.starts_with(&canonical_git)
+    {
+        return Err(DecapodError::ValidationError(format!(
+            "MAINTAINER_SIGNER_UNSAFE_KEY_PATH: private key path '{}' must reside strictly outside Git metadata '{}'",
+            path.display(),
+            canonical_git.display()
+        )));
+    }
+    Ok(())
+}
+
+fn write_regular_file_atomic_no_follow(
+    path: &Path,
+    bytes: &[u8],
+    mode: u32,
+    dir_mode: u32,
+    allow_overwrite: bool,
+) -> Result<(), DecapodError> {
+    use std::io::Write;
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(DecapodError::IoError)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = std::fs::set_permissions(parent, std::fs::Permissions::from_mode(dir_mode));
+        }
+    }
+    match std::fs::symlink_metadata(path) {
+        Ok(meta) => {
+            if meta.file_type().is_symlink() || !meta.is_file() {
+                return Err(DecapodError::ValidationError(format!(
+                    "MAINTAINER_SIGNER_UNSAFE_PATH: refusing symlink or non-regular file at '{}'",
+                    path.display()
+                )));
+            }
+            if !allow_overwrite {
+                return Err(DecapodError::ValidationError(format!(
+                    "MAINTAINER_SIGNER_KEY_EXISTS: '{}' already exists (pass --force to rotate/overwrite)",
+                    path.display()
+                )));
+            }
+        }
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+        Err(err) => return Err(DecapodError::IoError(err)),
+    }
+    let tmp_name = format!(
+        ".{}.tmp.{}",
+        path.file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("signer"),
+        std::process::id()
+    );
+    let tmp_path = path
+        .parent()
+        .unwrap_or_else(|| Path::new("."))
+        .join(tmp_name);
+    let _ = std::fs::remove_file(&tmp_path);
+    let mut opts = std::fs::OpenOptions::new();
+    opts.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(mode).custom_flags(libc::O_NOFOLLOW);
+    }
+    let mut file = opts.open(&tmp_path).map_err(DecapodError::IoError)?;
+    file.write_all(bytes).map_err(DecapodError::IoError)?;
+    file.sync_all().map_err(DecapodError::IoError)?;
+    drop(file);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&tmp_path, std::fs::Permissions::from_mode(mode))
+            .map_err(DecapodError::IoError)?;
+    }
+    std::fs::rename(&tmp_path, path).map_err(DecapodError::IoError)?;
+    Ok(())
+}
+
+/// Result returned by `decapod govern policy maintainer-signer init` (#2867).
+/// Never includes private key bytes.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MaintainerSignerInitResult {
+    pub schema: String,
+    pub key_id: String,
+    pub public_key_hex: String,
+    pub private_key_path: PathBuf,
+    pub signers_file_path: PathBuf,
+    pub preserved_webauthn_key_ids: Vec<String>,
+    pub next_steps: Vec<String>,
+}
+
+/// Read-only status report returned by `decapod govern policy maintainer-signer status` (#2867).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MaintainerSignerStatusReport {
+    pub schema: String,
+    pub repo_signers_path: Option<PathBuf>,
+    pub local_signers_path: Option<PathBuf>,
+    pub repo_ed25519_key_ids: Vec<String>,
+    pub local_ed25519_key_ids: Vec<String>,
+    pub local_webauthn_key_ids: Vec<String>,
+    pub ed25519_signing_ready: bool,
+    pub guidance: String,
+}
+
+/// Maintainer-only guided Ed25519 key enrollment (#2867).
+/// Strictly rejects agent callers (`DECAPOD_AGENT_ID` set or agent-prefixed `key_id`),
+/// writes an external `0600` PKCS#8 DER private key strictly outside the repository,
+/// and registers the raw 64-hex Ed25519 public key into `~/.config/decapod/maintainer-signers.json`
+/// (or `.decapod/repository-policy-signers.json` with `--repo-signers`) while preserving
+/// existing `keys` and `webauthn_keys` entries untouched.
+pub(crate) fn init_maintainer_ed25519_signer(
+    repo_root: Option<&Path>,
+    key_id: &str,
+    private_key_out: Option<&Path>,
+    signers_file: Option<&Path>,
+    repo_signers: bool,
+    force: bool,
+) -> Result<MaintainerSignerInitResult, DecapodError> {
+    use ring::rand::SystemRandom;
+    use ring::signature::{Ed25519KeyPair, KeyPair};
+
+    if let Some(agent_env) = std::env::var_os("DECAPOD_AGENT_ID")
+        && !agent_env.to_string_lossy().trim().is_empty()
+    {
+        return Err(DecapodError::ValidationError(format!(
+            "MAINTAINER_SIGNER_AGENT_CALLER_DENIED: refusing maintainer signer enrollment while DECAPOD_AGENT_ID='{}' is set; a human maintainer must run `unset DECAPOD_AGENT_ID && decapod govern policy maintainer-signer init --key-id <human-id>` outside agent sessions",
+            agent_env.to_string_lossy().trim()
+        )));
+    }
+    let key_id = key_id.trim();
+    validate_human_authorizing_principal(
+        &format!("ed25519:{key_id}"),
+        "ed25519_signed_receipt",
+        None,
+    )
+    .map_err(|e| {
+        DecapodError::ValidationError(format!(
+            "MAINTAINER_SIGNER_AGENT_CALLER_DENIED: invalid maintainer key_id '{key_id}': {e}"
+        ))
+    })?;
+
+    let private_key_path = match private_key_out {
+        Some(p) => p.to_path_buf(),
+        None => default_maintainer_private_key_path(key_id).ok_or_else(|| {
+            DecapodError::ValidationError(
+                "MAINTAINER_SIGNER_PATH_UNAVAILABLE: could not resolve ~/.config/decapod/keys/ (set HOME, XDG_CONFIG_HOME, or --private-key-out)".into(),
+            )
+        })?,
+    };
+    ensure_path_outside_repo(&private_key_path, repo_root)?;
+
+    let signers_path = if repo_signers {
+        let root = repo_root.ok_or_else(|| {
+            DecapodError::ValidationError(
+                "MAINTAINER_SIGNER_REPO_REQUIRED: --repo-signers requires running inside a Decapod repository checkout".into(),
+            )
+        })?;
+        root.join(SIGNERS_PATH)
+    } else if let Some(explicit) = signers_file {
+        explicit.to_path_buf()
+    } else {
+        local_maintainer_signers_path().ok_or_else(|| {
+            DecapodError::ValidationError(
+                "MAINTAINER_SIGNER_PATH_UNAVAILABLE: could not resolve ~/.config/decapod/maintainer-signers.json (set HOME, XDG_CONFIG_HOME, or --signers-file)".into(),
+            )
+        })?
+    };
+
+    let mut signers = if signers_path.exists() {
+        let raw = read_bounded_regular_file(&signers_path, 32 * 1024)?;
+        let parsed = serde_json::from_slice::<Signers>(&raw).map_err(|e| {
+            DecapodError::ValidationError(format!(
+                "MAINTAINER_SIGNER_STORE_INVALID: failed parsing '{}': {e}",
+                signers_path.display()
+            ))
+        })?;
+        if parsed.schema != SIGNERS_SCHEMA {
+            return Err(DecapodError::ValidationError(format!(
+                "MAINTAINER_SIGNER_STORE_INVALID: unsupported schema '{}' in '{}'",
+                parsed.schema,
+                signers_path.display()
+            )));
+        }
+        parsed
+    } else {
+        Signers {
+            schema: SIGNERS_SCHEMA.to_string(),
+            keys: BTreeMap::new(),
+            webauthn_keys: BTreeMap::new(),
+        }
+    };
+
+    if signers.keys.contains_key(key_id) && !force {
+        return Err(DecapodError::ValidationError(format!(
+            "MAINTAINER_SIGNER_KEY_ID_EXISTS: key_id '{key_id}' is already enrolled in '{}' (pass --force to rotate)",
+            signers_path.display()
+        )));
+    }
+
+    let rng = SystemRandom::new();
+    let pkcs8 = Ed25519KeyPair::generate_pkcs8(&rng).map_err(|_| {
+        DecapodError::ValidationError(
+            "MAINTAINER_SIGNER_KEYGEN_FAILED: failed generating Ed25519 PKCS#8 keypair".into(),
+        )
+    })?;
+    let keypair = Ed25519KeyPair::from_pkcs8(pkcs8.as_ref()).map_err(|_| {
+        DecapodError::ValidationError(
+            "MAINTAINER_SIGNER_KEYGEN_FAILED: generated PKCS#8 bytes failed verification".into(),
+        )
+    })?;
+    let public_key_hex: String = keypair
+        .public_key()
+        .as_ref()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+
+    write_regular_file_atomic_no_follow(&private_key_path, pkcs8.as_ref(), 0o600, 0o700, force)?;
+
+    signers
+        .keys
+        .insert(key_id.to_string(), public_key_hex.clone());
+    let encoded_signers = serde_json::to_vec_pretty(&signers)
+        .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+    let store_mode = if repo_signers { 0o644 } else { 0o600 };
+    let store_dir_mode = if repo_signers { 0o755 } else { 0o700 };
+    write_regular_file_atomic_no_follow(
+        &signers_path,
+        &encoded_signers,
+        store_mode,
+        store_dir_mode,
+        true,
+    )?;
+
+    let preserved_webauthn_key_ids: Vec<String> = signers.webauthn_keys.keys().cloned().collect();
+    let mut next_steps = vec![format!(
+        "Sign a Layer B contract transition offline: decapod govern policy contract-transition sign --key-id {key_id} --private-key {} --path <retired-verifier-path> --reason \"<reason>\" --output /tmp/transition-receipt.json",
+        private_key_path.display()
+    )];
+    if repo_signers {
+        next_steps.push(
+            "Commit and merge .decapod/repository-policy-signers.json onto the protected base branch before relying on repository-pinned signer verification."
+                .to_string(),
+        );
+    }
+    Ok(MaintainerSignerInitResult {
+        schema: "decapod.maintainer-signer-init.v1".to_string(),
+        key_id: key_id.to_string(),
+        public_key_hex,
+        private_key_path,
+        signers_file_path: signers_path,
+        preserved_webauthn_key_ids,
+        next_steps,
+    })
+}
+
+/// Strictly read-only inspection of enrolled maintainer Ed25519 & WebAuthn signer keys (#2867).
+pub(crate) fn inspect_maintainer_signers_status(
+    repo_root: Option<&Path>,
+    signers_file: Option<&Path>,
+) -> Result<MaintainerSignerStatusReport, DecapodError> {
+    let parse_store = |path: &Path| -> Result<Option<Signers>, DecapodError> {
+        if !path.exists() {
+            return Ok(None);
+        }
+        let raw = read_bounded_regular_file(path, 32 * 1024)?;
+        let parsed = serde_json::from_slice::<Signers>(&raw).map_err(|e| {
+            DecapodError::ValidationError(format!(
+                "MAINTAINER_SIGNER_STORE_INVALID: failed parsing '{}': {e}",
+                path.display()
+            ))
+        })?;
+        Ok(Some(parsed))
+    };
+
+    let repo_signers_path = repo_root
+        .map(|r| r.join(SIGNERS_PATH))
+        .filter(|p| p.exists());
+    let repo_ed25519_key_ids = match &repo_signers_path {
+        Some(p) => parse_store(p)?
+            .map(|s| s.keys.keys().cloned().collect())
+            .unwrap_or_default(),
+        None => Vec::new(),
+    };
+
+    let local_signers_path = signers_file
+        .map(Path::to_path_buf)
+        .or_else(local_maintainer_signers_path);
+    let (local_ed25519_key_ids, local_webauthn_key_ids) = match &local_signers_path {
+        Some(p) => match parse_store(p)? {
+            Some(s) => (
+                s.keys.keys().cloned().collect(),
+                s.webauthn_keys.keys().cloned().collect(),
+            ),
+            None => (Vec::new(), Vec::new()),
+        },
+        None => (Vec::new(), Vec::new()),
+    };
+
+    let ed25519_signing_ready =
+        !repo_ed25519_key_ids.is_empty() || !local_ed25519_key_ids.is_empty();
+    let guidance = if ed25519_signing_ready {
+        "Ed25519 maintainer signer(s) enrolled and ready for `decapod govern policy contract-transition sign`.".to_string()
+    } else if !local_webauthn_key_ids.is_empty() {
+        format!(
+            "Found {} WebAuthn passkey(s) ({:?}) in local maintainer-signers.json, but 'keys' (Ed25519) is empty. Prefer zero-CLI pre-PR approval via `--github-issue <ISSUE_NUMBER>` / `--github-pr` / `--cloud-decision-id`, or run `unset DECAPOD_AGENT_ID && decapod govern policy maintainer-signer init --key-id <human-id>` as a human maintainer to enroll an external 0600 Ed25519 key (existing webauthn_keys are preserved).",
+            local_webauthn_key_ids.len(),
+            local_webauthn_key_ids
+        )
+    } else {
+        "No Ed25519 maintainer signers enrolled. Run `unset DECAPOD_AGENT_ID && decapod govern policy maintainer-signer init --key-id <human-id>` as a human maintainer to enroll an external 0600 Ed25519 key.".to_string()
+    };
+
+    Ok(MaintainerSignerStatusReport {
+        schema: "decapod.maintainer-signer-status.v1".to_string(),
+        repo_signers_path,
+        local_signers_path,
+        repo_ed25519_key_ids,
+        local_ed25519_key_ids,
+        local_webauthn_key_ids,
+        ed25519_signing_ready,
+        guidance,
+    })
 }
 
 #[cfg(test)]
@@ -3808,5 +4585,392 @@ mod tests {
             verify_signed_contract_transition_record(&keys, &too_long, &base_sha, None, 150)
                 .is_err()
         );
+    }
+
+    #[test]
+    fn signers_with_webauthn_keys_parses_alongside_ed25519_keys_2867() {
+        use ring::signature::{Ed25519KeyPair, KeyPair};
+        let issuer = Ed25519KeyPair::from_seed_unchecked(&[7u8; 32]).unwrap();
+        let pub_hex: String = issuer
+            .public_key()
+            .as_ref()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        let signers_json = serde_json::to_vec(&serde_json::json!({
+            "schema": SIGNERS_SCHEMA,
+            "keys": { "owner-bob": pub_hex },
+            "webauthn_keys": {
+                "workstation-passkey": {
+                    "credential_id": "cred_demo_123",
+                    "rp_id": "localhost"
+                }
+            }
+        }))
+        .unwrap();
+        let base_sha = "a".repeat(40);
+        let entry = RetiredVerifierEntry {
+            path: "tests/legacy.test.js".into(),
+            candidate_sha256: format!("sha256:{}", "b".repeat(64)),
+        };
+        let tid = compute_contract_transition_id(
+            &base_sha,
+            std::slice::from_ref(&entry),
+            "contract shift",
+        )
+        .unwrap();
+        let msg = contract_transition_signing_message(
+            "owner-bob",
+            &tid,
+            &base_sha,
+            std::slice::from_ref(&entry),
+            "contract shift",
+            100,
+            200,
+        )
+        .unwrap();
+        let sig_hex: String = issuer
+            .sign(&msg)
+            .as_ref()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        let env = serde_json::to_vec(&SignedContractTransitionApproval {
+            schema: CONTRACT_TRANSITION_APPROVAL_SCHEMA.into(),
+            key_id: "owner-bob".into(),
+            transition_id: tid,
+            accepted_base_sha: base_sha.clone(),
+            retired_verifiers: vec![entry],
+            reason: "contract shift".into(),
+            issued_at: 100,
+            expires_at: 200,
+            signature: sig_hex,
+        })
+        .unwrap();
+
+        let verified = verify_signed_contract_transition_record(
+            &signers_json,
+            &env,
+            &base_sha,
+            Some("coder-1"),
+            150,
+        )
+        .expect("Signers file carrying webauthn_keys alongside keys must parse and verify");
+        assert_eq!(verified.key_id, "owner-bob");
+    }
+
+    #[test]
+    fn github_issue_comment_approval_verifies_maintainer_and_rejects_unprivileged_bots_and_revocations_2882()
+     {
+        let subject = ResolvedTransitionSubject {
+            repo: "DecapodLabs/example".into(),
+            base_sha: "a".repeat(40),
+            head_sha: "b".repeat(40),
+            tree_oid: "c".repeat(40),
+            transition_id: "d".repeat(64),
+        };
+        let account = |id, login: &str, user_type: &str| GitHubReviewUser {
+            id,
+            login: login.into(),
+            user_type: Some(user_type.into()),
+        };
+        let issue = GitHubIssuePayload {
+            number: 2882,
+            state: "open".into(),
+            repository_url: Some("https://api.github.com/repos/DecapodLabs/example".into()),
+            html_url: Some("https://github.com/DecapodLabs/example/issues/2882".into()),
+            pull_request: None,
+            user: Some(account(10, "owner-alice", "User")),
+        };
+        let now = crate::core::time::parse_rfc3339("2026-12-31T03:10:00Z")
+            .unwrap()
+            .unix_timestamp();
+        let approve_comment = GitHubIssueCommentPayload {
+            id: 5001,
+            body: Some(format!(
+                "Approved intentional contract transition {}",
+                subject.transition_id
+            )),
+            user: Some(account(10, "owner-alice", "User")),
+            created_at: Some("2026-12-31T03:00:00Z".into()),
+            updated_at: Some("2026-12-31T03:00:00Z".into()),
+        };
+
+        // 1. Positive: solo repo owner who opened the issue approves with ADMIN permission
+        //    for an agent requester.
+        let receipt = verify_github_issue_comment_payload(
+            &subject.repo,
+            &subject,
+            CONTRACT_TRANSITION_SCOPE,
+            2882,
+            &issue,
+            std::slice::from_ref(&approve_comment),
+            None,
+            Some("agy-worker"),
+            |_, _| Ok("admin".into()),
+            now,
+        )
+        .expect("maintainer issue approval must succeed");
+        assert_eq!(receipt.human_decision_maker, "github:owner-alice(ADMIN)");
+        assert_eq!(receipt.authority_basis, "github_issue_comment");
+        assert_eq!(receipt.github_issue_number, Some(2882));
+        assert_eq!(receipt.github_comment_id, Some(5001));
+        assert_eq!(receipt.github_pr_number, None);
+        assert_eq!(receipt.github_review_id, None);
+        assert_eq!(receipt.issued_at_epoch, now - 600);
+        assert_eq!(receipt.expires_at_epoch, now + 3_000);
+
+        // 2. Positive: live re-verification with exact expected_comment_id yields identical digest,
+        //    and MAINTAIN / WRITE permissions are admitted.
+        for perm in ["admin", "maintain", "write"] {
+            let recheck = verify_github_issue_comment_payload(
+                &subject.repo,
+                &subject,
+                CONTRACT_TRANSITION_SCOPE,
+                2882,
+                &issue,
+                std::slice::from_ref(&approve_comment),
+                Some(5001),
+                Some("agy-worker"),
+                |_, _| Ok(perm.into()),
+                now + 30,
+            )
+            .expect("maintainer permission must verify");
+            if perm == "admin" {
+                assert_eq!(recheck.receipt_digest, receipt.receipt_digest);
+            }
+        }
+
+        // 3. Negative: unprivileged commenters (read, triage, none) MUST be rejected.
+        for low_perm in ["read", "triage", "none", ""] {
+            let err = verify_github_issue_comment_payload(
+                &subject.repo,
+                &subject,
+                CONTRACT_TRANSITION_SCOPE,
+                2882,
+                &issue,
+                std::slice::from_ref(&approve_comment),
+                None,
+                Some("agy-worker"),
+                |_, _| Ok(low_perm.into()),
+                now,
+            )
+            .unwrap_err();
+            assert!(
+                err.to_string().contains("GITHUB_ISSUE_APPROVAL_NOT_FOUND"),
+                "low perm '{low_perm}' must fail closed, got: {err}"
+            );
+        }
+
+        // 4. Negative: permission API / network / auth error MUST fail closed.
+        let net_err = verify_github_issue_comment_payload(
+            &subject.repo,
+            &subject,
+            CONTRACT_TRANSITION_SCOPE,
+            2882,
+            &issue,
+            std::slice::from_ref(&approve_comment),
+            None,
+            Some("agy-worker"),
+            |_, _| {
+                Err(DecapodError::ValidationError(
+                    "GITHUB_PR_APPROVAL_API_ERROR: network unreachable".into(),
+                ))
+            },
+            now,
+        )
+        .unwrap_err();
+        assert!(net_err.to_string().contains("network unreachable"));
+
+        // 5. Negative: wrong or missing transition_id, missing explicit approve/approved intent,
+        //    negated approvals, bot accounts, agent handles, and self-approval MUST be rejected.
+        for invalid_comment in [
+            GitHubIssueCommentPayload {
+                body: Some(format!("Approved {}", "e".repeat(64))),
+                ..approve_comment.clone()
+            },
+            GitHubIssueCommentPayload {
+                body: Some("Approved without transition id".into()),
+                ..approve_comment.clone()
+            },
+            GitHubIssueCommentPayload {
+                body: Some(format!(
+                    "Please review transition {} before validation",
+                    subject.transition_id
+                )),
+                ..approve_comment.clone()
+            },
+            GitHubIssueCommentPayload {
+                body: Some(format!("LGTM {}", subject.transition_id)),
+                ..approve_comment.clone()
+            },
+            GitHubIssueCommentPayload {
+                body: Some(format!("Do not approve {}", subject.transition_id)),
+                ..approve_comment.clone()
+            },
+            GitHubIssueCommentPayload {
+                body: Some(format!("Not approved: {}", subject.transition_id)),
+                ..approve_comment.clone()
+            },
+            GitHubIssueCommentPayload {
+                user: Some(account(11, "release-bot", "Bot")),
+                ..approve_comment.clone()
+            },
+            GitHubIssueCommentPayload {
+                user: Some(account(12, "agent-helper", "User")),
+                ..approve_comment.clone()
+            },
+            GitHubIssueCommentPayload {
+                updated_at: Some("2026-12-31T01:00:00Z".into()),
+                ..approve_comment.clone()
+            },
+        ] {
+            assert!(
+                verify_github_issue_comment_payload(
+                    &subject.repo,
+                    &subject,
+                    CONTRACT_TRANSITION_SCOPE,
+                    2882,
+                    &issue,
+                    &[invalid_comment],
+                    None,
+                    Some("agy-worker"),
+                    |_, _| Ok("admin".into()),
+                    now,
+                )
+                .is_err()
+            );
+        }
+
+        // Self-approval: commenter login matches requesting_agent MUST fail closed.
+        assert!(
+            verify_github_issue_comment_payload(
+                &subject.repo,
+                &subject,
+                CONTRACT_TRANSITION_SCOPE,
+                2882,
+                &issue,
+                std::slice::from_ref(&approve_comment),
+                None,
+                Some("owner-alice"),
+                |_, _| Ok("admin".into()),
+                now,
+            )
+            .is_err()
+        );
+
+        // 6. Negative: later revocation/rejection comment supersedes earlier approval.
+        let revoke_comment = GitHubIssueCommentPayload {
+            id: 5002,
+            body: Some(format!("Revoke {}", subject.transition_id)),
+            user: Some(account(10, "owner-alice", "User")),
+            created_at: Some("2026-12-31T03:05:00Z".into()),
+            updated_at: Some("2026-12-31T03:05:00Z".into()),
+        };
+        assert!(
+            verify_github_issue_comment_payload(
+                &subject.repo,
+                &subject,
+                CONTRACT_TRANSITION_SCOPE,
+                2882,
+                &issue,
+                &[approve_comment.clone(), revoke_comment],
+                Some(5001),
+                Some("agy-worker"),
+                |_, _| Ok("admin".into()),
+                now,
+            )
+            .is_err()
+        );
+
+        // 7. Negative: closed issue, PR-as-issue, wrong repo, and mismatched expected_comment_id fail closed.
+        let closed_issue = GitHubIssuePayload {
+            state: "closed".into(),
+            ..issue.clone()
+        };
+        assert!(
+            verify_github_issue_comment_payload(
+                &subject.repo,
+                &subject,
+                CONTRACT_TRANSITION_SCOPE,
+                2882,
+                &closed_issue,
+                std::slice::from_ref(&approve_comment),
+                None,
+                Some("agy-worker"),
+                |_, _| Ok("admin".into()),
+                now,
+            )
+            .is_err()
+        );
+        let pr_as_issue = GitHubIssuePayload {
+            pull_request: Some(
+                json!({"url": "https://api.github.com/repos/DecapodLabs/example/pulls/2882"}),
+            ),
+            ..issue.clone()
+        };
+        let pr_err = verify_github_issue_comment_payload(
+            &subject.repo,
+            &subject,
+            CONTRACT_TRANSITION_SCOPE,
+            2882,
+            &pr_as_issue,
+            std::slice::from_ref(&approve_comment),
+            None,
+            Some("agy-worker"),
+            |_, _| Ok("admin".into()),
+            now,
+        )
+        .unwrap_err();
+        assert!(pr_err.to_string().contains("GITHUB_ISSUE_APPROVAL_IS_PR"));
+        assert!(
+            verify_github_issue_comment_payload(
+                &subject.repo,
+                &subject,
+                CONTRACT_TRANSITION_SCOPE,
+                2882,
+                &issue,
+                std::slice::from_ref(&approve_comment),
+                Some(9999),
+                Some("agy-worker"),
+                |_, _| Ok("admin".into()),
+                now,
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn load_ed25519_pkcs8_keypair_accepts_48_byte_v1_and_rejects_corrupted_v2_2867() {
+        let seed = [0x37u8; 32];
+        let expected = Ed25519KeyPair::from_seed_unchecked(&seed).unwrap();
+        let mut pkcs8_v1 = vec![
+            0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22,
+            0x04, 0x20,
+        ];
+        pkcs8_v1.extend_from_slice(&seed);
+        assert_eq!(pkcs8_v1.len(), 48);
+
+        // Strict `from_pkcs8` rejects 48-byte PKCS#8 v1; our loader accepts it and derives the exact pubkey.
+        assert!(Ed25519KeyPair::from_pkcs8(&pkcs8_v1).is_err());
+        let loaded_v1 = load_ed25519_pkcs8_keypair(&pkcs8_v1)
+            .expect("48-byte PKCS#8 v1 Ed25519 DER must be accepted");
+        assert_eq!(
+            loaded_v1.public_key().as_ref(),
+            expected.public_key().as_ref()
+        );
+
+        // Standard 83-byte PKCS#8 v2 succeeds cleanly.
+        let rng = ring::rand::SystemRandom::new();
+        let v2_doc = Ed25519KeyPair::generate_pkcs8(&rng).unwrap();
+        let loaded_v2 = load_ed25519_pkcs8_keypair(v2_doc.as_ref())
+            .expect("83-byte PKCS#8 v2 Ed25519 DER must be accepted");
+        assert_eq!(loaded_v2.public_key().as_ref().len(), 32);
+
+        // Negative control: corrupted PKCS#8 v2 (mismatched embedded pubkey) MUST STILL be rejected!
+        let mut corrupted_v2 = v2_doc.as_ref().to_vec();
+        let last = corrupted_v2.len() - 1;
+        corrupted_v2[last] ^= 0x01;
+        assert!(load_ed25519_pkcs8_keypair(&corrupted_v2).is_err());
     }
 }

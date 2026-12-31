@@ -4649,7 +4649,31 @@ pub(crate) fn verify_fast_structural_readiness_prerequisites(
             )?;
         }
     }
-    // 3. Fast fail-closed local pre-push preflight for remote source-CI repos (#2848):
+    // 3. Fast (<50ms) disk-headroom preflight against the committed/default workspace
+    //    reserve (plus optional `workspace.validate_headroom_bytes`) before spawning
+    //    multi-minute local/dual-root suites or remote preflights (#2869).
+    if let Ok(resolved_base) = Command::new("git")
+        .args([
+            "-C",
+            dir,
+            "rev-parse",
+            "--verify",
+            &format!("{base_ref}^{{commit}}"),
+        ])
+        .bounded_output(CONTROL_TIMEOUT)
+        && resolved_base.status.success()
+    {
+        let base_commit = String::from_utf8_lossy(&resolved_base.stdout)
+            .trim()
+            .to_owned();
+        if !base_commit.is_empty() {
+            crate::core::workspace_capacity::require_validate_disk_headroom(
+                repo_root,
+                &base_commit,
+            )?;
+        }
+    }
+    // 4. Fast fail-closed local pre-push preflight for remote source-CI repos (#2848):
     //    verify required `.decapod/governance.json` structural sections (`claims`,
     //    `sections.plan`, `sections.trajectory`) and run `cargo fmt --all -- --check`
     //    when Rust files changed before queueing multi-platform remote CI workflows.
