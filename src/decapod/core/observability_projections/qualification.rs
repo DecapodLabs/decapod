@@ -333,6 +333,7 @@ pub(crate) fn apply_remote_task_read_outcome(
         let category = match diag.kind {
             RemoteReadDiagnosticKind::BackendUnavailable => DiagnosticCategory::BackendUnavailable,
             RemoteReadDiagnosticKind::ScopeMismatch => DiagnosticCategory::ScopeMismatch,
+            RemoteReadDiagnosticKind::AccessDenied => DiagnosticCategory::Denied,
         };
         if diag.code == "CLOUD_DATASTORE_READBACK_UNAVAILABLE" {
             if let Some(existing) = coverage

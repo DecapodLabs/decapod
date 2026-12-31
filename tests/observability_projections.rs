@@ -370,7 +370,10 @@ fn assert_selected_handoff(root: &Path) {
     assert!(receipt.read_only);
     assert!(!receipt.grants_current_readiness && !bundle.grants_current_readiness);
     assert!(!bundle.transcript_included);
-    assert_eq!(bundle.converged_intent.intent_id.as_deref(), Some("intent:1"));
+    assert_eq!(
+        bundle.converged_intent.intent_id.as_deref(),
+        Some("intent:1")
+    );
     let custody: Vec<_> = bundle
         .active_custody
         .iter()
@@ -4518,4 +4521,1850 @@ fn work_claim_trajectory_is_scoped_to_observed_store() {
         String::from_utf8_lossy(&out.stderr)
     );
     assert!(String::from_utf8_lossy(&out.stdout).contains("1 passed"));
+}
+
+// ============================================================================
+// DecapodLabs/decapod#2881: Scoped Handoff Selection, Bounded Pagination,
+// Explicit 4-State Coverage, Opposing-Intent Order Independence, and
+// Sidecar/Remote Route Isolation
+// ============================================================================
+
+fn tree_sha256_digests(root: &Path) -> BTreeMap<String, String> {
+    use sha2::{Digest, Sha256};
+    let mut map = BTreeMap::new();
+    for entry in walkdir::WalkDir::new(root).into_iter().flatten() {
+        let p = entry.path();
+        if p.is_file() {
+            let rel = p
+                .strip_prefix(root)
+                .unwrap_or(p)
+                .to_string_lossy()
+                .replace('\\', "/");
+            if let Ok(bytes) = fs::read(p) {
+                map.insert(rel, format!("sha256:{:x}", Sha256::digest(&bytes)));
+            }
+        }
+    }
+    map
+}
+
+#[test]
+fn issue_2881_pagination_zero_exact_128_overflow_129_and_query_plan() {
+    use decapod::core::inquisition::{
+        HandoffCoverageStatus, HandoffInquisitionQuery, run_handoff_inquisition,
+    };
+    use decapod::core::observability_projections::DiagnosticCategory;
+    use std::collections::BTreeSet;
+
+    let (_tmp, root) = selected_handoff_fixture();
+    let db_path = root.join(".decapod/data/decapod.db");
+
+    // 1. Genuinely complete empty result (0 open obligations for bound intent).
+    {
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute(
+            "UPDATE obligations SET status = 'met' WHERE id = 'obl_required'",
+            [],
+        )
+        .unwrap();
+    }
+    let before_zero = tree_sha256_digests(&root);
+    let (empty_rcpt, empty_res) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            ..Default::default()
+        },
+    )
+    .expect("complete empty handoff");
+    assert_eq!(
+        before_zero,
+        tree_sha256_digests(&root),
+        "zero read-side writes"
+    );
+    assert!(!empty_rcpt.grants_current_readiness && !empty_res.bundle.grants_current_readiness);
+    assert_eq!(
+        empty_res.bundle.coverage.status,
+        HandoffCoverageStatus::Complete
+    );
+    assert_eq!(empty_res.bundle.open_obligations.len(), 0);
+    assert!(empty_res.bundle.obligations_pagination.complete_from_zero);
+    assert!(!empty_res.bundle.obligations_pagination.has_more);
+    assert!(
+        empty_res
+            .bundle
+            .obligations_pagination
+            .next_cursor
+            .is_none()
+    );
+    assert_eq!(empty_rcpt.coverage.returned, 0);
+    assert_eq!(empty_rcpt.coverage.total, Some(0));
+    assert_eq!(empty_rcpt.coverage.totals_semantics, TotalsSemantics::Exact);
+    assert!(!empty_rcpt.coverage.partial_response);
+    assert!(!empty_rcpt.coverage.has_more);
+    assert!(empty_rcpt.coverage.denial_reasons.is_empty());
+    assert!(empty_rcpt.coverage.missing_fields.is_empty());
+
+    // 2. Exactly 128 relevant open obligations (+ 50 live unrelated decoys + 70 live unrelated tasks).
+    {
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute("DELETE FROM obligations", []).unwrap();
+        for i in 0..70 {
+            let tid = format!("a_live_{i:04}");
+            conn.execute(
+                "INSERT INTO tasks(id, hash, title, status, created_at, updated_at, dir_path, scope, intent_anchor)
+                 VALUES(?1, ?1, ?1, 'open', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z', 'src', 'repo', 'intent:other')",
+                [tid.as_str()],
+            )
+            .unwrap();
+        }
+        for i in 0..50 {
+            let oid = format!("a_decoy_{i:04}");
+            conn.execute(
+                "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+                 VALUES(?1, 'intent:other', 'low', '[]', 'open', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z')",
+                [oid.as_str()],
+            )
+            .unwrap();
+        }
+        for i in 0..128 {
+            let oid = format!("obl_rel_{i:04}");
+            conn.execute(
+                "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+                 VALUES(?1, 'intent:1', 'high', '[\"check\"]', 'open', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z')",
+                [oid.as_str()],
+            )
+            .unwrap();
+        }
+    }
+    let (exact_rcpt, exact_res) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            ..Default::default()
+        },
+    )
+    .expect("exact 128 handoff");
+    assert_eq!(exact_res.bundle.open_obligations.len(), 128);
+    assert_eq!(
+        exact_res.bundle.coverage.status,
+        HandoffCoverageStatus::Complete
+    );
+    assert!(exact_res.bundle.obligations_pagination.complete_from_zero);
+    assert!(!exact_res.bundle.obligations_pagination.has_more);
+    assert!(
+        exact_res
+            .bundle
+            .obligations_pagination
+            .next_cursor
+            .is_none()
+    );
+    assert_eq!(exact_rcpt.coverage.returned, 128);
+    assert_eq!(exact_rcpt.coverage.total, Some(128));
+    assert_eq!(exact_rcpt.coverage.totals_semantics, TotalsSemantics::Exact);
+    assert!(!exact_rcpt.coverage.partial_response);
+    assert!(
+        !exact_res
+            .bundle
+            .open_obligations
+            .iter()
+            .any(|o| o.obligation_id.starts_with("a_decoy_"))
+    );
+
+    // 3. 129 relevant open obligations (128 + 1) across 2 pages while aggregate graph budgets remain below caps!
+    {
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute(
+            "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+             VALUES('obl_rel_0128', 'intent:1', 'high', '[\"check\"]', 'open', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+    }
+
+    // Verify EXPLAIN QUERY PLAN for exact task lookup and indexed keyset obligations pagination.
+    {
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        let explain = |sql: &str| -> Vec<String> {
+            let mut stmt = conn.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap();
+            stmt.query_map([], |row| row.get::<_, String>(3))
+                .unwrap()
+                .map(|r| r.unwrap())
+                .collect()
+        };
+        let task_plan = explain("SELECT id FROM tasks WHERE id = 'task_01' LIMIT 1");
+        let p1_plan = explain(
+            "SELECT id, intent_ref, risk_tier, status, updated_at FROM obligations INDEXED BY obligation_intent_ref_v1 WHERE intent_ref = 'intent:1' AND status NOT IN ('met', 'closed') ORDER BY id ASC LIMIT 129",
+        );
+        let p2_plan = explain(
+            "SELECT id, intent_ref, risk_tier, status, updated_at FROM obligations INDEXED BY obligation_intent_ref_v1 WHERE intent_ref = 'intent:1' AND status NOT IN ('met', 'closed') AND id > 'obl_rel_0127' ORDER BY id ASC LIMIT 129",
+        );
+        eprintln!("EXPLAIN_QUERY_PLAN_TASK={task_plan:?}");
+        eprintln!("EXPLAIN_QUERY_PLAN_OBL_P1={p1_plan:?}");
+        eprintln!("EXPLAIN_QUERY_PLAN_OBL_P2={p2_plan:?}");
+        assert!(task_plan.iter().any(|l| l.contains("SEARCH tasks USING")));
+        assert!(
+            p1_plan
+                .iter()
+                .any(|l| l.contains("SEARCH obligations USING INDEX obligation_intent_ref_v1"))
+        );
+        assert!(!p1_plan.iter().any(|l| l.contains("TEMP B-TREE")));
+        assert!(
+            p2_plan
+                .iter()
+                .any(|l| l.contains("SEARCH obligations USING INDEX obligation_intent_ref_v1"))
+        );
+        assert!(!p2_plan.iter().any(|l| l.contains("TEMP B-TREE")));
+    }
+
+    let before_pages = tree_sha256_digests(&root);
+    let (p1_rcpt, p1_res) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            max_obligations_per_page: Some(128),
+            ..Default::default()
+        },
+    )
+    .expect("page 1 of 129");
+    eprintln!(
+        "PAGE1_TELEMETRY: nodes={}/{} edges={}/{} rows={}/{} bytes={}/{} budget_exhausted={}",
+        p1_rcpt.budget_telemetry.nodes_visited,
+        p1_rcpt.budget_telemetry.max_nodes,
+        p1_rcpt.budget_telemetry.edges_traversed,
+        p1_rcpt.budget_telemetry.max_edges,
+        p1_rcpt.budget_telemetry.rows_scanned,
+        p1_rcpt.budget_telemetry.max_rows,
+        p1_rcpt.budget_telemetry.bytes_read,
+        p1_rcpt.budget_telemetry.max_bytes,
+        p1_rcpt.budget_telemetry.budget_exhausted
+    );
+    // Source overflow detected WHILE aggregate graph budgets are still well below caps!
+    assert!(p1_rcpt.budget_telemetry.nodes_visited < p1_rcpt.budget_telemetry.max_nodes);
+    assert!(p1_rcpt.budget_telemetry.edges_traversed < p1_rcpt.budget_telemetry.max_edges);
+    assert!(!p1_rcpt.budget_telemetry.budget_exhausted);
+    assert_eq!(p1_res.bundle.open_obligations.len(), 128);
+    assert_eq!(
+        p1_res.bundle.coverage.status,
+        HandoffCoverageStatus::Partial
+    );
+    assert!(p1_res.bundle.obligations_pagination.has_more);
+    assert!(!p1_res.bundle.obligations_pagination.complete_from_zero);
+    assert!(!p1_res.bundle.obligations_pagination.is_continuation_page);
+    assert_eq!(p1_rcpt.coverage.returned, 128);
+    assert_eq!(p1_rcpt.coverage.total, None);
+    assert_eq!(p1_rcpt.coverage.totals_semantics, TotalsSemantics::Unknown);
+    assert!(p1_rcpt.coverage.has_more);
+    assert!(p1_rcpt.coverage.partial_response);
+    assert!(p1_rcpt.coverage.missing_fields.iter().any(
+        |d| d.code == "OBLIGATIONS_PAGE_TRUNCATED" && d.category == DiagnosticCategory::Missing
+    ));
+    let cursor_p2 = p1_res
+        .bundle
+        .obligations_pagination
+        .next_cursor
+        .clone()
+        .expect("page 1 must emit continuation cursor");
+
+    // Page 2 tail: 1 remaining obligation, has_more == false, MUST NOT claim complete_from_zero!
+    let (p2_rcpt, p2_res) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            continuation_cursor: Some(cursor_p2),
+            max_obligations_per_page: Some(128),
+            ..Default::default()
+        },
+    )
+    .expect("page 2 of 129");
+    assert_eq!(p2_res.bundle.open_obligations.len(), 1);
+    assert_eq!(
+        p2_res.bundle.open_obligations[0].obligation_id,
+        "obl_rel_0128"
+    );
+    assert_eq!(p2_res.bundle.obligations_pagination.page_index, 2);
+    assert!(p2_res.bundle.obligations_pagination.is_continuation_page);
+    assert!(!p2_res.bundle.obligations_pagination.has_more);
+    assert!(p2_res.bundle.obligations_pagination.next_cursor.is_none());
+    assert!(!p2_res.bundle.obligations_pagination.complete_from_zero);
+    assert_eq!(
+        p2_res.bundle.coverage.status,
+        HandoffCoverageStatus::Partial
+    );
+    assert!(!p2_rcpt.coverage.has_more);
+    assert!(p2_rcpt.coverage.partial_response);
+    assert_eq!(p2_rcpt.coverage.total, None);
+    assert_eq!(p2_rcpt.coverage.totals_semantics, TotalsSemantics::Unknown);
+    assert!(
+        p2_rcpt
+            .coverage
+            .missing_fields
+            .iter()
+            .any(|d| d.code == "CONTINUATION_SLICE_ONLY"
+                && d.category == DiagnosticCategory::Missing)
+    );
+    assert!(!p2_rcpt.grants_current_readiness && !p2_res.bundle.grants_current_readiness);
+
+    // Union of Page 1 + Page 2: exact 129 IDs, zero omissions, zero duplicates.
+    let mut all_ids = Vec::new();
+    all_ids.extend(
+        p1_res
+            .bundle
+            .open_obligations
+            .iter()
+            .map(|o| o.obligation_id.clone()),
+    );
+    all_ids.extend(
+        p2_res
+            .bundle
+            .open_obligations
+            .iter()
+            .map(|o| o.obligation_id.clone()),
+    );
+    let unique: BTreeSet<String> = all_ids.iter().cloned().collect();
+    assert_eq!(all_ids.len(), 129, "zero duplicates");
+    assert_eq!(unique.len(), 129, "zero omissions");
+    for i in 0..129 {
+        assert!(unique.contains(&format!("obl_rel_{i:04}")));
+    }
+
+    // Invalid page sizes rejected fail-closed.
+    for bad_size in [0usize, 129usize] {
+        let err = run_handoff_inquisition(
+            &root,
+            &HandoffInquisitionQuery {
+                task_id: Some("task_01".into()),
+                max_obligations_per_page: Some(bad_size),
+                ..Default::default()
+            },
+        )
+        .expect_err("invalid page size must fail closed");
+        assert!(err.to_string().contains("INVALID_PAGE_SIZE"), "{err}");
+    }
+    assert_eq!(
+        before_pages,
+        tree_sha256_digests(&root),
+        "zero read-side writes during pagination"
+    );
+
+    // Verify dropping the index STILL causes zero read-side DDL/writes while preserving exact results.
+    {
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute("DROP INDEX IF EXISTS obligation_intent_ref_v1", [])
+            .unwrap();
+    }
+    let before_no_idx = tree_sha256_digests(&root);
+    let (_rcpt_no_idx, res_no_idx) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            max_obligations_per_page: Some(128),
+            ..Default::default()
+        },
+    )
+    .expect("read without index must not mutate DB");
+    assert_eq!(res_no_idx.bundle.open_obligations.len(), 128);
+    assert!(res_no_idx.bundle.obligations_pagination.has_more);
+    assert_eq!(
+        before_no_idx,
+        tree_sha256_digests(&root),
+        "read path MUST NOT create index or write DB"
+    );
+}
+
+#[test]
+fn issue_2881_continuation_mutation_stale_rejection_fresh_recovery_and_revoked_access() {
+    use decapod::core::inquisition::{
+        HandoffCoverageStatus, HandoffInquisitionQuery, run_handoff_inquisition,
+    };
+    use decapod::core::observability_projections::DiagnosticCategory;
+
+    let (_tmp, root) = selected_handoff_fixture();
+    let db_path = root.join(".decapod/data/decapod.db");
+    {
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute("DELETE FROM obligations", []).unwrap();
+        for i in 0..129 {
+            let oid = format!("obl_m_{i:04}");
+            conn.execute(
+                "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+                 VALUES(?1, 'intent:1', 'high', '[\"check\"]', 'open', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z')",
+                [oid.as_str()],
+            )
+            .unwrap();
+        }
+    }
+
+    let (_p1_rcpt, p1_res) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            max_obligations_per_page: Some(128),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let cursor = p1_res
+        .bundle
+        .obligations_pagination
+        .next_cursor
+        .clone()
+        .expect("cursor");
+
+    // 1. Tampered/invalid cursor rejected fail-closed.
+    let mut tampered = cursor.clone();
+    tampered.push_str("ff");
+    let err_tampered = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            continuation_cursor: Some(tampered),
+            ..Default::default()
+        },
+    )
+    .expect_err("tampered cursor must be rejected");
+    assert!(
+        err_tampered
+            .to_string()
+            .contains("INVALID_CONTINUATION_CURSOR"),
+        "{err_tampered}"
+    );
+
+    // 2. Cross-task scope mismatch rejected fail-closed.
+    let err_task = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_02".into()),
+            continuation_cursor: Some(cursor.clone()),
+            ..Default::default()
+        },
+    )
+    .expect_err("cross-task cursor must be rejected");
+    assert!(
+        err_task.to_string().contains("CONTINUATION_SCOPE_MISMATCH"),
+        "{err_task}"
+    );
+
+    // 3. Cross-repo scope mismatch rejected fail-closed.
+    let (_tmp_other, other_root) = selected_handoff_fixture();
+    let err_repo = run_handoff_inquisition(
+        &other_root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            continuation_cursor: Some(cursor.clone()),
+            ..Default::default()
+        },
+    )
+    .expect_err("cross-repo cursor must be rejected");
+    assert!(
+        err_repo.to_string().contains("CONTINUATION_SCOPE_MISMATCH"),
+        "{err_repo}"
+    );
+
+    // 4. Mutate SQLite obligation after Page 1 -> stale continuation REJECTED -> fresh recovery succeeds!
+    {
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute(
+            "UPDATE obligations SET status = 'met' WHERE id = 'obl_m_0050'",
+            [],
+        )
+        .unwrap();
+    }
+    let err_stale = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            continuation_cursor: Some(cursor.clone()),
+            ..Default::default()
+        },
+    )
+    .expect_err("mutated DB must invalidate prior continuation cursor");
+    assert!(
+        err_stale.to_string().contains("STALE_CONTINUATION_CURSOR"),
+        "{err_stale}"
+    );
+
+    // Fresh scoped recovery (no cursor) succeeds cleanly against updated 128-row live state!
+    let (fresh_rcpt, fresh_res) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            max_obligations_per_page: Some(128),
+            ..Default::default()
+        },
+    )
+    .expect("fresh scoped recovery after mutation");
+    assert_eq!(
+        fresh_res.bundle.coverage.status,
+        HandoffCoverageStatus::Complete
+    );
+    assert_eq!(fresh_res.bundle.open_obligations.len(), 128);
+    assert!(fresh_res.bundle.obligations_pagination.complete_from_zero);
+    assert_eq!(fresh_rcpt.coverage.total, Some(128));
+    assert!(
+        !fresh_res
+            .bundle
+            .open_obligations
+            .iter()
+            .any(|o| o.obligation_id == "obl_m_0050")
+    );
+
+    // 5. Revoked filesystem access (EACCES on .decapod/data and .decapod/governance.json) MUST report Denied (never Ok(None) -> Complete)!
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        struct PermGuard(PathBuf, u32);
+        impl Drop for PermGuard {
+            fn drop(&mut self) {
+                let _ = fs::set_permissions(&self.0, fs::Permissions::from_mode(self.1));
+            }
+        }
+
+        // Re-add 129th row to obtain a fresh live cursor before revoking access.
+        {
+            let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+            conn.execute(
+                "UPDATE obligations SET status = 'open' WHERE id = 'obl_m_0050'",
+                [],
+            )
+            .unwrap();
+        }
+        let (_rcpt_pre, res_pre) = run_handoff_inquisition(
+            &root,
+            &HandoffInquisitionQuery {
+                task_id: Some("task_01".into()),
+                max_obligations_per_page: Some(128),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let live_cursor = res_pre.bundle.obligations_pagination.next_cursor.unwrap();
+
+        let data_dir = root.join(".decapod/data");
+        let orig_dir_mode = fs::metadata(&data_dir).unwrap().permissions().mode();
+        let _dir_guard = PermGuard(data_dir.clone(), orig_dir_mode);
+        fs::set_permissions(&data_dir, fs::Permissions::from_mode(0o000)).unwrap();
+
+        // Both fresh call AND continuation call must surface Denied (never Complete!).
+        for cur in [None, Some(live_cursor.clone())] {
+            let (d_rcpt, d_res) = run_handoff_inquisition(
+                &root,
+                &HandoffInquisitionQuery {
+                    task_id: Some("task_01".into()),
+                    continuation_cursor: cur,
+                    ..Default::default()
+                },
+            )
+            .expect("revoked SQLite access returns explicit Denied receipt");
+            assert_eq!(d_res.bundle.coverage.status, HandoffCoverageStatus::Denied);
+            assert_eq!(
+                d_res.bundle.coverage.task_source,
+                HandoffCoverageStatus::Denied
+            );
+            assert_eq!(
+                d_res.bundle.coverage.obligation_source,
+                HandoffCoverageStatus::Denied
+            );
+            assert!(d_res.bundle.open_obligations.is_empty());
+            assert!(d_res.bundle.active_custody.is_empty());
+            assert!(d_res.bundle.obligations_pagination.next_cursor.is_none());
+            assert!(!d_res.bundle.obligations_pagination.complete_from_zero);
+            assert!(d_rcpt.coverage.partial_response);
+            assert_eq!(d_rcpt.coverage.totals_semantics, TotalsSemantics::Unknown);
+            assert_eq!(d_rcpt.coverage.total, None);
+            assert!(
+                d_rcpt
+                    .coverage
+                    .denial_reasons
+                    .iter()
+                    .any(|d| d.code == "SQLITE_ACCESS_DENIED"
+                        && d.category == DiagnosticCategory::Denied),
+                "expected SQLITE_ACCESS_DENIED in denial_reasons: {:?}",
+                d_rcpt.coverage
+            );
+        }
+        drop(_dir_guard);
+
+        // Governance file EACCES also surfaces Denied cleanly.
+        let gov_path = root.join(GOVERNANCE_PATH);
+        let orig_gov_mode = fs::metadata(&gov_path).unwrap().permissions().mode();
+        let _gov_guard = PermGuard(gov_path.clone(), orig_gov_mode);
+        fs::set_permissions(&gov_path, fs::Permissions::from_mode(0o000)).unwrap();
+        let (g_rcpt, g_res) = run_handoff_inquisition(
+            &root,
+            &HandoffInquisitionQuery {
+                task_id: Some("task_01".into()),
+                ..Default::default()
+            },
+        )
+        .expect("revoked governance access returns explicit Denied receipt");
+        assert_eq!(g_res.bundle.coverage.status, HandoffCoverageStatus::Denied);
+        assert_eq!(
+            g_res.bundle.coverage.governance_source,
+            HandoffCoverageStatus::Denied
+        );
+        assert!(
+            g_rcpt
+                .coverage
+                .denial_reasons
+                .iter()
+                .any(|d| d.code == "GOVERNANCE_ACCESS_DENIED"
+                    && d.category == DiagnosticCategory::Denied)
+        );
+        drop(_gov_guard);
+    }
+}
+
+#[test]
+fn issue_2881_sqlite_prepare_row_failure_and_corrupt_sources_report_unavailable() {
+    use decapod::core::inquisition::{
+        HandoffCoverageStatus, HandoffInquisitionQuery, run_handoff_inquisition,
+    };
+    use decapod::core::observability_projections::DiagnosticCategory;
+
+    // 1. SQLite prepare failure (broken obligations table schema missing intent_ref).
+    {
+        let (_tmp, root) = selected_handoff_fixture();
+        let db_path = root.join(".decapod/data/decapod.db");
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute_batch(
+            "DROP TABLE obligations;
+             CREATE TABLE obligations (id TEXT PRIMARY KEY, status TEXT NOT NULL);",
+        )
+        .unwrap();
+        drop(conn);
+
+        let (rcpt, res) = run_handoff_inquisition(
+            &root,
+            &HandoffInquisitionQuery {
+                task_id: Some("task_01".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            res.bundle.coverage.status,
+            HandoffCoverageStatus::Unavailable
+        );
+        assert_eq!(
+            res.bundle.coverage.obligation_source,
+            HandoffCoverageStatus::Unavailable
+        );
+        assert!(rcpt.coverage.denial_reasons.is_empty());
+        assert!(rcpt.coverage.partial_response);
+        assert_eq!(rcpt.coverage.totals_semantics, TotalsSemantics::Unknown);
+        assert!(
+            rcpt.coverage
+                .missing_fields
+                .iter()
+                .any(|d| d.code == "SQLITE_OBLIGATIONS_QUERY_FAILED"
+                    && d.category == DiagnosticCategory::BackendUnavailable)
+        );
+    }
+
+    // 2. SQLite row decode failure (NULL in expected TEXT risk_tier column).
+    {
+        let (_tmp, root) = selected_handoff_fixture();
+        let db_path = root.join(".decapod/data/decapod.db");
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute_batch(
+            "DROP TABLE obligations;
+             CREATE TABLE obligations (
+                 id TEXT PRIMARY KEY,
+                 intent_ref TEXT,
+                 risk_tier TEXT,
+                 status TEXT,
+                 updated_at TEXT
+             );
+             INSERT INTO obligations(id, intent_ref, risk_tier, status, updated_at)
+             VALUES('obl_bad_row', 'intent:1', NULL, 'open', '2026-11-22T00:00:00Z');",
+        )
+        .unwrap();
+        drop(conn);
+
+        let (rcpt, res) = run_handoff_inquisition(
+            &root,
+            &HandoffInquisitionQuery {
+                task_id: Some("task_01".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            res.bundle.coverage.status,
+            HandoffCoverageStatus::Unavailable
+        );
+        assert_eq!(
+            res.bundle.coverage.obligation_source,
+            HandoffCoverageStatus::Unavailable
+        );
+        assert!(
+            rcpt.coverage
+                .missing_fields
+                .iter()
+                .any(|d| d.code == "SQLITE_OBLIGATIONS_QUERY_FAILED"
+                    && d.category == DiagnosticCategory::BackendUnavailable)
+        );
+    }
+
+    // 3. Corrupt SQLite database file -> Unavailable (not Complete, not Denied).
+    {
+        let (_tmp, root) = selected_handoff_fixture();
+        let db_path = root.join(".decapod/data/decapod.db");
+        fs::write(&db_path, b"not-a-valid-sqlite-database-header").unwrap();
+        let (rcpt, res) = run_handoff_inquisition(
+            &root,
+            &HandoffInquisitionQuery {
+                task_id: Some("task_01".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            res.bundle.coverage.status,
+            HandoffCoverageStatus::Unavailable
+        );
+        assert_eq!(
+            res.bundle.coverage.task_source,
+            HandoffCoverageStatus::Unavailable
+        );
+        assert!(rcpt.coverage.denial_reasons.is_empty());
+        assert!(
+            rcpt.coverage
+                .missing_fields
+                .iter()
+                .any(|d| d.category == DiagnosticCategory::BackendUnavailable)
+        );
+    }
+
+    // 4. Corrupt governance.json -> Unavailable.
+    {
+        let (_tmp, root) = selected_handoff_fixture();
+        fs::write(root.join(GOVERNANCE_PATH), b"{corrupt-json").unwrap();
+        let (rcpt, res) = run_handoff_inquisition(
+            &root,
+            &HandoffInquisitionQuery {
+                task_id: Some("task_01".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            res.bundle.coverage.status,
+            HandoffCoverageStatus::Unavailable
+        );
+        assert_eq!(
+            res.bundle.coverage.governance_source,
+            HandoffCoverageStatus::Unavailable
+        );
+        assert!(
+            rcpt.coverage
+                .missing_fields
+                .iter()
+                .any(|d| d.code == "GOVERNANCE_READ_UNAVAILABLE"
+                    && d.category == DiagnosticCategory::BackendUnavailable)
+        );
+    }
+}
+
+#[test]
+fn issue_2881_opposing_intents_lexical_and_raw_json_insertion_order_independence() {
+    use decapod::core::causal_graph::{
+        CausalEdgeKind, CausalGraphQuery, project_causal_graph_readonly, scoped_node_id,
+    };
+    use decapod::core::evidence_query::{RelationshipBasis, SemanticEntityKind};
+    use decapod::core::inquisition::{HandoffInquisitionQuery, run_handoff_inquisition};
+    use decapod::core::observability_projections::compute_repo_id;
+
+    // Test ALL 4 independent permutations of opposing intent ID lexical order (BEFORE & AFTER)
+    // x raw JSON key insertion order (FIRST & SECOND), keeping the SAME repository, selected
+    // task_01, valid trajectory, and proof anchor fixed!
+    let target_id = "intent:m_target";
+    let (_tmp_fixed, root, _base_sha) = init_fixture_repo();
+    let db_path = root.join(".decapod/data/decapod.db");
+    {
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute_batch(schemas::GOVERNANCE_DB_SCHEMA_OBLIGATIONS)
+            .unwrap();
+        conn.execute_batch(schemas::GOVERNANCE_DB_SCHEMA_OBLIGATION_EDGES)
+            .unwrap();
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS obligation_intent_ref_v1 ON obligations(intent_ref, id)",
+            [],
+        )
+        .unwrap();
+        conn.execute(
+            "UPDATE tasks SET intent_anchor = ?1, owner = 'agent-a', assigned_to = 'agent-a', status = 'open' WHERE id = 'task_01'",
+            [target_id],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+             VALUES('obl_target', ?1, 'high', '[\"proof-target\"]', 'open', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z'),
+                   ('obl_shared', 'intent:shared', 'high', '[\"proof-shared\"]', 'open', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z')",
+            [target_id],
+        )
+        .unwrap();
+    }
+
+    // Build ONE fixed schema-valid TrajectoryArtifact and matching ValidationReceipt bound to target_id.
+    let base_gov: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(root.join(GOVERNANCE_PATH)).unwrap()).unwrap();
+    let mut fixed_traj: TrajectoryArtifact =
+        serde_json::from_value(base_gov["sections"]["trajectory"].clone()).unwrap();
+    fixed_traj.task_id = Some("task_01".to_string());
+    fixed_traj.intent_id = Some(target_id.to_string());
+    for l in &mut fixed_traj.loops {
+        l.intent_id = target_id.to_string();
+    }
+    fixed_traj.custody = decapod::core::custody::bootstrap_intent(
+        target_id,
+        "Human target request: enforce strict offline zero-egress boundary".to_string(),
+        "Refined target plan: keep all queries offline and read-only".to_string(),
+        vec!["forbid-network-egress".to_string()],
+        vec!["src/offline/".to_string()],
+    )
+    .unwrap();
+    fixed_traj.artifact_hash = fixed_traj.computed_hash_hex().unwrap();
+    let mut fixed_val: ValidationReceipt =
+        serde_json::from_value(base_gov["sections"]["validation"].clone()).unwrap();
+    fixed_val.trajectory_artifact_hash = Some(fixed_traj.artifact_hash.clone());
+    fixed_val = fixed_val.with_recomputed_hash().unwrap();
+
+    let mut reference_bundle_hash: Option<String> = None;
+
+    for (opposing_id, opposing_first_in_json) in [
+        ("intent:a_opposing", true),
+        ("intent:a_opposing", false),
+        ("intent:z_opposing", true),
+        ("intent:z_opposing", false),
+    ] {
+        {
+            let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+            conn.execute(
+                "UPDATE tasks SET intent_anchor = ?1, owner = 'agent-b', assigned_to = 'agent-b', status = 'open' WHERE id = 'task_02'",
+                [opposing_id],
+            )
+            .unwrap();
+            conn.execute("DELETE FROM obligation_edges", []).unwrap();
+            conn.execute("DELETE FROM obligations WHERE id = 'obl_opposing'", [])
+                .unwrap();
+            conn.execute(
+                "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+                 VALUES('obl_opposing', ?1, 'high', '[\"proof-opposing\"]', 'open', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z')",
+                [opposing_id],
+            )
+            .unwrap();
+            conn.execute(
+                "INSERT INTO obligation_edges(edge_id, from_id, to_id, kind, created_at)
+                 VALUES('edge_t_s', 'obl_target', 'obl_shared', 'depends_on', '2026-11-22T00:00:00Z'),
+                       ('edge_o_s', 'obl_opposing', 'obl_shared', 'depends_on', '2026-11-22T00:00:00Z')",
+                [],
+            )
+            .unwrap();
+        }
+
+        // Construct valid schema-complete governance.json with explicit RAW JSON key order!
+        let target_intent_val = fixed_traj.custody.intents.get(target_id).unwrap().clone();
+        let opposing_intent_val = decapod::core::custody::bootstrap_intent(
+            opposing_id,
+            "Opposing request: allow unrestricted public internet uploads".to_string(),
+            "Refined opposing plan: open outbound network upload endpoint".to_string(),
+            vec!["allow-public-uploads".to_string()],
+            vec!["src/public/".to_string()],
+        )
+        .unwrap()
+        .intents
+        .remove(opposing_id)
+        .unwrap();
+
+        let target_entry = format!(
+            "\"{}\": {}",
+            target_id,
+            serde_json::to_string(&target_intent_val).unwrap()
+        );
+        let opposing_entry = format!(
+            "\"{}\": {}",
+            opposing_id,
+            serde_json::to_string(&opposing_intent_val).unwrap()
+        );
+        let intents_raw_json = if opposing_first_in_json {
+            format!("{{ {opposing_entry}, {target_entry} }}")
+        } else {
+            format!("{{ {target_entry}, {opposing_entry} }}")
+        };
+
+        let mut perm_traj = fixed_traj.clone();
+        perm_traj
+            .custody
+            .intents
+            .insert(opposing_id.to_string(), opposing_intent_val.clone());
+        perm_traj = perm_traj.with_recomputed_hash().unwrap();
+        let mut perm_val = fixed_val.clone();
+        perm_val.trajectory_artifact_hash = Some(perm_traj.artifact_hash.clone());
+        perm_val = perm_val.with_recomputed_hash().unwrap();
+
+        let mut traj_json = serde_json::to_value(&perm_traj).unwrap();
+        if let Some(custody_obj) = traj_json.get_mut("custody").and_then(|v| v.as_object_mut()) {
+            custody_obj.remove("intents");
+        }
+
+        let mut doc_val = base_gov.clone();
+        doc_val["sections"]["plan"]["todo_ids"] = json!(["task_01", "task_02"]);
+        doc_val["sections"]["trajectory"] = traj_json;
+        doc_val["sections"]["validation"] = serde_json::to_value(&perm_val).unwrap();
+        let mut raw_doc_map = doc_val.as_object().unwrap().clone();
+        raw_doc_map.remove("intents");
+        let mut parts = Vec::new();
+        parts.push(format!("\"intents\": {intents_raw_json}"));
+        for (k, v) in &raw_doc_map {
+            parts.push(format!(
+                "{}: {}",
+                serde_json::to_string(k).unwrap(),
+                serde_json::to_string(v).unwrap()
+            ));
+        }
+        let raw_gov_str = format!("{{{}}}", parts.join(",\n"));
+        // Verify raw JSON text order matches the requested insertion order AND passes schema validation!
+        let pos_opp = raw_gov_str.find(&format!("\"{opposing_id}\":")).unwrap();
+        let pos_tgt = raw_gov_str.find(&format!("\"{target_id}\":")).unwrap();
+        assert_eq!(pos_opp < pos_tgt, opposing_first_in_json);
+        fs::write(root.join(GOVERNANCE_PATH), &raw_gov_str).unwrap();
+        assert!(
+            decapod::core::governance_document::load(&root)
+                .expect("two opposing intents governance.json must remain schema-valid")
+                .is_some()
+        );
+
+        // 1. Selected task_01 handoff MUST stay invariant across all 4 permutations!
+        let (rcpt1, res1) = run_handoff_inquisition(
+            &root,
+            &HandoffInquisitionQuery {
+                task_id: Some("task_01".into()),
+                ..Default::default()
+            },
+        )
+        .expect("task_01 handoff");
+        let b1 = &res1.bundle;
+        assert_eq!(b1.converged_intent.intent_id.as_deref(), Some(target_id));
+        assert_eq!(
+            b1.converged_intent.original_intent.as_deref(),
+            Some("Human target request: enforce strict offline zero-egress boundary")
+        );
+        assert_eq!(
+            b1.converged_intent.refined_intent.as_deref(),
+            Some("Refined target plan: keep all queries offline and read-only")
+        );
+        assert_eq!(
+            b1.converged_intent.boundaries,
+            vec!["forbid-network-egress"]
+        );
+        assert_eq!(b1.converged_intent.constraints, vec!["src/offline/"]);
+        assert_eq!(b1.active_custody.len(), 1);
+        assert_eq!(b1.active_custody[0].task_id, "task_01");
+        assert_eq!(b1.active_custody[0].owner, "agent-a");
+        let obls1: Vec<&str> = b1
+            .open_obligations
+            .iter()
+            .map(|o| o.obligation_id.as_str())
+            .collect();
+        assert_eq!(obls1, vec!["obl_shared", "obl_target"], "{rcpt1:?}");
+        if let Some(ref expected_hash) = reference_bundle_hash {
+            assert_eq!(
+                &b1.bundle_hash, expected_hash,
+                "bundle_hash drifted for opposing_id={opposing_id} opposing_first={opposing_first_in_json}"
+            );
+        } else {
+            reference_bundle_hash = Some(b1.bundle_hash.clone());
+        }
+
+        // 2. Sibling task_02 independently resolves to opposing intent + shared obligation!
+        let (_rcpt2, res2) = run_handoff_inquisition(
+            &root,
+            &HandoffInquisitionQuery {
+                task_id: Some("task_02".into()),
+                ..Default::default()
+            },
+        )
+        .expect("task_02 handoff");
+        let b2 = &res2.bundle;
+        assert_eq!(b2.converged_intent.intent_id.as_deref(), Some(opposing_id));
+        assert_eq!(b2.converged_intent.boundaries, vec!["allow-public-uploads"]);
+        assert_eq!(b2.converged_intent.constraints, vec!["src/public/"]);
+        assert_eq!(b2.active_custody.len(), 1);
+        assert_eq!(b2.active_custody[0].task_id, "task_02");
+        assert_eq!(b2.active_custody[0].owner, "agent-b");
+        let obls2: Vec<&str> = b2
+            .open_obligations
+            .iter()
+            .map(|o| o.obligation_id.as_str())
+            .collect();
+        assert_eq!(obls2, vec!["obl_opposing", "obl_shared"]);
+
+        // 3. Inspect ACTUAL CausalGraph edges (Task -> Intent and Obligation -> Intent + ExplicitFk shared edges)!
+        let (_snap, graph) =
+            project_causal_graph_readonly(&root, &CausalGraphQuery::default()).unwrap();
+        let repo_id = compute_repo_id(&root);
+        let t1_nid = scoped_node_id(&repo_id, SemanticEntityKind::Task, "task_01");
+        let t2_nid = scoped_node_id(&repo_id, SemanticEntityKind::Task, "task_02");
+        let i_tgt_nid = scoped_node_id(&repo_id, SemanticEntityKind::Intent, target_id);
+        let i_opp_nid = scoped_node_id(&repo_id, SemanticEntityKind::Intent, opposing_id);
+        let o_tgt_nid = scoped_node_id(&repo_id, SemanticEntityKind::Obligation, "obl_target");
+        let o_opp_nid = scoped_node_id(&repo_id, SemanticEntityKind::Obligation, "obl_opposing");
+        let o_shd_nid = scoped_node_id(&repo_id, SemanticEntityKind::Obligation, "obl_shared");
+
+        let has_edge = |from: &str, kind: CausalEdgeKind, to: &str, basis: RelationshipBasis| {
+            graph.edges.iter().any(|e| {
+                e.from_node_id == from
+                    && e.edge_kind == kind
+                    && e.to_node_id == to
+                    && e.relationship_basis == basis
+            })
+        };
+        assert!(has_edge(
+            &t1_nid,
+            CausalEdgeKind::DerivedFrom,
+            &i_tgt_nid,
+            RelationshipBasis::ValidatedRef
+        ));
+        assert!(!has_edge(
+            &t1_nid,
+            CausalEdgeKind::DerivedFrom,
+            &i_opp_nid,
+            RelationshipBasis::ValidatedRef
+        ));
+        assert!(has_edge(
+            &t2_nid,
+            CausalEdgeKind::DerivedFrom,
+            &i_opp_nid,
+            RelationshipBasis::ValidatedRef
+        ));
+        assert!(!has_edge(
+            &t2_nid,
+            CausalEdgeKind::DerivedFrom,
+            &i_tgt_nid,
+            RelationshipBasis::ValidatedRef
+        ));
+        assert!(has_edge(
+            &o_tgt_nid,
+            CausalEdgeKind::DerivedFrom,
+            &i_tgt_nid,
+            RelationshipBasis::ValidatedRef
+        ));
+        assert!(!has_edge(
+            &o_tgt_nid,
+            CausalEdgeKind::DerivedFrom,
+            &i_opp_nid,
+            RelationshipBasis::ValidatedRef
+        ));
+        assert!(has_edge(
+            &o_opp_nid,
+            CausalEdgeKind::DerivedFrom,
+            &i_opp_nid,
+            RelationshipBasis::ValidatedRef
+        ));
+        assert!(!has_edge(
+            &o_opp_nid,
+            CausalEdgeKind::DerivedFrom,
+            &i_tgt_nid,
+            RelationshipBasis::ValidatedRef
+        ));
+        assert!(has_edge(
+            &o_tgt_nid,
+            CausalEdgeKind::DependsOn,
+            &o_shd_nid,
+            RelationshipBasis::ExplicitFk
+        ));
+        assert!(has_edge(
+            &o_opp_nid,
+            CausalEdgeKind::DependsOn,
+            &o_shd_nid,
+            RelationshipBasis::ExplicitFk
+        ));
+        // Shared obligation MUST NOT be attached to either intent by enumeration!
+        assert!(!has_edge(
+            &o_shd_nid,
+            CausalEdgeKind::DerivedFrom,
+            &i_tgt_nid,
+            RelationshipBasis::ValidatedRef
+        ));
+        assert!(!has_edge(
+            &o_shd_nid,
+            CausalEdgeKind::DerivedFrom,
+            &i_opp_nid,
+            RelationshipBasis::ValidatedRef
+        ));
+    }
+
+    // 4. Abstain on missing, unlinked, absent-task, and conflicting/ambiguous intent bindings (ZERO first-map-key fallback!).
+    let (_tmp, root) = selected_handoff_fixture();
+    let db_path = root.join(".decapod/data/decapod.db");
+    {
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute(
+            "INSERT INTO tasks(id, hash, title, status, created_at, updated_at, dir_path, scope, intent_anchor)
+             VALUES('task_unlinked', 'hu', 'Unlinked task', 'open', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z', 'src', 'repo', ''),
+                   ('task_ghost', 'hg', 'Ghost intent task', 'open', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z', 'src', 'repo', 'intent:does_not_exist')",
+            [],
+        )
+        .unwrap();
+    }
+    // Absent task -> NO sole-map-key fallback!
+    let (miss_rcpt, miss_res) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_absent".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(miss_res.bundle.converged_intent.intent_id, None);
+    assert!(miss_res.bundle.open_obligations.is_empty());
+    assert!(
+        miss_rcpt
+            .abstentions
+            .iter()
+            .any(|a| a.code == "TASK_NOT_FOUND")
+    );
+    assert!(
+        miss_rcpt
+            .abstentions
+            .iter()
+            .any(|a| a.code == "MISSING_INTENT_BINDING")
+    );
+
+    // Unlinked task (empty intent_anchor) -> NO sole-map-key fallback!
+    let (unl_rcpt, unl_res) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_unlinked".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(unl_res.bundle.converged_intent.intent_id, None);
+    assert!(unl_res.bundle.open_obligations.is_empty());
+    assert!(
+        unl_rcpt
+            .abstentions
+            .iter()
+            .any(|a| a.code == "MISSING_INTENT_BINDING")
+    );
+
+    // Ghost intent anchor -> NO sole-map-key fallback!
+    let (gh_rcpt, gh_res) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_ghost".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(gh_res.bundle.converged_intent.intent_id, None);
+    assert!(gh_res.bundle.open_obligations.is_empty());
+    assert!(
+        gh_rcpt
+            .abstentions
+            .iter()
+            .any(|a| a.code == "MISSING_INTENT_BINDING")
+    );
+
+    // Conflicting task.intent_anchor vs trajectory.intent_id -> AMBIGUOUS_INTENT_BINDING!
+    {
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute(
+            "UPDATE tasks SET intent_anchor = 'intent:conflict' WHERE id = 'task_01'",
+            [],
+        )
+        .unwrap();
+    }
+    let (amb_rcpt, amb_res) = run_handoff_inquisition(
+        &root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(amb_res.bundle.converged_intent.intent_id, None);
+    assert!(amb_res.bundle.open_obligations.is_empty());
+    assert!(
+        amb_rcpt
+            .abstentions
+            .iter()
+            .any(|a| a.code == "AMBIGUOUS_INTENT_BINDING")
+    );
+}
+
+#[test]
+fn issue_2881_typed_rpc_cli_mcp_cold_recipient_parity_and_sibling_invariance() {
+    use decapod::core::agent_interop::mcp::{McpFramingMode, McpServer, McpServerConfig};
+    use decapod::core::inquisition::{
+        HandoffInquisitionQuery, HandoffInquisitionResult, InquisitionEnvelope,
+        dispatch_inquisition_rpc_op, run_handoff_inquisition,
+    };
+    use std::collections::BTreeSet;
+    use std::io::Cursor;
+
+    let (_tmp, root) = selected_handoff_fixture();
+    let db_path = root.join(".decapod/data/decapod.db");
+    {
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute("DELETE FROM obligations", []).unwrap();
+        for i in 0..65 {
+            let tid = format!("a_done_{i:04}");
+            conn.execute(
+                "INSERT INTO tasks(id, hash, title, status, created_at, updated_at, completed_at, dir_path, scope, intent_anchor)
+                 VALUES(?1, ?1, ?1, 'done', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z', 'src', 'repo', 'intent:other')",
+                [tid.as_str()],
+            )
+            .unwrap();
+        }
+        conn.execute(
+            "INSERT INTO tasks(id, hash, title, owner, assigned_to, status, created_at, updated_at, dir_path, scope, intent_anchor, lease_generation)
+             VALUES('task_sibling', 'hs', 'Independent sibling', 'agent-sib', 'agent-sib', 'open', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z', 'src', 'repo', 'intent:other', 1)",
+            [],
+        )
+        .unwrap();
+        for i in 0..129 {
+            let oid = format!("obl_p_{i:04}");
+            conn.execute(
+                "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+                 VALUES(?1, 'intent:1', 'high', '[\"proof-p\"]', 'open', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z')",
+                [oid.as_str()],
+            )
+            .unwrap();
+        }
+    }
+
+    let before = tree_sha256_digests(&root);
+
+    // 1. Typed producer (Page 1)
+    let q1 = HandoffInquisitionQuery {
+        task_id: Some("task_01".into()),
+        max_obligations_per_page: Some(128),
+        ..Default::default()
+    };
+    let (typed_rcpt1, typed_res1) = run_handoff_inquisition(&root, &q1).unwrap();
+
+    // 2. Serialized RPC dispatcher (Page 1)
+    let rpc_env1 = dispatch_inquisition_rpc_op(
+        &root,
+        "inquisition.handoff",
+        &json!({ "task_id": "task_01", "max_obligations_per_page": 128 }),
+    )
+    .unwrap();
+    let rpc_res1: HandoffInquisitionResult =
+        serde_json::from_value(rpc_env1.result.clone()).unwrap();
+    assert_eq!(rpc_res1, typed_res1);
+    assert_eq!(rpc_env1.receipt.result_digest, typed_rcpt1.result_digest);
+    assert_eq!(rpc_env1.receipt.coverage, typed_rcpt1.coverage);
+
+    // 3. MCP tool `decapod_inquisition_handoff` (Page 1 + Page 2)
+    let cursor_p2 = typed_res1
+        .bundle
+        .obligations_pagination
+        .next_cursor
+        .clone()
+        .expect("cursor");
+    let mut cfg = McpServerConfig::bounded_for_root(&root);
+    cfg.framing = McpFramingMode::Jsonl;
+    let mut server = McpServer::new(cfg);
+    let mcp_req = format!(
+        "{}\n{}\n{}\n{}\n",
+        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26"}}"#,
+        r#"{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}"#,
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"decapod_inquisition_handoff","arguments":{"task_id":"task_01","max_obligations_per_page":128}}}),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"decapod_inquisition_handoff","arguments":{"task_id":"task_01","max_obligations_per_page":128,"continuation_cursor":cursor_p2}}}),
+    );
+    let mut mcp_out = Vec::new();
+    server
+        .serve_stdio(Cursor::new(mcp_req.as_bytes()), &mut mcp_out)
+        .unwrap();
+    let mcp_lines: Vec<serde_json::Value> = String::from_utf8(mcp_out)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(mcp_lines.len(), 3);
+    let mcp_env1: InquisitionEnvelope = serde_json::from_str(
+        mcp_lines[1]["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap(),
+    )
+    .unwrap();
+    let mcp_res1: HandoffInquisitionResult = serde_json::from_value(mcp_env1.result).unwrap();
+    assert_eq!(mcp_res1, typed_res1);
+    let mcp_env2: InquisitionEnvelope = serde_json::from_str(
+        mcp_lines[2]["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap(),
+    )
+    .unwrap();
+    let mcp_res2: HandoffInquisitionResult = serde_json::from_value(mcp_env2.result).unwrap();
+    assert_eq!(mcp_res2.bundle.open_obligations.len(), 1);
+    assert_eq!(
+        mcp_res2.bundle.open_obligations[0].obligation_id,
+        "obl_p_0128"
+    );
+
+    // 4. Real CLI binary `decapod inquisition handoff` (Page 1 & Page 2) + cold recipient (#2572)!
+    let bin = env!("CARGO_BIN_EXE_decapod");
+    let cli1 = Command::new(bin)
+        .args([
+            "inquisition",
+            "handoff",
+            "--dir",
+            &root.to_string_lossy(),
+            "--task-id",
+            "task_01",
+            "--max-obligations-per-page",
+            "128",
+            "--format",
+            "json",
+        ])
+        .output()
+        .expect("run decapod inquisition handoff page 1");
+    assert!(
+        cli1.status.success(),
+        "{}",
+        String::from_utf8_lossy(&cli1.stderr)
+    );
+    let cli_json_p1 = String::from_utf8(cli1.stdout).unwrap();
+    let cli_env1: InquisitionEnvelope = serde_json::from_str(&cli_json_p1).unwrap();
+    let cli_res1: HandoffInquisitionResult =
+        serde_json::from_value(cli_env1.result.clone()).unwrap();
+    assert_eq!(cli_res1, typed_res1);
+    assert_eq!(cli_env1.receipt.result_digest, typed_rcpt1.result_digest);
+
+    let cli_cursor = cli_res1
+        .bundle
+        .obligations_pagination
+        .next_cursor
+        .clone()
+        .unwrap();
+    let cli2 = Command::new(bin)
+        .args([
+            "inquisition",
+            "handoff",
+            "--dir",
+            &root.to_string_lossy(),
+            "--task-id",
+            "task_01",
+            "--max-obligations-per-page",
+            "128",
+            "--continuation-cursor",
+            &cli_cursor,
+            "--format",
+            "json",
+        ])
+        .output()
+        .expect("run decapod inquisition handoff page 2");
+    assert!(
+        cli2.status.success(),
+        "{}",
+        String::from_utf8_lossy(&cli2.stderr)
+    );
+    let cli_json_p2 = String::from_utf8(cli2.stdout).unwrap();
+
+    // Cold recipient (#2572): consumes ONLY serialized CLI JSON strings with ZERO repo/transcript access!
+    let cold_p1: InquisitionEnvelope = serde_json::from_str(&cli_json_p1).unwrap();
+    let cold_p2: InquisitionEnvelope = serde_json::from_str(&cli_json_p2).unwrap();
+    let cold_b1: HandoffInquisitionResult = serde_json::from_value(cold_p1.result).unwrap();
+    let cold_b2: HandoffInquisitionResult = serde_json::from_value(cold_p2.result).unwrap();
+    assert!(!cold_p1.grants_current_readiness && !cold_b1.bundle.grants_current_readiness);
+    assert!(!cold_b1.bundle.transcript_included && !cold_b2.bundle.transcript_included);
+    assert_eq!(
+        cold_b1.bundle.converged_intent.intent_id.as_deref(),
+        Some("intent:1")
+    );
+    assert_eq!(cold_b1.bundle.active_custody[0].task_id, "task_01");
+    assert_eq!(cold_b1.bundle.active_custody[0].owner, "agent-a");
+    let cold_ids: BTreeSet<String> = cold_b1
+        .bundle
+        .open_obligations
+        .iter()
+        .chain(cold_b2.bundle.open_obligations.iter())
+        .map(|o| o.obligation_id.clone())
+        .collect();
+    assert_eq!(cold_ids.len(), 129);
+    assert_eq!(
+        before,
+        tree_sha256_digests(&root),
+        "zero writes across typed/RPC/CLI/MCP"
+    );
+
+    // 5. Independent sibling task mutation leaves task_01 handoff bundle invariant!
+    {
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        conn.execute(
+            "UPDATE tasks SET status = 'done', title = 'Sibling changed' WHERE id = 'task_sibling'",
+            [],
+        )
+        .unwrap();
+    }
+    let (_after_sib_rcpt, after_sib_res) = run_handoff_inquisition(&root, &q1).unwrap();
+    assert_eq!(
+        after_sib_res.bundle.converged_intent,
+        typed_res1.bundle.converged_intent
+    );
+    assert_eq!(
+        after_sib_res.bundle.active_custody,
+        typed_res1.bundle.active_custody
+    );
+    assert_eq!(
+        after_sib_res.bundle.open_obligations,
+        typed_res1.bundle.open_obligations
+    );
+}
+
+#[test]
+fn issue_2881_project_sidecar_and_remote_routes_no_sqlite_substitution() {
+    use decapod::core::inquisition::{
+        HandoffCoverageStatus, HandoffInquisitionQuery, run_handoff_inquisition,
+        run_handoff_inquisition_with_remote_adapter,
+    };
+    use decapod::core::observability_projections::{
+        DiagnosticCategory, RemoteReadDiagnostic, RemoteReadDiagnosticKind, RemoteTaskReadAdapter,
+        TaskRecordView,
+    };
+    use decapod::core::sidecar_state::SidecarStateRepo;
+    use decapod::core::state_backend::{FrontierTask, FrontierTodoStore};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    // --- Part A: Project-sidecar route (`[state] backend = "sidecar"`) ---
+    let parent_tmp = TempDir::new().expect("parent dir");
+    let repo_dir = parent_tmp.path().join("sidecar-proj");
+    fs::create_dir_all(repo_dir.join(".decapod/managed/specs")).unwrap();
+    fs::create_dir_all(repo_dir.join(".decapod/data")).unwrap();
+    fs::create_dir_all(repo_dir.join("src")).unwrap();
+    git(&repo_dir, &["init", "-b", "master"]);
+    git(&repo_dir, &["config", "user.email", "test@decapod.local"]);
+    git(&repo_dir, &["config", "user.name", "Decapod Test"]);
+    fs::write(
+        repo_dir.join(".decapod/config.toml"),
+        r#"schema_version = "1.0.0"
+[repo]
+product_name = "sidecar-proj"
+base_branch = "master"
+backend = "local"
+
+[state]
+backend = "sidecar"
+"#,
+    )
+    .unwrap();
+    fs::write(repo_dir.join("src/lib.rs"), "pub fn ok() {}\n").unwrap();
+    let custody = decapod::core::custody::bootstrap_intent(
+        "intent:sidecar-1",
+        "Sidecar intent".to_string(),
+        "Sidecar refined".to_string(),
+        vec!["offline-only".to_string()],
+        vec!["src/".to_string()],
+    )
+    .unwrap();
+    let mut doc = GovernanceDocument {
+        schema_version: SCHEMA_VERSION.to_string(),
+        ..Default::default()
+    };
+    for (k, v) in &custody.intents {
+        doc.intents
+            .insert(k.clone(), serde_json::to_value(v).unwrap());
+    }
+    doc.sections.insert(
+        "plan".to_string(),
+        json!({ "schema_version": "1.1.0", "title": "Sidecar", "intent": "Sidecar refined", "state": "APPROVED", "todo_ids": ["task_sidecar_01"], "updated_at": "2026-11-22T00:00:00Z" }),
+    );
+    fs::write(
+        repo_dir.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+    git(&repo_dir, &["add", "."]);
+    git(&repo_dir, &["commit", "-m", "init sidecar repo"]);
+
+    // Plant a POISONED local SQLite DB that MUST NEVER be consulted on the sidecar route!
+    let poison_db = repo_dir.join(".decapod/data/decapod.db");
+    {
+        let conn = decapod::core::db::db_connect(&poison_db.to_string_lossy()).unwrap();
+        conn.execute_batch(schemas::TODO_DB_SCHEMA_TASKS).unwrap();
+        conn.execute_batch(schemas::GOVERNANCE_DB_SCHEMA_OBLIGATIONS)
+            .unwrap();
+        conn.execute(
+            "INSERT INTO tasks(id, hash, title, owner, assigned_to, status, created_at, updated_at, dir_path, scope, intent_anchor, lease_generation)
+             VALUES('task_sidecar_01', 'hp', 'POISONED SQLITE TASK', 'POISONED_SQLITE_OWNER', 'POISONED_SQLITE_OWNER', 'open', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z', 'src', 'repo', 'intent:sidecar-1', 99)",
+            [],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO obligations(id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+             VALUES('obl_poison_sqlite', 'intent:sidecar-1', 'high', '[]', 'open', '2026-11-22T00:00:00Z', '2026-11-22T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+    }
+
+    // 1. Uninitialized sidecar: explicit Unavailable, NEVER initializes sidecar, NEVER substitutes SQLite!
+    let sidecar_target =
+        decapod::core::state_runtime::resolve_target_for_project(&repo_dir).unwrap();
+    assert!(!sidecar_target.local_state_dir.exists());
+    let (uninit_rcpt, uninit_res) = run_handoff_inquisition(
+        &repo_dir,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_sidecar_01".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(
+        !sidecar_target.local_state_dir.exists(),
+        "read-only handoff MUST NOT initialize sidecar"
+    );
+    assert_eq!(uninit_res.bundle.coverage.backend, "sidecar");
+    assert_eq!(
+        uninit_res.bundle.coverage.task_source,
+        HandoffCoverageStatus::Unavailable
+    );
+    assert_eq!(
+        uninit_res.bundle.coverage.status,
+        HandoffCoverageStatus::Unavailable
+    );
+    assert!(
+        uninit_res.bundle.active_custody.is_empty(),
+        "zero SQLite substitution"
+    );
+    assert!(
+        uninit_res.bundle.open_obligations.is_empty(),
+        "zero SQLite obligation substitution"
+    );
+    assert!(
+        uninit_rcpt
+            .coverage
+            .missing_fields
+            .iter()
+            .any(|d| d.code == "SIDECAR_NOT_INITIALIZED"
+                && d.category == DiagnosticCategory::BackendUnavailable)
+    );
+
+    // 2. Initialized sidecar: reads exact task offline from `<repo>.decapod` with ZERO SQLite substitution and ZERO writes!
+    let sidecar = SidecarStateRepo::init_or_open(
+        &sidecar_target.local_state_dir,
+        &sidecar_target.project_repo_name,
+        true,
+    )
+    .unwrap();
+    sidecar
+        .add_task(FrontierTask {
+            id: "task_sidecar_01".into(),
+            hash: "hs1".into(),
+            title: "Sidecar real task".into(),
+            description: String::new(),
+            status: "open".into(),
+            priority: "high".into(),
+            category: String::new(),
+            component: String::new(),
+            scope: "repo".into(),
+            dir_path: "src".into(),
+            owner: "agent-sidecar".into(),
+            r#ref: String::new(),
+            parent_task_id: None,
+            due: None,
+            one_shot: 0,
+            tags: vec![],
+            depends_on: vec![],
+            blocks: vec![],
+            assigned_to: Some("agent-sidecar".into()),
+            lease_generation: 3,
+            lease_expires_at: None,
+            lease_authority: None,
+            resource_locks: vec![],
+            revision: 3,
+            intent_anchor: "intent:sidecar-1".into(),
+            created_at: 1_700_000_000,
+            updated_at: 1_700_000_000,
+            completed_at: None,
+        })
+        .unwrap();
+    drop(sidecar);
+
+    let before_repo = tree_sha256_digests(&repo_dir);
+    let before_sidecar = tree_sha256_digests(&sidecar_target.local_state_dir);
+    let (sc_rcpt, sc_res) = run_handoff_inquisition(
+        &repo_dir,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_sidecar_01".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        before_repo,
+        tree_sha256_digests(&repo_dir),
+        "zero writes to repo"
+    );
+    assert_eq!(
+        before_sidecar,
+        tree_sha256_digests(&sidecar_target.local_state_dir),
+        "zero writes to sidecar"
+    );
+    assert_eq!(sc_res.bundle.coverage.backend, "sidecar");
+    assert_eq!(
+        sc_res.bundle.coverage.task_source,
+        HandoffCoverageStatus::Complete
+    );
+    assert_eq!(
+        sc_res.bundle.coverage.obligation_source,
+        HandoffCoverageStatus::Unavailable
+    );
+    assert_eq!(
+        sc_res.bundle.coverage.status,
+        HandoffCoverageStatus::Unavailable
+    );
+    assert_eq!(sc_res.bundle.active_custody.len(), 1);
+    assert_eq!(sc_res.bundle.active_custody[0].owner, "agent-sidecar");
+    assert_eq!(sc_res.bundle.active_custody[0].title, "Sidecar real task");
+    assert_eq!(
+        sc_res.bundle.converged_intent.intent_id.as_deref(),
+        Some("intent:sidecar-1")
+    );
+    assert!(
+        sc_res.bundle.open_obligations.is_empty(),
+        "poisoned SQLite obligations MUST NOT leak"
+    );
+    assert!(
+        sc_rcpt
+            .coverage
+            .missing_fields
+            .iter()
+            .any(|d| d.code == "SIDECAR_OBLIGATIONS_UNSUPPORTED"
+                && d.category == DiagnosticCategory::BackendUnavailable)
+    );
+
+    // 3. Inaccessible sidecar (chmod 000) -> explicit Denied!
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let orig = fs::metadata(&sidecar_target.local_state_dir)
+            .unwrap()
+            .permissions()
+            .mode();
+        fs::set_permissions(
+            &sidecar_target.local_state_dir,
+            fs::Permissions::from_mode(0o000),
+        )
+        .unwrap();
+        let (sd_rcpt, sd_res) = run_handoff_inquisition(
+            &repo_dir,
+            &HandoffInquisitionQuery {
+                task_id: Some("task_sidecar_01".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let _ = fs::set_permissions(
+            &sidecar_target.local_state_dir,
+            fs::Permissions::from_mode(orig),
+        );
+        assert_eq!(
+            sd_res.bundle.coverage.task_source,
+            HandoffCoverageStatus::Denied
+        );
+        assert_eq!(sd_res.bundle.coverage.status, HandoffCoverageStatus::Denied);
+        assert!(sd_res.bundle.active_custody.is_empty());
+        assert!(
+            sd_rcpt
+                .coverage
+                .denial_reasons
+                .iter()
+                .any(|d| d.code == "SIDECAR_ACCESS_DENIED"
+                    && d.category == DiagnosticCategory::Denied)
+        );
+    }
+
+    // --- Part B: Remote route (`RemoteTaskReadAdapter`, direct lookup without 1024-row scan, zero SQLite substitution) ---
+    enum MockMode {
+        Ok(Box<TaskRecordView>),
+        Unavailable,
+        Denied,
+    }
+    struct MockRemoteAdapter {
+        mode: MockMode,
+        list_calls: AtomicUsize,
+        get_calls: AtomicUsize,
+    }
+    impl RemoteTaskReadAdapter for MockRemoteAdapter {
+        fn read_tasks_readonly(
+            &self,
+            _expected_repo_id: &str,
+            _limit: usize,
+        ) -> Result<Vec<TaskRecordView>, RemoteReadDiagnostic> {
+            self.list_calls.fetch_add(1, Ordering::SeqCst);
+            Ok(vec![])
+        }
+        fn read_task_readonly(
+            &self,
+            _expected_repo_id: &str,
+            task_id: &str,
+        ) -> Result<Option<TaskRecordView>, RemoteReadDiagnostic> {
+            self.get_calls.fetch_add(1, Ordering::SeqCst);
+            match &self.mode {
+                MockMode::Ok(task) => Ok((task.id == task_id).then(|| (**task).clone())),
+                MockMode::Unavailable => Err(RemoteReadDiagnostic {
+                    code: "CLOUD_DATASTORE_READBACK_UNAVAILABLE".into(),
+                    kind: RemoteReadDiagnosticKind::BackendUnavailable,
+                    detail: "mock remote provider offline".into(),
+                }),
+                MockMode::Denied => Err(RemoteReadDiagnostic {
+                    code: "REMOTE_OBSERVE_ACCESS_DENIED".into(),
+                    kind: RemoteReadDiagnosticKind::AccessDenied,
+                    detail: "mock remote token revoked".into(),
+                }),
+            }
+        }
+    }
+
+    let (_tmp_r, remote_root) = selected_handoff_fixture();
+    let remote_task = TaskRecordView {
+        id: "task_01".into(),
+        title: "Remote authoritative task".into(),
+        status: "in_progress".into(),
+        owner: "agent-remote".into(),
+        assigned_to: "agent-remote".into(),
+        priority: "high".into(),
+        scope: "repo".into(),
+        dir_path: "src".into(),
+        r#ref: String::new(),
+        component: String::new(),
+        depends_on: vec![],
+        blocks: vec![],
+        updated_at: "2026-11-22T00:00:00Z".into(),
+        completed_at: None,
+        lease_expires_at: None,
+        lease_generation: 7,
+        lease_lifecycle: "claimed".into(),
+        intent_anchor: "intent:1".into(),
+        revision: 7,
+    };
+
+    // Ok remote route: direct read_task_readonly called (list_calls == 0!), zero SQLite substitution!
+    let ok_adapter = MockRemoteAdapter {
+        mode: MockMode::Ok(Box::new(remote_task)),
+        list_calls: AtomicUsize::new(0),
+        get_calls: AtomicUsize::new(0),
+    };
+    let (r_ok_rcpt, r_ok_res) = run_handoff_inquisition_with_remote_adapter(
+        &remote_root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            ..Default::default()
+        },
+        Some(&ok_adapter),
+        Some("DecapodLabs/decapod"),
+    )
+    .unwrap();
+    assert_eq!(
+        ok_adapter.get_calls.load(Ordering::SeqCst),
+        1,
+        "direct task lookup must be used"
+    );
+    assert_eq!(
+        ok_adapter.list_calls.load(Ordering::SeqCst),
+        0,
+        "must NOT fall back to 1024-row scan"
+    );
+    assert_eq!(r_ok_res.bundle.coverage.backend, "cloud");
+    assert_eq!(
+        r_ok_res.bundle.coverage.task_source,
+        HandoffCoverageStatus::Complete
+    );
+    assert_eq!(
+        r_ok_res.bundle.coverage.obligation_source,
+        HandoffCoverageStatus::Unavailable
+    );
+    assert_eq!(
+        r_ok_res.bundle.coverage.status,
+        HandoffCoverageStatus::Unavailable
+    );
+    assert_eq!(r_ok_res.bundle.active_custody[0].owner, "agent-remote");
+    assert_eq!(r_ok_res.bundle.active_custody[0].lease_generation, 7);
+    assert!(
+        r_ok_res.bundle.open_obligations.is_empty(),
+        "local SQLite obl_required MUST NOT leak"
+    );
+    assert!(
+        r_ok_rcpt
+            .coverage
+            .missing_fields
+            .iter()
+            .any(|d| d.code == "CLOUD_OBLIGATIONS_UNSUPPORTED")
+    );
+
+    // Unavailable remote provider -> Unavailable!
+    let unavail_adapter = MockRemoteAdapter {
+        mode: MockMode::Unavailable,
+        list_calls: AtomicUsize::new(0),
+        get_calls: AtomicUsize::new(0),
+    };
+    let (r_un_rcpt, r_un_res) = run_handoff_inquisition_with_remote_adapter(
+        &remote_root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            ..Default::default()
+        },
+        Some(&unavail_adapter),
+        Some("DecapodLabs/decapod"),
+    )
+    .unwrap();
+    assert_eq!(
+        r_un_res.bundle.coverage.status,
+        HandoffCoverageStatus::Unavailable
+    );
+    assert_eq!(
+        r_un_res.bundle.coverage.task_source,
+        HandoffCoverageStatus::Unavailable
+    );
+    assert!(r_un_res.bundle.active_custody.is_empty());
+    assert!(r_un_rcpt.coverage.denial_reasons.is_empty());
+    assert!(
+        r_un_rcpt
+            .coverage
+            .missing_fields
+            .iter()
+            .any(|d| d.code == "CLOUD_DATASTORE_READBACK_UNAVAILABLE"
+                && d.category == DiagnosticCategory::BackendUnavailable)
+    );
+
+    // Revoked / denied remote provider -> Denied!
+    let denied_adapter = MockRemoteAdapter {
+        mode: MockMode::Denied,
+        list_calls: AtomicUsize::new(0),
+        get_calls: AtomicUsize::new(0),
+    };
+    let (r_den_rcpt, r_den_res) = run_handoff_inquisition_with_remote_adapter(
+        &remote_root,
+        &HandoffInquisitionQuery {
+            task_id: Some("task_01".into()),
+            ..Default::default()
+        },
+        Some(&denied_adapter),
+        Some("DecapodLabs/decapod"),
+    )
+    .unwrap();
+    assert_eq!(
+        r_den_res.bundle.coverage.status,
+        HandoffCoverageStatus::Denied
+    );
+    assert_eq!(
+        r_den_res.bundle.coverage.task_source,
+        HandoffCoverageStatus::Denied
+    );
+    assert!(r_den_res.bundle.active_custody.is_empty());
+    assert!(
+        r_den_rcpt
+            .coverage
+            .denial_reasons
+            .iter()
+            .any(|d| d.code == "REMOTE_OBSERVE_ACCESS_DENIED"
+                && d.category == DiagnosticCategory::Denied)
+    );
 }
