@@ -1126,7 +1126,7 @@ pub enum CheckoutInitiationOutcome {
         handoff_expires_at: u64,
         /// Ephemeral human-only continuation URL; never persisted locally or emitted to telemetry.
         human_handoff_url: String,
-        telemetry_summary: CheckoutHandoffTelemetrySummary,
+        telemetry_summary: Box<CheckoutHandoffTelemetrySummary>,
     },
 }
 
@@ -2084,7 +2084,7 @@ impl MarketplaceClient {
             handoff_mode,
             handoff_expires_at: started.handoff_expires_at,
             human_handoff_url: validated_url,
-            telemetry_summary,
+            telemetry_summary: Box::new(telemetry_summary),
         })
     }
 

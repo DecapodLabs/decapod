@@ -1428,6 +1428,11 @@
       "id": "chk_agent_checkout_v0208_merge",
       "summary": "Merged origin/master v0.208.0 (9256cefe3), refreshed 0.208.0 projections, and recorded Living Spec reviews",
       "input_digest": "sha256:e85acd41a5590a159307d404f9deeb3ce68d004e9a809d48e911beb57e57fd38"
+    },
+    {
+      "id": "chk_agent_checkout_clippy_fix",
+      "summary": "Boxed CheckoutInitiationOutcome::HandoffReady::telemetry_summary to satisfy clippy::large_enum_variant",
+      "input_digest": "sha256:1149e40d087e9dabbd2f2e8d746b4c8d40fbb8dcedcd0c713172c8f54f9a46f4"
     }
   ],
   "intents": {
@@ -1471,33 +1476,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md against v0.208.0 merge documenting shared validate_checkout_continuation_url and MarketplaceClient checkout architecture",
-          "reviewed_code_fingerprint": "d0358618111712bc5418e12d0a751ee29795620d72f7053492035207c7ad7a29",
-          "reviewed_diff_fingerprint": "bc23e2337b8a3492b70a4783fc427406626805961eab96f9227d14f4a915155e",
+          "reason": "Verified ARCHITECTURE.md after boxing CheckoutInitiationOutcome::HandoffReady::telemetry_summary for clippy::large_enum_variant",
+          "reviewed_code_fingerprint": "bad4a479d25c0bcef2c2429722c230c7508035ca8efd1609c1d6beaa0dd71f49",
+          "reviewed_diff_fingerprint": "622566e0d8ae0a537c2b04d321aa82d924f976fa39491f25cc403a67c37bca37",
           "spec_material_hash": "75760dfce5eff0b5ea3594892183e35eb93203a67b100929e96a1f3130d32c17"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md against v0.208.0 merge documenting decapod marketplace checkout CLI subcommands and public Rust APIs",
-          "reviewed_code_fingerprint": "d0358618111712bc5418e12d0a751ee29795620d72f7053492035207c7ad7a29",
-          "reviewed_diff_fingerprint": "bc23e2337b8a3492b70a4783fc427406626805961eab96f9227d14f4a915155e",
+          "reason": "Verified INTERFACES.md after boxing CheckoutInitiationOutcome::HandoffReady::telemetry_summary (JSON wire schema unchanged)",
+          "reviewed_code_fingerprint": "bad4a479d25c0bcef2c2429722c230c7508035ca8efd1609c1d6beaa0dd71f49",
+          "reviewed_diff_fingerprint": "622566e0d8ae0a537c2b04d321aa82d924f976fa39491f25cc403a67c37bca37",
           "spec_material_hash": "0932f7ff6ea5c4b0eabd344f1600c181f1270888f595bc9361dba5bc651527a2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified OPERATIONS.md invariants preserved against v0.208.0 merge",
-          "reviewed_code_fingerprint": "d0358618111712bc5418e12d0a751ee29795620d72f7053492035207c7ad7a29",
-          "reviewed_diff_fingerprint": "bc23e2337b8a3492b70a4783fc427406626805961eab96f9227d14f4a915155e",
+          "reason": "Verified OPERATIONS.md unchanged after boxing telemetry_summary",
+          "reviewed_code_fingerprint": "bad4a479d25c0bcef2c2429722c230c7508035ca8efd1609c1d6beaa0dd71f49",
+          "reviewed_diff_fingerprint": "622566e0d8ae0a537c2b04d321aa82d924f976fa39491f25cc403a67c37bca37",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md invariants preserved against v0.208.0 merge",
-          "reviewed_code_fingerprint": "d0358618111712bc5418e12d0a751ee29795620d72f7053492035207c7ad7a29",
-          "reviewed_diff_fingerprint": "bc23e2337b8a3492b70a4783fc427406626805961eab96f9227d14f4a915155e",
+          "reason": "Verified SECURITY.md unchanged after boxing telemetry_summary",
+          "reviewed_code_fingerprint": "bad4a479d25c0bcef2c2429722c230c7508035ca8efd1609c1d6beaa0dd71f49",
+          "reviewed_diff_fingerprint": "622566e0d8ae0a537c2b04d321aa82d924f976fa39491f25cc403a67c37bca37",
           "spec_material_hash": "f803067614ecce23eccf85ea2c1a6ff153a55ab2a028546d74977e1d92571232"
         }
       ],
@@ -1509,7 +1514,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798710041Z"
+      "updated_at": "1798715818Z"
     },
     "trajectory": {
       "active_boundaries": [
