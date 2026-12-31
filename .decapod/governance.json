@@ -1378,45 +1378,61 @@
     }
   },
   "change": {
-    "id": "change_01MB57MXH18D1RTTGPSNB7ZKTB",
+    "id": "change_01MB51VR8X55E5DZH2NMQ8XYCA",
     "base_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
     "target_base": "origin/master"
   },
   "claims": {
-    "plugin-workflows": {
-      "statement": "Marketplace execution accepts one bounded JSON input from stdin and rejects operation conflicts before dispatch.",
-      "falsifier": "An operation mismatch dispatches or the host accepts multiple JSON values from stdin.",
+    "claim-2881-exact-handoff": {
+      "statement": "Selected handoff resolves authorized task by exact ID and repository/worktree, selects scoped obligations via obligation_intent_ref_v1 keyset pagination before presentation clipping, enforces 4-way coverage (Complete/Partial/Unavailable/Denied) without masking EACCES, binds task/obligation intent edges order-independently without first-map-key fallback, and preserves backend isolation across SQLite, sidecar, and remote routes.",
+      "falsifier": "Any regression where selected_handoff_keeps_* fails past row 64/128 or live decoys, EXPLAIN QUERY PLAN drops index lookup, page 1+2 loses/duplicates rows past 128, chmod 000 .decapod/data returns Complete or flips to Sidecar, lexical/JSON order alters task_01 bundle_hash or causal edges, or sidecar/remote routes read local SQLite.",
       "status": "supported",
       "proof_refs": [
-        "cargo test --locked --lib core::marketplace::tests",
-        "cargo test --locked --test host_marketplace_live_execution_2765_2768_2816"
+        "tests/observability_projections.rs::issue_2881_continuation_mutation_stale_rejection_fresh_recovery_and_revoked_access",
+        "tests/observability_projections.rs::issue_2881_opposing_intents_lexical_and_raw_json_insertion_order_independence",
+        "tests/observability_projections.rs::issue_2881_pagination_zero_exact_128_overflow_129_and_query_plan",
+        "tests/observability_projections.rs::issue_2881_project_sidecar_and_remote_routes_no_sqlite_substitution",
+        "tests/observability_projections.rs::issue_2881_sqlite_prepare_row_failure_and_corrupt_sources_report_unavailable",
+        "tests/observability_projections.rs::issue_2881_typed_rpc_cli_mcp_cold_recipient_parity_and_sibling_invariance",
+        "tests/observability_projections.rs::selected_handoff_keeps_an_open_check_past_a_met_prefix",
+        "tests/observability_projections.rs::selected_handoff_keeps_custody_past_a_completed_task_prefix"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "plugin-workflows",
-      "summary": "Accept bounded plugin JSON on stdin and bind the operation in run receipts to the dispatched request",
-      "input_digest": "sha256:9a4a71c6a6724cc662cc7fea6a80fd850d2a5e1867dd149cec498093e1bb8a6a"
+      "id": "cp-2881-red-baseline",
+      "summary": "Add separable #2881 red-before-fix regression tests reproducing custody loss at row 65 and open obligation loss at row 129 on origin/master 8c8bdf47b",
+      "input_digest": "sha256:ce8a5762cdf3d1b16626ae9cf06f389db55a724c61bd452c2de1b00107e9bd1c"
     },
     {
-      "id": "marketplace-spec-placement",
-      "summary": "Place plugin usage notes beside host documentation and preserve concurrent project changes",
-      "input_digest": "sha256:564e35707b56ff32fcfcb7345fd54d3665fa68f65d90d27b8c4adb83894f311e"
+      "id": "cp-2881-fix",
+      "summary": "Implemented complete #2881 fix with exact lookup, keyset pagination, 4-way coverage, order-independent intent binding, CLI/RPC/MCP parity, sidecar/remote isolation, 8/8 green tests, and living specs.",
+      "input_digest": "sha256:50c94387537b14e07d7126d73969ea5865ba4d5ea33f663c973341b96842a4d4"
     },
     {
-      "id": "marketplace-test-fixtures",
-      "summary": "Isolate the watcher test session and preserve the top-level RPC request ID in the fallback fixture",
-      "input_digest": "sha256:336a7333a359bae1dd91f635d943174f8c8783fc36df7a5c01e47afc0602c472"
+      "id": "cp-2881-merge-master",
+      "summary": "Merged origin/master (9f3387661, PR #2887) cleanly with refreshed 0.207.1 specs and bound canonical reviews.",
+      "input_digest": "sha256:dd88d2745ed5d58bd69a632e97d6d1de700bb3a1fb01bda9cf73c30a84cc4551"
     },
     {
-      "id": "plugin-host-reviewed",
-      "summary": "Reconcile the host Marketplace interface with the offline constitution update and record the local test results",
-      "input_digest": "sha256:298ca7ddd44cc3c513df29300e02221e1aa114a072aeb3ebbec6a34114987e81"
+      "id": "cp-2881-docs-sync",
+      "summary": "Synced src/decapod/core/docs_cli.rs handoff command contract string with docs/agent/command-contracts.md to satisfy Documentation Sync proof.",
+      "input_digest": "sha256:279d35cc308f4eb50ed96173d2753476a1af95f41df7c580d698642efc47ef85"
+    },
+    {
+      "id": "cp-2881-merge-2893",
+      "summary": "Merged origin/master (70a3a0a78, PR #2893) cleanly with refreshed 0.207.1 specs and bound canonical reviews.",
+      "input_digest": "sha256:e06d3c321e5f8561b241ebb9b355ad2d4f07ed087755f31aa613bd2e4a3b3b96"
+    },
+    {
+      "id": "cp-2881-merge-v02080",
+      "summary": "Merged origin/master (9256cefe3, v0.208.0) cleanly with refreshed 0.208.0 release projections, Dockerfile pin, manifest, and canonical spec reviews.",
+      "input_digest": "sha256:9dc8b9d1a77f229941a4986f34d6d818dc27505ecceb467bdf66e1ba0b250419"
     }
   ],
   "intents": {
-    "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB": {
+    "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1426,14 +1442,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+      "id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Support reliable operator input and operation binding for Marketplace plugin runs\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
-      "refined_intent": "Support reliable operator input and operation binding for Marketplace plugin runs\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
+      "raw_intent": "Fix selected handoff losing active task at row 65 and open obligation at row 129 (#2881)",
+      "refined_intent": "Fix selected handoff losing active task at row 65 and open obligation at row 129 (#2881)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1446,10 +1462,9 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Support reliable operator input and operation binding for Marketplace plugin runs\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
+      "intent": "Fix selected handoff losing active task at row 65 and open obligation at row 129 (#2881)",
       "phases": [],
       "proof_hooks": [
-        "cargo test --test host_marketplace_live_execution_2765_2768_2816",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -1457,130 +1472,137 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "`src/decapod/core/marketplace.rs` reads a limited parameter stream and binds operation identity before requesting a fresh runtime grant. Legacy wrapped calls avoid double wrapping. Explicit and embedded operation names must agree. Existing admission, runtime confinement, output controls and final receipt checks still apply.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
-          "spec_material_hash": "b8c911c176d2f27abc28feae81fdb171988cbda3ffbb10ddb38222f356a1e1c6"
+          "reason": "Merged origin/master (9256cefe3, v0.208.0 release) cleanly with refreshed 0.208.0 release projections; #2881 scoped handoff architecture preserved.",
+          "reviewed_code_fingerprint": "139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84",
+          "reviewed_diff_fingerprint": "08a89d7d79f0e80ff16b69e1aa1a45bc0d2f2e503f222e2173e289ee816ee372",
+          "spec_material_hash": "37a40457f4271ee34593599c365fb7b5eb242cc67b3b213224babe698033f5be"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "`decapod marketplace run <id> observe_delta --operation <name> --params -` reads one JSON value from standard input. Input and serialized RPC size limits apply independently. Inline JSON remains supported. An operation flag on a non-observation method or an envelope naming a different operation fails before dispatch. The host acceptance suite uses an explicitly configured test fixture directory for real binaries.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
-          "spec_material_hash": "35508f607fe2264298eef20e41888ad3b30690c7d38c1eefc017a3848521e164"
+          "reason": "Merged origin/master (9256cefe3, v0.208.0 release) cleanly with refreshed 0.208.0 release projections; #2881 CLI/RPC/MCP pagination and coverage contracts preserved.",
+          "reviewed_code_fingerprint": "139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84",
+          "reviewed_diff_fingerprint": "08a89d7d79f0e80ff16b69e1aa1a45bc0d2f2e503f222e2173e289ee816ee372",
+          "spec_material_hash": "795dc7a5d3114a96afee4801bd87a92d6fa88051e623a11aade863694cdeb022"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Marketplace examples use the existing distribution and runtime channels. There are no new deployments, scheduled jobs, configuration switches, or infrastructure prerequisites.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
+          "reason": "Merged origin/master (9256cefe3, v0.208.0) with refreshed 0.208.0 attestation; operations contracts unchanged.",
+          "reviewed_code_fingerprint": "139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84",
+          "reviewed_diff_fingerprint": "08a89d7d79f0e80ff16b69e1aa1a45bc0d2f2e503f222e2173e289ee816ee372",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "`bind_run_operation` rejects conflicting envelope and flag identities before requesting runtime authorization. `parse_run_params` limits stdin reads to the RPC byte budget plus one byte for overflow detection. The full request must still satisfy `PluginRpcRequest::validate`. The test suite uses explicit fixture paths and never searches a developer account for installed plugins.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
+          "reason": "Merged origin/master (9256cefe3, v0.208.0) with refreshed 0.208.0 attestation; security architecture unchanged.",
+          "reviewed_code_fingerprint": "139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84",
+          "reviewed_diff_fingerprint": "08a89d7d79f0e80ff16b69e1aa1a45bc0d2f2e503f222e2173e289ee816ee372",
           "spec_material_hash": "f803067614ecce23eccf85ea2c1a6ff153a55ab2a028546d74977e1d92571232"
         }
       ],
-      "state": "DONE",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Support reliable operator input and operation binding for Marketplace plugin runs",
+      "title": "Fix selected handoff losing active task at row 65 and open obligation at row 129 (#2881)",
       "todo_ids": [
-        "code_01mb57ajpk33dyw7"
+        "bugs_01mb51r3yx3e2945"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798696486Z"
+      "updated_at": "1798709970Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:62c7a4efa238dceee22abdb298826c9cc132f11fb9a8596ed5f848a62b05a2de",
+      "artifact_hash": "sha256:3a7ab585438c5642c68cd6f0bda0a29d2338bfe10b12936a86c4f7d02ee8ab30",
       "checks": [
         {
-          "name": "compiled-host-integration",
+          "name": "baseline_red_2881",
+          "status": "failed"
+        },
+        {
+          "name": "clippy_modified_files",
           "status": "passed"
         },
         {
-          "name": "fallback-protocol",
+          "name": "contract_conformance",
           "status": "passed"
         },
         {
-          "name": "plugin-workflows",
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "docs_manifest_parity",
+          "status": "passed"
+        },
+        {
+          "name": "issue_2881_suite",
+          "status": "passed"
+        },
+        {
+          "name": "rustfmt",
+          "status": "passed"
+        },
+        {
+          "name": "selected_handoff_keeps_",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verify",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB57MXQF7HB19SGR3EB368J8",
+            "detail": "trajectory:branch_01MB51VRH8CQTA5JQZ1H7F1PJ1",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01MB57MXQF7HB19SGR3EB368J8",
+            "detail": "trajectory:branch_01MB51VRH8CQTA5JQZ1H7F1PJ1",
             "event_id": "event:5",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
             "kind": "trajectory_step_recorded",
             "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MB57MXQF7HB19SGR3EB368J8",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB57MXQF7HB19SGR3EB368J8": {
+          "branch_01MB51VRH8CQTA5JQZ1H7F1PJ1": {
             "evidence_only": true,
-            "id": "branch_01MB57MXQF7HB19SGR3EB368J8",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "id": "branch_01MB51VRH8CQTA5JQZ1H7F1PJ1",
+            "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "cargo test --locked --test host_marketplace_live_execution_2765_2768_2816",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "docs/book/src/reference/extensions.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/marketplace.rs",
-                  "src/decapod/lib.rs",
-                  "tests/host_marketplace_live_execution_2765_2768_2816.rs",
-                  "docs/book/src/reference/extensions.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/marketplace.rs",
-                  "src/decapod/lib.rs",
-                  "tests/host_marketplace_live_execution_2765_2768_2816.rs",
-                  "Rust formatting passed. The thirteen local plugin fixtures were verified over stdio. Rust acceptance and unit tests are compiling."
+                  "src/decapod/core/inquisition/handoff.rs",
+                  "src/decapod/core/causal_graph.rs",
+                  "src/decapod/core/observability_projections/snapshot.rs",
+                  "tests/observability_projections.rs",
+                  "tests/observability_projections.rs",
+                  "Reproduced #2881 on unmodified origin/master 8c8bdf47b: selected_handoff_keeps_custody_past_a_completed_task_prefix failed at row 65 (left=[], right=[(task_01, agent-a, 1)]) and selected_handoff_keeps_an_open_check_past_a_met_prefix failed at row 129 (left=0, right=1), both while receipt falsely claimed totals_semantics=Exact and partial_response=false"
                 ],
                 "proof_refs": [
-                  "plugin-workflows"
+                  "baseline_red_2881"
                 ],
                 "scope": [
                   "root"
@@ -1589,66 +1611,78 @@
                 "validation_findings": []
               },
               {
-                "action": "trajectory.record",
+                "action": "verify",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "All six host tests passed against compiled plugin fixtures. The default simulated response matched nested IDs, so the fixture now preserves the top-level request ID. Shell probes for four payload shapes passed. Full rerun pending."
+                  "src/decapod/core/inquisition/handoff.rs",
+                  "src/decapod/core/inquisition/mod.rs",
+                  "src/decapod/core/inquisition/coverage.rs",
+                  "src/decapod/core/inquisition/delivery_chain.rs",
+                  "src/decapod/core/causal_graph.rs",
+                  "src/decapod/core/observability_projections/snapshot.rs",
+                  "src/decapod/core/observability_projections/qualification.rs",
+                  "src/decapod/core/observability_projections.rs",
+                  "src/decapod/core/state_runtime.rs",
+                  "src/decapod/core/dactyl_todo.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/context_bundle.rs",
+                  "src/decapod/core/agent_interop/mcp.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "docs/agent/command-contracts.md",
+                  "tests/observability_projections.rs",
+                  "EXPLAIN_QUERY_PLAN_TASK=SEARCH tasks USING COVERING INDEX sqlite_autoindex_tasks_1 (id=?); EXPLAIN_QUERY_PLAN_OBL_P1=SEARCH obligations USING INDEX obligation_intent_ref_v1 (intent_ref=?); EXPLAIN_QUERY_PLAN_OBL_P2=SEARCH obligations USING INDEX obligation_intent_ref_v1 (intent_ref=? AND id>?); PAGE1_TELEMETRY=nodes=147/512 edges=145/1024 rows=277/2048 bytes=14905/524288 budget_exhausted=false; selected_handoff_keeps_ 2/2 passed; issue_2881_* 6/6 passed; contract_conformance 12/12, doc_alignment 7/7, docs_manifest_parity 1/1 passed."
                 ],
                 "proof_refs": [
-                  "compiled-host-integration",
-                  "fallback-protocol"
+                  "selected_handoff_keeps_",
+                  "issue_2881_suite",
+                  "rustfmt",
+                  "clippy_modified_files",
+                  "contract_conformance",
+                  "doc_alignment",
+                  "docs_manifest_parity"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 5,
                 "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "cargo test --locked --lib core::marketplace::tests",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "Three unit tests passed. Six host tests passed with all thirteen compiled official fixtures and the same six passed with deterministic fallback fixtures. Checks covered Handoff stdin, discovery on restore, and offline verification."
-                ],
-                "proof_refs": [
-                  "plugin-workflows",
-                  "fallback-protocol"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "cargo test --locked --lib core::marketplace::tests",
-        "cargo test --locked --test host_marketplace_live_execution_2765_2768_2816"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "All six host tests passed against compiled plugin fixtures. The default simulated response matched nested IDs, so the fixture now preserves the top-level request ID. Shell probes for four payload shapes passed. Full rerun pending.",
-        "Rust formatting passed. The thirteen local plugin fixtures were verified over stdio. Rust acceptance and unit tests are compiling.",
-        "Three unit tests passed. Six host tests passed with all thirteen compiled official fixtures and the same six passed with deterministic fallback fixtures. Checks covered Handoff stdin, discovery on restore, and offline verification."
+        "EXPLAIN_QUERY_PLAN_TASK=SEARCH tasks USING COVERING INDEX sqlite_autoindex_tasks_1 (id=?); EXPLAIN_QUERY_PLAN_OBL_P1=SEARCH obligations USING INDEX obligation_intent_ref_v1 (intent_ref=?); EXPLAIN_QUERY_PLAN_OBL_P2=SEARCH obligations USING INDEX obligation_intent_ref_v1 (intent_ref=? AND id>?); PAGE1_TELEMETRY=nodes=147/512 edges=145/1024 rows=277/2048 bytes=14905/524288 budget_exhausted=false; selected_handoff_keeps_ 2/2 passed; issue_2881_* 6/6 passed; contract_conformance 12/12, doc_alignment 7/7, docs_manifest_parity 1/1 passed.",
+        "Reproduced #2881 on unmodified origin/master 8c8bdf47b: selected_handoff_keeps_custody_past_a_completed_task_prefix failed at row 65 (left=[], right=[(task_01, agent-a, 1)]) and selected_handoff_keeps_an_open_check_past_a_met_prefix failed at row 129 (left=0, right=1), both while receipt falsely claimed totals_semantics=Exact and partial_response=false"
       ],
       "inspected_files": [
-        "docs/book/src/reference/extensions.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/marketplace.rs",
-        "src/decapod/lib.rs",
-        "tests/host_marketplace_live_execution_2765_2768_2816.rs"
+        "src/decapod/core/causal_graph.rs",
+        "src/decapod/core/inquisition/handoff.rs",
+        "src/decapod/core/observability_projections/snapshot.rs",
+        "tests/observability_projections.rs"
       ],
-      "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+      "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
       "modified_files": [
-        "docs/book/src/reference/extensions.md",
+        "docs/agent/command-contracts.md",
         "src/decapod/cli.rs",
-        "src/decapod/core/marketplace.rs",
+        "src/decapod/core/agent_interop/mcp.rs",
+        "src/decapod/core/causal_graph.rs",
+        "src/decapod/core/context_bundle.rs",
+        "src/decapod/core/dactyl_todo.rs",
+        "src/decapod/core/inquisition/coverage.rs",
+        "src/decapod/core/inquisition/delivery_chain.rs",
+        "src/decapod/core/inquisition/handoff.rs",
+        "src/decapod/core/inquisition/mod.rs",
+        "src/decapod/core/observability_projections.rs",
+        "src/decapod/core/observability_projections/qualification.rs",
+        "src/decapod/core/observability_projections/snapshot.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/state_runtime.rs",
         "src/decapod/lib.rs",
-        "tests/host_marketplace_live_execution_2765_2768_2816.rs"
+        "tests/observability_projections.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1656,10 +1690,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB57MXQF7HB19SGR3EB368J8",
+      "run_id": "branch_01MB51VRH8CQTA5JQZ1H7F1PJ1",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mb57ajpk33dyw7",
+      "task_id": "bugs_01mb51r3yx3e2945",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

@@ -27,9 +27,10 @@ use crate::core::evidence_query::{
     AuthorityClass, CausalStratum, RelationshipBasis, SemanticEntityKind, TemporalFacets,
 };
 use crate::core::observability_projections::snapshot::{
-    ObservationSnapshot, capture_observation_with, compute_repo_id,
+    ObservationSnapshot, TaskRecordView, capture_observation_with, compute_repo_id,
     enumerate_live_workspace_inventory, is_cloud_backend, load_raw_governance_json_readonly,
-    open_sqlite_readonly, read_tasks_readonly_for_backend, run_git_stdout_trimmed,
+    open_sqlite_readonly_typed, read_task_by_id_on_conn, read_tasks_on_conn,
+    run_git_stdout_trimmed, task_record_view_from_frontier_task,
 };
 use crate::core::schemas;
 use crate::core::time;
@@ -407,6 +408,10 @@ pub struct CausalGraphQuery {
     pub max_edges: usize,
     #[serde(default = "default_max_git_commits")]
     pub max_commits: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub focus_task_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub focus_intent_id: Option<String>,
 }
 
 fn default_max_graph_nodes() -> usize {
@@ -430,6 +435,8 @@ impl Default for CausalGraphQuery {
             max_nodes: DEFAULT_MAX_GRAPH_NODES,
             max_edges: DEFAULT_MAX_GRAPH_EDGES,
             max_commits: DEFAULT_MAX_GIT_COMMITS,
+            focus_task_id: None,
+            focus_intent_id: None,
         }
     }
 }
@@ -451,6 +458,8 @@ pub struct CausalGraph {
     pub edges: Vec<CausalEdge>,
     pub truncated_nodes: bool,
     pub truncated_edges: bool,
+    #[serde(default)]
+    pub source_truncated: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub unanchored_nodes: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -503,11 +512,12 @@ fn compute_graph_digest(nodes: &[CausalNode], edges: &[CausalEdge]) -> String {
 // Deterministic Graph Builder (Strictly Zero-Write Projection)
 // ---------------------------------------------------------------------------
 
-struct GraphAccumulator {
+pub(crate) struct GraphAccumulator {
     repo_id: String,
     nodes: BTreeMap<String, CausalNode>,
     edges: BTreeMap<String, CausalEdge>,
     blind_spots: BTreeSet<String>,
+    source_truncated: bool,
 }
 
 impl GraphAccumulator {
@@ -517,6 +527,7 @@ impl GraphAccumulator {
             nodes: BTreeMap::new(),
             edges: BTreeMap::new(),
             blind_spots: BTreeSet::new(),
+            source_truncated: false,
         }
     }
 
@@ -654,6 +665,29 @@ fn component_name_for_path(path: &str) -> Option<String> {
     None
 }
 
+/// Scoped obligation row passed into coherent causal-graph assembly (#2881).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ScopedObligationRecord {
+    pub id: String,
+    pub intent_ref: String,
+    pub risk_tier: String,
+    pub status: String,
+    pub updated_at: String,
+}
+
+pub(crate) type PreloadedObligations<'a> =
+    (&'a [ScopedObligationRecord], &'a [(String, String)], bool);
+
+/// Already-opened coherent observation inputs shared between `inquisition.handoff`
+/// and `causal_graph` projection to prevent unsynchronized multi-read races (#2881).
+pub(crate) struct CoherentCausalGraphInputs<'a> {
+    pub gov: Option<&'a JsonValue>,
+    pub sqlite_conn: Option<&'a Connection>,
+    pub preloaded_tasks: Option<(&'a [TaskRecordView], bool)>,
+    pub preloaded_obligations: Option<PreloadedObligations<'a>>,
+    pub backend: crate::core::state_backend::StateBackendKind,
+}
+
 /// Project `decapod.causal-graph.v1` strictly read-only from live repository
 /// governance state, living specs, Git history, local SQLite snapshot, and
 /// ingested external observations.
@@ -664,655 +698,861 @@ pub fn project_causal_graph_readonly(
     if let Some(target_sha) = query.target_commit.as_deref() {
         validate_commit_sha(target_sha, None)?;
     }
-    let max_nodes = query.max_nodes.clamp(1, HARD_MAX_GRAPH_NODES);
-    let max_edges = query.max_edges.clamp(1, HARD_MAX_GRAPH_EDGES);
-    let max_commits = query.max_commits.clamp(1, HARD_MAX_GIT_COMMITS);
 
     let (snapshot, acc) = capture_observation_with(repo_root, |root, data_root| {
-        let repo_id = compute_repo_id(root);
-        let head_anchor = {
-            let branch = run_git_stdout_trimmed(root, &["symbolic-ref", "--short", "HEAD"]);
-            let tag =
-                run_git_stdout_trimmed(root, &["describe", "--tags", "--exact-match", "HEAD"]);
-            match run_git_stdout_trimmed(root, &["rev-parse", "HEAD"]) {
-                Some(sha) => RevisionAnchor::anchored(
-                    repo_id.clone(),
-                    &sha,
-                    None,
-                    branch.clone(),
-                    tag.clone(),
-                )
-                .unwrap_or_else(|e| {
-                    RevisionAnchor::unanchored(repo_id.clone(), branch, tag, e.to_string())
-                }),
-                None => RevisionAnchor::unanchored(
-                    repo_id.clone(),
-                    branch,
-                    tag,
-                    "HEAD commit SHA unavailable",
-                ),
-            }
+        let backend = crate::core::state_runtime::effective_state_backend_for_project(root);
+        let gov = load_raw_governance_json_readonly(root);
+        let sqlite_conn = if backend == crate::core::state_backend::StateBackendKind::Sqlite {
+            open_sqlite_readonly_typed(data_root).ok().flatten()
+        } else {
+            None
         };
-        let observed_at = run_git_stdout_trimmed(root, &["log", "-1", "--format=%cI", "HEAD"])
-            .unwrap_or_else(|| "1970-01-01T00:00:00Z".to_string());
-        let mut acc = GraphAccumulator::new(repo_id.clone());
-        let is_cloud = is_cloud_backend(root);
-        let default_temporal =
-            TemporalFacets::observed_now(observed_at.clone(), observed_at.clone());
+        build_causal_graph_from_coherent_inputs(
+            root,
+            query,
+            &CoherentCausalGraphInputs {
+                gov: gov.as_ref(),
+                sqlite_conn: sqlite_conn.as_deref(),
+                preloaded_tasks: None,
+                preloaded_obligations: None,
+                backend,
+            },
+        )
+    })?;
 
-        // --- Stratum 3: Commits & SourceFiles & Components (read-only Git + live workspace) ---
-        let mut commit_node_ids: BTreeMap<String, String> = BTreeMap::new();
-        if let Some(head_sha) = head_anchor.commit_sha.clone() {
-            let head_commit_nid = acc.add_node(
-                SemanticEntityKind::Commit,
-                head_sha.clone(),
-                format!("Commit {}", &head_sha[..head_sha.len().min(12)]),
-                "head",
+    let graph = finalize_causal_graph(repo_root, query, &snapshot, acc);
+    Ok((snapshot, graph))
+}
+
+pub(crate) fn build_causal_graph_from_coherent_inputs(
+    root: &Path,
+    query: &CausalGraphQuery,
+    inputs: &CoherentCausalGraphInputs<'_>,
+) -> Result<GraphAccumulator, DecapodError> {
+    let max_commits = query.max_commits.clamp(1, HARD_MAX_GIT_COMMITS);
+    let repo_id = compute_repo_id(root);
+    let head_anchor = {
+        let branch = run_git_stdout_trimmed(root, &["symbolic-ref", "--short", "HEAD"]);
+        let tag = run_git_stdout_trimmed(root, &["describe", "--tags", "--exact-match", "HEAD"]);
+        match run_git_stdout_trimmed(root, &["rev-parse", "HEAD"]) {
+            Some(sha) => {
+                RevisionAnchor::anchored(repo_id.clone(), &sha, None, branch.clone(), tag.clone())
+                    .unwrap_or_else(|e| {
+                        RevisionAnchor::unanchored(repo_id.clone(), branch, tag, e.to_string())
+                    })
+            }
+            None => RevisionAnchor::unanchored(
+                repo_id.clone(),
+                branch,
+                tag,
+                "HEAD commit SHA unavailable",
+            ),
+        }
+    };
+    let observed_at = run_git_stdout_trimmed(root, &["log", "-1", "--format=%cI", "HEAD"])
+        .unwrap_or_else(|| "1970-01-01T00:00:00Z".to_string());
+    let mut acc = GraphAccumulator::new(repo_id.clone());
+    let backend = inputs.backend;
+    let default_temporal = TemporalFacets::observed_now(observed_at.clone(), observed_at.clone());
+
+    // --- Stratum 3: Commits & SourceFiles & Components (read-only Git + live workspace) ---
+    let mut commit_node_ids: BTreeMap<String, String> = BTreeMap::new();
+    if let Some(head_sha) = head_anchor.commit_sha.clone() {
+        let head_commit_nid = acc.add_node(
+            SemanticEntityKind::Commit,
+            head_sha.clone(),
+            format!("Commit {}", &head_sha[..head_sha.len().min(12)]),
+            "head",
+            AuthorityClass::GovernedSource,
+            head_anchor.clone(),
+            default_temporal.clone(),
+            {
+                let mut m = BTreeMap::new();
+                m.insert("is_head".into(), json!(true));
+                if let Some(b) = &head_anchor.branch {
+                    m.insert("branch".into(), json!(b));
+                }
+                if let Some(t) = &head_anchor.tag {
+                    m.insert("tag".into(), json!(t));
+                }
+                m
+            },
+        );
+        commit_node_ids.insert(head_sha, head_commit_nid);
+    } else {
+        acc.blind_spots.insert("UNANCHORED_GIT_HEAD".to_string());
+    }
+
+    // Bounded recent commits via git rev-list
+    if let Some(log_out) = run_git_stdout_trimmed(
+        root,
+        &[
+            "log",
+            &format!("-n{max_commits}"),
+            "--format=%H%x1f%P%x1f%cI%x1f%s",
+        ],
+    ) {
+        for line in log_out.lines().take(max_commits) {
+            let parts: Vec<&str> = line.split('\u{1f}').collect();
+            if parts.len() < 4 {
+                continue;
+            }
+            let sha = parts[0].trim();
+            let parents = parts[1].trim();
+            let committed_at = parts[2].trim();
+            let subject = parts[3].trim();
+            if let Ok(anchor) = RevisionAnchor::anchored(
+                repo_id.clone(),
+                sha,
+                None,
+                head_anchor.branch.clone(),
+                None,
+            ) {
+                let temporal = TemporalFacets {
+                    valid_from: Some(committed_at.to_string()),
+                    valid_until: None,
+                    observed_at: Some(observed_at.clone()),
+                    recorded_at: Some(committed_at.to_string()),
+                    fresh_until: None,
+                    expires_at: None,
+                };
+                let mut attrs = BTreeMap::new();
+                attrs.insert(
+                    "subject".into(),
+                    json!(redact_secrets(&redact_string(subject))),
+                );
+                if !parents.is_empty() {
+                    attrs.insert(
+                        "parents".into(),
+                        json!(parents.split_whitespace().collect::<Vec<_>>()),
+                    );
+                }
+                let cid = acc.add_node(
+                    SemanticEntityKind::Commit,
+                    sha,
+                    subject,
+                    "committed",
+                    AuthorityClass::GovernedSource,
+                    anchor.clone(),
+                    temporal.clone(),
+                    attrs,
+                );
+                commit_node_ids.insert(sha.to_string(), cid.clone());
+            }
+        }
+        // Add parent ancestry edges (DerivedFrom)
+        for line in log_out.lines().take(max_commits) {
+            let parts: Vec<&str> = line.split('\u{1f}').collect();
+            if parts.len() < 2 {
+                continue;
+            }
+            let sha = parts[0].trim();
+            let parents = parts[1].trim();
+            if let Some(child_nid) = commit_node_ids.get(sha).cloned() {
+                for parent_sha in parents.split_whitespace() {
+                    if let Some(parent_nid) = commit_node_ids.get(parent_sha).cloned() {
+                        acc.add_edge(
+                            &child_nid,
+                            &parent_nid,
+                            CausalEdgeKind::DerivedFrom,
+                            RelationshipBasis::CryptographicBinding,
+                            head_anchor.clone(),
+                            default_temporal.clone(),
+                            Some(format!("git:parent:{parent_sha}")),
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    // Changed / live workspace files -> SourceFile + Component
+    let inventory = enumerate_live_workspace_inventory(root, "graph", 0, 256);
+    let head_cid = head_anchor
+        .commit_sha
+        .as_deref()
+        .and_then(|s| commit_node_ids.get(s))
+        .cloned();
+    for entry in &inventory.entries {
+        let mut attrs = BTreeMap::new();
+        attrs.insert("category".into(), json!(entry.category));
+        attrs.insert("index_status".into(), json!(entry.index_status));
+        attrs.insert("worktree_status".into(), json!(entry.worktree_status));
+        if let Some(h) = &entry.working_sha256 {
+            attrs.insert("working_sha256".into(), json!(h));
+        }
+        let file_nid = acc.add_node(
+            SemanticEntityKind::SourceFile,
+            entry.path.clone(),
+            entry.path.clone(),
+            if entry.worktree_status == "??" {
+                "untracked"
+            } else {
+                "modified"
+            },
+            AuthorityClass::GovernedSource,
+            head_anchor.clone(),
+            default_temporal.clone(),
+            attrs,
+        );
+        if let Some(cid) = &head_cid {
+            acc.add_edge(
+                cid,
+                &file_nid,
+                CausalEdgeKind::Impacts,
+                RelationshipBasis::CryptographicBinding,
+                head_anchor.clone(),
+                default_temporal.clone(),
+                Some(format!("workspace:file:{}", entry.path)),
+            );
+        }
+        if let Some(comp) = component_name_for_path(&entry.path) {
+            let comp_nid = acc.add_node(
+                SemanticEntityKind::Component,
+                comp.clone(),
+                comp,
+                "observed",
                 AuthorityClass::GovernedSource,
                 head_anchor.clone(),
                 default_temporal.clone(),
-                {
-                    let mut m = BTreeMap::new();
-                    m.insert("is_head".into(), json!(true));
-                    if let Some(b) = &head_anchor.branch {
-                        m.insert("branch".into(), json!(b));
-                    }
-                    if let Some(t) = &head_anchor.tag {
-                        m.insert("tag".into(), json!(t));
-                    }
-                    m
-                },
+                BTreeMap::new(),
             );
-            commit_node_ids.insert(head_sha, head_commit_nid);
-        } else {
-            acc.blind_spots.insert("UNANCHORED_GIT_HEAD".to_string());
+            acc.add_edge(
+                &file_nid,
+                &comp_nid,
+                CausalEdgeKind::Implements,
+                RelationshipBasis::ValidatedRef,
+                head_anchor.clone(),
+                default_temporal.clone(),
+                Some(format!("module:path:{}", entry.path)),
+            );
         }
+    }
 
-        // Bounded recent commits via git rev-list
-        if let Some(log_out) = run_git_stdout_trimmed(
-            root,
-            &[
-                "log",
-                &format!("-n{max_commits}"),
-                "--format=%H%x1f%P%x1f%cI%x1f%s",
-            ],
-        ) {
-            for line in log_out.lines().take(max_commits) {
-                let parts: Vec<&str> = line.split('\u{1f}').collect();
-                if parts.len() < 4 {
-                    continue;
-                }
-                let sha = parts[0].trim();
-                let parents = parts[1].trim();
-                let committed_at = parts[2].trim();
-                let subject = parts[3].trim();
-                if let Ok(anchor) = RevisionAnchor::anchored(
-                    repo_id.clone(),
-                    sha,
-                    None,
-                    head_anchor.branch.clone(),
-                    None,
-                ) {
-                    let temporal = TemporalFacets {
-                        valid_from: Some(committed_at.to_string()),
-                        valid_until: None,
-                        observed_at: Some(observed_at.clone()),
-                        recorded_at: Some(committed_at.to_string()),
-                        fresh_until: None,
-                        expires_at: None,
-                    };
-                    let mut attrs = BTreeMap::new();
-                    attrs.insert(
-                        "subject".into(),
-                        json!(redact_secrets(&redact_string(subject))),
-                    );
-                    if !parents.is_empty() {
-                        attrs.insert(
-                            "parents".into(),
-                            json!(parents.split_whitespace().collect::<Vec<_>>()),
-                        );
-                    }
-                    let cid = acc.add_node(
-                        SemanticEntityKind::Commit,
-                        sha,
-                        subject,
-                        "committed",
-                        AuthorityClass::GovernedSource,
-                        anchor.clone(),
-                        temporal.clone(),
-                        attrs,
-                    );
-                    commit_node_ids.insert(sha.to_string(), cid.clone());
-                }
-            }
-            // Add parent ancestry edges (DerivedFrom)
-            for line in log_out.lines().take(max_commits) {
-                let parts: Vec<&str> = line.split('\u{1f}').collect();
-                if parts.len() < 2 {
-                    continue;
-                }
-                let sha = parts[0].trim();
-                let parents = parts[1].trim();
-                if let Some(child_nid) = commit_node_ids.get(sha).cloned() {
-                    for parent_sha in parents.split_whitespace() {
-                        if let Some(parent_nid) = commit_node_ids.get(parent_sha).cloned() {
-                            acc.add_edge(
-                                &child_nid,
-                                &parent_nid,
-                                CausalEdgeKind::DerivedFrom,
-                                RelationshipBasis::CryptographicBinding,
-                                head_anchor.clone(),
-                                default_temporal.clone(),
-                                Some(format!("git:parent:{parent_sha}")),
-                            );
-                        }
-                    }
-                }
-            }
-        }
-
-        // Changed / live workspace files -> SourceFile + Component
-        let inventory = enumerate_live_workspace_inventory(root, "graph", 0, 256);
-        let head_cid = head_anchor
-            .commit_sha
-            .as_deref()
-            .and_then(|s| commit_node_ids.get(s))
-            .cloned();
-        for entry in &inventory.entries {
+    // --- Stratum 1: Living Specs, Requirements, Invariants, Intents ---
+    let mut intent_node_ids: BTreeMap<String, String> = BTreeMap::new();
+    if let Some(gov) = inputs.gov
+        && let Some(intents) = gov.get("intents").and_then(JsonValue::as_object)
+    {
+        for (intent_id, intent_obj) in intents {
+            let title = intent_obj
+                .get("refined_intent")
+                .or_else(|| intent_obj.get("raw_intent"))
+                .and_then(JsonValue::as_str)
+                .unwrap_or(intent_id.as_str());
+            let status = intent_obj
+                .get("status")
+                .and_then(JsonValue::as_str)
+                .unwrap_or("active");
             let mut attrs = BTreeMap::new();
-            attrs.insert("category".into(), json!(entry.category));
-            attrs.insert("index_status".into(), json!(entry.index_status));
-            attrs.insert("worktree_status".into(), json!(entry.worktree_status));
-            if let Some(h) = &entry.working_sha256 {
-                attrs.insert("working_sha256".into(), json!(h));
+            if let Some(b) = intent_obj.get("boundaries") {
+                attrs.insert("boundaries".into(), b.clone());
             }
-            let file_nid = acc.add_node(
-                SemanticEntityKind::SourceFile,
-                entry.path.clone(),
-                entry.path.clone(),
-                if entry.worktree_status == "??" {
-                    "untracked"
-                } else {
-                    "modified"
-                },
+            if let Some(c) = intent_obj.get("constraints") {
+                attrs.insert("constraints".into(), c.clone());
+            }
+            let nid = acc.add_node(
+                SemanticEntityKind::Intent,
+                intent_id.clone(),
+                title.lines().next().unwrap_or(title),
+                status,
                 AuthorityClass::GovernedSource,
                 head_anchor.clone(),
                 default_temporal.clone(),
                 attrs,
             );
-            if let Some(cid) = &head_cid {
-                acc.add_edge(
-                    cid,
-                    &file_nid,
-                    CausalEdgeKind::Impacts,
-                    RelationshipBasis::CryptographicBinding,
-                    head_anchor.clone(),
-                    default_temporal.clone(),
-                    Some(format!("workspace:file:{}", entry.path)),
-                );
-            }
-            if let Some(comp) = component_name_for_path(&entry.path) {
-                let comp_nid = acc.add_node(
-                    SemanticEntityKind::Component,
-                    comp.clone(),
-                    comp,
-                    "observed",
-                    AuthorityClass::GovernedSource,
-                    head_anchor.clone(),
-                    default_temporal.clone(),
-                    BTreeMap::new(),
-                );
-                acc.add_edge(
-                    &file_nid,
-                    &comp_nid,
-                    CausalEdgeKind::Implements,
-                    RelationshipBasis::ValidatedRef,
-                    head_anchor.clone(),
-                    default_temporal.clone(),
-                    Some(format!("module:path:{}", entry.path)),
-                );
-            }
+            intent_node_ids.insert(intent_id.clone(), nid);
         }
-
-        // --- Stratum 1: Living Specs, Requirements, Invariants, Intents ---
-        let mut primary_intent_nid: Option<String> = None;
-        if let Some(gov) = load_raw_governance_json_readonly(root) {
-            if let Some(intents) = gov.get("intents").and_then(JsonValue::as_object) {
-                for (intent_id, intent_obj) in intents {
-                    let title = intent_obj
-                        .get("refined_intent")
-                        .or_else(|| intent_obj.get("raw_intent"))
-                        .and_then(JsonValue::as_str)
-                        .unwrap_or(intent_id.as_str());
-                    let status = intent_obj
-                        .get("status")
-                        .and_then(JsonValue::as_str)
-                        .unwrap_or("active");
-                    let mut attrs = BTreeMap::new();
-                    if let Some(b) = intent_obj.get("boundaries") {
-                        attrs.insert("boundaries".into(), b.clone());
-                    }
-                    if let Some(c) = intent_obj.get("constraints") {
-                        attrs.insert("constraints".into(), c.clone());
-                    }
-                    let nid = acc.add_node(
-                        SemanticEntityKind::Intent,
-                        intent_id.clone(),
-                        title.lines().next().unwrap_or(title),
-                        status,
-                        AuthorityClass::GovernedSource,
-                        head_anchor.clone(),
-                        default_temporal.clone(),
-                        attrs,
-                    );
-                    if primary_intent_nid.is_none() {
-                        primary_intent_nid = Some(nid);
-                    }
-                }
-            }
-
-            // Governance unresolved obligations & current-PR claims & checkpoints & validation receipt
-            if let Some(unresolved) = gov
-                .pointer("/baseline/unresolved")
-                .and_then(JsonValue::as_object)
-            {
-                for (claim_id, claim_obj) in unresolved.iter().take(64) {
-                    let stmt = claim_obj
-                        .get("statement")
-                        .and_then(JsonValue::as_str)
-                        .unwrap_or(claim_id.as_str());
-                    let status = claim_obj
-                        .get("status")
-                        .and_then(JsonValue::as_str)
-                        .unwrap_or("open");
-                    let mut attrs = BTreeMap::new();
-                    if let Some(f) = claim_obj.get("falsifier") {
-                        attrs.insert("falsifier".into(), f.clone());
-                    }
-                    if let Some(refs) = claim_obj.get("proof_refs") {
-                        attrs.insert("proof_refs".into(), refs.clone());
-                    }
-                    let cnid = acc.add_node(
-                        SemanticEntityKind::HealthClaim,
-                        claim_id.clone(),
-                        stmt,
-                        status,
-                        AuthorityClass::RecordedAssertion,
-                        head_anchor.clone(),
-                        default_temporal.clone(),
-                        attrs,
-                    );
-                    if let Some(inid) = &primary_intent_nid {
-                        acc.add_edge(
-                            &cnid,
-                            inid,
-                            CausalEdgeKind::DerivedFrom,
-                            RelationshipBasis::RecordedAssertion,
-                            head_anchor.clone(),
-                            default_temporal.clone(),
-                            Some(".decapod/governance.json#/baseline/unresolved".to_string()),
-                        );
-                    }
-                }
-            }
-
-            if let Some(claims) = gov
-                .pointer("/claims")
-                .or_else(|| gov.pointer("/sections/claims/claims"))
-                .or_else(|| gov.pointer("/change/claims"))
-                .and_then(JsonValue::as_object)
-            {
-                for (claim_id, claim_obj) in claims {
-                    let stmt = claim_obj
-                        .get("statement")
-                        .and_then(JsonValue::as_str)
-                        .unwrap_or(claim_id.as_str());
-                    let status = claim_obj
-                        .get("status")
-                        .and_then(JsonValue::as_str)
-                        .unwrap_or("open");
-                    let mut attrs = BTreeMap::new();
-                    attrs.insert("current_pr_claim".into(), json!(true));
-                    if let Some(f) = claim_obj.get("falsifier") {
-                        attrs.insert("falsifier".into(), f.clone());
-                    }
-                    if let Some(refs) = claim_obj.get("proof_refs") {
-                        attrs.insert("proof_refs".into(), refs.clone());
-                    }
-                    let cnid = acc.add_node(
-                        SemanticEntityKind::HealthClaim,
-                        claim_id.clone(),
-                        stmt,
-                        status,
-                        AuthorityClass::RecordedAssertion,
-                        head_anchor.clone(),
-                        default_temporal.clone(),
-                        attrs,
-                    );
-                    if let Some(inid) = &primary_intent_nid {
-                        acc.add_edge(
-                            &cnid,
-                            inid,
-                            CausalEdgeKind::DerivedFrom,
-                            RelationshipBasis::RecordedAssertion,
-                            head_anchor.clone(),
-                            default_temporal.clone(),
-                            Some(".decapod/governance.json".to_string()),
-                        );
-                    }
-                }
-            }
-
-            // Governance validation receipt -> ProofEvent anchored to exact commit_sha
-            if let Some(val_obj) = gov.pointer("/sections/validation")
-                && let Some(val_status) = val_obj.get("status").and_then(JsonValue::as_str)
-            {
-                let receipt_sha = val_obj
-                    .get("git_revision")
-                    .or_else(|| val_obj.get("commit_sha"))
-                    .or_else(|| val_obj.get("candidate_sha"))
-                    .and_then(JsonValue::as_str);
-                let receipt_anchor = RevisionAnchor::from_optional_sha(
-                    repo_id.clone(),
-                    receipt_sha,
-                    None,
-                    head_anchor.branch.clone(),
-                    head_anchor.tag.clone(),
-                    true,
-                    "validation section has no commit_sha binding",
-                )
-                .unwrap_or_else(|e| {
-                    RevisionAnchor::unanchored(
-                        repo_id.clone(),
-                        head_anchor.branch.clone(),
-                        None,
-                        e.to_string(),
-                    )
-                });
+    }
+    // Only bind a repository-wide primary intent when explicitly focused or when
+    // literally one intent exists. Never pick by map/enumeration order (#2881).
+    let primary_intent_nid: Option<String> = if let Some(focused) = query
+        .focus_intent_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        intent_node_ids.get(focused).cloned()
+    } else if intent_node_ids.len() == 1 {
+        intent_node_ids.values().next().cloned()
+    } else {
+        None
+    };
+    if let Some(gov) = inputs.gov {
+        // Governance unresolved obligations & current-PR claims & checkpoints & validation receipt
+        if let Some(unresolved) = gov
+            .pointer("/baseline/unresolved")
+            .and_then(JsonValue::as_object)
+        {
+            for (claim_id, claim_obj) in unresolved.iter().take(64) {
+                let stmt = claim_obj
+                    .get("statement")
+                    .and_then(JsonValue::as_str)
+                    .unwrap_or(claim_id.as_str());
+                let status = claim_obj
+                    .get("status")
+                    .and_then(JsonValue::as_str)
+                    .unwrap_or("open");
                 let mut attrs = BTreeMap::new();
-                attrs.insert("validation_status".into(), json!(val_status));
-                if let Some(pr) = val_obj.get("publication_ready") {
-                    attrs.insert("publication_ready".into(), pr.clone());
+                if let Some(f) = claim_obj.get("falsifier") {
+                    attrs.insert("falsifier".into(), f.clone());
                 }
-                let pnid = acc.add_node(
-                    SemanticEntityKind::ProofEvent,
-                    "governance_validation_receipt",
-                    format!("Validation receipt ({val_status})"),
-                    val_status,
-                    AuthorityClass::ProofEvidence,
-                    receipt_anchor.clone(),
+                if let Some(refs) = claim_obj.get("proof_refs") {
+                    attrs.insert("proof_refs".into(), refs.clone());
+                }
+                let cnid = acc.add_node(
+                    SemanticEntityKind::HealthClaim,
+                    claim_id.clone(),
+                    stmt,
+                    status,
+                    AuthorityClass::RecordedAssertion,
+                    head_anchor.clone(),
                     default_temporal.clone(),
                     attrs,
                 );
-                if let Some(sha) = receipt_anchor.commit_sha.as_deref()
-                    && let Some(cid) = commit_node_ids.get(sha).cloned()
-                {
+                if let Some(inid) = &primary_intent_nid {
                     acc.add_edge(
-                        &cid,
-                        &pnid,
-                        CausalEdgeKind::VerifiedBy,
-                        RelationshipBasis::CryptographicBinding,
-                        receipt_anchor,
+                        &cnid,
+                        inid,
+                        CausalEdgeKind::DerivedFrom,
+                        RelationshipBasis::RecordedAssertion,
+                        head_anchor.clone(),
                         default_temporal.clone(),
-                        Some(".decapod/governance.json#/sections/validation".to_string()),
+                        Some(".decapod/governance.json#/baseline/unresolved".to_string()),
                     );
                 }
             }
-        } else {
-            acc.blind_spots.insert("GOVERNANCE_JSON_ABSENT".to_string());
         }
 
-        // Living specs under .decapod/managed/specs/*.md -> SpecDocument + Requirement + edges to SourceFile
-        let specs_dir = root.join(".decapod/managed/specs");
-        if specs_dir.is_dir()
-            && let Ok(entries) = fs::read_dir(&specs_dir)
+        if let Some(claims) = gov
+            .pointer("/claims")
+            .or_else(|| gov.pointer("/sections/claims/claims"))
+            .or_else(|| gov.pointer("/change/claims"))
+            .and_then(JsonValue::as_object)
         {
-            let mut spec_paths: Vec<_> = entries
-                .filter_map(Result::ok)
-                .map(|e| e.path())
-                .filter(|p| p.extension().and_then(|e| e.to_str()) == Some("md"))
-                .collect();
-            spec_paths.sort();
-            for spec_path in spec_paths {
-                let rel = spec_path
-                    .strip_prefix(root)
-                    .unwrap_or(&spec_path)
-                    .to_string_lossy()
-                    .replace('\\', "/");
-                let text = fs::read_to_string(&spec_path).unwrap_or_default();
-                let spec_nid = acc.add_node(
-                    SemanticEntityKind::SpecDocument,
-                    rel.clone(),
-                    rel.clone(),
-                    "present",
+            for (claim_id, claim_obj) in claims {
+                let stmt = claim_obj
+                    .get("statement")
+                    .and_then(JsonValue::as_str)
+                    .unwrap_or(claim_id.as_str());
+                let status = claim_obj
+                    .get("status")
+                    .and_then(JsonValue::as_str)
+                    .unwrap_or("open");
+                let mut attrs = BTreeMap::new();
+                attrs.insert("current_pr_claim".into(), json!(true));
+                if let Some(f) = claim_obj.get("falsifier") {
+                    attrs.insert("falsifier".into(), f.clone());
+                }
+                if let Some(refs) = claim_obj.get("proof_refs") {
+                    attrs.insert("proof_refs".into(), refs.clone());
+                }
+                let cnid = acc.add_node(
+                    SemanticEntityKind::HealthClaim,
+                    claim_id.clone(),
+                    stmt,
+                    status,
+                    AuthorityClass::RecordedAssertion,
+                    head_anchor.clone(),
+                    default_temporal.clone(),
+                    attrs,
+                );
+                if let Some(inid) = &primary_intent_nid {
+                    acc.add_edge(
+                        &cnid,
+                        inid,
+                        CausalEdgeKind::DerivedFrom,
+                        RelationshipBasis::RecordedAssertion,
+                        head_anchor.clone(),
+                        default_temporal.clone(),
+                        Some(".decapod/governance.json".to_string()),
+                    );
+                }
+            }
+        }
+
+        // Governance validation receipt -> ProofEvent anchored to exact commit_sha
+        if let Some(val_obj) = gov.pointer("/sections/validation")
+            && let Some(val_status) = val_obj.get("status").and_then(JsonValue::as_str)
+        {
+            let receipt_sha = val_obj
+                .get("git_revision")
+                .or_else(|| val_obj.get("commit_sha"))
+                .or_else(|| val_obj.get("candidate_sha"))
+                .and_then(JsonValue::as_str);
+            let receipt_anchor = RevisionAnchor::from_optional_sha(
+                repo_id.clone(),
+                receipt_sha,
+                None,
+                head_anchor.branch.clone(),
+                head_anchor.tag.clone(),
+                true,
+                "validation section has no commit_sha binding",
+            )
+            .unwrap_or_else(|e| {
+                RevisionAnchor::unanchored(
+                    repo_id.clone(),
+                    head_anchor.branch.clone(),
+                    None,
+                    e.to_string(),
+                )
+            });
+            let mut attrs = BTreeMap::new();
+            attrs.insert("validation_status".into(), json!(val_status));
+            if let Some(pr) = val_obj.get("publication_ready") {
+                attrs.insert("publication_ready".into(), pr.clone());
+            }
+            let pnid = acc.add_node(
+                SemanticEntityKind::ProofEvent,
+                "governance_validation_receipt",
+                format!("Validation receipt ({val_status})"),
+                val_status,
+                AuthorityClass::ProofEvidence,
+                receipt_anchor.clone(),
+                default_temporal.clone(),
+                attrs,
+            );
+            if let Some(sha) = receipt_anchor.commit_sha.as_deref()
+                && let Some(cid) = commit_node_ids.get(sha).cloned()
+            {
+                acc.add_edge(
+                    &cid,
+                    &pnid,
+                    CausalEdgeKind::VerifiedBy,
+                    RelationshipBasis::CryptographicBinding,
+                    receipt_anchor,
+                    default_temporal.clone(),
+                    Some(".decapod/governance.json#/sections/validation".to_string()),
+                );
+            }
+        }
+    } else {
+        acc.blind_spots.insert("GOVERNANCE_JSON_ABSENT".to_string());
+    }
+
+    // Living specs under .decapod/managed/specs/*.md -> SpecDocument + Requirement + edges to SourceFile
+    let specs_dir = root.join(".decapod/managed/specs");
+    if specs_dir.is_dir()
+        && let Ok(entries) = fs::read_dir(&specs_dir)
+    {
+        let mut spec_paths: Vec<_> = entries
+            .filter_map(Result::ok)
+            .map(|e| e.path())
+            .filter(|p| p.extension().and_then(|e| e.to_str()) == Some("md"))
+            .collect();
+        spec_paths.sort();
+        for spec_path in spec_paths {
+            let rel = spec_path
+                .strip_prefix(root)
+                .unwrap_or(&spec_path)
+                .to_string_lossy()
+                .replace('\\', "/");
+            let text = fs::read_to_string(&spec_path).unwrap_or_default();
+            let spec_nid = acc.add_node(
+                SemanticEntityKind::SpecDocument,
+                rel.clone(),
+                rel.clone(),
+                "present",
+                AuthorityClass::GovernedSource,
+                head_anchor.clone(),
+                default_temporal.clone(),
+                {
+                    let mut m = BTreeMap::new();
+                    m.insert("bytes".into(), json!(text.len()));
+                    m
+                },
+            );
+            if let Some(inid) = &primary_intent_nid {
+                acc.add_edge(
+                    &spec_nid,
+                    inid,
+                    CausalEdgeKind::DerivedFrom,
+                    RelationshipBasis::ValidatedRef,
+                    head_anchor.clone(),
+                    default_temporal.clone(),
+                    Some(rel.clone()),
+                );
+            }
+            for req_id in extract_req_markers(&text).into_iter().take(64) {
+                let req_nid = acc.add_node(
+                    SemanticEntityKind::Requirement,
+                    req_id.clone(),
+                    format!("Requirement {req_id}"),
+                    "declared",
                     AuthorityClass::GovernedSource,
                     head_anchor.clone(),
                     default_temporal.clone(),
                     {
                         let mut m = BTreeMap::new();
-                        m.insert("bytes".into(), json!(text.len()));
+                        m.insert("spec_path".into(), json!(rel.clone()));
                         m
                     },
                 );
+                acc.add_edge(
+                    &spec_nid,
+                    &req_nid,
+                    CausalEdgeKind::Governs,
+                    RelationshipBasis::ValidatedRef,
+                    head_anchor.clone(),
+                    default_temporal.clone(),
+                    Some(format!("{rel}#{req_id}")),
+                );
                 if let Some(inid) = &primary_intent_nid {
                     acc.add_edge(
-                        &spec_nid,
+                        &req_nid,
                         inid,
                         CausalEdgeKind::DerivedFrom,
+                        RelationshipBasis::RecordedAssertion,
+                        head_anchor.clone(),
+                        default_temporal.clone(),
+                        Some(format!("{rel}#{req_id}")),
+                    );
+                }
+            }
+            for referenced in extract_repo_path_refs(&text).into_iter().take(64) {
+                let target_file_nid =
+                    scoped_node_id(&repo_id, SemanticEntityKind::SourceFile, &referenced);
+                if acc.nodes.contains_key(&target_file_nid) {
+                    acc.add_edge(
+                        &spec_nid,
+                        &target_file_nid,
+                        CausalEdgeKind::Governs,
                         RelationshipBasis::ValidatedRef,
                         head_anchor.clone(),
                         default_temporal.clone(),
                         Some(rel.clone()),
                     );
                 }
-                for req_id in extract_req_markers(&text).into_iter().take(64) {
-                    let req_nid = acc.add_node(
-                        SemanticEntityKind::Requirement,
-                        req_id.clone(),
-                        format!("Requirement {req_id}"),
-                        "declared",
-                        AuthorityClass::GovernedSource,
-                        head_anchor.clone(),
-                        default_temporal.clone(),
-                        {
-                            let mut m = BTreeMap::new();
-                            m.insert("spec_path".into(), json!(rel.clone()));
-                            m
-                        },
-                    );
-                    acc.add_edge(
-                        &spec_nid,
-                        &req_nid,
-                        CausalEdgeKind::Governs,
-                        RelationshipBasis::ValidatedRef,
-                        head_anchor.clone(),
-                        default_temporal.clone(),
-                        Some(format!("{rel}#{req_id}")),
-                    );
-                    if let Some(inid) = &primary_intent_nid {
-                        acc.add_edge(
-                            &req_nid,
-                            inid,
-                            CausalEdgeKind::DerivedFrom,
-                            RelationshipBasis::RecordedAssertion,
-                            head_anchor.clone(),
-                            default_temporal.clone(),
-                            Some(format!("{rel}#{req_id}")),
-                        );
+            }
+        }
+    }
+
+    // Core kernel invariants from .decapod/config.toml
+    if let Ok(cfg) = crate::cli::DecapodProjectConfig::load(root) {
+        let mut inv_attrs = BTreeMap::new();
+        inv_attrs.insert(
+            "backend".into(),
+            json!(if cfg.repo.effective_backend().is_cloud() {
+                "darkmatter"
+            } else {
+                "local"
+            }),
+        );
+        inv_attrs.insert("base_branch".into(), json!(cfg.repo.base_branch));
+        inv_attrs.insert("isolation".into(), json!(cfg.custody.isolation));
+        let inv_nid = acc.add_node(
+            SemanticEntityKind::Invariant,
+            "repo_governance_contract",
+            "Repository Decapod Governance Contract",
+            "active",
+            AuthorityClass::BindingConstitution,
+            head_anchor.clone(),
+            default_temporal.clone(),
+            inv_attrs,
+        );
+        if let Some(inid) = &primary_intent_nid {
+            acc.add_edge(
+                &inv_nid,
+                inid,
+                CausalEdgeKind::Governs,
+                RelationshipBasis::ValidatedRef,
+                head_anchor.clone(),
+                default_temporal.clone(),
+                Some(".decapod/config.toml".to_string()),
+            );
+        }
+    }
+
+    // --- Stratum 2, 4, 5, 6 from active backend (zero local SQLite fallback on cloud/sidecar) ---
+    let mut loaded_tasks: Vec<TaskRecordView> = Vec::new();
+    if let Some((pre_tasks, pre_truncated)) = inputs.preloaded_tasks {
+        loaded_tasks.extend_from_slice(pre_tasks);
+        if pre_truncated {
+            acc.source_truncated = true;
+            acc.blind_spots.insert("TASKS_SOURCE_TRUNCATED".to_string());
+        }
+    } else {
+        match backend {
+            crate::core::state_backend::StateBackendKind::Cloud => {
+                acc.blind_spots
+                    .insert("CLOUD_BACKEND_NO_LOCAL_SQLITE_FALLBACK".to_string());
+            }
+            crate::core::state_backend::StateBackendKind::Sidecar => {
+                if let Ok(target) = crate::core::state_runtime::resolve_target_for_project(root)
+                    && memoria_core::git_transport::is_git_repository(&target.local_state_dir)
+                    && let Ok(sidecar) =
+                        crate::core::sidecar_state::SidecarStateRepo::open(&target.local_state_dir)
+                {
+                    if let Some(tid) = query.focus_task_id.as_deref() {
+                        if let Ok((_, Some(ft), _)) = sidecar.get_task_readonly_offline(tid) {
+                            loaded_tasks.push(task_record_view_from_frontier_task(&ft));
+                        }
+                    } else if let Ok((_, fts, truncated)) =
+                        sidecar.list_active_readonly_offline(128)
+                    {
+                        if truncated {
+                            acc.source_truncated = true;
+                            acc.blind_spots.insert("TASKS_SOURCE_TRUNCATED".to_string());
+                        }
+                        loaded_tasks.extend(fts.iter().map(task_record_view_from_frontier_task));
                     }
+                } else {
+                    acc.blind_spots
+                        .insert("SIDECAR_STATE_UNAVAILABLE".to_string());
                 }
-                for referenced in extract_repo_path_refs(&text).into_iter().take(64) {
-                    let target_file_nid =
-                        scoped_node_id(&repo_id, SemanticEntityKind::SourceFile, &referenced);
-                    if acc.nodes.contains_key(&target_file_nid) {
-                        acc.add_edge(
-                            &spec_nid,
-                            &target_file_nid,
-                            CausalEdgeKind::Governs,
-                            RelationshipBasis::ValidatedRef,
-                            head_anchor.clone(),
-                            default_temporal.clone(),
-                            Some(rel.clone()),
-                        );
+            }
+            crate::core::state_backend::StateBackendKind::Sqlite => {
+                if let Some(conn) = inputs.sqlite_conn {
+                    if let Some(tid) = query.focus_task_id.as_deref() {
+                        if let Ok(Some(task)) = read_task_by_id_on_conn(conn, tid) {
+                            loaded_tasks.push(task);
+                        }
+                    } else if let Ok((tasks, has_more)) = read_tasks_on_conn(conn, 128) {
+                        if has_more {
+                            acc.source_truncated = true;
+                            acc.blind_spots.insert("TASKS_SOURCE_TRUNCATED".to_string());
+                        }
+                        loaded_tasks = tasks;
                     }
                 }
             }
         }
+    }
 
-        // Core kernel invariants from .decapod/config.toml
-        if let Ok(cfg) = crate::cli::DecapodProjectConfig::load(root) {
-            let mut inv_attrs = BTreeMap::new();
-            inv_attrs.insert(
-                "backend".into(),
-                json!(if cfg.repo.effective_backend().is_cloud() {
-                    "darkmatter"
-                } else {
-                    "local"
-                }),
-            );
-            inv_attrs.insert("base_branch".into(), json!(cfg.repo.base_branch));
-            inv_attrs.insert("isolation".into(), json!(cfg.custody.isolation));
-            let inv_nid = acc.add_node(
-                SemanticEntityKind::Invariant,
-                "repo_governance_contract",
-                "Repository Decapod Governance Contract",
-                "active",
-                AuthorityClass::BindingConstitution,
+    for task in &loaded_tasks {
+        let mut attrs = BTreeMap::new();
+        attrs.insert("owner".into(), json!(task.owner));
+        attrs.insert("assigned_to".into(), json!(task.assigned_to));
+        attrs.insert("priority".into(), json!(task.priority));
+        attrs.insert("scope".into(), json!(task.scope));
+        attrs.insert("lease_generation".into(), json!(task.lease_generation));
+        attrs.insert("intent_anchor".into(), json!(task.intent_anchor));
+        let tnid = acc.add_node(
+            SemanticEntityKind::Task,
+            task.id.clone(),
+            task.title.clone(),
+            task.status.clone(),
+            AuthorityClass::GovernedSource,
+            head_anchor.clone(),
+            TemporalFacets {
+                valid_from: Some(task.updated_at.clone()),
+                valid_until: task.completed_at.clone(),
+                observed_at: Some(observed_at.clone()),
+                recorded_at: Some(task.updated_at.clone()),
+                fresh_until: task.lease_expires_at.clone(),
+                expires_at: task.lease_expires_at.clone(),
+            },
+            attrs,
+        );
+        // Never attach a task to a primary intent solely by map enumeration (#2881).
+        let anchor = task.intent_anchor.trim();
+        if !anchor.is_empty()
+            && let Some(inid) = intent_node_ids.get(anchor)
+        {
+            acc.add_edge(
+                &tnid,
+                inid,
+                CausalEdgeKind::DerivedFrom,
+                RelationshipBasis::ValidatedRef,
                 head_anchor.clone(),
                 default_temporal.clone(),
-                inv_attrs,
+                Some(format!("task:{}->intent:{anchor}", task.id)),
             );
-            if let Some(inid) = &primary_intent_nid {
+        }
+    }
+    for task in &loaded_tasks {
+        let from_nid = scoped_node_id(&repo_id, SemanticEntityKind::Task, &task.id);
+        for dep in &task.depends_on {
+            let to_nid = scoped_node_id(&repo_id, SemanticEntityKind::Task, dep);
+            acc.add_edge(
+                &from_nid,
+                &to_nid,
+                CausalEdgeKind::DependsOn,
+                RelationshipBasis::ExplicitFk,
+                head_anchor.clone(),
+                default_temporal.clone(),
+                Some(format!("task_dep:{}->{dep}", task.id)),
+            );
+        }
+        for blocked in &task.blocks {
+            let blocked_nid = scoped_node_id(&repo_id, SemanticEntityKind::Task, blocked);
+            acc.add_edge(
+                &blocked_nid,
+                &from_nid,
+                CausalEdgeKind::BlockedBy,
+                RelationshipBasis::ExplicitFk,
+                head_anchor.clone(),
+                default_temporal.clone(),
+                Some(format!("task_blocks:{}->{blocked}", task.id)),
+            );
+        }
+    }
+
+    // Obligations + obligation_edges
+    if let Some((pre_obls, pre_edges, pre_truncated)) = inputs.preloaded_obligations {
+        if pre_truncated {
+            acc.source_truncated = true;
+            acc.blind_spots
+                .insert("OBLIGATIONS_SOURCE_TRUNCATED".to_string());
+        }
+        for obl in pre_obls {
+            let mut attrs = BTreeMap::new();
+            attrs.insert("intent_ref".into(), json!(obl.intent_ref));
+            attrs.insert("risk_tier".into(), json!(obl.risk_tier));
+            let onid = acc.add_node(
+                SemanticEntityKind::Obligation,
+                obl.id.clone(),
+                format!("Obligation {} ({})", obl.id, obl.risk_tier),
+                obl.status.clone(),
+                AuthorityClass::GovernedSource,
+                head_anchor.clone(),
+                TemporalFacets::observed_now(obl.updated_at.clone(), obl.updated_at.clone()),
+                attrs,
+            );
+            let iref = obl.intent_ref.trim();
+            if !iref.is_empty()
+                && let Some(inid) = intent_node_ids.get(iref)
+            {
                 acc.add_edge(
-                    &inv_nid,
+                    &onid,
                     inid,
-                    CausalEdgeKind::Governs,
+                    CausalEdgeKind::DerivedFrom,
                     RelationshipBasis::ValidatedRef,
                     head_anchor.clone(),
                     default_temporal.clone(),
-                    Some(".decapod/config.toml".to_string()),
+                    Some(format!("obligation:{}->intent:{iref}", obl.id)),
                 );
             }
         }
+        for (from_id, to_id) in pre_edges {
+            let from_onid = scoped_node_id(&repo_id, SemanticEntityKind::Obligation, from_id);
+            let to_onid = scoped_node_id(&repo_id, SemanticEntityKind::Obligation, to_id);
+            acc.add_edge(
+                &from_onid,
+                &to_onid,
+                CausalEdgeKind::DependsOn,
+                RelationshipBasis::ExplicitFk,
+                head_anchor.clone(),
+                default_temporal.clone(),
+                Some(format!("obligation_edge:{from_id}->{to_id}")),
+            );
+        }
+    }
 
-        // --- Stratum 2, 4, 5, 6 from read-only SQLite WAL snapshot (local backend only) ---
-        if is_cloud {
-            acc.blind_spots
-                .insert("CLOUD_BACKEND_NO_LOCAL_SQLITE_FALLBACK".to_string());
-        } else {
-            // Tasks
-            let tasks = read_tasks_readonly_for_backend(root, data_root, false, 128).tasks;
-            for task in &tasks {
+    if backend == crate::core::state_backend::StateBackendKind::Sqlite
+        && let Some(conn) = inputs.sqlite_conn
+    {
+        if inputs.preloaded_obligations.is_none() && table_exists_readonly(conn, "obligations") {
+            let mut obl_rows: Vec<ScopedObligationRecord> = Vec::new();
+            if let Some(focused_intent) = query
+                    .focus_intent_id
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                {
+                    let has_idx: bool = conn
+                        .query_row(
+                            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='index' AND name='obligation_intent_ref_v1')",
+                            [],
+                            |r| r.get(0),
+                        )
+                        .unwrap_or(false);
+                    let sql = if has_idx {
+                        "SELECT id, intent_ref, risk_tier, status, updated_at FROM obligations INDEXED BY obligation_intent_ref_v1 WHERE intent_ref = ?1 ORDER BY id ASC LIMIT 129"
+                    } else {
+                        "SELECT id, intent_ref, risk_tier, status, updated_at FROM obligations WHERE intent_ref = ?1 ORDER BY id ASC LIMIT 129"
+                    };
+                    if let Ok(mut stmt) = conn.prepare(sql)
+                        && let Ok(rows) = stmt.query_map([focused_intent], |row| {
+                            Ok(ScopedObligationRecord {
+                                id: row.get(0)?,
+                                intent_ref: row.get(1)?,
+                                risk_tier: row.get(2)?,
+                                status: row.get(3)?,
+                                updated_at: row.get(4)?,
+                            })
+                        })
+                    {
+                        obl_rows.extend(rows.flatten());
+                    }
+                } else if let Ok(mut stmt) = conn.prepare(
+                    "SELECT id, intent_ref, risk_tier, status, updated_at FROM obligations ORDER BY id ASC LIMIT 129",
+                ) && let Ok(rows) = stmt.query_map([], |row| {
+                    Ok(ScopedObligationRecord {
+                        id: row.get(0)?,
+                        intent_ref: row.get(1)?,
+                        risk_tier: row.get(2)?,
+                        status: row.get(3)?,
+                        updated_at: row.get(4)?,
+                    })
+                }) {
+                    obl_rows.extend(rows.flatten());
+                }
+
+            if obl_rows.len() > 128 {
+                obl_rows.truncate(128);
+                acc.source_truncated = true;
+                acc.blind_spots
+                    .insert("OBLIGATIONS_SOURCE_TRUNCATED".to_string());
+            }
+            for obl in &obl_rows {
                 let mut attrs = BTreeMap::new();
-                attrs.insert("owner".into(), json!(task.owner));
-                attrs.insert("assigned_to".into(), json!(task.assigned_to));
-                attrs.insert("priority".into(), json!(task.priority));
-                attrs.insert("scope".into(), json!(task.scope));
-                attrs.insert("lease_generation".into(), json!(task.lease_generation));
-                attrs.insert("intent_anchor".into(), json!(task.intent_anchor));
-                let tnid = acc.add_node(
-                    SemanticEntityKind::Task,
-                    task.id.clone(),
-                    task.title.clone(),
-                    task.status.clone(),
+                attrs.insert("intent_ref".into(), json!(obl.intent_ref));
+                attrs.insert("risk_tier".into(), json!(obl.risk_tier));
+                let onid = acc.add_node(
+                    SemanticEntityKind::Obligation,
+                    obl.id.clone(),
+                    format!("Obligation {} ({})", obl.id, obl.risk_tier),
+                    obl.status.clone(),
                     AuthorityClass::GovernedSource,
                     head_anchor.clone(),
-                    TemporalFacets {
-                        valid_from: Some(task.updated_at.clone()),
-                        valid_until: task.completed_at.clone(),
-                        observed_at: Some(observed_at.clone()),
-                        recorded_at: Some(task.updated_at.clone()),
-                        fresh_until: task.lease_expires_at.clone(),
-                        expires_at: task.lease_expires_at.clone(),
-                    },
+                    TemporalFacets::observed_now(obl.updated_at.clone(), obl.updated_at.clone()),
                     attrs,
                 );
-                if let Some(inid) = &primary_intent_nid {
+                // Never attach an obligation to a primary intent solely by map enumeration (#2881).
+                let iref = obl.intent_ref.trim();
+                if !iref.is_empty()
+                    && let Some(inid) = intent_node_ids.get(iref)
+                {
                     acc.add_edge(
-                        &tnid,
+                        &onid,
                         inid,
                         CausalEdgeKind::DerivedFrom,
                         RelationshipBasis::ValidatedRef,
                         head_anchor.clone(),
                         default_temporal.clone(),
-                        Some(format!("task:{}", task.id)),
+                        Some(format!("obligation:{}->intent:{iref}", obl.id)),
                     );
                 }
             }
-            for task in &tasks {
-                let from_nid = scoped_node_id(&repo_id, SemanticEntityKind::Task, &task.id);
-                for dep in &task.depends_on {
-                    let to_nid = scoped_node_id(&repo_id, SemanticEntityKind::Task, dep);
-                    acc.add_edge(
-                        &from_nid,
-                        &to_nid,
-                        CausalEdgeKind::DependsOn,
-                        RelationshipBasis::ExplicitFk,
-                        head_anchor.clone(),
-                        default_temporal.clone(),
-                        Some(format!("task_dep:{}->{dep}", task.id)),
-                    );
-                }
-                for blocked in &task.blocks {
-                    let blocked_nid = scoped_node_id(&repo_id, SemanticEntityKind::Task, blocked);
-                    acc.add_edge(
-                        &blocked_nid,
-                        &from_nid,
-                        CausalEdgeKind::BlockedBy,
-                        RelationshipBasis::ExplicitFk,
-                        head_anchor.clone(),
-                        default_temporal.clone(),
-                        Some(format!("task_blocks:{}->{blocked}", task.id)),
-                    );
-                }
-            }
-
-            if let Ok(Some(conn)) = open_sqlite_readonly(data_root) {
-                // Obligations + obligation_edges
-                if table_exists_readonly(&conn, "obligations")
-                    && let Ok(mut stmt) = conn.prepare(
-                        "SELECT id, intent_ref, risk_tier, status, updated_at FROM obligations ORDER BY id ASC LIMIT 128",
+            if table_exists_readonly(conn, "obligation_edges")
+                    && let Ok(mut estmt) = conn.prepare(
+                        "SELECT from_id, to_id FROM obligation_edges ORDER BY from_id ASC, to_id ASC LIMIT 256",
                     )
-                    && let Ok(rows) = stmt.query_map([], |row| {
-                        Ok((
-                            row.get::<_, String>(0)?,
-                            row.get::<_, String>(1)?,
-                            row.get::<_, String>(2)?,
-                            row.get::<_, String>(3)?,
-                            row.get::<_, String>(4)?,
-                        ))
+                    && let Ok(erows) = estmt.query_map([], |row| {
+                        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
                     })
                 {
-                    for (oid, intent_ref, risk_tier, status, updated_at) in rows.flatten() {
-                        let mut attrs = BTreeMap::new();
-                        attrs.insert("intent_ref".into(), json!(intent_ref));
-                        attrs.insert("risk_tier".into(), json!(risk_tier));
-                        let onid = acc.add_node(
-                            SemanticEntityKind::Obligation,
-                            oid.clone(),
-                            format!("Obligation {oid} ({risk_tier})"),
-                            status,
-                            AuthorityClass::GovernedSource,
+                    for (from_id, to_id) in erows.flatten() {
+                        let from_onid =
+                            scoped_node_id(&repo_id, SemanticEntityKind::Obligation, &from_id);
+                        let to_onid =
+                            scoped_node_id(&repo_id, SemanticEntityKind::Obligation, &to_id);
+                        acc.add_edge(
+                            &from_onid,
+                            &to_onid,
+                            CausalEdgeKind::DependsOn,
+                            RelationshipBasis::ExplicitFk,
                             head_anchor.clone(),
-                            TemporalFacets::observed_now(updated_at.clone(), updated_at),
-                            attrs,
+                            default_temporal.clone(),
+                            Some(format!("obligation_edge:{from_id}->{to_id}")),
                         );
-                        if let Some(inid) = &primary_intent_nid {
-                            acc.add_edge(
-                                &onid,
-                                inid,
-                                CausalEdgeKind::DerivedFrom,
-                                RelationshipBasis::ValidatedRef,
-                                head_anchor.clone(),
-                                default_temporal.clone(),
-                                Some(format!("obligation:{oid}")),
-                            );
-                        }
                     }
                 }
+        }
 
-                // Decisions (including structured rejected_alternatives & assumptions from user_note)
-                if table_exists_readonly(&conn, "decisions")
+        // Decisions (including structured rejected_alternatives & assumptions from user_note)
+        if table_exists_readonly(conn, "decisions")
                     && let Ok(mut stmt) = conn.prepare(
                         "SELECT id, session_id, question_id, chosen_label, rationale, user_note, created_at FROM decisions ORDER BY created_at DESC, id ASC LIMIT 128",
                     )
@@ -1392,8 +1632,8 @@ pub fn project_causal_graph_readonly(
                     }
                 }
 
-                // Health claims & Proof events
-                if table_exists_readonly(&conn, "claims")
+        // Health claims & Proof events
+        if table_exists_readonly(conn, "claims")
                     && let Ok(mut stmt) = conn.prepare(
                         "SELECT id, subject, kind, COALESCE(provenance, ''), created_at FROM claims ORDER BY id ASC LIMIT 128",
                     )
@@ -1426,7 +1666,7 @@ pub fn project_causal_graph_readonly(
                     }
                 }
 
-                if table_exists_readonly(&conn, "proof_events")
+        if table_exists_readonly(conn, "proof_events")
                     && let Ok(mut stmt) = conn.prepare(
                         "SELECT event_id, claim_id, ts, surface, result, sla_seconds FROM proof_events ORDER BY ts DESC, event_id ASC LIMIT 128",
                     )
@@ -1477,35 +1717,35 @@ pub fn project_causal_graph_readonly(
                     }
                 }
 
-                // Knowledge & Federation nodes (including institutional lessons)
-                if table_exists_readonly(&conn, "knowledge")
-                    && let Ok(mut stmt) = conn.prepare(
-                        "SELECT id, title, status, created_at FROM knowledge ORDER BY id ASC LIMIT 128",
-                    )
-                    && let Ok(rows) = stmt.query_map([], |row| {
-                        Ok((
-                            row.get::<_, String>(0)?,
-                            row.get::<_, String>(1)?,
-                            row.get::<_, String>(2)?,
-                            row.get::<_, String>(3)?,
-                        ))
-                    })
-                {
-                    for (kid, title, status, created_at) in rows.flatten() {
-                        acc.add_node(
-                            SemanticEntityKind::KnowledgeEntry,
-                            kid,
-                            title,
-                            status,
-                            AuthorityClass::AdvisoryKnowledge,
-                            head_anchor.clone(),
-                            TemporalFacets::observed_now(created_at.clone(), created_at),
-                            BTreeMap::new(),
-                        );
-                    }
-                }
+        // Knowledge & Federation nodes (including institutional lessons)
+        if table_exists_readonly(conn, "knowledge")
+            && let Ok(mut stmt) = conn.prepare(
+                "SELECT id, title, status, created_at FROM knowledge ORDER BY id ASC LIMIT 128",
+            )
+            && let Ok(rows) = stmt.query_map([], |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, String>(3)?,
+                ))
+            })
+        {
+            for (kid, title, status, created_at) in rows.flatten() {
+                acc.add_node(
+                    SemanticEntityKind::KnowledgeEntry,
+                    kid,
+                    title,
+                    status,
+                    AuthorityClass::AdvisoryKnowledge,
+                    head_anchor.clone(),
+                    TemporalFacets::observed_now(created_at.clone(), created_at),
+                    BTreeMap::new(),
+                );
+            }
+        }
 
-                if table_exists_readonly(&conn, "nodes")
+        if table_exists_readonly(conn, "nodes")
                     && let Ok(mut stmt) = conn.prepare(
                         "SELECT id, node_type, title, status, updated_at FROM nodes ORDER BY id ASC LIMIT 128",
                     )
@@ -1542,8 +1782,8 @@ pub fn project_causal_graph_readonly(
                     }
                 }
 
-                // Workunits, Handoffs, Counterexamples, Lesson->Regression closures from unified events table
-                if table_exists_readonly(&conn, "events")
+        // Workunits, Handoffs, Counterexamples, Lesson->Regression closures from unified events table
+        if table_exists_readonly(conn, "events")
                     && let Ok(mut stmt) = conn.prepare(
                         "SELECT event_id, ts, stream, event_type, COALESCE(subject_id, ''), payload
                          FROM events
@@ -1696,9 +1936,9 @@ pub fn project_causal_graph_readonly(
                     }
                 }
 
-                // Stratum 5 & 6: Ingested external_observations (if table exists; zero-write!)
-                let mut observed_external_count = 0usize;
-                if table_exists_readonly(&conn, "external_observations")
+        // Stratum 5 & 6: Ingested external_observations (if table exists; zero-write!)
+        let mut observed_external_count = 0usize;
+        if table_exists_readonly(conn, "external_observations")
                     && let Ok(mut stmt) = conn.prepare(
                         "SELECT observation_id, extension_id, subject_key, domain, entity_kind,
                                 commit_sha, hash_alg, branch, tag, anchor_status, unanchored_reason,
@@ -1913,13 +2153,13 @@ pub fn project_causal_graph_readonly(
                         }
                     }
                 }
-                if observed_external_count == 0 {
-                    acc.blind_spots
-                        .insert("EXTERNAL_SDLC_OBSERVATIONS_ABSENT".to_string());
-                }
+        if observed_external_count == 0 {
+            acc.blind_spots
+                .insert("EXTERNAL_SDLC_OBSERVATIONS_ABSENT".to_string());
+        }
 
-                // Read persisted causal_edges projection rows if present (strictly read-only!)
-                if table_exists_readonly(&conn, "causal_edges")
+        // Read persisted causal_edges projection rows if present (strictly read-only!)
+        if table_exists_readonly(conn, "causal_edges")
                     && let Ok(mut stmt) = conn.prepare(
                         "SELECT from_kind, from_id, to_kind, to_id, edge_kind, relationship_basis,
                                 commit_sha, hash_alg, branch, tag, observed_at, recorded_at, evidence_ref
@@ -2005,14 +2245,22 @@ pub fn project_causal_graph_readonly(
                         }
                     }
                 }
-            }
-        }
+    }
 
-        Ok(acc)
-    })?;
+    Ok(acc)
+}
 
-    let head_anchor = resolve_head_revision_anchor_readonly(repo_root, &snapshot);
-    let snapshot_revision = compute_snapshot_revision(&snapshot);
+pub(crate) fn finalize_causal_graph(
+    repo_root: &Path,
+    query: &CausalGraphQuery,
+    snapshot: &ObservationSnapshot,
+    acc: GraphAccumulator,
+) -> CausalGraph {
+    let max_nodes = query.max_nodes.clamp(1, HARD_MAX_GRAPH_NODES);
+    let max_edges = query.max_edges.clamp(1, HARD_MAX_GRAPH_EDGES);
+    let head_anchor = resolve_head_revision_anchor_readonly(repo_root, snapshot);
+    let snapshot_revision = compute_snapshot_revision(snapshot);
+    let source_truncated = acc.source_truncated;
 
     // Apply optional stratum/entity_kind filters deterministically
     let strata_filter: BTreeSet<CausalStratum> = query.strata.iter().copied().collect();
@@ -2067,7 +2315,7 @@ pub fn project_causal_graph_readonly(
     }
 
     let graph_digest = compute_graph_digest(&filtered_nodes, &filtered_edges);
-    let graph = CausalGraph {
+    CausalGraph {
         schema_version: CAUSAL_GRAPH_SCHEMA_VERSION.to_string(),
         read_only: true,
         authoritative: false,
@@ -2081,11 +2329,11 @@ pub fn project_causal_graph_readonly(
         edges: filtered_edges,
         truncated_nodes,
         truncated_edges,
+        source_truncated,
         unanchored_nodes,
         blind_spots: acc.blind_spots.into_iter().collect(),
         graph_digest,
-    };
-    Ok((snapshot, graph))
+    }
 }
 
 // ---------------------------------------------------------------------------
