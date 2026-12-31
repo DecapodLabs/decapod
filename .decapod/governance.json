@@ -1414,6 +1414,11 @@
       "id": "cp-2881-merge-master",
       "summary": "Merged origin/master (9f3387661, PR #2887) cleanly with refreshed 0.207.1 specs and bound canonical reviews.",
       "input_digest": "sha256:dd88d2745ed5d58bd69a632e97d6d1de700bb3a1fb01bda9cf73c30a84cc4551"
+    },
+    {
+      "id": "cp-2881-docs-sync",
+      "summary": "Synced src/decapod/core/docs_cli.rs handoff command contract string with docs/agent/command-contracts.md to satisfy Documentation Sync proof.",
+      "input_digest": "sha256:279d35cc308f4eb50ed96173d2753476a1af95f41df7c580d698642efc47ef85"
     }
   ],
   "intents": {
@@ -1457,33 +1462,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/master (#2887) and preserved both #2881 scoped handoff architecture and #2887 offline Constitution architecture cleanly.",
-          "reviewed_code_fingerprint": "2b0b6391cd4b047e0da39f7790cd48ad8fb4a00da12a2ee4f91c5a65cb33223c",
-          "reviewed_diff_fingerprint": "6ba22ce95d3416beb93bbc433a0ba36c1fb960e4e98d684f6951ace22a78107d",
+          "reason": "Synchronized docs_cli.rs handoff command contract with generated docs/agent/command-contracts.md; architecture remains #2881 + #2887.",
+          "reviewed_code_fingerprint": "971e125db4ad6611427bac14e631a5ba1f9425cc4009836d6dc062ebac14eeb9",
+          "reviewed_diff_fingerprint": "56fc35685148a56ef896c12bc9ae509881fb6f9bc97d070a62fa8c5e62158c82",
           "spec_material_hash": "67361bcca6c08583dd1f603b0e2103f5a77b77720115cb2d35d4a7e2833074cb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master (#2887) and preserved both #2881 handoff pagination/coverage contracts and #2887 Constitution/OVERRIDE contracts cleanly.",
-          "reviewed_code_fingerprint": "2b0b6391cd4b047e0da39f7790cd48ad8fb4a00da12a2ee4f91c5a65cb33223c",
-          "reviewed_diff_fingerprint": "6ba22ce95d3416beb93bbc433a0ba36c1fb960e4e98d684f6951ace22a78107d",
+          "reason": "Synchronized docs_cli.rs handoff command contract source with docs/agent/command-contracts.md so docs-drift proof matches byte-for-byte.",
+          "reviewed_code_fingerprint": "971e125db4ad6611427bac14e631a5ba1f9425cc4009836d6dc062ebac14eeb9",
+          "reviewed_diff_fingerprint": "56fc35685148a56ef896c12bc9ae509881fb6f9bc97d070a62fa8c5e62158c82",
           "spec_material_hash": "f69eb7e3740cf2b92511f963127bdb8ff2a623486f443657dcb52b6bb09c7527"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Merged origin/master (#2887) with refreshed attestation; no operator deployment or lifecycle procedure changed.",
-          "reviewed_code_fingerprint": "2b0b6391cd4b047e0da39f7790cd48ad8fb4a00da12a2ee4f91c5a65cb33223c",
-          "reviewed_diff_fingerprint": "6ba22ce95d3416beb93bbc433a0ba36c1fb960e4e98d684f6951ace22a78107d",
+          "reason": "Doc-generator contract string sync only; operations architecture unchanged.",
+          "reviewed_code_fingerprint": "971e125db4ad6611427bac14e631a5ba1f9425cc4009836d6dc062ebac14eeb9",
+          "reviewed_diff_fingerprint": "56fc35685148a56ef896c12bc9ae509881fb6f9bc97d070a62fa8c5e62158c82",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Merged origin/master (#2887) with refreshed attestation; existing security policy architecture unchanged and #2881 fail-closed EACCES/read-only invariants preserved.",
-          "reviewed_code_fingerprint": "2b0b6391cd4b047e0da39f7790cd48ad8fb4a00da12a2ee4f91c5a65cb33223c",
-          "reviewed_diff_fingerprint": "6ba22ce95d3416beb93bbc433a0ba36c1fb960e4e98d684f6951ace22a78107d",
+          "reason": "Doc-generator contract string sync only; security architecture unchanged.",
+          "reviewed_code_fingerprint": "971e125db4ad6611427bac14e631a5ba1f9425cc4009836d6dc062ebac14eeb9",
+          "reviewed_diff_fingerprint": "56fc35685148a56ef896c12bc9ae509881fb6f9bc97d070a62fa8c5e62158c82",
           "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
         }
       ],
@@ -1495,7 +1500,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798694753Z"
+      "updated_at": "1798697100Z"
     },
     "trajectory": {
       "active_boundaries": [
