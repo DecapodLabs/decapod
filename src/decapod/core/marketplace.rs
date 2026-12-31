@@ -3436,6 +3436,9 @@ impl MarketplaceClient {
         }
         let worktree_canon = canonicalize_or_normalize(&options.worktree_path);
 
+        let (effective_params, operation) =
+            bind_run_operation(&options.method, options.params, options.operation)?;
+
         let session = self.load_session().ok_or_else(|| {
             "MARKET_AUTH_REQUIRED: run `decapod marketplace login` first".to_string()
         })?;
@@ -3551,22 +3554,6 @@ impl MarketplaceClient {
 
         // Build & strictly validate `decapod.plugin.rpc.v1` request envelope.
         let req_id = format!("run-{}", &encode_hex_lower(&pre_challenge)[..12]);
-        let effective_params = if let Some(ref op_name) = options.operation {
-            match options.params {
-                serde_json::Value::Object(ref map)
-                    if map.contains_key("operation") && map.contains_key("payload") =>
-                {
-                    options.params.clone()
-                }
-                other => serde_json::json!({
-                    "payload_schema": "decapod.official.operation.v1",
-                    "operation": op_name,
-                    "payload": other,
-                }),
-            }
-        } else {
-            options.params.clone()
-        };
         let rpc_request = PluginRpcRequest {
             jsonrpc: "2.0".to_string(),
             protocol_schema: PLUGIN_RPC_SCHEMA.to_string(),
@@ -3888,7 +3875,7 @@ impl MarketplaceClient {
             resource_digests: rec.resource_digests.clone(),
             worktree_path: worktree_canon.display().to_string(),
             method: options.method.clone(),
-            operation: options.operation.clone(),
+            operation: operation.clone(),
             request_digest_sha256,
             response_digest_sha256,
             github_user_id: current_session.github_user_id,
@@ -3919,7 +3906,7 @@ impl MarketplaceClient {
             target: rec.target,
             worktree_path: worktree_canon.display().to_string(),
             method: options.method,
-            operation: options.operation,
+            operation,
             artifact_sha256: rec.artifact_sha256,
             launched_bytes_sha256,
             receipt_id,
@@ -3986,6 +3973,71 @@ impl MarketplaceClient {
     pub fn replay_offline_receipt(&self, receipt_id: &str) -> Result<ReceiptReplayReport, String> {
         replay_offline_receipt_in_store(&self.config.store_root, receipt_id)
     }
+}
+
+/// Keep large payloads out of argv. The final RPC envelope has its own size check.
+pub(crate) fn parse_run_params(
+    raw: Option<&str>,
+    stdin: impl Read,
+) -> Result<serde_json::Value, String> {
+    let mut buffer = Vec::new();
+    let bytes = match raw {
+        None => return Ok(serde_json::json!({})),
+        Some("-") => {
+            stdin
+                .take(MAX_PLUGIN_RPC_PAYLOAD_BYTES as u64 + 1)
+                .read_to_end(&mut buffer)
+                .map_err(|e| format!("MARKET_RUN_PARAMS_READ_FAILED: {e}"))?;
+            buffer.as_slice()
+        }
+        Some(text) => text.as_bytes(),
+    };
+    if bytes.len() > MAX_PLUGIN_RPC_PAYLOAD_BYTES {
+        return Err("PLUGIN_RPC_PAYLOAD_TOO_LARGE".into());
+    }
+    serde_json::from_slice(bytes).map_err(|e| format!("MARKET_RUN_INVALID_PARAMS_JSON: {e}"))
+}
+
+// Bind the operation recorded in the receipt to the one actually dispatched.
+// Legacy routes already supply an envelope, whereas CLI users can pass just the payload.
+fn bind_run_operation(
+    method: &str,
+    params: serde_json::Value,
+    requested: Option<String>,
+) -> Result<(serde_json::Value, Option<String>), String> {
+    if !matches!(method, "observe_delta" | "observe_graph") {
+        if requested.is_some() {
+            return Err("MARKET_RUN_OPERATION_REQUIRES_OBSERVATION".into());
+        }
+        return Ok((params, None));
+    }
+    if let Some(operation) = params.get("operation")
+        && (params.get("payload").is_some() || requested.is_none())
+    {
+        let actual = operation
+            .as_str()
+            .filter(|name| !name.is_empty() && name.trim() == *name)
+            .ok_or("MARKET_RUN_INVALID_OPERATION")?;
+        if requested.as_deref().is_some_and(|name| name != actual) {
+            return Err("MARKET_RUN_OPERATION_MISMATCH".into());
+        }
+        let actual = actual.to_owned();
+        return Ok((params, Some(actual)));
+    }
+    if let Some(name) = requested {
+        if name.trim().is_empty() || name.trim() != name {
+            return Err("MARKET_RUN_INVALID_OPERATION".into());
+        }
+        return Ok((
+            serde_json::json!({
+                "payload_schema": "decapod.official.operation.v1",
+                "operation": name,
+                "payload": params,
+            }),
+            Some(name),
+        ));
+    }
+    Ok((params, None))
 }
 
 fn json_claims_forbidden_authority(value: &serde_json::Value) -> bool {
@@ -4332,6 +4384,47 @@ fn url_encode_simple(raw: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn run_params_are_bounded_and_require_one_json_value() {
+        let sample = r#"{"task":"handoff"}"#;
+        assert_eq!(
+            parse_run_params(Some("-"), sample.as_bytes()),
+            parse_run_params(Some(sample), std::io::empty())
+        );
+        assert_eq!(
+            parse_run_params(None, std::io::empty()).unwrap(),
+            serde_json::json!({})
+        );
+        for invalid in ["", "[] {}", "bad"] {
+            assert!(parse_run_params(Some("-"), invalid.as_bytes()).is_err());
+        }
+        assert_eq!(
+            parse_run_params(Some("-"), std::io::repeat(b' ')).unwrap_err(),
+            "PLUGIN_RPC_PAYLOAD_TOO_LARGE"
+        );
+    }
+
+    #[test]
+    fn run_operation_matches_envelope_and_receipt() {
+        let name = Some("handoff.compile".to_string());
+        let payload = serde_json::json!({"repo":"example"});
+        let (envelope, recorded) =
+            bind_run_operation("observe_delta", payload.clone(), name.clone()).unwrap();
+        assert_eq!(recorded, name);
+        assert_eq!(envelope["payload"], payload);
+        for explicit in [None, name.clone()] {
+            let (wire, op) =
+                bind_run_operation("observe_delta", envelope.clone(), explicit).unwrap();
+            assert_eq!(wire, envelope);
+            assert_eq!(op, name);
+        }
+        assert_eq!(
+            bind_run_operation("observe_delta", envelope, Some("other".into())).unwrap_err(),
+            "MARKET_RUN_OPERATION_MISMATCH"
+        );
+        assert!(bind_run_operation("health", payload, name).is_err());
+    }
 
     #[test]
     fn refuses_marketplace_store_inside_repo_or_sidecar() {

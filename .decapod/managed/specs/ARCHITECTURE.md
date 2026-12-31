@@ -85,6 +85,10 @@
   - Replaces legacy `.decapod/data/migration_checkpoint.json` file-existence checks in `eval_07_pristine_pre_v1_sqlite_migration_crash_resume_verify_rollback` and `eval_07b_100k_event_migration_crash_resume_parity_rollback` with `assert_interrupted_migration_checkpoint_in_witness_store` and `assert_completed_migration_state_in_witness_store`.
   - Directly inspects `<target_state_repo>/.local/witnesses.db` (`HostWitnessStore::open_isolated_if_exists` -> `read_host_meta(MIGRATION_META_NS, MIGRATION_CHECKPOINT_META_KEY | MIGRATION_RECEIPT_META_KEY)`) alongside `state_migrate::{has_migration_checkpoint, has_migration_receipt, is_migration_in_progress, assert_no_active_migration_for_mutation}` to confirm crash-resumable `MigrationCheckpoint` persistence (exact `MIGRATION_CHECKPOINT_SCHEMA`, `completed_tables.len() == 5`, intact backup SHA-256), fail-closed `MIGRATION_IN_PROGRESS` write fencing while interrupted, zero legacy JSON files in `.decapod/data/`, checkpoint deletion + `MigrationReceipt` persistence upon completion, and fence clearance after non-destructive `rollback_migration`.
 
+## Marketplace plugin workflows
+
+`src/decapod/core/marketplace.rs` reads a limited parameter stream and binds operation identity before requesting a fresh runtime grant. Legacy wrapped calls avoid double wrapping. Explicit and embedded operation names must agree. Existing admission, runtime confinement, output controls and final receipt checks still apply.
+
 ## Host Marketplace, Governed `decapod.plugin.rpc.v1` Execution & Canonical Replacement Architecture (#2765, #2768, #2816, #2803)
 
 - **Three-state artifact provenance & offline `SKILL.md` conformance (`src/decapod/core/plugin_sdk.rs`)**:
@@ -3501,7 +3505,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `971e125db4ad6611427bac14e631a5ba1f9425cc4009836d6dc062ebac14eeb9`
+- Repository signal fingerprint: `5a99a066a35d39626d8e915bd367f3d292413d95f1b4ae16b1b44f3198dd343e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
