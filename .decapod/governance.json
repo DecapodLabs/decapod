@@ -1418,6 +1418,11 @@
       "id": "chk_agent_checkout_final",
       "summary": "Single clean candidate commit on origin/master (70a3a0a78) with agent-initiated checkout & durable recovery, full integration/unit tests, Living Specs, and 0.207.1 projections",
       "input_digest": "sha256:e86145fac879790c72e5c93f4385c77a1f9236a20a5f03ad403bb4057ef2106b"
+    },
+    {
+      "id": "chk_agent_checkout_reviews_v2",
+      "summary": "Re-recorded Living Spec reviews matching exact candidate diff fingerprint",
+      "input_digest": "sha256:2ffed5834f9385f8ebdea1f925262000e45bf5c60c8329cd76069c3a5e49f172"
     }
   ],
   "intents": {
@@ -1461,33 +1466,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified merged ARCHITECTURE.md retains upstream marketplace updates and documents shared validate_checkout_continuation_url and MarketplaceClient checkout architecture",
+          "reason": "Re-verified ARCHITECTURE.md against squashed candidate diff (1b46ee88) documenting shared validate_checkout_continuation_url and extended MarketplaceClient checkout architecture",
           "reviewed_code_fingerprint": "fd6a10a802303392ad73442949467fb2fd6927a31bc91510baecdb6dcf2bead7",
-          "reviewed_diff_fingerprint": "d92e5a60aa93dfcbfdb4f7bbc66b07d97670ab0850251d1f1c69f9991fc3f4a0",
+          "reviewed_diff_fingerprint": "1b46ee889f0e4dc0c66cb8bc1df84ea4abf4c79db48afc59ad6dc58eb8fe1edf",
           "spec_material_hash": "75760dfce5eff0b5ea3594892183e35eb93203a67b100929e96a1f3130d32c17"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified merged INTERFACES.md retains upstream marketplace updates and documents new decapod marketplace checkout CLI and Rust APIs",
+          "reason": "Re-verified INTERFACES.md against squashed candidate diff (1b46ee88) documenting decapod marketplace checkout CLI subcommands and public Rust APIs",
           "reviewed_code_fingerprint": "fd6a10a802303392ad73442949467fb2fd6927a31bc91510baecdb6dcf2bead7",
-          "reviewed_diff_fingerprint": "d92e5a60aa93dfcbfdb4f7bbc66b07d97670ab0850251d1f1c69f9991fc3f4a0",
+          "reviewed_diff_fingerprint": "1b46ee889f0e4dc0c66cb8bc1df84ea4abf4c79db48afc59ad6dc58eb8fe1edf",
           "spec_material_hash": "0932f7ff6ea5c4b0eabd344f1600c181f1270888f595bc9361dba5bc651527a2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified merged OPERATIONS.md invariants preserved for daemonless bounded HTTP checkout and fresh-process recovery",
+          "reason": "Re-verified OPERATIONS.md invariants preserved against squashed candidate diff (1b46ee88)",
           "reviewed_code_fingerprint": "fd6a10a802303392ad73442949467fb2fd6927a31bc91510baecdb6dcf2bead7",
-          "reviewed_diff_fingerprint": "d92e5a60aa93dfcbfdb4f7bbc66b07d97670ab0850251d1f1c69f9991fc3f4a0",
+          "reviewed_diff_fingerprint": "1b46ee889f0e4dc0c66cb8bc1df84ea4abf4c79db48afc59ad6dc58eb8fe1edf",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified merged SECURITY.md invariants preserved across checkout continuation URL validation, opaque local storage, quote approval gating, and no plugin auto-activation",
+          "reason": "Re-verified SECURITY.md invariants preserved against squashed candidate diff (1b46ee88)",
           "reviewed_code_fingerprint": "fd6a10a802303392ad73442949467fb2fd6927a31bc91510baecdb6dcf2bead7",
-          "reviewed_diff_fingerprint": "d92e5a60aa93dfcbfdb4f7bbc66b07d97670ab0850251d1f1c69f9991fc3f4a0",
+          "reviewed_diff_fingerprint": "1b46ee889f0e4dc0c66cb8bc1df84ea4abf4c79db48afc59ad6dc58eb8fe1edf",
           "spec_material_hash": "f803067614ecce23eccf85ea2c1a6ff153a55ab2a028546d74977e1d92571232"
         }
       ],
@@ -1499,7 +1504,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798707489Z"
+      "updated_at": "1798708383Z"
     },
     "trajectory": {
       "active_boundaries": [
