@@ -1,3 +1,7 @@
+## Marketplace plugin workflows
+
+Engineers can supply structured input to an installed plugin without placing its contents in process arguments. The operation in the receipt must describe the operation sent to the plugin.
+
 ## Unified Multi-Workstream Consolidation & Ring-0 Preservation (#2479, #2482, #2484, #2494, #2572, #2596, #2652, #2658, #2668, #2725, #2737, #2740, #2764, #2765, #2766, #2767, #2768, #2781, #2782, #2783, #2785, #2795, #2801, #2802, #2803, #2807, #2808, #2811, #2814, #2816, #2822, #2824, #2828, #2831, #2833, #2835, #2836, #2845, #2846, #2848, #2849, #2851, #2856, #2857)
 
 Unifies the open non-release engineering, custody, slim-kernel, marketplace-host, developer-experience, public-documentation, and OpenResearch workstreams onto `origin/master` while preserving every original commit lineage and keeping zero private references in public artifacts:
@@ -2245,7 +2249,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656`
+- Repository signal fingerprint: `b50529defd5ebd8c24f9668d2d6b606ad3cc2849f8fd9b1e8415c343b948db1e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a6fa80c22fdafaff9bac3b6ad3d094236c6a8bb8",
+    "accepted_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -225,6 +225,15 @@
           "tests/release_dependency_policy.rs"
         ],
         "statement": "Lockstep cascade upgrade pins memoria-core=0.5.6 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
+        "status": "open"
+      },
+      "claim:claim:cascade-deps-0.6.0-0.30.3": {
+        "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "tests/release_dependency_policy.rs"
+        ],
+        "statement": "Lockstep cascade upgrade pins memoria-core=0.6.0 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
         "status": "open"
       },
       "claim:claim:cascade-v2-step1-memoria-driver": {
@@ -1369,34 +1378,29 @@
     }
   },
   "change": {
-    "id": "change_01MB48CGK0RX1F62P35BB5N08N",
-    "base_commit": "a6fa80c22fdafaff9bac3b6ad3d094236c6a8bb8",
+    "id": "change_01MB57MXH18D1RTTGPSNB7ZKTB",
+    "base_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:cascade-deps-0.6.0-0.30.3": {
-      "statement": "Lockstep cascade upgrade pins memoria-core=0.6.0 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
-      "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
+    "plugin-workflows": {
+      "statement": "Marketplace execution accepts one bounded JSON input from stdin and rejects operation conflicts before dispatch.",
+      "falsifier": "An operation mismatch dispatches or the host accepts multiple JSON values from stdin.",
       "status": "open",
       "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
+        "cargo test --locked --test host_marketplace_live_execution_2765_2768_2816"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-cascade-52825555851",
-      "summary": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
-      "input_digest": "sha256:835a7d4a288049d0c3d1948eded4dda8277220de711e50f05ebd7adc233793c5",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
-      ]
+      "id": "plugin-workflows",
+      "summary": "Accept bounded plugin JSON on stdin and bind the operation in run receipts to the dispatched request",
+      "input_digest": "sha256:9a4a71c6a6724cc662cc7fea6a80fd850d2a5e1867dd149cec498093e1bb8a6a"
     }
   ],
   "intents": {
-    "intent:change_01MB48CGK0RX1F62P35BB5N08N": {
+    "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1406,14 +1410,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+      "id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
-      "refined_intent": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
+      "raw_intent": "Support reliable operator input and operation binding for Marketplace plugin runs\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
+      "refined_intent": "Support reliable operator input and operation binding for Marketplace plugin runs\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1426,73 +1430,66 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Synchronize Decapod crates.io registry pins with memoria-core 0.6.0 and its declared dactyl-db 0.30.3",
+      "intent": "Support reliable operator input and operation binding for Marketplace plugin runs\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
       "phases": [],
       "proof_hooks": [
+        "cargo test --test host_marketplace_live_execution_2765_2768_2816",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; architecture unchanged",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
-          "spec_material_hash": "2b1bd630d9994ee06893e95d9f18e0dc41ec16e1d0400aca00ac912bd81cccd1"
+          "reason": "`src/decapod/core/marketplace.rs` reads a limited parameter stream and binds operation identity before requesting a fresh runtime grant. Legacy wrapped calls avoid double wrapping. Explicit and embedded operation names must agree. Existing admission, runtime confinement, output controls and final receipt checks still apply.",
+          "reviewed_code_fingerprint": "b50529defd5ebd8c24f9668d2d6b606ad3cc2849f8fd9b1e8415c343b948db1e",
+          "reviewed_diff_fingerprint": "e8453a354e6dff431993d4321804e4158af4229ff311aa23d2584bdcaaf9b603",
+          "spec_material_hash": "26913298e16cbd0153269c4015af185218e2d4900c1d69b955eb4302e77398ca"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated bounded upstream dependency pin block in INTERFACES.md for memoria-core 0.5.6->0.6.0",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
-          "spec_material_hash": "58ae7ff92f8694614ae992675734cb72debe7a890144348013fa534870fc2b73"
+          "reason": "`decapod marketplace run <id> observe_delta --operation <name> --params -` reads one JSON value from standard input. Input and serialized RPC size limits apply independently. Inline JSON remains supported. An operation flag on a non-observation method or an envelope naming a different operation fails before dispatch. The host acceptance suite uses an explicitly configured test fixture directory for real binaries.",
+          "reviewed_code_fingerprint": "b50529defd5ebd8c24f9668d2d6b606ad3cc2849f8fd9b1e8415c343b948db1e",
+          "reviewed_diff_fingerprint": "e8453a354e6dff431993d4321804e4158af4229ff311aa23d2584bdcaaf9b603",
+          "spec_material_hash": "fe27adfe2e38bf152c23830095e4a4532a2b19a3cbf38da02fc409f7b91c0f64"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; operations unchanged",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
+          "reason": "Marketplace examples use the existing distribution and runtime channels. There are no new deployments, scheduled jobs, configuration switches, or infrastructure prerequisites.",
+          "reviewed_code_fingerprint": "b50529defd5ebd8c24f9668d2d6b606ad3cc2849f8fd9b1e8415c343b948db1e",
+          "reviewed_diff_fingerprint": "e8453a354e6dff431993d4321804e4158af4229ff311aa23d2584bdcaaf9b603",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; security boundaries unchanged",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
-          "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
+          "reason": "`bind_run_operation` rejects conflicting envelope and flag identities before requesting runtime authorization. `parse_run_params` limits stdin reads to the RPC byte budget plus one byte for overflow detection. The full request must still satisfy `PluginRpcRequest::validate`. The test suite uses explicit fixture paths and never searches a developer account for installed plugins.",
+          "reviewed_code_fingerprint": "b50529defd5ebd8c24f9668d2d6b606ad3cc2849f8fd9b1e8415c343b948db1e",
+          "reviewed_diff_fingerprint": "e8453a354e6dff431993d4321804e4158af4229ff311aa23d2584bdcaaf9b603",
+          "spec_material_hash": "f803067614ecce23eccf85ea2c1a6ff153a55ab2a028546d74977e1d92571232"
         }
       ],
-      "state": "APPROVED",
+      "state": "EXECUTING",
       "stop_conditions": [],
-      "title": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
+      "title": "Support reliable operator input and operation binding for Marketplace plugin runs",
       "todo_ids": [
-        "bugs_01mb48ce239sc97c"
+        "code_01mb57ajpk33dyw7"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798660579Z"
+      "updated_at": "1798695003Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:324af2933073071f6ccbbff7b06b2eee2b87d810f66fe4c7f3c2696b45f746de",
+      "artifact_hash": "sha256:1bab08040a53b416d0195a12d88f6af2b36cec734607c22e88eea1e26f2958f3",
       "checks": [
         {
-          "name": "cargo_check_all_features_tests",
-          "status": "passed"
-        },
-        {
-          "name": "cascade_upgrade_deps_unittest",
-          "status": "passed"
-        },
-        {
-          "name": "release_dependency_policy",
-          "status": "passed"
+          "name": "plugin-workflows",
+          "status": "partial"
         }
       ],
       "current_phase": "intent",
@@ -1500,20 +1497,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB48CGM55ED0BFV30XP4AW4F",
+            "detail": "trajectory:branch_01MB57MXQF7HB19SGR3EB368J8",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1522,32 +1519,30 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB48CGM55ED0BFV30XP4AW4F": {
+          "branch_01MB57MXQF7HB19SGR3EB368J8": {
             "evidence_only": true,
-            "id": "branch_01MB48CGM55ED0BFV30XP4AW4F",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "id": "branch_01MB57MXQF7HB19SGR3EB368J8",
+            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
             "steps": [
               {
                 "action": "trajectory.record",
+                "command": "cargo test --locked --test host_marketplace_live_execution_2765_2768_2816",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md"
+                  "docs/book/src/reference/extensions.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/marketplace.rs",
+                  "src/decapod/lib.rs",
+                  "tests/host_marketplace_live_execution_2765_2768_2816.rs",
+                  "docs/book/src/reference/extensions.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/marketplace.rs",
+                  "src/decapod/lib.rs",
+                  "tests/host_marketplace_live_execution_2765_2768_2816.rs",
+                  "Rust formatting passed. The thirteen local plugin fixtures were verified over stdio. Rust acceptance and unit tests are compiling."
                 ],
                 "proof_refs": [
-                  "cascade_upgrade_deps_unittest",
-                  "release_dependency_policy",
-                  "cargo_check_all_features_tests"
+                  "plugin-workflows"
                 ],
                 "scope": [
                   "root"
@@ -1559,25 +1554,27 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
+      "declared_commands": [
+        "cargo test --locked --test host_marketplace_live_execution_2765_2768_2816"
       ],
-      "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+      "destination": "pull request",
+      "evidence": [
+        "Rust formatting passed. The thirteen local plugin fixtures were verified over stdio. Rust acceptance and unit tests are compiling."
+      ],
+      "inspected_files": [
+        "docs/book/src/reference/extensions.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/marketplace.rs",
+        "src/decapod/lib.rs",
+        "tests/host_marketplace_live_execution_2765_2768_2816.rs"
+      ],
+      "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
       "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
+        "docs/book/src/reference/extensions.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/marketplace.rs",
+        "src/decapod/lib.rs",
+        "tests/host_marketplace_live_execution_2765_2768_2816.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1585,10 +1582,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB48CGM55ED0BFV30XP4AW4F",
+      "run_id": "branch_01MB57MXQF7HB19SGR3EB368J8",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mb48ce239sc97c",
+      "task_id": "code_01mb57ajpk33dyw7",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

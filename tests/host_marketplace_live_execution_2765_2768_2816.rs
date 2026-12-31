@@ -2428,17 +2428,15 @@ fn canonical_route_table_ring0_watcher_auto_routing_and_official_binary_probe() 
     let eval_json: serde_json::Value = serde_json::from_slice(&eval_out.stdout).unwrap();
     assert_eq!(eval_json["status"], "allow");
 
-    // 3. Probe ALL 12 real compiled Official Plugin binaries on disk (when installed locally)
+    // 3. Probe the compiled official fixtures when provided
     //    and verify every OfficialPlugin route & alternate route in CANONICAL_REPLACEMENT_ROUTES
     //    maps to a genuinely declared `(method, operation)`!
-    let local_official_dir = PathBuf::from("/Users/arx/.local/share/decapod/marketplace/plugins");
-    if local_official_dir
-        .join("official.qa-suite/1.0.0/bin/official-qa-suite")
-        .is_file()
-    {
+    // Probe only explicitly selected test fixtures, never the operator's private installation.
+    let fixtures = std::env::var_os("DECAPOD_TEST_OFFICIAL_PLUGINS").map(PathBuf::from);
+    if let Some(local_official_dir) = &fixtures {
         let mut declared_ops: BTreeMap<String, (BTreeSet<String>, BTreeSet<String>)> =
             BTreeMap::new();
-        for entry in fs::read_dir(&local_official_dir).unwrap().flatten() {
+        for entry in fs::read_dir(local_official_dir).unwrap().flatten() {
             let pid = entry.file_name().to_string_lossy().to_string();
             if !pid.starts_with("official.") {
                 continue;
@@ -2472,6 +2470,7 @@ fn canonical_route_table_ring0_watcher_auto_routing_and_official_binary_probe() 
             assert!(out.status.success(), "capabilities probe failed for {pid}");
             let resp: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
             assert_eq!(resp["grants_readiness"], false);
+            assert_eq!(resp["result"]["plugin_id"], pid);
             let delta: BTreeSet<String> = resp["result"]["delta_operations"]
                 .as_array()
                 .unwrap()
@@ -2484,12 +2483,18 @@ fn canonical_route_table_ring0_watcher_auto_routing_and_official_binary_probe() 
                 .iter()
                 .filter_map(|v| v.as_str().map(str::to_string))
                 .collect();
+            let example = &resp["result"]["first_run"];
+            assert_eq!(example["method"], "observe_delta", "{pid}");
+            assert!(
+                delta.contains(example["operation"].as_str().unwrap()),
+                "{pid}"
+            );
+            assert!(example["params"].is_object(), "{pid}");
             declared_ops.insert(pid, (delta, graph));
         }
-        assert_eq!(
-            declared_ops.len(),
-            12,
-            "expected all 12 compiled Official Plugin binaries"
+        assert!(
+            declared_ops.len() >= 13,
+            "expected the full set of official plugin fixtures including Handoff"
         );
         for route in CANONICAL_REPLACEMENT_ROUTES {
             if route.disposition == ReplacementDisposition::OfficialPlugin {
@@ -2535,8 +2540,8 @@ fn canonical_route_table_ring0_watcher_auto_routing_and_official_binary_probe() 
 
     // 4. Live automatic extracted-command & extracted-RPC routing through the SAME `decapod.plugin.rpc.v1` host!
     //    Use real `official.qa-suite` binary if present, else a compliant stdio binary!
-    let qa_bin_path = local_official_dir.join("official.qa-suite/1.0.0/bin/official-qa-suite");
-    let (qa_bytes, using_real_qa) = if qa_bin_path.is_file() {
+    let (qa_bytes, using_real_qa) = if let Some(dir) = fixtures {
+        let qa_bin_path = dir.join("official.qa-suite/1.0.0/bin/official-qa-suite");
         (fs::read(&qa_bin_path).unwrap(), true)
     } else {
         (
@@ -2841,10 +2846,11 @@ fn canonical_route_table_ring0_watcher_auto_routing_and_official_binary_probe() 
 
 #[test]
 fn t2768_2816_clean_machine_official_handoff_e2e_proof() {
-    let real_handoff_path = PathBuf::from(
-        "/Users/arx/.local/share/decapod/marketplace/plugins/official.handoff/1.0.0/bin/official-handoff",
-    );
-    let (handoff_bytes, is_real_official_binary) = if real_handoff_path.is_file() {
+    let (handoff_bytes, is_real_official_binary) = if let Some(dir) =
+        std::env::var_os("DECAPOD_TEST_OFFICIAL_PLUGINS")
+    {
+        let real_handoff_path =
+            PathBuf::from(dir).join("official.handoff/1.0.0/bin/official-handoff");
         (fs::read(&real_handoff_path).unwrap(), true)
     } else {
         (
@@ -2994,6 +3000,8 @@ fn t2768_2816_clean_machine_official_handoff_e2e_proof() {
         ],
         "verification_command": "decapod validate"
     });
+    let input = tmp.path().join("handoff-input.json");
+    fs::write(&input, compile_params.to_string()).unwrap();
     let run_out = Command::new(decapod_bin())
         .current_dir(&worktree)
         .args([
@@ -3004,10 +3012,11 @@ fn t2768_2816_clean_machine_official_handoff_e2e_proof() {
             "--operation",
             "handoff.compile",
             "--params",
-            &compile_params.to_string(),
+            "-",
             "--format",
             "json",
         ])
+        .stdin(fs::File::open(input).unwrap())
         .env(MARKETPLACE_HOME_ENV, &dev1_home)
         .env(MARKETPLACE_ENDPOINT_ENV, &server.endpoint)
         .env(MARKETPLACE_ALLOW_LOOPBACK_ENV, "1")
@@ -3020,6 +3029,7 @@ fn t2768_2816_clean_machine_official_handoff_e2e_proof() {
         String::from_utf8_lossy(&run_out.stderr)
     );
     let run_json: serde_json::Value = serde_json::from_slice(&run_out.stdout).unwrap();
+    assert_eq!(run_json["operation"], "handoff.compile");
     assert_eq!(run_json["listing_id"], "official.handoff");
     assert_eq!(run_json["artifact_sha256"], catalog_sha256);
     assert_eq!(run_json["launched_bytes_sha256"], catalog_sha256);
@@ -3157,18 +3167,43 @@ fn t2768_2816_clean_machine_official_handoff_e2e_proof() {
         dev2_status["device_key_sha256_hex"]
     );
 
-    // Run `official.handoff` live on Device 2!
+    // On a restored installation, discover the first run through the same CLI
+    // as the storefront. Review the method and operation before using its data.
+    let params = if is_real_official_binary {
+        let discovery = Command::new(decapod_bin())
+            .current_dir(&worktree)
+            .args(["marketplace", "run", "official.handoff", "capabilities"])
+            .env(MARKETPLACE_HOME_ENV, &dev2_home)
+            .env(MARKETPLACE_ENDPOINT_ENV, &server.endpoint)
+            .env(MARKETPLACE_ALLOW_LOOPBACK_ENV, "1")
+            .env(MARKETPLACE_TRUST_ROOTS_FILE_ENV, &roots_file)
+            .output()
+            .unwrap();
+        assert!(
+            discovery.status.success(),
+            "Handoff discovery failed: {}",
+            String::from_utf8_lossy(&discovery.stderr)
+        );
+        let caps: serde_json::Value = serde_json::from_slice(&discovery.stdout).unwrap();
+        let example = &caps["response"]["result"]["first_run"];
+        assert_eq!(example["method"], "observe_delta");
+        assert_eq!(example["operation"], "handoff.compile");
+        assert!(example["params"].is_object());
+        example["params"].to_string()
+    } else {
+        compile_params.to_string()
+    };
     let run_dev2 = Command::new(decapod_bin())
         .current_dir(&worktree)
         .args([
-            "plugin",
+            "marketplace",
             "run",
             "official.handoff",
             "observe_delta",
             "--operation",
             "handoff.compile",
             "--params",
-            &compile_params.to_string(),
+            &params,
             "--format",
             "json",
         ])
