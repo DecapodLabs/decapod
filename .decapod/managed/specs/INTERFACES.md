@@ -1,3 +1,16 @@
+## Agent-Initiated Authenticated Checkout & Durable Recovery Interfaces
+
+- **CLI subcommands under `decapod marketplace` (`src/decapod/cli.rs::MarketplaceCommand`, `src/decapod/lib.rs::run_marketplace_command`)**:
+  - `decapod marketplace offer --kind <pro|paid_plugin|service_quote> --item <ID> --scope <SCOPE> [--repo-seats <N>] [--version <VER>] [--organization-id <ORG>] [--format json|text]` — requests an authoritative principal-bound `CheckoutOffer` (`decapod.checkout-offer.v1`) and renders explicit confirmation terms.
+  - `decapod marketplace checkout --kind <pro|paid_plugin|service_quote> --item <ID> --scope <SCOPE> [--repo-seats <N>] [--version <VER>] [--organization-id <ORG>] [--confirm-offer-id <ID> --confirm-offer-digest <SHA256> --confirm-amount-minor <AMT> --confirm-currency <CUR> | --decline] [--headless] [--format json|text]` — initiates or idempotently resumes ONE durable checkout handoff (`decapod.checkout-operation.v1`); declining or omitting explicit confirmation flags produces zero checkout and zero purchase.
+  - `decapod marketplace checkout-status --operation-ref <OP_REF> [--format json|text]` — resumes in a fresh process using the opaque `operation_ref` and verifies authenticated provider-backed state (`decapod.checkout-status.v1`).
+  - `decapod marketplace checkout-ops [--format json|text]` — lists locally persisted opaque `LocalCheckoutOperationRecord` entries (strictly outside Git, zero continuation URLs, auth tokens, or card data).
+- **Public Rust API (`src/decapod/core/marketplace.rs`, `src/decapod/core/cloud_admin.rs`)**:
+  - Schemas & constants: `MARKETPLACE_CHECKOUT_OFFER_SCHEMA`, `MARKETPLACE_CHECKOUT_OPERATION_SCHEMA`, `MARKETPLACE_CHECKOUT_STATUS_SCHEMA`, `MAX_HEADLESS_HANDOFF_TTL_SECS`.
+  - Types: `CheckoutItemKind`, `CheckoutOfferRequest`, `CheckoutDiscount`, `CheckoutTaxDisclosure`, `CheckoutQuoteApprovalState`, `CheckoutOffer`, `HumanConfirmationDecision`, `CheckoutOperationState`, `LocalCheckoutOperationRecord`, `CheckoutHandoffTelemetrySummary`, `CheckoutInitiationOutcome`, `ProAllocationEvidence`, `PaidPluginEntitlementEvidence`, `ServicePaymentEvidence`, `CheckoutStatusReport`.
+  - Methods & validators: `cloud_admin::validate_checkout_continuation_url`, `MarketplaceClient::{request_checkout_offer, initiate_checkout, verify_checkout_operation, list_checkout_operations, load_checkout_operation}`.
+  - Verified end-to-end against a loopback mock HTTP server in `tests/marketplace_agent_checkout.rs` and unit-tested in `core::cloud_admin::tests::checkout_continuation_url_accepts_verified_https_providers_including_g_pay_and_rejects_placeholders`.
+
 ## Built-In Offline Constitution & `OVERRIDE.md` Custody Contracts (#2803, #2767, #2832)
 
 - **Build-time & runtime bundling invariants (`Cargo.toml`, `assets/build/compress_constitution.rs`, `src/decapod/core/assets.rs`, `src/decapod/core/extracted_plugins.rs`)**:
@@ -4296,8 +4309,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `fd6a10a802303392ad73442949467fb2fd6927a31bc91510baecdb6dcf2bead7`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

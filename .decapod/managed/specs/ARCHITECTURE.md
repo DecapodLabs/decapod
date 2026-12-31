@@ -1,3 +1,14 @@
+## Agent-Initiated Authenticated Checkout & Durable Recovery Architecture
+
+- **Single shared HTTPS continuation URL validator (`src/decapod/core/cloud_admin.rs::validate_checkout_continuation_url`)**:
+  - Builds directly on `validate_https_portal_url` (strict `https://`, valid authority, zero userinfo/fragments/whitespace/credential query parameters) and additionally rejects loopback/unspecified hosts, reserved documentation/placeholder domains (`example.com`, `*.invalid`, `*.test`, `localhost`), and placeholder path/template markers while accepting verified HTTPS provider URLs (including Stripe `/g/pay/...`, `/c/pay/...`, `pay.stripe.com/...`, and authenticated site continuation URLs) without hardcoding a single prefix.
+  - Applied to both `cloud_admin::enroll_repository` (`checkout_url`) and `MarketplaceClient::initiate_checkout` (`continuation_url`).
+- **Extended `MarketplaceClient` buyer-approved purchase & status pipeline (`src/decapod/core/marketplace.rs`)**:
+  - Reuses the existing authenticated `MarketplaceClient` session (`LocalMarketplaceSession`), outside-repo store (`DECAPOD_MARKETPLACE_HOME`), and bounded HTTP transport (`http_request_bounded`) against unified endpoints: `POST /v1/marketplace/checkout/offers`, `POST /v1/marketplace/checkout/operations`, and `GET /v1/marketplace/checkout/operations/{operation_ref}`.
+  - `CheckoutOffer::compute_digest` binds principal, item kind/id, scope, seat quantity, currency, amount, recurrence, discounts, tax disclosure, quote approval state, and engagement/invoice identity into a deterministic SHA-256 digest so sign-in account changes or price/terms drift fail closed with `CHECKOUT_REQUOTE_REQUIRED:{account_changed,price_or_terms_changed}`.
+  - `MarketplaceClient::initiate_checkout` returns `NotInitiated` with zero network calls on `Declined`/`Silence`, returns `QualificationRequired` with zero network calls for unapproved service quotes, rejects device-token quote issuers (`CHECKOUT_DEVICE_TOKEN_CANNOT_APPROVE_QUOTE`), enforces bounded short-lived handoff TTL (`<= MAX_HEADLESS_HANDOFF_TTL_SECS`), deduplicates retries/duplicate prompts via deterministic `compute_checkout_idempotency_key` + `resume_operation_ref`, persists only `LocalCheckoutOperationRecord` (opaque `operation_ref`, zero URLs/tokens/card data) under `<store_root>/checkout-operations/`, and emits a redacted `CheckoutHandoffTelemetrySummary` (`continuation_url_redacted: true`).
+  - `MarketplaceClient::verify_checkout_operation` resumes in a fresh process from `operation_ref`, rejects browser-redirect-only status (`provider_verified == false || verification_source == "browser_redirect"`), and verifies item-specific provider-backed evidence (`ProAllocationEvidence`, `PaidPluginEntitlementEvidence` with strict `project_activated == false`, or `ServicePaymentEvidence` matching exact `engagement_id` and `invoice_id`).
+
 ## Built-In Offline Constitution & `OVERRIDE.md` Preservation Architecture (#2803, #2767, #2832)
 
 - **Build-time graph admission and single-source bundling flag (`Cargo.toml`, `assets/build/compress_constitution.rs`, `src/decapod/core/extracted_plugins.rs`)**:
@@ -3490,8 +3501,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `fd6a10a802303392ad73442949467fb2fd6927a31bc91510baecdb6dcf2bead7`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

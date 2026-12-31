@@ -18482,6 +18482,156 @@ fn run_marketplace_command(cli: MarketplaceCli) -> Result<(), error::DecapodErro
             }
             Ok(())
         }
+        MarketplaceCommand::Offer {
+            kind,
+            item,
+            scope,
+            repo_seats,
+            version,
+            organization_id,
+            format,
+        } => {
+            let item_kind = core::marketplace::CheckoutItemKind::parse(&kind)
+                .map_err(error::DecapodError::ValidationError)?;
+            let req = core::marketplace::CheckoutOfferRequest {
+                item_kind,
+                item_id: item,
+                scope,
+                repository_seat_quantity: repo_seats,
+                version,
+                organization_id,
+            };
+            let offer = client
+                .request_checkout_offer(&req)
+                .map_err(error::DecapodError::ValidationError)?;
+            let prompt = offer.render_confirmation_prompt();
+            print_marketplace_output(&offer, &format, &prompt)
+        }
+        MarketplaceCommand::Checkout {
+            kind,
+            item,
+            scope,
+            repo_seats,
+            version,
+            organization_id,
+            confirm_offer_id,
+            confirm_offer_digest,
+            confirm_amount_minor,
+            confirm_currency,
+            decline,
+            headless,
+            format,
+        } => {
+            let item_kind = core::marketplace::CheckoutItemKind::parse(&kind)
+                .map_err(error::DecapodError::ValidationError)?;
+            let decision = if decline {
+                core::marketplace::HumanConfirmationDecision::Declined
+            } else if let (Some(offer_id), Some(offer_digest), Some(amount_minor), Some(currency)) = (
+                confirm_offer_id,
+                confirm_offer_digest,
+                confirm_amount_minor,
+                confirm_currency,
+            ) {
+                let session = client.load_session().ok_or_else(|| {
+                    error::DecapodError::ValidationError(
+                        "MARKET_AUTH_REQUIRED: run `decapod marketplace login` first".to_string(),
+                    )
+                })?;
+                core::marketplace::HumanConfirmationDecision::Confirmed {
+                    confirmed_offer_id: offer_id,
+                    confirmed_offer_digest: offer_digest,
+                    confirmed_principal_user_id: session.github_user_id,
+                    confirmed_amount_minor: amount_minor,
+                    confirmed_currency: currency,
+                }
+            } else {
+                core::marketplace::HumanConfirmationDecision::Silence
+            };
+            let req = core::marketplace::CheckoutOfferRequest {
+                item_kind,
+                item_id: item,
+                scope,
+                repository_seat_quantity: repo_seats,
+                version,
+                organization_id,
+            };
+            let outcome = match decision {
+                core::marketplace::HumanConfirmationDecision::Declined
+                | core::marketplace::HumanConfirmationDecision::Silence => {
+                    // Zero network checkout call on decline or silence.
+                    let reason = if matches!(
+                        decision,
+                        core::marketplace::HumanConfirmationDecision::Declined
+                    ) {
+                        "human_declined"
+                    } else {
+                        "human_silence_no_confirmation"
+                    };
+                    core::marketplace::CheckoutInitiationOutcome::NotInitiated {
+                        reason: reason.to_string(),
+                        checkout_created: false,
+                        purchase_created: false,
+                    }
+                }
+                confirmed => {
+                    let offer = client
+                        .request_checkout_offer(&req)
+                        .map_err(error::DecapodError::ValidationError)?;
+                    client
+                        .initiate_checkout(&offer, confirmed, headless)
+                        .map_err(error::DecapodError::ValidationError)?
+                }
+            };
+            let text = match &outcome {
+                core::marketplace::CheckoutInitiationOutcome::NotInitiated { reason, .. } => {
+                    format!(
+                        "Checkout not initiated ({reason}): checkout_created=false purchase_created=false"
+                    )
+                }
+                core::marketplace::CheckoutInitiationOutcome::QualificationRequired {
+                    message,
+                    ..
+                } => format!("Service remains in qualification: {message}"),
+                core::marketplace::CheckoutInitiationOutcome::HandoffReady {
+                    operation_ref,
+                    handoff_mode,
+                    human_handoff_url,
+                    handoff_expires_at,
+                    ..
+                } => format!(
+                    "Checkout handoff ready (op={operation_ref}, mode={handoff_mode}, expires_at={handoff_expires_at})\nComplete payment in browser: {human_handoff_url}\nThen resume with: decapod marketplace checkout-status --operation-ref {operation_ref}"
+                ),
+            };
+            print_marketplace_output(&outcome, &format, &text)
+        }
+        MarketplaceCommand::CheckoutStatus {
+            operation_ref,
+            format,
+        } => {
+            let report = client
+                .verify_checkout_operation(&operation_ref)
+                .map_err(error::DecapodError::ValidationError)?;
+            print_marketplace_output(
+                &report,
+                &format,
+                &format!(
+                    "Checkout status: op={} status={:?} provider_verified={} verified_complete={} ({})",
+                    report.operation_ref,
+                    report.status,
+                    report.provider_verified,
+                    report.verified_complete,
+                    report.message
+                ),
+            )
+        }
+        MarketplaceCommand::CheckoutOps { format } => {
+            let ops = client.list_checkout_operations();
+            print_marketplace_output(
+                &ops,
+                &format,
+                &format!("Persisted checkout operations: {} record(s)", ops.len()),
+            )
+        }
     }
 }
 

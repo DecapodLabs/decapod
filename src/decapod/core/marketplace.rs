@@ -53,6 +53,10 @@ pub const MARKETPLACE_RECEIPT_SCHEMA: &str = "decapod.marketplace-install-receip
 pub const PLUGIN_RUN_RECEIPT_SCHEMA: &str = "decapod.plugin-run-receipt.v1";
 pub const MARKETPLACE_SYNC_SCHEMA: &str = "decapod.marketplace-sync-report.v1";
 pub const MARKETPLACE_STATUS_SCHEMA: &str = "decapod.marketplace-status.v1";
+pub const MARKETPLACE_CHECKOUT_OFFER_SCHEMA: &str = "decapod.checkout-offer.v1";
+pub const MARKETPLACE_CHECKOUT_OPERATION_SCHEMA: &str = "decapod.checkout-operation.v1";
+pub const MARKETPLACE_CHECKOUT_STATUS_SCHEMA: &str = "decapod.checkout-status.v1";
+pub const MAX_HEADLESS_HANDOFF_TTL_SECS: u64 = 3600;
 pub const DEFAULT_MAX_ARTIFACT_BYTES: u64 = 64 * 1024 * 1024;
 pub const DEFAULT_MAX_JSON_BYTES: usize = 2 * 1024 * 1024;
 const DEFAULT_HTTP_TIMEOUT_SECS: u64 = 15;
@@ -835,6 +839,414 @@ pub struct MarketplaceSyncReport {
     pub grants_readiness: bool,
 }
 
+// ============================================================================
+// Agent-Initiated Authenticated Checkout & Durable Recovery Data Models
+// ============================================================================
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CheckoutItemKind {
+    Pro,
+    PaidPlugin,
+    ServiceQuote,
+}
+
+impl CheckoutItemKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Pro => "pro",
+            Self::PaidPlugin => "paid_plugin",
+            Self::ServiceQuote => "service_quote",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Result<Self, String> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "pro" => Ok(Self::Pro),
+            "paid_plugin" | "paid-plugin" | "plugin" => Ok(Self::PaidPlugin),
+            "service_quote" | "service-quote" | "service" => Ok(Self::ServiceQuote),
+            other => Err(format!(
+                "CHECKOUT_INVALID_ITEM_KIND: expected `pro`, `paid_plugin`, or `service_quote`, got `{other}`"
+            )),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CheckoutOfferRequest {
+    pub item_kind: CheckoutItemKind,
+    pub item_id: String,
+    pub scope: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repository_seat_quantity: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub organization_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CheckoutDiscount {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+    pub label: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub amount_minor: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub percent_off: Option<u8>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CheckoutTaxDisclosure {
+    pub determination: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub estimated_tax_minor: Option<i64>,
+    #[serde(default)]
+    pub tax_included: bool,
+    #[serde(default)]
+    pub note: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CheckoutQuoteApprovalState {
+    NotApplicable,
+    QualificationRequired,
+    Approved,
+    Expired,
+    Revoked,
+}
+
+fn default_checkout_offer_schema() -> String {
+    MARKETPLACE_CHECKOUT_OFFER_SCHEMA.to_string()
+}
+
+fn default_quote_approval_state() -> CheckoutQuoteApprovalState {
+    CheckoutQuoteApprovalState::NotApplicable
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CheckoutOffer {
+    #[serde(default = "default_checkout_offer_schema")]
+    pub schema_version: String,
+    pub offer_id: String,
+    pub principal_user_id: u64,
+    pub principal_login: String,
+    pub item_kind: CheckoutItemKind,
+    pub item_id: String,
+    pub item_title: String,
+    pub scope: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repository_seat_quantity: Option<u32>,
+    pub currency: String,
+    pub amount_minor: u64,
+    pub recurrence: String,
+    #[serde(default)]
+    pub discounts: Vec<CheckoutDiscount>,
+    pub tax_disclosure: CheckoutTaxDisclosure,
+    #[serde(default = "default_quote_approval_state")]
+    pub quote_state: CheckoutQuoteApprovalState,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quote_issuer: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub engagement_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub invoice_id: Option<String>,
+    pub expires_at: u64,
+    #[serde(default)]
+    pub offer_digest: String,
+}
+
+impl CheckoutOffer {
+    /// Deterministic SHA-256 digest over principal, item, scope, seat quantity,
+    /// pricing, recurrence, discounts, tax disclosure, and quote identity.
+    pub fn compute_digest(&self) -> String {
+        let canonical = serde_json::json!({
+            "offer_id": self.offer_id,
+            "principal_user_id": self.principal_user_id,
+            "item_kind": self.item_kind.as_str(),
+            "item_id": self.item_id,
+            "scope": self.scope,
+            "repository_seat_quantity": self.repository_seat_quantity,
+            "currency": self.currency.to_ascii_uppercase(),
+            "amount_minor": self.amount_minor,
+            "recurrence": self.recurrence,
+            "discounts": self.discounts,
+            "tax_disclosure": self.tax_disclosure,
+            "quote_state": self.quote_state,
+            "engagement_id": self.engagement_id,
+            "invoice_id": self.invoice_id,
+        });
+        let bytes = serde_json::to_vec(&canonical).unwrap_or_default();
+        encode_hex_lower(&Sha256::digest(&bytes))
+    }
+
+    /// Render a human-readable confirmation disclosure covering item, scope,
+    /// seat quantities, currency, amount, recurrence, discounts, and tax
+    /// determination.
+    pub fn render_confirmation_prompt(&self) -> String {
+        let seats_line = match self.repository_seat_quantity {
+            Some(seats) => format!("\nRepository seats: {seats}"),
+            None => String::new(),
+        };
+        let discounts_line = if self.discounts.is_empty() {
+            "none".to_string()
+        } else {
+            self.discounts
+                .iter()
+                .map(|d| match (&d.code, d.percent_off, d.amount_minor) {
+                    (Some(code), Some(pct), _) => format!("{} ({code}, {pct}% off)", d.label),
+                    (Some(code), None, Some(amt)) => {
+                        format!("{} ({code}, {amt} minor off)", d.label)
+                    }
+                    (_, Some(pct), _) => format!("{} ({pct}% off)", d.label),
+                    (_, None, Some(amt)) => format!("{} ({amt} minor off)", d.label),
+                    _ => d.label.clone(),
+                })
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        format!(
+            "Purchase Offer Confirmation ({})\nPrincipal: {} (uid={})\nItem: {} [{}]\nScope: {}{}\nAmount: {} {} ({})\nDiscounts: {}\nTax determination: {} ({})\nOffer digest: {}\nConfirm explicitly to initiate checkout; declining or remaining silent creates zero checkout and zero purchase.",
+            self.offer_id,
+            self.principal_login,
+            self.principal_user_id,
+            self.item_title,
+            self.item_kind.as_str(),
+            self.scope,
+            seats_line,
+            self.amount_minor,
+            self.currency.to_ascii_uppercase(),
+            self.recurrence,
+            discounts_line,
+            self.tax_disclosure.determination,
+            self.tax_disclosure.note,
+            self.offer_digest,
+        )
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum HumanConfirmationDecision {
+    Confirmed {
+        confirmed_offer_id: String,
+        confirmed_offer_digest: String,
+        confirmed_principal_user_id: u64,
+        confirmed_amount_minor: u64,
+        confirmed_currency: String,
+    },
+    Declined,
+    Silence,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CheckoutOperationState {
+    PendingPayment,
+    Paid,
+    Cancelled,
+    Expired,
+    Failed,
+    QualificationRequired,
+}
+
+/// Locally persisted opaque checkout operation reference stored strictly outside
+/// the source repository and `.decapod` sidecar (`0600`).
+///
+/// Security invariant: NEVER persists payment card details, auth bearer tokens,
+/// or hosted Checkout bearer continuation URLs.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LocalCheckoutOperationRecord {
+    pub schema_version: String,
+    pub operation_ref: String,
+    pub idempotency_key: String,
+    pub principal_user_id: u64,
+    pub item_kind: CheckoutItemKind,
+    pub item_id: String,
+    pub scope: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repository_seat_quantity: Option<u32>,
+    pub offer_id: String,
+    pub offer_digest: String,
+    pub currency: String,
+    pub amount_minor: u64,
+    pub recurrence: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub engagement_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub invoice_id: Option<String>,
+    pub last_status: CheckoutOperationState,
+    pub created_at: u64,
+    pub updated_at: u64,
+}
+
+/// Telemetry- and model-context-safe summary of a checkout handoff.
+/// Explicitly omits continuation bearer URLs, auth tokens, and card data.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CheckoutHandoffTelemetrySummary {
+    pub schema_version: String,
+    pub operation_ref: String,
+    pub idempotency_key: String,
+    pub item_kind: CheckoutItemKind,
+    pub item_id: String,
+    pub scope: String,
+    pub status: CheckoutOperationState,
+    pub resumed_existing_operation: bool,
+    pub headless: bool,
+    pub handoff_expires_at: u64,
+    pub continuation_url_redacted: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "outcome", rename_all = "snake_case")]
+pub enum CheckoutInitiationOutcome {
+    NotInitiated {
+        reason: String,
+        checkout_created: bool,
+        purchase_created: bool,
+    },
+    QualificationRequired {
+        quote_state: CheckoutQuoteApprovalState,
+        checkout_created: bool,
+        purchase_created: bool,
+        message: String,
+    },
+    HandoffReady {
+        schema_version: String,
+        operation_ref: String,
+        idempotency_key: String,
+        principal_user_id: u64,
+        item_kind: CheckoutItemKind,
+        item_id: String,
+        scope: String,
+        status: CheckoutOperationState,
+        resumed_existing_operation: bool,
+        headless: bool,
+        handoff_mode: String,
+        handoff_expires_at: u64,
+        /// Ephemeral human-only continuation URL; never persisted locally or emitted to telemetry.
+        human_handoff_url: String,
+        telemetry_summary: CheckoutHandoffTelemetrySummary,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct CheckoutOperationStartResponse {
+    pub operation_ref: String,
+    pub principal_user_id: u64,
+    pub status: CheckoutOperationState,
+    pub continuation_url: String,
+    pub handoff_expires_at: u64,
+    #[serde(default)]
+    pub resumed_existing_operation: bool,
+    #[serde(default)]
+    pub quote_issuer: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProAllocationEvidence {
+    pub plan_tier: String,
+    pub allocated: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub organization_id: Option<String>,
+    pub scope: String,
+    pub repository_seat_quantity: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PaidPluginEntitlementEvidence {
+    pub listing_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
+    pub restorable: bool,
+    pub project_activated: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ServicePaymentEvidence {
+    pub engagement_id: String,
+    pub invoice_id: String,
+    pub quote_id: String,
+    pub quote_approved: bool,
+    pub paid: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct CheckoutOperationStatusWire {
+    pub operation_ref: String,
+    #[serde(default)]
+    pub idempotency_key: Option<String>,
+    pub principal_user_id: u64,
+    pub item_kind: CheckoutItemKind,
+    pub item_id: String,
+    pub scope: String,
+    pub status: CheckoutOperationState,
+    #[serde(default)]
+    pub provider_verified: bool,
+    #[serde(default)]
+    pub verification_source: String,
+    #[serde(default)]
+    pub pro_allocation: Option<ProAllocationEvidence>,
+    #[serde(default)]
+    pub plugin_entitlement: Option<PaidPluginEntitlementEvidence>,
+    #[serde(default)]
+    pub service_payment: Option<ServicePaymentEvidence>,
+    #[serde(default)]
+    pub message: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CheckoutStatusReport {
+    pub schema_version: String,
+    pub operation_ref: String,
+    pub idempotency_key: Option<String>,
+    pub principal_user_id: u64,
+    pub item_kind: CheckoutItemKind,
+    pub item_id: String,
+    pub scope: String,
+    pub status: CheckoutOperationState,
+    pub provider_verified: bool,
+    pub verification_source: String,
+    pub verified_complete: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pro_allocation: Option<ProAllocationEvidence>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plugin_entitlement: Option<PaidPluginEntitlementEvidence>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub service_payment: Option<ServicePaymentEvidence>,
+    pub message: String,
+}
+
+fn is_device_token_issuer(issuer: Option<&str>) -> bool {
+    let Some(raw) = issuer else {
+        return false;
+    };
+    let lower = raw.trim().to_ascii_lowercase();
+    lower.contains("device_token")
+        || lower.contains("device-token")
+        || lower == "device"
+        || lower == "device_key"
+        || lower == "cli_device"
+}
+
+fn compute_checkout_idempotency_key(
+    principal_user_id: u64,
+    offer: &CheckoutOffer,
+    offer_digest: &str,
+) -> String {
+    let payload = serde_json::json!({
+        "v": 1,
+        "principal_user_id": principal_user_id,
+        "item_kind": offer.item_kind.as_str(),
+        "item_id": offer.item_id,
+        "scope": offer.scope,
+        "offer_id": offer.offer_id,
+        "offer_digest": offer_digest,
+    });
+    let bytes = serde_json::to_vec(&payload).unwrap_or_default();
+    format!("chk_{}", encode_hex_lower(&Sha256::digest(&bytes)))
+}
+
 fn now_unix_secs() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -1362,6 +1774,492 @@ impl MarketplaceClient {
 
     fn staging_dir(&self) -> PathBuf {
         self.config.store_root.join("staging")
+    }
+
+    fn checkout_ops_dir(&self) -> PathBuf {
+        self.config.store_root.join("checkout-operations")
+    }
+
+    fn checkout_op_path(&self, operation_ref: &str) -> Result<PathBuf, String> {
+        Ok(self
+            .checkout_ops_dir()
+            .join(format!("{}.json", sanitize_path_id(operation_ref)?)))
+    }
+
+    /// List all locally persisted opaque checkout operation references.
+    pub fn list_checkout_operations(&self) -> Vec<LocalCheckoutOperationRecord> {
+        let mut out = Vec::new();
+        let Ok(entries) = fs::read_dir(self.checkout_ops_dir()) else {
+            return out;
+        };
+        for entry in entries.flatten() {
+            if let Ok(bytes) = fs::read(entry.path())
+                && let Ok(rec) = serde_json::from_slice::<LocalCheckoutOperationRecord>(&bytes)
+            {
+                out.push(rec);
+            }
+        }
+        out.sort_by(|a, b| a.operation_ref.cmp(&b.operation_ref));
+        out
+    }
+
+    /// Load a single locally persisted opaque checkout operation reference.
+    pub fn load_checkout_operation(
+        &self,
+        operation_ref: &str,
+    ) -> Option<LocalCheckoutOperationRecord> {
+        let path = self.checkout_op_path(operation_ref).ok()?;
+        let bytes = fs::read(path).ok()?;
+        serde_json::from_slice(&bytes).ok()
+    }
+
+    fn save_checkout_operation(&self, rec: &LocalCheckoutOperationRecord) -> Result<(), String> {
+        let path = self.checkout_op_path(&rec.operation_ref)?;
+        let bytes =
+            serde_json::to_vec_pretty(rec).map_err(|e| format!("CHECKOUT_OP_SERIALIZE: {e}"))?;
+        atomic_write_bytes(&path, &bytes, true)
+    }
+
+    /// Request an authoritative server-issued offer for the current authenticated
+    /// principal covering Pro, a paid plugin, or a payable service quote.
+    pub fn request_checkout_offer(
+        &self,
+        req: &CheckoutOfferRequest,
+    ) -> Result<CheckoutOffer, String> {
+        let ep = self.require_endpoint()?;
+        let session = self.load_session().ok_or_else(|| {
+            "MARKET_AUTH_REQUIRED: run `decapod marketplace login` first".to_string()
+        })?;
+        if req.item_id.trim().is_empty() {
+            return Err("CHECKOUT_ITEM_ID_EMPTY".to_string());
+        }
+        if req.scope.trim().is_empty() {
+            return Err("CHECKOUT_SCOPE_EMPTY".to_string());
+        }
+        if req.item_kind == CheckoutItemKind::Pro && matches!(req.repository_seat_quantity, Some(0))
+        {
+            return Err("CHECKOUT_INVALID_SEAT_QUANTITY: must be >= 1".to_string());
+        }
+        let payload = serde_json::to_vec(req).map_err(|e| format!("CHECKOUT_OFFER_ENCODE: {e}"))?;
+        let resp = http_request_bounded(
+            "POST",
+            &format!("{ep}/v1/marketplace/checkout/offers"),
+            Some(&session.access_token),
+            Some(&payload),
+            self.config.allow_loopback_http,
+            DEFAULT_MAX_JSON_BYTES,
+        )?;
+        if resp.status != 200 {
+            return Err(format!("CHECKOUT_OFFER_FAILED: HTTP {}", resp.status));
+        }
+        let mut offer: CheckoutOffer =
+            serde_json::from_slice(&resp.body).map_err(|e| format!("CHECKOUT_OFFER_PARSE: {e}"))?;
+        if offer.principal_user_id != session.github_user_id {
+            return Err("CHECKOUT_PRINCIPAL_MISMATCH".to_string());
+        }
+        if offer.offer_id.trim().is_empty() {
+            return Err("CHECKOUT_OFFER_ID_MISSING".to_string());
+        }
+        if offer.currency.trim().is_empty() || offer.recurrence.trim().is_empty() {
+            return Err("CHECKOUT_OFFER_TERMS_INCOMPLETE".to_string());
+        }
+        if offer.tax_disclosure.determination.trim().is_empty() {
+            return Err("CHECKOUT_TAX_DISCLOSURE_MISSING".to_string());
+        }
+        if offer.item_kind == CheckoutItemKind::ServiceQuote
+            && is_device_token_issuer(offer.quote_issuer.as_deref())
+        {
+            return Err("CHECKOUT_DEVICE_TOKEN_CANNOT_APPROVE_QUOTE".to_string());
+        }
+        offer.schema_version = MARKETPLACE_CHECKOUT_OFFER_SCHEMA.to_string();
+        offer.offer_digest = offer.compute_digest();
+        Ok(offer)
+    }
+
+    /// Initiate or idempotently resume ONE durable checkout operation after
+    /// explicit human confirmation.
+    ///
+    /// - Decline or silence produces zero HTTP checkout calls and zero local records.
+    /// - Account change or price/terms drift since quote fails closed with
+    ///   `CHECKOUT_REQUOTE_REQUIRED:*` so the caller re-quotes and confirms again.
+    /// - Unapproved service quotes remain in qualification with zero checkout.
+    /// - Continuation URL is strictly validated (accepting verified HTTPS
+    ///   provider URLs including Stripe `/g/pay/...` without hardcoding a single
+    ///   prefix) and is NEVER persisted to disk, telemetry, or Git.
+    pub fn initiate_checkout(
+        &self,
+        offer: &CheckoutOffer,
+        decision: HumanConfirmationDecision,
+        headless: bool,
+    ) -> Result<CheckoutInitiationOutcome, String> {
+        let (
+            confirmed_offer_id,
+            confirmed_offer_digest,
+            confirmed_principal_user_id,
+            confirmed_amount_minor,
+            confirmed_currency,
+        ) = match decision {
+            HumanConfirmationDecision::Declined => {
+                return Ok(CheckoutInitiationOutcome::NotInitiated {
+                    reason: "human_declined".to_string(),
+                    checkout_created: false,
+                    purchase_created: false,
+                });
+            }
+            HumanConfirmationDecision::Silence => {
+                return Ok(CheckoutInitiationOutcome::NotInitiated {
+                    reason: "human_silence_no_confirmation".to_string(),
+                    checkout_created: false,
+                    purchase_created: false,
+                });
+            }
+            HumanConfirmationDecision::Confirmed {
+                confirmed_offer_id,
+                confirmed_offer_digest,
+                confirmed_principal_user_id,
+                confirmed_amount_minor,
+                confirmed_currency,
+            } => (
+                confirmed_offer_id,
+                confirmed_offer_digest,
+                confirmed_principal_user_id,
+                confirmed_amount_minor,
+                confirmed_currency,
+            ),
+        };
+
+        let ep = self.require_endpoint()?;
+        let session = self.load_session().ok_or_else(|| {
+            "MARKET_AUTH_REQUIRED: run `decapod marketplace login` first".to_string()
+        })?;
+
+        // Fail closed if sign-in changed the account after quoting.
+        if session.github_user_id != confirmed_principal_user_id
+            || session.github_user_id != offer.principal_user_id
+        {
+            return Err("CHECKOUT_REQUOTE_REQUIRED:account_changed".to_string());
+        }
+
+        // Fail closed if price, currency, seat count, or offer terms drifted.
+        let expected_digest = offer.compute_digest();
+        if confirmed_offer_id != offer.offer_id
+            || confirmed_offer_digest != expected_digest
+            || confirmed_amount_minor != offer.amount_minor
+            || !confirmed_currency.eq_ignore_ascii_case(&offer.currency)
+        {
+            return Err("CHECKOUT_REQUOTE_REQUIRED:price_or_terms_changed".to_string());
+        }
+
+        // Enforce service quote approval & reject device-token-issued quotes.
+        if offer.item_kind == CheckoutItemKind::ServiceQuote {
+            if is_device_token_issuer(offer.quote_issuer.as_deref()) {
+                return Err("CHECKOUT_DEVICE_TOKEN_CANNOT_APPROVE_QUOTE".to_string());
+            }
+            if offer.quote_state != CheckoutQuoteApprovalState::Approved {
+                return Ok(CheckoutInitiationOutcome::QualificationRequired {
+                    quote_state: offer.quote_state,
+                    checkout_created: false,
+                    purchase_created: false,
+                    message: "Service request has no approved quote and remains in qualification; no checkout was initiated.".to_string(),
+                });
+            }
+        }
+
+        let idempotency_key =
+            compute_checkout_idempotency_key(session.github_user_id, offer, &expected_digest);
+
+        // Reuse existing local opaque operation reference on duplicate prompts,
+        // cancellation retry, or offline retry to keep the same order.
+        let existing_op = self.list_checkout_operations().into_iter().find(|rec| {
+            rec.principal_user_id == session.github_user_id
+                && (rec.idempotency_key == idempotency_key || rec.offer_id == offer.offer_id)
+        });
+        let resume_operation_ref = existing_op.as_ref().map(|r| r.operation_ref.clone());
+
+        let body = serde_json::json!({
+            "offer_id": offer.offer_id,
+            "offer_digest": expected_digest,
+            "idempotency_key": idempotency_key,
+            "resume_operation_ref": resume_operation_ref,
+            "item_kind": offer.item_kind.as_str(),
+            "item_id": offer.item_id,
+            "scope": offer.scope,
+            "repository_seat_quantity": offer.repository_seat_quantity,
+            "currency": offer.currency,
+            "amount_minor": offer.amount_minor,
+            "recurrence": offer.recurrence,
+            "engagement_id": offer.engagement_id,
+            "invoice_id": offer.invoice_id,
+            "headless": headless,
+            "human_confirmed": true,
+        });
+        let payload =
+            serde_json::to_vec(&body).map_err(|e| format!("CHECKOUT_START_ENCODE: {e}"))?;
+        let resp = http_request_bounded(
+            "POST",
+            &format!("{ep}/v1/marketplace/checkout/operations"),
+            Some(&session.access_token),
+            Some(&payload),
+            self.config.allow_loopback_http,
+            DEFAULT_MAX_JSON_BYTES,
+        )?;
+        if resp.status != 200 && resp.status != 201 {
+            return Err(format!("CHECKOUT_START_FAILED: HTTP {}", resp.status));
+        }
+        let started: CheckoutOperationStartResponse =
+            serde_json::from_slice(&resp.body).map_err(|e| format!("CHECKOUT_START_PARSE: {e}"))?;
+        if started.principal_user_id != session.github_user_id {
+            return Err("CHECKOUT_PRINCIPAL_MISMATCH".to_string());
+        }
+        if is_device_token_issuer(started.quote_issuer.as_deref()) {
+            return Err("CHECKOUT_DEVICE_TOKEN_CANNOT_APPROVE_QUOTE".to_string());
+        }
+        let _ = sanitize_path_id(&started.operation_ref)?;
+        let validated_url =
+            crate::core::cloud_admin::validate_checkout_continuation_url(&started.continuation_url)
+                .map_err(|e| format!("CHECKOUT_INVALID_CONTINUATION_URL: {e}"))?;
+
+        let now = self.now_secs();
+        if started.handoff_expires_at <= now
+            || started.handoff_expires_at.saturating_sub(now) > MAX_HEADLESS_HANDOFF_TTL_SECS
+        {
+            return Err("CHECKOUT_HANDOFF_TTL_INVALID".to_string());
+        }
+
+        // Persist ONLY the opaque operation reference and non-secret metadata.
+        // NEVER store continuation URLs, auth tokens, or card details.
+        let created_at = existing_op.as_ref().map(|r| r.created_at).unwrap_or(now);
+        let record = LocalCheckoutOperationRecord {
+            schema_version: MARKETPLACE_CHECKOUT_OPERATION_SCHEMA.to_string(),
+            operation_ref: started.operation_ref.clone(),
+            idempotency_key: idempotency_key.clone(),
+            principal_user_id: session.github_user_id,
+            item_kind: offer.item_kind,
+            item_id: offer.item_id.clone(),
+            scope: offer.scope.clone(),
+            repository_seat_quantity: offer.repository_seat_quantity,
+            offer_id: offer.offer_id.clone(),
+            offer_digest: expected_digest,
+            currency: offer.currency.clone(),
+            amount_minor: offer.amount_minor,
+            recurrence: offer.recurrence.clone(),
+            engagement_id: offer.engagement_id.clone(),
+            invoice_id: offer.invoice_id.clone(),
+            last_status: started.status,
+            created_at,
+            updated_at: now,
+        };
+        self.save_checkout_operation(&record)?;
+
+        let resumed = started.resumed_existing_operation || existing_op.is_some();
+        let telemetry_summary = CheckoutHandoffTelemetrySummary {
+            schema_version: MARKETPLACE_CHECKOUT_OPERATION_SCHEMA.to_string(),
+            operation_ref: started.operation_ref.clone(),
+            idempotency_key: idempotency_key.clone(),
+            item_kind: offer.item_kind,
+            item_id: offer.item_id.clone(),
+            scope: offer.scope.clone(),
+            status: started.status,
+            resumed_existing_operation: resumed,
+            headless,
+            handoff_expires_at: started.handoff_expires_at,
+            continuation_url_redacted: true,
+        };
+        let handoff_mode = if headless {
+            "headless_short_lived_browser_handoff".to_string()
+        } else {
+            "interactive_browser_handoff".to_string()
+        };
+        Ok(CheckoutInitiationOutcome::HandoffReady {
+            schema_version: MARKETPLACE_CHECKOUT_OPERATION_SCHEMA.to_string(),
+            operation_ref: started.operation_ref,
+            idempotency_key,
+            principal_user_id: session.github_user_id,
+            item_kind: offer.item_kind,
+            item_id: offer.item_id.clone(),
+            scope: offer.scope.clone(),
+            status: started.status,
+            resumed_existing_operation: resumed,
+            headless,
+            handoff_mode,
+            handoff_expires_at: started.handoff_expires_at,
+            human_handoff_url: validated_url,
+            telemetry_summary,
+        })
+    }
+
+    /// Resume and verify a durable checkout operation in a fresh process using
+    /// its opaque `operation_ref` against authenticated provider-backed state.
+    ///
+    /// Never reports success on browser redirect alone. Verifies:
+    /// - Pro: paid Pro plan allocation & seat quantity
+    /// - PaidPlugin: restorable paid plugin WITHOUT project auto-activation
+    /// - ServiceQuote: exact paid engagement/invoice backed by approved quote
+    pub fn verify_checkout_operation(
+        &self,
+        operation_ref: &str,
+    ) -> Result<CheckoutStatusReport, String> {
+        let ep = self.require_endpoint()?;
+        let session = self.load_session().ok_or_else(|| {
+            "MARKET_AUTH_REQUIRED: run `decapod marketplace login` first".to_string()
+        })?;
+        let trimmed_ref = operation_ref.trim();
+        let _ = sanitize_path_id(trimmed_ref)?;
+
+        let local_record = self.load_checkout_operation(trimmed_ref);
+        if let Some(ref local) = local_record
+            && local.principal_user_id != session.github_user_id
+        {
+            return Err("CHECKOUT_PRINCIPAL_MISMATCH".to_string());
+        }
+
+        let url = format!(
+            "{ep}/v1/marketplace/checkout/operations/{}",
+            url_encode_simple(trimmed_ref)
+        );
+        let resp = http_request_bounded(
+            "GET",
+            &url,
+            Some(&session.access_token),
+            None,
+            self.config.allow_loopback_http,
+            DEFAULT_MAX_JSON_BYTES,
+        )?;
+        if resp.status != 200 {
+            return Err(format!("CHECKOUT_STATUS_FAILED: HTTP {}", resp.status));
+        }
+        let wire: CheckoutOperationStatusWire = serde_json::from_slice(&resp.body)
+            .map_err(|e| format!("CHECKOUT_STATUS_PARSE: {e}"))?;
+        if wire.principal_user_id != session.github_user_id {
+            return Err("CHECKOUT_PRINCIPAL_MISMATCH".to_string());
+        }
+        if wire.operation_ref != trimmed_ref {
+            return Err("CHECKOUT_OPERATION_REF_MISMATCH".to_string());
+        }
+
+        let provider_backed = wire.provider_verified
+            && !wire.verification_source.trim().is_empty()
+            && !wire
+                .verification_source
+                .trim()
+                .eq_ignore_ascii_case("browser_redirect");
+
+        let mut verified_complete = false;
+        let mut message = wire.message.unwrap_or_default();
+
+        if wire.status == CheckoutOperationState::Paid {
+            if !provider_backed {
+                verified_complete = false;
+                if message.is_empty() {
+                    message = "Checkout redirect observed, awaiting authenticated provider-backed confirmation.".to_string();
+                }
+            } else {
+                match wire.item_kind {
+                    CheckoutItemKind::Pro => {
+                        let Some(ref alloc) = wire.pro_allocation else {
+                            return Err("CHECKOUT_PRO_ALLOCATION_EVIDENCE_MISSING".to_string());
+                        };
+                        let seats_ok = local_record
+                            .as_ref()
+                            .and_then(|l| l.repository_seat_quantity)
+                            .is_none_or(|expected| alloc.repository_seat_quantity == expected);
+                        if alloc.allocated
+                            && alloc.plan_tier.eq_ignore_ascii_case("pro")
+                            && alloc.repository_seat_quantity >= 1
+                            && seats_ok
+                        {
+                            verified_complete = true;
+                            if message.is_empty() {
+                                message = format!(
+                                    "Pro allocation verified ({} repository seat(s) for {}).",
+                                    alloc.repository_seat_quantity, alloc.scope
+                                );
+                            }
+                        } else {
+                            return Err("CHECKOUT_PRO_ALLOCATION_MISMATCH".to_string());
+                        }
+                    }
+                    CheckoutItemKind::PaidPlugin => {
+                        let Some(ref ent) = wire.plugin_entitlement else {
+                            return Err("CHECKOUT_PLUGIN_ENTITLEMENT_EVIDENCE_MISSING".to_string());
+                        };
+                        if ent.project_activated {
+                            return Err("CHECKOUT_PLUGIN_AUTO_ACTIVATION_FORBIDDEN".to_string());
+                        }
+                        if ent.listing_id == wire.item_id && ent.restorable {
+                            verified_complete = true;
+                            if message.is_empty() {
+                                message = format!(
+                                    "Paid plugin `{}` verified as restorable without project activation.",
+                                    ent.listing_id
+                                );
+                            }
+                        } else {
+                            return Err("CHECKOUT_PLUGIN_ENTITLEMENT_MISMATCH".to_string());
+                        }
+                    }
+                    CheckoutItemKind::ServiceQuote => {
+                        let Some(ref svc) = wire.service_payment else {
+                            return Err("CHECKOUT_SERVICE_PAYMENT_EVIDENCE_MISSING".to_string());
+                        };
+                        let eng_ok = local_record
+                            .as_ref()
+                            .and_then(|l| l.engagement_id.as_deref())
+                            .is_none_or(|expected| svc.engagement_id == expected);
+                        let inv_ok = local_record
+                            .as_ref()
+                            .and_then(|l| l.invoice_id.as_deref())
+                            .is_none_or(|expected| svc.invoice_id == expected);
+                        if svc.paid
+                            && svc.quote_approved
+                            && !svc.engagement_id.trim().is_empty()
+                            && !svc.invoice_id.trim().is_empty()
+                            && eng_ok
+                            && inv_ok
+                        {
+                            verified_complete = true;
+                            if message.is_empty() {
+                                message = format!(
+                                    "Service payment verified for engagement `{}` / invoice `{}`.",
+                                    svc.engagement_id, svc.invoice_id
+                                );
+                            }
+                        } else {
+                            return Err("CHECKOUT_SERVICE_PAYMENT_MISMATCH".to_string());
+                        }
+                    }
+                }
+            }
+        } else if message.is_empty() {
+            message = format!(
+                "Checkout operation `{}` is `{:?}`.",
+                wire.operation_ref, wire.status
+            );
+        }
+
+        if let Some(mut local) = local_record {
+            local.last_status = wire.status;
+            local.updated_at = self.now_secs();
+            let _ = self.save_checkout_operation(&local);
+        }
+
+        Ok(CheckoutStatusReport {
+            schema_version: MARKETPLACE_CHECKOUT_STATUS_SCHEMA.to_string(),
+            operation_ref: wire.operation_ref,
+            idempotency_key: wire.idempotency_key,
+            principal_user_id: wire.principal_user_id,
+            item_kind: wire.item_kind,
+            item_id: wire.item_id,
+            scope: wire.scope,
+            status: wire.status,
+            provider_verified: wire.provider_verified,
+            verification_source: wire.verification_source,
+            verified_complete,
+            pro_allocation: wire.pro_allocation,
+            plugin_entitlement: wire.plugin_entitlement,
+            service_payment: wire.service_payment,
+            message,
+        })
     }
 
     fn now_secs(&self) -> u64 {

@@ -1,3 +1,11 @@
+## Agent-Initiated Authenticated Checkout & Durable Recovery
+
+Extends Decapod's existing authenticated Marketplace and cloud handoff (`MarketplaceClient` and `cloud_admin::validate_checkout_continuation_url`) — without introducing a second payment client — to support buyer-approved checkout and fresh-process provider-backed verification across **Pro**, **paid plugins**, and **approved service quotes**:
+
+- **Authoritative principal-bound offers & explicit human confirmation (`src/decapod/core/marketplace.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Requests authoritative server-issued offers (`CheckoutOffer`) disclosing item, scope, repository seat quantities where relevant, currency, amount, recurrence, applicable discounts, and tax determination. Explicit human confirmation (`HumanConfirmationDecision::Confirmed`) is mandatory before initiating checkout; declining or remaining silent produces zero checkout and zero purchase, and account changes or price/terms drift after quoting fail closed (`CHECKOUT_REQUOTE_REQUIRED:*`) to force re-quoting and fresh confirmation.
+- **Durable opaque operation custody, verified HTTPS handoff & service qualification gate (`src/decapod/core/marketplace.rs`, `src/decapod/core/cloud_admin.rs`)**: Persists ONLY opaque operation references and non-secret metadata outside the source repository and `.decapod` sidecar (`$DECAPOD_MARKETPLACE_HOME/checkout-operations/<op_ref>.json`, `0600`), never storing payment card details, bearer tokens, or hosted Checkout bearer URLs in disk state, telemetry, model context, or Git. Validates continuation URLs via `cloud_admin::validate_checkout_continuation_url` (accepting verified HTTPS provider URLs including Stripe `/g/pay/...` and `/c/pay/...` and authenticated site URLs without hardcoding a single prefix, while rejecting `http://`, loopback, placeholders, userinfo, fragments, and credential query parameters), supports headless short-lived browser handoff, keeps unapproved service requests in qualification, and rejects device-token-issued quote approvals (`CHECKOUT_DEVICE_TOKEN_CANNOT_APPROVE_QUOTE`).
+- **Fresh-process provider-backed verification & idempotent anti-double-billing (`src/decapod/core/marketplace.rs`, `tests/marketplace_agent_checkout.rs`)**: Resumes in a fresh process from the opaque `operation_ref` against authenticated provider-backed status (`verify_checkout_operation`), refusing to claim completion on browser redirect alone, verifying paid Pro seat allocations, restorable paid plugins without project auto-activation (`CHECKOUT_PLUGIN_AUTO_ACTIVATION_FORBIDDEN`), or exact paid service engagements/invoices, and preserving a single order across duplicate prompts, cancellations, and offline retries via deterministic idempotency keys.
+
 ## Built-In Offline Constitution Packaging, CLI/RPC Parity & Handwritten `OVERRIDE.md` Custody (#2803, #2767, #2832)
 
 Keeps the complete 241-node `assets/constitution.json` graph built into the default, free, offline Decapod binary while keeping optional Tier 1 plugin extraction separate, eliminates override-only read divergence between CLI and RPC, prevents extension-only Memoria stores from shadowing the built-in Constitution, and protects handwritten `.decapod/OVERRIDE.md` files from silent replacement or false-success checksum caching:
@@ -2249,16 +2257,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 868 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (4), `examples/` (1), `packages/` (4), `src/` (387), `tests/` (401)
-- Core modules: 249 | Workflows: 12 | Integration targets: 273
+- Tracked significant codebase files: 869 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (4), `examples/` (1), `packages/` (4), `src/` (387), `tests/` (402)
+- Core modules: 249 | Workflows: 12 | Integration targets: 274
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `fd6a10a802303392ad73442949467fb2fd6927a31bc91510baecdb6dcf2bead7`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
