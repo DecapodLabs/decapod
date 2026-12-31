@@ -4852,6 +4852,7 @@ mod tests {
                 .unwrap_err()
                 .to_string()
                 .contains("VALIDATION_HISTORY_BACKEND_UNSUPPORTED")
+        );
     }
 
     #[test]

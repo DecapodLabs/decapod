@@ -1442,6 +1442,11 @@
       "id": "cp-merge-10-2868-2843",
       "summary": "Merge #2868/#2843 (e991a5ce6: sidecar verification lookup parity and embedded decapod memoria sidecar routing) preserving ancestry and superset of all three #2868 test suites.",
       "input_digest": "sha256:d28dac7fb37291e00896a7c184254a94b396eda58cce2d94e2733d1730154987"
+    },
+    {
+      "id": "cp-fix-validation-history-test-delimiter",
+      "summary": "Restore closing assert delimiter in sidecar_lookup_for_target_and_current_workunit_2868 after merging #2900 and #2898 tests.",
+      "input_digest": "sha256:73cf527ef1d2e8ac9ce0b2200739341bfb17d0a015d1410091e1520e188e9091"
     }
   ],
   "intents": {
