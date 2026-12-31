@@ -1424,6 +1424,11 @@
       "id": "cp-2881-merge-2893",
       "summary": "Merged origin/master (70a3a0a78, PR #2893) cleanly with refreshed 0.207.1 specs and bound canonical reviews.",
       "input_digest": "sha256:e06d3c321e5f8561b241ebb9b355ad2d4f07ed087755f31aa613bd2e4a3b3b96"
+    },
+    {
+      "id": "cp-2881-merge-v02080",
+      "summary": "Merged origin/master (9256cefe3, v0.208.0) cleanly with refreshed 0.208.0 release projections, Dockerfile pin, manifest, and canonical spec reviews.",
+      "input_digest": "sha256:9dc8b9d1a77f229941a4986f34d6d818dc27505ecceb467bdf66e1ba0b250419"
     }
   ],
   "intents": {
@@ -1467,33 +1472,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/master (70a3a0a78, PR #2893) cleanly preserving #2881 scoped handoff architecture and #2893 marketplace host contracts.",
-          "reviewed_code_fingerprint": "5a99a066a35d39626d8e915bd367f3d292413d95f1b4ae16b1b44f3198dd343e",
-          "reviewed_diff_fingerprint": "0c52f647fae96d130a7e0bfe2d5fada2c21b05402ddd8adb5220bfe5be96192d",
+          "reason": "Merged origin/master (9256cefe3, v0.208.0 release) cleanly with refreshed 0.208.0 release projections; #2881 scoped handoff architecture preserved.",
+          "reviewed_code_fingerprint": "139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84",
+          "reviewed_diff_fingerprint": "08a89d7d79f0e80ff16b69e1aa1a45bc0d2f2e503f222e2173e289ee816ee372",
           "spec_material_hash": "37a40457f4271ee34593599c365fb7b5eb242cc67b3b213224babe698033f5be"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master (70a3a0a78, PR #2893) cleanly preserving #2881 handoff pagination/coverage contracts and #2893 marketplace CLI/host contracts.",
-          "reviewed_code_fingerprint": "5a99a066a35d39626d8e915bd367f3d292413d95f1b4ae16b1b44f3198dd343e",
-          "reviewed_diff_fingerprint": "0c52f647fae96d130a7e0bfe2d5fada2c21b05402ddd8adb5220bfe5be96192d",
+          "reason": "Merged origin/master (9256cefe3, v0.208.0 release) cleanly with refreshed 0.208.0 release projections; #2881 CLI/RPC/MCP pagination and coverage contracts preserved.",
+          "reviewed_code_fingerprint": "139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84",
+          "reviewed_diff_fingerprint": "08a89d7d79f0e80ff16b69e1aa1a45bc0d2f2e503f222e2173e289ee816ee372",
           "spec_material_hash": "795dc7a5d3114a96afee4801bd87a92d6fa88051e623a11aade863694cdeb022"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Merged origin/master (70a3a0a78, PR #2893) with refreshed attestation; operations contracts unchanged.",
-          "reviewed_code_fingerprint": "5a99a066a35d39626d8e915bd367f3d292413d95f1b4ae16b1b44f3198dd343e",
-          "reviewed_diff_fingerprint": "0c52f647fae96d130a7e0bfe2d5fada2c21b05402ddd8adb5220bfe5be96192d",
+          "reason": "Merged origin/master (9256cefe3, v0.208.0) with refreshed 0.208.0 attestation; operations contracts unchanged.",
+          "reviewed_code_fingerprint": "139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84",
+          "reviewed_diff_fingerprint": "08a89d7d79f0e80ff16b69e1aa1a45bc0d2f2e503f222e2173e289ee816ee372",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved #2893 SECURITY.md update verbatim and refreshed attestation; #2881 security invariants unchanged.",
-          "reviewed_code_fingerprint": "5a99a066a35d39626d8e915bd367f3d292413d95f1b4ae16b1b44f3198dd343e",
-          "reviewed_diff_fingerprint": "0c52f647fae96d130a7e0bfe2d5fada2c21b05402ddd8adb5220bfe5be96192d",
+          "reason": "Merged origin/master (9256cefe3, v0.208.0) with refreshed 0.208.0 attestation; security architecture unchanged.",
+          "reviewed_code_fingerprint": "139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84",
+          "reviewed_diff_fingerprint": "08a89d7d79f0e80ff16b69e1aa1a45bc0d2f2e503f222e2173e289ee816ee372",
           "spec_material_hash": "f803067614ecce23eccf85ea2c1a6ff153a55ab2a028546d74977e1d92571232"
         }
       ],
@@ -1505,7 +1510,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798706209Z"
+      "updated_at": "1798709970Z"
     },
     "trajectory": {
       "active_boundaries": [
