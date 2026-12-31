@@ -2,7 +2,7 @@
 
 - **Sidecar verification lookup surface (`#2868`, `src/decapod/core/validation_history.rs`, `tests/unit/core/validation_history_sidecar_tests.rs`)**:
   - `validation_history::lookup_for_target(root, store, sha, target)` and `validation_history::lookup_current_workunit(root, store, binding)` support `[state].backend = "sidecar"` over `refs/decapod/governance/verification` with zero `.decapod/data/decapod.db` dependency.
-  - Typed disposition errors emitted when only disposed records match: `VALIDATION_HISTORY_PROOF_REVOKED`, `VALIDATION_HISTORY_PROOF_SUPERSEDED` (from `lookup`), `TARGET_SCOPED_PROOF_REVOKED`, `TARGET_SCOPED_PROOF_SUPERSEDED` (from `lookup_for_target`), and `WORKUNIT_PROOF_REVOKED`, `WORKUNIT_PROOF_SUPERSEDED` (from `lookup_current_workunit` / `current_workunit_proof`).
+  - Typed disposition errors emitted when only disposed records match: `TARGET_SCOPED_PROOF_REVOKED`, `TARGET_SCOPED_PROOF_SUPERSEDED` (from `lookup_for_target`), and `WORKUNIT_PROOF_REVOKED`, `WORKUNIT_PROOF_SUPERSEDED` (from `lookup_current_workunit` / `current_workunit_proof`). `lookup` and `lookup_record` continue exposing retained historical receipts while completion applicability remains enforced by `check_sidecar_proof_applicable_for_completion`.
   - Unsupported hosted cloud backends (`[repo].backend = "darkmatter"` / `"cloud"`) continue failing closed with `VALIDATION_HISTORY_BACKEND_UNSUPPORTED`.
 - **Sidecar-backed `decapod memoria` CLI JSON contracts (`#2843`, `src/decapod/core/memoria_cli.rs`, `src/decapod/core/sidecar_state.rs`, `tests/memoria_cli_integration.rs`)**:
   - Exports `SidecarStateRepo::list_advisory_entries_local(&self) -> Result<Vec<AdvisoryKnowledgeHit>, DecapodError>`.
@@ -4290,7 +4290,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `81b332700e4bb8742b7b1fdd4c38808288e36641486e075e28f2890559eb0c83`
+- Repository signal fingerprint: `3f8be797a52a9c3be935fed3b125920eae40c447c26664dc8bcb223b1a2bfb93`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

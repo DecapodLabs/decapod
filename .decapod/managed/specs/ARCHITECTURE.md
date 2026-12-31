@@ -1,9 +1,9 @@
 ## Sidecar Verification Lookup Parity (#2868) & Embedded `decapod memoria` Sidecar Routing (#2843)
 
 - **Plane 2 sidecar verification query parity (`#2868`, `src/decapod/core/validation_history.rs`)**:
-  - `validation_history::lookup_for_target`, `validation_history::lookup_current_workunit`, and unqualified `validation_history::lookup_inner` (`id == None`) now read `refs/decapod/governance/verification` via `SidecarStateRepo::list_validation_history_events` when `history_uses_sidecar(store, root)?` is true.
+  - `validation_history::lookup_for_target` and `validation_history::lookup_current_workunit` now read `refs/decapod/governance/verification` via `SidecarStateRepo::list_validation_history_events` when `history_uses_sidecar(store, root)?` is true.
   - Because `SidecarStateRepo::list_control_records_at_oid` sorts events deterministically by `(recorded_at_secs, event_id)`, out-of-order older deliveries cannot shadow newer eligible receipts across restarts or cold clones.
-  - Every current-credit lookup (`lookup`, `lookup_for_target`, `lookup_current_workunit`, and `current_workunit_proof` with an explicit reference) filters out revoked/superseded records through `check_sidecar_disposition`, returning explicit `*_REVOKED` / `*_SUPERSEDED` errors when no eligible observation remains, while `lookup_record` retains exact-ID access to historical evidence.
+  - Current-credit scoped/workunit lookups (`lookup_for_target`, `lookup_current_workunit`, and `current_workunit_proof` with an explicit reference) filter out revoked/superseded records through `check_sidecar_disposition`, returning explicit `TARGET_SCOPED_PROOF_REVOKED` / `TARGET_SCOPED_PROOF_SUPERSEDED` / `WORKUNIT_PROOF_REVOKED` / `WORKUNIT_PROOF_SUPERSEDED` errors when no eligible observation remains, while `lookup` and `lookup_record` retain access to historical evidence (with completion applicability still gated by `check_sidecar_proof_applicable_for_completion`).
   - `lookup_current_workunit` validates matching custody via `todo::check_validation_binding_state` without touching SQLite; hosted cloud backends continue to fail closed at `require_local` (`VALIDATION_HISTORY_BACKEND_UNSUPPORTED`).
 - **Branchless sidecar routing for `decapod memoria` (`#2843`, `src/decapod/core/memoria_cli.rs`, `src/decapod/core/sidecar_state.rs`)**:
   - Extracts `SidecarStateRepo::list_advisory_entries_local(&self)` so read-only CLI surfaces can issue `fetch_writer_refs()` explicitly, capture transport failures without swallowing them, and read local `refs/decapod/writers/*` state without mutating refs or creating a `main` branch.
@@ -3485,7 +3485,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `81b332700e4bb8742b7b1fdd4c38808288e36641486e075e28f2890559eb0c83`
+- Repository signal fingerprint: `3f8be797a52a9c3be935fed3b125920eae40c447c26664dc8bcb223b1a2bfb93`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1950,7 +1950,6 @@ fn lookup_inner(
             let mut binding: Option<HistoricalTaskBinding> = None;
             let mut selected = None;
             let mut target_only = None;
-            let mut disposed_status: Option<SidecarProofStatus> = None;
             for ev in events
                 .iter()
                 .filter(|ev| ev.op == EVENT_TYPE && ev.subject_id.as_deref() == Some(sha))
@@ -1962,17 +1961,7 @@ fn lookup_inner(
                     ));
                 }
                 if let Some(scope) = record.proof.target_scope() {
-                    if check_sidecar_disposition(&events, &record.event_id, &record.record_digest)
-                        .is_none()
-                    {
-                        target_only = Some(scope.target.clone());
-                    }
-                    continue;
-                }
-                if let Some(disposed) =
-                    check_sidecar_disposition(&events, &record.event_id, &record.record_digest)
-                {
-                    disposed_status = Some(disposed);
+                    target_only = Some(scope.target.clone());
                     continue;
                 }
                 if let Some(previous) = &binding {
@@ -1990,20 +1979,10 @@ fn lookup_inner(
                 binding = Some(record.task_binding.clone());
                 selected = Some(record);
             }
-            match (selected, target_only, disposed_status) {
-                (Some(record), _, _) => record,
-                (None, Some(target), _) => return Ok(FullHistoryLookup::TargetOnly(target)),
-                (None, None, Some(SidecarProofStatus::Revoked { reason })) => {
-                    return Err(invalid(format!(
-                        "VALIDATION_HISTORY_PROOF_REVOKED: canonical validation proof for commit {sha} was revoked ({reason})"
-                    )));
-                }
-                (None, None, Some(SidecarProofStatus::Superseded { reason })) => {
-                    return Err(invalid(format!(
-                        "VALIDATION_HISTORY_PROOF_SUPERSEDED: canonical validation proof for commit {sha} was superseded ({reason})"
-                    )));
-                }
-                (None, None, _) => {
+            match (selected, target_only) {
+                (Some(record), _) => record,
+                (None, Some(target)) => return Ok(FullHistoryLookup::TargetOnly(target)),
+                (None, None) => {
                     return Err(invalid(
                         "no canonical full validation proof was recorded for this commit",
                     ));
@@ -2149,11 +2128,11 @@ pub(crate) fn lookup_for_target(
                     "subject journal contains another commit or repository",
                 ));
             }
-            if !record
+            if record
                 .proof
                 .target_scope
                 .as_ref()
-                .is_some_and(|scope| scope.target == target)
+                .is_none_or(|scope| scope.target != target)
             {
                 continue;
             }

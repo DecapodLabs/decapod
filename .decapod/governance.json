@@ -1436,6 +1436,14 @@
       "proof_refs": [
         "cargo test --lib core::validation_history::sidecar_tests (2/2), core::validation_history::tests (12/12), core::memoria_cli::tests (5/5), --test memoria_cli_integration (8/8)"
       ]
+    },
+    {
+      "id": "cp-2868-2843-clippy-and-historical-retention",
+      "summary": "Fix clippy::nonminimal_bool in lookup_for_target and preserve lookup() historical retention contract for fleet_pair_full_lifecycle_archival_claim_proof_and_loss_of_applicability.",
+      "input_digest": "sha256:8c3cad587761c93c1696cf3a5733e49a7ce983aaf844c6ef9a7b69fb5523b7a2",
+      "proof_refs": [
+        "cargo test --lib core::validation_history::sidecar_tests (2/2), core::todo::todo_state::qualification_2479_2781::fleet_pair_full_lifecycle_archival_claim_proof_and_loss_of_applicability (1/1)"
+      ]
     }
   ],
   "intents": {
@@ -1479,33 +1487,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with Plane 2 refs/decapod/governance/verification routing for lookup_for_target/lookup_current_workunit (#2868) and branchless sidecar routing + distinct state classification in memoria_cli.rs (#2843).",
-          "reviewed_code_fingerprint": "81b332700e4bb8742b7b1fdd4c38808288e36641486e075e28f2890559eb0c83",
-          "reviewed_diff_fingerprint": "c02ba772015b40888ddfa6b1f81185180ef508107690b0e807680a37516336f7",
-          "spec_material_hash": "55b52af3d89d86313ca165ac7adfa2b0cdb5714c28e6a4676f8a1098f67454aa"
+          "reason": "Updated ARCHITECTURE.md to clarify lookup/lookup_record retain historical evidence while lookup_for_target/lookup_current_workunit/current_workunit_proof filter disposed receipts (#2868).",
+          "reviewed_code_fingerprint": "3f8be797a52a9c3be935fed3b125920eae40c447c26664dc8bcb223b1a2bfb93",
+          "reviewed_diff_fingerprint": "9f417c8e49f048d399fca59c9705a6e7bcb0e87a51cdab07d463d42c73d273dd",
+          "spec_material_hash": "b359cc46f0350938f71d078578017fd23024c0ade406c74fc1a2b65df46a0dff"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with typed sidecar verification disposition error codes (#2868) and sidecar_memoria JSON contract + SidecarStateRepo::list_advisory_entries_local (#2843).",
-          "reviewed_code_fingerprint": "81b332700e4bb8742b7b1fdd4c38808288e36641486e075e28f2890559eb0c83",
-          "reviewed_diff_fingerprint": "c02ba772015b40888ddfa6b1f81185180ef508107690b0e807680a37516336f7",
-          "spec_material_hash": "c6b4fa911f38c2b6a3f8834e7f34b272e6a7206ad3e366bcae84e87d3da5a1b8"
+          "reason": "Updated INTERFACES.md to document exact disposition error codes on lookup_for_target and lookup_current_workunit while preserving lookup/lookup_record historical retention (#2868).",
+          "reviewed_code_fingerprint": "3f8be797a52a9c3be935fed3b125920eae40c447c26664dc8bcb223b1a2bfb93",
+          "reviewed_diff_fingerprint": "9f417c8e49f048d399fca59c9705a6e7bcb0e87a51cdab07d463d42c73d273dd",
+          "spec_material_hash": "a575f8551ebfc1c503efbe0e47aa83b50efc07dbb416439f4f08c22044485645"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified operational procedures unchanged: sidecar verification lookups and decapod memoria CLI operate over existing branchless refs/decapod/* sidecar namespaces without new daemons or deployment changes.",
-          "reviewed_code_fingerprint": "81b332700e4bb8742b7b1fdd4c38808288e36641486e075e28f2890559eb0c83",
-          "reviewed_diff_fingerprint": "c02ba772015b40888ddfa6b1f81185180ef508107690b0e807680a37516336f7",
+          "reason": "Verified operational procedures unchanged after clippy fix and lookup historical retention alignment.",
+          "reviewed_code_fingerprint": "3f8be797a52a9c3be935fed3b125920eae40c447c26664dc8bcb223b1a2bfb93",
+          "reviewed_diff_fingerprint": "9f417c8e49f048d399fca59c9705a6e7bcb0e87a51cdab07d463d42c73d273dd",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified security invariants unchanged: #2868 preserves Plane 2 ControlPlane authority, fail-closed cloud rejection, and revocation/supersession filtering; #2843 preserves AdvisoryMemory non-authority, personal --store isolation, and zero SQLite fallback.",
-          "reviewed_code_fingerprint": "81b332700e4bb8742b7b1fdd4c38808288e36641486e075e28f2890559eb0c83",
-          "reviewed_diff_fingerprint": "c02ba772015b40888ddfa6b1f81185180ef508107690b0e807680a37516336f7",
+          "reason": "Verified security invariants unchanged after clippy fix and lookup historical retention alignment.",
+          "reviewed_code_fingerprint": "3f8be797a52a9c3be935fed3b125920eae40c447c26664dc8bcb223b1a2bfb93",
+          "reviewed_diff_fingerprint": "9f417c8e49f048d399fca59c9705a6e7bcb0e87a51cdab07d463d42c73d273dd",
           "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
         }
       ],
@@ -1517,7 +1525,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798683745Z"
+      "updated_at": "1798687527Z"
     },
     "trajectory": {
       "active_boundaries": [

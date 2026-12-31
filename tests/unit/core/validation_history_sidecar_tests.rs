@@ -433,11 +433,6 @@ fn sidecar_lookup_for_target_and_workunit_real_commits_isolated_clone_lifecycle(
     .unwrap();
 
     // Current-credit lookups MUST reject revoked/superseded B!
-    let err_full = lookup(&clone2, &store2, &commit_b).unwrap_err().to_string();
-    assert!(
-        err_full.contains("VALIDATION_HISTORY_PROOF_REVOKED"),
-        "got: {err_full}"
-    );
     let err_wu = lookup_current_workunit(&clone2, &store2, &binding_b)
         .unwrap_err()
         .to_string();
@@ -449,12 +444,19 @@ fn sidecar_lookup_for_target_and_workunit_real_commits_isolated_clone_lifecycle(
         err_target.contains("TARGET_SCOPED_PROOF_SUPERSEDED"),
         "got: {err_target}"
     );
-    // Retained historical evidence remains inspectable by exact record ID when authorized!
+    // Retained historical evidence remains inspectable via lookup & lookup_record when authorized!
+    let retained_full = lookup(&clone2, &store2, &commit_b).unwrap();
+    assert_eq!(retained_full.record_id(), "inv-b-full");
     assert_eq!(
         lookup_record(&clone2, &store2, &commit_b, "inv-b-full")
             .unwrap()
             .record_digest(),
         rec_b_full.record_digest
+    );
+    // And completion applicability check explicitly rejects the revoked historical proof!
+    assert!(
+        check_sidecar_proof_applicable_for_completion(&sidecar2, &retained_full, &[], None)
+            .is_err()
     );
 
     // 5. Out-of-order delivery: newer eligible proof first (ts=3000), older event delivered LAST (ts=1500).
