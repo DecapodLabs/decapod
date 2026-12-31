@@ -1,7 +1,3 @@
-## Marketplace plugin workflows
-
-`src/decapod/core/marketplace.rs` reads a limited parameter stream and binds operation identity before requesting a fresh runtime grant. Legacy wrapped calls avoid double wrapping. Explicit and embedded operation names must agree. Existing admission, runtime confinement, output controls and final receipt checks still apply.
-
 ## Cross-Workstream Consolidation Architecture (Ring-0 Lineage, Zero-Dependency Advisory Budgeting & Sidecar Closure Hardening)
 
 - **Ring-0 governed decision lineage without interactive plugin bloat (`src/decapod/core/decide_compat.rs`, `src/decapod/core/decide_compat/governed_lineage.rs`, `#2494`, `#2766`)**: Extracts `#2494`'s single-store governed decision adoption, owner-reserved A→B→A reversal, competing-branch recording, payload-archival preservation, and read-only governing/lineage resolution into `core::decide_compat::governed_lineage` (re-exported from `core::decide_compat`) while keeping `src/decapod/plugins/decide.rs` and interactive decision-tree wizards outside Ring-0.
@@ -60,6 +56,10 @@
 - **Consolidated witness-store checkpoint & receipt verification (`tests/ecdysis_v1_sidecar_empirical_eval.rs`)**:
   - Replaces legacy `.decapod/data/migration_checkpoint.json` file-existence checks in `eval_07_pristine_pre_v1_sqlite_migration_crash_resume_verify_rollback` and `eval_07b_100k_event_migration_crash_resume_parity_rollback` with `assert_interrupted_migration_checkpoint_in_witness_store` and `assert_completed_migration_state_in_witness_store`.
   - Directly inspects `<target_state_repo>/.local/witnesses.db` (`HostWitnessStore::open_isolated_if_exists` -> `read_host_meta(MIGRATION_META_NS, MIGRATION_CHECKPOINT_META_KEY | MIGRATION_RECEIPT_META_KEY)`) alongside `state_migrate::{has_migration_checkpoint, has_migration_receipt, is_migration_in_progress, assert_no_active_migration_for_mutation}` to confirm crash-resumable `MigrationCheckpoint` persistence (exact `MIGRATION_CHECKPOINT_SCHEMA`, `completed_tables.len() == 5`, intact backup SHA-256), fail-closed `MIGRATION_IN_PROGRESS` write fencing while interrupted, zero legacy JSON files in `.decapod/data/`, checkpoint deletion + `MigrationReceipt` persistence upon completion, and fence clearance after non-destructive `rollback_migration`.
+
+## Marketplace plugin workflows
+
+`src/decapod/core/marketplace.rs` reads a limited parameter stream and binds operation identity before requesting a fresh runtime grant. Legacy wrapped calls avoid double wrapping. Explicit and embedded operation names must agree. Existing admission, runtime confinement, output controls and final receipt checks still apply.
 
 ## Host Marketplace, Governed `decapod.plugin.rpc.v1` Execution & Canonical Replacement Architecture (#2765, #2768, #2816, #2803)
 

@@ -1397,6 +1397,11 @@
       "id": "plugin-workflows",
       "summary": "Accept bounded plugin JSON on stdin and bind the operation in run receipts to the dispatched request",
       "input_digest": "sha256:9a4a71c6a6724cc662cc7fea6a80fd850d2a5e1867dd149cec498093e1bb8a6a"
+    },
+    {
+      "id": "marketplace-spec-placement",
+      "summary": "Place plugin usage notes beside host documentation and preserve concurrent project changes",
+      "input_digest": "sha256:564e35707b56ff32fcfcb7345fd54d3665fa68f65d90d27b8c4adb83894f311e"
     }
   ],
   "intents": {
@@ -1444,7 +1449,7 @@
           "reason": "`src/decapod/core/marketplace.rs` reads a limited parameter stream and binds operation identity before requesting a fresh runtime grant. Legacy wrapped calls avoid double wrapping. Explicit and embedded operation names must agree. Existing admission, runtime confinement, output controls and final receipt checks still apply.",
           "reviewed_code_fingerprint": "b50529defd5ebd8c24f9668d2d6b606ad3cc2849f8fd9b1e8415c343b948db1e",
           "reviewed_diff_fingerprint": "e8453a354e6dff431993d4321804e4158af4229ff311aa23d2584bdcaaf9b603",
-          "spec_material_hash": "26913298e16cbd0153269c4015af185218e2d4900c1d69b955eb4302e77398ca"
+          "spec_material_hash": "2e4c35c5b6c9145d240bf840f46f21cdda5a80978f743d1d1a799a3a12f6cd5f"
         },
         {
           "disposition": "updated",
@@ -1452,7 +1457,7 @@
           "reason": "`decapod marketplace run <id> observe_delta --operation <name> --params -` reads one JSON value from standard input. Input and serialized RPC size limits apply independently. Inline JSON remains supported. An operation flag on a non-observation method or an envelope naming a different operation fails before dispatch. The host acceptance suite uses an explicitly configured test fixture directory for real binaries.",
           "reviewed_code_fingerprint": "b50529defd5ebd8c24f9668d2d6b606ad3cc2849f8fd9b1e8415c343b948db1e",
           "reviewed_diff_fingerprint": "e8453a354e6dff431993d4321804e4158af4229ff311aa23d2584bdcaaf9b603",
-          "spec_material_hash": "fe27adfe2e38bf152c23830095e4a4532a2b19a3cbf38da02fc409f7b91c0f64"
+          "spec_material_hash": "b4cf3ddfb138b00bef5b684f589aa1bf6da67d70142b07a5a0c67ee4600a02fd"
         },
         {
           "disposition": "unchanged_with_reason",
@@ -1479,7 +1484,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798695003Z"
+      "updated_at": "1798695322Z"
     },
     "trajectory": {
       "active_boundaries": [

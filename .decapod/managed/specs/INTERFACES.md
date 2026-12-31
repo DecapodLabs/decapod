@@ -1,7 +1,3 @@
-## Marketplace plugin workflows
-
-`decapod marketplace run <id> observe_delta --operation <name> --params -` reads one JSON value from standard input. Input and serialized RPC size limits apply independently. Inline JSON remains supported. An operation flag on a non-observation method or an envelope naming a different operation fails before dispatch. The host acceptance suite uses an explicitly configured test fixture directory for real binaries.
-
 ## Consolidated Surface Reconciliation (Ring-0 `decide_compat`, `decapod-lex-v1` Advisory Budgeting, `#2764` SDK Conformance & OpenResearch)
 
 - **Ring-0 governed decision lineage exports (`src/decapod/core/decide_compat.rs`, `src/decapod/core/decide_compat/governed_lineage.rs`, `#2494`)**: Re-exports `DecisionSession`, `Decision`, `initialize_decide_db`, `start_session`, `record_decision`, `list_decisions`, `get_decision`, `record_material_decision`, `reconstruct_material_decision_lineage`, `record_adopted_decision`, `record_advisory_source_retrieval`, `evaluate_upstream_perturbation`, `record_decision_check_binding`, `record_decision_check_observation`, `DecisionProposalAccount`, `DecisionConsentAttestation`, `GovernedDecisionAdoptionRequest`, `GoverningDecisionStatus`, `CompetingBranchSummary`, `GoverningDecisionResolution`, `DecisionPayloadAvailability`, `DecisionLineageStep`, `DecisionLineageExplanation`, `compute_decision_proposal_digest`, `submit_decision_proposal`, `reject_decision_proposal`, `accept_governed_decision_adoption`, `record_competing_decision_branch`, `archive_decision_payload_preserving_lineage`, `resolve_governing_decision_readonly`, and `explain_decision_lineage_readonly` directly under `decapod::core::decide_compat`.
@@ -49,6 +45,10 @@
   - Public types: `AdoptedDecisionStatus::Retired`, `AdoptedDecisionGovernanceMeta`, `AdoptedDecisionRecord.{governance_meta, superseded_by_children}`, `DecisionProposalAccount`, `DecisionConsentAttestation`, `GovernedDecisionAdoptionRequest`, `GoverningDecisionStatus`, `CompetingBranchSummary`, `GoverningDecisionResolution`, `DecisionPayloadAvailability`, `DecisionLineageStep`, and `DecisionLineageExplanation`.
   - Public functions: `compute_decision_proposal_digest`, `submit_decision_proposal`, `reject_decision_proposal`, `accept_governed_decision_adoption`, `record_competing_decision_branch`, `archive_decision_payload_preserving_lineage`, `resolve_governing_decision_readonly`, `explain_decision_lineage_readonly`, `record_adopted_decision_sidecar`, `read_adopted_decisions_sidecar`, `record_decision_check_observation_sidecar`, `read_decision_check_observations_sidecar`, and `source_provenance::project_decision_version_trace_as_of`.
   - Fail-closed codes: `DECISION_TRACE_CONFLICT_UNRESOLVED`, owner-authority refusal, stale predecessor conflict, proposal-digest consent mismatch, reasonless adoption refusal, and replayed decision-ID refusal; verified in `tests/decision_version_trace_2494.rs`.
+
+## Marketplace plugin workflows
+
+`decapod marketplace run <id> observe_delta --operation <name> --params -` reads one JSON value from standard input. Input and serialized RPC size limits apply independently. Inline JSON remains supported. An operation flag on a non-observation method or an envelope naming a different operation fails before dispatch. The host acceptance suite uses an explicitly configured test fixture directory for real binaries.
 
 ## Host Marketplace, `SKILL.md` Preview, Governed Plugin Host & Route Table Interfaces (#2765, #2768, #2816, #2803)
 

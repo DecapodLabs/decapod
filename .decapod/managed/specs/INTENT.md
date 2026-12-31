@@ -1,7 +1,3 @@
-## Marketplace plugin workflows
-
-Engineers can supply structured input to an installed plugin without placing its contents in process arguments. The operation in the receipt must describe the operation sent to the plugin.
-
 ## Unified Multi-Workstream Consolidation & Ring-0 Preservation (#2479, #2482, #2484, #2494, #2572, #2596, #2652, #2658, #2668, #2725, #2737, #2740, #2764, #2765, #2766, #2767, #2768, #2781, #2782, #2783, #2785, #2795, #2801, #2802, #2803, #2807, #2808, #2811, #2814, #2816, #2822, #2824, #2828, #2831, #2833, #2835, #2836, #2845, #2846, #2848, #2849, #2851, #2856, #2857)
 
 Unifies the open non-release engineering, custody, slim-kernel, marketplace-host, developer-experience, public-documentation, and OpenResearch workstreams onto `origin/master` while preserving every original commit lineage and keeping zero private references in public artifacts:
@@ -98,6 +94,10 @@ A caller with a small working context can bound advisory excerpts while preservi
 A reviewer resolving an accepted change can review the resulting source before committing the merge. The same source must pass the same comparison in a clean checkout. A later change requires fresh review.
 
 ## Validation DX Hardening (#2758–#2763), Mandatory Local Validation Before GitHub PR Submission & Accepted `skip_validation` Opt-In
+
+## Marketplace plugin workflows
+
+Engineers can supply structured input to an installed plugin without placing its contents in process arguments. The operation in the receipt must describe the operation sent to the plugin.
 
 ## Host Marketplace, `SKILL.md` Local Conformance, Live Governed Plugin Execution & Canonical Replacement Route Table (#2765, #2768, #2816, #2803)
 
