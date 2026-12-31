@@ -1448,6 +1448,15 @@
       "proof_refs": [
         "tests/slim_kernel_constitution_provider.rs"
       ]
+    },
+    {
+      "id": "chk-offline-constitution-2803-2767-2832-trailing-comment",
+      "summary": "Allow trailing HTML comments/separators after closed OVERRIDE.md four-backtick fences while keeping unclosed fences fail-closed",
+      "input_digest": "sha256:7fc033f85c1120fe171865c0a7f3d5b3950927b8400f23bc7e7a102231af2d29",
+      "proof_refs": [
+        "tests/slim_kernel_constitution_provider.rs",
+        "tests/validate_termination.rs"
+      ]
     }
   ],
   "intents": {
@@ -1491,33 +1500,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #2803, #2767, and #2832; synchronized MODULE.bazel.lock.",
-          "reviewed_code_fingerprint": "74828f4a0dcf318cb5f4c1be08967bbd63bcbb2c6b2c38cf31a5234b5565c518",
-          "reviewed_diff_fingerprint": "bda2044864390e492417ccd815403c0557abbdfff5f3de94edb103b263267f50",
+          "reason": "Updated ARCHITECTURE.md for #2803, #2767, and #2832; parse_override_sections trims trailing HTML comments and separators after closed four-backtick fences.",
+          "reviewed_code_fingerprint": "b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef",
+          "reviewed_diff_fingerprint": "e95a85e864c813daa2dfce55656412794bfdb645e6816ad53f0830c2ca49eeb6",
           "spec_material_hash": "81f8b54f2df710cd5070210fbb40398d789fbba8f3fba48790554f40a9ef85cf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for built-in offline 241-node Constitution packaging (#2803), CLI/RPC resolved lookup parity and non-shadowing Memoria store fallback (#2767), and handwritten OVERRIDE.md preservation plus pre-cache directive validation (#2832); synchronized MODULE.bazel.lock for Cargo.toml.",
-          "reviewed_code_fingerprint": "74828f4a0dcf318cb5f4c1be08967bbd63bcbb2c6b2c38cf31a5234b5565c518",
-          "reviewed_diff_fingerprint": "bda2044864390e492417ccd815403c0557abbdfff5f3de94edb103b263267f50",
+          "reason": "Updated INTERFACES.md for built-in offline 241-node Constitution packaging (#2803), CLI/RPC resolved lookup parity and non-shadowing Memoria store fallback (#2767), and handwritten OVERRIDE.md preservation plus pre-cache directive validation (#2832), including trailing HTML comments after closed four-backtick fences.",
+          "reviewed_code_fingerprint": "b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef",
+          "reviewed_diff_fingerprint": "e95a85e864c813daa2dfce55656412794bfdb645e6816ad53f0830c2ca49eeb6",
           "spec_material_hash": "e8cdb15245a8f4d10d85d686ee9888fdfad91d0b2d1fa21de72ce5c0b4f806cf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md against #2803/#2767/#2832 and MODULE.bazel.lock update: no new operational requirements.",
-          "reviewed_code_fingerprint": "74828f4a0dcf318cb5f4c1be08967bbd63bcbb2c6b2c38cf31a5234b5565c518",
-          "reviewed_diff_fingerprint": "bda2044864390e492417ccd815403c0557abbdfff5f3de94edb103b263267f50",
+          "reason": "Reviewed OPERATIONS.md against trailing-comment fix in parse_override_sections: no operational contract changes.",
+          "reviewed_code_fingerprint": "b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef",
+          "reviewed_diff_fingerprint": "e95a85e864c813daa2dfce55656412794bfdb645e6816ad53f0830c2ca49eeb6",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md against #2803/#2767/#2832 and MODULE.bazel.lock Cargo.toml hash update: no security boundary changes.",
-          "reviewed_code_fingerprint": "74828f4a0dcf318cb5f4c1be08967bbd63bcbb2c6b2c38cf31a5234b5565c518",
-          "reviewed_diff_fingerprint": "bda2044864390e492417ccd815403c0557abbdfff5f3de94edb103b263267f50",
+          "reason": "Reviewed SECURITY.md against trailing-comment fix in parse_override_sections: unclosed body fences still fail closed with OVERRIDE_UNCLOSED_BODY_FENCE.",
+          "reviewed_code_fingerprint": "b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef",
+          "reviewed_diff_fingerprint": "e95a85e864c813daa2dfce55656412794bfdb645e6816ad53f0830c2ca49eeb6",
           "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
         }
       ],
@@ -1529,7 +1538,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798685292Z"
+      "updated_at": "1798688830Z"
     },
     "trajectory": {
       "active_boundaries": [

@@ -463,6 +463,12 @@ fn parse_override_sections(
             .first()
             .and_then(|line| override_body_fence_length(line.trim()))
         {
+            while meaningful.last().is_some_and(|line| {
+                let t = line.trim();
+                t.is_empty() || t == "---" || (t.starts_with("<!--") && t.ends_with("-->"))
+            }) {
+                meaningful.pop();
+            }
             if !meaningful.last().is_some_and(|line| {
                 line.trim().chars().all(|c| c == '`') && line.trim().len() >= fence_length
             }) {
