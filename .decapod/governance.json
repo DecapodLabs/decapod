@@ -1418,6 +1418,24 @@
         "tests/observability_projections.rs",
         "tests/scoped_containment_2880.rs"
       ]
+    },
+    {
+      "id": "cp_2880_2881_merge_v2080",
+      "summary": "Refresh Decapod 0.208.0 projections, Dockerfile pin, Living Specs, and 4/4 canonical spec reviews after origin/master merge",
+      "input_digest": "sha256:e2908aac3b6377dbcac1ea211c1378855ca75989ac5720e5bb4653304074a613",
+      "proof_refs": [
+        "tests/observability_projections.rs",
+        "tests/scoped_containment_2880.rs"
+      ]
+    },
+    {
+      "id": "cp_2880_2881_merge_final",
+      "summary": "Sync with origin/master (v0.208.0), reconcile governance, refresh 0.208.0 projections/Dockerfile/specs and 4/4 canonical spec reviews",
+      "input_digest": "sha256:e2908aac3b6377dbcac1ea211c1378855ca75989ac5720e5bb4653304074a613",
+      "proof_refs": [
+        "tests/observability_projections.rs",
+        "tests/scoped_containment_2880.rs"
+      ]
     }
   ],
   "intents": {
@@ -1461,34 +1479,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2880 scoped_containment module and #2881 keyset-paginated handoff architecture",
-          "reviewed_code_fingerprint": "95e3c3725a154f06ca4661d58419acc00c97b73b810a1f4dfa84165a7abf569b",
-          "reviewed_diff_fingerprint": "6856b5933a41d2a55dbf97013f58778afe0161d939ab9edb271bd1203e292416",
-          "spec_material_hash": "139b04f325aac3d666516455b4c4ea36635c482128c1d37f999f8a45c934418c"
+          "reason": "Re-verified #2880 scoped_containment module and #2881 keyset-paginated handoff architecture after origin/master (v0.208.0) merge",
+          "reviewed_code_fingerprint": "4837393073427671e4066caacde8044468e634e2688e4d1816b6147373ebd069",
+          "reviewed_diff_fingerprint": "5cd72f50062bbf1829d35384b8cb2529ac5da400a2227170b55b2b962ad306b3",
+          "spec_material_hash": "a75e403d77fdbf5aa8ba8915c3bedfdc6fe132ddbb2edbe418aaabb5110e3075"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2880 containment/recovery types and #2881 additive handoff query/bundle fields",
-          "reviewed_code_fingerprint": "95e3c3725a154f06ca4661d58419acc00c97b73b810a1f4dfa84165a7abf569b",
-          "reviewed_diff_fingerprint": "6856b5933a41d2a55dbf97013f58778afe0161d939ab9edb271bd1203e292416",
-          "spec_material_hash": "55cd671a3dee9d465f1f1341b613a20feff0057986d48f22406f69a620466b52"
+          "reason": "Re-verified #2880 containment/recovery types and #2881 additive handoff query/bundle fields after origin/master (v0.208.0) merge",
+          "reviewed_code_fingerprint": "4837393073427671e4066caacde8044468e634e2688e4d1816b6147373ebd069",
+          "reviewed_diff_fingerprint": "5cd72f50062bbf1829d35384b8cb2529ac5da400a2227170b55b2b962ad306b3",
+          "spec_material_hash": "51172b4fbbcd14c2b97dd5017064050fe2a883ed20ccd416e67ea86993b63dd0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2880 lost-reply recovery and #2881 handoff pagination operations",
-          "reviewed_code_fingerprint": "95e3c3725a154f06ca4661d58419acc00c97b73b810a1f4dfa84165a7abf569b",
-          "reviewed_diff_fingerprint": "6856b5933a41d2a55dbf97013f58778afe0161d939ab9edb271bd1203e292416",
+          "reason": "Re-verified #2880 lost-reply recovery and #2881 handoff pagination operations after origin/master (v0.208.0) merge",
+          "reviewed_code_fingerprint": "4837393073427671e4066caacde8044468e634e2688e4d1816b6147373ebd069",
+          "reviewed_diff_fingerprint": "5cd72f50062bbf1829d35384b8cb2529ac5da400a2227170b55b2b962ad306b3",
           "spec_material_hash": "8a73284913d9c0499f5827dcc289ec073ccd6a8755f0ea0591af8d033b847842"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2880 authority non-enlargement/anti-conflation and #2881 read-only fail-closed continuation boundaries",
-          "reviewed_code_fingerprint": "95e3c3725a154f06ca4661d58419acc00c97b73b810a1f4dfa84165a7abf569b",
-          "reviewed_diff_fingerprint": "6856b5933a41d2a55dbf97013f58778afe0161d939ab9edb271bd1203e292416",
-          "spec_material_hash": "8d488a7787fee8b3687613d062a629e27b06dcd59a8fa1d756b792ec55a6d042"
+          "reason": "Re-verified #2880 authority non-enlargement/anti-conflation and #2881 read-only fail-closed continuation boundaries after origin/master (v0.208.0) merge",
+          "reviewed_code_fingerprint": "4837393073427671e4066caacde8044468e634e2688e4d1816b6147373ebd069",
+          "reviewed_diff_fingerprint": "5cd72f50062bbf1829d35384b8cb2529ac5da400a2227170b55b2b962ad306b3",
+          "spec_material_hash": "557f519441c13ef9d5d2f048e1eeb3bc382c21db13cee63c7675093de8db4722"
         }
       ],
       "state": "APPROVED",
@@ -1499,7 +1517,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798689101Z"
+      "updated_at": "1798714203Z"
     },
     "trajectory": {
       "active_boundaries": [

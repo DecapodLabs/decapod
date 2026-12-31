@@ -122,18 +122,18 @@ pub fn run_constitution_cli(cli: ConstitutionCli) -> Result<(), error::DecapodEr
                 let authority = crate::core::org_overlay::resolve_authority_chain(&repo_root)?;
                 let doc =
                     crate::core::constitution_provider::resolve_doc_for_repo(&repo_root, &node)?;
-                let merged_markdown = assets::get_merged_doc(&repo_root, &node);
-                if doc.is_none() && merged_markdown.is_none() {
+                let Some(doc) = doc else {
                     return Err(error::DecapodError::NotFound(
                         crate::core::constitution_provider::missing_constitution_node_message(
                             &node,
                         ),
                     ));
-                }
+                };
+                let merged_markdown = assets::get_merged_doc(&repo_root, &node);
                 let out = serde_json::json!({
                     "node": node,
-                    "embedded": doc.as_ref().map(|d| &d.value),
-                    "provenance": doc.as_ref().map(|d| &d.provenance),
+                    "embedded": &doc.value,
+                    "provenance": &doc.provenance,
                     "merged_markdown": merged_markdown,
                     "authority_chain": authority.chain,
                 });

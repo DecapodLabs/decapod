@@ -5,6 +5,14 @@ Strengthens Decapod's local governance kernel so authorized owners can constrain
 - **Scoped containment & evidence-bound recovery (`#2880`, `src/decapod/core/action_admission.rs`, `src/decapod/core/action_admission/scoped_containment.rs`, `tests/scoped_containment_2880.rs`)**: Extends the existing pre-action admission, custody, lease, and receipt contracts (zero second scheduler, ledger, daemon, or plugin) with governed dispositions (`active`, `scoped_hold`, `scoped_restriction`, `revocation`, `authorized_release`, `retirement`), strict 5-layer separation (authority disposition, observed worker lifecycle, transport delivery, admitted effects, and completion/evidence state), lost-reply and replacement-worker reconciliation (rejecting stale acknowledgments, reconciling single confirmed effects without replay, permitting retries only after confirmed absence over complete independent observations, and opening scoped investigations on duplicate/conflicting effects even when final bytes match), helper-revision fan-out correlation preserving first proposals and limiting intervention strictly to proven dependencies (`#2737`), and cold independent recipient recovery without originating chat history.
 - **Exact selected-task handoff & bounded obligation pagination (`#2881`, `src/decapod/core/observability_projections/snapshot.rs`, `src/decapod/core/causal_graph.rs`, `src/decapod/core/inquisition/handoff.rs`, `tests/observability_projections.rs`)**: Resolves selected tasks by exact ID before summarizing, binds intent from verified task/trajectory anchors (abstaining rather than picking the first map key when opposing intents exist, and preserving shared obligations), queries applicable open obligations with keyset pagination (`128`-row pages with snapshot-bound continuation cursors that fail closed after mutation), propagates source-level `complete`/`partial`/`unavailable`/`denied` coverage into both the bundle and `InquisitionReceipt` even when aggregate graph budgets remain below cap, and keeps discovery-list semantics unchanged for other callers.
 
+## Built-In Offline Constitution Packaging, CLI/RPC Parity & Handwritten `OVERRIDE.md` Custody (#2803, #2767, #2832)
+
+Keeps the complete 241-node `assets/constitution.json` graph built into the default, free, offline Decapod binary while keeping optional Tier 1 plugin extraction separate, eliminates override-only read divergence between CLI and RPC, prevents extension-only Memoria stores from shadowing the built-in Constitution, and protects handwritten `.decapod/OVERRIDE.md` files from silent replacement or false-success checksum caching:
+
+- **Default offline Constitution packaging & build-time admission (`Cargo.toml`, `assets/build/compress_constitution.rs`, `src/decapod/core/extracted_plugins.rs`, `#2803`, `#2767`)**: Includes `assets/constitution.json` in Cargo package metadata, validates and embeds the full 241-node graph via `constitution_admission::validate` alongside `core/KERNEL_ORIENTATION` and `docs/agent/*`, sets `BUNDLED_CONSTITUTION_INCLUDED = true` and `BUNDLED_CONSTITUTION_NODE_COUNT = base_count`, and delegates `extracted_plugins::is_bundled_constitution_enabled()` to `core::assets::is_bundled_constitution_enabled()` as the single source of truth.
+- **CLI/RPC parity & non-shadowing base resolution (`src/decapod/core/constitution_cli.rs`, `src/decapod/core/constitution_provider.rs`, `src/decapod/core/assets.rs`, `#2767`)**: Requires a resolved base document in both `decapod constitution get <id> --resolved` and `constitution.get` RPC (never returning override-only output when the mandatory base is missing), and allows extension-only Memoria Constitution stores to fall through to the built-in Constitution rather than shadowing base nodes.
+- **Lossless handwritten `OVERRIDE.md` preservation & fail-closed directive validation (`src/decapod/core/assets.rs`, `src/decapod/core/docs_cli.rs`, `src/decapod/lib.rs`, `#2832`)**: Preserves markerless/handwritten `.decapod/OVERRIDE.md` bytes verbatim across `init`, re-init, `blend_overrides`, and `render_fenced_override_upgrade`, reports unparsed markerless text distinctly as `OverrideChecksumStatus::UnmarkedInactive` with a safe non-mutating migration hint, and runs `assets::validate_override_structure` before refreshing or confirming any cached checksum (even with `--force` or on a cache hit) so duplicate IDs, unknown directive IDs, and unclosed body fences fail closed without clobbering last-valid evidence.
+
 ## Unified Multi-Workstream Consolidation & Ring-0 Preservation (#2479, #2482, #2484, #2494, #2572, #2596, #2652, #2658, #2668, #2725, #2737, #2740, #2764, #2765, #2766, #2767, #2768, #2781, #2782, #2783, #2785, #2795, #2801, #2802, #2803, #2807, #2808, #2811, #2814, #2816, #2822, #2824, #2828, #2831, #2833, #2835, #2836, #2845, #2846, #2848, #2849, #2851, #2856, #2857)
 
 Unifies the open non-release engineering, custody, slim-kernel, marketplace-host, developer-experience, public-documentation, and OpenResearch workstreams onto `origin/master` while preserving every original commit lineage and keeping zero private references in public artifacts:
@@ -101,6 +109,10 @@ A caller with a small working context can bound advisory excerpts while preservi
 A reviewer resolving an accepted change can review the resulting source before committing the merge. The same source must pass the same comparison in a clean checkout. A later change requires fresh review.
 
 ## Validation DX Hardening (#2758–#2763), Mandatory Local Validation Before GitHub PR Submission & Accepted `skip_validation` Opt-In
+
+## Marketplace plugin workflows
+
+Engineers can supply structured input to an installed plugin without placing its contents in process arguments. The operation in the receipt must describe the operation sent to the plugin.
 
 ## Host Marketplace, `SKILL.md` Local Conformance, Live Governed Plugin Execution & Canonical Replacement Route Table (#2765, #2768, #2816, #2803)
 
@@ -2252,7 +2264,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `95e3c3725a154f06ca4661d58419acc00c97b73b810a1f4dfa84165a7abf569b`
+- Repository signal fingerprint: `4837393073427671e4066caacde8044468e634e2688e4d1816b6147373ebd069`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

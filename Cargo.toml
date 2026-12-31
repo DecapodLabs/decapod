@@ -1,7 +1,7 @@
 [package]
 name = "decapod"
 default-run = "decapod"
-version = "0.207.1"
+version = "0.208.0"
 edition = "2024"
 rust-version = "1.96.1"
 build = "assets/build/compress_constitution.rs"
@@ -19,6 +19,7 @@ include = [
     "LICENSE*",
     "src/**",
     "assets/build/**",
+    "assets/constitution.json",
     "assets/kernel_orientation.json",
     "assets/constitution_directive_ids.json",
     "assets/fixtures/**",

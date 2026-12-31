@@ -1266,11 +1266,13 @@ pub fn resolve_doc_for_repo(
     }
 
     // 2. Try active host-local read-only Memoria Constitution store.
-    if let Some(store) = try_open_active_memoria_store(repo_root)? {
-        if let Some(doc) = store.get_doc(key) {
-            return Ok(Some(doc));
-        }
-        return Ok(None);
+    //    If an extension-only store does not contain `key`, fall through to
+    //    admitted providers and the built-in Constitution rather than shadowing
+    //    the mandatory base (#2767, #2803).
+    if let Some(store) = try_open_active_memoria_store(repo_root)?
+        && let Some(doc) = store.get_doc(key)
+    {
+        return Ok(Some(doc));
     }
 
     // 3. Try admitted stdio Constitution provider (fails closed on missing/revoked/mismatched pin!).

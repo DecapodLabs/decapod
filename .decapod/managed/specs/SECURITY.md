@@ -4,6 +4,10 @@
 - **Anti-conflation & lost-reply safety (`#2880`)**: Delivery acknowledgments never prove target application, never downgrade acted/verified operations, and never renew custody (`apply_delayed_acknowledgment`). Unknown or stale target observations remain `UnresolvedPendingReconciliation` with zero automatic retry or destructive cleanup; duplicate or conflicting target effects open `ScopedInvestigationRequired` even when final bytes match expected; reauthorization after `AuthorizedRelease` requires fresh independent evidence.
 - **Read-only non-initializing handoff & fail-closed continuation (`#2881`, `src/decapod/core/inquisition/handoff.rs`, `src/decapod/core/observability_projections/snapshot.rs`)**: Exact task and paginated obligation reads enforce `PRAGMA query_only = ON` with zero schema/index creation or fallback from cloud to local SQLite. Stale or scope-mismatched continuation cursors fail closed (`STALE_HANDOFF_CONTINUATION`), SQLite read/prepare failures emit explicit `Unavailable` coverage and abstentions instead of empty `Complete` results, and opposing intents without explicit task binding trigger `AMBIGUOUS_INTENT_BINDING` rather than guessing by map enumeration order.
 
+## Marketplace plugin workflows
+
+`bind_run_operation` rejects conflicting envelope and flag identities before requesting runtime authorization. `parse_run_params` limits stdin reads to the RPC byte budget plus one byte for overflow detection. The full request must still satisfy `PluginRpcRequest::validate`. The test suite uses explicit fixture paths and never searches a developer account for installed plugins.
+
 ## Consolidated Security Boundaries (Public Hygiene, Archived/Migrated Prerequisites, Egress Inventory & SDK Admission Separation)
 
 - **Public/private disclosure enforcement (`tests/doc_alignment.rs::test_public_docs_selective_disclosure_boundary`, `#2802`, `#2856`)**: Public source, test fixtures, documentation, and Living Specs contain zero private repository URLs, internal server paths, or private issue references.
@@ -2227,7 +2231,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `95e3c3725a154f06ca4661d58419acc00c97b73b810a1f4dfa84165a7abf569b`
+- Repository signal fingerprint: `4837393073427671e4066caacde8044468e634e2688e4d1816b6147373ebd069`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
