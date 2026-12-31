@@ -381,7 +381,7 @@ jobs:
     needs: [release-metadata, pre-build-validate]
     if: needs.release-metadata.outputs.release_only != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:

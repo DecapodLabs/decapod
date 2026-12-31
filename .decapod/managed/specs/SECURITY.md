@@ -1,3 +1,8 @@
+## Path-Bound Workflow Digest Custody & Fail-Closed Release Asset Publication (#2642, #2849, #2879)
+
+- **No untrusted workflow widening (`src/decapod/core/readiness_profile.rs`)**: `DOCKER_TIMEOUT_WORKFLOW_DIGEST`, `RELEASE_CLI_PARITY_WORKFLOW_DIGEST`, and `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` are each bound strictly by exact SHA-256 and exact repository path (`.github/workflows/ci.yml` or `.github/workflows/release.yml`). Any 1-byte tamper, path replay onto another workflow, or omission of paired `.github/workflows/release-images.yml` fails closed with `ControllerContractUnsupported` or `MissingSource`, and PR readiness obligations/exclusions remain unchanged.
+- **No zero-asset public releases (`tests/fixtures/release-draft-gated-2879.yml`, `#2879`)**: `host` verifies all four platform `.tar.xz` archives, their `.sha256` checksums, and `dist-manifest.json` before invoking `gh`, uploads assets (or creates `--draft` with assets) before checking `gh release view --json assets --jq '.assets | length'`, and flips `--draft=false` only after verified non-zero asset presence — ensuring upload failures or missing artifacts leave the release in draft rather than publishing a public zero-asset release. `.github/release.toml` remains unchanged during Step 1 so live releases cannot deadlock in draft prior to Step-2 workflow activation.
+
 ## Marketplace plugin workflows
 
 `bind_run_operation` rejects conflicting envelope and flag identities before requesting runtime authorization. `parse_run_params` limits stdin reads to the RPC byte budget plus one byte for overflow detection. The full request must still satisfy `PluginRpcRequest::validate`. The test suite uses explicit fixture paths and never searches a developer account for installed plugins.

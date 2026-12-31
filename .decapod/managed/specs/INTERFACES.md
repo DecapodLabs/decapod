@@ -1,3 +1,14 @@
+## Workflow Digest Contracts (#2642, #2849, #2879)
+
+- **Activated live workflow digests (`.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.decapod/config.toml`)**:
+  - `.github/workflows/ci.yml` = `readiness_profile::DOCKER_TIMEOUT_WORKFLOW_DIGEST` (`sha256:556fd659f9e3da7f18b83b82f2f38889545e72d937fcea28f647104be58548b1`).
+  - `.github/workflows/release.yml` = `readiness_profile::RELEASE_CLI_PARITY_WORKFLOW_DIGEST` (`sha256:4a573ff0e848cd659d5a7136e7efb3d2f869a5eeaf9c7d49e987e9b2de1e85cc`), byte-identical to `tests/fixtures/release-cli-parity-2849.yml`.
+  - `[proof.required_profile].reviewed_sources_digest` = `sha256:11be12fc7574cd3506f7db722078b51257a260fd96b885205963187d52db4d9d`.
+- **Admitted Step-1 draft-gated release workflow digest (`src/decapod/core/readiness_profile.rs`, `tests/fixtures/release-draft-gated-2879.yml`)**:
+  - `pub(crate) const DRAFT_GATED_RELEASE_WORKFLOW_DIGEST: &str = "sha256:4fc3154ca0e1a49f21b4ccc9b2d63002ae5f0763903acb1ffeca8313d9d386da";`
+  - Path-bound exclusively to `.github/workflows/release.yml` in `reviewed_next_hop_workflow_digests()` and paired strictly with `.github/workflows/release-images.yml` in `SourceInventory::validate_release_workflow_pair()`.
+  - Staged `host` error contracts in `tests/fixtures/release-draft-gated-2879.yml`: `RELEASE_ARTIFACTS_EMPTY`, `RELEASE_ARTIFACTS_INCOMPLETE`, and `RELEASE_ASSETS_NOT_VERIFIED`; `.github/release.toml` stays unchanged in Step 1 until Step 2 atomically enables `git_release_draft = true` and promotes the fixture.
+
 ## Scoped Handoff Pagination, Coverage & Multi-Surface Contracts (#2881)
 
 - **CLI, RPC & MCP handoff query parameters (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/inquisition/handoff.rs`, `src/decapod/core/agent_interop/mcp.rs`, `docs/agent/command-contracts.md`)**:

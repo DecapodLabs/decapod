@@ -1,3 +1,12 @@
+## Two-Step Release Workflow Rollout Playbook (#2642, #2849, #2879)
+
+- **Activated live checks (`#2642`, `#2849`)**:
+  - `Workspace lifecycle (actual Docker)` in `.github/workflows/ci.yml` now runs with `timeout-minutes: 25`.
+  - Every `build-local-artifacts` target in `.github/workflows/release.yml` now runs `assets/tools/verify_release_cli_parity.sh` before uploading artifacts.
+- **Step-1 -> Step-2 rollout boundary for `#2879` (draft-gated GitHub Releases)**:
+  - **Step 1 (this change):** Controller admits `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` (`tests/fixtures/release-draft-gated-2879.yml`), while `.github/release.toml` remains unchanged (no `git_release_draft = true` yet) so intermediate `release-plz` releases are never stranded in draft before `.github/workflows/release.yml` can un-draft them.
+  - **Step 2 (atomic follow-up after controller release):** In ONE commit, set `git_release_draft = true` in `.github/release.toml`, copy `tests/fixtures/release-draft-gated-2879.yml` byte-for-byte into `.github/workflows/release.yml`, and refresh `[proof.required_profile].reviewed_sources_digest` in `.decapod/config.toml`.
+
 ## Operating Consolidated Workstreams & OpenResearch Verification (#2856, #2857, #2479, #2781, #2811)
 
 - **Migrated legacy SQLite prerequisites (`src/decapod/core/sidecar_state.rs`, `tests/ecdysis_v1_sidecar_empirical_eval.rs`)**: Legacy `status='done'` tasks imported via `seed_migrated_completed_ids` carry `migrated_no_proof: true` and block dependent task completion fail-closed (`VALIDATION_HISTORY_DEPENDENCIES_BLOCKED`) until repaired with verified commit-bound proof (`repair_completed_task_proof`, which clears `migrated_no_proof` upon attaching verified proof). Replaying an identical completion binding after a lost acknowledgement returns the existing receipt without inflating `proof_revision`.

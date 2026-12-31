@@ -1,3 +1,14 @@
+## Two-Step Workflow Governance Activation (#2642, #2849) & Draft-Gated Release Controller Admission (#2879)
+
+- **Live workflow activations & inventory reconciliation (`.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.decapod/config.toml`)**:
+  - `.github/workflows/ci.yml` advances from `MUSL_TIMEOUT_WORKFLOW_DIGEST` (`sha256:35d8a88d...`) to `DOCKER_TIMEOUT_WORKFLOW_DIGEST` (`sha256:556fd659f9e3da7f18b83b82f2f38889545e72d937fcea28f647104be58548b1`), changing only `workspace-lifecycle-docker` `timeout-minutes: 15 -> 25`.
+  - `.github/workflows/release.yml` advances from `GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3` (`sha256:d3de67e9...`) to `RELEASE_CLI_PARITY_WORKFLOW_DIGEST` (`sha256:4a573ff0e848cd659d5a7136e7efb3d2f869a5eeaf9c7d49e987e9b2de1e85cc`), byte-identical to `tests/fixtures/release-cli-parity-2849.yml`.
+  - `.decapod/config.toml` reconciles `proof.required_profile.reviewed_sources_digest` to `sha256:11be12fc7574cd3506f7db722078b51257a260fd96b885205963187d52db4d9d`.
+- **Step-1 controller admission for `#2879` (`src/decapod/core/readiness_profile.rs`, `tests/fixtures/release-draft-gated-2879.yml`)**:
+  - Adds `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` (`sha256:4fc3154ca0e1a49f21b4ccc9b2d63002ae5f0763903acb1ffeca8313d9d386da`) to `reviewed_next_hop_workflow_digests()` bound exclusively to `RELEASE_WORKFLOW_PATH` (`.github/workflows/release.yml`) and admitted inside `SourceInventory::validate_release_workflow_pair()` strictly when paired with `RELEASE_IMAGES_WORKFLOW_PATH` (`release-images.yml`).
+  - `tests/fixtures/release-draft-gated-2879.yml` preserves triggers, `release-owner`, `release-publish`, `plan`, `build-local-artifacts` (including `#2159` glibc floor and `#2849` CLI parity), `build-global-artifacts`, and `announce` byte-for-byte from `tests/fixtures/release-cli-parity-2849.yml`, modifying only `host` (`Stage GitHub Release assets` and `Create GitHub Release`) to enforce staged target archive completeness, upload/draft-create before asset-count verification, and `--draft=false` publication strictly after verified upload.
+  - `.github/release.toml` remains untouched in Step 1; Step 2 will atomically set `git_release_draft = true` in `.github/release.toml` and copy `tests/fixtures/release-draft-gated-2879.yml` into `.github/workflows/release.yml` once a controller carrying `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` is active.
+
 ## Exact Scoped Handoff Observation, Keyset Pagination & Order-Independent Causal Graph Architecture (#2881)
 
 - **Exact read-only task lookup & `EACCES`-preserving backend/SQLite opening (`src/decapod/core/observability_projections/snapshot.rs`, `src/decapod/core/state_runtime.rs`, `src/decapod/core/dactyl_todo.rs`, `src/decapod/core/sidecar_state.rs`)**:

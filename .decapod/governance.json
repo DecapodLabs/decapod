@@ -1402,6 +1402,11 @@
       "id": "cp-merge-1-pr2900",
       "summary": "Merge PR #2900 (3d5c377cb: #2866-#2875, #2882 AC2) via true --no-ff ancestry.",
       "input_digest": "sha256:c58eb799ad255395d07a647670e3815af52faf334fa6893a2a1d833e6f4c61d1"
+    },
+    {
+      "id": "cp-merge-2-2642-2849-2879",
+      "summary": "Merge #2642/#2849/#2879 (81e60af71: Step-2 25m Docker CI timeout, Step-2 release CLI parity, Step-1 draft-gated release digest) preserving ancestry.",
+      "input_digest": "sha256:9c36f624a44ea7bbd0c728a3799142a2f2fdeaa936b9f557f3324424780fe6b4"
     }
   ],
   "intents": {

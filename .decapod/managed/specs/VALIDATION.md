@@ -1,3 +1,12 @@
+## Workflow Rollout Activation (#2642, #2849) & Draft-Gated Release Controller Admission (#2879) Verification
+
+- **RED -> GREEN reproduction (`src/decapod/core/readiness_profile/tests.rs`)**:
+  - **RED baseline** on `9256cefe3`: `live_workflows_match_activated_2642_and_2849_digests_and_admit_2879_draft_gated_fixture` failed on `.github/workflows/ci.yml` (`sha256:35d8a88d... != sha256:556fd659...`), `.github/workflows/release.yml` (`sha256:d3de67e9... != sha256:4a573ff0...`), and unadmitted `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST`.
+  - **GREEN verification**:
+    - `core::readiness_profile::tests` (`52/52` passed): verifies exact live SHA-256 activation of `#2642` and `#2849`, historical `release_pinned_preparation.yml` and `DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST` digest continuity without weakening assertions, exact `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` (`sha256:4fc3154c...`) path-bound + paired-`release-images.yml` admission, `.github/release.toml` Step-1 safety invariant, and real bash execution of extracted `host` scripts with a mock `gh` binary across all 5 positive and negative-control scenarios (missing target archive fail-closed, existing-draft upload-before-`--draft=false`, absent-release `--draft`-create-before-`--draft=false`, upload-failure draft retention, and zero-verified-asset `RELEASE_ASSETS_NOT_VERIFIED` fail-closed).
+    - `core::init_reconciliation::tests` (`23/23` passed), `tests/source_ci_profile_policy.rs` (`60/60` passed), `tests/release_workflow_policy.rs` (`23/23` passed), `tests/release_cpu_policy.rs` (`6/6` passed), `tests/release_cli_parity_2849.rs` (`3/3` passed against real compiled `decapod`), `tests/doc_alignment.rs` (`7/7` passed), and `tests/docs_manifest_parity.rs` (`1/1` passed).
+    - `cargo fmt --all -- --check`, `bash assets/tools/source_ci/pre-build-validate.sh`, and `decapod govern artifacts verify-checkpoints --base-branch 9256cefe3c4a27f08e56477189fc271747a67ad8 --head-ref HEAD --target-base master --publication-material` all pass cleanly.
+
 ## Scoped Handoff Task/Obligation Resolution, Pagination & Order-Independent Intent Binding (#2881) Verification
 
 - **Separable RED -> GREEN native regression (`tests/observability_projections.rs`, baseline `8c8bdf47b`, separable test commit `dfab93730`)**:
