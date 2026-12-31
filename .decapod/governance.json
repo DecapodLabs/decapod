@@ -1402,6 +1402,11 @@
       "id": "marketplace-spec-placement",
       "summary": "Place plugin usage notes beside host documentation and preserve concurrent project changes",
       "input_digest": "sha256:564e35707b56ff32fcfcb7345fd54d3665fa68f65d90d27b8c4adb83894f311e"
+    },
+    {
+      "id": "marketplace-test-fixtures",
+      "summary": "Isolate the watcher test session and preserve the top-level RPC request ID in the fallback fixture",
+      "input_digest": "sha256:336a7333a359bae1dd91f635d943174f8c8783fc36df7a5c01e47afc0602c472"
     }
   ],
   "intents": {
@@ -1447,32 +1452,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "`src/decapod/core/marketplace.rs` reads a limited parameter stream and binds operation identity before requesting a fresh runtime grant. Legacy wrapped calls avoid double wrapping. Explicit and embedded operation names must agree. Existing admission, runtime confinement, output controls and final receipt checks still apply.",
-          "reviewed_code_fingerprint": "b50529defd5ebd8c24f9668d2d6b606ad3cc2849f8fd9b1e8415c343b948db1e",
-          "reviewed_diff_fingerprint": "e8453a354e6dff431993d4321804e4158af4229ff311aa23d2584bdcaaf9b603",
+          "reviewed_code_fingerprint": "7e63b3e4ed9d137244b3b664ed07a9b8f359d8778d2473d9a39a774b50af3b77",
+          "reviewed_diff_fingerprint": "27d6ead7c057d08d0e10aea47e45663c5769d79adbeccbbe0feec7cbd24de4e5",
           "spec_material_hash": "2e4c35c5b6c9145d240bf840f46f21cdda5a80978f743d1d1a799a3a12f6cd5f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "`decapod marketplace run <id> observe_delta --operation <name> --params -` reads one JSON value from standard input. Input and serialized RPC size limits apply independently. Inline JSON remains supported. An operation flag on a non-observation method or an envelope naming a different operation fails before dispatch. The host acceptance suite uses an explicitly configured test fixture directory for real binaries.",
-          "reviewed_code_fingerprint": "b50529defd5ebd8c24f9668d2d6b606ad3cc2849f8fd9b1e8415c343b948db1e",
-          "reviewed_diff_fingerprint": "e8453a354e6dff431993d4321804e4158af4229ff311aa23d2584bdcaaf9b603",
+          "reviewed_code_fingerprint": "7e63b3e4ed9d137244b3b664ed07a9b8f359d8778d2473d9a39a774b50af3b77",
+          "reviewed_diff_fingerprint": "27d6ead7c057d08d0e10aea47e45663c5769d79adbeccbbe0feec7cbd24de4e5",
           "spec_material_hash": "b4cf3ddfb138b00bef5b684f589aa1bf6da67d70142b07a5a0c67ee4600a02fd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Marketplace examples use the existing distribution and runtime channels. There are no new deployments, scheduled jobs, configuration switches, or infrastructure prerequisites.",
-          "reviewed_code_fingerprint": "b50529defd5ebd8c24f9668d2d6b606ad3cc2849f8fd9b1e8415c343b948db1e",
-          "reviewed_diff_fingerprint": "e8453a354e6dff431993d4321804e4158af4229ff311aa23d2584bdcaaf9b603",
+          "reviewed_code_fingerprint": "7e63b3e4ed9d137244b3b664ed07a9b8f359d8778d2473d9a39a774b50af3b77",
+          "reviewed_diff_fingerprint": "27d6ead7c057d08d0e10aea47e45663c5769d79adbeccbbe0feec7cbd24de4e5",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "`bind_run_operation` rejects conflicting envelope and flag identities before requesting runtime authorization. `parse_run_params` limits stdin reads to the RPC byte budget plus one byte for overflow detection. The full request must still satisfy `PluginRpcRequest::validate`. The test suite uses explicit fixture paths and never searches a developer account for installed plugins.",
-          "reviewed_code_fingerprint": "b50529defd5ebd8c24f9668d2d6b606ad3cc2849f8fd9b1e8415c343b948db1e",
-          "reviewed_diff_fingerprint": "e8453a354e6dff431993d4321804e4158af4229ff311aa23d2584bdcaaf9b603",
+          "reviewed_code_fingerprint": "7e63b3e4ed9d137244b3b664ed07a9b8f359d8778d2473d9a39a774b50af3b77",
+          "reviewed_diff_fingerprint": "27d6ead7c057d08d0e10aea47e45663c5769d79adbeccbbe0feec7cbd24de4e5",
           "spec_material_hash": "f803067614ecce23eccf85ea2c1a6ff153a55ab2a028546d74977e1d92571232"
         }
       ],
@@ -1484,14 +1489,22 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798695322Z"
+      "updated_at": "1798695614Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1bab08040a53b416d0195a12d88f6af2b36cec734607c22e88eea1e26f2958f3",
+      "artifact_hash": "sha256:c537f9e449305e507c3387164a8bc68940394df514a734d8db5183e301b3a2d1",
       "checks": [
+        {
+          "name": "compiled-host-integration",
+          "status": "passed"
+        },
+        {
+          "name": "fallback-protocol",
+          "status": "partial"
+        },
         {
           "name": "plugin-workflows",
           "status": "partial"
@@ -1518,10 +1531,17 @@
             "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB57MXQF7HB19SGR3EB368J8",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB57MXQF7HB19SGR3EB368J8": {
@@ -1554,6 +1574,22 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "All six host tests passed against compiled plugin fixtures. The default simulated response matched nested IDs, so the fixture now preserves the top-level request ID. Shell probes for four payload shapes passed. Full rerun pending."
+                ],
+                "proof_refs": [
+                  "compiled-host-integration",
+                  "fallback-protocol"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1564,6 +1600,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "All six host tests passed against compiled plugin fixtures. The default simulated response matched nested IDs, so the fixture now preserves the top-level request ID. Shell probes for four payload shapes passed. Full rerun pending.",
         "Rust formatting passed. The thirteen local plugin fixtures were verified over stdio. Rust acceptance and unit tests are compiling."
       ],
       "inspected_files": [

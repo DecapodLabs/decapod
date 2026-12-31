@@ -814,8 +814,9 @@ fn deterministic_stdio_plugin_script(
         r#"#!/bin/sh
 set -eu
 IFS= read -r REQ || true
-{sleep_cmd}REQ_ID=$(printf '%s' "$REQ" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
-[ -n "$REQ_ID" ] || REQ_ID="run-fallback"
+{sleep_cmd}# The serialized envelope id precedes params, which may contain nested ids.
+REQ_ID=${{REQ#*\"id\":\"}}
+REQ_ID=${{REQ_ID%%\"*}}
 SECRET_SEEN="${{AWS_SECRET_ACCESS_KEY:-scrubbed}}"
 EGRESS="${{DECAPOD_PLUGIN_EGRESS:-unset}}"
 CONFINED="${{DECAPOD_PLUGIN_CONFINED:-0}}"
@@ -2324,7 +2325,14 @@ fn canonical_route_table_ring0_watcher_auto_routing_and_official_binary_probe() 
         .args(["commit", "-m", "decapod init"])
         .status();
     let empty_mkt = tmp.path().join("empty-mkt");
-    let todo_add = Command::new(decapod_bin())
+    let watcher_cli = || {
+        let mut cmd = Command::new(decapod_bin());
+        cmd.env("DECAPOD_AGENT_ID", "ring0-tester")
+            .env_remove("DECAPOD_SESSION_PASSWORD")
+            .env(MARKETPLACE_HOME_ENV, &empty_mkt);
+        cmd
+    };
+    let todo_add = watcher_cli()
         .current_dir(&repo)
         .args([
             "todo",
@@ -2333,9 +2341,7 @@ fn canonical_route_table_ring0_watcher_auto_routing_and_official_binary_probe() 
             "--format",
             "json",
         ])
-        .env("DECAPOD_AGENT_ID", "ring0-tester")
         .env("DECAPOD_CLAIM_AUTORUN", "0")
-        .env(MARKETPLACE_HOME_ENV, &empty_mkt)
         .output()
         .unwrap();
     assert!(
@@ -2345,12 +2351,10 @@ fn canonical_route_table_ring0_watcher_auto_routing_and_official_binary_probe() 
     );
     let todo_json: serde_json::Value = serde_json::from_slice(&todo_add.stdout).unwrap();
     let task_id = todo_json["id"].as_str().unwrap();
-    let todo_claim = Command::new(decapod_bin())
+    let todo_claim = watcher_cli()
         .current_dir(&repo)
         .args(["todo", "claim", "--id", task_id])
-        .env("DECAPOD_AGENT_ID", "ring0-tester")
         .env("DECAPOD_CLAIM_AUTORUN", "0")
-        .env(MARKETPLACE_HOME_ENV, &empty_mkt)
         .output()
         .unwrap();
     assert!(
@@ -2375,12 +2379,10 @@ fn canonical_route_table_ring0_watcher_auto_routing_and_official_binary_probe() 
             .unwrap()
             .success()
     );
-    let ws_attach = Command::new(decapod_bin())
+    let ws_attach = watcher_cli()
         .current_dir(&ws_dir)
         .args(["workspace", "attach", "--task-id", task_id])
-        .env("DECAPOD_AGENT_ID", "ring0-tester")
         .env("DECAPOD_CLAIM_AUTORUN", "0")
-        .env(MARKETPLACE_HOME_ENV, &empty_mkt)
         .output()
         .unwrap();
     assert!(
@@ -2390,11 +2392,9 @@ fn canonical_route_table_ring0_watcher_auto_routing_and_official_binary_probe() 
     );
 
     // Run `decapod govern watcher run` with ZERO optional binaries installed (clean empty marketplace home)
-    let watcher_out = Command::new(decapod_bin())
+    let watcher_out = watcher_cli()
         .current_dir(&ws_dir)
         .args(["govern", "watcher", "run"])
-        .env("DECAPOD_AGENT_ID", "ring0-tester")
-        .env(MARKETPLACE_HOME_ENV, &empty_mkt)
         .env_remove(MARKETPLACE_ENDPOINT_ENV)
         .output()
         .unwrap();
