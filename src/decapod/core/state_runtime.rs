@@ -65,8 +65,18 @@ fn canonical_project_and_main_roots(project_root: &Path) -> (PathBuf, PathBuf) {
     (project, main_root)
 }
 
+fn file_present_or_permission_denied(path: &Path) -> bool {
+    match std::fs::metadata(path) {
+        Ok(meta) => meta.is_file(),
+        // Never mask EACCES on `.decapod/data/decapod.db` as file absence, which
+        // would silently misclassify an unreadable legacy SQLite repo as Sidecar (#2881).
+        Err(err) => err.kind() == std::io::ErrorKind::PermissionDenied,
+    }
+}
+
 fn has_file_in_project_or_main(project: &Path, main_root: &Path, rel: &str) -> bool {
-    project.join(rel).is_file() || (main_root != project && main_root.join(rel).is_file())
+    file_present_or_permission_denied(&project.join(rel))
+        || (main_root != project && file_present_or_permission_denied(&main_root.join(rel)))
 }
 
 fn sidecar_repo_initialized_for_project(project: &Path, state_cfg: &StateRepoConfig) -> bool {

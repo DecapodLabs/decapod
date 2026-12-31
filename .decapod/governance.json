@@ -1493,6 +1493,18 @@
         "src/decapod/core/trajectory/execution.rs",
         "tests/unit/core/execution_checkpoint_tests.rs"
       ]
+    },
+    {
+      "id": "cp-formal-factory-merge-master-2896",
+      "summary": "Merge origin/master (41fe41061 / PR #2896 / #2881) into Formal Factory branch preserving 100% of both #2896 and #2898 code, tests, and Living Specs",
+      "input_digest": "sha256:fc7030cf0205ec38440ee0f4cfd5bf0b79be1d21dd0764489d40f464f1dec379",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/lib.rs"
+      ]
     }
   ],
   "intents": {
@@ -1687,33 +1699,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated Formal Factory architecture for Round-4 surgical fixes across #2588, #2578, and #2589: concrete target_paths metacharacter rejection, unified O(n*m) DP glob matching with collapsed ** across AcceptedConstraint/LiveDelegationGrant/adopt_scope_edit, state completeness/freshness ordering before verdict failure checks, evaluator/reviewer principal conflict checks, and zeroing remaining_attempts on conflicting completion evidence.",
-          "reviewed_code_fingerprint": "1c2deb1979265e34a98a4da300c1bd20c6cf26663958b4610638f3fc2a2599da",
-          "reviewed_diff_fingerprint": "077c8021304646be3e8d184d4ed483f6b41b2d6a31eb93f7c74226244a92a39d",
-          "spec_material_hash": "61ec7875b9c4ee05cd3efa13fcf47f716998c6ca05c8bbe6422d250f4c4085d6"
+          "reason": "Merged origin/master (#2896 / #2881 handoff observation, pagination, and causal graph architecture) cleanly alongside Formal Factory (#2661, #2589, #2588, #2578, #2868) architecture and refreshed codebase attestation.",
+          "reviewed_code_fingerprint": "5bb7ff417e9ccb1607880319954a3a9759e070942653fee6399216e516318d13",
+          "reviewed_diff_fingerprint": "1e600fea8276632ca984f5b57281a2e487ce0a4280c9b1bf98973536258fbb2a",
+          "spec_material_hash": "1054579fd91cc85bef2c013061cc890b66edffb9ebe8e945b5ec66ffa2d2a8f6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated Formal Factory public kernel contract references with Round-4 regression test coverage (issue_2588_round4_regressions and issue_2578_and_2589_round4_regressions).",
-          "reviewed_code_fingerprint": "1c2deb1979265e34a98a4da300c1bd20c6cf26663958b4610638f3fc2a2599da",
-          "reviewed_diff_fingerprint": "077c8021304646be3e8d184d4ed483f6b41b2d6a31eb93f7c74226244a92a39d",
-          "spec_material_hash": "f97ea2144bf12285657eb8671dd72282a6b106b38d37331045e9a08afa8d8232"
+          "reason": "Merged origin/master (#2896 / #2881 scoped handoff pagination and coverage contracts) cleanly alongside Formal Factory (#2661, #2589, #2588, #2578, #2868) contracts and refreshed codebase attestation.",
+          "reviewed_code_fingerprint": "5bb7ff417e9ccb1607880319954a3a9759e070942653fee6399216e516318d13",
+          "reviewed_diff_fingerprint": "1e600fea8276632ca984f5b57281a2e487ce0a4280c9b1bf98973536258fbb2a",
+          "spec_material_hash": "6984c53781a84d504619cac8fb96d5b554e4bda604f858d685a6acdfa27a21e0"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Round-4 surgical changes tighten internal path/glob validation, state freshness ordering, principal checks, and conflicting-completion budget zeroing without altering operational CLI commands or recovery procedures.",
-          "reviewed_code_fingerprint": "1c2deb1979265e34a98a4da300c1bd20c6cf26663958b4610638f3fc2a2599da",
-          "reviewed_diff_fingerprint": "077c8021304646be3e8d184d4ed483f6b41b2d6a31eb93f7c74226244a92a39d",
+          "reason": "Refreshed OPERATIONS.md codebase attestation fingerprint after clean merge of origin/master (#2896 / #2881).",
+          "reviewed_code_fingerprint": "5bb7ff417e9ccb1607880319954a3a9759e070942653fee6399216e516318d13",
+          "reviewed_diff_fingerprint": "1e600fea8276632ca984f5b57281a2e487ce0a4280c9b1bf98973536258fbb2a",
           "spec_material_hash": "7575b5633b4d93c4a20c76bc2828baa2cadaecd569ebaf2ab4731dd03a2552a8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated Formal Factory fail-closed security boundaries covering concrete target_paths glob metacharacter rejection, O(n*m) DP glob matching across AcceptedConstraint/LiveDelegationGrant/adopt_scope_edit, state completeness/freshness ordering before verdict failure checks, EVALUATOR_SELF_DELEGATED_PRINCIPAL and REVIEWER_IS_DELEGATING_PRINCIPAL, empty constraints rejection in adopt_scope_edit, and remaining_attempts=0 on conflicting completion evidence.",
-          "reviewed_code_fingerprint": "1c2deb1979265e34a98a4da300c1bd20c6cf26663958b4610638f3fc2a2599da",
-          "reviewed_diff_fingerprint": "077c8021304646be3e8d184d4ed483f6b41b2d6a31eb93f7c74226244a92a39d",
+          "reason": "Refreshed SECURITY.md codebase attestation fingerprint after clean merge of origin/master (#2896 / #2881).",
+          "reviewed_code_fingerprint": "5bb7ff417e9ccb1607880319954a3a9759e070942653fee6399216e516318d13",
+          "reviewed_diff_fingerprint": "1e600fea8276632ca984f5b57281a2e487ce0a4280c9b1bf98973536258fbb2a",
           "spec_material_hash": "994421ebe986429868cf334264caba531ec209a556eadb1baaaba48d764eaeab"
         }
       ],
@@ -1725,13 +1737,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798746484Z"
+      "updated_at": "1798754818Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Public repository confidentiality; INV-ROOT-ISOLATION; no new daemon/scheduler/second ledger/mandatory model judge; preserve legacy 1.0.0/1.1.0 trajectory hashes."
       ],
-      "artifact_hash": "sha256:b92e7235612323a572ee186177fbb23be44e50beabfdac508de23262e098cc3f",
+      "artifact_hash": "sha256:2f1de667995c7cbb0cff12d4ae8339df00a9c4cc695175ee6f068df40062f729",
       "checks": [
         {
           "name": "cargo_clippy_zero_new_warnings",
@@ -1746,6 +1758,10 @@
           "status": "passed"
         },
         {
+          "name": "cargo_fmt_check_post_merge",
+          "status": "passed"
+        },
+        {
           "name": "clippy_modified_files",
           "status": "passed"
         },
@@ -1754,7 +1770,19 @@
           "status": "passed"
         },
         {
+          "name": "core_governance_document_suite_post_merge",
+          "status": "passed"
+        },
+        {
           "name": "core_governed_transition_suite",
+          "status": "passed"
+        },
+        {
+          "name": "core_governed_transition_suite_post_merge",
+          "status": "passed"
+        },
+        {
+          "name": "core_sidecar_state_suite_post_merge",
           "status": "passed"
         },
         {
@@ -1762,7 +1790,15 @@
           "status": "passed"
         },
         {
+          "name": "core_trajectory_suite_post_merge",
+          "status": "passed"
+        },
+        {
           "name": "core_validation_history_suite",
+          "status": "passed"
+        },
+        {
+          "name": "core_validation_history_suite_post_merge",
           "status": "passed"
         },
         {
@@ -1786,7 +1822,19 @@
           "status": "passed"
         },
         {
+          "name": "merge_origin_master_41fe41061",
+          "status": "passed"
+        },
+        {
           "name": "obligation_ledger_integration_tests",
+          "status": "passed"
+        },
+        {
+          "name": "obligation_ledger_tests_post_merge",
+          "status": "passed"
+        },
+        {
+          "name": "observability_projections_post_merge",
           "status": "passed"
         },
         {
@@ -1859,10 +1907,17 @@
             "intent_id": "intent:run_ff_2661_2589_2588_2578_2868",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:run_ff_2661_2589_2588_2578_2868",
+            "event_id": "event:9",
+            "intent_id": "intent:run_ff_2661_2589_2588_2578_2868",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "run_ff_2661_2589_2588_2578_2868": {
@@ -2021,6 +2076,29 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "Merged origin/master 41fe4106118bb879b84cdda1118906a2c3720e36 (PR #2896 / #2881) cleanly with zero Rust source conflicts; preserved 100% of #2896 and #2898 code, tests, and Living Specs; all 7 targeted local test suites and cargo fmt --check passed."
+                ],
+                "proof_refs": [
+                  "merge_origin_master_41fe41061",
+                  "core_trajectory_suite_post_merge",
+                  "core_governed_transition_suite_post_merge",
+                  "core_sidecar_state_suite_post_merge",
+                  "core_validation_history_suite_post_merge",
+                  "core_governance_document_suite_post_merge",
+                  "obligation_ledger_tests_post_merge",
+                  "observability_projections_post_merge",
+                  "cargo_fmt_check_post_merge"
+                ],
+                "scope": [
+                  "src/decapod/core/{trajectory.rs,trajectory/execution.rs,governance_document.rs,governance_document/merge_reconcile.rs,obligation_ledger.rs,governed_transition.rs,sidecar_state.rs,validation_history.rs},src/decapod/lib.rs,tests/*,.decapod/managed/specs/*"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -2045,6 +2123,7 @@
       "evidence": [
         "All five failing-first regressions reproduced before implementation and all targeted kernel suites passed after implementation (50/50 trajectory, 23/23 obligation_ledger, 45/45 governed_transition, 41/41 validation_history, 80/80 governance_document, 7/7 doc_alignment); full CI verification delegated to decapod validate.",
         "Fixed clippy::cloned_ref_to_slice_refs at tests/obligation_ledger_tests.rs:708 reported by CI run 52944404161 job 163928617814.",
+        "Merged origin/master 41fe4106118bb879b84cdda1118906a2c3720e36 (PR #2896 / #2881) cleanly with zero Rust source conflicts; preserved 100% of #2896 and #2898 code, tests, and Living Specs; all 7 targeted local test suites and cargo fmt --check passed.",
         "Reproduced all 5 negative-case-first Round-2 adversarial regression suites failing (0/5) before fixes, closed all 23 false acceptances and 6 misclassifications plus Living Specs symbol/signature drift, and verified 52/52 trajectory, 47/47 governed_transition, 15/15 validation_history::tests, 80/80 governance_document, 23/23 obligation_ledger_tests, cargo fmt, and zero clippy findings in modified files.",
         "Round-3 negative-case-first RED baseline observed 0/4 passed (4 failed) before fixes; after all 10 surgical fixes: 4/4 round3_regressions, 53/53 core::trajectory, 48/48 core::governed_transition, 16/16 core::validation_history, 81/81 core::governance_document, 23/23 obligation_ledger_tests, cargo fmt --check OK, zero clippy findings in modified files.",
         "Round-4 negative-case-first RED baseline observed 0/2 passed (2 failed) before fixes; after all 5 Round-3 audit fixes and 2 companion polish fixes: 54/54 core::trajectory (including issue_2588_round4_regressions with k=16 consecutive ** O(n*m) DP), 49/49 core::governed_transition (including issue_2578_and_2589_round4_regressions), cargo fmt --check OK, zero clippy findings in modified files."

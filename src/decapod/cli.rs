@@ -5608,7 +5608,7 @@ pub(crate) enum InquisitionCommand {
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
     },
-    /// Compose a zero-transcript PortableContextBundle v2 handoff envelope (#2447)
+    /// Compose a zero-transcript PortableContextBundle v2 handoff envelope (#2447, #2881)
     Handoff {
         #[clap(short, long)]
         dir: Option<PathBuf>,
@@ -5621,6 +5621,12 @@ pub(crate) enum InquisitionCommand {
         /// Optional deployment environment filter.
         #[clap(long)]
         environment: Option<String>,
+        /// Optional opaque continuation cursor returned by a prior paged handoff response.
+        #[clap(long)]
+        continuation_cursor: Option<String>,
+        /// Maximum open obligations returned per page (1..=128, default 128).
+        #[clap(long)]
+        max_obligations_per_page: Option<usize>,
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
     },
