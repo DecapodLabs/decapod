@@ -1446,6 +1446,14 @@
         "tests/unit/core/execution_checkpoint_tests.rs",
         "tests/unit/core/trajectory_tests.rs"
       ]
+    },
+    {
+      "id": "cp-formal-factory-clippy-fix",
+      "summary": "Fix clippy::cloned_ref_to_slice_refs in tests/obligation_ledger_tests.rs:708 and refresh spec reviews.",
+      "input_digest": "sha256:83f69751d7906abdafe612e48092d6f79d12336ad4e3f1b334b2f4ebc8dade62",
+      "proof_refs": [
+        "tests/obligation_ledger_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1640,33 +1648,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Formal Factory kernel architecture for #2661, #2589, #2588, #2578, and #2868 across trajectory, obligation_ledger, governed_transition, sidecar_state, trajectory/execution, and validation_history.",
-          "reviewed_code_fingerprint": "d60903453f89562e880db98dd14344660d19c1519400db75a4cf6ab69705fdf2",
-          "reviewed_diff_fingerprint": "46fe83259608780500d925de80a9fc4228cd899856f0e2958e0be456cd491ce0",
+          "reason": "Verified architecture spec alignment after clippy slice::from_ref fix in tests/obligation_ledger_tests.rs.",
+          "reviewed_code_fingerprint": "83872668aa401a98529e1d8e39ac4ba651335e9d495d94accda16f5b7d76f500",
+          "reviewed_diff_fingerprint": "85a130a843018787fa26d47e994cca974d92a6df3fc6e7058ee02b39d61ab3ad",
           "spec_material_hash": "e7d34665e752bd01736730c60736a9543c6a34ea8a93b2787100e4d64730de49"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented newly exported types, functions, constants, and schema versions for #2661, #2589, #2588, #2578, and #2868.",
-          "reviewed_code_fingerprint": "d60903453f89562e880db98dd14344660d19c1519400db75a4cf6ab69705fdf2",
-          "reviewed_diff_fingerprint": "46fe83259608780500d925de80a9fc4228cd899856f0e2958e0be456cd491ce0",
+          "reason": "Verified interfaces spec alignment after clippy slice::from_ref fix in tests/obligation_ledger_tests.rs.",
+          "reviewed_code_fingerprint": "83872668aa401a98529e1d8e39ac4ba651335e9d495d94accda16f5b7d76f500",
+          "reviewed_diff_fingerprint": "85a130a843018787fa26d47e994cca974d92a6df3fc6e7058ee02b39d61ab3ad",
           "spec_material_hash": "e9f05b88eaf5a13530548c337026ae489ca9fc0ab7d8583d0c4e59ef504c1585"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented Ring-0 verification suites and operational recovery rules for ReconciliationPending, readback-gated retry, VALIDATION_HISTORY_UNAVAILABLE, and legacy 1.0.0/1.1.0 trajectory compatibility.",
-          "reviewed_code_fingerprint": "d60903453f89562e880db98dd14344660d19c1519400db75a4cf6ab69705fdf2",
-          "reviewed_diff_fingerprint": "46fe83259608780500d925de80a9fc4228cd899856f0e2958e0be456cd491ce0",
+          "reason": "Verified operations spec alignment after clippy slice::from_ref fix in tests/obligation_ledger_tests.rs.",
+          "reviewed_code_fingerprint": "83872668aa401a98529e1d8e39ac4ba651335e9d495d94accda16f5b7d76f500",
+          "reviewed_diff_fingerprint": "85a130a843018787fa26d47e994cca974d92a6df3fc6e7058ee02b39d61ab3ad",
           "spec_material_hash": "2acf24c562a74559476ab6e33c9a1db247c10314a5c41bfa6753ec60b5c50fb5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented trust, isolation, and fail-closed security boundaries across intent alignment (#2661), stagnation/trace integrity (#2589), scope-vs-grant separation (#2588), verifier independence (#2578), and sidecar verification custody (#2868).",
-          "reviewed_code_fingerprint": "d60903453f89562e880db98dd14344660d19c1519400db75a4cf6ab69705fdf2",
-          "reviewed_diff_fingerprint": "46fe83259608780500d925de80a9fc4228cd899856f0e2958e0be456cd491ce0",
+          "reason": "Verified security spec alignment after clippy slice::from_ref fix in tests/obligation_ledger_tests.rs.",
+          "reviewed_code_fingerprint": "83872668aa401a98529e1d8e39ac4ba651335e9d495d94accda16f5b7d76f500",
+          "reviewed_diff_fingerprint": "85a130a843018787fa26d47e994cca974d92a6df3fc6e7058ee02b39d61ab3ad",
           "spec_material_hash": "b0f662256b8b0543bb6fc64350db5c04f0e42148735fb6c2af1db441a5a87fed"
         }
       ],
@@ -1678,13 +1686,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798711015Z"
+      "updated_at": "1798718333Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Public repository confidentiality; INV-ROOT-ISOLATION; no new daemon/scheduler/second ledger/mandatory model judge; preserve legacy 1.0.0/1.1.0 trajectory hashes."
       ],
-      "artifact_hash": "sha256:d6654baec56b1e7097049c2e9a4e5e7595816360dabda21eeb8b9f308518456c",
+      "artifact_hash": "sha256:76edb23b1ef3c4d0306689b2e7946cf72ae60c692925e0e396cb4ad64adf2fb7",
       "checks": [
         {
           "name": "cargo_fmt",
@@ -1711,7 +1719,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "ready_for_validation",
+      "current_phase": "clippy_fix_and_revalidate",
       "custody": {
         "events": [
           {
@@ -1732,10 +1740,17 @@
             "intent_id": "intent:run_ff_2661_2589_2588_2578_2868",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:run_ff_2661_2589_2588_2578_2868",
+            "event_id": "event:5",
+            "intent_id": "intent:run_ff_2661_2589_2588_2578_2868",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "run_ff_2661_2589_2588_2578_2868": {
@@ -1787,6 +1802,23 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "clippy_fix_and_revalidate",
+                "command": "cargo fmt --all -- --check",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "tests/obligation_ledger_tests.rs",
+                  "Fixed clippy::cloned_ref_to_slice_refs at tests/obligation_ledger_tests.rs:708 reported by CI run 52944404161 job 163928617814."
+                ],
+                "proof_refs": [
+                  "cargo_fmt"
+                ],
+                "scope": [
+                  "src/decapod/core/{trajectory.rs,trajectory/execution.rs,governance_document.rs,governance_document/merge_reconcile.rs,obligation_ledger.rs,governed_transition.rs,sidecar_state.rs,validation_history.rs},src/decapod/lib.rs,tests/*,.decapod/managed/specs/*"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1803,7 +1835,8 @@
       ],
       "destination": "Publication-ready governed PR against DecapodLabs/decapod master referencing #2661, #2589, #2588, #2578, and #2868.",
       "evidence": [
-        "All five failing-first regressions reproduced before implementation and all targeted kernel suites passed after implementation (50/50 trajectory, 23/23 obligation_ledger, 45/45 governed_transition, 41/41 validation_history, 80/80 governance_document, 7/7 doc_alignment); full CI verification delegated to decapod validate."
+        "All five failing-first regressions reproduced before implementation and all targeted kernel suites passed after implementation (50/50 trajectory, 23/23 obligation_ledger, 45/45 governed_transition, 41/41 validation_history, 80/80 governance_document, 7/7 doc_alignment); full CI verification delegated to decapod validate.",
+        "Fixed clippy::cloned_ref_to_slice_refs at tests/obligation_ledger_tests.rs:708 reported by CI run 52944404161 job 163928617814."
       ],
       "inspected_files": [
         "src/decapod/core/governance_document.rs",

@@ -705,7 +705,11 @@ fn issue_2589_real_producer_separates_display_hints_from_material_prerequisites_
         next_admissible_action: "Run `decapod validate`".into(),
     };
 
-    let ledger1 = derive_obligation_ledger(Some("code_2589"), Some(2589), &[base_input.clone()]);
+    let ledger1 = derive_obligation_ledger(
+        Some("code_2589"),
+        Some(2589),
+        std::slice::from_ref(&base_input),
+    );
     let mut hint_only = base_input.clone();
     hint_only.next_admissible_action = "Validate that same candidate now".into();
     let ledger2 = derive_obligation_ledger(Some("code_2589"), Some(2589), &[hint_only]);
