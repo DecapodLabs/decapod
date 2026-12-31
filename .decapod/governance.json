@@ -1447,6 +1447,11 @@
       "id": "cp-fix-validation-history-test-delimiter",
       "summary": "Restore closing assert delimiter in sidecar_lookup_for_target_and_current_workunit_2868 after merging #2900 and #2898 tests.",
       "input_digest": "sha256:73cf527ef1d2e8ac9ce0b2200739341bfb17d0a015d1410091e1520e188e9091"
+    },
+    {
+      "id": "cp-merge-9-2895",
+      "summary": "Merge Branch #9 (#2895, 3b725915d: required-results completeness gate in peer_collaboration.rs and tests) preserving ancestry.",
+      "input_digest": "sha256:c6610db92f1510d2d5c44011bc23b93f9fc2354ab11f2143a57b4ef21602a839"
     }
   ],
   "intents": {

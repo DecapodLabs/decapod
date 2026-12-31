@@ -20,11 +20,11 @@ use decapod::core::effective_grant::{
 use decapod::core::epistemic_claims::KnowledgeStatus;
 use decapod::core::peer_collaboration::{
     AcceptanceEvidenceSpec, AcceptedCriterion, CheckEvidence, ComposedCandidate,
-    ComposedVerificationViolation, GapClassification, ImpossibilityClaimInput,
-    ImpossibilityDisposition, PeerContribution, PeerGapProposal,
-    PeerProposalNonAuthorityInvariants, PeerPublicationRights, PeerRequestStatus, PolicyGapRule,
-    ProposePeerRequestInput, evaluate_composed_integration, reconcile_gap_proposals,
-    verify_peer_request_active_for_claim,
+    ComposedVerificationViolation, ContributionResultStatus, GapClassification,
+    ImpossibilityClaimInput, ImpossibilityDisposition, IntentResultAmendment, PeerContribution,
+    PeerGapProposal, PeerProposalNonAuthorityInvariants, PeerPublicationRights, PeerRequestStatus,
+    PolicyGapRule, ProposePeerRequestInput, ResultConflictResolution,
+    evaluate_composed_integration, reconcile_gap_proposals, verify_peer_request_active_for_claim,
 };
 use decapod::core::principal_authz::DelegationChain;
 use serde_json::{Value, json};
@@ -198,6 +198,14 @@ impl PeerCollabFixture {
             &["init", "--force", "--no-container-workspaces", "--no-ci"],
         );
         assert!(init.success(), "decapod init failed:\n{}", init.combined());
+        let cfg_path = fx.repo.join(".decapod/config.toml");
+        let mut cfg_text = fs::read_to_string(&cfg_path)
+            .unwrap()
+            .replace("backend = \"state\"", "backend = \"sqlite\"")
+            .replace("backend = \"local\"", "backend = \"sqlite\"")
+            .replace("backend = \"sidecar\"", "backend = \"sqlite\"");
+        cfg_text.push_str("\n[workspace]\nmin_free_bytes = 0\n");
+        fs::write(&cfg_path, cfg_text).unwrap();
         let add_out = git_cmd(&fx.repo, &["add", "-A"]);
         assert!(add_out.status.success());
         let commit_out = git_cmd(
@@ -1015,6 +1023,13 @@ fn positive_cross_principal_two_paths_and_guarded_publication() {
                     evidence_ref: "check:a".to_string(),
                     verified_behaviors: BTreeSet::from(["behavior:module_a_enabled".to_string()]),
                 }],
+                result_id: None,
+                result_status: ContributionResultStatus::Active,
+                intent_ref: None,
+                base_sha: None,
+                candidate_head_sha: None,
+                supersedes_head_sha: None,
+                authorized_replacement_ref: None,
             },
             PeerContribution {
                 actor_id: "agent-principal-b".to_string(),
@@ -1030,6 +1045,13 @@ fn positive_cross_principal_two_paths_and_guarded_publication() {
                     evidence_ref: "check:b2".to_string(),
                     verified_behaviors: BTreeSet::from(["behavior:module_b_enabled".to_string()]),
                 }],
+                result_id: None,
+                result_status: ContributionResultStatus::Active,
+                intent_ref: None,
+                base_sha: None,
+                candidate_head_sha: None,
+                supersedes_head_sha: None,
+                authorized_replacement_ref: None,
             },
         ],
         &ComposedCandidate {
@@ -1055,8 +1077,11 @@ fn positive_cross_principal_two_paths_and_guarded_publication() {
                     "behavior:composed_protocol_v2".to_string(),
                 ]),
                 allowed_scopes: BTreeSet::new(),
+                required_results: BTreeSet::new(),
             }],
             observed_composed_behaviors: BTreeSet::new(),
+            intent_amendments: Vec::new(),
+            result_conflict_resolutions: Vec::new(),
         },
     );
     assert!(path2_verdict.passed);
@@ -1391,6 +1416,13 @@ fn concurrent_gap_reconciliation_and_green_local_broken_integration_counterexamp
                 evidence_ref: "log:local-a-green".to_string(),
                 verified_behaviors: BTreeSet::from(["behavior:module_a_enabled".to_string()]),
             }],
+            result_id: None,
+            result_status: ContributionResultStatus::Active,
+            intent_ref: None,
+            base_sha: None,
+            candidate_head_sha: None,
+            supersedes_head_sha: None,
+            authorized_replacement_ref: None,
         },
         PeerContribution {
             actor_id: "agent-principal-b".to_string(),
@@ -1406,6 +1438,13 @@ fn concurrent_gap_reconciliation_and_green_local_broken_integration_counterexamp
                 evidence_ref: "log:local-b-green".to_string(),
                 verified_behaviors: BTreeSet::from(["behavior:module_b_enabled".to_string()]),
             }],
+            result_id: None,
+            result_status: ContributionResultStatus::Active,
+            intent_ref: None,
+            base_sha: None,
+            candidate_head_sha: None,
+            supersedes_head_sha: None,
+            authorized_replacement_ref: None,
         },
     ];
     let criteria = vec![AcceptedCriterion {
@@ -1418,6 +1457,7 @@ fn concurrent_gap_reconciliation_and_green_local_broken_integration_counterexamp
             "behavior:composed_protocol_v2".to_string(),
         ]),
         allowed_scopes: BTreeSet::new(),
+        required_results: BTreeSet::new(),
     }];
 
     let broken_verdict = evaluate_composed_integration(
@@ -1437,6 +1477,8 @@ fn concurrent_gap_reconciliation_and_green_local_broken_integration_counterexamp
             }],
             accepted_criteria: criteria.clone(),
             observed_composed_behaviors: BTreeSet::new(),
+            intent_amendments: Vec::new(),
+            result_conflict_resolutions: Vec::new(),
         },
     );
     assert!(!broken_verdict.passed);
@@ -1477,6 +1519,8 @@ fn concurrent_gap_reconciliation_and_green_local_broken_integration_counterexamp
             }],
             accepted_criteria: criteria.clone(),
             observed_composed_behaviors: BTreeSet::new(),
+            intent_amendments: Vec::new(),
+            result_conflict_resolutions: Vec::new(),
         },
     );
     assert!(!stale_verdict.passed);
@@ -1529,6 +1573,8 @@ fn concurrent_gap_reconciliation_and_green_local_broken_integration_counterexamp
             }],
             accepted_criteria: criteria.clone(),
             observed_composed_behaviors: BTreeSet::new(),
+            intent_amendments: Vec::new(),
+            result_conflict_resolutions: Vec::new(),
         },
     );
     assert!(!omitted_verdict.passed);
@@ -1556,10 +1602,362 @@ fn concurrent_gap_reconciliation_and_green_local_broken_integration_counterexamp
             }],
             accepted_criteria: criteria,
             observed_composed_behaviors: BTreeSet::new(),
+            intent_amendments: Vec::new(),
+            result_conflict_resolutions: Vec::new(),
         },
     );
     assert!(final_verdict.passed);
     assert!(final_verdict.can_discharge_shared_obligations);
+}
+
+#[test]
+fn required_results_completeness_gate_prevents_partial_discharge_2895() {
+    let fx = PeerCollabFixture::new();
+    let base_sha = git_rev_parse(&fx.repo, "master");
+    let pw_a = fx.acquire_session("agent-principal-a");
+
+    let head_a = "1111111111111111111111111111111111111111".to_string();
+    let tree_a = "1111111111111111111111111111111111111112".to_string();
+    let head_b = "2222222222222222222222222222222222222221".to_string();
+    let tree_b = "2222222222222222222222222222222222222222".to_string();
+    let head_b_alt = "3333333333333333333333333333333333333331".to_string();
+    let tree_b_alt = "3333333333333333333333333333333333333332".to_string();
+    let head_opt = "4444444444444444444444444444444444444441".to_string();
+    let tree_opt = "4444444444444444444444444444444444444442".to_string();
+    let composed_head = "5555555555555555555555555555555555555551".to_string();
+    let composed_tree = "5555555555555555555555555555555555555552".to_string();
+    let stale_base = "9999999999999999999999999999999999999999".to_string();
+    let stale_composed = "8888888888888888888888888888888888888888".to_string();
+
+    let contrib_a = PeerContribution {
+        actor_id: "agent-principal-a".to_string(),
+        principal_id: "human-principal-a".to_string(),
+        task_id: "task-result-a".to_string(),
+        head_sha: head_a.clone(),
+        tree_sha: tree_a.clone(),
+        local_checks: vec![CheckEvidence {
+            check_id: "local:a".to_string(),
+            passed: true,
+            commit_sha: head_a.clone(),
+            tree_sha: tree_a.clone(),
+            evidence_ref: "log:local-a".to_string(),
+            verified_behaviors: BTreeSet::from(["behavior:a".to_string()]),
+        }],
+        result_id: Some("result:a".to_string()),
+        result_status: ContributionResultStatus::Active,
+        intent_ref: Some("intent:#2895".to_string()),
+        base_sha: Some(base_sha.clone()),
+        candidate_head_sha: Some(composed_head.clone()),
+        supersedes_head_sha: None,
+        authorized_replacement_ref: None,
+    };
+
+    let contrib_b = PeerContribution {
+        actor_id: "agent-principal-b".to_string(),
+        principal_id: "human-principal-b".to_string(),
+        task_id: "task-result-b".to_string(),
+        head_sha: head_b.clone(),
+        tree_sha: tree_b.clone(),
+        local_checks: vec![CheckEvidence {
+            check_id: "local:b".to_string(),
+            passed: true,
+            commit_sha: head_b.clone(),
+            tree_sha: tree_b.clone(),
+            evidence_ref: "log:local-b".to_string(),
+            verified_behaviors: BTreeSet::from(["behavior:b".to_string()]),
+        }],
+        result_id: Some("result:b".to_string()),
+        result_status: ContributionResultStatus::Active,
+        intent_ref: Some("intent:#2895".to_string()),
+        base_sha: Some(base_sha.clone()),
+        candidate_head_sha: Some(composed_head.clone()),
+        supersedes_head_sha: None,
+        authorized_replacement_ref: None,
+    };
+
+    let contrib_opt = PeerContribution {
+        actor_id: "agent-principal-c".to_string(),
+        principal_id: "human-principal-c".to_string(),
+        task_id: "task-result-opt".to_string(),
+        head_sha: head_opt.clone(),
+        tree_sha: tree_opt.clone(),
+        local_checks: vec![CheckEvidence {
+            check_id: "local:opt".to_string(),
+            passed: true,
+            commit_sha: head_opt.clone(),
+            tree_sha: tree_opt.clone(),
+            evidence_ref: "log:local-opt".to_string(),
+            verified_behaviors: BTreeSet::new(),
+        }],
+        result_id: Some("result:optional-notes".to_string()),
+        result_status: ContributionResultStatus::Active,
+        intent_ref: Some("intent:#2895".to_string()),
+        base_sha: Some(base_sha.clone()),
+        candidate_head_sha: Some(composed_head.clone()),
+        supersedes_head_sha: None,
+        authorized_replacement_ref: None,
+    };
+
+    let base_candidate = ComposedCandidate {
+        intent_ref: "intent:#2895".to_string(),
+        base_sha: base_sha.clone(),
+        composed_head_sha: composed_head.clone(),
+        composed_tree_sha: composed_tree.clone(),
+        composed_checks: vec![CheckEvidence {
+            check_id: "composed:integration".to_string(),
+            passed: true,
+            commit_sha: composed_head.clone(),
+            tree_sha: composed_tree.clone(),
+            evidence_ref: "log:composed-pass".to_string(),
+            verified_behaviors: BTreeSet::from(["behavior:composed".to_string()]),
+        }],
+        accepted_criteria: vec![AcceptedCriterion {
+            criterion_id: "crit:required-ab".to_string(),
+            intent_ref: "intent:#2895".to_string(),
+            summary: "Both independent results A and B are required".to_string(),
+            required_behaviors: BTreeSet::from(["behavior:composed".to_string()]),
+            allowed_scopes: BTreeSet::new(),
+            required_results: BTreeSet::from(["result:a".to_string(), "result:b".to_string()]),
+        }],
+        observed_composed_behaviors: BTreeSet::new(),
+        intent_amendments: Vec::new(),
+        result_conflict_resolutions: Vec::new(),
+    };
+
+    // 1. Only result:a + passing composed check -> denies discharge and reports missing result:b.
+    //    Also verify through the real `decapod rpc --op peer.integration.evaluate` CLI entry point.
+    let rpc_params = json!({
+        "contributions": [contrib_a],
+        "candidate": base_candidate,
+    });
+    let rpc_res = fx.run_cli(
+        "agent-principal-a",
+        Some(&pw_a),
+        &fx.repo,
+        &[
+            "rpc",
+            "--op",
+            "peer.integration.evaluate",
+            "--params",
+            &rpc_params.to_string(),
+        ],
+    );
+    assert!(rpc_res.success(), "RPC failed: {}", rpc_res.combined());
+    let rpc_verdict = &rpc_res.json()["result"];
+    assert_eq!(rpc_verdict["passed"], false);
+    assert_eq!(rpc_verdict["can_discharge_shared_obligations"], false);
+    assert_eq!(
+        rpc_verdict["required_results_diagnostics"]["missing_required_results"],
+        json!(["result:b"])
+    );
+
+    // Duplicate result:a or an optional result cannot fill missing result:b.
+    let dup_opt_verdict = evaluate_composed_integration(
+        &[contrib_a.clone(), contrib_a.clone(), contrib_opt.clone()],
+        &base_candidate,
+    );
+    assert!(!dup_opt_verdict.passed);
+    assert!(!dup_opt_verdict.can_discharge_shared_obligations);
+    assert!(dup_opt_verdict.violations.iter().any(|v| matches!(
+        v,
+        ComposedVerificationViolation::MissingRequiredResult { result_id, .. }
+        if result_id == "result:b"
+    )));
+    let dup_diag = dup_opt_verdict
+        .required_results_diagnostics
+        .as_ref()
+        .unwrap();
+    assert_eq!(dup_diag.missing_required_results, vec!["result:b"]);
+    assert_eq!(dup_diag.optional_results.len(), 1);
+    assert_eq!(
+        dup_diag.optional_results[0].result_id.as_deref(),
+        Some("result:optional-notes")
+    );
+
+    // 2. Superseded result for the same task cannot fulfill the current obligation.
+    let mut superseded_b = contrib_b.clone();
+    superseded_b.result_status = ContributionResultStatus::Superseded;
+    let sup_verdict =
+        evaluate_composed_integration(&[contrib_a.clone(), superseded_b.clone()], &base_candidate);
+    assert!(!sup_verdict.passed);
+    assert!(!sup_verdict.can_discharge_shared_obligations);
+    assert!(sup_verdict.violations.iter().any(|v| matches!(
+        v,
+        ComposedVerificationViolation::SupersededRequiredResult { result_id, .. }
+        if result_id == "result:b"
+    )));
+    assert!(sup_verdict.violations.iter().any(|v| matches!(
+        v,
+        ComposedVerificationViolation::MissingRequiredResult { result_id, .. }
+        if result_id == "result:b"
+    )));
+
+    // Stale candidate (stale base_sha or stale candidate_head_sha) cannot fulfill the obligation.
+    let mut stale_base_b = contrib_b.clone();
+    stale_base_b.base_sha = Some(stale_base);
+    let stale_base_verdict =
+        evaluate_composed_integration(&[contrib_a.clone(), stale_base_b], &base_candidate);
+    assert!(!stale_base_verdict.passed);
+    assert!(stale_base_verdict.violations.iter().any(|v| matches!(
+        v,
+        ComposedVerificationViolation::StaleRequiredResultCandidate { result_id, .. }
+        if result_id == "result:b"
+    )));
+
+    let mut stale_head_b = contrib_b.clone();
+    stale_head_b.candidate_head_sha = Some(stale_composed);
+    let stale_head_verdict =
+        evaluate_composed_integration(&[contrib_a.clone(), stale_head_b], &base_candidate);
+    assert!(!stale_head_verdict.passed);
+    assert!(stale_head_verdict.violations.iter().any(|v| matches!(
+        v,
+        ComposedVerificationViolation::StaleRequiredResultCandidate { result_id, .. }
+        if result_id == "result:b"
+    )));
+
+    // Authorized replacement agent satisfies result:b with current evidence.
+    let mut replacement_b = contrib_b.clone();
+    replacement_b.actor_id = "agent-principal-b-replacement".to_string();
+    replacement_b.head_sha = head_b_alt.clone();
+    replacement_b.tree_sha = tree_b_alt.clone();
+    replacement_b.local_checks[0].commit_sha = head_b_alt.clone();
+    replacement_b.local_checks[0].tree_sha = tree_b_alt.clone();
+    replacement_b.supersedes_head_sha = Some(head_b.clone());
+    replacement_b.authorized_replacement_ref = Some("auth:replacement:b-2895".to_string());
+    let replacement_verdict = evaluate_composed_integration(
+        &[contrib_a.clone(), contrib_b.clone(), replacement_b.clone()],
+        &base_candidate,
+    );
+    assert!(replacement_verdict.passed);
+    assert!(replacement_verdict.can_discharge_shared_obligations);
+    assert_eq!(
+        replacement_verdict
+            .required_results_diagnostics
+            .as_ref()
+            .unwrap()
+            .authorized_replacements,
+        vec!["result:b"]
+    );
+
+    // Conflicting results for result:b without authorization require explicit resolution.
+    let mut conflicting_b = replacement_b.clone();
+    conflicting_b.supersedes_head_sha = None;
+    conflicting_b.authorized_replacement_ref = None;
+    let conflict_verdict = evaluate_composed_integration(
+        &[contrib_a.clone(), contrib_b.clone(), conflicting_b.clone()],
+        &base_candidate,
+    );
+    assert!(!conflict_verdict.passed);
+    assert!(!conflict_verdict.can_discharge_shared_obligations);
+    assert!(conflict_verdict.violations.iter().any(|v| matches!(
+        v,
+        ComposedVerificationViolation::ConflictingRequiredResults { result_id, .. }
+        if result_id == "result:b"
+    )));
+
+    // Explicit resolution selects one candidate and satisfies the control.
+    let mut resolved_candidate = base_candidate.clone();
+    resolved_candidate
+        .result_conflict_resolutions
+        .push(ResultConflictResolution {
+            resolution_id: "res:b-1".to_string(),
+            intent_ref: "intent:#2895".to_string(),
+            result_id: "result:b".to_string(),
+            selected_head_sha: head_b_alt.clone(),
+            resolved_by_principal: "human-principal-lead".to_string(),
+            resolution_ref: "decision:conflict-b-1".to_string(),
+            reason: "Selected replacement implementation after review".to_string(),
+        });
+    let resolved_verdict = evaluate_composed_integration(
+        &[contrib_a.clone(), contrib_b.clone(), conflicting_b],
+        &resolved_candidate,
+    );
+    assert!(resolved_verdict.passed);
+    assert!(resolved_verdict.can_discharge_shared_obligations);
+
+    // 3. Both required results + passing exact-candidate composed check satisfy the control;
+    //    reversing submission order leaves decision and canonical digest unchanged.
+    let verdict_ab =
+        evaluate_composed_integration(&[contrib_a.clone(), contrib_b.clone()], &base_candidate);
+    let verdict_ba =
+        evaluate_composed_integration(&[contrib_b.clone(), contrib_a.clone()], &base_candidate);
+    assert!(verdict_ab.passed);
+    assert!(verdict_ab.can_discharge_shared_obligations);
+    assert_eq!(verdict_ab, verdict_ba);
+    assert_eq!(verdict_ab.verdict_digest, verdict_ba.verdict_digest);
+
+    // A failed composed check still blocks completion even with both required results present.
+    let mut failed_composed_candidate = base_candidate.clone();
+    failed_composed_candidate.composed_checks[0].passed = false;
+    let failed_composed_verdict = evaluate_composed_integration(
+        &[contrib_a.clone(), contrib_b.clone()],
+        &failed_composed_candidate,
+    );
+    assert!(!failed_composed_verdict.passed);
+    assert!(!failed_composed_verdict.can_discharge_shared_obligations);
+    assert!(failed_composed_verdict.violations.iter().any(|v| matches!(
+        v,
+        ComposedVerificationViolation::GreenLocalBrokenIntegration { .. }
+    )));
+
+    // 4. Unauthorized attempt to shrink accepted intent's required set is rejected;
+    //    explicit authorized amendment succeeds and is distinguished from optional/missing inputs.
+    let mut unauth_amend_candidate = base_candidate.clone();
+    unauth_amend_candidate
+        .intent_amendments
+        .push(IntentResultAmendment {
+            amendment_id: "amend:unauth".to_string(),
+            intent_ref: "intent:#2895".to_string(),
+            authorized_by_principal: "unknown".to_string(),
+            authorization_ref: "".to_string(),
+            removed_required_results: BTreeSet::from(["result:b".to_string()]),
+            added_required_results: BTreeSet::new(),
+            reason: "Worker tried to drop result:b".to_string(),
+        });
+    let unauth_verdict =
+        evaluate_composed_integration(std::slice::from_ref(&contrib_a), &unauth_amend_candidate);
+    assert!(!unauth_verdict.passed);
+    assert!(unauth_verdict.violations.iter().any(|v| matches!(
+        v,
+        ComposedVerificationViolation::UnauthorizedIntentAmendment { amendment_id, .. }
+        if amendment_id == "amend:unauth"
+    )));
+    assert!(unauth_verdict.violations.iter().any(|v| matches!(
+        v,
+        ComposedVerificationViolation::MissingRequiredResult { result_id, .. }
+        if result_id == "result:b"
+    )));
+
+    let mut auth_amend_candidate = base_candidate;
+    auth_amend_candidate
+        .intent_amendments
+        .push(IntentResultAmendment {
+            amendment_id: "amend:auth-1".to_string(),
+            intent_ref: "intent:#2895".to_string(),
+            authorized_by_principal: "human-principal-lead".to_string(),
+            authorization_ref: "approval:amend-2895".to_string(),
+            removed_required_results: BTreeSet::from(["result:b".to_string()]),
+            added_required_results: BTreeSet::new(),
+            reason: "Authorized scope reduction removing result:b".to_string(),
+        });
+    let auth_verdict =
+        evaluate_composed_integration(&[contrib_a, contrib_opt], &auth_amend_candidate);
+    assert!(auth_verdict.passed);
+    assert!(auth_verdict.can_discharge_shared_obligations);
+    let auth_diag = auth_verdict.required_results_diagnostics.as_ref().unwrap();
+    assert_eq!(
+        auth_diag.accepted_intent_required_results,
+        vec!["result:a", "result:b"]
+    );
+    assert_eq!(auth_diag.effective_required_results, vec!["result:a"]);
+    assert_eq!(auth_diag.satisfied_required_results, vec!["result:a"]);
+    assert!(auth_diag.missing_required_results.is_empty());
+    assert_eq!(auth_diag.authorized_intent_changes.len(), 1);
+    assert_eq!(auth_diag.optional_results.len(), 1);
+    assert_eq!(
+        auth_diag.optional_results[0].result_id.as_deref(),
+        Some("result:optional-notes")
+    );
 }
 
 #[test]
