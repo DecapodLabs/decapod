@@ -1414,6 +1414,11 @@
       "id": "cp-merge-master-70a3a0a78",
       "summary": "Merge origin/master (70a3a0a78) cleanly with P0 #2885 Plane 4 witness recovery and #2883 0.206.x entrypoint history",
       "input_digest": "sha256:093fe2b389f0bf8e11d11c89081c2a1a6f662387272b3b18e0a4745d863aa565"
+    },
+    {
+      "id": "cp-merge-master-9256cefe3",
+      "summary": "Merge v0.208.0 origin/master (9256cefe3) and refresh 0.208.0 projections for #2885 and #2883",
+      "input_digest": "sha256:d0e3a86e7d4a3aa565db61ffa04e18c64bdba52724f8865b074bebdcb4965bdf"
     }
   ],
   "intents": {
@@ -1457,33 +1462,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled authored living specs with origin/master (70a3a0a78) covering P0 #2885 Plane 4 rollback-journal witness storage, fail-closed diagnostics, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
-          "reviewed_code_fingerprint": "d0964f2c3f60a8fc878b3c5684a8c5c89787c5d54cfec82d54bed1419c029f34",
-          "reviewed_diff_fingerprint": "f70b7ab9b5d0850b6a4d67f51c99facc2836a0dd2422364fd2435b00178c3e25",
+          "reason": "Synced with v0.208.0 origin/master (9256cefe3) and refreshed 0.208.0 projections for P0 #2885 Plane 4 witness recovery and #2883 0.206.x entrypoint history.",
+          "reviewed_code_fingerprint": "15ea5e51c273edaf75fcf86882042d1f2bb48af3de34318bf78161623d8139b8",
+          "reviewed_diff_fingerprint": "3ab17cfbde344b9c6c6518a5bd036149d365a67b2e9cd272dd92905e7e85b369",
           "spec_material_hash": "5a0d588e5502705d479ef17dbb9b3f47c12c390c89a39cf90d828204f5821660"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled authored living specs with origin/master (70a3a0a78) covering P0 #2885 Plane 4 rollback-journal witness storage, fail-closed diagnostics, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
-          "reviewed_code_fingerprint": "d0964f2c3f60a8fc878b3c5684a8c5c89787c5d54cfec82d54bed1419c029f34",
-          "reviewed_diff_fingerprint": "f70b7ab9b5d0850b6a4d67f51c99facc2836a0dd2422364fd2435b00178c3e25",
+          "reason": "Synced with v0.208.0 origin/master (9256cefe3) and refreshed 0.208.0 projections for P0 #2885 Plane 4 witness recovery and #2883 0.206.x entrypoint history.",
+          "reviewed_code_fingerprint": "15ea5e51c273edaf75fcf86882042d1f2bb48af3de34318bf78161623d8139b8",
+          "reviewed_diff_fingerprint": "3ab17cfbde344b9c6c6518a5bd036149d365a67b2e9cd272dd92905e7e85b369",
           "spec_material_hash": "7ff684b237a976a48077a2d05b9fdc9d004d87f3ea7ebd28e52642a540cd8918"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled authored living specs with origin/master (70a3a0a78) covering P0 #2885 Plane 4 rollback-journal witness storage, fail-closed diagnostics, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
-          "reviewed_code_fingerprint": "d0964f2c3f60a8fc878b3c5684a8c5c89787c5d54cfec82d54bed1419c029f34",
-          "reviewed_diff_fingerprint": "f70b7ab9b5d0850b6a4d67f51c99facc2836a0dd2422364fd2435b00178c3e25",
+          "reason": "Synced with v0.208.0 origin/master (9256cefe3) and refreshed 0.208.0 projections for P0 #2885 Plane 4 witness recovery and #2883 0.206.x entrypoint history.",
+          "reviewed_code_fingerprint": "15ea5e51c273edaf75fcf86882042d1f2bb48af3de34318bf78161623d8139b8",
+          "reviewed_diff_fingerprint": "3ab17cfbde344b9c6c6518a5bd036149d365a67b2e9cd272dd92905e7e85b369",
           "spec_material_hash": "7902dd856314382b7a5560c7c97ac89ac089817d721f6dee84fc4af26018291f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled authored living specs with origin/master (70a3a0a78) covering P0 #2885 Plane 4 rollback-journal witness storage, fail-closed diagnostics, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
-          "reviewed_code_fingerprint": "d0964f2c3f60a8fc878b3c5684a8c5c89787c5d54cfec82d54bed1419c029f34",
-          "reviewed_diff_fingerprint": "f70b7ab9b5d0850b6a4d67f51c99facc2836a0dd2422364fd2435b00178c3e25",
+          "reason": "Synced with v0.208.0 origin/master (9256cefe3) and refreshed 0.208.0 projections for P0 #2885 Plane 4 witness recovery and #2883 0.206.x entrypoint history.",
+          "reviewed_code_fingerprint": "15ea5e51c273edaf75fcf86882042d1f2bb48af3de34318bf78161623d8139b8",
+          "reviewed_diff_fingerprint": "3ab17cfbde344b9c6c6518a5bd036149d365a67b2e9cd272dd92905e7e85b369",
           "spec_material_hash": "5bc8393e880082283f278836f67d8a3c09af32d7dd8d9b957b9724636d545c92"
         }
       ],
@@ -1495,7 +1500,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798707913Z"
+      "updated_at": "1798713510Z"
     },
     "trajectory": {
       "active_boundaries": [
