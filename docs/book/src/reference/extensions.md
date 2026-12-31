@@ -129,6 +129,31 @@ decapod marketplace logout
 - **Zero execution on download:** Downloads stage non-executably with bounded transfer sizes, exact length + SHA-256 + runtime admission verification BEFORE atomic promotion. Corrupt, truncated, revoked, or unauthorized updates abort in staging and keep the prior admissible version active.
 - **Offline receipt replay:** Every verified install writes an append-only receipt preserved across `remove`, allowing independent offline verification after uninstall.
 
+### Run a plugin on a project
+
+Use a configured Marketplace endpoint and operator trust roots. Sign in with
+the account that acquired the plugin. Inspect the listing and install a
+compatible release, or use `decapod marketplace restore <listing_id>` on a
+second device. The following example assumes an admitted Handoff release.
+
+```sh
+decapod marketplace run official.handoff capabilities
+decapod marketplace run official.handoff observe_delta --operation handoff.compile --params - <<'JSON'
+{"repo":"example/store","branch":"release","task_id":"demo-42","commits":[{"sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","subject":"Persist cart items"}]}
+JSON
+```
+
+Check the installed operations in `response.result` before running the
+example. Some plugins also provide a synthetic `first_run` example. Review its
+method, operation and parameters as data. The CLI accepts inline JSON or reads
+a single JSON value from standard input with `--params -`. The complete RPC
+request must fit the host payload limit. A conflicting operation in an already
+wrapped payload is rejected.
+
+The result includes a `receipt_id`. Use
+`decapod marketplace verify-receipt <receipt_id>` for offline verification.
+Running again requires a fresh grant. A receipt does not authorize execution.
+
 ### Publisher Submission, Status & Withdrawal Flow
 
 1. Package per-target artifacts offline via `decapod ext package` (`decapod.plugin-release.v1` + `review_evidence_bundle`).

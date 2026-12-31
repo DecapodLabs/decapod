@@ -1452,6 +1452,14 @@
       "proof_refs": [
         "cargo test --lib core::validation_history::sidecar_tests (2/2), core::validation_history::tests (12/12), core::memoria_cli::tests (5/5), --test memoria_cli_integration (8/8)"
       ]
+    },
+    {
+      "id": "cp-2868-2843-merge-41fe41061",
+      "summary": "Merge origin/master (41fe41061 / v0.208.0), reconcile living specs and governance, and refresh 0.208.0 projections.",
+      "input_digest": "sha256:410c1b31a1a04b9b3a42b7cbe81036dbfe7c7a85c9f8869d2130ff65c1dc84bf",
+      "proof_refs": [
+        "cargo test --lib core::validation_history::sidecar_tests (2/2), core::validation_history::tests (12/12), core::memoria_cli::tests (5/5), --test memoria_cli_integration (8/8)"
+      ]
     }
   ],
   "intents": {
@@ -1495,34 +1503,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md after merging origin/master (9f3387661 / PR #2887), preserving both #2868/#2843 sidecar verification/memoria sections and #2803/#2767/#2832 sections.",
-          "reviewed_code_fingerprint": "ab2de0c116c77e82276bb2c48ee455e1010c887d745e6db208f20a8530eecd98",
-          "reviewed_diff_fingerprint": "8df1f228ed49e1c484a3188465456fa6bb3b414a08b2c2ec2a8b1bb6171dbbb4",
-          "spec_material_hash": "7696439a36977e0a224beb4c3976ade1be2a9da7d5f63782822cee231bb8d350"
+          "reason": "Verified ARCHITECTURE.md after merging origin/master (41fe41061 / v0.208.0), preserving #2868/#2843 sidecar verification/memoria architecture alongside #2881/#2893/#2887.",
+          "reviewed_code_fingerprint": "9b860b6b9cf8089c846d2d2949d312c10085ecc8832992385f8a3fd9914c0d29",
+          "reviewed_diff_fingerprint": "06effa420ba7250c9487c63c01d4a07732d421d8aad6b774879badbeb1f93b1e",
+          "spec_material_hash": "16cf25145d64126fff419e165dfb9ac51fbe9b5d255438ce7a3573fdb787db75"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md after merging origin/master (9f3387661 / PR #2887), preserving both #2868/#2843 sidecar contracts and #2803/#2767/#2832 contracts.",
-          "reviewed_code_fingerprint": "ab2de0c116c77e82276bb2c48ee455e1010c887d745e6db208f20a8530eecd98",
-          "reviewed_diff_fingerprint": "8df1f228ed49e1c484a3188465456fa6bb3b414a08b2c2ec2a8b1bb6171dbbb4",
-          "spec_material_hash": "47b73f1d27e8201768090940a0118d9eeaa33c6b44111c29ab9952a003471f5b"
+          "reason": "Verified INTERFACES.md after merging origin/master (41fe41061 / v0.208.0), preserving #2868/#2843 sidecar verification/memoria contracts alongside #2881/#2893/#2887.",
+          "reviewed_code_fingerprint": "9b860b6b9cf8089c846d2d2949d312c10085ecc8832992385f8a3fd9914c0d29",
+          "reviewed_diff_fingerprint": "06effa420ba7250c9487c63c01d4a07732d421d8aad6b774879badbeb1f93b1e",
+          "spec_material_hash": "ffe96951350d0cb3742807fe1d8c731558b429e124c8b8934841f5101538bbf0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified operational procedures unchanged after merging origin/master (9f3387661).",
-          "reviewed_code_fingerprint": "ab2de0c116c77e82276bb2c48ee455e1010c887d745e6db208f20a8530eecd98",
-          "reviewed_diff_fingerprint": "8df1f228ed49e1c484a3188465456fa6bb3b414a08b2c2ec2a8b1bb6171dbbb4",
+          "reason": "Verified operational procedures unchanged after merging origin/master (41fe41061 / v0.208.0).",
+          "reviewed_code_fingerprint": "9b860b6b9cf8089c846d2d2949d312c10085ecc8832992385f8a3fd9914c0d29",
+          "reviewed_diff_fingerprint": "06effa420ba7250c9487c63c01d4a07732d421d8aad6b774879badbeb1f93b1e",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified security invariants unchanged after merging origin/master (9f3387661).",
-          "reviewed_code_fingerprint": "ab2de0c116c77e82276bb2c48ee455e1010c887d745e6db208f20a8530eecd98",
-          "reviewed_diff_fingerprint": "8df1f228ed49e1c484a3188465456fa6bb3b414a08b2c2ec2a8b1bb6171dbbb4",
-          "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
+          "reason": "Verified security invariants unchanged after merging origin/master (41fe41061 / v0.208.0).",
+          "reviewed_code_fingerprint": "9b860b6b9cf8089c846d2d2949d312c10085ecc8832992385f8a3fd9914c0d29",
+          "reviewed_diff_fingerprint": "06effa420ba7250c9487c63c01d4a07732d421d8aad6b774879badbeb1f93b1e",
+          "spec_material_hash": "f803067614ecce23eccf85ea2c1a6ff153a55ab2a028546d74977e1d92571232"
         }
       ],
       "state": "DRAFT",
@@ -1533,7 +1541,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798693892Z"
+      "updated_at": "1798751494Z"
     },
     "trajectory": {
       "active_boundaries": [

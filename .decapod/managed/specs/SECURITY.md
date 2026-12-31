@@ -1,3 +1,7 @@
+## Marketplace plugin workflows
+
+`bind_run_operation` rejects conflicting envelope and flag identities before requesting runtime authorization. `parse_run_params` limits stdin reads to the RPC byte budget plus one byte for overflow detection. The full request must still satisfy `PluginRpcRequest::validate`. The test suite uses explicit fixture paths and never searches a developer account for installed plugins.
+
 ## Consolidated Security Boundaries (Public Hygiene, Archived/Migrated Prerequisites, Egress Inventory & SDK Admission Separation)
 
 - **Public/private disclosure enforcement (`tests/doc_alignment.rs::test_public_docs_selective_disclosure_boundary`, `#2802`, `#2856`)**: Public source, test fixtures, documentation, and Living Specs contain zero private repository URLs, internal server paths, or private issue references.
@@ -2221,7 +2225,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ab2de0c116c77e82276bb2c48ee455e1010c887d745e6db208f20a8530eecd98`
+- Repository signal fingerprint: `9b860b6b9cf8089c846d2d2949d312c10085ecc8832992385f8a3fd9914c0d29`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

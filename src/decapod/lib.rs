@@ -18427,14 +18427,9 @@ fn run_marketplace_command(cli: MarketplaceCli) -> Result<(), error::DecapodErro
         } => {
             let cwd = std::env::current_dir().map_err(error::DecapodError::IoError)?;
             let selected_worktree = worktree.or(repo_root).unwrap_or(cwd);
-            let parsed_params: serde_json::Value = match params {
-                Some(raw) => serde_json::from_str(&raw).map_err(|e| {
-                    error::DecapodError::ValidationError(format!(
-                        "MARKET_RUN_INVALID_PARAMS_JSON: {e}"
-                    ))
-                })?,
-                None => serde_json::json!({}),
-            };
+            let parsed_params =
+                core::marketplace::parse_run_params(params.as_deref(), std::io::stdin())
+                    .map_err(error::DecapodError::ValidationError)?;
             let outcome = client
                 .run_plugin(
                     &listing_id,
@@ -20404,6 +20399,8 @@ fn run_inquisition_command(cli: InquisitionCli) -> Result<(), error::DecapodErro
             task_id,
             session_id,
             environment,
+            continuation_cursor,
+            max_obligations_per_page,
             format,
         } => {
             let root = resolve_observe_root(dir)?;
@@ -20411,6 +20408,8 @@ fn run_inquisition_command(cli: InquisitionCli) -> Result<(), error::DecapodErro
                 task_id,
                 session_id,
                 environment,
+                continuation_cursor,
+                max_obligations_per_page,
             };
             let env = inq::dispatch_inquisition_rpc_op(
                 &root,

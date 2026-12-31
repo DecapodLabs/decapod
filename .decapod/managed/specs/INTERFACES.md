@@ -9,6 +9,18 @@
   - On sidecar-backed repos (`[state].backend = "sidecar"`), `decapod memoria {init|status|remember|recall|search}` emit `mode: "sidecar_memoria"`, `physical_state_backend: "sidecar"`, `authoritative_writer: "SidecarMemoria"`, `stage: "SidecarAuthoritative"`, and `authority_plane: "advisory_memory"`.
   - `decapod memoria status` / `recall` / `search` report `knowledge_state` (`"missing_sidecar" | "empty" | "pending" | "inaccessible" | "stale" | "populated"`), `sync_state` (`"missing_sidecar" | "local_only" | "synced" | "inaccessible"`), `stale: bool`, `remote_error: Option<String>`, `pending_entry_count`, `active_entry_count`, `revoked_entry_count`, and `superseded_entry_count`, while creating zero `.decapod/data/decapod.db` SQLite files and keeping personal `--store` stores isolated.
 
+## Scoped Handoff Pagination, Coverage & Multi-Surface Contracts (#2881)
+
+- **CLI, RPC & MCP handoff query parameters (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/inquisition/handoff.rs`, `src/decapod/core/agent_interop/mcp.rs`, `docs/agent/command-contracts.md`)**:
+  - CLI: `decapod inquisition handoff [--dir <PATH>] [--task-id <ID>] [--session-id <ID>] [--environment <ENV>] [--continuation-cursor <CURSOR>] [--max-obligations-per-page <1..=128>] [--format json|text]`.
+  - RPC (`inquisition.handoff`) & MCP (`decapod_inquisition_handoff`): additive optional `HandoffInquisitionQuery.{continuation_cursor: Option<String>, max_obligations_per_page: Option<usize>}` (default `DEFAULT_HANDOFF_OBLIGATIONS_PER_PAGE = 128`, hard ceiling `MAX_HANDOFF_OBLIGATIONS_PER_PAGE = 128`; invalid page sizes `< 1` or `> 128` fail closed with `INVALID_PAGE_SIZE`).
+- **Additive `PortableContextBundleV2` pagination & 4-way coverage surface (`src/decapod/core/inquisition/handoff.rs`, re-exported via `src/decapod/core/inquisition/mod.rs` & `src/decapod/core/context_bundle.rs`)**:
+  - Types & constants: `HandoffCoverageStatus::{Complete, Partial, Unavailable, Denied}`, `HandoffPaginationSummary` (`page_index`, `page_size`, `returned_in_page`, `prior_delivered`, `has_more`, `next_cursor`, `complete_from_zero`, `after_obligation_id`), `HandoffSourceCoverage` (`status`, `backend`, `task_source`, `governance_source`, `obligation_source`, `complete_empty_confirmed`), `DEFAULT_HANDOFF_OBLIGATIONS_PER_PAGE`, `MAX_HANDOFF_OBLIGATIONS_PER_PAGE`, and `run_handoff_inquisition_with_remote_adapter`.
+  - Synchronized `InquisitionReceipt.coverage` (`BoundedCoverage` via `finalize_inquisition_receipt_with_coverage`): maps `Complete` -> `TotalsSemantics::Exact`, `Partial` -> `partial_response = true, has_more = true, TotalsSemantics::LowerBound`, `Unavailable` -> `partial_response = true, TotalsSemantics::Unknown, missing_fields: [TypedObservationDiagnostic]`, and `Denied` -> `partial_response = true, TotalsSemantics::Unknown, denial_reasons: [TypedObservationDiagnostic]`. Unconditionally keeps `grants_current_readiness = false`, `authoritative = false`, `read_only = true`, and `transcript_included = false`.
+- **Exact read-only lookup & remote/sidecar adapter surfaces (`src/decapod/core/observability_projections/snapshot.rs`, `src/decapod/core/observability_projections/qualification.rs`, `src/decapod/core/dactyl_todo.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/causal_graph.rs`)**:
+  - Exports `RemoteReadDiagnosticKind::AccessDenied` (mapped to `DiagnosticCategory::Denied`), `RemoteTaskReadAdapter::read_task_readonly`, `read_task_by_id_readonly_with_remote_adapter`, `DactylTodoStore::get_task_readonly`, `SidecarStateRepo::{get_task_readonly_offline, list_active_readonly_offline}`, `CausalGraphQuery.{focus_task_id, focus_intent_id}`, and `CausalGraph.source_truncated`.
+  - Deterministic abstention & denial codes: `TASK_NOT_FOUND`, `TASK_OUTSIDE_CURRENT_PLAN`, `MISSING_INTENT_BINDING`, `AMBIGUOUS_INTENT_BINDING`, `INVALID_CONTINUATION_CURSOR`, `CONTINUATION_SCOPE_MISMATCH`, `STALE_CONTINUATION_CURSOR`, `SQLITE_ACCESS_DENIED`, `SQLITE_SOURCE_UNAVAILABLE`, `SQLITE_QUERY_FAILED`, `GOVERNANCE_ACCESS_DENIED`, `GOVERNANCE_UNAVAILABLE`, `SIDECAR_ACCESS_DENIED`, `SIDECAR_NOT_INITIALIZED`, `SIDECAR_OBLIGATIONS_UNSUPPORTED`, `REMOTE_OBSERVE_ACCESS_DENIED`, `CLOUD_DATASTORE_READBACK_UNAVAILABLE`, and `REMOTE_OBLIGATIONS_UNSUPPORTED`.
+
 ## Built-In Offline Constitution & `OVERRIDE.md` Custody Contracts (#2803, #2767, #2832)
 
 - **Build-time & runtime bundling invariants (`Cargo.toml`, `assets/build/compress_constitution.rs`, `src/decapod/core/assets.rs`, `src/decapod/core/extracted_plugins.rs`)**:
@@ -69,6 +81,10 @@
   - Public types: `AdoptedDecisionStatus::Retired`, `AdoptedDecisionGovernanceMeta`, `AdoptedDecisionRecord.{governance_meta, superseded_by_children}`, `DecisionProposalAccount`, `DecisionConsentAttestation`, `GovernedDecisionAdoptionRequest`, `GoverningDecisionStatus`, `CompetingBranchSummary`, `GoverningDecisionResolution`, `DecisionPayloadAvailability`, `DecisionLineageStep`, and `DecisionLineageExplanation`.
   - Public functions: `compute_decision_proposal_digest`, `submit_decision_proposal`, `reject_decision_proposal`, `accept_governed_decision_adoption`, `record_competing_decision_branch`, `archive_decision_payload_preserving_lineage`, `resolve_governing_decision_readonly`, `explain_decision_lineage_readonly`, `record_adopted_decision_sidecar`, `read_adopted_decisions_sidecar`, `record_decision_check_observation_sidecar`, `read_decision_check_observations_sidecar`, and `source_provenance::project_decision_version_trace_as_of`.
   - Fail-closed codes: `DECISION_TRACE_CONFLICT_UNRESOLVED`, owner-authority refusal, stale predecessor conflict, proposal-digest consent mismatch, reasonless adoption refusal, and replayed decision-ID refusal; verified in `tests/decision_version_trace_2494.rs`.
+
+## Marketplace plugin workflows
+
+`decapod marketplace run <id> observe_delta --operation <name> --params -` reads one JSON value from standard input. Input and serialized RPC size limits apply independently. Inline JSON remains supported. An operation flag on a non-observation method or an envelope naming a different operation fails before dispatch. The host acceptance suite uses an explicitly configured test fixture directory for real binaries.
 
 ## Host Marketplace, `SKILL.md` Preview, Governed Plugin Host & Route Table Interfaces (#2765, #2768, #2816, #2803)
 
@@ -4303,7 +4319,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ab2de0c116c77e82276bb2c48ee455e1010c887d745e6db208f20a8530eecd98`
+- Repository signal fingerprint: `9b860b6b9cf8089c846d2d2949d312c10085ecc8832992385f8a3fd9914c0d29`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
