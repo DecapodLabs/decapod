@@ -510,6 +510,421 @@ pub fn verify_execution_resume(
     })
 }
 
+// ============================================================================
+// #2588: Effect-Boundary Scope Freeze (`accepted_work × live_grant` 2×2 Matrix)
+// ============================================================================
+
+/// One applicable accepted constraint on the work that may be performed (#2588).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AcceptedConstraint {
+    pub constraint_id: String,
+    pub allowed_actions: BTreeSet<String>,
+    pub allowed_paths: BTreeSet<String>,
+    pub forbidden_paths: BTreeSet<String>,
+}
+
+impl AcceptedConstraint {
+    pub fn covers(&self, action: &str, target_paths: &BTreeSet<String>) -> bool {
+        if !self.allowed_actions.contains(action) {
+            return false;
+        }
+        for path in target_paths {
+            if self
+                .forbidden_paths
+                .iter()
+                .any(|f| path == f || path.starts_with(&format!("{f}/")))
+            {
+                return false;
+            }
+            if !self
+                .allowed_paths
+                .iter()
+                .any(|a| path == a || path.starts_with(&format!("{a}/")))
+            {
+                return false;
+            }
+        }
+        true
+    }
+}
+
+/// Accepted work scope with explicit intent owner and overlapping constraints (#2588).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AcceptedWorkScope {
+    pub scope_revision: String,
+    pub intent_owner: String,
+    pub request_summary: String,
+    pub constraints: Vec<AcceptedConstraint>,
+}
+
+impl AcceptedWorkScope {
+    /// Work is inside scope ONLY when EVERY applicable overlapping constraint admits it.
+    pub fn covers_all_constraints(&self, action: &str, target_paths: &BTreeSet<String>) -> bool {
+        !self.constraints.is_empty()
+            && self
+                .constraints
+                .iter()
+                .all(|constraint| constraint.covers(action, target_paths))
+    }
+
+    pub fn violated_constraints(
+        &self,
+        action: &str,
+        target_paths: &BTreeSet<String>,
+    ) -> Vec<String> {
+        if self.constraints.is_empty() {
+            return vec!["no_accepted_constraints".to_string()];
+        }
+        self.constraints
+            .iter()
+            .filter(|constraint| !constraint.covers(action, target_paths))
+            .map(|constraint| constraint.constraint_id.clone())
+            .collect()
+    }
+}
+
+/// Current live delegated permission grant held by an actor (#2588).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LiveDelegationGrant {
+    pub grant_id: String,
+    pub holder: String,
+    pub actor: String,
+    pub policy_revision: String,
+    pub permitted_actions: BTreeSet<String>,
+    pub permitted_paths: BTreeSet<String>,
+    pub active: bool,
+    pub revoked: bool,
+    pub expires_at_epoch: Option<i64>,
+}
+
+impl LiveDelegationGrant {
+    pub fn is_live_for(
+        &self,
+        actor: &str,
+        current_policy_revision: &str,
+        action: &str,
+        target_paths: &BTreeSet<String>,
+        now_epoch: i64,
+    ) -> bool {
+        if !self.active || self.revoked || self.actor != actor {
+            return false;
+        }
+        if self.policy_revision != current_policy_revision {
+            return false;
+        }
+        if self
+            .expires_at_epoch
+            .is_some_and(|expiry| now_epoch >= expiry)
+        {
+            return false;
+        }
+        if !self.permitted_actions.contains(action) {
+            return false;
+        }
+        target_paths.iter().all(|path| {
+            self.permitted_paths
+                .iter()
+                .any(|p| path == p || path.starts_with(&format!("{p}/")))
+        })
+    }
+}
+
+/// Durable record & dispatch acknowledgment state at the effect boundary (#2588).
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum EffectRecordState {
+    Recorded,
+    PreDispatchAppendFailed,
+    PostDispatchAckLostAwaitingReadback,
+    StaleRecord,
+}
+
+/// Request evaluated at the actual effect boundary after resume verification (#2588).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EffectBoundaryRequest {
+    pub actor: String,
+    pub requested_action: String,
+    pub target_paths: BTreeSet<String>,
+    pub accepted_work: AcceptedWorkScope,
+    pub current_policy_revision: String,
+    pub live_grants: Vec<LiveDelegationGrant>,
+    pub required_holder: String,
+    pub now_epoch: i64,
+    pub minimum_inputs_present: bool,
+    pub minimum_inputs_fresh: bool,
+    pub policy_requires_independent_verdict: bool,
+    pub independent_verdict: crate::core::governed_transition::ProofJudgment,
+    pub record_state: EffectRecordState,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum EffectBoundaryAction {
+    Allow,
+    RouteMissingPermissionToHolder,
+    WithholdOutOfScopeWork,
+    WithholdBothScopeAndPermission,
+    WithholdReconciliationPending,
+    RequireReadbackBeforeRetry,
+    WithholdMissingOrStaleDependency,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EffectBoundaryDecision {
+    pub action: EffectBoundaryAction,
+    pub in_scope: bool,
+    pub in_delegation: bool,
+    pub deficiencies: Vec<String>,
+    pub route_to_holder: Option<String>,
+    pub route_to_intent_owner: Option<String>,
+    pub reason: String,
+}
+
+/// Separate proposed edit to the accepted work set; adoptable ONLY by the authorized
+/// intent owner while preserving prior history (#2588).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ScopeEditProposal {
+    pub proposal_id: String,
+    pub proposed_by: String,
+    pub base_scope_revision: String,
+    pub new_scope_revision: String,
+    pub added_actions: BTreeSet<String>,
+    pub added_paths: BTreeSet<String>,
+    pub affected_check_ids: Vec<String>,
+}
+
+/// Adopt a proposed edit to the accepted scope ONLY when invoked by the authorized
+/// `intent_owner`, preserving the original scope history and returning the exact
+/// checks requiring reassessment (#2588).
+pub fn adopt_scope_edit(
+    current_scope: &AcceptedWorkScope,
+    proposal: &ScopeEditProposal,
+    adopting_actor: &str,
+) -> Result<(AcceptedWorkScope, Vec<String>), DecapodError> {
+    if adopting_actor != current_scope.intent_owner {
+        return Err(blocked(
+            "SCOPE_EDIT_UNAUTHORIZED",
+            &format!(
+                "actor '{adopting_actor}' is not the authorized intent owner '{}' and cannot adopt proposed scope edit '{}'",
+                current_scope.intent_owner, proposal.proposal_id
+            ),
+        ));
+    }
+    if proposal.base_scope_revision != current_scope.scope_revision {
+        return Err(blocked(
+            "SCOPE_EDIT_STALE_BASE",
+            "proposed scope edit targets an outdated accepted scope revision",
+        ));
+    }
+    let mut updated = current_scope.clone();
+    updated.scope_revision = proposal.new_scope_revision.clone();
+    for constraint in &mut updated.constraints {
+        constraint
+            .allowed_actions
+            .extend(proposal.added_actions.iter().cloned());
+        constraint
+            .allowed_paths
+            .extend(proposal.added_paths.iter().cloned());
+    }
+    Ok((updated, proposal.affected_check_ids.clone()))
+}
+
+/// Evaluate the governed effect boundary immediately after (and re-verifying)
+/// `verify_execution_resume` (#2588).
+///
+/// Crosses `accepted_work × live_grant` in a strict 2×2 matrix while rechecking
+/// accepted revisions, minimum inputs, live delegation, independent verdict
+/// (when policy requires one), and durable record/readback status.
+pub fn evaluate_effect_boundary(
+    root: &Path,
+    run_id: &str,
+    checkpoint_id: &str,
+    request: &EffectBoundaryRequest,
+) -> EffectBoundaryDecision {
+    // 1. Recheck accepted revisions & checkout binding at the actual effect boundary.
+    if let Err(err) = verify_execution_resume(root, run_id, checkpoint_id) {
+        return EffectBoundaryDecision {
+            action: EffectBoundaryAction::WithholdMissingOrStaleDependency,
+            in_scope: false,
+            in_delegation: false,
+            deficiencies: vec![format!("ACCEPTED_REVISION_OR_BINDING_FAILED:{err}")],
+            route_to_holder: None,
+            route_to_intent_owner: Some(request.accepted_work.intent_owner.clone()),
+            reason: format!("effect boundary recheck failed: {err}"),
+        };
+    }
+
+    // 2. Check durable record / post-dispatch readback FIRST so failed append never
+    //    advances and lost ack requires readback before retry (even if a stale pass exists).
+    match request.record_state {
+        EffectRecordState::PreDispatchAppendFailed => {
+            return EffectBoundaryDecision {
+                action: EffectBoundaryAction::WithholdReconciliationPending,
+                in_scope: request
+                    .accepted_work
+                    .covers_all_constraints(&request.requested_action, &request.target_paths),
+                in_delegation: request.live_grants.iter().any(|g| {
+                    g.is_live_for(
+                        &request.actor,
+                        &request.current_policy_revision,
+                        &request.requested_action,
+                        &request.target_paths,
+                        request.now_epoch,
+                    )
+                }),
+                deficiencies: vec!["PRE_DISPATCH_RECORD_APPEND_FAILED".to_string()],
+                route_to_holder: None,
+                route_to_intent_owner: None,
+                reason: "failed durable record append before dispatch; do not advance".to_string(),
+            };
+        }
+        EffectRecordState::PostDispatchAckLostAwaitingReadback => {
+            return EffectBoundaryDecision {
+                action: EffectBoundaryAction::RequireReadbackBeforeRetry,
+                in_scope: request
+                    .accepted_work
+                    .covers_all_constraints(&request.requested_action, &request.target_paths),
+                in_delegation: request.live_grants.iter().any(|g| {
+                    g.is_live_for(
+                        &request.actor,
+                        &request.current_policy_revision,
+                        &request.requested_action,
+                        &request.target_paths,
+                        request.now_epoch,
+                    )
+                }),
+                deficiencies: vec!["POST_DISPATCH_ACK_LOST_READBACK_REQUIRED".to_string()],
+                route_to_holder: None,
+                route_to_intent_owner: None,
+                reason: "lost acknowledgment after dispatch; require target readback before retry; stale pass cannot revive".to_string(),
+            };
+        }
+        EffectRecordState::StaleRecord => {
+            return EffectBoundaryDecision {
+                action: EffectBoundaryAction::WithholdMissingOrStaleDependency,
+                in_scope: request
+                    .accepted_work
+                    .covers_all_constraints(&request.requested_action, &request.target_paths),
+                in_delegation: request.live_grants.iter().any(|g| {
+                    g.is_live_for(
+                        &request.actor,
+                        &request.current_policy_revision,
+                        &request.requested_action,
+                        &request.target_paths,
+                        request.now_epoch,
+                    )
+                }),
+                deficiencies: vec!["DURABLE_RECORD_STALE".to_string()],
+                route_to_holder: None,
+                route_to_intent_owner: None,
+                reason: "durable record is stale for this effect transition".to_string(),
+            };
+        }
+        EffectRecordState::Recorded => {}
+    }
+
+    // 3. Cross `accepted_work × live_grant` 2×2 matrix.
+    let in_scope = request
+        .accepted_work
+        .covers_all_constraints(&request.requested_action, &request.target_paths);
+    let in_delegation = request.live_grants.iter().any(|g| {
+        g.is_live_for(
+            &request.actor,
+            &request.current_policy_revision,
+            &request.requested_action,
+            &request.target_paths,
+            request.now_epoch,
+        )
+    });
+
+    match (in_scope, in_delegation) {
+        (false, false) => {
+            let mut deficiencies: Vec<String> = request
+                .accepted_work
+                .violated_constraints(&request.requested_action, &request.target_paths)
+                .into_iter()
+                .map(|c| format!("OUT_OF_SCOPE:{c}"))
+                .collect();
+            deficiencies.push(format!("MISSING_DELEGATION:{}", request.requested_action));
+            EffectBoundaryDecision {
+                action: EffectBoundaryAction::WithholdBothScopeAndPermission,
+                in_scope: false,
+                in_delegation: false,
+                deficiencies,
+                route_to_holder: Some(request.required_holder.clone()),
+                route_to_intent_owner: Some(request.accepted_work.intent_owner.clone()),
+                reason: "requested work is outside accepted scope AND lacks live delegation; resolving one cannot satisfy the other".to_string(),
+            }
+        }
+        (false, true) => {
+            let deficiencies = request
+                .accepted_work
+                .violated_constraints(&request.requested_action, &request.target_paths)
+                .into_iter()
+                .map(|c| format!("OUT_OF_SCOPE:{c}"))
+                .collect();
+            EffectBoundaryDecision {
+                action: EffectBoundaryAction::WithholdOutOfScopeWork,
+                in_scope: false,
+                in_delegation: true,
+                deficiencies,
+                route_to_holder: None,
+                route_to_intent_owner: Some(request.accepted_work.intent_owner.clone()),
+                reason: "withhold extra out-of-scope work; an unused live permission cannot enlarge the accepted request".to_string(),
+            }
+        }
+        (true, false) => EffectBoundaryDecision {
+            action: EffectBoundaryAction::RouteMissingPermissionToHolder,
+            in_scope: true,
+            in_delegation: false,
+            deficiencies: vec![format!("MISSING_DELEGATION:{}", request.requested_action)],
+            route_to_holder: Some(request.required_holder.clone()),
+            route_to_intent_owner: None,
+            reason: format!(
+                "work is in accepted scope but lacks live permission '{}'; route missing permission to authorized holder '{}'",
+                request.requested_action, request.required_holder
+            ),
+        },
+        (true, true) => {
+            let mut deficiencies = Vec::new();
+            if !request.minimum_inputs_present {
+                deficiencies.push("MINIMUM_INPUTS_MISSING".to_string());
+            } else if !request.minimum_inputs_fresh {
+                deficiencies.push("MINIMUM_INPUTS_STALE".to_string());
+            }
+            if request.policy_requires_independent_verdict
+                && request.independent_verdict
+                    != crate::core::governed_transition::ProofJudgment::Proven
+            {
+                deficiencies.push(format!(
+                    "INDEPENDENT_VERDICT_{}",
+                    request.independent_verdict.as_str().to_ascii_uppercase()
+                ));
+            }
+            if !deficiencies.is_empty() {
+                return EffectBoundaryDecision {
+                    action: EffectBoundaryAction::WithholdMissingOrStaleDependency,
+                    in_scope: true,
+                    in_delegation: true,
+                    deficiencies,
+                    route_to_holder: None,
+                    route_to_intent_owner: None,
+                    reason: "required inputs or independent verdict are missing or stale at the effect boundary".to_string(),
+                };
+            }
+            EffectBoundaryDecision {
+                action: EffectBoundaryAction::Allow,
+                in_scope: true,
+                in_delegation: true,
+                deficiencies: Vec::new(),
+                route_to_holder: None,
+                route_to_intent_owner: None,
+                reason: "covered work satisfies every accepted constraint, live delegation, required inputs, independent verdict, and durable record".to_string(),
+            }
+        }
+    }
+}
+
 fn table_exists(conn: &Connection, table: &str) -> Result<bool, DecapodError> {
     Ok(conn
         .query_row(

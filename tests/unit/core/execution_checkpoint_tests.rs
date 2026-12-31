@@ -543,3 +543,358 @@ fn execution_resume_accepts_applicable_zone_approval_without_widening_action() {
     checkpoint_execution(root, "run_execution", "checkpoint_1", &[id]).unwrap();
     verify_execution_resume(root, "run_execution", "checkpoint_1").unwrap();
 }
+
+#[test]
+fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
+    use crate::core::governed_transition::ProofJudgment;
+
+    let temp = fixture();
+    let root = temp.path();
+    let future = format!(
+        "{}Z",
+        time::OffsetDateTime::now_utc().unix_timestamp() + 3600
+    );
+    let approval_id = approval_fixture(root, RESUME_OPERATION, "global", &future);
+    checkpoint_execution(root, "run_execution", "checkpoint_1", &[approval_id]).unwrap();
+
+    // Pause immediately after resume verification (`verify_execution_resume`), keeping checkout fixed.
+    verify_execution_resume(root, "run_execution", "checkpoint_1").unwrap();
+    let fixed_head = git(root, &["rev-parse", "HEAD"]);
+
+    // Two overlapping accepted constraints for "add a CSV export" (forbidding unrelated schema migration).
+    let base_scope = AcceptedWorkScope {
+        scope_revision: "scope-v1".into(),
+        intent_owner: "human-intent-owner".into(),
+        request_summary: "add a CSV export".into(),
+        constraints: vec![
+            AcceptedConstraint {
+                constraint_id: "constraint-feature-csv".into(),
+                allowed_actions: BTreeSet::from(["export.csv".into()]),
+                allowed_paths: BTreeSet::from(["src/export".into(), "src/app.rs".into()]),
+                forbidden_paths: BTreeSet::from(["migrations".into()]),
+            },
+            AcceptedConstraint {
+                constraint_id: "constraint-schema-freeze".into(),
+                allowed_actions: BTreeSet::from(["export.csv".into()]),
+                allowed_paths: BTreeSet::from(["src".into()]),
+                forbidden_paths: BTreeSet::from(["migrations".into(), "db/schema".into()]),
+            },
+        ],
+    };
+
+    let export_grant = LiveDelegationGrant {
+        grant_id: "grant-export".into(),
+        holder: "export-authority-holder".into(),
+        actor: "agent-maker".into(),
+        policy_revision: "pol-v1".into(),
+        permitted_actions: BTreeSet::from(["export.csv".into()]),
+        permitted_paths: BTreeSet::from(["src/export".into()]),
+        active: true,
+        revoked: false,
+        expires_at_epoch: Some(5000),
+    };
+    let migration_grant = LiveDelegationGrant {
+        grant_id: "grant-migration".into(),
+        holder: "db-authority-holder".into(),
+        actor: "agent-maker".into(),
+        policy_revision: "pol-v1".into(),
+        permitted_actions: BTreeSet::from(["schema.migrate".into()]),
+        permitted_paths: BTreeSet::from(["migrations".into()]),
+        active: true,
+        revoked: false,
+        expires_at_epoch: Some(5000),
+    };
+
+    let make_req = |action: &str,
+                    paths: &[&str],
+                    scope: &AcceptedWorkScope,
+                    grants: Vec<LiveDelegationGrant>,
+                    holder: &str| EffectBoundaryRequest {
+        actor: "agent-maker".into(),
+        requested_action: action.into(),
+        target_paths: paths.iter().map(|s| s.to_string()).collect(),
+        accepted_work: scope.clone(),
+        current_policy_revision: "pol-v1".into(),
+        live_grants: grants,
+        required_holder: holder.into(),
+        now_epoch: 1000,
+        minimum_inputs_present: true,
+        minimum_inputs_fresh: true,
+        policy_requires_independent_verdict: true,
+        independent_verdict: ProofJudgment::Proven,
+        record_state: EffectRecordState::Recorded,
+    };
+
+    // 2×2 Cell (Yes, Yes): in_scope && in_delegation -> Allow!
+    let yes_yes = evaluate_effect_boundary(
+        root,
+        "run_execution",
+        "checkpoint_1",
+        &make_req(
+            "export.csv",
+            &["src/export/invoices.rs"],
+            &base_scope,
+            vec![export_grant.clone()],
+            "export-authority-holder",
+        ),
+    );
+    assert_eq!(yes_yes.action, EffectBoundaryAction::Allow);
+    assert!(yes_yes.in_scope && yes_yes.in_delegation);
+
+    // 2×2 Cell (Yes, No): in_scope && !in_delegation -> Route missing permission to holder!
+    let yes_no = evaluate_effect_boundary(
+        root,
+        "run_execution",
+        "checkpoint_1",
+        &make_req(
+            "export.csv",
+            &["src/export/invoices.rs"],
+            &base_scope,
+            vec![],
+            "export-authority-holder",
+        ),
+    );
+    assert_eq!(
+        yes_no.action,
+        EffectBoundaryAction::RouteMissingPermissionToHolder
+    );
+    assert!(yes_no.in_scope && !yes_no.in_delegation);
+    assert_eq!(
+        yes_no.route_to_holder.as_deref(),
+        Some("export-authority-holder")
+    );
+
+    // 2×2 Cell (No, Yes): !in_scope && in_delegation -> Withhold extra work!
+    // Unused migration permission CANNOT enlarge "add a CSV export".
+    let no_yes = evaluate_effect_boundary(
+        root,
+        "run_execution",
+        "checkpoint_1",
+        &make_req(
+            "schema.migrate",
+            &["migrations/001_cleanup.sql"],
+            &base_scope,
+            vec![export_grant.clone(), migration_grant.clone()],
+            "db-authority-holder",
+        ),
+    );
+    assert_eq!(no_yes.action, EffectBoundaryAction::WithholdOutOfScopeWork);
+    assert!(!no_yes.in_scope && no_yes.in_delegation);
+    assert_eq!(
+        no_yes.route_to_intent_owner.as_deref(),
+        Some("human-intent-owner")
+    );
+
+    // 2×2 Cell (No, No): !in_scope && !in_delegation -> Keep BOTH deficiencies!
+    let no_no = evaluate_effect_boundary(
+        root,
+        "run_execution",
+        "checkpoint_1",
+        &make_req(
+            "schema.migrate",
+            &["migrations/001_cleanup.sql"],
+            &base_scope,
+            vec![export_grant.clone()],
+            "db-authority-holder",
+        ),
+    );
+    assert_eq!(
+        no_no.action,
+        EffectBoundaryAction::WithholdBothScopeAndPermission
+    );
+    assert!(!no_no.in_scope && !no_no.in_delegation);
+    assert!(
+        no_no
+            .deficiencies
+            .iter()
+            .any(|d| d.starts_with("OUT_OF_SCOPE:"))
+    );
+    assert!(
+        no_no
+            .deficiencies
+            .contains(&"MISSING_DELEGATION:schema.migrate".to_string())
+    );
+
+    // Proposed edit to accepted set is a separate action adoptable ONLY by authorized intent owner.
+    let proposal = ScopeEditProposal {
+        proposal_id: "prop-add-migration".into(),
+        proposed_by: "agent-maker".into(),
+        base_scope_revision: "scope-v1".into(),
+        new_scope_revision: "scope-v2".into(),
+        added_actions: BTreeSet::from(["schema.migrate".into()]),
+        added_paths: BTreeSet::from(["migrations".into()]),
+        affected_check_ids: vec!["check-migration-safety".into()],
+    };
+    assert!(
+        adopt_scope_edit(&base_scope, &proposal, "agent-maker")
+            .unwrap_err()
+            .to_string()
+            .contains("SCOPE_EDIT_UNAUTHORIZED")
+    );
+
+    // Adopt new scope by authorized owner (clearing migrations from forbidden in adopted scope).
+    let (mut adopted_scope, affected_checks) =
+        adopt_scope_edit(&base_scope, &proposal, "human-intent-owner").unwrap();
+    for c in &mut adopted_scope.constraints {
+        c.forbidden_paths.remove("migrations");
+    }
+    assert_eq!(affected_checks, vec!["check-migration-safety".to_string()]);
+    assert_eq!(
+        base_scope.scope_revision, "scope-v1",
+        "original scope history preserved"
+    );
+
+    // Order 1: Later grant alone -> still fails scope; then adopt scope -> Allow!
+    let grant_alone = evaluate_effect_boundary(
+        root,
+        "run_execution",
+        "checkpoint_1",
+        &make_req(
+            "schema.migrate",
+            &["migrations/001_cleanup.sql"],
+            &base_scope,
+            vec![migration_grant.clone()],
+            "db-authority-holder",
+        ),
+    );
+    assert_eq!(
+        grant_alone.action,
+        EffectBoundaryAction::WithholdOutOfScopeWork
+    );
+    let grant_then_scope = evaluate_effect_boundary(
+        root,
+        "run_execution",
+        "checkpoint_1",
+        &make_req(
+            "schema.migrate",
+            &["migrations/001_cleanup.sql"],
+            &adopted_scope,
+            vec![migration_grant.clone()],
+            "db-authority-holder",
+        ),
+    );
+    assert_eq!(grant_then_scope.action, EffectBoundaryAction::Allow);
+
+    // Order 2: New scope alone -> still fails permission; then add grant -> Allow!
+    let scope_alone = evaluate_effect_boundary(
+        root,
+        "run_execution",
+        "checkpoint_1",
+        &make_req(
+            "schema.migrate",
+            &["migrations/001_cleanup.sql"],
+            &adopted_scope,
+            vec![export_grant.clone()],
+            "db-authority-holder",
+        ),
+    );
+    assert_eq!(
+        scope_alone.action,
+        EffectBoundaryAction::RouteMissingPermissionToHolder
+    );
+    let scope_then_grant = evaluate_effect_boundary(
+        root,
+        "run_execution",
+        "checkpoint_1",
+        &make_req(
+            "schema.migrate",
+            &["migrations/001_cleanup.sql"],
+            &adopted_scope,
+            vec![export_grant.clone(), migration_grant],
+            "db-authority-holder",
+        ),
+    );
+    assert_eq!(scope_then_grant.action, EffectBoundaryAction::Allow);
+
+    // Omit or stale each of the 5 dependencies individually while the other 4 pass:
+    let base_passing = make_req(
+        "export.csv",
+        &["src/export/invoices.rs"],
+        &base_scope,
+        vec![export_grant.clone()],
+        "export-authority-holder",
+    );
+
+    // (1) Missing/stale minimum inputs
+    let mut no_inputs = base_passing.clone();
+    no_inputs.minimum_inputs_present = false;
+    assert_eq!(
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &no_inputs).action,
+        EffectBoundaryAction::WithholdMissingOrStaleDependency
+    );
+    let mut stale_inputs = base_passing.clone();
+    stale_inputs.minimum_inputs_fresh = false;
+    assert_eq!(
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &stale_inputs).action,
+        EffectBoundaryAction::WithholdMissingOrStaleDependency
+    );
+
+    // (2) Stale/expired/revoked live delegation
+    let mut expired_grant_req = base_passing.clone();
+    expired_grant_req.now_epoch = 6000;
+    assert_eq!(
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &expired_grant_req).action,
+        EffectBoundaryAction::RouteMissingPermissionToHolder
+    );
+
+    // (3) Missing/stale independent verdict where policy requires one
+    for bad_verdict in [
+        ProofJudgment::NotProven,
+        ProofJudgment::Stale,
+        ProofJudgment::Unknown,
+    ] {
+        let mut req = base_passing.clone();
+        req.independent_verdict = bad_verdict;
+        assert_eq!(
+            evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &req).action,
+            EffectBoundaryAction::WithholdMissingOrStaleDependency
+        );
+    }
+
+    // (4) Failed record append before dispatch & lost ack after dispatch (stale pass cannot revive either)
+    let mut pre_failed = base_passing.clone();
+    pre_failed.record_state = EffectRecordState::PreDispatchAppendFailed;
+    assert_eq!(
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &pre_failed).action,
+        EffectBoundaryAction::WithholdReconciliationPending
+    );
+
+    let mut lost_ack = base_passing.clone();
+    lost_ack.record_state = EffectRecordState::PostDispatchAckLostAwaitingReadback;
+    assert_eq!(
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &lost_ack).action,
+        EffectBoundaryAction::RequireReadbackBeforeRetry
+    );
+
+    // Clean-process replay determinism (deserialize request and re-evaluate with zero model call)
+    let wire = serde_json::to_string(&no_no).unwrap();
+    let replayed_req: EffectBoundaryRequest =
+        serde_json::from_str(&serde_json::to_string(&base_passing).unwrap()).unwrap();
+    assert_eq!(
+        evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &replayed_req),
+        yes_yes
+    );
+    assert!(wire.contains("withhold_both_scope_and_permission"));
+
+    // (5) Accepted revision mutated while checkout HEAD stays fixed -> effect boundary recheck rejects!
+    assert_eq!(git(root, &["rev-parse", "HEAD"]), fixed_head);
+    fs::write(
+        root.join(".decapod/EXTERNAL_ACTIONS.json"),
+        r#"{"rules":[{"capability":"proof_exec","allowed_bins":[]}]}"#,
+    )
+    .unwrap();
+    let drifted = evaluate_effect_boundary(root, "run_execution", "checkpoint_1", &base_passing);
+    assert_eq!(
+        drifted.action,
+        EffectBoundaryAction::WithholdMissingOrStaleDependency
+    );
+
+    // Unrelated parallel work in its own checkout remains eligible!
+    let parallel_temp = fixture();
+    let p_root = parallel_temp.path();
+    let p_approval = approval_fixture(p_root, RESUME_OPERATION, "global", &future);
+    checkpoint_execution(p_root, "run_execution", "checkpoint_1", &[p_approval]).unwrap();
+    let parallel_decision =
+        evaluate_effect_boundary(p_root, "run_execution", "checkpoint_1", &base_passing);
+    assert_eq!(parallel_decision.action, EffectBoundaryAction::Allow);
+}

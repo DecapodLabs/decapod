@@ -1,3 +1,24 @@
+## Formal Factory Public Kernel Contracts (#2661, #2589, #2588, #2578, #2868)
+
+- **Intent Alignment Assessment (`#2661`, `src/decapod/core/trajectory.rs`, `tests/unit/core/trajectory_tests.rs`)**:
+  - Constants & schema support: `TRAJECTORY_SCHEMA_VERSION = "1.2.0"`, `LEGACY_TRAJECTORY_SCHEMA_V1_1_0 = "1.1.0"`, `LEGACY_TRAJECTORY_SCHEMA_VERSION = "1.0.0"`, `is_supported_trajectory_schema(&str) -> bool`.
+  - Types & functions: `IntentCriterionOutcome`, `AlignmentEvidenceKind`, `IntentCriterionAssessment`, `IntentAlignmentAssessment`, `current_accepted_source_revision(&TrajectoryArtifact) -> String`, `interpretation_digest(&str) -> String`.
+  - Verified by `core::trajectory::tests::issue_2661_*` (fresh unassessed init/reread/replay, two-stage CSV invoice export criteria + counterfactual + doc-workaround log, historical `1.0.0`/`1.1.0` hash verification, and downstream verdict consumer propagation).
+- **Stagnation Stability, 5-Check Transition Decision Engine, Pending Deadline & Durable Traces (`#2589`, `src/decapod/core/obligation_ledger.rs`, `src/decapod/core/governed_transition.rs`, `src/decapod/core/sidecar_state.rs`)**:
+  - Obligation ledger: `StagnationObservation::from_derived_ledger(&DerivedObligationLedger, &str, bool)`; `StagnationTracker::governed_fingerprint` hashes `unresolved_obligations.keys()` only.
+  - Transition decision & pending attempt types: `NeedsCheck`, `ScopeCheck`, `GrantCheck`, `RecordCheck`, `EvalVerdict`, `TransitionAction`, `TransitionDecisionInput`, `TransitionDecision`, `decide_governed_transition`, `AttemptTerminalOutcome`, `PendingAttempt::{new, handle_duplicate_wakeup, reconcile_at_clock, receive_success_event, can_retry, record_readback_confirmed}`.
+  - Durable trace recording & sidecar stream: `TransitionTrace::with_attempt_details`, `transition_trace_digest`, `transition_event_id`, `TransitionRecordOutcome`, `record_transition_durable`, `read_transition_traces`, and `SidecarStateRepo::{append_transition_trace_event, list_transition_trace_events_local, list_transition_trace_events}`.
+  - Verified by `tests/obligation_ledger_tests.rs` and `core::governed_transition::tests::issue_2589_*` (1,296-state decision matrix + restart replay, finite-deadline races/expiry, two distinct stops without evidence + idempotent redelivery + reconciliation pending).
+- **Effect-Boundary Scope Freeze (`#2588`, `src/decapod/core/trajectory/execution.rs`, re-exported in `src/decapod/core/trajectory.rs`, `tests/unit/core/execution_checkpoint_tests.rs`)**:
+  - Types & functions: `AcceptedConstraint`, `AcceptedWorkScope`, `LiveDelegationGrant`, `EffectRecordState`, `EffectBoundaryRequest`, `EffectBoundaryAction`, `EffectBoundaryDecision`, `ScopeEditProposal`, `adopt_scope_edit`, and `evaluate_effect_boundary`.
+  - Verified by `core::trajectory::execution::tests::issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay`.
+- **Verifier Independence Qualification (`#2578`, `src/decapod/core/governed_transition.rs`)**:
+  - Types & functions: `FrozenIndependencePolicy`, `ArtifactAttribution`, `ClaimAttributionSet`, `EvaluatorDelegation`, `RecordedIndependentVerdict::{record_blinded, disclose_post_verdict_summary}`, `IndependentQualificationResult`, `qualify_claim_independence`, and `affected_evidence_on_input_change`.
+  - Verified by `core::governed_transition::tests::issue_2578_*` (reused-observation-across-axes rejection, 6-role attribution negative controls, same-model blinded positive control, empty-axis rejection, selective invalidation).
+- **Sidecar Verification History Target/Workunit Lookups (`#2868`, `src/decapod/core/validation_history.rs`)**:
+  - `validation_history::lookup_for_target` and `validation_history::lookup_current_workunit` read `refs/decapod/governance/verification` in sidecar mode with revocation/supersession filtering and `VALIDATION_HISTORY_UNAVAILABLE` error signaling; crate-internal `ReleaseExemptionPolicy`, `ReleaseTransitionClaim`, `TargetVerificationStatus`, and `evaluate_target_verification_status` model target-scoped credit and authorized release exemptions.
+  - Verified by `core::validation_history::tests::issue_2868_*` and existing `workunit_observation_tests`.
+
 ## Built-In Offline Constitution & `OVERRIDE.md` Custody Contracts (#2803, #2767, #2832)
 
 - **Build-time & runtime bundling invariants (`Cargo.toml`, `assets/build/compress_constitution.rs`, `src/decapod/core/assets.rs`, `src/decapod/core/extracted_plugins.rs`)**:
@@ -4296,7 +4317,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b`
+- Repository signal fingerprint: `d60903453f89562e880db98dd14344660d19c1519400db75a4cf6ab69705fdf2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

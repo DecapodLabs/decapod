@@ -1006,7 +1006,9 @@ fn merge_trajectory_section(
                 merge_execution_checkpoints(&o.execution_checkpoints, &t.execution_checkpoints)?;
 
             let mut merged = TrajectoryArtifact {
-                schema_version: if o.schema_version == "1.1.0" || t.schema_version == "1.1.0" {
+                schema_version: if o.schema_version == "1.2.0" || t.schema_version == "1.2.0" {
+                    "1.2.0".into()
+                } else if o.schema_version == "1.1.0" || t.schema_version == "1.1.0" {
                     "1.1.0".into()
                 } else {
                     o.schema_version
@@ -1071,6 +1073,12 @@ fn merge_trajectory_section(
                     &t.check_disclosures,
                     |d| d.check_name.as_str(),
                     "trajectory.check_disclosures",
+                )?,
+                intent_alignment_assessment: merge_option_3way(
+                    b_ref.and_then(|x| x.intent_alignment_assessment.as_ref()),
+                    o.intent_alignment_assessment.as_ref(),
+                    t.intent_alignment_assessment.as_ref(),
+                    "trajectory.intent_alignment_assessment",
                 )?,
             };
 

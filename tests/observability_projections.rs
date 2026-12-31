@@ -269,6 +269,7 @@ base_branch = "master"
         defect_dispositions: vec![],
         dependent_proofs: vec![],
         check_disclosures: vec![],
+        intent_alignment_assessment: None,
         artifact_hash: String::new(),
     };
     traj.artifact_hash = traj.computed_hash_hex().unwrap();

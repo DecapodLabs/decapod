@@ -1,3 +1,17 @@
+## Operating Formal Factory Verification & Recovery (#2661, #2589, #2588, #2578, #2868)
+
+- **Offline Ring-0 verification suites**: Run targeted kernel checks with zero external daemons, schedulers, or model judges:
+  - `#2661` intent alignment & legacy schema compatibility: `cargo test --locked --lib core::trajectory::tests::issue_2661_`
+  - `#2589` stagnation hints, 1,296-state transition matrix, deadline races & durable traces: `cargo test --locked --test obligation_ledger_tests` and `cargo test --locked --lib core::governed_transition::tests::issue_2589_`
+  - `#2588` effect-boundary 2×2 scope freeze: `cargo test --locked --lib core::trajectory::execution::tests::issue_2588_`
+  - `#2578` verifier independence qualification: `cargo test --locked --lib core::governed_transition::tests::issue_2578_`
+  - `#2868` sidecar verification history lookups & byte-identical governance documents: `cargo test --locked --lib core::validation_history::tests::issue_2868_`
+- **Operational recovery semantics**:
+  - When `record_transition_durable` returns `TransitionRecordOutcome::ReconciliationPending`, withhold completion claims and reconcile durable trace state before retrying.
+  - When `evaluate_effect_boundary` returns `RequireReadbackAfterLostAck` or `PendingAttempt::can_retry()` is `false` after a late effect, perform explicit state readback (`record_readback_confirmed`) before dispatching any retry.
+  - When `lookup_for_target` or `lookup_current_workunit` reports `VALIDATION_HISTORY_UNAVAILABLE` (e.g., unreachable or corrupt sidecar verification ref), treat status as `unavailable` rather than demonstrated test failure and restore sidecar ref availability before re-querying.
+  - Legacy `1.0.0` and `1.1.0` trajectory artifacts remain readable and hash-verifiable without migration rewrites; new trajectories initialized by `1.2.0` writers start with `verdicts.intent_alignment = Unassessed` until revision-bound independent criterion assessments are recorded.
+
 ## Operating Consolidated Workstreams & OpenResearch Verification (#2856, #2857, #2479, #2781, #2811)
 
 - **Migrated legacy SQLite prerequisites (`src/decapod/core/sidecar_state.rs`, `tests/ecdysis_v1_sidecar_empirical_eval.rs`)**: Legacy `status='done'` tasks imported via `seed_migrated_completed_ids` carry `migrated_no_proof: true` and block dependent task completion fail-closed (`VALIDATION_HISTORY_DEPENDENCIES_BLOCKED`) until repaired with verified commit-bound proof (`repair_completed_task_proof`, which clears `migrated_no_proof` upon attaching verified proof). Replaying an identical completion binding after a lost acknowledgement returns the existing receipt without inflating `proof_revision`.
@@ -972,7 +986,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b`
+- Repository signal fingerprint: `d60903453f89562e880db98dd14344660d19c1519400db75a4cf6ab69705fdf2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

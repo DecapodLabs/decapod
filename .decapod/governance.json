@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
+    "accepted_commit": "9256cefe3c4a27f08e56477189fc271747a67ad8",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1378,247 +1378,414 @@
     }
   },
   "change": {
-    "id": "change_01MB57MXH18D1RTTGPSNB7ZKTB",
-    "base_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
+    "id": "formal-factory-2661-2589-2588-2578-2868",
+    "base_commit": "9256cefe3c4a27f08e56477189fc271747a67ad8",
     "target_base": "origin/master"
   },
   "claims": {
-    "plugin-workflows": {
-      "statement": "Marketplace execution accepts one bounded JSON input from stdin and rejects operation conflicts before dispatch.",
-      "falsifier": "An operation mismatch dispatches or the host accepts multiple JSON values from stdin.",
+    "claim:intent-alignment-assessment-2661": {
+      "statement": "Fresh 1.2.0 trajectories leave verdicts.intent_alignment Unassessed across init, reread, and replay for verbatim copies, paraphrases, and contradictions without an assessment; Support requires revision-bound independent criterion evidence while legacy 1.0.0/1.1.0 hashes verify without rewriting historical verdicts.",
+      "falsifier": "Any unassessed verbatim copy, paraphrase, contradiction, maker self-test, text-similarity match, stale source revision, or edited derived_intent produces Supported, or any legacy 1.0.0/1.1.0 artifact fails historical hash verification.",
       "status": "supported",
       "proof_refs": [
-        "cargo test --locked --lib core::marketplace::tests",
-        "cargo test --locked --test host_marketplace_live_execution_2765_2768_2816"
+        "src/decapod/core/governance_document.rs",
+        "src/decapod/core/trajectory.rs",
+        "tests/unit/core/trajectory_tests.rs"
+      ]
+    },
+    "claim:scope-freeze-effect-boundary-2588": {
+      "statement": "At the governed effect boundary immediately after verify_execution_resume, accepted work scope and live delegation grant are evaluated independently across the full 2x2 matrix so unused permissions never enlarge scope, missing permissions route to authorized holders, scope edits require authorized intent owner adoption in any order, append/ack failures fail closed, and unrelated parallel work remains eligible.",
+      "falsifier": "An unused live grant permits out-of-scope work, an in-scope action without live grant passes, a non-owner adopts a scope edit, a pre-dispatch append failure dispatches, or a lost ack retries without readback.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/trajectory/execution.rs",
+        "tests/unit/core/execution_checkpoint_tests.rs"
+      ]
+    },
+    "claim:sidecar-target-workunit-lookups-2868": {
+      "statement": "Sidecar verification lookups (lookup_for_target and lookup_current_workunit) read refs/decapod/governance/verification with deterministic revocation/supersession filtering, never transfer credit to another target sharing byte-identical .decapod/governance.json, report unavailable sidecar history distinctly from demonstrated failure, fail closed on cloud backends, and distinguish authorized release exemptions from superficially identical labels.",
+      "falsifier": "A second target with byte-identical .decapod/governance.json inherits verification credit, revoked receipts pass current-credit lookups, unavailable sidecar history reports demonstrated failure, or an unauthorized label satisfies release exemption.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/validation_history.rs"
+      ]
+    },
+    "claim:stagnation-and-transition-recovery-2589": {
+      "statement": "Stagnation fingerprints exclude presentation-only recovery hints while changing on genuine prerequisite/evidence changes; decide_governed_transition advances strictly when needs==scope==grant==record==Yes and verdict==Pass across all 1,296 combinations; PendingAttempt enforces finite-deadline expiry/race/readback rules; and transition trace recording preserves distinct stops without evidence on the same head while exposing ReconciliationPending on write failure.",
+      "falsifier": "Varying only a recovery hint resets stagnation; any combination outside needs=scope=grant=record=Yes & verdict=Pass returns Advance; duplicate wakeups extend deadlines or silently reopen stopped attempts; two distinct stops without evidence collide in SQLite or sidecar traces; or a write failure silently reports completion.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/governed_transition.rs",
+        "src/decapod/core/obligation_ledger.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "tests/obligation_ledger_tests.rs"
+      ]
+    },
+    "claim:verifier-independence-qualification-2578": {
+      "statement": "Verifier independence rejects empty required axes and single observations reused across multiple isolation axes, attributes all six verification roles under FrozenIndependencePolicy, withholds independence on maker inheritance or reviewer interference while preserving producer tests as ordinary evidence, and admits a same-model blinded checker whose verdict remains immutable after post-verdict summary disclosure.",
+      "falsifier": "Empty axes or a reused evidence_ref proves independence, session/vendor/reviewer labels alone confer independence over maker-inherited expectations, or post-verdict disclosure alters a recorded blinded verdict.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/governed_transition.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "plugin-workflows",
-      "summary": "Accept bounded plugin JSON on stdin and bind the operation in run receipts to the dispatched request",
-      "input_digest": "sha256:9a4a71c6a6724cc662cc7fea6a80fd850d2a5e1867dd149cec498093e1bb8a6a"
-    },
-    {
-      "id": "marketplace-spec-placement",
-      "summary": "Place plugin usage notes beside host documentation and preserve concurrent project changes",
-      "input_digest": "sha256:564e35707b56ff32fcfcb7345fd54d3665fa68f65d90d27b8c4adb83894f311e"
-    },
-    {
-      "id": "marketplace-test-fixtures",
-      "summary": "Isolate the watcher test session and preserve the top-level RPC request ID in the fallback fixture",
-      "input_digest": "sha256:336a7333a359bae1dd91f635d943174f8c8783fc36df7a5c01e47afc0602c472"
-    },
-    {
-      "id": "plugin-host-reviewed",
-      "summary": "Reconcile the host Marketplace interface with the offline constitution update and record the local test results",
-      "input_digest": "sha256:298ca7ddd44cc3c513df29300e02221e1aa114a072aeb3ebbec6a34114987e81"
+      "id": "cp-formal-factory-2661-2589-2588-2578-2868",
+      "summary": "Formal Factory kernel implementation, failing-first regressions, Ring-0 unit/integration coverage, Living Specs, and v0.208.0 release projections for #2661, #2589, #2588, #2578, and #2868.",
+      "input_digest": "sha256:93d6209b116526bc453362c993131f449c8d24c4e4a471e80f78de95c502c322",
+      "proof_refs": [
+        "src/decapod/core/governed_transition.rs",
+        "src/decapod/core/obligation_ledger.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/trajectory.rs",
+        "src/decapod/core/trajectory/execution.rs",
+        "src/decapod/core/validation_history.rs",
+        "tests/obligation_ledger_tests.rs",
+        "tests/unit/core/execution_checkpoint_tests.rs",
+        "tests/unit/core/trajectory_tests.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB": {
+    "intent:run_ff_2661_2589_2588_2578_2868": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Public repository confidentiality; INV-ROOT-ISOLATION; no new daemon/scheduler/second ledger/mandatory model judge; preserve legacy 1.0.0/1.1.0 trajectory hashes."
       ],
       "constraints": [
-        "root"
+        "src/decapod/core/{trajectory.rs,trajectory/execution.rs,governance_document.rs,governance_document/merge_reconcile.rs,obligation_ledger.rs,governed_transition.rs,sidecar_state.rs,validation_history.rs},src/decapod/lib.rs,tests/*,.decapod/managed/specs/*"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+      "id": "intent:run_ff_2661_2589_2588_2578_2868",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Support reliable operator input and operation binding for Marketplace plugin runs\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
-      "refined_intent": "Support reliable operator input and operation binding for Marketplace plugin runs\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
+      "raw_intent": "Deliver Formal Factory kernel guarantees for #2661, #2589, #2588, #2578, and #2868 in DecapodLabs/decapod with failing-first regressions, Ring-0 offline execution, and publication-ready validation.",
+      "refined_intent": "Harden trajectory intent alignment (#2661), stagnation fingerprinting and governed transition durability/races (#2589), effect-boundary 2x2 scope freeze (#2588), claim-level verifier independence (#2578), and sidecar verification history lookups (#2868) inside existing Decapod kernel modules, updating Living Specs and validating via decapod validate.",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
+      "accepted_user_outcome": "Implement and verify Formal Factory kernel issues #2661, #2589, #2588, #2578, and #2868 in DecapodLabs/decapod with failing-first regressions, offline Ring-0 preservation, legacy schema hash compatibility, updated Living Specs, and full decapod validate readiness.",
       "constraints": {
         "file_touch_budget": null,
         "forbidden_paths": []
       },
       "deferred_questions": [],
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request_then_merge",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
+        "rationale": "Agents may merge the validated PR after all required checks and forge review rules pass.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "observe_required_checks_and_reviews",
+          "merge_pr_and_read_back_target"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": false,
+        "standing_delegation_source": "accepted_repo_pr_merge_delegation"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
+        {
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement and verify Formal Factory kernel issues #2661, #2589, #2588, #2578, and #2868 in DecapodLabs/decapod with failing-first regressions, offline Ring-0 preservation, legacy schema hash compatibility, updated Living Specs, and full decapod validate readiness. | Formal Factory kernel verification, stagnation, scope freeze, independence & sidecar history (#2661, #2589, #2588, #2578, #2868) | Implement assessment-backed trajectory intent alignment (#2661), presentation-invariant stagnation fingerprints and collision-free governed transition recovery (#2589), effect-boundary 2x2 scope freeze (#2588), claim-level verifier independence qualification (#2578), and sidecar verification history lookups with byte-identical governance documents (#2868) inside existing Ring-0 kernel structures.",
+          "owner": "agy-ff-decapod",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "9256cefe3c4a27f08e56477189fc271747a67ad8"
+        },
+        {
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:architecture_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement and verify Formal Factory kernel issues #2661, #2589, #2588, #2578, and #2868 in DecapodLabs/decapod with failing-first regressions, offline Ring-0 preservation, legacy schema hash compatibility, updated Living Specs, and full decapod validate readiness. | Formal Factory kernel verification, stagnation, scope freeze, independence & sidecar history (#2661, #2589, #2588, #2578, #2868) | Implement assessment-backed trajectory intent alignment (#2661), presentation-invariant stagnation fingerprints and collision-free governed transition recovery (#2589), effect-boundary 2x2 scope freeze (#2588), claim-level verifier independence qualification (#2578), and sidecar verification history lookups with byte-identical governance documents (#2868) inside existing Ring-0 kernel structures.",
+          "owner": "agy-ff-decapod",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "9256cefe3c4a27f08e56477189fc271747a67ad8"
+        },
+        {
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement and verify Formal Factory kernel issues #2661, #2589, #2588, #2578, and #2868 in DecapodLabs/decapod with failing-first regressions, offline Ring-0 preservation, legacy schema hash compatibility, updated Living Specs, and full decapod validate readiness. | Formal Factory kernel verification, stagnation, scope freeze, independence & sidecar history (#2661, #2589, #2588, #2578, #2868) | Implement assessment-backed trajectory intent alignment (#2661), presentation-invariant stagnation fingerprints and collision-free governed transition recovery (#2589), effect-boundary 2x2 scope freeze (#2588), claim-level verifier independence qualification (#2578), and sidecar verification history lookups with byte-identical governance documents (#2868) inside existing Ring-0 kernel structures.",
+          "owner": "agy-ff-decapod",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "9256cefe3c4a27f08e56477189fc271747a67ad8"
+        },
+        {
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement and verify Formal Factory kernel issues #2661, #2589, #2588, #2578, and #2868 in DecapodLabs/decapod with failing-first regressions, offline Ring-0 preservation, legacy schema hash compatibility, updated Living Specs, and full decapod validate readiness. | Formal Factory kernel verification, stagnation, scope freeze, independence & sidecar history (#2661, #2589, #2588, #2578, #2868) | Implement assessment-backed trajectory intent alignment (#2661), presentation-invariant stagnation fingerprints and collision-free governed transition recovery (#2589), effect-boundary 2x2 scope freeze (#2588), claim-level verifier independence qualification (#2578), and sidecar verification history lookups with byte-identical governance documents (#2868) inside existing Ring-0 kernel structures.",
+          "owner": "agy-ff-decapod",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "9256cefe3c4a27f08e56477189fc271747a67ad8"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement and verify Formal Factory kernel issues #2661, #2589, #2588, #2578, and #2868 in DecapodLabs/decapod with failing-first regressions, offline Ring-0 preservation, legacy schema hash compatibility, updated Living Specs, and full decapod validate readiness. | Formal Factory kernel verification, stagnation, scope freeze, independence & sidecar history (#2661, #2589, #2588, #2578, #2868) | Implement assessment-backed trajectory intent alignment (#2661), presentation-invariant stagnation fingerprints and collision-free governed transition recovery (#2589), effect-boundary 2x2 scope freeze (#2588), claim-level verifier independence qualification (#2578), and sidecar verification history lookups with byte-identical governance documents (#2868) inside existing Ring-0 kernel structures.",
+          "owner": "agy-ff-decapod",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "9256cefe3c4a27f08e56477189fc271747a67ad8"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Agents may merge the validated PR after all required checks and forge review rules pass.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Implement and verify Formal Factory kernel issues #2661, #2589, #2588, #2578, and #2868 in DecapodLabs/decapod with failing-first regressions, offline Ring-0 preservation, legacy schema hash compatibility, updated Living Specs, and full decapod validate readiness. | Formal Factory kernel verification, stagnation, scope freeze, independence & sidecar history (#2661, #2589, #2588, #2578, #2868) | Implement assessment-backed trajectory intent alignment (#2661), presentation-invariant stagnation fingerprints and collision-free governed transition recovery (#2589), effect-boundary 2x2 scope freeze (#2588), claim-level verifier independence qualification (#2578), and sidecar verification history lookups with byte-identical governance documents (#2868) inside existing Ring-0 kernel structures.",
+          "owner": "agy-ff-decapod",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "9256cefe3c4a27f08e56477189fc271747a67ad8"
+        }
+      ],
       "human_questions": [],
-      "intent": "Support reliable operator input and operation binding for Marketplace plugin runs\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
+      "intent": "Implement assessment-backed trajectory intent alignment (#2661), presentation-invariant stagnation fingerprints and collision-free governed transition recovery (#2589), effect-boundary 2x2 scope freeze (#2588), claim-level verifier independence qualification (#2578), and sidecar verification history lookups with byte-identical governance documents (#2868) inside existing Ring-0 kernel structures.",
+      "original_request": "Implement and verify Formal Factory kernel issues #2661, #2589, #2588, #2578, and #2868 in DecapodLabs/decapod with failing-first regressions, offline Ring-0 preservation, legacy schema hash compatibility, updated Living Specs, and full decapod validate readiness.",
       "phases": [],
       "proof_hooks": [
-        "cargo test --test host_marketplace_live_execution_2765_2768_2816",
-        "decapod validate"
+        "cargo test --locked --lib core::trajectory::tests::issue_2661_",
+        "cargo test --locked --test obligation_ledger_tests",
+        "cargo test --locked --lib core::governed_transition::tests::issue_2589_",
+        "cargo test --locked --lib core::trajectory::execution::tests::issue_2588_",
+        "cargo test --locked --lib core::governed_transition::tests::issue_2578_",
+        "cargo test --locked --lib core::validation_history::tests::issue_2868_",
+        "cargo fmt --all -- --check"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "`src/decapod/core/marketplace.rs` reads a limited parameter stream and binds operation identity before requesting a fresh runtime grant. Legacy wrapped calls avoid double wrapping. Explicit and embedded operation names must agree. Existing admission, runtime confinement, output controls and final receipt checks still apply.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
-          "spec_material_hash": "b8c911c176d2f27abc28feae81fdb171988cbda3ffbb10ddb38222f356a1e1c6"
+          "reason": "Documented Formal Factory kernel architecture for #2661, #2589, #2588, #2578, and #2868 across trajectory, obligation_ledger, governed_transition, sidecar_state, trajectory/execution, and validation_history.",
+          "reviewed_code_fingerprint": "d60903453f89562e880db98dd14344660d19c1519400db75a4cf6ab69705fdf2",
+          "reviewed_diff_fingerprint": "46fe83259608780500d925de80a9fc4228cd899856f0e2958e0be456cd491ce0",
+          "spec_material_hash": "e7d34665e752bd01736730c60736a9543c6a34ea8a93b2787100e4d64730de49"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "`decapod marketplace run <id> observe_delta --operation <name> --params -` reads one JSON value from standard input. Input and serialized RPC size limits apply independently. Inline JSON remains supported. An operation flag on a non-observation method or an envelope naming a different operation fails before dispatch. The host acceptance suite uses an explicitly configured test fixture directory for real binaries.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
-          "spec_material_hash": "35508f607fe2264298eef20e41888ad3b30690c7d38c1eefc017a3848521e164"
+          "reason": "Documented newly exported types, functions, constants, and schema versions for #2661, #2589, #2588, #2578, and #2868.",
+          "reviewed_code_fingerprint": "d60903453f89562e880db98dd14344660d19c1519400db75a4cf6ab69705fdf2",
+          "reviewed_diff_fingerprint": "46fe83259608780500d925de80a9fc4228cd899856f0e2958e0be456cd491ce0",
+          "spec_material_hash": "e9f05b88eaf5a13530548c337026ae489ca9fc0ab7d8583d0c4e59ef504c1585"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Marketplace examples use the existing distribution and runtime channels. There are no new deployments, scheduled jobs, configuration switches, or infrastructure prerequisites.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
-          "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
+          "reason": "Documented Ring-0 verification suites and operational recovery rules for ReconciliationPending, readback-gated retry, VALIDATION_HISTORY_UNAVAILABLE, and legacy 1.0.0/1.1.0 trajectory compatibility.",
+          "reviewed_code_fingerprint": "d60903453f89562e880db98dd14344660d19c1519400db75a4cf6ab69705fdf2",
+          "reviewed_diff_fingerprint": "46fe83259608780500d925de80a9fc4228cd899856f0e2958e0be456cd491ce0",
+          "spec_material_hash": "2acf24c562a74559476ab6e33c9a1db247c10314a5c41bfa6753ec60b5c50fb5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "`bind_run_operation` rejects conflicting envelope and flag identities before requesting runtime authorization. `parse_run_params` limits stdin reads to the RPC byte budget plus one byte for overflow detection. The full request must still satisfy `PluginRpcRequest::validate`. The test suite uses explicit fixture paths and never searches a developer account for installed plugins.",
-          "reviewed_code_fingerprint": "4edd8f5e8545cdb4abd72270b7111aa28b6a3c5eb86d84f00396a6d79bd2ce1b",
-          "reviewed_diff_fingerprint": "22cb9022cb4c8889069f21e496b814a4b1c467dd98489e0ff9a485270d085ce8",
-          "spec_material_hash": "f803067614ecce23eccf85ea2c1a6ff153a55ab2a028546d74977e1d92571232"
+          "reason": "Documented trust, isolation, and fail-closed security boundaries across intent alignment (#2661), stagnation/trace integrity (#2589), scope-vs-grant separation (#2588), verifier independence (#2578), and sidecar verification custody (#2868).",
+          "reviewed_code_fingerprint": "d60903453f89562e880db98dd14344660d19c1519400db75a4cf6ab69705fdf2",
+          "reviewed_diff_fingerprint": "46fe83259608780500d925de80a9fc4228cd899856f0e2958e0be456cd491ce0",
+          "spec_material_hash": "b0f662256b8b0543bb6fc64350db5c04f0e42148735fb6c2af1db441a5a87fed"
         }
       ],
-      "state": "DONE",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Support reliable operator input and operation binding for Marketplace plugin runs",
+      "title": "Formal Factory kernel verification, stagnation, scope freeze, independence & sidecar history (#2661, #2589, #2588, #2578, #2868)",
       "todo_ids": [
-        "code_01mb57ajpk33dyw7"
+        "code_01mb56tgv29st4mm"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798696486Z"
+      "updated_at": "1798711015Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Public repository confidentiality; INV-ROOT-ISOLATION; no new daemon/scheduler/second ledger/mandatory model judge; preserve legacy 1.0.0/1.1.0 trajectory hashes."
       ],
-      "artifact_hash": "sha256:62c7a4efa238dceee22abdb298826c9cc132f11fb9a8596ed5f848a62b05a2de",
+      "artifact_hash": "sha256:d6654baec56b1e7097049c2e9a4e5e7595816360dabda21eeb8b9f308518456c",
       "checks": [
         {
-          "name": "compiled-host-integration",
+          "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "fallback-protocol",
+          "name": "issue_2578_verifier_independence",
           "status": "passed"
         },
         {
-          "name": "plugin-workflows",
+          "name": "issue_2588_scope_freeze_2x2",
+          "status": "passed"
+        },
+        {
+          "name": "issue_2589_stagnation_and_transitions",
+          "status": "passed"
+        },
+        {
+          "name": "issue_2661_intent_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "issue_2868_sidecar_verification_history",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "ready_for_validation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "intent_id": "intent:run_ff_2661_2589_2588_2578_2868",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "intent_id": "intent:run_ff_2661_2589_2588_2578_2868",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB57MXQF7HB19SGR3EB368J8",
+            "detail": "trajectory:run_ff_2661_2589_2588_2578_2868",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "intent_id": "intent:run_ff_2661_2589_2588_2578_2868",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MB57MXQF7HB19SGR3EB368J8",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MB57MXQF7HB19SGR3EB368J8",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB57MXQF7HB19SGR3EB368J8": {
+          "run_ff_2661_2589_2588_2578_2868": {
             "evidence_only": true,
-            "id": "branch_01MB57MXQF7HB19SGR3EB368J8",
-            "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+            "id": "run_ff_2661_2589_2588_2578_2868",
+            "intent_id": "intent:run_ff_2661_2589_2588_2578_2868",
             "steps": [
               {
-                "action": "trajectory.record",
-                "command": "cargo test --locked --test host_marketplace_live_execution_2765_2768_2816",
+                "action": "ready_for_validation",
+                "command": "cargo test --locked --lib core::trajectory::tests::issue_2661_",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "docs/book/src/reference/extensions.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/marketplace.rs",
+                  "src/decapod/core/trajectory.rs",
+                  "src/decapod/core/trajectory/execution.rs",
+                  "src/decapod/core/governance_document.rs",
+                  "src/decapod/core/obligation_ledger.rs",
+                  "src/decapod/core/governed_transition.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/validation_history.rs",
+                  "src/decapod/core/trajectory.rs",
+                  "src/decapod/core/trajectory/execution.rs",
+                  "src/decapod/core/governance_document.rs",
+                  "src/decapod/core/governance_document/merge_reconcile.rs",
+                  "src/decapod/core/obligation_ledger.rs",
+                  "src/decapod/core/governed_transition.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/validation_history.rs",
                   "src/decapod/lib.rs",
-                  "tests/host_marketplace_live_execution_2765_2768_2816.rs",
-                  "docs/book/src/reference/extensions.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/marketplace.rs",
-                  "src/decapod/lib.rs",
-                  "tests/host_marketplace_live_execution_2765_2768_2816.rs",
-                  "Rust formatting passed. The thirteen local plugin fixtures were verified over stdio. Rust acceptance and unit tests are compiling."
+                  "tests/unit/core/trajectory_tests.rs",
+                  "tests/obligation_ledger_tests.rs",
+                  "tests/unit/core/execution_checkpoint_tests.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "All five failing-first regressions reproduced before implementation and all targeted kernel suites passed after implementation (50/50 trajectory, 23/23 obligation_ledger, 45/45 governed_transition, 41/41 validation_history, 80/80 governance_document, 7/7 doc_alignment); full CI verification delegated to decapod validate."
                 ],
                 "proof_refs": [
-                  "plugin-workflows"
+                  "cargo_fmt",
+                  "issue_2661_intent_alignment",
+                  "issue_2589_stagnation_and_transitions",
+                  "issue_2588_scope_freeze_2x2",
+                  "issue_2578_verifier_independence",
+                  "issue_2868_sidecar_verification_history"
                 ],
                 "scope": [
-                  "root"
+                  "src/decapod/core/{trajectory.rs,trajectory/execution.rs,governance_document.rs,governance_document/merge_reconcile.rs,obligation_ledger.rs,governed_transition.rs,sidecar_state.rs,validation_history.rs},src/decapod/lib.rs,tests/*,.decapod/managed/specs/*"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "All six host tests passed against compiled plugin fixtures. The default simulated response matched nested IDs, so the fixture now preserves the top-level request ID. Shell probes for four payload shapes passed. Full rerun pending."
-                ],
-                "proof_refs": [
-                  "compiled-host-integration",
-                  "fallback-protocol"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "cargo test --locked --lib core::marketplace::tests",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "Three unit tests passed. Six host tests passed with all thirteen compiled official fixtures and the same six passed with deterministic fallback fixtures. Checks covered Handoff stdin, discovery on restore, and offline verification."
-                ],
-                "proof_refs": [
-                  "plugin-workflows",
-                  "fallback-protocol"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
                 "validation_findings": []
               }
             ]
@@ -1626,40 +1793,58 @@
         }
       },
       "declared_commands": [
-        "cargo test --locked --lib core::marketplace::tests",
-        "cargo test --locked --test host_marketplace_live_execution_2765_2768_2816"
+        "cargo fmt --all -- --check",
+        "cargo test --locked --lib core::governed_transition::tests::issue_2578_",
+        "cargo test --locked --lib core::governed_transition::tests::issue_2589_",
+        "cargo test --locked --lib core::trajectory::execution::tests::issue_2588_",
+        "cargo test --locked --lib core::trajectory::tests::issue_2661_",
+        "cargo test --locked --lib core::validation_history::tests::issue_2868_",
+        "cargo test --locked --test obligation_ledger_tests"
       ],
-      "destination": "pull request",
+      "destination": "Publication-ready governed PR against DecapodLabs/decapod master referencing #2661, #2589, #2588, #2578, and #2868.",
       "evidence": [
-        "All six host tests passed against compiled plugin fixtures. The default simulated response matched nested IDs, so the fixture now preserves the top-level request ID. Shell probes for four payload shapes passed. Full rerun pending.",
-        "Rust formatting passed. The thirteen local plugin fixtures were verified over stdio. Rust acceptance and unit tests are compiling.",
-        "Three unit tests passed. Six host tests passed with all thirteen compiled official fixtures and the same six passed with deterministic fallback fixtures. Checks covered Handoff stdin, discovery on restore, and offline verification."
+        "All five failing-first regressions reproduced before implementation and all targeted kernel suites passed after implementation (50/50 trajectory, 23/23 obligation_ledger, 45/45 governed_transition, 41/41 validation_history, 80/80 governance_document, 7/7 doc_alignment); full CI verification delegated to decapod validate."
       ],
       "inspected_files": [
-        "docs/book/src/reference/extensions.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/marketplace.rs",
-        "src/decapod/lib.rs",
-        "tests/host_marketplace_live_execution_2765_2768_2816.rs"
+        "src/decapod/core/governance_document.rs",
+        "src/decapod/core/governed_transition.rs",
+        "src/decapod/core/obligation_ledger.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/trajectory.rs",
+        "src/decapod/core/trajectory/execution.rs",
+        "src/decapod/core/validation_history.rs"
       ],
-      "intent_id": "intent:change_01MB57MXH18D1RTTGPSNB7ZKTB",
+      "intent_id": "intent:run_ff_2661_2589_2588_2578_2868",
       "modified_files": [
-        "docs/book/src/reference/extensions.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/marketplace.rs",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/governance_document.rs",
+        "src/decapod/core/governance_document/merge_reconcile.rs",
+        "src/decapod/core/governed_transition.rs",
+        "src/decapod/core/obligation_ledger.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/trajectory.rs",
+        "src/decapod/core/trajectory/execution.rs",
+        "src/decapod/core/validation_history.rs",
         "src/decapod/lib.rs",
-        "tests/host_marketplace_live_execution_2765_2768_2816.rs"
+        "tests/obligation_ledger_tests.rs",
+        "tests/unit/core/execution_checkpoint_tests.rs",
+        "tests/unit/core/trajectory_tests.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "checkpoint_commit_and_validate",
+        "decapod_validate"
       ],
       "repo_scope": [
-        "root"
+        "src/decapod/core/{trajectory.rs,trajectory/execution.rs,governance_document.rs,governance_document/merge_reconcile.rs,obligation_ledger.rs,governed_transition.rs,sidecar_state.rs,validation_history.rs},src/decapod/lib.rs,tests/*,.decapod/managed/specs/*"
       ],
-      "run_id": "branch_01MB57MXQF7HB19SGR3EB368J8",
+      "run_id": "run_ff_2661_2589_2588_2578_2868",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mb57ajpk33dyw7",
+      "task_id": "code_01mb56tgv29st4mm",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

@@ -17,16 +17,134 @@ pub mod instruction_source;
 pub mod path;
 mod scope;
 pub use execution::{
-    ExecutionApprovalBinding, ExecutionCheckpoint, ExecutionStateBinding,
-    capture_execution_binding, checkpoint_execution, verify_execution_binding,
-    verify_execution_resume,
+    AcceptedConstraint, AcceptedWorkScope, EffectBoundaryAction, EffectBoundaryDecision,
+    EffectBoundaryRequest, EffectRecordState, ExecutionApprovalBinding, ExecutionCheckpoint,
+    ExecutionStateBinding, LiveDelegationGrant, ScopeEditProposal, adopt_scope_edit,
+    capture_execution_binding, checkpoint_execution, evaluate_effect_boundary,
+    verify_execution_binding, verify_execution_resume,
 };
 pub(crate) use scope::reconcile_task_scope_projection;
 
-pub const TRAJECTORY_SCHEMA_VERSION: &str = "1.1.0";
+pub const TRAJECTORY_SCHEMA_VERSION: &str = "1.2.0";
+pub const LEGACY_TRAJECTORY_SCHEMA_V1_1_0: &str = "1.1.0";
 pub const LEGACY_TRAJECTORY_SCHEMA_VERSION: &str = "1.0.0";
 pub const TRAJECTORY_PATH: &str = crate::core::governance_document::GOVERNANCE_PATH;
 pub const MAX_LOOP_FEEDBACK_BYTES: usize = 2048;
+
+pub(crate) fn is_supported_trajectory_schema(version: &str) -> bool {
+    matches!(
+        version,
+        LEGACY_TRAJECTORY_SCHEMA_VERSION
+            | LEGACY_TRAJECTORY_SCHEMA_V1_1_0
+            | TRAJECTORY_SCHEMA_VERSION
+    )
+}
+
+fn is_legacy_unassessed_intent_schema(version: &str) -> bool {
+    matches!(
+        version,
+        LEGACY_TRAJECTORY_SCHEMA_VERSION | LEGACY_TRAJECTORY_SCHEMA_V1_1_0
+    )
+}
+
+/// Outcome for a single accepted obligation during intent-alignment assessment (#2661).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum IntentCriterionOutcome {
+    /// Independent revision-bound evidence verified that the criterion is preserved.
+    Preserved,
+    /// Demonstrated conflict or failing criterion evidence against the accepted obligation.
+    Contradicted,
+    /// No qualifying independent evidence observed yet (missing, maker-only, or unverified).
+    Unproven,
+}
+
+/// Provenance class for an intent-alignment criterion observation (#2661).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum AlignmentEvidenceKind {
+    /// Independent checker that directly read the accepted source revision and outputs.
+    Independent,
+    /// Maker/producer self-tests — ordinary evidence, never sufficient for intent alignment support.
+    MakerSelfTest,
+    /// Text similarity or unverified summary — never sufficient for intent alignment support.
+    TextSimilarityOrSummary,
+}
+
+/// Per-obligation assessment record bound to accepted source revision and concrete readback (#2661).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct IntentCriterionAssessment {
+    pub obligation_id: String,
+    pub outcome: IntentCriterionOutcome,
+    pub evidence_kind: AlignmentEvidenceKind,
+    /// True only when the checker actually read the accepted source revision (not merely a link or summary).
+    pub read_accepted_source: bool,
+    /// Revision digest of the accepted source that the checker inspected.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed_source_revision: Option<String>,
+    /// Concrete output references/digests actually parsed or observed by the checker.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub observed_output_refs: Vec<String>,
+    /// Evidence/check reference proving this observation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_ref: Option<String>,
+    /// Concise diagnostic explaining a missing or contradicted obligation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+}
+
+/// Revision-bound intent-alignment assessment persisted on the trajectory (#2661).
+///
+/// Missing evidence remains unassessed/unproven; demonstrated contradiction is
+/// unsupported; a supported verdict is strictly limited to `supported_criteria`
+/// and invalidated whenever the accepted source revision or interpretation changes.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct IntentAlignmentAssessment {
+    /// Accepted source revision digest (`current_accepted_source_revision`) at assessment time.
+    pub accepted_source_revision: String,
+    /// Interpretation digest (`interpretation_digest(&derived_intent)`) at assessment time.
+    pub assessed_interpretation_digest: String,
+    /// Accepted obligations required by adopted policy/requirements for this intent.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub required_obligations: Vec<String>,
+    /// Per-obligation criterion observations.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub criteria: Vec<IntentCriterionAssessment>,
+    /// Deterministically derived criteria actually established by qualifying independent evidence.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub supported_criteria: Vec<String>,
+    /// Deterministically derived required or observed obligations lacking qualifying proof.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub missing_obligations: Vec<String>,
+    /// Deterministically derived obligations with a demonstrated conflict/contradiction.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub contradicted_obligations: Vec<String>,
+}
+
+/// Compute the deterministic revision digest of the accepted intent source
+/// (binding `original_intent` plus the custody instruction revision when present).
+pub fn current_accepted_source_revision(artifact: &TrajectoryArtifact) -> String {
+    let custody_rev = artifact
+        .intent_id
+        .as_deref()
+        .and_then(|id| artifact.custody.intents.get(id))
+        .and_then(|record| record.instruction_revision().ok())
+        .unwrap_or_default();
+    let mut hasher = Sha256::new();
+    hasher.update(b"decapod.intent-source-revision.v1\0");
+    hasher.update(artifact.original_intent.as_bytes());
+    hasher.update(b"\0");
+    hasher.update(custody_rev.as_bytes());
+    format!("sha256:{:x}", hasher.finalize())
+}
+
+/// Compute the deterministic digest of an interpretation (`derived_intent`).
+pub fn interpretation_digest(derived_intent: &str) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(b"decapod.intent-interpretation.v1\0");
+    hasher.update(derived_intent.as_bytes());
+    format!("sha256:{:x}", hasher.finalize())
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
@@ -239,6 +357,9 @@ pub struct TrajectoryArtifact {
     /// Per-check coverage, non-coverage, and environmental-assumption disclosures (#2036).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub check_disclosures: Vec<TrajectoryCheckDisclosure>,
+    /// Revision-bound intent-alignment assessment backed by accepted obligations and independent evidence (#2661).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub intent_alignment_assessment: Option<IntentAlignmentAssessment>,
 }
 
 #[derive(Debug, Default)]
@@ -262,6 +383,7 @@ pub struct TrajectoryUpdate {
     pub shortcut_risk_signals: Vec<String>,
     pub unresolved_assumptions: Vec<String>,
     pub completion_claim: Option<String>,
+    pub intent_alignment_assessment: Option<IntentAlignmentAssessment>,
 }
 
 impl TrajectoryArtifact {
@@ -345,6 +467,7 @@ impl TrajectoryArtifact {
             })
         });
         out.dependent_proofs.dedup();
+        canonicalize_intent_alignment_assessment(&mut out);
         out.proof_status = compute_proof_status(&out.checks);
         out.verdicts = compute_verdicts(&out);
         out.artifact_hash.clear();
@@ -641,6 +764,7 @@ pub(crate) fn fresh_trajectory(
         defect_dispositions: Vec::new(),
         dependent_proofs: Vec::new(),
         check_disclosures: Vec::new(),
+        intent_alignment_assessment: None,
     };
     let written = artifact
         .with_recomputed_hash()
@@ -748,7 +872,10 @@ pub fn write_trajectory(
 ) -> Result<TrajectoryArtifact, error::DecapodError> {
     let path = trajectory_path(project_root, &artifact.run_id)?;
     let mut candidate = artifact.clone();
-    if candidate.schema_version == LEGACY_TRAJECTORY_SCHEMA_VERSION {
+    if candidate.schema_version == LEGACY_TRAJECTORY_SCHEMA_VERSION
+        || (candidate.schema_version == LEGACY_TRAJECTORY_SCHEMA_V1_1_0
+            && candidate.intent_alignment_assessment.is_some())
+    {
         candidate.schema_version = TRAJECTORY_SCHEMA_VERSION.to_string();
     }
     for paths in [
@@ -956,6 +1083,9 @@ pub fn record_trajectory(
             .extend(update.unresolved_assumptions);
         if update.completion_claim.is_some() {
             artifact.completion_claim = update.completion_claim;
+        }
+        if update.intent_alignment_assessment.is_some() {
+            artifact.intent_alignment_assessment = update.intent_alignment_assessment;
         }
         write_trajectory(project_root, &artifact)
     })
@@ -1239,14 +1369,144 @@ fn compute_proof_status(checks: &[TrajectoryCheck]) -> TrajectoryProofStatus {
     TrajectoryProofStatus::Partial
 }
 
-fn compute_verdicts(artifact: &TrajectoryArtifact) -> TrajectoryVerdicts {
-    let intent_alignment = if artifact.original_intent.trim().is_empty()
-        || artifact.derived_intent.trim().is_empty()
-    {
-        TrajectoryVerdict::Unassessed
-    } else {
-        TrajectoryVerdict::Supported
+fn criterion_qualifies_independent(
+    criterion: &IntentCriterionAssessment,
+    current_source: &str,
+) -> bool {
+    criterion.outcome == IntentCriterionOutcome::Preserved
+        && criterion.evidence_kind == AlignmentEvidenceKind::Independent
+        && criterion.read_accepted_source
+        && criterion.observed_source_revision.as_deref() == Some(current_source)
+        && !criterion.observed_output_refs.is_empty()
+        && criterion
+            .observed_output_refs
+            .iter()
+            .all(|r| !r.trim().is_empty())
+        && criterion
+            .evidence_ref
+            .as_deref()
+            .is_some_and(|r| !r.trim().is_empty())
+}
+
+fn canonicalize_intent_alignment_assessment(artifact: &mut TrajectoryArtifact) {
+    let current_source = current_accepted_source_revision(artifact);
+    let current_interp = interpretation_digest(&artifact.derived_intent);
+    let Some(assessment) = artifact.intent_alignment_assessment.as_mut() else {
+        return;
     };
+    assessment.required_obligations.sort();
+    assessment.required_obligations.dedup();
+    for criterion in &mut assessment.criteria {
+        criterion.observed_output_refs.sort();
+        criterion.observed_output_refs.dedup();
+    }
+    assessment.criteria.sort();
+    assessment.criteria.dedup();
+
+    let revision_matches = assessment.accepted_source_revision == current_source
+        && assessment.assessed_interpretation_digest == current_interp;
+
+    if !revision_matches {
+        // Changing either the accepted source revision or the interpretation invalidates prior support.
+        assessment.supported_criteria.clear();
+        assessment.contradicted_obligations.clear();
+        assessment.missing_obligations = assessment.required_obligations.clone();
+        return;
+    }
+
+    let mut contradicted = std::collections::BTreeSet::new();
+    let mut preserved = std::collections::BTreeSet::new();
+    let mut observed_non_preserved = std::collections::BTreeSet::new();
+
+    for criterion in &assessment.criteria {
+        if criterion.obligation_id.trim().is_empty() {
+            continue;
+        }
+        match criterion.outcome {
+            IntentCriterionOutcome::Contradicted => {
+                contradicted.insert(criterion.obligation_id.clone());
+            }
+            IntentCriterionOutcome::Preserved => {
+                if criterion_qualifies_independent(criterion, &current_source) {
+                    preserved.insert(criterion.obligation_id.clone());
+                } else {
+                    observed_non_preserved.insert(criterion.obligation_id.clone());
+                }
+            }
+            IntentCriterionOutcome::Unproven => {
+                observed_non_preserved.insert(criterion.obligation_id.clone());
+            }
+        }
+    }
+
+    // Contradiction always overrides any preservation claim for the same obligation.
+    for id in &contradicted {
+        preserved.remove(id);
+    }
+
+    let mut missing = std::collections::BTreeSet::new();
+    for req in &assessment.required_obligations {
+        if !preserved.contains(req) && !contradicted.contains(req) {
+            missing.insert(req.clone());
+        }
+    }
+    for id in observed_non_preserved {
+        if !preserved.contains(&id) && !contradicted.contains(&id) {
+            missing.insert(id);
+        }
+    }
+
+    assessment.supported_criteria = preserved.into_iter().collect();
+    assessment.contradicted_obligations = contradicted.into_iter().collect();
+    assessment.missing_obligations = missing.into_iter().collect();
+}
+
+fn compute_intent_alignment_verdict(artifact: &TrajectoryArtifact) -> TrajectoryVerdict {
+    if artifact.original_intent.trim().is_empty() || artifact.derived_intent.trim().is_empty() {
+        return TrajectoryVerdict::Unassessed;
+    }
+    // Preserve historical hash verification under legacy schemas (1.0.0 / 1.1.0)
+    // without rewriting past verdicts in place (#2661).
+    if is_legacy_unassessed_intent_schema(&artifact.schema_version)
+        && artifact.intent_alignment_assessment.is_none()
+    {
+        return TrajectoryVerdict::Supported;
+    }
+    let Some(assessment) = artifact.intent_alignment_assessment.as_ref() else {
+        return TrajectoryVerdict::Unassessed;
+    };
+    let current_source = current_accepted_source_revision(artifact);
+    let current_interp = interpretation_digest(&artifact.derived_intent);
+    if assessment.accepted_source_revision != current_source
+        || assessment.assessed_interpretation_digest != current_interp
+    {
+        return TrajectoryVerdict::Unassessed;
+    }
+    if !assessment.contradicted_obligations.is_empty() {
+        return TrajectoryVerdict::Unsupported;
+    }
+    if !assessment.missing_obligations.is_empty() {
+        return TrajectoryVerdict::Unassessed;
+    }
+    if assessment.required_obligations.is_empty() {
+        if assessment.supported_criteria.is_empty() {
+            TrajectoryVerdict::Unassessed
+        } else {
+            TrajectoryVerdict::Supported
+        }
+    } else if assessment
+        .required_obligations
+        .iter()
+        .all(|req| assessment.supported_criteria.contains(req))
+    {
+        TrajectoryVerdict::Supported
+    } else {
+        TrajectoryVerdict::Unassessed
+    }
+}
+
+fn compute_verdicts(artifact: &TrajectoryArtifact) -> TrajectoryVerdicts {
+    let intent_alignment = compute_intent_alignment_verdict(artifact);
     let boundary_discipline =
         if artifact.active_boundaries.is_empty() || artifact.repo_scope.is_empty() {
             TrajectoryVerdict::Unassessed

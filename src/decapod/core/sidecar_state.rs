@@ -1581,6 +1581,78 @@ impl SidecarStateRepo {
         self.list_validation_history_events_local()
     }
 
+    /// Append a governed-transition trace event to `refs/decapod/governance/traces`
+    /// with idempotent exact-duplicate delivery and fail-closed conflict detection (#2589).
+    #[allow(clippy::too_many_arguments)]
+    pub fn append_transition_trace_event(
+        &self,
+        event_id: &str,
+        actor: &str,
+        subject_head: &str,
+        op: &str,
+        trace_digest: &str,
+        payload_json: &str,
+        now_secs: u64,
+    ) -> Result<u64, DecapodError> {
+        if self.remote.is_some() {
+            self.sync_control_refs(true)?;
+        }
+        let existing = self.list_transition_trace_events_local()?;
+        for (idx, rec) in existing.iter().enumerate() {
+            if rec.event_id == event_id {
+                let prev_digest = rec.metadata.get("trace_digest").map(String::as_str);
+                if prev_digest == Some(trace_digest)
+                    && rec.op == op
+                    && rec.subject_id.as_deref() == Some(subject_head)
+                    && rec.payload_json == payload_json
+                {
+                    if self.remote.is_some() {
+                        self.push_governance_stream("traces")?;
+                    }
+                    return Ok((idx + 1) as u64);
+                }
+                return Err(DecapodError::ValidationError(format!(
+                    "EVENT_ID_CONFLICT: event '{event_id}' already exists in sidecar stream 'traces' with different contents"
+                )));
+            }
+        }
+        let mut metadata = BTreeMap::new();
+        metadata.insert("trace_digest".to_string(), trace_digest.to_string());
+        let audit = GovernanceAuditRecord {
+            stream: "traces".to_string(),
+            event_id: event_id.to_string(),
+            actor: actor.to_string(),
+            op: op.to_string(),
+            subject_id: Some(subject_head.to_string()),
+            recorded_at_secs: now_secs,
+            payload_json: payload_json.to_string(),
+            metadata,
+        };
+        let _ = self.append_control_record(&audit)?;
+        if self.remote.is_some() {
+            self.push_governance_stream("traces")?;
+        }
+        Ok((existing.len() + 1) as u64)
+    }
+
+    /// List governed-transition trace events from the local pinned commit of
+    /// `refs/decapod/governance/traces` without issuing a remote fetch (#2589).
+    pub fn list_transition_trace_events_local(
+        &self,
+    ) -> Result<Vec<GovernanceAuditRecord>, DecapodError> {
+        let commit_oid = self.resolve_governance_ref_oid("traces")?;
+        self.list_control_records_at_oid(commit_oid.as_deref())
+    }
+
+    /// List governed-transition trace events from `refs/decapod/governance/traces`,
+    /// propagating any configured remote refresh failure fail-closed (#2589).
+    pub fn list_transition_trace_events(&self) -> Result<Vec<GovernanceAuditRecord>, DecapodError> {
+        if self.remote.is_some() {
+            self.fetch_control_refs()?;
+        }
+        self.list_transition_trace_events_local()
+    }
+
     /// Record a binding requirement version event (`Draft` | `Effective` | `Superseded` | `Revoked`)
     /// in `refs/decapod/governance/requirements` (`DatagramPlane::ControlPlane`) (#2479, #2781).
     pub fn record_requirement_version(

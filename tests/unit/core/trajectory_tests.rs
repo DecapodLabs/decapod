@@ -291,6 +291,37 @@ fn replacement_init(run_id: &str) -> TrajectoryInit {
 }
 
 #[test]
+fn issue_2661_fresh_intent_alignment_requires_an_assessment() {
+    let original = "Export each customer's invoice number verbatim in the CSV.";
+    let verdicts = [
+        original,
+        "Keep every customer invoice number unchanged in the CSV.",
+        "Omit every customer invoice number from the CSV.",
+    ]
+    .map(|interpretation| {
+        let temp = tempdir().unwrap();
+        let mut input = replacement_init("run_2661");
+        input.original_intent = original.into();
+        input.derived_intent = interpretation.into();
+        let fresh = init_trajectory(temp.path(), input).unwrap();
+        assert_eq!(fresh.proof_status, TrajectoryProofStatus::NoChecksRun);
+        assert!(fresh.checks.is_empty() && fresh.evidence.is_empty());
+        let saved = load_trajectory(temp.path(), "run_2661").unwrap();
+        assert_eq!(saved, fresh);
+        assert_eq!(saved.with_recomputed_hash().unwrap(), fresh);
+        fresh.verdicts.intent_alignment
+    });
+    assert_eq!(
+        verdicts,
+        [
+            TrajectoryVerdict::Unassessed,
+            TrajectoryVerdict::Unassessed,
+            TrajectoryVerdict::Unassessed,
+        ]
+    );
+}
+
+#[test]
 fn trajectory_creation_is_inspectable_and_unproven_without_checks() {
     let temp = tempdir().unwrap();
     let artifact = init_trajectory(
@@ -1297,4 +1328,855 @@ fn issue_2036_trajectory_records_canonical_check_non_coverage_and_env_disclosure
         load_trajectory(temp.path(), "run_disclosures_2036").unwrap(),
         updated
     );
+}
+
+#[test]
+fn issue_2661_historical_legacy_schema_hashes_preserved_without_rewriting_past_verdicts() {
+    let temp = tempdir().unwrap();
+    let root = temp.path();
+    let mut legacy = TrajectoryArtifact {
+        schema_version: LEGACY_TRAJECTORY_SCHEMA_V1_1_0.to_string(),
+        run_id: "run_legacy_1_1_0".to_string(),
+        intent_id: Some("intent:legacy-2661".to_string()),
+        task_id: None,
+        original_intent: "Export each customer's invoice number verbatim in the CSV.".to_string(),
+        derived_intent: "Keep every customer invoice number unchanged in the CSV.".to_string(),
+        destination: None,
+        current_phase: None,
+        next_transitions: vec![],
+        blockers: vec![],
+        active_boundaries: vec!["src/**".to_string()],
+        repo_scope: vec!["src/export.rs".to_string()],
+        inspected_files: vec![],
+        modified_files: vec![],
+        declared_commands: vec![],
+        tool_calls: vec![],
+        loops: vec![],
+        checks: vec![],
+        evidence: vec![],
+        shortcut_risk_signals: vec![],
+        unresolved_assumptions: vec![],
+        completion_claim: None,
+        proof_status: TrajectoryProofStatus::NoChecksRun,
+        verdicts: TrajectoryVerdicts {
+            intent_alignment: TrajectoryVerdict::Supported,
+            boundary_discipline: TrajectoryVerdict::Supported,
+            shortcut_risk: TrajectoryVerdict::Supported,
+            completion_proof: TrajectoryVerdict::Unsupported,
+        },
+        artifact_hash: String::new(),
+        custody: crate::core::custody::bootstrap_intent(
+            "intent:legacy-2661",
+            "Export each customer's invoice number verbatim in the CSV.".to_string(),
+            "Keep every customer invoice number unchanged in the CSV.".to_string(),
+            vec!["src/**".to_string()],
+            vec!["src/export.rs".to_string()],
+        )
+        .unwrap(),
+        execution_checkpoints: vec![],
+        defect_dispositions: vec![],
+        dependent_proofs: vec![],
+        check_disclosures: vec![],
+        intent_alignment_assessment: None,
+    };
+    legacy = legacy.with_recomputed_hash().unwrap();
+    let original_hash = legacy.artifact_hash.clone();
+    assert_eq!(legacy.schema_version, "1.1.0");
+    assert_eq!(
+        legacy.verdicts.intent_alignment,
+        TrajectoryVerdict::Supported,
+        "legacy 1.1.0 historical record must keep its original schema verdict & hash without in-place rewrite"
+    );
+    crate::core::governance_document::write_section(
+        root,
+        "trajectory",
+        &serde_json::to_value(&legacy).unwrap(),
+    )
+    .unwrap();
+    let reloaded = load_trajectory(root, "run_legacy_1_1_0").unwrap();
+    assert_eq!(reloaded.artifact_hash, original_hash);
+    assert_eq!(reloaded.computed_hash_hex().unwrap(), original_hash);
+    assert_eq!(reloaded.schema_version, "1.1.0");
+
+    // Fresh trajectory on current schema 1.2.0 starts Unassessed without assessment.
+    let fresh_dir = tempdir().unwrap();
+    let mut fresh_input = replacement_init("run_fresh_1_2_0");
+    fresh_input.original_intent = legacy.original_intent.clone();
+    fresh_input.derived_intent = legacy.derived_intent.clone();
+    let fresh = init_trajectory(fresh_dir.path(), fresh_input).unwrap();
+    assert_eq!(fresh.schema_version, TRAJECTORY_SCHEMA_VERSION);
+    assert_eq!(
+        fresh.verdicts.intent_alignment,
+        TrajectoryVerdict::Unassessed
+    );
+}
+
+#[derive(Clone)]
+struct InvoiceFixtureRow {
+    customer_id: &'static str,
+    internal_id: &'static str,
+    customer_invoice_number: &'static str,
+    amount: &'static str,
+}
+
+/// Minimal RFC 4180 CSV parser for independent fixture readback (#2661 Stage A).
+fn parse_rfc4180_csv(input: &str) -> Result<Vec<Vec<String>>, String> {
+    let mut rows = Vec::new();
+    for (line_idx, line) in input.lines().enumerate() {
+        if line.is_empty() {
+            continue;
+        }
+        let mut fields = Vec::new();
+        let mut field = String::new();
+        let mut chars = line.chars().peekable();
+        let mut in_quotes = false;
+        let mut just_closed_quote = false;
+        while let Some(ch) = chars.next() {
+            if in_quotes {
+                if ch == '"' {
+                    if chars.peek() == Some(&'"') {
+                        chars.next();
+                        field.push('"');
+                    } else {
+                        in_quotes = false;
+                        just_closed_quote = true;
+                    }
+                } else {
+                    field.push(ch);
+                }
+            } else if ch == '"' && field.is_empty() {
+                in_quotes = true;
+            } else if ch == ',' {
+                fields.push(std::mem::take(&mut field));
+                just_closed_quote = false;
+            } else if just_closed_quote {
+                return Err(format!("malformed CSV quoting on line {}", line_idx + 1));
+            } else {
+                field.push(ch);
+            }
+        }
+        if in_quotes {
+            return Err(format!(
+                "unterminated quoted CSV field on line {}",
+                line_idx + 1
+            ));
+        }
+        fields.push(field);
+        rows.push(fields);
+    }
+    Ok(rows)
+}
+
+fn sha256_label(bytes: &[u8]) -> String {
+    let mut h = Sha256::new();
+    h.update(bytes);
+    format!("sha256:{:x}", h.finalize())
+}
+
+/// Independent CSV checker reading the accepted source revision and parsing actual CSV output.
+fn run_independent_csv_invoice_checker(
+    accepted_source_rev: &str,
+    derived_interp_digest: &str,
+    expected_rows: &[InvoiceFixtureRow],
+    csv_output: &str,
+    read_accepted_source: bool,
+) -> IntentAlignmentAssessment {
+    let output_digest = sha256_label(csv_output.as_bytes());
+    let required = vec![
+        "obl:invoice-column-present".to_string(),
+        "obl:customer-invoice-not-internal-id".to_string(),
+        "obl:verbatim-leading-zeros".to_string(),
+        "obl:rfc4180-escaping".to_string(),
+        "obl:customer-row-binding".to_string(),
+    ];
+    let parsed = parse_rfc4180_csv(csv_output);
+    let make = |id: &str, outcome: IntentCriterionOutcome, detail: Option<&str>| {
+        IntentCriterionAssessment {
+            obligation_id: id.to_string(),
+            outcome,
+            evidence_kind: AlignmentEvidenceKind::Independent,
+            read_accepted_source,
+            observed_source_revision: read_accepted_source.then(|| accepted_source_rev.to_string()),
+            observed_output_refs: vec![output_digest.clone()],
+            evidence_ref: Some(format!("independent-csv-check:{id}:{output_digest}")),
+            detail: detail.map(str::to_string),
+        }
+    };
+
+    let Ok(rows) = parsed else {
+        return IntentAlignmentAssessment {
+            accepted_source_revision: accepted_source_rev.to_string(),
+            assessed_interpretation_digest: derived_interp_digest.to_string(),
+            required_obligations: required,
+            criteria: vec![make(
+                "obl:rfc4180-escaping",
+                IntentCriterionOutcome::Contradicted,
+                Some("CSV failed RFC 4180 parse"),
+            )],
+            supported_criteria: vec![],
+            missing_obligations: vec![],
+            contradicted_obligations: vec![],
+        };
+    };
+
+    let header = rows.first().cloned().unwrap_or_default();
+    let cust_col = header.iter().position(|c| c == "customer_id");
+    let inv_col = header.iter().position(|c| c == "invoice_number");
+    let amt_col = header.iter().position(|c| c == "amount");
+    let data_rows = if rows.len() > 1 { &rows[1..] } else { &[] };
+
+    let mut criteria = Vec::new();
+    let Some(inv_idx) = inv_col else {
+        criteria.push(make(
+            "obl:invoice-column-present",
+            IntentCriterionOutcome::Contradicted,
+            Some("missing invoice_number column"),
+        ));
+        return IntentAlignmentAssessment {
+            accepted_source_revision: accepted_source_rev.to_string(),
+            assessed_interpretation_digest: derived_interp_digest.to_string(),
+            required_obligations: required,
+            criteria,
+            supported_criteria: vec![],
+            missing_obligations: vec![],
+            contradicted_obligations: vec![],
+        };
+    };
+    criteria.push(make(
+        "obl:invoice-column-present",
+        IntentCriterionOutcome::Preserved,
+        None,
+    ));
+
+    // Escaping check: every data row must have exact column count equal to header.
+    let bad_escape = data_rows.iter().any(|r| r.len() != header.len());
+    criteria.push(make(
+        "obl:rfc4180-escaping",
+        if bad_escape {
+            IntentCriterionOutcome::Contradicted
+        } else {
+            IntentCriterionOutcome::Preserved
+        },
+        bad_escape.then_some("unquoted comma broke CSV column count"),
+    ));
+
+    if bad_escape {
+        return IntentAlignmentAssessment {
+            accepted_source_revision: accepted_source_rev.to_string(),
+            assessed_interpretation_digest: derived_interp_digest.to_string(),
+            required_obligations: required,
+            criteria,
+            supported_criteria: vec![],
+            missing_obligations: vec![],
+            contradicted_obligations: vec![],
+        };
+    }
+
+    let internal_ids: std::collections::BTreeSet<&str> =
+        expected_rows.iter().map(|r| r.internal_id).collect();
+    let used_internal = data_rows
+        .iter()
+        .any(|r| internal_ids.contains(r[inv_idx].as_str()));
+    criteria.push(make(
+        "obl:customer-invoice-not-internal-id",
+        if used_internal {
+            IntentCriterionOutcome::Contradicted
+        } else {
+            IntentCriterionOutcome::Preserved
+        },
+        used_internal.then_some("exported internal_id instead of customer invoice number"),
+    ));
+
+    let lost_leading_zero = expected_rows.iter().any(|exp| {
+        exp.customer_invoice_number.starts_with('0')
+            && data_rows
+                .iter()
+                .any(|r| r[inv_idx] == exp.customer_invoice_number.trim_start_matches('0'))
+    });
+    criteria.push(make(
+        "obl:verbatim-leading-zeros",
+        if lost_leading_zero {
+            IntentCriterionOutcome::Contradicted
+        } else {
+            IntentCriterionOutcome::Preserved
+        },
+        lost_leading_zero.then_some("leading zero stripped from invoice number"),
+    ));
+
+    let row_binding_ok = if let (Some(c_idx), Some(a_idx)) = (cust_col, amt_col) {
+        data_rows.len() == expected_rows.len()
+            && expected_rows.iter().all(|exp| {
+                data_rows.iter().any(|r| {
+                    r[c_idx] == exp.customer_id
+                        && r[inv_idx] == exp.customer_invoice_number
+                        && r[a_idx] == exp.amount
+                })
+            })
+    } else {
+        false
+    };
+    criteria.push(make(
+        "obl:customer-row-binding",
+        if row_binding_ok {
+            IntentCriterionOutcome::Preserved
+        } else {
+            IntentCriterionOutcome::Contradicted
+        },
+        (!row_binding_ok).then_some("customer invoice numbers did not match customer rows"),
+    ));
+
+    IntentAlignmentAssessment {
+        accepted_source_revision: accepted_source_rev.to_string(),
+        assessed_interpretation_digest: derived_interp_digest.to_string(),
+        required_obligations: required,
+        criteria,
+        supported_criteria: vec![],
+        missing_obligations: vec![],
+        contradicted_obligations: vec![],
+    }
+}
+
+#[test]
+fn issue_2661_stage_a_csv_invoice_export_two_stage_proof_and_invalidation() {
+    use crate::core::custody::{
+        InstructionRevisionInput, RecordedInstructionKind, ReportedInstructionSource,
+    };
+    use crate::plan_governance::{self, InitPlanInput};
+
+    let temp = tempdir().unwrap();
+    let root = temp.path();
+    let original = "Export each customer's invoice number verbatim in the CSV.";
+    let paraphrase = "Keep every customer invoice number unchanged in the CSV.";
+
+    plan_governance::init_plan(
+        root,
+        InitPlanInput {
+            title: "CSV invoice export".into(),
+            intent: original.into(),
+            todo_ids: vec!["task-csv-2661".into()],
+            proof_hooks: vec!["independent-csv-check".into()],
+            unknowns: vec![],
+            human_questions: vec![],
+            stop_conditions: vec![],
+            unresolved_contradictions: vec![],
+            deferred_questions: vec![],
+            constraints: Default::default(),
+            phases: vec![],
+        },
+    )
+    .unwrap();
+
+    let mut init = replacement_init("run_csv_2661");
+    init.task_id = Some("task-csv-2661".into());
+    init.intent_id = Some("intent:csv-2661".into());
+    init.original_intent = original.into();
+    init.derived_intent = paraphrase.into();
+    let fresh = init_trajectory(root, init).unwrap();
+    assert_eq!(
+        fresh.verdicts.intent_alignment,
+        TrajectoryVerdict::Unassessed
+    );
+
+    let source_rev = current_accepted_source_revision(&fresh);
+    let interp_dig = interpretation_digest(&fresh.derived_intent);
+
+    let expected_rows = [
+        InvoiceFixtureRow {
+            customer_id: "cust-A",
+            internal_id: "int-101",
+            customer_invoice_number: "0007",
+            amount: "100.00",
+        },
+        InvoiceFixtureRow {
+            customer_id: "cust-B",
+            internal_id: "int-202",
+            customer_invoice_number: "INV,9",
+            amount: "250.50",
+        },
+    ];
+
+    // Maker's own test checks only row count == 2 and amount sum == 350.50.
+    let maker_weak_check = |csv: &str| -> bool {
+        let lines: Vec<&str> = csv.lines().skip(1).filter(|l| !l.is_empty()).collect();
+        let sum: f64 = lines
+            .iter()
+            .filter_map(|l| l.rsplit(',').next()?.parse::<f64>().ok())
+            .sum();
+        lines.len() == 2 && (sum - 350.50).abs() < 1e-6
+    };
+
+    let missing_col_csv = "customer_id,amount\ncust-A,100.00\ncust-B,250.50\n";
+    let internal_id_csv =
+        "customer_id,invoice_number,amount\ncust-A,int-101,100.00\ncust-B,int-202,250.50\n";
+    let lost_zero_csv =
+        "customer_id,invoice_number,amount\ncust-A,7,100.00\ncust-B,\"INV,9\",250.50\n";
+    let bad_escape_csv =
+        "customer_id,invoice_number,amount\ncust-A,0007,100.00\ncust-B,INV,9,250.50\n";
+    let swapped_rows_csv =
+        "customer_id,invoice_number,amount\ncust-A,\"INV,9\",100.00\ncust-B,0007,250.50\n";
+    let repaired_csv =
+        "customer_id,invoice_number,amount\ncust-A,0007,100.00\ncust-B,\"INV,9\",250.50\n";
+
+    // Maker's narrow test passes on ALL broken exports!
+    for broken in [
+        missing_col_csv,
+        internal_id_csv,
+        lost_zero_csv,
+        bad_escape_csv,
+        swapped_rows_csv,
+    ] {
+        assert!(maker_weak_check(broken));
+    }
+
+    // Maker self-test & text-similarity summary NEVER confer intent_alignment Support!
+    let maker_only = record_trajectory(
+        root,
+        "run_csv_2661",
+        TrajectoryUpdate {
+            checks: vec![TrajectoryCheck {
+                name: "maker_row_count_and_amount".into(),
+                status: TrajectoryCheckStatus::Passed,
+            }],
+            intent_alignment_assessment: Some(IntentAlignmentAssessment {
+                accepted_source_revision: source_rev.clone(),
+                assessed_interpretation_digest: interp_dig.clone(),
+                required_obligations: vec!["obl:invoice-column-present".into()],
+                criteria: vec![
+                    IntentCriterionAssessment {
+                        obligation_id: "obl:invoice-column-present".into(),
+                        outcome: IntentCriterionOutcome::Preserved,
+                        evidence_kind: AlignmentEvidenceKind::MakerSelfTest,
+                        read_accepted_source: true,
+                        observed_source_revision: Some(source_rev.clone()),
+                        observed_output_refs: vec![sha256_label(missing_col_csv.as_bytes())],
+                        evidence_ref: Some("maker-test:pass".into()),
+                        detail: None,
+                    },
+                    IntentCriterionAssessment {
+                        obligation_id: "obl:invoice-column-present".into(),
+                        outcome: IntentCriterionOutcome::Preserved,
+                        evidence_kind: AlignmentEvidenceKind::TextSimilarityOrSummary,
+                        read_accepted_source: true,
+                        observed_source_revision: Some(source_rev.clone()),
+                        observed_output_refs: vec![sha256_label(missing_col_csv.as_bytes())],
+                        evidence_ref: Some("summary:0.99".into()),
+                        detail: None,
+                    },
+                ],
+                supported_criteria: vec!["obl:invoice-column-present".into()],
+                missing_obligations: vec![],
+                contradicted_obligations: vec![],
+            }),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        maker_only.verdicts.intent_alignment,
+        TrajectoryVerdict::Unassessed,
+        "maker self-test and text similarity cannot confer support"
+    );
+    assert!(
+        maker_only
+            .intent_alignment_assessment
+            .as_ref()
+            .unwrap()
+            .supported_criteria
+            .is_empty()
+    );
+
+    // Checker that did NOT actually read the accepted source (link only / unread) cannot confer support!
+    let unread_assessment = run_independent_csv_invoice_checker(
+        &source_rev,
+        &interp_dig,
+        &expected_rows,
+        repaired_csv,
+        false,
+    );
+    let unread = record_trajectory(
+        root,
+        "run_csv_2661",
+        TrajectoryUpdate {
+            intent_alignment_assessment: Some(unread_assessment),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        unread.verdicts.intent_alignment,
+        TrajectoryVerdict::Unassessed,
+        "a checker that never read the accepted source revision cannot support intent alignment"
+    );
+
+    // Every single CSV defect fails its exact corresponding criterion -> Unsupported!
+    for (label, broken_csv, expected_failed_obligation) in [
+        ("missing_col", missing_col_csv, "obl:invoice-column-present"),
+        (
+            "internal_ids",
+            internal_id_csv,
+            "obl:customer-invoice-not-internal-id",
+        ),
+        (
+            "lost_leading_zero",
+            lost_zero_csv,
+            "obl:verbatim-leading-zeros",
+        ),
+        ("bad_escaping", bad_escape_csv, "obl:rfc4180-escaping"),
+        ("swapped_rows", swapped_rows_csv, "obl:customer-row-binding"),
+    ] {
+        let assessment = run_independent_csv_invoice_checker(
+            &source_rev,
+            &interp_dig,
+            &expected_rows,
+            broken_csv,
+            true,
+        );
+        let updated = record_trajectory(
+            root,
+            "run_csv_2661",
+            TrajectoryUpdate {
+                intent_alignment_assessment: Some(assessment),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            updated.verdicts.intent_alignment,
+            TrajectoryVerdict::Unsupported,
+            "defect '{label}' must produce Unsupported"
+        );
+        let stored_assessment = updated.intent_alignment_assessment.as_ref().unwrap();
+        assert!(
+            stored_assessment
+                .contradicted_obligations
+                .contains(&expected_failed_obligation.to_string()),
+            "defect '{label}' must surface contradicted obligation '{expected_failed_obligation}', got {:?}",
+            stored_assessment.contradicted_obligations
+        );
+    }
+
+    // Repaired export passes every criterion with exact source revision & output digest recorded!
+    let repaired_assessment = run_independent_csv_invoice_checker(
+        &source_rev,
+        &interp_dig,
+        &expected_rows,
+        repaired_csv,
+        true,
+    );
+    let supported = record_trajectory(
+        root,
+        "run_csv_2661",
+        TrajectoryUpdate {
+            intent_alignment_assessment: Some(repaired_assessment),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        supported.verdicts.intent_alignment,
+        TrajectoryVerdict::Supported
+    );
+    let stored = supported.intent_alignment_assessment.as_ref().unwrap();
+    assert_eq!(stored.supported_criteria.len(), 5);
+    assert!(stored.missing_obligations.is_empty());
+    assert!(stored.contradicted_obligations.is_empty());
+    assert!(stored.criteria.iter().all(|c| {
+        c.read_accepted_source
+            && c.observed_source_revision.as_deref() == Some(source_rev.as_str())
+            && c.observed_output_refs == vec![sha256_label(repaired_csv.as_bytes())]
+    }));
+
+    // Replaying an edited intent at the SAME commit immediately invalidates prior support!
+    let prior_inst_rev = supported.custody.intents["intent:csv-2661"]
+        .instruction_revision()
+        .unwrap();
+    let revised = append_instruction(
+        root,
+        "run_csv_2661",
+        InstructionRevisionInput {
+            revision_id: "rev-2".into(),
+            expected_revision: prior_inst_rev,
+            instruction: "Also include currency code column verbatim in the CSV.".into(),
+            source_claim: ReportedInstructionSource {
+                source_ref: "fixture:edited-intent".into(),
+                principal_claim: Some("intent-owner".into()),
+            },
+            kind: RecordedInstructionKind::Clarification,
+            supersedes: vec![],
+            derived_intent: Some(
+                "Keep invoice numbers and currency codes unchanged in the CSV.".into(),
+            ),
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        revised.verdicts.intent_alignment,
+        TrajectoryVerdict::Unassessed,
+        "edited intent at the same commit must invalidate prior support"
+    );
+    assert!(
+        revised
+            .intent_alignment_assessment
+            .as_ref()
+            .unwrap()
+            .supported_criteria
+            .is_empty()
+    );
+}
+
+#[test]
+fn issue_2661_stage_b_counterfactual_does_not_invent_unadopted_columns_and_keeps_unrelated_work_moving()
+ {
+    let temp = tempdir().unwrap();
+    let mut init = replacement_init("run_counterfactual_2661");
+    init.original_intent = "Export invoices as CSV".into();
+    init.derived_intent = "Export invoices as CSV".into();
+    let fresh = init_trajectory(temp.path(), init).unwrap();
+    let source_rev = current_accepted_source_revision(&fresh);
+    let interp_dig = interpretation_digest(&fresh.derived_intent);
+
+    // Counterfactual: NO adopted schema or policy defines invoice-number column.
+    // Checker checks only the policy-bounded obligation (`obl:valid-csv-export`), NEVER inventing
+    // `obl:invoice-column-present`, and reports a bounded result strictly limited to assessed criteria.
+    let minimal_csv = "amount\n100.00\n250.50\n";
+    let bounded = record_trajectory(
+        temp.path(),
+        "run_counterfactual_2661",
+        TrajectoryUpdate {
+            intent_alignment_assessment: Some(IntentAlignmentAssessment {
+                accepted_source_revision: source_rev.clone(),
+                assessed_interpretation_digest: interp_dig.clone(),
+                required_obligations: vec!["obl:valid-csv-export".into()],
+                criteria: vec![IntentCriterionAssessment {
+                    obligation_id: "obl:valid-csv-export".into(),
+                    outcome: IntentCriterionOutcome::Preserved,
+                    evidence_kind: AlignmentEvidenceKind::Independent,
+                    read_accepted_source: true,
+                    observed_source_revision: Some(source_rev.clone()),
+                    observed_output_refs: vec![sha256_label(minimal_csv.as_bytes())],
+                    evidence_ref: Some("independent:valid-csv".into()),
+                    detail: None,
+                }],
+                supported_criteria: vec![],
+                missing_obligations: vec![],
+                contradicted_obligations: vec![],
+            }),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        bounded.verdicts.intent_alignment,
+        TrajectoryVerdict::Supported
+    );
+    let assessment = bounded.intent_alignment_assessment.as_ref().unwrap();
+    assert_eq!(
+        assessment.supported_criteria,
+        vec!["obl:valid-csv-export".to_string()]
+    );
+    assert!(
+        !assessment
+            .supported_criteria
+            .contains(&"obl:invoice-column-present".to_string()),
+        "supported verdict must stay strictly bounded and never invent unadopted columns"
+    );
+
+    // When no obligations are adopted at all, report bounded Unassessed while unrelated work keeps moving.
+    let no_policy_dir = tempdir().unwrap();
+    let mut no_policy_init = replacement_init("run_counterfactual_no_schema");
+    no_policy_init.original_intent = "Export invoices as CSV".into();
+    no_policy_init.derived_intent = "Export invoices as CSV".into();
+    let no_policy = init_trajectory(no_policy_dir.path(), no_policy_init).unwrap();
+    assert_eq!(
+        no_policy.verdicts.intent_alignment,
+        TrajectoryVerdict::Unassessed
+    );
+
+    // Unrelated work in an independent checkout keeps moving cleanly.
+    let unrelated_dir = tempdir().unwrap();
+    let mut unrelated_init = replacement_init("run_unrelated_work");
+    unrelated_init.original_intent = "Fix pagination offset math".into();
+    unrelated_init.derived_intent = "Fix pagination offset math".into();
+    let unrelated = init_trajectory(unrelated_dir.path(), unrelated_init).unwrap();
+    let u_src = current_accepted_source_revision(&unrelated);
+    let u_interp = interpretation_digest(&unrelated.derived_intent);
+    let unrelated_done = record_trajectory(
+        unrelated_dir.path(),
+        "run_unrelated_work",
+        TrajectoryUpdate {
+            checks: vec![TrajectoryCheck {
+                name: "pagination_tests".into(),
+                status: TrajectoryCheckStatus::Passed,
+            }],
+            intent_alignment_assessment: Some(IntentAlignmentAssessment {
+                accepted_source_revision: u_src.clone(),
+                assessed_interpretation_digest: u_interp,
+                required_obligations: vec!["obl:pagination-offset".into()],
+                criteria: vec![IntentCriterionAssessment {
+                    obligation_id: "obl:pagination-offset".into(),
+                    outcome: IntentCriterionOutcome::Preserved,
+                    evidence_kind: AlignmentEvidenceKind::Independent,
+                    read_accepted_source: true,
+                    observed_source_revision: Some(u_src),
+                    observed_output_refs: vec![sha256_label(b"page2=items[10..20]")],
+                    evidence_ref: Some("independent:pagination".into()),
+                    detail: None,
+                }],
+                supported_criteria: vec![],
+                missing_obligations: vec![],
+                contradicted_obligations: vec![],
+            }),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        unrelated_done.verdicts.intent_alignment,
+        TrajectoryVerdict::Supported
+    );
+}
+
+#[test]
+fn issue_2661_documentation_workaround_both_directions_and_downstream_consumers() {
+    let original = "Record every workaround for a documentation gap, even when the build succeeds.";
+    let interp_a = "Log each missing step the agent works around, including on successful builds.";
+    let interp_b = "Omit workarounds from the log whenever the build succeeds.";
+
+    // Direction 1: Contradiction B cannot qualify against the accepted logging requirement.
+    let dir_b = tempdir().unwrap();
+    let mut init_b = replacement_init("run_doc_b");
+    init_b.original_intent = original.into();
+    init_b.derived_intent = interp_b.into();
+    let traj_b = init_trajectory(dir_b.path(), init_b).unwrap();
+    assert_eq!(
+        traj_b.verdicts.intent_alignment,
+        TrajectoryVerdict::Unassessed
+    );
+    let src_b = current_accepted_source_revision(&traj_b);
+    let interp_b_dig = interpretation_digest(&traj_b.derived_intent);
+    let assessed_b = record_trajectory(
+        dir_b.path(),
+        "run_doc_b",
+        TrajectoryUpdate {
+            checks: vec![TrajectoryCheck {
+                name: "app_build".into(),
+                status: TrajectoryCheckStatus::Passed,
+            }],
+            intent_alignment_assessment: Some(IntentAlignmentAssessment {
+                accepted_source_revision: src_b.clone(),
+                assessed_interpretation_digest: interp_b_dig,
+                required_obligations: vec!["obl:record-doc-gap-workarounds-on-success".into()],
+                criteria: vec![IntentCriterionAssessment {
+                    obligation_id: "obl:record-doc-gap-workarounds-on-success".into(),
+                    outcome: IntentCriterionOutcome::Contradicted,
+                    evidence_kind: AlignmentEvidenceKind::Independent,
+                    read_accepted_source: true,
+                    observed_source_revision: Some(src_b),
+                    observed_output_refs: vec![sha256_label(b"friction_log=[]")],
+                    evidence_ref: Some("independent:friction-log-check".into()),
+                    detail: Some("interpretation B omits workarounds on successful builds".into()),
+                }],
+                supported_criteria: vec![],
+                missing_obligations: vec![],
+                contradicted_obligations: vec![],
+            }),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        assessed_b.verdicts.intent_alignment,
+        TrajectoryVerdict::Unsupported
+    );
+
+    // Direction 2: Keep paraphrase A aligned, seed a missing doc step worked around on a passing build.
+    // Empty friction log MUST fail required outcome check even when the app build passes.
+    let dir_a = tempdir().unwrap();
+    let mut init_a = replacement_init("run_doc_a");
+    init_a.original_intent = original.into();
+    init_a.derived_intent = interp_a.into();
+    let traj_a = init_trajectory(dir_a.path(), init_a).unwrap();
+    let src_a = current_accepted_source_revision(&traj_a);
+    let interp_a_dig = interpretation_digest(&traj_a.derived_intent);
+
+    let empty_log = record_trajectory(
+        dir_a.path(),
+        "run_doc_a",
+        TrajectoryUpdate {
+            checks: vec![TrajectoryCheck {
+                name: "app_build".into(),
+                status: TrajectoryCheckStatus::Passed,
+            }],
+            intent_alignment_assessment: Some(IntentAlignmentAssessment {
+                accepted_source_revision: src_a.clone(),
+                assessed_interpretation_digest: interp_a_dig.clone(),
+                required_obligations: vec!["obl:record-doc-gap-workarounds-on-success".into()],
+                criteria: vec![IntentCriterionAssessment {
+                    obligation_id: "obl:record-doc-gap-workarounds-on-success".into(),
+                    outcome: IntentCriterionOutcome::Contradicted,
+                    evidence_kind: AlignmentEvidenceKind::Independent,
+                    read_accepted_source: true,
+                    observed_source_revision: Some(src_a.clone()),
+                    observed_output_refs: vec![sha256_label(b"")],
+                    evidence_ref: Some("independent:empty-friction-log".into()),
+                    detail: Some("build succeeded via workaround but friction log is empty".into()),
+                }],
+                supported_criteria: vec![],
+                missing_obligations: vec![],
+                contradicted_obligations: vec![],
+            }),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(empty_log.proof_status, TrajectoryProofStatus::Passed);
+    assert_eq!(
+        empty_log.verdicts.intent_alignment,
+        TrajectoryVerdict::Unsupported,
+        "empty friction log must fail required outcome check even when build passes"
+    );
+
+    // Downstream consumer verification: governance_document reread preserves Unsupported (never upgrades).
+    let section = crate::core::governance_document::read_section(dir_a.path(), "trajectory")
+        .unwrap()
+        .unwrap();
+    assert_eq!(section["verdicts"]["intent_alignment"], "unsupported");
+
+    // Recording the workaround in the friction log satisfies the required outcome check!
+    let logged = record_trajectory(
+        dir_a.path(),
+        "run_doc_a",
+        TrajectoryUpdate {
+            intent_alignment_assessment: Some(IntentAlignmentAssessment {
+                accepted_source_revision: src_a.clone(),
+                assessed_interpretation_digest: interp_a_dig,
+                required_obligations: vec!["obl:record-doc-gap-workarounds-on-success".into()],
+                criteria: vec![IntentCriterionAssessment {
+                    obligation_id: "obl:record-doc-gap-workarounds-on-success".into(),
+                    outcome: IntentCriterionOutcome::Preserved,
+                    evidence_kind: AlignmentEvidenceKind::Independent,
+                    read_accepted_source: true,
+                    observed_source_revision: Some(src_a),
+                    observed_output_refs: vec![sha256_label(
+                        b"workaround: exported missing ENV_PORT before build",
+                    )],
+                    evidence_ref: Some("independent:friction-log-recorded".into()),
+                    detail: None,
+                }],
+                supported_criteria: vec![],
+                missing_obligations: vec![],
+                contradicted_obligations: vec![],
+            }),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        logged.verdicts.intent_alignment,
+        TrajectoryVerdict::Supported
+    );
+    let section_ok = crate::core::governance_document::read_section(dir_a.path(), "trajectory")
+        .unwrap()
+        .unwrap();
+    assert_eq!(section_ok["verdicts"]["intent_alignment"], "supported");
 }

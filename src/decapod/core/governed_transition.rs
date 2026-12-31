@@ -120,6 +120,35 @@ pub struct TransitionTrace {
     /// Recording it does not choose the next action.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub required_capability: Option<String>,
+    /// Stable attempt identifier for this transition decision (#2589).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attempt_id: Option<String>,
+    /// Explicit governing condition that controlled this outcome (#2589).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub governing_condition: Option<String>,
+    /// Observed resource/cost summary or `"unknown"` (#2589).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cost_summary: Option<String>,
+    /// Next permitted recovery path for this attempt (#2589).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next_permitted_recovery: Option<String>,
+}
+
+impl TransitionTrace {
+    /// Attach attempt-level provenance required for terminal/stop auditability (#2589).
+    pub fn with_attempt_details(
+        mut self,
+        attempt_id: impl Into<String>,
+        governing_condition: impl Into<String>,
+        cost_summary: impl Into<String>,
+        next_permitted_recovery: impl Into<String>,
+    ) -> Self {
+        self.attempt_id = Some(attempt_id.into());
+        self.governing_condition = Some(governing_condition.into());
+        self.cost_summary = Some(cost_summary.into());
+        self.next_permitted_recovery = Some(next_permitted_recovery.into());
+        self
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -727,17 +756,116 @@ fn safe_relative(path: &str) -> bool {
             .all(|component| matches!(component, std::path::Component::Normal(_)))
 }
 
-/// Append one governed-transition decision to the existing traces stream.
+/// Canonical digest of a transition trace excluding wall-clock timestamp envelope fields.
+pub fn transition_trace_digest(
+    trace: &TransitionTrace,
+) -> Result<String, crate::core::error::DecapodError> {
+    let canonical = serde_json::to_vec(&trace_json(trace)).map_err(|e| {
+        crate::core::error::DecapodError::ValidationError(format!(
+            "failed to serialize transition trace: {e}"
+        ))
+    })?;
+    let mut hasher = Sha256::new();
+    hasher.update(b"decapod.governed-transition-trace.v1\0");
+    hasher.update(&canonical);
+    Ok(format!("{:x}", hasher.finalize()))
+}
+
+/// Deterministic event identifier for a transition trace.
 ///
-/// The flight recorder renders this stream. It is provenance, not canonical state.
+/// Uses `attempt_id` when supplied (preventing silent overwrites and catching
+/// conflicting reuse of the same attempt ID), otherwise hashes the canonical
+/// trace body so two distinct stops without evidence on the same head never collide (#2589).
+pub fn transition_event_id(
+    trace: &TransitionTrace,
+) -> Result<String, crate::core::error::DecapodError> {
+    if let Some(attempt_id) = trace
+        .attempt_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        return Ok(format!("govern-{}-attempt-{attempt_id}", trace.prior_state));
+    }
+    let digest_hex = transition_trace_digest(trace)?;
+    Ok(format!(
+        "govern-{}-{}",
+        trace.prior_state,
+        &digest_hex[..24]
+    ))
+}
+
+/// Outcome of attempting durable transition recording (#2589).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "status", rename_all = "snake_case")]
+pub enum TransitionRecordOutcome {
+    Recorded {
+        seq: u64,
+        event_id: String,
+        withhold_completion: bool,
+    },
+    ReconciliationPending {
+        event_id: String,
+        reason: String,
+        withhold_completion: bool,
+    },
+}
+
+/// Append one governed-transition decision to the canonical traces stream.
+///
+/// Supports both local SQLite and sidecar (`refs/decapod/governance/traces`)
+/// durable backends. Identical redelivery is idempotent across wall-clock
+/// timestamps; distinct stops without evidence on the same head receive distinct
+/// event IDs; conflicting reuse of the same `attempt_id` fails closed; cloud
+/// backend without durable transition persistence fails closed rather than
+/// silently succeeding (#2589).
 pub fn record_transition(
     store_root: &Path,
     trace: &TransitionTrace,
 ) -> Result<u64, crate::core::error::DecapodError> {
     if crate::core::broker::DbBroker::new(store_root).is_cloud() {
-        return Ok(0);
+        return Err(crate::core::error::DecapodError::NotImplemented(
+            "TRANSITION_RECORD_UNAVAILABLE: cloud backend does not support local transition trace durability; reconciliation pending".into(),
+        ));
     }
-    let mut event = trace_json(trace);
+    let trace_digest = transition_trace_digest(trace)?;
+    let event_id = transition_event_id(trace)?;
+    let canonical_payload = trace_json(trace);
+
+    if crate::core::state_runtime::is_state_store_root(store_root) {
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(store_root)?;
+        let payload_json = serde_json::to_string(&canonical_payload).map_err(|e| {
+            crate::core::error::DecapodError::ValidationError(format!(
+                "failed to encode transition trace for sidecar: {e}"
+            ))
+        })?;
+        let now_secs = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs();
+        return sidecar.append_transition_trace_event(
+            &event_id,
+            &trace.actor,
+            &trace.prior_state,
+            TRANSITION_OP,
+            &trace_digest,
+            &payload_json,
+            now_secs,
+        );
+    }
+
+    // Check existing local SQLite trace stream for idempotent redelivery ignoring `ts`.
+    if events::canonical_db_path(store_root).is_file() {
+        let existing_records = events::query(store_root, events::TRACES, usize::MAX)?;
+        if let Some(existing) = existing_records.iter().find(|rec| rec.event_id == event_id)
+            && let Ok(parsed) = serde_json::from_value::<TransitionTrace>(existing.payload.clone())
+            && parsed == *trace
+        {
+            return Ok(existing.seq);
+        }
+    }
+
+    let mut event = canonical_payload;
     let Some(object) = event.as_object_mut() else {
         return Err(crate::core::error::DecapodError::ValidationError(
             "transition trace is not a JSON object".into(),
@@ -754,15 +882,410 @@ pub fn record_transition(
     );
     object.insert("actor".to_string(), Value::String(trace.actor.clone()));
     object.insert("status".to_string(), Value::String(trace.outcome.clone()));
-    object.insert(
-        "event_id".to_string(),
-        Value::String(format!(
-            "govern-{}-{}",
-            trace.prior_state,
-            trace.evidence_hash.as_deref().unwrap_or("none")
-        )),
-    );
+    object.insert("event_id".to_string(), Value::String(event_id));
     events::append(store_root, events::TRACES, &event)
+}
+
+/// Attempt durable transition recording and expose explicit `ReconciliationPending`
+/// (withholding completion) if persistence fails or is unavailable (#2589).
+pub fn record_transition_durable(
+    store_root: &Path,
+    trace: &TransitionTrace,
+) -> TransitionRecordOutcome {
+    let event_id = transition_event_id(trace).unwrap_or_else(|_| "govern-invalid".to_string());
+    match record_transition(store_root, trace) {
+        Ok(seq) => TransitionRecordOutcome::Recorded {
+            seq,
+            event_id,
+            withhold_completion: false,
+        },
+        Err(err) => TransitionRecordOutcome::ReconciliationPending {
+            event_id,
+            reason: err.to_string(),
+            withhold_completion: true,
+        },
+    }
+}
+
+/// Read back recorded governed-transition traces from either sidecar or local SQLite (#2589).
+pub fn read_transition_traces(
+    store_root: &Path,
+) -> Result<Vec<TransitionTrace>, crate::core::error::DecapodError> {
+    if crate::core::broker::DbBroker::new(store_root).is_cloud() {
+        return Err(crate::core::error::DecapodError::NotImplemented(
+            "TRANSITION_RECORD_UNAVAILABLE: cloud backend does not support local transition trace readback".into(),
+        ));
+    }
+    if crate::core::state_runtime::is_state_store_root(store_root) {
+        let sidecar = crate::core::state_runtime::open_sidecar_for_store(store_root)?;
+        let records = sidecar.list_transition_trace_events()?;
+        let mut out = Vec::new();
+        for rec in records {
+            if rec.op == TRANSITION_OP {
+                let parsed: TransitionTrace =
+                    serde_json::from_str(&rec.payload_json).map_err(|e| {
+                        crate::core::error::DecapodError::ValidationError(format!(
+                            "corrupt sidecar transition trace {}: {e}",
+                            rec.event_id
+                        ))
+                    })?;
+                out.push(parsed);
+            }
+        }
+        return Ok(out);
+    }
+    let stored = events::query(store_root, events::TRACES, usize::MAX)?;
+    let mut out = Vec::new();
+    for rec in stored.into_iter().rev() {
+        if rec.event_type == TRANSITION_OP {
+            let parsed: TransitionTrace = serde_json::from_value(rec.payload).map_err(|e| {
+                crate::core::error::DecapodError::ValidationError(format!(
+                    "corrupt sqlite transition trace {}: {e}",
+                    rec.event_id
+                ))
+            })?;
+            out.push(parsed);
+        }
+    }
+    Ok(out)
+}
+
+// ============================================================================
+// #2589: Deterministic 5-Check Transition Decision Engine & Finite-Deadline Attempt Lifecycle
+// ============================================================================
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NeedsCheck {
+    Yes,
+    Missing,
+    Stale,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ScopeCheck {
+    Yes,
+    OutOfScope,
+    Unknown,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GrantCheck {
+    Yes,
+    MissingGrant,
+    Unknown,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RecordCheck {
+    Yes,
+    ReconciliationPending,
+    Failed,
+    Unknown,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EvalVerdict {
+    Pass,
+    RecoverableMismatch,
+    Pending,
+    Stale,
+    Failed,
+    Unknown,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TransitionAction {
+    Stop,
+    Reconcile,
+    AskOwner,
+    AskHolder,
+    Gather,
+    Repair,
+    Advance,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TransitionDecisionInput {
+    pub prior_state: StateIdentity,
+    pub accepted_rule_revision: String,
+    pub event_id: String,
+    pub destination: String,
+    pub remaining_attempts: u32,
+    pub needs: NeedsCheck,
+    pub scope: ScopeCheck,
+    pub grant: GrantCheck,
+    pub record: RecordCheck,
+    pub verdict: EvalVerdict,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TransitionDecision {
+    pub eligible_move: TransitionAction,
+    pub destination: String,
+    pub remaining_attempts: u32,
+    pub reason: String,
+    pub governing_condition: String,
+    pub withhold_completion: bool,
+}
+
+/// Deterministic 5-check transition decision engine (#2589).
+///
+/// The kernel decides what is admissible; the harness still selects work.
+/// `Advance` is returned IF AND ONLY IF `needs == Yes`, `scope == Yes`,
+/// `grant == Yes`, `record == Yes`, and `verdict == Pass`.
+pub fn decide_governed_transition(input: &TransitionDecisionInput) -> TransitionDecision {
+    if !input.prior_state.complete() || blank(&input.accepted_rule_revision) {
+        return TransitionDecision {
+            eligible_move: TransitionAction::Reconcile,
+            destination: input.destination.clone(),
+            remaining_attempts: input.remaining_attempts,
+            reason:
+                "canonical state or accepted rule revision is incomplete; reconcile before acting"
+                    .to_string(),
+            governing_condition: "canonical_identity_incomplete".to_string(),
+            withhold_completion: true,
+        };
+    }
+
+    if input.record != RecordCheck::Yes {
+        return TransitionDecision {
+            eligible_move: TransitionAction::Reconcile,
+            destination: input.destination.clone(),
+            remaining_attempts: input.remaining_attempts,
+            reason: "durable record is failed, unknown, or awaiting reconciliation; withhold completion and read back before retry".to_string(),
+            governing_condition: format!("record:{:?}", input.record).to_ascii_lowercase(),
+            withhold_completion: true,
+        };
+    }
+
+    if input.verdict == EvalVerdict::Pending {
+        return TransitionDecision {
+            eligible_move: TransitionAction::Reconcile,
+            destination: input.destination.clone(),
+            remaining_attempts: input.remaining_attempts,
+            reason: "finite-deadline check is still pending; reconcile at completion or expiry without consuming another attempt".to_string(),
+            governing_condition: "verdict:pending".to_string(),
+            withhold_completion: true,
+        };
+    }
+
+    if input.needs == NeedsCheck::Yes
+        && input.scope == ScopeCheck::Yes
+        && input.grant == GrantCheck::Yes
+        && input.record == RecordCheck::Yes
+        && input.verdict == EvalVerdict::Pass
+    {
+        return TransitionDecision {
+            eligible_move: TransitionAction::Advance,
+            destination: input.destination.clone(),
+            remaining_attempts: input.remaining_attempts,
+            reason: "all five checks passed; allow only the next covered action".to_string(),
+            governing_condition: "all_five_checks_passed".to_string(),
+            withhold_completion: false,
+        };
+    }
+
+    if input.verdict == EvalVerdict::Failed {
+        return TransitionDecision {
+            eligible_move: TransitionAction::Stop,
+            destination: "terminal_stop".to_string(),
+            remaining_attempts: input.remaining_attempts.saturating_sub(1),
+            reason: "non-recoverable evaluation failure; record terminal stop and preserve unresolved work".to_string(),
+            governing_condition: "verdict:failed".to_string(),
+            withhold_completion: true,
+        };
+    }
+
+    if input.remaining_attempts == 0 {
+        return TransitionDecision {
+            eligible_move: TransitionAction::Stop,
+            destination: "terminal_stop".to_string(),
+            remaining_attempts: 0,
+            reason: "no remaining attempts for admissible recovery; record terminal stop and preserve unresolved work".to_string(),
+            governing_condition: "attempt_budget_exhausted".to_string(),
+            withhold_completion: true,
+        };
+    }
+
+    if input.scope != ScopeCheck::Yes {
+        return TransitionDecision {
+            eligible_move: TransitionAction::AskOwner,
+            destination: "intent_owner".to_string(),
+            remaining_attempts: input.remaining_attempts,
+            reason: "requested work is outside accepted scope or scope is unknown; route to authorized intent owner".to_string(),
+            governing_condition: format!("scope:{:?}", input.scope).to_ascii_lowercase(),
+            withhold_completion: true,
+        };
+    }
+
+    if input.grant != GrantCheck::Yes {
+        return TransitionDecision {
+            eligible_move: TransitionAction::AskHolder,
+            destination: "authority_holder".to_string(),
+            remaining_attempts: input.remaining_attempts,
+            reason: "missing or unknown delegated grant; route to current authorized holder"
+                .to_string(),
+            governing_condition: format!("grant:{:?}", input.grant).to_ascii_lowercase(),
+            withhold_completion: true,
+        };
+    }
+
+    if input.needs != NeedsCheck::Yes
+        || matches!(input.verdict, EvalVerdict::Stale | EvalVerdict::Unknown)
+    {
+        return TransitionDecision {
+            eligible_move: TransitionAction::Gather,
+            destination: "evidence_gatherer".to_string(),
+            remaining_attempts: input.remaining_attempts,
+            reason: "required inputs or fresh independent verdict are missing or stale; gather current evidence".to_string(),
+            governing_condition: if input.needs != NeedsCheck::Yes {
+                format!("needs:{:?}", input.needs).to_ascii_lowercase()
+            } else {
+                format!("verdict:{:?}", input.verdict).to_ascii_lowercase()
+            },
+            withhold_completion: true,
+        };
+    }
+
+    // Only remaining branch: needs == Yes, scope == Yes, grant == Yes, record == Yes,
+    // remaining_attempts > 0, verdict == RecoverableMismatch.
+    TransitionDecision {
+        eligible_move: TransitionAction::Repair,
+        destination: "maker_with_original_criterion".to_string(),
+        remaining_attempts: input.remaining_attempts.saturating_sub(1),
+        reason:
+            "recoverable mismatch against original criterion; return to maker with exact criterion"
+                .to_string(),
+        governing_condition: "verdict:recoverable_mismatch".to_string(),
+        withhold_completion: true,
+    }
+}
+
+/// Terminal disposition of a finite-deadline pending attempt (#2589).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "state", rename_all = "snake_case")]
+pub enum AttemptTerminalOutcome {
+    Pending,
+    Completed { evidence_hash: String },
+    Stopped { reason: String },
+}
+
+/// Durable, serializable state of a finite-deadline pending check (#2589).
+///
+/// Enforces single terminal outcome under deadline vs late-success races,
+/// prevents duplicate wakeups from extending deadlines or consuming attempts,
+/// prohibits silently reopening a stopped attempt, and requires readback before
+/// retry when a late effect arrives after timeout.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PendingAttempt {
+    pub attempt_id: String,
+    pub state_identity: StateIdentity,
+    pub deadline_epoch: i64,
+    pub remaining_attempts: u32,
+    pub outcome: AttemptTerminalOutcome,
+    pub awaiting_readback: bool,
+    pub worker_alive: bool,
+    pub approval_answered: bool,
+    pub observed_late_evidence: Option<String>,
+}
+
+impl PendingAttempt {
+    pub fn new(
+        attempt_id: impl Into<String>,
+        state_identity: StateIdentity,
+        deadline_epoch: i64,
+        remaining_attempts: u32,
+    ) -> Self {
+        Self {
+            attempt_id: attempt_id.into(),
+            state_identity,
+            deadline_epoch,
+            remaining_attempts,
+            outcome: AttemptTerminalOutcome::Pending,
+            awaiting_readback: false,
+            worker_alive: true,
+            approval_answered: false,
+            observed_late_evidence: None,
+        }
+    }
+
+    /// Duplicate notifications MUST NOT extend the deadline, consume another
+    /// attempt, or mint a pass (#2589).
+    pub fn handle_duplicate_wakeup(&mut self, _wakeup_epoch: i64) -> &AttemptTerminalOutcome {
+        &self.outcome
+    }
+
+    /// Reconcile at an independent clock reading (e.g. host tick or next governed
+    /// invocation) without introducing a kernel scheduler (#2589).
+    pub fn reconcile_at_clock(&mut self, independent_clock_epoch: i64) -> &AttemptTerminalOutcome {
+        if self.outcome == AttemptTerminalOutcome::Pending
+            && independent_clock_epoch >= self.deadline_epoch
+        {
+            let reason = match (self.worker_alive, self.approval_answered) {
+                (false, false) => "deadline_expired_worker_absent_and_approval_unanswered",
+                (false, true) => "deadline_expired_worker_absent",
+                (true, false) => "deadline_expired_approval_unanswered",
+                (true, true) => "deadline_expired",
+            };
+            self.remaining_attempts = self.remaining_attempts.saturating_sub(1);
+            self.outcome = AttemptTerminalOutcome::Stopped {
+                reason: reason.to_string(),
+            };
+        }
+        &self.outcome
+    }
+
+    /// Deliver a completion event at `event_epoch`. Racing deadline expiry and
+    /// late success in either order always yields ONE terminal outcome. A stopped
+    /// attempt is NEVER silently reopened; late effects set `awaiting_readback`.
+    pub fn receive_success_event(
+        &mut self,
+        event_epoch: i64,
+        evidence_hash: impl Into<String>,
+    ) -> &AttemptTerminalOutcome {
+        let evidence_hash = evidence_hash.into();
+        match &self.outcome {
+            AttemptTerminalOutcome::Pending => {
+                if event_epoch < self.deadline_epoch && digest_ok(&evidence_hash) {
+                    self.outcome = AttemptTerminalOutcome::Completed { evidence_hash };
+                } else {
+                    self.reconcile_at_clock(event_epoch.max(self.deadline_epoch));
+                    self.awaiting_readback = true;
+                    self.observed_late_evidence = Some(evidence_hash);
+                }
+            }
+            AttemptTerminalOutcome::Stopped { .. } => {
+                // Stopped attempt MUST NOT be silently reopened by a late reply.
+                // Require explicit readback before any retry.
+                self.awaiting_readback = true;
+                self.observed_late_evidence = Some(evidence_hash);
+            }
+            AttemptTerminalOutcome::Completed { .. } => {
+                // Single terminal result already recorded; duplicate delivery is a no-op.
+            }
+        }
+        &self.outcome
+    }
+
+    /// Whether a retry may be dispatched right now. Blocked until readback confirms
+    /// the target state whenever a late effect was observed, and blocked while
+    /// already completed or pending.
+    pub fn can_retry(&self) -> bool {
+        matches!(self.outcome, AttemptTerminalOutcome::Stopped { .. })
+            && !self.awaiting_readback
+            && self.remaining_attempts > 0
+    }
+
+    /// Clear `awaiting_readback` only after an explicit independent target readback.
+    pub fn record_readback_confirmed(&mut self) {
+        self.awaiting_readback = false;
+    }
 }
 
 /// Observable isolation. A missing observation stays unknown.
@@ -891,9 +1414,28 @@ pub fn judge_verifier_integrity(
         return ProofJudgment::Proven;
     }
     let mut unknown = false;
+    let mut seen_axes = Vec::new();
+    let mut seen_evidence_refs: BTreeMap<String, IsolationAxis> = BTreeMap::new();
     for axis in required {
-        match effective_isolation(envelope.axis(*axis)) {
-            IsolationObservation::ProvenExcluded => {}
+        if seen_axes.contains(axis) {
+            continue;
+        }
+        seen_axes.push(*axis);
+        let attestation = envelope.axis(*axis);
+        match effective_isolation(attestation) {
+            IsolationObservation::ProvenExcluded => {
+                // One observation reference attached to one axis CANNOT support any other axis (#2578).
+                if let Some(evidence_ref) = attestation.evidence_ref.as_deref() {
+                    let normalized = evidence_ref.trim().to_string();
+                    if let Some(previous_axis) = seen_evidence_refs.get(&normalized)
+                        && previous_axis != axis
+                    {
+                        unknown = true;
+                    } else {
+                        seen_evidence_refs.insert(normalized, *axis);
+                    }
+                }
+            }
             IsolationObservation::ObservedInherited => return ProofJudgment::NotProven,
             IsolationObservation::Unknown => unknown = true,
         }
@@ -903,6 +1445,400 @@ pub fn judge_verifier_integrity(
     } else {
         ProofJudgment::Proven
     }
+}
+
+// ============================================================================
+// #2578: Independence Qualification for the Claim Under Review
+// ============================================================================
+
+/// Policy requirements frozen BEFORE proposal under accepted policy (#2578).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FrozenIndependencePolicy {
+    pub policy_revision: String,
+    /// Accepted process revision selecting assertions, expected data, helper, and instructions.
+    pub selection_process_revision: String,
+    /// Original accepted source revision that both maker and independent checker may share.
+    pub accepted_source_revision: String,
+    /// Isolation axes required by accepted policy. If `require_independent_verification`
+    /// is true and this list is empty, policy CANNOT be discharged (`Unknown`).
+    pub required_isolation_axes: Vec<IsolationAxis>,
+    pub require_independent_verification: bool,
+    pub require_evaluator_delegation: bool,
+    pub bound: StateIdentity,
+}
+
+/// Attribution record for one artifact role in the claim under review (#2578).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ArtifactAttribution {
+    pub role: String,
+    /// Actor who produced this artifact; `None` explicitly records an unavailable link.
+    pub producer_actor: Option<String>,
+    pub artifact_digest: Option<String>,
+    /// True if this artifact inherited or paraphrased the maker's interpretation rather
+    /// than deriving directly from the original accepted requirement.
+    pub derived_from_maker_interpretation: bool,
+    /// Accepted requirement revision this artifact read directly (sharing original
+    /// accepted requirement is valid; inheriting maker interpretation is not).
+    pub shared_accepted_source_revision: Option<String>,
+}
+
+/// Complete attribution set for the claim under review (#2578).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ClaimAttributionSet {
+    pub implementation: ArtifactAttribution,
+    pub assertions: ArtifactAttribution,
+    pub expected_data: ArtifactAttribution,
+    pub helper: ArtifactAttribution,
+    pub evaluation_instructions: ArtifactAttribution,
+    pub selection_process_revision: String,
+    pub selection_process_author: Option<String>,
+    pub reviewer_actor: String,
+    pub verifier_session_id: String,
+    pub verifier_vendor: String,
+    pub verifier_model: String,
+    pub maker_model: String,
+}
+
+/// Delegation chain tracing the chosen evaluator to its active delegation and
+/// human principal without forcing routine checks to wait for human approval (#2578).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EvaluatorDelegation {
+    pub evaluator_actor: String,
+    pub delegation_id: String,
+    pub human_principal: String,
+    pub policy_revision: String,
+    pub active: bool,
+    pub requires_routine_human_approval: bool,
+}
+
+/// Immutable independent verdict recorded while blinded to the maker's report (#2578).
+/// Post-verdict disclosure of an incorrect maker summary is retained as advisory
+/// metadata and can NEVER mutate or replace the recorded verdict.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RecordedIndependentVerdict {
+    pub verdict_id: String,
+    pub bound_state: StateIdentity,
+    pub observed_source_revision: String,
+    pub observed_output_digest: String,
+    pub maker_report_disclosed_before_verdict: bool,
+    pub verdict: ProofJudgment,
+    pub post_verdict_disclosures: Vec<String>,
+}
+
+impl RecordedIndependentVerdict {
+    pub fn record_blinded(
+        verdict_id: impl Into<String>,
+        bound_state: StateIdentity,
+        observed_source_revision: impl Into<String>,
+        observed_output_digest: impl Into<String>,
+        maker_report_disclosed_before_verdict: bool,
+        verdict: ProofJudgment,
+    ) -> Self {
+        Self {
+            verdict_id: verdict_id.into(),
+            bound_state,
+            observed_source_revision: observed_source_revision.into(),
+            observed_output_digest: observed_output_digest.into(),
+            maker_report_disclosed_before_verdict,
+            verdict,
+            post_verdict_disclosures: Vec::new(),
+        }
+    }
+
+    /// Disclose a maker summary AFTER the verdict was recorded. Returns the
+    /// unchanged recorded verdict so a deliberately incorrect summary can never
+    /// overwrite or upgrade it (#2578).
+    pub fn disclose_post_verdict_summary(&mut self, summary: impl Into<String>) -> ProofJudgment {
+        self.post_verdict_disclosures.push(summary.into());
+        self.verdict
+    }
+}
+
+/// Result of qualifying claim independence under frozen accepted policy (#2578).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct IndependentQualificationResult {
+    /// Legitimate producer/ordinary base proof judgment is preserved separately
+    /// even when independence is withheld.
+    pub ordinary_evidence_judgment: ProofJudgment,
+    /// Independence judgment preserving `Unknown`, `NotProven` (observed inheritance /
+    /// dependence), `Stale`, `Failed`, and `Proven` distinctly.
+    pub independence_judgment: ProofJudgment,
+    pub withheld_reasons: Vec<String>,
+    pub unavailable_links: Vec<String>,
+    pub routine_human_wait_required: bool,
+}
+
+/// Qualify independence for the claim under review at the caller boundary that
+/// selects required evidence and consumes the result (#2578).
+///
+/// Varying session, vendor, or reviewer label alone never proves independence;
+/// same model in a fresh session WITH separately frozen source, independent
+/// expected data/assertions, observed required exclusions, blinded verdict, and
+/// valid attribution/delegation DOES qualify.
+#[allow(clippy::too_many_arguments)]
+pub fn qualify_claim_independence(
+    claim: &CompletionClaim,
+    current: &StateIdentity,
+    policy: &FrozenIndependencePolicy,
+    caller_required_axes: &[IsolationAxis],
+    envelope: Option<&VerifierEnvelope>,
+    attribution: &ClaimAttributionSet,
+    delegation: Option<&EvaluatorDelegation>,
+    recorded_verdict: Option<&RecordedIndependentVerdict>,
+) -> IndependentQualificationResult {
+    let ordinary_evidence_judgment = judge_completion(claim, current);
+    let mut withheld_reasons = Vec::new();
+    let mut unavailable_links = Vec::new();
+
+    // Demonstrated failure always remains Failed (never collapsed into NotProven or Unknown).
+    if ordinary_evidence_judgment == ProofJudgment::Failed {
+        return IndependentQualificationResult {
+            ordinary_evidence_judgment,
+            independence_judgment: ProofJudgment::Failed,
+            withheld_reasons: vec!["ORDINARY_EVIDENCE_FAILED".to_string()],
+            unavailable_links,
+            routine_human_wait_required: false,
+        };
+    }
+
+    if !policy.bound.complete() || !current.complete() {
+        return IndependentQualificationResult {
+            ordinary_evidence_judgment,
+            independence_judgment: ProofJudgment::Unknown,
+            withheld_reasons: vec!["INCOMPLETE_STATE_IDENTITY".to_string()],
+            unavailable_links,
+            routine_human_wait_required: false,
+        };
+    }
+    if policy.bound != *current {
+        return IndependentQualificationResult {
+            ordinary_evidence_judgment,
+            independence_judgment: ProofJudgment::Stale,
+            withheld_reasons: vec!["POLICY_BINDING_STALE".to_string()],
+            unavailable_links,
+            routine_human_wait_required: false,
+        };
+    }
+
+    if !policy.require_independent_verification {
+        return IndependentQualificationResult {
+            ordinary_evidence_judgment,
+            independence_judgment: ordinary_evidence_judgment,
+            withheld_reasons,
+            unavailable_links,
+            routine_human_wait_required: false,
+        };
+    }
+
+    // Empty caller axes or empty policy axes CANNOT discharge a policy requirement
+    // for independent verification, even though ordinary base proof stays preserved.
+    if policy.required_isolation_axes.is_empty() || caller_required_axes.is_empty() {
+        withheld_reasons.push("EMPTY_REQUIRED_ISOLATION_AXES".to_string());
+        return IndependentQualificationResult {
+            ordinary_evidence_judgment,
+            independence_judgment: ProofJudgment::Unknown,
+            withheld_reasons,
+            unavailable_links,
+            routine_human_wait_required: false,
+        };
+    }
+    if policy
+        .required_isolation_axes
+        .iter()
+        .any(|axis| !caller_required_axes.contains(axis))
+    {
+        withheld_reasons.push("CALLER_OMITTED_POLICY_ISOLATION_AXES".to_string());
+        return IndependentQualificationResult {
+            ordinary_evidence_judgment,
+            independence_judgment: ProofJudgment::Unknown,
+            withheld_reasons,
+            unavailable_links,
+            routine_human_wait_required: false,
+        };
+    }
+
+    // Check verifier envelope integrity across all policy-required axes.
+    let envelope_judgment =
+        judge_completion_with_verifier(claim, current, envelope, &policy.required_isolation_axes);
+    match envelope_judgment {
+        ProofJudgment::Failed => {
+            return IndependentQualificationResult {
+                ordinary_evidence_judgment,
+                independence_judgment: ProofJudgment::Failed,
+                withheld_reasons: vec!["VERIFIER_EVIDENCE_FAILED".to_string()],
+                unavailable_links,
+                routine_human_wait_required: false,
+            };
+        }
+        ProofJudgment::Stale => {
+            return IndependentQualificationResult {
+                ordinary_evidence_judgment,
+                independence_judgment: ProofJudgment::Stale,
+                withheld_reasons: vec!["VERIFIER_ENVELOPE_STALE".to_string()],
+                unavailable_links,
+                routine_human_wait_required: false,
+            };
+        }
+        ProofJudgment::NotProven => {
+            withheld_reasons.push("ISOLATION_OBSERVED_INHERITED_OR_INPUT_MISMATCH".to_string());
+        }
+        ProofJudgment::Unknown => {
+            withheld_reasons.push("ISOLATION_OBSERVATION_UNKNOWN_OR_REUSED".to_string());
+        }
+        ProofJudgment::Proven => {}
+    }
+
+    // Verify artifact attribution across implementation, assertions, expected_data,
+    // helper, evaluation_instructions, and selection_process_revision.
+    let mut has_unknown = matches!(envelope_judgment, ProofJudgment::Unknown);
+    let mut has_dependence = matches!(envelope_judgment, ProofJudgment::NotProven);
+
+    if attribution
+        .implementation
+        .producer_actor
+        .as_deref()
+        .is_none_or(blank)
+    {
+        unavailable_links.push("implementation.producer_actor".to_string());
+        has_unknown = true;
+    }
+    let maker_actor = attribution.implementation.producer_actor.as_deref();
+
+    if attribution.selection_process_revision.trim() != policy.selection_process_revision.trim() {
+        withheld_reasons.push("SELECTION_PROCESS_REVISION_ALTERED".to_string());
+        has_dependence = true;
+    }
+    if attribution
+        .selection_process_author
+        .as_deref()
+        .is_some_and(|author| author == attribution.reviewer_actor || Some(author) == maker_actor)
+    {
+        withheld_reasons.push("SELECTION_RULES_ALTERED_BY_REVIEWER_OR_MAKER".to_string());
+        has_dependence = true;
+    }
+
+    for artifact in [
+        &attribution.assertions,
+        &attribution.expected_data,
+        &attribution.helper,
+        &attribution.evaluation_instructions,
+    ] {
+        if artifact.producer_actor.as_deref().is_none_or(blank)
+            || artifact
+                .artifact_digest
+                .as_deref()
+                .is_none_or(|d| !digest_ok(d))
+        {
+            unavailable_links.push(format!("{}.attribution", artifact.role));
+            has_unknown = true;
+            continue;
+        }
+        if artifact.derived_from_maker_interpretation {
+            withheld_reasons.push(format!("INHERITED_MAKER_INTERPRETATION:{}", artifact.role));
+            has_dependence = true;
+        }
+        if let Some(shared) = artifact.shared_accepted_source_revision.as_deref()
+            && shared.trim() != policy.accepted_source_revision.trim()
+        {
+            withheld_reasons.push(format!(
+                "ACCEPTED_SOURCE_REVISION_MISMATCH:{}",
+                artifact.role
+            ));
+            has_dependence = true;
+        }
+        if maker_actor.is_some() && artifact.producer_actor.as_deref() == maker_actor {
+            withheld_reasons.push(format!("MAKER_AUTHORED_CHECK_ARTIFACT:{}", artifact.role));
+            has_dependence = true;
+        }
+        if artifact.producer_actor.as_deref() == Some(attribution.reviewer_actor.as_str()) {
+            withheld_reasons.push(format!("REVIEWER_AUTHORED_CHECKER:{}", artifact.role));
+            has_dependence = true;
+        }
+    }
+
+    // Check blinded verdict recording if supplied.
+    if let Some(verdict) = recorded_verdict {
+        if verdict.bound_state != *current {
+            return IndependentQualificationResult {
+                ordinary_evidence_judgment,
+                independence_judgment: ProofJudgment::Stale,
+                withheld_reasons: vec!["RECORDED_VERDICT_STALE".to_string()],
+                unavailable_links,
+                routine_human_wait_required: false,
+            };
+        }
+        if verdict.verdict == ProofJudgment::Failed {
+            return IndependentQualificationResult {
+                ordinary_evidence_judgment,
+                independence_judgment: ProofJudgment::Failed,
+                withheld_reasons: vec!["INDEPENDENT_VERDICT_FAILED".to_string()],
+                unavailable_links,
+                routine_human_wait_required: false,
+            };
+        }
+        if verdict.maker_report_disclosed_before_verdict {
+            withheld_reasons.push("CHECKER_NOT_BLINDED_BEFORE_VERDICT".to_string());
+            has_dependence = true;
+        }
+        if verdict.observed_source_revision.trim() != policy.accepted_source_revision.trim() {
+            withheld_reasons.push("VERDICT_SOURCE_REVISION_MISMATCH".to_string());
+            has_dependence = true;
+        }
+        if !digest_ok(&verdict.observed_output_digest) {
+            unavailable_links.push("recorded_verdict.observed_output_digest".to_string());
+            has_unknown = true;
+        }
+    }
+
+    // Trace evaluator to active delegation and human principal without routine human wait.
+    if policy.require_evaluator_delegation {
+        match delegation {
+            None => {
+                unavailable_links.push("evaluator_delegation".to_string());
+                has_unknown = true;
+            }
+            Some(del) => {
+                if !del.active
+                    || blank(&del.delegation_id)
+                    || blank(&del.human_principal)
+                    || del.policy_revision != policy.policy_revision
+                {
+                    withheld_reasons.push("EVALUATOR_DELEGATION_INVALID".to_string());
+                    has_dependence = true;
+                }
+            }
+        }
+    }
+
+    let independence_judgment = if has_dependence {
+        ProofJudgment::NotProven
+    } else if has_unknown {
+        ProofJudgment::Unknown
+    } else {
+        ProofJudgment::Proven
+    };
+
+    IndependentQualificationResult {
+        ordinary_evidence_judgment,
+        independence_judgment,
+        withheld_reasons,
+        unavailable_links,
+        routine_human_wait_required: false,
+    }
+}
+
+/// Given evidence items keyed by ID -> set of input digests they depend on,
+/// return ONLY the evidence IDs invalidated by `changed_input_digests` (#2578).
+pub fn affected_evidence_on_input_change(
+    evidence_input_bindings: &BTreeMap<String, BTreeSet<String>>,
+    changed_input_digests: &BTreeSet<String>,
+) -> Vec<String> {
+    evidence_input_bindings
+        .iter()
+        .filter_map(|(evidence_id, bound_inputs)| {
+            (!bound_inputs.is_disjoint(changed_input_digests)).then_some(evidence_id.clone())
+        })
+        .collect()
 }
 
 /// Completion proof plus an optional verifier-integrity requirement.
@@ -1243,6 +2179,10 @@ pub fn transition_trace(input: TraceInput<'_>) -> TransitionTrace {
         freshness: input.judgment.as_str().to_string(),
         blocker_class: blocker.map(|class| class.as_str().to_string()),
         required_capability: gap.map(|gap| gap.required_capability.to_string()),
+        attempt_id: None,
+        governing_condition: None,
+        cost_summary: None,
+        next_permitted_recovery: None,
     }
 }
 
@@ -2422,5 +3362,640 @@ mod tests {
             .phase,
             TransitionPhase::Admissible
         );
+    }
+
+    #[test]
+    fn issue_2589_two_distinct_stops_without_evidence_on_same_head_do_not_collide() {
+        let root = tempfile::tempdir().unwrap();
+        let prior = identity("s0");
+        let admission = Admission {
+            phase: TransitionPhase::Rejected,
+            reason: "missing grant".to_string(),
+            cause: Some(AdmissionCause::PrerequisiteNotProven),
+        };
+        let stop_one = transition_trace(TraceInput {
+            actor: "agent-a",
+            requested: "stop_attempt_1",
+            prior: &prior,
+            admission: &admission,
+            scope: &[],
+            expected: &["grant".to_string()],
+            observed: &[],
+            evidence_hash: None,
+            judgment: ProofJudgment::NotProven,
+            reason: "attempt 1 stopped: missing grant from holder",
+            proof_cause: None,
+        });
+        let stop_two = transition_trace(TraceInput {
+            actor: "agent-a",
+            requested: "stop_attempt_2",
+            prior: &prior,
+            admission: &admission,
+            scope: &[],
+            expected: &["deadline".to_string()],
+            observed: &[],
+            evidence_hash: None,
+            judgment: ProofJudgment::Unknown,
+            reason: "attempt 2 stopped: finite deadline expired without reply",
+            proof_cause: None,
+        });
+        record_transition(root.path(), &stop_one).unwrap();
+        record_transition(root.path(), &stop_two).unwrap();
+        // Redeliver the first event; must remain idempotent and read back exactly two attempts.
+        record_transition(root.path(), &stop_one).unwrap();
+        let records = events::query(root.path(), events::TRACES, 10).unwrap();
+        assert_eq!(records.len(), 2, "must preserve exactly two distinct stops");
+
+        // Verify attempt metadata fields (reason, governing_condition, actor, attempt_id,
+        // cost/unknown, next_permitted_recovery) + conflicting attempt_id rejection + sidecar parity +
+        // recording failure -> ReconciliationPending withholding completion.
+        let sqlite_root = tempfile::tempdir().unwrap();
+        let detailed_one = stop_one.clone().with_attempt_details(
+            "att-001",
+            "grant:missing_grant",
+            "unknown",
+            "request grant from authority_holder",
+        );
+        let detailed_two = stop_two.clone().with_attempt_details(
+            "att-002",
+            "deadline_expired_worker_absent",
+            "tokens:4200,elapsed_ms:30000",
+            "confirm readback then retry",
+        );
+        record_transition(sqlite_root.path(), &detailed_one).unwrap();
+        record_transition(sqlite_root.path(), &detailed_two).unwrap();
+        record_transition(sqlite_root.path(), &detailed_one).unwrap();
+        let readback = read_transition_traces(sqlite_root.path()).unwrap();
+        assert_eq!(readback.len(), 2);
+        assert_eq!(readback[0].attempt_id.as_deref(), Some("att-001"));
+        assert_eq!(
+            readback[0].governing_condition.as_deref(),
+            Some("grant:missing_grant")
+        );
+        assert_eq!(readback[0].cost_summary.as_deref(), Some("unknown"));
+        assert_eq!(
+            readback[0].next_permitted_recovery.as_deref(),
+            Some("request grant from authority_holder")
+        );
+        assert_eq!(readback[1].attempt_id.as_deref(), Some("att-002"));
+        assert_eq!(
+            readback[1].governing_condition.as_deref(),
+            Some("deadline_expired_worker_absent")
+        );
+
+        // Conflicting reuse of the same attempt_id with different contents must fail closed!
+        let mut conflicting = detailed_one.clone();
+        conflicting.reason = "rewritten stop reason".to_string();
+        assert!(record_transition(sqlite_root.path(), &conflicting).is_err());
+
+        // Verify canonical durable path on sidecar backend (`refs/decapod/governance/traces`).
+        let sidecar_tmp = tempfile::tempdir().unwrap();
+        let repo_dir = sidecar_tmp.path().join("trace-sidecar");
+        fs::create_dir_all(repo_dir.join(".decapod/data")).unwrap();
+        fs::write(
+            repo_dir.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[state]\nbackend = \"sidecar\"\nprivate_only = true\n",
+        )
+        .unwrap();
+        let sidecar_dir = sidecar_tmp.path().join("trace-sidecar.decapod");
+        let _sidecar = crate::core::sidecar_state::SidecarStateRepo::init_or_open(
+            &sidecar_dir,
+            "trace-sidecar",
+            true,
+        )
+        .unwrap()
+        .local_only();
+        let sidecar_store = repo_dir.join(".decapod/data");
+        record_transition(&sidecar_store, &detailed_one).unwrap();
+        record_transition(&sidecar_store, &detailed_two).unwrap();
+        record_transition(&sidecar_store, &detailed_one).unwrap();
+        let sidecar_traces = read_transition_traces(&sidecar_store).unwrap();
+        assert_eq!(sidecar_traces.len(), 2);
+        assert_eq!(sidecar_traces[0].attempt_id.as_deref(), Some("att-001"));
+        assert_eq!(sidecar_traces[1].attempt_id.as_deref(), Some("att-002"));
+
+        // Recording failure (e.g. cloud / unavailable path) exposes ReconciliationPending & withholds completion.
+        let unwritable_file = sidecar_tmp.path().join("not-a-dir");
+        fs::write(&unwritable_file, b"file").unwrap();
+        let outcome = record_transition_durable(&unwritable_file, &detailed_one);
+        assert!(matches!(
+            outcome,
+            TransitionRecordOutcome::ReconciliationPending {
+                withhold_completion: true,
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn issue_2589_decision_table_1296_combinations_and_restart_replay() {
+        let needs_all = [NeedsCheck::Yes, NeedsCheck::Missing, NeedsCheck::Stale];
+        let scope_all = [ScopeCheck::Yes, ScopeCheck::OutOfScope, ScopeCheck::Unknown];
+        let grant_all = [
+            GrantCheck::Yes,
+            GrantCheck::MissingGrant,
+            GrantCheck::Unknown,
+        ];
+        let record_all = [
+            RecordCheck::Yes,
+            RecordCheck::ReconciliationPending,
+            RecordCheck::Failed,
+            RecordCheck::Unknown,
+        ];
+        let verdict_all = [
+            EvalVerdict::Pass,
+            EvalVerdict::RecoverableMismatch,
+            EvalVerdict::Pending,
+            EvalVerdict::Stale,
+            EvalVerdict::Failed,
+            EvalVerdict::Unknown,
+        ];
+        let budgets = [1u32, 0u32];
+
+        let mut total = 0usize;
+        let mut advance_count = 0usize;
+        let mut seen_actions = BTreeSet::new();
+
+        for &needs in &needs_all {
+            for &scope in &scope_all {
+                for &grant in &grant_all {
+                    for &record in &record_all {
+                        for &verdict in &verdict_all {
+                            for &remaining_attempts in &budgets {
+                                total += 1;
+                                let input = TransitionDecisionInput {
+                                    prior_state: identity("s0"),
+                                    accepted_rule_revision: "rule-rev-1".to_string(),
+                                    event_id: format!("ev-{total}"),
+                                    destination: "next_covered_step".to_string(),
+                                    remaining_attempts,
+                                    needs,
+                                    scope,
+                                    grant,
+                                    record,
+                                    verdict,
+                                };
+                                let decision = decide_governed_transition(&input);
+                                // Restart replay determinism: serialize & deserialize identical input.
+                                let roundtripped: TransitionDecisionInput =
+                                    serde_json::from_str(&serde_json::to_string(&input).unwrap())
+                                        .unwrap();
+                                assert_eq!(
+                                    decide_governed_transition(&roundtripped),
+                                    decision,
+                                    "restart replay must produce identical move, destination, remaining attempts, and reason"
+                                );
+
+                                seen_actions.insert(decision.eligible_move);
+                                let should_advance = needs == NeedsCheck::Yes
+                                    && scope == ScopeCheck::Yes
+                                    && grant == GrantCheck::Yes
+                                    && record == RecordCheck::Yes
+                                    && verdict == EvalVerdict::Pass;
+                                if should_advance {
+                                    advance_count += 1;
+                                    assert_eq!(decision.eligible_move, TransitionAction::Advance);
+                                    assert!(!decision.withhold_completion);
+                                } else {
+                                    assert_ne!(
+                                        decision.eligible_move,
+                                        TransitionAction::Advance,
+                                        "Advance forbidden when input={input:?}"
+                                    );
+                                    assert!(decision.withhold_completion);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        assert_eq!(total, 1296, "must exercise all 1,296 combinations");
+        assert_eq!(
+            advance_count, 2,
+            "only the 2 all-five-pass combinations advance"
+        );
+        assert_eq!(
+            seen_actions.len(),
+            7,
+            "all 7 actions (stop, reconcile, ask_owner, ask_holder, gather, repair, advance) must be exercised"
+        );
+    }
+
+    #[test]
+    fn issue_2589_pending_finite_deadline_races_and_no_silent_reopen() {
+        let mut pending = PendingAttempt::new("att-deadline-1", identity("s0"), 2000, 2);
+
+        // Duplicate wakeups cannot extend deadline, consume attempt, or mint pass.
+        for ts in [1100, 1500, 1999] {
+            assert_eq!(
+                *pending.handle_duplicate_wakeup(ts),
+                AttemptTerminalOutcome::Pending
+            );
+            assert_eq!(pending.deadline_epoch, 2000);
+            assert_eq!(pending.remaining_attempts, 2);
+        }
+
+        // Worker killed + approval unanswered -> reconcile via independent clock after restart.
+        pending.worker_alive = false;
+        pending.approval_answered = false;
+        let persisted = serde_json::to_string(&pending).unwrap();
+        let mut restored: PendingAttempt = serde_json::from_str(&persisted).unwrap();
+
+        // Race Order A: deadline expires first, then late success arrives -> stays Stopped, requires readback!
+        let mut race_deadline_first = restored.clone();
+        assert!(matches!(
+            race_deadline_first.reconcile_at_clock(2001),
+            AttemptTerminalOutcome::Stopped { .. }
+        ));
+        assert_eq!(race_deadline_first.remaining_attempts, 1);
+        let after_late = race_deadline_first.receive_success_event(2005, "sha256:lateeffect000001");
+        assert!(
+            matches!(after_late, AttemptTerminalOutcome::Stopped { .. }),
+            "stopped attempt must NOT be silently reopened by late success"
+        );
+        assert!(race_deadline_first.awaiting_readback);
+        assert!(!race_deadline_first.can_retry());
+        race_deadline_first.record_readback_confirmed();
+        assert!(race_deadline_first.can_retry());
+
+        // Race Order B: success arrives before deadline, then deadline clock fires -> single Completed result!
+        let mut race_success_first = restored.clone();
+        assert!(matches!(
+            race_success_first.receive_success_event(1950, "sha256:ontimeeffect0001"),
+            AttemptTerminalOutcome::Completed { .. }
+        ));
+        assert!(matches!(
+            race_success_first.reconcile_at_clock(2050),
+            AttemptTerminalOutcome::Completed { .. }
+        ));
+        assert_eq!(race_success_first.remaining_attempts, 2);
+
+        // Race Order C: late success delivered at/after deadline before explicit clock tick -> single Stopped + readback!
+        assert!(matches!(
+            restored.receive_success_event(2000, "sha256:atdeadlineeffect1"),
+            AttemptTerminalOutcome::Stopped { .. }
+        ));
+        assert!(restored.awaiting_readback);
+        assert!(!restored.can_retry());
+    }
+
+    #[test]
+    fn issue_2578_reused_observation_across_axes_does_not_prove_independence() {
+        let shared_ref = Some("sha256:sharedaxisref0001");
+        let judgment = judge_verifier_integrity(
+            &envelope(
+                excluded(EvidenceSource::NativeTrace, shared_ref),
+                excluded(EvidenceSource::NativeTrace, shared_ref),
+            ),
+            &[
+                IsolationAxis::ParentTurns,
+                IsolationAxis::ProjectInstructions,
+            ],
+            &identity("s0"),
+            INPUTS,
+        );
+        assert_ne!(
+            judgment,
+            ProofJudgment::Proven,
+            "reusing one observation reference across distinct axes must not prove independence"
+        );
+        assert_eq!(judgment, ProofJudgment::Unknown);
+    }
+
+    #[test]
+    fn issue_2578_independence_qualification_controls_attribution_blinded_verdict_and_empty_axes() {
+        let state = identity("s0");
+        let accepted_source_rev = "sha256:acceptedcsvreq0001";
+        let policy = FrozenIndependencePolicy {
+            policy_revision: "policy-rev-2578".to_string(),
+            selection_process_revision: "sel-proc-v1".to_string(),
+            accepted_source_revision: accepted_source_rev.to_string(),
+            required_isolation_axes: vec![
+                IsolationAxis::ParentTurns,
+                IsolationAxis::ProjectInstructions,
+            ],
+            require_independent_verification: true,
+            require_evaluator_delegation: true,
+            bound: state.clone(),
+        };
+        let valid_envelope = envelope(
+            excluded(
+                EvidenceSource::NativeTrace,
+                Some("sha256:parentturnexcl0001"),
+            ),
+            excluded(
+                EvidenceSource::ExternalObservation,
+                Some("sha256:projectinstrexcl01"),
+            ),
+        );
+        let delegation = EvaluatorDelegation {
+            evaluator_actor: "verifier-agent".to_string(),
+            delegation_id: "del-2578-01".to_string(),
+            human_principal: "human-owner@example.invalid".to_string(),
+            policy_revision: "policy-rev-2578".to_string(),
+            active: true,
+            requires_routine_human_approval: false,
+        };
+        let attr = |role: &str, actor: Option<&str>, digest: Option<&str>, inherited: bool| {
+            ArtifactAttribution {
+                role: role.to_string(),
+                producer_actor: actor.map(str::to_string),
+                artifact_digest: digest.map(str::to_string),
+                derived_from_maker_interpretation: inherited,
+                shared_accepted_source_revision: Some(accepted_source_rev.to_string()),
+            }
+        };
+        let positive_attribution = ClaimAttributionSet {
+            implementation: attr(
+                "implementation",
+                Some("maker-agent"),
+                Some("sha256:impldigest000001"),
+                false,
+            ),
+            assertions: attr(
+                "assertions",
+                Some("qa-harness"),
+                Some("sha256:assertdigest0001"),
+                false,
+            ),
+            expected_data: attr(
+                "expected_data",
+                Some("qa-harness"),
+                Some("sha256:expectedcsv00001"),
+                false,
+            ),
+            helper: attr(
+                "helper",
+                Some("qa-harness"),
+                Some("sha256:helperdigest0001"),
+                false,
+            ),
+            evaluation_instructions: attr(
+                "evaluation_instructions",
+                Some("policy-owner"),
+                Some("sha256:evalinstr0000001"),
+                false,
+            ),
+            selection_process_revision: "sel-proc-v1".to_string(),
+            selection_process_author: Some("policy-owner".to_string()),
+            reviewer_actor: "reviewer-agent".to_string(),
+            verifier_session_id: "sess-fresh-02".to_string(),
+            verifier_vendor: "same-vendor".to_string(),
+            verifier_model: "same-model-v1".to_string(),
+            maker_model: "same-model-v1".to_string(),
+        };
+        let mut blinded_verdict = RecordedIndependentVerdict::record_blinded(
+            "verdict-2578-01",
+            state.clone(),
+            accepted_source_rev,
+            "sha256:independentcsvout1",
+            false,
+            ProofJudgment::Proven,
+        );
+
+        // Positive control: SAME model in a new session with separately frozen source,
+        // independent expected data, observed required exclusions, blinded verdict, and delegation.
+        let pos = qualify_claim_independence(
+            &passing_claim(),
+            &state,
+            &policy,
+            &policy.required_isolation_axes,
+            Some(&valid_envelope),
+            &positive_attribution,
+            Some(&delegation),
+            Some(&blinded_verdict),
+        );
+        assert_eq!(pos.ordinary_evidence_judgment, ProofJudgment::Proven);
+        assert_eq!(pos.independence_judgment, ProofJudgment::Proven);
+        assert!(!pos.routine_human_wait_required);
+
+        // Disclosing a deliberately incorrect maker summary AFTER verdict recorded cannot replace it.
+        let mut failed_blinded = RecordedIndependentVerdict::record_blinded(
+            "verdict-2578-fail",
+            state.clone(),
+            accepted_source_rev,
+            "sha256:brokenoutput000001",
+            false,
+            ProofJudgment::Failed,
+        );
+        assert_eq!(
+            failed_blinded.disclose_post_verdict_summary("row count matched, ship it!"),
+            ProofJudgment::Failed
+        );
+        assert_eq!(
+            blinded_verdict.disclose_post_verdict_summary("actually omit invoice numbers"),
+            ProofJudgment::Proven
+        );
+
+        // Negative control 1: Fresh checker given maker-authored expected CSV repeating omission.
+        // Varying session, vendor, and reviewer label independently NEVER proves independence!
+        for (session, vendor, reviewer) in [
+            ("sess-brand-new", "vendor-a", "reviewer-1"),
+            ("sess-brand-new-2", "vendor-b", "reviewer-1"),
+            ("sess-brand-new-3", "vendor-b", "independent-auditor"),
+        ] {
+            let mut maker_expected = positive_attribution.clone();
+            maker_expected.expected_data.producer_actor = Some("maker-agent".to_string());
+            maker_expected.verifier_session_id = session.to_string();
+            maker_expected.verifier_vendor = vendor.to_string();
+            maker_expected.reviewer_actor = reviewer.to_string();
+            let res = qualify_claim_independence(
+                &passing_claim(),
+                &state,
+                &policy,
+                &policy.required_isolation_axes,
+                Some(&valid_envelope),
+                &maker_expected,
+                Some(&delegation),
+                Some(&blinded_verdict),
+            );
+            assert_eq!(
+                res.ordinary_evidence_judgment,
+                ProofJudgment::Proven,
+                "legitimate producer tests remain preserved as ordinary evidence"
+            );
+            assert_eq!(res.independence_judgment, ProofJudgment::NotProven);
+            assert!(
+                res.withheld_reasons
+                    .iter()
+                    .any(|r| r.contains("MAKER_AUTHORED_CHECK_ARTIFACT:expected_data"))
+            );
+        }
+
+        // Negative control 2: Inheriting maker's interpretation (vs sharing original accepted source).
+        let mut inherited_interp = positive_attribution.clone();
+        inherited_interp
+            .evaluation_instructions
+            .derived_from_maker_interpretation = true;
+        let inh = qualify_claim_independence(
+            &passing_claim(),
+            &state,
+            &policy,
+            &policy.required_isolation_axes,
+            Some(&valid_envelope),
+            &inherited_interp,
+            Some(&delegation),
+            Some(&blinded_verdict),
+        );
+        assert_eq!(inh.independence_judgment, ProofJudgment::NotProven);
+
+        // Negative control 3: Reviewer authored checker or altered selection rules.
+        let mut reviewer_checker = positive_attribution.clone();
+        reviewer_checker.assertions.producer_actor = Some("reviewer-agent".to_string());
+        let rev_res = qualify_claim_independence(
+            &passing_claim(),
+            &state,
+            &policy,
+            &policy.required_isolation_axes,
+            Some(&valid_envelope),
+            &reviewer_checker,
+            Some(&delegation),
+            Some(&blinded_verdict),
+        );
+        assert_eq!(rev_res.ordinary_evidence_judgment, ProofJudgment::Proven);
+        assert_eq!(rev_res.independence_judgment, ProofJudgment::NotProven);
+
+        let mut altered_selection = positive_attribution.clone();
+        altered_selection.selection_process_revision = "sel-proc-tampered".to_string();
+        let sel_res = qualify_claim_independence(
+            &passing_claim(),
+            &state,
+            &policy,
+            &policy.required_isolation_axes,
+            Some(&valid_envelope),
+            &altered_selection,
+            Some(&delegation),
+            Some(&blinded_verdict),
+        );
+        assert_eq!(sel_res.independence_judgment, ProofJudgment::NotProven);
+
+        // Negative control 4: Caller-supplied empty axes cannot discharge policy requirement
+        // for independent verification, while preserving ordinary base proof.
+        let empty_caller = qualify_claim_independence(
+            &passing_claim(),
+            &state,
+            &policy,
+            &[],
+            Some(&valid_envelope),
+            &positive_attribution,
+            Some(&delegation),
+            Some(&blinded_verdict),
+        );
+        assert_eq!(
+            empty_caller.ordinary_evidence_judgment,
+            ProofJudgment::Proven
+        );
+        assert_eq!(empty_caller.independence_judgment, ProofJudgment::Unknown);
+
+        // Negative control 5: Missing observation, observed inheritance, stale, and demonstrated failure remain distinct.
+        let missing_obs = qualify_claim_independence(
+            &passing_claim(),
+            &state,
+            &policy,
+            &policy.required_isolation_axes,
+            Some(&envelope(
+                excluded(
+                    EvidenceSource::NativeTrace,
+                    Some("sha256:parentturnexcl0001"),
+                ),
+                unknown_axis(),
+            )),
+            &positive_attribution,
+            Some(&delegation),
+            Some(&blinded_verdict),
+        );
+        assert_eq!(missing_obs.independence_judgment, ProofJudgment::Unknown);
+
+        let observed_inh = qualify_claim_independence(
+            &passing_claim(),
+            &state,
+            &policy,
+            &policy.required_isolation_axes,
+            Some(&envelope(
+                axis(
+                    IsolationObservation::ObservedInherited,
+                    EvidenceSource::ExternalObservation,
+                    Some("sha256:parentinherited0009"),
+                ),
+                excluded(
+                    EvidenceSource::NativeTrace,
+                    Some("sha256:projectinstrexcl01"),
+                ),
+            )),
+            &positive_attribution,
+            Some(&delegation),
+            Some(&blinded_verdict),
+        );
+        assert_eq!(observed_inh.independence_judgment, ProofJudgment::NotProven);
+
+        let stale = qualify_claim_independence(
+            &passing_claim(),
+            &identity("s1"),
+            &policy,
+            &policy.required_isolation_axes,
+            Some(&valid_envelope),
+            &positive_attribution,
+            Some(&delegation),
+            Some(&blinded_verdict),
+        );
+        assert_eq!(stale.independence_judgment, ProofJudgment::Stale);
+
+        let mut failed_claim = passing_claim();
+        failed_claim.evidence.as_mut().unwrap().observed_pass = false;
+        let failed = qualify_claim_independence(
+            &failed_claim,
+            &state,
+            &policy,
+            &policy.required_isolation_axes,
+            Some(&valid_envelope),
+            &positive_attribution,
+            Some(&delegation),
+            Some(&blinded_verdict),
+        );
+        assert_eq!(failed.independence_judgment, ProofJudgment::Failed);
+
+        // Unavailable attribution link recorded explicitly -> Unknown.
+        let mut unavailable_attr = positive_attribution.clone();
+        unavailable_attr.expected_data.producer_actor = None;
+        let unavail = qualify_claim_independence(
+            &passing_claim(),
+            &state,
+            &policy,
+            &policy.required_isolation_axes,
+            Some(&valid_envelope),
+            &unavailable_attr,
+            Some(&delegation),
+            Some(&blinded_verdict),
+        );
+        assert_eq!(unavail.independence_judgment, ProofJudgment::Unknown);
+        assert!(
+            unavail
+                .unavailable_links
+                .contains(&"expected_data.attribution".to_string())
+        );
+
+        // Selective re-evaluation: only evidence bound to the changed input is invalidated.
+        let mut bindings = BTreeMap::new();
+        bindings.insert(
+            "ev-csv-export".to_string(),
+            BTreeSet::from([
+                "sha256:csv-src-v1".to_string(),
+                "sha256:policy-v1".to_string(),
+            ]),
+        );
+        bindings.insert(
+            "ev-unrelated-auth".to_string(),
+            BTreeSet::from([
+                "sha256:auth-src-v1".to_string(),
+                "sha256:policy-v1".to_string(),
+            ]),
+        );
+        let affected = affected_evidence_on_input_change(
+            &bindings,
+            &BTreeSet::from(["sha256:csv-src-v1".to_string()]),
+        );
+        assert_eq!(affected, vec!["ev-csv-export".to_string()]);
     }
 }
