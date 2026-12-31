@@ -1,3 +1,14 @@
+## Operating Load-Aware Preflight & VirtioFS Timeouts (#2901), Strictly-Behind Canonical Local Targets (#2682) & Verifier Recovery (#2882, #2871)
+
+- **Handling local preflight or containerized VirtioFS timeouts under heavy load (`#2901`)**:
+  - Serialize concurrent validations on a shared host using `decapod validate --wait-for-slot` or `DECAPOD_VALIDATE_MAX_LOCAL_SLOTS=1`. Local `cargo fmt` preflight acquires the configured slot before executing and deduplicates repeated checks on the exact same clean commit.
+  - When `LOCAL_PREFLIGHT_FMT_TIMEOUT_UNDER_LOAD` or `ENTRYPOINT_COMMIT_DISCIPLINE: TIMEOUT_UNDER_LOAD` fires on a heavily contended host or VirtioFS container mount, inspect load/slot concurrency and optionally raise `DECAPOD_LOCAL_PREFLIGHT_FMT_TIMEOUT_SECS` (up to `300`) or `DECAPOD_GIT_CAT_FILE_TIMEOUT_SECS` (up to `300`), then rerun `decapod validate`. Neither timeout is ever treated as a pass.
+- **Operating `canonical_local_target = true` repositories under `INV-ROOT-ISOLATION` (`#2682`)**:
+  - When `origin/<target>` advances after a PR merges and agents run `git fetch origin <target>` without touching the root checkout, both pre-merge `decapod validate` and post-merge `decapod todo done --validated --commit <sha>` read fetched `refs/remotes/origin/<target>` read-only while leaving `refs/heads/<target>` untouched.
+  - If `STALE_ACCEPTED_BASE: LOCAL_TARGET_DRIFT` fires (`local_ahead_of_origin` or `diverged`), reconcile the operator checkout outside agent worktrees before revalidating or closing the task.
+- **Recovering from `ACCEPTED_BASE_VERIFIER_FAILED` (`#2882`, `#2871`, `docs/agent/error-recovery.md`)**:
+  - Use a 2-step monotonic fixture-pin PR (Step 1 pin backwards-compatible fixture field on base -> merge; Step 2 land fail-closed check) whenever Pass 1 fails solely due to an omitted backwards-compatible fixture field — zero `#2818` ceremony needed. Reserve `#2818` Layer B transitions (preferring `#2882`'s `--github-issue <N>` or Darkmatter Touch ID WebAuthn approval) for genuine behavioral breaks or exact-count pre-fix base assertions.
+
 ## Operating Consolidated Workstreams & OpenResearch Verification (#2856, #2857, #2479, #2781, #2811)
 
 - **Migrated legacy SQLite prerequisites (`src/decapod/core/sidecar_state.rs`, `tests/ecdysis_v1_sidecar_empirical_eval.rs`)**: Legacy `status='done'` tasks imported via `seed_migrated_completed_ids` carry `migrated_no_proof: true` and block dependent task completion fail-closed (`VALIDATION_HISTORY_DEPENDENCIES_BLOCKED`) until repaired with verified commit-bound proof (`repair_completed_task_proof`, which clears `migrated_no_proof` upon attaching verified proof). Replaying an identical completion binding after a lost acknowledgement returns the existing receipt without inflating `proof_revision`.
@@ -972,7 +983,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84`
+- Repository signal fingerprint: `5f1fb09e77527462c5f83b0e3c8ad4628f650b2349bb7da17d91da7ffb13d245`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

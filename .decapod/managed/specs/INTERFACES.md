@@ -1,3 +1,15 @@
+## Load-Aware Preflight/Git Timeouts (#2901), Canonical Local Target Resolution (#2682) & Error Recovery Contracts (#2882, #2871)
+
+- **Environment variables & fail-closed diagnostics (`#2901`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/core/entrypoint_integrity/history.rs`, `src/decapod/lib.rs`)**:
+  - `DECAPOD_LOCAL_PREFLIGHT_FMT_TIMEOUT_SECS`: optional positive integer seconds for local `cargo fmt --all -- --check` preflight, clamped to `[5, 300]` seconds (default `120s`, or `240s` under ambient host/slot load; `0`/invalid falls back to bounded default).
+  - `DECAPOD_GIT_CAT_FILE_TIMEOUT_SECS`: optional positive integer seconds for immutable `git cat-file` reads in entrypoint history and validation runtime, clamped to `[15, 300]` seconds (default `60s` host, `120s` container/VirtioFS/load; `0`/invalid falls back to bounded default).
+  - Blocker & diagnostic markers: `LOCAL_PREFLIGHT_FMT_TIMEOUT_UNDER_LOAD` (surfaced in `decapod validate --format json` `readiness.blockers[0].code`, distinct from `LOCAL_PREFLIGHT_FMT_FAILED` drift) and `ENTRYPOINT_COMMIT_DISCIPLINE: TIMEOUT_UNDER_LOAD: bounded Git <cmd> failed (TimedOut, ...)` (distinct from canonical template tampering).
+  - Public slot helpers in `src/decapod/core/validate_slot.rs`: `current_process_holds_slot() -> bool` and `active_other_slot_count(slot_dir: &Path) -> usize`.
+- **Canonical local target resolution contract (`#2682`, `src/decapod/core/workspace.rs`, `src/decapod/core/validation_runtime/repository_host.rs`, `src/decapod/core/validation_history.rs`)**:
+  - Crate-internal `workspace::CanonicalLocalTargetResolution` and `workspace::resolve_canonical_local_target_oid(root, program, branch)`: resolves read-only to `refs/remotes/origin/<branch>` iff `is_ancestor(refs/heads/<branch>, refs/remotes/origin/<branch>)`; fails closed with `STALE_ACCEPTED_BASE: LOCAL_TARGET_DRIFT (<local_ahead_of_origin|diverged>)` naming both refs and OIDs when local is ahead or diverged.
+- **Embedded agent error-recovery contract (`#2882`, `#2871`, `docs/agent/error-recovery.md`)**:
+  - Embedded at compile time via `assets/build/compress_constitution.rs` (`decapod docs show error-recovery --source embedded`), distinguishing 2-step monotonic fixture-pin PRs (and `#2871` whole-package Go test overlay isolation) from genuine `#2818` Layer B transitions referencing `#2882`'s `--github-issue <N>` and Darkmatter Touch ID (WebAuthn) zero-CLI approval channels, plus recovery guidance for `LOCAL_PREFLIGHT_FMT_TIMEOUT_UNDER_LOAD`, `TIMEOUT_UNDER_LOAD`, and `STALE_ACCEPTED_BASE: LOCAL_TARGET_DRIFT`.
+
 ## Scoped Handoff Pagination, Coverage & Multi-Surface Contracts (#2881)
 
 - **CLI, RPC & MCP handoff query parameters (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/inquisition/handoff.rs`, `src/decapod/core/agent_interop/mcp.rs`, `docs/agent/command-contracts.md`)**:
@@ -4308,7 +4320,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84`
+- Repository signal fingerprint: `5f1fb09e77527462c5f83b0e3c8ad4628f650b2349bb7da17d91da7ffb13d245`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -256,12 +256,13 @@ impl<'a> RepositoryHost<'a> {
             {
                 return Err(invalid("LOCAL_TARGET_IDENTITY_CHANGED"));
             }
-            let oid = crate::core::workspace::read_canonical_local_git(
+            let resolved = crate::core::workspace::resolve_canonical_local_target_oid(
                 root,
                 &self.options.git,
-                &["rev-parse", "--verify", &format!("{reference}^{{commit}}")],
+                branch,
             )
             .map_err(io::Error::other)?;
+            let oid = resolved.oid;
             budget.remaining()?;
             if !matches!(oid.len(), 40 | 64) || !oid.bytes().all(|b| b.is_ascii_hexdigit()) {
                 return Err(invalid(

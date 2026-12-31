@@ -1135,3 +1135,133 @@ mod release_projection_source_policy {
         }
     }
 }
+
+#[test]
+fn bounded_git_cat_file_timeout_parsing_and_container_awareness() {
+    assert_eq!(
+        resolve_git_cat_file_timeout_from_raw(None, false),
+        Duration::from_secs(DEFAULT_GIT_CAT_FILE_TIMEOUT_SECS)
+    );
+    assert_eq!(
+        resolve_git_cat_file_timeout_from_raw(None, true),
+        Duration::from_secs(CONTAINER_OR_LOAD_GIT_CAT_FILE_TIMEOUT_SECS)
+    );
+    // Zero and invalid values must NEVER disable the bounded timeout (INV-BOUNDED-VALIDATE).
+    assert_eq!(
+        resolve_git_cat_file_timeout_from_raw(Some("0"), false),
+        Duration::from_secs(DEFAULT_GIT_CAT_FILE_TIMEOUT_SECS)
+    );
+    assert_eq!(
+        resolve_git_cat_file_timeout_from_raw(Some("0"), true),
+        Duration::from_secs(CONTAINER_OR_LOAD_GIT_CAT_FILE_TIMEOUT_SECS)
+    );
+    assert_eq!(
+        resolve_git_cat_file_timeout_from_raw(Some("infinite"), false),
+        Duration::from_secs(DEFAULT_GIT_CAT_FILE_TIMEOUT_SECS)
+    );
+    // Oversized values clamp strictly to MAX_GIT_CAT_FILE_TIMEOUT_SECS.
+    assert_eq!(
+        resolve_git_cat_file_timeout_from_raw(Some("99999"), true),
+        Duration::from_secs(MAX_GIT_CAT_FILE_TIMEOUT_SECS)
+    );
+    // Tiny positive values clamp up to MIN_GIT_CAT_FILE_TIMEOUT_SECS.
+    assert_eq!(
+        resolve_git_cat_file_timeout_from_raw(Some("3"), false),
+        Duration::from_secs(MIN_GIT_CAT_FILE_TIMEOUT_SECS)
+    );
+    // In-range value is honored verbatim.
+    assert_eq!(
+        resolve_git_cat_file_timeout_from_raw(Some("95"), false),
+        Duration::from_secs(95)
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn git_cat_file_timeout_emits_distinct_timeout_under_load_while_tampering_stays_distinct() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = tempfile::tempdir().unwrap();
+    let repo = dir.path().join("repo");
+    fs::create_dir_all(&repo).unwrap();
+    command(&repo, &["init", "-q", "-b", "master"]);
+    command(&repo, &["config", "user.name", "Entrypoint Timeout Test"]);
+    command(
+        &repo,
+        &["config", "user.email", "entrypoint-timeout@example.invalid"],
+    );
+    for surface in super::super::ENTRYPOINT_FILES {
+        fs::write(
+            repo.join(surface),
+            super::super::render_entrypoint(surface).unwrap(),
+        )
+        .unwrap();
+    }
+    command(&repo, &["add", "-A"]);
+    command(&repo, &["commit", "-q", "-m", "base entrypoints"]);
+    let base = command(&repo, &["rev-parse", "HEAD"]);
+
+    // Re-commit a valid canonical entrypoint change (e.g. another release version).
+    let prior = super::super::render_entrypoint_for_release("AGENTS.md", "0.200.0").unwrap();
+    fs::write(repo.join("AGENTS.md"), &prior).unwrap();
+    command(&repo, &["add", "AGENTS.md"]);
+    command(
+        &repo,
+        &["commit", "-q", "-m", "canonical entrypoint update"],
+    );
+    let head = command(&repo, &["rev-parse", "HEAD"]);
+
+    // Wrapper git binary that stalls specifically on `cat-file` to simulate VirtioFS contention.
+    let slow_git = dir.path().join("slow-cat-file-git.sh");
+    fs::write(
+        &slow_git,
+        "#!/bin/sh\nfor arg in \"$@\"; do\n  if [ \"$arg\" = \"cat-file\" ]; then\n    sleep 2\n    exit 0\n  fi\ndone\nexec /usr/bin/git \"$@\"\n",
+    )
+    .unwrap();
+    fs::set_permissions(&slow_git, fs::Permissions::from_mode(0o755)).unwrap();
+
+    let timeout_err = validate_committed_history_with(&repo, &base, &head, &mut |args| {
+        git_bounded_with_program(&slow_git, &repo, args, Duration::from_millis(120))
+    })
+    .unwrap_err();
+    assert!(
+        timeout_err.contains("ENTRYPOINT_COMMIT_DISCIPLINE"),
+        "must remain fail-closed under ENTRYPOINT_COMMIT_DISCIPLINE: {timeout_err}"
+    );
+    assert!(
+        timeout_err.contains(ENTRYPOINT_TIMEOUT_UNDER_LOAD_MARKER),
+        "must distinguish TIMEOUT_UNDER_LOAD: {timeout_err}"
+    );
+    assert!(
+        timeout_err.contains(GIT_CAT_FILE_TIMEOUT_ENV),
+        "must surface configurable timeout env var: {timeout_err}"
+    );
+    assert!(
+        !timeout_err.contains("is not its canonical Decapod template"),
+        "timeout must not misreport confirmed tampering: {timeout_err}"
+    );
+
+    // Negative control: genuine hand-edited entrypoint tampering fails closed
+    // with canonical template violation and NEVER emits TIMEOUT_UNDER_LOAD.
+    fs::write(
+        repo.join("AGENTS.md"),
+        format!("{prior}\n<!-- hand-edited -->\n"),
+    )
+    .unwrap();
+    command(&repo, &["add", "AGENTS.md"]);
+    command(&repo, &["commit", "-q", "-m", "tampered entrypoint"]);
+    let tampered_head = command(&repo, &["rev-parse", "HEAD"]);
+    let tamper_err = validate_committed_history(&repo, &base, &tampered_head).unwrap_err();
+    assert!(
+        tamper_err.contains("ENTRYPOINT_COMMIT_DISCIPLINE"),
+        "{tamper_err}"
+    );
+    assert!(
+        tamper_err.contains("is not its canonical Decapod template"),
+        "{tamper_err}"
+    );
+    assert!(
+        !tamper_err.contains(ENTRYPOINT_TIMEOUT_UNDER_LOAD_MARKER),
+        "genuine tampering must not be misclassified as TIMEOUT_UNDER_LOAD: {tamper_err}"
+    );
+}

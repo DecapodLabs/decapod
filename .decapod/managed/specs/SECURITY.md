@@ -1,3 +1,12 @@
+## Bounded Fail-Closed Timeout Ceilings (#2901) & Read-Only Canonical Local Target Drift Boundaries (#2682)
+
+- **Strict `INV-BOUNDED-VALIDATE` ceiling & fail-closed integrity (`#2901`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/core/entrypoint_integrity/history.rs`, `src/decapod/core/validation_runtime.rs`)**:
+  - `DECAPOD_LOCAL_PREFLIGHT_FMT_TIMEOUT_SECS` (`[5, 300]s`) and `DECAPOD_GIT_CAT_FILE_TIMEOUT_SECS` (`[15, 300]s`) reject `0`, negative, non-numeric, and oversized values from disabling or exceeding bounded ceilings.
+  - Timeouts (`LOCAL_PREFLIGHT_FMT_TIMEOUT_UNDER_LOAD`, `ENTRYPOINT_COMMIT_DISCIPLINE: TIMEOUT_UNDER_LOAD`) ALWAYS fail closed and never skip formatting or entrypoint commit-discipline checks; clean-commit `rustfmt` deduplication requires verified `HEAD^{commit}`, `HEAD^{tree}`, and empty `git status --porcelain=1` within the same process and can never grant readiness authority.
+- **Root isolation & drift refusal on `canonical_local_target = true` (`#2682`, `src/decapod/core/workspace.rs`, `src/decapod/core/validation_runtime/repository_host.rs`, `src/decapod/core/validation_history.rs`)**:
+  - `resolve_canonical_local_target_oid` executes purely read-only local Git reads (`protocol.allow=never`, `GIT_NO_REPLACE_OBJECTS=1`, `GIT_GRAFT_FILE=/dev/null`, `env_clear()`) and never mutates `refs/heads/<target>` or the root checkout (`INV-ROOT-ISOLATION`).
+  - Only strict ancestry (`local != origin && is_ancestor(local, origin)`) resolves to `refs/remotes/origin/<target>`; revoked local policy still fails closed with `LOCAL_TARGET_POLICY_UNACCEPTED`, base movement mid-validation still fails closed with `STALE_ACCEPTED_BASE`, and local-ahead or diverged branches always fail closed with `STALE_ACCEPTED_BASE: LOCAL_TARGET_DRIFT`.
+
 ## Marketplace plugin workflows
 
 `bind_run_operation` rejects conflicting envelope and flag identities before requesting runtime authorization. `parse_run_params` limits stdin reads to the RPC byte budget plus one byte for overflow detection. The full request must still satisfy `PluginRpcRequest::validate`. The test suite uses explicit fixture paths and never searches a developer account for installed plugins.
@@ -2225,7 +2234,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84`
+- Repository signal fingerprint: `5f1fb09e77527462c5f83b0e3c8ad4628f650b2349bb7da17d91da7ffb13d245`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

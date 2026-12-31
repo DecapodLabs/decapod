@@ -1,3 +1,19 @@
+## Load-Aware Slot-Serialized Preflight, Bounded VirtioFS Git Timeouts & Read-Only Strictly-Behind Canonical Local Target Architecture (#2901, #2682, #2642, #2882, #2871)
+
+- **Slot-serialized, clean-commit-deduplicated local `rustfmt` preflight (`#2901`, `src/decapod/core/validate_slot.rs`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/lib.rs`)**:
+  - `validate_slot` tracks process-held `ValidateSlotGuard` instances via `ACTIVE_PROCESS_SLOT_GUARDS` (`current_process_holds_slot()`) and exposes `active_other_slot_count(slot_dir)`. `local_preflight::acquire_preflight_slot_if_configured` acquires a blocking validation slot when `DECAPOD_VALIDATE_MAX_LOCAL_SLOTS` is set and the current process does not already hold an outer slot guard from `run_validate_command`, serializing `cargo fmt --all -- --check` across concurrent local validations without self-deadlock.
+  - `local_preflight::verify_rustfmt_with_cargo_dedup` keys a process-local `VERIFIED_CLEAN_FMT_COMMITS` cache on `(canonical_repo_root, HEAD^{commit}, HEAD^{tree})` verified clean via `git status --porcelain=1` so `verify_remote_cli_fast_preflight` and `SnapshotHost::stage()` never execute `cargo fmt --all -- --check` twice on the same unchanged clean commit while immediately re-running on any dirty file or new commit.
+  - `resolve_local_fmt_timeout_from_raw` selects `120s` default (`240s` when `host_under_ambient_load()` detects active peer slots or Unix 1m `getloadavg >= cpus`), parses `DECAPOD_LOCAL_PREFLIGHT_FMT_TIMEOUT_SECS` clamped to `[5, 300]s` (treating `0`/invalid as bounded default), and surfaces `Termination::TimedOut` as distinct fail-closed `LOCAL_PREFLIGHT_FMT_TIMEOUT_UNDER_LOAD` (`TIMEOUT_UNDER_LOAD`) in both `local_preflight` and `lib.rs::emit_fast_fail_structural_gate`.
+- **Container/VirtioFS-aware bounded `git cat-file` timeout policy (`#2901`, `src/decapod/core/entrypoint_integrity/history.rs`, `src/decapod/core/entrypoint_integrity.rs`, `src/decapod/core/validation_runtime.rs`)**:
+  - `resolve_git_cat_file_timeout_from_raw` selects `60s` host default or `120s` container/elevated-load default (detecting `/.dockerenv`, `/run/.containerenv`, `container` env, or `host_under_ambient_load()`), clamps `DECAPOD_GIT_CAT_FILE_TIMEOUT_SECS` strictly to `[15, 300]s` (`0`/invalid falls back to bounded default), and scales `validate_committed_history` deadline proportionally within `[120, 600]s`.
+  - Both `history::git_bounded_with_program` and `validation_runtime::git_output` emit `format_git_timeout_under_load` (`TIMEOUT_UNDER_LOAD`) on `Termination::TimedOut` while keeping `ENTRYPOINT_COMMIT_DISCIPLINE` strictly fail-closed and distinct from canonical template tampering.
+- **Unified read-only `canonical_local_target` resolver (`#2682`, `src/decapod/core/workspace.rs`, `src/decapod/core/validation_runtime/repository_host.rs`, `src/decapod/core/validation_history.rs`)**:
+  - `workspace::resolve_canonical_local_target_oid` inspects `refs/heads/<branch>` and optional `refs/remotes/origin/<branch>` strictly read-only (`protocol.allow=never`, `GIT_NO_REPLACE_OBJECTS=1`, `GIT_GRAFT_FILE=/dev/null`, zero ref or checkout mutation): returns `refs/heads/<branch>` when absent or equal, resolves to `refs/remotes/origin/<branch>` when `is_ancestor(local, origin)` (strictly behind), and fails closed with `STALE_ACCEPTED_BASE: LOCAL_TARGET_DRIFT (<local_ahead_of_origin|diverged>)` otherwise.
+  - Shared consistently across `workspace::canonical_local_readiness_repository`, `RepositoryHost::query_target`, `validation_history::CurrentEvidenceInputs::verify_current`, and `HistoricalValidationProof::verify_integration` (`todo done --validated --commit`).
+- **Observability HTTP parity & embedded recovery docs (`#2642`, `#2882`, `#2871`, `tests/observability_projections.rs`, `docs/agent/error-recovery.md`)**:
+  - `issue_874_bounded_child_timeout_output_limit_and_http_stdio_parity` uses `ProcessLimits { timeout: 60s }` paired with `send_http_with_timeout(..., 65s)` for the compiled-binary healthy parity probe while preserving strict `150ms` timeout and `4096`-byte negative controls.
+  - `docs/agent/error-recovery.md` (compiled into the binary via `assets/build/compress_constitution.rs`) adds explicit recovery sections for 2-step monotonic fixture-pin PRs vs `#2818` Layer B transitions (`#2871`, `#2882`), `LOCAL_PREFLIGHT_FMT_TIMEOUT_UNDER_LOAD` / `TIMEOUT_UNDER_LOAD`, and `STALE_ACCEPTED_BASE: LOCAL_TARGET_DRIFT`.
+
 ## Exact Scoped Handoff Observation, Keyset Pagination & Order-Independent Causal Graph Architecture (#2881)
 
 - **Exact read-only task lookup & `EACCES`-preserving backend/SQLite opening (`src/decapod/core/observability_projections/snapshot.rs`, `src/decapod/core/state_runtime.rs`, `src/decapod/core/dactyl_todo.rs`, `src/decapod/core/sidecar_state.rs`)**:
@@ -3505,7 +3521,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84`
+- Repository signal fingerprint: `5f1fb09e77527462c5f83b0e3c8ad4628f650b2349bb7da17d91da7ffb13d245`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

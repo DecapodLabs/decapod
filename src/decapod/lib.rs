@@ -11575,6 +11575,7 @@ fn emit_fast_fail_structural_gate(
     let err_msg = fast_err.to_string();
     let blocker_code = [
         core::validation_runtime::local_preflight::LOCAL_PREFLIGHT_GOVERNANCE_FAILED,
+        core::validation_runtime::local_preflight::LOCAL_PREFLIGHT_FMT_TIMEOUT_UNDER_LOAD,
         core::validation_runtime::local_preflight::LOCAL_PREFLIGHT_FMT_FAILED,
         "STALE_SPECS_MANIFEST",
         "STALE_SPEC_REVIEW",

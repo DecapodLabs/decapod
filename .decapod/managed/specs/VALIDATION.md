@@ -1,3 +1,18 @@
+## Load-Aware Preflight & VirtioFS Git Timeouts (#2901), Canonical Local Target (#2682), HTTP Parity (#2642) & Recovery Docs (#2882, #2871) Verification
+
+- **RED -> GREEN baseline & unit verification (`cargo test --locked --offline --lib`, `62/62` passed)**:
+  - **RED baseline** (`rustfmt_timeout_under_load_emits_distinct_fail_closed_code_and_not_drift` on `41fe41061`): failed with `LOCAL_PREFLIGHT_FMT_FAILED` instead of `LOCAL_PREFLIGHT_FMT_TIMEOUT_UNDER_LOAD` (`TIMEOUT_UNDER_LOAD`).
+  - **GREEN unit suites**:
+    - `core::validation_runtime::local_preflight::tests::*` (`6/6`): bounded timeout clamping (`120s` default, `240s` under load, `[5, 300]s` env clamp, `0`/invalid fallback), fail-closed `LOCAL_PREFLIGHT_FMT_TIMEOUT_UNDER_LOAD` distinct from `LOCAL_PREFLIGHT_FMT_FAILED`, and clean-commit deduplication (1 invocation across identical clean commits, re-run on dirty tree or new commit).
+    - `core::entrypoint_integrity::history::tests::*` (`26/26`): bounded `DECAPOD_GIT_CAT_FILE_TIMEOUT_SECS` clamping (`60s` host, `120s` container/load, `[15, 300]s` clamp, `0`/invalid fallback), fail-closed `ENTRYPOINT_COMMIT_DISCIPLINE: TIMEOUT_UNDER_LOAD` on slow `git cat-file`, and negative control confirming genuine hand-edited entrypoint tampering fails without `TIMEOUT_UNDER_LOAD`.
+    - `core::workspace::tests::canonical_local_target_resolves_strictly_behind_origin_readonly_and_rejects_drift` & `core::validation_history::integration_tests::canonical_local_target_post_merge_integration_uses_strictly_ahead_origin_readonly_and_rejects_diverged` (`18/18` integration history tests): proves pure-local, synchronized, strictly-behind read-only `origin/<target>` resolution (asserting `refs/heads/main` unchanged for `INV-ROOT-ISOLATION`), post-merge integration acceptance, and fail-closed `STALE_ACCEPTED_BASE: LOCAL_TARGET_DRIFT` on both `diverged` and `local_ahead_of_origin`.
+    - `core::validate_slot::tests::*` (`4/4`), `core::docs::tests::*` (`10/10`, including `issue_2762_exact_error_codes_rank_error_recovery_first`), and `core::validation_runtime::snapshot::tests::remote_pre_push_preflight_blocks_missing_claims_and_unformatted_rust_without_push_or_readiness` (`1/1`).
+- **Compiled-binary integration verification**:
+  - `tests/local_preflight_2848.rs` (`local_preflight_wait_for_slot_serializes_before_cargo_fmt_2901` + `#2848` end-to-end negative controls): proves `decapod validate --wait-for-slot --max-local-slots 1` waits until held slot 0 is released before executing `cargo fmt` once, while still failing closed with `LOCAL_PREFLIGHT_FMT_FAILED` on unformatted Rust.
+  - `tests/observability_projections.rs` (`issue_874_bounded_child_timeout_output_limit_and_http_stdio_parity`): verifies 60s outer healthy HTTP-parity timeout (with 65s client read timeout) while preserving fast 150ms timeout and 4096-byte negative controls.
+  - `tests/entrypoint_validation_contracts.rs` (`canonical_local_target_cli_readiness_is_source_bound`): verifies canonical local CLI proof, stale base refusal (`STALE_ACCEPTED_BASE`), and revoked local authority (`LOCAL_TARGET_POLICY_UNACCEPTED`).
+  - `tests/doc_alignment.rs` (`7/7`) & `tests/docs_manifest_parity.rs` (`1/1`): confirms embedded `docs/agent/error-recovery.md` alignment and public selective-disclosure hygiene.
+
 ## Scoped Handoff Task/Obligation Resolution, Pagination & Order-Independent Intent Binding (#2881) Verification
 
 - **Separable RED -> GREEN native regression (`tests/observability_projections.rs`, baseline `8c8bdf47b`, separable test commit `dfab93730`)**:
@@ -3479,7 +3494,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84`
+- Repository signal fingerprint: `5f1fb09e77527462c5f83b0e3c8ad4628f650b2349bb7da17d91da7ffb13d245`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -17,8 +17,8 @@ mod history;
 #[cfg(test)]
 pub(crate) use history::development_source_fixture;
 pub(crate) use history::{
-    ensure_ungrafted, git as history_git, validate_committed_history,
-    validate_committed_history_with,
+    ensure_ungrafted, format_git_timeout_under_load, git as history_git,
+    resolve_git_cat_file_timeout, validate_committed_history, validate_committed_history_with,
 };
 
 use crate::core::{assets, error};
