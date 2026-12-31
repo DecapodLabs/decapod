@@ -1,3 +1,8 @@
+## Shared-Obligation Required-Result Completeness & Anti-Omission Boundaries (#2895)
+
+- **Intent-bound expected result set (`src/decapod/core/peer_collaboration.rs::evaluate_composed_integration`)**: The required result set is derived strictly from `candidate.accepted_criteria[*].required_results` bound to `candidate.intent_ref`. Workers cannot shrink the expected set by omitting a contribution, repeating a satisfied contribution, or submitting optional non-required results; unauthorized `IntentResultAmendment` payloads (missing concrete principal, `authorization_ref`, `reason`, or matching `intent_ref`) fail closed with `UnauthorizedIntentAmendment` without mutating `effective_required_results`.
+- **Anti-staleness, anti-supersession, and explicit conflict resolution**: Superseded contributions (`ContributionResultStatus::Superseded` or explicitly superseded by an authorized replacement), contributions carrying stale `intent_ref`, `base_sha`, `candidate_head_sha`, or failing/mismatched local check bindings (`StaleRequiredResultCandidate`), and unresolved multi-variant conflicts (`ConflictingRequiredResults`) can never discharge a shared obligation. Verdicts and canonical `verdict_digest` hashes are order-invariant across contribution permutations, and a failing composed check always blocks discharge even when all required results are present.
+
 ## Marketplace plugin workflows
 
 `bind_run_operation` rejects conflicting envelope and flag identities before requesting runtime authorization. `parse_run_params` limits stdin reads to the RPC byte budget plus one byte for overflow detection. The full request must still satisfy `PluginRpcRequest::validate`. The test suite uses explicit fixture paths and never searches a developer account for installed plugins.
@@ -2225,7 +2230,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84`
+- Repository signal fingerprint: `7e05e5cd195c17571d3e8344164ed775d9b7d7830115d6baed330025e4ac5244`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

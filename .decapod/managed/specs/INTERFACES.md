@@ -4308,7 +4308,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84`
+- Repository signal fingerprint: `7e05e5cd195c17571d3e8344164ed775d9b7d7830115d6baed330025e4ac5244`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -4786,7 +4786,7 @@ All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write pa
   - `todo.delegation.revoke`: persists `task.delegation.revoke` (`DelegationRevocationRecord`) scoped by `task_id`, optional `delegation_id`/`scope`, `epoch`, `revoked_by`, and `reason`.
   - `peer.request.propose`, `peer.request.withdraw`, `peer.request.list`: bounded peer handoff proposal, authorized withdrawal, and read-only discovery (`grants_authority: false`, `creates_custody: false`).
   - `peer.gap.propose`, `peer.gap.reconcile`: records independent gap proposals (`peer.gap.propose`) and emits deterministic `GapReconciliationReport` with multi-actor provenance and conflict preservation.
-  - `peer.integration.evaluate`: evaluates `PeerContribution[]` against exact `ComposedCandidate` (`base_sha`, `composed_head_sha`, `composed_tree_sha`, `composed_checks`, `accepted_criteria`) into `ComposedIntegrationVerdict`.
+  - `peer.integration.evaluate`: evaluates `PeerContribution[]` (carrying optional `result_id`, `result_status`, `intent_ref`, `base_sha`, `candidate_head_sha`, `supersedes_head_sha`, and `authorized_replacement_ref`) against exact `ComposedCandidate` (`base_sha`, `composed_head_sha`, `composed_tree_sha`, `composed_checks`, `accepted_criteria` with optional `required_results`, `intent_amendments`, and `result_conflict_resolutions`) into an order-invariant `ComposedIntegrationVerdict` with optional `RequiredResultsDiagnostics` (`#2895`).
   - `peer.impossibility.record`, `peer.state.recover`: evaluates/persists impossibility claims (`peer.obligation.impossibility_claim` / `peer.obligation.blocked`) and reconstructs read-only `PeerCollaborationRecoverySnapshot` across cold session replacement.
 - **CLI actor-identity contracts (`src/decapod/core/todo.rs`, `src/decapod/plugins/federation.rs`, `src/decapod/core/obligation.rs`)**:
   - `decapod todo claim|renew|yield --agent <id>` fails closed with `AGENT_IDENTITY_FORGED` when `<id>` disagrees with an authenticated non-unknown `DECAPOD_AGENT_ID`.

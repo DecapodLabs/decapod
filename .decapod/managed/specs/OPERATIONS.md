@@ -1,3 +1,8 @@
+## Operating Required-Result Completeness Checks on Shared Obligations (#2895)
+
+- **Diagnosing denied composed-integration discharge (`decapod rpc --op peer.integration.evaluate`)**: Inspect `required_results_diagnostics` alongside `violations` (`MissingRequiredResult`, `SupersededRequiredResult`, `StaleRequiredResultCandidate`, `ConflictingRequiredResults`, `UnauthorizedIntentAmendment`). `missing_required_results` lists expected inputs still lacking valid current evidence, `optional_results` separates non-required contributions, `authorized_replacements` records accepted replacements/resolutions, and `authorized_intent_changes` vs `rejected_intent_amendment_ids` distinguish principal-authorized scope changes from unauthorized attempts to drop required inputs.
+- **Resolving missing, superseded, stale, or conflicting results**: Submit current evidence bound to the active `(intent_ref, base_sha, composed_head_sha)` for any missing required result, supply `supersedes_head_sha` + `authorized_replacement_ref` for authorized agent replacement, attach an explicit `ResultConflictResolution` when multiple active variants disagree, or record an explicit principal-authorized `IntentResultAmendment` when intent scope genuinely changes. Behavior-only intents with empty `required_results` continue operating unchanged without scheduling or model-selection configuration.
+
 ## Operating Consolidated Workstreams & OpenResearch Verification (#2856, #2857, #2479, #2781, #2811)
 
 - **Migrated legacy SQLite prerequisites (`src/decapod/core/sidecar_state.rs`, `tests/ecdysis_v1_sidecar_empirical_eval.rs`)**: Legacy `status='done'` tasks imported via `seed_migrated_completed_ids` carry `migrated_no_proof: true` and block dependent task completion fail-closed (`VALIDATION_HISTORY_DEPENDENCIES_BLOCKED`) until repaired with verified commit-bound proof (`repair_completed_task_proof`, which clears `migrated_no_proof` upon attaching verified proof). Replaying an identical completion binding after a lost acknowledgement returns the existing receipt without inflating `proof_revision`.
@@ -972,7 +977,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84`
+- Repository signal fingerprint: `7e05e5cd195c17571d3e8344164ed775d9b7d7830115d6baed330025e4ac5244`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

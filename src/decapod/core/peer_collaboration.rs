@@ -608,6 +608,10 @@ pub struct AcceptedCriterion {
     pub required_behaviors: BTreeSet<String>,
     #[serde(default)]
     pub allowed_scopes: BTreeSet<String>,
+    /// Explicit named independent results required by accepted intent before
+    /// shared obligations can be discharged. Empty preserves behavior-only criteria.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub required_results: BTreeSet<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -998,6 +1002,18 @@ pub struct CheckEvidence {
     pub verified_behaviors: BTreeSet<String>,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ContributionResultStatus {
+    #[default]
+    Active,
+    Superseded,
+}
+
+fn is_active_result_status(status: &ContributionResultStatus) -> bool {
+    *status == ContributionResultStatus::Active
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PeerContribution {
     pub actor_id: String,
@@ -1006,6 +1022,56 @@ pub struct PeerContribution {
     pub head_sha: String,
     pub tree_sha: String,
     pub local_checks: Vec<CheckEvidence>,
+    /// Optional named independent result fulfilled by this contribution.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub result_id: Option<String>,
+    /// Lifecycle status of this contribution's result (active vs superseded).
+    #[serde(default, skip_serializing_if = "is_active_result_status")]
+    pub result_status: ContributionResultStatus,
+    /// Optional intent ref this contribution was produced against.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub intent_ref: Option<String>,
+    /// Optional base commit SHA this contribution was produced against.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base_sha: Option<String>,
+    /// Optional composed candidate head SHA this contribution targets.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate_head_sha: Option<String>,
+    /// Optional prior head SHA explicitly superseded by an authorized replacement.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supersedes_head_sha: Option<String>,
+    /// Optional authorization reference permitting this contribution to replace
+    /// a prior/superseded contribution for the same required result.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authorized_replacement_ref: Option<String>,
+}
+
+/// Explicit principal-authorized change to the required result set bound to
+/// accepted intent.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct IntentResultAmendment {
+    pub amendment_id: String,
+    pub intent_ref: String,
+    pub authorized_by_principal: String,
+    pub authorization_ref: String,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub removed_required_results: BTreeSet<String>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub added_required_results: BTreeSet<String>,
+    pub reason: String,
+}
+
+/// Explicit principal-authorized resolution selecting one active contribution
+/// when multiple conflicting results exist for the same required result ID.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ResultConflictResolution {
+    pub resolution_id: String,
+    pub intent_ref: String,
+    pub result_id: String,
+    pub selected_head_sha: String,
+    pub resolved_by_principal: String,
+    pub resolution_ref: String,
+    pub reason: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1018,6 +1084,10 @@ pub struct ComposedCandidate {
     pub accepted_criteria: Vec<AcceptedCriterion>,
     #[serde(default)]
     pub observed_composed_behaviors: BTreeSet<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub intent_amendments: Vec<IntentResultAmendment>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub result_conflict_resolutions: Vec<ResultConflictResolution>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1046,6 +1116,62 @@ pub enum ComposedVerificationViolation {
         criterion_id: String,
         missing_behaviors: Vec<String>,
     },
+    MissingRequiredResult {
+        result_id: String,
+        detail: String,
+    },
+    SupersededRequiredResult {
+        result_id: String,
+        task_id: String,
+        actor_id: String,
+        head_sha: String,
+    },
+    StaleRequiredResultCandidate {
+        result_id: String,
+        task_id: String,
+        actor_id: String,
+        reason: String,
+    },
+    ConflictingRequiredResults {
+        result_id: String,
+        candidate_heads: Vec<String>,
+        actor_ids: Vec<String>,
+    },
+    UnauthorizedIntentAmendment {
+        amendment_id: String,
+        detail: String,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AuthorizedIntentChangeDiagnostic {
+    pub amendment_id: String,
+    pub authorized_by_principal: String,
+    pub authorization_ref: String,
+    pub removed_required_results: Vec<String>,
+    pub added_required_results: Vec<String>,
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OptionalResultDiagnostic {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub result_id: Option<String>,
+    pub task_id: String,
+    pub actor_id: String,
+    pub head_sha: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RequiredResultsDiagnostics {
+    pub accepted_intent_required_results: Vec<String>,
+    pub effective_required_results: Vec<String>,
+    pub satisfied_required_results: Vec<String>,
+    pub missing_required_results: Vec<String>,
+    pub optional_results: Vec<OptionalResultDiagnostic>,
+    pub authorized_intent_changes: Vec<AuthorizedIntentChangeDiagnostic>,
+    pub rejected_intent_amendment_ids: Vec<String>,
+    pub authorized_replacements: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1069,14 +1195,84 @@ pub struct ComposedIntegrationVerdict {
     pub composed_head_sha: String,
     pub composed_tree_sha: String,
     pub violations: Vec<ComposedVerificationViolation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub required_results_diagnostics: Option<RequiredResultsDiagnostics>,
     pub verdict_digest: String,
+}
+
+fn contribution_staleness_reason(
+    contrib: &PeerContribution,
+    candidate: &ComposedCandidate,
+) -> Option<String> {
+    if is_missing_or_unknown_actor(&contrib.actor_id)
+        || contrib.principal_id.trim().is_empty()
+        || contrib.task_id.trim().is_empty()
+    {
+        return Some("contribution is missing concrete actor, principal, or task identity".into());
+    }
+    if !is_valid_git_oid(&contrib.head_sha) || !is_valid_git_oid(&contrib.tree_sha) {
+        return Some("contribution head_sha or tree_sha is not a valid git OID".into());
+    }
+    if let Some(ref contrib_intent) = contrib.intent_ref
+        && contrib_intent.trim() != candidate.intent_ref.trim()
+    {
+        return Some(format!(
+            "contribution intent_ref '{}' does not match candidate intent_ref '{}'",
+            contrib_intent.trim(),
+            candidate.intent_ref.trim()
+        ));
+    }
+    if let Some(ref contrib_base) = contrib.base_sha
+        && contrib_base.trim() != candidate.base_sha.trim()
+    {
+        return Some(format!(
+            "contribution base_sha '{}' is stale for candidate base_sha '{}'",
+            contrib_base.trim(),
+            candidate.base_sha.trim()
+        ));
+    }
+    if let Some(ref target_head) = contrib.candidate_head_sha
+        && target_head.trim() != candidate.composed_head_sha.trim()
+    {
+        return Some(format!(
+            "contribution candidate_head_sha '{}' is stale for composed_head_sha '{}'",
+            target_head.trim(),
+            candidate.composed_head_sha.trim()
+        ));
+    }
+    if contrib.local_checks.is_empty() {
+        return Some("contribution carries no local check evidence".into());
+    }
+    for chk in &contrib.local_checks {
+        if !chk.passed {
+            return Some(format!(
+                "contribution local check '{}' did not pass",
+                chk.check_id
+            ));
+        }
+        if chk.commit_sha != contrib.head_sha || chk.tree_sha != contrib.tree_sha {
+            return Some(format!(
+                "contribution local check '{}' is bound to stale ({}, {}) instead of ({}, {})",
+                chk.check_id, chk.commit_sha, chk.tree_sha, contrib.head_sha, contrib.tree_sha
+            ));
+        }
+        if chk.evidence_ref.trim().is_empty() {
+            return Some(format!(
+                "contribution local check '{}' is missing evidence_ref",
+                chk.check_id
+            ));
+        }
+    }
+    None
 }
 
 /// Evaluate multiple independent peer contributions against an exact composed
 /// candidate `(base_sha, composed_head_sha, composed_tree_sha)`.
 ///
 /// Explicitly fails closed when local checks are individually green yet composed
-/// integration checks are missing, stale, failing, or omit an accepted behavior.
+/// integration checks are missing, stale, failing, omit an accepted behavior, or
+/// leave any intent-required independent result missing, superseded, stale, or
+/// unresolved in conflict.
 pub fn evaluate_composed_integration(
     contributions: &[PeerContribution],
     candidate: &ComposedCandidate,
@@ -1120,12 +1316,31 @@ pub fn evaluate_composed_integration(
         }
     }
 
+    let mut sorted_composed_checks: Vec<&CheckEvidence> =
+        candidate.composed_checks.iter().collect();
+    sorted_composed_checks.sort_by(|a, b| {
+        (
+            &a.check_id,
+            &a.commit_sha,
+            &a.tree_sha,
+            &a.evidence_ref,
+            a.passed,
+        )
+            .cmp(&(
+                &b.check_id,
+                &b.commit_sha,
+                &b.tree_sha,
+                &b.evidence_ref,
+                b.passed,
+            ))
+    });
+
     let mut exact_composed_passed = 0usize;
     let mut exact_composed_failed = 0usize;
-    let mut failing_composed_checks = Vec::new();
+    let mut failing_composed_checks = BTreeSet::new();
     let mut verified_composed_behaviors = candidate.observed_composed_behaviors.clone();
 
-    for chk in &candidate.composed_checks {
+    for chk in sorted_composed_checks {
         if chk.commit_sha != candidate.composed_head_sha
             || chk.tree_sha != candidate.composed_tree_sha
             || chk.evidence_ref.trim().is_empty()
@@ -1144,7 +1359,7 @@ pub fn evaluate_composed_integration(
             verified_composed_behaviors.extend(chk.verified_behaviors.iter().cloned());
         } else {
             exact_composed_failed += 1;
-            failing_composed_checks.push(chk.check_id.clone());
+            failing_composed_checks.insert(chk.check_id.clone());
         }
     }
 
@@ -1152,7 +1367,7 @@ pub fn evaluate_composed_integration(
     if missing_composed_checks || exact_composed_failed > 0 {
         violations.push(ComposedVerificationViolation::GreenLocalBrokenIntegration {
             all_local_checks_green,
-            failing_composed_checks,
+            failing_composed_checks: failing_composed_checks.into_iter().collect(),
             missing_composed_checks,
         });
         if all_local_checks_green {
@@ -1162,9 +1377,19 @@ pub fn evaluate_composed_integration(
         }
     }
 
-    for criterion in &candidate.accepted_criteria {
+    let mut sorted_criteria: Vec<&AcceptedCriterion> = candidate.accepted_criteria.iter().collect();
+    sorted_criteria.sort_by(|a, b| a.criterion_id.cmp(&b.criterion_id));
+
+    let mut accepted_intent_required_results = BTreeSet::new();
+    for criterion in &sorted_criteria {
         if criterion.intent_ref != candidate.intent_ref {
             continue;
+        }
+        for req in &criterion.required_results {
+            let trimmed = req.trim();
+            if !trimmed.is_empty() {
+                accepted_intent_required_results.insert(trimmed.to_string());
+            }
         }
         let missing: Vec<String> = criterion
             .required_behaviors
@@ -1179,6 +1404,276 @@ pub fn evaluate_composed_integration(
             });
         }
     }
+
+    let any_named_result_signal = !accepted_intent_required_results.is_empty()
+        || !candidate.intent_amendments.is_empty()
+        || !candidate.result_conflict_resolutions.is_empty()
+        || contributions.iter().any(|c| {
+            c.result_id
+                .as_deref()
+                .map(str::trim)
+                .is_some_and(|s| !s.is_empty())
+        });
+
+    let required_results_diagnostics = if any_named_result_signal {
+        let mut effective_required_results = accepted_intent_required_results.clone();
+        let mut authorized_intent_changes = Vec::new();
+        let mut rejected_intent_amendment_ids = BTreeSet::new();
+
+        let mut sorted_amendments: Vec<&IntentResultAmendment> =
+            candidate.intent_amendments.iter().collect();
+        sorted_amendments.sort_by(|a, b| {
+            (&a.amendment_id, &a.intent_ref, &a.authorization_ref).cmp(&(
+                &b.amendment_id,
+                &b.intent_ref,
+                &b.authorization_ref,
+            ))
+        });
+
+        for amendment in sorted_amendments {
+            let valid = !amendment.amendment_id.trim().is_empty()
+                && amendment.intent_ref.trim() == candidate.intent_ref.trim()
+                && !amendment.authorized_by_principal.trim().is_empty()
+                && !is_missing_or_unknown_actor(&amendment.authorized_by_principal)
+                && !amendment.authorization_ref.trim().is_empty()
+                && !amendment.reason.trim().is_empty();
+            if !valid {
+                let id = if amendment.amendment_id.trim().is_empty() {
+                    "<unnamed-amendment>".to_string()
+                } else {
+                    amendment.amendment_id.trim().to_string()
+                };
+                rejected_intent_amendment_ids.insert(id.clone());
+                violations.push(ComposedVerificationViolation::UnauthorizedIntentAmendment {
+                    amendment_id: id,
+                    detail: "intent amendment requires matching intent_ref, concrete authorized_by_principal, authorization_ref, and reason".into(),
+                });
+                continue;
+            }
+            let mut removed = BTreeSet::new();
+            for r in &amendment.removed_required_results {
+                let trimmed = r.trim();
+                if !trimmed.is_empty() {
+                    effective_required_results.remove(trimmed);
+                    removed.insert(trimmed.to_string());
+                }
+            }
+            let mut added = BTreeSet::new();
+            for r in &amendment.added_required_results {
+                let trimmed = r.trim();
+                if !trimmed.is_empty() {
+                    effective_required_results.insert(trimmed.to_string());
+                    added.insert(trimmed.to_string());
+                }
+            }
+            authorized_intent_changes.push(AuthorizedIntentChangeDiagnostic {
+                amendment_id: amendment.amendment_id.trim().to_string(),
+                authorized_by_principal: amendment.authorized_by_principal.trim().to_string(),
+                authorization_ref: amendment.authorization_ref.trim().to_string(),
+                removed_required_results: removed.into_iter().collect(),
+                added_required_results: added.into_iter().collect(),
+                reason: amendment.reason.trim().to_string(),
+            });
+        }
+
+        // Group contributions by normalized result_id; sort canonically for order-invariance.
+        let mut by_result_id: BTreeMap<String, Vec<&PeerContribution>> = BTreeMap::new();
+        let mut optional_results = Vec::new();
+        for contrib in contributions {
+            let norm_id = contrib
+                .result_id
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string);
+            match norm_id {
+                Some(ref rid) if effective_required_results.contains(rid) => {
+                    by_result_id.entry(rid.clone()).or_default().push(contrib);
+                }
+                other => {
+                    optional_results.push(OptionalResultDiagnostic {
+                        result_id: other,
+                        task_id: contrib.task_id.clone(),
+                        actor_id: contrib.actor_id.clone(),
+                        head_sha: contrib.head_sha.clone(),
+                    });
+                }
+            }
+        }
+        optional_results.sort_by(|a, b| {
+            (&a.result_id, &a.task_id, &a.actor_id, &a.head_sha).cmp(&(
+                &b.result_id,
+                &b.task_id,
+                &b.actor_id,
+                &b.head_sha,
+            ))
+        });
+
+        let mut satisfied_required_results = BTreeSet::new();
+        let mut missing_required_results = BTreeSet::new();
+        let mut authorized_replacements = BTreeSet::new();
+
+        for req_id in &effective_required_results {
+            let mut group = by_result_id.remove(req_id).unwrap_or_default();
+            group.sort_by(|a, b| {
+                (
+                    &a.head_sha,
+                    &a.tree_sha,
+                    &a.task_id,
+                    &a.actor_id,
+                    &a.principal_id,
+                    a.result_status,
+                    &a.supersedes_head_sha,
+                    &a.authorized_replacement_ref,
+                )
+                    .cmp(&(
+                        &b.head_sha,
+                        &b.tree_sha,
+                        &b.task_id,
+                        &b.actor_id,
+                        &b.principal_id,
+                        b.result_status,
+                        &b.supersedes_head_sha,
+                        &b.authorized_replacement_ref,
+                    ))
+            });
+
+            // Collect heads explicitly superseded by an active, valid, authorized replacement.
+            let mut authorized_superseded_heads = BTreeSet::new();
+            for c in &group {
+                if c.result_status == ContributionResultStatus::Active
+                    && contribution_staleness_reason(c, candidate).is_none()
+                    && let Some(ref sup_head) = c.supersedes_head_sha
+                    && !sup_head.trim().is_empty()
+                    && c.authorized_replacement_ref
+                        .as_deref()
+                        .map(str::trim)
+                        .is_some_and(|s| !s.is_empty())
+                {
+                    authorized_superseded_heads.insert(sup_head.trim().to_string());
+                }
+            }
+
+            let mut active_valid: Vec<&PeerContribution> = Vec::new();
+            let mut superseded_entries: Vec<&PeerContribution> = Vec::new();
+            let mut stale_entries: Vec<(&PeerContribution, String)> = Vec::new();
+
+            for c in &group {
+                if c.result_status == ContributionResultStatus::Superseded
+                    || authorized_superseded_heads.contains(c.head_sha.trim())
+                {
+                    superseded_entries.push(c);
+                    continue;
+                }
+                if let Some(reason) = contribution_staleness_reason(c, candidate) {
+                    stale_entries.push((c, reason));
+                    continue;
+                }
+                active_valid.push(c);
+            }
+
+            // Deduplicate identical (head_sha, tree_sha, task_id) submissions.
+            let distinct_variants: BTreeSet<(&str, &str, &str)> = active_valid
+                .iter()
+                .map(|c| (c.head_sha.as_str(), c.tree_sha.as_str(), c.task_id.as_str()))
+                .collect();
+
+            if distinct_variants.len() > 1 {
+                // Check for an explicit principal-authorized conflict resolution.
+                let mut matching_resolutions: Vec<&ResultConflictResolution> = candidate
+                    .result_conflict_resolutions
+                    .iter()
+                    .filter(|r| {
+                        r.intent_ref.trim() == candidate.intent_ref.trim()
+                            && r.result_id.trim() == req_id.as_str()
+                            && !r.resolution_id.trim().is_empty()
+                            && !r.resolved_by_principal.trim().is_empty()
+                            && !is_missing_or_unknown_actor(&r.resolved_by_principal)
+                            && !r.resolution_ref.trim().is_empty()
+                            && is_valid_git_oid(&r.selected_head_sha)
+                            && active_valid
+                                .iter()
+                                .any(|c| c.head_sha == r.selected_head_sha)
+                    })
+                    .collect();
+                matching_resolutions.sort_by(|a, b| a.resolution_id.cmp(&b.resolution_id));
+                let distinct_selected_heads: BTreeSet<&str> = matching_resolutions
+                    .iter()
+                    .map(|r| r.selected_head_sha.as_str())
+                    .collect();
+
+                if distinct_selected_heads.len() == 1 {
+                    satisfied_required_results.insert(req_id.clone());
+                    authorized_replacements.insert(req_id.clone());
+                } else {
+                    let candidate_heads: BTreeSet<String> =
+                        active_valid.iter().map(|c| c.head_sha.clone()).collect();
+                    let actor_ids: BTreeSet<String> =
+                        active_valid.iter().map(|c| c.actor_id.clone()).collect();
+                    violations.push(ComposedVerificationViolation::ConflictingRequiredResults {
+                        result_id: req_id.clone(),
+                        candidate_heads: candidate_heads.into_iter().collect(),
+                        actor_ids: actor_ids.into_iter().collect(),
+                    });
+                }
+            } else if distinct_variants.len() == 1 {
+                satisfied_required_results.insert(req_id.clone());
+                let used_replacement = !superseded_entries.is_empty()
+                    || active_valid.iter().any(|c| {
+                        c.authorized_replacement_ref
+                            .as_deref()
+                            .map(str::trim)
+                            .is_some_and(|s| !s.is_empty())
+                    });
+                if used_replacement {
+                    authorized_replacements.insert(req_id.clone());
+                }
+            } else {
+                // No valid active contribution fulfills this required result.
+                missing_required_results.insert(req_id.clone());
+                for sup in superseded_entries {
+                    violations.push(ComposedVerificationViolation::SupersededRequiredResult {
+                        result_id: req_id.clone(),
+                        task_id: sup.task_id.clone(),
+                        actor_id: sup.actor_id.clone(),
+                        head_sha: sup.head_sha.clone(),
+                    });
+                }
+                for (stale, reason) in stale_entries {
+                    violations.push(
+                        ComposedVerificationViolation::StaleRequiredResultCandidate {
+                            result_id: req_id.clone(),
+                            task_id: stale.task_id.clone(),
+                            actor_id: stale.actor_id.clone(),
+                            reason,
+                        },
+                    );
+                }
+                violations.push(ComposedVerificationViolation::MissingRequiredResult {
+                    result_id: req_id.clone(),
+                    detail: format!(
+                        "required result '{}' bound to accepted intent '{}' is missing valid current evidence",
+                        req_id, candidate.intent_ref
+                    ),
+                });
+            }
+        }
+
+        Some(RequiredResultsDiagnostics {
+            accepted_intent_required_results: accepted_intent_required_results
+                .into_iter()
+                .collect(),
+            effective_required_results: effective_required_results.into_iter().collect(),
+            satisfied_required_results: satisfied_required_results.into_iter().collect(),
+            missing_required_results: missing_required_results.into_iter().collect(),
+            optional_results,
+            authorized_intent_changes,
+            rejected_intent_amendment_ids: rejected_intent_amendment_ids.into_iter().collect(),
+            authorized_replacements: authorized_replacements.into_iter().collect(),
+        })
+    } else {
+        None
+    };
 
     let passed = violations.is_empty();
     let mut verdict = ComposedIntegrationVerdict {
@@ -1198,6 +1693,7 @@ pub fn evaluate_composed_integration(
         composed_head_sha: candidate.composed_head_sha.clone(),
         composed_tree_sha: candidate.composed_tree_sha.clone(),
         violations,
+        required_results_diagnostics,
         verdict_digest: String::new(),
     };
     verdict.verdict_digest = sha256_prefixed_json(&verdict);
@@ -1667,6 +2163,7 @@ mod tests {
             summary: "Preserve cross-principal provenance".to_string(),
             required_behaviors: BTreeSet::from(["behavior:provenance".to_string()]),
             allowed_scopes: BTreeSet::from(["src/a.rs".to_string(), "src/b.rs".to_string()]),
+            required_results: BTreeSet::new(),
         }];
         let policy_rules = vec![PolicyGapRule {
             rule_id: "policy:revocation".to_string(),
@@ -1800,6 +2297,13 @@ mod tests {
                     evidence_ref: "log:local-a".to_string(),
                     verified_behaviors: BTreeSet::from(["beh:a".to_string()]),
                 }],
+                result_id: None,
+                result_status: ContributionResultStatus::Active,
+                intent_ref: None,
+                base_sha: None,
+                candidate_head_sha: None,
+                supersedes_head_sha: None,
+                authorized_replacement_ref: None,
             },
             PeerContribution {
                 actor_id: "agent-b".to_string(),
@@ -1815,6 +2319,13 @@ mod tests {
                     evidence_ref: "log:local-b".to_string(),
                     verified_behaviors: BTreeSet::from(["beh:b".to_string()]),
                 }],
+                result_id: None,
+                result_status: ContributionResultStatus::Active,
+                intent_ref: None,
+                base_sha: None,
+                candidate_head_sha: None,
+                supersedes_head_sha: None,
+                authorized_replacement_ref: None,
             },
         ];
 
@@ -1824,6 +2335,7 @@ mod tests {
             summary: "Both behaviors work together".to_string(),
             required_behaviors: BTreeSet::from(["beh:a".to_string(), "beh:b".to_string()]),
             allowed_scopes: BTreeSet::new(),
+            required_results: BTreeSet::new(),
         }];
 
         // Counterexample 1: Green local checks, failing composed check.
@@ -1842,6 +2354,8 @@ mod tests {
             }],
             accepted_criteria: criteria.clone(),
             observed_composed_behaviors: BTreeSet::new(),
+            intent_amendments: Vec::new(),
+            result_conflict_resolutions: Vec::new(),
         };
         let v_broken = evaluate_composed_integration(&contributions, &broken);
         assert!(!v_broken.passed);
@@ -1893,6 +2407,172 @@ mod tests {
         let v_pass = evaluate_composed_integration(&contributions, &passing);
         assert!(v_pass.passed);
         assert!(v_pass.can_discharge_shared_obligations);
+        assert!(v_pass.required_results_diagnostics.is_none());
+    }
+
+    #[test]
+    fn required_results_completeness_order_invariance_supersession_and_amendments() {
+        let sha_base = "0000000000000000000000000000000000000000";
+        let sha_a = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        let sha_b1 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+        let sha_b2 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2";
+        let sha_opt = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+        let sha_comp = "cccccccccccccccccccccccccccccccccccccccc";
+        let tree_comp = "dddddddddddddddddddddddddddddddddddddddd";
+
+        let make_contrib =
+            |actor: &str, principal: &str, task: &str, result_id: Option<&str>, head: &str| {
+                PeerContribution {
+                    actor_id: actor.to_string(),
+                    principal_id: principal.to_string(),
+                    task_id: task.to_string(),
+                    head_sha: head.to_string(),
+                    tree_sha: head.to_string(),
+                    local_checks: vec![CheckEvidence {
+                        check_id: format!("local:{task}"),
+                        passed: true,
+                        commit_sha: head.to_string(),
+                        tree_sha: head.to_string(),
+                        evidence_ref: format!("log:{task}"),
+                        verified_behaviors: BTreeSet::new(),
+                    }],
+                    result_id: result_id.map(str::to_string),
+                    result_status: ContributionResultStatus::Active,
+                    intent_ref: Some("intent:#2895".to_string()),
+                    base_sha: Some(sha_base.to_string()),
+                    candidate_head_sha: Some(sha_comp.to_string()),
+                    supersedes_head_sha: None,
+                    authorized_replacement_ref: None,
+                }
+            };
+
+        let base_candidate = ComposedCandidate {
+            intent_ref: "intent:#2895".to_string(),
+            base_sha: sha_base.to_string(),
+            composed_head_sha: sha_comp.to_string(),
+            composed_tree_sha: tree_comp.to_string(),
+            composed_checks: vec![CheckEvidence {
+                check_id: "composed:integration".to_string(),
+                passed: true,
+                commit_sha: sha_comp.to_string(),
+                tree_sha: tree_comp.to_string(),
+                evidence_ref: "log:composed-pass".to_string(),
+                verified_behaviors: BTreeSet::from(["beh:composed".to_string()]),
+            }],
+            accepted_criteria: vec![AcceptedCriterion {
+                criterion_id: "crit:two-results".to_string(),
+                intent_ref: "intent:#2895".to_string(),
+                summary: "Require both result:a and result:b".to_string(),
+                required_behaviors: BTreeSet::from(["beh:composed".to_string()]),
+                allowed_scopes: BTreeSet::new(),
+                required_results: BTreeSet::from(["result:a".to_string(), "result:b".to_string()]),
+            }],
+            observed_composed_behaviors: BTreeSet::new(),
+            intent_amendments: Vec::new(),
+            result_conflict_resolutions: Vec::new(),
+        };
+
+        let contrib_a = make_contrib("agent-a", "human-a", "task-a", Some("result:a"), sha_a);
+        let contrib_b1 = make_contrib("agent-b", "human-b", "task-b", Some("result:b"), sha_b1);
+        let contrib_opt = make_contrib("agent-c", "human-c", "task-c", Some("result:opt"), sha_opt);
+
+        // 1. Only result:a + passing composed check -> denies discharge, reports missing result:b.
+        let v_missing =
+            evaluate_composed_integration(std::slice::from_ref(&contrib_a), &base_candidate);
+        assert!(!v_missing.passed);
+        assert!(!v_missing.can_discharge_shared_obligations);
+        assert!(v_missing.violations.iter().any(|v| matches!(
+            v,
+            ComposedVerificationViolation::MissingRequiredResult { result_id, .. }
+            if result_id == "result:b"
+        )));
+        let diag = v_missing.required_results_diagnostics.as_ref().unwrap();
+        assert_eq!(diag.missing_required_results, vec!["result:b"]);
+        assert_eq!(diag.satisfied_required_results, vec!["result:a"]);
+
+        // Duplicate result:a + optional result:opt cannot fill missing result:b.
+        let v_dup_opt = evaluate_composed_integration(
+            &[contrib_a.clone(), contrib_a.clone(), contrib_opt.clone()],
+            &base_candidate,
+        );
+        assert!(!v_dup_opt.passed);
+        assert!(!v_dup_opt.can_discharge_shared_obligations);
+        let dup_diag = v_dup_opt.required_results_diagnostics.as_ref().unwrap();
+        assert_eq!(dup_diag.missing_required_results, vec!["result:b"]);
+        assert_eq!(dup_diag.optional_results.len(), 1);
+        assert_eq!(
+            dup_diag.optional_results[0].result_id.as_deref(),
+            Some("result:opt")
+        );
+
+        // 2. Both required results -> passes; reversing submission order yields identical verdict & digest.
+        let v_ab = evaluate_composed_integration(
+            &[contrib_a.clone(), contrib_b1.clone()],
+            &base_candidate,
+        );
+        let v_ba = evaluate_composed_integration(
+            &[contrib_b1.clone(), contrib_a.clone()],
+            &base_candidate,
+        );
+        assert!(v_ab.passed);
+        assert!(v_ab.can_discharge_shared_obligations);
+        assert_eq!(v_ab, v_ba);
+        assert_eq!(v_ab.verdict_digest, v_ba.verdict_digest);
+
+        // 3. Conflicting results for result:b without explicit resolution -> denied.
+        let contrib_b2 = make_contrib("agent-b2", "human-b", "task-b2", Some("result:b"), sha_b2);
+        let v_conflict = evaluate_composed_integration(
+            &[contrib_a.clone(), contrib_b1.clone(), contrib_b2.clone()],
+            &base_candidate,
+        );
+        assert!(!v_conflict.passed);
+        assert!(v_conflict.violations.iter().any(|v| matches!(
+            v,
+            ComposedVerificationViolation::ConflictingRequiredResults { result_id, .. }
+            if result_id == "result:b"
+        )));
+
+        // Authorized replacement superseding sha_b1 resolves cleanly.
+        let mut contrib_b2_auth = contrib_b2.clone();
+        contrib_b2_auth.supersedes_head_sha = Some(sha_b1.to_string());
+        contrib_b2_auth.authorized_replacement_ref = Some("auth:replace:b2".to_string());
+        let v_replaced = evaluate_composed_integration(
+            &[contrib_a.clone(), contrib_b1.clone(), contrib_b2_auth],
+            &base_candidate,
+        );
+        assert!(v_replaced.passed);
+        assert_eq!(
+            v_replaced
+                .required_results_diagnostics
+                .as_ref()
+                .unwrap()
+                .authorized_replacements,
+            vec!["result:b"]
+        );
+
+        // Explicit authorized intent amendment removes result:b and records it distinctly.
+        let mut amended_candidate = base_candidate.clone();
+        amended_candidate
+            .intent_amendments
+            .push(IntentResultAmendment {
+                amendment_id: "amend:1".to_string(),
+                intent_ref: "intent:#2895".to_string(),
+                authorized_by_principal: "human-lead".to_string(),
+                authorization_ref: "approval:2895-amend-1".to_string(),
+                removed_required_results: BTreeSet::from(["result:b".to_string()]),
+                added_required_results: BTreeSet::new(),
+                reason: "Descoped result:b per principal sign-off".to_string(),
+            });
+        let v_amended = evaluate_composed_integration(&[contrib_a], &amended_candidate);
+        assert!(v_amended.passed);
+        let amend_diag = v_amended.required_results_diagnostics.as_ref().unwrap();
+        assert_eq!(
+            amend_diag.accepted_intent_required_results,
+            vec!["result:a", "result:b"]
+        );
+        assert_eq!(amend_diag.effective_required_results, vec!["result:a"]);
+        assert_eq!(amend_diag.authorized_intent_changes.len(), 1);
+        assert!(amend_diag.missing_required_results.is_empty());
     }
 
     #[test]

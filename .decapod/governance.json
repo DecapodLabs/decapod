@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
+    "accepted_commit": "41fe4106118bb879b84cdda1118906a2c3720e36",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1378,61 +1378,30 @@
     }
   },
   "change": {
-    "id": "change_01MB51VR8X55E5DZH2NMQ8XYCA",
-    "base_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
+    "id": "change_01MB70THHYSVXBG33MDEDTQJME",
+    "base_commit": "41fe4106118bb879b84cdda1118906a2c3720e36",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2881-exact-handoff": {
-      "statement": "Selected handoff resolves authorized task by exact ID and repository/worktree, selects scoped obligations via obligation_intent_ref_v1 keyset pagination before presentation clipping, enforces 4-way coverage (Complete/Partial/Unavailable/Denied) without masking EACCES, binds task/obligation intent edges order-independently without first-map-key fallback, and preserves backend isolation across SQLite, sidecar, and remote routes.",
-      "falsifier": "Any regression where selected_handoff_keeps_* fails past row 64/128 or live decoys, EXPLAIN QUERY PLAN drops index lookup, page 1+2 loses/duplicates rows past 128, chmod 000 .decapod/data returns Complete or flips to Sidecar, lexical/JSON order alters task_01 bundle_hash or causal edges, or sidecar/remote routes read local SQLite.",
+    "claim-2895-required-results-completeness": {
+      "statement": "evaluate_composed_integration binds required independent results strictly to accepted_criteria.required_results, denying discharge on missing, duplicate-only, optional-only, superseded, stale, or unresolved conflicting results while preserving order-invariant verdicts and canonical verdict_digest, admitting authorized replacements and principal-authorized intent amendments, preserving behavior-only compatibility, and keeping scheduling/agent-count/model choices outside the kernel.",
+      "falsifier": "Any peer_collaboration_2681 or core::peer_collaboration::tests case allows partial discharge with a missing required result, accepts duplicates/optional/superseded/stale/conflicting results, mutates verdict_digest on submission order reversal, allows an unauthorized intent amendment to shrink the required set, or breaks behavior-only criteria.",
       "status": "supported",
       "proof_refs": [
-        "tests/observability_projections.rs::issue_2881_continuation_mutation_stale_rejection_fresh_recovery_and_revoked_access",
-        "tests/observability_projections.rs::issue_2881_opposing_intents_lexical_and_raw_json_insertion_order_independence",
-        "tests/observability_projections.rs::issue_2881_pagination_zero_exact_128_overflow_129_and_query_plan",
-        "tests/observability_projections.rs::issue_2881_project_sidecar_and_remote_routes_no_sqlite_substitution",
-        "tests/observability_projections.rs::issue_2881_sqlite_prepare_row_failure_and_corrupt_sources_report_unavailable",
-        "tests/observability_projections.rs::issue_2881_typed_rpc_cli_mcp_cold_recipient_parity_and_sibling_invariance",
-        "tests/observability_projections.rs::selected_handoff_keeps_an_open_check_past_a_met_prefix",
-        "tests/observability_projections.rs::selected_handoff_keeps_custody_past_a_completed_task_prefix"
+        "src/decapod/core/peer_collaboration.rs",
+        "tests/peer_collaboration_2681.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2881-red-baseline",
-      "summary": "Add separable #2881 red-before-fix regression tests reproducing custody loss at row 65 and open obligation loss at row 129 on origin/master 8c8bdf47b",
-      "input_digest": "sha256:ce8a5762cdf3d1b16626ae9cf06f389db55a724c61bd452c2de1b00107e9bd1c"
-    },
-    {
-      "id": "cp-2881-fix",
-      "summary": "Implemented complete #2881 fix with exact lookup, keyset pagination, 4-way coverage, order-independent intent binding, CLI/RPC/MCP parity, sidecar/remote isolation, 8/8 green tests, and living specs.",
-      "input_digest": "sha256:50c94387537b14e07d7126d73969ea5865ba4d5ea33f663c973341b96842a4d4"
-    },
-    {
-      "id": "cp-2881-merge-master",
-      "summary": "Merged origin/master (9f3387661, PR #2887) cleanly with refreshed 0.207.1 specs and bound canonical reviews.",
-      "input_digest": "sha256:dd88d2745ed5d58bd69a632e97d6d1de700bb3a1fb01bda9cf73c30a84cc4551"
-    },
-    {
-      "id": "cp-2881-docs-sync",
-      "summary": "Synced src/decapod/core/docs_cli.rs handoff command contract string with docs/agent/command-contracts.md to satisfy Documentation Sync proof.",
-      "input_digest": "sha256:279d35cc308f4eb50ed96173d2753476a1af95f41df7c580d698642efc47ef85"
-    },
-    {
-      "id": "cp-2881-merge-2893",
-      "summary": "Merged origin/master (70a3a0a78, PR #2893) cleanly with refreshed 0.207.1 specs and bound canonical reviews.",
-      "input_digest": "sha256:e06d3c321e5f8561b241ebb9b355ad2d4f07ed087755f31aa613bd2e4a3b3b96"
-    },
-    {
-      "id": "cp-2881-merge-v02080",
-      "summary": "Merged origin/master (9256cefe3, v0.208.0) cleanly with refreshed 0.208.0 release projections, Dockerfile pin, manifest, and canonical spec reviews.",
-      "input_digest": "sha256:9dc8b9d1a77f229941a4986f34d6d818dc27505ecceb467bdf66e1ba0b250419"
+      "id": "cp-fix-2895",
+      "summary": "Verify all intent-required results are present before discharging shared obligations (#2895)",
+      "input_digest": "sha256:d0afc48846a0fba81cffc7c5ca8cfb369a6e099170d2206506d77c5d3552ee78"
     }
   ],
   "intents": {
-    "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA": {
+    "intent:change_01MB70THHYSVXBG33MDEDTQJME": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1442,14 +1411,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
+      "id": "intent:change_01MB70THHYSVXBG33MDEDTQJME",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix selected handoff losing active task at row 65 and open obligation at row 129 (#2881)",
-      "refined_intent": "Fix selected handoff losing active task at row 65 and open obligation at row 129 (#2881)",
+      "raw_intent": "Verify all required results are present before discharging a shared obligation (#2895)",
+      "refined_intent": "Verify all required results are present before discharging a shared obligation (#2895)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1462,7 +1431,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix selected handoff losing active task at row 65 and open obligation at row 129 (#2881)",
+      "intent": "Verify all required results are present before discharging a shared obligation (#2895)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1472,180 +1441,120 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/master (9256cefe3, v0.208.0 release) cleanly with refreshed 0.208.0 release projections; #2881 scoped handoff architecture preserved.",
-          "reviewed_code_fingerprint": "139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84",
-          "reviewed_diff_fingerprint": "08a89d7d79f0e80ff16b69e1aa1a45bc0d2f2e503f222e2173e289ee816ee372",
-          "spec_material_hash": "37a40457f4271ee34593599c365fb7b5eb242cc67b3b213224babe698033f5be"
+          "reason": "Updated authored living spec for #2895 required-result completeness gate in peer_collaboration::evaluate_composed_integration.",
+          "reviewed_code_fingerprint": "7e05e5cd195c17571d3e8344164ed775d9b7d7830115d6baed330025e4ac5244",
+          "reviewed_diff_fingerprint": "e49a3fa4352a6f9662cf637c156eae33684ed79401ee9ffc86b2e33b5dfb8de0",
+          "spec_material_hash": "9c8faf5abe53d98ac0dc95bdbcffca18424b3c96236b950d6e4de28f33fbc8e5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master (9256cefe3, v0.208.0 release) cleanly with refreshed 0.208.0 release projections; #2881 CLI/RPC/MCP pagination and coverage contracts preserved.",
-          "reviewed_code_fingerprint": "139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84",
-          "reviewed_diff_fingerprint": "08a89d7d79f0e80ff16b69e1aa1a45bc0d2f2e503f222e2173e289ee816ee372",
-          "spec_material_hash": "795dc7a5d3114a96afee4801bd87a92d6fa88051e623a11aade863694cdeb022"
+          "reason": "Updated authored living spec for #2895 required-result completeness gate in peer_collaboration::evaluate_composed_integration.",
+          "reviewed_code_fingerprint": "7e05e5cd195c17571d3e8344164ed775d9b7d7830115d6baed330025e4ac5244",
+          "reviewed_diff_fingerprint": "e49a3fa4352a6f9662cf637c156eae33684ed79401ee9ffc86b2e33b5dfb8de0",
+          "spec_material_hash": "6a163856645df26f3dfb5322e3be57f3e775e951b842a13d33c37638bf5053b1"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Merged origin/master (9256cefe3, v0.208.0) with refreshed 0.208.0 attestation; operations contracts unchanged.",
-          "reviewed_code_fingerprint": "139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84",
-          "reviewed_diff_fingerprint": "08a89d7d79f0e80ff16b69e1aa1a45bc0d2f2e503f222e2173e289ee816ee372",
-          "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
+          "reason": "Updated authored living spec for #2895 required-result completeness gate in peer_collaboration::evaluate_composed_integration.",
+          "reviewed_code_fingerprint": "7e05e5cd195c17571d3e8344164ed775d9b7d7830115d6baed330025e4ac5244",
+          "reviewed_diff_fingerprint": "e49a3fa4352a6f9662cf637c156eae33684ed79401ee9ffc86b2e33b5dfb8de0",
+          "spec_material_hash": "096dc8c0925fe9aad4ca179bbc053378ff2f662bd464fe6697a1e4e993e02ba9"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Merged origin/master (9256cefe3, v0.208.0) with refreshed 0.208.0 attestation; security architecture unchanged.",
-          "reviewed_code_fingerprint": "139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84",
-          "reviewed_diff_fingerprint": "08a89d7d79f0e80ff16b69e1aa1a45bc0d2f2e503f222e2173e289ee816ee372",
-          "spec_material_hash": "f803067614ecce23eccf85ea2c1a6ff153a55ab2a028546d74977e1d92571232"
+          "reason": "Updated authored living spec for #2895 required-result completeness gate in peer_collaboration::evaluate_composed_integration.",
+          "reviewed_code_fingerprint": "7e05e5cd195c17571d3e8344164ed775d9b7d7830115d6baed330025e4ac5244",
+          "reviewed_diff_fingerprint": "e49a3fa4352a6f9662cf637c156eae33684ed79401ee9ffc86b2e33b5dfb8de0",
+          "spec_material_hash": "75781535eb34f8f3f85c411d8827c213a5d292992fe7515af65811080e89b943"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix selected handoff losing active task at row 65 and open obligation at row 129 (#2881)",
+      "title": "Verify all required results are present before discharging a shared obligation (#2895)",
       "todo_ids": [
-        "bugs_01mb51r3yx3e2945"
+        "fend_01mb70qszbpkmg9h"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798709970Z"
+      "updated_at": "1798759348Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3a7ab585438c5642c68cd6f0bda0a29d2338bfe10b12936a86c4f7d02ee8ab30",
+      "artifact_hash": "sha256:ab68b119f2511263590795bcdd618d067c757f185d4b692af81a47ee9090c8dd",
       "checks": [
         {
-          "name": "baseline_red_2881",
-          "status": "failed"
-        },
-        {
-          "name": "clippy_modified_files",
+          "name": "clippy_2895_files",
           "status": "passed"
         },
         {
-          "name": "contract_conformance",
+          "name": "peer_collaboration_2681",
           "status": "passed"
         },
         {
-          "name": "doc_alignment",
-          "status": "passed"
-        },
-        {
-          "name": "docs_manifest_parity",
-          "status": "passed"
-        },
-        {
-          "name": "issue_2881_suite",
+          "name": "peer_collaboration_unit_tests",
           "status": "passed"
         },
         {
           "name": "rustfmt",
           "status": "passed"
-        },
-        {
-          "name": "selected_handoff_keeps_",
-          "status": "passed"
         }
       ],
-      "current_phase": "verify",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
+            "intent_id": "intent:change_01MB70THHYSVXBG33MDEDTQJME",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
+            "intent_id": "intent:change_01MB70THHYSVXBG33MDEDTQJME",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB51VRH8CQTA5JQZ1H7F1PJ1",
+            "detail": "trajectory:branch_01MB70THQVB6690JE00A2A4GJ3",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
+            "intent_id": "intent:change_01MB70THHYSVXBG33MDEDTQJME",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MB51VRH8CQTA5JQZ1H7F1PJ1",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB51VRH8CQTA5JQZ1H7F1PJ1": {
+          "branch_01MB70THQVB6690JE00A2A4GJ3": {
             "evidence_only": true,
-            "id": "branch_01MB51VRH8CQTA5JQZ1H7F1PJ1",
-            "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
+            "id": "branch_01MB70THQVB6690JE00A2A4GJ3",
+            "intent_id": "intent:change_01MB70THHYSVXBG33MDEDTQJME",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/inquisition/handoff.rs",
-                  "src/decapod/core/causal_graph.rs",
-                  "src/decapod/core/observability_projections/snapshot.rs",
-                  "tests/observability_projections.rs",
-                  "tests/observability_projections.rs",
-                  "Reproduced #2881 on unmodified origin/master 8c8bdf47b: selected_handoff_keeps_custody_past_a_completed_task_prefix failed at row 65 (left=[], right=[(task_01, agent-a, 1)]) and selected_handoff_keeps_an_open_check_past_a_met_prefix failed at row 129 (left=0, right=1), both while receipt falsely claimed totals_semantics=Exact and partial_response=false"
+                  "src/decapod/core/peer_collaboration.rs",
+                  "tests/peer_collaboration_2681.rs",
+                  "src/decapod/core/peer_collaboration.rs",
+                  "tests/peer_collaboration_2681.rs"
                 ],
                 "proof_refs": [
-                  "baseline_red_2881"
+                  "peer_collaboration_2681",
+                  "peer_collaboration_unit_tests",
+                  "rustfmt",
+                  "clippy_2895_files"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verify",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/inquisition/handoff.rs",
-                  "src/decapod/core/inquisition/mod.rs",
-                  "src/decapod/core/inquisition/coverage.rs",
-                  "src/decapod/core/inquisition/delivery_chain.rs",
-                  "src/decapod/core/causal_graph.rs",
-                  "src/decapod/core/observability_projections/snapshot.rs",
-                  "src/decapod/core/observability_projections/qualification.rs",
-                  "src/decapod/core/observability_projections.rs",
-                  "src/decapod/core/state_runtime.rs",
-                  "src/decapod/core/dactyl_todo.rs",
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/context_bundle.rs",
-                  "src/decapod/core/agent_interop/mcp.rs",
-                  "src/decapod/cli.rs",
-                  "src/decapod/lib.rs",
-                  "docs/agent/command-contracts.md",
-                  "tests/observability_projections.rs",
-                  "EXPLAIN_QUERY_PLAN_TASK=SEARCH tasks USING COVERING INDEX sqlite_autoindex_tasks_1 (id=?); EXPLAIN_QUERY_PLAN_OBL_P1=SEARCH obligations USING INDEX obligation_intent_ref_v1 (intent_ref=?); EXPLAIN_QUERY_PLAN_OBL_P2=SEARCH obligations USING INDEX obligation_intent_ref_v1 (intent_ref=? AND id>?); PAGE1_TELEMETRY=nodes=147/512 edges=145/1024 rows=277/2048 bytes=14905/524288 budget_exhausted=false; selected_handoff_keeps_ 2/2 passed; issue_2881_* 6/6 passed; contract_conformance 12/12, doc_alignment 7/7, docs_manifest_parity 1/1 passed."
-                ],
-                "proof_refs": [
-                  "selected_handoff_keeps_",
-                  "issue_2881_suite",
-                  "rustfmt",
-                  "clippy_modified_files",
-                  "contract_conformance",
-                  "doc_alignment",
-                  "docs_manifest_parity"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1654,35 +1563,15 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "EXPLAIN_QUERY_PLAN_TASK=SEARCH tasks USING COVERING INDEX sqlite_autoindex_tasks_1 (id=?); EXPLAIN_QUERY_PLAN_OBL_P1=SEARCH obligations USING INDEX obligation_intent_ref_v1 (intent_ref=?); EXPLAIN_QUERY_PLAN_OBL_P2=SEARCH obligations USING INDEX obligation_intent_ref_v1 (intent_ref=? AND id>?); PAGE1_TELEMETRY=nodes=147/512 edges=145/1024 rows=277/2048 bytes=14905/524288 budget_exhausted=false; selected_handoff_keeps_ 2/2 passed; issue_2881_* 6/6 passed; contract_conformance 12/12, doc_alignment 7/7, docs_manifest_parity 1/1 passed.",
-        "Reproduced #2881 on unmodified origin/master 8c8bdf47b: selected_handoff_keeps_custody_past_a_completed_task_prefix failed at row 65 (left=[], right=[(task_01, agent-a, 1)]) and selected_handoff_keeps_an_open_check_past_a_met_prefix failed at row 129 (left=0, right=1), both while receipt falsely claimed totals_semantics=Exact and partial_response=false"
-      ],
+      "evidence": [],
       "inspected_files": [
-        "src/decapod/core/causal_graph.rs",
-        "src/decapod/core/inquisition/handoff.rs",
-        "src/decapod/core/observability_projections/snapshot.rs",
-        "tests/observability_projections.rs"
+        "src/decapod/core/peer_collaboration.rs",
+        "tests/peer_collaboration_2681.rs"
       ],
-      "intent_id": "intent:change_01MB51VR8X55E5DZH2NMQ8XYCA",
+      "intent_id": "intent:change_01MB70THHYSVXBG33MDEDTQJME",
       "modified_files": [
-        "docs/agent/command-contracts.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/agent_interop/mcp.rs",
-        "src/decapod/core/causal_graph.rs",
-        "src/decapod/core/context_bundle.rs",
-        "src/decapod/core/dactyl_todo.rs",
-        "src/decapod/core/inquisition/coverage.rs",
-        "src/decapod/core/inquisition/delivery_chain.rs",
-        "src/decapod/core/inquisition/handoff.rs",
-        "src/decapod/core/inquisition/mod.rs",
-        "src/decapod/core/observability_projections.rs",
-        "src/decapod/core/observability_projections/qualification.rs",
-        "src/decapod/core/observability_projections/snapshot.rs",
-        "src/decapod/core/sidecar_state.rs",
-        "src/decapod/core/state_runtime.rs",
-        "src/decapod/lib.rs",
-        "tests/observability_projections.rs"
+        "src/decapod/core/peer_collaboration.rs",
+        "tests/peer_collaboration_2681.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1690,10 +1579,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB51VRH8CQTA5JQZ1H7F1PJ1",
+      "run_id": "branch_01MB70THQVB6690JE00A2A4GJ3",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mb51r3yx3e2945",
+      "task_id": "fend_01mb70qszbpkmg9h",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

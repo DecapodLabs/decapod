@@ -3505,7 +3505,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `139dfed765abe0ec6560d3782db2d973951d3d359e94d087eb232baabb577e84`
+- Repository signal fingerprint: `7e05e5cd195c17571d3e8344164ed775d9b7d7830115d6baed330025e4ac5244`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3988,7 +3988,7 @@ The GitHub Actions preflight controller separates metadata polling, job-level fa
 - **Four portable peer collaboration primitives (`src/decapod/core/peer_collaboration.rs`)**:
   1. `propose_scoped_peer_request` / `withdraw_scoped_peer_request` / `list_open_peer_requests` / `verify_peer_request_active_for_claim`: bounded discovery reusing `principal_authz::DelegationChain` and `effective_grant::parse_scope_spec` with enforced non-authority invariants (`can_publish = false`, `creates_custody = false`, `rewrites_intent = false`, `grants_authority = false`, `satisfies_check = false`, `widens_scope = false`).
   2. `record_gap_proposal` / `reconcile_gap_proposals`: deterministic grouping by normalized `gap_key` retaining multi-actor/multi-principal/evidence provenance across `MapsToAcceptedCriterion`, `PolicyRequiredGap`, `DuplicateMerged`, `ConflictExplicitUncertainty`, and `OutOfScopeProposalOnly` while preserving explicit uncertainty and refusing intent rewrites or authority grants.
-  3. `evaluate_composed_integration`: verifies peer contributions against exact `(base_sha, composed_head_sha, composed_tree_sha)` bindings and accepted behavioral criteria without hidden oracles or manager roles, failing closed on `GreenLocalBrokenIntegration`, `LocalChecksInsufficientAlone`, `StaleComposedCheckBinding`, and `OmittedAcceptedBehavior`.
+  3. `evaluate_composed_integration`: verifies peer contributions against exact `(base_sha, composed_head_sha, composed_tree_sha)` bindings, accepted behavioral criteria, and intent-bound `required_results` (`#2895`) without hidden oracles, schedulers, agent-count/model assumptions, or manager roles, failing closed on `GreenLocalBrokenIntegration`, `LocalChecksInsufficientAlone`, `StaleComposedCheckBinding`, `OmittedAcceptedBehavior`, `MissingRequiredResult`, `SupersededRequiredResult`, `StaleRequiredResultCandidate`, `ConflictingRequiredResults`, and `UnauthorizedIntentAmendment`, while emitting canonical order-invariant `RequiredResultsDiagnostics` distinguishing missing required inputs, optional results, authorized replacements, and explicit principal-authorized `IntentResultAmendment` changes.
   4. `evaluate_impossibility_claim` / `record_impossibility_claim` / `recover_peer_collaboration_state`: reuses `epistemic_claims::KnowledgeStatus` to downgrade unsubstantiated impossibility assertions to `ReportedByOtherActor` (`DowngradedToHypothesis`) while persisting substantiated `DurableExplicitBlocked` records (`peer.obligation.blocked`) that remain unresolved and survive cold session replacement.
 
 ## Reflexive Verifier Closure, Rollback Gating & Promotion Separation (`#2587`)
