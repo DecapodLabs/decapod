@@ -1546,6 +1546,11 @@
       "id": "merge-origin-master-70a3a0a78-pr2893",
       "summary": "Merge origin/master 70a3a0a78 (PR #2893 plugin workflows atop PR #2887), refresh v0.207.1 manifest/specs, re-bind 4/4 canonical spec reviews, and verify overlap clippy and tests.",
       "input_digest": "sha256:4dd33769382f0e4e3a8cb7464a1b62ce03b4eb1df93cffbfae2693bfd15ad23a"
+    },
+    {
+      "id": "merge-origin-master-41fe41061-v0-208-0",
+      "summary": "Merge origin/master 41fe41061 (v0.208.0 + PR #2896 #2881 handoff), refresh v0.208.0 Dockerfile.decapod/.manifest.json/specs via official decapod 0.208.0, and bind 4/4 canonical spec reviews.",
+      "input_digest": "sha256:25bd66641db1a4b406b925982853c7685228d132452cb55210b06081c6034eee"
     }
   ],
   "intents": {
@@ -1589,33 +1594,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/master 70a3a0a78 (PR #2887 offline Constitution + PR #2893 plugin workflows) and refreshed v0.207.1 specs preserving both upstream PRs and #2866-#2882.",
-          "reviewed_code_fingerprint": "19d70fe18459c6e01125b1009947e302e0ceece1e304a43da83fc1c7aa2839cd",
-          "reviewed_diff_fingerprint": "b7b52f81582d0f26eeba793353a5961a4f1e31e8db98b4eecc05ca8ff729a52e",
-          "spec_material_hash": "80d1c8e8d39b33fa725d9419ab2b357c72c4f8bd6d18d0fe4a0393944fa55e78"
+          "reason": "Synced origin/master 41fe41061 (v0.208.0 + PR #2896 handoff #2881) and refreshed v0.208.0 specs preserving #2866-#2875 and #2882 AC2.",
+          "reviewed_code_fingerprint": "b0caa98c99b23eb1ad95b9c29ca586a78e25a07243f91e39961a9cb3742f2063",
+          "reviewed_diff_fingerprint": "40a03e5197682ef4a8752904bbc6cfaf530ed9c9d09237f8cbe5ee22f177178f",
+          "spec_material_hash": "aa8e11c3cc27871dc9c2b1771d018cb94cb43dc8de7146a8c2654204d943989b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master 70a3a0a78 (PR #2887 + PR #2893) and refreshed v0.207.1 specs.",
-          "reviewed_code_fingerprint": "19d70fe18459c6e01125b1009947e302e0ceece1e304a43da83fc1c7aa2839cd",
-          "reviewed_diff_fingerprint": "b7b52f81582d0f26eeba793353a5961a4f1e31e8db98b4eecc05ca8ff729a52e",
-          "spec_material_hash": "7dedb77fa6a646ca83bd8a96d0a31e1d88f62b12dd609534724a744177b43576"
+          "reason": "Synced origin/master 41fe41061 (v0.208.0 + PR #2896) and refreshed v0.208.0 specs.",
+          "reviewed_code_fingerprint": "b0caa98c99b23eb1ad95b9c29ca586a78e25a07243f91e39961a9cb3742f2063",
+          "reviewed_diff_fingerprint": "40a03e5197682ef4a8752904bbc6cfaf530ed9c9d09237f8cbe5ee22f177178f",
+          "spec_material_hash": "8a30a6ca65d0031079c80ef69156b6fa53e45f7b098bf0b2a7f0539f100562dd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Merged origin/master 70a3a0a78 (PR #2887 + PR #2893) and refreshed v0.207.1 specs.",
-          "reviewed_code_fingerprint": "19d70fe18459c6e01125b1009947e302e0ceece1e304a43da83fc1c7aa2839cd",
-          "reviewed_diff_fingerprint": "b7b52f81582d0f26eeba793353a5961a4f1e31e8db98b4eecc05ca8ff729a52e",
+          "reason": "Synced origin/master 41fe41061 (v0.208.0 + PR #2896) and refreshed v0.208.0 specs.",
+          "reviewed_code_fingerprint": "b0caa98c99b23eb1ad95b9c29ca586a78e25a07243f91e39961a9cb3742f2063",
+          "reviewed_diff_fingerprint": "40a03e5197682ef4a8752904bbc6cfaf530ed9c9d09237f8cbe5ee22f177178f",
           "spec_material_hash": "f72883fe520e9f0ba574ddc2f0fad2535656681daed4eb4569dbf947634aaac4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Merged origin/master 70a3a0a78 (PR #2887 + PR #2893) and refreshed v0.207.1 specs.",
-          "reviewed_code_fingerprint": "19d70fe18459c6e01125b1009947e302e0ceece1e304a43da83fc1c7aa2839cd",
-          "reviewed_diff_fingerprint": "b7b52f81582d0f26eeba793353a5961a4f1e31e8db98b4eecc05ca8ff729a52e",
+          "reason": "Synced origin/master 41fe41061 (v0.208.0 + PR #2896) and refreshed v0.208.0 specs.",
+          "reviewed_code_fingerprint": "b0caa98c99b23eb1ad95b9c29ca586a78e25a07243f91e39961a9cb3742f2063",
+          "reviewed_diff_fingerprint": "40a03e5197682ef4a8752904bbc6cfaf530ed9c9d09237f8cbe5ee22f177178f",
           "spec_material_hash": "4a4d1c248e9bc9e1d9d34637ba4944641f44adc349918f5f59fd6f02d019b1e1"
         }
       ],
@@ -1627,7 +1632,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798709792Z"
+      "updated_at": "1798751441Z"
     },
     "trajectory": {
       "active_boundaries": [

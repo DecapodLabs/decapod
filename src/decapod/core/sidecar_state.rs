@@ -1930,6 +1930,66 @@ impl SidecarStateRepo {
         Ok((frontier, overlaid.tasks.into_values().collect()))
     }
 
+    /// Strictly read-only, zero-network, zero-write exact task lookup from the local
+    /// `<repo>.decapod` sidecar frontier and lease refs (#2881).
+    ///
+    /// Returns `(frontier_oid, task_if_active, is_terminal_in_frontier)` without ever
+    /// fetching remote refs or mutating the sidecar repository.
+    pub fn get_task_readonly_offline(
+        &self,
+        task_id: &str,
+    ) -> Result<(Option<String>, Option<FrontierTask>, bool), DecapodError> {
+        for _ in 0..3 {
+            let (frontier_oid, frontier) = self.load_frontier_with_oid()?;
+            let is_terminal =
+                frontier.completed_ids.contains(task_id) || frontier.archived_ids.contains(task_id);
+            match self.task_from_frontier_checked(frontier_oid.as_deref(), &frontier, task_id) {
+                Ok(found) => return Ok((frontier_oid, found, is_terminal)),
+                Err(DecapodError::ValidationError(msg))
+                    if msg.starts_with("WORK_CLAIM_OBSERVATION_CHANGED:") =>
+                {
+                    continue;
+                }
+                Err(err) => return Err(err),
+            }
+        }
+        Err(DecapodError::ValidationError(
+            "WORK_CLAIM_OBSERVATION_CHANGED: sidecar frontier or lease changed repeatedly during read-only task observation"
+                .to_string(),
+        ))
+    }
+
+    /// Strictly read-only, zero-network, zero-write bounded active frontier listing (#2881).
+    ///
+    /// Returns `(frontier_oid, tasks_capped_to_limit, truncated)` sorted by `id ASC`.
+    pub fn list_active_readonly_offline(
+        &self,
+        limit: usize,
+    ) -> Result<(Option<String>, Vec<FrontierTask>, bool), DecapodError> {
+        let capped = limit.clamp(1, 1024);
+        let (frontier_oid, mut frontier) = self.load_frontier_with_oid()?;
+        let lease_refs = self.list_refs_with_oids(REF_LEASES_PREFIX)?;
+        for (_, oid) in lease_refs {
+            if let Some(bytes) = self.read_blob_pooled(&oid, "lease.json")?
+                && let Ok(lease) = serde_json::from_slice::<LeaseRefState>(&bytes)
+                && let Some(task) = frontier.tasks.get_mut(&lease.task_id)
+            {
+                task.assigned_to = Some(lease.agent_id);
+                task.lease_generation = lease.lease_generation;
+                task.lease_expires_at = Some(lease.lease_expires_at);
+                task.lease_authority = Some(lease.authority);
+                task.resource_locks = lease.resource_locks;
+                task.revision = task.revision.max(lease.revision);
+                if task.status == "open" {
+                    task.status = "in_progress".to_string();
+                }
+            }
+        }
+        let truncated = frontier.tasks.len() > capped;
+        let tasks: Vec<FrontierTask> = frontier.tasks.into_values().take(capped).collect();
+        Ok((frontier_oid, tasks, truncated))
+    }
+
     /// List all live task lease refs (`refs/decapod/leases/*`).
     pub fn list_active_leases(&self) -> Result<Vec<LeaseRefState>, DecapodError> {
         if self.remote.is_some() {

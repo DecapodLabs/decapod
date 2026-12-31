@@ -62,9 +62,9 @@ pub use snapshot::{
     RepositoryIdentity, SnapshotConsistency, SourceAnchor, SqliteRevisionAnchor, TaskRecordView,
     WorkspaceFileEntry, WorktreeIdentity, capture_observation_with, compute_repo_id,
     enumerate_live_workspace_inventory, is_generated_artifact_path, is_secret_sensitive_path,
-    read_source_anchor, read_tasks_readonly, read_tasks_readonly_for_backend,
-    read_tasks_readonly_with_remote_adapter, resolve_data_root_readonly,
-    validate_repo_bounded_path, verify_anchor_freshness,
+    read_source_anchor, read_task_by_id_readonly_with_remote_adapter, read_tasks_readonly,
+    read_tasks_readonly_for_backend, read_tasks_readonly_with_remote_adapter,
+    resolve_data_root_readonly, validate_repo_bounded_path, verify_anchor_freshness,
 };
 pub use source_provenance::{
     ActorRoleAttribution, DEFAULT_MAX_COMMITS_SCANNED, DEFAULT_SOURCE_PROVENANCE_LIMIT,

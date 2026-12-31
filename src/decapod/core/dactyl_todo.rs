@@ -342,6 +342,12 @@ impl DactylTodoStore {
             .collect()
     }
 
+    /// Strictly read-only exact task lookup by ID without scanning unrelated rows (#2881).
+    /// Fails closed if the remote schema omits parity columns; never falls back to local SQLite.
+    pub fn get_task_readonly(&self, id: &str) -> Result<Option<Task>> {
+        self.get_task_blocking(id)
+    }
+
     fn get_task_blocking(&self, id: &str) -> Result<Option<Task>> {
         let bridge = self.read_bridge()?;
         let rows = bridge

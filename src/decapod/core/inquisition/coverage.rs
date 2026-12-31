@@ -14,7 +14,8 @@
 //!   denominators or unobserved strata.
 
 use crate::core::causal_graph::{
-    CausalEdgeKind, CausalGraphQuery, project_causal_graph_readonly, validate_commit_sha,
+    CausalEdgeKind, CausalGraph, CausalGraphQuery, project_causal_graph_readonly,
+    validate_commit_sha,
 };
 use crate::core::error::DecapodError;
 use crate::core::evidence_query::{CausalStratum, SemanticEntityKind};
@@ -106,6 +107,44 @@ pub fn run_coverage_inquisition(
         },
     )?;
 
+    let (result, blind_spots, abstentions) = evaluate_coverage_on_graph(&graph, query);
+    let bytes_read = serde_json::to_vec(&result).map(|v| v.len()).unwrap_or(0);
+    let telemetry = SnapshotBudgetTelemetry::build(
+        started,
+        graph.nodes.len(),
+        graph.edges.len(),
+        graph.nodes.len() + graph.edges.len(),
+        bytes_read,
+        DEFAULT_INQUISITION_MAX_NODES,
+        DEFAULT_INQUISITION_MAX_EDGES,
+        snapshot.sqlite_revision.query_only_enforced,
+    );
+
+    let receipt = finalize_inquisition_receipt(
+        InquisitionKind::Coverage,
+        query,
+        &result,
+        &snapshot,
+        graph.revision_anchor,
+        result.denominators.observed,
+        Some(graph.nodes.len()),
+        graph.truncated_nodes || graph.truncated_edges || graph.source_truncated,
+        telemetry,
+        blind_spots,
+        abstentions,
+    )?;
+
+    Ok((receipt, result))
+}
+
+pub(crate) fn evaluate_coverage_on_graph(
+    graph: &CausalGraph,
+    query: &CoverageInquisitionQuery,
+) -> (
+    CoverageInquisitionResult,
+    Vec<InquisitionBlindSpot>,
+    Vec<InquisitionAbstention>,
+) {
     let expected_commit = query
         .target_commit
         .as_deref()
@@ -328,37 +367,11 @@ pub fn run_coverage_inquisition(
 
     let result = CoverageInquisitionResult {
         synthetic_percentages_omitted: true,
-        denominators: totals.clone(),
+        denominators: totals,
         per_stratum_denominators: per_stratum,
         buckets,
         unobserved_strata,
     };
 
-    let bytes_read = serde_json::to_vec(&result).map(|v| v.len()).unwrap_or(0);
-    let telemetry = SnapshotBudgetTelemetry::build(
-        started,
-        graph.nodes.len(),
-        graph.edges.len(),
-        graph.nodes.len() + graph.edges.len(),
-        bytes_read,
-        DEFAULT_INQUISITION_MAX_NODES,
-        DEFAULT_INQUISITION_MAX_EDGES,
-        snapshot.sqlite_revision.query_only_enforced,
-    );
-
-    let receipt = finalize_inquisition_receipt(
-        InquisitionKind::Coverage,
-        query,
-        &result,
-        &snapshot,
-        graph.revision_anchor,
-        totals.observed,
-        Some(graph.nodes.len()),
-        graph.truncated_nodes || graph.truncated_edges,
-        telemetry,
-        blind_spots,
-        abstentions,
-    )?;
-
-    Ok((receipt, result))
+    (result, blind_spots, abstentions)
 }

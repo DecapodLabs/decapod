@@ -36,8 +36,10 @@ pub use delivery_chain::{
     DeliveryLinkGrade, DeliveryLinkKind, DeliveryLinkStatus, run_delivery_chain_inquisition,
 };
 pub use handoff::{
-    HandoffInquisitionQuery, HandoffInquisitionResult, LcmSummaryHandle, PortableContextBundleV2,
-    run_handoff_inquisition,
+    DEFAULT_HANDOFF_OBLIGATIONS_PER_PAGE, HandoffCoverageStatus, HandoffInquisitionQuery,
+    HandoffInquisitionResult, HandoffPaginationSummary, HandoffSourceCoverage, LcmSummaryHandle,
+    MAX_HANDOFF_OBLIGATIONS_PER_PAGE, PortableContextBundleV2, run_handoff_inquisition,
+    run_handoff_inquisition_with_remote_adapter,
 };
 pub use impact::{
     BlastRadiusRing, ImpactInquisitionQuery, ImpactInquisitionResult, ImpactedEntity,
@@ -237,6 +239,54 @@ pub(crate) fn finalize_inquisition_receipt<Q: Serialize, R: Serialize>(
     total: Option<usize>,
     partial_response: bool,
     budget_telemetry: SnapshotBudgetTelemetry,
+    blind_spots: Vec<InquisitionBlindSpot>,
+    abstentions: Vec<InquisitionAbstention>,
+) -> Result<InquisitionReceipt, DecapodError> {
+    let coverage = BoundedCoverage {
+        scope: format!("inquisition.{}", kind.as_str()),
+        cursor_or_snapshot_id: snapshot.snapshot_id.clone(),
+        returned,
+        total,
+        totals_semantics: if total.is_some()
+            && !partial_response
+            && !budget_telemetry.budget_exhausted
+        {
+            TotalsSemantics::Exact
+        } else if total.is_some() {
+            TotalsSemantics::Capped
+        } else {
+            TotalsSemantics::Unknown
+        },
+        has_more: partial_response || budget_telemetry.budget_exhausted,
+        partial_response: partial_response
+            || budget_telemetry.budget_exhausted
+            || !snapshot.consistency.consistent,
+        missing_fields: Vec::new(),
+        denial_reasons: Vec::new(),
+        staleness_reasons: Vec::new(),
+    };
+    finalize_inquisition_receipt_with_coverage(
+        kind,
+        query,
+        result,
+        snapshot,
+        revision_anchor,
+        coverage,
+        budget_telemetry,
+        blind_spots,
+        abstentions,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn finalize_inquisition_receipt_with_coverage<Q: Serialize, R: Serialize>(
+    kind: InquisitionKind,
+    query: &Q,
+    result: &R,
+    snapshot: &ObservationSnapshot,
+    revision_anchor: RevisionAnchor,
+    coverage: BoundedCoverage,
+    budget_telemetry: SnapshotBudgetTelemetry,
     mut blind_spots: Vec<InquisitionBlindSpot>,
     mut abstentions: Vec<InquisitionAbstention>,
 ) -> Result<InquisitionReceipt, DecapodError> {
@@ -261,29 +311,6 @@ pub(crate) fn finalize_inquisition_receipt<Q: Serialize, R: Serialize>(
     }))?;
 
     let snapshot_revision = compute_snapshot_revision(snapshot);
-    let coverage = BoundedCoverage {
-        scope: format!("inquisition.{}", kind.as_str()),
-        cursor_or_snapshot_id: snapshot.snapshot_id.clone(),
-        returned,
-        total,
-        totals_semantics: if total.is_some()
-            && !partial_response
-            && !budget_telemetry.budget_exhausted
-        {
-            TotalsSemantics::Exact
-        } else if total.is_some() {
-            TotalsSemantics::Capped
-        } else {
-            TotalsSemantics::Unknown
-        },
-        has_more: partial_response || budget_telemetry.budget_exhausted,
-        partial_response: partial_response
-            || budget_telemetry.budget_exhausted
-            || !snapshot.consistency.consistent,
-        missing_fields: Vec::new(),
-        denial_reasons: Vec::new(),
-        staleness_reasons: Vec::new(),
-    };
 
     Ok(InquisitionReceipt {
         schema_version: INQUISITION_SCHEMA_VERSION.to_string(),
