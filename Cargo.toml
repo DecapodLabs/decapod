@@ -19,6 +19,7 @@ include = [
     "LICENSE*",
     "src/**",
     "assets/build/**",
+    "assets/constitution.json",
     "assets/kernel_orientation.json",
     "assets/constitution_directive_ids.json",
     "assets/fixtures/**",

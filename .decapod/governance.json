@@ -1409,6 +1409,11 @@
       "id": "cp-fix-2885-2883",
       "summary": "Implement P0 #2885 Plane 4 witnesses.db rollback-journal + fail-closed diagnostics + forensic CLI recovery and #2883 published 0.206.x entrypoint template history",
       "input_digest": "sha256:17fc606eb7f38b200c88c91cb2384a1b167ff4e768bf994f66554cc81e7109ea"
+    },
+    {
+      "id": "cp-merge-master-70a3a0a78",
+      "summary": "Merge origin/master (70a3a0a78) cleanly with P0 #2885 Plane 4 witness recovery and #2883 0.206.x entrypoint history",
+      "input_digest": "sha256:093fe2b389f0bf8e11d11c89081c2a1a6f662387272b3b18e0a4745d863aa565"
     }
   ],
   "intents": {
@@ -1452,34 +1457,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated authored living spec for P0 #2885 Plane 4 rollback-journal witness storage, fail-closed integrity checks, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
-          "reviewed_code_fingerprint": "66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc",
-          "reviewed_diff_fingerprint": "40efc8c5501c953fea1d8c77adad2470a205451e1c069fac6fb099d60b29c6f8",
-          "spec_material_hash": "3c0a9a52fe62cce57c6820edaae461b5bd6f59a90e9575e320687f2d0a2372a9"
+          "reason": "Reconciled authored living specs with origin/master (70a3a0a78) covering P0 #2885 Plane 4 rollback-journal witness storage, fail-closed diagnostics, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
+          "reviewed_code_fingerprint": "d0964f2c3f60a8fc878b3c5684a8c5c89787c5d54cfec82d54bed1419c029f34",
+          "reviewed_diff_fingerprint": "f70b7ab9b5d0850b6a4d67f51c99facc2836a0dd2422364fd2435b00178c3e25",
+          "spec_material_hash": "5a0d588e5502705d479ef17dbb9b3f47c12c390c89a39cf90d828204f5821660"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated authored living spec for P0 #2885 Plane 4 rollback-journal witness storage, fail-closed integrity checks, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
-          "reviewed_code_fingerprint": "66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc",
-          "reviewed_diff_fingerprint": "40efc8c5501c953fea1d8c77adad2470a205451e1c069fac6fb099d60b29c6f8",
-          "spec_material_hash": "ddb5b092af388ed72bf2cce6ff0aa0b6918e0ec73a4d6e72193c35cfc3998867"
+          "reason": "Reconciled authored living specs with origin/master (70a3a0a78) covering P0 #2885 Plane 4 rollback-journal witness storage, fail-closed diagnostics, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
+          "reviewed_code_fingerprint": "d0964f2c3f60a8fc878b3c5684a8c5c89787c5d54cfec82d54bed1419c029f34",
+          "reviewed_diff_fingerprint": "f70b7ab9b5d0850b6a4d67f51c99facc2836a0dd2422364fd2435b00178c3e25",
+          "spec_material_hash": "7ff684b237a976a48077a2d05b9fdc9d004d87f3ea7ebd28e52642a540cd8918"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated authored living spec for P0 #2885 Plane 4 rollback-journal witness storage, fail-closed integrity checks, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
-          "reviewed_code_fingerprint": "66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc",
-          "reviewed_diff_fingerprint": "40efc8c5501c953fea1d8c77adad2470a205451e1c069fac6fb099d60b29c6f8",
+          "reason": "Reconciled authored living specs with origin/master (70a3a0a78) covering P0 #2885 Plane 4 rollback-journal witness storage, fail-closed diagnostics, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
+          "reviewed_code_fingerprint": "d0964f2c3f60a8fc878b3c5684a8c5c89787c5d54cfec82d54bed1419c029f34",
+          "reviewed_diff_fingerprint": "f70b7ab9b5d0850b6a4d67f51c99facc2836a0dd2422364fd2435b00178c3e25",
           "spec_material_hash": "7902dd856314382b7a5560c7c97ac89ac089817d721f6dee84fc4af26018291f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated authored living spec for P0 #2885 Plane 4 rollback-journal witness storage, fail-closed integrity checks, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
-          "reviewed_code_fingerprint": "66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc",
-          "reviewed_diff_fingerprint": "40efc8c5501c953fea1d8c77adad2470a205451e1c069fac6fb099d60b29c6f8",
-          "spec_material_hash": "5c72b2dbec7104aa1f69800d594696138839c3b764e8e8b88a2a78545443db86"
+          "reason": "Reconciled authored living specs with origin/master (70a3a0a78) covering P0 #2885 Plane 4 rollback-journal witness storage, fail-closed diagnostics, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
+          "reviewed_code_fingerprint": "d0964f2c3f60a8fc878b3c5684a8c5c89787c5d54cfec82d54bed1419c029f34",
+          "reviewed_diff_fingerprint": "f70b7ab9b5d0850b6a4d67f51c99facc2836a0dd2422364fd2435b00178c3e25",
+          "spec_material_hash": "5bc8393e880082283f278836f67d8a3c09af32d7dd8d9b957b9724636d545c92"
         }
       ],
       "state": "APPROVED",
@@ -1490,7 +1495,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798703834Z"
+      "updated_at": "1798707913Z"
     },
     "trajectory": {
       "active_boundaries": [

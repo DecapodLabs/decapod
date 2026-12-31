@@ -4113,7 +4113,17 @@ fn run_init_apply_with_verbosity(
         // Blend OVERRIDE.md additions
         let _ = scaffold::blend_overrides(&target_dir, init_with.dry_run)?;
         // Sync override checksums
-        let _ = docs_cli::sync_override_checksum(&target_dir, false, init_with.dry_run)?;
+        if matches!(
+            docs_cli::sync_override_checksum(&target_dir, false, init_with.dry_run)?,
+            docs_cli::OverrideChecksumStatus::UnmarkedInactive
+        ) && !quiet
+        {
+            println!(
+                "{} .decapod/OVERRIDE.md lacks boundary marker (`{}`); status is inactive (0 active directives) and authored bytes were preserved verbatim.",
+                "init:".bright_yellow(),
+                core::assets::OVERRIDE_BOUNDARY_MARKER
+            );
+        }
         if !init_with.dry_run
             && !init_with.backend.is_cloud()
             && !core::cloud_workspace::is_cloud_project(&target_dir)
@@ -11014,6 +11024,7 @@ fn heal_override_checksum(
 ) -> Result<Option<ValidationHealAction>, error::DecapodError> {
     match docs_cli::sync_override_checksum(project_root, false, false)? {
         docs_cli::OverrideChecksumStatus::MissingOverride
+        | docs_cli::OverrideChecksumStatus::UnmarkedInactive
         | docs_cli::OverrideChecksumStatus::Unchanged => Ok(None),
         docs_cli::OverrideChecksumStatus::Cached => Ok(Some(ValidationHealAction {
             action: "heal_override_checksum".to_string(),
@@ -18533,14 +18544,9 @@ fn run_marketplace_command(cli: MarketplaceCli) -> Result<(), error::DecapodErro
         } => {
             let cwd = std::env::current_dir().map_err(error::DecapodError::IoError)?;
             let selected_worktree = worktree.or(repo_root).unwrap_or(cwd);
-            let parsed_params: serde_json::Value = match params {
-                Some(raw) => serde_json::from_str(&raw).map_err(|e| {
-                    error::DecapodError::ValidationError(format!(
-                        "MARKET_RUN_INVALID_PARAMS_JSON: {e}"
-                    ))
-                })?,
-                None => serde_json::json!({}),
-            };
+            let parsed_params =
+                core::marketplace::parse_run_params(params.as_deref(), std::io::stdin())
+                    .map_err(error::DecapodError::ValidationError)?;
             let outcome = client
                 .run_plugin(
                     &listing_id,

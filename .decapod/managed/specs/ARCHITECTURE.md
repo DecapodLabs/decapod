@@ -11,6 +11,19 @@
   - Houses the verbatim published `v0.200.0..=v0.206.2` canonical templates in `core::historical_entrypoints` so `entrypoint_integrity::history`'s bounded `syn` extractor over `src/decapod/core/assets.rs` stays compact and unambiguous.
   - `assets::recognized_prior_templates(surface)` aggregates exact published prior templates consumed uniformly by `refresh_entrypoint_metadata`, `classify_entrypoint_alignment`, `accepted_base_template_transition`, consumer-branch historical verification (`commit != head` with `split_managed_and_user_authored`, valid semver release, and exact `fingerprint_for_payload`), and `integration_removal::is_valid_rendered_entrypoint`.
 
+## Built-In Offline Constitution & `OVERRIDE.md` Preservation Architecture (#2803, #2767, #2832)
+
+- **Build-time graph admission and single-source bundling flag (`Cargo.toml`, `assets/build/compress_constitution.rs`, `src/decapod/core/extracted_plugins.rs`)**:
+  - `Cargo.toml` includes `"assets/constitution.json"` in `package.include` so packaged builds and `cargo package --offline --locked` carry the source graph.
+  - `assets/build/compress_constitution.rs` reads `assets/constitution.json`, enforces `constitution_admission::validate(&input)`, verifies `core/DECAPOD` presence and namespace isolation (`docs/agent/*`, `core/KERNEL_ORIENTATION`), embeds all 241 base nodes plus `core/KERNEL_ORIENTATION` and `docs/agent/*`, retains `assets/constitution_directive_ids.json` for historical migration diagnostics, and emits `BUNDLED_CONSTITUTION_INCLUDED = true` and `BUNDLED_CONSTITUTION_NODE_COUNT = base_count`.
+  - `extracted_plugins::is_bundled_constitution_enabled()` forwards directly to `core::assets::is_bundled_constitution_enabled()` instead of hardcoding `false`.
+- **Non-shadowing resolution and fail-closed base requirement (`src/decapod/core/constitution_provider.rs`, `src/decapod/core/constitution_cli.rs`, `src/decapod/core/assets.rs`)**:
+  - `constitution_provider::resolve_doc_for_repo` returns an active Memoria store hit when present, but falls through to admitted providers and the built-in Constitution on store miss so extension-only stores never shadow mandatory base directives while revoked/tampered pins still fail closed.
+  - `assets::get_merged_doc` and `constitution_cli::run_constitution_cli` (`ConstitutionCommand::Get { resolved: true }`) both require a resolved base document before merging `.decapod/OVERRIDE.md`, matching `handle_constitution_get` RPC semantics and preventing override-only responses for missing base nodes.
+- **Lossless markerless `OVERRIDE.md` custody and pre-cache directive validation (`src/decapod/core/assets.rs`, `src/decapod/core/docs_cli.rs`, `src/decapod/lib.rs`)**:
+  - `assets::render_fenced_override_upgrade` returns `override_content.to_string()` unchanged when `OVERRIDE_BOUNDARY_MARKER` (`CHANGES ARE NOT PERMITTED ABOVE THIS LINE`) is absent, preventing `scaffold::blend_overrides` during `decapod init with` refresh from replacing handwritten files with `template_override()`.
+  - `docs_cli::sync_override_checksum` checks `assets::is_unmarked_override_content(&raw_content)` first (returning `OverrideChecksumStatus::UnmarkedInactive` without updating the checksum cache) and invokes `assets::validate_override_structure(repo_root)?` before any `--force` or cache-hit short-circuit, preserving the last valid checksum whenever duplicate IDs, unknown directive IDs, unclosed fences, or org-overlay conflicts are present.
+
 ## Cross-Workstream Consolidation Architecture (Ring-0 Lineage, Zero-Dependency Advisory Budgeting & Sidecar Closure Hardening)
 
 - **Ring-0 governed decision lineage without interactive plugin bloat (`src/decapod/core/decide_compat.rs`, `src/decapod/core/decide_compat/governed_lineage.rs`, `#2494`, `#2766`)**: Extracts `#2494`'s single-store governed decision adoption, owner-reserved A→B→A reversal, competing-branch recording, payload-archival preservation, and read-only governing/lineage resolution into `core::decide_compat::governed_lineage` (re-exported from `core::decide_compat`) while keeping `src/decapod/plugins/decide.rs` and interactive decision-tree wizards outside Ring-0.
@@ -69,6 +82,10 @@
 - **Consolidated witness-store checkpoint & receipt verification (`tests/ecdysis_v1_sidecar_empirical_eval.rs`)**:
   - Replaces legacy `.decapod/data/migration_checkpoint.json` file-existence checks in `eval_07_pristine_pre_v1_sqlite_migration_crash_resume_verify_rollback` and `eval_07b_100k_event_migration_crash_resume_parity_rollback` with `assert_interrupted_migration_checkpoint_in_witness_store` and `assert_completed_migration_state_in_witness_store`.
   - Directly inspects `<target_state_repo>/.local/witnesses.db` (`HostWitnessStore::open_isolated_if_exists` -> `read_host_meta(MIGRATION_META_NS, MIGRATION_CHECKPOINT_META_KEY | MIGRATION_RECEIPT_META_KEY)`) alongside `state_migrate::{has_migration_checkpoint, has_migration_receipt, is_migration_in_progress, assert_no_active_migration_for_mutation}` to confirm crash-resumable `MigrationCheckpoint` persistence (exact `MIGRATION_CHECKPOINT_SCHEMA`, `completed_tables.len() == 5`, intact backup SHA-256), fail-closed `MIGRATION_IN_PROGRESS` write fencing while interrupted, zero legacy JSON files in `.decapod/data/`, checkpoint deletion + `MigrationReceipt` persistence upon completion, and fence clearance after non-destructive `rollback_migration`.
+
+## Marketplace plugin workflows
+
+`src/decapod/core/marketplace.rs` reads a limited parameter stream and binds operation identity before requesting a fresh runtime grant. Legacy wrapped calls avoid double wrapping. Explicit and embedded operation names must agree. Existing admission, runtime confinement, output controls and final receipt checks still apply.
 
 ## Host Marketplace, Governed `decapod.plugin.rpc.v1` Execution & Canonical Replacement Architecture (#2765, #2768, #2816, #2803)
 
@@ -3486,7 +3503,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc`
+- Repository signal fingerprint: `d0964f2c3f60a8fc878b3c5684a8c5c89787c5d54cfec82d54bed1419c029f34`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (403 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

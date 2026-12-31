@@ -1,11 +1,17 @@
-## Plane 4 Rollback-Journal Witness Integrity & `0.206.x -
-
-> 0.207.x` Entrypoint Upgrade Continuity (#2885, #2883)
+## Plane 4 Rollback-Journal Witness Integrity & `0.206.x to 0.207.x` Entrypoint Upgrade Continuity (#2885, #2883)
 
 Eliminates cross-VM `virtiofs` SQLite WAL corruption on Plane 4 host witness storage (`#2885`) and ensures consumer repositories upgrading from `0.206.x` to `0.207.x+` auto-refresh generated entrypoints and pass `ENTRYPOINT_COMMIT_DISCIPLINE` without recreating branches (`#2883`):
 
 - **Eliminate WAL/`-shm` corruption on Plane 4 `witnesses.db` with fail-closed diagnostics and governed forensic recovery (`#2885`, `src/decapod/core/witness_store.rs`, `src/decapod/plugins/doctor.rs`, `src/decapod/core/storage_inventory.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Switches `<repo>.decapod/.local/witnesses.db` from SQLite WAL (`-shm` mmap) to rollback-journal mode (`PRAGMA journal_mode = DELETE; PRAGMA synchronous = FULL; PRAGMA busy_timeout = 10000;`) coordinated by an advisory cross-process `flock` sidecar (`witnesses.db.lock`) and cleanly migrates legacy WAL-mode witness stores to `DELETE` mode with zero residual `-wal`/`-shm` files. Updates `decapod system doctor check`, `decapod state status`, and `decapod data database inspect` to verify the real SQLite header and `PRAGMA quick_check` fail-closed (never reporting `[PASS]`, `plane4_witness_count: 0`, or `missing_database` on a corrupt sidecar `witnesses.db`), and adds governed CLI forensic quarantine and recovery (`decapod state witness {inspect,recover}` and sidecar `decapod data database {verify,recover}`) that preserves original corrupt bytes and a SHA-256 `quarantine-receipt.json` before reinitializing (`INV-STORE-BOUNDARY`).
 - **Recognize published `0.206.x` canonical entrypoint templates across upgrade auto-refresh and commit-history validation (`#2883`, `src/decapod/core/historical_entrypoints.rs`, `src/decapod/core/assets.rs`, `src/decapod/core/entrypoint_integrity.rs`, `src/decapod/core/entrypoint_integrity/history.rs`, `src/decapod/core/integration_removal.rs`)**: Registers the exact published `v0.200.0..=v0.206.2` canonical entrypoint template bodies (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`) so `classify_entrypoint_alignment` reports `StalePin`, `refresh_entrypoint_metadata` auto-refreshes `0.206.x -> 0.207.x+` (preserving user-authored blocks), and `ENTRYPOINT_COMMIT_DISCIPLINE` (`validate_committed_history`) accepts earlier historical commits on consumer branches carrying exact release-bound `0.206.x` templates while still failing closed on tampered bodies, forged fingerprints, and un-refreshed candidate `HEAD`s.
+
+## Built-In Offline Constitution Packaging, CLI/RPC Parity & Handwritten `OVERRIDE.md` Custody (#2803, #2767, #2832)
+
+Keeps the complete 241-node `assets/constitution.json` graph built into the default, free, offline Decapod binary while keeping optional Tier 1 plugin extraction separate, eliminates override-only read divergence between CLI and RPC, prevents extension-only Memoria stores from shadowing the built-in Constitution, and protects handwritten `.decapod/OVERRIDE.md` files from silent replacement or false-success checksum caching:
+
+- **Default offline Constitution packaging & build-time admission (`Cargo.toml`, `assets/build/compress_constitution.rs`, `src/decapod/core/extracted_plugins.rs`, `#2803`, `#2767`)**: Includes `assets/constitution.json` in Cargo package metadata, validates and embeds the full 241-node graph via `constitution_admission::validate` alongside `core/KERNEL_ORIENTATION` and `docs/agent/*`, sets `BUNDLED_CONSTITUTION_INCLUDED = true` and `BUNDLED_CONSTITUTION_NODE_COUNT = base_count`, and delegates `extracted_plugins::is_bundled_constitution_enabled()` to `core::assets::is_bundled_constitution_enabled()` as the single source of truth.
+- **CLI/RPC parity & non-shadowing base resolution (`src/decapod/core/constitution_cli.rs`, `src/decapod/core/constitution_provider.rs`, `src/decapod/core/assets.rs`, `#2767`)**: Requires a resolved base document in both `decapod constitution get <id> --resolved` and `constitution.get` RPC (never returning override-only output when the mandatory base is missing), and allows extension-only Memoria Constitution stores to fall through to the built-in Constitution rather than shadowing base nodes.
+- **Lossless handwritten `OVERRIDE.md` preservation & fail-closed directive validation (`src/decapod/core/assets.rs`, `src/decapod/core/docs_cli.rs`, `src/decapod/lib.rs`, `#2832`)**: Preserves markerless/handwritten `.decapod/OVERRIDE.md` bytes verbatim across `init`, re-init, `blend_overrides`, and `render_fenced_override_upgrade`, reports unparsed markerless text distinctly as `OverrideChecksumStatus::UnmarkedInactive` with a safe non-mutating migration hint, and runs `assets::validate_override_structure` before refreshing or confirming any cached checksum (even with `--force` or on a cache hit) so duplicate IDs, unknown directive IDs, and unclosed body fences fail closed without clobbering last-valid evidence.
 
 ## Unified Multi-Workstream Consolidation & Ring-0 Preservation (#2479, #2482, #2484, #2494, #2572, #2596, #2652, #2658, #2668, #2725, #2737, #2740, #2764, #2765, #2766, #2767, #2768, #2781, #2782, #2783, #2785, #2795, #2801, #2802, #2803, #2807, #2808, #2811, #2814, #2816, #2822, #2824, #2828, #2831, #2833, #2835, #2836, #2845, #2846, #2848, #2849, #2851, #2856, #2857)
 
@@ -103,6 +109,10 @@ A caller with a small working context can bound advisory excerpts while preservi
 A reviewer resolving an accepted change can review the resulting source before committing the merge. The same source must pass the same comparison in a clean checkout. A later change requires fresh review.
 
 ## Validation DX Hardening (#2758–#2763), Mandatory Local Validation Before GitHub PR Submission & Accepted `skip_validation` Opt-In
+
+## Marketplace plugin workflows
+
+Engineers can supply structured input to an installed plugin without placing its contents in process arguments. The operation in the receipt must describe the operation sent to the plugin.
 
 ## Host Marketplace, `SKILL.md` Local Conformance, Live Governed Plugin Execution & Canonical Replacement Route Table (#2765, #2768, #2816, #2803)
 
@@ -2254,7 +2264,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc`
+- Repository signal fingerprint: `d0964f2c3f60a8fc878b3c5684a8c5c89787c5d54cfec82d54bed1419c029f34`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (403 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
