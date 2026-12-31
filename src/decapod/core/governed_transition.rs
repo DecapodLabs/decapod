@@ -1347,7 +1347,9 @@ impl PendingAttempt {
                 }
                 if canonicalize_evidence_ref(&evidence_hash) != canonicalize_evidence_ref(existing)
                 {
-                    // Conflicting valid completion hash must never be silently dropped (#2589).
+                    // Conflicting valid completion hash must never be silently dropped
+                    // or auto-retried after readback (#2589).
+                    self.remaining_attempts = 0;
                     self.awaiting_readback = true;
                     self.observed_late_evidence = Some(evidence_hash);
                     self.outcome = AttemptTerminalOutcome::Stopped {
@@ -1683,22 +1685,12 @@ pub fn qualify_claim_independence(
     let mut withheld_reasons = Vec::new();
     let mut unavailable_links = Vec::new();
 
-    // Demonstrated failure always remains Failed (never collapsed into NotProven, Unknown,
-    // or Proven, even when `policy.require_independent_verification == false`) (#2578).
+    // Demonstrated failure on current ordinary evidence always remains Failed (#2578).
     if ordinary_evidence_judgment == ProofJudgment::Failed {
         return IndependentQualificationResult {
             ordinary_evidence_judgment,
             independence_judgment: ProofJudgment::Failed,
             withheld_reasons: vec!["ORDINARY_EVIDENCE_FAILED".to_string()],
-            unavailable_links,
-            routine_human_wait_required: false,
-        };
-    }
-    if recorded_verdict.is_some_and(|v| v.verdict == ProofJudgment::Failed) {
-        return IndependentQualificationResult {
-            ordinary_evidence_judgment,
-            independence_judgment: ProofJudgment::Failed,
-            withheld_reasons: vec!["INDEPENDENT_VERDICT_FAILED".to_string()],
             unavailable_links,
             routine_human_wait_required: false,
         };
@@ -1721,6 +1713,27 @@ pub fn qualify_claim_independence(
             unavailable_links,
             routine_human_wait_required: false,
         };
+    }
+
+    if let Some(verdict) = recorded_verdict {
+        if verdict.bound_state != *current {
+            return IndependentQualificationResult {
+                ordinary_evidence_judgment,
+                independence_judgment: ProofJudgment::Stale,
+                withheld_reasons: vec!["RECORDED_VERDICT_STALE".to_string()],
+                unavailable_links,
+                routine_human_wait_required: false,
+            };
+        }
+        if verdict.verdict == ProofJudgment::Failed {
+            return IndependentQualificationResult {
+                ordinary_evidence_judgment,
+                independence_judgment: ProofJudgment::Failed,
+                withheld_reasons: vec!["INDEPENDENT_VERDICT_FAILED".to_string()],
+                unavailable_links,
+                routine_human_wait_required: false,
+            };
+        }
     }
 
     if !policy.require_independent_verification {
@@ -2029,6 +2042,14 @@ pub fn qualify_claim_independence(
                 let human_principal = norm_str(&del.human_principal);
                 if maker_actor.is_some() && human_principal == maker_actor {
                     withheld_reasons.push("MAKER_IS_DELEGATING_PRINCIPAL".to_string());
+                    has_dependence = true;
+                }
+                if eval_actor.is_some() && human_principal == eval_actor {
+                    withheld_reasons.push("EVALUATOR_SELF_DELEGATED_PRINCIPAL".to_string());
+                    has_dependence = true;
+                }
+                if reviewer_actor.is_some() && human_principal == reviewer_actor {
+                    withheld_reasons.push("REVIEWER_IS_DELEGATING_PRINCIPAL".to_string());
                     has_dependence = true;
                 }
                 let del_pol_rev = norm_str(&del.policy_revision);
@@ -4918,5 +4939,315 @@ mod tests {
         );
         assert!(!completed.awaiting_readback);
         assert!(!completed.can_retry());
+    }
+
+    #[test]
+    fn issue_2578_and_2589_round4_regressions() {
+        let s0 = identity("s0");
+        let s1 = identity("s1");
+        let incomplete = StateIdentity {
+            head: String::new(),
+            rules_fingerprint: "rules-1".into(),
+            verifier: "decapod-0.130.2".into(),
+        };
+        let accepted_source_rev = "sha256:acceptedcsvreq0002";
+
+        let make_claim = |head: &str| CompletionClaim {
+            declared_status: None,
+            passes: None,
+            notes: None,
+            evidence: Some(evidence(head, true)),
+        };
+
+        let policy_s1_no_ind = FrozenIndependencePolicy {
+            policy_revision: "pol-r4".into(),
+            selection_process_revision: "sel-proc-v1".into(),
+            accepted_source_revision: accepted_source_rev.into(),
+            required_isolation_axes: vec![
+                IsolationAxis::ParentTurns,
+                IsolationAxis::ProjectInstructions,
+            ],
+            require_independent_verification: false,
+            require_evaluator_delegation: false,
+            bound: s1.clone(),
+        };
+        let policy_s1_ind = FrozenIndependencePolicy {
+            require_independent_verification: true,
+            require_evaluator_delegation: true,
+            ..policy_s1_no_ind.clone()
+        };
+        let policy_s0_no_ind = FrozenIndependencePolicy {
+            bound: s0.clone(),
+            ..policy_s1_no_ind.clone()
+        };
+
+        let mut valid_envelope = envelope(
+            excluded(
+                EvidenceSource::NativeTrace,
+                Some("sha256:parentturnexcl0004"),
+            ),
+            excluded(
+                EvidenceSource::ExternalObservation,
+                Some("sha256:projectinstrexcl04"),
+            ),
+        );
+        valid_envelope.bound = s1.clone();
+        valid_envelope.verifier_identity = "verifier-agent".into();
+
+        let attr = |role: &str, actor: Option<&str>, digest: Option<&str>| ArtifactAttribution {
+            role: role.to_string(),
+            producer_actor: actor.map(str::to_string),
+            artifact_digest: digest.map(str::to_string),
+            derived_from_maker_interpretation: false,
+            shared_accepted_source_revision: Some(accepted_source_rev.to_string()),
+        };
+        let base_attr = ClaimAttributionSet {
+            implementation: attr(
+                "implementation",
+                Some("maker-agent"),
+                Some("sha256:impldigest000004"),
+            ),
+            assertions: attr(
+                "assertions",
+                Some("qa-harness"),
+                Some("sha256:assertdigest0004"),
+            ),
+            expected_data: attr(
+                "expected_data",
+                Some("qa-harness"),
+                Some("sha256:expectedcsv00004"),
+            ),
+            helper: attr(
+                "helper",
+                Some("qa-harness"),
+                Some("sha256:helperdigest0004"),
+            ),
+            evaluation_instructions: attr(
+                "evaluation_instructions",
+                Some("policy-owner"),
+                Some("sha256:evalinstr0000004"),
+            ),
+            selection_process_revision: "sel-proc-v1".into(),
+            selection_process_author: Some("policy-owner".into()),
+            reviewer_actor: "reviewer-agent".into(),
+            verifier_session_id: "sess-fresh-04".into(),
+            verifier_vendor: "same-vendor".into(),
+            verifier_model: "same-model-v1".into(),
+            maker_model: "same-model-v1".into(),
+        };
+
+        let stale_failed_s0 = RecordedIndependentVerdict::record_blinded(
+            "verd-s0-fail",
+            s0.clone(),
+            "sha256:acceptedcsvreq0001",
+            "sha256:outfail000000001",
+            false,
+            ProofJudgment::Failed,
+        );
+        let current_failed_s1 = RecordedIndependentVerdict::record_blinded(
+            "verd-s1-fail",
+            s1.clone(),
+            accepted_source_rev,
+            "sha256:outfail000000002",
+            false,
+            ProofJudgment::Failed,
+        );
+        let current_ok_s1 = RecordedIndependentVerdict::record_blinded(
+            "verd-s1-ok",
+            s1.clone(),
+            accepted_source_rev,
+            "sha256:outok00000000002",
+            false,
+            ProofJudgment::Proven,
+        );
+
+        // US-1a: Stale s0 Failed verdict against repaired s1 state MUST return Stale (NOT Failed),
+        // whether require_independent_verification is false or true.
+        let r_stale_no_ind = qualify_claim_independence(
+            &make_claim("s1"),
+            &s1,
+            &policy_s1_no_ind,
+            &policy_s1_no_ind.required_isolation_axes,
+            Some(&valid_envelope),
+            &base_attr,
+            None,
+            Some(&stale_failed_s0),
+        );
+        assert_eq!(
+            r_stale_no_ind.independence_judgment,
+            ProofJudgment::Stale,
+            "US-1: stale s0 Failed verdict must return Stale on repaired s1 state: {r_stale_no_ind:?}"
+        );
+        let r_stale_ind = qualify_claim_independence(
+            &make_claim("s1"),
+            &s1,
+            &policy_s1_ind,
+            &policy_s1_ind.required_isolation_axes,
+            Some(&valid_envelope),
+            &base_attr,
+            None,
+            Some(&stale_failed_s0),
+        );
+        assert_eq!(
+            r_stale_ind.independence_judgment,
+            ProofJudgment::Stale,
+            "US-1: stale s0 Failed verdict must return Stale when independent verification required: {r_stale_ind:?}"
+        );
+
+        // US-1b: Incomplete current state MUST return Unknown even with a Failed recorded_verdict.
+        let r_incomplete = qualify_claim_independence(
+            &make_claim("s1"),
+            &incomplete,
+            &policy_s1_no_ind,
+            &policy_s1_no_ind.required_isolation_axes,
+            Some(&valid_envelope),
+            &base_attr,
+            None,
+            Some(&current_failed_s1),
+        );
+        assert_eq!(
+            r_incomplete.independence_judgment,
+            ProofJudgment::Unknown,
+            "US-1: incomplete current state must return Unknown, not Failed: {r_incomplete:?}"
+        );
+
+        // US-1c: Stale policy.bound (s0 != s1) MUST return Stale even with a Failed recorded_verdict.
+        let r_stale_pol = qualify_claim_independence(
+            &make_claim("s1"),
+            &s1,
+            &policy_s0_no_ind,
+            &policy_s0_no_ind.required_isolation_axes,
+            Some(&valid_envelope),
+            &base_attr,
+            None,
+            Some(&current_failed_s1),
+        );
+        assert_eq!(
+            r_stale_pol.independence_judgment,
+            ProofJudgment::Stale,
+            "US-1: stale policy.bound must return Stale, not Failed: {r_stale_pol:?}"
+        );
+
+        // US-1d: Current-state Failed verdict still returns Failed even when require_independent_verification == false.
+        let r_curr_fail = qualify_claim_independence(
+            &make_claim("s1"),
+            &s1,
+            &policy_s1_no_ind,
+            &[],
+            Some(&valid_envelope),
+            &base_attr,
+            None,
+            Some(&current_failed_s1),
+        );
+        assert_eq!(
+            r_curr_fail.independence_judgment,
+            ProofJudgment::Failed,
+            "current-state Failed verdict must still return Failed"
+        );
+
+        // Positive baseline: distinct human_principal -> Proven.
+        let ok_del = EvaluatorDelegation {
+            delegation_id: "del-ok".into(),
+            evaluator_actor: "verifier-agent".into(),
+            human_principal: "human-owner@example.invalid".into(),
+            policy_revision: "pol-r4".into(),
+            active: true,
+            requires_routine_human_approval: false,
+        };
+        let r_ok_del = qualify_claim_independence(
+            &make_claim("s1"),
+            &s1,
+            &policy_s1_ind,
+            &policy_s1_ind.required_isolation_axes,
+            Some(&valid_envelope),
+            &base_attr,
+            Some(&ok_del),
+            Some(&current_ok_s1),
+        );
+        assert_eq!(
+            r_ok_del.independence_judgment,
+            ProofJudgment::Proven,
+            "baseline distinct human_principal must be Proven: {r_ok_del:?}"
+        );
+
+        // FA-3a: Evaluator self-delegation (human_principal == evaluator_actor) -> NotProven.
+        let self_del = EvaluatorDelegation {
+            delegation_id: "del-self".into(),
+            evaluator_actor: "verifier-agent".into(),
+            human_principal: " verifier-agent ".into(),
+            policy_revision: "pol-r4".into(),
+            active: true,
+            requires_routine_human_approval: false,
+        };
+        let r_self_del = qualify_claim_independence(
+            &make_claim("s1"),
+            &s1,
+            &policy_s1_ind,
+            &policy_s1_ind.required_isolation_axes,
+            Some(&valid_envelope),
+            &base_attr,
+            Some(&self_del),
+            Some(&current_ok_s1),
+        );
+        assert_eq!(
+            r_self_del.independence_judgment,
+            ProofJudgment::NotProven,
+            "FA-3: self-delegated evaluator (human_principal == evaluator_actor) must be NotProven: {r_self_del:?}"
+        );
+        assert!(
+            r_self_del
+                .withheld_reasons
+                .contains(&"EVALUATOR_SELF_DELEGATED_PRINCIPAL".to_string())
+        );
+
+        // FA-3b: Reviewer as delegating principal (human_principal == reviewer_actor) -> NotProven.
+        let rev_del = EvaluatorDelegation {
+            delegation_id: "del-rev".into(),
+            evaluator_actor: "verifier-agent".into(),
+            human_principal: " reviewer-agent ".into(),
+            policy_revision: "pol-r4".into(),
+            active: true,
+            requires_routine_human_approval: false,
+        };
+        let r_rev_del = qualify_claim_independence(
+            &make_claim("s1"),
+            &s1,
+            &policy_s1_ind,
+            &policy_s1_ind.required_isolation_axes,
+            Some(&valid_envelope),
+            &base_attr,
+            Some(&rev_del),
+            Some(&current_ok_s1),
+        );
+        assert_eq!(
+            r_rev_del.independence_judgment,
+            ProofJudgment::NotProven,
+            "FA-3: reviewer as human_principal must be NotProven: {r_rev_del:?}"
+        );
+        assert!(
+            r_rev_del
+                .withheld_reasons
+                .contains(&"REVIEWER_IS_DELEGATING_PRINCIPAL".to_string())
+        );
+
+        // Companion polish 6a (#2589): Conflicting valid completion hash on an already-Completed PendingAttempt
+        // sets remaining_attempts = 0 and keeps can_retry() == false even after record_readback_confirmed.
+        let mut att = PendingAttempt::new("att-conflict-r4", s1, 2000, 2);
+        assert!(matches!(
+            att.receive_success_event(1500, "sha256:firsthash0000001"),
+            AttemptTerminalOutcome::Completed { .. }
+        ));
+        let conflict = att.receive_success_event(1600, "sha256:secondhash000002");
+        assert!(matches!(
+            conflict,
+            AttemptTerminalOutcome::Stopped { reason } if reason == "conflicting_completion_evidence"
+        ));
+        assert_eq!(att.remaining_attempts, 0);
+        assert!(!att.can_retry());
+        assert!(att.record_readback_confirmed("sha256:readback0000001"));
+        assert!(
+            !att.can_retry(),
+            "conflicting_completion_evidence must not auto-retry even after readback confirmation"
+        );
     }
 }

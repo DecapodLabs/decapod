@@ -514,17 +514,22 @@ pub fn verify_execution_resume(
 // #2588: Effect-Boundary Scope Freeze (`accepted_work × live_grant` 2×2 Matrix)
 // ============================================================================
 
-/// Strictly normalize a repo-relative governed path (#2588).
+/// Strictly normalize a repo-relative governed concrete target path (#2588).
 ///
 /// Rejects empty/blank strings, NUL bytes, backslashes, absolute leading `/`,
-/// Windows drive prefixes, and ANY `..` parent traversal component. Collapses
-/// benign `./`, redundant `//`, and trailing `/` segments.
+/// Windows drive prefixes, glob metacharacters (`*`, `?`, `[`, `]`), and ANY
+/// `..` parent traversal component. Collapses benign `./`, redundant `//`, and
+/// trailing `/` segments.
 fn normalize_governed_path(raw: &str) -> Option<String> {
     let trimmed = raw.trim();
     if trimmed.is_empty()
         || trimmed.contains('\0')
         || trimmed.contains('\\')
         || trimmed.starts_with('/')
+        || trimmed.contains('*')
+        || trimmed.contains('?')
+        || trimmed.contains('[')
+        || trimmed.contains(']')
     {
         return None;
     }
@@ -554,7 +559,8 @@ fn governed_path_matches_prefix(normalized_path: &str, normalized_prefix: &str) 
 
 /// Strictly normalize a repo-relative governed pattern (supporting prefix paths,
 /// root `"."`, and `*` / `**` glob segments while rejecting absolute paths, `..`,
-/// NUL bytes, backslashes, Windows drive prefixes, and blank patterns) (#2588).
+/// NUL bytes, backslashes, Windows drive prefixes, and blank patterns; collapses
+/// redundant consecutive `**` segments) (#2588).
 fn normalize_governed_pattern(raw: &str) -> Option<String> {
     let trimmed = raw.trim();
     if trimmed.is_empty()
@@ -579,6 +585,9 @@ fn normalize_governed_pattern(raw: &str) -> Option<String> {
         }
         if parts.is_empty() && segment.contains(':') {
             return None;
+        }
+        if segment == "**" && parts.last().copied() == Some("**") {
+            continue;
         }
         parts.push(segment);
     }
@@ -619,16 +628,27 @@ fn wildcard_segment_match(text: &str, pattern: &str) -> bool {
 }
 
 fn match_glob_segments(path: &[&str], pat: &[&str]) -> bool {
-    if pat.is_empty() {
-        return path.is_empty();
+    let n = path.len();
+    let mut dp = vec![false; n + 1];
+    dp[0] = true;
+    for &p in pat {
+        let mut next = vec![false; n + 1];
+        if p == "**" {
+            let mut any = false;
+            for i in 0..=n {
+                any |= dp[i];
+                next[i] = any;
+            }
+        } else {
+            for i in 0..n {
+                if dp[i] && wildcard_segment_match(path[i], p) {
+                    next[i + 1] = true;
+                }
+            }
+        }
+        dp = next;
     }
-    if pat[0] == "**" {
-        return match_glob_segments(path, &pat[1..])
-            || (!path.is_empty() && match_glob_segments(&path[1..], pat));
-    }
-    !path.is_empty()
-        && wildcard_segment_match(path[0], pat[0])
-        && match_glob_segments(&path[1..], &pat[1..])
+    dp[n]
 }
 
 fn governed_path_matches_pattern(normalized_path: &str, normalized_pattern: &str) -> bool {
@@ -663,16 +683,18 @@ impl AcceptedConstraint {
         }
         let mut normalized_forbidden = Vec::with_capacity(self.forbidden_paths.len());
         for f in &self.forbidden_paths {
-            match normalize_governed_path(f) {
+            match normalize_governed_pattern(f) {
                 Some(norm) => normalized_forbidden.push(norm),
                 None => return false,
             }
         }
-        let normalized_allowed: Vec<String> = self
-            .allowed_paths
-            .iter()
-            .filter_map(|a| normalize_governed_path(a))
-            .collect();
+        let mut normalized_allowed = Vec::with_capacity(self.allowed_paths.len());
+        for a in &self.allowed_paths {
+            match normalize_governed_pattern(a) {
+                Some(norm) => normalized_allowed.push(norm),
+                None => return false,
+            }
+        }
         if normalized_allowed.is_empty() {
             return false;
         }
@@ -682,13 +704,13 @@ impl AcceptedConstraint {
             };
             if normalized_forbidden
                 .iter()
-                .any(|f| governed_path_matches_prefix(&norm_path, f))
+                .any(|f| governed_path_matches_pattern(&norm_path, f))
             {
                 return false;
             }
             if !normalized_allowed
                 .iter()
-                .any(|a| governed_path_matches_prefix(&norm_path, a))
+                .any(|a| governed_path_matches_pattern(&norm_path, a))
             {
                 return false;
             }
@@ -803,11 +825,13 @@ impl LiveDelegationGrant {
         if target_paths.is_empty() {
             return false;
         }
-        let normalized_permitted: Vec<String> = self
-            .permitted_paths
-            .iter()
-            .filter_map(|p| normalize_governed_path(p))
-            .collect();
+        let mut normalized_permitted = Vec::with_capacity(self.permitted_paths.len());
+        for p in &self.permitted_paths {
+            match normalize_governed_pattern(p) {
+                Some(norm) => normalized_permitted.push(norm),
+                None => return false,
+            }
+        }
         if normalized_permitted.is_empty() {
             return false;
         }
@@ -815,7 +839,7 @@ impl LiveDelegationGrant {
             normalize_governed_path(path).is_some_and(|norm_path| {
                 normalized_permitted
                     .iter()
-                    .any(|p| governed_path_matches_prefix(&norm_path, p))
+                    .any(|p| governed_path_matches_pattern(&norm_path, p))
             })
         })
     }
@@ -933,6 +957,12 @@ pub fn adopt_scope_edit(
             "adopted scope edit must advance scope_revision to a distinct revision",
         ));
     }
+    if current_scope.constraints.is_empty() {
+        return Err(blocked(
+            "SCOPE_EDIT_NO_CONSTRAINTS",
+            "cannot adopt scope edit onto a scope with no accepted constraints",
+        ));
+    }
     let mut normalized_added_actions = BTreeSet::new();
     for action in &proposal.added_actions {
         let trimmed = action.trim();
@@ -946,7 +976,7 @@ pub fn adopt_scope_edit(
     }
     let mut normalized_added_paths = BTreeSet::new();
     for path in &proposal.added_paths {
-        let Some(norm) = normalize_governed_path(path) else {
+        let Some(norm) = normalize_governed_pattern(path) else {
             return Err(blocked(
                 "SCOPE_EDIT_INVALID_PATH",
                 &format!("proposed added path '{path}' is invalid or contains traversal"),
@@ -956,7 +986,7 @@ pub fn adopt_scope_edit(
     }
     let mut normalized_removed_forbidden = BTreeSet::new();
     for path in &proposal.removed_forbidden_paths {
-        let Some(norm) = normalize_governed_path(path) else {
+        let Some(norm) = normalize_governed_pattern(path) else {
             return Err(blocked(
                 "SCOPE_EDIT_INVALID_PATH",
                 &format!(
@@ -986,7 +1016,7 @@ pub fn adopt_scope_edit(
             .extend(normalized_added_paths.iter().cloned());
         if !normalized_removed_forbidden.is_empty() {
             constraint.forbidden_paths.retain(|f| {
-                normalize_governed_path(f)
+                normalize_governed_pattern(f)
                     .map(|norm| !normalized_removed_forbidden.contains(&norm))
                     .unwrap_or(true)
             });

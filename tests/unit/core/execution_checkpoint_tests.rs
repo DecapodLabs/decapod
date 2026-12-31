@@ -628,7 +628,7 @@ fn issue_2588_scope_freeze_2x2_matrix_effect_boundary_and_replay() {
         minimum_inputs_present: true,
         minimum_inputs_fresh: true,
         policy_requires_independent_verdict: true,
-        independent_verdict: ProofJudgment::Proven,
+        independent_verdict: crate::core::governed_transition::ProofJudgment::Proven,
         record_state: EffectRecordState::Recorded,
     };
 
@@ -976,7 +976,7 @@ fn issue_2588_adversarial_round2_regressions() {
         minimum_inputs_present: true,
         minimum_inputs_fresh: true,
         policy_requires_independent_verdict: true,
-        independent_verdict: ProofJudgment::Proven,
+        independent_verdict: crate::core::governed_transition::ProofJudgment::Proven,
         record_state: EffectRecordState::Recorded,
     };
 
@@ -1178,7 +1178,7 @@ fn issue_2588_round3_regressions() {
         minimum_inputs_present: true,
         minimum_inputs_fresh: true,
         policy_requires_independent_verdict: true,
-        independent_verdict: ProofJudgment::Proven,
+        independent_verdict: crate::core::governed_transition::ProofJudgment::Proven,
         record_state: EffectRecordState::Recorded,
     };
     let impostor_decision =
@@ -1272,4 +1272,164 @@ fn issue_2588_round3_regressions() {
             "valid trajectory repo_scope '{valid_scope}' must admit src/export/invoices.rs: {dec:?}"
         );
     }
+}
+
+#[test]
+fn issue_2588_round4_regressions() {
+    let future = "2099-01-01T00:00:00Z".to_string();
+    let real_actor = crate::current_agent_id();
+
+    let base_scope = |allowed: &[&str], forbidden: &[&str]| AcceptedWorkScope {
+        scope_revision: "scope-v1".into(),
+        intent_owner: "owner-alice".into(),
+        request_summary: "Export invoices".into(),
+        constraints: vec![AcceptedConstraint {
+            constraint_id: "c1".into(),
+            allowed_actions: BTreeSet::from(["export.csv".into()]),
+            allowed_paths: allowed.iter().map(|s| (*s).to_string()).collect(),
+            forbidden_paths: forbidden.iter().map(|s| (*s).to_string()).collect(),
+        }],
+    };
+    let grant_for = |permitted: &[&str]| LiveDelegationGrant {
+        grant_id: "grant-1".into(),
+        holder: "export-holder".into(),
+        actor: real_actor.clone(),
+        policy_revision: "pol-v1".into(),
+        permitted_actions: BTreeSet::from(["export.csv".into()]),
+        permitted_paths: permitted.iter().map(|s| (*s).to_string()).collect(),
+        active: true,
+        revoked: false,
+        expires_at_epoch: Some(9_999_999),
+    };
+
+    // FA-1: Glob metacharacters in concrete target_paths must fail closed (NEVER Allow or bypass forbidden_paths).
+    for meta_target in [
+        "src/*",
+        "src/**",
+        "src/export/invoice?.rs",
+        "src/export/[a].rs",
+    ] {
+        let scope = base_scope(&["src"], &["src/secrets"]);
+        let grant = grant_for(&["src"]);
+        assert!(
+            !scope.covers_all_constraints("export.csv", &BTreeSet::from([meta_target.into()])),
+            "FA-1: glob metacharacter target_path '{meta_target}' must fail closed in AcceptedConstraint::covers"
+        );
+        assert!(
+            !grant.is_live_for(
+                &real_actor,
+                "pol-v1",
+                "export.csv",
+                &BTreeSet::from([meta_target.into()]),
+                1000
+            ),
+            "FA-1: glob metacharacter target_path '{meta_target}' must fail closed in LiveDelegationGrant::is_live_for"
+        );
+    }
+
+    // FA-2: Glob forbidden_paths in AcceptedConstraint must block matching concrete targets.
+    let glob_forbid_scope = base_scope(&["src/**"], &["src/export/**"]);
+    assert!(
+        !glob_forbid_scope.covers_all_constraints(
+            "export.csv",
+            &BTreeSet::from(["src/export/invoices.rs".into()])
+        ),
+        "FA-2: AcceptedConstraint.forbidden_paths = 'src/export/**' must block src/export/invoices.rs"
+    );
+
+    // US-2: Glob allowed_paths & permitted_paths ('src/**') must admit concrete 'src/export/invoices.rs'.
+    let glob_allow_scope = base_scope(&["src/**"], &["src/secrets/**"]);
+    let glob_grant = grant_for(&["src/**"]);
+    assert!(
+        glob_allow_scope.covers_all_constraints(
+            "export.csv",
+            &BTreeSet::from(["src/export/invoices.rs".into()])
+        ),
+        "US-2: AcceptedConstraint.allowed_paths = 'src/**' must admit src/export/invoices.rs"
+    );
+    assert!(
+        glob_grant.is_live_for(
+            &real_actor,
+            "pol-v1",
+            "export.csv",
+            &BTreeSet::from(["src/export/invoices.rs".into()]),
+            1000
+        ),
+        "US-2: LiveDelegationGrant.permitted_paths = 'src/**' must admit src/export/invoices.rs"
+    );
+
+    // End-to-end check at evaluate_effect_boundary for US-2 and FA-1.
+    let t = fixture();
+    let r = t.path();
+    let aid = approval_fixture(r, RESUME_OPERATION, "global", &future);
+    let mut traj = trajectory::load_trajectory(r, "run_execution").unwrap();
+    traj.repo_scope = vec!["src/**".into()];
+    trajectory::write_trajectory(r, &traj).unwrap();
+    checkpoint_execution(r, "run_execution", "cp_r4", std::slice::from_ref(&aid)).unwrap();
+
+    let ok_req = EffectBoundaryRequest {
+        actor: real_actor.clone(),
+        requested_action: "export.csv".into(),
+        target_paths: BTreeSet::from(["src/export/invoices.rs".into()]),
+        accepted_work: glob_allow_scope.clone(),
+        current_policy_revision: "pol-v1".into(),
+        live_grants: vec![glob_grant.clone()],
+        required_holder: "export-holder".into(),
+        now_epoch: 1000,
+        minimum_inputs_present: true,
+        minimum_inputs_fresh: true,
+        policy_requires_independent_verdict: true,
+        independent_verdict: crate::core::governed_transition::ProofJudgment::Proven,
+        record_state: EffectRecordState::Recorded,
+    };
+    assert_eq!(
+        evaluate_effect_boundary(r, "run_execution", "cp_r4", &ok_req).action,
+        EffectBoundaryAction::Allow
+    );
+
+    // Companion polish 6b: adopt_scope_edit rejects empty constraints and validates glob patterns cleanly.
+    let empty_constraints_scope = AcceptedWorkScope {
+        scope_revision: "scope-v1".into(),
+        intent_owner: "owner-alice".into(),
+        request_summary: "Empty constraints".into(),
+        constraints: vec![],
+    };
+    let edit_prop = ScopeEditProposal {
+        proposal_id: "prop-r4-1".into(),
+        proposed_by: "agent-a".into(),
+        base_scope_revision: "scope-v1".into(),
+        new_scope_revision: "scope-v2".into(),
+        added_actions: BTreeSet::new(),
+        added_paths: BTreeSet::from(["src/export/**".into()]),
+        removed_forbidden_paths: BTreeSet::from(["src/export/**".into()]),
+        affected_check_ids: vec!["chk-1".into()],
+    };
+    assert!(
+        adopt_scope_edit(&empty_constraints_scope, &edit_prop, "owner-alice").is_err(),
+        "adopt_scope_edit must reject scope with empty constraints"
+    );
+    let (adopted, _) = adopt_scope_edit(&glob_forbid_scope, &edit_prop, "owner-alice").expect(
+        "adopt_scope_edit must support valid glob patterns in added_paths/removed_forbidden_paths",
+    );
+    assert!(
+        adopted.covers_all_constraints(
+            "export.csv",
+            &BTreeSet::from(["src/export/invoices.rs".into()])
+        ),
+        "adopted removal of glob forbidden path 'src/export/**' must unblock src/export/invoices.rs"
+    );
+
+    // DOS-1: k=16 consecutive `**` segments must run in O(n*m) (< 250ms, not exponential backtracking).
+    let evil_pat = format!("src/{}nonexistent.rs", "**/".repeat(16));
+    let deep_target = "src/a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p/invoices.rs";
+    let dos_scope = base_scope(&[&evil_pat], &[]);
+    let started = std::time::Instant::now();
+    let covered =
+        dos_scope.covers_all_constraints("export.csv", &BTreeSet::from([deep_target.into()]));
+    let elapsed = started.elapsed();
+    assert!(!covered);
+    assert!(
+        elapsed.as_millis() < 250,
+        "DOS-1: consecutive ** matching took {elapsed:?}, expected O(n*m) < 250ms"
+    );
 }
