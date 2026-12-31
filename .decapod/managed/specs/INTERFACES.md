@@ -1,3 +1,16 @@
+## Agent-Initiated Authenticated Checkout & Durable Recovery Interfaces
+
+- **CLI subcommands under `decapod marketplace` (`src/decapod/cli.rs::MarketplaceCommand`, `src/decapod/lib.rs::run_marketplace_command`)**:
+  - `decapod marketplace offer --kind <pro|paid_plugin|service_quote> --item <ID> --scope <SCOPE> [--repo-seats <N>] [--version <VER>] [--organization-id <ORG>] [--format json|text]` — requests an authoritative principal-bound `CheckoutOffer` (`decapod.checkout-offer.v1`) and renders explicit confirmation terms.
+  - `decapod marketplace checkout --kind <pro|paid_plugin|service_quote> --item <ID> --scope <SCOPE> [--repo-seats <N>] [--version <VER>] [--organization-id <ORG>] [--confirm-offer-id <ID> --confirm-offer-digest <SHA256> --confirm-amount-minor <AMT> --confirm-currency <CUR> | --decline] [--headless] [--format json|text]` — initiates or idempotently resumes ONE durable checkout handoff (`decapod.checkout-operation.v1`); declining or omitting explicit confirmation flags produces zero checkout and zero purchase.
+  - `decapod marketplace checkout-status --operation-ref <OP_REF> [--format json|text]` — resumes in a fresh process using the opaque `operation_ref` and verifies authenticated provider-backed state (`decapod.checkout-status.v1`).
+  - `decapod marketplace checkout-ops [--format json|text]` — lists locally persisted opaque `LocalCheckoutOperationRecord` entries (strictly outside Git, zero continuation URLs, auth tokens, or card data).
+- **Public Rust API (`src/decapod/core/marketplace.rs`, `src/decapod/core/cloud_admin.rs`)**:
+  - Schemas & constants: `MARKETPLACE_CHECKOUT_OFFER_SCHEMA`, `MARKETPLACE_CHECKOUT_OPERATION_SCHEMA`, `MARKETPLACE_CHECKOUT_STATUS_SCHEMA`, `MAX_HEADLESS_HANDOFF_TTL_SECS`.
+  - Types: `CheckoutItemKind`, `CheckoutOfferRequest`, `CheckoutDiscount`, `CheckoutTaxDisclosure`, `CheckoutQuoteApprovalState`, `CheckoutOffer`, `HumanConfirmationDecision`, `CheckoutOperationState`, `LocalCheckoutOperationRecord`, `CheckoutHandoffTelemetrySummary`, `CheckoutInitiationOutcome`, `ProAllocationEvidence`, `PaidPluginEntitlementEvidence`, `ServicePaymentEvidence`, `CheckoutStatusReport`.
+  - Methods & validators: `cloud_admin::validate_checkout_continuation_url`, `MarketplaceClient::{request_checkout_offer, initiate_checkout, verify_checkout_operation, list_checkout_operations, load_checkout_operation}`.
+  - Verified end-to-end against a loopback mock HTTP server in `tests/marketplace_agent_checkout.rs` and unit-tested in `core::cloud_admin::tests::checkout_continuation_url_accepts_verified_https_providers_including_g_pay_and_rejects_placeholders`.
+
 ## Formal Factory Public Kernel Contracts (#2661, #2589, #2588, #2578, #2868)
 
 - **Intent Alignment Assessment (`#2661`, `src/decapod/core/trajectory.rs`, `tests/unit/core/trajectory_tests.rs`)**:

@@ -1417,6 +1417,11 @@
       "id": "cp-merge-4-pr2898",
       "summary": "Merge PR #2898 (b028aa785: Formal Factory Ring-0 contracts #2661/#2589/#2588/#2578 and #2868 sidecar verification hardening) preserving ancestry and superset of #2900/#2898 tests.",
       "input_digest": "sha256:6043a82583c4b6ad5c775909083919e39beb6a36be69dcfee1cdd5682b6a9227"
+    },
+    {
+      "id": "cp-merge-5-pr2897",
+      "summary": "Merge PR #2897 (414308d38: agent-initiated authenticated checkout and durable recovery) preserving ancestry.",
+      "input_digest": "sha256:3a1fa0b9e177a02f9052c9b3cc90bbee95e7a1f3d632146160f89b53826f70d1"
     }
   ],
   "intents": {

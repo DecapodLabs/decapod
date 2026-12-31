@@ -466,6 +466,80 @@ pub fn validate_https_portal_url(raw: &str) -> Result<String, DecapodError> {
     Ok(trimmed.to_owned())
 }
 
+/// Validate a server-issued HTTPS checkout continuation URL (hosted payment
+/// provider or authenticated site handoff).
+///
+/// Accepts verified HTTPS provider URLs (including Stripe `/g/pay/...`,
+/// `/c/pay/...`, and authenticated site continuation URLs) without hardcoding
+/// a single path prefix, while rejecting non-HTTPS schemes, embedded userinfo,
+/// fragments, credential query parameters, loopback/private hosts, and
+/// placeholder URLs.
+pub fn validate_checkout_continuation_url(raw: &str) -> Result<String, DecapodError> {
+    let validated = validate_https_portal_url(raw)?;
+    let after_scheme = &validated["https://".len()..];
+    let (authority, rest) = match after_scheme.find(['/', '?']) {
+        Some(idx) => (&after_scheme[..idx], &after_scheme[idx..]),
+        None => (after_scheme, ""),
+    };
+    let host_only = if let Some(inner) = authority.strip_prefix('[') {
+        inner.split(']').next().unwrap_or("").to_ascii_lowercase()
+    } else {
+        authority
+            .rsplit_once(':')
+            .map(|(h, _)| h)
+            .unwrap_or(authority)
+            .to_ascii_lowercase()
+    };
+
+    if host_only.is_empty()
+        || !host_only.contains('.')
+        || host_only == "localhost"
+        || host_only.ends_with(".localhost")
+        || host_only == "127.0.0.1"
+        || host_only.starts_with("127.")
+        || host_only == "0.0.0.0"
+        || host_only == "::1"
+        || host_only == "example.com"
+        || host_only == "example.org"
+        || host_only == "example.net"
+        || host_only.ends_with(".example")
+        || host_only.ends_with(".example.com")
+        || host_only.ends_with(".example.org")
+        || host_only.ends_with(".example.net")
+        || host_only.ends_with(".invalid")
+        || host_only.ends_with(".test")
+        || host_only.starts_with("placeholder.")
+        || host_only.ends_with(".placeholder")
+    {
+        return Err(DecapodError::ValidationError(
+            "Checkout continuation URL host must be a verified non-placeholder public HTTPS host."
+                .into(),
+        ));
+    }
+
+    let rest_lower = rest.to_ascii_lowercase();
+    for marker in [
+        "placeholder",
+        "replace_me",
+        "replace-me",
+        "todo_url",
+        "dummy_checkout",
+        "<",
+        ">",
+        "{",
+        "}",
+    ] {
+        if rest_lower.contains(marker) {
+            return Err(DecapodError::ValidationError(
+                "Checkout continuation URL must not contain placeholder tokens or template markers."
+                    .into(),
+            ));
+        }
+    }
+
+    Ok(validated)
+}
+
 #[cfg(any(feature = "supabase-cloud", test))]
 fn validate_https_url_basic(raw: &str, label: &str) -> Result<String, DecapodError> {
     let trimmed = raw.trim();
@@ -1740,7 +1814,10 @@ pub fn enroll_repository(
                     &mut warnings,
                     &mut provenance,
                 )?;
-                for key in ["checkout_url", "enrollment_url", "portal_url"] {
+                if let Some(raw_url) = response.get("checkout_url").and_then(Value::as_str) {
+                    validate_checkout_continuation_url(raw_url)?;
+                }
+                for key in ["enrollment_url", "portal_url"] {
                     if let Some(raw_url) = response.get(key).and_then(Value::as_str) {
                         validate_https_portal_url(raw_url)?;
                     }
@@ -3009,6 +3086,46 @@ mod tests {
             assert!(
                 validate_https_portal_url(bad).is_err(),
                 "portal validator should reject `{bad}`"
+            );
+        }
+    }
+
+    #[test]
+    fn checkout_continuation_url_accepts_verified_https_providers_including_g_pay_and_rejects_placeholders()
+     {
+        for good in [
+            "https://checkout.stripe.com/g/pay/cs_test_a1b2c3d4e5f6",
+            "https://checkout.stripe.com/c/pay/cs_live_a1b2c3d4e5f6",
+            "https://pay.stripe.com/b/acct_123/checkout",
+            "https://billing.stripe.com/p/session/live_abc?locale=en",
+            "https://decapodlabs.com/checkout/continue/op_01abc",
+        ] {
+            assert_eq!(
+                validate_checkout_continuation_url(good).unwrap(),
+                good,
+                "checkout continuation validator should accept `{good}`"
+            );
+        }
+
+        for bad in [
+            "",
+            "http://checkout.stripe.com/g/pay/cs_test_123",
+            "https://localhost/checkout/123",
+            "https://127.0.0.1:8443/checkout/123",
+            "https://[::1]:8443/checkout/123",
+            "https://example.com/checkout/123",
+            "https://checkout.example.org/g/pay/123",
+            "https://pay.invalid/checkout/123",
+            "https://checkout.stripe.com/g/pay/PLACEHOLDER_SESSION",
+            "https://checkout.stripe.com/c/pay/<session_id>",
+            "https://checkout.stripe.com/g/pay/cs_123#frag",
+            "https://user:pass@checkout.stripe.com/g/pay/cs_123",
+            "https://checkout.stripe.com/g/pay/cs_123?access_token=abc",
+            "javascript:alert(1)",
+        ] {
+            assert!(
+                validate_checkout_continuation_url(bad).is_err(),
+                "checkout continuation validator should reject `{bad}`"
             );
         }
     }
