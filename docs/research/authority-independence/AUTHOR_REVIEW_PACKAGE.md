@@ -2,8 +2,16 @@
 
 **Manuscript Title:** *Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems*  
 **Author:** Alex H. Raber (Decapod Labs)  
-**Target Canonical Public Corpus:** `https://github.com/DecapodLabs/research` (`studies/DL-RES-002-authority-is-not-intelligence/`)  
-**Status:** `DRAFT_PENDING_AUTHOR_REVIEW` (NOT yet deposited to `DecapodLabs/research` and NOT yet submitted to alphaXiv or arXiv)
+**Canonical public corpus** · [DL-RES-002](https://github.com/DecapodLabs/research/tree/58cee336d65b66c55dccf2539a4fc6166d035efb/studies/DL-RES-002-authority-is-not-intelligence)
+
+**Status** · `DEPOSITED_PENDING_AUTHOR_REVIEW`. Deposit does not establish submission or acceptance.
+
+Check the [Omnigent qualification](../../conformance/observed-omnigent-host-qualification-v0.199.md),
+[replay guide](https://github.com/DecapodLabs/research/blob/58cee336d65b66c55dccf2539a4fc6166d035efb/studies/DL-RES-002-authority-is-not-intelligence/reproduction/omnigent-v0.199.0/README.md) and
+[continuity walkthrough](../../book/src/workflows/clean-clone-continuity.md)
+alongside the [local manifest](REPRODUCIBILITY_MANIFEST.json).
+The historical agy 1.6.3 digest is unavailable. Private raw transcript hashes
+identify the recorded sessions without disclosing their contents.
 
 ---
 
@@ -27,11 +35,11 @@
 - [ ] Confirm negative findings and overhead trade-offs remain prominent (`4.43x` cost, `9.05x` tokens, `5.59x` time on trivial fixture B2 vs. C; early `memoria 0.1.1` anomalies; upstream Omnigent `0.27.0` driver/version incompatibilities).
 
 ### 3. Selective Disclosure, Visual Typography, and Public Safety Audit
-- [ ] Verify `python3 docs/research/verify_research_packages.py` exits `0` with zero forbidden private internals, zero local `/Users/...` paths, zero credentials, and zero `U+2014` em-dashes.
+- [ ] Verify `python3 docs/research/verify_research_packages.py` exits `0` with zero forbidden private internals, zero workstation paths, zero credentials, and zero `U+2014` em-dashes.
 - [ ] Inspect compiled PDF (`docs/research/authority-independence/Authority_Is_Not_Intelligence.pdf`, 23 pages, 2 original TikZ vector figures, 39 verified references, 0 undefined citations/refs) and confirm exact SHA-256 parity with `REPRODUCIBILITY_MANIFEST.json`.
 - [ ] Confirm upstream fork `https://github.com/alexhraber/OpenResearch` remains completely untouched (`0` modifications) and separated from canonical corpus `https://github.com/DecapodLabs/research`.
 
 ### 4. Post-Approval Actions (Human-Authorized Only)
-1. Deposit the approved study package into `https://github.com/DecapodLabs/research` under `studies/DL-RES-002-authority-is-not-intelligence/`.
+1. Verify the deposited revision and the version of the manuscript approved for release.
 2. Execute human-authorized preprint submission once deposit commit SHA and release tag are pinned.
 3. Never auto-post external replies (e.g., to `omnigent-ai/omnigent#19237` or `openai/codex#65305`) without explicit human authorization.

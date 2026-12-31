@@ -124,7 +124,7 @@ Populated a realistic pre-`v1` `decapod.db` (`26` tables, `1,604` rows including
 
 ### 2.8 Real-World Production Benchmark: Live 838.49 MiB `DecapodLabs/decapod` `decapod.db`
 
-Executed the compiled `decapod` binary (`0.198.2`) against an isolated APFS copy-on-write clone of the actual **838.49 MiB (`879,218,688` B)** production `/Users/arx/src/decapod/.decapod/data/decapod.db` (zero mutations to the real checkout).
+Executed the compiled `decapod` binary (`0.198.2`) against an isolated APFS copy-on-write clone of the actual **838.49 MiB (`879,218,688` B)** production `.decapod/data/decapod.db` (zero mutations to the real checkout).
 
 #### Forensic Root-Cause Breakdown of Production SQLite Bloat (`1,492,978` total `events` rows)
 

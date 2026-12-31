@@ -1,3 +1,12 @@
+## Public qualification inventory (#2862)
+
+In `docs/conformance` and `docs/research`, a non-null SHA-256 value is 64
+lowercase hex digits. A null value leaves the identity unavailable. In the
+outcome protocol, `identity_missing` maps a null field's name to its reason.
+For session metrics, place `transcript.path` (logical .jsonl or .log name)
+and `transcript.sha256` on the run. Hash the original raw file before any
+redaction. A summary digest cannot identify a raw transcript.
+
 ## Agent-Initiated Authenticated Checkout & Durable Recovery Interfaces
 
 - **CLI subcommands under `decapod marketplace` (`src/decapod/cli.rs::MarketplaceCommand`, `src/decapod/lib.rs::run_marketplace_command`)**:

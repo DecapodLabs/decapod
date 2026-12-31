@@ -1,3 +1,12 @@
+## Public research regression (#2862)
+
+The CI library suite exercises `docs/research/verify_research_packages.py`
+and checks mutations for shortened, repeated and misplaced digests, absent
+transcript bindings and machine-specific links. The pilot's explicit absence
+reasons and the empirical assurance subprocess timings have separate
+contracts. Verify the published study with its own checksums and replay.
+No public check can independently reconstruct a withheld agent transcript.
+
 ## Workflow Rollout Activation (#2642, #2849) & Draft-Gated Release Controller Admission (#2879) Verification
 
 - **RED -> GREEN reproduction (`src/decapod/core/readiness_profile/tests.rs`)**:

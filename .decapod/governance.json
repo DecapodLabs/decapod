@@ -1422,6 +1422,11 @@
       "id": "cp-merge-5-pr2897",
       "summary": "Merge PR #2897 (414308d38: agent-initiated authenticated checkout and durable recovery) preserving ancestry.",
       "input_digest": "sha256:3a1fa0b9e177a02f9052c9b3cc90bbee95e7a1f3d632146160f89b53826f70d1"
+    },
+    {
+      "id": "cp-merge-6-pr2894",
+      "summary": "Merge PR #2894 (a44fcf0f9: Omnigent evidence and v0.199 reproducibility) preserving ancestry.",
+      "input_digest": "sha256:415f5e243fce11a928d6aa4e4b3932c9777889ed37cdda83c9fafda5db568f4c"
     }
   ],
   "intents": {

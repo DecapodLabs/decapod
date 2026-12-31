@@ -1,3 +1,12 @@
+## Omnigent evidence boundary (#2862)
+
+The Decapod report and its adjacent JSON inventory bind each measured run to
+the SHA-256 of the original session file. DL-RES-002 records the local report
+and inventory digests. The research repository owns versioned public bytes,
+their checksums and the mapping to the original archive. The offline verifier
+checks local relationships without making a network request. A remote
+download and replay establish availability separately.
+
 ## Agent-Initiated Authenticated Checkout & Durable Recovery Architecture
 
 - **Single shared HTTPS continuation URL validator (`src/decapod/core/cloud_admin.rs::validate_checkout_continuation_url`)**:

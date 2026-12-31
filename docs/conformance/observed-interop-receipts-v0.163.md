@@ -4,7 +4,7 @@ Cross-references: `#870`, `#871`, `#872`, `#873`, `#875`, `#1733`, `#1735`.
 
 ## Evidence Boundary
 
-These measurements were captured against the installed released `decapod` binary (`0.163.0`) in disposable local Git repositories under `/private/tmp/decapod-w7-exp-interop`. Raw stdout transcripts were hashed immediately upon capture. They establish **local black-box protocol, framing, redaction, gate-parity, and multi-consumer conformance** (`ProducerTrustClass::IndependentLocalObserver`). They do **not** claim hosted cross-organization CI signing, vendor pre-bundling, or live multi-host matrix completion where a host was unauthenticated or absent.
+These measurements were captured against the installed released `decapod` binary (`0.163.0`) in disposable local Git repositories. Raw stdout transcripts were hashed immediately upon capture. They establish **local black-box protocol, framing, redaction, gate-parity, and multi-consumer conformance** (`ProducerTrustClass::IndependentLocalObserver`). They do **not** claim hosted cross-organization CI signing, vendor pre-bundling, or live multi-host matrix completion where a host was unauthenticated or absent.
 
 ## Pinned Executables & Environment (2026-11-22 UTC)
 
@@ -65,7 +65,7 @@ These measurements were captured against the installed released `decapod` binary
 
 ## 4. Live Pi Extension Lifecycle Arm (`#875`, `#1277`)
 
-- **Execution:** `node` `v24.18.0` running `@decapodlabs/pi-decapod` wired directly to the real `/Users/arx/.cargo/bin/decapod` (`0.163.0`) binary inside a disposable Decapod-governed worktree (zero mocks).
+- **Execution:** `node` `v24.18.0` running `@decapodlabs/pi-decapod` wired directly to the real installed `decapod` (`0.163.0`) binary inside a disposable Decapod-governed worktree (zero mocks).
 - **Observed results (`80.28 ms` total process time; `8 ms` lifecycle sequence):**
   - `onPromptReceived` invoked real `decapod eval --stdin --format json` -> `promptEvalAllowed: true`, `humanApprovalAuthenticated: false`.
   - Direct write bypassing hook (`invokedThroughDecapodHook: false`) -> refused (`bypassAllowed: false`, `bypassBoundary: "outside_native_enforcement"`).

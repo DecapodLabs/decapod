@@ -1,3 +1,10 @@
+## Reproducible host evidence (#2862)
+
+Researchers following the v0.199 Omnigent report need the versioned fixture,
+oracle and receipts from a clean clone. Keep the recorded outcomes, label
+unavailable identities, and separate what anyone can replay from telemetry
+that an operator can only check against retained private files.
+
 ## Agent-Initiated Authenticated Checkout & Durable Recovery
 
 Extends Decapod's existing authenticated Marketplace and cloud handoff (`MarketplaceClient` and `cloud_admin::validate_checkout_continuation_url`) — without introducing a second payment client — to support buyer-approved checkout and fresh-process provider-backed verification across **Pro**, **paid plugins**, and **approved service quotes**:
