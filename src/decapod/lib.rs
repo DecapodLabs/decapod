@@ -20516,6 +20516,8 @@ fn run_inquisition_command(cli: InquisitionCli) -> Result<(), error::DecapodErro
             task_id,
             session_id,
             environment,
+            continuation_cursor,
+            max_obligations_per_page,
             format,
         } => {
             let root = resolve_observe_root(dir)?;
@@ -20523,6 +20525,8 @@ fn run_inquisition_command(cli: InquisitionCli) -> Result<(), error::DecapodErro
                 task_id,
                 session_id,
                 environment,
+                continuation_cursor,
+                max_obligations_per_page,
             };
             let env = inq::dispatch_inquisition_rpc_op(
                 &root,
