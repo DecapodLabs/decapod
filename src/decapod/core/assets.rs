@@ -162,6 +162,14 @@ const LEGACY_OVERRIDE_BODY_PLACEHOLDER: &str =
     "<!-- Add this directive's Markdown body here; no escaping required. -->";
 pub const OVERRIDE_BODY_FENCE_OPEN: &str = "````markdown";
 pub const OVERRIDE_BODY_FENCE_CLOSE: &str = "````";
+pub const OVERRIDE_BOUNDARY_MARKER: &str = "CHANGES ARE NOT PERMITTED ABOVE THIS LINE";
+
+/// Returns true when `.decapod/OVERRIDE.md` contains non-empty authored text
+/// without the generated boundary marker, meaning its directives are inactive
+/// and its exact bytes must be preserved without silent replacement (#2832).
+pub fn is_unmarked_override_content(content: &str) -> bool {
+    !content.trim().is_empty() && !content.contains(OVERRIDE_BOUNDARY_MARKER)
+}
 
 /// Parse raw `.decapod/OVERRIDE.md` directives without organization overlay composition.
 pub(crate) fn raw_project_override_entries(
@@ -200,9 +208,10 @@ pub fn validate_override_structure(repo_root: &Path) -> Result<(), error::Decapo
 pub fn render_fenced_override_upgrade(
     override_content: &str,
 ) -> Result<String, error::DecapodError> {
-    let marker = "CHANGES ARE NOT PERMITTED ABOVE THIS LINE";
-    let Some(marker_idx) = override_content.find(marker) else {
-        return Ok(template_override());
+    let Some(marker_idx) = override_content.find(OVERRIDE_BOUNDARY_MARKER) else {
+        // Never overwrite a handwritten or markerless OVERRIDE.md with a fresh
+        // placeholder template during init/refresh/upgrade (#2832).
+        return Ok(override_content.to_string());
     };
 
     let after_marker_content = &override_content[marker_idx..];
@@ -454,6 +463,12 @@ fn parse_override_sections(
             .first()
             .and_then(|line| override_body_fence_length(line.trim()))
         {
+            while meaningful.last().is_some_and(|line| {
+                let t = line.trim();
+                t.is_empty() || t == "---" || (t.starts_with("<!--") && t.ends_with("-->"))
+            }) {
+                meaningful.pop();
+            }
             if !meaningful.last().is_some_and(|line| {
                 line.trim().chars().all(|c| c == '`') && line.trim().len() >= fence_length
             }) {
@@ -620,8 +635,7 @@ pub fn get_merged_doc(repo_root: &Path, id: &str) -> Option<String> {
     let base_raw = crate::core::constitution_provider::resolve_doc_for_repo(repo_root, id)
         .ok()
         .flatten()
-        .map(|doc| doc.raw_json)
-        .or_else(|| get_embedded_doc(id));
+        .map(|doc| doc.raw_json)?;
     let canonical = canonical_override_id(id).unwrap_or_else(|| id.to_string());
 
     if let Ok(resolved) = crate::core::org_overlay::resolve_authority_chain(repo_root)
@@ -640,21 +654,16 @@ pub fn get_merged_doc(repo_root: &Path, id: &str) -> Option<String> {
                 _ => "Project Overrides",
             })
             .unwrap_or("Project Overrides");
-        return match base_raw {
-            Some(raw) => {
-                let embedded_content = render_embedded_doc_text(id, &raw);
-                Some(format!(
-                    "{}\n\n---\n\n## {}\n\n{}",
-                    embedded_content.trim(),
-                    heading,
-                    body.trim()
-                ))
-            }
-            None => Some(format!("# {canonical}\n\n## {heading}\n\n{}", body.trim())),
-        };
+        let embedded_content = render_embedded_doc_text(id, &base_raw);
+        return Some(format!(
+            "{}\n\n---\n\n## {}\n\n{}",
+            embedded_content.trim(),
+            heading,
+            body.trim()
+        ));
     }
 
-    base_raw.map(|raw| render_embedded_doc_text(id, &raw))
+    Some(render_embedded_doc_text(id, &base_raw))
 }
 
 fn render_embedded_doc_text(id: &str, raw_content: &str) -> String {
