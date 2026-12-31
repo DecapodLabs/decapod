@@ -635,6 +635,9 @@ fn issue_1083_stagnation_detection_resists_paraphrase_survives_compaction_and_di
 
     // Paraphrased proposal with identical governed state -> Stagnant (round 1).
     let mut obs2 = obs1.clone();
+    // #2589: The same obligation and evidence with a presentation-only hint change.
+    obs2.unresolved_obligations
+        .insert("ob-1".into(), "Validate that same candidate".into());
     obs2.agent_proposal_prose = "Completely rewritten eloquent explanation of the same diff".into();
     assert!(matches!(
         tracker.observe(&obs2).unwrap(),
@@ -676,6 +679,140 @@ fn issue_1083_stagnation_detection_resists_paraphrase_survives_compaction_and_di
         }
     ));
     assert_eq!(restored.stagnant_rounds, 0);
+}
+
+#[test]
+fn issue_2589_real_producer_separates_display_hints_from_material_prerequisites_and_evidence() {
+    let base_input = ObligationInput {
+        obligation_id: "ob-validate".into(),
+        requirement_id: "REQ-2589".into(),
+        task_id: "code_2589".into(),
+        pr_number: Some(2589),
+        category: ObligationCategory::Proof,
+        surface: ObligationSurface::Execution,
+        owner: "agent-a".into(),
+        accepted_revision: "rev-1".into(),
+        observed_revision: Some("rev-1".into()),
+        rule_id: "rule-validate".into(),
+        phase: "verify".into(),
+        evidence_ref: None,
+        evidence_passed: false,
+        model_declared_done: false,
+        cached_status_only: false,
+        requires_human_authority: false,
+        invalidations: vec![],
+        async_effect: None,
+        next_admissible_action: "Run `decapod validate`".into(),
+    };
+
+    let ledger1 = derive_obligation_ledger(
+        Some("code_2589"),
+        Some(2589),
+        std::slice::from_ref(&base_input),
+    );
+    let mut hint_only = base_input.clone();
+    hint_only.next_admissible_action = "Validate that same candidate now".into();
+    let ledger2 = derive_obligation_ledger(Some("code_2589"), Some(2589), &[hint_only]);
+    assert_eq!(
+        ledger1.state_fingerprint, ledger2.state_fingerprint,
+        "changing only next_admissible_action hint must not change derived ledger fingerprint"
+    );
+
+    let mut tracker = StagnationTracker::new("code_2589", 2);
+    let obs1 = StagnationObservation::from_derived_ledger(
+        "code_2589",
+        "head-1",
+        &ledger1,
+        "attempt 1",
+        1000,
+        None,
+    );
+    assert!(matches!(
+        tracker.observe(&obs1).unwrap(),
+        StagnationDisposition::Progressing { .. }
+    ));
+
+    let obs2 = StagnationObservation::from_derived_ledger(
+        "code_2589",
+        "head-1",
+        &ledger2,
+        "reworded attempt 2",
+        1010,
+        None,
+    );
+    assert!(matches!(
+        tracker.observe(&obs2).unwrap(),
+        StagnationDisposition::Stagnant {
+            repeated_rounds: 1,
+            remaining_budget: 1,
+            ..
+        }
+    ));
+
+    // Genuine new prerequisite changes fingerprint -> Progressing.
+    let mut new_prereq = base_input.clone();
+    new_prereq.obligation_id = "ob-prereq-2".into();
+    new_prereq.next_admissible_action = "Satisfy prerequisite".into();
+    let ledger_prereq = derive_obligation_ledger(
+        Some("code_2589"),
+        Some(2589),
+        &[base_input.clone(), new_prereq],
+    );
+    assert_ne!(ledger1.state_fingerprint, ledger_prereq.state_fingerprint);
+    let obs_prereq = StagnationObservation::from_derived_ledger(
+        "code_2589",
+        "head-1",
+        &ledger_prereq,
+        "new prerequisite discovered",
+        1020,
+        None,
+    );
+    assert!(matches!(
+        tracker.observe(&obs_prereq).unwrap(),
+        StagnationDisposition::Progressing {
+            unresolved_count: 2,
+            ..
+        }
+    ));
+
+    // New applicable evidence changes fingerprint -> Progressing.
+    let mut with_evidence = base_input.clone();
+    with_evidence.evidence_ref = Some("sha256:fresh-evidence-1".into());
+    let ledger_ev = derive_obligation_ledger(Some("code_2589"), Some(2589), &[with_evidence]);
+    assert_ne!(ledger1.state_fingerprint, ledger_ev.state_fingerprint);
+    let obs_ev = StagnationObservation::from_derived_ledger(
+        "code_2589",
+        "head-1",
+        &ledger_ev,
+        "attached fresh evidence",
+        1030,
+        None,
+    );
+    assert!(matches!(
+        tracker.observe(&obs_ev).unwrap(),
+        StagnationDisposition::Progressing { .. }
+    ));
+
+    // Satisfying an obligation changes fingerprint -> Progressing.
+    let mut satisfied = base_input;
+    satisfied.evidence_ref = Some("sha256:passing-evidence-2".into());
+    satisfied.evidence_passed = true;
+    let ledger_done = derive_obligation_ledger(Some("code_2589"), Some(2589), &[satisfied]);
+    let obs_done = StagnationObservation::from_derived_ledger(
+        "code_2589",
+        "head-1",
+        &ledger_done,
+        "obligation satisfied",
+        1040,
+        None,
+    );
+    assert!(matches!(
+        tracker.observe(&obs_done).unwrap(),
+        StagnationDisposition::Progressing {
+            satisfied_count: 1,
+            unresolved_count: 0,
+        }
+    ));
 }
 
 // ============================================================================
@@ -2214,6 +2351,7 @@ fn issue_2146_trajectory_dependent_proof_invalidation_on_observation_and_boundar
             },
         ],
         check_disclosures: vec![],
+        intent_alignment_assessment: None,
     };
 
     let current_revs = vec![
@@ -2688,6 +2826,7 @@ fn issue_2492_counterexample_trajectory_canonicalized_preserves_distinct_same_id
             defect_dispositions: dd,
             dependent_proofs: dp,
             check_disclosures: vec![],
+            intent_alignment_assessment: None,
         };
 
     let t1 = make_traj(

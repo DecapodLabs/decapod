@@ -1,3 +1,18 @@
+## Operating Formal Factory Verification & Recovery (#2661, #2589, #2588, #2578, #2868)
+
+- **Offline Ring-0 verification suites**: Run targeted kernel checks with zero external daemons, schedulers, or model judges:
+  - `#2661` intent alignment & legacy schema compatibility: `cargo test --locked --lib core::trajectory::tests::issue_2661_`
+  - `#2589` stagnation hints, 1,296-state transition matrix, deadline races & durable traces: `cargo test --locked --test obligation_ledger_tests` and `cargo test --locked --lib core::governed_transition::tests::issue_2589_`
+  - `#2588` effect-boundary 2×2 scope freeze: `cargo test --locked --lib core::trajectory::execution::tests::issue_2588_`
+  - `#2578` verifier independence qualification: `cargo test --locked --lib core::governed_transition::tests::issue_2578_`
+  - `#2868` sidecar verification history lookups & byte-identical governance documents: `cargo test --locked --lib core::validation_history::tests::issue_2868_`
+- **Operational recovery semantics**:
+  - When `record_transition_durable` returns `TransitionRecordOutcome::ReconciliationPending`, withhold completion claims and reconcile durable trace state before retrying.
+  - When `evaluate_effect_boundary` returns `EffectBoundaryAction::RequireReadbackBeforeRetry` or `PendingAttempt::can_retry()` is `false` after a late or conflicting effect, perform explicit state readback backed by a valid evidence digest (`PendingAttempt::record_readback_confirmed(&mut self, readback_evidence_hash)`) before dispatching any retry.
+  - When `lookup_for_target`, `lookup_current_workunit`, or `evaluate_target_verification_status` reports `VALIDATION_HISTORY_UNAVAILABLE` / `TargetVerificationStatus::Unavailable` (unreachable/corrupt sidecar ref, tampered digest, invalid SHA, or unsupported cloud backend), treat status as unavailable rather than missing or demonstrated test failure, and restore authentic sidecar history before re-querying.
+  - Legacy `1.0.0` and `1.1.0` trajectory artifacts remain readable and hash-verifiable without migration rewrites; writing, mutating, or 3-way-merging intent changes onto a trajectory via `write_trajectory`, `append_instruction`, or `merge_trajectory_section` upgrades it to `1.2.0` (`TrajectoryVerdict::Unassessed` until revision-bound independent criterion assessments covering non-empty `required_obligations` are recorded).
+  - Note: Standalone Ring-0 kernel evaluators (`evaluate_effect_boundary`, `decide_governed_transition`, `PendingAttempt`, `qualify_claim_independence`, `evaluate_target_verification_status`) are invoked via Rust library APIs and tests in this change; CLI/harness orchestration wiring is follow-up scope.
+
 ## Two-Step Release Workflow Rollout Playbook (#2642, #2849, #2879)
 
 - **Activated live checks (`#2642`, `#2849`)**:

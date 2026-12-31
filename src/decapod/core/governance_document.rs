@@ -537,7 +537,7 @@ fn validate_domain(section: &str, value: &Value) -> Result<(), DecapodError> {
                 .map_err(|e| invalid(e.to_string()))?;
         }
         "trajectory" => {
-            if !matches!(version, Some("1.0.0" | "1.1.0")) {
+            if !version.is_some_and(crate::core::trajectory::is_supported_trajectory_schema) {
                 return Err(invalid("Unsupported trajectory schema"));
             }
             let artifact: crate::core::trajectory::TrajectoryArtifact =
@@ -720,10 +720,11 @@ pub(crate) fn get_section(
         )));
     }
     if section == "trajectory" {
-        if !matches!(
-            value.get("schema_version").and_then(Value::as_str),
-            Some("1.0.0" | "1.1.0")
-        ) {
+        if !value
+            .get("schema_version")
+            .and_then(Value::as_str)
+            .is_some_and(crate::core::trajectory::is_supported_trajectory_schema)
+        {
             return Err(invalid("Unsupported trajectory schema"));
         }
         if value

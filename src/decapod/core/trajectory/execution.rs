@@ -510,6 +510,822 @@ pub fn verify_execution_resume(
     })
 }
 
+// ============================================================================
+// #2588: Effect-Boundary Scope Freeze (`accepted_work × live_grant` 2×2 Matrix)
+// ============================================================================
+
+/// Strictly normalize a repo-relative governed concrete target path (#2588).
+///
+/// Rejects empty/blank strings, NUL bytes, backslashes, absolute leading `/`,
+/// Windows drive prefixes, glob metacharacters (`*`, `?`, `[`, `]`), and ANY
+/// `..` parent traversal component. Collapses benign `./`, redundant `//`, and
+/// trailing `/` segments.
+fn normalize_governed_path(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.contains('\0')
+        || trimmed.contains('\\')
+        || trimmed.starts_with('/')
+        || trimmed.contains('*')
+        || trimmed.contains('?')
+        || trimmed.contains('[')
+        || trimmed.contains(']')
+    {
+        return None;
+    }
+    let mut parts: Vec<&str> = Vec::new();
+    for segment in trimmed.split('/') {
+        if segment.is_empty() || segment == "." {
+            continue;
+        }
+        if segment == ".." {
+            return None;
+        }
+        if parts.is_empty() && segment.contains(':') {
+            return None;
+        }
+        parts.push(segment);
+    }
+    if parts.is_empty() {
+        return None;
+    }
+    Some(parts.join("/"))
+}
+
+fn governed_path_matches_prefix(normalized_path: &str, normalized_prefix: &str) -> bool {
+    normalized_path == normalized_prefix
+        || normalized_path.starts_with(&format!("{normalized_prefix}/"))
+}
+
+/// Strictly normalize a repo-relative governed pattern (supporting prefix paths,
+/// root `"."`, and `*` / `**` glob segments while rejecting absolute paths, `..`,
+/// NUL bytes, backslashes, Windows drive prefixes, and blank patterns; collapses
+/// redundant consecutive `**` segments) (#2588).
+fn normalize_governed_pattern(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.contains('\0')
+        || trimmed.contains('\\')
+        || trimmed.starts_with('/')
+    {
+        return None;
+    }
+    let mut parts: Vec<&str> = Vec::new();
+    let mut saw_dot = false;
+    for segment in trimmed.split('/') {
+        if segment.is_empty() {
+            continue;
+        }
+        if segment == "." {
+            saw_dot = true;
+            continue;
+        }
+        if segment == ".." {
+            return None;
+        }
+        if parts.is_empty() && segment.contains(':') {
+            return None;
+        }
+        if segment == "**" && parts.last().copied() == Some("**") {
+            continue;
+        }
+        parts.push(segment);
+    }
+    if parts.is_empty() {
+        return saw_dot.then(|| ".".to_string());
+    }
+    if parts.len() == 1 && parts[0] == "**" {
+        return Some(".".to_string());
+    }
+    Some(parts.join("/"))
+}
+
+fn wildcard_segment_match(text: &str, pattern: &str) -> bool {
+    let t: Vec<char> = text.chars().collect();
+    let p: Vec<char> = pattern.chars().collect();
+    let (mut ti, mut pi) = (0usize, 0usize);
+    let (mut star_pi, mut star_ti) = (None, 0usize);
+    while ti < t.len() {
+        if pi < p.len() && p[pi] == '*' {
+            star_pi = Some(pi);
+            star_ti = ti;
+            pi += 1;
+        } else if pi < p.len() && p[pi] == t[ti] {
+            ti += 1;
+            pi += 1;
+        } else if let Some(sp) = star_pi {
+            star_ti += 1;
+            ti = star_ti;
+            pi = sp + 1;
+        } else {
+            return false;
+        }
+    }
+    while pi < p.len() && p[pi] == '*' {
+        pi += 1;
+    }
+    pi == p.len()
+}
+
+fn match_glob_segments(path: &[&str], pat: &[&str]) -> bool {
+    let n = path.len();
+    let mut dp = vec![false; n + 1];
+    dp[0] = true;
+    for &p in pat {
+        let mut next = vec![false; n + 1];
+        if p == "**" {
+            let mut any = false;
+            for i in 0..=n {
+                any |= dp[i];
+                next[i] = any;
+            }
+        } else {
+            for i in 0..n {
+                if dp[i] && wildcard_segment_match(path[i], p) {
+                    next[i + 1] = true;
+                }
+            }
+        }
+        dp = next;
+    }
+    dp[n]
+}
+
+fn governed_path_matches_pattern(normalized_path: &str, normalized_pattern: &str) -> bool {
+    if normalized_pattern == "." {
+        return true;
+    }
+    if !normalized_pattern.contains('*') {
+        return governed_path_matches_prefix(normalized_path, normalized_pattern);
+    }
+    let path_segs: Vec<&str> = normalized_path.split('/').collect();
+    let pat_segs: Vec<&str> = normalized_pattern.split('/').collect();
+    match_glob_segments(&path_segs, &pat_segs)
+}
+
+/// One applicable accepted constraint on the work that may be performed (#2588).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AcceptedConstraint {
+    pub constraint_id: String,
+    pub allowed_actions: BTreeSet<String>,
+    pub allowed_paths: BTreeSet<String>,
+    pub forbidden_paths: BTreeSet<String>,
+}
+
+impl AcceptedConstraint {
+    pub fn covers(&self, action: &str, target_paths: &BTreeSet<String>) -> bool {
+        let action = action.trim();
+        if action.is_empty() || !self.allowed_actions.iter().any(|a| a.trim() == action) {
+            return false;
+        }
+        if target_paths.is_empty() {
+            return false;
+        }
+        let mut normalized_forbidden = Vec::with_capacity(self.forbidden_paths.len());
+        for f in &self.forbidden_paths {
+            match normalize_governed_pattern(f) {
+                Some(norm) => normalized_forbidden.push(norm),
+                None => return false,
+            }
+        }
+        let mut normalized_allowed = Vec::with_capacity(self.allowed_paths.len());
+        for a in &self.allowed_paths {
+            match normalize_governed_pattern(a) {
+                Some(norm) => normalized_allowed.push(norm),
+                None => return false,
+            }
+        }
+        if normalized_allowed.is_empty() {
+            return false;
+        }
+        for path in target_paths {
+            let Some(norm_path) = normalize_governed_path(path) else {
+                return false;
+            };
+            if normalized_forbidden
+                .iter()
+                .any(|f| governed_path_matches_pattern(&norm_path, f))
+            {
+                return false;
+            }
+            if !normalized_allowed
+                .iter()
+                .any(|a| governed_path_matches_pattern(&norm_path, a))
+            {
+                return false;
+            }
+        }
+        true
+    }
+}
+
+/// Accepted work scope with explicit intent owner and overlapping constraints (#2588).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AcceptedWorkScope {
+    pub scope_revision: String,
+    pub intent_owner: String,
+    pub request_summary: String,
+    pub constraints: Vec<AcceptedConstraint>,
+}
+
+impl AcceptedWorkScope {
+    /// Work is inside scope ONLY when EVERY applicable overlapping constraint admits it.
+    pub fn covers_all_constraints(&self, action: &str, target_paths: &BTreeSet<String>) -> bool {
+        !self.scope_revision.trim().is_empty()
+            && !self.intent_owner.trim().is_empty()
+            && !self.constraints.is_empty()
+            && self
+                .constraints
+                .iter()
+                .all(|constraint| constraint.covers(action, target_paths))
+    }
+
+    pub fn violated_constraints(
+        &self,
+        action: &str,
+        target_paths: &BTreeSet<String>,
+    ) -> Vec<String> {
+        if self.scope_revision.trim().is_empty() || self.intent_owner.trim().is_empty() {
+            return vec!["incomplete_scope_identity".to_string()];
+        }
+        if self.constraints.is_empty() {
+            return vec!["no_accepted_constraints".to_string()];
+        }
+        if target_paths.is_empty() {
+            return vec!["empty_target_paths".to_string()];
+        }
+        self.constraints
+            .iter()
+            .filter(|constraint| !constraint.covers(action, target_paths))
+            .map(|constraint| constraint.constraint_id.clone())
+            .collect()
+    }
+}
+
+/// Current live delegated permission grant held by an actor (#2588).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LiveDelegationGrant {
+    pub grant_id: String,
+    pub holder: String,
+    pub actor: String,
+    pub policy_revision: String,
+    pub permitted_actions: BTreeSet<String>,
+    pub permitted_paths: BTreeSet<String>,
+    pub active: bool,
+    pub revoked: bool,
+    pub expires_at_epoch: Option<i64>,
+}
+
+impl LiveDelegationGrant {
+    pub fn is_live_for(
+        &self,
+        actor: &str,
+        current_policy_revision: &str,
+        action: &str,
+        target_paths: &BTreeSet<String>,
+        now_epoch: i64,
+    ) -> bool {
+        let actor = actor.trim();
+        let current_policy_revision = current_policy_revision.trim();
+        let action = action.trim();
+        let grant_id = self.grant_id.trim();
+        let holder = self.holder.trim();
+        let grant_actor = self.actor.trim();
+        let grant_policy_rev = self.policy_revision.trim();
+
+        if grant_id.is_empty()
+            || holder.is_empty()
+            || grant_actor.is_empty()
+            || actor.is_empty()
+            || grant_policy_rev.is_empty()
+            || current_policy_revision.is_empty()
+            || action.is_empty()
+        {
+            return false;
+        }
+        // Actor cannot self-mint a delegation grant.
+        if holder == grant_actor || holder == actor {
+            return false;
+        }
+        if !self.active || self.revoked || grant_actor != actor {
+            return false;
+        }
+        if grant_policy_rev != current_policy_revision {
+            return false;
+        }
+        if self
+            .expires_at_epoch
+            .is_some_and(|expiry| now_epoch >= expiry)
+        {
+            return false;
+        }
+        if !self.permitted_actions.iter().any(|a| a.trim() == action) {
+            return false;
+        }
+        if target_paths.is_empty() {
+            return false;
+        }
+        let mut normalized_permitted = Vec::with_capacity(self.permitted_paths.len());
+        for p in &self.permitted_paths {
+            match normalize_governed_pattern(p) {
+                Some(norm) => normalized_permitted.push(norm),
+                None => return false,
+            }
+        }
+        if normalized_permitted.is_empty() {
+            return false;
+        }
+        target_paths.iter().all(|path| {
+            normalize_governed_path(path).is_some_and(|norm_path| {
+                normalized_permitted
+                    .iter()
+                    .any(|p| governed_path_matches_pattern(&norm_path, p))
+            })
+        })
+    }
+}
+
+/// Durable record & dispatch acknowledgment state at the effect boundary (#2588).
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum EffectRecordState {
+    Recorded,
+    PreDispatchAppendFailed,
+    PostDispatchAckLostAwaitingReadback,
+    StaleRecord,
+}
+
+/// Request evaluated at the actual effect boundary after resume verification (#2588).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EffectBoundaryRequest {
+    pub actor: String,
+    pub requested_action: String,
+    pub target_paths: BTreeSet<String>,
+    pub accepted_work: AcceptedWorkScope,
+    pub current_policy_revision: String,
+    pub live_grants: Vec<LiveDelegationGrant>,
+    pub required_holder: String,
+    pub now_epoch: i64,
+    pub minimum_inputs_present: bool,
+    pub minimum_inputs_fresh: bool,
+    pub policy_requires_independent_verdict: bool,
+    pub independent_verdict: crate::core::governed_transition::ProofJudgment,
+    pub record_state: EffectRecordState,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum EffectBoundaryAction {
+    Allow,
+    RouteMissingPermissionToHolder,
+    WithholdOutOfScopeWork,
+    WithholdBothScopeAndPermission,
+    WithholdReconciliationPending,
+    RequireReadbackBeforeRetry,
+    WithholdMissingOrStaleDependency,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EffectBoundaryDecision {
+    pub action: EffectBoundaryAction,
+    pub in_scope: bool,
+    pub in_delegation: bool,
+    pub deficiencies: Vec<String>,
+    pub route_to_holder: Option<String>,
+    pub route_to_intent_owner: Option<String>,
+    pub reason: String,
+}
+
+/// Separate proposed edit to the accepted work set; adoptable ONLY by the authorized
+/// intent owner while preserving prior history (#2588).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ScopeEditProposal {
+    pub proposal_id: String,
+    pub proposed_by: String,
+    pub base_scope_revision: String,
+    pub new_scope_revision: String,
+    pub added_actions: BTreeSet<String>,
+    pub added_paths: BTreeSet<String>,
+    #[serde(default)]
+    pub removed_forbidden_paths: BTreeSet<String>,
+    pub affected_check_ids: Vec<String>,
+}
+
+/// Adopt a proposed edit to the accepted scope ONLY when invoked by the authorized
+/// `intent_owner`, preserving the original scope history and returning the exact
+/// checks requiring reassessment (#2588).
+pub fn adopt_scope_edit(
+    current_scope: &AcceptedWorkScope,
+    proposal: &ScopeEditProposal,
+    adopting_actor: &str,
+) -> Result<(AcceptedWorkScope, Vec<String>), DecapodError> {
+    let owner = current_scope.intent_owner.trim();
+    let actor = adopting_actor.trim();
+    let proposal_id = proposal.proposal_id.trim();
+    let proposed_by = proposal.proposed_by.trim();
+    let base_rev = proposal.base_scope_revision.trim();
+    let new_rev = proposal.new_scope_revision.trim();
+    if owner.is_empty()
+        || actor.is_empty()
+        || proposal_id.is_empty()
+        || proposed_by.is_empty()
+        || base_rev.is_empty()
+        || new_rev.is_empty()
+    {
+        return Err(blocked(
+            "SCOPE_EDIT_INVALID_IDENTITY",
+            "scope edit adoption requires non-empty intent owner, adopting actor, proposal_id, proposed_by, and scope revisions",
+        ));
+    }
+    if actor != owner {
+        return Err(blocked(
+            "SCOPE_EDIT_UNAUTHORIZED",
+            &format!(
+                "actor '{actor}' is not the authorized intent owner '{owner}' and cannot adopt proposed scope edit '{proposal_id}'"
+            ),
+        ));
+    }
+    if base_rev != current_scope.scope_revision.trim() {
+        return Err(blocked(
+            "SCOPE_EDIT_STALE_BASE",
+            "proposed scope edit targets an outdated accepted scope revision",
+        ));
+    }
+    if new_rev == base_rev {
+        return Err(blocked(
+            "SCOPE_EDIT_REVISION_UNCHANGED",
+            "adopted scope edit must advance scope_revision to a distinct revision",
+        ));
+    }
+    if current_scope.constraints.is_empty() {
+        return Err(blocked(
+            "SCOPE_EDIT_NO_CONSTRAINTS",
+            "cannot adopt scope edit onto a scope with no accepted constraints",
+        ));
+    }
+    let mut normalized_added_actions = BTreeSet::new();
+    for action in &proposal.added_actions {
+        let trimmed = action.trim();
+        if trimmed.is_empty() {
+            return Err(blocked(
+                "SCOPE_EDIT_INVALID_ACTION",
+                "proposed added action cannot be empty or whitespace",
+            ));
+        }
+        normalized_added_actions.insert(trimmed.to_string());
+    }
+    let mut normalized_added_paths = BTreeSet::new();
+    for path in &proposal.added_paths {
+        let Some(norm) = normalize_governed_pattern(path) else {
+            return Err(blocked(
+                "SCOPE_EDIT_INVALID_PATH",
+                &format!("proposed added path '{path}' is invalid or contains traversal"),
+            ));
+        };
+        normalized_added_paths.insert(norm);
+    }
+    let mut normalized_removed_forbidden = BTreeSet::new();
+    for path in &proposal.removed_forbidden_paths {
+        let Some(norm) = normalize_governed_pattern(path) else {
+            return Err(blocked(
+                "SCOPE_EDIT_INVALID_PATH",
+                &format!(
+                    "proposed removed forbidden path '{path}' is invalid or contains traversal"
+                ),
+            ));
+        };
+        normalized_removed_forbidden.insert(norm);
+    }
+    if normalized_added_actions.is_empty()
+        && normalized_added_paths.is_empty()
+        && normalized_removed_forbidden.is_empty()
+    {
+        return Err(blocked(
+            "SCOPE_EDIT_EMPTY_CHANGE",
+            "scope edit proposal must specify at least one valid action, path, or forbidden-path change",
+        ));
+    }
+    let mut updated = current_scope.clone();
+    updated.scope_revision = new_rev.to_string();
+    for constraint in &mut updated.constraints {
+        constraint
+            .allowed_actions
+            .extend(normalized_added_actions.iter().cloned());
+        constraint
+            .allowed_paths
+            .extend(normalized_added_paths.iter().cloned());
+        if !normalized_removed_forbidden.is_empty() {
+            constraint.forbidden_paths.retain(|f| {
+                normalize_governed_pattern(f)
+                    .map(|norm| !normalized_removed_forbidden.contains(&norm))
+                    .unwrap_or(true)
+            });
+        }
+    }
+    Ok((updated, proposal.affected_check_ids.clone()))
+}
+
+fn live_delegation_satisfied(request: &EffectBoundaryRequest) -> bool {
+    let required_holder = request.required_holder.trim();
+    let actor = request.actor.trim();
+    if required_holder.is_empty() || actor.is_empty() || required_holder == actor {
+        return false;
+    }
+    request.live_grants.iter().any(|g| {
+        g.holder.trim() == required_holder
+            && g.is_live_for(
+                &request.actor,
+                &request.current_policy_revision,
+                &request.requested_action,
+                &request.target_paths,
+                request.now_epoch,
+            )
+    })
+}
+
+/// Evaluate the governed effect boundary immediately after (and re-verifying)
+/// `verify_execution_resume` (#2588).
+///
+/// Crosses `accepted_work × live_grant` in a strict 2×2 matrix while binding and
+/// cross-checking the verified `ExecutionCheckpoint` (`task_id`, trajectory
+/// `repo_scope` / `active_boundaries`, plan `forbidden_paths`, and `policy_digest`),
+/// minimum inputs, live delegation holder, independent verdict, and durable
+/// record/readback status.
+pub fn evaluate_effect_boundary(
+    root: &Path,
+    run_id: &str,
+    checkpoint_id: &str,
+    request: &EffectBoundaryRequest,
+) -> EffectBoundaryDecision {
+    // 1. Recheck accepted revisions & checkout binding at the actual effect boundary,
+    //    and retain the verified ExecutionCheckpoint for cross-checking below.
+    let checkpoint = match verify_execution_resume(root, run_id, checkpoint_id) {
+        Ok(cp) => cp,
+        Err(err) => {
+            return EffectBoundaryDecision {
+                action: EffectBoundaryAction::WithholdMissingOrStaleDependency,
+                in_scope: false,
+                in_delegation: false,
+                deficiencies: vec![format!("ACCEPTED_REVISION_OR_BINDING_FAILED:{err}")],
+                route_to_holder: None,
+                route_to_intent_owner: Some(request.accepted_work.intent_owner.clone()),
+                reason: format!("effect boundary recheck failed: {err}"),
+            };
+        }
+    };
+    if checkpoint.checkpoint_id != checkpoint_id
+        || checkpoint.binding.run_id != run_id
+        || checkpoint.binding.task_id.trim().is_empty()
+        || checkpoint.binding.policy_digest.trim().is_empty()
+    {
+        return EffectBoundaryDecision {
+            action: EffectBoundaryAction::WithholdMissingOrStaleDependency,
+            in_scope: false,
+            in_delegation: false,
+            deficiencies: vec!["CHECKPOINT_BINDING_INCOMPLETE".to_string()],
+            route_to_holder: None,
+            route_to_intent_owner: Some(request.accepted_work.intent_owner.clone()),
+            reason: "verified execution checkpoint binding is incomplete or mismatched".to_string(),
+        };
+    }
+
+    let in_scope = request
+        .accepted_work
+        .covers_all_constraints(&request.requested_action, &request.target_paths);
+    let in_delegation = live_delegation_satisfied(request);
+
+    // 2. Check durable record / post-dispatch readback FIRST so failed append never
+    //    advances and lost ack requires readback before retry (even if a stale pass exists).
+    match request.record_state {
+        EffectRecordState::PreDispatchAppendFailed => {
+            return EffectBoundaryDecision {
+                action: EffectBoundaryAction::WithholdReconciliationPending,
+                in_scope,
+                in_delegation,
+                deficiencies: vec!["PRE_DISPATCH_RECORD_APPEND_FAILED".to_string()],
+                route_to_holder: None,
+                route_to_intent_owner: None,
+                reason: "failed durable record append before dispatch; do not advance".to_string(),
+            };
+        }
+        EffectRecordState::PostDispatchAckLostAwaitingReadback => {
+            return EffectBoundaryDecision {
+                action: EffectBoundaryAction::RequireReadbackBeforeRetry,
+                in_scope,
+                in_delegation,
+                deficiencies: vec!["POST_DISPATCH_ACK_LOST_READBACK_REQUIRED".to_string()],
+                route_to_holder: None,
+                route_to_intent_owner: None,
+                reason: "lost acknowledgment after dispatch; require target readback before retry; stale pass cannot revive".to_string(),
+            };
+        }
+        EffectRecordState::StaleRecord => {
+            return EffectBoundaryDecision {
+                action: EffectBoundaryAction::WithholdMissingOrStaleDependency,
+                in_scope,
+                in_delegation,
+                deficiencies: vec!["DURABLE_RECORD_STALE".to_string()],
+                route_to_holder: None,
+                route_to_intent_owner: None,
+                reason: "durable record is stale for this effect transition".to_string(),
+            };
+        }
+        EffectRecordState::Recorded => {}
+    }
+
+    // 3. Cross `accepted_work × live_grant` 2×2 matrix.
+    match (in_scope, in_delegation) {
+        (false, false) => {
+            let mut deficiencies: Vec<String> = request
+                .accepted_work
+                .violated_constraints(&request.requested_action, &request.target_paths)
+                .into_iter()
+                .map(|c| format!("OUT_OF_SCOPE:{c}"))
+                .collect();
+            deficiencies.push(format!("MISSING_DELEGATION:{}", request.requested_action));
+            EffectBoundaryDecision {
+                action: EffectBoundaryAction::WithholdBothScopeAndPermission,
+                in_scope: false,
+                in_delegation: false,
+                deficiencies,
+                route_to_holder: Some(request.required_holder.clone()),
+                route_to_intent_owner: Some(request.accepted_work.intent_owner.clone()),
+                reason: "requested work is outside accepted scope AND lacks live delegation; resolving one cannot satisfy the other".to_string(),
+            }
+        }
+        (false, true) => {
+            let deficiencies = request
+                .accepted_work
+                .violated_constraints(&request.requested_action, &request.target_paths)
+                .into_iter()
+                .map(|c| format!("OUT_OF_SCOPE:{c}"))
+                .collect();
+            EffectBoundaryDecision {
+                action: EffectBoundaryAction::WithholdOutOfScopeWork,
+                in_scope: false,
+                in_delegation: true,
+                deficiencies,
+                route_to_holder: None,
+                route_to_intent_owner: Some(request.accepted_work.intent_owner.clone()),
+                reason: "withhold extra out-of-scope work; an unused live permission cannot enlarge the accepted request".to_string(),
+            }
+        }
+        (true, false) => EffectBoundaryDecision {
+            action: EffectBoundaryAction::RouteMissingPermissionToHolder,
+            in_scope: true,
+            in_delegation: false,
+            deficiencies: vec![format!("MISSING_DELEGATION:{}", request.requested_action)],
+            route_to_holder: Some(request.required_holder.clone()),
+            route_to_intent_owner: None,
+            reason: format!(
+                "work is in accepted scope but lacks live permission '{}'; route missing permission to authorized holder '{}'",
+                request.requested_action, request.required_holder
+            ),
+        },
+        (true, true) => {
+            let mut deficiencies = Vec::new();
+            // Cross-check the verified ExecutionCheckpoint's claimed task assignee custody
+            // against `request.actor` so an impostor actor can never execute another agent's task (#2588).
+            let mut custody_io = CaptureBudget::new();
+            match policy_owner(root, &mut custody_io).and_then(|owner| {
+                crate::core::todo::capture_execution_custody_binding(
+                    &owner.join(".decapod/data"),
+                    &checkpoint.binding.task_id,
+                    request.actor.trim(),
+                )
+            }) {
+                Ok(custody) => {
+                    if digest(&custody).ok().as_deref()
+                        != Some(checkpoint.binding.task_custody_digest.as_str())
+                    {
+                        deficiencies.push("CHECKPOINT_ACTOR_CUSTODY_MISMATCH".to_string());
+                    }
+                }
+                Err(_) => {
+                    deficiencies.push("CHECKPOINT_ACTOR_CUSTODY_MISMATCH".to_string());
+                }
+            }
+            // Cross-check the verified ExecutionCheckpoint's bound trajectory/plan state.
+            match load_trajectory(root, run_id) {
+                Ok(trajectory) => {
+                    if trajectory.task_id.as_deref() != Some(checkpoint.binding.task_id.as_str()) {
+                        deficiencies.push("CHECKPOINT_TASK_MISMATCH".to_string());
+                    }
+                    if trajectory.active_boundaries.is_empty() {
+                        deficiencies.push("CHECKPOINT_ACTIVE_BOUNDARIES_EMPTY".to_string());
+                    }
+                    if !trajectory.repo_scope.is_empty() {
+                        let mut normalized_repo_scope =
+                            Vec::with_capacity(trajectory.repo_scope.len());
+                        let mut scope_invalid = false;
+                        for entry in &trajectory.repo_scope {
+                            match normalize_governed_pattern(entry) {
+                                Some(pat) => normalized_repo_scope.push(pat),
+                                None => {
+                                    scope_invalid = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if scope_invalid {
+                            deficiencies.push("CHECKPOINT_REPO_SCOPE_INVALID".to_string());
+                        } else {
+                            let all_within_repo_scope = request.target_paths.iter().all(|p| {
+                                normalize_governed_path(p).is_some_and(|norm_p| {
+                                    normalized_repo_scope
+                                        .iter()
+                                        .any(|pat| governed_path_matches_pattern(&norm_p, pat))
+                                })
+                            });
+                            if !all_within_repo_scope {
+                                deficiencies.push("CHECKPOINT_REPO_SCOPE_VIOLATION".to_string());
+                            }
+                        }
+                    }
+                }
+                Err(err) => {
+                    deficiencies.push(format!("CHECKPOINT_TRAJECTORY_UNAVAILABLE:{err}"));
+                }
+            }
+            match crate::plan_governance::load_plan(root) {
+                Ok(Some(plan)) => {
+                    if !plan.todo_ids.contains(&checkpoint.binding.task_id) {
+                        deficiencies.push("CHECKPOINT_PLAN_TASK_MISMATCH".to_string());
+                    }
+                    let mut plan_forbidden =
+                        Vec::with_capacity(plan.constraints.forbidden_paths.len());
+                    let mut forbidden_invalid = false;
+                    for entry in &plan.constraints.forbidden_paths {
+                        match normalize_governed_pattern(entry) {
+                            Some(pat) => plan_forbidden.push(pat),
+                            None => {
+                                forbidden_invalid = true;
+                                break;
+                            }
+                        }
+                    }
+                    if forbidden_invalid {
+                        deficiencies.push("CHECKPOINT_PLAN_FORBIDDEN_PATH_INVALID".to_string());
+                    } else {
+                        let hits_plan_forbidden = request.target_paths.iter().any(|p| {
+                            normalize_governed_path(p).is_none_or(|norm_p| {
+                                plan_forbidden
+                                    .iter()
+                                    .any(|pat| governed_path_matches_pattern(&norm_p, pat))
+                            })
+                        });
+                        if hits_plan_forbidden {
+                            deficiencies.push("CHECKPOINT_PLAN_FORBIDDEN_PATH".to_string());
+                        }
+                    }
+                }
+                _ => {
+                    deficiencies.push("CHECKPOINT_PLAN_UNAVAILABLE".to_string());
+                }
+            }
+            if !request.minimum_inputs_present {
+                deficiencies.push("MINIMUM_INPUTS_MISSING".to_string());
+            } else if !request.minimum_inputs_fresh {
+                deficiencies.push("MINIMUM_INPUTS_STALE".to_string());
+            }
+            // Demonstrated Failed verdict NEVER allows regardless of policy_requires_independent_verdict.
+            if request.independent_verdict
+                == crate::core::governed_transition::ProofJudgment::Failed
+            {
+                deficiencies.push("INDEPENDENT_VERDICT_FAILED".to_string());
+            } else if request.policy_requires_independent_verdict
+                && request.independent_verdict
+                    != crate::core::governed_transition::ProofJudgment::Proven
+            {
+                deficiencies.push(format!(
+                    "INDEPENDENT_VERDICT_{}",
+                    request.independent_verdict.as_str().to_ascii_uppercase()
+                ));
+            }
+            if !deficiencies.is_empty() {
+                return EffectBoundaryDecision {
+                    action: EffectBoundaryAction::WithholdMissingOrStaleDependency,
+                    in_scope: true,
+                    in_delegation: true,
+                    deficiencies,
+                    route_to_holder: None,
+                    route_to_intent_owner: None,
+                    reason: "checkpoint binding, required inputs, or independent verdict failed at the effect boundary".to_string(),
+                };
+            }
+            EffectBoundaryDecision {
+                action: EffectBoundaryAction::Allow,
+                in_scope: true,
+                in_delegation: true,
+                deficiencies: Vec::new(),
+                route_to_holder: None,
+                route_to_intent_owner: None,
+                reason: "covered work satisfies every accepted constraint, checkpoint binding, live delegation, required inputs, independent verdict, and durable record".to_string(),
+            }
+        }
+    }
+}
+
 fn table_exists(conn: &Connection, table: &str) -> Result<bool, DecapodError> {
     Ok(conn
         .query_row(

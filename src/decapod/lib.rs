@@ -15066,6 +15066,7 @@ fn run_trajectory_command(
                     shortcut_risk_signals,
                     unresolved_assumptions,
                     completion_claim,
+                    intent_alignment_assessment: None,
                 },
             )?;
             println!("{}", serde_json::to_string_pretty(&artifact).unwrap());

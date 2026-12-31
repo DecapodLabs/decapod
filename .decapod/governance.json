@@ -1412,6 +1412,11 @@
       "id": "cp-merge-3-2885-2883",
       "summary": "Merge P0 #2885/#2883 (d1e338f43: Plane 4 witnesses.db rollback journal recovery and 0.206.x entrypoint history) preserving ancestry.",
       "input_digest": "sha256:ad34b39a5eb9685ad9af6b9ad4afd7bd29ebe1f81f75ea94ab61c704f7d2bd3a"
+    },
+    {
+      "id": "cp-merge-4-pr2898",
+      "summary": "Merge PR #2898 (b028aa785: Formal Factory Ring-0 contracts #2661/#2589/#2588/#2578 and #2868 sidecar verification hardening) preserving ancestry and superset of #2900/#2898 tests.",
+      "input_digest": "sha256:6043a82583c4b6ad5c775909083919e39beb6a36be69dcfee1cdd5682b6a9227"
     }
   ],
   "intents": {
