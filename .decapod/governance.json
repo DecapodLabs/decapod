@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b36fc4c78e3bfa40b3e46182b78cdef287b9405e",
+    "accepted_commit": "9f338766162e8b32a304d840263ce012ae9c11c6",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1378,89 +1378,35 @@
     }
   },
   "change": {
-    "id": "change_01MB4TATKBPADS3TMGBFPC2ZK5",
-    "base_commit": "b36fc4c78e3bfa40b3e46182b78cdef287b9405e",
+    "id": "change_01MB5FTDAX4TAADBTW19VXDN8F",
+    "base_commit": "9f338766162e8b32a304d840263ce012ae9c11c6",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-offline-constitution-2803-2767-2832": {
-      "statement": "The default offline Decapod build packages and embeds all 241 assets/constitution.json nodes, enforces CLI/RPC parity without override-only fallback or extension-store shadowing, preserves handwritten markerless OVERRIDE.md files verbatim on re-init, and validates OVERRIDE.md directives before updating cached checksums.",
-      "falsifier": "Any missing/divergent embedded node in bundled_constitution_matches_the_authored_graph_without_a_provider, any CLI/RPC mismatch or override-only read in offline_clean_home_cli_rpc_constitution_and_override_e2e_2767_2832, or any overwritten markerless OVERRIDE.md or cached malformed directive in override_preservation_and_validation_before_checksum_cache_2832.",
+    "public-omni-2862": {
+      "statement": "The Omnigent v0.199 report links to the immutable public bundle. The offline research check rejects invalid digests, missing transcript bindings and workstation-only documentation links.",
+      "falsifier": "Any of the seven report targets is unpinned or fails its public hash, a digest or transcript mutation passes, or a workstation-specific public reference remains.",
       "status": "supported",
       "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
+        "docs/conformance/observed-omnigent-host-qualification-v0.199.json",
+        "docs/research/authority-independence/REPRODUCIBILITY_MANIFEST.json",
+        "tests/test_research_packages.py"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-offline-constitution-2803-2767-2832",
-      "summary": "Embed full 241-node offline Constitution, fix CLI/RPC parity and store shadowing, preserve handwritten OVERRIDE.md on re-init, and validate directives before checksum caching",
-      "input_digest": "sha256:e5e977678f0bc83ed561136eb1be22e05451242e42e2bbf07395166d0ae4601a",
+      "id": "evidence-2862",
+      "summary": "Repair public Omnigent evidence, attach raw transcript hashes and check all research manifests in CI",
+      "input_digest": "sha256:c2364ab734fb1ade358fbcd6bc4931940a3c7f60531b3a3beb92fa92d9d2edcc",
       "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
-      ]
-    },
-    {
-      "id": "chk-offline-constitution-2803-2767-2832-r2",
-      "summary": "Restore 0.207.0 Dockerfile pin, refresh 0.207.0 spec manifest, and record explicit spec reviews for INTENT/ARCHITECTURE/INTERFACES",
-      "input_digest": "sha256:204b698e936a4b661d327706df42a94df1ff58cbf2c00301ef79554c2a45bf90",
-      "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
-      ]
-    },
-    {
-      "id": "chk-offline-constitution-2803-2767-2832-final",
-      "summary": "Keep built-in 241-node offline Constitution (#2803), enforce CLI/RPC parity and non-shadowing Memoria fallback (#2767), preserve handwritten markerless OVERRIDE.md on re-init and validate directives before caching checksums (#2832)",
-      "input_digest": "sha256:76c61949f592d2a9f364d7223c60e9dd7540d13c3d67a7aebb440c40f5832926",
-      "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
-      ]
-    },
-    {
-      "id": "chk-offline-constitution-2803-2767-2832-v3",
-      "summary": "Keep built-in 241-node offline Constitution (#2803), enforce CLI/RPC parity and non-shadowing Memoria fallback (#2767), preserve handwritten markerless OVERRIDE.md on re-init and validate directives before caching checksums (#2832), and reconcile reviewed_sources_digest",
-      "input_digest": "sha256:7116032927e704bd16e26703dfcd6e483bc4d32a8b72b084cb27f88f499e9282",
-      "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
-      ]
-    },
-    {
-      "id": "chk-offline-constitution-2803-2767-2832-v4",
-      "summary": "Keep built-in 241-node offline Constitution (#2803), enforce CLI/RPC parity and non-shadowing Memoria fallback (#2767), preserve handwritten markerless OVERRIDE.md on re-init and validate directives before caching checksums (#2832), rebased on v0.207.1",
-      "input_digest": "sha256:47a430eeb95a2b1c6cd5b6034a95dc7ca74ba02125884b79ead952140169a71c",
-      "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
-      ]
-    },
-    {
-      "id": "chk-offline-constitution-2803-2767-2832-v5",
-      "summary": "Keep built-in 241-node offline Constitution (#2803), enforce CLI/RPC parity and non-shadowing Memoria fallback (#2767), preserve handwritten markerless OVERRIDE.md on re-init and validate directives before caching checksums (#2832), with 0.207.1 projections refreshed",
-      "input_digest": "sha256:922288d56ae2c0bb96af397abea98a34f60d653e4219678ab51cbc4fec425027",
-      "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
-      ]
-    },
-    {
-      "id": "chk-offline-constitution-2803-2767-2832-bazel-lock",
-      "summary": "Sync MODULE.bazel.lock after Cargo.toml package.include update and reconcile reviewed_sources_digest",
-      "input_digest": "sha256:3dab150ae264b0cf36f7a28bd9bb02685e65d5c445224b3050acf2f54e89f9cc",
-      "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs"
-      ]
-    },
-    {
-      "id": "chk-offline-constitution-2803-2767-2832-trailing-comment",
-      "summary": "Allow trailing HTML comments/separators after closed OVERRIDE.md four-backtick fences while keeping unclosed fences fail-closed",
-      "input_digest": "sha256:7fc033f85c1120fe171865c0a7f3d5b3950927b8400f23bc7e7a102231af2d29",
-      "proof_refs": [
-        "tests/slim_kernel_constitution_provider.rs",
-        "tests/validate_termination.rs"
+        "docs/conformance/observed-omnigent-host-qualification-v0.199.json",
+        "tests/test_research_packages.py"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5": {
+    "intent:change_01MB5FTDAX4TAADBTW19VXDN8F": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1470,14 +1416,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
+      "id": "intent:change_01MB5FTDAX4TAADBTW19VXDN8F",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Keep built-in offline Constitution and fix OVERRIDE.md preservation/validation (#2803, #2767, #2832)",
-      "refined_intent": "Keep built-in offline Constitution and fix OVERRIDE.md preservation/validation (#2803, #2767, #2832)",
+      "raw_intent": "Repair #2862 Omnigent evidence, public research links and reproducibility CI",
+      "refined_intent": "Repair #2862 Omnigent evidence, public research links and reproducibility CI",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1490,7 +1436,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Keep built-in offline Constitution and fix OVERRIDE.md preservation/validation (#2803, #2767, #2832)",
+      "intent": "Repair Omnigent qualification provenance and references for #2862. Bind six private session transcripts by hash, reconcile historical digests, link the public study and clean-clone guide, and check the documentation corpus in CI.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1500,86 +1446,63 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #2803, #2767, and #2832; parse_override_sections trims trailing HTML comments and separators after closed four-backtick fences.",
-          "reviewed_code_fingerprint": "b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef",
-          "reviewed_diff_fingerprint": "e95a85e864c813daa2dfce55656412794bfdb645e6816ad53f0830c2ca49eeb6",
-          "spec_material_hash": "81f8b54f2df710cd5070210fbb40398d789fbba8f3fba48790554f40a9ef85cf"
+          "reason": "Documented provenance boundaries between the Decapod report, private measurements, and public study bytes.",
+          "reviewed_code_fingerprint": "2f24fac2ddc0fb92186d57b833031f555f9148467d1cbcd55c42788ae57fc1c5",
+          "reviewed_diff_fingerprint": "5236d0b714bae1fa4a8dd7adade9d006b87f6c3f02a703fd035e66eb29c2e44b",
+          "spec_material_hash": "1d84a3e964b4418126f824f88a5efec2fe27f0825fdd29d85d138880bcbbfea8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for built-in offline 241-node Constitution packaging (#2803), CLI/RPC resolved lookup parity and non-shadowing Memoria store fallback (#2767), and handwritten OVERRIDE.md preservation plus pre-cache directive validation (#2832), including trailing HTML comments after closed four-backtick fences.",
-          "reviewed_code_fingerprint": "b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef",
-          "reviewed_diff_fingerprint": "e95a85e864c813daa2dfce55656412794bfdb645e6816ad53f0830c2ca49eeb6",
-          "spec_material_hash": "e8cdb15245a8f4d10d85d686ee9888fdfad91d0b2d1fa21de72ce5c0b4f806cf"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md against trailing-comment fix in parse_override_sections: no operational contract changes.",
-          "reviewed_code_fingerprint": "b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef",
-          "reviewed_diff_fingerprint": "e95a85e864c813daa2dfce55656412794bfdb645e6816ad53f0830c2ca49eeb6",
-          "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
+          "reason": "Documented lowercase SHA-256, typed missing values and direct session transcript references for #2862.",
+          "reviewed_code_fingerprint": "2f24fac2ddc0fb92186d57b833031f555f9148467d1cbcd55c42788ae57fc1c5",
+          "reviewed_diff_fingerprint": "5236d0b714bae1fa4a8dd7adade9d006b87f6c3f02a703fd035e66eb29c2e44b",
+          "spec_material_hash": "178f9ebab3eb2a6fde66e5a52f09394b531637ce304cfebdcdab81f95c5f4c66"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md against trailing-comment fix in parse_override_sections: unclosed body fences still fail closed with OVERRIDE_UNCLOSED_BODY_FENCE.",
-          "reviewed_code_fingerprint": "b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef",
-          "reviewed_diff_fingerprint": "e95a85e864c813daa2dfce55656412794bfdb645e6816ad53f0830c2ca49eeb6",
+          "reason": "Existing selective disclosure still applies. The public inventory contains logical filenames, counts and hashes only. The offline verifier has no network or repository mutation privileges.",
+          "reviewed_code_fingerprint": "2f24fac2ddc0fb92186d57b833031f555f9148467d1cbcd55c42788ae57fc1c5",
+          "reviewed_diff_fingerprint": "5236d0b714bae1fa4a8dd7adade9d006b87f6c3f02a703fd035e66eb29c2e44b",
           "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Keep built-in offline Constitution and fix OVERRIDE.md preservation/validation (#2803, #2767, #2832)",
+      "title": "Repair #2862 Omnigent evidence, public research links and reproducibility CI",
       "todo_ids": [
-        "bugs_01mb4t8h0xdg1x7w"
+        "bugs_01mb5fkw5mpc2s2m"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798688830Z"
+      "updated_at": "1798702489Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Preserve historical observations and do not publish private transcripts or machine identifiers."
       ],
-      "artifact_hash": "sha256:69bc7bbe6e2a0cd8a9dfcc09ac1ab9f07ba3366dc818ba4f7c3614c2dab319e4",
+      "artifact_hash": "sha256:18db8c9423a389021a3331b8655ff68312a636dbafb1a0f5e5404e5ed4c751e2",
       "checks": [
         {
-          "name": "cli_contract_enforcement",
+          "name": "anonymous-downloads",
           "status": "passed"
         },
         {
-          "name": "constitution_claims",
+          "name": "archived-receipts",
+          "status": "partial"
+        },
+        {
+          "name": "native-and-offline-replay",
           "status": "passed"
         },
         {
-          "name": "constitution_doctrine_2400",
+          "name": "public-docs-mutations",
           "status": "passed"
         },
         {
-          "name": "constitution_memoria_qualification_2767",
-          "status": "passed"
-        },
-        {
-          "name": "constitution_scaffolding",
-          "status": "passed"
-        },
-        {
-          "name": "gate_admission_and_resilience",
-          "status": "passed"
-        },
-        {
-          "name": "obligation_ledger_tests",
-          "status": "passed"
-        },
-        {
-          "name": "org_constitution_overlay_877",
-          "status": "passed"
-        },
-        {
-          "name": "slim_kernel_constitution_provider",
+          "name": "raw-archive",
           "status": "passed"
         }
       ],
@@ -1588,92 +1511,163 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
+            "intent_id": "intent:change_01MB5FTDAX4TAADBTW19VXDN8F",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
+            "intent_id": "intent:change_01MB5FTDAX4TAADBTW19VXDN8F",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB4TATRPBMQW2GDK1SG1DB5V",
+            "detail": "trajectory:branch_01MB5FTDTQCJG5MT2AZYRKGPFS",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
+            "intent_id": "intent:change_01MB5FTDAX4TAADBTW19VXDN8F",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB5FTDTQCJG5MT2AZYRKGPFS",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB5FTDAX4TAADBTW19VXDN8F",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB4TATRPBMQW2GDK1SG1DB5V": {
+          "branch_01MB5FTDTQCJG5MT2AZYRKGPFS": {
             "evidence_only": true,
-            "id": "branch_01MB4TATRPBMQW2GDK1SG1DB5V",
-            "intent_id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
+            "id": "branch_01MB5FTDTQCJG5MT2AZYRKGPFS",
+            "intent_id": "intent:change_01MB5FTDAX4TAADBTW19VXDN8F",
             "steps": [
               {
                 "action": "trajectory.record",
+                "command": "decapod infer orientation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "Cargo.toml",
-                  "assets/build/compress_constitution.rs",
-                  "src/decapod/core/assets.rs",
-                  "src/decapod/core/constitution_cli.rs",
-                  "src/decapod/core/constitution_provider.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/core/extracted_plugins.rs",
-                  "src/decapod/lib.rs"
+                  "docs/conformance/observed-omnigent-host-qualification-v0.199.md",
+                  "docs/research/authority-independence/REPRODUCIBILITY_MANIFEST.json",
+                  "docs/research/verify_research_packages.py",
+                  ".github/workflows/ci.yml",
+                  "Verified 16 local archive receipts against the checked-in manifest. Two Memoria digests differ. Six session transcripts located, CLI 1.6.3 binary identity unavailable."
                 ],
                 "proof_refs": [
-                  "slim_kernel_constitution_provider",
-                  "constitution_memoria_qualification_2767",
-                  "constitution_claims",
-                  "constitution_doctrine_2400",
-                  "constitution_scaffolding",
-                  "org_constitution_overlay_877",
-                  "cli_contract_enforcement",
-                  "obligation_ledger_tests",
-                  "gate_admission_and_resilience"
+                  "archived-receipts"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "python3 -I -B tests/test_research_packages.py",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/README.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "docs/audits/governed-state-machine-audit.md",
+                  "docs/benchmarks/v1-ecdysis-sidecar-evaluation.md",
+                  "docs/conformance/observed-interop-receipts-v0.163.md",
+                  "docs/conformance/observed-omnigent-host-qualification-v0.199.json",
+                  "docs/conformance/observed-omnigent-host-qualification-v0.199.md",
+                  "docs/research/authority-independence/AUTHOR_REVIEW_PACKAGE.md",
+                  "docs/research/authority-independence/CITATION.cff",
+                  "docs/research/authority-independence/REPRODUCIBILITY_MANIFEST.json",
+                  "docs/research/authority-independence/citation.bib",
+                  "docs/research/host-outcome-pilot/sec12-host-activation-2026-11-26.md",
+                  "docs/research/host-outcome-pilot/wave8-host-activation-2026-11-27.md",
+                  "docs/research/verify_research_packages.py",
+                  "tests/test_research_packages.py",
+                  "tests/unit/core/research_claims_tests.rs",
+                  "The 16 retained inputs matched after two corrections. All 18 bundle files matched anonymous downloads at 58cee336d65b66c55dccf2539a4fc6166d035efb, with 17 checksums and 14 archive mappings. Four pinned Memoria report digests agreed. All six measured transcript bindings match the public manifest. Offline and native setup passed. The six Python tests cover 21 JSON files and reject mutations."
+                ],
+                "proof_refs": [
+                  "raw-archive",
+                  "anonymous-downloads",
+                  "native-and-offline-replay",
+                  "public-docs-mutations"
+                ],
+                "scope": [
+                  "docs, evidence verifier, tests, living specifications and generated governance",
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "Cargo.toml",
-        "assets/build/compress_constitution.rs",
-        "src/decapod/core/assets.rs",
-        "src/decapod/core/constitution_cli.rs",
-        "src/decapod/core/constitution_provider.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/extracted_plugins.rs",
-        "src/decapod/lib.rs"
+      "declared_commands": [
+        "decapod infer orientation",
+        "python3 -I -B tests/test_research_packages.py",
+        "python3 replay.py",
+        "python3 replay.py --native",
+        "rustfmt --edition 2024 --check tests/unit/core/research_claims_tests.rs",
+        "shasum -a 256 -c SHA256SUMS"
       ],
-      "intent_id": "intent:change_01MB4TATKBPADS3TMGBFPC2ZK5",
-      "modified_files": [],
+      "destination": "pull request",
+      "evidence": [
+        "The 16 retained inputs matched after two corrections. All 18 bundle files matched anonymous downloads at 58cee336d65b66c55dccf2539a4fc6166d035efb, with 17 checksums and 14 archive mappings. Four pinned Memoria report digests agreed. All six measured transcript bindings match the public manifest. Offline and native setup passed. The six Python tests cover 21 JSON files and reject mutations.",
+        "Verified 16 local archive receipts against the checked-in manifest. Two Memoria digests differ. Six session transcripts located, CLI 1.6.3 binary identity unavailable."
+      ],
+      "inspected_files": [
+        ".github/workflows/ci.yml",
+        "docs/conformance/observed-omnigent-host-qualification-v0.199.md",
+        "docs/research/authority-independence/REPRODUCIBILITY_MANIFEST.json",
+        "docs/research/verify_research_packages.py"
+      ],
+      "intent_id": "intent:change_01MB5FTDAX4TAADBTW19VXDN8F",
+      "modified_files": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/README.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/SEMANTICS.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "docs/audits/governed-state-machine-audit.md",
+        "docs/benchmarks/v1-ecdysis-sidecar-evaluation.md",
+        "docs/conformance/observed-interop-receipts-v0.163.md",
+        "docs/conformance/observed-omnigent-host-qualification-v0.199.json",
+        "docs/conformance/observed-omnigent-host-qualification-v0.199.md",
+        "docs/research/authority-independence/AUTHOR_REVIEW_PACKAGE.md",
+        "docs/research/authority-independence/CITATION.cff",
+        "docs/research/authority-independence/REPRODUCIBILITY_MANIFEST.json",
+        "docs/research/authority-independence/citation.bib",
+        "docs/research/host-outcome-pilot/sec12-host-activation-2026-11-26.md",
+        "docs/research/host-outcome-pilot/wave8-host-activation-2026-11-27.md",
+        "docs/research/verify_research_packages.py",
+        "tests/test_research_packages.py",
+        "tests/unit/core/research_claims_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
+        "docs, evidence verifier, tests, living specifications and generated governance",
         "root"
       ],
-      "run_id": "branch_01MB4TATRPBMQW2GDK1SG1DB5V",
+      "run_id": "branch_01MB5FTDTQCJG5MT2AZYRKGPFS",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mb4t8h0xdg1x7w",
+      "task_id": "bugs_01mb5fkw5mpc2s2m",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

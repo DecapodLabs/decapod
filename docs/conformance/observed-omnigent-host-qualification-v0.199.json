@@ -1,0 +1,95 @@
+{
+  "schema_version": "decapod.omnigent-qualification.v1",
+  "report": "observed-omnigent-host-qualification-v0.199.md",
+  "observed_utc": "2026-12-23",
+  "provenance": {
+    "transcripts": "SHA-256 and byte count measured on retained raw files before any redaction. Logical names omit session identifiers. The private files are withheld. These measurements do not establish a contemporaneous timestamp.",
+    "timing_source": "Runner timing from the named summary and record in the original archive, including wait time. It cannot be reconstructed from the export alone.",
+    "usage_source": "A uses the native log counter. B1, B2, B3 and C use the exported usage_by_model total_tokens. Native agy did not report usage.",
+    "billing_source": "Unrounded total_cost_usd in the Omnigent export. The B3 free-tier and C counters were read during recovery. Neither native log supplied a cost."
+  },
+  "profiles": [
+    {
+      "profile": "A",
+      "summary": "runs/decapod/matched_results.json",
+      "record": "profile_A_native_codex_decapod",
+      "elapsed_s": 229.66,
+      "transcript": {
+        "path": "runs/decapod/profile_A_matched.log",
+        "bytes": 102827,
+        "sha256": "92e7dc136b8051f474552551925a49d6e3e95aec45b00cd4700d8a274df70b05"
+      },
+      "total_tokens": 31389,
+      "native_exit": 0
+    },
+    {
+      "profile": "B1",
+      "summary": "runs/decapod/minimal_results.json",
+      "record": "profile_B_omnigent_codex_decapod",
+      "elapsed_s": 241.65,
+      "transcript": {
+        "path": "runs/decapod/profile_B_omnigent_codex_decapod.jsonl",
+        "bytes": 60184,
+        "sha256": "a3d8e693417be944f16a2509000df49908acc444ea3f97e17a9b26c5c24d3f92"
+      },
+      "total_tokens": 85434,
+      "total_cost_usd": 0.1479488,
+      "session_status": "timeout"
+    },
+    {
+      "profile": "B2",
+      "summary": "runs/decapod/matched_results.json",
+      "record": "profile_B2_omnigent_codex_decapod_approve_for_me",
+      "elapsed_s": 240.39,
+      "transcript": {
+        "path": "runs/decapod/profile_B2.jsonl",
+        "bytes": 107306,
+        "sha256": "0ec96b9daf414c510705fb66b9af3e5da9b4510d96a74ac71557dce687a45285"
+      },
+      "total_tokens": 830609,
+      "total_cost_usd": 0.7060748000000001,
+      "session_status": "timeout"
+    },
+    {
+      "profile": "B3",
+      "summary": "runs/decapod/omnigent_opencode2032_free_result.json",
+      "record": "decapod_trial",
+      "elapsed_s": 244.93,
+      "transcript": {
+        "path": "runs/decapod/profile_B_opencode2032.jsonl",
+        "bytes": 577482,
+        "sha256": "216708f3a467e491abbf8d85cc90554983f72430d34204789431bedc773f3c42"
+      },
+      "total_tokens": 167624,
+      "total_cost_usd": 0.0,
+      "session_status": "timeout"
+    },
+    {
+      "profile": "C",
+      "summary": "runs/decapod/minimal_results.json",
+      "record": "profile_C_omnigent_codex_no_decapod",
+      "elapsed_s": 43.0,
+      "transcript": {
+        "path": "runs/decapod/profile_C_omnigent_codex_no_decapod.jsonl",
+        "bytes": 34266,
+        "sha256": "88b32c4f6123aa164b1fc65a7a418fa7a826ec2b2f51db5f158812d81866ea78"
+      },
+      "total_tokens": 91795,
+      "total_cost_usd": 0.1592368,
+      "session_status": "idle"
+    },
+    {
+      "profile": "D",
+      "summary": "runs/decapod/matched_results.json",
+      "record": "profile_D_native_agy_decapod",
+      "elapsed_s": 242.99,
+      "transcript": {
+        "path": "runs/decapod/profile_D_agy.log",
+        "bytes": 1127,
+        "sha256": "c22d6265d3ac56fd6aec26fec33c925abb90fa45a747dd8fa75a3a33681cfa44"
+      },
+      "native_exit": 3
+    }
+  ],
+  "bundle_manifest": "https://raw.githubusercontent.com/DecapodLabs/research/58cee336d65b66c55dccf2539a4fc6166d035efb/studies/DL-RES-002-authority-is-not-intelligence/reproduction/omnigent-v0.199.0/manifest.json"
+}

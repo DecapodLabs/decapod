@@ -1,3 +1,12 @@
+## Public research regression (#2862)
+
+The CI library suite exercises `docs/research/verify_research_packages.py`
+and checks mutations for shortened, repeated and misplaced digests, absent
+transcript bindings and machine-specific links. The pilot's explicit absence
+reasons and the empirical assurance subprocess timings have separate
+contracts. Verify the published study with its own checksums and replay.
+No public check can independently reconstruct a withheld agent transcript.
+
 ## Unified Multi-Workstream Consolidation Verification
 
 - **History custody & zero-squash invariant**: All 24 consolidated feature/PR tips plus synced `origin/master` (`283f600e9`) are preserved as true Git ancestors via `git merge --no-ff`, verified by `git merge-base --is-ancestor` and `decapod govern artifacts verify-checkpoints --base-branch origin/master --head-ref HEAD --target-base master` (`status=ok`).
@@ -3458,8 +3467,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `2f24fac2ddc0fb92186d57b833031f555f9148467d1cbcd55c42788ae57fc1c5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

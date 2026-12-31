@@ -1,3 +1,10 @@
+## Reproducible host evidence (#2862)
+
+Researchers following the v0.199 Omnigent report need the versioned fixture,
+oracle and receipts from a clean clone. Keep the recorded outcomes, label
+unavailable identities, and separate what anyone can replay from telemetry
+that an operator can only check against retained private files.
+
 ## Built-In Offline Constitution Packaging, CLI/RPC Parity & Handwritten `OVERRIDE.md` Custody (#2803, #2767, #2832)
 
 Keeps the complete 241-node `assets/constitution.json` graph built into the default, free, offline Decapod binary while keeping optional Tier 1 plugin extraction separate, eliminates override-only read divergence between CLI and RPC, prevents extension-only Memoria stores from shadowing the built-in Constitution, and protects handwritten `.decapod/OVERRIDE.md` files from silent replacement or false-success checksum caching:
@@ -2245,7 +2252,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 868 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (4), `examples/` (1), `packages/` (4), `src/` (387), `tests/` (401)
+- Tracked significant codebase files: 869 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (4), `examples/` (1), `packages/` (4), `src/` (387), `tests/` (402)
 - Core modules: 249 | Workflows: 12 | Integration targets: 273
 <!-- decapod:codebase-contract:end -->
 
@@ -2253,8 +2260,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `2f24fac2ddc0fb92186d57b833031f555f9148467d1cbcd55c42788ae57fc1c5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

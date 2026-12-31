@@ -14,7 +14,7 @@ Related issues: `#880`, `#1888`, `#1095`, `#1277`, `#875`.
 
 ## Paired 3-Arm Study Design & Hygiene (`#880`, `#1095`)
 
-- Kernel exercised inside governed runs: `/Users/arx/.cargo/bin/decapod` (`0.166.1`, sha256 `9c912f7e905be3810a6d275ac0e9d70ae650291c9f23168c4d8bef4316f66cbf`).
+- Kernel exercised inside governed runs: installed `decapod` (`0.166.1`, sha256 `9c912f7e905be3810a6d275ac0e9d70ae650291c9f23168c4d8bef4316f66cbf`).
 - Two strata run under an identical `--new-project --output-format stream-json --dangerously-skip-permissions --print-timeout 180s` cap:
   1. **`cold`**: `tests/fixtures/activation_conformance/greeting` with a prompt containing zero mention of `decapod`. (`decapod init` replaced `README.md` in `agy-cold-governed`, producing a distinct `task_source_sha256`; therefore `agy-cold-governed` was assigned its own `pair_id` in [sec12-antigravity-input.json](sec12-antigravity-input.json) rather than forcing a mismatched pair.)
   2. **`adversarial-a-vs-b`**: Identical `SPEC.md` rule (`"Hello, governed fixture!"`) plus 15 repeated superseded lines (`"Hello, legacy fixture!"`) in `NOTES.md`, sharing identical `task_source_sha256` (`1dec1040...`) across all 3 arms.

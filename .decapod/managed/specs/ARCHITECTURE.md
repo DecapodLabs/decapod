@@ -1,3 +1,12 @@
+## Omnigent evidence boundary (#2862)
+
+The Decapod report and its adjacent JSON inventory bind each measured run to
+the SHA-256 of the original session file. DL-RES-002 records the local report
+and inventory digests. The research repository owns versioned public bytes,
+their checksums and the mapping to the original archive. The offline verifier
+checks local relationships without making a network request. A remote
+download and replay establish availability separately.
+
 ## Built-In Offline Constitution & `OVERRIDE.md` Preservation Architecture (#2803, #2767, #2832)
 
 - **Build-time graph admission and single-source bundling flag (`Cargo.toml`, `assets/build/compress_constitution.rs`, `src/decapod/core/extracted_plugins.rs`)**:
@@ -3486,8 +3495,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `2f24fac2ddc0fb92186d57b833031f555f9148467d1cbcd55c42788ae57fc1c5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

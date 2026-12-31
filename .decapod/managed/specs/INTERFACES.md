@@ -1,3 +1,12 @@
+## Public qualification inventory (#2862)
+
+In `docs/conformance` and `docs/research`, a non-null SHA-256 value is 64
+lowercase hex digits. A null value leaves the identity unavailable. In the
+outcome protocol, `identity_missing` maps a null field's name to its reason.
+For session metrics, place `transcript.path` (logical .jsonl or .log name)
+and `transcript.sha256` on the run. Hash the original raw file before any
+redaction. A summary digest cannot identify a raw transcript.
+
 ## Built-In Offline Constitution & `OVERRIDE.md` Custody Contracts (#2803, #2767, #2832)
 
 - **Build-time & runtime bundling invariants (`Cargo.toml`, `assets/build/compress_constitution.rs`, `src/decapod/core/assets.rs`, `src/decapod/core/extracted_plugins.rs`)**:
@@ -4292,8 +4301,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b20064370ca159bde725995d0d494425fdaf7be54bca9f7549e39f8a039205ef`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `2f24fac2ddc0fb92186d57b833031f555f9148467d1cbcd55c42788ae57fc1c5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
