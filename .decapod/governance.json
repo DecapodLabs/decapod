@@ -1418,6 +1418,11 @@
       "id": "cp-2642-2849-2879-workflows",
       "summary": "Activated #2642 ci.yml docker timeout (25m) and #2849 release.yml CLI parity gate, admitted Step-1 #2879 DRAFT_GATED_RELEASE_WORKFLOW_DIGEST with staged fixture and bash/mock-gh tests, reconciled reviewed_sources_digest, updated 6 living specs and 0.208.0 projections, and passed 175/175 tests",
       "input_digest": "sha256:f873155d812d346b50e12c8aacd4e1b2666d5d9b1da91463b1cf45472bf8bdf2"
+    },
+    {
+      "id": "cp-2642-2849-2879-merge-2896",
+      "summary": "Merged origin/master (#2896 / #2881 handoff at 41fe41061) cleanly and refreshed specs at Decapod 0.208.0",
+      "input_digest": "sha256:c8aaa06fb4babda6861075bf5f5814129dc5d0ca8bf19acddd2c06bac86d4182"
     }
   ],
   "intents": {
