@@ -1,8 +1,7 @@
-## Scoped Containment Authority Boundaries (#2880) & Fail-Closed Handoff Readback (#2881)
+## Scoped Containment Authority Boundaries (#2880)
 
 - **Authority non-enlargement & lifecycle non-restoration (`#2880`, `src/decapod/core/action_admission/scoped_containment.rs`)**: Only independently verified authorities can modify effective containment scope (`UNAUTHORIZED_DISPOSITION`); `ScopedRestriction` cannot widen `allowed_action_classes` or `allowed_write_subpaths` beyond `BoundaryPolicy` (`RESTRICTION_ENLARGES_PERMISSIONS`); retired scopes cannot be revived (`RETIRED_SCOPE_IMMUTABLE`); process exit, service restart, transport reconnect, lease rotation/expiry, handoff, duplicate delivery, and delayed acknowledgments never silently restore revoked or held authority.
 - **Anti-conflation & lost-reply safety (`#2880`)**: Delivery acknowledgments never prove target application, never downgrade acted/verified operations, and never renew custody (`apply_delayed_acknowledgment`). Unknown or stale target observations remain `UnresolvedPendingReconciliation` with zero automatic retry or destructive cleanup; duplicate or conflicting target effects open `ScopedInvestigationRequired` even when final bytes match expected; reauthorization after `AuthorizedRelease` requires fresh independent evidence.
-- **Read-only non-initializing handoff & fail-closed continuation (`#2881`, `src/decapod/core/inquisition/handoff.rs`, `src/decapod/core/observability_projections/snapshot.rs`)**: Exact task and paginated obligation reads enforce `PRAGMA query_only = ON` with zero schema/index creation or fallback from cloud to local SQLite. Stale or scope-mismatched continuation cursors fail closed (`STALE_HANDOFF_CONTINUATION`), SQLite read/prepare failures emit explicit `Unavailable` coverage and abstentions instead of empty `Complete` results, and opposing intents without explicit task binding trigger `AMBIGUOUS_INTENT_BINDING` rather than guessing by map enumeration order.
 
 ## Marketplace plugin workflows
 
@@ -2231,7 +2230,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4837393073427671e4066caacde8044468e634e2688e4d1816b6147373ebd069`
+- Repository signal fingerprint: `79fdfc54e18a495233b84ecb4432be6fea895164eca3835ccb2dd6975fe17a05`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

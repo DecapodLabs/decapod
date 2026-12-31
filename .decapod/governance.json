@@ -1436,6 +1436,14 @@
         "tests/observability_projections.rs",
         "tests/scoped_containment_2880.rs"
       ]
+    },
+    {
+      "id": "cp_2880_merge_2896",
+      "summary": "Sync with origin/master (#2896), preserve #2880 scoped containment/recovery, refresh 0.208.0 specs and 4/4 canonical reviews",
+      "input_digest": "sha256:fed3a008d30712eab2ccb15bab765a38282043d5bd79bde086a99039ca1ee9fe",
+      "proof_refs": [
+        "tests/scoped_containment_2880.rs"
+      ]
     }
   ],
   "intents": {
@@ -1479,34 +1487,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified #2880 scoped_containment module and #2881 keyset-paginated handoff architecture after origin/master (v0.208.0) merge",
-          "reviewed_code_fingerprint": "4837393073427671e4066caacde8044468e634e2688e4d1816b6147373ebd069",
-          "reviewed_diff_fingerprint": "5cd72f50062bbf1829d35384b8cb2529ac5da400a2227170b55b2b962ad306b3",
-          "spec_material_hash": "a75e403d77fdbf5aa8ba8915c3bedfdc6fe132ddbb2edbe418aaabb5110e3075"
+          "reason": "Verified #2880 scoped_containment architecture alongside origin/master (#2896)",
+          "reviewed_code_fingerprint": "79fdfc54e18a495233b84ecb4432be6fea895164eca3835ccb2dd6975fe17a05",
+          "reviewed_diff_fingerprint": "a08a60a060b5530a6041d71fd1611b9b1a9f91e8461e95fdf541f1e010c072de",
+          "spec_material_hash": "c34d990db54dd14681c72be5e2e542769a6ba5cb14743f7048573f08a0f22f78"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified #2880 containment/recovery types and #2881 additive handoff query/bundle fields after origin/master (v0.208.0) merge",
-          "reviewed_code_fingerprint": "4837393073427671e4066caacde8044468e634e2688e4d1816b6147373ebd069",
-          "reviewed_diff_fingerprint": "5cd72f50062bbf1829d35384b8cb2529ac5da400a2227170b55b2b962ad306b3",
-          "spec_material_hash": "51172b4fbbcd14c2b97dd5017064050fe2a883ed20ccd416e67ea86993b63dd0"
+          "reason": "Verified #2880 containment/recovery interfaces alongside origin/master (#2896)",
+          "reviewed_code_fingerprint": "79fdfc54e18a495233b84ecb4432be6fea895164eca3835ccb2dd6975fe17a05",
+          "reviewed_diff_fingerprint": "a08a60a060b5530a6041d71fd1611b9b1a9f91e8461e95fdf541f1e010c072de",
+          "spec_material_hash": "8b02c28266eebbb386448f669ea64d57ba68f3408b0de82a0ef1246bfe91ff78"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified #2880 lost-reply recovery and #2881 handoff pagination operations after origin/master (v0.208.0) merge",
-          "reviewed_code_fingerprint": "4837393073427671e4066caacde8044468e634e2688e4d1816b6147373ebd069",
-          "reviewed_diff_fingerprint": "5cd72f50062bbf1829d35384b8cb2529ac5da400a2227170b55b2b962ad306b3",
-          "spec_material_hash": "8a73284913d9c0499f5827dcc289ec073ccd6a8755f0ea0591af8d033b847842"
+          "reason": "Verified #2880 lost-reply recovery operations alongside origin/master (#2896)",
+          "reviewed_code_fingerprint": "79fdfc54e18a495233b84ecb4432be6fea895164eca3835ccb2dd6975fe17a05",
+          "reviewed_diff_fingerprint": "a08a60a060b5530a6041d71fd1611b9b1a9f91e8461e95fdf541f1e010c072de",
+          "spec_material_hash": "e0a6987410d3cc1d7a4651076427b19387d02ccb7fd39eb99ba3ab00475153ed"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified #2880 authority non-enlargement/anti-conflation and #2881 read-only fail-closed continuation boundaries after origin/master (v0.208.0) merge",
-          "reviewed_code_fingerprint": "4837393073427671e4066caacde8044468e634e2688e4d1816b6147373ebd069",
-          "reviewed_diff_fingerprint": "5cd72f50062bbf1829d35384b8cb2529ac5da400a2227170b55b2b962ad306b3",
-          "spec_material_hash": "557f519441c13ef9d5d2f048e1eeb3bc382c21db13cee63c7675093de8db4722"
+          "reason": "Verified #2880 authority non-enlargement and anti-conflation boundaries alongside origin/master (#2896)",
+          "reviewed_code_fingerprint": "79fdfc54e18a495233b84ecb4432be6fea895164eca3835ccb2dd6975fe17a05",
+          "reviewed_diff_fingerprint": "a08a60a060b5530a6041d71fd1611b9b1a9f91e8461e95fdf541f1e010c072de",
+          "spec_material_hash": "4a34855c58d6e098d724d9ff6a83c89cf45d26fd2e3029084e2155a4863a45d9"
         }
       ],
       "state": "APPROVED",
@@ -1517,7 +1525,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798714203Z"
+      "updated_at": "1798756603Z"
     },
     "trajectory": {
       "active_boundaries": [

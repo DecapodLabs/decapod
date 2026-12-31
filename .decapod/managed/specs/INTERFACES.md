@@ -1,13 +1,21 @@
-## Scoped Containment & Recovery (`#2880`) and Selected-Handoff Pagination (`#2881`) Interfaces
+## Scoped Containment & Recovery Interfaces (#2880)
 
 - **Scoped containment & evidence-bound recovery surface (`src/decapod/core/action_admission/scoped_containment.rs`, re-exported via `decapod::core::action_admission`)**:
   - Schemas: `SCOPED_CONTAINMENT_SCHEMA` (`decapod.scoped-containment.v1`), `CONTAINMENT_READBACK_SCHEMA` (`decapod.containment-readback.v1`), `LOST_REPLY_RECONCILIATION_SCHEMA` (`decapod.lost-reply-reconciliation.v1`), `HELPER_FANOUT_CORRELATION_SCHEMA` (`decapod.helper-fanout-correlation.v1`), `COLD_RECOVERY_BUNDLE_SCHEMA` (`decapod.cold-recovery-bundle.v1`), `CONTAINMENT_QUALIFICATION_SCHEMA` (`decapod.containment-qualification.v1`).
   - Types: `ScopedDispositionKind`, `ScopedContainmentScope`, `RestrictionNarrowing`, `ScopedDispositionRecord`, `DispositionTransitionError`, `NonAuthorizingLifecycleEvent`, `WorkerLifecycleState`, `TransportDeliveryState`, `AdmittedEffectState`, `EvidenceQualificationStatus`, `ConfirmedObservationSnapshot`, `ContainmentReadback`, `InterruptStage`, `TargetEffectObservation`, `DurableOperationState`, `DelayedAcknowledgment`, `StaleAckRejection`, `LostReplyReconciliationAction`, `LostReplyReconciliationVerdict`, `HelperEffectDisposition`, `HelperFanOutTaskEntry`, `HelperFanOutReport`, `EvidenceRecordRef`, `ClassifiedEvidenceRef`, `ColdRecoveryBundle`, `QualificationOutcome`, `ContainmentQualificationCheck`, `ContainmentQualificationReport`.
   - Functions: `validate_restriction_non_enlargement`, `apply_scoped_disposition`, `resolve_effective_disposition`, `build_containment_readback`, `apply_delayed_acknowledgment`, `reconcile_lost_reply_before_replacement`, `correlate_helper_revision_fanout`, and `recover_for_cold_recipient`.
-- **Selected-handoff exact lookup & continuation surface (`src/decapod/core/observability_projections/snapshot.rs`, `src/decapod/core/inquisition/handoff.rs`, `src/decapod/core/inquisition/mod.rs`)**:
-  - Exact lookup: `ReadonlyTaskLookupOutcome`, `read_task_by_id_readonly`, `read_task_by_id_readonly_for_backend`.
-  - Additive backwards-compatible fields on `HandoffInquisitionQuery` (`continuation_cursor: Option<String>`, `max_obligations_per_page: Option<usize>`) and `PortableContextBundleV2` (`coverage_status: HandoffCoverageStatus`, `has_more_obligations: bool`, `next_continuation_cursor: Option<String>`, `selected_task_in_plan: Option<bool>`).
-  - Fail-closed continuation error codes: `INVALID_HANDOFF_CONTINUATION`, `STALE_HANDOFF_CONTINUATION`, and abstention codes `AMBIGUOUS_INTENT_BINDING`, `MISSING_INTENT_BINDING`, `SOURCE_QUERY_FAILED`, `SOURCE_UNAVAILABLE`.
+
+## Scoped Handoff Pagination, Coverage & Multi-Surface Contracts (#2881)
+
+- **CLI, RPC & MCP handoff query parameters (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/inquisition/handoff.rs`, `src/decapod/core/agent_interop/mcp.rs`, `docs/agent/command-contracts.md`)**:
+  - CLI: `decapod inquisition handoff [--dir <PATH>] [--task-id <ID>] [--session-id <ID>] [--environment <ENV>] [--continuation-cursor <CURSOR>] [--max-obligations-per-page <1..=128>] [--format json|text]`.
+  - RPC (`inquisition.handoff`) & MCP (`decapod_inquisition_handoff`): additive optional `HandoffInquisitionQuery.{continuation_cursor: Option<String>, max_obligations_per_page: Option<usize>}` (default `DEFAULT_HANDOFF_OBLIGATIONS_PER_PAGE = 128`, hard ceiling `MAX_HANDOFF_OBLIGATIONS_PER_PAGE = 128`; invalid page sizes `< 1` or `> 128` fail closed with `INVALID_PAGE_SIZE`).
+- **Additive `PortableContextBundleV2` pagination & 4-way coverage surface (`src/decapod/core/inquisition/handoff.rs`, re-exported via `src/decapod/core/inquisition/mod.rs` & `src/decapod/core/context_bundle.rs`)**:
+  - Types & constants: `HandoffCoverageStatus::{Complete, Partial, Unavailable, Denied}`, `HandoffPaginationSummary` (`page_index`, `page_size`, `returned_in_page`, `prior_delivered`, `has_more`, `next_cursor`, `complete_from_zero`, `after_obligation_id`), `HandoffSourceCoverage` (`status`, `backend`, `task_source`, `governance_source`, `obligation_source`, `complete_empty_confirmed`), `DEFAULT_HANDOFF_OBLIGATIONS_PER_PAGE`, `MAX_HANDOFF_OBLIGATIONS_PER_PAGE`, and `run_handoff_inquisition_with_remote_adapter`.
+  - Synchronized `InquisitionReceipt.coverage` (`BoundedCoverage` via `finalize_inquisition_receipt_with_coverage`): maps `Complete` -> `TotalsSemantics::Exact`, `Partial` -> `partial_response = true, has_more = true, TotalsSemantics::LowerBound`, `Unavailable` -> `partial_response = true, TotalsSemantics::Unknown, missing_fields: [TypedObservationDiagnostic]`, and `Denied` -> `partial_response = true, TotalsSemantics::Unknown, denial_reasons: [TypedObservationDiagnostic]`. Unconditionally keeps `grants_current_readiness = false`, `authoritative = false`, `read_only = true`, and `transcript_included = false`.
+- **Exact read-only lookup & remote/sidecar adapter surfaces (`src/decapod/core/observability_projections/snapshot.rs`, `src/decapod/core/observability_projections/qualification.rs`, `src/decapod/core/dactyl_todo.rs`, `src/decapod/core/sidecar_state.rs`, `src/decapod/core/causal_graph.rs`)**:
+  - Exports `RemoteReadDiagnosticKind::AccessDenied` (mapped to `DiagnosticCategory::Denied`), `RemoteTaskReadAdapter::read_task_readonly`, `read_task_by_id_readonly_with_remote_adapter`, `DactylTodoStore::get_task_readonly`, `SidecarStateRepo::{get_task_readonly_offline, list_active_readonly_offline}`, `CausalGraphQuery.{focus_task_id, focus_intent_id}`, and `CausalGraph.source_truncated`.
+  - Deterministic abstention & denial codes: `TASK_NOT_FOUND`, `TASK_OUTSIDE_CURRENT_PLAN`, `MISSING_INTENT_BINDING`, `AMBIGUOUS_INTENT_BINDING`, `INVALID_CONTINUATION_CURSOR`, `CONTINUATION_SCOPE_MISMATCH`, `STALE_CONTINUATION_CURSOR`, `SQLITE_ACCESS_DENIED`, `SQLITE_SOURCE_UNAVAILABLE`, `SQLITE_QUERY_FAILED`, `GOVERNANCE_ACCESS_DENIED`, `GOVERNANCE_UNAVAILABLE`, `SIDECAR_ACCESS_DENIED`, `SIDECAR_NOT_INITIALIZED`, `SIDECAR_OBLIGATIONS_UNSUPPORTED`, `REMOTE_OBSERVE_ACCESS_DENIED`, `CLOUD_DATASTORE_READBACK_UNAVAILABLE`, and `REMOTE_OBLIGATIONS_UNSUPPORTED`.
 
 ## Built-In Offline Constitution & `OVERRIDE.md` Custody Contracts (#2803, #2767, #2832)
 
@@ -4307,7 +4315,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4837393073427671e4066caacde8044468e634e2688e4d1816b6147373ebd069`
+- Repository signal fingerprint: `79fdfc54e18a495233b84ecb4432be6fea895164eca3835ccb2dd6975fe17a05`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
