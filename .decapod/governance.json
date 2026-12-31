@@ -1473,6 +1473,11 @@
       "id": "restore-v02070-dockerfile-pin",
       "summary": "Restore v0.207.0 DECAPOD_IMAGE and DECAPOD_VERSION pin in .decapod/managed/Dockerfile.decapod and align .manifest.json with zero v0.207.0 projection drift",
       "input_digest": "sha256:039645fd4260ce20fd76c3589899bdf15fca53065003e17e190813f6d2a797a6"
+    },
+    {
+      "id": "merge-origin-master-b36fc4c78-memoria-060",
+      "summary": "Merge origin/master b36fc4c78 (PR #2876 memoria-core 0.5.6 -> 0.6.0), run reconcile-merge, and refresh v0.207.0 projections",
+      "input_digest": "sha256:258128f07f1ae7acd7e10dd4d2e367e0e9ab499c19a2a3da66015feada4d97af"
     }
   ],
   "intents": {
