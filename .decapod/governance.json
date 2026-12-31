@@ -227,6 +227,15 @@
         "statement": "Lockstep cascade upgrade pins memoria-core=0.5.6 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
         "status": "open"
       },
+      "claim:claim:cascade-deps-0.6.0-0.30.3": {
+        "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "tests/release_dependency_policy.rs"
+        ],
+        "statement": "Lockstep cascade upgrade pins memoria-core=0.6.0 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
+        "status": "open"
+      },
       "claim:claim:cascade-v2-step1-memoria-driver": {
         "falsifier": "Any independent dactyl-db advance ahead of memoria-core, missing parity check, failed rollback, un-admitted workflow digest or pull_request trigger, CONTROLLER_CONTRACT_UNSUPPORTED under v0.204.0, or failed decapod validate.",
         "proof_refs": [
@@ -1527,6 +1536,11 @@
         "src/decapod/plugins/policy.rs",
         "tests/plugins/policy.rs"
       ]
+    },
+    {
+      "id": "merge-origin-master-9f3387661-pr2887",
+      "summary": "Merge origin/master 9f3387661 (PR #2887 offline Constitution + #2832 OVERRIDE.md custody), refresh v0.207.1 manifest/specs, re-bind 4/4 canonical spec reviews, and re-verify fmt, clippy, and all affected suites.",
+      "input_digest": "sha256:27806f18cfe91909ef27e1afd127a2b952e886aeb4f2be59b8d6168546b5bfa1"
     }
   ],
   "intents": {
@@ -1570,33 +1584,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #2882 zero-CLI pre-PR GitHub Issue approval carrier (github_issue_comment) and #2867 48-byte PKCS#8 v1 loader atop origin/master 8c8bdf47b (v0.207.1).",
-          "reviewed_code_fingerprint": "114ab66674da6f21fab619901f1283d933b88993029b586d6b67f299bf1b8ebb",
-          "reviewed_diff_fingerprint": "65c664c03920db04d9181146a80fa172c1bf4e5aa4e50298cc4f59751bc6adc0",
-          "spec_material_hash": "64746aa53623d7cbb7d6d63d5d3037741736ddede841b169e7c251f0c449c147"
+          "reason": "Merged origin/master 9f3387661 (PR #2887 offline Constitution + #2832 OVERRIDE.md custody) and refreshed v0.207.1 specs preserving both #2887 and #2866-#2882.",
+          "reviewed_code_fingerprint": "ef415365897e7b48299b2c565072eb1ce98bae64e909172ccdb2f9e93f3e9b54",
+          "reviewed_diff_fingerprint": "15f9d8004d70994e6d73a852565400626e3866154c5952c8b5781fc57b20576a",
+          "spec_material_hash": "ac467ed19ad140cc3cd1ec3acf0a97b7e61dc6f7635239609026e6295ecd4617"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for --github-issue <ISSUE_NUMBER>, ContractTransitionConsumeCarriers, github_issue_number/github_comment_id receipt fields, and 48-byte PKCS#8 v1 tolerance atop v0.207.1.",
-          "reviewed_code_fingerprint": "114ab66674da6f21fab619901f1283d933b88993029b586d6b67f299bf1b8ebb",
-          "reviewed_diff_fingerprint": "65c664c03920db04d9181146a80fa172c1bf4e5aa4e50298cc4f59751bc6adc0",
-          "spec_material_hash": "dedcd8cdbf5de6c293fd8bd36855b8313eb6fea56f71727146cab0bc9453493d"
+          "reason": "Merged origin/master 9f3387661 (PR #2887) and refreshed v0.207.1 specs preserving both #2887 and #2866-#2882.",
+          "reviewed_code_fingerprint": "ef415365897e7b48299b2c565072eb1ce98bae64e909172ccdb2f9e93f3e9b54",
+          "reviewed_diff_fingerprint": "15f9d8004d70994e6d73a852565400626e3866154c5952c8b5781fc57b20576a",
+          "spec_material_hash": "d6b6d113db0ab8fb237f36c92b5b755a3400f8858db2f95dc5b6b23b9a8ba35a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md documenting zero-CLI pre-PR GitHub Issue maintainer approval workflow (#2882) and legacy PKCS#8 v1 tolerance (#2867).",
-          "reviewed_code_fingerprint": "114ab66674da6f21fab619901f1283d933b88993029b586d6b67f299bf1b8ebb",
-          "reviewed_diff_fingerprint": "65c664c03920db04d9181146a80fa172c1bf4e5aa4e50298cc4f59751bc6adc0",
+          "reason": "Merged origin/master 9f3387661 (PR #2887) and refreshed v0.207.1 specs preserving both #2887 and #2866-#2882.",
+          "reviewed_code_fingerprint": "ef415365897e7b48299b2c565072eb1ce98bae64e909172ccdb2f9e93f3e9b54",
+          "reviewed_diff_fingerprint": "15f9d8004d70994e6d73a852565400626e3866154c5952c8b5781fc57b20576a",
           "spec_material_hash": "f72883fe520e9f0ba574ddc2f0fad2535656681daed4eb4569dbf947634aaac4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for #2882 fail-closed GitHub Issue maintainer approval boundary (PR-as-issue/bot/agent/unprivileged/revocation rejection) and #2867 PKCS#8 v1/v2 validation boundary.",
-          "reviewed_code_fingerprint": "114ab66674da6f21fab619901f1283d933b88993029b586d6b67f299bf1b8ebb",
-          "reviewed_diff_fingerprint": "65c664c03920db04d9181146a80fa172c1bf4e5aa4e50298cc4f59751bc6adc0",
+          "reason": "Merged origin/master 9f3387661 (PR #2887) and refreshed v0.207.1 specs preserving both #2887 and #2866-#2882.",
+          "reviewed_code_fingerprint": "ef415365897e7b48299b2c565072eb1ce98bae64e909172ccdb2f9e93f3e9b54",
+          "reviewed_diff_fingerprint": "15f9d8004d70994e6d73a852565400626e3866154c5952c8b5781fc57b20576a",
           "spec_material_hash": "26385271405b910659e5f3b2514266d85916d3f7c16d66538a96c5b009635d5c"
         }
       ],
@@ -1608,13 +1622,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798692489Z"
+      "updated_at": "1798707297Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c2a277627a63106f2244b8237082ebff995696be96983f7a7f6cafad1625cd34",
+      "artifact_hash": "sha256:80ad8b28ed2132ac8285f18f42983897b5141c343d7d671c215e49722928b879",
       "checks": [
         {
           "name": "clippy_1_96_1_all_targets_all_features",
@@ -1685,6 +1699,14 @@
           "status": "passed"
         },
         {
+          "name": "slim_kernel_constitution_provider",
+          "status": "passed"
+        },
+        {
+          "name": "transition_approval_sidecar_history_units",
+          "status": "passed"
+        },
+        {
           "name": "transition_approval_unit_tests",
           "status": "passed"
         },
@@ -1735,10 +1757,17 @@
             "intent_id": "intent:change_01MB2YYZRN0YJP9582PEAFM6SJ",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MB2YYZZTQP40D7SZ07850BZN",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MB2YYZRN0YJP9582PEAFM6SJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB2YYZZTQP40D7SZ07850BZN": {
@@ -1893,6 +1922,27 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "Merged origin/master 9f3387661 (PR #2887): cargo fmt 0 diffs, clippy --all-targets --all-features -D warnings 0 warnings, slim_kernel_constitution_provider 6/6, plugins_policy_tests 28/28, cloud_dpop_e2e_1878 6/6, doc_alignment 7/7, docs_manifest_parity 1/1, trust_egress_gate 10/10, targeted unit tests 8/8."
+                ],
+                "proof_refs": [
+                  "slim_kernel_constitution_provider",
+                  "plugins_policy_tests",
+                  "cloud_dpop_e2e_1878",
+                  "doc_alignment_and_manifest_parity",
+                  "trust_egress_gate",
+                  "transition_approval_sidecar_history_units",
+                  "clippy_all_targets_and_rustfmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1908,6 +1958,7 @@
       "destination": "pull request",
       "evidence": [
         "110 targeted unit tests, consumer_readiness (#2871/#2818), plugins_policy_tests (#2867/#2818/#2294), doc_alignment, docs_manifest_parity, cargo fmt, and rustc 1.96.1 clippy --all-targets --all-features -D warnings all passed with 0 failures",
+        "Merged origin/master 9f3387661 (PR #2887): cargo fmt 0 diffs, clippy --all-targets --all-features -D warnings 0 warnings, slim_kernel_constitution_provider 6/6, plugins_policy_tests 28/28, cloud_dpop_e2e_1878 6/6, doc_alignment 7/7, docs_manifest_parity 1/1, trust_egress_gate 10/10, targeted unit tests 8/8.",
         "RED baseline failed tests/cloud_dpop_e2e_1878.rs:1477 with backend=state instead of darkmatter; GREEN after todo_backend_label fix: cloud_dpop_e2e_1878 6/6, doc_alignment 7/7, docs_manifest_parity 1/1, release_dependency_policy 13/13 (memoria-core 0.6.0), sidecar 2874+2868 2/2, fmt+clippy 0 warnings",
         "RED baseline failed tests/plugins/policy.rs:2449 with CONTRACT_TRANSITION_KEY_INVALID on 48-byte PKCS#8 v1; GREEN after #2882 + PKCS#8 v1 fix atop v0.207.1 (8c8bdf47b): transition_approval unit 6/6, plugins_policy_tests 28/28, consumer_readiness dual_root 5/5, trust_egress_gate 10/10, doc_alignment 7/7, docs_manifest_parity 1/1, cargo fmt 0 diffs, clippy --all-targets --all-features -D warnings 0 warnings",
         "RED unset|unset -> GREEN 0|never and 0.51s fail-fast on loopback HTTP 401 Basic remote for #2874; fixed Bazel relative CARGO_BIN_EXE_decapod resolution in tests/plugins/policy.rs (27/27 passed); clippy 1.96.1 -D warnings and cargo fmt passed cleanly"

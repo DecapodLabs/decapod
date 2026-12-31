@@ -1,3 +1,11 @@
+## Built-In Offline Constitution Packaging, CLI/RPC Parity & Handwritten `OVERRIDE.md` Custody (#2803, #2767, #2832)
+
+Keeps the complete 241-node `assets/constitution.json` graph built into the default, free, offline Decapod binary while keeping optional Tier 1 plugin extraction separate, eliminates override-only read divergence between CLI and RPC, prevents extension-only Memoria stores from shadowing the built-in Constitution, and protects handwritten `.decapod/OVERRIDE.md` files from silent replacement or false-success checksum caching:
+
+- **Default offline Constitution packaging & build-time admission (`Cargo.toml`, `assets/build/compress_constitution.rs`, `src/decapod/core/extracted_plugins.rs`, `#2803`, `#2767`)**: Includes `assets/constitution.json` in Cargo package metadata, validates and embeds the full 241-node graph via `constitution_admission::validate` alongside `core/KERNEL_ORIENTATION` and `docs/agent/*`, sets `BUNDLED_CONSTITUTION_INCLUDED = true` and `BUNDLED_CONSTITUTION_NODE_COUNT = base_count`, and delegates `extracted_plugins::is_bundled_constitution_enabled()` to `core::assets::is_bundled_constitution_enabled()` as the single source of truth.
+- **CLI/RPC parity & non-shadowing base resolution (`src/decapod/core/constitution_cli.rs`, `src/decapod/core/constitution_provider.rs`, `src/decapod/core/assets.rs`, `#2767`)**: Requires a resolved base document in both `decapod constitution get <id> --resolved` and `constitution.get` RPC (never returning override-only output when the mandatory base is missing), and allows extension-only Memoria Constitution stores to fall through to the built-in Constitution rather than shadowing base nodes.
+- **Lossless handwritten `OVERRIDE.md` preservation & fail-closed directive validation (`src/decapod/core/assets.rs`, `src/decapod/core/docs_cli.rs`, `src/decapod/lib.rs`, `#2832`)**: Preserves markerless/handwritten `.decapod/OVERRIDE.md` bytes verbatim across `init`, re-init, `blend_overrides`, and `render_fenced_override_upgrade`, reports unparsed markerless text distinctly as `OverrideChecksumStatus::UnmarkedInactive` with a safe non-mutating migration hint, and runs `assets::validate_override_structure` before refreshing or confirming any cached checksum (even with `--force` or on a cache hit) so duplicate IDs, unknown directive IDs, and unclosed body fences fail closed without clobbering last-valid evidence.
+
 ## Unified Multi-Workstream Consolidation & Ring-0 Preservation (#2479, #2482, #2484, #2494, #2572, #2596, #2652, #2658, #2668, #2725, #2737, #2740, #2764, #2765, #2766, #2767, #2768, #2781, #2782, #2783, #2785, #2795, #2801, #2802, #2803, #2807, #2808, #2811, #2814, #2816, #2822, #2824, #2828, #2831, #2833, #2835, #2836, #2845, #2846, #2848, #2849, #2851, #2856, #2857)
 
 Unifies the open non-release engineering, custody, slim-kernel, marketplace-host, developer-experience, public-documentation, and OpenResearch workstreams onto `origin/master` while preserving every original commit lineage and keeping zero private references in public artifacts:
@@ -2256,7 +2264,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `114ab66674da6f21fab619901f1283d933b88993029b586d6b67f299bf1b8ebb`
+- Repository signal fingerprint: `ef415365897e7b48299b2c565072eb1ce98bae64e909172ccdb2f9e93f3e9b54`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

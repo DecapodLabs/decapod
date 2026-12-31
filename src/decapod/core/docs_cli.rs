@@ -99,6 +99,7 @@ pub struct DocsRunResult {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum OverrideChecksumStatus {
     MissingOverride,
+    UnmarkedInactive,
     Cached,
     Updated,
     Unchanged,
@@ -114,6 +115,18 @@ pub fn sync_override_checksum(
     if !override_path.exists() {
         return Ok(OverrideChecksumStatus::MissingOverride);
     }
+
+    let raw_content =
+        std::fs::read_to_string(&override_path).map_err(error::DecapodError::IoError)?;
+    if assets::is_unmarked_override_content(&raw_content) {
+        // Authored text without the generated boundary marker is preserved
+        // verbatim and reported distinctly as inactive without caching success (#2832).
+        return Ok(OverrideChecksumStatus::UnmarkedInactive);
+    }
+
+    // Validate override directive syntax and authority chain BEFORE refreshing
+    // or confirming any cached checksum state, even with --force or cache hit (#2832).
+    assets::validate_override_structure(repo_root)?;
 
     let current_checksum = calculate_sha256(&override_path)?;
     if force {
@@ -315,6 +328,20 @@ pub fn run_docs_cli(cli: DocsCli) -> Result<DocsRunResult, error::DecapodError> 
                 OverrideChecksumStatus::MissingOverride => {
                     println!("ℹ No OVERRIDE.md found at {}", override_path.display());
                     println!("  Run `decapod init` to create one.");
+                }
+                OverrideChecksumStatus::UnmarkedInactive => {
+                    println!(
+                        "⚠ {} contains authored text without the boundary marker (`{}`)",
+                        override_path.display(),
+                        assets::OVERRIDE_BOUNDARY_MARKER
+                    );
+                    println!(
+                        "  Status: inactive (0 active directives; authored bytes preserved without modification)."
+                    );
+                    println!(
+                        "  Proposed migration: add `<!-- {} -->` above any `### <directive/ID>` sections you intend to activate, then re-run `decapod docs override`.",
+                        assets::OVERRIDE_BOUNDARY_MARKER
+                    );
                 }
                 OverrideChecksumStatus::Cached => {
                     println!("✓ OVERRIDE.md checksum cached");
