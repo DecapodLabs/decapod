@@ -20,8 +20,10 @@
 //!    through a bypassed or disabled hook cannot retroactively become governed readiness.
 
 mod assignment;
+pub mod scoped_containment;
 pub use assignment::SignedAssignment;
 use assignment::StoredAdmission;
+pub use scoped_containment::*;
 
 use crate::core::bounded_process::{
     BUILD_TIMEOUT, BoundedCommand, CONTROL_TIMEOUT, Cancellation, ProcessLimits, Termination,

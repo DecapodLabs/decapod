@@ -1,3 +1,9 @@
+## Deterministic Scoped Containment & Evidence-Bound Recovery (#2880)
+
+Strengthens Decapod's local governance kernel so authorized owners can constrain, suspend, release, or retire governed work across interchangeable agents without conflating authority with process liveness or transport delivery (`#2880`):
+
+- **Scoped containment & evidence-bound recovery (`#2880`, `src/decapod/core/action_admission.rs`, `src/decapod/core/action_admission/scoped_containment.rs`, `tests/scoped_containment_2880.rs`)**: Extends the existing pre-action admission, custody, lease, and receipt contracts (zero second scheduler, ledger, daemon, or plugin) with governed dispositions (`active`, `scoped_hold`, `scoped_restriction`, `revocation`, `authorized_release`, `retirement`), strict 5-layer separation (authority disposition, observed worker lifecycle, transport delivery, admitted effects, and completion/evidence state), lost-reply and replacement-worker reconciliation (rejecting stale acknowledgments, reconciling single confirmed effects without replay, permitting retries only after confirmed absence over complete independent observations, and opening scoped investigations on duplicate/conflicting effects even when final bytes match), helper-revision fan-out correlation preserving first proposals and limiting intervention strictly to proven dependencies (`#2737`), and cold independent recipient recovery without originating chat history.
+
 ## Reproducible host evidence (#2862)
 
 Researchers following the v0.199 Omnigent report need the versioned fixture,

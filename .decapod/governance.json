@@ -1432,6 +1432,11 @@
       "id": "cp-merge-7-pr2892",
       "summary": "Merge PR #2892 (40986cc79: invoice merge orders and custody controls #2889) preserving ancestry.",
       "input_digest": "sha256:3254797250eeafac1d74737adc8177a745039ec0237c884d9228aad624ea7ba7"
+    },
+    {
+      "id": "cp-merge-8-pr2886",
+      "summary": "Merge PR #2886 (382f2e17e: scoped containment recovery #2880 and #2881 handoff alignment) preserving ancestry.",
+      "input_digest": "sha256:5d63457105e4425092db71457e317124ec807a6164de8847fd37cc9fe2914e43"
     }
   ],
   "intents": {

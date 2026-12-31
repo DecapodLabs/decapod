@@ -1,3 +1,8 @@
+## Operating Scoped Containment Recovery (#2880)
+
+- **Reconciling interrupted operations & cold replacement recovery (`#2880`)**: Before a replacement worker replays an interrupted operation, evaluate `reconcile_lost_reply_before_replacement` against durable operation state, current `BoundaryPolicy`, effective `ScopedDispositionRecord`, and fresh independent target observations. On `ScopedInvestigationRequired` (duplicate/conflicting effects), halt retries and inspect target state; on `UnresolvedPendingReconciliation`, obtain a complete fresh observation rather than retrying automatically. Use `correlate_helper_revision_fanout` to contain only tasks with proven dependency on a defective helper revision (`#2737`) while keeping corrected-helper and sibling scopes operable, and `recover_for_cold_recipient` to resume eligible tasks without originating chat history.
+- **Targeted verification**: Run `cargo test --locked --test scoped_containment_2880` to verify `#2880` (dispositions, layer separation, lost-reply reconciliation, helper fan-out correlation, cold recovery).
+
 ## Operating Formal Factory Verification & Recovery (#2661, #2589, #2588, #2578, #2868)
 
 - **Offline Ring-0 verification suites**: Run targeted kernel checks with zero external daemons, schedulers, or model judges:

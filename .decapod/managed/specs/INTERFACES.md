@@ -1,3 +1,10 @@
+## Scoped Containment & Recovery Interfaces (#2880)
+
+- **Scoped containment & evidence-bound recovery surface (`src/decapod/core/action_admission/scoped_containment.rs`, re-exported via `decapod::core::action_admission`)**:
+  - Schemas: `SCOPED_CONTAINMENT_SCHEMA` (`decapod.scoped-containment.v1`), `CONTAINMENT_READBACK_SCHEMA` (`decapod.containment-readback.v1`), `LOST_REPLY_RECONCILIATION_SCHEMA` (`decapod.lost-reply-reconciliation.v1`), `HELPER_FANOUT_CORRELATION_SCHEMA` (`decapod.helper-fanout-correlation.v1`), `COLD_RECOVERY_BUNDLE_SCHEMA` (`decapod.cold-recovery-bundle.v1`), `CONTAINMENT_QUALIFICATION_SCHEMA` (`decapod.containment-qualification.v1`).
+  - Types: `ScopedDispositionKind`, `ScopedContainmentScope`, `RestrictionNarrowing`, `ScopedDispositionRecord`, `DispositionTransitionError`, `NonAuthorizingLifecycleEvent`, `WorkerLifecycleState`, `TransportDeliveryState`, `AdmittedEffectState`, `EvidenceQualificationStatus`, `ConfirmedObservationSnapshot`, `ContainmentReadback`, `InterruptStage`, `TargetEffectObservation`, `DurableOperationState`, `DelayedAcknowledgment`, `StaleAckRejection`, `LostReplyReconciliationAction`, `LostReplyReconciliationVerdict`, `HelperEffectDisposition`, `HelperFanOutTaskEntry`, `HelperFanOutReport`, `EvidenceRecordRef`, `ClassifiedEvidenceRef`, `ColdRecoveryBundle`, `QualificationOutcome`, `ContainmentQualificationCheck`, `ContainmentQualificationReport`.
+  - Functions: `validate_restriction_non_enlargement`, `apply_scoped_disposition`, `resolve_effective_disposition`, `build_containment_readback`, `apply_delayed_acknowledgment`, `reconcile_lost_reply_before_replacement`, `correlate_helper_revision_fanout`, and `recover_for_cold_recipient`.
+
 ## Public qualification inventory (#2862)
 
 In `docs/conformance` and `docs/research`, a non-null SHA-256 value is 64
