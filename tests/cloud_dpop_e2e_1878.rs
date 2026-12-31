@@ -1373,3 +1373,149 @@ fn cloud_mfa_agent_config_first_todo_handoff_and_resume_with_zero_sqlite() {
     assert!(!repo.join(".decapod/data/decapod.db").exists());
     assert!(!repo.join(".decapod/data/todo.db").exists());
 }
+
+#[test]
+fn init_proof_backend_cloud_routes_todo_add_and_claim_to_cloud_origin_with_darkmatter_backend_2875()
+{
+    let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let tmp = TempDir::new().expect("tempdir");
+    let repo = tmp.path().join("repo");
+    let xdg = tmp.path().join("xdg");
+    fs::create_dir_all(&repo).unwrap();
+    fs::create_dir_all(&xdg).unwrap();
+
+    git(&repo, &["init", "-b", "master"]);
+    git(&repo, &["config", "user.name", "Decapod Cloud Test"]);
+    git(&repo, &["config", "user.email", "cloud@example.invalid"]);
+    git(
+        &repo,
+        &[
+            "remote",
+            "add",
+            "origin",
+            &format!("https://github.com/{PROJECT}.git"),
+        ],
+    );
+
+    let bin = fs::canonicalize(env!("CARGO_BIN_EXE_decapod"))
+        .unwrap_or_else(|_| Path::new(env!("CARGO_BIN_EXE_decapod")).to_path_buf());
+    let run_cli = |origin: &str, args: &[&str]| {
+        Command::new(&bin)
+            .args(args)
+            .current_dir(&repo)
+            .env("DECAPOD_TEST_MODE", "1")
+            .env("DECAPOD_HEADLESS", "1")
+            .env("DECAPOD_NO_BROWSER", "1")
+            .env("DECAPOD_CLOUD_TEST_ORIGIN", origin)
+            .env("DECAPOD_CLOUD_AUTH_SCHEME", "dpop")
+            .env("HOME", &xdg)
+            .env("XDG_CONFIG_HOME", xdg.join(".config"))
+            .env("XDG_DATA_HOME", &xdg)
+            .env("DECAPOD_AGENT_ID", "agent-2875")
+            .env_remove("DECAPOD_CONTAINER_SIGNER_SOCKET")
+            .output()
+            .expect("run decapod cli")
+    };
+
+    let server = PropodusGatewayServer::start(900);
+    let _env = EnvRestoreGuard::set(&[
+        ("DECAPOD_TEST_MODE", Some("1")),
+        ("DECAPOD_CLOUD_TEST_ORIGIN", Some(&server.origin)),
+        ("HOME", Some(xdg.to_str().unwrap())),
+        ("XDG_DATA_HOME", Some(xdg.to_str().unwrap())),
+        ("DECAPOD_CLOUD_AUTH_SCHEME", Some("dpop")),
+        ("DECAPOD_CONTAINER_SIGNER_SOCKET", None),
+        ("DECAPOD_AGENT_ID", Some("agent-2875")),
+    ]);
+
+    // 1. Initialize via exact `decapod init --proof --backend cloud` CLI path.
+    let init = run_cli(&server.origin, &["init", "--proof", "--backend", "cloud"]);
+    assert!(
+        init.status.success(),
+        "decapod init --proof --backend cloud failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&init.stdout),
+        String::from_utf8_lossy(&init.stderr)
+    );
+    let cfg_raw = fs::read_to_string(repo.join(".decapod/config.toml")).unwrap();
+    assert!(
+        cfg_raw.contains("backend = \"darkmatter\""),
+        "init --proof --backend cloud must emit canonical backend = \"darkmatter\": {cfg_raw}"
+    );
+    assert!(
+        !tmp.path().join("repo.decapod").exists(),
+        "cloud init must not create local sibling Git sidecar"
+    );
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+
+    // 2. Negative control: unreachable DECAPOD_CLOUD_TEST_ORIGIN fails closed with zero local fallback.
+    let unreachable_add = run_cli(
+        "http://127.0.0.1:1",
+        &["todo", "add", "Must fail closed", "--format", "json"],
+    );
+    assert!(
+        !unreachable_add.status.success(),
+        "unreachable cloud origin must fail closed without falling back to local Git state"
+    );
+    assert!(!tmp.path().join("repo.decapod").exists());
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+
+    // 3. Seed authenticated session and verify `todo add` & `todo claim` hit DECAPOD_CLOUD_TEST_ORIGIN
+    //    and report `"backend": "darkmatter"` (never misleading `"backend": "state"`).
+    seed_human_session(&server.origin, &repo);
+
+    let add = run_cli(
+        &server.origin,
+        &["todo", "add", "Cloud routed task #2875", "--format", "json"],
+    );
+    let add_stdout = String::from_utf8_lossy(&add.stdout);
+    let add_stderr = String::from_utf8_lossy(&add.stderr);
+    assert!(
+        add.status.success(),
+        "cloud todo add failed: stdout={add_stdout} stderr={add_stderr}"
+    );
+    let add_json: Value = serde_json::from_str(&add_stdout).expect("todo add json");
+    assert_eq!(
+        add_json["backend"].as_str(),
+        Some("darkmatter"),
+        "cloud todo add must report backend=\"darkmatter\", not local \"state\": {add_stdout}"
+    );
+    let task_id = add_json["id"].as_str().expect("created task id").to_owned();
+
+    let claim = run_cli(
+        &server.origin,
+        &["todo", "claim", "--id", &task_id, "--format", "json"],
+    );
+    let claim_stdout = String::from_utf8_lossy(&claim.stdout);
+    let claim_stderr = String::from_utf8_lossy(&claim.stderr);
+    assert!(
+        claim.status.success(),
+        "cloud todo claim failed: stdout={claim_stdout} stderr={claim_stderr}"
+    );
+    let claim_json: Value = serde_json::from_str(&claim_stdout).expect("todo claim json");
+    assert_eq!(
+        claim_json["backend"].as_str(),
+        Some("darkmatter"),
+        "cloud todo claim must report backend=\"darkmatter\", not local \"state\": {claim_stdout}"
+    );
+
+    // 4. Confirm HTTP requests genuinely hit DECAPOD_CLOUD_TEST_ORIGIN and ZERO local state was created.
+    let observed_paths: Vec<String> = server
+        .state
+        .lock()
+        .unwrap()
+        .calls
+        .iter()
+        .map(|r| r.path.clone())
+        .collect();
+    assert!(
+        observed_paths
+            .iter()
+            .any(|p| p == "/functions/v1/decapod-onboarding/cloud-control"),
+        "cloud todo add/claim must exercise DECAPOD_CLOUD_TEST_ORIGIN cloud-control RPC: {observed_paths:?}"
+    );
+    assert!(
+        !tmp.path().join("repo.decapod").exists(),
+        "cloud todo add/claim must never create local sibling Git sidecar"
+    );
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+}

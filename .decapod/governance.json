@@ -1385,6 +1385,17 @@
         "src/decapod/core/snapshot_provider/source_execution.rs"
       ]
     },
+    "cloud-todo-darkmatter-backend-label-2875": {
+      "statement": "decapod init --proof --backend cloud routes todo operations through unified Memoria Cloud honoring DECAPOD_CLOUD_TEST_ORIGIN under DECAPOD_TEST_MODE=1 and emits backend=darkmatter in JSON envelopes without falling back to local Git state or SQLite.",
+      "falsifier": "Any cloud-backed todo JSON envelope reports backend=state, fails to reach loopback DECAPOD_CLOUD_TEST_ORIGIN, or creates .decapod/data/decapod.db or a local Git sidecar.",
+      "status": "open",
+      "proof_refs": [
+        "docs/agent/config-schema.md",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/todo_state.rs",
+        "tests/cloud_dpop_e2e_1878.rs"
+      ]
+    },
     "docs-witness-checkpoint-prose-2866": {
       "statement": "Embedded CLI help prose in docs_cli.rs and regenerated docs/agent/config-schema.md accurately document witness-store-backed (.local/witnesses.db) migration checkpoints and receipts rather than legacy migration_checkpoint.json",
       "falsifier": "docs_cli.rs or docs/agent/config-schema.md still claims decapod state migrate writes legacy migration_checkpoint.json, or doc_alignment/docs_manifest_parity fails",
@@ -1478,6 +1489,17 @@
       "id": "merge-origin-master-b36fc4c78-memoria-060",
       "summary": "Merge origin/master b36fc4c78 (PR #2876 memoria-core 0.5.6 -> 0.6.0), run reconcile-merge, and refresh v0.207.0 projections",
       "input_digest": "sha256:258128f07f1ae7acd7e10dd4d2e367e0e9ab499c19a2a3da66015feada4d97af"
+    },
+    {
+      "id": "fix-2875-cloud-todo-darkmatter-backend-label",
+      "summary": "Fix #2875 todo_state JSON backend label for Memoria Cloud (darkmatter vs state), document unified Memoria Cloud routing in config-schema.md, add RED->GREEN loopback E2E test, and bind v0.207.0 specs atop b36fc4c78 (memoria-core 0.6.0).",
+      "input_digest": "sha256:da4abab7706b5c30a49e7f1e53dc25aec694ea38e537be235dac42f55c030bbe",
+      "proof_refs": [
+        "docs/agent/config-schema.md",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/todo_state.rs",
+        "tests/cloud_dpop_e2e_1878.rs"
+      ]
     }
   ],
   "intents": {
@@ -1521,34 +1543,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound canonical ARCHITECTURE.md review after restoring v0.207.0 Dockerfile.decapod pin",
-          "reviewed_code_fingerprint": "75dc8618459c3ac40fd949bf080b51ac509227091c73d3713da81b089cb3d71c",
-          "reviewed_diff_fingerprint": "2c7f0f2d18e054d18384fe913850424ce195d87ed3bf6ead815a462baff26680",
-          "spec_material_hash": "442062cabdf43beb2c59754656051853d5f20e686019b470a055156960b1e81d"
+          "reason": "Updated ARCHITECTURE.md for #2866-#2871, #2874, and #2875 (todo_backend_label distinguishing Memoria Cloud darkmatter vs local Git state sidecar, aligned to origin/master b36fc4c78 with memoria-core 0.6.0).",
+          "reviewed_code_fingerprint": "66dd40e749d84cb479ccfd8196de42f7a845a5682975eeeb4770fd5ab24fb9d0",
+          "reviewed_diff_fingerprint": "af6680a75a4682c35f7e91b0a0df5569cee72fb4b8b77e5dcf60633d05a61588",
+          "spec_material_hash": "ade95a7b2712c3447895369eecef2debaaa71c961a141f238c1ac51b572dab3b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound canonical INTERFACES.md review after restoring v0.207.0 Dockerfile.decapod pin",
-          "reviewed_code_fingerprint": "75dc8618459c3ac40fd949bf080b51ac509227091c73d3713da81b089cb3d71c",
-          "reviewed_diff_fingerprint": "2c7f0f2d18e054d18384fe913850424ce195d87ed3bf6ead815a462baff26680",
-          "spec_material_hash": "7ddf33937473110e8062647dc0ab5aa8ee7556930a906861fa25bad07d1c4b3a"
+          "reason": "Updated INTERFACES.md for #2866-#2871, #2874, and #2875 (Darkmatter/Cloud todo JSON backend=darkmatter contract and DECAPOD_CLOUD_TEST_ORIGIN routing docs, aligned to origin/master b36fc4c78).",
+          "reviewed_code_fingerprint": "66dd40e749d84cb479ccfd8196de42f7a845a5682975eeeb4770fd5ab24fb9d0",
+          "reviewed_diff_fingerprint": "af6680a75a4682c35f7e91b0a0df5569cee72fb4b8b77e5dcf60633d05a61588",
+          "spec_material_hash": "5a87e2061fdf9b5c0a03ebcfd39f77d3dd0f372956c1f3193ff005bec0c209c2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound canonical OPERATIONS.md review after restoring v0.207.0 Dockerfile.decapod pin",
-          "reviewed_code_fingerprint": "75dc8618459c3ac40fd949bf080b51ac509227091c73d3713da81b089cb3d71c",
-          "reviewed_diff_fingerprint": "2c7f0f2d18e054d18384fe913850424ce195d87ed3bf6ead815a462baff26680",
+          "reason": "Verified OPERATIONS.md covers #2866-#2870 and #2874 operational procedures cleanly atop origin/master b36fc4c78.",
+          "reviewed_code_fingerprint": "66dd40e749d84cb479ccfd8196de42f7a845a5682975eeeb4770fd5ab24fb9d0",
+          "reviewed_diff_fingerprint": "af6680a75a4682c35f7e91b0a0df5569cee72fb4b8b77e5dcf60633d05a61588",
           "spec_material_hash": "9cae6f3711d0205ce7f06a934f8ecab51a68ce4f88c35aa1ba39d30381f06a2a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound canonical SECURITY.md review after restoring v0.207.0 Dockerfile.decapod pin",
-          "reviewed_code_fingerprint": "75dc8618459c3ac40fd949bf080b51ac509227091c73d3713da81b089cb3d71c",
-          "reviewed_diff_fingerprint": "2c7f0f2d18e054d18384fe913850424ce195d87ed3bf6ead815a462baff26680",
-          "spec_material_hash": "5fa483b2432f62c33846b46a27d17955dedbb527368374fe05a485ca4cd4c90a"
+          "reason": "Updated SECURITY.md for #2867-#2871, #2874, and #2875 (fail-closed Darkmatter/Cloud backend attribution and loopback test-origin boundary with zero local Git/SQLite fallback).",
+          "reviewed_code_fingerprint": "66dd40e749d84cb479ccfd8196de42f7a845a5682975eeeb4770fd5ab24fb9d0",
+          "reviewed_diff_fingerprint": "af6680a75a4682c35f7e91b0a0df5569cee72fb4b8b77e5dcf60633d05a61588",
+          "spec_material_hash": "f18d6f7c9293e446ec0477b1744070b915a5173c9b8b0744418422b4e633d687"
         }
       ],
       "state": "APPROVED",
@@ -1559,16 +1581,24 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798631669Z"
+      "updated_at": "1798680638Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b5b9c8408425ec5481a8d089002077bffa79d53e8b48992398392d28ed2d71e0",
+      "artifact_hash": "sha256:91a62669a3918f8fbbc8d370da02fa93afd3bc9cd8f7edc5cfaa7cd9eb0feab5",
       "checks": [
         {
           "name": "clippy_1_96_1_all_targets_all_features",
+          "status": "passed"
+        },
+        {
+          "name": "clippy_and_rustfmt",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_dpop_e2e_1878",
           "status": "passed"
         },
         {
@@ -1576,7 +1606,15 @@
           "status": "passed"
         },
         {
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
           "name": "doc_alignment_and_manifest_parity",
+          "status": "passed"
+        },
+        {
+          "name": "docs_manifest_parity",
           "status": "passed"
         },
         {
@@ -1592,7 +1630,15 @@
           "status": "passed"
         },
         {
+          "name": "release_dependency_policy",
+          "status": "passed"
+        },
+        {
           "name": "rustfmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "sidecar_2874_and_2868",
           "status": "passed"
         },
         {
@@ -1600,7 +1646,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1628,10 +1674,17 @@
             "intent_id": "intent:change_01MB2YYZRN0YJP9582PEAFM6SJ",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MB2YYZZTQP40D7SZ07850BZN",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MB2YYZRN0YJP9582PEAFM6SJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB2YYZZTQP40D7SZ07850BZN": {
@@ -1718,6 +1771,40 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "tests/cloud_dpop_e2e_1878.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "docs/agent/config-schema.md",
+                  "tests/cloud_dpop_e2e_1878.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "RED baseline failed tests/cloud_dpop_e2e_1878.rs:1477 with backend=state instead of darkmatter; GREEN after todo_backend_label fix: cloud_dpop_e2e_1878 6/6, doc_alignment 7/7, docs_manifest_parity 1/1, release_dependency_policy 13/13 (memoria-core 0.6.0), sidecar 2874+2868 2/2, fmt+clippy 0 warnings"
+                ],
+                "proof_refs": [
+                  "cloud_dpop_e2e_1878",
+                  "doc_alignment",
+                  "docs_manifest_parity",
+                  "release_dependency_policy",
+                  "sidecar_2874_and_2868",
+                  "clippy_and_rustfmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1733,19 +1820,24 @@
       "destination": "pull request",
       "evidence": [
         "110 targeted unit tests, consumer_readiness (#2871/#2818), plugins_policy_tests (#2867/#2818/#2294), doc_alignment, docs_manifest_parity, cargo fmt, and rustc 1.96.1 clippy --all-targets --all-features -D warnings all passed with 0 failures",
+        "RED baseline failed tests/cloud_dpop_e2e_1878.rs:1477 with backend=state instead of darkmatter; GREEN after todo_backend_label fix: cloud_dpop_e2e_1878 6/6, doc_alignment 7/7, docs_manifest_parity 1/1, release_dependency_policy 13/13 (memoria-core 0.6.0), sidecar 2874+2868 2/2, fmt+clippy 0 warnings",
         "RED unset|unset -> GREEN 0|never and 0.51s fail-fast on loopback HTTP 401 Basic remote for #2874; fixed Bazel relative CARGO_BIN_EXE_decapod resolution in tests/plugins/policy.rs (27/27 passed); clippy 1.96.1 -D warnings and cargo fmt passed cleanly"
       ],
       "inspected_files": [
+        "src/decapod/core/cloud_client.rs",
         "src/decapod/core/docs_cli.rs",
         "src/decapod/core/repository_policy_approval.rs",
         "src/decapod/core/repository_profile.rs",
         "src/decapod/core/sidecar_state.rs",
         "src/decapod/core/snapshot_provider/automatic.rs",
         "src/decapod/core/snapshot_provider/github_artifacts.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/todo_state.rs",
         "src/decapod/core/validation_history.rs",
         "src/decapod/core/validation_runtime/snapshot/source_import.rs",
         "src/decapod/core/workspace.rs",
         "src/decapod/core/workspace_capacity.rs",
+        "tests/cloud_dpop_e2e_1878.rs",
         "tests/plugins/policy.rs",
         "tests/unit/core/sidecar_state_tests.rs"
       ],
@@ -1768,12 +1860,14 @@
         "src/decapod/core/snapshot_provider/github_artifacts.rs",
         "src/decapod/core/snapshot_provider/provider.rs",
         "src/decapod/core/snapshot_provider/read_authorization.rs",
+        "src/decapod/core/todo_state.rs",
         "src/decapod/core/validation_history.rs",
         "src/decapod/core/validation_runtime.rs",
         "src/decapod/core/validation_runtime/snapshot/source_import.rs",
         "src/decapod/core/workspace.rs",
         "src/decapod/core/workspace_capacity.rs",
         "src/decapod/plugins/policy.rs",
+        "tests/cloud_dpop_e2e_1878.rs",
         "tests/plugins/policy.rs",
         "tests/unit/core/sidecar_state_tests.rs"
       ],

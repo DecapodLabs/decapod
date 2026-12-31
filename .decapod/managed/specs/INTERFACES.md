@@ -4267,7 +4267,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **Dactyl task claim status** can read live custody in `supabase-cloud` builds. Its persisted custody fallback remains available when the live connector is disabled at compile time.
 - **`docs/trust-and-egress-inventory.md`**: Lists all reviewed outbound `curl`/`gh` sinks (`validate.rs`, `workspace_publication.rs`, `snapshot_provider/{mod,public_buildkite}.rs`, `model_assets.rs`, `propodus.rs`, `rpc.rs`, `lib.rs`) alongside `container_signer.rs` and `derived_release_driver.rs`.
 
-## CLI, Config, and Provider Contract Additions (#2866-#2871)
+## CLI, Config, and Provider Contract Additions (#2866-#2871, #2874, #2875)
 
 - **Maintainer signer CLI (`decapod govern policy maintainer-signer {init, status}`, `#2867`)**:
   - `init --key-id <id> [--key-out <path>] [--repo-signers] [--force] [--format json|text]`: generates a `0600` PKCS#8 DER Ed25519 private key strictly outside the repository checkout / `.git` common dir and writes its 64-hex public key to `~/.config/decapod/maintainer-signers.json` (or `.decapod/repository-policy-signers.json` with `--repo-signers`), preserving existing `keys` and `webauthn_keys`. Fails closed with `MAINTAINER_SIGNER_AGENT_CALLER_DENIED` whenever `DECAPOD_AGENT_ID` is set or `--key-id` matches an agent handle.
@@ -4277,6 +4277,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **Sealed failed-jobs rerun & mixed-attempt artifact selection (`#2870`)**: `AuthorizedGithubWorkflowRerun::new_failed_jobs` authorizes `POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun-failed-jobs`; `GithubWorkflowInventory::{artifact_selection_for_attempt, download_artifacts_batch_for_attempts}` bind per-job `run_attempt` (`1..=run.run_attempt`) into `ArtifactFiles.origin`.
 - **Dual-root Pass 1 diagnostic field (`#2871`)**: `dual-root-base-<N>.diagnostic.json` records `excluded_candidate_only_paths` listing net-new candidate-only `*_test.go` files removed from the Pass 1 snapshot.
 - **Migration docs (`docs/agent/config-schema.md`, `#2866`)**: Documents `$TMPDIR/decapod-locks/state-migrate-<repo-hash>.lock` and `<parent>/<repo>.decapod/.local/witnesses.db` (`host_kv_meta`, namespace `state_migration`) as the live checkpoint/receipt storage.
+- **Darkmatter/Cloud `todo` JSON envelope contract (`src/decapod/core/todo_state.rs`, `docs/agent/config-schema.md`, `#2875`)**: `decapod todo` JSON responses emit `"backend": "darkmatter"` when `[repo].backend` resolves to hosted Memoria Cloud (`"darkmatter"` or CLI alias `"cloud"`, routing via `/functions/v1/decapod-onboarding/cloud-control` `memoria_write`/`memoria_read` and honoring loopback `DECAPOD_CLOUD_TEST_ORIGIN` under `DECAPOD_TEST_MODE=1`) and preserve `"backend": "state"` for local Git sidecar repositories.
 
 <!-- decapod:codebase-contract:start -->
 
@@ -4290,7 +4291,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0a53f63572881804269b903aebc636a9a9e70c04935b62658fc9dc8f296e25c5`
+- Repository signal fingerprint: `66dd40e749d84cb479ccfd8196de42f7a845a5682975eeeb4770fd5ab24fb9d0`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

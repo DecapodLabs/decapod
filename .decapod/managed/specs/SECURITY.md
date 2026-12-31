@@ -2221,6 +2221,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **Sidecar validation history fail-closed custody (`#2868`)**: Sidecar `lookup_for_target` and `lookup_current_workunit` reject foreign-repo proofs, revoked/superseded records, mismatched task custody, target-only records in full workunit lookup, and Cloud-backed stores (`VALIDATION_HISTORY_BACKEND_UNSUPPORTED`).
 - **Committed base disk reserve (`#2869`)**: Startup disk preflight reads `min_free_bytes` and `validate_headroom_bytes` strictly from the committed accepted base, preventing candidate branches from disabling the 32 GiB reserve.
 - **Bounded non-interactive sidecar Git credential boundary (`#2874`)**: Forcing `GIT_TERMINAL_PROMPT=0` and `GCM_INTERACTIVE=never` per-child in `src/decapod/core/sidecar_state.rs` prevents headless/CI validation subprocesses from prompting on `/dev/tty` or hanging on unauthenticated remotes while keeping remote access errors classified fail-closed via `is_remote_access_denied_error`.
+- **Truthful Darkmatter/Cloud backend attribution without local fallback (`#2875`)**: `todo_state::todo_backend_label` reports `"darkmatter"` strictly from verified `SidecarStateRepo::is_cloud_memoria()`, preserving fail-closed `DECAPOD_CLOUD_TEST_ORIGIN` loopback gating (`DECAPOD_TEST_MODE=1`) with zero silent local Git sidecar or SQLite fallback.
 
 <!-- decapod:codebase-contract:start -->
 
@@ -2233,7 +2234,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0a53f63572881804269b903aebc636a9a9e70c04935b62658fc9dc8f296e25c5`
+- Repository signal fingerprint: `66dd40e749d84cb479ccfd8196de42f7a845a5682975eeeb4770fd5ab24fb9d0`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
