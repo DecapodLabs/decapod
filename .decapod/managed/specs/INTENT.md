@@ -1,3 +1,10 @@
+## Sidecar Target/Workunit Verification Lookups (#2868) & Embedded `decapod memoria` Sidecar Alignment (#2843)
+
+Completes sidecar verification lookup parity across secondary commit-addressed history helpers (`#2868`) and aligns the first-class embedded `decapod memoria` CLI with active `[state].backend = "sidecar"` repositories (`#2843`), keeping zero legacy `.decapod/data/decapod.db` SQLite files created and preserving strict authority separation between Plane 2 `ControlPlane` verification receipts and `AdvisoryMemory` project knowledge:
+
+- **Target-scoped & workunit-indexed sidecar verification lookups (`#2868`, `src/decapod/core/validation_history.rs`, `tests/unit/core/validation_history_sidecar_tests.rs`)**: Routes `validation_history::lookup_for_target` and `validation_history::lookup_current_workunit` (alongside unqualified `lookup` and `current_workunit_proof` reference checks) through Plane 2 `refs/decapod/governance/verification` when `history_uses_sidecar()` is true, preserving deterministic `(recorded_at_secs, event_id)` total ordering, revocation/supersession disposition filtering (`check_sidecar_disposition`), exact historical record retrieval via `lookup_record`, and fail-closed `VALIDATION_HISTORY_BACKEND_UNSUPPORTED` rejection for unsupported hosted cloud backends.
+- **Sidecar-aligned `decapod memoria` CLI (`#2843`, `src/decapod/core/memoria_cli.rs`, `src/decapod/core/sidecar_state.rs`, `tests/memoria_cli_integration.rs`)**: Routes `decapod memoria {init|status|remember|recall|search}` onto the active `<parent>/<repo>.decapod` branchless sidecar knowledge plane (`refs/decapod/writers/*`, `DatagramPlane::AdvisoryMemory`) whenever `state_runtime::effective_state_backend_for_project` resolves `StateBackendKind::Sidecar` (reporting `mode: "sidecar_memoria"`, `authoritative_writer: "SidecarMemoria"`, and `stage: "SidecarAuthoritative"` instead of `LegacySqliteAuthoritative`), keeps personal `--store` stores strictly isolated from project discovery, excludes revoked/superseded/pending entries from accepted recall/search answers, and distinguishes `missing_sidecar`, `empty`, `pending`, `inaccessible`, `stale`, and `populated` states with zero SQLite creation.
+
 ## Unified Multi-Workstream Consolidation & Ring-0 Preservation (#2479, #2482, #2484, #2494, #2572, #2596, #2652, #2658, #2668, #2725, #2737, #2740, #2764, #2765, #2766, #2767, #2768, #2781, #2782, #2783, #2785, #2795, #2801, #2802, #2803, #2807, #2808, #2811, #2814, #2816, #2822, #2824, #2828, #2831, #2833, #2835, #2836, #2845, #2846, #2848, #2849, #2851, #2856, #2857)
 
 Unifies the open non-release engineering, custody, slim-kernel, marketplace-host, developer-experience, public-documentation, and OpenResearch workstreams onto `origin/master` while preserving every original commit lineage and keeping zero private references in public artifacts:
@@ -2237,7 +2244,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 868 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (4), `examples/` (1), `packages/` (4), `src/` (387), `tests/` (401)
+- Tracked significant codebase files: 869 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (4), `examples/` (1), `packages/` (4), `src/` (387), `tests/` (402)
 - Core modules: 249 | Workflows: 12 | Integration targets: 273
 <!-- decapod:codebase-contract:end -->
 
@@ -2245,8 +2252,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `81b332700e4bb8742b7b1fdd4c38808288e36641486e075e28f2890559eb0c83`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

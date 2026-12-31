@@ -1950,6 +1950,7 @@ fn lookup_inner(
             let mut binding: Option<HistoricalTaskBinding> = None;
             let mut selected = None;
             let mut target_only = None;
+            let mut disposed_status: Option<SidecarProofStatus> = None;
             for ev in events
                 .iter()
                 .filter(|ev| ev.op == EVENT_TYPE && ev.subject_id.as_deref() == Some(sha))
@@ -1961,7 +1962,17 @@ fn lookup_inner(
                     ));
                 }
                 if let Some(scope) = record.proof.target_scope() {
-                    target_only = Some(scope.target.clone());
+                    if check_sidecar_disposition(&events, &record.event_id, &record.record_digest)
+                        .is_none()
+                    {
+                        target_only = Some(scope.target.clone());
+                    }
+                    continue;
+                }
+                if let Some(disposed) =
+                    check_sidecar_disposition(&events, &record.event_id, &record.record_digest)
+                {
+                    disposed_status = Some(disposed);
                     continue;
                 }
                 if let Some(previous) = &binding {
@@ -1979,10 +1990,20 @@ fn lookup_inner(
                 binding = Some(record.task_binding.clone());
                 selected = Some(record);
             }
-            match (selected, target_only) {
-                (Some(record), _) => record,
-                (None, Some(target)) => return Ok(FullHistoryLookup::TargetOnly(target)),
-                (None, None) => {
+            match (selected, target_only, disposed_status) {
+                (Some(record), _, _) => record,
+                (None, Some(target), _) => return Ok(FullHistoryLookup::TargetOnly(target)),
+                (None, None, Some(SidecarProofStatus::Revoked { reason })) => {
+                    return Err(invalid(format!(
+                        "VALIDATION_HISTORY_PROOF_REVOKED: canonical validation proof for commit {sha} was revoked ({reason})"
+                    )));
+                }
+                (None, None, Some(SidecarProofStatus::Superseded { reason })) => {
+                    return Err(invalid(format!(
+                        "VALIDATION_HISTORY_PROOF_SUPERSEDED: canonical validation proof for commit {sha} was superseded ({reason})"
+                    )));
+                }
+                (None, None, _) => {
                     return Err(invalid(
                         "no canonical full validation proof was recorded for this commit",
                     ));
@@ -2112,13 +2133,59 @@ pub(crate) fn lookup_for_target(
 ) -> Result<HistoricalValidationProof, DecapodError> {
     require_sha(sha)?;
     require_local(store, root)?;
+    let repository = repository_identity(root)?.canonical_name;
+    if history_uses_sidecar(store, root)? {
+        let sidecar = super::state_runtime::open_sidecar_for_store(&store.root)?;
+        let events = sidecar.list_validation_history_events()?;
+        let mut selected = None;
+        let mut disposed_status: Option<SidecarProofStatus> = None;
+        for ev in events
+            .iter()
+            .filter(|ev| ev.op == EVENT_TYPE && ev.subject_id.as_deref() == Some(sha))
+        {
+            let record = decode_sidecar_completion_record(ev)?;
+            if record.candidate_sha != sha || record.proof.material.repository != repository {
+                return Err(invalid(
+                    "subject journal contains another commit or repository",
+                ));
+            }
+            if !record
+                .proof
+                .target_scope
+                .as_ref()
+                .is_some_and(|scope| scope.target == target)
+            {
+                continue;
+            }
+            if let Some(disposed) =
+                check_sidecar_disposition(&events, &record.event_id, &record.record_digest)
+            {
+                disposed_status = Some(disposed);
+                continue;
+            }
+            selected = Some(record);
+        }
+        return Ok(HistoricalValidationProof {
+            record: selected.ok_or_else(|| match disposed_status {
+                Some(SidecarProofStatus::Revoked { reason }) => invalid(format!(
+                    "TARGET_SCOPED_PROOF_REVOKED: validation record for candidate {sha} and deployment target {target:?} was revoked ({reason})"
+                )),
+                Some(SidecarProofStatus::Superseded { reason }) => invalid(format!(
+                    "TARGET_SCOPED_PROOF_SUPERSEDED: validation record for candidate {sha} and deployment target {target:?} was superseded ({reason})"
+                )),
+                _ => invalid(format!(
+                    "TARGET_SCOPED_PROOF_MISSING: no validation record for candidate {sha} and deployment target {target:?}"
+                )),
+            })?,
+            store_root: store.root.clone(),
+        });
+    }
     let path = events::canonical_db_path(&store.root);
     if !path.is_file() {
         return Err(invalid(
             "TARGET_SCOPED_PROOF_MISSING: no canonical validation proof was recorded for this commit",
         ));
     }
-    let repository = repository_identity(root)?.canonical_name;
     let conn = db::db_connect_for_validate(&path.to_string_lossy())?;
     let history =
         events::query_subject_on_conn(&conn, events::VERIFICATION, "commit", sha, MAX_RECORDS)?;
@@ -2326,6 +2393,76 @@ fn lookup_current_workunit(
 ) -> Result<HistoricalValidationProof, DecapodError> {
     require_sha(&binding.candidate_sha)?;
     require_local(store, root)?;
+    if history_uses_sidecar(store, root)? {
+        let sidecar = super::state_runtime::open_sidecar_for_store(&store.root)?;
+        let events = sidecar.list_validation_history_events()?;
+        let matching_events: Vec<_> = events
+            .iter()
+            .filter(|ev| {
+                ev.op == EVENT_TYPE
+                    && ev.subject_id.as_deref() == Some(binding.candidate_sha.as_str())
+            })
+            .collect();
+        if matching_events.is_empty() {
+            return Err(invalid(
+                "no canonical full validation proof was recorded for this commit",
+            ));
+        }
+        let mut selected = None;
+        let mut target_only = None;
+        let mut disposed_status: Option<SidecarProofStatus> = None;
+        for ev in matching_events {
+            let record = decode_sidecar_completion_record(ev)?;
+            if record.candidate_sha != binding.candidate_sha
+                || record.proof.material.repository != binding.repository
+            {
+                return Err(invalid(
+                    "subject journal contains another commit or repository",
+                ));
+            }
+            let task_matches = if record.task_binding == binding.task {
+                true
+            } else if record.task_binding.same_custody_authority(&binding.task) {
+                todo::check_validation_binding_state(&store.root, &record.task_binding, false)
+                    .is_ok()
+            } else {
+                false
+            };
+            if !task_matches {
+                continue;
+            }
+            if let Some(scope) = record.proof.target_scope() {
+                if check_sidecar_disposition(&events, &record.event_id, &record.record_digest)
+                    .is_none()
+                {
+                    target_only = Some(scope.target.clone());
+                }
+                continue;
+            }
+            if let Some(disposed) =
+                check_sidecar_disposition(&events, &record.event_id, &record.record_digest)
+            {
+                disposed_status = Some(disposed);
+                continue;
+            }
+            selected = Some(record);
+        }
+        return Ok(HistoricalValidationProof {
+            record: selected.ok_or_else(|| match (target_only, disposed_status) {
+                (Some(target), _) => invalid(target_only_message(&target)),
+                (None, Some(SidecarProofStatus::Revoked { reason })) => invalid(format!(
+                    "WORKUNIT_PROOF_REVOKED: validation proof for current task and custody was revoked ({reason}); obtain fresh full validation"
+                )),
+                (None, Some(SidecarProofStatus::Superseded { reason })) => invalid(format!(
+                    "WORKUNIT_PROOF_SUPERSEDED: validation proof for current task and custody was superseded ({reason}); obtain fresh full validation"
+                )),
+                (None, _) => invalid(
+                    "WORKUNIT_PROOF_STALE: no successful full validation for current task and custody; obtain fresh full validation",
+                ),
+            })?,
+            store_root: store.root.clone(),
+        });
+    }
     let path = events::canonical_db_path(&store.root);
     if !path.is_file() {
         return Err(invalid(
@@ -2454,7 +2591,27 @@ pub(crate) fn current_workunit_proof(
                 "WORKUNIT_PROOF_STALE: reference belongs to another candidate",
             ));
         }
-        lookup_record(root, &store, candidate, record)?
+        let proof = lookup_record(root, &store, candidate, record)?;
+        if history_uses_sidecar(&store, root)? {
+            let sidecar = super::state_runtime::open_sidecar_for_store(&store.root)?;
+            let events = sidecar.list_validation_history_events()?;
+            if let Some(disposed) =
+                check_sidecar_disposition(&events, proof.record_id(), proof.record_digest())
+            {
+                return Err(match disposed {
+                    SidecarProofStatus::Revoked { reason } => invalid(format!(
+                        "WORKUNIT_PROOF_REVOKED: referenced validation proof was revoked ({reason}); obtain fresh full validation"
+                    )),
+                    SidecarProofStatus::Superseded { reason } => invalid(format!(
+                        "WORKUNIT_PROOF_SUPERSEDED: referenced validation proof was superseded ({reason}); obtain fresh full validation"
+                    )),
+                    _ => invalid(
+                        "WORKUNIT_PROOF_STALE: referenced validation proof is no longer applicable",
+                    ),
+                });
+            }
+        }
+        proof
     } else {
         lookup_current_workunit(root, &store, &binding)?
     };
@@ -4132,7 +4289,15 @@ mod tests {
         run_git(&["commit", "--allow-empty", "-m", "advance candidate"]);
         assert!(current_target_only_diagnostic(&repo, &store).is_none());
     }
+
+    pub(super) fn record_for_sidecar_tests() -> CompletionRecord {
+        record()
+    }
 }
+
+#[cfg(test)]
+#[path = "../../../tests/unit/core/validation_history_sidecar_tests.rs"]
+mod sidecar_tests;
 
 #[cfg(test)]
 #[path = "../../../tests/unit/core/validation_history_integration_tests.rs"]

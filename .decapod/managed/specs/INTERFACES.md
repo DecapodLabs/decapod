@@ -1,3 +1,14 @@
+## Sidecar Verification Lookup Parity (#2868) & `decapod memoria` Sidecar CLI Contracts (#2843)
+
+- **Sidecar verification lookup surface (`#2868`, `src/decapod/core/validation_history.rs`, `tests/unit/core/validation_history_sidecar_tests.rs`)**:
+  - `validation_history::lookup_for_target(root, store, sha, target)` and `validation_history::lookup_current_workunit(root, store, binding)` support `[state].backend = "sidecar"` over `refs/decapod/governance/verification` with zero `.decapod/data/decapod.db` dependency.
+  - Typed disposition errors emitted when only disposed records match: `VALIDATION_HISTORY_PROOF_REVOKED`, `VALIDATION_HISTORY_PROOF_SUPERSEDED` (from `lookup`), `TARGET_SCOPED_PROOF_REVOKED`, `TARGET_SCOPED_PROOF_SUPERSEDED` (from `lookup_for_target`), and `WORKUNIT_PROOF_REVOKED`, `WORKUNIT_PROOF_SUPERSEDED` (from `lookup_current_workunit` / `current_workunit_proof`).
+  - Unsupported hosted cloud backends (`[repo].backend = "darkmatter"` / `"cloud"`) continue failing closed with `VALIDATION_HISTORY_BACKEND_UNSUPPORTED`.
+- **Sidecar-backed `decapod memoria` CLI JSON contracts (`#2843`, `src/decapod/core/memoria_cli.rs`, `src/decapod/core/sidecar_state.rs`, `tests/memoria_cli_integration.rs`)**:
+  - Exports `SidecarStateRepo::list_advisory_entries_local(&self) -> Result<Vec<AdvisoryKnowledgeHit>, DecapodError>`.
+  - On sidecar-backed repos (`[state].backend = "sidecar"`), `decapod memoria {init|status|remember|recall|search}` emit `mode: "sidecar_memoria"`, `physical_state_backend: "sidecar"`, `authoritative_writer: "SidecarMemoria"`, `stage: "SidecarAuthoritative"`, and `authority_plane: "advisory_memory"`.
+  - `decapod memoria status` / `recall` / `search` report `knowledge_state` (`"missing_sidecar" | "empty" | "pending" | "inaccessible" | "stale" | "populated"`), `sync_state` (`"missing_sidecar" | "local_only" | "synced" | "inaccessible"`), `stale: bool`, `remote_error: Option<String>`, `pending_entry_count`, `active_entry_count`, `revoked_entry_count`, and `superseded_entry_count`, while creating zero `.decapod/data/decapod.db` SQLite files and keeping personal `--store` stores isolated.
+
 ## Consolidated Surface Reconciliation (Ring-0 `decide_compat`, `decapod-lex-v1` Advisory Budgeting, `#2764` SDK Conformance & OpenResearch)
 
 - **Ring-0 governed decision lineage exports (`src/decapod/core/decide_compat.rs`, `src/decapod/core/decide_compat/governed_lineage.rs`, `#2494`)**: Re-exports `DecisionSession`, `Decision`, `initialize_decide_db`, `start_session`, `record_decision`, `list_decisions`, `get_decision`, `record_material_decision`, `reconstruct_material_decision_lineage`, `record_adopted_decision`, `record_advisory_source_retrieval`, `evaluate_upstream_perturbation`, `record_decision_check_binding`, `record_decision_check_observation`, `DecisionProposalAccount`, `DecisionConsentAttestation`, `GovernedDecisionAdoptionRequest`, `GoverningDecisionStatus`, `CompetingBranchSummary`, `GoverningDecisionResolution`, `DecisionPayloadAvailability`, `DecisionLineageStep`, `DecisionLineageExplanation`, `compute_decision_proposal_digest`, `submit_decision_proposal`, `reject_decision_proposal`, `accept_governed_decision_adoption`, `record_competing_decision_branch`, `archive_decision_payload_preserving_lineage`, `resolve_governing_decision_readonly`, and `explain_decision_lineage_readonly` directly under `decapod::core::decide_compat`.
@@ -4279,8 +4290,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `81b332700e4bb8742b7b1fdd4c38808288e36641486e075e28f2890559eb0c83`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

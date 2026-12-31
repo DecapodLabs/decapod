@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a6fa80c22fdafaff9bac3b6ad3d094236c6a8bb8",
+    "accepted_commit": "b36fc4c78e3bfa40b3e46182b78cdef287b9405e",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -225,6 +225,15 @@
           "tests/release_dependency_policy.rs"
         ],
         "statement": "Lockstep cascade upgrade pins memoria-core=0.5.6 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
+        "status": "open"
+      },
+      "claim:claim:cascade-deps-0.6.0-0.30.3": {
+        "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "tests/release_dependency_policy.rs"
+        ],
+        "statement": "Lockstep cascade upgrade pins memoria-core=0.6.0 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
         "status": "open"
       },
       "claim:claim:cascade-v2-step1-memoria-driver": {
@@ -1369,34 +1378,68 @@
     }
   },
   "change": {
-    "id": "change_01MB48CGK0RX1F62P35BB5N08N",
-    "base_commit": "a6fa80c22fdafaff9bac3b6ad3d094236c6a8bb8",
+    "id": "change_01MB4TBZS7SQGYG9RXJ4FDQJ7V",
+    "base_commit": "b36fc4c78e3bfa40b3e46182b78cdef287b9405e",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:cascade-deps-0.6.0-0.30.3": {
-      "statement": "Lockstep cascade upgrade pins memoria-core=0.6.0 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
-      "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
-      "status": "open",
+    "claim-2843-memoria-sidecar-cli": {
+      "statement": "decapod memoria init|status|remember|recall|search align with active [state].backend = sidecar on branchless refs/decapod/writers/*, report SidecarAuthoritative instead of LegacySqliteAuthoritative, isolate personal --store stores, distinguish missing_sidecar/empty/pending/inaccessible/stale/populated states, and create zero .decapod/data/decapod.db SQLite files.",
+      "falsifier": "Any sidecar repo reporting LegacySqliteAuthoritative, creating .decapod/data/decapod.db, creating a main branch in the sidecar, leaking personal --store entries, or returning pending/revoked proposals as accepted answers.",
+      "status": "supported",
       "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
+        "cargo test --lib core::memoria_cli::tests (5/5 passed); cargo test --test memoria_cli_integration (8/8 passed)"
+      ]
+    },
+    "claim-2868-sidecar-verify-lookups": {
+      "statement": "validation_history::lookup_for_target, lookup_current_workunit, and unqualified lookup read Plane 2 refs/decapod/governance/verification in deterministic (recorded_at_secs, event_id) order with revocation/supersession filtering and fail-closed hosted cloud rejection.",
+      "falsifier": "Any sidecar lookup reading legacy SQLite, honoring a revoked/superseded/wrong-commit receipt, letting an out-of-order older event shadow a newer receipt, or admitting a hosted cloud backend.",
+      "status": "supported",
+      "proof_refs": [
+        "cargo test --lib core::validation_history::sidecar_tests (2/2 passed); cargo test --lib core::validation_history::tests (12/12 passed)"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-cascade-52825555851",
-      "summary": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
-      "input_digest": "sha256:835a7d4a288049d0c3d1948eded4dda8277220de711e50f05ebd7adc233793c5",
+      "id": "cp-2868-2843-sidecar-verify-memoria",
+      "summary": "Wire validation_history::lookup_for_target and lookup_current_workunit onto sidecar verification refs (#2868) and align decapod memoria CLI with sidecar backend (#2843), with regression tests and living specs.",
+      "input_digest": "sha256:314cd253e2bbb27d4b0f9ddfd055a12242f21544417fb3def1f1fba98d3e3665",
       "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
+        "cargo test --lib core::validation_history::sidecar_tests (2/2), core::validation_history::tests (12/12), core::memoria_cli::tests (5/5), --test memoria_cli_integration (8/8)"
+      ]
+    },
+    {
+      "id": "cp-2868-2843-post-merge-specs",
+      "summary": "Refresh specs and manifest after incorporating origin/master (v0.207.1).",
+      "input_digest": "sha256:67c4c11b2d2cee1a6166ad5292e17107b6297ee13e496c836c4885b7cd83be78"
+    },
+    {
+      "id": "cp-2868-2843-02071-projections",
+      "summary": "Align release projections (.manifest.json, Dockerfile.decapod, specs) to Decapod 0.207.1.",
+      "input_digest": "sha256:e8deae914131edbcda79e0e51c448976634183538ce9734e41ab487ac067854e"
+    },
+    {
+      "id": "cp-2868-2843-spec-reviews",
+      "summary": "Record explicit spec reviews for INTENT.md, ARCHITECTURE.md, and INTERFACES.md.",
+      "input_digest": "sha256:5307298920813ae10209d9df79975281be78c485d9f1614651987d28e8ef07d1"
+    },
+    {
+      "id": "cp-2868-2843-security-ops-reviews",
+      "summary": "Record explicit spec reviews for SECURITY.md and OPERATIONS.md.",
+      "input_digest": "sha256:33a450781d19f0b83aa2af09edc5df6cd8b148173e69e56bd2f48afd62fd1568"
+    },
+    {
+      "id": "cp-2868-2843-sidecar-verify-memoria-final",
+      "summary": "Wire validation_history::lookup_for_target and lookup_current_workunit onto sidecar verification refs (#2868), align decapod memoria CLI with sidecar backend (#2843), update living specs and 0.207.1 projections, and record all 4 spec reviews.",
+      "input_digest": "sha256:33a450781d19f0b83aa2af09edc5df6cd8b148173e69e56bd2f48afd62fd1568",
+      "proof_refs": [
+        "cargo test --lib core::validation_history::sidecar_tests (2/2), core::validation_history::tests (12/12), core::memoria_cli::tests (5/5), --test memoria_cli_integration (8/8)"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MB48CGK0RX1F62P35BB5N08N": {
+    "intent:change_01MB4TBZS7SQGYG9RXJ4FDQJ7V": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1406,14 +1449,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+      "id": "intent:change_01MB4TBZS7SQGYG9RXJ4FDQJ7V",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
-      "refined_intent": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
+      "raw_intent": "Wire sidecar verification lookups (#2868) and align memoria CLI with sidecar backend (#2843)",
+      "refined_intent": "Wire sidecar verification lookups (#2868) and align memoria CLI with sidecar backend (#2843)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1426,7 +1469,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Synchronize Decapod crates.io registry pins with memoria-core 0.6.0 and its declared dactyl-db 0.30.3",
+      "intent": "Wire sidecar verification lookups (#2868) and align memoria CLI with sidecar backend (#2843)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1434,64 +1477,72 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; architecture unchanged",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
-          "spec_material_hash": "2b1bd630d9994ee06893e95d9f18e0dc41ec16e1d0400aca00ac912bd81cccd1"
+          "reason": "Updated ARCHITECTURE.md with Plane 2 refs/decapod/governance/verification routing for lookup_for_target/lookup_current_workunit (#2868) and branchless sidecar routing + distinct state classification in memoria_cli.rs (#2843).",
+          "reviewed_code_fingerprint": "81b332700e4bb8742b7b1fdd4c38808288e36641486e075e28f2890559eb0c83",
+          "reviewed_diff_fingerprint": "c02ba772015b40888ddfa6b1f81185180ef508107690b0e807680a37516336f7",
+          "spec_material_hash": "55b52af3d89d86313ca165ac7adfa2b0cdb5714c28e6a4676f8a1098f67454aa"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated bounded upstream dependency pin block in INTERFACES.md for memoria-core 0.5.6->0.6.0",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
-          "spec_material_hash": "58ae7ff92f8694614ae992675734cb72debe7a890144348013fa534870fc2b73"
+          "reason": "Updated INTERFACES.md with typed sidecar verification disposition error codes (#2868) and sidecar_memoria JSON contract + SidecarStateRepo::list_advisory_entries_local (#2843).",
+          "reviewed_code_fingerprint": "81b332700e4bb8742b7b1fdd4c38808288e36641486e075e28f2890559eb0c83",
+          "reviewed_diff_fingerprint": "c02ba772015b40888ddfa6b1f81185180ef508107690b0e807680a37516336f7",
+          "spec_material_hash": "c6b4fa911f38c2b6a3f8834e7f34b272e6a7206ad3e366bcae84e87d3da5a1b8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; operations unchanged",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
+          "reason": "Verified operational procedures unchanged: sidecar verification lookups and decapod memoria CLI operate over existing branchless refs/decapod/* sidecar namespaces without new daemons or deployment changes.",
+          "reviewed_code_fingerprint": "81b332700e4bb8742b7b1fdd4c38808288e36641486e075e28f2890559eb0c83",
+          "reviewed_diff_fingerprint": "c02ba772015b40888ddfa6b1f81185180ef508107690b0e807680a37516336f7",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; security boundaries unchanged",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
+          "reason": "Verified security invariants unchanged: #2868 preserves Plane 2 ControlPlane authority, fail-closed cloud rejection, and revocation/supersession filtering; #2843 preserves AdvisoryMemory non-authority, personal --store isolation, and zero SQLite fallback.",
+          "reviewed_code_fingerprint": "81b332700e4bb8742b7b1fdd4c38808288e36641486e075e28f2890559eb0c83",
+          "reviewed_diff_fingerprint": "c02ba772015b40888ddfa6b1f81185180ef508107690b0e807680a37516336f7",
           "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
         }
       ],
-      "state": "APPROVED",
+      "state": "DRAFT",
       "stop_conditions": [],
-      "title": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
+      "title": "Wire sidecar verification lookups (#2868) and align memoria CLI with sidecar backend (#2843)",
       "todo_ids": [
-        "bugs_01mb48ce239sc97c"
+        "bend_01mb4t8h76vv0bq4"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798660579Z"
+      "updated_at": "1798683745Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:324af2933073071f6ccbbff7b06b2eee2b87d810f66fe4c7f3c2696b45f746de",
+      "artifact_hash": "sha256:fd9a7d4aa9775b9aaf8dff6acbf6bdf0537a3911547560919a81223e2b296578",
       "checks": [
         {
-          "name": "cargo_check_all_features_tests",
+          "name": "cargo_fmt_check",
           "status": "passed"
         },
         {
-          "name": "cascade_upgrade_deps_unittest",
+          "name": "memoria_cli_integration_tests",
           "status": "passed"
         },
         {
-          "name": "release_dependency_policy",
+          "name": "memoria_cli_unit_tests",
+          "status": "passed"
+        },
+        {
+          "name": "validation_history_sidecar_tests",
+          "status": "passed"
+        },
+        {
+          "name": "validation_history_unit_tests",
           "status": "passed"
         }
       ],
@@ -1500,20 +1551,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "intent_id": "intent:change_01MB4TBZS7SQGYG9RXJ4FDQJ7V",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "intent_id": "intent:change_01MB4TBZS7SQGYG9RXJ4FDQJ7V",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB48CGM55ED0BFV30XP4AW4F",
+            "detail": "trajectory:branch_01MB4TBZY8DHGYA9V4TYQRYT5Q",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "intent_id": "intent:change_01MB4TBZS7SQGYG9RXJ4FDQJ7V",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1522,32 +1573,35 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB48CGM55ED0BFV30XP4AW4F": {
+          "branch_01MB4TBZY8DHGYA9V4TYQRYT5Q": {
             "evidence_only": true,
-            "id": "branch_01MB48CGM55ED0BFV30XP4AW4F",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "id": "branch_01MB4TBZY8DHGYA9V4TYQRYT5Q",
+            "intent_id": "intent:change_01MB4TBZS7SQGYG9RXJ4FDQJ7V",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
+                  "src/decapod/core/validation_history.rs",
+                  "src/decapod/core/memoria_cli.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/state_runtime.rs",
+                  "src/decapod/core/validation_history.rs",
+                  "src/decapod/core/memoria_cli.rs",
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/state_runtime.rs",
+                  "tests/unit/core/validation_history_sidecar_tests.rs",
+                  "tests/memoria_cli_integration.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md"
                 ],
                 "proof_refs": [
-                  "cascade_upgrade_deps_unittest",
-                  "release_dependency_policy",
-                  "cargo_check_all_features_tests"
+                  "validation_history_sidecar_tests",
+                  "validation_history_unit_tests",
+                  "memoria_cli_unit_tests",
+                  "memoria_cli_integration_tests",
+                  "cargo_fmt_check"
                 ],
                 "scope": [
                   "root"
@@ -1563,21 +1617,22 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
+        "src/decapod/core/memoria_cli.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/state_runtime.rs",
+        "src/decapod/core/validation_history.rs"
       ],
-      "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+      "intent_id": "intent:change_01MB4TBZS7SQGYG9RXJ4FDQJ7V",
       "modified_files": [
-        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
+        "src/decapod/core/memoria_cli.rs",
+        "src/decapod/core/sidecar_state.rs",
+        "src/decapod/core/state_runtime.rs",
+        "src/decapod/core/validation_history.rs",
+        "tests/memoria_cli_integration.rs",
+        "tests/unit/core/validation_history_sidecar_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1585,10 +1640,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB48CGM55ED0BFV30XP4AW4F",
+      "run_id": "branch_01MB4TBZY8DHGYA9V4TYQRYT5Q",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mb48ce239sc97c",
+      "task_id": "bend_01mb4t8h76vv0bq4",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

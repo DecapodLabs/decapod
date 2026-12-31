@@ -372,3 +372,372 @@ fn memoria_exec_rejects_missing_and_checkout_supplied_binaries() {
         "expected MEMORIA_CLI_UNAVAILABLE, got: {stderr_missing}"
     );
 }
+
+fn write_sidecar_config(repo_dir: &Path, sidecar_path: &Path, remote_url: Option<&str>) {
+    std::fs::create_dir_all(repo_dir.join(".decapod")).unwrap();
+    let mut toml_body = format!(
+        "[repo]\nbackend = \"local\"\n\n[state]\nbackend = \"sidecar\"\nlocal_path = {:?}\n",
+        sidecar_path.display().to_string()
+    );
+    if let Some(url) = remote_url {
+        toml_body.push_str(&format!("remote_url = {:?}\n", url));
+    }
+    std::fs::write(repo_dir.join(".decapod/config.toml"), toml_body).unwrap();
+}
+
+#[test]
+fn memoria_sidecar_branchless_status_remember_search_recall_zero_sqlite() {
+    let tmp = TempDir::new().unwrap();
+    let project = tmp.path().join("project");
+    let sidecar_dir = tmp.path().join("project.decapod");
+    let personal_store = tmp.path().join("personal-memoria");
+    std::fs::create_dir_all(&project).unwrap();
+    init_git_repo(&project);
+    write_sidecar_config(&project, &sidecar_dir, None);
+
+    // 1. Separate personal store initialized via --store must remain isolated from project discovery.
+    let p_str = personal_store.to_string_lossy().to_string();
+    assert!(
+        run_decapod(tmp.path(), &["memoria", "--store", &p_str, "init"], &[])
+            .status
+            .success()
+    );
+    assert!(
+        run_decapod(
+            tmp.path(),
+            &[
+                "memoria",
+                "--store",
+                &p_str,
+                "remember",
+                "--title",
+                "Personal Secret Recipe",
+                "--content",
+                "PERSONAL_STORE_ONLY_CANARY_TOKEN_2843",
+            ],
+            &[],
+        )
+        .status
+        .success()
+    );
+
+    // 2. Before sidecar exists: `status` reports SidecarAuthoritative + missing_sidecar,
+    //    never LegacySqliteAuthoritative, and creates ZERO SQLite files.
+    let missing_st = run_decapod(&project, &["memoria", "status"], &[]);
+    assert!(
+        missing_st.status.success(),
+        "status failed: {}",
+        String::from_utf8_lossy(&missing_st.stderr)
+    );
+    let missing_json: Value = serde_json::from_slice(&missing_st.stdout).unwrap();
+    assert_eq!(missing_json["mode"], "sidecar_memoria");
+    assert_eq!(missing_json["authoritative_writer"], "SidecarMemoria");
+    assert_eq!(missing_json["stage"], "SidecarAuthoritative");
+    assert_eq!(missing_json["sidecar_present"], false);
+    assert_eq!(missing_json["knowledge_state"], "missing_sidecar");
+    assert!(!project.join(".decapod/data/decapod.db").exists());
+    assert!(!sidecar_dir.exists());
+
+    // 3. Init sidecar -> branchless (zero refs/heads/main or refs/heads/master), empty state.
+    let init_out = run_decapod(&project, &["memoria", "init"], &[]);
+    assert!(
+        init_out.status.success(),
+        "init failed: {}",
+        String::from_utf8_lossy(&init_out.stderr)
+    );
+    let init_json: Value = serde_json::from_slice(&init_out.stdout).unwrap();
+    assert_eq!(init_json["mode"], "sidecar_memoria");
+    assert_eq!(init_json["authoritative_writer"], "SidecarMemoria");
+    assert_eq!(init_json["stage"], "SidecarAuthoritative");
+
+    // Verify sidecar is branchless (no refs/heads/main or refs/heads/master).
+    let heads = Command::new("git")
+        .arg("-C")
+        .arg(&sidecar_dir)
+        .args(["for-each-ref", "--format=%(refname)", "refs/heads"])
+        .output()
+        .unwrap();
+    assert!(heads.status.success());
+    assert!(
+        String::from_utf8_lossy(&heads.stdout).trim().is_empty(),
+        "sidecar must remain branchless, found refs/heads: {}",
+        String::from_utf8_lossy(&heads.stdout)
+    );
+
+    let empty_st = run_decapod(&project, &["memoria", "status"], &[]);
+    assert!(empty_st.status.success());
+    let empty_json: Value = serde_json::from_slice(&empty_st.stdout).unwrap();
+    assert_eq!(empty_json["mode"], "sidecar_memoria");
+    assert_eq!(empty_json["knowledge_state"], "empty");
+    assert_eq!(empty_json["active_entry_count"], 0);
+
+    // 4. Remember -> Status -> Search -> Recall round-trip on sidecar.
+    let rem = run_decapod(
+        &project,
+        &[
+            "memoria",
+            "remember",
+            "--title",
+            "Sidecar Cutover Decision",
+            "--content",
+            "All project knowledge persists on refs/decapod/writers without decapod.db",
+            "--scope",
+            "architecture",
+            "--tags",
+            "sidecar,cutover",
+            "--provenance",
+            "doc:architecture-adr-2843",
+        ],
+        &[("DECAPOD_AGENT_ID", "agent-one")],
+    );
+    assert!(
+        rem.status.success(),
+        "remember failed: {}",
+        String::from_utf8_lossy(&rem.stderr)
+    );
+    let rem_json: Value = serde_json::from_slice(&rem.stdout).unwrap();
+    assert_eq!(rem_json["mode"], "sidecar_memoria");
+    assert_eq!(rem_json["authoritative_writer"], "SidecarMemoria");
+    assert_eq!(rem_json["source_ref"], "refs/decapod/writers/agent-one");
+
+    let pop_st = run_decapod(&project, &["memoria", "status"], &[]);
+    assert!(pop_st.status.success());
+    let pop_json: Value = serde_json::from_slice(&pop_st.stdout).unwrap();
+    assert_eq!(pop_json["knowledge_state"], "populated");
+    assert_eq!(pop_json["active_entry_count"], 1);
+    assert_eq!(pop_json["writer_ref_count"], 1);
+
+    let search = run_decapod(&project, &["memoria", "search", "cutover"], &[]);
+    assert!(search.status.success());
+    let search_json: Value = serde_json::from_slice(&search.stdout).unwrap();
+    assert_eq!(search_json["mode"], "sidecar_memoria");
+    assert_eq!(search_json["count"], 1);
+    assert_eq!(
+        search_json["results"][0]["title"],
+        "Sidecar Cutover Decision"
+    );
+
+    let recall = run_decapod(
+        &project,
+        &["memoria", "recall", "refs/decapod/writers"],
+        &[],
+    );
+    assert!(recall.status.success());
+    let recall_json: Value = serde_json::from_slice(&recall.stdout).unwrap();
+    assert_eq!(recall_json["mode"], "sidecar_memoria");
+    assert_eq!(recall_json["count"], 1);
+    assert_eq!(
+        recall_json["results"][0]["authority_plane"],
+        "advisory_memory"
+    );
+
+    // 5. Personal store canary MUST NOT appear in project discovery.
+    let personal_leak = run_decapod(
+        &project,
+        &["memoria", "search", "PERSONAL_STORE_ONLY_CANARY_TOKEN_2843"],
+        &[],
+    );
+    assert!(personal_leak.status.success());
+    let leak_json: Value = serde_json::from_slice(&personal_leak.stdout).unwrap();
+    assert_eq!(leak_json["count"], 0);
+
+    // 6. Zero SQLite database created anywhere under .decapod/data/!
+    assert!(!project.join(".decapod/data/decapod.db").exists());
+}
+
+#[test]
+fn memoria_sidecar_multi_agent_remote_sync_and_distinct_states() {
+    use decapod::core::sidecar_state::SidecarStateRepo;
+    use decapod::core::state_backend::{AdvisoryKnowledgeInput, AdvisoryKnowledgeMetadata};
+
+    let tmp = TempDir::new().unwrap();
+    let sidecar_remote = tmp.path().join("sidecar-remote.git");
+    std::fs::create_dir_all(&sidecar_remote).unwrap();
+    let init_bare = Command::new("git")
+        .current_dir(&sidecar_remote)
+        .args(["init", "--bare"])
+        .output()
+        .unwrap();
+    assert!(init_bare.status.success());
+    let remote_url = sidecar_remote.display().to_string();
+
+    let clone_a = tmp.path().join("clone-a");
+    let clone_b = tmp.path().join("clone-b");
+    let clone_fresh = tmp.path().join("clone-fresh");
+    let sidecar_a = tmp.path().join("clone-a.decapod");
+    let sidecar_b = tmp.path().join("clone-b.decapod");
+    let sidecar_fresh = tmp.path().join("clone-fresh.decapod");
+
+    for (dir, sc) in [
+        (&clone_a, &sidecar_a),
+        (&clone_b, &sidecar_b),
+        (&clone_fresh, &sidecar_fresh),
+    ] {
+        std::fs::create_dir_all(dir).unwrap();
+        init_git_repo(dir);
+        write_sidecar_config(dir, sc, Some(&remote_url));
+    }
+
+    // Agent Alpha contributes initial decision with cited source.
+    let rem_a = run_decapod(
+        &clone_a,
+        &[
+            "memoria",
+            "remember",
+            "--title",
+            "Cache Invalidation Policy",
+            "--content",
+            "Use epoch-tagged cache keys across sidecar clones",
+            "--provenance",
+            "src/decapod/core/sidecar_state.rs",
+            "--tags",
+            "cache,decision",
+        ],
+        &[("DECAPOD_AGENT_ID", "agent-alpha")],
+    );
+    assert!(
+        rem_a.status.success(),
+        "agent-alpha remember failed: {}",
+        String::from_utf8_lossy(&rem_a.stderr)
+    );
+
+    // Agent Beta initializes/syncs sidecar, recalls Alpha's decision, and contributes a correction.
+    assert!(
+        run_decapod(
+            &clone_b,
+            &["memoria", "init"],
+            &[("DECAPOD_AGENT_ID", "agent-beta")]
+        )
+        .status
+        .success()
+    );
+    let beta_recall = run_decapod(
+        &clone_b,
+        &["memoria", "recall", "epoch-tagged cache keys"],
+        &[("DECAPOD_AGENT_ID", "agent-beta")],
+    );
+    assert!(beta_recall.status.success());
+    let beta_json: Value = serde_json::from_slice(&beta_recall.stdout).unwrap();
+    assert_eq!(beta_json["count"], 1);
+    assert_eq!(beta_json["results"][0]["writer_id"], "agent-alpha");
+
+    let rem_b = run_decapod(
+        &clone_b,
+        &[
+            "memoria",
+            "remember",
+            "--title",
+            "Cache Invalidation Correction",
+            "--content",
+            "Correction: bind cache keys to exact commit OID as well as epoch",
+            "--provenance",
+            "src/decapod/core/validation_history.rs",
+            "--tags",
+            "cache,correction",
+        ],
+        &[("DECAPOD_AGENT_ID", "agent-beta")],
+    );
+    assert!(rem_b.status.success());
+
+    // Fresh Clone 3 syncs from remote and observes both agents' refs and notes.
+    assert!(
+        run_decapod(&clone_fresh, &["memoria", "init"], &[])
+            .status
+            .success()
+    );
+    let fresh_st = run_decapod(&clone_fresh, &["memoria", "status"], &[]);
+    assert!(fresh_st.status.success());
+    let fresh_st_json: Value = serde_json::from_slice(&fresh_st.stdout).unwrap();
+    assert_eq!(fresh_st_json["knowledge_state"], "populated");
+    assert_eq!(fresh_st_json["sync_state"], "synced");
+    assert_eq!(fresh_st_json["active_entry_count"], 2);
+    assert_eq!(fresh_st_json["writer_ref_count"], 2);
+
+    // Distinct state: pending proposal MUST NOT become an accepted answer.
+    let pending_repo = tmp.path().join("pending-proj");
+    let pending_sc = tmp.path().join("pending-proj.decapod");
+    std::fs::create_dir_all(&pending_repo).unwrap();
+    init_git_repo(&pending_repo);
+    write_sidecar_config(&pending_repo, &pending_sc, None);
+    let sc_repo = SidecarStateRepo::init_or_open(&pending_sc, "pending-proj", true).unwrap();
+    sc_repo
+        .capture_advisory_with_metadata(
+            &AdvisoryKnowledgeInput {
+                writer_id: "agent-draft".to_string(),
+                title: "Pending Unaccepted Proposal".to_string(),
+                body: "PENDING_PROPOSAL_CANARY_2843 must not appear as accepted answer".to_string(),
+                source: "proposal:draft-1".to_string(),
+                tags: vec!["proposal".to_string()],
+                edges: vec![],
+                event_time_secs: 1_798_600_100,
+            },
+            &AdvisoryKnowledgeMetadata {
+                id: Some("mem_pending_1".to_string()),
+                scope: "repo".to_string(),
+                merge_key: Some("mem_pending_1".to_string()),
+                supersedes_id: None,
+                status: "pending".to_string(),
+                ttl_policy: "persistent".to_string(),
+                expires_ts: None,
+                claim_id: None,
+            },
+            false,
+        )
+        .unwrap();
+    let pend_st = run_decapod(&pending_repo, &["memoria", "status"], &[]);
+    assert!(pend_st.status.success());
+    let pend_st_json: Value = serde_json::from_slice(&pend_st.stdout).unwrap();
+    assert_eq!(pend_st_json["knowledge_state"], "pending");
+    assert_eq!(pend_st_json["active_entry_count"], 0);
+    assert_eq!(pend_st_json["pending_entry_count"], 1);
+
+    let pend_recall = run_decapod(
+        &pending_repo,
+        &["memoria", "recall", "PENDING_PROPOSAL_CANARY_2843"],
+        &[],
+    );
+    assert!(pend_recall.status.success());
+    let pend_recall_json: Value = serde_json::from_slice(&pend_recall.stdout).unwrap();
+    assert_eq!(pend_recall_json["count"], 0);
+    assert_eq!(pend_recall_json["pending_entry_count"], 1);
+
+    // Distinct state: inaccessible remote with NO local entries -> `inaccessible`.
+    let inacc_repo = tmp.path().join("inacc-proj");
+    let inacc_sc = tmp.path().join("inacc-proj.decapod");
+    let dead_remote = tmp.path().join("nonexistent-remote.git");
+    std::fs::create_dir_all(&inacc_repo).unwrap();
+    init_git_repo(&inacc_repo);
+    write_sidecar_config(
+        &inacc_repo,
+        &inacc_sc,
+        Some(&dead_remote.display().to_string()),
+    );
+    let mut sc_inacc = SidecarStateRepo::init_or_open(&inacc_sc, "inacc-proj", true).unwrap();
+    sc_inacc
+        .attach_remote_url(&dead_remote.display().to_string())
+        .unwrap();
+    let inacc_st = run_decapod(&inacc_repo, &["memoria", "status"], &[]);
+    assert!(inacc_st.status.success());
+    let inacc_json: Value = serde_json::from_slice(&inacc_st.stdout).unwrap();
+    assert_eq!(inacc_json["knowledge_state"], "inaccessible");
+    assert_eq!(inacc_json["sync_state"], "inaccessible");
+    assert!(inacc_json["remote_error"].is_string());
+
+    // Distinct state: inaccessible remote WITH cached local entries -> `stale`.
+    let mut sc_fresh = SidecarStateRepo::open(&sidecar_fresh).unwrap();
+    sc_fresh
+        .attach_remote_url(&dead_remote.display().to_string())
+        .unwrap();
+    let stale_st = run_decapod(&clone_fresh, &["memoria", "status"], &[]);
+    assert!(stale_st.status.success());
+    let stale_json: Value = serde_json::from_slice(&stale_st.stdout).unwrap();
+    assert_eq!(stale_json["knowledge_state"], "stale");
+    assert_eq!(stale_json["sync_state"], "inaccessible");
+    assert_eq!(stale_json["stale"], true);
+    assert!(stale_json["remote_error"].is_string());
+
+    // Zero SQLite created across all repos!
+    for dir in [&clone_a, &clone_b, &clone_fresh, &pending_repo, &inacc_repo] {
+        assert!(!dir.join(".decapod/data/decapod.db").exists());
+    }
+}

@@ -1,3 +1,15 @@
+## Sidecar Verification Lookup Parity (#2868) & Embedded `decapod memoria` Sidecar Routing (#2843)
+
+- **Plane 2 sidecar verification query parity (`#2868`, `src/decapod/core/validation_history.rs`)**:
+  - `validation_history::lookup_for_target`, `validation_history::lookup_current_workunit`, and unqualified `validation_history::lookup_inner` (`id == None`) now read `refs/decapod/governance/verification` via `SidecarStateRepo::list_validation_history_events` when `history_uses_sidecar(store, root)?` is true.
+  - Because `SidecarStateRepo::list_control_records_at_oid` sorts events deterministically by `(recorded_at_secs, event_id)`, out-of-order older deliveries cannot shadow newer eligible receipts across restarts or cold clones.
+  - Every current-credit lookup (`lookup`, `lookup_for_target`, `lookup_current_workunit`, and `current_workunit_proof` with an explicit reference) filters out revoked/superseded records through `check_sidecar_disposition`, returning explicit `*_REVOKED` / `*_SUPERSEDED` errors when no eligible observation remains, while `lookup_record` retains exact-ID access to historical evidence.
+  - `lookup_current_workunit` validates matching custody via `todo::check_validation_binding_state` without touching SQLite; hosted cloud backends continue to fail closed at `require_local` (`VALIDATION_HISTORY_BACKEND_UNSUPPORTED`).
+- **Branchless sidecar routing for `decapod memoria` (`#2843`, `src/decapod/core/memoria_cli.rs`, `src/decapod/core/sidecar_state.rs`)**:
+  - Extracts `SidecarStateRepo::list_advisory_entries_local(&self)` so read-only CLI surfaces can issue `fetch_writer_refs()` explicitly, capture transport failures without swallowing them, and read local `refs/decapod/writers/*` state without mutating refs or creating a `main` branch.
+  - `memoria_cli::resolve_sidecar_project_root` routes `init`, `status`, `remember`, `recall`, and `search` (when `--store` / `MEMORIA_STORE` is absent) onto the `<parent>/<repo>.decapod` sidecar whenever `state_runtime::effective_state_backend_for_project` resolves `StateBackendKind::Sidecar`, leaving bare Git repositories and legacy SQLite projects on `RepoMemoriaStore` and explicit `--store` paths on `MemoriaEngine`.
+  - Read-only `status`/`recall`/`search` never lazily initialize a missing sidecar or create `.decapod/data/decapod.db`, never consult ambient `~/.memoria` or separate personal `--store` repositories, exclude `revoked`/`superseded`/`pending`/`proposed`/`draft` entries from accepted answers, and classify `knowledge_state` (`missing_sidecar`, `empty`, `pending`, `inaccessible`, `stale`, `populated`) and `sync_state` (`missing_sidecar`, `local_only`, `synced`, `inaccessible`) distinctly.
+
 ## Cross-Workstream Consolidation Architecture (Ring-0 Lineage, Zero-Dependency Advisory Budgeting & Sidecar Closure Hardening)
 
 - **Ring-0 governed decision lineage without interactive plugin bloat (`src/decapod/core/decide_compat.rs`, `src/decapod/core/decide_compat/governed_lineage.rs`, `#2494`, `#2766`)**: Extracts `#2494`'s single-store governed decision adoption, owner-reserved A→B→A reversal, competing-branch recording, payload-archival preservation, and read-only governing/lineage resolution into `core::decide_compat::governed_lineage` (re-exported from `core::decide_compat`) while keeping `src/decapod/plugins/decide.rs` and interactive decision-tree wizards outside Ring-0.
@@ -3473,8 +3485,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `81b332700e4bb8742b7b1fdd4c38808288e36641486e075e28f2890559eb0c83`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
