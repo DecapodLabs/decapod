@@ -1407,6 +1407,11 @@
       "id": "cp-merge-2-2642-2849-2879",
       "summary": "Merge #2642/#2849/#2879 (81e60af71: Step-2 25m Docker CI timeout, Step-2 release CLI parity, Step-1 draft-gated release digest) preserving ancestry.",
       "input_digest": "sha256:9c36f624a44ea7bbd0c728a3799142a2f2fdeaa936b9f557f3324424780fe6b4"
+    },
+    {
+      "id": "cp-merge-3-2885-2883",
+      "summary": "Merge P0 #2885/#2883 (d1e338f43: Plane 4 witnesses.db rollback journal recovery and 0.206.x entrypoint history) preserving ancestry.",
+      "input_digest": "sha256:ad34b39a5eb9685ad9af6b9ad4afd7bd29ebe1f81f75ea94ab61c704f7d2bd3a"
     }
   ],
   "intents": {

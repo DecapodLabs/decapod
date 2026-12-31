@@ -985,6 +985,24 @@ pub(crate) fn previous_prompt_safety_template(surface: &str) -> Option<String> {
     Some(current.replacen(active, PREVIOUS_PROMPT_SAFETY_PARAGRAPH, 1))
 }
 
+/// Exact published prior canonical entrypoint templates recognized for bounded
+/// auto-refresh and commit-history transitions (#2883).
+///
+/// Never authorizes arbitrary self-fingerprinted modifications; every caller
+/// still verifies the release-bound SHA-256 fingerprint over the exact body.
+pub(crate) fn recognized_prior_templates(surface: &str) -> Vec<String> {
+    let mut templates = Vec::new();
+    if let Some(prev) = previous_prompt_safety_template(surface) {
+        templates.push(prev);
+    }
+    if let Some(v206) = super::historical_entrypoints::v0_206_template(surface)
+        && !templates.iter().any(|existing| existing == &v206)
+    {
+        templates.push(v206);
+    }
+    templates
+}
+
 fn template_readme() -> String {
     r#"# .decapod - Decapod Control Plane
 

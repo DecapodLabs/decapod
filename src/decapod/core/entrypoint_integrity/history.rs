@@ -190,6 +190,17 @@ fn source_blob_with(
     blob_with(commit, path, run_git)
 }
 
+fn is_valid_semver_release(version: &str) -> bool {
+    let parts: Vec<_> = version.split('.').collect();
+    parts.len() == 3
+        && !parts.iter().any(|p| {
+            p.is_empty()
+                || p.len() > 1 && p.starts_with('0')
+                || !p.bytes().all(|b| b.is_ascii_digit())
+                || p.parse::<u64>().is_err()
+        })
+}
+
 fn version(manifest: &str) -> Result<String, String> {
     let value: toml::Value =
         toml::from_str(manifest).map_err(|_| "invalid historical Cargo.toml")?;
@@ -206,15 +217,7 @@ fn version(manifest: &str) -> Result<String, String> {
         .ok_or("missing historical package version")?;
     // The bounded reader supports Decapod's stable release versions. Future
     // source/version encodings need an explicit reviewed reader extension.
-    let parts: Vec<_> = version.split('.').collect();
-    if parts.len() != 3
-        || parts.iter().any(|p| {
-            p.is_empty()
-                || p.len() > 1 && p.starts_with('0')
-                || !p.bytes().all(|b| b.is_ascii_digit())
-                || p.parse::<u64>().is_err()
-        })
-    {
+    if !is_valid_semver_release(version) {
         return Err("unsupported historical package version".into());
     }
     Ok(version.into())
@@ -424,16 +427,37 @@ fn commit_path_violation_at(
     // Preserve the existing binary-body rule for ordinary consumer histories
     // and current HEAD. A source-history mismatch never gets this fallback.
     if historical.is_none() {
-        let prior = content
+        let managed = super::split_managed_and_user_authored(&content)
+            .map(|(managed, _)| managed)
+            .unwrap_or(&content);
+        let declared_release = managed
             .lines()
             .next()
             .and_then(|line| line.strip_prefix("<!-- decapod-release:"))
             .and_then(|v| v.strip_suffix("-->"))
             .map(str::trim)
-            .filter(|v| !v.is_empty())
-            .and_then(|release| super::render_entrypoint_for_release(surface, release));
-        if prior.is_some_and(|prior| normalize(&prior) == normalize(&content)) {
-            return Ok(None);
+            .filter(|v| !v.is_empty());
+        if let Some(release) = declared_release {
+            let current_for_release = super::render_entrypoint_for_release(surface, release);
+            if current_for_release.is_some_and(|prior| normalize(&prior) == normalize(managed)) {
+                return Ok(None);
+            }
+            // Earlier commits on a consumer branch spanning a published template
+            // transition (for example, 0.206.x -> 0.207.x) may carry an exact
+            // published prior canonical template with a valid release-bound SHA-256
+            // fingerprint (#2883). Candidate HEAD must still match the current template.
+            if commit != head
+                && is_valid_semver_release(release)
+                && super::assets::recognized_prior_templates(surface)
+                    .into_iter()
+                    .any(|prior_body| {
+                        let expected =
+                            super::render_entrypoint_with_body(surface, release, &prior_body);
+                        normalize(&expected) == normalize(managed)
+                    })
+            {
+                return Ok(None);
+            }
         }
     }
     Ok(Some(format!(
@@ -483,11 +507,16 @@ fn accepted_base_template_transition(
     let current = super::canonical_template(surface).ok_or("missing candidate template")?;
     let at_commit = payload(&source_blob_with(commit, ASSETS, run_git)?, surface)?;
     let release = version(&source_blob_with(commit, "Cargo.toml", run_git)?)?;
+    let reviewed_priors = super::assets::recognized_prior_templates(surface);
+    let matched_prior = reviewed_priors
+        .iter()
+        .map(String::as_str)
+        .find(|candidate| *candidate == prior);
     Ok(exact_intermediate_template(
         &prior,
         &current,
         &at_commit,
-        super::assets::previous_prompt_safety_template(surface).as_deref(),
+        matched_prior,
         surface,
         &release,
         observed,

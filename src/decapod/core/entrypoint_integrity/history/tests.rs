@@ -1135,3 +1135,114 @@ mod release_projection_source_policy {
         }
     }
 }
+
+#[test]
+fn consumer_branch_spanning_v0_206_to_current_passes_and_rejects_tamper_2883() {
+    let dir = TempDir::new().unwrap();
+    let repo = dir.path();
+    command(repo, &["init", "-b", "master"]);
+    command(repo, &["config", "user.name", "Test"]);
+    command(repo, &["config", "user.email", "test@example.com"]);
+
+    let write_all_v206 = |release: &str| {
+        for surface in super::super::ENTRYPOINT_FILES {
+            let body = crate::core::historical_entrypoints::v0_206_template(surface).unwrap();
+            let rendered = super::super::render_entrypoint_with_body(surface, release, &body);
+            fs::write(repo.join(surface), rendered).unwrap();
+        }
+    };
+
+    // Accepted base on 0.206.0 canonical entrypoints.
+    write_all_v206("0.206.0");
+    command(repo, &["add", "."]);
+    command(repo, &["commit", "-m", "base on 0.206.0"]);
+    let base = command(repo, &["rev-parse", "HEAD"]);
+
+    // Commit 1 on branch: upgraded to 0.206.2 canonical entrypoints (plus user-authored block on AGENTS.md).
+    write_all_v206("0.206.2");
+    let user_block = "<!-- decapod-user-authored-start -->\nLocal team notes.\n<!-- decapod-user-authored-end -->\n";
+    let agents_with_user = format!(
+        "{}{}",
+        fs::read_to_string(repo.join("AGENTS.md")).unwrap(),
+        user_block
+    );
+    fs::write(repo.join("AGENTS.md"), agents_with_user).unwrap();
+    command(repo, &["add", "."]);
+    command(repo, &["commit", "-m", "bump entrypoints to 0.206.2"]);
+    let stale_head = command(repo, &["rev-parse", "HEAD"]);
+
+    // Negative control A: un-refreshed 0.206.2 at HEAD must STILL FAIL CLOSED.
+    let stale_err = validate_committed_history(repo, &base, &stale_head).unwrap_err();
+    assert!(
+        stale_err.contains("ENTRYPOINT_COMMIT_DISCIPLINE"),
+        "expected un-refreshed 0.206.2 HEAD to fail closed, got: {stale_err}"
+    );
+
+    // Commit 2 on branch: feature code.
+    fs::write(repo.join("feature.txt"), "work\n").unwrap();
+    command(repo, &["add", "feature.txt"]);
+    command(repo, &["commit", "-m", "feature change"]);
+
+    // Commit 3 (HEAD): auto-refresh 0.206.2 -> current release via refresh_entrypoint_metadata.
+    let updated = super::super::refresh_entrypoint_metadata(repo).unwrap();
+    assert_eq!(updated, 4);
+    assert!(
+        fs::read_to_string(repo.join("AGENTS.md"))
+            .unwrap()
+            .contains("Local team notes.")
+    );
+    command(repo, &["add", "."]);
+    command(
+        repo,
+        &["commit", "-m", "refresh entrypoints to current release"],
+    );
+    let refreshed_head = command(repo, &["rev-parse", "HEAD"]);
+
+    // Full multi-commit history spanning 0.206.0 -> 0.206.2 -> current MUST PASS!
+    let rewrites = validate_committed_history(repo, &base, &refreshed_head).unwrap();
+    assert_eq!(
+        rewrites, 8,
+        "expected 4 historical 0.206.2 + 4 current rewrites"
+    );
+
+    // Negative control B: tampered 0.206.2 body with self-computed SHA-256 in an earlier commit MUST FAIL.
+    let tampered_dir = TempDir::new().unwrap();
+    let tampered_repo = tampered_dir.path();
+    command(tampered_repo, &["init", "-b", "master"]);
+    command(tampered_repo, &["config", "user.name", "Test"]);
+    command(tampered_repo, &["config", "user.email", "test@example.com"]);
+    let base_body = crate::core::historical_entrypoints::v0_206_template("AGENTS.md").unwrap();
+    fs::write(
+        tampered_repo.join("AGENTS.md"),
+        super::super::render_entrypoint_with_body("AGENTS.md", "0.206.0", &base_body),
+    )
+    .unwrap();
+    command(tampered_repo, &["add", "."]);
+    command(tampered_repo, &["commit", "-m", "base"]);
+    let tampered_base = command(tampered_repo, &["rev-parse", "HEAD"]);
+
+    let tampered_body = format!("{base_body}\n<!-- injected hand edit -->\n");
+    fs::write(
+        tampered_repo.join("AGENTS.md"),
+        super::super::render_entrypoint_with_body("AGENTS.md", "0.206.2", &tampered_body),
+    )
+    .unwrap();
+    command(tampered_repo, &["add", "."]);
+    command(tampered_repo, &["commit", "-m", "tampered 0.206.2"]);
+
+    fs::write(
+        tampered_repo.join("AGENTS.md"),
+        super::super::render_entrypoint("AGENTS.md").unwrap(),
+    )
+    .unwrap();
+    command(tampered_repo, &["add", "."]);
+    command(tampered_repo, &["commit", "-m", "refresh to current"]);
+    let tampered_head = command(tampered_repo, &["rev-parse", "HEAD"]);
+
+    let tampered_err =
+        validate_committed_history(tampered_repo, &tampered_base, &tampered_head).unwrap_err();
+    assert!(
+        tampered_err.contains("ENTRYPOINT_COMMIT_DISCIPLINE"),
+        "tampered 0.206.2 historical commit must fail closed, got: {tampered_err}"
+    );
+}

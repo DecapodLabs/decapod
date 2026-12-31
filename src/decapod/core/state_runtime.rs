@@ -490,7 +490,8 @@ pub fn open_sidecar_for_store(store_root: &Path) -> Result<SidecarStateRepo, Dec
 }
 
 /// Resolve the bounded host-local state directory `<parent>/<project>.decapod/.local`
-/// for `project_root`. Contains at most 3 ordinary files (`witnesses.db`, `-wal`, `-shm`).
+/// for `project_root`. Uses rollback-journal SQLite (`DELETE`) plus advisory flock
+/// coordination (`witnesses.db` + `witnesses.db.lock`) with zero `-wal`/`-shm` mmap sidecars.
 pub fn sidecar_local_dir_for_project(project_root: &Path) -> Result<PathBuf, DecapodError> {
     let target = resolve_target_for_project(project_root)?;
     Ok(target.local_state_dir.join(".local"))
