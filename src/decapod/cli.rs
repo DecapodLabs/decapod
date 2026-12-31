@@ -4936,7 +4936,7 @@ pub(crate) enum MarketplaceCommand {
         listing_id: String,
         /// Strict `decapod.plugin.rpc.v1` method (`capabilities`, `observe_graph`, `observe_delta`, `health`).
         method: String,
-        /// Optional JSON parameter payload.
+        /// JSON payload, or "-" to read one bounded JSON value from stdin.
         #[clap(long)]
         params: Option<String>,
         /// Optional domain operation name wrapped in `decapod.official.operation.v1` for `observe_delta`/`observe_graph`.

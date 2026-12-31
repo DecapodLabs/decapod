@@ -1412,6 +1412,15 @@
         "docs/book/src/workflows/clean-clone-continuity.md",
         "tests/test_research_packages.py"
       ]
+    },
+    {
+      "id": "reconcile-2862",
+      "summary": "Integrate accepted Marketplace changes while retaining signed Omnigent evidence and guide",
+      "input_digest": "sha256:3e4dc668d4cf29c2481f4a609a2fe453472fdbeba1437bc23f621cb060f2de15",
+      "proof_refs": [
+        "docs/book/src/workflows/clean-clone-continuity.md",
+        "tests/test_research_packages.py"
+      ]
     }
   ],
   "intents": {
@@ -1455,26 +1464,26 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The updated guide follows public archive and private evidence boundaries.",
-          "reviewed_code_fingerprint": "00c57041b39e2a77eee934d44da0e3154486b4d118907750febfb6d4561fac41",
-          "reviewed_diff_fingerprint": "02978a682b39548a9ee389b49a5899a4f100c9fa3ae080d3c32bf60ab902d7fd",
-          "spec_material_hash": "1d84a3e964b4418126f824f88a5efec2fe27f0825fdd29d85d138880bcbbfea8"
+          "reason": "The offline checker and public archive retain separate responsibilities. Both that boundary and the accepted Marketplace runtime grant design survive the merge.",
+          "reviewed_code_fingerprint": "89401bc12616f5a0994d9f488e8468f6d7392324dd0d2fda30fa12ed65a3e9d7",
+          "reviewed_diff_fingerprint": "25acc68d8400be6ac4f62262aedfce6a6e63ad9ae728d7300f0a311ded268d16",
+          "spec_material_hash": "3d6c702283c56e7ffb90aa645909b426aa6d532be3c69bbe8e175262b2462626"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The SHA-256 and raw transcript contract remains current after linking the clean-clone guide.",
-          "reviewed_code_fingerprint": "00c57041b39e2a77eee934d44da0e3154486b4d118907750febfb6d4561fac41",
-          "reviewed_diff_fingerprint": "02978a682b39548a9ee389b49a5899a4f100c9fa3ae080d3c32bf60ab902d7fd",
-          "spec_material_hash": "178f9ebab3eb2a6fde66e5a52f09394b531637ce304cfebdcdab81f95c5f4c66"
+          "reason": "The inventory still requires original-session hashes. The accepted Marketplace stdin contract remains intact after reconciliation.",
+          "reviewed_code_fingerprint": "89401bc12616f5a0994d9f488e8468f6d7392324dd0d2fda30fa12ed65a3e9d7",
+          "reviewed_diff_fingerprint": "25acc68d8400be6ac4f62262aedfce6a6e63ad9ae728d7300f0a311ded268d16",
+          "spec_material_hash": "216794cc6c9f9e6e1435aa5cfaa971469a4dac68f7d432432eb2f93fddc06c68"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The guide and offline check keep private logs outside Git under the existing selective disclosure contract.",
-          "reviewed_code_fingerprint": "00c57041b39e2a77eee934d44da0e3154486b4d118907750febfb6d4561fac41",
-          "reviewed_diff_fingerprint": "02978a682b39548a9ee389b49a5899a4f100c9fa3ae080d3c32bf60ab902d7fd",
-          "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
+          "reason": "No product or access changes relative to the accepted base. Retain its Marketplace identity checks and keep sensitive source transcripts private.",
+          "reviewed_code_fingerprint": "89401bc12616f5a0994d9f488e8468f6d7392324dd0d2fda30fa12ed65a3e9d7",
+          "reviewed_diff_fingerprint": "25acc68d8400be6ac4f62262aedfce6a6e63ad9ae728d7300f0a311ded268d16",
+          "spec_material_hash": "f803067614ecce23eccf85ea2c1a6ff153a55ab2a028546d74977e1d92571232"
         }
       ],
       "state": "APPROVED",
@@ -1485,14 +1494,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798702683Z"
+      "updated_at": "1798706298Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve historical observations and do not publish private transcripts or machine identifiers."
       ],
-      "artifact_hash": "sha256:be7393650ed074981f7d9bdb223233345abac6e78cfc9f465cfc56208fd00bb0",
+      "artifact_hash": "sha256:a2b2cda930e8001b3e4495a6ee5c43983c8d3bfa618f7efa6163628a94788593",
       "checks": [
         {
           "name": "anonymous-downloads",
@@ -1508,6 +1517,18 @@
         },
         {
           "name": "native-and-offline-replay",
+          "status": "passed"
+        },
+        {
+          "name": "old-base",
+          "status": "failed"
+        },
+        {
+          "name": "pinned-file-comparison",
+          "status": "passed"
+        },
+        {
+          "name": "public-corpus",
           "status": "passed"
         },
         {
@@ -1554,10 +1575,17 @@
             "intent_id": "intent:change_01MB5FTDAX4TAADBTW19VXDN8F",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MB5FTDTQCJG5MT2AZYRKGPFS",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MB5FTDAX4TAADBTW19VXDN8F",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB5FTDTQCJG5MT2AZYRKGPFS": {
@@ -1647,13 +1675,35 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod workspace reconcile --dry-run --base-branch master --json",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "PR validation detected a move to accepted Marketplace changes in #2893. Both authored spec sections survived. Decapod regenerated conflicting projections from the prior valid manifest. The signed report, JSON inventory, continuity walkthrough and study manifest remain byte-identical."
+                ],
+                "proof_refs": [
+                  "old-base",
+                  "pinned-file-comparison",
+                  "public-corpus"
+                ],
+                "scope": [
+                  "docs, evidence verifier, tests, living specifications and generated governance",
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "decapod govern artifacts reconcile-merge",
         "decapod infer orientation",
+        "decapod rpc --op specs.refresh --params '{}'",
+        "decapod workspace reconcile --dry-run --base-branch master --json",
         "python3 -I -B tests/test_research_packages.py",
         "python3 replay.py",
         "python3 replay.py --native",
@@ -1662,6 +1712,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "PR validation detected a move to accepted Marketplace changes in #2893. Both authored spec sections survived. Decapod regenerated conflicting projections from the prior valid manifest. The signed report, JSON inventory, continuity walkthrough and study manifest remain byte-identical.",
         "The 16 retained inputs matched after two corrections. All 18 bundle files matched anonymous downloads at 58cee336d65b66c55dccf2539a4fc6166d035efb, with 17 checksums and 14 archive mappings. Four pinned Memoria report digests agreed. All six measured transcript bindings match the public manifest. Offline and native setup passed. The six Python tests cover 21 JSON files and reject mutations.",
         "The guide pins the signed report revision a45125c591e1f1437896cd46452942640aefc800 and study 58cee336d65b66c55dccf2539a4fc6166d035efb. Six offline tests passed including the authored living-spec path scan.",
         "Verified 16 local archive receipts against the checked-in manifest. Two Memoria digests differ. Six session transcripts located, CLI 1.6.3 binary identity unavailable."
