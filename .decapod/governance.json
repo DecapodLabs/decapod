@@ -1409,6 +1409,11 @@
       "id": "cp-2881-fix",
       "summary": "Implemented complete #2881 fix with exact lookup, keyset pagination, 4-way coverage, order-independent intent binding, CLI/RPC/MCP parity, sidecar/remote isolation, 8/8 green tests, and living specs.",
       "input_digest": "sha256:50c94387537b14e07d7126d73969ea5865ba4d5ea33f663c973341b96842a4d4"
+    },
+    {
+      "id": "cp-2881-merge-master",
+      "summary": "Merged origin/master (9f3387661, PR #2887) cleanly with refreshed 0.207.1 specs and bound canonical reviews.",
+      "input_digest": "sha256:dd88d2745ed5d58bd69a632e97d6d1de700bb3a1fb01bda9cf73c30a84cc4551"
     }
   ],
   "intents": {
@@ -1452,33 +1457,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2881 coherent single-observation handoff, EACCES-preserving SQLite/backend detection, keyset pagination, and causal graph order-independence.",
-          "reviewed_code_fingerprint": "8ef485329a0063d7010b4abe70c1280f67d0db3b4bdf8f5322fa6aed45c66cf6",
-          "reviewed_diff_fingerprint": "d3f15e16875b5dec7c2858f9e70d80b2f3fc8ddff56a6f4e6a6ddf0c96a42219",
-          "spec_material_hash": "5003fabecaafd7e1623da8005c4258c9aec43b23d05eb2422cf0b7972395d15e"
+          "reason": "Merged origin/master (#2887) and preserved both #2881 scoped handoff architecture and #2887 offline Constitution architecture cleanly.",
+          "reviewed_code_fingerprint": "2b0b6391cd4b047e0da39f7790cd48ad8fb4a00da12a2ee4f91c5a65cb33223c",
+          "reviewed_diff_fingerprint": "6ba22ce95d3416beb93bbc433a0ba36c1fb960e4e98d684f6951ace22a78107d",
+          "spec_material_hash": "67361bcca6c08583dd1f603b0e2103f5a77b77720115cb2d35d4a7e2833074cb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2881 CLI/RPC/MCP pagination params, PortableContextBundleV2 pagination/coverage fields, and abstention/denial diagnostic codes.",
-          "reviewed_code_fingerprint": "8ef485329a0063d7010b4abe70c1280f67d0db3b4bdf8f5322fa6aed45c66cf6",
-          "reviewed_diff_fingerprint": "d3f15e16875b5dec7c2858f9e70d80b2f3fc8ddff56a6f4e6a6ddf0c96a42219",
-          "spec_material_hash": "8eb66ffe0e40371af79126053594f11dd1072d232702c1edd849a098007af887"
+          "reason": "Merged origin/master (#2887) and preserved both #2881 handoff pagination/coverage contracts and #2887 Constitution/OVERRIDE contracts cleanly.",
+          "reviewed_code_fingerprint": "2b0b6391cd4b047e0da39f7790cd48ad8fb4a00da12a2ee4f91c5a65cb33223c",
+          "reviewed_diff_fingerprint": "6ba22ce95d3416beb93bbc433a0ba36c1fb960e4e98d684f6951ace22a78107d",
+          "spec_material_hash": "f69eb7e3740cf2b92511f963127bdb8ff2a623486f443657dcb52b6bb09c7527"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operator deployment or lifecycle procedure changed; generated attestation refreshed via specs.refresh.",
-          "reviewed_code_fingerprint": "8ef485329a0063d7010b4abe70c1280f67d0db3b4bdf8f5322fa6aed45c66cf6",
-          "reviewed_diff_fingerprint": "d3f15e16875b5dec7c2858f9e70d80b2f3fc8ddff56a6f4e6a6ddf0c96a42219",
+          "reason": "Merged origin/master (#2887) with refreshed attestation; no operator deployment or lifecycle procedure changed.",
+          "reviewed_code_fingerprint": "2b0b6391cd4b047e0da39f7790cd48ad8fb4a00da12a2ee4f91c5a65cb33223c",
+          "reviewed_diff_fingerprint": "6ba22ce95d3416beb93bbc433a0ba36c1fb960e4e98d684f6951ace22a78107d",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Existing read-only, EACCES fail-closed, and non-authority security boundaries are strengthened without altering security policy architecture; generated attestation refreshed.",
-          "reviewed_code_fingerprint": "8ef485329a0063d7010b4abe70c1280f67d0db3b4bdf8f5322fa6aed45c66cf6",
-          "reviewed_diff_fingerprint": "d3f15e16875b5dec7c2858f9e70d80b2f3fc8ddff56a6f4e6a6ddf0c96a42219",
+          "reason": "Merged origin/master (#2887) with refreshed attestation; existing security policy architecture unchanged and #2881 fail-closed EACCES/read-only invariants preserved.",
+          "reviewed_code_fingerprint": "2b0b6391cd4b047e0da39f7790cd48ad8fb4a00da12a2ee4f91c5a65cb33223c",
+          "reviewed_diff_fingerprint": "6ba22ce95d3416beb93bbc433a0ba36c1fb960e4e98d684f6951ace22a78107d",
           "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
         }
       ],
@@ -1490,7 +1495,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798694484Z"
+      "updated_at": "1798694753Z"
     },
     "trajectory": {
       "active_boundaries": [
