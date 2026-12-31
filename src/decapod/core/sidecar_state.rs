@@ -2901,6 +2901,12 @@ impl SidecarStateRepo {
         if self.remote.is_some() {
             let _ = self.fetch_writer_refs();
         }
+        self.list_advisory_entries_local()
+    }
+
+    /// List all advisory knowledge entries from the local sidecar writer refs
+    /// (`refs/decapod/writers/*`) without issuing a remote fetch.
+    pub fn list_advisory_entries_local(&self) -> Result<Vec<AdvisoryKnowledgeHit>, DecapodError> {
         let writers = self.list_refs_with_oids(REF_WRITERS_PREFIX)?;
         if writers.is_empty() {
             return Ok(Vec::new());

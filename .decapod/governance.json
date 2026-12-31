@@ -1437,6 +1437,11 @@
       "id": "cp-merge-8-pr2886",
       "summary": "Merge PR #2886 (382f2e17e: scoped containment recovery #2880 and #2881 handoff alignment) preserving ancestry.",
       "input_digest": "sha256:5d63457105e4425092db71457e317124ec807a6164de8847fd37cc9fe2914e43"
+    },
+    {
+      "id": "cp-merge-10-2868-2843",
+      "summary": "Merge #2868/#2843 (e991a5ce6: sidecar verification lookup parity and embedded decapod memoria sidecar routing) preserving ancestry and superset of all three #2868 test suites.",
+      "input_digest": "sha256:d28dac7fb37291e00896a7c184254a94b396eda58cce2d94e2733d1730154987"
     }
   ],
   "intents": {

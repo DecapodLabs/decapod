@@ -1,3 +1,14 @@
+## Sidecar Verification Lookup Parity (#2868) & `decapod memoria` Sidecar CLI Contracts (#2843)
+
+- **Sidecar verification lookup surface (`#2868`, `src/decapod/core/validation_history.rs`, `tests/unit/core/validation_history_sidecar_tests.rs`)**:
+  - `validation_history::lookup_for_target(root, store, sha, target)` and `validation_history::lookup_current_workunit(root, store, binding)` support `[state].backend = "sidecar"` over `refs/decapod/governance/verification` with zero `.decapod/data/decapod.db` dependency.
+  - Typed disposition errors emitted when only disposed records match: `TARGET_SCOPED_PROOF_REVOKED`, `TARGET_SCOPED_PROOF_SUPERSEDED` (from `lookup_for_target`), and `WORKUNIT_PROOF_REVOKED`, `WORKUNIT_PROOF_SUPERSEDED` (from `lookup_current_workunit` / `current_workunit_proof`). `lookup` and `lookup_record` continue exposing retained historical receipts while completion applicability remains enforced by `check_sidecar_proof_applicable_for_completion`.
+  - Unsupported hosted cloud backends (`[repo].backend = "darkmatter"` / `"cloud"`) continue failing closed with `VALIDATION_HISTORY_BACKEND_UNSUPPORTED`.
+- **Sidecar-backed `decapod memoria` CLI JSON contracts (`#2843`, `src/decapod/core/memoria_cli.rs`, `src/decapod/core/sidecar_state.rs`, `tests/memoria_cli_integration.rs`)**:
+  - Exports `SidecarStateRepo::list_advisory_entries_local(&self) -> Result<Vec<AdvisoryKnowledgeHit>, DecapodError>`.
+  - On sidecar-backed repos (`[state].backend = "sidecar"`), `decapod memoria {init|status|remember|recall|search}` emit `mode: "sidecar_memoria"`, `physical_state_backend: "sidecar"`, `authoritative_writer: "SidecarMemoria"`, `stage: "SidecarAuthoritative"`, and `authority_plane: "advisory_memory"`.
+  - `decapod memoria status` / `recall` / `search` report `knowledge_state` (`"missing_sidecar" | "empty" | "pending" | "inaccessible" | "stale" | "populated"`), `sync_state` (`"missing_sidecar" | "local_only" | "synced" | "inaccessible"`), `stale: bool`, `remote_error: Option<String>`, `pending_entry_count`, `active_entry_count`, `revoked_entry_count`, and `superseded_entry_count`, while creating zero `.decapod/data/decapod.db` SQLite files and keeping personal `--store` stores isolated.
+
 ## Scoped Containment & Recovery Interfaces (#2880)
 
 - **Scoped containment & evidence-bound recovery surface (`src/decapod/core/action_admission/scoped_containment.rs`, re-exported via `decapod::core::action_admission`)**:

@@ -2157,10 +2157,10 @@ pub(crate) fn lookup_for_target(
         return Ok(HistoricalValidationProof {
             record: selected.ok_or_else(|| match disposed_reason {
                 Some(SidecarProofStatus::Revoked { reason }) => invalid(format!(
-                    "VALIDATION_HISTORY_REVOKED: target-scoped proof for {sha} ({target:?}) was revoked ({reason})"
+                    "VALIDATION_HISTORY_REVOKED (TARGET_SCOPED_PROOF_REVOKED): target-scoped proof for {sha} ({target:?}) was revoked ({reason})"
                 )),
                 Some(SidecarProofStatus::Superseded { reason }) => invalid(format!(
-                    "VALIDATION_HISTORY_SUPERSEDED: target-scoped proof for {sha} ({target:?}) was superseded ({reason})"
+                    "VALIDATION_HISTORY_SUPERSEDED (TARGET_SCOPED_PROOF_SUPERSEDED): target-scoped proof for {sha} ({target:?}) was superseded ({reason})"
                 )),
                 _ => invalid(format!(
                     "TARGET_SCOPED_PROOF_MISSING: no validation record for candidate {sha} and deployment target {target:?}"
@@ -2447,10 +2447,10 @@ fn lookup_current_workunit(
         return Ok(HistoricalValidationProof {
             record: selected.ok_or_else(|| match (disposed_reason, target_only) {
                 (Some(SidecarProofStatus::Revoked { reason }), _) => invalid(format!(
-                    "VALIDATION_HISTORY_REVOKED: workunit proof was revoked ({reason})"
+                    "VALIDATION_HISTORY_REVOKED (WORKUNIT_PROOF_REVOKED): workunit proof was revoked ({reason}); obtain fresh full validation"
                 )),
                 (Some(SidecarProofStatus::Superseded { reason }), _) => invalid(format!(
-                    "VALIDATION_HISTORY_SUPERSEDED: workunit proof was superseded ({reason})"
+                    "VALIDATION_HISTORY_SUPERSEDED (WORKUNIT_PROOF_SUPERSEDED): workunit proof was superseded ({reason}); obtain fresh full validation"
                 )),
                 (_, Some(target)) => invalid(target_only_message(&target)),
                 (_, None) => invalid(
@@ -2785,10 +2785,10 @@ fn lookup_current_workunit_record(
         ) {
             return Err(match disposed {
                 SidecarProofStatus::Revoked { reason } => invalid(format!(
-                    "VALIDATION_HISTORY_REVOKED: workunit proof was revoked ({reason})"
+                    "VALIDATION_HISTORY_REVOKED (WORKUNIT_PROOF_REVOKED): workunit proof was revoked ({reason}); obtain fresh full validation"
                 )),
                 SidecarProofStatus::Superseded { reason } => invalid(format!(
-                    "VALIDATION_HISTORY_SUPERSEDED: workunit proof was superseded ({reason})"
+                    "VALIDATION_HISTORY_SUPERSEDED (WORKUNIT_PROOF_SUPERSEDED): workunit proof was superseded ({reason}); obtain fresh full validation"
                 )),
                 other => invalid(format!(
                     "VALIDATION_HISTORY_UNAVAILABLE: workunit proof disposition is not applicable ({other:?})"
@@ -6104,7 +6104,15 @@ mod tests {
             "later Revoked event must take priority over earlier Superseded event"
         );
     }
+
+    pub(super) fn record_for_sidecar_tests() -> CompletionRecord {
+        record()
+    }
 }
+
+#[cfg(test)]
+#[path = "../../../tests/unit/core/validation_history_sidecar_tests.rs"]
+mod sidecar_tests;
 
 #[cfg(test)]
 #[path = "../../../tests/unit/core/validation_history_integration_tests.rs"]

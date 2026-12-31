@@ -42,7 +42,7 @@ pub fn project_root_from_store_root(store_root: &Path) -> PathBuf {
 /// Walk upward from `start` to locate an enclosing `.decapod/config.toml` without ever
 /// crossing a `.git` repository boundary or matching an unrelated ancestor `.decapod/`
 /// directory that lacks `config.toml`.
-fn find_bounded_decapod_project_root(start: &Path) -> Option<PathBuf> {
+pub(crate) fn find_bounded_decapod_project_root(start: &Path) -> Option<PathBuf> {
     let mut cur = start.to_path_buf();
     loop {
         if cur.join(".decapod").join("config.toml").is_file() {

@@ -1,3 +1,15 @@
+## Sidecar Verification Lookup Parity (#2868) & Embedded `decapod memoria` Sidecar Routing (#2843)
+
+- **Plane 2 sidecar verification query parity (`#2868`, `src/decapod/core/validation_history.rs`)**:
+  - `validation_history::lookup_for_target` and `validation_history::lookup_current_workunit` now read `refs/decapod/governance/verification` via `SidecarStateRepo::list_validation_history_events` when `history_uses_sidecar(store, root)?` is true.
+  - Because `SidecarStateRepo::list_control_records_at_oid` sorts events deterministically by `(recorded_at_secs, event_id)`, out-of-order older deliveries cannot shadow newer eligible receipts across restarts or cold clones.
+  - Current-credit scoped/workunit lookups (`lookup_for_target`, `lookup_current_workunit`, and `current_workunit_proof` with an explicit reference) filter out revoked/superseded records through `check_sidecar_disposition`, returning explicit `TARGET_SCOPED_PROOF_REVOKED` / `TARGET_SCOPED_PROOF_SUPERSEDED` / `WORKUNIT_PROOF_REVOKED` / `WORKUNIT_PROOF_SUPERSEDED` errors when no eligible observation remains, while `lookup` and `lookup_record` retain access to historical evidence (with completion applicability still gated by `check_sidecar_proof_applicable_for_completion`).
+  - `lookup_current_workunit` validates matching custody via `todo::check_validation_binding_state` without touching SQLite; hosted cloud backends continue to fail closed at `require_local` (`VALIDATION_HISTORY_BACKEND_UNSUPPORTED`).
+- **Branchless sidecar routing for `decapod memoria` (`#2843`, `src/decapod/core/memoria_cli.rs`, `src/decapod/core/sidecar_state.rs`)**:
+  - Extracts `SidecarStateRepo::list_advisory_entries_local(&self)` so read-only CLI surfaces can issue `fetch_writer_refs()` explicitly, capture transport failures without swallowing them, and read local `refs/decapod/writers/*` state without mutating refs or creating a `main` branch.
+  - `memoria_cli::resolve_sidecar_project_root` routes `init`, `status`, `remember`, `recall`, and `search` (when `--store` / `MEMORIA_STORE` is absent) onto the `<parent>/<repo>.decapod` sidecar whenever `state_runtime::effective_state_backend_for_project` resolves `StateBackendKind::Sidecar`, leaving bare Git repositories and legacy SQLite projects on `RepoMemoriaStore` and explicit `--store` paths on `MemoriaEngine`.
+  - Read-only `status`/`recall`/`search` never lazily initialize a missing sidecar or create `.decapod/data/decapod.db`, never consult ambient `~/.memoria` or separate personal `--store` repositories, exclude `revoked`/`superseded`/`pending`/`proposed`/`draft` entries from accepted answers, and classify `knowledge_state` (`missing_sidecar`, `empty`, `pending`, `inaccessible`, `stale`, `populated`) and `sync_state` (`missing_sidecar`, `local_only`, `synced`, `inaccessible`) distinctly.
+
 ## Scoped Containment & Lost-Reply Reconciliation Architecture (#2880)
 
 - **Scoped containment & evidence-bound recovery kernel (`#2880`, `src/decapod/core/action_admission/scoped_containment.rs`, re-exported from `src/decapod/core/action_admission.rs`)**:
