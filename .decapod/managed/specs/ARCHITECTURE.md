@@ -1,6 +1,6 @@
 ## Native cloud history (#2872)
 
-New cloud histories use Git commits, trees and blobs through the locked Memoria core. The storage backend holds unattached objects before an atomic ref update. Only the raw segments required for direct indexed reads accompany their lookup rows. Existing JSON manifest histories follow their original parent chain. No background conversion or local checkout is required.
+New cloud histories use Git commits, trees and blobs through the locked Memoria core. The storage backend holds unattached objects before an atomic ref update. Only the raw segments required for direct indexed reads accompany their lookup rows. Existing JSON manifest histories follow their original parent chain. No background conversion or local checkout is required. Manifest and active frontier initialization can only create absent refs. On a conflicting create or an uncertain protocol reply, opening a repository may use a stable, independently re-read peer state with matching schema and repository identity. It cannot credit that write to the opener or overwrite the peer’s work.
 
 ## Built-In Offline Constitution & `OVERRIDE.md` Preservation Architecture (#2803, #2767, #2832)
 
@@ -3494,7 +3494,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `080fae27768724e3734340218a6de121792245b4e9bed83e531d7350f7742b99`
+- Repository signal fingerprint: `e7d485368b30c74f8ec5a0ae69b2c247d3ebb3d7e8baed2270c5ce3bcfb8e0c9`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

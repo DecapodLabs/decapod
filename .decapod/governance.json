@@ -1399,6 +1399,11 @@
       "id": "review2872",
       "summary": "Bind cloud history review to the v0.208.0 project release (#2872)",
       "input_digest": "sha256:f148acb190d6234b060da8cbf0677a285e8b0fc464ed4887821496c9b06429a0"
+    },
+    {
+      "id": "create2872",
+      "summary": "Create initial cloud refs once and preserve a competing opener’s progress (#2872)",
+      "input_digest": "sha256:6b9f15696bb548ce1a99a9f1a98aee43e4194c5f8ad91e917c03659c25680a19"
     }
   ],
   "intents": {
@@ -1443,33 +1448,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "New histories use native staging with the locked core and keep index rows in the atomic publication. Existing manifest descendants retain the legacy format.",
-          "reviewed_code_fingerprint": "080fae27768724e3734340218a6de121792245b4e9bed83e531d7350f7742b99",
-          "reviewed_diff_fingerprint": "c2464763fbbb9329ee7367e65646417d39f0d134687f09c85e506aed45cc372e",
-          "spec_material_hash": "01d70a0e972b137bf49711a217d1a147d8a085d69f56b6ea53e36781a2b67433"
+          "reason": "New histories use native staging with the locked core and keep index rows in the atomic publication. An initial open cannot append an empty frontier to an existing ref.",
+          "reviewed_code_fingerprint": "e7d485368b30c74f8ec5a0ae69b2c247d3ebb3d7e8baed2270c5ce3bcfb8e0c9",
+          "reviewed_diff_fingerprint": "7e34dbdf0bd25dcad24dc1499ece9f39b2af961ce693250ff491aac6727dd1ed",
+          "spec_material_hash": "b9f02a6566513a172449b10830f073b1c21ef62e1b6506011e018225bbc260b9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The driver exposes observations and generation-bound publication alongside the compatible OID-only call.",
-          "reviewed_code_fingerprint": "080fae27768724e3734340218a6de121792245b4e9bed83e531d7350f7742b99",
-          "reviewed_diff_fingerprint": "c2464763fbbb9329ee7367e65646417d39f0d134687f09c85e506aed45cc372e",
+          "reason": "The create-only cloud initializer is crate-private and keeps the existing public ref APIs.",
+          "reviewed_code_fingerprint": "e7d485368b30c74f8ec5a0ae69b2c247d3ebb3d7e8baed2270c5ce3bcfb8e0c9",
+          "reviewed_diff_fingerprint": "7e34dbdf0bd25dcad24dc1499ece9f39b2af961ce693250ff491aac6727dd1ed",
           "spec_material_hash": "9b879f5070f6036b8bab802bf84f997649caef485616414a09d61b2cd473dadc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The existing manifest lineage stays writable without an automatic migration. Unattached objects do not imply a published ref.",
-          "reviewed_code_fingerprint": "080fae27768724e3734340218a6de121792245b4e9bed83e531d7350f7742b99",
-          "reviewed_diff_fingerprint": "c2464763fbbb9329ee7367e65646417d39f0d134687f09c85e506aed45cc372e",
+          "reviewed_code_fingerprint": "e7d485368b30c74f8ec5a0ae69b2c247d3ebb3d7e8baed2270c5ce3bcfb8e0c9",
+          "reviewed_diff_fingerprint": "7e34dbdf0bd25dcad24dc1499ece9f39b2af961ce693250ff491aac6727dd1ed",
           "spec_material_hash": "99f9da7e71b276353cb95ed60a431b0393221bbe06d944a93c3094dba57a6d0b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reject missing parent state and inconsistent original observations. The atomic response must verify the requested updates before success.",
-          "reviewed_code_fingerprint": "080fae27768724e3734340218a6de121792245b4e9bed83e531d7350f7742b99",
-          "reviewed_diff_fingerprint": "c2464763fbbb9329ee7367e65646417d39f0d134687f09c85e506aed45cc372e",
+          "reason": "Reject missing parent state and inconsistent original observations. Only a stable read of valid peer state satisfies open after a conflict. An uncertain write never earns a publication receipt.",
+          "reviewed_code_fingerprint": "e7d485368b30c74f8ec5a0ae69b2c247d3ebb3d7e8baed2270c5ce3bcfb8e0c9",
+          "reviewed_diff_fingerprint": "7e34dbdf0bd25dcad24dc1499ece9f39b2af961ce693250ff491aac6727dd1ed",
           "spec_material_hash": "6151e8337bd1ca6f8d7000b3427249e6b631e1c1d1d72017b407966e833944ac"
         }
       ],
@@ -1481,14 +1486,26 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798710882Z"
+      "updated_at": "1798714895Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c2a8918310f97778292affbdcb2fb2a1447994dd0bff6fb33c872b97612d77aa",
+      "artifact_hash": "sha256:ca3c9f4188036f8b68a8261fb61ff0dcd25c8a26950d00eac8863d8f6542f2b7",
       "checks": [
+        {
+          "name": "cloud_startup",
+          "status": "failed"
+        },
+        {
+          "name": "formatting",
+          "status": "passed"
+        },
+        {
+          "name": "library",
+          "status": "passed"
+        },
         {
           "name": "rustfmt",
           "status": "passed"
@@ -1515,10 +1532,24 @@
             "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB5PP16SWRYZC98V0NYN6KKR",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MB5PP16SWRYZC98V0NYN6KKR",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB5PP16SWRYZC98V0NYN6KKR": {
@@ -1549,6 +1580,42 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "tests/common/cloud_managed_scenarios.rs",
+                  "Job 163924523224 reports uncertain writes during simultaneous first open. Limit follow-up to the cloud initializer and create-only driver path."
+                ],
+                "proof_refs": [
+                  "cloud_startup",
+                  "library"
+                ],
+                "scope": [
+                  "src/decapod/core/memoria_cloud.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod validate",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/sidecar_state.rs",
+                  "src/decapod/core/memoria_cloud.rs",
+                  "Cloud initialization now compares against absence. Recheck a stable, schema-valid peer state on collision without replaying an uncertain write. Added a delayed opener regression using durable filesystem storage."
+                ],
+                "proof_refs": [
+                  "formatting"
+                ],
+                "scope": [
+                  "src/decapod/core/memoria_cloud.rs",
+                  "src/decapod/core/sidecar_state.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1559,11 +1626,14 @@
       ],
       "destination": "pull request",
       "evidence": [
-        "Added filesystem-backed compatibility, fresh clone and stale generation cases. Runtime evidence pending validation."
+        "Added filesystem-backed compatibility, fresh clone and stale generation cases. Runtime evidence pending validation.",
+        "Cloud initialization now compares against absence. Recheck a stable, schema-valid peer state on collision without replaying an uncertain write. Added a delayed opener regression using durable filesystem storage.",
+        "Job 163924523224 reports uncertain writes during simultaneous first open. Limit follow-up to the cloud initializer and create-only driver path."
       ],
       "inspected_files": [
         "Cargo.lock",
-        "src/decapod/core/sidecar_state.rs"
+        "src/decapod/core/sidecar_state.rs",
+        "tests/common/cloud_managed_scenarios.rs"
       ],
       "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
       "modified_files": [
@@ -1572,13 +1642,15 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/memoria_cloud.rs"
+        "src/decapod/core/memoria_cloud.rs",
+        "src/decapod/core/sidecar_state.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "src/decapod/core/memoria_cloud.rs"
+        "src/decapod/core/memoria_cloud.rs",
+        "src/decapod/core/sidecar_state.rs"
       ],
       "run_id": "branch_01MB5PP16SWRYZC98V0NYN6KKR",
       "schema_version": "1.1.0",

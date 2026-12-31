@@ -1112,6 +1112,60 @@ impl MemoriaCloudDriver {
         Ok(LeaseAuthority::RemoteCasAuthoritative)
     }
 
+    /// Ensure a bootstrap ref exists without ever replacing a concurrent
+    /// initializer's work. A readable peer state satisfies open, but cannot
+    /// establish a receipt for this caller's attempted publication.
+    pub(crate) fn initialize_file(
+        &self,
+        ref_name: &str,
+        path: &str,
+        bytes: Vec<u8>,
+        message: &str,
+        accepts: impl Fn(&[u8]) -> bool,
+    ) -> Result<(), DecapodError> {
+        let initial = self
+            .stage_unattached_commit(None, &[(path.to_string(), bytes)], Vec::new(), message)
+            .and_then(|new_oid| {
+                self.execute_multi_ref_cas_at(
+                    &[RefCasOp::Update {
+                        ref_name: ref_name.to_owned(),
+                        new_oid,
+                        expected_old_oid: None,
+                    }],
+                    &[],
+                )
+            });
+        let error = match initial {
+            Ok(_) => return Ok(()),
+            Err(DecapodError::ValidationError(msg))
+                if msg.starts_with("CAS_CONFLICT:")
+                    || msg.starts_with(
+                        "MEMORIA_CLOUD_OUTCOME_UNKNOWN (invalid_memoria_response):",
+                    ) =>
+            {
+                DecapodError::ValidationError(msg)
+            }
+            Err(other) => return Err(other),
+        };
+        // A concurrent creator may still be staging identical immutable
+        // objects. Only repeat reads, never the ambiguous write.
+        for delay_ms in [0, 10, 40, 150] {
+            if delay_ms != 0 {
+                std::thread::sleep(std::time::Duration::from_millis(delay_ms));
+            }
+            if let Some(observed) = self.observe_ref(ref_name)? {
+                if let Some(data) = self.read_commit_blob(&observed.target_oid, path)?
+                    && accepts(&data)
+                    && self.observe_ref(ref_name)?.as_ref() == Some(&observed)
+                {
+                    return Ok(());
+                }
+                break;
+            }
+        }
+        Err(error)
+    }
+
     /// Atomically commit `files` + optional `RecordLookupRow`s onto `ref_name`
     /// with bounded CAS retry.
     pub fn commit_files_to_ref(
@@ -1343,6 +1397,36 @@ mod native_history {
         assert_eq!(git(&["show", "HEAD:keep"]), "kept");
         assert_eq!(git(&["show", "HEAD:change"]), "new");
         assert_eq!(git(&["show", "HEAD^:change"]), "old");
+    }
+
+    #[test]
+    fn delayed_initializer_never_replaces_peer_progress() {
+        let root = tempfile::tempdir().unwrap();
+        let delayed = open(root.path(), "delayed");
+        let first = open(root.path(), "first");
+        assert!(delayed.observe_ref(MAIN).unwrap().is_none());
+        first
+            .initialize_file(MAIN, "state", vec![1], "open", |_| false)
+            .unwrap();
+        first
+            .commit_files_to_ref(MAIN, &[("state".into(), vec![2])], vec![], "work")
+            .unwrap();
+        let before = first.observe_ref(MAIN).unwrap().unwrap();
+        delayed
+            .initialize_file(MAIN, "state", vec![1], "open", |data| data == [2])
+            .unwrap();
+        assert!(
+            delayed
+                .initialize_file(MAIN, "state", vec![1], "open", |data| data == [3])
+                .is_err()
+        );
+        assert_eq!(delayed.observe_ref(MAIN).unwrap().unwrap(), before);
+        assert_eq!(
+            delayed
+                .read_commit_blob(&before.target_oid, "state")
+                .unwrap(),
+            Some(vec![2])
+        );
     }
 
     #[test]
