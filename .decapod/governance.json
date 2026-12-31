@@ -1409,6 +1409,15 @@
         "tests/observability_projections.rs",
         "tests/scoped_containment_2880.rs"
       ]
+    },
+    {
+      "id": "cp_2880_2881_v2071",
+      "summary": "Refresh Decapod 0.207.1 release-bound projections, Dockerfile pin, manifest, and spec reviews",
+      "input_digest": "sha256:3ca9ca92fdadbe69c27a0c82a83839a14a42d447b0315ac3566b5b22fe23019c",
+      "proof_refs": [
+        "tests/observability_projections.rs",
+        "tests/scoped_containment_2880.rs"
+      ]
     }
   ],
   "intents": {
@@ -1454,7 +1463,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented #2880 scoped_containment module and #2881 keyset-paginated handoff architecture",
           "reviewed_code_fingerprint": "95e3c3725a154f06ca4661d58419acc00c97b73b810a1f4dfa84165a7abf569b",
-          "reviewed_diff_fingerprint": "a871a21b4cf32f5f8116ef8a86cbaf39a6268e521ff6b318be38cfbbb5155ec0",
+          "reviewed_diff_fingerprint": "6856b5933a41d2a55dbf97013f58778afe0161d939ab9edb271bd1203e292416",
           "spec_material_hash": "139b04f325aac3d666516455b4c4ea36635c482128c1d37f999f8a45c934418c"
         },
         {
@@ -1462,7 +1471,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented #2880 containment/recovery types and #2881 additive handoff query/bundle fields",
           "reviewed_code_fingerprint": "95e3c3725a154f06ca4661d58419acc00c97b73b810a1f4dfa84165a7abf569b",
-          "reviewed_diff_fingerprint": "a871a21b4cf32f5f8116ef8a86cbaf39a6268e521ff6b318be38cfbbb5155ec0",
+          "reviewed_diff_fingerprint": "6856b5933a41d2a55dbf97013f58778afe0161d939ab9edb271bd1203e292416",
           "spec_material_hash": "55cd671a3dee9d465f1f1341b613a20feff0057986d48f22406f69a620466b52"
         },
         {
@@ -1470,7 +1479,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented #2880 lost-reply recovery and #2881 handoff pagination operations",
           "reviewed_code_fingerprint": "95e3c3725a154f06ca4661d58419acc00c97b73b810a1f4dfa84165a7abf569b",
-          "reviewed_diff_fingerprint": "a871a21b4cf32f5f8116ef8a86cbaf39a6268e521ff6b318be38cfbbb5155ec0",
+          "reviewed_diff_fingerprint": "6856b5933a41d2a55dbf97013f58778afe0161d939ab9edb271bd1203e292416",
           "spec_material_hash": "8a73284913d9c0499f5827dcc289ec073ccd6a8755f0ea0591af8d033b847842"
         },
         {
@@ -1478,7 +1487,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented #2880 authority non-enlargement/anti-conflation and #2881 read-only fail-closed continuation boundaries",
           "reviewed_code_fingerprint": "95e3c3725a154f06ca4661d58419acc00c97b73b810a1f4dfa84165a7abf569b",
-          "reviewed_diff_fingerprint": "a871a21b4cf32f5f8116ef8a86cbaf39a6268e521ff6b318be38cfbbb5155ec0",
+          "reviewed_diff_fingerprint": "6856b5933a41d2a55dbf97013f58778afe0161d939ab9edb271bd1203e292416",
           "spec_material_hash": "8d488a7787fee8b3687613d062a629e27b06dcd59a8fa1d756b792ec55a6d042"
         }
       ],
@@ -1490,7 +1499,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798688558Z"
+      "updated_at": "1798689101Z"
     },
     "trajectory": {
       "active_boundaries": [
