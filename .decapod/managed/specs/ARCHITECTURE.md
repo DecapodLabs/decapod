@@ -10,6 +10,19 @@
   - `memoria_cli::resolve_sidecar_project_root` routes `init`, `status`, `remember`, `recall`, and `search` (when `--store` / `MEMORIA_STORE` is absent) onto the `<parent>/<repo>.decapod` sidecar whenever `state_runtime::effective_state_backend_for_project` resolves `StateBackendKind::Sidecar`, leaving bare Git repositories and legacy SQLite projects on `RepoMemoriaStore` and explicit `--store` paths on `MemoriaEngine`.
   - Read-only `status`/`recall`/`search` never lazily initialize a missing sidecar or create `.decapod/data/decapod.db`, never consult ambient `~/.memoria` or separate personal `--store` repositories, exclude `revoked`/`superseded`/`pending`/`proposed`/`draft` entries from accepted answers, and classify `knowledge_state` (`missing_sidecar`, `empty`, `pending`, `inaccessible`, `stale`, `populated`) and `sync_state` (`missing_sidecar`, `local_only`, `synced`, `inaccessible`) distinctly.
 
+## Built-In Offline Constitution & `OVERRIDE.md` Preservation Architecture (#2803, #2767, #2832)
+
+- **Build-time graph admission and single-source bundling flag (`Cargo.toml`, `assets/build/compress_constitution.rs`, `src/decapod/core/extracted_plugins.rs`)**:
+  - `Cargo.toml` includes `"assets/constitution.json"` in `package.include` so packaged builds and `cargo package --offline --locked` carry the source graph.
+  - `assets/build/compress_constitution.rs` reads `assets/constitution.json`, enforces `constitution_admission::validate(&input)`, verifies `core/DECAPOD` presence and namespace isolation (`docs/agent/*`, `core/KERNEL_ORIENTATION`), embeds all 241 base nodes plus `core/KERNEL_ORIENTATION` and `docs/agent/*`, retains `assets/constitution_directive_ids.json` for historical migration diagnostics, and emits `BUNDLED_CONSTITUTION_INCLUDED = true` and `BUNDLED_CONSTITUTION_NODE_COUNT = base_count`.
+  - `extracted_plugins::is_bundled_constitution_enabled()` forwards directly to `core::assets::is_bundled_constitution_enabled()` instead of hardcoding `false`.
+- **Non-shadowing resolution and fail-closed base requirement (`src/decapod/core/constitution_provider.rs`, `src/decapod/core/constitution_cli.rs`, `src/decapod/core/assets.rs`)**:
+  - `constitution_provider::resolve_doc_for_repo` returns an active Memoria store hit when present, but falls through to admitted providers and the built-in Constitution on store miss so extension-only stores never shadow mandatory base directives while revoked/tampered pins still fail closed.
+  - `assets::get_merged_doc` and `constitution_cli::run_constitution_cli` (`ConstitutionCommand::Get { resolved: true }`) both require a resolved base document before merging `.decapod/OVERRIDE.md`, matching `handle_constitution_get` RPC semantics and preventing override-only responses for missing base nodes.
+- **Lossless markerless `OVERRIDE.md` custody and pre-cache directive validation (`src/decapod/core/assets.rs`, `src/decapod/core/docs_cli.rs`, `src/decapod/lib.rs`)**:
+  - `assets::render_fenced_override_upgrade` returns `override_content.to_string()` unchanged when `OVERRIDE_BOUNDARY_MARKER` (`CHANGES ARE NOT PERMITTED ABOVE THIS LINE`) is absent, preventing `scaffold::blend_overrides` during `decapod init with` refresh from replacing handwritten files with `template_override()`.
+  - `docs_cli::sync_override_checksum` checks `assets::is_unmarked_override_content(&raw_content)` first (returning `OverrideChecksumStatus::UnmarkedInactive` without updating the checksum cache) and invokes `assets::validate_override_structure(repo_root)?` before any `--force` or cache-hit short-circuit, preserving the last valid checksum whenever duplicate IDs, unknown directive IDs, unclosed fences, or org-overlay conflicts are present.
+
 ## Cross-Workstream Consolidation Architecture (Ring-0 Lineage, Zero-Dependency Advisory Budgeting & Sidecar Closure Hardening)
 
 - **Ring-0 governed decision lineage without interactive plugin bloat (`src/decapod/core/decide_compat.rs`, `src/decapod/core/decide_compat/governed_lineage.rs`, `#2494`, `#2766`)**: Extracts `#2494`'s single-store governed decision adoption, owner-reserved A→B→A reversal, competing-branch recording, payload-archival preservation, and read-only governing/lineage resolution into `core::decide_compat::governed_lineage` (re-exported from `core::decide_compat`) while keeping `src/decapod/plugins/decide.rs` and interactive decision-tree wizards outside Ring-0.
@@ -3485,7 +3498,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3f8be797a52a9c3be935fed3b125920eae40c447c26664dc8bcb223b1a2bfb93`
+- Repository signal fingerprint: `ab2de0c116c77e82276bb2c48ee455e1010c887d745e6db208f20a8530eecd98`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

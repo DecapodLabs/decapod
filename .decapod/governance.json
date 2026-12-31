@@ -1444,6 +1444,14 @@
       "proof_refs": [
         "cargo test --lib core::validation_history::sidecar_tests (2/2), core::todo::todo_state::qualification_2479_2781::fleet_pair_full_lifecycle_archival_claim_proof_and_loss_of_applicability (1/1)"
       ]
+    },
+    {
+      "id": "cp-2868-2843-merge-9f3387661",
+      "summary": "Merge origin/master (9f3387661 / PR #2887), reconcile living specs and governance, and refresh manifest for Decapod 0.207.1.",
+      "input_digest": "sha256:3dfe12e6c6763adfa0ced35339588edcb55a676b9d14852f3c697b444b3e5655",
+      "proof_refs": [
+        "cargo test --lib core::validation_history::sidecar_tests (2/2), core::validation_history::tests (12/12), core::memoria_cli::tests (5/5), --test memoria_cli_integration (8/8)"
+      ]
     }
   ],
   "intents": {
@@ -1487,33 +1495,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md to clarify lookup/lookup_record retain historical evidence while lookup_for_target/lookup_current_workunit/current_workunit_proof filter disposed receipts (#2868).",
-          "reviewed_code_fingerprint": "3f8be797a52a9c3be935fed3b125920eae40c447c26664dc8bcb223b1a2bfb93",
-          "reviewed_diff_fingerprint": "9f417c8e49f048d399fca59c9705a6e7bcb0e87a51cdab07d463d42c73d273dd",
-          "spec_material_hash": "b359cc46f0350938f71d078578017fd23024c0ade406c74fc1a2b65df46a0dff"
+          "reason": "Verified ARCHITECTURE.md after merging origin/master (9f3387661 / PR #2887), preserving both #2868/#2843 sidecar verification/memoria sections and #2803/#2767/#2832 sections.",
+          "reviewed_code_fingerprint": "ab2de0c116c77e82276bb2c48ee455e1010c887d745e6db208f20a8530eecd98",
+          "reviewed_diff_fingerprint": "8df1f228ed49e1c484a3188465456fa6bb3b414a08b2c2ec2a8b1bb6171dbbb4",
+          "spec_material_hash": "7696439a36977e0a224beb4c3976ade1be2a9da7d5f63782822cee231bb8d350"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md to document exact disposition error codes on lookup_for_target and lookup_current_workunit while preserving lookup/lookup_record historical retention (#2868).",
-          "reviewed_code_fingerprint": "3f8be797a52a9c3be935fed3b125920eae40c447c26664dc8bcb223b1a2bfb93",
-          "reviewed_diff_fingerprint": "9f417c8e49f048d399fca59c9705a6e7bcb0e87a51cdab07d463d42c73d273dd",
-          "spec_material_hash": "a575f8551ebfc1c503efbe0e47aa83b50efc07dbb416439f4f08c22044485645"
+          "reason": "Verified INTERFACES.md after merging origin/master (9f3387661 / PR #2887), preserving both #2868/#2843 sidecar contracts and #2803/#2767/#2832 contracts.",
+          "reviewed_code_fingerprint": "ab2de0c116c77e82276bb2c48ee455e1010c887d745e6db208f20a8530eecd98",
+          "reviewed_diff_fingerprint": "8df1f228ed49e1c484a3188465456fa6bb3b414a08b2c2ec2a8b1bb6171dbbb4",
+          "spec_material_hash": "47b73f1d27e8201768090940a0118d9eeaa33c6b44111c29ab9952a003471f5b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified operational procedures unchanged after clippy fix and lookup historical retention alignment.",
-          "reviewed_code_fingerprint": "3f8be797a52a9c3be935fed3b125920eae40c447c26664dc8bcb223b1a2bfb93",
-          "reviewed_diff_fingerprint": "9f417c8e49f048d399fca59c9705a6e7bcb0e87a51cdab07d463d42c73d273dd",
+          "reason": "Verified operational procedures unchanged after merging origin/master (9f3387661).",
+          "reviewed_code_fingerprint": "ab2de0c116c77e82276bb2c48ee455e1010c887d745e6db208f20a8530eecd98",
+          "reviewed_diff_fingerprint": "8df1f228ed49e1c484a3188465456fa6bb3b414a08b2c2ec2a8b1bb6171dbbb4",
           "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified security invariants unchanged after clippy fix and lookup historical retention alignment.",
-          "reviewed_code_fingerprint": "3f8be797a52a9c3be935fed3b125920eae40c447c26664dc8bcb223b1a2bfb93",
-          "reviewed_diff_fingerprint": "9f417c8e49f048d399fca59c9705a6e7bcb0e87a51cdab07d463d42c73d273dd",
+          "reason": "Verified security invariants unchanged after merging origin/master (9f3387661).",
+          "reviewed_code_fingerprint": "ab2de0c116c77e82276bb2c48ee455e1010c887d745e6db208f20a8530eecd98",
+          "reviewed_diff_fingerprint": "8df1f228ed49e1c484a3188465456fa6bb3b414a08b2c2ec2a8b1bb6171dbbb4",
           "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
         }
       ],
@@ -1525,7 +1533,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798687527Z"
+      "updated_at": "1798693892Z"
     },
     "trajectory": {
       "active_boundaries": [

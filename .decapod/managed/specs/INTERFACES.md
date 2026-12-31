@@ -9,6 +9,19 @@
   - On sidecar-backed repos (`[state].backend = "sidecar"`), `decapod memoria {init|status|remember|recall|search}` emit `mode: "sidecar_memoria"`, `physical_state_backend: "sidecar"`, `authoritative_writer: "SidecarMemoria"`, `stage: "SidecarAuthoritative"`, and `authority_plane: "advisory_memory"`.
   - `decapod memoria status` / `recall` / `search` report `knowledge_state` (`"missing_sidecar" | "empty" | "pending" | "inaccessible" | "stale" | "populated"`), `sync_state` (`"missing_sidecar" | "local_only" | "synced" | "inaccessible"`), `stale: bool`, `remote_error: Option<String>`, `pending_entry_count`, `active_entry_count`, `revoked_entry_count`, and `superseded_entry_count`, while creating zero `.decapod/data/decapod.db` SQLite files and keeping personal `--store` stores isolated.
 
+## Built-In Offline Constitution & `OVERRIDE.md` Custody Contracts (#2803, #2767, #2832)
+
+- **Build-time & runtime bundling invariants (`Cargo.toml`, `assets/build/compress_constitution.rs`, `src/decapod/core/assets.rs`, `src/decapod/core/extracted_plugins.rs`)**:
+  - `BUNDLED_CONSTITUTION_INCLUDED` is `true` and `BUNDLED_CONSTITUTION_NODE_COUNT` equals the admitted node count of `assets/constitution.json` (241); `assets::is_bundled_constitution_enabled()` and `extracted_plugins::is_bundled_constitution_enabled()` share one source of truth and `assets::active_orientation_id()` resolves to `"core/DECAPOD"`.
+  - `Cargo.toml` packages `assets/constitution.json` alongside `assets/kernel_orientation.json` and `assets/constitution_directive_ids.json`.
+- **CLI/RPC resolved lookup parity (`src/decapod/core/constitution_cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/constitution_provider.rs`, `src/decapod/core/assets.rs`)**:
+  - `decapod constitution get <node> --resolved` and `decapod rpc --op constitution.get --params '{"section":"<node>","resolved":true}'` both require a resolved base document (failing closed on missing base nodes with zero override-only fallback), agree on `embedded`, `authority_chain`, and `merged_markdown`, and fall back to the built-in Constitution when an active extension-only Memoria store does not define `<node>`.
+- **Handwritten `OVERRIDE.md` preservation & `decapod docs override` validation (`src/decapod/core/assets.rs`, `src/decapod/core/docs_cli.rs`, `src/decapod/lib.rs`)**:
+  - Exports `assets::OVERRIDE_BOUNDARY_MARKER`, `assets::is_unmarked_override_content(&str) -> bool`, and `docs_cli::OverrideChecksumStatus::UnmarkedInactive`.
+  - `decapod init with` refresh (`scaffold::blend_overrides` -> `assets::render_fenced_override_upgrade`) preserves unmarked `.decapod/OVERRIDE.md` files byte-for-byte and prints an inactive-status notice without mutating the file.
+  - `decapod docs override [--force]` validates directive structure via `assets::validate_override_structure` before refreshing or confirming cached checksums, exiting non-zero on `OVERRIDE_DUPLICATE_DIRECTIVE`, `OVERRIDE_MALFORMED_DIRECTIVE`, or `OVERRIDE_UNCLOSED_BODY_FENCE` while keeping the last valid cached checksum intact, and reporting markerless authored files distinctly as inactive with a non-destructive migration hint.
+  - Verified end-to-end (241/241 source graph match, offline clean-home CLI/RPC parity, markerless re-init preservation, and malformed directive rejection before cache update) in `tests/slim_kernel_constitution_provider.rs` (`bundled_constitution_matches_the_authored_graph_without_a_provider`, `override_preservation_and_validation_before_checksum_cache_2832`, `offline_clean_home_cli_rpc_constitution_and_override_e2e_2767_2832`).
+
 ## Consolidated Surface Reconciliation (Ring-0 `decide_compat`, `decapod-lex-v1` Advisory Budgeting, `#2764` SDK Conformance & OpenResearch)
 
 - **Ring-0 governed decision lineage exports (`src/decapod/core/decide_compat.rs`, `src/decapod/core/decide_compat/governed_lineage.rs`, `#2494`)**: Re-exports `DecisionSession`, `Decision`, `initialize_decide_db`, `start_session`, `record_decision`, `list_decisions`, `get_decision`, `record_material_decision`, `reconstruct_material_decision_lineage`, `record_adopted_decision`, `record_advisory_source_retrieval`, `evaluate_upstream_perturbation`, `record_decision_check_binding`, `record_decision_check_observation`, `DecisionProposalAccount`, `DecisionConsentAttestation`, `GovernedDecisionAdoptionRequest`, `GoverningDecisionStatus`, `CompetingBranchSummary`, `GoverningDecisionResolution`, `DecisionPayloadAvailability`, `DecisionLineageStep`, `DecisionLineageExplanation`, `compute_decision_proposal_digest`, `submit_decision_proposal`, `reject_decision_proposal`, `accept_governed_decision_adoption`, `record_competing_decision_branch`, `archive_decision_payload_preserving_lineage`, `resolve_governing_decision_readonly`, and `explain_decision_lineage_readonly` directly under `decapod::core::decide_compat`.
@@ -4290,7 +4303,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3f8be797a52a9c3be935fed3b125920eae40c447c26664dc8bcb223b1a2bfb93`
+- Repository signal fingerprint: `ab2de0c116c77e82276bb2c48ee455e1010c887d745e6db208f20a8530eecd98`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (402 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
