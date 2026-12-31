@@ -1,3 +1,8 @@
+## Plane 4 Witness Storage Integrity, Forensic Custody (#2885) & Entrypoint Tamper Boundaries (#2883)
+
+- **Zero WAL/`-shm` shared-memory mmap & fail-closed corruption detection (`#2885`, `src/decapod/core/witness_store.rs`, `src/decapod/plugins/doctor.rs`, `src/decapod/lib.rs`)**: Plane 4 host witness storage (`witnesses.db`) never operates in SQLite WAL mode, eliminating cross-VM `virtiofs` page-0 zeroing while serializing cross-process access via advisory `flock` (`witnesses.db.lock`) held until after the SQLite connection closes. Read-only diagnostics (`doctor`, `state status`, `state witness inspect`, `data database {inspect,verify}`) never swallow corruption into `0` counts or `[PASS]` statuses and never mutate corrupt bytes; `recover_witness_db` refuses overwriting healthy stores (`WITNESS_DB_ALREADY_HEALTHY`) unless `--force` is supplied, refuses overwriting an existing quarantine destination (`WITNESS_QUARANTINE_CONFLICT`), and SHA-256-verifies forensic copies before clearing corrupt live files (`INV-STORE-BOUNDARY`).
+- **Strict cryptographic release-bound prior template recognition (`#2883`, `src/decapod/core/historical_entrypoints.rs`, `src/decapod/core/entrypoint_integrity.rs`, `src/decapod/core/entrypoint_integrity/history.rs`)**: Only exact published canonical template bodies (`v0.200.0..=v0.206.2` and `previous_prompt_safety_template`) paired with a valid semver release and exact matching SHA-256 `fingerprint_for_payload` are recognized. Self-computed fingerprints over hand-edited bodies, forged fingerprints over canonical bodies, un-refreshed stale `0.206.x` candidate `HEAD`s, and self-hosted Decapod source-history mismatches all continue to fail closed.
+
 ## Consolidated Security Boundaries (Public Hygiene, Archived/Migrated Prerequisites, Egress Inventory & SDK Admission Separation)
 
 - **Public/private disclosure enforcement (`tests/doc_alignment.rs::test_public_docs_selective_disclosure_boundary`, `#2802`, `#2856`)**: Public source, test fixtures, documentation, and Living Specs contain zero private repository URLs, internal server paths, or private issue references.
@@ -2221,8 +2226,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (403 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

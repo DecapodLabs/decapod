@@ -1,3 +1,14 @@
+## Operating Plane 4 Witness Storage Recovery (#2885) & `0.206.x -
+
+> 0.207.x` Branch Upgrades (#2883)
+
+- **Diagnosing and recovering corrupt Plane 4 `witnesses.db` (`#2885`)**:
+  1. Run `decapod system doctor check --format json`, `decapod state status --format json`, `decapod state witness inspect --format json`, or `decapod data database verify` (all read-only, non-mutating, pre-startup safe) to confirm `status: "corrupt"` and reason code (such as `WITNESS_DB_PAGE0_ZEROED`).
+  2. Never manually delete `<repo>.decapod/.local/witnesses.db` (`INV-STORE-BOUNDARY`). Run `decapod state witness recover --format json` (or `decapod data database recover --preserve-original-at <quarantine-dir>`).
+  3. Confirm the archived corrupt bytes and `quarantine-receipt.json` under `<repo>.decapod/.local/quarantine/` (or the custom quarantine dir) match `original_sha256`, and re-run `decapod system doctor check` and `decapod state status` to confirm `plane4_witness_health: "healthy"` and `journal_mode: "delete"` with zero `-wal`/`-shm` sidecars.
+- **Upgrading multi-commit consumer branches from `0.206.x` to `0.207.x+` (`#2883`)**:
+  - When a feature branch created under `0.206.x` is evaluated by `0.207.x+`, `decapod workspace ensure` or `decapod validate` automatically refreshes the four canonical entrypoint files (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`) to the installed release while preserving user-authored sections. Commit the refreshed entrypoints on the existing branch (no branch recreation required); `ENTRYPOINT_COMMIT_DISCIPLINE` verifies historical `0.206.x` commits cryptographically against the published template registry.
+
 ## Operating Consolidated Workstreams & OpenResearch Verification (#2856, #2857, #2479, #2781, #2811)
 
 - **Migrated legacy SQLite prerequisites (`src/decapod/core/sidecar_state.rs`, `tests/ecdysis_v1_sidecar_empirical_eval.rs`)**: Legacy `status='done'` tasks imported via `seed_migrated_completed_ids` carry `migrated_no_proof: true` and block dependent task completion fail-closed (`VALIDATION_HISTORY_DEPENDENCIES_BLOCKED`) until repaired with verified commit-bound proof (`repair_completed_task_proof`, which clears `migrated_no_proof` upon attaching verified proof). Replaying an identical completion binding after a lost acknowledgement returns the existing receipt without inflating `proof_revision`.
@@ -972,8 +983,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (403 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -623,6 +623,13 @@ The repository diff, code fingerprint, or spec body changed after the recorded s
 - **`PROOF_PROFILE_RECONCILIATION_REQUIRED`:** The candidate's source inventory changed relative to `proof.required_profile.reviewed_sources_digest` in `.decapod/config.toml`. Inspect the offending `changed_paths`, `declared_reviewed_sources_digest`, and `observed_sources_digest` printed by `decapod validate -v` (or `decapod rpc --op agent.init`), review the changed inventory files, update `reviewed_sources_digest`, checkpoint, commit, and revalidate.
 - **`STALE_COMMAND_CONTRACT`:** `proof.repository_contract.reviewed_commands_digest` does not match the declared `proof.commands` / `executions` / `source_coverage`. Review the command declarations, update `reviewed_commands_digest` to `observed_commands_digest`, checkpoint, commit, and revalidate.
 
+### `PLANE4_WITNESS_DB_CORRUPT` / `WITNESS_DB_PAGE0_ZEROED` / `WITNESS_DB_ALREADY_HEALTHY`
+
+Plane 4 host-local `witnesses.db` (`<repo>.decapod/.local/witnesses.db`) operates in rollback-journal mode (`PRAGMA journal_mode = DELETE; PRAGMA synchronous = FULL`) with advisory `flock` (`witnesses.db.lock`) and zero SQLite WAL `-shm` mmap files (`#2885`).
+
+- **`PLANE4_WITNESS_DB_CORRUPT` / `WITNESS_DB_PAGE0_ZEROED`:** `decapod system doctor check`, `decapod state status`, `decapod state witness inspect`, and `decapod data database {inspect,verify}` failed closed after detecting a zeroed page 0, invalid SQLite header, or failed `PRAGMA quick_check` without mutating disk. Run `decapod state witness recover --format json` (or `decapod data database recover --preserve-original-at <dir>`) to forensically quarantine the original corrupt bytes, any stale sidecars, and a SHA-256 `quarantine-receipt.json`, then reinitialize a clean `DELETE`-mode witness store. Never delete `.local/witnesses.db` manually (`INV-STORE-BOUNDARY`).
+- **`WITNESS_DB_ALREADY_HEALTHY`:** `decapod state witness recover` refused to replace a healthy witness database. Pass `--force` only when intentionally rotating a verified healthy host witness store.
+
 ### `LOCAL_PREFLIGHT_GOVERNANCE_FAILED` / `LOCAL_PREFLIGHT_FMT_FAILED`
 
 Fast local pre-push preflight checks (`#2848`) run before pushing candidate commits to remote source-CI workflows so deterministic governance and formatting failures surface locally in seconds instead of queueing remote CI. Local preflight is strictly fail-fast and never grants `publication_ready: true`.

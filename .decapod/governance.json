@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a6fa80c22fdafaff9bac3b6ad3d094236c6a8bb8",
+    "accepted_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -225,6 +225,15 @@
           "tests/release_dependency_policy.rs"
         ],
         "statement": "Lockstep cascade upgrade pins memoria-core=0.5.6 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
+        "status": "open"
+      },
+      "claim:claim:cascade-deps-0.6.0-0.30.3": {
+        "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
+        "proof_refs": [
+          "assets/tools/test_cascade_upgrade_deps.py",
+          "tests/release_dependency_policy.rs"
+        ],
+        "statement": "Lockstep cascade upgrade pins memoria-core=0.6.0 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
         "status": "open"
       },
       "claim:claim:cascade-v2-step1-memoria-driver": {
@@ -1369,34 +1378,41 @@
     }
   },
   "change": {
-    "id": "change_01MB48CGK0RX1F62P35BB5N08N",
-    "base_commit": "a6fa80c22fdafaff9bac3b6ad3d094236c6a8bb8",
+    "id": "change_01MB576ATJCV4YEGK1XZ6G5N68",
+    "base_commit": "8c8bdf47b8fd4d8d869ec21ce49ce20a95cbe281",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:cascade-deps-0.6.0-0.30.3": {
-      "statement": "Lockstep cascade upgrade pins memoria-core=0.6.0 and its declared dactyl-db=0.30.3 across Cargo.toml, Cargo.lock, MODULE.bazel.lock, tests/release_dependency_policy.rs, .decapod/config.toml, and .decapod/managed/specs/INTERFACES.md",
-      "falsifier": "Any crates.io/GitHub parity mismatch, diamond dependency conflict, failed release_dependency_policy test, failed cargo check, Bazel lockfile drift, or failed Decapod governance check",
-      "status": "open",
+    "claim-2883-0206-entrypoint-history": {
+      "statement": "Published v0.200.0..=v0.206.2 canonical entrypoint templates are registered in entrypoint_integrity prior history so 0.206.x -> 0.207.x+ branches classify as StalePin, auto-refresh preserving user-authored blocks, and pass ENTRYPOINT_COMMIT_DISCIPLINE on multi-commit consumer histories while still rejecting tampered bodies, forged fingerprints, and un-refreshed candidate HEADs.",
+      "falsifier": "Any entrypoint_0206_upgrade_2883 or core::entrypoint_integrity::history test fails to refresh canonical 0.206.2 entrypoints, rejects a valid 0.206.0->0.206.2->0.207.1 consumer history, or admits a tampered body, forged fingerprint, or un-refreshed 0.206.2 HEAD.",
+      "status": "supported",
       "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
+        "src/decapod/core/entrypoint_integrity/history/tests.rs",
+        "src/decapod/core/historical_entrypoints.rs",
+        "tests/entrypoint_0206_upgrade_2883.rs"
+      ]
+    },
+    "claim-2885-rollback-and-recovery": {
+      "statement": "Plane 4 HostWitnessStore operates in SQLite rollback-journal DELETE mode with FULL sync and advisory flock (zero -shm/-wal files, migrating legacy WAL stores cleanly); doctor, state status, and data database inspect/verify fail closed on zeroed-page-0 corruption without mutating bytes; and state witness recover + data database recover forensically quarantine original bytes with a SHA-256 receipt before reinitializing.",
+      "falsifier": "Any witness_virtiofs_recovery_2885 or arch_2773_local_sidecar_qualification test observes WAL mode or -shm/-wal files, doctor/state status masks page-0 corruption, read-only inspection alters corrupt bytes, or recovery fails to preserve exact corrupt bytes and SHA-256 receipt.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/witness_store.rs",
+        "tests/arch_2773_local_sidecar_qualification.rs",
+        "tests/witness_virtiofs_recovery_2885.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-cascade-52825555851",
-      "summary": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
-      "input_digest": "sha256:835a7d4a288049d0c3d1948eded4dda8277220de711e50f05ebd7adc233793c5",
-      "proof_refs": [
-        "assets/tools/test_cascade_upgrade_deps.py",
-        "tests/release_dependency_policy.rs"
-      ]
+      "id": "cp-fix-2885-2883",
+      "summary": "Implement P0 #2885 Plane 4 witnesses.db rollback-journal + fail-closed diagnostics + forensic CLI recovery and #2883 published 0.206.x entrypoint template history",
+      "input_digest": "sha256:17fc606eb7f38b200c88c91cb2384a1b167ff4e768bf994f66554cc81e7109ea"
     }
   ],
   "intents": {
-    "intent:change_01MB48CGK0RX1F62P35BB5N08N": {
+    "intent:change_01MB576ATJCV4YEGK1XZ6G5N68": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1406,14 +1422,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+      "id": "intent:change_01MB576ATJCV4YEGK1XZ6G5N68",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
-      "refined_intent": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
+      "raw_intent": "Fix P0 #2885 Plane 4 witnesses.db virtiofs WAL corruption/diagnostics/CLI recovery and #2883 0.206.x entrypoint template history",
+      "refined_intent": "Fix P0 #2885 Plane 4 witnesses.db virtiofs WAL corruption/diagnostics/CLI recovery and #2883 0.206.x entrypoint template history",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1426,7 +1442,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Synchronize Decapod crates.io registry pins with memoria-core 0.6.0 and its declared dactyl-db 0.30.3",
+      "intent": "Fix P0 #2885 Plane 4 witnesses.db virtiofs WAL corruption/diagnostics/CLI recovery and #2883 0.206.x entrypoint template history",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1434,64 +1450,84 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; architecture unchanged",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
-          "spec_material_hash": "2b1bd630d9994ee06893e95d9f18e0dc41ec16e1d0400aca00ac912bd81cccd1"
+          "reason": "Updated authored living spec for P0 #2885 Plane 4 rollback-journal witness storage, fail-closed integrity checks, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
+          "reviewed_code_fingerprint": "66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc",
+          "reviewed_diff_fingerprint": "40efc8c5501c953fea1d8c77adad2470a205451e1c069fac6fb099d60b29c6f8",
+          "spec_material_hash": "3c0a9a52fe62cce57c6820edaae461b5bd6f59a90e9575e320687f2d0a2372a9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated bounded upstream dependency pin block in INTERFACES.md for memoria-core 0.5.6->0.6.0",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
-          "spec_material_hash": "58ae7ff92f8694614ae992675734cb72debe7a890144348013fa534870fc2b73"
+          "reason": "Updated authored living spec for P0 #2885 Plane 4 rollback-journal witness storage, fail-closed integrity checks, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
+          "reviewed_code_fingerprint": "66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc",
+          "reviewed_diff_fingerprint": "40efc8c5501c953fea1d8c77adad2470a205451e1c069fac6fb099d60b29c6f8",
+          "spec_material_hash": "ddb5b092af388ed72bf2cce6ff0aa0b6918e0ec73a4d6e72193c35cfc3998867"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; operations unchanged",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
-          "spec_material_hash": "e8fbbb32f906696b585e5e286ae3b5e09b2487e8f3c387de992b9561b445d53c"
+          "reason": "Updated authored living spec for P0 #2885 Plane 4 rollback-journal witness storage, fail-closed integrity checks, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
+          "reviewed_code_fingerprint": "66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc",
+          "reviewed_diff_fingerprint": "40efc8c5501c953fea1d8c77adad2470a205451e1c069fac6fb099d60b29c6f8",
+          "spec_material_hash": "7902dd856314382b7a5560c7c97ac89ac089817d721f6dee84fc4af26018291f"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Automated lockstep upstream dependency pin refresh only; security boundaries unchanged",
-          "reviewed_code_fingerprint": "b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656",
-          "reviewed_diff_fingerprint": "47aab0a5aff33113c5c9d6da6d19b60c556af8c1b4b5b9049bafe2b4cc2ff2a6",
-          "spec_material_hash": "c0812f24a70259fa0da8da509d63048ec2b3a1d2082a645d0b795165e592f2f9"
+          "reason": "Updated authored living spec for P0 #2885 Plane 4 rollback-journal witness storage, fail-closed integrity checks, forensic CLI recovery, and #2883 published 0.206.x entrypoint template history.",
+          "reviewed_code_fingerprint": "66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc",
+          "reviewed_diff_fingerprint": "40efc8c5501c953fea1d8c77adad2470a205451e1c069fac6fb099d60b29c6f8",
+          "spec_material_hash": "5c72b2dbec7104aa1f69800d594696138839c3b764e8e8b88a2a78545443db86"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "fix(deps): cascade upgrade (memoria-core 0.5.6->0.6.0)",
+      "title": "Fix P0 #2885 Plane 4 witnesses.db virtiofs WAL corruption/diagnostics/CLI recovery and #2883 0.206.x entrypoint template history",
       "todo_ids": [
-        "bugs_01mb48ce239sc97c"
+        "bugs_01mb573dzj7ag72d"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798660579Z"
+      "updated_at": "1798703834Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:324af2933073071f6ccbbff7b06b2eee2b87d810f66fe4c7f3c2696b45f746de",
+      "artifact_hash": "sha256:54db0bdc2bc96881e3ee191ec280f8502d5fd14b7b9dbea969e40ebf175d3eee",
       "checks": [
         {
-          "name": "cargo_check_all_features_tests",
+          "name": "arch_2773_local_sidecar_qualification",
           "status": "passed"
         },
         {
-          "name": "cascade_upgrade_deps_unittest",
+          "name": "doc_alignment",
           "status": "passed"
         },
         {
-          "name": "release_dependency_policy",
+          "name": "docs_manifest_parity",
+          "status": "passed"
+        },
+        {
+          "name": "ecdysis_eval07",
+          "status": "passed"
+        },
+        {
+          "name": "entrypoint_0206_upgrade_2883",
+          "status": "passed"
+        },
+        {
+          "name": "entrypoint_correctness",
+          "status": "passed"
+        },
+        {
+          "name": "entrypoint_integrity_units",
+          "status": "passed"
+        },
+        {
+          "name": "witness_virtiofs_recovery_2885",
           "status": "passed"
         }
       ],
@@ -1500,20 +1536,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "intent_id": "intent:change_01MB576ATJCV4YEGK1XZ6G5N68",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "intent_id": "intent:change_01MB576ATJCV4YEGK1XZ6G5N68",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB48CGM55ED0BFV30XP4AW4F",
+            "detail": "trajectory:branch_01MB576B0ZBH4XAN1ZDEV3HGNP",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "intent_id": "intent:change_01MB576ATJCV4YEGK1XZ6G5N68",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1522,32 +1558,38 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB48CGM55ED0BFV30XP4AW4F": {
+          "branch_01MB576B0ZBH4XAN1ZDEV3HGNP": {
             "evidence_only": true,
-            "id": "branch_01MB48CGM55ED0BFV30XP4AW4F",
-            "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+            "id": "branch_01MB576B0ZBH4XAN1ZDEV3HGNP",
+            "intent_id": "intent:change_01MB576ATJCV4YEGK1XZ6G5N68",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/release_dependency_policy.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTERFACES.md"
+                  "src/decapod/core/witness_store.rs",
+                  "src/decapod/plugins/doctor.rs",
+                  "src/decapod/core/storage_inventory.rs",
+                  "src/decapod/core/entrypoint_integrity.rs",
+                  "src/decapod/core/entrypoint_integrity/history.rs",
+                  "src/decapod/core/witness_store.rs",
+                  "src/decapod/core/historical_entrypoints.rs",
+                  "src/decapod/core/entrypoint_integrity.rs",
+                  "src/decapod/core/entrypoint_integrity/history.rs",
+                  "src/decapod/plugins/doctor.rs",
+                  "src/decapod/core/storage_inventory.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs"
                 ],
                 "proof_refs": [
-                  "cascade_upgrade_deps_unittest",
-                  "release_dependency_policy",
-                  "cargo_check_all_features_tests"
+                  "witness_virtiofs_recovery_2885",
+                  "entrypoint_0206_upgrade_2883",
+                  "arch_2773_local_sidecar_qualification",
+                  "entrypoint_integrity_units",
+                  "entrypoint_correctness",
+                  "doc_alignment",
+                  "docs_manifest_parity",
+                  "ecdysis_eval07"
                 ],
                 "scope": [
                   "root"
@@ -1563,21 +1605,22 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
+        "src/decapod/core/entrypoint_integrity.rs",
+        "src/decapod/core/entrypoint_integrity/history.rs",
+        "src/decapod/core/storage_inventory.rs",
+        "src/decapod/core/witness_store.rs",
+        "src/decapod/plugins/doctor.rs"
       ],
-      "intent_id": "intent:change_01MB48CGK0RX1F62P35BB5N08N",
+      "intent_id": "intent:change_01MB576ATJCV4YEGK1XZ6G5N68",
       "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "tests/release_dependency_policy.rs"
+        "src/decapod/cli.rs",
+        "src/decapod/core/entrypoint_integrity.rs",
+        "src/decapod/core/entrypoint_integrity/history.rs",
+        "src/decapod/core/historical_entrypoints.rs",
+        "src/decapod/core/storage_inventory.rs",
+        "src/decapod/core/witness_store.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/doctor.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1585,10 +1628,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB48CGM55ED0BFV30XP4AW4F",
+      "run_id": "branch_01MB576B0ZBH4XAN1ZDEV3HGNP",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mb48ce239sc97c",
+      "task_id": "bugs_01mb573dzj7ag72d",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

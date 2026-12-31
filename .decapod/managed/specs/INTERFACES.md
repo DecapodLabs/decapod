@@ -1,3 +1,14 @@
+## Plane 4 Witness Integrity/Recovery CLI & `0.206.x` Entrypoint History Contracts (#2885, #2883)
+
+- **Plane 4 witness inspection & forensic quarantine CLI (`#2885`, `src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/witness_store.rs`)**:
+  - Adds `decapod state witness inspect [--dir <DIR>] [--format text|json]` (read-only SQLite header + `PRAGMA quick_check`; exits non-zero with `PLANE4_WITNESS_DB_CORRUPT` on `corrupt`/`unreadable`) and `decapod state witness recover [--dir <DIR>] [--quarantine-dir <DIR>] [--force] [--format text|json]` (forensic quarantine preserving original bytes + sidecars + `decapod.witness-quarantine-receipt.v1` + clean `DELETE`-mode reinitialization; refuses healthy replacement with `WITNESS_DB_ALREADY_HEALTHY` unless `--force`).
+  - Extends `decapod state status --format json` additively with `plane4_witness_health` (`missing|healthy|corrupt|unreadable`) and `plane4_witness_integrity` (`WitnessDbIntegrityReport`), setting `plane4_witness_count: null` (never `0`) and failing closed on corrupt stores.
+  - Extends `decapod system doctor check` (`DB: local-sidecar`), `decapod data database inspect`, `decapod data database verify`, and `decapod data database recover --preserve-original-at <DIR>` to inspect, verify, and forensically recover sidecar Plane 4 `witnesses.db` without returning `limitation: "missing_database"` when `witnesses.db` exists.
+  - Public Rust exports in `decapod::core::witness_store`: `WITNESS_DB_LOCK_NAME`, `WITNESS_QUARANTINE_RECEIPT_SCHEMA`, `WITNESS_RECOVERY_REPORT_SCHEMA`, `WitnessDbHealthStatus`, `WitnessDbIntegrityReport`, `QuarantinedSidecar`, `WitnessDbRecoveryReport`, `inspect_witness_db`, and `recover_witness_db`.
+- **Published `0.206.x` entrypoint upgrade & history alignment contracts (`#2883`, `src/decapod/core/entrypoint_integrity.rs`, `src/decapod/core/entrypoint_integrity/history.rs`, `src/decapod/core/assets.rs`, `src/decapod/core/historical_entrypoints.rs`)**:
+  - `classify_entrypoint_alignment` returns `EntrypointAlignment::StalePin` (and `refresh_entrypoint_metadata` auto-refreshes preserving `<!-- decapod-user-authored-start --> ... <!-- decapod-user-authored-end -->` blocks) for exact published `v0.200.0..=v0.206.2` entrypoints carrying valid release-bound SHA-256 fingerprints, while continuing to return `EntrypointAlignment::Divergent` on tampered bodies or forged fingerprints.
+  - `validate_committed_history` (`ENTRYPOINT_COMMIT_DISCIPLINE`) accepts multi-commit consumer branches with earlier commits carrying exact release-bound recognized prior templates (`commit != head` + valid semver + exact SHA-256 fingerprint) while requiring candidate `HEAD` to match the current canonical template.
+
 ## Consolidated Surface Reconciliation (Ring-0 `decide_compat`, `decapod-lex-v1` Advisory Budgeting, `#2764` SDK Conformance & OpenResearch)
 
 - **Ring-0 governed decision lineage exports (`src/decapod/core/decide_compat.rs`, `src/decapod/core/decide_compat/governed_lineage.rs`, `#2494`)**: Re-exports `DecisionSession`, `Decision`, `initialize_decide_db`, `start_session`, `record_decision`, `list_decisions`, `get_decision`, `record_material_decision`, `reconstruct_material_decision_lineage`, `record_adopted_decision`, `record_advisory_source_retrieval`, `evaluate_upstream_perturbation`, `record_decision_check_binding`, `record_decision_check_observation`, `DecisionProposalAccount`, `DecisionConsentAttestation`, `GovernedDecisionAdoptionRequest`, `GoverningDecisionStatus`, `CompetingBranchSummary`, `GoverningDecisionResolution`, `DecisionPayloadAvailability`, `DecisionLineageStep`, `DecisionLineageExplanation`, `compute_decision_proposal_digest`, `submit_decision_proposal`, `reject_decision_proposal`, `accept_governed_decision_adoption`, `record_competing_decision_branch`, `archive_decision_payload_preserving_lineage`, `resolve_governing_decision_readonly`, and `explain_decision_lineage_readonly` directly under `decapod::core::decide_compat`.
@@ -4279,8 +4290,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (403 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -4203,6 +4203,42 @@ pub(crate) enum StateCommand {
         #[clap(long, default_value = "text", value_parser = ["text", "json"])]
         format: String,
     },
+    /// Inspect or forensically quarantine and recover the Plane 4 host-local `witnesses.db` store.
+    Witness(StateWitnessCli),
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct StateWitnessCli {
+    #[clap(subcommand)]
+    pub command: StateWitnessCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum StateWitnessCommand {
+    /// Non-destructively verify SQLite header magic, journal mode, and `PRAGMA quick_check` on Plane 4 `witnesses.db`.
+    Inspect {
+        /// Project repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Forensically quarantine a corrupt Plane 4 `witnesses.db` (+ sidecars and SHA-256 receipt) and reinitialize a clean rollback-journal store.
+    Recover {
+        /// Project repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Optional quarantine directory for preserved corrupt bytes and `quarantine-receipt.json` (defaults under `<repo>.decapod/.local/quarantine/`).
+        #[clap(long = "quarantine-dir")]
+        quarantine_dir: Option<PathBuf>,
+        /// Allow quarantine and reinitialization even when `witnesses.db` currently passes integrity checks.
+        #[clap(long)]
+        force: bool,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
 }
 
 #[derive(clap::Args, Debug)]

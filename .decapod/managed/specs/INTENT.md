@@ -1,3 +1,12 @@
+## Plane 4 Rollback-Journal Witness Integrity & `0.206.x -
+
+> 0.207.x` Entrypoint Upgrade Continuity (#2885, #2883)
+
+Eliminates cross-VM `virtiofs` SQLite WAL corruption on Plane 4 host witness storage (`#2885`) and ensures consumer repositories upgrading from `0.206.x` to `0.207.x+` auto-refresh generated entrypoints and pass `ENTRYPOINT_COMMIT_DISCIPLINE` without recreating branches (`#2883`):
+
+- **Eliminate WAL/`-shm` corruption on Plane 4 `witnesses.db` with fail-closed diagnostics and governed forensic recovery (`#2885`, `src/decapod/core/witness_store.rs`, `src/decapod/plugins/doctor.rs`, `src/decapod/core/storage_inventory.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Switches `<repo>.decapod/.local/witnesses.db` from SQLite WAL (`-shm` mmap) to rollback-journal mode (`PRAGMA journal_mode = DELETE; PRAGMA synchronous = FULL; PRAGMA busy_timeout = 10000;`) coordinated by an advisory cross-process `flock` sidecar (`witnesses.db.lock`) and cleanly migrates legacy WAL-mode witness stores to `DELETE` mode with zero residual `-wal`/`-shm` files. Updates `decapod system doctor check`, `decapod state status`, and `decapod data database inspect` to verify the real SQLite header and `PRAGMA quick_check` fail-closed (never reporting `[PASS]`, `plane4_witness_count: 0`, or `missing_database` on a corrupt sidecar `witnesses.db`), and adds governed CLI forensic quarantine and recovery (`decapod state witness {inspect,recover}` and sidecar `decapod data database {verify,recover}`) that preserves original corrupt bytes and a SHA-256 `quarantine-receipt.json` before reinitializing (`INV-STORE-BOUNDARY`).
+- **Recognize published `0.206.x` canonical entrypoint templates across upgrade auto-refresh and commit-history validation (`#2883`, `src/decapod/core/historical_entrypoints.rs`, `src/decapod/core/assets.rs`, `src/decapod/core/entrypoint_integrity.rs`, `src/decapod/core/entrypoint_integrity/history.rs`, `src/decapod/core/integration_removal.rs`)**: Registers the exact published `v0.200.0..=v0.206.2` canonical entrypoint template bodies (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`) so `classify_entrypoint_alignment` reports `StalePin`, `refresh_entrypoint_metadata` auto-refreshes `0.206.x -> 0.207.x+` (preserving user-authored blocks), and `ENTRYPOINT_COMMIT_DISCIPLINE` (`validate_committed_history`) accepts earlier historical commits on consumer branches carrying exact release-bound `0.206.x` templates while still failing closed on tampered bodies, forged fingerprints, and un-refreshed candidate `HEAD`s.
+
 ## Unified Multi-Workstream Consolidation & Ring-0 Preservation (#2479, #2482, #2484, #2494, #2572, #2596, #2652, #2658, #2668, #2725, #2737, #2740, #2764, #2765, #2766, #2767, #2768, #2781, #2782, #2783, #2785, #2795, #2801, #2802, #2803, #2807, #2808, #2811, #2814, #2816, #2822, #2824, #2828, #2831, #2833, #2835, #2836, #2845, #2846, #2848, #2849, #2851, #2856, #2857)
 
 Unifies the open non-release engineering, custody, slim-kernel, marketplace-host, developer-experience, public-documentation, and OpenResearch workstreams onto `origin/master` while preserving every original commit lineage and keeping zero private references in public artifacts:
@@ -2237,16 +2246,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 868 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (4), `examples/` (1), `packages/` (4), `src/` (387), `tests/` (401)
-- Core modules: 249 | Workflows: 12 | Integration targets: 273
+- Tracked significant codebase files: 871 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (4), `examples/` (1), `packages/` (4), `src/` (388), `tests/` (403)
+- Core modules: 250 | Workflows: 12 | Integration targets: 275
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (403 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

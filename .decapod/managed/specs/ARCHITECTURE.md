@@ -1,3 +1,16 @@
+## Plane 4 Rollback-Journal Witness Storage (#2885) & Published `0.206.x` Entrypoint History Architecture (#2883)
+
+- **Rollback-journal Plane 4 `HostWitnessStore` with advisory `flock` & WAL transition (`#2885`, `src/decapod/core/witness_store.rs`, `src/decapod/core/state_runtime.rs`)**:
+  - Replaces `PRAGMA journal_mode = WAL` with `PRAGMA busy_timeout = 10000; PRAGMA journal_mode = DELETE; PRAGMA synchronous = FULL;` wrapped by `LockedWitnessConnection` (`conn` dropped strictly before `_lock: WitnessFileLock` on `witnesses.db.lock` via `fs2::FileExt` bounded 10s timeout), eliminating `-shm` shared-memory mmap across host macOS <-> Linux VM `virtiofs` bind mounts.
+  - Detects pre-existing WAL-mode witness stores (`is_wal_header_or_sidecars_present` inspecting SQLite header bytes `18..20` and `-wal`/`-shm` sidecars) under exclusive `flock`, runs `PRAGMA wal_checkpoint(TRUNCATE); PRAGMA journal_mode = DELETE;`, verifies `journal_mode == "delete"`, closes the transition connection, and removes residual `-wal`/`-shm` sidecars cleanly.
+  - `inspect_witness_db` executes strictly non-mutating raw-byte verification (zeroed page 0 `WITNESS_DB_PAGE0_ZEROED`, truncated header, SQLite magic header) plus read-only SQLite `SELECT quick_check FROM pragma_quick_check` and `SELECT journal_mode FROM pragma_journal_mode` without creating lockfiles or altering corrupt bytes.
+  - `recover_witness_db` acquires the exclusive witness lock, refuses to overwrite healthy stores unless `force_if_healthy` is set (`WITNESS_DB_ALREADY_HEALTHY`), archives original corrupt bytes and any `-wal`/`-shm`/`-journal` sidecars with byte-for-byte SHA-256 verification alongside `quarantine-receipt.json` (`decapod.witness-quarantine-receipt.v1`), deletes corrupt live files, reinitializes a clean `DELETE`-mode store, and verifies post-recovery health.
+- **Fail-closed Plane 4 diagnostics & pre-startup sidecar recovery routing (`#2885`, `src/decapod/plugins/doctor.rs`, `src/decapod/core/storage_inventory.rs`, `src/decapod/lib.rs`)**:
+  - `doctor::check_databases`, `storage_inventory::inspect`, `StateCommand::Status`, `StateCommand::Witness`, and pre-startup `run_sidecar_witness_database_cli` (`DatabaseCommand::{Verify,Recover}` for sidecar repos lacking `decapod.db`) route through `witness_store::{inspect_witness_db, recover_witness_db}` before startup migrations so operators can diagnose and recover corrupt Plane 4 stores even when normal worktree/action commands fail closed.
+- **Dedicated historical entrypoint template module preserving `assets.rs` `syn` extraction (`#2883`, `src/decapod/core/historical_entrypoints.rs`, `src/decapod/core/assets.rs`, `src/decapod/core/entrypoint_integrity.rs`, `src/decapod/core/entrypoint_integrity/history.rs`, `src/decapod/core/integration_removal.rs`)**:
+  - Houses the verbatim published `v0.200.0..=v0.206.2` canonical templates in `core::historical_entrypoints` so `entrypoint_integrity::history`'s bounded `syn` extractor over `src/decapod/core/assets.rs` stays compact and unambiguous.
+  - `assets::recognized_prior_templates(surface)` aggregates exact published prior templates consumed uniformly by `refresh_entrypoint_metadata`, `classify_entrypoint_alignment`, `accepted_base_template_transition`, consumer-branch historical verification (`commit != head` with `split_managed_and_user_authored`, valid semver release, and exact `fingerprint_for_payload`), and `integration_removal::is_valid_rendered_entrypoint`.
+
 ## Cross-Workstream Consolidation Architecture (Ring-0 Lineage, Zero-Dependency Advisory Budgeting & Sidecar Closure Hardening)
 
 - **Ring-0 governed decision lineage without interactive plugin bloat (`src/decapod/core/decide_compat.rs`, `src/decapod/core/decide_compat/governed_lineage.rs`, `#2494`, `#2766`)**: Extracts `#2494`'s single-store governed decision adoption, owner-reserved A→B→A reversal, competing-branch recording, payload-archival preservation, and read-only governing/lineage resolution into `core::decide_compat::governed_lineage` (re-exported from `core::decide_compat`) while keeping `src/decapod/plugins/decide.rs` and interactive decision-tree wizards outside Ring-0.
@@ -3464,7 +3477,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (249): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+233 more)
+- Core modules (250): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+234 more)
 - Plugin/extension modules (9): `container`, `doctor`, `federation`, `federation_ext`, `health`, `knowledge`, `memoria_bridge`, `policy`, `verify`
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -3473,8 +3486,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (403 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

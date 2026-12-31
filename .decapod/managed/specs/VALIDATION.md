@@ -1,3 +1,18 @@
+## Plane 4 Rollback-Journal Witness Recovery (#2885) & `0.206.x` Entrypoint Upgrade Verification (#2883)
+
+- **RED -> GREEN Plane 4 `virtiofs` witness recovery suite (`#2885`, `tests/witness_virtiofs_recovery_2885.rs`, `tests/arch_2773_local_sidecar_qualification.rs`)**:
+  - **RED baseline** on `8c8bdf47b8`: all 3 tests failed (`journal_mode == "wal"` with `-shm`/`-wal` sidecars; `doctor` returned `[PASS]` and `state status` returned `"plane4_witness_count": 0` with exit `0` on zeroed-page-0 `witnesses.db`; `data database inspect` returned `limitation: "missing_database"`; `state witness` subcommand absent).
+  - **GREEN verification**:
+    - `t2885_host_witness_store_uses_rollback_delete_journal_and_no_shm_file`: verifies `journal_mode == "delete"`, zero `-shm`/`-wal` files, and clean WAL -> DELETE migration clearing legacy `-shm`/`-wal` while preserving persisted rows.
+    - `t2885_zeroed_page0_witness_db_fails_doctor_state_status_and_inspect_explicitly`: verifies zeroed-page-0 `witnesses.db` fails closed across `system doctor check` (`status: "fail"`, `CORRUPT`, `WITNESS_DB_PAGE0_ZEROED`), `state status` (`plane4_witness_health: "corrupt"`, `plane4_witness_count: null`, exact SHA-256), and `data database inspect` (`plane4_witness_store.status: "corrupt"`, never `missing_database`) with byte-for-byte non-mutation.
+    - `t2885_governed_cli_forensic_quarantine_and_recovery_preserves_corrupt_bytes_and_reinitializes`: verifies `state witness inspect`, `state witness recover` (bit-for-bit forensic copy + stale `-wal`/`-shm` quarantine + `decapod.witness-quarantine-receipt.v1` SHA-256 receipt + clean `DELETE`-mode reinitialization), post-recovery `doctor`/`state status` pass, healthy-store refusal (`WITNESS_DB_ALREADY_HEALTHY`), and sidecar `data database {verify,recover}` end-to-end.
+    - `tests/arch_2773_local_sidecar_qualification.rs`: updated `.local/` allowlist strictly to `witnesses.db` and `witnesses.db.lock` (forbidding `-wal`/`-shm` over `virtiofs`) and verified green alongside `ecdysis_v1_sidecar_empirical_eval` `eval_07`/`eval_07b`.
+- **RED -> GREEN `0.206.x -> 0.207.x` entrypoint upgrade suite (`#2883`, `tests/entrypoint_0206_upgrade_2883.rs`, `src/decapod/core/entrypoint_integrity/history/tests.rs`)**:
+  - **RED baseline** on `8c8bdf47b8`: both integration tests failed (`classify_entrypoint_alignment` returned `Divergent` instead of `StalePin`; `refresh_entrypoint_metadata` returned `0` instead of `4` / `1`).
+  - **GREEN verification**:
+    - `t2883_published_v0_206_x_entrypoints_auto_refresh_and_reject_tamper` & `t2883_user_authored_block_preserved_across_0_206_to_0_207_refresh`: prove all 4 published `v0.206.2` entrypoints classify as `StalePin`, auto-refresh cleanly while preserving `<!-- decapod-user-authored-start/end -->` blocks, and reject tampered bodies (even with self-computed SHA-256) and forged fingerprints.
+    - `core::entrypoint_integrity::history::tests::consumer_branch_spanning_v0_206_to_current_passes_and_rejects_tamper_2883`: reproduces a multi-commit consumer PR spanning `0.206.0 -> 0.206.2 -> feature -> 0.207.1` proving `validate_committed_history` passes cleanly (8/8 canonical rewrites) while un-refreshed `0.206.2` `HEAD` and tampered historical `0.206.2` commits fail closed with `ENTRYPOINT_COMMIT_DISCIPLINE`.
+
 ## Unified Multi-Workstream Consolidation Verification
 
 - **History custody & zero-squash invariant**: All 24 consolidated feature/PR tips plus synced `origin/master` (`283f600e9`) are preserved as true Git ancestors via `git merge --no-ff`, verified by `git merge-base --is-ancestor` and `decapod govern artifacts verify-checkpoints --base-branch origin/master --head-ref HEAD --target-base master` (`status=ok`).
@@ -3451,15 +3466,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (12): `.github/workflows/cascade-upgrade.yml`, `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/emit-release-cascade.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (273): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/archived_task_exact_lookup_2811.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+257 more)
+- Integration test targets (275): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/archived_task_exact_lookup_2811.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+259 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9540a0e7d3d4e85d557b306061818a321e32c53c0a6ad7cd84de42106f97656`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (387 files), `tests/` (401 files)
+- Repository signal fingerprint: `66f3c54f228f0244a0df9c40b4605bb5cd8c5d03077e1c146777b2c92048e4fc`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (388 files), `tests/` (403 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
