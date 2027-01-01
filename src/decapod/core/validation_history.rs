@@ -4786,11 +4786,13 @@ mod tests {
             Some("evt-target-v3"),
         )
         .unwrap();
+        // Both v2 (latest, revoked) and v1 (earlier, superseded) are now disposed;
+        // deterministic append-order lookup reports the latest record's revocation.
         assert!(
             lookup_for_target(&repo_b, &store_b, &head_full, "linux")
                 .unwrap_err()
                 .to_string()
-                .contains("VALIDATION_HISTORY_SUPERSEDED")
+                .contains("VALIDATION_HISTORY_REVOKED")
         );
 
         revoke_sidecar_validation_proof(

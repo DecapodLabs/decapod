@@ -53,7 +53,6 @@ Activates two previously admitted CI/release workflow transitions on `master` an
 - **Step-2 live activation of release archive CLI subcommand-surface parity (`#2849`, `.github/workflows/release.yml`)**: Promotes `tests/fixtures/release-cli-parity-2849.yml` byte-for-byte into `.github/workflows/release.yml` (exact `RELEASE_CLI_PARITY_WORKFLOW_DIGEST`, `sha256:4a573ff0e848cd659d5a7136e7efb3d2f869a5eeaf9c7d49e987e9b2de1e85cc`) so every target archive runs `assets/tools/verify_release_cli_parity.sh` before artifact upload.
 - **Step-1 controller admission for draft-gated release asset publication (`#2879`, `src/decapod/core/readiness_profile.rs`, `tests/fixtures/release-draft-gated-2879.yml`)**: Stages a reviewed `.github/workflows/release.yml` successor (`DRAFT_GATED_RELEASE_WORKFLOW_DIGEST`) built strictly atop `tests/fixtures/release-cli-parity-2849.yml` that verifies all four target `.tar.xz`/`.sha256` archives and `dist-manifest.json`, uploads or creates the GitHub Release as `--draft` first, verifies uploaded assets via `gh release view --json assets`, and flips `--draft=false` only after verified asset presence. Deliberately keeps `.github/release.toml` unchanged in Step 1 so releases cannot get stuck in draft before Step 2 atomically flips `git_release_draft = true` alongside activating the workflow.
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
-<!-- decapod:codebase-attestation:end -->
 
 ## Outcome-Implied Professional Responsibilities, Behavior-Relevant Proof & Authorized Delivery Endpoints (`#1981`, `#1982`, `#1983`, `#1367`)
 
@@ -308,3 +307,39 @@ Qualifies decentralized multi-principal collaboration over Decapod's existing da
 Establishes Decapod's general computer science theory of architectural independence and empirical research qualification posture without introducing upstream coupling into third-party research harnesses or conflating execution completion with scientific claim validity:
 - **OpenResearch governed harness qualification (`docs/research/openresearch-harness/qualification-report.md`, `qualification.v1.json`, `#2856`)**: Inspects the pristine upstream fork `alexhraber/OpenResearch` (`v0.3.0`, commit `98dc88ba81467a23c8443ae65d7b98b6768fc9d0`, zero upstream modifications) and defines six governed research lifecycle contracts separating local run tracking (`crates/runs`) from commit-anchored governance proofs, scientific claim validity, verifiable citation provenance, selective-disclosure publication admission, and negative-result preservation. Separates `alexhraber/OpenResearch` from Decapod Labs' canonical public research corpus (`https://github.com/DecapodLabs/research`) and keeps OpenComputer (`#2855`) explicitly marked `planned_not_executed`.
 - **Authority Is Not Intelligence monograph (`docs/research/authority-independence/`, `DL-RES-002`, `#2857`)**: Establishes the general computer science architectural theory of four-plane independence across Intelligence (`I`), Execution (`X`), Knowledge (`K`), and Authority (`Phi`) and governance invariance under computational substitution, distinct from `DL-RES-001` (*Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems*, December 2026; superseding preserved July 2026 archival v1 *Intent, Custody, Trajectory, and Proof*, `DecapodLabs/accountable-agentic-execution`). Strictly separates non-controlled routine heterogeneous engineering observations (OpenCode, Antigravity, Codex, Pincher `v0.3.1`, `openai/codex#65305`, `omnigent-ai/omnigent#19237`) from controlled SHA-256-anchored qualifications (`#2693`, `#2694`, `#2703/#2704`, `#2239`, Memoria `#212/#182/#172/#170/#138`), preserving unavailable telemetry (`codex exec` USD cost, `agy` usage), negative overhead trade-offs (`4.43x` cost / `9.05x` tokens / `5.59x` time on trivial fixtures), early prototype anomalies, and open closure gates (`#2694`, `memoria#212`, `memoria#182`).
+
+<!-- decapod:declared-capabilities:start -->
+
+## Declared Capability Surfaces
+
+These declarations select authoring and proof obligations; they do not attest implemented runtime guarantees.
+
+- `agent-helper`
+- `authentication`
+- `authorization`
+- `background-processing`
+- `control-plane`
+- `event-driven`
+- `external-integrations`
+- `governance-kernel`
+- `persistent-state`
+- `scheduled-jobs`
+
+<!-- decapod:declared-capabilities:end -->
+
+<!-- decapod:codebase-contract:start -->
+
+## Codebase Contract Snapshot
+
+- Tracked significant codebase files: 876 across `.config/` (1), `.github/` (14), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (44), `bindings/` (9), `docs/` (4), `examples/` (1), `packages/` (4), `src/` (389), `tests/` (407)
+- Core modules: 250 | Workflows: 12 | Integration targets: 277
+<!-- decapod:codebase-contract:end -->
+
+<!-- decapod:codebase-attestation:start -->
+
+## Codebase Attestation
+
+- Repository signal fingerprint: `bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Refreshed from the current codebase by `decapod rpc --op specs.refresh`
+<!-- decapod:codebase-attestation:end -->

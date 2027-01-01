@@ -42,7 +42,6 @@ No public check can independently reconstruct a withheld agent transcript.
     - `core::init_reconciliation::tests` (`23/23` passed), `tests/source_ci_profile_policy.rs` (`60/60` passed), `tests/release_workflow_policy.rs` (`23/23` passed), `tests/release_cpu_policy.rs` (`6/6` passed), `tests/release_cli_parity_2849.rs` (`3/3` passed against real compiled `decapod`), `tests/doc_alignment.rs` (`7/7` passed), and `tests/docs_manifest_parity.rs` (`1/1` passed).
     - `cargo fmt --all -- --check`, `bash assets/tools/source_ci/pre-build-validate.sh`, and `decapod govern artifacts verify-checkpoints --base-branch 9256cefe3c4a27f08e56477189fc271747a67ad8 --head-ref HEAD --target-base master --publication-material` all pass cleanly.
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
-<!-- decapod:codebase-attestation:end -->
 
 ## Local task and commitment failure injection
 
@@ -322,3 +321,70 @@ object storage.
   - `required_results_completeness_gate_prevents_partial_discharge_2895`: verifies `#2895` end-to-end (including via `decapod rpc --op peer.integration.evaluate`) that accepted intent requiring two distinct results denies discharge when only one valid result + passing composed check is submitted, rejects duplicates/optional results filling the gap, blocks superseded or stale candidates, admits authorized replacement and explicit conflict resolution, preserves order-invariant verdicts and `verdict_digest`, blocks failed composed checks even when both required results are present, rejects unauthorized intent-shrinking amendments, and distinguishes optional results, authorized intent changes, and missing required inputs in `RequiredResultsDiagnostics`.
 - **Unit & parity tests**: `core::peer_collaboration::tests` (5 tests), `core::effective_grant::tests::delegation_revocation_fences_child_and_prevents_subdelegation`, `explicit_wrong_session_password_fails_closed_without_auto_acquire`, `advertised_rpc_sessions_match_the_actual_entry_guards`, `core::interop::tests`, and `tests/todo_enforcement.rs`.
 - **Evidence boundary disclosure**: CLI commands and RPC handlers run against the compiled `decapod` binary across isolated OS processes; bare-remote `pre-receive` hook and local principal IDs simulate forge branch protection and federated IdP identities, while container workspace isolation is disabled inside the disposable test fixture (`--no-container-workspaces`) and verified separately by host/CI container suites.
+
+### Offline Research & Conformance Corpus Reconciliation (#2862, #2889)
+
+- `docs/research/verify_research_packages.py::check_manifest` enforces raw `.jsonl`/`.log` transcript binding on all agent session metrics in `docs/conformance/*.json`, while admitting `source_regression.test_elapsed_seconds` only when directly bound to valid 64-hex `stdout_sha256` and `stderr_sha256` digests of the `cargo test` output streams (`docs/conformance/ibm-bob-codex-controls-v0.207.json`).
+- `tests/test_research_packages.py::PublicEvidence::test_source_regression_clock_requires_stdout_and_stderr_digests` verifies fail-closed rejection when either output stream digest is absent, when non-clock session metrics appear under `source_regression`, or when `elapsed_seconds` appears under `live` without a transcript.
+- Cross-branch verification (`tests/unit/core/research_claims_tests.rs`, `src/decapod/core/validation_history.rs`, `tests/witness_virtiofs_recovery_2885.rs`, `tests/entrypoint_0206_upgrade_2883.rs`, `tests/local_preflight_2848.rs`, `tests/scoped_containment_2880.rs`, `tests/peer_collaboration_2681.rs`, `tests/marketplace_agent_checkout.rs`, `tests/memoria_cli_integration.rs`, `tests/plugins/policy.rs`, `tests/observability_projections.rs`, `tests/entrypoint_validation_contracts.rs`, `tests/source_ci_profile_policy.rs`, `tests/trust_egress_gate.rs`, `tests/doc_alignment.rs`, and `tests/docs_manifest_parity.rs`) confirms all 11 consolidated branches pass together with zero clippy warnings and exact workflow/config custody digests.
+
+<!-- decapod:capability-overlay:background-processing:start -->
+
+Generated capability obligations: `background-processing` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
+
+## Background Processing Validation Overlay
+
+### Duplicate Delivery Tests
+- Test repeated delivery against the declared duplicate-handling semantics, including side effects and limitations
+- Idempotency key verification
+- Verify the declared delivery guarantee; do not claim exactly-once behavior without proof
+
+### Retry Tests
+- Configured retry/backoff policy verified
+- Configured retry bound or unbounded policy verified
+- Poison-work handling verified when the project declares it
+
+### Shutdown Tests
+- Graceful drain on signal
+- In-flight job completion or safe requeue
+- Verify the declared durability and loss boundary on forced termination; record unsupported guarantees
+<!-- decapod:capability-overlay:background-processing:end -->
+
+<!-- decapod:capability-overlay:persistent-state:start -->
+
+Generated capability obligations: `persistent-state` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
+
+## Persistent State Validation Overlay
+
+### Migration Proof Command
+- Configure `repo.migration_validation.command` and its arguments as the executable migration proof; file presence is not proof
+- The configured command MUST define its working directory, timeout, expected exit code, and evidence output
+
+### Migration Tests
+- All migrations MUST have integration tests
+- Rollback procedures MUST be tested
+- Data integrity checks post-migration
+
+### Persistence Integration Tests
+- Repository abstraction tested against real database
+- Transaction boundary tests
+- Concurrency conflict tests
+- Data integrity validation after recovery
+<!-- decapod:capability-overlay:persistent-state:end -->
+
+<!-- decapod:codebase-contract:start -->
+
+## Codebase Contract Snapshot
+
+- CI workflows (12): `.github/workflows/cascade-upgrade.yml`, `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/emit-release-cascade.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
+- Integration test targets (277): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/archived_task_exact_lookup_2811.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+261 more)
+<!-- decapod:codebase-contract:end -->
+
+<!-- decapod:codebase-attestation:start -->
+
+## Codebase Attestation
+
+- Repository signal fingerprint: `bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Refreshed from the current codebase by `decapod rpc --op specs.refresh`
+<!-- decapod:codebase-attestation:end -->

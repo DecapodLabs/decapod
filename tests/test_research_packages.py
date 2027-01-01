@@ -48,6 +48,26 @@ class PublicEvidence(unittest.TestCase):
                             {"runs": [good, row]}, "docs/conformance/qualification.json")
                         self.assertEqual(bool(errors), ref != raw)
 
+    def test_source_regression_clock_requires_stdout_and_stderr_digests(self):
+        check = CHECK["check_manifest"]
+        path = "docs/conformance/controls.json"
+        good = {
+            "source_regression": {
+                "test_elapsed_seconds": 12.5,
+                "stdout_sha256": SHA,
+                "stderr_sha256": SHA,
+            }
+        }
+        self.assertFalse(check(good, path))
+        for bad in (
+            {"source_regression": {"test_elapsed_seconds": 12.5, "stdout_sha256": SHA}},
+            {"source_regression": {"test_elapsed_seconds": 12.5, "stderr_sha256": SHA}},
+            {"source_regression": {"test_elapsed_seconds": 12.5, "stdout_sha256": SHA, "stderr_sha256": SHA, "total_tokens": 1}},
+            {"live": {"elapsed_seconds": 12.5, "stdout_sha256": SHA, "stderr_sha256": SHA}},
+        ):
+            with self.subTest(bad=bad):
+                self.assertTrue(check(bad, path))
+
     def test_private_and_broken_links(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()

@@ -84,7 +84,6 @@ redaction. A summary digest cannot identify a raw transcript.
   - Path-bound exclusively to `.github/workflows/release.yml` in `reviewed_next_hop_workflow_digests()` and paired strictly with `.github/workflows/release-images.yml` in `SourceInventory::validate_release_workflow_pair()`.
   - Staged `host` error contracts in `tests/fixtures/release-draft-gated-2879.yml`: `RELEASE_ARTIFACTS_EMPTY`, `RELEASE_ARTIFACTS_INCOMPLETE`, and `RELEASE_ASSETS_NOT_VERIFIED`; `.github/release.toml` stays unchanged in Step 1 until Step 2 atomically enables `git_release_draft = true` and promotes the fixture.
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
-<!-- decapod:codebase-attestation:end -->
 
 ## Professional Defaults CLI, RPC, Config & Workunit Continuation Surfaces (`#1981`, `#1982`, `#1983`, `#1367`)
 
@@ -580,3 +579,20 @@ All four Wave 6 CLI and RPC entrypoints dispatch through read-only zero-write pa
 - **OpenResearch qualification contract (`docs/research/openresearch-harness/qualification.v1.json`, `qualification-report.md`):** Declares machine-readable schema `decapod.openresearch-harness-qualification.v1` covering `upstream_harness` inspection (`alexhraber/OpenResearch` @ `98dc88ba`, `direct_publish_paper_exposed_in_orx_proxy: false`), `research_corpus_separation` (`https://github.com/DecapodLabs/research`, `studies/DL-RES-002-authority-is-not-intelligence/`), five formal governing propositions (`ORX-1`..`ORX-5`), six lifecycle contracts (`grants_scientific_validity: false`), and an explicit `verified_today` / `partially_qualified` / `not_yet_demonstrated` qualification matrix marking `#2855` OpenComputer as `planned_not_executed`.
 - **Authority Is Not Intelligence monograph & reproducibility contract (`docs/research/authority-independence/`):** Publishes `Authority_Is_Not_Intelligence.tex` (with 2 original TikZ vector figures), verified `references.bib` (39 primary references including 15 classical CS foundations), Tectonic-compiled `Authority_Is_Not_Intelligence.pdf` (23 pages, zero undefined citations/refs), `ABSTRACT.md`, `REPRODUCIBILITY_MANIFEST.json` (`decapod.research-reproducibility-manifest.v1`), `CITATION.cff`, `citation.bib`, and `AUTHOR_REVIEW_PACKAGE.md`. Supersedes and removes the earlier narrow `docs/research/omnigent-companion/` directory to avoid duplicate packages.
 - **Offline verification entrypoint (`docs/research/verify_research_packages.py`):** Deterministically verifies JSON validity, PDF header and SHA-256 bindings against `REPRODUCIBILITY_MANIFEST.json`, committed Decapod conformance artifact hashes, absence of superseded `omnigent-companion/` duplicates and deprecated disclosure files, absence of `U+2014` em-dashes, canonical `DecapodLabs/research` corpus references, and public-safety redaction patterns without altering any Rust crate or test target.
+
+<!-- decapod:codebase-contract:start -->
+
+## Codebase Contract Snapshot
+
+- CLI/RPC/protocol surfaces (27): `assets/tools/laya-native/src/lib.rs`, `assets/tools/laya-native/src/main.rs`, `bindings/typescript/README.md`, `bindings/typescript/native/Cargo.lock`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/native/build.rs`, `bindings/typescript/native/src/lib.rs`, `bindings/typescript/package.json`, `bindings/typescript/src/index.ts`, `bindings/typescript/src/node-env.d.ts`, `bindings/typescript/test/client.test.ts`, `packages/pi-decapod/README.md`, `packages/pi-decapod/package.json`, `packages/pi-decapod/src/index.ts`, `packages/pi-decapod/test/pi_extension.test.ts`, `src/decapod/cli.rs`, (+11 more)
+- Manifest authority path: `.decapod/managed/.manifest.json`
+<!-- decapod:codebase-contract:end -->
+
+<!-- decapod:codebase-attestation:start -->
+
+## Codebase Attestation
+
+- Repository signal fingerprint: `bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Refreshed from the current codebase by `decapod rpc --op specs.refresh`
+<!-- decapod:codebase-attestation:end -->

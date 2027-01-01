@@ -1383,6 +1383,26 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "claim:mega-consolidation-11-branches-2901": {
+      "statement": "All 11 consolidated branches (#2900, #2642/#2849/#2879, #2885/#2883, #2898, #2897, #2894, #2892, #2886, #2895, #2868/#2843, #2901/#2682) preserve full commit ancestry, exact CI/release workflow custody digests, sidecar verification/memoria alignment, VirtioFS/load-aware recovery, scoped containment, peer required-results completeness, agent checkout durability, and offline research/conformance verification without weakening any fail-closed invariant.",
+      "falsifier": "Any of the 11 merged SHAs is not an ancestor of HEAD, any checkpoint/history verification fails, any CI/release workflow digest drifts, any overlap test suite fails, or any conformance metric bypasses transcript or stdout/stderr digest binding.",
+      "status": "supported",
+      "proof_refs": [
+        "docs/research/verify_research_packages.py",
+        "src/decapod/core/validation_history.rs",
+        "tests/entrypoint_0206_upgrade_2883.rs",
+        "tests/local_preflight_2848.rs",
+        "tests/marketplace_agent_checkout.rs",
+        "tests/memoria_cli_integration.rs",
+        "tests/peer_collaboration_2681.rs",
+        "tests/plugins/policy.rs",
+        "tests/scoped_containment_2880.rs",
+        "tests/source_ci_profile_policy.rs",
+        "tests/test_research_packages.py",
+        "tests/trust_egress_gate.rs",
+        "tests/witness_virtiofs_recovery_2885.rs"
+      ]
+    },
     "consolidated-mega-pr-commit-preserving-2901": {
       "statement": "All open non-release DecapodLabs/decapod workstreams (#2900, #2642/#2849/#2879, #2885/#2883, #2898, #2897, #2894, #2892, #2886, #2895, #2868/#2843) merge via true commit-preserving --no-ff ancestry atop origin/master (41fe41061) while preserving every code, workflow-digest, Living Spec, and security invariant.",
       "falsifier": "Any merged branch SHA is not an ancestor of HEAD, any workflow digest/config pin drifts, any code/test/clippy/fmt/checkpoint gate fails, or any private reference leaks.",
@@ -1457,6 +1477,11 @@
       "id": "cp-merge-11-2901",
       "summary": "Merge Branch #11 (6e1078fac: #2901 load-aware preflight/VirtioFS timeouts, #2682 canonical-local target, #2642 observability timeout, #2882/#2871 error-recovery.md) preserving ancestry.",
       "input_digest": "sha256:bb440d25cf20e29fe2ae90b78f4216d93a8d7b86d54775e0fd7b49d721db57e9"
+    },
+    {
+      "id": "cp-final-mega-consolidation-polish",
+      "summary": "Reconcile offline research verifier for source_regression.test_elapsed_seconds (#2862/#2889), align sidecar disposition test assertion (#2868), refresh 0.208.0 specs and manifest, and bind canonical spec reviews and verification trajectory.",
+      "input_digest": "sha256:3afd78cd1cd778d358b716daef2c823741f369798ee67fa5867ce150817370c8"
     }
   ],
   "intents": {
@@ -1496,6 +1521,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Verified ARCHITECTURE.md preserves authored prose across all 11 consolidated branches including sidecar history/memoria (#2868/#2843), VirtioFS witness rollback journal (#2885/#2883), Formal Factory Ring-0 (#2898), scoped containment (#2880), peer required-results (#2895), load-aware preflight (#2901), and canonical-local target (#2682).",
+          "reviewed_code_fingerprint": "bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325",
+          "reviewed_diff_fingerprint": "638208265e66135bf1cebe5ff6d6488a60dc36b7b95dcd8d7884f95404f17a61",
+          "spec_material_hash": "97a7d762e2cfef645d6459b1513eea63f9921907edf69d1a89c82cfc4555da7c"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Verified INTERFACES.md preserves authored CLI/RPC/MCP interface contracts across all 11 consolidated branches including maintainer-signer init (#2867), GitHub-issue contract-transition approval (#2882 AC2), agent checkout (#2897), memoria sidecar CLI (#2843), scoped containment (#2880), and peer integration required-results (#2895).",
+          "reviewed_code_fingerprint": "bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325",
+          "reviewed_diff_fingerprint": "638208265e66135bf1cebe5ff6d6488a60dc36b7b95dcd8d7884f95404f17a61",
+          "spec_material_hash": "220a786baf1814bdc4ff6724f83e0903ae64f54ac8b226c131f4a36edefd27af"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Verified OPERATIONS.md preserves authored operational contracts across all 11 consolidated branches including fast-fail disk reserve (#2869), mixed-attempt CI rerun custody (#2870), non-interactive sidecar git (#2874), 25m Docker CI timeout (#2642), release CLI parity (#2849), draft-gated release digest (#2879), and load-aware preflight/VirtioFS timeouts (#2901).",
+          "reviewed_code_fingerprint": "bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325",
+          "reviewed_diff_fingerprint": "638208265e66135bf1cebe5ff6d6488a60dc36b7b95dcd8d7884f95404f17a61",
+          "spec_material_hash": "875f9fd1a7670389257adfc3b6bf41418082e7532ce081e9147fdd2222a87c10"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Verified SECURITY.md preserves fail-closed authority, custody, and verification boundaries across all 11 consolidated branches including maintainer-only signer enrollment (#2867), agent checkout trust/egress invariants (#2897), sidecar disposition priority (#2868), and offline conformance transcript/digest verification (#2862/#2889).",
+          "reviewed_code_fingerprint": "bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325",
+          "reviewed_diff_fingerprint": "638208265e66135bf1cebe5ff6d6488a60dc36b7b95dcd8d7884f95404f17a61",
+          "spec_material_hash": "d355420b5e12244f75cfff02ca540832302b4360c83a33ade31e5697af56434b"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Consolidate all open non-release DecapodLabs/decapod PRs (#2900, #2898, #2897, #2894, #2892, #2886, #2642/#2849/#2879, #2885/#2883, #2895) via commit-preserving --no-ff merges",
@@ -1504,15 +1563,36 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798757047Z"
+      "updated_at": "1798764054Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:78f4a29edc6ed4aadd92f6721b99b0d2be4637814c06d3c81400e515f047e1fa",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:ff92ceec91f0a7bfeaf875fd6c611e6b49b299b463efc42b93930ed10fb27c55",
+      "checks": [
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "overlap_integration_tests",
+          "status": "passed"
+        },
+        {
+          "name": "overlap_lib_tests_149",
+          "status": "passed"
+        },
+        {
+          "name": "research_packages_offline",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1526,20 +1606,82 @@
             "intent_id": "intent:change_01MB74ASVRERT8H4S5ZF02KTDS",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MB74AT1BS43456ZYH5159J6R",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MB74ASVRERT8H4S5ZF02KTDS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MB74AT1BS43456ZYH5159J6R": {
+            "evidence_only": true,
+            "id": "branch_01MB74AT1BS43456ZYH5159J6R",
+            "intent_id": "intent:change_01MB74ASVRERT8H4S5ZF02KTDS",
+            "steps": [
+              {
+                "action": "verification",
+                "command": "python3 docs/research/verify_research_packages.py && python3 -I -B tests/test_research_packages.py -v",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/validation_history.rs",
+                  "docs/research/verify_research_packages.py",
+                  "docs/conformance/ibm-bob-codex-controls-v0.207.json",
+                  "tests/test_research_packages.py",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/validation_history.rs",
+                  "docs/research/verify_research_packages.py",
+                  "tests/test_research_packages.py",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "python3 docs/research/verify_research_packages.py OK (22 JSON files); tests/test_research_packages.py 7/7 passed; cargo fmt 0 diffs; clippy --all-targets --all-features -D warnings 0 warnings; 149/149 lib overlap tests + all 14 integration test suites (doc_alignment 7/7, docs_manifest_parity 1/1, entrypoint_0206_upgrade_2883 2/2, local_preflight_2848 2/2, marketplace_agent_checkout 6/6, memoria_cli_integration 8/8, peer_collaboration_2681 4/4, scoped_containment_2880 5/5, source_ci_profile_policy 60/60, trust_egress_gate 10/10, witness_virtiofs_recovery_2885 3/3, plugins_policy_tests 28/28, observability_projections 2/2, entrypoint_validation_contracts 1/1) passed."
+                ],
+                "proof_refs": [
+                  "research_packages_offline",
+                  "cargo_fmt",
+                  "cargo_clippy_all_targets",
+                  "overlap_lib_tests_149",
+                  "overlap_integration_tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo fmt --all -- --check && CLIPPY_CONF_DIR=.config cargo clippy --locked --offline --all-targets --all-features -- -D warnings",
+        "cargo test --locked --offline (11-branch overlap lib and integration suites)",
+        "python3 docs/research/verify_research_packages.py && python3 -I -B tests/test_research_packages.py -v"
+      ],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
+      "evidence": [
+        "python3 docs/research/verify_research_packages.py OK (22 JSON files); tests/test_research_packages.py 7/7 passed; cargo fmt 0 diffs; clippy --all-targets --all-features -D warnings 0 warnings; 149/149 lib overlap tests + all 14 integration test suites (doc_alignment 7/7, docs_manifest_parity 1/1, entrypoint_0206_upgrade_2883 2/2, local_preflight_2848 2/2, marketplace_agent_checkout 6/6, memoria_cli_integration 8/8, peer_collaboration_2681 4/4, scoped_containment_2880 5/5, source_ci_profile_policy 60/60, trust_egress_gate 10/10, witness_virtiofs_recovery_2885 3/3, plugins_policy_tests 28/28, observability_projections 2/2, entrypoint_validation_contracts 1/1) passed."
+      ],
+      "inspected_files": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "docs/conformance/ibm-bob-codex-controls-v0.207.json",
+        "docs/research/verify_research_packages.py",
+        "src/decapod/core/validation_history.rs",
+        "tests/test_research_packages.py"
+      ],
       "intent_id": "intent:change_01MB74ASVRERT8H4S5ZF02KTDS",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "docs/research/verify_research_packages.py",
+        "src/decapod/core/validation_history.rs",
+        "tests/test_research_packages.py"
+      ],
       "next_transitions": [
+        "Checkpoint polish commit, run pre-build-validate and verify-checkpoints, cargo clean, run official decapod 0.208.0 validate",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [

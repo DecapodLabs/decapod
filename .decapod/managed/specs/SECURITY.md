@@ -30,7 +30,6 @@
 - **No untrusted workflow widening (`src/decapod/core/readiness_profile.rs`)**: `DOCKER_TIMEOUT_WORKFLOW_DIGEST`, `RELEASE_CLI_PARITY_WORKFLOW_DIGEST`, and `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` are each bound strictly by exact SHA-256 and exact repository path (`.github/workflows/ci.yml` or `.github/workflows/release.yml`). Any 1-byte tamper, path replay onto another workflow, or omission of paired `.github/workflows/release-images.yml` fails closed with `ControllerContractUnsupported` or `MissingSource`, and PR readiness obligations/exclusions remain unchanged.
 - **No zero-asset public releases (`tests/fixtures/release-draft-gated-2879.yml`, `#2879`)**: `host` verifies all four platform `.tar.xz` archives, their `.sha256` checksums, and `dist-manifest.json` before invoking `gh`, uploads assets (or creates `--draft` with assets) before checking `gh release view --json assets --jq '.assets | length'`, and flips `--draft=false` only after verified non-zero asset presence — ensuring upload failures or missing artifacts leave the release in draft rather than publishing a public zero-asset release. `.github/release.toml` remains unchanged during Step 1 so live releases cannot deadlock in draft prior to Step-2 workflow activation.
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
-<!-- decapod:codebase-attestation:end -->
 
 ## Standing Delivery Policy Isolation & Anti-Bypass Evidence Controls (`#1981`, `#1982`, `#1983`)
 
@@ -289,3 +288,19 @@ The snapshot checks the candidate and accepted target, the working tree, the sta
 ## Research Selective-Disclosure, Provenance Honesty & Open Boundary Preservation (#2856, #2857)
 - **Selective disclosure and zero secret/private-internal leakage (`docs/research/verify_research_packages.py`):** Every public research deliverable under `docs/research/openresearch-harness/` and `docs/research/authority-independence/` is screened fail-closed against private internal identifiers, absolute operator home paths, local session tokens/passwords, and PEM private keys; no production repositories, credentials, or private transcripts are referenced or exposed.
 - **Anti-overclaiming and explicit open-boundary custody (`docs/research/authority-independence/REPRODUCIBILITY_MANIFEST.json`, `docs/research/openresearch-harness/qualification.v1.json`):** Strictly separates non-controlled routine heterogeneous observations (Class I) from controlled qualifications (Classes II--IV), observed local `S1`--`S3` controls from incomplete `S4` hosted enforcement (`#2694` remains open pending a non-admin GitHub worker token and org-immutable verifier), single-UID OS-ACL isolation from multi-OS-UID kernel confidentiality (`memoria#212` open), synthetic `>240` B fixtures from permissioned real-world held-out corpora (`memoria#182` open), empirical measurements from theoretical frontier extrapolation (Section 8), and completed studies from planned follow-ons (`#2855` OpenComputer `planned_not_executed`). Missing telemetry (`codex exec` USD cost, `agy` usage counters) and early 2026-12-23 prototype anomalies remain explicitly preserved rather than omitted.
+
+<!-- decapod:codebase-contract:start -->
+
+## Codebase Contract Snapshot
+
+- Security/policy/auth surfaces (47): `.config/build/cargo_inputs_policy.py`, `.github/workflows/security-audit.yml`, `src/decapod/core/agent_eval.rs`, `src/decapod/core/auth.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/capsule_policy.rs`, `src/decapod/core/cloud_ssh_auth.rs`, `src/decapod/core/compositional_authority.rs`, `src/decapod/core/enterprise_auth.rs`, `src/decapod/core/path_policy.rs`, `src/decapod/core/principal_authz.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/retrieval_attribution.rs`, `src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/trust_egress.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy.rs`, (+31 more)
+<!-- decapod:codebase-contract:end -->
+
+<!-- decapod:codebase-attestation:start -->
+
+## Codebase Attestation
+
+- Repository signal fingerprint: `bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Refreshed from the current codebase by `decapod rpc --op specs.refresh`
+<!-- decapod:codebase-attestation:end -->

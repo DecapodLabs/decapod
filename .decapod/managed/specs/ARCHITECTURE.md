@@ -85,7 +85,6 @@ download and replay establish availability separately.
   - `tests/fixtures/release-draft-gated-2879.yml` preserves triggers, `release-owner`, `release-publish`, `plan`, `build-local-artifacts` (including `#2159` glibc floor and `#2849` CLI parity), `build-global-artifacts`, and `announce` byte-for-byte from `tests/fixtures/release-cli-parity-2849.yml`, modifying only `host` (`Stage GitHub Release assets` and `Create GitHub Release`) to enforce staged target archive completeness, upload/draft-create before asset-count verification, and `--draft=false` publication strictly after verified upload.
   - `.github/release.toml` remains untouched in Step 1; Step 2 will atomically set `git_release_draft = true` in `.github/release.toml` and copy `tests/fixtures/release-draft-gated-2879.yml` into `.github/workflows/release.yml` once a controller carrying `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` is active.
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
-<!-- decapod:codebase-attestation:end -->
 
 ## Outcome-Implied Responsibilities, Coverage Gate & Delivery Progression (`#1981`, `#1982`, `#1983`, `#1367`)
 
@@ -577,3 +576,43 @@ The GitHub Actions preflight controller separates metadata polling, job-level fa
 ## Governed Research Corpus & Four-Plane Architectural Independence Theory (#2856, #2857)
 - **Three-plane research harness separation (`docs/research/openresearch-harness/qualification-report.md`, `qualification.v1.json`):** Separates the local-first research execution harness (`alexhraber/OpenResearch` @ `98dc88ba`, 29-crate Rust workspace + `orx up` loopback UI + SQLite `crates/runs` ledger + built-in literature proxy excluding `publish_paper`), Decapod's commit-anchored governance kernel (worktree isolation, living specs, `decapod validate`, cryptographic receipts), and Memoria's Git-native temporal knowledge store (`authority_to_act = false`, zero Cargo coupling to `decapod`). Institutional manuscripts and sanitized reproducibility packages deposit into `https://github.com/DecapodLabs/research` (`studies/DL-RES-002-authority-is-not-intelligence/`) rather than modifying the upstream OpenResearch fork.
 - **Four-plane transition system and five-stratum enforcement ladder (`docs/research/authority-independence/Authority_Is_Not_Intelligence.tex`, `REPRODUCIBILITY_MANIFEST.json`):** Formalizes independent composition of Intelligence (`I`), Execution (`X`), Knowledge (`K`), and Authority (`Phi`) with a bidirectional governance feedback loop (`Gamma_down` constraints/diagnostics into deliberation; `Gamma_up` fail-closed adjudication outside `I`/`X`/`K`), proves sufficient and necessary conditions for governance invariance under computational substitution via weak simulation, refinement mappings, rely-guarantee composition, and proof-carrying verification (Theorems 1 and 2), separates four distinct properties (compatibility, composability, substitutability, governance invariance), classifies five enforcement strata (`S0` cooperative behavior, `S1` post-hoc detection, `S2` governance-readiness denial, `S3` local OS/OCI mediated enforcement, `S4` independently administered remote prevention), and constructs six formal counterexamples grounded in classical CS lineage (15 foundational works) and ecosystem evidence.
+
+<!-- decapod:capability-overlay:persistent-state:start -->
+
+Generated capability obligations: `persistent-state` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
+
+## Persistent State Architecture Overlay
+
+### State Ownership
+- Each entity type MUST have a designated state owner
+- State ownership boundaries MUST be explicitly documented
+- Cross-boundary state access MUST go through defined interfaces
+
+### Transaction Boundaries
+- Multi-entity mutation atomicity and partial-failure treatment MUST be documented and proven for the selected store
+- Transaction boundaries MUST be documented in ARCHITECTURE.md
+- Document compensation or other partial-failure treatment if distributed operations exist
+
+### Storage Abstraction
+- Storage ownership, consistency behavior, and access boundaries MUST be explicit
+- Portability or swappable implementations are project decisions, not universal requirements
+- Migration and rollback treatment MUST match the selected storage technology
+<!-- decapod:capability-overlay:persistent-state:end -->
+
+<!-- decapod:codebase-contract:start -->
+
+## Codebase Contract Snapshot
+
+- Core modules (250): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+234 more)
+- Plugin/extension modules (9): `container`, `doctor`, `federation`, `federation_ext`, `health`, `knowledge`, `memoria_bridge`, `policy`, `verify`
+- Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
+<!-- decapod:codebase-contract:end -->
+
+<!-- decapod:codebase-attestation:start -->
+
+## Codebase Attestation
+
+- Repository signal fingerprint: `bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Refreshed from the current codebase by `decapod rpc --op specs.refresh`
+<!-- decapod:codebase-attestation:end -->

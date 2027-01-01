@@ -106,8 +106,15 @@ def check_manifest(data, path):
             if isinstance(value, str) and TRANSCRIPT.search(value):
                 if not digest(obj.get("sha256" if key == "path" else key + "_sha256")):
                     errors.append(f"{field} lacks a direct transcript digest")
+            source_regression_clock = (
+                loc.endswith(".source_regression")
+                and key == "test_elapsed_seconds"
+                and digest(obj.get("stdout_sha256"))
+                and digest(obj.get("stderr_sha256"))
+            )
             if (qualification and value is not None and METRIC.search(key)
                     and not (clocks and key in ("elapsed_ms", "total_elapsed_ms"))
+                    and not source_regression_clock
                     and not bound):
                 errors.append(f"{field} requires a transcript with path and sha256 on this run")
             walk(value, field, bound if key in ("metrics", "usage") else False)
