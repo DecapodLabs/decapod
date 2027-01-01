@@ -1410,6 +1410,15 @@
         ".decapod/managed/specs/OPERATIONS.md",
         "CONTRIBUTING.md"
       ]
+    },
+    {
+      "id": "serial-admission-2754-2911",
+      "summary": "Reconcile concurrent admission guide with native cloud history from accepted #2911",
+      "input_digest": "sha256:e053e69fc2e6cd66eef21bb1b297452b0c6fc5578622b793b1a068a75ae42f69",
+      "proof_refs": [
+        ".decapod/managed/specs/OPERATIONS.md",
+        "CONTRIBUTING.md"
+      ]
     }
   ],
   "intents": {
@@ -1453,26 +1462,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Serial admission uses the existing proof graph and accepted target. The queue remains an offline subject for evaluation.",
-          "reviewed_code_fingerprint": "996bba5e622905e5327c5ed1bb39bb2e21726def156c4dd4a4eec592f93b2ebf",
-          "reviewed_diff_fingerprint": "62ed1bff04bc2d03abc1a4897ad00e0e8e31ced6ae5f79a841490831cc6da319",
-          "spec_material_hash": "c1997beeefb22b2b885a629c4a62492f2e4606305147241141b94e7f0763576e"
+          "reason": "Kept the accepted native history architecture. The procedure relies on current target freshness and does not add queue support.",
+          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
+          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
+          "spec_material_hash": "6f8c259b0f76a41e556fb52f6fc1c7d4117c8a7f4d393cbd140192f32339155e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The public guide references existing review and reconciliation interfaces. No command, event or schema changed.",
-          "reviewed_code_fingerprint": "996bba5e622905e5327c5ed1bb39bb2e21726def156c4dd4a4eec592f93b2ebf",
-          "reviewed_diff_fingerprint": "62ed1bff04bc2d03abc1a4897ad00e0e8e31ced6ae5f79a841490831cc6da319",
-          "spec_material_hash": "375d890944c9c4a798ea2a1bfa4e2642fbf4268a2dff552d61000f618213deb3"
+          "reason": "Preserved accepted native history interfaces from #2911. The landing guide only documents existing commands and triggers.",
+          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
+          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
+          "spec_material_hash": "69f5911bafbff486c6ad2f76c4c2727492f8a05894929fe097bbdb0a6dc4827a"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Retained accepted native history recovery guidance and the concurrent landing protocol. Compared both sections to their parent bytes.",
+          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
+          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
+          "spec_material_hash": "b3885a8ff33d64e8833cbd3519310cda3f7540dd2dd050fd031a86a5137dcae2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The procedure preserves required result checks, external approval and accepted target freshness. No permissions or rules changed.",
-          "reviewed_code_fingerprint": "996bba5e622905e5327c5ed1bb39bb2e21726def156c4dd4a4eec592f93b2ebf",
-          "reviewed_diff_fingerprint": "62ed1bff04bc2d03abc1a4897ad00e0e8e31ced6ae5f79a841490831cc6da319",
-          "spec_material_hash": "9ef1e57f85d6fbd331906f9cc6ba446176bcbb8162102b1ad3bd5b68a40c3142"
+          "reason": "Native history protections from #2911 are unchanged. Both strict status contexts and independent approval still apply.",
+          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
+          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
+          "spec_material_hash": "ebcce8ac8bbc76acf05345dfe7e32ec0ea9b8a6cb1fcd6218da9ba970d69673a"
         }
       ],
       "state": "APPROVED",
@@ -1483,14 +1500,18 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798777312Z"
+      "updated_at": "1798779300Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a198f31b0309dfbd71f466e4b4ed8d86c618a963aef50f953ff00b2030dd09cc",
+      "artifact_hash": "sha256:1f47ab659ff673e78e78eb3a1cd43ae72b8d5477cb40165122dd1bcef5b0018f",
       "checks": [
+        {
+          "name": "authored-sections",
+          "status": "passed"
+        },
         {
           "name": "current-rules",
           "status": "passed"
@@ -1529,10 +1550,17 @@
             "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB7QH2NWDNZYQSFAPV4C8PHA",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB7QH2NWDNZYQSFAPV4C8PHA": {
@@ -1563,23 +1591,48 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod workspace reconcile --dry-run --base-branch master --json",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "CONTRIBUTING.md",
+                  "Accepted #2911 moved master to 170fc43 and made the prior source preflight stale. Explicitly preserved both sets of authored paragraphs across all eight specs. Every spec except the intended operations addition matches the new accepted target after refresh. No source or workflow changes against master."
+                ],
+                "proof_refs": [
+                  "authored-sections",
+                  "docs-checks",
+                  "reviewed-workflows-unchanged"
+                ],
+                "scope": [
+                  "CONTRIBUTING.md"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "decapod govern artifacts reconcile-merge",
         "decapod rpc --op specs.refresh --params '{}'",
+        "decapod workspace reconcile --dry-run --base-branch master --json",
         "git diff --check",
         "python3 -I -B tests/test_research_packages.py"
       ],
       "destination": "pull request",
       "evidence": [
+        "Accepted #2911 moved master to 170fc43 and made the prior source preflight stale. Explicitly preserved both sets of authored paragraphs across all eight specs. Every spec except the intended operations addition matches the new accepted target after refresh. No source or workflow changes against master.",
         "GitHub documentation requires merge_group for a queue. Both active strict rulesets require core and Supabase results. The accepted event verifier rejects a merge group. Release #2899 already selected fewer jobs. Evaluation and operating sequence recorded in #2754. The tagged v0.209.0 macOS arm64 artifact was verified against the Actions digest and included checksum."
       ],
       "inspected_files": [
+        ".decapod/managed/specs/OPERATIONS.md",
         ".github/actions/ci-context/action.yml",
         ".github/workflows/ci.yml",
+        "CONTRIBUTING.md",
         "docs/studies/batch-admission.md"
       ],
       "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
