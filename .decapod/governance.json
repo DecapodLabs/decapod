@@ -1425,6 +1425,11 @@
       "id": "cp-2907-2909-polish",
       "summary": "Implement inline poll-loop lease heartbeat (#2907), reconcile-merge SPEC_HEADING_REGRESSION audit (#2909), and Round-4 normalization polish (#2898)",
       "input_digest": "sha256:f5c092e356d81a62474ee40f5f2e17d5441b3365200dcf5ba20c028ab7368416"
+    },
+    {
+      "id": "cp-2907-2909-0209-reviews",
+      "summary": "Align managed 0.209.0 projections and rebind all 4 canonical spec reviews (#2907, #2909, #2898)",
+      "input_digest": "sha256:3fb0989c97ae3d6f3f8b6ac828ea16f5d4598362d41d401446993f403d68d05c"
     }
   ],
   "intents": {
@@ -1468,7 +1473,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented inline poll-loop lease heartbeat (#2907), merge Living Specs heading regression audit (#2909), and Formal Factory normalization polish (#2898)",
+          "reason": "Rebound to exact 0.209.0 refreshed ARCHITECTURE.md (#2907, #2909, #2898)",
           "reviewed_code_fingerprint": "1aafa0e91f84e7c6a24dc934f657f15564a6427c9e30c620c3c7d5ea7fd5c972",
           "reviewed_diff_fingerprint": "2d3311b821ae353f841e00d2bedd12969bbe1ec661cda9afd275f8bce63e8c93",
           "spec_material_hash": "11c687bb781789653e4bbb748e8698c9b6f09be22ba24866184f604234b8ee9a"
@@ -1476,7 +1481,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented PollLeaseHeartbeat, SnapshotHost::with_poll_lease_heartbeat, reconcile-merge --allow-dropped-spec-headings, SpecHeadingAuditReport API, and normalization contracts (#2907, #2909, #2898)",
+          "reason": "Rebound to exact 0.209.0 refreshed INTERFACES.md (#2907, #2909, #2898)",
           "reviewed_code_fingerprint": "1aafa0e91f84e7c6a24dc934f657f15564a6427c9e30c620c3c7d5ea7fd5c972",
           "reviewed_diff_fingerprint": "2d3311b821ae353f841e00d2bedd12969bbe1ec661cda9afd275f8bce63e8c93",
           "spec_material_hash": "f7fed55c14a45fd631e0ca4f02c70107369761757cb1c46445891ce764c5873f"
@@ -1484,7 +1489,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented operational behavior for long remote-CI validation heartbeats (#2907) and SPEC_HEADING_REGRESSION recovery during merge reconciliation (#2909)",
+          "reason": "Rebound to exact 0.209.0 refreshed OPERATIONS.md (#2907, #2909, #2898)",
           "reviewed_code_fingerprint": "1aafa0e91f84e7c6a24dc934f657f15564a6427c9e30c620c3c7d5ea7fd5c972",
           "reviewed_diff_fingerprint": "2d3311b821ae353f841e00d2bedd12969bbe1ec661cda9afd275f8bce63e8c93",
           "spec_material_hash": "857091f6ec81c675af5a0611008528abfead914684ee964ca348a0146f648042"
@@ -1492,7 +1497,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented same-holder same-generation CAS lease fencing, INV-DAEMONLESS guarantees, fail-closed merge spec retention, and POSIX wildcard/exemption path boundaries (#2907, #2909, #2898)",
+          "reason": "Rebound to exact 0.209.0 refreshed SECURITY.md (#2907, #2909, #2898)",
           "reviewed_code_fingerprint": "1aafa0e91f84e7c6a24dc934f657f15564a6427c9e30c620c3c7d5ea7fd5c972",
           "reviewed_diff_fingerprint": "2d3311b821ae353f841e00d2bedd12969bbe1ec661cda9afd275f8bce63e8c93",
           "spec_material_hash": "3c416d63856f394eef7da0c04dd4bb4212e46a2ba5734d90624a25e44faaf82a"
@@ -1506,7 +1511,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798782341Z"
+      "updated_at": "1798782801Z"
     },
     "trajectory": {
       "active_boundaries": [
