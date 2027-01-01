@@ -38,7 +38,7 @@ brew install DecapodLabs/tap/decapod
 Open your preferred coding agent in the project repository and paste:
 
 ```text
-use decapod in this repo
+initialize and use decapod in this repo
 ```
 
 [Documentation](https://decapodlabs.ai/docs/decapod/) · [Common Questions](docs/book/src/concepts/faq.md)
