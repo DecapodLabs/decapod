@@ -120,6 +120,91 @@ esac
 }
 
 #[test]
+fn docker_probe_preserves_caller_identity_and_cleans_up_on_success_and_failure() {
+    let temp = TempDir::new().unwrap();
+    let runner = temp.path().join("runner temp");
+    fs::create_dir(&runner).unwrap();
+    let archive = pack_tar_archive(&temp, "release.tar.gz", &decapod_bin(), false);
+
+    // Translate the bind mounts so the real probe writes its nested results
+    // without needing a Docker daemon in Cargo or Bazel test environments.
+    let docker = temp.path().join("docker");
+    fs::write(
+        &docker,
+        r#"#!/usr/bin/env bash
+set -euo pipefail
+[[ "$1" == run ]]
+shift
+while (( $# )); do
+  case "$1" in
+    --rm) shift ;;
+    --platform) shift 2 ;;
+    --user) user="$2"; shift 2 ;;
+    -e) home="$2"; shift 2 ;;
+    -v)
+      case "$2" in
+        *:/probe:ro) extract="${2%:/probe:ro}" ;;
+        *:/out:rw) out="${2%:/out:rw}" ;;
+        *:/run_probe.sh:ro) probe="${2%:/run_probe.sh:ro}" ;;
+      esac
+      shift 2 ;;
+    debian:bookworm-slim) shift; break ;;
+    *) exit 2 ;;
+  esac
+done
+[[ "${user:-}" == "$(id -u):$(id -g)" && "${home:-}" == HOME=/tmp ]] || {
+  echo "expected caller UID:GID and HOME=/tmp" >&2
+  exit 1
+}
+[[ "$1" == bash && "$2" == /run_probe.sh ]]
+HOME="$out/work" bash "$probe" "$extract/${3#/probe/}" "$out/${4#/out/}" "$out" "$out/work"
+test -s "$out/subcmds/validate.stdout"
+echo probed >> "$0.calls"
+"#,
+    )
+    .unwrap();
+    fs::set_permissions(&docker, fs::Permissions::from_mode(0o755)).unwrap();
+    let original = std::env::var_os("PATH").unwrap();
+    let path = std::env::join_paths(
+        std::iter::once(temp.path().to_owned()).chain(std::env::split_paths(&original)),
+    )
+    .unwrap();
+    for (required, expected) in [("validate", "pass"), ("absent-command", "fail")] {
+        let receipt = temp.path().join(format!("{required}.json"));
+        let result = Command::new("bash")
+            .arg(parity_script())
+            .env("PATH", &path)
+            .env("RUNNER_TEMP", &runner)
+            .arg("--archive")
+            .arg(&archive)
+            .args([
+                "--docker-image",
+                "debian:bookworm-slim",
+                "--docker-platform",
+                "linux/arm64",
+                "--require-subcommand",
+                required,
+            ])
+            .arg("--json-out")
+            .arg(&receipt)
+            .output()
+            .unwrap();
+        assert_eq!(result.status.success(), expected == "pass", "{result:?}");
+        let report: serde_json::Value =
+            serde_json::from_slice(&fs::read(receipt).unwrap()).unwrap();
+        assert_eq!(report["status"], expected);
+        if expected == "fail" {
+            assert_eq!(report["missing_subcommands"], serde_json::json!([required]));
+        }
+        assert!(fs::read_dir(&runner).unwrap().next().is_none());
+    }
+    assert_eq!(
+        fs::read_to_string(docker.with_extension("calls")).unwrap(),
+        "probed\nprobed\n"
+    );
+}
+
+#[test]
 fn real_compiled_release_archive_passes_cli_surface_and_reference_parity() {
     let temp = TempDir::new().unwrap();
     let bin = decapod_bin();

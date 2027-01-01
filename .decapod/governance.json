@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3fba1527bbc977b97ca4652f18c9306d8f2af53c",
+    "accepted_commit": "e7420da118f0d04a95e67bedcb44767bdd99467d",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1386,60 +1386,54 @@
     }
   },
   "change": {
-    "id": "change_01MB7QH2B1XF9R9WHZ96C4BWXE",
-    "base_commit": "3fba1527bbc977b97ca4652f18c9306d8f2af53c",
+    "id": "change_01MB847Z2VWZH56TV4P4GC7EXK",
+    "base_commit": "e7420da118f0d04a95e67bedcb44767bdd99467d",
     "target_base": "origin/master"
   },
   "claims": {
-    "serial-2754": {
-      "statement": "Contributors can follow a serial landing procedure with current-base review and a release recovery path without changing repository rules.",
-      "falsifier": "The procedure permits stale proof, lacks a release recovery step or changes protected triggers or required checks.",
+    "linux-parity-cleanup-2910": {
+      "statement": "Release parity invokes Docker as the calling user and group with a writable home. A good archive exits zero and a missing command still fails. Neither leaves probe scratch on a standard Linux runner.",
+      "falsifier": "Probe output is root-owned for an ordinary caller, valid output fails cleanup, a missing command passes, or scratch survives either result.",
       "status": "supported",
       "proof_refs": [
-        ".decapod/managed/specs/OPERATIONS.md",
-        "CONTRIBUTING.md"
+        "assets/tools/verify_release_cli_parity.sh",
+        "https://github.com/DecapodLabs/decapod/issues/2910#issuecomment-8276456815",
+        "tests/release_cli_parity_2849.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "serial-admission-2754",
-      "summary": "Describe coordinated admission of concurrent PRs and version-only releases",
-      "input_digest": "sha256:52c77cb405ce4eacd56543037afea30a16ce5b101584422e3cd1bc2352c1dd1f",
+      "id": "release-parity-owner-2910",
+      "summary": "Run containerized archive probes as the calling Linux user and verify cleanup for both verdicts",
+      "input_digest": "sha256:180dff669a0c03d613979731376fbfa5c569680be0455bd0655e4c42cef69815",
       "proof_refs": [
-        ".decapod/managed/specs/OPERATIONS.md",
-        "CONTRIBUTING.md"
-      ]
-    },
-    {
-      "id": "serial-admission-2754-2911",
-      "summary": "Reconcile concurrent admission guide with native cloud history from accepted #2911",
-      "input_digest": "sha256:e053e69fc2e6cd66eef21bb1b297452b0c6fc5578622b793b1a068a75ae42f69",
-      "proof_refs": [
-        ".decapod/managed/specs/OPERATIONS.md",
-        "CONTRIBUTING.md"
+        "assets/tools/verify_release_cli_parity.sh",
+        "tests/release_cli_parity_2849.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE": {
+    "intent:change_01MB847Z2VWZH56TV4P4GC7EXK": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "CONTRIBUTING.md"
+        "assets/tools/verify_release_cli_parity.sh",
+        "tests/release_cli_parity_2849.rs",
+        ".decapod/managed/specs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+      "id": "intent:change_01MB847Z2VWZH56TV4P4GC7EXK",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Document serial PR landing and evaluate queue safety for Decapod #2754",
-      "refined_intent": "Document serial PR landing and evaluate queue safety for Decapod #2754",
+      "raw_intent": "fix(release): preserve Linux probe ownership and cleanup in archive parity (#2910)\n\nFix the reproducible EXIT failure under an unprivileged Linux runner. Verify both successful probe cleanup and failure containment without relaxing release checks or altering tags.",
+      "refined_intent": "fix(release): preserve Linux probe ownership and cleanup in archive parity (#2910)\n\nFix the reproducible EXIT failure under an unprivileged Linux runner. Verify both successful probe cleanup and failure containment without relaxing release checks or altering tags.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1452,7 +1446,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Document the sequence for integrating simultaneous PRs in CONTRIBUTING.md and the operations spec. Compare GitHub queue, auto-merge, strict status and release classification behavior in #2754. Preserve workflow, settings, required checks, and release authority.",
+      "intent": "Preserve the Linux runner identity for release CLI probes, keep a writable container home, and test cleanup after passing and rejected archives. Integrate the narrow fix from ffe8373da without its unrelated changes. Preserve existing workflows, tags, receipts and validation gates.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1462,70 +1456,66 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Kept the accepted native history architecture. The procedure relies on current target freshness and does not add queue support.",
-          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
-          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
+          "reason": "The same archive verifier, read-only input mounts, writable result bind and cleanup trap remain. No workflow or trusted executor changes.",
+          "reviewed_code_fingerprint": "6684e7b082b916077737b286f2f9f3080defdea8f47593f56ace4849ddc3cb20",
+          "reviewed_diff_fingerprint": "4f13cc29f9e25fd0f1e03b005f4ed7130ce208963e29ac3460b1974c028766f4",
           "spec_material_hash": "6f8c259b0f76a41e556fb52f6fc1c7d4117c8a7f4d393cbd140192f32339155e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved accepted native history interfaces from #2911. The landing guide only documents existing commands and triggers.",
-          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
-          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
+          "reason": "Archive flags, parity receipt schema, diagnostics and required command checks remain unchanged. Only the identity of the container process changes.",
+          "reviewed_code_fingerprint": "6684e7b082b916077737b286f2f9f3080defdea8f47593f56ace4849ddc3cb20",
+          "reviewed_diff_fingerprint": "4f13cc29f9e25fd0f1e03b005f4ed7130ce208963e29ac3460b1974c028766f4",
           "spec_material_hash": "69f5911bafbff486c6ad2f76c4c2727492f8a05894929fe097bbdb0a6dc4827a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Retained accepted native history recovery guidance and the concurrent landing protocol. Compared both sections to their parent bytes.",
-          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
-          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
-          "spec_material_hash": "b3885a8ff33d64e8833cbd3519310cda3f7540dd2dd050fd031a86a5137dcae2"
+          "reason": "Operators must check the exit status as well as the receipt. Documented caller-owned scratch cleanup and the passing and rejected probe regression.",
+          "reviewed_code_fingerprint": "6684e7b082b916077737b286f2f9f3080defdea8f47593f56ace4849ddc3cb20",
+          "reviewed_diff_fingerprint": "4f13cc29f9e25fd0f1e03b005f4ed7130ce208963e29ac3460b1974c028766f4",
+          "spec_material_hash": "e0bf84d9d934fe950b6e26ecba7309ba29e17e80d2e470299ad50c6447a2dd64"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Native history protections from #2911 are unchanged. Both strict status contexts and independent approval still apply.",
-          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
-          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
+          "reason": "The container inherits the caller UID and GID for writable output. No host privilege, wider mounts, token scope or permission exceptions are introduced.",
+          "reviewed_code_fingerprint": "6684e7b082b916077737b286f2f9f3080defdea8f47593f56ace4849ddc3cb20",
+          "reviewed_diff_fingerprint": "4f13cc29f9e25fd0f1e03b005f4ed7130ce208963e29ac3460b1974c028766f4",
           "spec_material_hash": "ebcce8ac8bbc76acf05345dfe7e32ec0ea9b8a6cb1fcd6218da9ba970d69673a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Document serial PR landing and evaluate queue safety for Decapod #2754",
+      "title": "Release parity cleanup on Linux (#2910)",
       "todo_ids": [
-        "docs_01mb7qfr7w5kf8cy"
+        "bugs_01mb83ffke73ttve"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798779300Z"
+      "updated_at": "1798790865Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1f47ab659ff673e78e78eb3a1cd43ae72b8d5477cb40165122dd1bcef5b0018f",
+      "artifact_hash": "sha256:1eeba6573c66d3070c6c56c19b5e6cd5e476284c61a141827ee30170681dfe62",
       "checks": [
         {
-          "name": "authored-sections",
+          "name": "linux-cleanup",
           "status": "passed"
         },
         {
-          "name": "current-rules",
+          "name": "negative-control",
           "status": "passed"
         },
         {
-          "name": "docs-checks",
+          "name": "syntax",
           "status": "passed"
         },
         {
-          "name": "internal-links",
-          "status": "passed"
-        },
-        {
-          "name": "reviewed-workflows-unchanged",
+          "name": "targeted-tests",
           "status": "passed"
         }
       ],
@@ -1534,82 +1524,58 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+            "intent_id": "intent:change_01MB847Z2VWZH56TV4P4GC7EXK",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+            "intent_id": "intent:change_01MB847Z2VWZH56TV4P4GC7EXK",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB7QH2NWDNZYQSFAPV4C8PHA",
+            "detail": "trajectory:branch_01MB847Z80D2R4J7BJK3NFB1W2",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+            "intent_id": "intent:change_01MB847Z2VWZH56TV4P4GC7EXK",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MB7QH2NWDNZYQSFAPV4C8PHA",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB7QH2NWDNZYQSFAPV4C8PHA": {
+          "branch_01MB847Z80D2R4J7BJK3NFB1W2": {
             "evidence_only": true,
-            "id": "branch_01MB7QH2NWDNZYQSFAPV4C8PHA",
-            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+            "id": "branch_01MB847Z80D2R4J7BJK3NFB1W2",
+            "intent_id": "intent:change_01MB847Z2VWZH56TV4P4GC7EXK",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "git diff --check",
+                "command": "bash -n assets/tools/verify_release_cli_parity.sh",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".github/workflows/ci.yml",
-                  ".github/actions/ci-context/action.yml",
-                  "docs/studies/batch-admission.md",
-                  "CONTRIBUTING.md",
+                  ".github/workflows/release.yml",
+                  "tests/release_cli_parity_2849.rs",
+                  "assets/tools/verify_release_cli_parity.sh",
+                  "assets/tools/verify_release_cli_parity.sh",
+                  "tests/release_cli_parity_2849.rs",
                   ".decapod/managed/specs/OPERATIONS.md",
-                  "GitHub documentation requires merge_group for a queue. Both active strict rulesets require core and Supabase results. The accepted event verifier rejects a merge group. Release #2899 already selected fewer jobs. Evaluation and operating sequence recorded in #2754. The tagged v0.209.0 macOS arm64 artifact was verified against the Actions digest and included checksum."
+                  "The new test failed with the original script. Four parity tests passed with Rust 1.96.1 after the single invocation change from ffe8373da. The unchanged v0.209.1 tag failed both Linux builds after parity. Debian arm64 with a rootful Podman backend and the verified v0.208.0 archive reproduced the original cleanup denial, then confirmed caller ownership and zero residual scratch on success and on a missing command. See #2910."
                 ],
                 "proof_refs": [
-                  "current-rules",
-                  "internal-links",
-                  "docs-checks",
-                  "reviewed-workflows-unchanged"
+                  "targeted-tests",
+                  "syntax",
+                  "linux-cleanup",
+                  "negative-control"
                 ],
                 "scope": [
-                  "CONTRIBUTING.md"
+                  ".decapod/managed/specs",
+                  "assets/tools/verify_release_cli_parity.sh",
+                  "tests/release_cli_parity_2849.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod workspace reconcile --dry-run --base-branch master --json",
-                "custody_event_id": "event:5",
-                "observations": [
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  "CONTRIBUTING.md",
-                  "Accepted #2911 moved master to 170fc43 and made the prior source preflight stale. Explicitly preserved both sets of authored paragraphs across all eight specs. Every spec except the intended operations addition matches the new accepted target after refresh. No source or workflow changes against master."
-                ],
-                "proof_refs": [
-                  "authored-sections",
-                  "docs-checks",
-                  "reviewed-workflows-unchanged"
-                ],
-                "scope": [
-                  "CONTRIBUTING.md"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1617,39 +1583,38 @@
         }
       },
       "declared_commands": [
-        "decapod govern artifacts reconcile-merge",
+        "bash -n assets/tools/verify_release_cli_parity.sh",
+        "cargo test --locked --test release_cli_parity_2849",
         "decapod rpc --op specs.refresh --params '{}'",
-        "decapod workspace reconcile --dry-run --base-branch master --json",
-        "git diff --check",
-        "python3 -I -B tests/test_research_packages.py"
+        "rustfmt --edition 2024 --check tests/release_cli_parity_2849.rs"
       ],
       "destination": "pull request",
       "evidence": [
-        "Accepted #2911 moved master to 170fc43 and made the prior source preflight stale. Explicitly preserved both sets of authored paragraphs across all eight specs. Every spec except the intended operations addition matches the new accepted target after refresh. No source or workflow changes against master.",
-        "GitHub documentation requires merge_group for a queue. Both active strict rulesets require core and Supabase results. The accepted event verifier rejects a merge group. Release #2899 already selected fewer jobs. Evaluation and operating sequence recorded in #2754. The tagged v0.209.0 macOS arm64 artifact was verified against the Actions digest and included checksum."
+        "The new test failed with the original script. Four parity tests passed with Rust 1.96.1 after the single invocation change from ffe8373da. The unchanged v0.209.1 tag failed both Linux builds after parity. Debian arm64 with a rootful Podman backend and the verified v0.208.0 archive reproduced the original cleanup denial, then confirmed caller ownership and zero residual scratch on success and on a missing command. See #2910."
       ],
       "inspected_files": [
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".github/actions/ci-context/action.yml",
-        ".github/workflows/ci.yml",
-        "CONTRIBUTING.md",
-        "docs/studies/batch-admission.md"
+        ".github/workflows/release.yml",
+        "assets/tools/verify_release_cli_parity.sh",
+        "tests/release_cli_parity_2849.rs"
       ],
-      "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+      "intent_id": "intent:change_01MB847Z2VWZH56TV4P4GC7EXK",
       "modified_files": [
         ".decapod/managed/specs/OPERATIONS.md",
-        "CONTRIBUTING.md"
+        "assets/tools/verify_release_cli_parity.sh",
+        "tests/release_cli_parity_2849.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "CONTRIBUTING.md"
+        ".decapod/managed/specs",
+        "assets/tools/verify_release_cli_parity.sh",
+        "tests/release_cli_parity_2849.rs"
       ],
-      "run_id": "branch_01MB7QH2NWDNZYQSFAPV4C8PHA",
+      "run_id": "branch_01MB847Z80D2R4J7BJK3NFB1W2",
       "schema_version": "1.2.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01mb7qfr7w5kf8cy",
+      "task_id": "bugs_01mb83ffke73ttve",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

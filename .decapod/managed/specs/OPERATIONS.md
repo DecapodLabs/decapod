@@ -92,6 +92,13 @@ An existing manifest chain continues in its original format. Use an explicit mig
 
 ## Operating Fast Local Pre-Push Preflight (#2848) & Two-Step Release CLI Parity Activation (#2849)
 
+For a Linux release archive, check both the parity receipt and the script's
+exit status (#2910). The container writes probe results under `/out` as the
+runner's numeric UID and GID, with `HOME=/tmp`. This lets the runner remove
+the nested results on both success and rejection. A passing receipt followed
+by a cleanup error still blocks upload. Run
+`cargo test --locked --test release_cli_parity_2849` to exercise both paths.
+
 - **Recovering from local pre-push preflight failures (`#2848`)**:
   - **`LOCAL_PREFLIGHT_GOVERNANCE_FAILED`**: Record current-PR falsifiable claims (`decapod govern artifacts claim --id <id> --statement "..." --falsifier "..." --status open --proof-ref <path>`), ensure plan (`decapod govern plan approve`) and trajectory (`decapod govern trajectory init`) sections plus canonical `spec_reviews` and checkpoints are present in `.decapod/governance.json`, commit, and rerun `decapod validate`.
   - **`LOCAL_PREFLIGHT_FMT_FAILED`**: Run `cargo fmt --all`, checkpoint (`decapod govern artifacts checkpoint`), commit, and rerun `decapod validate`.
@@ -1051,7 +1058,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150`
+- Repository signal fingerprint: `6684e7b082b916077737b286f2f9f3080defdea8f47593f56ace4849ddc3cb20`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

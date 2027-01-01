@@ -378,7 +378,7 @@ if [ -n "$DOCKER_IMAGE" ]; then
     echo "RELEASE_CLI_PARITY_FAILED: --docker-image requested but docker is not available" >&2
     exit 1
   fi
-  DOCKER_ARGS=(run --rm)
+  DOCKER_ARGS=(run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp)
   if [ -n "$DOCKER_PLATFORM" ]; then
     DOCKER_ARGS+=(--platform "$DOCKER_PLATFORM")
   fi
