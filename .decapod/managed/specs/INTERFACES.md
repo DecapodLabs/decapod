@@ -193,6 +193,11 @@ redaction. A summary digest cannot identify a raw transcript.
 
 ## Local Pre-Push Preflight (#2848) & Release Archive CLI Surface Parity Interfaces (#2849)
 
+When `--docker-image` is set, the verifier passes the caller's numeric UID
+and GID to Docker and sets `HOME=/tmp` inside the container (#2910). The
+probe uses a writable work directory under that temporary home. Callers
+still supply the same archive, platform and expected CLI surface.
+
 - **Local pre-push preflight error codes & module surface (`#2848`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/lib.rs`, `docs/agent/error-recovery.md`)**:
   - Deterministic blocker codes: `LOCAL_PREFLIGHT_GOVERNANCE_FAILED` (missing/invalid `.decapod/governance.json` sections `claims`, `sections.plan`, `sections.trajectory`, or stale spec reviews / missing checkpoints) and `LOCAL_PREFLIGHT_FMT_FAILED` (`cargo fmt --all -- --check` failure on changed `.rs` sources).
   - Crate-internal functions: `local_preflight::verify_governance_document_bytes`, `local_preflight::verify_governance_document_file`, `local_preflight::verify_rustfmt_for_changed_paths`, `local_preflight::verify_remote_cli_fast_preflight`, and `local_preflight::check_remote_pre_push`.

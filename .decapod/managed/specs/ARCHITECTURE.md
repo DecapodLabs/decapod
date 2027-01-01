@@ -214,6 +214,11 @@ download and replay establish availability separately.
 
 ## Local Pre-Push Structural/`rustfmt` Preflight (#2848) & Release Archive CLI Surface Parity Architecture (#2849)
 
+The host creates a private results directory and mounts it at `/out`. The
+Linux probe runs as the host caller so both sides can manage nested output
+without a privileged cleanup step (#2910). The reviewed source inventory
+covers this helper independently of the release workflow digest.
+
 - **Layered fail-fast local preflight (`#2848`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/core/workspace.rs`, `src/decapod/lib.rs`)**:
   - `local_preflight::verify_governance_document_bytes` validates `.decapod/governance.json` for valid JSON object structure and required `claims`, `sections.plan`, and `sections.trajectory` objects (matching `assets/tools/source_ci/pre-build-validate.sh`), failing fast with `LOCAL_PREFLIGHT_GOVERNANCE_FAILED` and concrete `decapod govern artifacts claim` / `plan` / `trajectory` recovery commands.
   - `local_preflight::verify_rustfmt_for_changed_paths` checks whether any changed path in `accepted_base..HEAD` ends with `.rs`, verifies `Cargo.toml` exists at the repository root and `cargo` is available on `PATH`, and executes bounded `cargo fmt --all -- --check` (`<= 30s`, clamped to remaining budget) via `BoundedCommand::bounded_capture`; gracefully skips when `rustfmt` component is absent on a non-Rust host, and fails closed with `LOCAL_PREFLIGHT_FMT_FAILED` + offending file preview + `cargo fmt --all` recovery on formatting drift.

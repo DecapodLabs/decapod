@@ -1411,6 +1411,16 @@
         "assets/tools/verify_release_cli_parity.sh",
         "tests/release_cli_parity_2849.rs"
       ]
+    },
+    {
+      "id": "release-parity-inventory-2910",
+      "summary": "Bind the reviewed source digest to the runner-owned parity probe",
+      "input_digest": "sha256:e6cdeefdde7451f8d7cc40f1e32be91629163f8a92337c2bd6f6bb15ce735162",
+      "proof_refs": [
+        ".decapod/config.toml",
+        "assets/tools/verify_release_cli_parity.sh",
+        "tests/release_cli_parity_2849.rs"
+      ]
     }
   ],
   "intents": {
@@ -1451,39 +1461,74 @@
       "proof_hooks": [
         "decapod validate"
       ],
+      "reflection": {
+        "custody_digest": "sha256:1700e361d521ee52016b0a2f8029105387972faa22dfb24c5c6ffd83b43e2e4c",
+        "receipts": [
+          {
+            "evidence": [],
+            "input_digest": "sha256:9fabe19c5b4863a451c4b169f7f480d510f55a5673d23b1173d90860873062cd",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:33ebe323018b498ede783829404f0f363253f1f10a5d2acb2847b45ce0a3de96",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "initial",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 2,
+              "round": 1,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:b706f3af6e9b9c07911a429607276c7526b11ee56b90cfa3785c32c14335c73c"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "reviewed-parity-helper-2910",
+            "touched_paths": [
+              ".decapod/config.toml",
+              ".decapod/managed/specs/architecture.md",
+              ".decapod/managed/specs/interfaces.md",
+              ".decapod/managed/specs/security.md"
+            ]
+          }
+        ],
+        "task_id": "bugs_01mb83ffke73ttve"
+      },
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The same archive verifier, read-only input mounts, writable result bind and cleanup trap remain. No workflow or trusted executor changes.",
+          "reason": "Updated the host and container results boundary. The source inventory now binds the caller identity change without altering workflows or trusted executors.",
           "reviewed_code_fingerprint": "6684e7b082b916077737b286f2f9f3080defdea8f47593f56ace4849ddc3cb20",
-          "reviewed_diff_fingerprint": "4f13cc29f9e25fd0f1e03b005f4ed7130ce208963e29ac3460b1974c028766f4",
-          "spec_material_hash": "6f8c259b0f76a41e556fb52f6fc1c7d4117c8a7f4d393cbd140192f32339155e"
+          "reviewed_diff_fingerprint": "113d22f193666ba54c7f070ed1977bce2feb4d2d2a75f0cdb4c38b666af133de",
+          "spec_material_hash": "768ee624f922c7438aa2b449bc440e788e2ef25aba6d1ccbd73917a62e560f9c"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Archive flags, parity receipt schema, diagnostics and required command checks remain unchanged. Only the identity of the container process changes.",
+          "reason": "Documented the Docker UID, GID and temporary HOME contract under the same archive verification flags and receipt schema.",
           "reviewed_code_fingerprint": "6684e7b082b916077737b286f2f9f3080defdea8f47593f56ace4849ddc3cb20",
-          "reviewed_diff_fingerprint": "4f13cc29f9e25fd0f1e03b005f4ed7130ce208963e29ac3460b1974c028766f4",
-          "spec_material_hash": "69f5911bafbff486c6ad2f76c4c2727492f8a05894929fe097bbdb0a6dc4827a"
+          "reviewed_diff_fingerprint": "113d22f193666ba54c7f070ed1977bce2feb4d2d2a75f0cdb4c38b666af133de",
+          "spec_material_hash": "bf23a18d5fc99fa37a5c138e498ad468b3ab4d1cb44317fd0ab96fa6ca2e9dc4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Operators must check the exit status as well as the receipt. Documented caller-owned scratch cleanup and the passing and rejected probe regression.",
           "reviewed_code_fingerprint": "6684e7b082b916077737b286f2f9f3080defdea8f47593f56ace4849ddc3cb20",
-          "reviewed_diff_fingerprint": "4f13cc29f9e25fd0f1e03b005f4ed7130ce208963e29ac3460b1974c028766f4",
+          "reviewed_diff_fingerprint": "113d22f193666ba54c7f070ed1977bce2feb4d2d2a75f0cdb4c38b666af133de",
           "spec_material_hash": "e0bf84d9d934fe950b6e26ecba7309ba29e17e80d2e470299ad50c6447a2dd64"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The container inherits the caller UID and GID for writable output. No host privilege, wider mounts, token scope or permission exceptions are introduced.",
+          "reason": "Documented the only writable host mount and caller-owned nested results. Read-only mounts and privilege boundaries remain unchanged.",
           "reviewed_code_fingerprint": "6684e7b082b916077737b286f2f9f3080defdea8f47593f56ace4849ddc3cb20",
-          "reviewed_diff_fingerprint": "4f13cc29f9e25fd0f1e03b005f4ed7130ce208963e29ac3460b1974c028766f4",
-          "spec_material_hash": "ebcce8ac8bbc76acf05345dfe7e32ec0ea9b8a6cb1fcd6218da9ba970d69673a"
+          "reviewed_diff_fingerprint": "113d22f193666ba54c7f070ed1977bce2feb4d2d2a75f0cdb4c38b666af133de",
+          "spec_material_hash": "7934d4f30ce651115b54a5ae84a31741891568bd3684cd7631a0af621135601b"
         }
       ],
       "state": "APPROVED",
@@ -1494,20 +1539,28 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798790865Z"
+      "updated_at": "1798791223Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1eeba6573c66d3070c6c56c19b5e6cd5e476284c61a141827ee30170681dfe62",
+      "artifact_hash": "sha256:1b55ab8998febc429729fcdf0a5e90ce6a8d90765fe2faf61c0ed8608aa39e89",
       "checks": [
+        {
+          "name": "inventory-review",
+          "status": "passed"
+        },
         {
           "name": "linux-cleanup",
           "status": "passed"
         },
         {
           "name": "negative-control",
+          "status": "passed"
+        },
+        {
+          "name": "security-readiness",
           "status": "passed"
         },
         {
@@ -1540,10 +1593,17 @@
             "intent_id": "intent:change_01MB847Z2VWZH56TV4P4GC7EXK",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB847Z80D2R4J7BJK3NFB1W2",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB847Z2VWZH56TV4P4GC7EXK",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB847Z80D2R4J7BJK3NFB1W2": {
@@ -1577,6 +1637,31 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod rpc --op agent.init",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "docs/agent/error-recovery.md",
+                  "docs/agent/repository-readiness.md",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "The prior candidate stopped on PROOF_PROFILE_RECONCILIATION_REQUIRED. All 121 inputs were reviewed against the accepted tree. Only the parity script changed. The optional confined adapter declined this profile. Accepted cooperative status requires no mediation and had no blockers. Bounded reflection returned proceed and the plan is execution-ready. The documented manual review updated only the inventory digest. A fresh agent.init returned proof_pending. No command, workflow or authority changed."
+                ],
+                "proof_refs": [
+                  "inventory-review",
+                  "security-readiness"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "assets/tools/verify_release_cli_parity.sh",
+                  "tests/release_cli_parity_2849.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1585,21 +1670,31 @@
       "declared_commands": [
         "bash -n assets/tools/verify_release_cli_parity.sh",
         "cargo test --locked --test release_cli_parity_2849",
+        "decapod action status",
+        "decapod govern plan check-execute",
+        "decapod rpc --op agent.init",
         "decapod rpc --op specs.refresh --params '{}'",
         "rustfmt --edition 2024 --check tests/release_cli_parity_2849.rs"
       ],
       "destination": "pull request",
       "evidence": [
-        "The new test failed with the original script. Four parity tests passed with Rust 1.96.1 after the single invocation change from ffe8373da. The unchanged v0.209.1 tag failed both Linux builds after parity. Debian arm64 with a rootful Podman backend and the verified v0.208.0 archive reproduced the original cleanup denial, then confirmed caller ownership and zero residual scratch on success and on a missing command. See #2910."
+        "The new test failed with the original script. Four parity tests passed with Rust 1.96.1 after the single invocation change from ffe8373da. The unchanged v0.209.1 tag failed both Linux builds after parity. Debian arm64 with a rootful Podman backend and the verified v0.208.0 archive reproduced the original cleanup denial, then confirmed caller ownership and zero residual scratch on success and on a missing command. See #2910.",
+        "The prior candidate stopped on PROOF_PROFILE_RECONCILIATION_REQUIRED. All 121 inputs were reviewed against the accepted tree. Only the parity script changed. The optional confined adapter declined this profile. Accepted cooperative status requires no mediation and had no blockers. Bounded reflection returned proceed and the plan is execution-ready. The documented manual review updated only the inventory digest. A fresh agent.init returned proof_pending. No command, workflow or authority changed."
       ],
       "inspected_files": [
         ".github/workflows/release.yml",
         "assets/tools/verify_release_cli_parity.sh",
+        "docs/agent/error-recovery.md",
+        "docs/agent/repository-readiness.md",
         "tests/release_cli_parity_2849.rs"
       ],
       "intent_id": "intent:change_01MB847Z2VWZH56TV4P4GC7EXK",
       "modified_files": [
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
         "assets/tools/verify_release_cli_parity.sh",
         "tests/release_cli_parity_2849.rs"
       ],
