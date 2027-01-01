@@ -1,5 +1,6 @@
-## Path-Bound Workflow Digest Custody & Fail-Closed Release Asset Publication (#2642, #2849, #2879)
+## Path-Bound Workflow Digest Custody & Fail-Closed Release Asset Publication (#2642, #2849, #2879, #2910)
 
+- **Least-privilege release parity container execution (`assets/tools/verify_release_cli_parity.sh`, `#2910`)**: `--docker-image` probes drop container root execution by passing `--user "$(id -u):$(id -g)" -e HOME=/tmp` against `umask 077` host-owned bind mounts (`/probe:ro`, `/run_probe.sh:ro`, `/out:rw`), preserving read-only binary/script isolation and unprivileged cleanup without weakening `RELEASE_CLI_PARITY_FAILED` enforcement or mutating `.github/workflows/release.yml`.
 - **No untrusted workflow widening (`src/decapod/core/readiness_profile.rs`)**: `DOCKER_TIMEOUT_WORKFLOW_DIGEST`, `RELEASE_CLI_PARITY_WORKFLOW_DIGEST`, and `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` are each bound strictly by exact SHA-256 and exact repository path (`.github/workflows/ci.yml` or `.github/workflows/release.yml`). Any 1-byte tamper, path replay onto another workflow, or omission of paired `.github/workflows/release-images.yml` fails closed with `ControllerContractUnsupported` or `MissingSource`, and PR readiness obligations/exclusions remain unchanged.
 - **No zero-asset public releases (`tests/fixtures/release-draft-gated-2879.yml`, `#2879`)**: `host` verifies all four platform `.tar.xz` archives, their `.sha256` checksums, and `dist-manifest.json` before invoking `gh`, uploads assets (or creates `--draft` with assets) before checking `gh release view --json assets --jq '.assets | length'`, and flips `--draft=false` only after verified non-zero asset presence — ensuring upload failures or missing artifacts leave the release in draft rather than publishing a public zero-asset release. `.github/release.toml` remains unchanged during Step 1 so live releases cannot deadlock in draft prior to Step-2 workflow activation.
 
@@ -2276,7 +2277,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325`
+- Repository signal fingerprint: `939bab4b50cee7f8ed78610468f080cc02169375e4c93de95b9251a295530e96`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

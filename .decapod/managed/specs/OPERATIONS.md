@@ -1,8 +1,9 @@
-## Two-Step Release Workflow Rollout Playbook (#2642, #2849, #2879)
+## Two-Step Release Workflow Rollout Playbook (#2642, #2849, #2879, #2910)
 
-- **Activated live checks (`#2642`, `#2849`)**:
+- **Activated live checks (`#2642`, `#2849`, `#2910`)**:
   - `Workspace lifecycle (actual Docker)` in `.github/workflows/ci.yml` now runs with `timeout-minutes: 25`.
   - Every `build-local-artifacts` target in `.github/workflows/release.yml` now runs `assets/tools/verify_release_cli_parity.sh` before uploading artifacts.
+  - When `--docker-image` is supplied (`x86_64-unknown-linux-gnu` / `aarch64-unknown-linux-gnu` release probes), `assets/tools/verify_release_cli_parity.sh` runs `docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp` so container-written probe artifacts under `/out` remain owned by the host runner UID/GID and `trap 'rm -rf -- "$SCRATCH"' EXIT` removes `$SCRATCH` cleanly on unprivileged Linux runners without modifying `.github/workflows/release.yml`.
 - **Step-1 -> Step-2 rollout boundary for `#2879` (draft-gated GitHub Releases)**:
   - **Step 1 (this change):** Controller admits `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` (`tests/fixtures/release-draft-gated-2879.yml`), while `.github/release.toml` remains unchanged (no `git_release_draft = true` yet) so intermediate `release-plz` releases are never stranded in draft before `.github/workflows/release.yml` can un-draft them.
   - **Step 2 (atomic follow-up after controller release):** In ONE commit, set `git_release_draft = true` in `.github/release.toml`, copy `tests/fixtures/release-draft-gated-2879.yml` byte-for-byte into `.github/workflows/release.yml`, and refresh `[proof.required_profile].reviewed_sources_digest` in `.decapod/config.toml`.
@@ -1037,7 +1038,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325`
+- Repository signal fingerprint: `939bab4b50cee7f8ed78610468f080cc02169375e4c93de95b9251a295530e96`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

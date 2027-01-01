@@ -346,3 +346,273 @@ fn capability_schema_divergence_and_version_mismatch_fail_closed() {
         "expected version_mismatch diagnostic, got:\n{stderr_ver}"
     );
 }
+
+#[test]
+fn docker_mode_runs_as_caller_uid_gid_and_cleans_up_scratch_2910() {
+    let temp = TempDir::new().unwrap();
+    let runner_temp = temp.path().join("runner-temp");
+    fs::create_dir_all(&runner_temp).unwrap();
+
+    // Ensure TempDir cleanup succeeds even when reproducing the RED state
+    // (where mock docker marks `$OUT_DIR/subcmds` 0500 to simulate root-owned files).
+    struct WritableGuard(PathBuf);
+    impl Drop for WritableGuard {
+        fn drop(&mut self) {
+            let _ = Command::new("chmod")
+                .args(["-R", "u+w"])
+                .arg(&self.0)
+                .status();
+        }
+    }
+    let _guard = WritableGuard(runner_temp.clone());
+
+    let uid = String::from_utf8(Command::new("id").arg("-u").output().expect("id -u").stdout)
+        .unwrap()
+        .trim()
+        .to_string();
+    let gid = String::from_utf8(Command::new("id").arg("-g").output().expect("id -g").stdout)
+        .unwrap()
+        .trim()
+        .to_string();
+    let expected_user = format!("{uid}:{gid}");
+
+    let mock_bin_dir = temp.path().join("mock-bin");
+    fs::create_dir_all(&mock_bin_dir).unwrap();
+    let args_log = temp.path().join("docker-args.log");
+    let mock_work = temp.path().join("container-work");
+    fs::create_dir_all(&mock_work).unwrap();
+
+    let mock_docker = mock_bin_dir.join("docker");
+    let mock_docker_script = format!(
+        r#"#!/usr/bin/env bash
+set -euo pipefail
+ARGS_LOG="{args_log}"
+EXPECTED_USER="{expected_user}"
+MOCK_WORK="{mock_work}"
+
+printf '%s\n' "$@" > "$ARGS_LOG"
+
+subcmd="${{1:-}}"
+if [ "$subcmd" != "run" ]; then
+  echo "mock docker: unexpected subcommand: $subcmd" >&2
+  exit 99
+fi
+shift
+
+USER_ARG=""
+HOME_ENV=""
+EXTRACT_HOST=""
+OUT_HOST=""
+PROBE_SCRIPT_HOST=""
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --rm)
+      shift
+      ;;
+    --user)
+      USER_ARG="${{2:-}}"
+      shift 2
+      ;;
+    --user=*)
+      USER_ARG="${{1#--user=}}"
+      shift
+      ;;
+    -e)
+      case "${{2:-}}" in
+        HOME=*) HOME_ENV="${{2#HOME=}}" ;;
+      esac
+      shift 2
+      ;;
+    --platform)
+      shift 2
+      ;;
+    -v)
+      spec="${{2:-}}"
+      host_path="${{spec%%:*}}"
+      rest="${{spec#*:}}"
+      cont_path="${{rest%%:*}}"
+      case "$cont_path" in
+        /probe) EXTRACT_HOST="$host_path" ;;
+        /out) OUT_HOST="$host_path" ;;
+        /run_probe.sh) PROBE_SCRIPT_HOST="$host_path" ;;
+      esac
+      shift 2
+      ;;
+    -*)
+      shift
+      ;;
+    *)
+      # Image name reached; remaining args are the container command.
+      shift
+      break
+      ;;
+  esac
+done
+
+# Expected inner command: bash /run_probe.sh /probe/<rel> /out/required_subcommands.txt /out /tmp/decapod-probe-cwd
+if [ "${{1:-}}" != "bash" ] || [ "${{2:-}}" != "/run_probe.sh" ]; then
+  echo "mock docker: unexpected container command: $*" >&2
+  exit 98
+fi
+CONT_BIN="${{3:?}}"
+CONT_REQ="${{4:?}}"
+HOST_BIN="${{EXTRACT_HOST}}/${{CONT_BIN#/probe/}}"
+HOST_REQ="${{OUT_HOST}}/${{CONT_REQ#/out/}}"
+
+HOME="${{HOME_ENV:-$HOME}}" bash "$PROBE_SCRIPT_HOST" "$HOST_BIN" "$HOST_REQ" "$OUT_HOST" "$MOCK_WORK/probe-cwd"
+
+# Reproduce Linux #2910 root-owned container artifact failure when --user <uid>:<gid> is omitted:
+# removing write permission from `$OUT_HOST/subcmds` blocks unprivileged `rm -rf "$SCRATCH"` in EXIT trap.
+if [ "$USER_ARG" != "$EXPECTED_USER" ]; then
+  chmod 0500 "$OUT_HOST/subcmds"
+fi
+"#,
+        args_log = args_log.display(),
+        expected_user = expected_user,
+        mock_work = mock_work.display(),
+    );
+    fs::write(&mock_docker, mock_docker_script).unwrap();
+    fs::set_permissions(&mock_docker, fs::Permissions::from_mode(0o755)).unwrap();
+
+    let full_cmds = &[
+        "ext",
+        "govern",
+        "workspace",
+        "validate",
+        "capabilities",
+        "todo",
+        "session",
+        "rpc",
+        "state",
+        "action",
+    ];
+    let caps = r#"{"version":"0.209.0","subsystems":[{"name":"todo"},{"name":"workspace"}],"capabilities":[{"name":"todo.add"},{"name":"validate"}]}"#;
+    let mock_decapod = temp.path().join("mock-decapod-linux");
+    write_mock_decapod(&mock_decapod, "0.209.0", full_cmds, caps);
+    let archive = pack_tar_archive(&temp, "decapod-aarch64-linux.tar.xz", &mock_decapod, true);
+    let receipt_path = temp.path().join("docker-parity.receipt.json");
+
+    let orig_path = std::env::var("PATH").unwrap_or_default();
+    let test_path = format!("{}:{orig_path}", mock_bin_dir.display());
+
+    // 1. Positive regression (#2910): `--docker-image` passes `--user <uid>:<gid>` and `-e HOME=/tmp`,
+    // succeeds with exit 0, emits a passing receipt, and leaves zero undeleted scratch directories.
+    let out = Command::new("bash")
+        .arg(parity_script())
+        .env("PATH", &test_path)
+        .env("RUNNER_TEMP", &runner_temp)
+        .args([
+            "--archive",
+            archive.to_str().unwrap(),
+            "--expected-version",
+            "0.209.0",
+            "--docker-image",
+            "debian:bookworm-slim",
+            "--docker-platform",
+            "linux/arm64",
+            "--target",
+            "aarch64-unknown-linux-gnu",
+            "--json-out",
+            receipt_path.to_str().unwrap(),
+        ])
+        .output()
+        .expect("execute verify_release_cli_parity.sh in docker mode");
+
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        out.status.success(),
+        "docker-mode parity gate must exit 0 and clean up $SCRATCH cleanly (#2910):\nstdout:\n{stdout}\nstderr:\n{stderr}"
+    );
+    assert!(
+        stdout.contains("PASS: release CLI parity verified (aarch64-unknown-linux-gnu"),
+        "expected PASS banner, got:\n{stdout}"
+    );
+
+    let recorded_args: Vec<String> = fs::read_to_string(&args_log)
+        .expect("mock docker must record args")
+        .lines()
+        .map(str::to_string)
+        .collect();
+    let user_idx = recorded_args
+        .iter()
+        .position(|arg| arg == "--user")
+        .expect("docker run must pass --user <uid>:<gid> (#2910)");
+    assert_eq!(
+        recorded_args.get(user_idx + 1).map(String::as_str),
+        Some(expected_user.as_str()),
+        "docker --user must match host caller uid:gid; args={recorded_args:?}"
+    );
+    assert!(
+        recorded_args
+            .windows(2)
+            .any(|pair| pair[0] == "-e" && pair[1] == "HOME=/tmp"),
+        "docker run must pass -e HOME=/tmp for numeric UID execution; args={recorded_args:?}"
+    );
+    assert!(
+        recorded_args
+            .windows(2)
+            .any(|pair| pair[0] == "--platform" && pair[1] == "linux/arm64"),
+        "docker run must preserve --platform linux/arm64; args={recorded_args:?}"
+    );
+
+    let leftover: Vec<PathBuf> = fs::read_dir(&runner_temp)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect();
+    assert!(
+        leftover.is_empty(),
+        "EXIT trap must remove $SCRATCH completely without leftover files: {leftover:?}"
+    );
+
+    let receipt: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&receipt_path).unwrap()).unwrap();
+    assert_eq!(receipt["status"], "pass");
+    assert_eq!(receipt["observed_version"], "0.209.0");
+
+    // 2. Negative control: running container as host UID:GID must still fail closed on stripped CLI
+    // AND still clean up `$SCRATCH` cleanly on failure exit.
+    let stripped_bin = temp.path().join("mock-decapod-linux-stripped");
+    write_mock_decapod(
+        &stripped_bin,
+        "0.209.0",
+        &["govern", "workspace", "validate", "capabilities", "todo"],
+        caps,
+    );
+    let stripped_archive =
+        pack_tar_archive(&temp, "decapod-stripped-linux.tar.xz", &stripped_bin, true);
+    let neg = Command::new("bash")
+        .arg(parity_script())
+        .env("PATH", &test_path)
+        .env("RUNNER_TEMP", &runner_temp)
+        .args([
+            "--archive",
+            stripped_archive.to_str().unwrap(),
+            "--expected-version",
+            "0.209.0",
+            "--docker-image",
+            "debian:bookworm-slim",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+        ])
+        .output()
+        .expect("execute docker-mode negative control");
+    let neg_stderr = String::from_utf8_lossy(&neg.stderr);
+    assert!(
+        !neg.status.success(),
+        "stripped binary under docker mode must still fail closed"
+    );
+    assert!(
+        neg_stderr.contains("RELEASE_CLI_PARITY_FAILED"),
+        "expected RELEASE_CLI_PARITY_FAILED, got:\n{neg_stderr}"
+    );
+    let leftover_after_fail: Vec<PathBuf> = fs::read_dir(&runner_temp)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect();
+    assert!(
+        leftover_after_fail.is_empty(),
+        "EXIT trap must still remove $SCRATCH cleanly after parity failure: {leftover_after_fail:?}"
+    );
+}

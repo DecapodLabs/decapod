@@ -1,5 +1,8 @@
-## Workflow Rollout Activation (#2642, #2849) & Draft-Gated Release Controller Admission (#2879) Verification
+## Workflow Rollout Activation (#2642, #2849, #2910) & Draft-Gated Release Controller Admission (#2879) Verification
 
+- **RED -> GREEN Docker UID/GID scratch-cleanup regression (`#2910`, `tests/release_cli_parity_2849.rs::docker_mode_runs_as_caller_uid_gid_and_cleans_up_scratch_2910`)**:
+  - **RED baseline** on `3fba1527b`: running `assets/tools/verify_release_cli_parity.sh --docker-image debian:bookworm-slim --docker-platform linux/arm64` via a mock `docker` binary that enforces `chmod 0500 $OUT_DIR/subcmds` whenever `--user <uid>:<gid>` is omitted reproduced the exact Linux `v0.209.0` Run `53085034897` `EXIT` trap failure (`rm: .../out/subcmds/...: Permission denied`, exit `101`).
+  - **GREEN verification**: after passing `--user "$(id -u):$(id -g)" -e HOME=/tmp` in `assets/tools/verify_release_cli_parity.sh`, all 4 tests in `tests/release_cli_parity_2849.rs` pass (positive Docker UID/GID + `-e HOME=/tmp` + zero leftover `$SCRATCH` directories + negative stripped-CLI fail-closed control with clean `$SCRATCH` removal), while `.github/workflows/release.yml` remains byte-identical.
 - **RED -> GREEN reproduction (`src/decapod/core/readiness_profile/tests.rs`)**:
   - **RED baseline** on `9256cefe3`: `live_workflows_match_activated_2642_and_2849_digests_and_admit_2879_draft_gated_fixture` failed on `.github/workflows/ci.yml` (`sha256:35d8a88d... != sha256:556fd659...`), `.github/workflows/release.yml` (`sha256:d3de67e9... != sha256:4a573ff0...`), and unadmitted `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST`.
   - **GREEN verification**:
@@ -3559,7 +3562,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325`
+- Repository signal fingerprint: `939bab4b50cee7f8ed78610468f080cc02169375e4c93de95b9251a295530e96`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
