@@ -423,13 +423,38 @@ conflicting check proofs (`GOVERNANCE_MERGE_PROOF_CONFLICT`), preserves complete
 active journal history and failed/missing proof states, and writes a valid
 canonical document ready for a follow-up checkpoint before committing the merge.
 
+#### Stale reflection (`REFLECTION_CONTEXT_CHANGED`)
+
+Recording a spec review can invalidate an earlier `proceed` even under the
+same active claim. If `decapod govern plan check-execute` reports
+`REFLECTION_CONTEXT_CHANGED`, inspect the journal without spending a round.
+
+```sh
+decapod govern plan reflect --status --format json
+```
+
+For `state=stale`, execution stays blocked. Check custody and read
+`resume_handle.remaining_rounds`.
+
+- With rounds left and the same valid claim, review the changed context and
+  re-query using a new submission ID and `resume_handle.expected_token`.
+- With zero rounds left, stop. A fresh submission with the latest token under
+  that claim can only record a terminal `budget_exhausted` stop. The read-only
+  check leaves the journal stale. Preserve the work and existing receipts as
+  described below and ask an independent human for direction before starting a
+  fresh governed task. You need not submit again to preserve the stale journal.
+
 #### Terminal reflection (`REFLECTION_BLOCKED`) with uncommitted governed work
 
-When `sections.plan.reflection` reaches a terminal stop (such as
-`obligations_regressed` or `budget_exhausted`) while authored edits and the
-terminal reflection receipt in `.decapod/governance.json` remain uncommitted,
-`decapod govern plan check-execute` fails closed with
-`REFLECTION_BLOCKED: <reason>`. A later operator authority grant does not unlock
+`decapod govern plan check-execute` reports `REFLECTION_BLOCKED: <reason>`
+when the last round itself blocked execution, including
+`obligations_regressed` or `budget_exhausted`. If a new submission after a
+successful final round recorded a separate budget stop, the check reports
+`REFLECTION_BUDGET_EXHAUSTED`. In headless mode that submission exits 42 with
+`disposition=blocked`, `reason=budget_exhausted`, `terminal=true` and
+`required_authority.independent_human_required=true`.
+
+A later operator authority grant does not unlock
 the exhausted reflection journal or act as validation proof, and `begin-pr`
 cannot run on that branch either before commit (`GOVERNANCE_UNARCHIVED_WORK`)
 or after committing an unmerged workbranch (`GOVERNANCE_PR_NOT_ACCEPTED`).
@@ -437,12 +462,13 @@ or after committing an unmerged workbranch (`GOVERNANCE_PR_NOT_ACCEPTED`).
 Recover non-destructively without resetting the original reflection budget or
 bypassing execution and checkpoint gates:
 
-1. Preserve the terminal reflection receipt and uncommitted authored edits on
+1. Preserve the reflection journal and uncommitted authored edits on
    the stopped work branch (`git add -A -- ':!.decapod/governance.json'`,
-   `decapod govern artifacts checkpoint --id <wip-id> --summary "Preserve terminal reflection and WIP without proof"`,
+   `decapod govern artifacts checkpoint --id <wip-id> --summary "Preserve reflection and WIP without proof"`,
    `git add .decapod/governance.json`, `git commit`). Leave that stopped
    branch unmerged so its receipt and round budget remain immutable.
-2. Create a follow-up task (`decapod todo add` and `decapod todo claim`) and
+2. Once an independent human directs a follow-up, create a new task
+   (`decapod todo add` and `decapod todo claim`) and
    start a fresh isolated workstream from the accepted base
    (`decapod workspace ensure --branch agent/<agent>/<new-task>-<topic>`), which
    seeds a new `.decapod/governance.json` without copying the stopped branch's
