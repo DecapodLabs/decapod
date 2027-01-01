@@ -1,3 +1,7 @@
+## Native cloud history (#2872)
+
+Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together. Pass that original observation to `execute_multi_ref_cas_at` for each existing ref. The older OID-only entry point retains its original comparison semantics. File reads and listings select the stored revision format, including historical manifests.
+
 ## Workflow Digest Contracts (#2642, #2849, #2879)
 
 - **Activated live workflow digests (`.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.decapod/config.toml`)**:
@@ -4424,7 +4428,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325`
+- Repository signal fingerprint: `f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

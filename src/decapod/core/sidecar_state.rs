@@ -760,7 +760,7 @@ impl SidecarStateRepo {
             allow_offline_provisional: false,
             sync_interval_secs: 0,
             batch_reader: PooledBatchReader::new(),
-            cloud: Some(driver),
+            cloud: Some(Arc::clone(&driver)),
         };
 
         if repo.resolve_ref_fast(REF_MANIFEST)?.is_none() {
@@ -773,12 +773,19 @@ impl SidecarStateRepo {
             };
             let bytes = serde_json::to_vec_pretty(&manifest)
                 .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-            let _ = repo.commit_files_to_ref_internal(
-                "manifest",
+            driver.initialize_file(
                 REF_MANIFEST,
-                &[("manifest.json".to_string(), bytes)],
-                Vec::new(),
+                "manifest.json",
+                bytes,
                 "Initialize Decapod Memoria Cloud manifest",
+                |current| {
+                    serde_json::from_slice::<SidecarManifest>(current).is_ok_and(|peer| {
+                        peer.schema_version == manifest.schema_version
+                            && peer.project_repo_name == manifest.project_repo_name
+                            && peer.state_repo_name == manifest.state_repo_name
+                            && peer.bare == manifest.bare
+                    })
+                },
             )?;
         }
 
@@ -795,12 +802,15 @@ impl SidecarStateRepo {
             };
             let bytes = serde_json::to_vec(&frontier)
                 .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-            let _ = repo.commit_files_to_ref_internal(
-                "frontier",
+            driver.initialize_file(
                 REF_FRONTIER_ACTIVE,
-                &[("frontier/active.json".to_string(), bytes)],
-                Vec::new(),
+                "frontier/active.json",
+                bytes,
                 "Initialize Decapod Memoria Cloud active frontier",
+                |current| {
+                    serde_json::from_slice::<ActiveFrontierState>(current)
+                        .is_ok_and(|peer| peer.schema_version == frontier.schema_version)
+                },
             )?;
         }
 
