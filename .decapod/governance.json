@@ -1409,6 +1409,14 @@
         "tests/release_cli_parity_2849.rs",
         "tests/release_workflow_policy.rs#draft_release_waits_for_all_platforms_and_confirmed_uploads"
       ]
+    },
+    {
+      "id": "historical-host-2879",
+      "summary": "Verify the exact successor digest and unchanged jobs before comparing the two historical preparation and dispatch inputs.",
+      "input_digest": "sha256:8bdd050014dcdb5402dca29449b924fa90ac31f91a3a8de1ba880d61a2679434",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1643,8 +1651,12 @@
         "Current claimed task and isolated work branch",
         "No live tags, releases or repository policy settings changed"
       ],
-      "artifact_hash": "sha256:112346f8e356b0c18cc8aaf3926f67e5739fde7c053e66e0d6bb435671d0b37c",
+      "artifact_hash": "sha256:1957d4772409e27ef45ad9d20ec77420ba391a821b17fa9dd3d60282526b155e",
       "checks": [
+        {
+          "name": "historical_inputs",
+          "status": "passed"
+        },
         {
           "name": "host_shell",
           "status": "passed"
@@ -1656,9 +1668,17 @@
         {
           "name": "parity",
           "status": "passed"
+        },
+        {
+          "name": "release_policies",
+          "status": "passed"
+        },
+        {
+          "name": "source_library",
+          "status": "failed"
         }
       ],
-      "current_phase": "Record release proof",
+      "current_phase": "Correct historical fixture inputs",
       "custody": {
         "events": [
           {
@@ -1686,10 +1706,17 @@
             "intent_id": "intent:change_01MB83HCD4R66B3Q8HCTX57NFN",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MB83HCK7Z5GX0AY55FGRBW75",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MB83HCD4R66B3Q8HCTX57NFN",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB83HCK7Z5GX0AY55FGRBW75": {
@@ -1737,6 +1764,25 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "Correct historical fixture inputs",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "Preflight 53110415185 passed all 24 release policy tests. The historical preparation and dispatch comparisons incorrectly used the draft-era host. Independent reconstruction matched both historical fixtures after verifying the current and predecessor digests and all unchanged job boundaries."
+                ],
+                "proof_refs": [
+                  "source_library",
+                  "release_policies",
+                  "historical_inputs"
+                ],
+                "scope": [
+                  "Release workflow, release-plz configuration, reviewed inventory, regression tests and release operations",
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1748,6 +1794,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Preflight 53110415185 passed all 24 release policy tests. The historical preparation and dispatch comparisons incorrectly used the draft-era host. Independent reconstruction matched both historical fixtures after verifying the current and predecessor digests and all unchanged job boundaries.",
         "Real 0.209.0 archive passed 55 command checks and 177 capabilities. Wrong digest rejected. The six host shell simulations passed on Bash 5 with stable settings and Bash 3 with prerelease settings. All 121 reviewed inventory paths reconciled."
       ],
       "inspected_files": [

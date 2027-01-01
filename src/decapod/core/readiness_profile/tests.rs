@@ -85,9 +85,7 @@ fn preparation_research_preserves_release_boundaries_without_self_authorization(
     let proposed = include_bytes!("../../../../tests/fixtures/release_pinned_preparation.yml");
     let proposed_text = std::str::from_utf8(proposed).unwrap();
     let accepted_raw = include_str!("../../../../.github/workflows/release.yml");
-    // Strip the activated #2849 CLI parity step (when present) before comparing against
-    // the pre-#2849 historical preparation fixture so every job/trigger boundary stays exact.
-    let accepted = strip_cli_parity_step_2849(accepted_raw);
+    let accepted = pre_parity_release_workflow(accepted_raw);
     let artifact_jobs = "\n  # Run 'cargo dist plan'";
     let proposal = proposed_text.split_once(artifact_jobs).unwrap().1;
     let image_job = "  publish-decapod-image:\n";
@@ -2163,7 +2161,7 @@ fn docs_dispatch_release_workflow_next_hop_digest_matches_reviewed_patch() {
     let patched_bytes = if bytes_digest(current) == DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST {
         current.to_vec()
     } else {
-        let base_str = strip_cli_parity_step_2849(std::str::from_utf8(current).unwrap());
+        let base_str = pre_parity_release_workflow(std::str::from_utf8(current).unwrap());
         let temp = tempfile::tempdir().unwrap();
         let output = temp.path().join(RELEASE_WORKFLOW_PATH);
         std::fs::create_dir_all(output.parent().unwrap()).unwrap();
@@ -2547,15 +2545,30 @@ fn release_cli_parity_workflow_next_hop_digest_matches_reviewed_fixture() {
     ));
 }
 
-fn strip_cli_parity_step_2849(workflow: &str) -> String {
+/// Reconstruct the historical input to the preparation and docs-dispatch fixtures.
+/// Only the reviewed host and CLI parity additions may differ from that revision.
+fn pre_parity_release_workflow(workflow: &str) -> String {
+    assert_eq!(
+        bytes_digest(workflow.as_bytes()),
+        DRAFT_GATED_RELEASE_WORKFLOW_DIGEST
+    );
+    let parity = include_str!("../../../../tests/fixtures/release-cli-parity-2849.yml");
+    assert_eq!(
+        bytes_digest(parity.as_bytes()),
+        RELEASE_CLI_PARITY_WORKFLOW_DIGEST
+    );
+    let (live_before, live_after) = workflow.split_once("\n  host:\n").unwrap();
+    let (before, after) = parity.split_once("\n  host:\n").unwrap();
+    assert_eq!(live_before, before);
+    assert_eq!(
+        live_after.split_once("\n  announce:\n").unwrap().1,
+        after.split_once("\n  announce:\n").unwrap().1
+    );
     let step_start = "      - name: Verify release archive CLI subcommand-surface parity (#2849)\n";
     let next_step = "      - id: cargo-dist\n        name: Post-build\n";
-    if let Some((before, rest)) = workflow.split_once(step_start)
-        && let Some((_, after)) = rest.split_once(next_step)
-    {
-        return format!("{before}{next_step}{after}");
-    }
-    workflow.to_string()
+    let (prefix, rest) = parity.split_once(step_start).unwrap();
+    let (_, suffix) = rest.split_once(next_step).unwrap();
+    format!("{prefix}{next_step}{suffix}")
 }
 
 #[test]
