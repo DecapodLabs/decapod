@@ -993,6 +993,10 @@ Do not install or run the compaction candidate against the machine coordination 
 - **Sidecar migration witness inspection (`#2866`)**: Active cutover checkpoints and receipts reside in `<parent>/<repo>.decapod/.local/witnesses.db` (`host_kv_meta`, namespace `state_migration`) under exclusive lock `$TMPDIR/decapod-locks/state-migrate-<repo-hash>.lock` (not `.decapod/data/migration_checkpoint.json`).
 - **Headless CI/container sidecar operation (`#2874`)**: Non-interactive containers (including `nektos/act` and headless Linux CI runners) no longer require external `GIT_TERMINAL_PROMPT=0` environment workarounds to avoid `/dev/tty` hangs on unauthenticated sidecar remotes; `sidecar_state.rs` enforces non-interactive Git subprocesses unconditionally.
 
+## Native cloud history (#2872)
+
+An existing manifest chain continues in its original format. Use an explicit migration with independent ancestry verification before moving such a chain to Git. A failed compare-and-swap may leave unreachable staged objects. Recheck the authoritative ref before interpreting a staged identifier as a published revision.
+
 <!-- decapod:capability-overlay:background-processing:start -->
 
 Generated capability obligations: `background-processing` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
@@ -1045,7 +1049,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40`
+- Repository signal fingerprint: `b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -3598,6 +3598,10 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **Non-interactive sidecar Git subprocess wrappers (`src/decapod/core/sidecar_state.rs`)**: Local wrappers around `memoria_core::git_transport::git_in_dir_with_env` enforce `NONINTERACTIVE_GIT_ENV` (`GIT_TERMINAL_PROMPT=0`, `GCM_INTERACTIVE=never`) on every `git_in_dir`, `partial_clone_blobless`, `fetch_targeted_refs`, `atomic_push_refs_cas`, and `push_writer_ref_with_retry` invocation without mutating process-global environment variables (`#2874`).
 - **Shared `todo_state` Memoria Cloud vs local sidecar backend labeling (`src/decapod/core/todo_state.rs`, `src/decapod/core/docs_cli.rs`)**: Because `#2725` unified `[repo].backend = "darkmatter"` (CLI alias `--backend cloud`) onto `SidecarStateRepo::open_cloud_memoria` -> `MemoriaCloudDriver` -> `/functions/v1/decapod-onboarding/cloud-control` (`memoria_write` / `memoria_read`), `run_todo_cli_in_workspace` dispatches both local Git sidecar and Memoria Cloud through `todo_state::run_state_todo_command`. Helper `todo_state::todo_backend_label(sidecar)` derives `"darkmatter"` when `sidecar.is_cloud_memoria()` is true and `"state"` otherwise across all 36 JSON response envelopes, eliminating the hardcoded `"backend": "state"` misrepresentation while keeping loopback `DECAPOD_CLOUD_TEST_ORIGIN` routing (`DECAPOD_TEST_MODE=1`) and zero local Git/SQLite fallback intact (`#2875`).
 
+## Native cloud history (#2872)
+
+New cloud histories use Git commits, trees and blobs through the locked Memoria core. The storage backend holds unattached objects before an atomic ref update. Only the raw segments required for direct indexed reads accompany their lookup rows. Existing JSON manifest histories follow their original parent chain. No background conversion or local checkout is required. Manifest and active frontier initialization can only create absent refs. On a conflicting create or an uncertain protocol reply, opening a repository may use a stable, independently re-read peer state with matching schema and repository identity. It cannot credit that write to the opener or overwrite the peer’s work.
+
 <!-- decapod:capability-overlay:persistent-state:start -->
 
 Generated capability obligations: `persistent-state` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
@@ -3633,7 +3637,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40`
+- Repository signal fingerprint: `b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1411,6 +1411,11 @@
       "id": "cp-merge-2908-observe-checkout",
       "summary": "Merge #2908 (357bc4131: container/VirtioFS load-aware observe_checkout timeout) via --no-ff preserving full commit ancestry alongside #2910.",
       "input_digest": "sha256:6f5924687834811e4a18ddb44b8fe7c421ce73c4dd023cf3b22ffb7e5400f92b"
+    },
+    {
+      "id": "cp-sync-master-170fc43f",
+      "summary": "Sync origin/master 170fc43f (PR #2911: #2872 native Git history) via --no-ff and reconcile-merge preserving #2910, #2908, and #2911.",
+      "input_digest": "sha256:87cc070ba244fbc6f84f578ca8403b6a09e8d375b72a1a9e5bd38e7f2ddf876e"
     }
   ],
   "intents": {
@@ -1455,34 +1460,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Integrated #2908 container/VirtioFS load-aware observe_checkout() architecture alongside #2910.",
-          "reviewed_code_fingerprint": "64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40",
-          "reviewed_diff_fingerprint": "f5528afbdecc2d77b8d9ee34bd581529fe3016b8b1a6b3fa74b3a8d3dfeeeddd",
-          "spec_material_hash": "9fb327f415d168d70f36017cd54234cf8fef3a348aa34376d30506b9ac6f1b0e"
+          "reason": "Synced origin/master 170fc43f (PR #2911 native history #2872) cleanly alongside #2910 and #2908.",
+          "reviewed_code_fingerprint": "b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b",
+          "reviewed_diff_fingerprint": "0ed6536c5a2a2d499f0b61ce39a510cbf3f6d8be7085ff39e94e111e20b762d9",
+          "spec_material_hash": "0dc5540e9cc4af46650de953064ce5d8a48c05a55880d98447f6746fcb95583c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Integrated #2908 DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS and AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD interfaces alongside #2910.",
-          "reviewed_code_fingerprint": "64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40",
-          "reviewed_diff_fingerprint": "f5528afbdecc2d77b8d9ee34bd581529fe3016b8b1a6b3fa74b3a8d3dfeeeddd",
-          "spec_material_hash": "52f67c41c35b1165ae3b2cf427506879d91cdd2c60849efb823c1c6990f5669f"
+          "reason": "Synced origin/master 170fc43f (PR #2911 #2872) cleanly alongside #2910 and #2908.",
+          "reviewed_code_fingerprint": "b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b",
+          "reviewed_diff_fingerprint": "0ed6536c5a2a2d499f0b61ce39a510cbf3f6d8be7085ff39e94e111e20b762d9",
+          "spec_material_hash": "7f6fc2986cde0dad9cfc9515564bc1b6b5e46516fd7d81b7655ffe992dd113d0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Integrated #2908 and #2910 operational guidance including prune-merged hint and host uid:gid parity containers.",
-          "reviewed_code_fingerprint": "64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40",
-          "reviewed_diff_fingerprint": "f5528afbdecc2d77b8d9ee34bd581529fe3016b8b1a6b3fa74b3a8d3dfeeeddd",
-          "spec_material_hash": "f8147101f4dca2931caead3318c7f5aa55a5604bae0779316de87f1b6624b8f4"
+          "reason": "Synced origin/master 170fc43f (PR #2911 #2872) cleanly alongside #2910 and #2908.",
+          "reviewed_code_fingerprint": "b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b",
+          "reviewed_diff_fingerprint": "0ed6536c5a2a2d499f0b61ce39a510cbf3f6d8be7085ff39e94e111e20b762d9",
+          "spec_material_hash": "140ca5f96191397e85961096fc48bc23860452580892ae0f5a4474e0e35ba413"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Integrated #2908 fail-closed checkout timeout boundaries and #2910 least-privilege release parity container execution.",
-          "reviewed_code_fingerprint": "64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40",
-          "reviewed_diff_fingerprint": "f5528afbdecc2d77b8d9ee34bd581529fe3016b8b1a6b3fa74b3a8d3dfeeeddd",
-          "spec_material_hash": "31ed009e98d5ed57c54a244c0bebafa5c2684c358509485318221bfa7aad7d45"
+          "reason": "Synced origin/master 170fc43f (PR #2911 #2872) cleanly alongside #2910 and #2908.",
+          "reviewed_code_fingerprint": "b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b",
+          "reviewed_diff_fingerprint": "0ed6536c5a2a2d499f0b61ce39a510cbf3f6d8be7085ff39e94e111e20b762d9",
+          "spec_material_hash": "6eb9a3f0e84313705b0799afea3aeaac6dbec449722cd7b8eea6485e6eee5387"
         }
       ],
       "state": "APPROVED",
@@ -1493,7 +1498,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798780211Z"
+      "updated_at": "1798782763Z"
     },
     "trajectory": {
       "active_boundaries": [

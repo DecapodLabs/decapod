@@ -2273,6 +2273,10 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **Truthful Darkmatter/Cloud backend attribution without local fallback (`#2875`)**: `todo_state::todo_backend_label` reports `"darkmatter"` strictly from verified `SidecarStateRepo::is_cloud_memoria()`, preserving fail-closed `DECAPOD_CLOUD_TEST_ORIGIN` loopback gating (`DECAPOD_TEST_MODE=1`) with zero silent local Git sidecar or SQLite fallback.
 - **Pre-PR GitHub Issue approval boundary & PKCS#8 v1 validation (`#2882`, `#2867`)**: `verify_github_issue_comment_payload` rejects PRs masquerading as issues (`GITHUB_ISSUE_APPROVAL_IS_PR`), closed issues, cross-repository URLs, bots (`user.type != "User"`), agent-handle logins (`is_disallowed_agent_principal_handle`), self-approval matching `requesting_agent`, unprivileged commenters (`permission` outside `ADMIN`/`MAINTAIN`/`WRITE`), missing/wrong `transition_id`, comments lacking explicit `approve`/`approved` intent or containing negation/revocation, later revocations by the same maintainer, expired timestamps, and network/API errors; `load_ed25519_pkcs8_keypair` restricts `from_pkcs8_maybe_unchecked` strictly to 48-byte PKCS#8 v1 DER followed by enrolled public-key verification so corrupted PKCS#8 v2 files still fail closed.
 
+## Native cloud history (#2872)
+
+An absent parent cannot start a new history. A native revision takes precedence over any legacy manifest with the same identifier. A failed native read propagates its error. Generation-bound writes reject stale observations after a ref is deleted and recreated. Only verified update receipts allow a successful publication result.
+
 <!-- decapod:codebase-contract:start -->
 
 ## Codebase Contract Snapshot
@@ -2284,7 +2288,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40`
+- Repository signal fingerprint: `b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

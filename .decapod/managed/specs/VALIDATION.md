@@ -3515,6 +3515,10 @@ The local Git regression covers a metadata-only release, the next ordinary candi
 - `tests/test_research_packages.py::PublicEvidence::test_source_regression_clock_requires_stdout_and_stderr_digests` verifies fail-closed rejection when either output stream digest is absent, when non-clock session metrics appear under `source_regression`, or when `elapsed_seconds` appears under `live` without a transcript.
 - Cross-branch verification (`tests/unit/core/research_claims_tests.rs`, `src/decapod/core/validation_history.rs`, `tests/witness_virtiofs_recovery_2885.rs`, `tests/entrypoint_0206_upgrade_2883.rs`, `tests/local_preflight_2848.rs`, `tests/scoped_containment_2880.rs`, `tests/peer_collaboration_2681.rs`, `tests/marketplace_agent_checkout.rs`, `tests/memoria_cli_integration.rs`, `tests/plugins/policy.rs`, `tests/observability_projections.rs`, `tests/entrypoint_validation_contracts.rs`, `tests/source_ci_profile_policy.rs`, `tests/trust_egress_gate.rs`, `tests/doc_alignment.rs`, and `tests/docs_manifest_parity.rs`) confirms all 11 consolidated branches pass together with zero clippy warnings and exact workflow/config custody digests.
 
+## Native cloud history (#2872)
+
+Exercise two independently opened stores over the same disposable filesystem backend. Hydrate a fresh clone, verify its parent and both file versions with Git, and require absence of JSON commit manifests for the new lineage. Test legacy reads and appends, repeated archive removal, replacement priority, missing parents and stale observations after recreation. A local clone cannot attest a deployed transport.
+
 <!-- decapod:capability-overlay:background-processing:start -->
 
 Generated capability obligations: `background-processing` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
@@ -3571,7 +3575,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40`
+- Repository signal fingerprint: `b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

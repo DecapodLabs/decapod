@@ -4422,6 +4422,10 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **Migration docs (`docs/agent/config-schema.md`, `#2866`)**: Documents `$TMPDIR/decapod-locks/state-migrate-<repo-hash>.lock` and `<parent>/<repo>.decapod/.local/witnesses.db` (`host_kv_meta`, namespace `state_migration`) as the live checkpoint/receipt storage.
 - **Darkmatter/Cloud `todo` JSON envelope contract (`src/decapod/core/todo_state.rs`, `docs/agent/config-schema.md`, `#2875`)**: `decapod todo` JSON responses emit `"backend": "darkmatter"` when `[repo].backend` resolves to hosted Memoria Cloud (`"darkmatter"` or CLI alias `"cloud"`, routing via `/functions/v1/decapod-onboarding/cloud-control` `memoria_write`/`memoria_read` and honoring loopback `DECAPOD_CLOUD_TEST_ORIGIN` under `DECAPOD_TEST_MODE=1`) and preserve `"backend": "state"` for local Git sidecar repositories.
 
+## Native cloud history (#2872)
+
+Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together. Pass that original observation to `execute_multi_ref_cas_at` for each existing ref. The older OID-only entry point retains its original comparison semantics. File reads and listings select the stored revision format, including historical manifests.
+
 <!-- decapod:codebase-contract:start -->
 
 ## Codebase Contract Snapshot
@@ -4434,7 +4438,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40`
+- Repository signal fingerprint: `b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
