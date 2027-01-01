@@ -2559,7 +2559,7 @@ fn strip_cli_parity_step_2849(workflow: &str) -> String {
 }
 
 #[test]
-fn live_workflows_match_activated_2642_and_2849_digests_and_admit_2879_draft_gated_fixture() {
+fn live_workflows_match_2642_and_2879_and_preserve_2849_parity() {
     let ci_bytes = include_bytes!("../../../../.github/workflows/ci.yml");
     assert_eq!(
         bytes_digest(ci_bytes),
@@ -2567,21 +2567,12 @@ fn live_workflows_match_activated_2642_and_2849_digests_and_admit_2879_draft_gat
         "live .github/workflows/ci.yml must be activated at #2642 DOCKER_TIMEOUT_WORKFLOW_DIGEST"
     );
     let release_bytes = include_bytes!("../../../../.github/workflows/release.yml");
+    let staged_2879 = include_bytes!("../../../../tests/fixtures/release-draft-gated-2879.yml");
+    assert_eq!(release_bytes, staged_2879);
     assert_eq!(
         bytes_digest(release_bytes),
-        RELEASE_CLI_PARITY_WORKFLOW_DIGEST,
-        "live .github/workflows/release.yml must be activated at #2849 RELEASE_CLI_PARITY_WORKFLOW_DIGEST"
-    );
-    let parity_fixture = include_bytes!("../../../../tests/fixtures/release-cli-parity-2849.yml");
-    assert_eq!(
-        release_bytes, parity_fixture,
-        "live .github/workflows/release.yml must match tests/fixtures/release-cli-parity-2849.yml byte-for-byte"
-    );
-    let staged_2879 = include_bytes!("../../../../tests/fixtures/release-draft-gated-2879.yml");
-    assert_eq!(
-        bytes_digest(staged_2879),
         DRAFT_GATED_RELEASE_WORKFLOW_DIGEST,
-        "staged #2879 fixture must match DRAFT_GATED_RELEASE_WORKFLOW_DIGEST"
+        "live workflow must use the admitted draft release gate"
     );
     assert!(is_reviewed_workflow_digest(
         RELEASE_WORKFLOW_PATH,
@@ -2608,13 +2599,13 @@ fn draft_gated_release_workflow_2879_admits_fixture_and_enforces_upload_before_u
         Some(DRAFT_GATED_RELEASE_WORKFLOW_DIGEST)
     ));
 
-    // 2. Step-1 safety invariant: `.github/release.toml` MUST NOT set `git_release_draft = true`
-    //    until Step 2 atomically activates the `--draft=false` `host` job in `.github/workflows/release.yml`.
-    let release_toml = include_str!("../../../../.github/release.toml");
-    assert!(
-        !release_toml.contains("git_release_draft"),
-        "Step 1 must leave .github/release.toml unchanged so releases cannot get stuck in draft before Step 2"
-    );
+    // Draft creation and the host step that publishes it must be activated together.
+    let config: toml::Table = include_str!("../../../../.github/release.toml")
+        .parse()
+        .unwrap();
+    let workspace = &config["workspace"];
+    assert_eq!(workspace["git_release_draft"].as_bool(), Some(true));
+    assert_eq!(workspace["git_release_latest"].as_bool(), Some(false));
 
     // 3. Exact fixture digest and strict diff scope: built strictly atop `release-cli-parity-2849.yml`
     //    preserving triggers, `release-owner`, `release-publish`, `plan`, `build-local-artifacts`

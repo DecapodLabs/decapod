@@ -2,14 +2,9 @@
 
 Exercise two independently opened stores over the same disposable filesystem backend. Hydrate a fresh clone, verify its parent and both file versions with Git, and require absence of JSON commit manifests for the new lineage. Test legacy reads and appends, repeated archive removal, replacement priority, missing parents and stale observations after recreation. A local clone cannot attest a deployed transport.
 
-## Workflow Rollout Activation (#2642, #2849) & Draft-Gated Release Controller Admission (#2879) Verification
+## Release checks (#2642, #2849, #2879)
 
-- **RED -> GREEN reproduction (`src/decapod/core/readiness_profile/tests.rs`)**:
-  - **RED baseline** on `9256cefe3`: `live_workflows_match_activated_2642_and_2849_digests_and_admit_2879_draft_gated_fixture` failed on `.github/workflows/ci.yml` (`sha256:35d8a88d... != sha256:556fd659...`), `.github/workflows/release.yml` (`sha256:d3de67e9... != sha256:4a573ff0...`), and unadmitted `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST`.
-  - **GREEN verification**:
-    - `core::readiness_profile::tests` (`52/52` passed): verifies exact live SHA-256 activation of `#2642` and `#2849`, historical `release_pinned_preparation.yml` and `DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST` digest continuity without weakening assertions, exact `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` (`sha256:4fc3154c...`) path-bound + paired-`release-images.yml` admission, `.github/release.toml` Step-1 safety invariant, and real bash execution of extracted `host` scripts with a mock `gh` binary across all 5 positive and negative-control scenarios (missing target archive fail-closed, existing-draft upload-before-`--draft=false`, absent-release `--draft`-create-before-`--draft=false`, upload-failure draft retention, and zero-verified-asset `RELEASE_ASSETS_NOT_VERIFIED` fail-closed).
-    - `core::init_reconciliation::tests` (`23/23` passed), `tests/source_ci_profile_policy.rs` (`60/60` passed), `tests/release_workflow_policy.rs` (`23/23` passed), `tests/release_cpu_policy.rs` (`6/6` passed), `tests/release_cli_parity_2849.rs` (`3/3` passed against real compiled `decapod`), `tests/doc_alignment.rs` (`7/7` passed), and `tests/docs_manifest_parity.rs` (`1/1` passed).
-    - `cargo fmt --all -- --check`, `bash assets/tools/source_ci/pre-build-validate.sh`, and `decapod govern artifacts verify-checkpoints --base-branch 9256cefe3c4a27f08e56477189fc271747a67ad8 --head-ref HEAD --target-base master --publication-material` all pass cleanly.
+The live digest test preserves the Docker timeout and binds the draft workflow to its reviewed fixture and paired release-plz settings. The fixture comparison preserves the CLI parity jobs from the previous revision. Exercise a wrong sidecar and then the correct digest on a real archive. Run the host shell in an isolated directory with a simulated GitHub CLI. A missing target, an empty checksum, failed upload and short asset count must all stop before publication. Fresh and resumed drafts must publish only after their assets are submitted and counted.
 
 ## Plane 4 Rollback-Journal Witness Recovery (#2885) & `0.206.x` Entrypoint Upgrade Verification (#2883)
 
@@ -3563,7 +3558,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150`
+- Repository signal fingerprint: `84273398a25bbab72b2d4d9d7c48e3e4da6a222f18156bb6c3b511f732db0b30`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

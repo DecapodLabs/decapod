@@ -2,14 +2,11 @@
 
 An existing manifest chain continues in its original format. Use an explicit migration with independent ancestry verification before moving such a chain to Git. A failed compare-and-swap may leave unreachable staged objects. Recheck the authoritative ref before interpreting a staged identifier as a published revision.
 
-## Two-Step Release Workflow Rollout Playbook (#2642, #2849, #2879)
+## Release publication and recovery (#2642, #2849, #2879)
 
-- **Activated live checks (`#2642`, `#2849`)**:
-  - `Workspace lifecycle (actual Docker)` in `.github/workflows/ci.yml` now runs with `timeout-minutes: 25`.
-  - Every `build-local-artifacts` target in `.github/workflows/release.yml` now runs `assets/tools/verify_release_cli_parity.sh` before uploading artifacts.
-- **Step-1 -> Step-2 rollout boundary for `#2879` (draft-gated GitHub Releases)**:
-  - **Step 1 (this change):** Controller admits `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` (`tests/fixtures/release-draft-gated-2879.yml`), while `.github/release.toml` remains unchanged (no `git_release_draft = true` yet) so intermediate `release-plz` releases are never stranded in draft before `.github/workflows/release.yml` can un-draft them.
-  - **Step 2 (atomic follow-up after controller release):** In ONE commit, set `git_release_draft = true` in `.github/release.toml`, copy `tests/fixtures/release-draft-gated-2879.yml` byte-for-byte into `.github/workflows/release.yml`, and refresh `[proof.required_profile].reviewed_sources_digest` in `.decapod/config.toml`.
+Keep the 25-minute Docker lifecycle limit and each platform's CLI parity gate. Change the release workflow, release-plz draft settings and reviewed source digest together. Drafts must not request latest status. A release needs a nonempty distribution manifest plus an archive and checksum file for each combination of Apple Darwin or GNU Linux with aarch64 or x86_64.
+
+When a runner never starts, check the failed job for an empty step list, confirm the tag commit and rerun failed jobs on that same release run with gh run rerun RUN_ID --failed. If a probe fails, inspect its diagnostic before retrying. Leave the draft unpublished during recovery. An existing draft resumes through the upload path. Verify all four public downloads against their checksum files after publication. Do not move existing tags.
 
 ## Operating Plane 4 Witness Storage Recovery (#2885) & `0.206.x -
 
@@ -1051,7 +1048,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150`
+- Repository signal fingerprint: `84273398a25bbab72b2d4d9d7c48e3e4da6a222f18156bb6c3b511f732db0b30`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

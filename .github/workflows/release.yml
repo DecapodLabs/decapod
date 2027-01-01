@@ -429,30 +429,88 @@ jobs:
           # Overwrite the previous copy
           name: artifacts-dist-manifest
           path: dist-manifest.json
-      # Create a GitHub Release while uploading all files to it
+      # Stage and verify release assets before touching GitHub Release state (#2879)
       - name: Stage GitHub Release assets
+        shell: bash
         run: |
+          set -euo pipefail
+          shopt -s nullglob
+          rm -rf artifacts
           mkdir -p artifacts
           cp -a target/distrib/. artifacts/
           cp dist-manifest.json artifacts/
           rm -f artifacts/*-dist-manifest.json
+
+          files=(artifacts/*)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "ERROR: RELEASE_ARTIFACTS_EMPTY: no release artifacts staged in artifacts/" >&2
+            exit 1
+          fi
+          if [ ! -s artifacts/dist-manifest.json ]; then
+            echo "ERROR: RELEASE_ARTIFACTS_INCOMPLETE: missing non-empty artifacts/dist-manifest.json" >&2
+            exit 1
+          fi
+          expected_targets=(
+            aarch64-apple-darwin
+            aarch64-unknown-linux-gnu
+            x86_64-apple-darwin
+            x86_64-unknown-linux-gnu
+          )
+          for target in "${expected_targets[@]}"; do
+            archive="artifacts/decapod-${target}.tar.xz"
+            checksum="artifacts/decapod-${target}.tar.xz.sha256"
+            if [ ! -s "$archive" ]; then
+              echo "ERROR: RELEASE_ARTIFACTS_INCOMPLETE: missing required target archive ${archive}" >&2
+              exit 1
+            fi
+            if [ ! -s "$checksum" ]; then
+              echo "ERROR: RELEASE_ARTIFACTS_INCOMPLETE: missing required target checksum ${checksum}" >&2
+              exit 1
+            fi
+          done
+          echo "Verified ${#files[@]} staged release artifacts across all ${#expected_targets[@]} targets."
       - name: Create GitHub Release
+        shell: bash
         env:
           PRERELEASE_FLAG: "${{ fromJson(steps.host.outputs.manifest).announcement_is_prerelease && '--prerelease' || '' }}"
           ANNOUNCEMENT_TITLE: "${{ fromJson(steps.host.outputs.manifest).announcement_title }}"
           ANNOUNCEMENT_BODY: "${{ fromJson(steps.host.outputs.manifest).announcement_github_body }}"
           RELEASE_COMMIT: "${{ github.sha }}"
         run: |
+          set -euo pipefail
+          shopt -s nullglob
           # Write and read notes from a file to avoid quoting breaking things
-          echo "$ANNOUNCEMENT_BODY" > $RUNNER_TEMP/notes.txt
+          printf '%s\n' "$ANNOUNCEMENT_BODY" > "$RUNNER_TEMP/notes.txt"
+
+          assets=(artifacts/*)
+          if [ "${#assets[@]}" -eq 0 ]; then
+            echo "ERROR: RELEASE_ARTIFACTS_EMPTY: refusing to publish release with zero staged assets" >&2
+            exit 1
+          fi
+
+          prerelease_args=()
+          if [ -n "${PRERELEASE_FLAG:-}" ]; then
+            prerelease_args+=("$PRERELEASE_FLAG")
+          fi
 
           release_tag="${{ needs.plan.outputs.tag }}"
           if gh release view "$release_tag" >/dev/null 2>&1; then
-            gh release edit "$release_tag" $PRERELEASE_FLAG --title "$ANNOUNCEMENT_TITLE" --notes-file "$RUNNER_TEMP/notes.txt"
-            gh release upload "$release_tag" artifacts/* --clobber
+            # Existing release (created as draft by release-plz once Step 2 enables git_release_draft):
+            # upload all platform assets FIRST, verify uploaded asset count > 0, and ONLY THEN un-draft.
+            gh release upload "$release_tag" "${assets[@]}" --clobber
           else
-            gh release create "$release_tag" --target "$RELEASE_COMMIT" $PRERELEASE_FLAG --title "$ANNOUNCEMENT_TITLE" --notes-file "$RUNNER_TEMP/notes.txt" artifacts/*
+            # No release exists yet: create as --draft with all assets FIRST so a partial or failed
+            # upload never leaves a public 0-asset non-draft release.
+            gh release create "$release_tag" --draft --target "$RELEASE_COMMIT" "${prerelease_args[@]}" --title "$ANNOUNCEMENT_TITLE" --notes-file "$RUNNER_TEMP/notes.txt" "${assets[@]}"
           fi
+
+          uploaded_count="$(gh release view "$release_tag" --json assets --jq '.assets | length')"
+          if ! [[ "$uploaded_count" =~ ^[0-9]+$ ]] || [ "$uploaded_count" -lt "${#assets[@]}" ] || [ "$uploaded_count" -eq 0 ]; then
+            echo "ERROR: RELEASE_ASSETS_NOT_VERIFIED: release ${release_tag} reports ${uploaded_count:-0} uploaded assets (expected >= ${#assets[@]}); keeping release in draft" >&2
+            exit 1
+          fi
+
+          gh release edit "$release_tag" --draft=false "${prerelease_args[@]}" --title "$ANNOUNCEMENT_TITLE" --notes-file "$RUNNER_TEMP/notes.txt"
 
   announce:
     needs:

@@ -2,16 +2,9 @@
 
 Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together. Pass that original observation to `execute_multi_ref_cas_at` for each existing ref. The older OID-only entry point retains its original comparison semantics. File reads and listings select the stored revision format, including historical manifests.
 
-## Workflow Digest Contracts (#2642, #2849, #2879)
+## Release digest contracts (#2642, #2849, #2879)
 
-- **Activated live workflow digests (`.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.decapod/config.toml`)**:
-  - `.github/workflows/ci.yml` = `readiness_profile::DOCKER_TIMEOUT_WORKFLOW_DIGEST` (`sha256:556fd659f9e3da7f18b83b82f2f38889545e72d937fcea28f647104be58548b1`).
-  - `.github/workflows/release.yml` = `readiness_profile::RELEASE_CLI_PARITY_WORKFLOW_DIGEST` (`sha256:4a573ff0e848cd659d5a7136e7efb3d2f869a5eeaf9c7d49e987e9b2de1e85cc`), byte-identical to `tests/fixtures/release-cli-parity-2849.yml`.
-  - `[proof.required_profile].reviewed_sources_digest` = `sha256:11be12fc7574cd3506f7db722078b51257a260fd96b885205963187d52db4d9d`.
-- **Admitted Step-1 draft-gated release workflow digest (`src/decapod/core/readiness_profile.rs`, `tests/fixtures/release-draft-gated-2879.yml`)**:
-  - `pub(crate) const DRAFT_GATED_RELEASE_WORKFLOW_DIGEST: &str = "sha256:4fc3154ca0e1a49f21b4ccc9b2d63002ae5f0763903acb1ffeca8313d9d386da";`
-  - Path-bound exclusively to `.github/workflows/release.yml` in `reviewed_next_hop_workflow_digests()` and paired strictly with `.github/workflows/release-images.yml` in `SourceInventory::validate_release_workflow_pair()`.
-  - Staged `host` error contracts in `tests/fixtures/release-draft-gated-2879.yml`: `RELEASE_ARTIFACTS_EMPTY`, `RELEASE_ARTIFACTS_INCOMPLETE`, and `RELEASE_ASSETS_NOT_VERIFIED`; `.github/release.toml` stays unchanged in Step 1 until Step 2 atomically enables `git_release_draft = true` and promotes the fixture.
+The CI workflow retains DOCKER_TIMEOUT_WORKFLOW_DIGEST. The live release workflow uses DRAFT_GATED_RELEASE_WORKFLOW_DIGEST (sha256:4fc3154ca0e1a49f21b4ccc9b2d63002ae5f0763903acb1ffeca8313d9d386da) exclusively on the approved release path. The platform probe compares an adjacent SHA-256 file against its archive before extraction. Missing target assets stop staging with RELEASE_ARTIFACTS_INCOMPLETE. RELEASE_ARTIFACTS_EMPTY and RELEASE_ASSETS_NOT_VERIFIED stop empty publication and incomplete upload confirmation.
 
 ## Plane 4 Witness Integrity/Recovery CLI & `0.206.x` Entrypoint History Contracts (#2885, #2883)
 
@@ -4428,7 +4421,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150`
+- Repository signal fingerprint: `84273398a25bbab72b2d4d9d7c48e3e4da6a222f18156bb6c3b511f732db0b30`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

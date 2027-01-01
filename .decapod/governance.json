@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3fba1527bbc977b97ca4652f18c9306d8f2af53c",
+    "accepted_commit": "e7420da118f0d04a95e67bedcb44767bdd99467d",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1386,175 +1386,304 @@
     }
   },
   "change": {
-    "id": "change_01MB7QH2B1XF9R9WHZ96C4BWXE",
-    "base_commit": "3fba1527bbc977b97ca4652f18c9306d8f2af53c",
+    "id": "change_01MB83HCD4R66B3Q8HCTX57NFN",
+    "base_commit": "e7420da118f0d04a95e67bedcb44767bdd99467d",
     "target_base": "origin/master"
   },
   "claims": {
-    "serial-2754": {
-      "statement": "Contributors can follow a serial landing procedure with current-base review and a release recovery path without changing repository rules.",
-      "falsifier": "The procedure permits stale proof, lacks a release recovery step or changes protected triggers or required checks.",
+    "draft-release-2879": {
+      "statement": "Missing platform archives or unsuccessful uploads prevent the reviewed release host step from publishing a draft.",
+      "falsifier": "The host edits a release to public after missing target input or an incomplete upload.",
       "status": "supported",
       "proof_refs": [
-        ".decapod/managed/specs/OPERATIONS.md",
-        "CONTRIBUTING.md"
+        "tests/release_workflow_policy.rs#draft_release_waits_for_all_platforms_and_confirmed_uploads"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "serial-admission-2754",
-      "summary": "Describe coordinated admission of concurrent PRs and version-only releases",
-      "input_digest": "sha256:52c77cb405ce4eacd56543037afea30a16ce5b101584422e3cd1bc2352c1dd1f",
+      "id": "draft-2879",
+      "summary": "Publish complete archive sets through the reviewed draft gate, verify archive sidecars and preserve runner recovery.",
+      "input_digest": "sha256:e3bbbee92961e8eb565c348b649cc35d61d7450e06eab1cbcb31aed71fcd4116",
       "proof_refs": [
-        ".decapod/managed/specs/OPERATIONS.md",
-        "CONTRIBUTING.md"
-      ]
-    },
-    {
-      "id": "serial-admission-2754-2911",
-      "summary": "Reconcile concurrent admission guide with native cloud history from accepted #2911",
-      "input_digest": "sha256:e053e69fc2e6cd66eef21bb1b297452b0c6fc5578622b793b1a068a75ae42f69",
-      "proof_refs": [
-        ".decapod/managed/specs/OPERATIONS.md",
-        "CONTRIBUTING.md"
+        "tests/release_cli_parity_2849.rs",
+        "tests/release_workflow_policy.rs#draft_release_waits_for_all_platforms_and_confirmed_uploads"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE": {
+    "intent:change_01MB83HCD4R66B3Q8HCTX57NFN": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "CONTRIBUTING.md"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+      "id": "intent:change_01MB83HCD4R66B3Q8HCTX57NFN",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Document serial PR landing and evaluate queue safety for Decapod #2754",
-      "refined_intent": "Document serial PR landing and evaluate queue safety for Decapod #2754",
+      "raw_intent": "Activate reviewed draft release gate for complete platform archives #2879\n\nPrevent empty public releases after Linux parity or runner failures. Preserve accepted controller workflow digest, check paired release-plz settings, exercise failed and successful uploads.",
+      "refined_intent": "Activate reviewed draft release gate for complete platform archives #2879\n\nPrevent empty public releases after Linux parity or runner failures. Preserve accepted controller workflow digest, check paired release-plz settings, exercise failed and successful uploads.",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
+      "accepted_user_outcome": "document any issues you found (as issues) --> then knock them out.",
       "constraints": {
         "file_touch_budget": null,
         "forbidden_paths": []
       },
       "deferred_questions": [],
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request_then_merge",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
+        "rationale": "Agents may merge the validated PR after all required checks and forge review rules pass.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "observe_required_checks_and_reviews",
+          "merge_pr_and_read_back_target"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": false,
+        "standing_delegation_source": "accepted_repo_pr_merge_delegation"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
+        {
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Gate public release on target artifacts (#2879) | Publish the reviewed release workflow and release-plz draft settings together. Prove missing or empty target files and incomplete uploads never reach the public release edit.",
+          "owner": "codex-draft2879",
+          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
+        },
+        {
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:architecture_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Gate public release on target artifacts (#2879) | Publish the reviewed release workflow and release-plz draft settings together. Prove missing or empty target files and incomplete uploads never reach the public release edit.",
+          "owner": "codex-draft2879",
+          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
+        },
+        {
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Gate public release on target artifacts (#2879) | Publish the reviewed release workflow and release-plz draft settings together. Prove missing or empty target files and incomplete uploads never reach the public release edit.",
+          "owner": "codex-draft2879",
+          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
+        },
+        {
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Gate public release on target artifacts (#2879) | Publish the reviewed release workflow and release-plz draft settings together. Prove missing or empty target files and incomplete uploads never reach the public release edit.",
+          "owner": "codex-draft2879",
+          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Gate public release on target artifacts (#2879) | Publish the reviewed release workflow and release-plz draft settings together. Prove missing or empty target files and incomplete uploads never reach the public release edit.",
+          "owner": "codex-draft2879",
+          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Agents may merge the validated PR after all required checks and forge review rules pass.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Gate public release on target artifacts (#2879) | Publish the reviewed release workflow and release-plz draft settings together. Prove missing or empty target files and incomplete uploads never reach the public release edit.",
+          "owner": "codex-draft2879",
+          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
+        }
+      ],
       "human_questions": [],
-      "intent": "Document the sequence for integrating simultaneous PRs in CONTRIBUTING.md and the operations spec. Compare GitHub queue, auto-merge, strict status and release classification behavior in #2754. Preserve workflow, settings, required checks, and release authority.",
+      "intent": "Publish the reviewed release workflow and release-plz draft settings together. Prove missing or empty target files and incomplete uploads never reach the public release edit.",
+      "original_request": "document any issues you found (as issues) --> then knock them out.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "tests/release_workflow_policy.rs"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Kept the accepted native history architecture. The procedure relies on current target freshness and does not add queue support.",
-          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
-          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
-          "spec_material_hash": "6f8c259b0f76a41e556fb52f6fc1c7d4117c8a7f4d393cbd140192f32339155e"
+          "reason": "The paired release-plz and host workflow stages now define draft publication ownership.",
+          "reviewed_code_fingerprint": "84273398a25bbab72b2d4d9d7c48e3e4da6a222f18156bb6c3b511f732db0b30",
+          "reviewed_diff_fingerprint": "24148e397bdcc01701c6593c3fd2f68689644e30377ee4802c572642dff3e238",
+          "spec_material_hash": "f29f948ef4ba8fda22a94c7a5f1c7a8e0b658db7d58f33757c0666a0eec9c960"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved accepted native history interfaces from #2911. The landing guide only documents existing commands and triggers.",
-          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
-          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
-          "spec_material_hash": "69f5911bafbff486c6ad2f76c4c2727492f8a05894929fe097bbdb0a6dc4827a"
+          "reason": "The live contract binds the activated draft digest, sidecar and error conditions.",
+          "reviewed_code_fingerprint": "84273398a25bbab72b2d4d9d7c48e3e4da6a222f18156bb6c3b511f732db0b30",
+          "reviewed_diff_fingerprint": "24148e397bdcc01701c6593c3fd2f68689644e30377ee4802c572642dff3e238",
+          "spec_material_hash": "66d3f3c23bab04da30a7b7ea1f394db3b073fbc59f9ada16d3b2a53a83757fcf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Retained accepted native history recovery guidance and the concurrent landing protocol. Compared both sections to their parent bytes.",
-          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
-          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
-          "spec_material_hash": "b3885a8ff33d64e8833cbd3519310cda3f7540dd2dd050fd031a86a5137dcae2"
+          "reason": "The runbook explains runner acquisition failure, draft recovery and anonymous archive checks.",
+          "reviewed_code_fingerprint": "84273398a25bbab72b2d4d9d7c48e3e4da6a222f18156bb6c3b511f732db0b30",
+          "reviewed_diff_fingerprint": "24148e397bdcc01701c6593c3fd2f68689644e30377ee4802c572642dff3e238",
+          "spec_material_hash": "c5bc65d227095fa3908873fa416959dde3cdee1696081c07002be1b9513bfaaf"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Native history protections from #2911 are unchanged. Both strict status contexts and independent approval still apply.",
-          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
-          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
-          "spec_material_hash": "ebcce8ac8bbc76acf05345dfe7e32ec0ea9b8a6cb1fcd6218da9ba970d69673a"
+          "reason": "A candidate archive is hashed directly. Remote asset counts have a documented verification limit.",
+          "reviewed_code_fingerprint": "84273398a25bbab72b2d4d9d7c48e3e4da6a222f18156bb6c3b511f732db0b30",
+          "reviewed_diff_fingerprint": "24148e397bdcc01701c6593c3fd2f68689644e30377ee4802c572642dff3e238",
+          "spec_material_hash": "f7ab73521b7b12e46df5b7b382494e2370c2e23fe436d729dccdd416f4f83c2d"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Document serial PR landing and evaluate queue safety for Decapod #2754",
+      "title": "Gate public release on target artifacts (#2879)",
       "todo_ids": [
-        "docs_01mb7qfr7w5kf8cy"
+        "arch_01mb83gr6xytxng1"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798779300Z"
+      "updated_at": "1798790512Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "No live tags, releases or repository policy settings changed"
       ],
-      "artifact_hash": "sha256:1f47ab659ff673e78e78eb3a1cd43ae72b8d5477cb40165122dd1bcef5b0018f",
+      "artifact_hash": "sha256:112346f8e356b0c18cc8aaf3926f67e5739fde7c053e66e0d6bb435671d0b37c",
       "checks": [
         {
-          "name": "authored-sections",
+          "name": "host_shell",
           "status": "passed"
         },
         {
-          "name": "current-rules",
+          "name": "inventory",
           "status": "passed"
         },
         {
-          "name": "docs-checks",
-          "status": "passed"
-        },
-        {
-          "name": "internal-links",
-          "status": "passed"
-        },
-        {
-          "name": "reviewed-workflows-unchanged",
+          "name": "parity",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "Record release proof",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+            "intent_id": "intent:change_01MB83HCD4R66B3Q8HCTX57NFN",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+            "intent_id": "intent:change_01MB83HCD4R66B3Q8HCTX57NFN",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB7QH2NWDNZYQSFAPV4C8PHA",
+            "detail": "trajectory:branch_01MB83HCK7Z5GX0AY55FGRBW75",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+            "intent_id": "intent:change_01MB83HCD4R66B3Q8HCTX57NFN",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01MB7QH2NWDNZYQSFAPV4C8PHA",
+            "detail": "trajectory:branch_01MB83HCK7Z5GX0AY55FGRBW75",
             "event_id": "event:5",
-            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+            "intent_id": "intent:change_01MB83HCD4R66B3Q8HCTX57NFN",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           }
@@ -1563,51 +1692,48 @@
         "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB7QH2NWDNZYQSFAPV4C8PHA": {
+          "branch_01MB83HCK7Z5GX0AY55FGRBW75": {
             "evidence_only": true,
-            "id": "branch_01MB7QH2NWDNZYQSFAPV4C8PHA",
-            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+            "id": "branch_01MB83HCK7Z5GX0AY55FGRBW75",
+            "intent_id": "intent:change_01MB83HCD4R66B3Q8HCTX57NFN",
             "steps": [
               {
-                "action": "trajectory.record",
-                "command": "git diff --check",
+                "action": "Verify release gating",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".github/workflows/ci.yml",
-                  ".github/actions/ci-context/action.yml",
-                  "docs/studies/batch-admission.md",
-                  "CONTRIBUTING.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  "GitHub documentation requires merge_group for a queue. Both active strict rulesets require core and Supabase results. The accepted event verifier rejects a merge group. Release #2899 already selected fewer jobs. Evaluation and operating sequence recorded in #2754. The tagged v0.209.0 macOS arm64 artifact was verified against the Actions digest and included checksum."
+                  ".github/workflows/release.yml",
+                  "tests/fixtures/release-draft-gated-2879.yml"
                 ],
-                "proof_refs": [
-                  "current-rules",
-                  "internal-links",
-                  "docs-checks",
-                  "reviewed-workflows-unchanged"
-                ],
+                "proof_refs": [],
                 "scope": [
-                  "CONTRIBUTING.md"
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
               },
               {
-                "action": "trajectory.record",
-                "command": "decapod workspace reconcile --dry-run --base-branch master --json",
+                "action": "Record release proof",
+                "command": "bash assets/tools/verify_release_cli_parity.sh",
                 "custody_event_id": "event:5",
                 "observations": [
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  "CONTRIBUTING.md",
-                  "Accepted #2911 moved master to 170fc43 and made the prior source preflight stale. Explicitly preserved both sets of authored paragraphs across all eight specs. Every spec except the intended operations addition matches the new accepted target after refresh. No source or workflow changes against master."
+                  ".github/release.toml",
+                  ".github/workflows/release.yml",
+                  ".decapod/config.toml",
+                  "tests/release_workflow_policy.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "src/decapod/core/readiness_profile.rs",
+                  "assets/tools/verify_release_cli_parity.sh",
+                  "tests/release_cli_parity_2849.rs",
+                  "Real 0.209.0 archive passed 55 command checks and 177 capabilities. Wrong digest rejected. The six host shell simulations passed on Bash 5 with stable settings and Bash 3 with prerelease settings. All 121 reviewed inventory paths reconciled."
                 ],
                 "proof_refs": [
-                  "authored-sections",
-                  "docs-checks",
-                  "reviewed-workflows-unchanged"
+                  "host_shell",
+                  "parity",
+                  "inventory"
                 ],
                 "scope": [
-                  "CONTRIBUTING.md"
+                  "Release workflow, release-plz configuration, reviewed inventory, regression tests and release operations",
+                  "root"
                 ],
                 "sequence": 5,
                 "validation_findings": []
@@ -1617,39 +1743,39 @@
         }
       },
       "declared_commands": [
-        "decapod govern artifacts reconcile-merge",
-        "decapod rpc --op specs.refresh --params '{}'",
-        "decapod workspace reconcile --dry-run --base-branch master --json",
-        "git diff --check",
-        "python3 -I -B tests/test_research_packages.py"
+        "bash assets/tools/verify_release_cli_parity.sh",
+        "git diff --check"
       ],
       "destination": "pull request",
       "evidence": [
-        "Accepted #2911 moved master to 170fc43 and made the prior source preflight stale. Explicitly preserved both sets of authored paragraphs across all eight specs. Every spec except the intended operations addition matches the new accepted target after refresh. No source or workflow changes against master.",
-        "GitHub documentation requires merge_group for a queue. Both active strict rulesets require core and Supabase results. The accepted event verifier rejects a merge group. Release #2899 already selected fewer jobs. Evaluation and operating sequence recorded in #2754. The tagged v0.209.0 macOS arm64 artifact was verified against the Actions digest and included checksum."
+        "Real 0.209.0 archive passed 55 command checks and 177 capabilities. Wrong digest rejected. The six host shell simulations passed on Bash 5 with stable settings and Bash 3 with prerelease settings. All 121 reviewed inventory paths reconciled."
       ],
       "inspected_files": [
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".github/actions/ci-context/action.yml",
-        ".github/workflows/ci.yml",
-        "CONTRIBUTING.md",
-        "docs/studies/batch-admission.md"
+        ".github/workflows/release.yml",
+        "tests/fixtures/release-draft-gated-2879.yml"
       ],
-      "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+      "intent_id": "intent:change_01MB83HCD4R66B3Q8HCTX57NFN",
       "modified_files": [
-        ".decapod/managed/specs/OPERATIONS.md",
-        "CONTRIBUTING.md"
+        ".decapod/config.toml",
+        ".github/release.toml",
+        ".github/workflows/release.yml",
+        "assets/tools/verify_release_cli_parity.sh",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/release_cli_parity_2849.rs",
+        "tests/release_workflow_policy.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "CONTRIBUTING.md"
+        "Release workflow, release-plz configuration, reviewed inventory, regression tests and release operations",
+        "root"
       ],
-      "run_id": "branch_01MB7QH2NWDNZYQSFAPV4C8PHA",
+      "run_id": "branch_01MB83HCK7Z5GX0AY55FGRBW75",
       "schema_version": "1.2.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01mb7qfr7w5kf8cy",
+      "task_id": "arch_01mb83gr6xytxng1",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

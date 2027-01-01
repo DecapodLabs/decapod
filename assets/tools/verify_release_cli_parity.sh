@@ -134,6 +134,16 @@ if [ -n "$ARCHIVE" ]; then
     echo "RELEASE_CLI_PARITY_FAILED: archive does not exist: $ARCHIVE" >&2
     exit 1
   fi
+  # cargo-dist supplies a SHA-256 sidecar. Bind it to the actual input,
+  # never to an arbitrary path printed in the checksum file.
+  if [ -e "$ARCHIVE.sha256" ]; then
+    expected="$(awk 'NR == 1 {print $1}' "$ARCHIVE.sha256")"
+    actual="$(shasum -a 256 < "$ARCHIVE" | awk '{print $1}')"
+    if [ "$expected" != "$actual" ]; then
+      echo "RELEASE_CLI_PARITY_FAILED: checksum mismatch for $ARCHIVE" >&2
+      exit 1
+    fi
+  fi
   case "$ARCHIVE" in
     *.tar.xz|*.txz|*.tar.gz|*.tgz|*.tar)
       tar -xf "$ARCHIVE" -C "$EXTRACT_DIR"
