@@ -1433,6 +1433,11 @@
       "proof_refs": [
         "tests/release_cli_parity_2849.rs"
       ]
+    },
+    {
+      "id": "chk-reconcile-39790af48ede",
+      "summary": "merge: reconcile origin/master (39790af48ede) managed spec projections and governance journal",
+      "input_digest": "sha256:6309533aec65578fa18357f12ec35580f7c622caf811341dd34d602610940807"
     }
   ],
   "intents": {

@@ -124,6 +124,17 @@ fn invalid(message: &str) -> DecapodError {
     DecapodError::ValidationError(format!("REFLECTION_{message}"))
 }
 
+fn context_changed(journal: &Journal, retry: &str) -> DecapodError {
+    let guidance = if journal.receipts.len() == ROUND_LIMIT {
+        "no reflection rounds remain. A new submission with current custody and the latest token \
+         can only record budget exhaustion. Preserve the work and receipts. Ask an independent \
+         human for direction before starting a fresh governed task."
+    } else {
+        retry
+    };
+    invalid(&format!("CONTEXT_CHANGED: {guidance}"))
+}
+
 fn digest(value: &impl Serialize) -> Result<String, DecapodError> {
     governance_document::digest(
         &serde_json::to_value(value).map_err(|e| invalid(&format!("INVALID_INPUT: {e}")))?,
@@ -542,8 +553,9 @@ pub fn submit(root: &Path, request: &Request) -> Result<Outcome, DecapodError> {
                 // Do not replay a conclusion against changed governing bytes.
                 let current = context(root, &plan, &receipt.evidence)?;
                 if current != receipt.outcome.context_digest {
-                    return Err(invalid(
-                        "CONTEXT_CHANGED: re-query with a new submission and the latest token",
+                    return Err(context_changed(
+                        journal,
+                        "re-query with a new submission and the latest token",
                     ));
                 }
                 return Ok(receipt.outcome.clone());
@@ -749,7 +761,7 @@ pub fn check_execute(
     if custody(root, &journal.task_id)? != journal.custody_digest
         || context(root, plan, &last.evidence)? != last.outcome.context_digest
     {
-        return Err(invalid("CONTEXT_CHANGED: re-query before execution"));
+        return Err(context_changed(journal, "re-query before execution"));
     }
     Ok(())
 }
