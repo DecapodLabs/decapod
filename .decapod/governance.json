@@ -1419,6 +1419,11 @@
       "id": "sync2899",
       "summary": "merge: reconcile origin/master (3fba1527bbc9) managed spec projections and governance journal",
       "input_digest": "sha256:27e77c1de0d4a02aaa80c5c29037575d699b0e6f53ba513820202bfac052bd0d"
+    },
+    {
+      "id": "review2899",
+      "summary": "Bind native Git and concurrent open to the v0.209.0 release (#2872)",
+      "input_digest": "sha256:30e1a9aa08c528b4b147a029879318492899a192ef9571db5c5f481530d50347"
     }
   ],
   "intents": {
@@ -1464,32 +1469,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "New histories use native staging with the locked core and keep index rows in the atomic publication. Existing manifest descendants retain the legacy format.",
-          "reviewed_code_fingerprint": "caf871bcc24ada10e1652fa406aaabc4b76e9ef1311cd9b2e249619e5be00a82",
-          "reviewed_diff_fingerprint": "1d8a58058474f0c4631308d7b0958f47d4a600390212ac92efdb03454e98d4aa",
+          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
+          "reviewed_diff_fingerprint": "f657891b7827b66d9667a7b2b0e71b7af83f45ef0b8a9df88a9d9857af0ccaa7",
           "spec_material_hash": "6f8c259b0f76a41e556fb52f6fc1c7d4117c8a7f4d393cbd140192f32339155e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The driver exposes observations and generation-bound publication alongside the compatible OID-only call.",
-          "reviewed_code_fingerprint": "caf871bcc24ada10e1652fa406aaabc4b76e9ef1311cd9b2e249619e5be00a82",
-          "reviewed_diff_fingerprint": "1d8a58058474f0c4631308d7b0958f47d4a600390212ac92efdb03454e98d4aa",
+          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
+          "reviewed_diff_fingerprint": "f657891b7827b66d9667a7b2b0e71b7af83f45ef0b8a9df88a9d9857af0ccaa7",
           "spec_material_hash": "69f5911bafbff486c6ad2f76c4c2727492f8a05894929fe097bbdb0a6dc4827a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The existing manifest lineage stays writable without an automatic migration. Unattached objects do not imply a published ref.",
-          "reviewed_code_fingerprint": "caf871bcc24ada10e1652fa406aaabc4b76e9ef1311cd9b2e249619e5be00a82",
-          "reviewed_diff_fingerprint": "1d8a58058474f0c4631308d7b0958f47d4a600390212ac92efdb03454e98d4aa",
+          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
+          "reviewed_diff_fingerprint": "f657891b7827b66d9667a7b2b0e71b7af83f45ef0b8a9df88a9d9857af0ccaa7",
           "spec_material_hash": "fdec46ff67cbe3204bcfdc5e446201ef0e394535eb6b4e9a4676e28f95ac5515"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Reject missing parent state and inconsistent original observations. The atomic response must verify the requested updates before success.",
-          "reviewed_code_fingerprint": "caf871bcc24ada10e1652fa406aaabc4b76e9ef1311cd9b2e249619e5be00a82",
-          "reviewed_diff_fingerprint": "1d8a58058474f0c4631308d7b0958f47d4a600390212ac92efdb03454e98d4aa",
+          "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
+          "reviewed_diff_fingerprint": "f657891b7827b66d9667a7b2b0e71b7af83f45ef0b8a9df88a9d9857af0ccaa7",
           "spec_material_hash": "ebcce8ac8bbc76acf05345dfe7e32ec0ea9b8a6cb1fcd6218da9ba970d69673a"
         }
       ],
@@ -1501,7 +1506,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798774493Z"
+      "updated_at": "1798776504Z"
     },
     "trajectory": {
       "active_boundaries": [
