@@ -1038,3 +1038,159 @@ fn session_expiry_revocation_and_renewal_govern_validation_proof_archival() {
     let persisted = lookup(&repo, &store, &head).unwrap();
     assert_eq!(persisted.task_binding(), &binding_recovered.task);
 }
+
+#[test]
+fn inline_validation_lease_heartbeat_sqlite_extends_same_holder_and_fails_closed_2907() {
+    let _agent_guard = crate::core::todo::test_current_agent_id_guard("heartbeat-2907-agent");
+    let (_temp, _repo, store, _) = fixture();
+    let agent_a = crate::current_agent_id();
+    let now_secs = crate::core::time::now_epoch_z()
+        .trim_end_matches('Z')
+        .parse::<u64>()
+        .unwrap();
+    let shortened = todo::renew_claim_lease(&store.root, TASK, &agent_a, Some(120)).unwrap();
+    assert_eq!(shortened.get("status").and_then(|v| v.as_str()), Some("ok"));
+    let binding = todo::capture_validation_binding(&store.root, TASK).unwrap();
+    assert_eq!(binding.assignee, agent_a);
+    let initial_gen = binding.lease_generation;
+    let initial_rev = binding.revision;
+
+    // Baseline negative control: without inline heartbeat, checking custody past
+    // original expiry (now + 200s) fails with TASK_LEASE_EXPIRED_OR_RELEASED.
+    let after_orig_expiry = format!("{}Z", now_secs + 200);
+    let expired_err = DbBroker::new(&store.root)
+        .with_conn(
+            &todo::todo_db_path(&store.root),
+            "test",
+            None,
+            "test.2907.baseline_expired",
+            |conn| {
+                todo::check_validation_binding_at_on_conn(conn, &binding, false, &after_orig_expiry)
+            },
+        )
+        .unwrap_err()
+        .to_string();
+    assert!(
+        expired_err.contains("TASK_LEASE_EXPIRED_OR_RELEASED"),
+        "expected TASK_LEASE_EXPIRED_OR_RELEASED before heartbeat, got: {expired_err}"
+    );
+
+    // 1. Positive path: inline heartbeat at now+60s extends TTL without changing
+    //    lease_generation, revision, or ownership, so custody stays valid at now+200s!
+    let mid_poll_ts = format!("{}Z", now_secs + 60);
+    let receipt = todo::heartbeat_validation_lease_for_actor_at(
+        &store.root,
+        TASK,
+        &agent_a,
+        initial_gen,
+        Some(1800),
+        &mid_poll_ts,
+    )
+    .expect("same-holder, same-generation inline heartbeat must succeed");
+    assert_eq!(receipt.task_id, TASK);
+    assert_eq!(receipt.agent_id, agent_a);
+    assert_eq!(receipt.lease_generation, initial_gen);
+    assert!(receipt.extended);
+
+    let after_hb = todo::capture_validation_binding(&store.root, TASK).unwrap();
+    assert_eq!(after_hb.lease_generation, initial_gen);
+    assert_eq!(after_hb.revision, initial_rev);
+    assert_eq!(after_hb.assignee, agent_a);
+    DbBroker::new(&store.root)
+        .with_conn(
+            &todo::todo_db_path(&store.root),
+            "test",
+            None,
+            "test.2907.post_hb_valid",
+            |conn| todo::check_validation_binding_at_on_conn(conn, &binding, false, &after_orig_expiry),
+        )
+        .expect("extended same-generation lease must pass validation custody check past original expiry");
+
+    // 2. Adversarial fail-closed #1: explicit release aborts inline heartbeat
+    //    with TASK_LIFECYCLE_CUSTODY_CHANGED.
+    todo::release_task_as_actor_local(&store.root, TASK, &agent_a).unwrap();
+    let release_err = todo::heartbeat_validation_lease_for_actor_at(
+        &store.root,
+        TASK,
+        &agent_a,
+        initial_gen,
+        Some(1800),
+        &after_orig_expiry,
+    )
+    .expect_err("explicitly released lease must fail closed")
+    .to_string();
+    assert!(
+        release_err.contains("TASK_LIFECYCLE_CUSTODY_CHANGED"),
+        "expected TASK_LIFECYCLE_CUSTODY_CHANGED after release, got: {release_err}"
+    );
+
+    // 3. Adversarial fail-closed #2: foreign actor takeover (new holder + gen)
+    //    aborts original actor's inline heartbeat and preserves foreign lease intact.
+    todo::claim_task_with_lease_local(
+        &store.root,
+        TASK,
+        "agent-foreign-takeover",
+        todo::ClaimMode::Exclusive,
+        Some(900),
+        None,
+    )
+    .unwrap();
+    let read_lease_tuple = || -> (String, i64, Option<String>) {
+        DbBroker::new(&store.root)
+            .with_conn(
+                &todo::todo_db_path(&store.root),
+                "test",
+                None,
+                "test.2907.read_foreign_lease",
+                |conn| {
+                    conn.query_row(
+                        "SELECT COALESCE(assigned_to,''), COALESCE(lease_generation,0), lease_expires_at FROM tasks WHERE id = ?1",
+                        db::params![TASK],
+                        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                    )
+                    .map_err(crate::core::error::DecapodError::from)
+                },
+            )
+            .unwrap()
+    };
+    let foreign_before = read_lease_tuple();
+    assert_eq!(foreign_before.0, "agent-foreign-takeover");
+    assert!(foreign_before.1 >= initial_gen);
+    let takeover_err = todo::heartbeat_validation_lease_for_actor_at(
+        &store.root,
+        TASK,
+        &agent_a,
+        initial_gen,
+        Some(1800),
+        &after_orig_expiry,
+    )
+    .expect_err("foreign takeover must fail closed")
+    .to_string();
+    assert!(
+        takeover_err.contains("TASK_LIFECYCLE_CUSTODY_CHANGED"),
+        "expected TASK_LIFECYCLE_CUSTODY_CHANGED on foreign takeover, got: {takeover_err}"
+    );
+    let foreign_after = read_lease_tuple();
+    assert_eq!(
+        foreign_after, foreign_before,
+        "rejected heartbeat must never mutate foreign actor's lease"
+    );
+
+    // 4. Adversarial fail-closed #3: same actor with bumped lease_generation
+    //    rejects stale expected_generation with TASK_LIFECYCLE_CUSTODY_CHANGED.
+    todo::renew_claim_lease(&store.root, TASK, "agent-foreign-takeover", Some(1200)).unwrap();
+    let bumped_err = todo::heartbeat_validation_lease_for_actor_at(
+        &store.root,
+        TASK,
+        "agent-foreign-takeover",
+        foreign_before.1,
+        Some(1800),
+        &after_orig_expiry,
+    )
+    .expect_err("bumped lease_generation must reject stale expected_generation")
+    .to_string();
+    assert!(
+        bumped_err.contains("TASK_LIFECYCLE_CUSTODY_CHANGED"),
+        "expected TASK_LIFECYCLE_CUSTODY_CHANGED on generation bump, got: {bumped_err}"
+    );
+}

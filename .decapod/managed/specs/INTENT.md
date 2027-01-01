@@ -1,3 +1,13 @@
+## Inline Remote-CI Lease Heartbeat (#2907), Merge Spec Heading Regression Detection (#2909) & Formal Factory Normalization Polish (#2898)
+
+Hardens long-running remote validation custody, merge-time Living Specs integrity, and Ring-0 path/pattern normalization without adding background daemons or weakening fail-closed boundaries:
+
+- **Inline poll-loop task lease heartbeat renewal during remote CI waits (`#2907`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/lib.rs`)**: Prevents an active agent's default 1-hour exclusive task lease from expiring mid-wait during 60–80 minute GitHub Actions or Buildkite remote preflights while keeping `decapod validate` strictly daemonless (`INV-DAEMONLESS`, zero background threads or timers). Renews the active task's heartbeat inline inside the synchronous remote CI polling loop at a bounded interval strictly when the exact `(agent_id, task_id, lease_generation)` that entered validation still holds the lease, and aborts fail-closed immediately with `TASK_LIFECYCLE_CUSTODY_CHANGED` if another actor took over, superseded, or explicitly released custody.
+- **Deterministic `SPEC_HEADING_REGRESSION` detection during `reconcile-merge` (`#2909`, `src/decapod/core/project_specs.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Compares top-level `
+
+## ` headings in `.decapod/managed/specs/*.md` between the accepted base commit and current working tree (or target commit) during `decapod govern artifacts reconcile-merge` and Living Specs audits, failing closed with `SPEC_HEADING_REGRESSION` naming the exact spec file(s) and dropped heading(s) unless explicitly acknowledged via `--allow-dropped-spec-headings` while avoiding false positives on added/edited sections or headings inside fenced code blocks.
+- **Round-4 Formal Factory normalization symmetry (`#2898`, `src/decapod/core/trajectory/execution.rs`, `src/decapod/core/validation_history.rs`)**: Rejects unsupported POSIX wildcard characters (`?`, `[`, `]`) in `normalize_governed_pattern` for symmetry with `normalize_governed_path`, and normalizes leading `./` segments in `ReleaseTransitionClaim.changed_paths` (and policy exemption paths) when comparing against `git diff --name-only`.
+
 ## Container/VirtioFS-Aware Bounded `observe_checkout()` Timeouts & Actionable Load Diagnostics (#2908)
 
 Prevents clean containerized workspaces mounted over VirtioFS (with 50+ registered worktrees and concurrent containers) from falsely failing `decapod workspace attach` or `decapod validate` with generic `AUTHORING_CHECKOUT_UNVERIFIED` or `AUTHORING_CHECKOUT_CHANGED` when `git worktree list --porcelain -z` slightly exceeds 15 seconds, while preserving strict fail-closed checkout verification (`INV-BOUNDED-VALIDATE`):
@@ -2347,7 +2357,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b`
+- Repository signal fingerprint: `55a51c1bc788953d0699f7a9d34e5fd82e8b4c7b9e697ada6a1ba673ec63b239`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

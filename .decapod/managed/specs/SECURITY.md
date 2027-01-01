@@ -1,3 +1,15 @@
+## Inline Heartbeat Custody Fencing (#2907), Merge Spec Regression Prevention (#2909) & Normalization Fail-Closed Boundaries (#2898)
+
+- **Strict same-holder, same-generation lease fencing & `INV-DAEMONLESS` (`#2907`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`)**:
+  - Inline poll-loop renewal never spawns background threads or daemons (`INV-DAEMONLESS`), never acquires an unheld lease, never rotates `lease_generation`, and never renews `LocalProvisionalOffline` leases.
+  - Both SQLite (`heartbeat_claim_lease_for_authenticated_actor_at` with `Some(expected_generation)`) and sidecar (`FrontierTodoStore::heartbeat_lease` multi-ref CAS after `fetch_control_refs()`) fail closed with `TASK_LIFECYCLE_CUSTODY_CHANGED` on any holder change, generation bump, explicit release, or expiry, preserving foreign actors' active leases untouched.
+- **Fail-closed Living Specs section retention during merge reconciliation (`#2909`, `src/decapod/core/project_specs.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**:
+  - `reconcile_merge` refuses to write `.decapod/governance.json` if any accepted-base `
+
+## ` heading in `.decapod/managed/specs/*.md` was silently dropped in the working tree, preventing accidental erasure of institutional architecture/security specifications during 3-way conflict resolution unless explicitly opted in via `--allow-dropped-spec-headings`.
+- **Fail-closed POSIX wildcard & exemption path normalization (`#2898`, `src/decapod/core/trajectory/execution.rs`, `src/decapod/core/validation_history.rs`)**:
+  - `normalize_governed_pattern` rejects `?`, `[`, and `]` so unsupported POSIX character classes or single-char wildcards never degrade silently into literal string matching; `normalize_exemption_rel_path` strips benign leading `./` prefixes while continuing to reject bare `./`, NUL bytes, and `../` parent traversal before Git-diff exemption verification.
+
 ## Fail-Closed Bounded Checkout Observation Ceilings (#2908)
 
 - **Strict `INV-BOUNDED-VALIDATE` ceiling & zero timeout-as-pass (`src/decapod/core/workspace.rs`, `src/decapod/core/authoring.rs`)**:
@@ -2288,7 +2300,7 @@ An absent parent cannot start a new history. A native revision takes precedence 
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b`
+- Repository signal fingerprint: `55a51c1bc788953d0699f7a9d34e5fd82e8b4c7b9e697ada6a1ba673ec63b239`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

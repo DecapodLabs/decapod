@@ -1,3 +1,16 @@
+## Operating Long Remote-CI Validations (#2907) & Merge Living Specs Audits (#2909)
+
+- **Long-running GitHub Actions / Buildkite validation waits (`#2907`)**:
+  - During `decapod validate` remote preflights (60–80+ minutes), the synchronous poll loop automatically renews the active task's own heartbeat lease every 5 minutes without spawning background processes (`INV-DAEMONLESS`) and without rotating `lease_generation` or invalidating `ValidationBinding`.
+  - If validation aborts mid-poll with `TASK_LIFECYCLE_CUSTODY_CHANGED`, another actor legitimately took over, superseded, or released the task lease; inspect `decapod todo status` / `decapod todo list` before reclaiming or re-validating rather than forcing renewal.
+- **Resolving `SPEC_HEADING_REGRESSION` during `decapod govern artifacts reconcile-merge` (`#2909`)**:
+  - When multi-branch `git merge --no-ff` conflict resolution accidentally removes one or more accepted-base `
+
+## ` headings in `.decapod/managed/specs/*.md`, `decapod govern artifacts reconcile-merge` fails closed before writing `.decapod/governance.json` and lists each affected spec file and dropped heading.
+  - Restore the missing `
+
+## ` section(s) from the accepted base commit (`git show <base>:.decapod/managed/specs/<FILE>.md`) and re-run `decapod govern artifacts reconcile-merge`. Only pass `--allow-dropped-spec-headings` when a top-level section removal is explicitly intentional; the CLI emits a structured warning to `stderr` while outputting the reconciled JSON document to `stdout`.
+
 ## Operating Container/VirtioFS Checkout Observation Timeouts (#2908)
 
 - **Triaging `AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD` on containerized VirtioFS mounts**:
@@ -1049,7 +1062,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b`
+- Repository signal fingerprint: `55a51c1bc788953d0699f7a9d34e5fd82e8b4c7b9e697ada6a1ba673ec63b239`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

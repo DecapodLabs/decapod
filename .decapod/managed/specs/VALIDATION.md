@@ -1,3 +1,21 @@
+## Inline Poll-Loop Lease Heartbeat (#2907), Merge Spec Heading Regression (#2909) & Normalization Polish (#2898) Verification
+
+- **RED -> GREEN baseline reproduction on `3fba1527b`**:
+  - **RED baseline (`0/3` passed before production edits)**:
+    - `core::trajectory::execution::tests::normalize_governed_pattern_rejects_unsupported_posix_wildcards_2898` failed (`Some("src/export/file?.rs") != None`).
+    - `core::validation_history::tests::evaluate_target_verification_status_normalizes_leading_dot_slash_in_claim_changed_paths_2898` failed (`./Cargo.toml` and `././Cargo.lock` rejected against `git diff --name-only`).
+    - `core::governance_document::tests::reconcile_merge_detects_dropped_accepted_base_spec_headings_2909` failed (`reconcile_merge` returned `Ok(GovernanceDocument)` despite dropped `
+
+## Custody & Durability Boundaries`).
+    - Baseline `#2907` negative control inside `inline_validation_lease_heartbeat_sqlite_extends_same_holder_and_fails_closed_2907` confirms unrenewed expiring lease fails with `TASK_LEASE_EXPIRED_OR_RELEASED`.
+  - **GREEN verification (`cargo test --locked --offline --lib`, `7/7` new tests + `79/79` neighboring regression tests passed)**:
+    - `#2907` (`4/4`): `poll_loop_renews_lease_heartbeat_inline_and_aborts_fail_closed_on_custody_change_2907` (same-thread `INV-DAEMONLESS` invocation, 300s bounded interval pacing, immediate fail-closed abort on `TASK_LIFECYCLE_CUSTODY_CHANGED`), `snapshot_host_inline_poll_heartbeat_renews_same_thread_and_surfaces_custody_changed_blocker_2907` (full `SnapshotHost` multi-poll progress wait + exact `TASK_LIFECYCLE_CUSTODY_CHANGED` blocker code), `inline_validation_lease_heartbeat_sqlite_extends_same_holder_and_fails_closed_2907` (SQLite TTL extension without rotating `lease_generation`/`revision`/holder, plus explicit release, foreign takeover, and generation-bump fail-closed controls), and `inline_validation_lease_heartbeat_sidecar_extends_same_holder_and_fails_closed_2907` (sidecar atomic CAS heartbeat + explicit release + foreign takeover fail-closed controls).
+    - `#2909` (`1/1`): `reconcile_merge_detects_dropped_accepted_base_spec_headings_2909` (added/edited sections and fenced-code headings pass cleanly; dropped accepted-base `
+
+## ` heading fails closed with `SPEC_HEADING_REGRESSION` naming exact file and heading; `allow_dropped_spec_headings: true` succeeds with structured `SpecHeadingAuditReport`; standalone commit-to-commit audit catches dropped headings and deleted spec files).
+    - `#2898` (`2/2`): `normalize_governed_pattern_rejects_unsupported_posix_wildcards_2898` and `evaluate_target_verification_status_normalizes_leading_dot_slash_in_claim_changed_paths_2898` (including `./` and `../Cargo.toml` negative controls).
+    - Neighboring regression suites (`79/79` passed): `core::governance_document::tests::reconcile_merge`, `core::workspace_reconcile::`, `core::validation_history::archive_tests::`, `core::validation_runtime::snapshot::automatic_tests::`, `core::snapshot_provider::automatic::tests::`, `core::trajectory::execution::tests::`, plus `cargo fmt --all -- --check`, zero clippy warnings across all modified files, `bash assets/tools/source_ci/pre-build-validate.sh`, and `verify-checkpoints --publication-material`.
+
 ## Container/VirtioFS-Aware `observe_checkout()` Timeout & Diagnostics Verification (#2908)
 
 - **RED -> GREEN reproduction (`tests/unit/core/workspace_tests.rs`, baseline `3fba1527bbc9`)**:
@@ -3575,7 +3593,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b`
+- Repository signal fingerprint: `55a51c1bc788953d0699f7a9d34e5fd82e8b4c7b9e697ada6a1ba673ec63b239`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

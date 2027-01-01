@@ -1416,6 +1416,11 @@
       "id": "cp-sync-master-170fc43f",
       "summary": "Sync origin/master 170fc43f (PR #2911: #2872 native Git history) via --no-ff and reconcile-merge preserving #2910, #2908, and #2911.",
       "input_digest": "sha256:87cc070ba244fbc6f84f578ca8403b6a09e8d375b72a1a9e5bd38e7f2ddf876e"
+    },
+    {
+      "id": "cp-merge-2907-2909-final",
+      "summary": "Merge #2907 inline CI lease heartbeat, #2909 spec heading regression audit, and #2898 normalization polish (adcfc7da6) via --no-ff ancestry onto #2910 + #2908.",
+      "input_digest": "sha256:b7830285fec0305cb9bbd6d7de24210354893a62084e746b1f0aad5c0abbe62a"
     }
   ],
   "intents": {

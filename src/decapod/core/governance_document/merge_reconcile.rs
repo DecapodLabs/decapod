@@ -6,11 +6,30 @@
 //! never promotes failed, stale, or missing proof to passing.
 use super::*;
 use crate::core::custody::{Custody, CustodyState, IntentEvent, IntentRecord, IntentStatus};
+use crate::core::project_specs::{
+    SpecHeadingAuditReport, audit_spec_heading_regressions_against_working_tree,
+};
 use crate::core::trajectory::{
     TrajectoryArtifact, TrajectoryCheck, TrajectoryLoop, validate_loops,
 };
 use crate::plan_governance::{GovernedPlan, SpecReview};
 use std::collections::{BTreeMap, BTreeSet};
+
+/// Options controlling `reconcile-merge` behavior (#2909).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ReconcileMergeOptions {
+    /// Explicitly acknowledge intentional removal of accepted-base `## ` Living
+    /// Specs headings instead of failing closed with `SPEC_HEADING_REGRESSION`.
+    pub allow_dropped_spec_headings: bool,
+}
+
+/// Outcome returned by [`reconcile_merge_with_options`], pairing the reconciled
+/// governance document with the deterministic Living Specs heading audit (#2909).
+#[derive(Debug, Clone)]
+pub struct ReconcileMergeOutcome {
+    pub document: GovernanceDocument,
+    pub spec_heading_audit: Option<SpecHeadingAuditReport>,
+}
 
 /// Read-only preflight for merging `.decapod/governance.json` between two
 /// immutable Git commits (`head` and `merge_head`) without writing to disk or
@@ -34,8 +53,19 @@ pub(crate) fn preview_reconcile_merge(
 }
 
 /// Reconcile an in-progress Git merge of `.decapod/governance.json` from
-/// immutable parent commits (`HEAD` and `MERGE_HEAD`).
+/// immutable parent commits (`HEAD` and `MERGE_HEAD`), failing closed if
+/// `.decapod/managed/specs/*.md` dropped accepted-base `## ` headings (#2909).
 pub fn reconcile_merge(root: &Path) -> Result<GovernanceDocument, DecapodError> {
+    reconcile_merge_with_options(root, ReconcileMergeOptions::default()).map(|out| out.document)
+}
+
+/// Reconcile an in-progress Git merge with explicit options and return both
+/// the reconciled governance document and the deterministic Living Specs
+/// heading regression audit (#2909).
+pub fn reconcile_merge_with_options(
+    root: &Path,
+    options: ReconcileMergeOptions,
+) -> Result<ReconcileMergeOutcome, DecapodError> {
     with_lock(root, || {
         crate::core::entrypoint_integrity::ensure_ungrafted(root)
             .map_err(|error| invalid(format!("GOVERNANCE_GIT_PROOF_UNAVAILABLE: {error}")))?;
@@ -49,9 +79,64 @@ pub fn reconcile_merge(root: &Path) -> Result<GovernanceDocument, DecapodError> 
         let head = immutable_archive_git(root, &["rev-parse", "--verify", "HEAD^{commit}"])?;
 
         let reconciled = compute_reconciled_merge(root, &head, &merge_head)?;
+        let spec_heading_audit = if let Some(base_commit) =
+            resolve_accepted_base_commit(root, &reconciled, &head, &merge_head)
+        {
+            let report = audit_spec_heading_regressions_against_working_tree(root, &base_commit)?;
+            if report.has_regressions() && !options.allow_dropped_spec_headings {
+                return Err(invalid(report.format_diagnostic()));
+            }
+            Some(report)
+        } else {
+            None
+        };
         save(root, &reconciled)?;
-        Ok(reconciled)
+        Ok(ReconcileMergeOutcome {
+            document: reconciled,
+            spec_heading_audit,
+        })
     })
+}
+
+fn resolve_accepted_base_commit(
+    root: &Path,
+    reconciled: &GovernanceDocument,
+    head: &str,
+    merge_head: &str,
+) -> Option<String> {
+    if let Some(change) = reconciled.change.as_ref() {
+        if is_accepted_on_target(root, merge_head, Some(change.target_base.as_str())) {
+            return Some(merge_head.to_string());
+        }
+        let norm = normalized_base_label(&change.target_base);
+        for candidate in [
+            format!("refs/remotes/origin/{norm}"),
+            format!("refs/heads/{norm}"),
+            change.target_base.clone(),
+        ] {
+            if let Ok(resolved) = immutable_archive_git(
+                root,
+                &["rev-parse", "--verify", &format!("{candidate}^{{commit}}")],
+            ) {
+                return Some(resolved);
+            }
+        }
+        if !change.base_commit.is_empty()
+            && let Ok(resolved) = immutable_archive_git(
+                root,
+                &[
+                    "rev-parse",
+                    "--verify",
+                    &format!("{}^{{commit}}", change.base_commit),
+                ],
+            )
+        {
+            return Some(resolved);
+        }
+    }
+    git(root, &["merge-base", head, merge_head])
+        .ok()
+        .filter(|sha| !sha.trim().is_empty())
 }
 
 fn compute_reconciled_merge(
