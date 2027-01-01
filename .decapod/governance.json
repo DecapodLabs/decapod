@@ -1426,6 +1426,11 @@
       "id": "cp-merge-master-e7420da11",
       "summary": "Merge origin/master e7420da11 (PR #2913 contributing admission guide, PR #2912 v0.209.1) and refresh 0.209.1 projections.",
       "input_digest": "sha256:3b30cde6af7d5cfbd1af47cc4ca9d7f964d453c2d2985fe4bd80cd143704b53d"
+    },
+    {
+      "id": "cp-2910-final-reviews",
+      "summary": "Bind canonical spec reviews for the combined #2910/#2907/#2908/#2909 candidate on v0.209.1.",
+      "input_digest": "sha256:acde74d0fb9124085030687f5a4307d8198dc766735e4f403da816e71480c3c4"
     }
   ],
   "intents": {
@@ -1470,34 +1475,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Synced origin/master 170fc43f (PR #2911 native history #2872) cleanly alongside #2910 and #2908.",
-          "reviewed_code_fingerprint": "b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b",
-          "reviewed_diff_fingerprint": "0ed6536c5a2a2d499f0b61ce39a510cbf3f6d8be7085ff39e94e111e20b762d9",
-          "spec_material_hash": "0dc5540e9cc4af46650de953064ce5d8a48c05a55880d98447f6746fcb95583c"
+          "reason": "Reviewed after integrating #2910 release parity uid fix, #2908 observe_checkout timeout, #2907 inline validation lease heartbeat, #2909 spec heading audit, and origin/master v0.209.1; prose reflects shipped behavior.",
+          "reviewed_code_fingerprint": "1b75e757a30ed06759e0042c2d6503d1b26fc0046006cd81fef420ce37aee94a",
+          "reviewed_diff_fingerprint": "b2b3c83a215e690fffa262467de2c736f0592e609862e552330f2467934dd965",
+          "spec_material_hash": "c80fb25944ad6ffb493faf910d1554c78b4c80278e39322a3482ea20567eaaff"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Synced origin/master 170fc43f (PR #2911 #2872) cleanly alongside #2910 and #2908.",
-          "reviewed_code_fingerprint": "b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b",
-          "reviewed_diff_fingerprint": "0ed6536c5a2a2d499f0b61ce39a510cbf3f6d8be7085ff39e94e111e20b762d9",
-          "spec_material_hash": "7f6fc2986cde0dad9cfc9515564bc1b6b5e46516fd7d81b7655ffe992dd113d0"
+          "reason": "Reviewed after integrating #2910 release parity uid fix, #2908 observe_checkout timeout, #2907 inline validation lease heartbeat, #2909 spec heading audit, and origin/master v0.209.1; prose reflects shipped behavior.",
+          "reviewed_code_fingerprint": "1b75e757a30ed06759e0042c2d6503d1b26fc0046006cd81fef420ce37aee94a",
+          "reviewed_diff_fingerprint": "b2b3c83a215e690fffa262467de2c736f0592e609862e552330f2467934dd965",
+          "spec_material_hash": "9fef5b4d7fd8f61da806550ef1b1d9cb9cfe65cc58ac8d1ad323dc86ba1bbdab"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Synced origin/master 170fc43f (PR #2911 #2872) cleanly alongside #2910 and #2908.",
-          "reviewed_code_fingerprint": "b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b",
-          "reviewed_diff_fingerprint": "0ed6536c5a2a2d499f0b61ce39a510cbf3f6d8be7085ff39e94e111e20b762d9",
-          "spec_material_hash": "140ca5f96191397e85961096fc48bc23860452580892ae0f5a4474e0e35ba413"
+          "reason": "Reviewed after integrating #2910 release parity uid fix, #2908 observe_checkout timeout, #2907 inline validation lease heartbeat, #2909 spec heading audit, and origin/master v0.209.1; prose reflects shipped behavior.",
+          "reviewed_code_fingerprint": "1b75e757a30ed06759e0042c2d6503d1b26fc0046006cd81fef420ce37aee94a",
+          "reviewed_diff_fingerprint": "b2b3c83a215e690fffa262467de2c736f0592e609862e552330f2467934dd965",
+          "spec_material_hash": "fb55ed343229f58604c74c94af4d5996234dde16b6b74fb9bb9da53c95ef7376"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Synced origin/master 170fc43f (PR #2911 #2872) cleanly alongside #2910 and #2908.",
-          "reviewed_code_fingerprint": "b074f899176ba186a023fb0f65ca36c3ca37fcb87e640081188f2d9772bb413b",
-          "reviewed_diff_fingerprint": "0ed6536c5a2a2d499f0b61ce39a510cbf3f6d8be7085ff39e94e111e20b762d9",
-          "spec_material_hash": "6eb9a3f0e84313705b0799afea3aeaac6dbec449722cd7b8eea6485e6eee5387"
+          "reason": "Reviewed after integrating #2910 release parity uid fix, #2908 observe_checkout timeout, #2907 inline validation lease heartbeat, #2909 spec heading audit, and origin/master v0.209.1; prose reflects shipped behavior.",
+          "reviewed_code_fingerprint": "1b75e757a30ed06759e0042c2d6503d1b26fc0046006cd81fef420ce37aee94a",
+          "reviewed_diff_fingerprint": "b2b3c83a215e690fffa262467de2c736f0592e609862e552330f2467934dd965",
+          "spec_material_hash": "29a5c61a9c00ad7a6be4f6e8db77df9e651f425ccf8db77b4e8b7ac959666ab3"
         }
       ],
       "state": "APPROVED",
@@ -1508,7 +1513,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798782763Z"
+      "updated_at": "1798793129Z"
     },
     "trajectory": {
       "active_boundaries": [
