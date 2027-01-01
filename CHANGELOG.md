@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.209.1](https://github.com/DecapodLabs/decapod/compare/v0.209.0...v0.209.1) - 2027-01-01
+
+### Other
+
+- *(contributing)* coordinate concurrent pull requests and releases ([#2754](https://github.com/DecapodLabs/decapod/pull/2754))
+- reconcile origin/master (3fba1527bbc9) managed spec projections and governance journal
+- Reconcile native history with the accepted #2903 merge ([#2872](https://github.com/DecapodLabs/decapod/pull/2872))
+- Create initial cloud refs once and preserve a competing opener’s progress ([#2872](https://github.com/DecapodLabs/decapod/pull/2872))
+- Stage native Git cloud histories and check observed ref generations ([#2872](https://github.com/DecapodLabs/decapod/pull/2872))
+
 ## [0.209.0](https://github.com/DecapodLabs/decapod/compare/v0.208.0...v0.209.0) - 2027-01-01
 
 ### Added
