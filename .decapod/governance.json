@@ -1414,6 +1414,11 @@
       "id": "review2903",
       "summary": "Bind cloud history and concurrent-open reviews to #2903 (#2872)",
       "input_digest": "sha256:5643ed3ab16837f4b3e35c02d3f8c76ffe9d8bdaadc7632e3901853218670ba3"
+    },
+    {
+      "id": "sync2899",
+      "summary": "merge: reconcile origin/master (3fba1527bbc9) managed spec projections and governance journal",
+      "input_digest": "sha256:27e77c1de0d4a02aaa80c5c29037575d699b0e6f53ba513820202bfac052bd0d"
     }
   ],
   "intents": {
