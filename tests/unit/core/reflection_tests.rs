@@ -391,14 +391,22 @@ fn source_change_invalidates_proceed_and_stale_evidence_is_not_written() {
         submit(temp.path(), &request)
             .unwrap_err()
             .to_string()
-            .contains("CONTEXT_CHANGED")
+            .contains(
+                "REFLECTION_CONTEXT_CHANGED: re-query with a new submission and the latest token"
+            )
     );
     let plan = plan_governance::load_plan(temp.path()).unwrap().unwrap();
-    assert!(check_execute(temp.path(), &temp.path().join(".decapod/data"), &plan, None).is_err());
+    assert!(
+        check_execute(temp.path(), &temp.path().join(".decapod/data"), &plan, None)
+            .unwrap_err()
+            .to_string()
+            .contains("REFLECTION_CONTEXT_CHANGED: re-query before execution")
+    );
     let status =
         crate::core::headless::inspect_persisted_escalation(temp.path(), Some(&request.task_id))
             .unwrap();
     assert_eq!(status.state, crate::core::headless::EscalationState::Stale);
+    assert_eq!(status.resume_handle.unwrap().remaining_rounds, 2);
     assert!(status.execution_blocked);
     assert!(!status.resume_ready && !status.completion_proven);
     let mut second = next(&request, &first, "new-context");
@@ -417,6 +425,67 @@ fn source_change_invalidates_proceed_and_stale_evidence_is_not_written() {
     assert_eq!(
         submit(temp.path(), &second).unwrap().disposition,
         Disposition::Proceed
+    );
+}
+
+#[test]
+fn spec_review_after_final_proceed_blocks_without_recommending_an_impossible_retry() {
+    use crate::core::headless::{EscalationState, inspect_persisted_escalation};
+
+    let (temp, request) = fixture(vec![]);
+    let root = temp.path();
+    let store = root.join(".decapod/data");
+    let spec = ".decapod/managed/specs/INTERFACES.md";
+    fs::create_dir_all(root.join(".decapod/managed/specs")).unwrap();
+    fs::write(root.join(spec), "# Read consistency\n").unwrap();
+    let first = submit(root, &request).unwrap();
+    let second = submit(root, &next(&request, &first, "second")).unwrap();
+    let third = next(&request, &second, "third");
+    let last = submit(root, &third).unwrap();
+    assert_eq!(last.disposition, Disposition::Proceed);
+    assert_eq!(last.remaining_rounds, 0);
+    let plan = plan_governance::load_plan(root).unwrap().unwrap();
+    check_execute(root, &store, &plan, None).unwrap();
+
+    let reviewed = plan_governance::review_spec(
+        root,
+        spec,
+        SpecReviewDisposition::Updated,
+        "Document the read consistency guarantee.",
+    )
+    .unwrap();
+    let before = bytes(root);
+    let error = check_execute(root, &store, &reviewed, None)
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("REFLECTION_CONTEXT_CHANGED: no reflection rounds remain"));
+    assert!(error.contains("can only record budget exhaustion"));
+    assert!(error.contains("independent human"));
+    assert!(!error.contains("re-query"));
+    assert_eq!(submit(root, &third).unwrap_err().to_string(), error);
+    let status = inspect_persisted_escalation(root, Some(&request.task_id)).unwrap();
+    assert_eq!(status.state, EscalationState::Stale);
+    assert_eq!(status.resume_handle.unwrap().remaining_rounds, 0);
+    assert!(status.execution_blocked && !status.terminal && !status.resume_ready);
+    assert_eq!(before, bytes(root));
+
+    let stop = submit(root, &next(&third, &last, "fourth")).unwrap();
+    assert_eq!(stop.reason, "budget_exhausted");
+    assert!(stop.terminal && stop.execution_blocked);
+    let status = inspect_persisted_escalation(root, Some(&request.task_id)).unwrap();
+    assert_eq!(status.state, EscalationState::Blocked);
+    let authority = status.escalation.unwrap().required_authority;
+    assert!(authority.independent_human_required && !authority.self_authorization_permitted);
+    let stopped = plan_governance::load_plan(root).unwrap().unwrap();
+    assert_eq!(
+        stopped.reflection.as_ref().unwrap().receipts,
+        reviewed.reflection.unwrap().receipts
+    );
+    assert!(
+        check_execute(root, &store, &stopped, None)
+            .unwrap_err()
+            .to_string()
+            .ends_with("REFLECTION_BUDGET_EXHAUSTED")
     );
 }
 
