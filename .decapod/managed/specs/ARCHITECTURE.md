@@ -1,3 +1,19 @@
+## Dual-Root Pass 1 Accepted-Base Parity Diagnostics (#2915)
+
+- **Fail-closed parity attribution (`#2915`, `src/decapod/core/native_proof/snapshot.rs`, `src/decapod/core/validation_runtime.rs`)**:
+  - Adds `native_proof::snapshot::accepted_base_divergent_paths` to compute exact relative paths where the frozen Pass 1 overlaid snapshot differs from the pure `accepted_base_sha` tree.
+  - Adds `validation_runtime::{AcceptedBaseParity, DualRootPass1Failure, classify_dual_root_pass1_failure, format_dual_root_pass1_failure, diagnose_accepted_base_parity}` wired into `execute_dual_root_base_verifiers` and readiness blocker-code extraction.
+  - When Dual-Root Pass 1 fails on an overlaid verifier, Decapod runs a bounded parity diagnostic on the unmodified `accepted_base_sha` checkout (`diagnose_accepted_base_parity`). If the exact same verifier fails on `accepted_base_sha` (`AcceptedBaseParity::BrokenOnAcceptedBase`), readiness remains **strictly blocked** (`publication_ready = false`, fail-closed) while emitting the distinct `BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE` blocker code and actionable guidance (`fix accepted_base_sha first` or obtain an owner-authorized contract transition) instead of misattributing a broken base to a candidate regression. If the base passes (`AcceptedBaseParity::BasePassed`) or parity cannot be proven (`AcceptedBaseParity::Inconclusive`), the failure remains `ACCEPTED_BASE_VERIFIER_FAILED`.
+
+## Plane 4 Sidecar Witness Repair & Actionable Corruption Diagnostics (#2904)
+
+- **Atomic sidecar Plane 4 quarantine-and-reinitialize (`#2904`, `src/decapod/core/witness_store.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**:
+  - Adds `witness_store::repair_witness_db(witness_db_path, dry_run) -> Result<WitnessRepairReport, DecapodError>` and `StateCommand::RepairWitnesses` (`decapod state repair-witnesses [--dir <DIR>] [--dry-run] [--format text|json]`).
+  - Resolves the active sibling sidecar target via `resolve_project_state_target` and fails closed (`STATE_SIDECAR_NOT_INITIALIZED`) if `<parent>/<repo>.decapod` is not initialized, isolating repair strictly to `<repo>.decapod/.local/witnesses.db` without touching Plane 2/3 Git-native sidecar objects/refs or legacy `.decapod/data/`.
+  - On healthy or absent stores, runs read-only `inspect_witness_db` with zero disk mutations (`status: "healthy"` or `"absent"`). On corruption with `--dry-run`, reports `status: "corrupt_dry_run"` with exact path, byte size, SHA-256 digest, and planned timestamped sibling quarantine path (`.local/witnesses.db.corrupt.<utc-ts>`) without modifying disk. On apply, acquires the exclusive advisory witness flock, re-checks integrity, atomically renames the corrupt `witnesses.db` (plus any `-wal`/`-shm`/`-journal` sidecars) to `.local/witnesses.db.corrupt.<utc-ts>` preserving forensic bytes, reinitializes a clean rollback-journal (`DELETE`, `synchronous=FULL`) Plane 4 schema via `initialize_witness_db_locked`, and verifies post-repair health (`status: "repaired"`).
+- **Actionable `Corrupt` open error hints (`#2904`, `src/decapod/core/witness_store.rs`)**:
+  - `HostWitnessStore::map_witness_storage_error` enriches `AdapterErrorKind::Corrupt` failures during `connect_write`, `connect_read`, and `ensure_initialized` while preserving `DecapodError::StorageError` and `StorageFailureKind::Corrupt`, appending an actionable recovery hint pointing to `decapod state repair-witnesses --dry-run` and `decapod state repair-witnesses`.
+
 ## Native cloud history (#2872)
 
 New cloud histories use Git commits, trees and blobs through the locked Memoria core. The storage backend holds unattached objects before an atomic ref update. Only the raw segments required for direct indexed reads accompany their lookup rows. Existing JSON manifest histories follow their original parent chain. No background conversion or local checkout is required. Manifest and active frontier initialization can only create absent refs. On a conflicting create or an uncertain protocol reply, opening a repository may use a stable, independently re-read peer state with matching schema and repository identity. It cannot credit that write to the opener or overwrite the peer’s work.
@@ -3627,8 +3643,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `b59f896da5fd77f15554442375ad085fc5ee24de9fc5e86520312668799b189b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (409 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

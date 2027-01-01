@@ -4213,6 +4213,19 @@ pub(crate) enum StateCommand {
     },
     /// Inspect or forensically quarantine and recover the Plane 4 host-local `witnesses.db` store.
     Witness(StateWitnessCli),
+    /// Inspect Plane 4 sidecar `.local/witnesses.db` and atomically quarantine-and-reinitialize if corrupted.
+    #[clap(name = "repair-witnesses")]
+    RepairWitnesses {
+        /// Project repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Report detected corruption and exact planned quarantine path without mutating disk.
+        #[clap(long = "dry-run")]
+        dry_run: bool,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
 }
 
 #[derive(clap::Args, Debug)]

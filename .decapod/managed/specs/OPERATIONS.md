@@ -1,3 +1,19 @@
+## Operating Dual-Root Pass 1 Base-Parity Diagnostics (#2915)
+
+- **Distinguishing broken accepted bases from candidate regressions (`#2915`)**:
+  1. When `decapod validate` fails during Dual-Root Pass 1, inspect the reported blocker code:
+     - `ACCEPTED_BASE_VERIFIER_FAILED`: the accepted base verifier passed on `accepted_base_sha` (or parity was inconclusive), so treat the failure as a candidate regression or unapproved verifier-contract break.
+     - `BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE`: the exact same verifier also fails on unmodified `accepted_base_sha` (for example, a wall-clock-expired test fixture on the base branch). Readiness remains fail-closed (`publication_ready = false`); land the fix on the accepted base branch first (or use an owner-authorized contract transition) and merge the repaired base into the work branch before re-running `decapod validate`.
+  2. Verify classifier behavior with `cargo test --locked --test dual_root_broken_base_2915`.
+
+## Operating Plane 4 Sidecar Witness Repair (#2904)
+
+- **Sanctioned dry-run and quarantine-reinit workflow (`#2904`)**:
+  1. When a workspace or RPC command fails with a Plane 4 `witnesses.db` `Corrupt` open error, follow the surfaced hint and run `decapod state repair-witnesses --dry-run --format json` to inspect `.local/witnesses.db` read-only and preview `planned_quarantine_path` (`.local/witnesses.db.corrupt.<utc-ts>`) without touching disk.
+  2. Run `decapod state repair-witnesses --format json` to atomically move the corrupt `witnesses.db` (and any `-wal`/`-shm`/`-journal` sidecars) to `.local/witnesses.db.corrupt.<utc-ts>` preserving forensic bytes and reinitialize a clean `DELETE`-mode Plane 4 schema while leaving Plane 2/3 Git-native sidecar refs and legacy `.decapod/data/` untouched.
+  3. On healthy or absent witness stores, `decapod state repair-witnesses` exits cleanly as a zero-mutation no-op (`status: "healthy"` or `"absent"`).
+  4. Verify with `cargo test --locked --test state_repair_witnesses_2904` and `decapod state status --format json`.
+
 ## Native cloud history (#2872)
 
 An existing manifest chain continues in its original format. Use an explicit migration with independent ancestry verification before moving such a chain to Git. A failed compare-and-swap may leave unreachable staged objects. Recheck the authoritative ref before interpreting a staged identifier as a published revision.
@@ -1051,8 +1067,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `b59f896da5fd77f15554442375ad085fc5ee24de9fc5e86520312668799b189b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (409 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

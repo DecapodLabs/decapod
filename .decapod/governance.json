@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e7420da118f0d04a95e67bedcb44767bdd99467d",
+    "accepted_commit": "39790af48eded691979758bf78f4e7a3849a7834",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -723,6 +723,11 @@
         "statement": "A classified version-only Decapod release preserves exactly its committed canonical source entrypoint versions under the existing verified source policy, while replacement headers, payloads, foreign origin and non-projection drift are refused.",
         "status": "open"
       },
+      "claim:stale-exhausted-2917": {
+        "falsifier": "A stale zero-round check recommends retrying or mutates the journal, an earlier stale check loses retry guidance, or execution becomes possible without fresh authority.",
+        "statement": "The execution check preserves REFLECTION_CONTEXT_CHANGED, explains the zero-round stop and leaves ordinary refreshes, authority and receipts unchanged.",
+        "status": "open"
+      },
       "claim:strict-protocol-rollout": {
         "falsifier": "The fallback accepts altered or new carrier content after only changing the review digest, supported R failure falls back to H, or an old released executable is claimed to acquire unimplemented bootstrap behavior.",
         "proof_refs": [
@@ -1386,54 +1391,76 @@
     }
   },
   "change": {
-    "id": "change_01MB84M96R200VE020JXVDB56K",
-    "base_commit": "e7420da118f0d04a95e67bedcb44767bdd99467d",
+    "id": "pr-2904-2915",
+    "base_commit": "39790af48eded691979758bf78f4e7a3849a7834",
     "target_base": "origin/master"
   },
   "claims": {
-    "stale-exhausted-2917": {
-      "statement": "The execution check preserves REFLECTION_CONTEXT_CHANGED, explains the zero-round stop and leaves ordinary refreshes, authority and receipts unchanged.",
-      "falsifier": "A stale zero-round check recommends retrying or mutates the journal, an earlier stale check loses retry guidance, or execution becomes possible without fresh authority.",
-      "status": "open"
+    "claim:dual-root-broken-base-2915": {
+      "statement": "When Dual-Root Pass 1 fails on an overlaid verifier, Decapod executes a bounded accepted-base parity diagnostic and emits BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE while remaining fail-closed (publication_ready=false) only when the exact same verifier fails on unmodified accepted_base_sha; passing-base and inconclusive cases stay ACCEPTED_BASE_VERIFIER_FAILED.",
+      "falsifier": "A broken accepted base waives Pass 1 readiness, a candidate breaking a passing base verifier is misclassified as BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE, or an inconclusive parity check upgrades confidence.",
+      "status": "open",
+      "proof_refs": [
+        "decapod validate",
+        "tests/dual_root_broken_base_2915.rs"
+      ]
+    },
+    "claim:sidecar-witness-repair-2904": {
+      "statement": "decapod state repair-witnesses inspects sibling sidecar .local/witnesses.db read-only on healthy/absent/dry-run paths, fails closed when sidecar is uninitialized, atomically quarantines corrupt bytes plus WAL/SHM/journal sidecars before reinitializing a clean DELETE-mode store without touching Plane 2/3 refs, and Corrupt open errors include an actionable recovery hint.",
+      "falsifier": "Any healthy/absent/dry-run call mutates disk, an uninitialized sidecar succeeds, corrupt bytes are lost instead of quarantined, Plane 2/3 refs are altered, post-repair health fails, or Corrupt open errors omit the repair-witnesses hint.",
+      "status": "open",
+      "proof_refs": [
+        "decapod validate",
+        "tests/state_repair_witnesses_2904.rs"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "stale-context-2917",
-      "summary": "Explain the stale reflection stop at zero rounds and preserve refresh guidance while rounds remain.",
-      "input_digest": "sha256:92edd5ab21970890cfce8c6a982fe4867508f9ad724a22ae1a4d31fcdfaaefd0",
+      "id": "cp-2904-2915-v1",
+      "summary": "Implement decapod state repair-witnesses + Corrupt hint (#2904) and Dual-Root Pass 1 BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE parity diagnostic (#2915) with tests, living specs, and 0.209.1 projection refresh.",
+      "input_digest": "sha256:9e214a8e77f2463f3231b88734942d5dbcc5db378261939fe500669f2e9c49c4",
       "proof_refs": [
-        "docs/agent/error-recovery.md",
-        "tests/unit/core/reflection_tests.rs"
+        "tests/dual_root_broken_base_2915.rs",
+        "tests/state_repair_witnesses_2904.rs"
+      ]
+    },
+    {
+      "id": "cp-2904-2915-v2",
+      "summary": "Implement decapod state repair-witnesses + Corrupt hint (#2904) and Dual-Root Pass 1 BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE parity diagnostic (#2915) with tests, living specs, 4/4 canonical spec reviews, and 0.209.1 projection refresh.",
+      "input_digest": "sha256:3c1ca339aaca786f011b89b1ceef906fd1131297faee241f4a7e1f1979685c67",
+      "proof_refs": [
+        "tests/dual_root_broken_base_2915.rs",
+        "tests/state_repair_witnesses_2904.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MB84M96R200VE020JXVDB56K": {
+    "intent:run-2904-2915": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Fail closed on all Dual-Root Pass 1 failures; never mutate Plane 2/3 refs or healthy/absent witness stores; zero private references."
       ],
       "constraints": [
-        "root"
+        "src/decapod/core/witness_store.rs, src/decapod/cli.rs, src/decapod/lib.rs, src/decapod/core/native_proof/snapshot.rs, src/decapod/core/validation_runtime.rs, tests/state_repair_witnesses_2904.rs, tests/dual_root_broken_base_2915.rs, .decapod/managed/specs/*"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB84M96R200VE020JXVDB56K",
+      "id": "intent:run-2904-2915",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix exhausted stale reflection guidance in check-execute (#2917)\n\nPreserve the lifetime cap and existing error semantics. Explain stale context when the next proposal can only record exhaustion, preserve normal refreshes, add unit tests and update error recovery.",
-      "refined_intent": "Fix exhausted stale reflection guidance in check-execute (#2917)\n\nPreserve the lifetime cap and existing error semantics. Explain stale context when the next proposal can only record exhaustion, preserve normal refreshes, add unit tests and update error recovery.",
+      "raw_intent": "Implement DecapodLabs/decapod#2904 (decapod state repair-witnesses + actionable Corrupt hint) and #2915 (Dual-Root Pass 1 BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE parity diagnostic)",
+      "refined_intent": "Add sanctioned Plane 4 sidecar quarantine-reinit CLI + Corrupt error hints (#2904) and fail-closed Dual-Root Pass 1 accepted-base parity classification (#2915) with regression tests and living-spec updates.",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "accepted_user_outcome": "document any issues you found (as issues) --> then knock them out.",
+      "accepted_user_outcome": "Implement sanctioned Plane 4 sidecar witnesses.db quarantine-and-reinit CLI (decapod state repair-witnesses) with actionable Corrupt open hints (#2904) and fail-closed Dual-Root Pass 1 accepted-base parity diagnostics (BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE) (#2915).",
       "constraints": {
         "file_touch_budget": null,
         "forbidden_paths": []
@@ -1444,7 +1471,7 @@
         "candidate_attempted_elevation": false,
         "endpoint": "pull_request_then_merge",
         "explicit_narrowing": null,
-        "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
+        "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
         "rationale": "Agents may merge the validated PR after all required checks and forge review rules pass.",
         "remaining_steps": [
           "verify_behavior_and_docs",
@@ -1473,13 +1500,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Explain stale reflection after the last round (#2917) | Clarify stale context after the final reflection in #2917. Keep receipts, rejection, human authority and the lifetime cap intact.",
-          "owner": "codex-round-recovery",
-          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
+          "originating_outcome": "Implement sanctioned Plane 4 sidecar witnesses.db quarantine-and-reinit CLI (decapod state repair-witnesses) with actionable Corrupt open hints (#2904) and fail-closed Dual-Root Pass 1 accepted-base parity diagnostics (BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE) (#2915). | Sidecar Plane 4 witness repair (#2904) and Dual-Root Pass 1 base-parity diagnostics (#2915)",
+          "owner": "antigravity-dec-2904",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
+          "source_revision": "39790af48eded691979758bf78f4e7a3849a7834"
         },
         {
           "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
@@ -1493,13 +1520,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Explain stale reflection after the last round (#2917) | Clarify stale context after the final reflection in #2917. Keep receipts, rejection, human authority and the lifetime cap intact.",
-          "owner": "codex-round-recovery",
-          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
+          "originating_outcome": "Implement sanctioned Plane 4 sidecar witnesses.db quarantine-and-reinit CLI (decapod state repair-witnesses) with actionable Corrupt open hints (#2904) and fail-closed Dual-Root Pass 1 accepted-base parity diagnostics (BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE) (#2915). | Sidecar Plane 4 witness repair (#2904) and Dual-Root Pass 1 base-parity diagnostics (#2915)",
+          "owner": "antigravity-dec-2904",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
+          "source_revision": "39790af48eded691979758bf78f4e7a3849a7834"
         },
         {
           "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
@@ -1513,13 +1540,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Explain stale reflection after the last round (#2917) | Clarify stale context after the final reflection in #2917. Keep receipts, rejection, human authority and the lifetime cap intact.",
-          "owner": "codex-round-recovery",
-          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
+          "originating_outcome": "Implement sanctioned Plane 4 sidecar witnesses.db quarantine-and-reinit CLI (decapod state repair-witnesses) with actionable Corrupt open hints (#2904) and fail-closed Dual-Root Pass 1 accepted-base parity diagnostics (BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE) (#2915). | Sidecar Plane 4 witness repair (#2904) and Dual-Root Pass 1 base-parity diagnostics (#2915)",
+          "owner": "antigravity-dec-2904",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
+          "source_revision": "39790af48eded691979758bf78f4e7a3849a7834"
         },
         {
           "acceptance_condition": "Trust/custody invariants remain verified.",
@@ -1533,13 +1560,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Explain stale reflection after the last round (#2917) | Clarify stale context after the final reflection in #2917. Keep receipts, rejection, human authority and the lifetime cap intact.",
-          "owner": "codex-round-recovery",
-          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
+          "originating_outcome": "Implement sanctioned Plane 4 sidecar witnesses.db quarantine-and-reinit CLI (decapod state repair-witnesses) with actionable Corrupt open hints (#2904) and fail-closed Dual-Root Pass 1 accepted-base parity diagnostics (BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE) (#2915). | Sidecar Plane 4 witness repair (#2904) and Dual-Root Pass 1 base-parity diagnostics (#2915)",
+          "owner": "antigravity-dec-2904",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
+          "source_revision": "39790af48eded691979758bf78f4e7a3849a7834"
         },
         {
           "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
@@ -1553,13 +1580,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Explain stale reflection after the last round (#2917) | Clarify stale context after the final reflection in #2917. Keep receipts, rejection, human authority and the lifetime cap intact.",
-          "owner": "codex-round-recovery",
-          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
+          "originating_outcome": "Implement sanctioned Plane 4 sidecar witnesses.db quarantine-and-reinit CLI (decapod state repair-witnesses) with actionable Corrupt open hints (#2904) and fail-closed Dual-Root Pass 1 accepted-base parity diagnostics (BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE) (#2915). | Sidecar Plane 4 witness repair (#2904) and Dual-Root Pass 1 base-parity diagnostics (#2915)",
+          "owner": "antigravity-dec-2904",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
+          "source_revision": "39790af48eded691979758bf78f4e7a3849a7834"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1573,179 +1600,153 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Explain stale reflection after the last round (#2917) | Clarify stale context after the final reflection in #2917. Keep receipts, rejection, human authority and the lifetime cap intact.",
-          "owner": "codex-round-recovery",
-          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
+          "originating_outcome": "Implement sanctioned Plane 4 sidecar witnesses.db quarantine-and-reinit CLI (decapod state repair-witnesses) with actionable Corrupt open hints (#2904) and fail-closed Dual-Root Pass 1 accepted-base parity diagnostics (BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE) (#2915). | Sidecar Plane 4 witness repair (#2904) and Dual-Root Pass 1 base-parity diagnostics (#2915)",
+          "owner": "antigravity-dec-2904",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
+          "source_revision": "39790af48eded691979758bf78f4e7a3849a7834"
         }
       ],
       "human_questions": [],
-      "intent": "Clarify stale context after the final reflection in #2917. Keep receipts, rejection, human authority and the lifetime cap intact.",
-      "original_request": "document any issues you found (as issues) --> then knock them out.",
+      "intent": "Implement sanctioned Plane 4 sidecar witnesses.db quarantine-and-reinit CLI (decapod state repair-witnesses) with actionable Corrupt open hints (#2904) and fail-closed Dual-Root Pass 1 accepted-base parity diagnostics (BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE) (#2915).",
+      "original_request": "Implement sanctioned Plane 4 sidecar witnesses.db quarantine-and-reinit CLI (decapod state repair-witnesses) with actionable Corrupt open hints (#2904) and fail-closed Dual-Root Pass 1 accepted-base parity diagnostics (BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE) (#2915).",
       "phases": [],
       "proof_hooks": [
-        "tests/unit/core/reflection_tests.rs",
-        "decapod validate"
+        "cargo test --locked --test state_repair_witnesses_2904",
+        "cargo test --locked --test dual_root_broken_base_2915",
+        "cargo fmt --all -- --check",
+        "decapod validate --format json"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The composed reflection continuation still uses the plan journal with three compact receipts and an optional stop. The diagnostic helper reads the receipt count and leaves serialization, context hashing and lock boundaries intact.",
-          "reviewed_code_fingerprint": "30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7",
-          "reviewed_diff_fingerprint": "3b2852104e5d9db2c0f6680bcefe143d39d0b248c103e4fe6606a09781947cdd",
-          "spec_material_hash": "6f8c259b0f76a41e556fb52f6fc1c7d4117c8a7f4d393cbd140192f32339155e"
+          "reason": "Documented Plane 4 sidecar repair_witness_db + Corrupt hint architecture (#2904) and Dual-Root Pass 1 accepted_base_divergent_paths + diagnose_accepted_base_parity architecture (#2915).",
+          "reviewed_code_fingerprint": "b59f896da5fd77f15554442375ad085fc5ee24de9fc5e86520312668799b189b",
+          "reviewed_diff_fingerprint": "085e4b31802ad940f9c328256c0cc528f35e5eed34a5d07f6415b9dc4be7e691",
+          "spec_material_hash": "eb774c8d601cc2996e37fa08b467cebce28f635331a2d2c68a3a3bdad53c3479"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The execution and replay errors now distinguish a stale final success from a retryable stale review. Documented both diagnostics and the subsequent terminal code in the reflection CLI contract.",
-          "reviewed_code_fingerprint": "30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7",
-          "reviewed_diff_fingerprint": "3b2852104e5d9db2c0f6680bcefe143d39d0b248c103e4fe6606a09781947cdd",
-          "spec_material_hash": "8c41b08e82be3100c0edf958ebf94b1af480d28229c3f4b963b0dfb7c24309df"
+          "reason": "Documented StateCommand::RepairWitnesses CLI contract (#2904) and AcceptedBaseParity / BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE blocker contract (#2915).",
+          "reviewed_code_fingerprint": "b59f896da5fd77f15554442375ad085fc5ee24de9fc5e86520312668799b189b",
+          "reviewed_diff_fingerprint": "085e4b31802ad940f9c328256c0cc528f35e5eed34a5d07f6415b9dc4be7e691",
+          "spec_material_hash": "2ea66bef35ead057fedb1d094aef7ab5c8b5398304fd151e30cc79f59e6c0e66"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The documented headless exit code 42 and existing follow-up task procedure remain in effect. The recovery guide distinguishes the earlier read-only failure from the submission that records exhaustion.",
-          "reviewed_code_fingerprint": "30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7",
-          "reviewed_diff_fingerprint": "3b2852104e5d9db2c0f6680bcefe143d39d0b248c103e4fe6606a09781947cdd",
-          "spec_material_hash": "b3885a8ff33d64e8833cbd3519310cda3f7540dd2dd050fd031a86a5137dcae2"
+          "reason": "Documented operator playbooks for decapod state repair-witnesses (#2904) and BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE triage (#2915).",
+          "reviewed_code_fingerprint": "b59f896da5fd77f15554442375ad085fc5ee24de9fc5e86520312668799b189b",
+          "reviewed_diff_fingerprint": "085e4b31802ad940f9c328256c0cc528f35e5eed34a5d07f6415b9dc4be7e691",
+          "spec_material_hash": "bd4b11975b6f87ac8bb57fa68cc37eb435834ae8cc5ad5c56e9375978cdeb0d2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The custody and source checks precede the same failure paths. No authority is granted by stale reflection or the subsequent stop. Regression assertions retain independent human authority and prohibit self-authorization.",
-          "reviewed_code_fingerprint": "30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7",
-          "reviewed_diff_fingerprint": "3b2852104e5d9db2c0f6680bcefe143d39d0b248c103e4fe6606a09781947cdd",
+          "reason": "Verified SECURITY.md against #2904 and #2915: sidecar witness repair isolates Plane 4 .local/witnesses.db while preserving Plane 2/3 Git refs and failing closed when uninitialized, and Dual-Root Pass 1 accepted-base parity diagnostics stay strictly fail-closed (publication_ready=false) without weakening Layer A/B non-self-certification invariants.",
+          "reviewed_code_fingerprint": "b59f896da5fd77f15554442375ad085fc5ee24de9fc5e86520312668799b189b",
+          "reviewed_diff_fingerprint": "085e4b31802ad940f9c328256c0cc528f35e5eed34a5d07f6415b9dc4be7e691",
           "spec_material_hash": "ebcce8ac8bbc76acf05345dfe7e32ec0ea9b8a6cb1fcd6218da9ba970d69673a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Explain stale reflection after the last round (#2917)",
+      "title": "Sidecar Plane 4 witness repair (#2904) and Dual-Root Pass 1 base-parity diagnostics (#2915)",
       "todo_ids": [
-        "bugs_01mb84k69gszn3va"
+        "feat_01mb7nh26jben5ct"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798791197Z"
+      "updated_at": "1798846492Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch",
-        "Preserve reflection admission, custody, terminal stops and authority checks."
+        "Fail closed on all Dual-Root Pass 1 failures; never mutate Plane 2/3 refs or healthy/absent witness stores; zero private references."
       ],
-      "artifact_hash": "sha256:9eb949cfdd015cbc0d3ff162e69de4f454f814f3d0c73dab3141a9ab7de10c89",
+      "artifact_hash": "sha256:e850520ae5837bb259df35cf7e49e91864b558c0a54de7606146336672a58a26",
       "checks": [
         {
-          "name": "check-execute",
-          "status": "passed"
-        },
-        {
-          "name": "decapod validate",
-          "status": "unavailable"
-        },
-        {
-          "name": "git-diff-check",
-          "status": "passed"
-        },
-        {
-          "name": "recovery-docs-and-review-fingerprints",
+          "name": "dual_root_broken_base_2915",
           "status": "passed"
         },
         {
           "name": "rustfmt",
           "status": "passed"
+        },
+        {
+          "name": "state_repair_witnesses_2904",
+          "status": "passed"
         }
       ],
-      "current_phase": "prepared for validation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB84M96R200VE020JXVDB56K",
+            "intent_id": "intent:run-2904-2915",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB84M96R200VE020JXVDB56K",
+            "intent_id": "intent:run-2904-2915",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB84M9C4PDB5VZGR30WAEYBV",
+            "detail": "trajectory:run-2904-2915",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB84M96R200VE020JXVDB56K",
+            "intent_id": "intent:run-2904-2915",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MB84M9C4PDB5VZGR30WAEYBV",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MB84M96R200VE020JXVDB56K",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB84M9C4PDB5VZGR30WAEYBV": {
+          "run-2904-2915": {
             "evidence_only": true,
-            "id": "branch_01MB84M9C4PDB5VZGR30WAEYBV",
-            "intent_id": "intent:change_01MB84M96R200VE020JXVDB56K",
+            "id": "run-2904-2915",
+            "intent_id": "intent:run-2904-2915",
             "steps": [
               {
                 "action": "trajectory.record",
+                "command": "cargo test --locked --test dual_root_broken_base_2915 --test state_repair_witnesses_2904",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/mentor/reflection.rs",
-                  "src/decapod/core/headless.rs",
-                  "src/decapod/plan_governance.rs",
-                  "tests/unit/core/reflection_tests.rs",
-                  "docs/agent/error-recovery.md",
-                  "https://github.com/DecapodLabs/decapod/issues/2917"
+                  "src/decapod/core/witness_store.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/native_proof/snapshot.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/witness_store.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/native_proof/snapshot.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "tests/state_repair_witnesses_2904.rs",
+                  "tests/dual_root_broken_base_2915.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "6/6 state_repair_witnesses_2904 tests passed, 3/3 dual_root_broken_base_2915 tests passed, cargo fmt --all -- --check passed; full CI suite pending commit-bound decapod validate."
                 ],
                 "proof_refs": [
-                  "decapod validate"
+                  "state_repair_witnesses_2904",
+                  "dual_root_broken_base_2915",
+                  "rustfmt"
                 ],
                 "scope": [
-                  "root"
+                  "src/decapod/core/witness_store.rs, src/decapod/cli.rs, src/decapod/lib.rs, src/decapod/core/native_proof/snapshot.rs, src/decapod/core/validation_runtime.rs, tests/state_repair_witnesses_2904.rs, tests/dual_root_broken_base_2915.rs, .decapod/managed/specs/*"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "prepared for validation",
-                "command": "rustfmt --edition 2024 --config skip_children=true --check src/decapod/core/mentor/reflection.rs tests/unit/core/reflection_tests.rs",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/mentor/reflection.rs",
-                  "tests/unit/core/reflection_tests.rs",
-                  "docs/agent/error-recovery.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "Reviewed both stale error call sites. The new test calls review_spec after final proceed, verifies the read-only failure and checks that a new proposal preserves receipts while recording exhaustion.",
-                  "Local review confirmed matching spec fingerprints, three documented error codes and unchanged policy and CI. The full library test belongs to the pending commit-bound Decapod validation."
-                ],
-                "proof_refs": [
-                  "rustfmt",
-                  "git-diff-check",
-                  "recovery-docs-and-review-fingerprints",
-                  "check-execute"
-                ],
-                "scope": [
-                  "Reflection execution diagnostic, tests and recovery guidance.",
-                  "root"
-                ],
-                "sequence": 5,
-                "tool": "Read DecapodLabs/decapod#2917, inspect both stale errors, record four spec reviews",
                 "validation_findings": []
               }
             ]
@@ -1753,46 +1754,46 @@
         }
       },
       "declared_commands": [
-        "decapod govern plan check-execute --todo-id bugs_01mb84k69gszn3va",
-        "decapod rpc --op specs.refresh",
-        "git diff --cached --check",
-        "rustfmt --edition 2024 --config skip_children=true --check src/decapod/core/mentor/reflection.rs tests/unit/core/reflection_tests.rs"
+        "cargo fmt --all -- --check",
+        "cargo test --locked --test dual_root_broken_base_2915 --test state_repair_witnesses_2904",
+        "decapod rpc --op specs.refresh"
       ],
       "destination": "pull request",
       "evidence": [
-        "Local review confirmed matching spec fingerprints, three documented error codes and unchanged policy and CI. The full library test belongs to the pending commit-bound Decapod validation.",
-        "Reviewed both stale error call sites. The new test calls review_spec after final proceed, verifies the read-only failure and checks that a new proposal preserves receipts while recording exhaustion.",
-        "https://github.com/DecapodLabs/decapod/issues/2917"
+        "6/6 state_repair_witnesses_2904 tests passed, 3/3 dual_root_broken_base_2915 tests passed, cargo fmt --all -- --check passed; full CI suite pending commit-bound decapod validate."
       ],
       "inspected_files": [
-        "docs/agent/error-recovery.md",
-        "src/decapod/core/headless.rs",
-        "src/decapod/core/mentor/reflection.rs",
-        "src/decapod/plan_governance.rs",
-        "tests/unit/core/reflection_tests.rs"
+        "src/decapod/cli.rs",
+        "src/decapod/core/native_proof/snapshot.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/witness_store.rs",
+        "src/decapod/lib.rs"
       ],
-      "intent_id": "intent:change_01MB84M96R200VE020JXVDB56K",
+      "intent_id": "intent:run-2904-2915",
       "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "docs/agent/error-recovery.md",
-        "src/decapod/core/mentor/reflection.rs",
-        "tests/unit/core/reflection_tests.rs"
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/native_proof/snapshot.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/witness_store.rs",
+        "src/decapod/lib.rs",
+        "tests/dual_root_broken_base_2915.rs",
+        "tests/state_repair_witnesses_2904.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "Run the accepted remote validation profile on the committed candidate."
+        "Checkpoint and commit exact candidate, then run decapod validate"
       ],
       "repo_scope": [
-        "Reflection execution diagnostic, tests and recovery guidance.",
-        "root"
+        "src/decapod/core/witness_store.rs, src/decapod/cli.rs, src/decapod/lib.rs, src/decapod/core/native_proof/snapshot.rs, src/decapod/core/validation_runtime.rs, tests/state_repair_witnesses_2904.rs, tests/dual_root_broken_base_2915.rs, .decapod/managed/specs/*"
       ],
-      "run_id": "branch_01MB84M9C4PDB5VZGR30WAEYBV",
+      "run_id": "run-2904-2915",
       "schema_version": "1.2.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mb84k69gszn3va",
-      "tool_calls": [
-        "Read DecapodLabs/decapod#2917, inspect both stale errors, record four spec reviews"
-      ],
+      "task_id": "feat_01mb7nh26jben5ct",
+      "tool_calls": [],
       "unresolved_assumptions": []
     }
   },

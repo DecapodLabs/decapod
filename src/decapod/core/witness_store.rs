@@ -45,6 +45,9 @@ pub const WITNESS_QUARANTINE_RECEIPT_SCHEMA: &str = "decapod.witness-quarantine-
 /// Schema identifier for `recover_witness_db` CLI/API reports (#2885).
 pub const WITNESS_RECOVERY_REPORT_SCHEMA: &str = "decapod.witness-recovery-report.v1";
 
+/// Schema identifier for `repair_witness_db` (`decapod state repair-witnesses`) reports (#2904).
+pub const WITNESS_REPAIR_REPORT_SCHEMA: &str = "decapod.witness-repair-report.v1";
+
 const WITNESS_LOCK_TIMEOUT: Duration = Duration::from_secs(10);
 const SQLITE_MAGIC_HEADER: &[u8; 16] = b"SQLite format 3\0";
 
@@ -132,6 +135,32 @@ pub struct WitnessDbRecoveryReport {
     pub sidecars_quarantined: Vec<QuarantinedSidecar>,
     pub reinitialized_journal_mode: String,
     pub post_recovery_health: WitnessDbHealthStatus,
+}
+
+/// Structured outcome emitted by `decapod state repair-witnesses` (#2904).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WitnessRepairReport {
+    pub schema: String,
+    pub status: String,
+    pub dry_run: bool,
+    pub path: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub size_bytes: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub original_sha256: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason_code: Option<String>,
+    pub detail: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub planned_quarantine_path: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quarantine_path: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub quarantined_sidecars: Vec<QuarantinedSidecar>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reinitialized_journal_mode: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub post_repair_status: Option<String>,
 }
 
 struct WitnessFileLock(File);
@@ -708,6 +737,202 @@ pub fn recover_witness_db(
     })
 }
 
+fn initialize_witness_db_locked(witness_db_path: &Path) -> Result<(), DecapodError> {
+    if let Some(parent) = witness_db_path.parent() {
+        fs::create_dir_all(parent).map_err(DecapodError::IoError)?;
+    }
+    let conn = Connection::open(witness_db_path).map_err(DecapodError::StorageError)?;
+    conn.execute_batch(
+        "PRAGMA busy_timeout = 10000; PRAGMA journal_mode = DELETE; PRAGMA synchronous = FULL;",
+    )
+    .map_err(DecapodError::StorageError)?;
+    conn.execute_batch(ACTION_WITNESSES_SCHEMA)
+        .map_err(DecapodError::StorageError)?;
+    Ok(())
+}
+
+fn unique_corrupt_quarantine_tag(witness_db_path: &Path) -> (String, PathBuf) {
+    let ts = crate::core::time::now_epoch_z();
+    let candidate = PathBuf::from(format!("{}.corrupt.{ts}", witness_db_path.display()));
+    if !candidate.exists() {
+        return (ts, candidate);
+    }
+    let tag = format!("{ts}.{}", crate::core::ulid::new_ulid());
+    let unique = PathBuf::from(format!("{}.corrupt.{tag}", witness_db_path.display()));
+    (tag, unique)
+}
+
+/// Inspect Plane 4 `witnesses.db` and, when corrupted, atomically quarantine it (plus any
+/// `-wal`/`-shm`/`-journal` sidecars) to a timestamped sibling `.corrupt.<utc-ts>` path and
+/// reinitialize a fresh valid Plane 4 SQLite schema (#2904, `INV-STORE-BOUNDARY`).
+///
+/// - When healthy or absent, performs zero disk mutations (`status: "healthy"` or `"absent"`).
+/// - When corrupted and `dry_run` is `true`, performs zero disk mutations and returns
+///   `status: "corrupt_dry_run"` with exact path, size, and planned quarantine path.
+/// - When corrupted and `dry_run` is `false`, acquires an exclusive advisory lock, re-checks
+///   integrity, atomically moves corrupt files to `.local/witnesses.db.corrupt.<utc-ts>`,
+///   reinitializes the fresh Plane 4 schema, and verifies post-repair health (`status: "repaired"`).
+pub fn repair_witness_db(
+    witness_db_path: &Path,
+    dry_run: bool,
+) -> Result<WitnessRepairReport, DecapodError> {
+    let pre = inspect_witness_db(witness_db_path);
+    match pre.status {
+        WitnessDbHealthStatus::Missing => {
+            return Ok(WitnessRepairReport {
+                schema: WITNESS_REPAIR_REPORT_SCHEMA.to_string(),
+                status: "absent".to_string(),
+                dry_run,
+                path: pre.path,
+                size_bytes: None,
+                original_sha256: None,
+                reason_code: None,
+                detail: pre.detail,
+                planned_quarantine_path: None,
+                quarantine_path: None,
+                quarantined_sidecars: Vec::new(),
+                reinitialized_journal_mode: None,
+                post_repair_status: None,
+            });
+        }
+        WitnessDbHealthStatus::Healthy => {
+            return Ok(WitnessRepairReport {
+                schema: WITNESS_REPAIR_REPORT_SCHEMA.to_string(),
+                status: "healthy".to_string(),
+                dry_run,
+                path: pre.path,
+                size_bytes: pre.file_bytes,
+                original_sha256: pre.sha256,
+                reason_code: None,
+                detail: pre.detail,
+                planned_quarantine_path: None,
+                quarantine_path: None,
+                quarantined_sidecars: Vec::new(),
+                reinitialized_journal_mode: pre.journal_mode,
+                post_repair_status: Some("healthy".to_string()),
+            });
+        }
+        WitnessDbHealthStatus::Corrupt | WitnessDbHealthStatus::Unreadable => {
+            if dry_run {
+                let (_tag, planned) = unique_corrupt_quarantine_tag(witness_db_path);
+                return Ok(WitnessRepairReport {
+                    schema: WITNESS_REPAIR_REPORT_SCHEMA.to_string(),
+                    status: "corrupt_dry_run".to_string(),
+                    dry_run: true,
+                    path: pre.path,
+                    size_bytes: pre.file_bytes,
+                    original_sha256: pre.sha256,
+                    reason_code: pre.reason_code,
+                    detail: pre.detail,
+                    planned_quarantine_path: Some(planned.display().to_string()),
+                    quarantine_path: None,
+                    quarantined_sidecars: Vec::new(),
+                    reinitialized_journal_mode: None,
+                    post_repair_status: None,
+                });
+            }
+        }
+    }
+
+    let _lock = acquire_witness_lock(witness_db_path, true, WITNESS_LOCK_TIMEOUT)?;
+    let locked_pre = inspect_witness_db(witness_db_path);
+    match locked_pre.status {
+        WitnessDbHealthStatus::Missing => {
+            return Ok(WitnessRepairReport {
+                schema: WITNESS_REPAIR_REPORT_SCHEMA.to_string(),
+                status: "absent".to_string(),
+                dry_run: false,
+                path: locked_pre.path,
+                size_bytes: None,
+                original_sha256: None,
+                reason_code: None,
+                detail: locked_pre.detail,
+                planned_quarantine_path: None,
+                quarantine_path: None,
+                quarantined_sidecars: Vec::new(),
+                reinitialized_journal_mode: None,
+                post_repair_status: None,
+            });
+        }
+        WitnessDbHealthStatus::Healthy => {
+            return Ok(WitnessRepairReport {
+                schema: WITNESS_REPAIR_REPORT_SCHEMA.to_string(),
+                status: "healthy".to_string(),
+                dry_run: false,
+                path: locked_pre.path,
+                size_bytes: locked_pre.file_bytes,
+                original_sha256: locked_pre.sha256,
+                reason_code: None,
+                detail: locked_pre.detail,
+                planned_quarantine_path: None,
+                quarantine_path: None,
+                quarantined_sidecars: Vec::new(),
+                reinitialized_journal_mode: locked_pre.journal_mode,
+                post_repair_status: Some("healthy".to_string()),
+            });
+        }
+        WitnessDbHealthStatus::Corrupt | WitnessDbHealthStatus::Unreadable => {}
+    }
+
+    let (tag, quarantine_path) = unique_corrupt_quarantine_tag(witness_db_path);
+    let original_bytes = locked_pre
+        .file_bytes
+        .or_else(|| fs::metadata(witness_db_path).ok().map(|m| m.len()));
+    let original_sha256 = locked_pre.sha256.clone();
+
+    fs::rename(witness_db_path, &quarantine_path).map_err(DecapodError::IoError)?;
+
+    let mut quarantined_sidecars = Vec::new();
+    for suffix in ["-wal", "-shm", "-journal"] {
+        let src = sidecar_path(witness_db_path, suffix);
+        if src.is_file() {
+            let sbytes = fs::read(&src).map_err(DecapodError::IoError)?;
+            let ssha = sha256_prefixed(&sbytes);
+            let dst = PathBuf::from(format!(
+                "{}{suffix}.corrupt.{tag}",
+                witness_db_path.display()
+            ));
+            fs::rename(&src, &dst).map_err(DecapodError::IoError)?;
+            quarantined_sidecars.push(QuarantinedSidecar {
+                name: format!("{WITNESS_DB_NAME}{suffix}"),
+                original_path: src.display().to_string(),
+                quarantined_path: dst.display().to_string(),
+                bytes: sbytes.len() as u64,
+                sha256: ssha,
+            });
+        }
+    }
+
+    initialize_witness_db_locked(witness_db_path)?;
+
+    let post = inspect_witness_db(witness_db_path);
+    if post.status != WitnessDbHealthStatus::Healthy {
+        return Err(DecapodError::ValidationError(format!(
+            "WITNESS_REPAIR_POSTCHECK_FAILED: reinitialized witness store failed post-repair check: {}",
+            post.detail
+        )));
+    }
+
+    Ok(WitnessRepairReport {
+        schema: WITNESS_REPAIR_REPORT_SCHEMA.to_string(),
+        status: "repaired".to_string(),
+        dry_run: false,
+        path: witness_db_path.display().to_string(),
+        size_bytes: original_bytes,
+        original_sha256,
+        reason_code: locked_pre.reason_code,
+        detail: format!(
+            "Quarantined corrupt Plane 4 witness store to '{}' and reinitialized clean rollback-journal schema",
+            quarantine_path.display()
+        ),
+        planned_quarantine_path: None,
+        quarantine_path: Some(quarantine_path.display().to_string()),
+        quarantined_sidecars,
+        reinitialized_journal_mode: Some(post.journal_mode.unwrap_or_else(|| "delete".to_string())),
+        post_repair_status: Some(post.status.as_str().to_string()),
+    })
+}
+
 pub const ACTION_WITNESSES_SCHEMA: &str = "
     CREATE TABLE IF NOT EXISTS action_witnesses (
         kind TEXT NOT NULL,
@@ -1172,13 +1397,34 @@ impl HostWitnessStore {
         &self.witness_db_path
     }
 
+    fn map_witness_storage_error(&self, err: crate::core::db::Error) -> DecapodError {
+        if let crate::core::db::Error::Dactyl(memoria_core::data_handler::DactylError::Adapter {
+            kind: memoria_core::data_handler::AdapterErrorKind::Corrupt,
+            code,
+            message,
+        }) = err
+        {
+            return DecapodError::StorageError(crate::core::db::Error::Dactyl(
+                memoria_core::data_handler::DactylError::Adapter {
+                    kind: memoria_core::data_handler::AdapterErrorKind::Corrupt,
+                    code,
+                    message: format!(
+                        "{message} — Plane 4 witness store '{}' appears corrupted; run `decapod state repair-witnesses --dry-run` to inspect safely or `decapod state repair-witnesses` to quarantine and reinitialize",
+                        self.witness_db_path.display()
+                    ),
+                },
+            ));
+        }
+        DecapodError::StorageError(err)
+    }
+
     fn ensure_initialized(&self) -> Result<(), DecapodError> {
         if let Some(parent) = self.witness_db_path.parent() {
             fs::create_dir_all(parent).map_err(DecapodError::IoError)?;
         }
         let conn = self.connect_write()?;
         conn.execute_batch(ACTION_WITNESSES_SCHEMA)
-            .map_err(DecapodError::StorageError)?;
+            .map_err(|e| self.map_witness_storage_error(e))?;
         Ok(())
     }
 
@@ -1188,18 +1434,18 @@ impl HostWitnessStore {
             // Cleanly checkpoint and transition any pre-existing legacy WAL-mode witnesses.db
             // into rollback-journal DELETE mode while holding the exclusive flock, then close
             // the connection and remove any residual -wal/-shm sidecars (#2885).
-            let transition_conn =
-                Connection::open(&self.witness_db_path).map_err(DecapodError::StorageError)?;
+            let transition_conn = Connection::open(&self.witness_db_path)
+                .map_err(|e| self.map_witness_storage_error(e))?;
             transition_conn
                 .execute_batch(
                     "PRAGMA busy_timeout = 10000; PRAGMA wal_checkpoint(TRUNCATE); PRAGMA journal_mode = DELETE; PRAGMA synchronous = FULL;",
                 )
-                .map_err(DecapodError::StorageError)?;
+                .map_err(|e| self.map_witness_storage_error(e))?;
             let observed_mode: String = transition_conn
                 .query_row("SELECT journal_mode FROM pragma_journal_mode", [], |r| {
                     r.get(0)
                 })
-                .map_err(DecapodError::StorageError)?;
+                .map_err(|e| self.map_witness_storage_error(e))?;
             drop(transition_conn);
             if observed_mode.eq_ignore_ascii_case("delete") {
                 for suffix in ["-wal", "-shm"] {
@@ -1210,14 +1456,15 @@ impl HostWitnessStore {
                 }
             }
         }
-        let conn = Connection::open(&self.witness_db_path).map_err(DecapodError::StorageError)?;
+        let conn = Connection::open(&self.witness_db_path)
+            .map_err(|e| self.map_witness_storage_error(e))?;
         // Never use SQLite WAL mode / -shm mmap across host <-> container virtiofs bind mounts (#2885).
         // Rollback journal (DELETE) + FULL sync + advisory flock prevents page-0 corruption and
         // ensures no -wal/-shm shared-memory files are created.
         conn.execute_batch(
             "PRAGMA busy_timeout = 10000; PRAGMA journal_mode = DELETE; PRAGMA synchronous = FULL;",
         )
-        .map_err(DecapodError::StorageError)?;
+        .map_err(|e| self.map_witness_storage_error(e))?;
         Ok(LockedWitnessConnection { conn, _lock: lock })
     }
 
@@ -1228,7 +1475,7 @@ impl HostWitnessStore {
             memoria_core::data_handler::AccessMode::ReadOnly,
             WITNESS_LOCK_TIMEOUT,
         )
-        .map_err(DecapodError::StorageError)?;
+        .map_err(|e| self.map_witness_storage_error(e))?;
         Ok(LockedWitnessConnection { conn, _lock: lock })
     }
 

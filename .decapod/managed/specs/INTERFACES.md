@@ -1,3 +1,12 @@
+## Sidecar Witness Repair CLI (#2904) & Dual-Root Base-Parity Blocker Contract (#2915)
+
+- **`decapod state repair-witnesses [--dir <DIR>] [--dry-run] [--format text|json]` (`#2904`, `src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/witness_store.rs`)**:
+  - Exposes `StateCommand::RepairWitnesses` returning structured `WitnessRepairReport` (`status`: `"healthy" | "absent" | "corrupt_dry_run" | "repaired"`, exact `witness_db_path`, `size_bytes`, `sha256`, `planned_quarantine_path` / `quarantine_path`, and quarantined sidecar paths). Fails closed with `STATE_SIDECAR_NOT_INITIALIZED` when `<parent>/<repo>.decapod` is absent.
+  - Preserves `DecapodError::StorageError` (`StorageFailureKind::Corrupt`) on `HostWitnessStore` open/init errors while appending an actionable remediation hint pointing to `decapod state repair-witnesses --dry-run` and `decapod state repair-witnesses`.
+- **Dual-Root Pass 1 `BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE` blocker (`#2915`, `src/decapod/core/validation_runtime.rs`, `src/decapod/core/native_proof/snapshot.rs`)**:
+  - Exposes `AcceptedBaseParity::{BasePassed, BrokenOnAcceptedBase, Inconclusive}`, `DualRootPass1Failure`, `classify_dual_root_pass1_failure`, `format_dual_root_pass1_failure`, `diagnose_accepted_base_parity`, and `snapshot::accepted_base_divergent_paths`.
+  - Emits `BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE` (still fail-closed, `publication_ready = false`) only when the exact same overlaid verifier fails on unmodified `accepted_base_sha`; `BasePassed` and `Inconclusive` preserve `ACCEPTED_BASE_VERIFIER_FAILED`.
+
 ## Native cloud history (#2872)
 
 Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together. Pass that original observation to `execute_multi_ref_cas_at` for each existing ref. The older OID-only entry point retains its original comparison semantics. File reads and listings select the stored revision format, including historical manifests.
@@ -4430,8 +4439,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `b59f896da5fd77f15554442375ad085fc5ee24de9fc5e86520312668799b189b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (409 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
