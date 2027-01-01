@@ -215,6 +215,7 @@ pub struct SnapshotHost<'a, R: Runner> {
     github_resume_available: bool,
     hosted_runner_capacity_exhausted: bool,
     hosted_runner_retry_policy: automatic::HostedRunnerRetryPolicy,
+    poll_lease_heartbeat: Option<automatic::PollLeaseHeartbeat<'a>>,
     rust_worker_authorizer: Option<NativeAuthorizer<'a>>,
 }
 impl<'a, R: Runner> SnapshotHost<'a, R> {
@@ -263,6 +264,7 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
             github_resume_available: false,
             hosted_runner_capacity_exhausted: false,
             hosted_runner_retry_policy: automatic::HostedRunnerRetryPolicy::default(),
+            poll_lease_heartbeat: None,
             rust_worker_authorizer: None,
         })
     }
@@ -281,6 +283,15 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
         A: FnMut(NativeAction<'_>) -> io::Result<()> + 'a,
     {
         self.rust_worker_authorizer = Some(Box::new(authorize));
+        self
+    }
+    /// Attach an inline poll-loop lease heartbeat hook executed synchronously
+    /// during long-running remote CI waits (`INV-DAEMONLESS`, #2907).
+    pub fn with_poll_lease_heartbeat(
+        mut self,
+        heartbeat: automatic::PollLeaseHeartbeat<'a>,
+    ) -> Self {
+        self.poll_lease_heartbeat = Some(heartbeat);
         self
     }
     /// Raw ZIPs supply bytes only. The existing GitHub importer independently
@@ -475,7 +486,7 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
             eprintln!("{provider_name} validation: stage=provider_terminal_wait");
             let provider_started = Instant::now();
             let mut retry_log = automatic::HostedRunnerRetryLog::default();
-            let terminal = automatic::wait_for_source_runs_with_retry_policy(
+            let terminal = automatic::wait_for_source_runs_with_retry_policy_and_heartbeat(
                 &mut self.runner,
                 reader,
                 &snapshot,
@@ -483,6 +494,7 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
                 Duration::from_secs(5),
                 self.hosted_runner_retry_policy,
                 &mut retry_log,
+                self.poll_lease_heartbeat.as_mut(),
                 &provider_budget,
             );
             let provider_terminal_wait_ms = provider_started.elapsed().as_millis();
@@ -715,6 +727,8 @@ impl<R: Runner> Host for SnapshotHost<'_, R> {
                     )) {
                     self.hosted_runner_capacity_exhausted = true;
                     automatic::HOSTED_RUNNER_CAPACITY_EXHAUSTED_CODE
+                } else if detail.contains("TASK_LIFECYCLE_CUSTODY_CHANGED") {
+                    "TASK_LIFECYCLE_CUSTODY_CHANGED"
                 } else {
                     "SNAPSHOT_NOT_READY"
                 };

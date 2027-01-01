@@ -559,14 +559,18 @@ fn governed_path_matches_prefix(normalized_path: &str, normalized_prefix: &str) 
 
 /// Strictly normalize a repo-relative governed pattern (supporting prefix paths,
 /// root `"."`, and `*` / `**` glob segments while rejecting absolute paths, `..`,
-/// NUL bytes, backslashes, Windows drive prefixes, and blank patterns; collapses
-/// redundant consecutive `**` segments) (#2588).
+/// NUL bytes, backslashes, Windows drive prefixes, unsupported POSIX wildcard
+/// characters (`?`, `[`, `]`), and blank patterns; collapses redundant
+/// consecutive `**` segments) (#2588, #2898).
 fn normalize_governed_pattern(raw: &str) -> Option<String> {
     let trimmed = raw.trim();
     if trimmed.is_empty()
         || trimmed.contains('\0')
         || trimmed.contains('\\')
         || trimmed.starts_with('/')
+        || trimmed.contains('?')
+        || trimmed.contains('[')
+        || trimmed.contains(']')
     {
         return None;
     }

@@ -1,3 +1,23 @@
+## Inline Remote-CI Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Polish (#2898)
+
+- **Synchronous inline poll-loop lease heartbeat (`#2907`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/validation_history.rs`, `src/decapod/lib.rs`)**:
+  - Introduces `automatic::PollLeaseHeartbeat<'a>` (`DEFAULT_INTERVAL = 300s`) and `wait_for_source_runs_with_retry_policy_and_heartbeat`, invoked synchronously on the caller's thread after each non-terminal `poll_inner` cycle (strictly `INV-DAEMONLESS`, zero background threads or daemons, zero mutation if remote CI is already terminal on poll 1).
+  - Wires `SnapshotHost::with_poll_lease_heartbeat` in `lib.rs` using `ValidationBinding::task_custody()` (`(task_id, assignee, lease_generation)`) into `todo::heartbeat_validation_lease_for_actor`, which dispatches to SQLite `heartbeat_claim_lease_for_authenticated_actor_at` (generation-fenced `todo.heartbeat` preserving `lease_generation` and `revision`) or sidecar `todo_state::heartbeat_validation_lease_state_at` (syncing control refs and executing atomic same-holder, same-generation `FrontierTodoStore::heartbeat_lease` CAS).
+  - Any foreign takeover, explicit release, generation bump, provisional offline authority, or expiry maps fail-closed to `TASK_LIFECYCLE_CUSTODY_CHANGED`, aborting polling immediately and surfacing `Blocker { code: "TASK_LIFECYCLE_CUSTODY_CHANGED", .. }` in `SnapshotHost::select`.
+- **Deterministic Living Specs `
+
+## ` heading regression audit (`#2909`, `src/decapod/core/project_specs.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`, `src/decapod/core/governance_document.rs`)**:
+  - `project_specs::extract_top_level_spec_headings` parses top-level ATX `
+
+## ` headings while tracking CommonMark 
+
+```` ``` ```` / `~~~` fenced code blocks so code examples never trigger false positives.
+  - `audit_spec_heading_regressions_against_working_tree` and `audit_spec_heading_regressions_between_commits` enumerate `.decapod/managed/specs/*.md` at the resolved accepted base commit and detect dropped headings (including deleted spec files), emitting `SpecHeadingAuditReport` (`SPEC_HEADING_REGRESSION`).
+  - `merge_reconcile::reconcile_merge_with_options` resolves the accepted base commit (preferring `MERGE_HEAD` when accepted on `target_base`, then `origin/<target_base>` / `refs/heads/<target_base>` / `change.base_commit` / `merge-base`), runs the working-tree audit before saving `.decapod/governance.json`, fails closed by default on dropped headings, and permits intentional removal only when `ReconcileMergeOptions { allow_dropped_spec_headings: true }` is explicitly supplied.
+- **Ring-0 pattern & exemption path normalization (`#2898`, `src/decapod/core/trajectory/execution.rs`, `src/decapod/core/validation_history.rs`)**:
+  - `normalize_governed_pattern` rejects `?`, `[`, and `]` for symmetry with `normalize_governed_path` while retaining `*` / `**` / root `"."` glob support.
+  - `normalize_exemption_rel_path` strips leading `./` segments consistently across `ReleaseTransitionClaim.changed_paths` and `ReleaseExemptionPolicy.allowed_exemption_paths` before exact set comparison against `git diff --name-only base..sha`, while still rejecting bare `./`, NUL bytes, and parent traversal.
+
 ## Two-Step Workflow Governance Activation (#2642, #2849) & Draft-Gated Release Controller Admission (#2879)
 
 - **Live workflow activations & inventory reconciliation (`.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.decapod/config.toml`)**:
@@ -3611,7 +3631,6 @@ Generated capability obligations: `persistent-state` is declared for this projec
 <!-- decapod:capability-overlay:persistent-state:end -->
 
 <!-- decapod:codebase-contract:start -->
-
 ## Codebase Contract Snapshot
 
 - Core modules (250): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+234 more)
@@ -3620,10 +3639,9 @@ Generated capability obligations: `persistent-state` is declared for this projec
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
-
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325`
+- Repository signal fingerprint: `1aafa0e91f84e7c6a24dc934f657f15564a6427c9e30c620c3c7d5ea7fd5c972`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

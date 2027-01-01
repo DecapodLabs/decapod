@@ -1,3 +1,15 @@
+## Inline Heartbeat Custody Fencing (#2907), Merge Spec Regression Prevention (#2909) & Normalization Fail-Closed Boundaries (#2898)
+
+- **Strict same-holder, same-generation lease fencing & `INV-DAEMONLESS` (`#2907`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`)**:
+  - Inline poll-loop renewal never spawns background threads or daemons (`INV-DAEMONLESS`), never acquires an unheld lease, never rotates `lease_generation`, and never renews `LocalProvisionalOffline` leases.
+  - Both SQLite (`heartbeat_claim_lease_for_authenticated_actor_at` with `Some(expected_generation)`) and sidecar (`FrontierTodoStore::heartbeat_lease` multi-ref CAS after `fetch_control_refs()`) fail closed with `TASK_LIFECYCLE_CUSTODY_CHANGED` on any holder change, generation bump, explicit release, or expiry, preserving foreign actors' active leases untouched.
+- **Fail-closed Living Specs section retention during merge reconciliation (`#2909`, `src/decapod/core/project_specs.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**:
+  - `reconcile_merge` refuses to write `.decapod/governance.json` if any accepted-base `
+
+## ` heading in `.decapod/managed/specs/*.md` was silently dropped in the working tree, preventing accidental erasure of institutional architecture/security specifications during 3-way conflict resolution unless explicitly opted in via `--allow-dropped-spec-headings`.
+- **Fail-closed POSIX wildcard & exemption path normalization (`#2898`, `src/decapod/core/trajectory/execution.rs`, `src/decapod/core/validation_history.rs`)**:
+  - `normalize_governed_pattern` rejects `?`, `[`, and `]` so unsupported POSIX character classes or single-char wildcards never degrade silently into literal string matching; `normalize_exemption_rel_path` strips benign leading `./` prefixes while continuing to reject bare `./`, NUL bytes, and `../` parent traversal before Git-diff exemption verification.
+
 ## Path-Bound Workflow Digest Custody & Fail-Closed Release Asset Publication (#2642, #2849, #2879)
 
 - **No untrusted workflow widening (`src/decapod/core/readiness_profile.rs`)**: `DOCKER_TIMEOUT_WORKFLOW_DIGEST`, `RELEASE_CLI_PARITY_WORKFLOW_DIGEST`, and `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` are each bound strictly by exact SHA-256 and exact repository path (`.github/workflows/ci.yml` or `.github/workflows/release.yml`). Any 1-byte tamper, path replay onto another workflow, or omission of paired `.github/workflows/release-images.yml` fails closed with `ControllerContractUnsupported` or `MissingSource`, and PR readiness obligations/exclusions remain unchanged.
@@ -2276,7 +2288,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325`
+- Repository signal fingerprint: `1aafa0e91f84e7c6a24dc934f657f15564a6427c9e30c620c3c7d5ea7fd5c972`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

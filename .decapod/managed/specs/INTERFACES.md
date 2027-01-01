@@ -1,3 +1,20 @@
+## Inline Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Interfaces (#2898)
+
+- **Inline remote-CI poll-loop lease heartbeat (`#2907`)**:
+  - `src/decapod/core/snapshot_provider/automatic.rs`: `PollLeaseHeartbeat<'a>` (`PollLeaseHeartbeat::DEFAULT_INTERVAL`, `PollLeaseHeartbeat::new`, `PollLeaseHeartbeat::maybe_renew`) and `wait_for_source_runs_with_retry_policy_and_heartbeat`.
+  - `src/decapod/core/validation_runtime/snapshot.rs`: `SnapshotHost::with_poll_lease_heartbeat` and blocker code `"TASK_LIFECYCLE_CUSTODY_CHANGED"` surfaced in `SnapshotHost::select`.
+  - `src/decapod/core/todo.rs` & `src/decapod/core/todo_state.rs`: crate-internal `ValidationLeaseHeartbeatReceipt`, `todo::heartbeat_validation_lease_for_actor`, `todo::heartbeat_validation_lease_for_actor_at`, and `todo_state::heartbeat_validation_lease_state_at`.
+  - `src/decapod/core/validation_history.rs`: `ValidationBinding::task_custody(&self) -> (&str, &str, i64)`.
+- **Living Specs heading regression audit & `reconcile-merge` CLI (`#2909`)**:
+  - CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`): `decapod govern artifacts reconcile-merge [--allow-dropped-spec-headings]`. Without the flag, any dropped accepted-base `
+
+## ` heading in `.decapod/managed/specs/*.md` fails closed with `SPEC_HEADING_REGRESSION`; with `--allow-dropped-spec-headings`, reconciliation succeeds while emitting a structured `WARNING: SPEC_HEADING_REGRESSION: ...` diagnostic to `stderr` and preserving JSON `GovernanceDocument` output on `stdout`.
+  - Public Rust API (`src/decapod/core/project_specs.rs`): `SPEC_HEADING_REGRESSION_CODE`, `SpecHeadingRegression`, `SpecHeadingAuditReport` (`has_regressions`, `format_diagnostic`), `extract_top_level_spec_headings`, `audit_spec_heading_regressions_against_working_tree`, and `audit_spec_heading_regressions_between_commits`.
+  - Public Rust API (`src/decapod/core/governance_document.rs` / `merge_reconcile.rs`): `ReconcileMergeOptions`, `ReconcileMergeOutcome`, `reconcile_merge`, and `reconcile_merge_with_options`.
+- **Formal Factory normalization contracts (`#2898`)**:
+  - `src/decapod/core/trajectory/execution.rs`: `normalize_governed_pattern` rejects `?`, `[`, and `]` identically to `normalize_governed_path`.
+  - `src/decapod/core/validation_history.rs`: `evaluate_target_verification_status` normalizes leading `./` segments in `ReleaseTransitionClaim.changed_paths` and `ReleaseExemptionPolicy.allowed_exemption_paths` via `normalize_exemption_rel_path`.
+
 ## Workflow Digest Contracts (#2642, #2849, #2879)
 
 - **Activated live workflow digests (`.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.decapod/config.toml`)**:
@@ -4424,7 +4441,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325`
+- Repository signal fingerprint: `1aafa0e91f84e7c6a24dc934f657f15564a6427c9e30c620c3c7d5ea7fd5c972`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

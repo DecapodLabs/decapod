@@ -1492,3 +1492,77 @@ fn unexpectedly_disabled_required_workflow_fails_closed_and_names_affected_workf
     assert!(host.verified_checks.is_empty());
     fixture.assert_source_preserved();
 }
+
+#[test]
+fn snapshot_host_inline_poll_heartbeat_renews_same_thread_and_surfaces_custody_changed_blocker_2907()
+ {
+    let cancel = Cancellation::default();
+    let caller_thread = std::thread::current().id();
+
+    // 1. Positive path: SnapshotHost invokes PollLeaseHeartbeat inline on the
+    //    caller's thread while polling multi-cycle Scenario::Progress remote CI.
+    let fixture = Fixture::new(Scenario::Progress, &cancel);
+    let observed_threads = Rc::new(RefCell::new(Vec::new()));
+    let observed_clone = observed_threads.clone();
+    let mut host = fixture
+        .host()
+        .with_poll_lease_heartbeat(automatic::PollLeaseHeartbeat::new(
+            Duration::ZERO,
+            move || {
+                observed_clone
+                    .borrow_mut()
+                    .push(std::thread::current().id());
+                Ok(())
+            },
+        ));
+    let _ = host.select(
+        &fixture.project,
+        &runtime_budget(&cancel, Duration::from_secs(30)),
+    );
+    assert!(
+        host.terminal_sources.is_some(),
+        "Scenario::Progress must reach terminal state when inline heartbeat succeeds"
+    );
+    let threads = observed_threads.borrow();
+    assert!(
+        threads.len() >= 2,
+        "expected inline heartbeat on scheduled and running polls, got {}",
+        threads.len()
+    );
+    assert!(
+        threads.iter().all(|tid| *tid == caller_thread),
+        "INV-DAEMONLESS: SnapshotHost poll heartbeat must execute strictly on the caller thread"
+    );
+    fixture.assert_source_preserved();
+
+    // 2. Fail-closed path: custody change aborts provider_terminal_wait early
+    //    and surfaces exact TASK_LIFECYCLE_CUSTODY_CHANGED blocker code.
+    let fixture_abort = Fixture::new(Scenario::Progress, &cancel);
+    let mut host_abort =
+        fixture_abort
+            .host()
+            .with_poll_lease_heartbeat(automatic::PollLeaseHeartbeat::new(Duration::ZERO, || {
+                Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "TASK_LIFECYCLE_CUSTODY_CHANGED: lease released by operator",
+                ))
+            }));
+    let blockers = host_abort
+        .select(
+            &fixture_abort.project,
+            &runtime_budget(&cancel, Duration::from_secs(30)),
+        )
+        .err()
+        .expect("custody change during poll must block SnapshotHost readiness");
+    assert_eq!(blockers[0].code, "TASK_LIFECYCLE_CUSTODY_CHANGED");
+    assert!(
+        blockers[0].detail.contains("lease released by operator"),
+        "blocker detail must preserve custody diagnostic: {:?}",
+        blockers[0]
+    );
+    assert!(
+        host_abort.terminal_sources.is_none(),
+        "SnapshotHost must abort polling before reaching terminal state on custody change"
+    );
+    fixture_abort.assert_source_preserved();
+}

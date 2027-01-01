@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "41fe4106118bb879b84cdda1118906a2c3720e36",
+    "accepted_commit": "3fba1527bbc977b97ca4652f18c9306d8f2af53c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -347,6 +347,14 @@
           "/private/tmp/decapod-boundary-red-c30w2kjb/evidence"
         ],
         "statement": "Invalid config versions deny mutation while schema references remain accessible; unaccepted root RBAC proposals cannot self-authorize and accepted scoped grants remain usable and revocable.",
+        "status": "open"
+      },
+      "claim:consolidated-mega-pr-commit-preserving-2901": {
+        "falsifier": "Any merged branch SHA is not an ancestor of HEAD, any workflow digest/config pin drifts, any code/test/clippy/fmt/checkpoint gate fails, or any private reference leaks.",
+        "proof_refs": [
+          ".decapod/governance.json"
+        ],
+        "statement": "All open non-release DecapodLabs/decapod workstreams (#2900, #2642/#2849/#2879, #2885/#2883, #2898, #2897, #2894, #2892, #2886, #2895, #2868/#2843) merge via true commit-preserving --no-ff ancestry atop origin/master (41fe41061) while preserving every code, workflow-digest, Living Spec, and security invariant.",
         "status": "open"
       },
       "claim:constitution-admission-public-evidence": {
@@ -1378,124 +1386,49 @@
     }
   },
   "change": {
-    "id": "change_01MB74ASVRERT8H4S5ZF02KTDS",
-    "base_commit": "41fe4106118bb879b84cdda1118906a2c3720e36",
+    "id": "change_01MB7NM8X0WF28TX2B8BJ3R9FB",
+    "base_commit": "3fba1527bbc977b97ca4652f18c9306d8f2af53c",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:mega-consolidation-11-branches-2901": {
-      "statement": "All 11 consolidated branches (#2900, #2642/#2849/#2879, #2885/#2883, #2898, #2897, #2894, #2892, #2886, #2895, #2868/#2843, #2901/#2682) preserve full commit ancestry, exact CI/release workflow custody digests, sidecar verification/memoria alignment, VirtioFS/load-aware recovery, scoped containment, peer required-results completeness, agent checkout durability, and offline research/conformance verification without weakening any fail-closed invariant.",
-      "falsifier": "Any of the 11 merged SHAs is not an ancestor of HEAD, any checkpoint/history verification fails, any CI/release workflow digest drifts, any overlap test suite fails, or any conformance metric bypasses transcript or stdout/stderr digest binding.",
+    "claim-2898-r4-polish": {
+      "statement": "normalize_governed_pattern rejects unsupported POSIX ?, [, ] wildcards and evaluate_target_verification_status normalizes leading ./ in claim.changed_paths against git diff --name-only while still rejecting ./ and ../ traversal",
+      "falsifier": "Any ?, [, ] pattern accepted by normalize_governed_pattern or ./Cargo.toml rejected / ../Cargo.toml admitted in exemption check",
       "status": "supported",
       "proof_refs": [
-        "docs/research/verify_research_packages.py",
-        "src/decapod/core/validation_history.rs",
-        "tests/entrypoint_0206_upgrade_2883.rs",
-        "tests/local_preflight_2848.rs",
-        "tests/marketplace_agent_checkout.rs",
-        "tests/memoria_cli_integration.rs",
-        "tests/peer_collaboration_2681.rs",
-        "tests/plugins/policy.rs",
-        "tests/scoped_containment_2880.rs",
-        "tests/source_ci_profile_policy.rs",
-        "tests/test_research_packages.py",
-        "tests/trust_egress_gate.rs",
-        "tests/witness_virtiofs_recovery_2885.rs"
+        "cargo test --locked --offline --lib evaluate_target_verification_status_normalizes_leading_dot_slash_in_claim_changed_paths_2898",
+        "cargo test --locked --offline --lib normalize_governed_pattern_rejects_unsupported_posix_wildcards_2898"
       ]
     },
-    "consolidated-mega-pr-commit-preserving-2901": {
-      "statement": "All open non-release DecapodLabs/decapod workstreams (#2900, #2642/#2849/#2879, #2885/#2883, #2898, #2897, #2894, #2892, #2886, #2895, #2868/#2843) merge via true commit-preserving --no-ff ancestry atop origin/master (41fe41061) while preserving every code, workflow-digest, Living Spec, and security invariant.",
-      "falsifier": "Any merged branch SHA is not an ancestor of HEAD, any workflow digest/config pin drifts, any code/test/clippy/fmt/checkpoint gate fails, or any private reference leaks.",
-      "status": "open",
+    "claim-2907-inline-heartbeat": {
+      "statement": "Remote CI polling renews active task heartbeat leases inline on the caller thread (INV-DAEMONLESS) under exact (agent_id, task_id, lease_generation) fencing and aborts fail-closed with TASK_LIFECYCLE_CUSTODY_CHANGED on takeover, release, or generation bump",
+      "falsifier": "Any background thread spawned, generation rotated on heartbeat, or foreign takeover/release permitted to renew",
+      "status": "supported",
       "proof_refs": [
-        ".decapod/governance.json"
+        "cargo test --locked --offline --lib inline_validation_lease_heartbeat_sidecar_extends_same_holder_and_fails_closed_2907",
+        "cargo test --locked --offline --lib inline_validation_lease_heartbeat_sqlite_extends_same_holder_and_fails_closed_2907",
+        "cargo test --locked --offline --lib poll_loop_renews_lease_heartbeat_inline_and_aborts_fail_closed_on_custody_change_2907",
+        "cargo test --locked --offline --lib snapshot_host_inline_poll_heartbeat_renews_same_thread_and_surfaces_custody_changed_blocker_2907"
+      ]
+    },
+    "claim-2909-spec-heading-regression": {
+      "statement": "decapod govern artifacts reconcile-merge compares top-level ## Living Specs headings against the accepted base commit (ignoring fenced code blocks), fails closed with SPEC_HEADING_REGRESSION naming exact files and dropped headings, and allows intentional removal only with --allow-dropped-spec-headings",
+      "falsifier": "Any dropped accepted-base ## heading passes reconcile-merge silently or any added/edited/fenced section triggers a false positive",
+      "status": "supported",
+      "proof_refs": [
+        "cargo test --locked --offline --lib reconcile_merge_detects_dropped_accepted_base_spec_headings_2909"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-init-mega-consolidation",
-      "summary": "Initialize mega-PR consolidation plan, claim, and governance baseline on origin/master 41fe41061.",
-      "input_digest": "sha256:21aea84f04272d54f36d812ab41830b3a8ce1375f45959c15922adfef3eb5ae5"
-    },
-    {
-      "id": "cp-merge-1-pr2900",
-      "summary": "Merge PR #2900 (3d5c377cb: #2866-#2875, #2882 AC2) via true --no-ff ancestry.",
-      "input_digest": "sha256:c58eb799ad255395d07a647670e3815af52faf334fa6893a2a1d833e6f4c61d1"
-    },
-    {
-      "id": "cp-merge-2-2642-2849-2879",
-      "summary": "Merge #2642/#2849/#2879 (81e60af71: Step-2 25m Docker CI timeout, Step-2 release CLI parity, Step-1 draft-gated release digest) preserving ancestry.",
-      "input_digest": "sha256:9c36f624a44ea7bbd0c728a3799142a2f2fdeaa936b9f557f3324424780fe6b4"
-    },
-    {
-      "id": "cp-merge-3-2885-2883",
-      "summary": "Merge P0 #2885/#2883 (d1e338f43: Plane 4 witnesses.db rollback journal recovery and 0.206.x entrypoint history) preserving ancestry.",
-      "input_digest": "sha256:ad34b39a5eb9685ad9af6b9ad4afd7bd29ebe1f81f75ea94ab61c704f7d2bd3a"
-    },
-    {
-      "id": "cp-merge-4-pr2898",
-      "summary": "Merge PR #2898 (b028aa785: Formal Factory Ring-0 contracts #2661/#2589/#2588/#2578 and #2868 sidecar verification hardening) preserving ancestry and superset of #2900/#2898 tests.",
-      "input_digest": "sha256:6043a82583c4b6ad5c775909083919e39beb6a36be69dcfee1cdd5682b6a9227"
-    },
-    {
-      "id": "cp-merge-5-pr2897",
-      "summary": "Merge PR #2897 (414308d38: agent-initiated authenticated checkout and durable recovery) preserving ancestry.",
-      "input_digest": "sha256:3a1fa0b9e177a02f9052c9b3cc90bbee95e7a1f3d632146160f89b53826f70d1"
-    },
-    {
-      "id": "cp-merge-6-pr2894",
-      "summary": "Merge PR #2894 (a44fcf0f9: Omnigent evidence and v0.199 reproducibility) preserving ancestry.",
-      "input_digest": "sha256:415f5e243fce11a928d6aa4e4b3932c9777889ed37cdda83c9fafda5db568f4c"
-    },
-    {
-      "id": "cp-merge-7-pr2892",
-      "summary": "Merge PR #2892 (40986cc79: invoice merge orders and custody controls #2889) preserving ancestry.",
-      "input_digest": "sha256:3254797250eeafac1d74737adc8177a745039ec0237c884d9228aad624ea7ba7"
-    },
-    {
-      "id": "cp-merge-8-pr2886",
-      "summary": "Merge PR #2886 (382f2e17e: scoped containment recovery #2880 and #2881 handoff alignment) preserving ancestry.",
-      "input_digest": "sha256:5d63457105e4425092db71457e317124ec807a6164de8847fd37cc9fe2914e43"
-    },
-    {
-      "id": "cp-merge-10-2868-2843",
-      "summary": "Merge #2868/#2843 (e991a5ce6: sidecar verification lookup parity and embedded decapod memoria sidecar routing) preserving ancestry and superset of all three #2868 test suites.",
-      "input_digest": "sha256:d28dac7fb37291e00896a7c184254a94b396eda58cce2d94e2733d1730154987"
-    },
-    {
-      "id": "cp-fix-validation-history-test-delimiter",
-      "summary": "Restore closing assert delimiter in sidecar_lookup_for_target_and_current_workunit_2868 after merging #2900 and #2898 tests.",
-      "input_digest": "sha256:73cf527ef1d2e8ac9ce0b2200739341bfb17d0a015d1410091e1520e188e9091"
-    },
-    {
-      "id": "cp-merge-9-2895",
-      "summary": "Merge Branch #9 (#2895, 3b725915d: required-results completeness gate in peer_collaboration.rs and tests) preserving ancestry.",
-      "input_digest": "sha256:c6610db92f1510d2d5c44011bc23b93f9fc2354ab11f2143a57b4ef21602a839"
-    },
-    {
-      "id": "cp-merge-11-2901",
-      "summary": "Merge Branch #11 (6e1078fac: #2901 load-aware preflight/VirtioFS timeouts, #2682 canonical-local target, #2642 observability timeout, #2882/#2871 error-recovery.md) preserving ancestry.",
-      "input_digest": "sha256:bb440d25cf20e29fe2ae90b78f4216d93a8d7b86d54775e0fd7b49d721db57e9"
-    },
-    {
-      "id": "cp-final-mega-consolidation-polish",
-      "summary": "Reconcile offline research verifier for source_regression.test_elapsed_seconds (#2862/#2889), align sidecar disposition test assertion (#2868), refresh 0.208.0 specs and manifest, and bind canonical spec reviews and verification trajectory.",
-      "input_digest": "sha256:3afd78cd1cd778d358b716daef2c823741f369798ee67fa5867ce150817370c8"
-    },
-    {
-      "id": "cp-restore-base-living-specs",
-      "summary": "Restore complete origin/master Living Specs structure alongside all 11 consolidated branches' authored prose, refresh 0.208.0 manifest, and rebind 4 canonical spec reviews (184 pass / 0 fail under project-check --refresh-specs).",
-      "input_digest": "sha256:8044c7a6df34305d0dff0cacc0b124bf0aca48305bc1257d7755d7efe8a1a968"
-    },
-    {
-      "id": "cp-scrub-operations-workstation-path",
-      "summary": "Preserve PR #2894 workstation-path scrub in OPERATIONS.md, refresh 0.208.0 manifest, and rebind OPERATIONS.md spec review (verify_research_packages.py OK, 7/7 test_research_packages.py).",
-      "input_digest": "sha256:8a8844b7cb0680874eac6881deb436148c3edeed3bf83a89316025325f6eb96a"
+      "id": "cp-2907-2909-polish",
+      "summary": "Implement inline poll-loop lease heartbeat (#2907), reconcile-merge SPEC_HEADING_REGRESSION audit (#2909), and Round-4 normalization polish (#2898)",
+      "input_digest": "sha256:f5c092e356d81a62474ee40f5f2e17d5441b3365200dcf5ba20c028ab7368416"
     }
   ],
   "intents": {
-    "intent:change_01MB74ASVRERT8H4S5ZF02KTDS": {
+    "intent:change_01MB7NM8X0WF28TX2B8BJ3R9FB": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1505,64 +1438,16 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB74ASVRERT8H4S5ZF02KTDS",
+      "id": "intent:change_01MB7NM8X0WF28TX2B8BJ3R9FB",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Consolidate all open non-release DecapodLabs/decapod PRs (#2900, #2898, #2897, #2894, #2892, #2886, #2642/#2849/#2879, #2885/#2883, #2895) via commit-preserving --no-ff merges",
-      "refined_intent": "Consolidate all open non-release DecapodLabs/decapod PRs (#2900, #2898, #2897, #2894, #2892, #2886, #2642/#2849/#2879, #2885/#2883, #2895) via commit-preserving --no-ff merges",
+      "raw_intent": "Implement #2907 inline poll-loop lease heartbeat, #2909 SPEC_HEADING_REGRESSION audit, and #2898 Round-4 polish",
+      "refined_intent": "Implement #2907 inline poll-loop lease heartbeat, #2909 SPEC_HEADING_REGRESSION audit, and #2898 Round-4 polish",
       "status": "refined",
       "updated_sequence": 3
-    }
-  },
-  "epochs": {
-    "ve_01f9edc723b326b2": {
-      "constitution_hash": "sha256:7b99d5e2e363811e466a807b065ce5d879f8f684b55a8c875d0eaea7d692bec1",
-      "constitution_version": "embedded-docs@0.208.0",
-      "epoch_id": "ve_01f9edc723b326b2",
-      "evaluator_identity": "decapod-validate@0.208.0",
-      "evaluator_set_hash": "sha256:14fc04454ecae9eea01dd70b79ad41d7fccb7440fbf8ed795be23818687b72b3",
-      "generated_specs_fingerprint": "bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325",
-      "generated_specs_manifest_hash": "sha256:57b9e2dcd230bf44a5be8f2c5ac72a0ccb6e631331162c113f6094287c880f20",
-      "material_hashes": {
-        "constitution:active": "sha256:7b99d5e2e363811e466a807b065ce5d879f8f684b55a8c875d0eaea7d692bec1",
-        "generated_spec:.decapod/managed/specs/ARCHITECTURE.md": "sha256:2248f31a44d1ce72fd74d23e65d399b1cfc44f01fe8ad9d72f75f3e3de6354c7",
-        "generated_spec:.decapod/managed/specs/INTENT.md": "sha256:bca5cf6853a11c53bcf190a38aa7b7ba822864e4f26dd00649416f4299d2cfba",
-        "generated_spec:.decapod/managed/specs/INTERFACES.md": "sha256:e61ebb3fb0b3c5c658fa39a4f99b6d061b7de6e38d84e2e730d858943829b520",
-        "generated_spec:.decapod/managed/specs/OPERATIONS.md": "sha256:3701338f6f4b8ada4984285e6a9084c47f61193294d387897963362a942aa799",
-        "generated_spec:.decapod/managed/specs/README.md": "sha256:8ccbbb1dcbeb70f56156d4963ffc15cbedb00dd2dc7b1f588085173cd738c152",
-        "generated_spec:.decapod/managed/specs/SECURITY.md": "sha256:0b707e9fb79df202f1244e6f3aed838f5e58c3f445bed7e31c5307b3672b5810",
-        "generated_spec:.decapod/managed/specs/SEMANTICS.md": "sha256:b6e709de456d7249f1f41a9ee5a670a2502831e0c9fa142293fc77ce05d01f91",
-        "generated_spec:.decapod/managed/specs/VALIDATION.md": "sha256:d905aff863e10c436a071b06cce864299a99406c33d58b9efecd4f1a3a1f823f",
-        "generated_specs_fingerprint": "bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325",
-        "generated_specs_manifest": "sha256:57b9e2dcd230bf44a5be8f2c5ac72a0ccb6e631331162c113f6094287c880f20",
-        "governance_context": "sha256:df7318fa4912c3ec002f3f94eb01667f893672a0f5e0ef073dfc2a1df704d7db",
-        "governance_material:.decapod/managed/Dockerfile.decapod": "sha256:5d3cc77b20ae533efbf7582999e71ba4e611578523edd6ab255d160bb13121b9",
-        "governance_material:AGENTS.md": "sha256:4dccdc36ac5685233d387049b938d38b4f2bb952763208dd649d8ad4796f78e3",
-        "governance_material:CLAUDE.md": "sha256:592e6f521890f3d43403aca2bb7a493730ffa5a2c4d18d283de21926c872fb72",
-        "governance_material:CODEX.md": "sha256:15ec8c38339346457c3831a46416aa99c1365034ee9453900d13faccb2924fd3",
-        "governance_material:GEMINI.md": "sha256:4fa62b291be9a00d808d2fa29d7fb9b6fcd8add23e4133bee680736088c9ad7f",
-        "governance_section:claims": "sha256:c70722b81c617ed3e0e3c4d6ca348647239eabc5ee2a2d71eb91b56b87505098",
-        "governance_section:plan": "sha256:659aadb6b6f559046e11ec2e0b3f0786b31fee930dee74371d4066bdbab2ee95",
-        "living_spec_material:.decapod/managed/specs/ARCHITECTURE.md": "sha256:c1997beeefb22b2b885a629c4a62492f2e4606305147241141b94e7f0763576e",
-        "living_spec_material:.decapod/managed/specs/INTENT.md": "sha256:e1176e6ac00d85ea58dd894635b890ef6f1c14f9817f3705595130308ac21942",
-        "living_spec_material:.decapod/managed/specs/INTERFACES.md": "sha256:375d890944c9c4a798ea2a1bfa4e2642fbf4268a2dff552d61000f618213deb3",
-        "living_spec_material:.decapod/managed/specs/OPERATIONS.md": "sha256:23a9073fe01530f6c526fc64631c2389274adc434b91f5ba0269d2c279962846",
-        "living_spec_material:.decapod/managed/specs/README.md": "sha256:b438399f5c0f241858ccea303abbd1076a8728d2560509e7a15e012dd698765c",
-        "living_spec_material:.decapod/managed/specs/SECURITY.md": "sha256:9ef1e57f85d6fbd331906f9cc6ba446176bcbb8162102b1ad3bd5b68a40c3142",
-        "living_spec_material:.decapod/managed/specs/SEMANTICS.md": "sha256:6e9a68a7e431aedf9e4004febdfc1a92d9ca01e4b9806a993fa204fdf7fa2d4a",
-        "living_spec_material:.decapod/managed/specs/VALIDATION.md": "sha256:02d6cda32f0a0519233daa928b10b6510132b7271398e989d7d7ca017c190395",
-        "orientation:core/KERNEL_ORIENTATION": "sha256:4c8656021ef265a27a130a31db6b23bc95af8fa0dd6701cfa74c276d5b386b12",
-        "proof_rubric": "sha256:99e8ef25629da391e9b479db9fff52b82f340224f7a69d8a88d2992ae8e90466",
-        "validation_profile": "sha256:37a8eec1ce19687d132fe29051dca629d164e2c4958ba141d5f4133a33f0688f"
-      },
-      "proof_rubric": "decapod-validate/current-proof-v1",
-      "proof_rubric_hash": "sha256:99e8ef25629da391e9b479db9fff52b82f340224f7a69d8a88d2992ae8e90466",
-      "schema_version": "1.0.0",
-      "validation_profile": "default",
-      "validation_profile_hash": "sha256:37a8eec1ce19687d132fe29051dca629d164e2c4958ba141d5f4133a33f0688f"
     }
   },
   "sections": {
@@ -1573,7 +1458,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Consolidate all open non-release DecapodLabs/decapod PRs (#2900, #2898, #2897, #2894, #2892, #2886, #2642/#2849/#2879, #2885/#2883, #2895) via commit-preserving --no-ff merges",
+      "intent": "Implement #2907 inline poll-loop lease heartbeat, #2909 SPEC_HEADING_REGRESSION audit, and #2898 Round-4 polish",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1583,161 +1468,141 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Restored complete origin/master Living Specs structure plus authored ARCHITECTURE prose across all 11 consolidated branches; verified 184 pass / 0 fail under project-check --refresh-specs.",
-          "reviewed_code_fingerprint": "bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325",
-          "reviewed_diff_fingerprint": "638208265e66135bf1cebe5ff6d6488a60dc36b7b95dcd8d7884f95404f17a61",
-          "spec_material_hash": "c1997beeefb22b2b885a629c4a62492f2e4606305147241141b94e7f0763576e"
+          "reason": "Documented inline poll-loop lease heartbeat (#2907), merge Living Specs heading regression audit (#2909), and Formal Factory normalization polish (#2898)",
+          "reviewed_code_fingerprint": "1aafa0e91f84e7c6a24dc934f657f15564a6427c9e30c620c3c7d5ea7fd5c972",
+          "reviewed_diff_fingerprint": "2d3311b821ae353f841e00d2bedd12969bbe1ec661cda9afd275f8bce63e8c93",
+          "spec_material_hash": "11c687bb781789653e4bbb748e8698c9b6f09be22ba24866184f604234b8ee9a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Restored complete origin/master Living Specs structure plus authored INTERFACES prose across all 11 consolidated branches; verified 184 pass / 0 fail under project-check --refresh-specs.",
-          "reviewed_code_fingerprint": "bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325",
-          "reviewed_diff_fingerprint": "638208265e66135bf1cebe5ff6d6488a60dc36b7b95dcd8d7884f95404f17a61",
-          "spec_material_hash": "375d890944c9c4a798ea2a1bfa4e2642fbf4268a2dff552d61000f618213deb3"
+          "reason": "Documented PollLeaseHeartbeat, SnapshotHost::with_poll_lease_heartbeat, reconcile-merge --allow-dropped-spec-headings, SpecHeadingAuditReport API, and normalization contracts (#2907, #2909, #2898)",
+          "reviewed_code_fingerprint": "1aafa0e91f84e7c6a24dc934f657f15564a6427c9e30c620c3c7d5ea7fd5c972",
+          "reviewed_diff_fingerprint": "2d3311b821ae353f841e00d2bedd12969bbe1ec661cda9afd275f8bce63e8c93",
+          "spec_material_hash": "f7fed55c14a45fd631e0ca4f02c70107369761757cb1c46445891ce764c5873f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved PR #2894 workstation-path scrub in OPERATIONS.md and deduplicated Quickstart verification line; verified 7/7 tests/test_research_packages.py and 184/0 project-check.",
-          "reviewed_code_fingerprint": "bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325",
-          "reviewed_diff_fingerprint": "638208265e66135bf1cebe5ff6d6488a60dc36b7b95dcd8d7884f95404f17a61",
-          "spec_material_hash": "94743e95b21c5a230c731857e757caf7cc0e24f28f5bc2b71ee4cb8cdc7b34b5"
+          "reason": "Documented operational behavior for long remote-CI validation heartbeats (#2907) and SPEC_HEADING_REGRESSION recovery during merge reconciliation (#2909)",
+          "reviewed_code_fingerprint": "1aafa0e91f84e7c6a24dc934f657f15564a6427c9e30c620c3c7d5ea7fd5c972",
+          "reviewed_diff_fingerprint": "2d3311b821ae353f841e00d2bedd12969bbe1ec661cda9afd275f8bce63e8c93",
+          "spec_material_hash": "857091f6ec81c675af5a0611008528abfead914684ee964ca348a0146f648042"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Restored complete origin/master Living Specs structure plus authored SECURITY prose across all 11 consolidated branches; verified 184 pass / 0 fail under project-check --refresh-specs.",
-          "reviewed_code_fingerprint": "bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325",
-          "reviewed_diff_fingerprint": "638208265e66135bf1cebe5ff6d6488a60dc36b7b95dcd8d7884f95404f17a61",
-          "spec_material_hash": "9ef1e57f85d6fbd331906f9cc6ba446176bcbb8162102b1ad3bd5b68a40c3142"
+          "reason": "Documented same-holder same-generation CAS lease fencing, INV-DAEMONLESS guarantees, fail-closed merge spec retention, and POSIX wildcard/exemption path boundaries (#2907, #2909, #2898)",
+          "reviewed_code_fingerprint": "1aafa0e91f84e7c6a24dc934f657f15564a6427c9e30c620c3c7d5ea7fd5c972",
+          "reviewed_diff_fingerprint": "2d3311b821ae353f841e00d2bedd12969bbe1ec661cda9afd275f8bce63e8c93",
+          "spec_material_hash": "3c416d63856f394eef7da0c04dd4bb4212e46a2ba5734d90624a25e44faaf82a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Consolidate all open non-release DecapodLabs/decapod PRs (#2900, #2898, #2897, #2894, #2892, #2886, #2642/#2849/#2879, #2885/#2883, #2895) via commit-preserving --no-ff merges",
+      "title": "Implement #2907 inline poll-loop lease heartbeat, #2909 SPEC_HEADING_REGRESSION audit, and #2898 Round-4 polish",
       "todo_ids": [
-        "code_01mb747q31kwa8wm"
+        "feat_01mb7nh4jnexvzvn"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798768460Z"
+      "updated_at": "1798782341Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7c417567e2dd4f3beb4d1cf30cf0819d30ca6fa384bfb55a0a193149119c65ae",
+      "artifact_hash": "sha256:d995491dd7d40c5dd943f96c1b3b11fcbc231a7099a1c7c416c724a7dac5a312",
       "checks": [
         {
-          "name": "cargo_clippy_all_targets",
+          "name": "cargo_fmt_check",
           "status": "passed"
         },
         {
-          "name": "cargo_fmt",
+          "name": "clippy_touched_files",
           "status": "passed"
         },
         {
-          "name": "decapod govern project-check",
+          "name": "neighboring_regression_suites_79",
           "status": "passed"
         },
         {
-          "name": "overlap_integration_tests",
-          "status": "passed"
-        },
-        {
-          "name": "overlap_lib_tests_149",
-          "status": "passed"
-        },
-        {
-          "name": "research_packages_offline",
+          "name": "new_red_to_green_2907_2909_2898",
           "status": "passed"
         }
       ],
-      "current_phase": "project_prerequisites",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB74ASVRERT8H4S5ZF02KTDS",
+            "intent_id": "intent:change_01MB7NM8X0WF28TX2B8BJ3R9FB",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB74ASVRERT8H4S5ZF02KTDS",
+            "intent_id": "intent:change_01MB7NM8X0WF28TX2B8BJ3R9FB",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB74AT1BS43456ZYH5159J6R",
+            "detail": "trajectory:branch_01MB7NM96W0QC8ZJ9GAJG11A1K",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB74ASVRERT8H4S5ZF02KTDS",
+            "intent_id": "intent:change_01MB7NM8X0WF28TX2B8BJ3R9FB",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MB74AT1BS43456ZYH5159J6R",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MB74ASVRERT8H4S5ZF02KTDS",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB74AT1BS43456ZYH5159J6R": {
+          "branch_01MB7NM96W0QC8ZJ9GAJG11A1K": {
             "evidence_only": true,
-            "id": "branch_01MB74AT1BS43456ZYH5159J6R",
-            "intent_id": "intent:change_01MB74ASVRERT8H4S5ZF02KTDS",
+            "id": "branch_01MB7NM96W0QC8ZJ9GAJG11A1K",
+            "intent_id": "intent:change_01MB7NM8X0WF28TX2B8BJ3R9FB",
             "steps": [
               {
                 "action": "verification",
-                "command": "python3 docs/research/verify_research_packages.py && python3 -I -B tests/test_research_packages.py -v",
+                "command": "cargo fmt --all -- --check",
                 "custody_event_id": "event:4",
                 "observations": [
+                  "src/decapod/core/snapshot_provider/automatic.rs",
+                  "src/decapod/core/validation_runtime/snapshot.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "src/decapod/core/project_specs.rs",
+                  "src/decapod/core/governance_document/merge_reconcile.rs",
+                  "src/decapod/core/trajectory/execution.rs",
                   "src/decapod/core/validation_history.rs",
-                  "docs/research/verify_research_packages.py",
-                  "docs/conformance/ibm-bob-codex-controls-v0.207.json",
-                  "tests/test_research_packages.py",
-                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/snapshot_provider/automatic.rs",
+                  "src/decapod/core/snapshot_provider/automatic/tests.rs",
+                  "src/decapod/core/validation_runtime/snapshot.rs",
+                  "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/todo_state.rs",
+                  "src/decapod/core/project_specs.rs",
+                  "src/decapod/core/governance_document/merge_reconcile.rs",
+                  "src/decapod/core/governance_document.rs",
+                  "src/decapod/core/trajectory/execution.rs",
                   "src/decapod/core/validation_history.rs",
-                  "docs/research/verify_research_packages.py",
-                  "tests/test_research_packages.py",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "python3 docs/research/verify_research_packages.py OK (22 JSON files); tests/test_research_packages.py 7/7 passed; cargo fmt 0 diffs; clippy --all-targets --all-features -D warnings 0 warnings; 149/149 lib overlap tests + all 14 integration test suites (doc_alignment 7/7, docs_manifest_parity 1/1, entrypoint_0206_upgrade_2883 2/2, local_preflight_2848 2/2, marketplace_agent_checkout 6/6, memoria_cli_integration 8/8, peer_collaboration_2681 4/4, scoped_containment_2880 5/5, source_ci_profile_policy 60/60, trust_egress_gate 10/10, witness_virtiofs_recovery_2885 3/3, plugins_policy_tests 28/28, observability_projections 2/2, entrypoint_validation_contracts 1/1) passed."
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/core/governance_document_tests.rs",
+                  "tests/unit/core/execution_checkpoint_tests.rs",
+                  "tests/unit/core/validation_history_archive_tests.rs"
                 ],
                 "proof_refs": [
-                  "research_packages_offline",
-                  "cargo_fmt",
-                  "cargo_clippy_all_targets",
-                  "overlap_lib_tests_149",
-                  "overlap_integration_tests"
+                  "new_red_to_green_2907_2909_2898",
+                  "neighboring_regression_suites_79",
+                  "cargo_fmt_check",
+                  "clippy_touched_files"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "project_prerequisites",
-                "command": "decapod govern project-check",
-                "custody_event_id": "event:5",
-                "observations": [
-                  ".decapod/governance.json",
-                  ".decapod/governance.json",
-                  "project_prerequisites epoch ve_01f9edc723b326b2 completed with zero failures"
-                ],
-                "proof_refs": [
-                  "decapod govern project-check"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1745,315 +1610,53 @@
         }
       },
       "declared_commands": [
-        "cargo fmt --all -- --check && CLIPPY_CONF_DIR=.config cargo clippy --locked --offline --all-targets --all-features -- -D warnings",
-        "cargo test --locked --offline (11-branch overlap lib and integration suites)",
-        "decapod govern project-check",
-        "python3 docs/research/verify_research_packages.py && python3 -I -B tests/test_research_packages.py -v"
+        "CLIPPY_CONF_DIR=.config cargo clippy --locked --offline --lib --bins --all-features && --profile test (0 warnings in touched files)",
+        "cargo fmt --all -- --check",
+        "cargo test --locked --offline --lib (7/7 new RED->GREEN tests + 79/79 neighboring regression tests)"
       ],
       "destination": "pull request",
-      "evidence": [
-        "project_prerequisites epoch ve_01f9edc723b326b2 completed with zero failures",
-        "python3 docs/research/verify_research_packages.py OK (22 JSON files); tests/test_research_packages.py 7/7 passed; cargo fmt 0 diffs; clippy --all-targets --all-features -D warnings 0 warnings; 149/149 lib overlap tests + all 14 integration test suites (doc_alignment 7/7, docs_manifest_parity 1/1, entrypoint_0206_upgrade_2883 2/2, local_preflight_2848 2/2, marketplace_agent_checkout 6/6, memoria_cli_integration 8/8, peer_collaboration_2681 4/4, scoped_containment_2880 5/5, source_ci_profile_policy 60/60, trust_egress_gate 10/10, witness_virtiofs_recovery_2885 3/3, plugins_policy_tests 28/28, observability_projections 2/2, entrypoint_validation_contracts 1/1) passed."
-      ],
+      "evidence": [],
       "inspected_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "docs/conformance/ibm-bob-codex-controls-v0.207.json",
-        "docs/research/verify_research_packages.py",
+        "src/decapod/core/governance_document/merge_reconcile.rs",
+        "src/decapod/core/project_specs.rs",
+        "src/decapod/core/snapshot_provider/automatic.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/todo_state.rs",
+        "src/decapod/core/trajectory/execution.rs",
         "src/decapod/core/validation_history.rs",
-        "tests/test_research_packages.py"
+        "src/decapod/core/validation_runtime/snapshot.rs"
       ],
-      "intent_id": "intent:change_01MB74ASVRERT8H4S5ZF02KTDS",
+      "intent_id": "intent:change_01MB7NM8X0WF28TX2B8BJ3R9FB",
       "modified_files": [
-        ".decapod/governance.json",
-        ".decapod/managed/specs/VALIDATION.md",
-        "docs/research/verify_research_packages.py",
+        "src/decapod/cli.rs",
+        "src/decapod/core/governance_document.rs",
+        "src/decapod/core/governance_document/merge_reconcile.rs",
+        "src/decapod/core/project_specs.rs",
+        "src/decapod/core/snapshot_provider/automatic.rs",
+        "src/decapod/core/snapshot_provider/automatic/tests.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/todo_state.rs",
+        "src/decapod/core/trajectory/execution.rs",
         "src/decapod/core/validation_history.rs",
-        "tests/test_research_packages.py"
+        "src/decapod/core/validation_runtime/snapshot.rs",
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
+        "src/decapod/lib.rs",
+        "tests/unit/core/execution_checkpoint_tests.rs",
+        "tests/unit/core/governance_document_tests.rs",
+        "tests/unit/core/validation_history_archive_tests.rs"
       ],
       "next_transitions": [
-        "Checkpoint polish commit, run pre-build-validate and verify-checkpoints, cargo clean, run official decapod 0.208.0 validate",
-        "Refine plan and declare falsifiable checks",
-        "decapod validate"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB74AT1BS43456ZYH5159J6R",
+      "run_id": "branch_01MB7NM96W0QC8ZJ9GAJG11A1K",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mb747q31kwa8wm",
+      "task_id": "feat_01mb7nh4jnexvzvn",
       "tool_calls": [],
       "unresolved_assumptions": []
-    },
-    "validation": {
-      "ci_prediction": {
-        "confidence": "medium",
-        "recommendations": [
-          "Review the reported validation warnings before relying on the CI result.",
-          "Use `decapod validate -v --format json` to inspect the affected gate output."
-        ],
-        "result": "review"
-      },
-      "decapod_release": "0.208.0",
-      "drift_findings": [],
-      "elapsed_ms": 36703,
-      "epoch_ref": "ve_01f9edc723b326b2",
-      "fail_count": 0,
-      "failures": [],
-      "gate_timings": [
-        {
-          "elapsed_ms": 27544,
-          "name": "validate_validation_rules"
-        },
-        {
-          "elapsed_ms": 2287,
-          "name": "validate_security_admission_gate"
-        },
-        {
-          "elapsed_ms": 2259,
-          "name": "validate_knowledge_promotions_if_present"
-        },
-        {
-          "elapsed_ms": 1108,
-          "name": "validate_entrypoint_invariants"
-        },
-        {
-          "elapsed_ms": 1044,
-          "name": "validate_project_specs_docs"
-        },
-        {
-          "elapsed_ms": 835,
-          "name": "validate_gatekeeper_gate"
-        },
-        {
-          "elapsed_ms": 259,
-          "name": "validate_project_config_toml"
-        },
-        {
-          "elapsed_ms": 55,
-          "name": "validate_no_legacy_namespaces"
-        },
-        {
-          "elapsed_ms": 43,
-          "name": "validate_repomap_determinism"
-        },
-        {
-          "elapsed_ms": 32,
-          "name": "validate_schema_determinism"
-        },
-        {
-          "elapsed_ms": 17,
-          "name": "validate_generated_artifact_whitelist"
-        },
-        {
-          "elapsed_ms": 12,
-          "name": "validate_embedded_self_contained"
-        },
-        {
-          "elapsed_ms": 9,
-          "name": "validate_interface_contract_bootstrap"
-        },
-        {
-          "elapsed_ms": 5,
-          "name": "validate_health_purity"
-        },
-        {
-          "elapsed_ms": 2,
-          "name": "validate_override_authority"
-        },
-        {
-          "elapsed_ms": 1,
-          "name": "validate_trajectory_artifacts_if_present"
-        },
-        {
-          "elapsed_ms": 1,
-          "name": "validate_recursive_improvement_passes_if_present"
-        },
-        {
-          "elapsed_ms": 1,
-          "name": "validate_research_claims_if_present"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_validation_receipt_if_present"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_spec_drift"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_state_commit_gate"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_canon_mutation"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_heartbeat_invocation_gate"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_repo_map"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_open_file_limits"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_lcm_immutability"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_root_dockerfile_seed_detection"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_machine_contract"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_tooling_gate"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_git_push_pr_gate"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_watcher_audit"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_watcher_purity"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_risk_map"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_coplayer_policy_tightening"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_context_capsule_policy_contract"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_project_scoped_state"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_git_workspace_context"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_federation_gates"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_eval_gate_if_required"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_markdown_primitives_roundtrip_gate"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_git_protected_branch"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_control_plane_contract"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_database_schema_versions"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_risk_map_violations"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_archive_integrity"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_stale_workspaces"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_knowledge_integrity"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_health_cache_integrity"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_context_capsules_if_present"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_obligations"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_policy_integrity"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_plan_governed_execution_gate"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_docs_templates_bucket"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_legacy_jsonl_retired"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_composed_capability_contract"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_internalization_artifacts_if_present"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_workunit_manifests_if_present"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_lcm_rebuild_gate"
-        },
-        {
-          "elapsed_ms": 0,
-          "name": "validate_lineage_hard_gate"
-        }
-      ],
-      "git_revision": "12f119147d7d971fe005c15287db8e51a53f968d",
-      "kind": "validation_receipt",
-      "parallelism": 1,
-      "pass_count": 184,
-      "prediction_uses_warnings": true,
-      "receipt_hash": "sha256:90c8448fee2b9a3a18dad5010a35a6d0f18d49804425aa9601ca42f7f2ea052c",
-      "repo_signal_fingerprint": "bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325",
-      "schema_version": "1.0.0",
-      "status": "ok",
-      "temporary_artifacts_cleaned": 0,
-      "trajectory_artifact_hash": "sha256:7c417567e2dd4f3beb4d1cf30cf0819d30ca6fa384bfb55a0a193149119c65ae",
-      "trajectory_run_id": "branch_01MB74AT1BS43456ZYH5159J6R",
-      "warn_count": 1,
-      "warnings": [
-        "Risk map missing (run `decapod govern policy riskmap init`)"
-      ]
     }
   },
   "legacy_digests": {
