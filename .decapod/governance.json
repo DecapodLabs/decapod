@@ -1487,6 +1487,11 @@
       "id": "cp-restore-base-living-specs",
       "summary": "Restore complete origin/master Living Specs structure alongside all 11 consolidated branches' authored prose, refresh 0.208.0 manifest, and rebind 4 canonical spec reviews (184 pass / 0 fail under project-check --refresh-specs).",
       "input_digest": "sha256:8044c7a6df34305d0dff0cacc0b124bf0aca48305bc1257d7755d7efe8a1a968"
+    },
+    {
+      "id": "cp-scrub-operations-workstation-path",
+      "summary": "Preserve PR #2894 workstation-path scrub in OPERATIONS.md, refresh 0.208.0 manifest, and rebind OPERATIONS.md spec review (verify_research_packages.py OK, 7/7 test_research_packages.py).",
+      "input_digest": "sha256:8a8844b7cb0680874eac6881deb436148c3edeed3bf83a89316025325f6eb96a"
     }
   ],
   "intents": {
@@ -1594,10 +1599,10 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Restored complete origin/master Living Specs structure plus authored OPERATIONS prose across all 11 consolidated branches; verified 184 pass / 0 fail under project-check --refresh-specs.",
+          "reason": "Preserved PR #2894 workstation-path scrub in OPERATIONS.md and deduplicated Quickstart verification line; verified 7/7 tests/test_research_packages.py and 184/0 project-check.",
           "reviewed_code_fingerprint": "bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325",
           "reviewed_diff_fingerprint": "638208265e66135bf1cebe5ff6d6488a60dc36b7b95dcd8d7884f95404f17a61",
-          "spec_material_hash": "23a9073fe01530f6c526fc64631c2389274adc434b91f5ba0269d2c279962846"
+          "spec_material_hash": "94743e95b21c5a230c731857e757caf7cc0e24f28f5bc2b71ee4cb8cdc7b34b5"
         },
         {
           "disposition": "updated",
@@ -1616,7 +1621,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798765259Z"
+      "updated_at": "1798768460Z"
     },
     "trajectory": {
       "active_boundaries": [
