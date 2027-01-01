@@ -1410,6 +1410,15 @@
         "src/decapod/core/readiness_profile/tests.rs",
         "tests/fixtures/ci-pr-verdict-2916.yml"
       ]
+    },
+    {
+      "id": "merge-pr-verdict-39790af4",
+      "summary": "Reconcile accepted #2920 against the staged #2916 controller. Preserve both authored changes and refresh spec reviews for 39790af4.",
+      "input_digest": "sha256:4d2741b60927f587d93344f8de73413f6d8e1af807b6de4cfff0ffa2b4696e09",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs",
+        "tests/fixtures/ci-pr-verdict-2916.yml"
+      ]
     }
   ],
   "intents": {
@@ -1482,6 +1491,37 @@
               "src/decapod/core/readiness_profile/tests.rs",
               "tests/fixtures/ci-pr-verdict-2916.yml"
             ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:9f2d91c2c055ce8754456cc138398feafaa830c39e1dd9137604b4c2699f9fbc",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:23f5ddd515555564f93ab196c8c06eb3f0b0ba832cb526a11947c1d453913eef",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 1,
+              "round": 2,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:5b6688d1c061cbb0f45f6f3c50f3595814d046738a844a35f10cd89374eb41eb"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "merge-reviewed-pr-verdict-39790af4",
+            "touched_paths": [
+              ".decapod/managed/specs/interfaces.md",
+              ".decapod/managed/specs/security.md",
+              ".decapod/managed/specs/validation.md",
+              "src/decapod/core/readiness_profile.rs",
+              "src/decapod/core/readiness_profile/tests.rs",
+              "tests/fixtures/ci-pr-verdict-2916.yml"
+            ]
           }
         ],
         "task_id": "secu_01mb9kbq514wrqh7"
@@ -1492,32 +1532,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The exact CI successor reuses the existing path-bound readiness profile and separate Supabase proof catalog. Shadow admission still cannot mutate GitHub policy.",
-          "reviewed_code_fingerprint": "2427c95c4f035d5a34213f0eb378c63fd89824e1d5e9fca982afcef5724ef307",
-          "reviewed_diff_fingerprint": "55b2e803e8488713424f1c47f5deb31ba93377e9aaf88ee7d1a3bc9d7c28c87d",
+          "reviewed_code_fingerprint": "edc12b87d9a953d13a6c24feabe88066b03203eb7b33134b23dbc32878a99883",
+          "reviewed_diff_fingerprint": "e6b4caf9eadaa796330b6f6c4f9428d33a7a046786282d02700d3620f789fa66",
           "spec_material_hash": "6f8c259b0f76a41e556fb52f6fc1c7d4117c8a7f4d393cbd140192f32339155e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documents the staged PR source verdict name, exact workflow path, head and base binding, companion jobs and policy-owner handoff.",
-          "reviewed_code_fingerprint": "2427c95c4f035d5a34213f0eb378c63fd89824e1d5e9fca982afcef5724ef307",
-          "reviewed_diff_fingerprint": "55b2e803e8488713424f1c47f5deb31ba93377e9aaf88ee7d1a3bc9d7c28c87d",
-          "spec_material_hash": "71e1882a982c588babe7d986c0845bca906ad23c520051fbd06e524aef2bd257"
+          "reviewed_code_fingerprint": "edc12b87d9a953d13a6c24feabe88066b03203eb7b33134b23dbc32878a99883",
+          "reviewed_diff_fingerprint": "e6b4caf9eadaa796330b6f6c4f9428d33a7a046786282d02700d3620f789fa66",
+          "spec_material_hash": "db76fc4d81e5cf2d3268826e2b318895c4e7301364cfc823ae16eee1fd6cb07f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No active workflow, release process, deployment, operator command or repository rule changes in controller admission. Activation is a later release-bound step.",
-          "reviewed_code_fingerprint": "2427c95c4f035d5a34213f0eb378c63fd89824e1d5e9fca982afcef5724ef307",
-          "reviewed_diff_fingerprint": "55b2e803e8488713424f1c47f5deb31ba93377e9aaf88ee7d1a3bc9d7c28c87d",
+          "reviewed_code_fingerprint": "edc12b87d9a953d13a6c24feabe88066b03203eb7b33134b23dbc32878a99883",
+          "reviewed_diff_fingerprint": "e6b4caf9eadaa796330b6f6c4f9428d33a7a046786282d02700d3620f789fa66",
           "spec_material_hash": "b3885a8ff33d64e8833cbd3519310cda3f7540dd2dd050fd031a86a5137dcae2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Distinguishes shadow evidence from forge enforcement and specifies read-only permissions and rejection of incomplete PR associations.",
-          "reviewed_code_fingerprint": "2427c95c4f035d5a34213f0eb378c63fd89824e1d5e9fca982afcef5724ef307",
-          "reviewed_diff_fingerprint": "55b2e803e8488713424f1c47f5deb31ba93377e9aaf88ee7d1a3bc9d7c28c87d",
+          "reviewed_code_fingerprint": "edc12b87d9a953d13a6c24feabe88066b03203eb7b33134b23dbc32878a99883",
+          "reviewed_diff_fingerprint": "e6b4caf9eadaa796330b6f6c4f9428d33a7a046786282d02700d3620f789fa66",
           "spec_material_hash": "182115cb0d89b82ecf0b6f03d5d670facb627940b981ba566f89c07daada97b2"
         }
       ],
@@ -1531,17 +1571,21 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798840068Z"
+      "updated_at": "1798840668Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Operator authorized a new governed workstream after a terminal stop. Keep the original signed branch unmerged and preserve its receipt."
       ],
-      "artifact_hash": "sha256:8ed0ce4b6bd158e1f74f221b498fa3c3e1fe8b57ac3aee35526b580c19b959fc",
+      "artifact_hash": "sha256:fca0e92ece5397d8268d45526df23fa718e4260cf91ba31848ac305171ef044e",
       "checks": [
         {
           "name": "Rust formatting",
+          "status": "passed"
+        },
+        {
+          "name": "accepted revision 39790af4 and untouched authored fixture checked",
           "status": "passed"
         },
         {
@@ -1551,6 +1595,10 @@
         {
           "name": "historical job conclusions with reconstructed selectors",
           "status": "passed"
+        },
+        {
+          "name": "proof against e7420da1 stopped by accepted base change",
+          "status": "failed"
         },
         {
           "name": "staged verdict offline cases",
@@ -1589,10 +1637,17 @@
             "intent_id": "intent:change_01MB9KCQNEHEP9660E82YPAD68",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MB9KCQWY7Q9890WBDNT1T21N",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MB9KCQNEHEP9660E82YPAD68",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB9KCQWY7Q9890WBDNT1T21N": {
@@ -1650,6 +1705,25 @@
                 "validation_findings": [
                   "The fixture is staged only. A later controller release, live activation, policy-owner enforcement and a queued-PR trial remain necessary."
                 ]
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod workspace reconcile --dry-run --json",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "https://github.com/DecapodLabs/decapod/pull/2920",
+                  "The first validation lacked historical Cargo blobs. Full fetch recovered the same branch. The next attempt stopped with STALE_ACCEPTED_BASE as master advanced to 39790af48eded691979758bf78f4e7a3849a7834. Require new proof."
+                ],
+                "proof_refs": [
+                  "proof against e7420da1 stopped by accepted base change",
+                  "accepted revision 39790af4 and untouched authored fixture checked"
+                ],
+                "scope": [
+                  "Controller next-hop digest, workflow fixture, tests and current living specs for #2916. No release or live rule changes.",
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1658,14 +1732,19 @@
       "declared_commands": [
         "actionlint tests/fixtures/ci-pr-verdict-2916.yml",
         "decapod rpc --op specs.refresh",
+        "decapod validate --format json",
+        "decapod workspace reconcile --apply --json",
+        "decapod workspace reconcile --dry-run --json",
         "rustfmt --edition 2024 --check src/decapod/core/readiness_profile.rs"
       ],
       "destination": "pull request",
       "evidence": [
         "Preserved signed recovery record 33053e48574bb7995efdf3df6bc77db7d3dac8fe. Only the staged CI fixture and two readiness profile source files were ported onto the accepted base under subsequent human direction. The old journal supplies no current proof.",
+        "The first validation lacked historical Cargo blobs. Full fetch recovered the same branch. The next attempt stopped with STALE_ACCEPTED_BASE as master advanced to 39790af48eded691979758bf78f4e7a3849a7834. Require new proof.",
         "https://github.com/DecapodLabs/decapod/actions/runs/53097265765",
         "https://github.com/DecapodLabs/decapod/actions/runs/53098127679",
         "https://github.com/DecapodLabs/decapod/issues/2916",
+        "https://github.com/DecapodLabs/decapod/pull/2920",
         "src/decapod/core/readiness_profile/tests.rs",
         "tests/fixtures/ci-pr-verdict-2916.yml"
       ],
