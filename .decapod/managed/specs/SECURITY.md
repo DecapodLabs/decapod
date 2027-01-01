@@ -1,3 +1,10 @@
+## Fail-Closed Bounded Checkout Observation Ceilings (#2908)
+
+- **Strict `INV-BOUNDED-VALIDATE` ceiling & zero timeout-as-pass (`src/decapod/core/workspace.rs`, `src/decapod/core/authoring.rs`)**:
+  - `DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS` clamps strictly to `[15, 180]` seconds and ignores `0`, negative, or non-numeric overrides (falling back to the bounded `15s` native or `45s` container/load default), preventing unbounded hangs.
+  - A timed-out `git worktree list --porcelain -z` or checkout probe ALWAYS fails closed (`Err(CheckoutObservationTimeout)` -> `AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD` in `authoring.rs`, `registered = false` in `observe_checkout()`) and never passes as a verified registered worktree.
+  - Genuine unregistered directories, symlink aliases, protected branches, main checkouts, and actual branch/worktree mutations between observations continue failing closed with exact `AUTHORING_CHECKOUT_UNVERIFIED` or `AUTHORING_CHECKOUT_CHANGED` errors without `TIMEOUT_UNDER_LOAD`.
+
 ## Path-Bound Workflow Digest Custody & Fail-Closed Release Asset Publication (#2642, #2849, #2879)
 
 - **No untrusted workflow widening (`src/decapod/core/readiness_profile.rs`)**: `DOCKER_TIMEOUT_WORKFLOW_DIGEST`, `RELEASE_CLI_PARITY_WORKFLOW_DIGEST`, and `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` are each bound strictly by exact SHA-256 and exact repository path (`.github/workflows/ci.yml` or `.github/workflows/release.yml`). Any 1-byte tamper, path replay onto another workflow, or omission of paired `.github/workflows/release-images.yml` fails closed with `ControllerContractUnsupported` or `MissingSource`, and PR readiness obligations/exclusions remain unchanged.
@@ -2276,7 +2283,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325`
+- Repository signal fingerprint: `dda8f3758a36bc9b3f6b8006a031f68c241eee8412bfc980c19cd02c786aeed2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

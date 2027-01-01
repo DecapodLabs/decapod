@@ -1,3 +1,10 @@
+## Container/VirtioFS-Aware Bounded `observe_checkout()` Timeouts & Actionable Load Diagnostics (#2908)
+
+Prevents clean containerized workspaces mounted over VirtioFS (with 50+ registered worktrees and concurrent containers) from falsely failing `decapod workspace attach` or `decapod validate` with generic `AUTHORING_CHECKOUT_UNVERIFIED` or `AUTHORING_CHECKOUT_CHANGED` when `git worktree list --porcelain -z` slightly exceeds 15 seconds, while preserving strict fail-closed checkout verification (`INV-BOUNDED-VALIDATE`):
+
+- **Container/VirtioFS-aware bounded timeout policy (`#2908`, `src/decapod/core/workspace.rs`)**: Raises the `observe_checkout()` and `listed_worktrees()` bounded Git probe default from `15s` to `45s` inside containers (`DECAPOD_CONTAINER=1`, `/.dockerenv`, `/run/.containerenv`, `container` env) or under elevated ambient host load, while keeping `15s` on native hosts and allowing bounded override via `DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS` strictly clamped to `[15, 180]s` (treating `0`, negative, or non-numeric values as the bounded default so timeouts can never be disabled).
+- **Distinct `TIMEOUT_UNDER_LOAD` + `decapod workspace prune-merged` recovery & strict fail-closed custody (`#2908`, `src/decapod/core/workspace.rs`, `src/decapod/core/authoring.rs`, `docs/agent/error-recovery.md`)**: Introduces typed `observe_checkout_checked()` / `CheckoutObservationTimeout` across authoring admission and TOCTOU re-verification so slow `git worktree list` timeouts fail closed with `AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD` plus an actionable `decapod workspace prune-merged` hint (never passing as verified and never falsely reporting `AUTHORING_CHECKOUT_CHANGED`), while genuine unregistered directories and real branch/checkout mutations continue failing closed with exact drift diagnostics.
+
 ## Workflow Rollout Activation (#2642, #2849) & Draft-Gated GitHub Release Controller Admission (#2879)
 
 Activates two previously admitted CI/release workflow transitions on `master` and prepares controller admission for draft-gated GitHub Release publication so releases can never publish publicly with zero platform artifacts:
@@ -2340,7 +2347,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325`
+- Repository signal fingerprint: `dda8f3758a36bc9b3f6b8006a031f68c241eee8412bfc980c19cd02c786aeed2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

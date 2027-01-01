@@ -1,3 +1,13 @@
+## Container/VirtioFS-Aware Checkout Observation Timeout Contracts (#2908)
+
+- **Environment variable & constants (`src/decapod/core/workspace.rs`)**:
+  - `OBSERVE_CHECKOUT_TIMEOUT_ENV` (`DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS`): optional positive integer seconds clamped strictly to `[15, 180]` (`MIN_OBSERVE_CHECKOUT_TIMEOUT_SECS = 15`, `DEFAULT_OBSERVE_CHECKOUT_TIMEOUT_SECS = 15`, `CONTAINER_OR_LOAD_OBSERVE_CHECKOUT_TIMEOUT_SECS = 45`, `MAX_OBSERVE_CHECKOUT_TIMEOUT_SECS = 180`; `0`/invalid falls back to bounded default).
+  - Public helpers & types: `OBSERVE_CHECKOUT_TIMEOUT_UNDER_LOAD_MARKER` (`"TIMEOUT_UNDER_LOAD"`), `resolve_observe_checkout_timeout_from_raw`, `resolve_observe_checkout_timeout`, and `CheckoutObservationTimeout::{to_decapod_error}`.
+  - Backwards-compatible `observe_checkout(path: &Path) -> CheckoutIdentity` retains its exact signature and fails closed (`registered = false`) on timeout; crate-internal `observe_checkout_checked(path: &Path) -> Result<CheckoutIdentity, CheckoutObservationTimeout>` drives `src/decapod/core/authoring.rs`.
+- **Fail-closed diagnostics & embedded docs (`src/decapod/core/workspace.rs`, `src/decapod/core/authoring.rs`, `docs/agent/error-recovery.md`)**:
+  - Timed-out `git worktree list --porcelain -z` emits `AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD` citing `decapod workspace prune-merged` and `DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS` (up to `180s`), never `AUTHORING_CHECKOUT_CHANGED`.
+  - Embedded `docs/agent/error-recovery.md` documents `AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD`, `decapod workspace prune-merged`, and `DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS`.
+
 ## Workflow Digest Contracts (#2642, #2849, #2879)
 
 - **Activated live workflow digests (`.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.decapod/config.toml`)**:
@@ -4424,7 +4434,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bccf7876af79206f9d0d2e76e1c3e363b8906b8793e7044aa377be721ede0325`
+- Repository signal fingerprint: `dda8f3758a36bc9b3f6b8006a031f68c241eee8412bfc980c19cd02c786aeed2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

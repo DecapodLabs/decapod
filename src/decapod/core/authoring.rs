@@ -374,7 +374,8 @@ pub fn lookup_authoring_binding(
     if crate::core::workspace::has_symlink_alias(checkout) {
         return Ok(None);
     }
-    let observed = crate::core::workspace::observe_checkout(checkout);
+    let observed = crate::core::workspace::observe_checkout_checked(checkout)
+        .map_err(|timeout| timeout.to_decapod_error("AUTHORING_CHECKOUT_UNVERIFIED"))?;
     if !observed.registered || observed.worktree_id.is_empty() {
         return Ok(None);
     }
@@ -916,7 +917,8 @@ pub(crate) fn admit_external_authoring_for_operation(
             "symlink-aliased checkout path is refused",
         ));
     }
-    let observed = crate::core::workspace::observe_checkout(checkout);
+    let observed = crate::core::workspace::observe_checkout_checked(checkout)
+        .map_err(|timeout| timeout.to_decapod_error("AUTHORING_CHECKOUT_UNVERIFIED"))?;
     let main = crate::core::workspace::get_main_repo_root(checkout)?;
     let expected_store = main.join(".decapod/data");
     let expected_git = fs::canonicalize(main.join(".git")).ok();
@@ -1146,7 +1148,9 @@ pub(crate) fn admit_external_authoring_for_operation(
                 }
             }
 
-            if crate::core::workspace::observe_checkout(checkout) != observed {
+            let reobserved = crate::core::workspace::observe_checkout_checked(checkout)
+                .map_err(|timeout| timeout.to_decapod_error("AUTHORING_CHECKOUT_UNVERIFIED"))?;
+            if reobserved != observed {
                 return Err(denied("AUTHORING_CHECKOUT_CHANGED"));
             }
 
@@ -1249,7 +1253,8 @@ pub fn detach_external_authoring(
             "symlink-aliased checkout path is refused",
         ));
     }
-    let observed = crate::core::workspace::observe_checkout(checkout);
+    let observed = crate::core::workspace::observe_checkout_checked(checkout)
+        .map_err(|timeout| timeout.to_decapod_error("AUTHORING_CHECKOUT_UNVERIFIED"))?;
     if !observed.registered || observed.worktree_id.is_empty() {
         return Err(denied("AUTHORING_CHECKOUT_UNVERIFIED"));
     }
@@ -1351,7 +1356,8 @@ pub fn check_authoring(
             "symlink-aliased checkout path is refused",
         ));
     }
-    let observed = crate::core::workspace::observe_checkout(checkout);
+    let observed = crate::core::workspace::observe_checkout_checked(checkout)
+        .map_err(|timeout| timeout.to_decapod_error("AUTHORING_CHECKOUT_UNVERIFIED"))?;
     let main = crate::core::workspace::get_main_repo_root(checkout)?;
     let expected_store = main.join(".decapod/data");
     // A repository merely placed under the managed directory is not a linked
@@ -1492,7 +1498,9 @@ pub fn check_authoring(
                     return Err(denied("AUTHORING_BINDING_STALE"));
                 }
             }
-            if crate::core::workspace::observe_checkout(checkout) != observed {
+            let reobserved = crate::core::workspace::observe_checkout_checked(checkout)
+                .map_err(|timeout| timeout.to_decapod_error("AUTHORING_CHECKOUT_UNVERIFIED"))?;
+            if reobserved != observed {
                 return Err(denied("AUTHORING_CHECKOUT_CHANGED"));
             }
             return Ok(());
@@ -1646,7 +1654,9 @@ pub fn check_authoring(
         }
 
         // Detect changes across the transaction as well as across invocations.
-        if crate::core::workspace::observe_checkout(checkout) != observed {
+        let reobserved = crate::core::workspace::observe_checkout_checked(checkout)
+            .map_err(|timeout| timeout.to_decapod_error("AUTHORING_CHECKOUT_UNVERIFIED"))?;
+        if reobserved != observed {
             return Err(denied("AUTHORING_CHECKOUT_CHANGED"));
         }
         if bind && bound.as_ref() != Some(&current) {
@@ -1997,7 +2007,8 @@ fn state_admit_external_authoring(
             "symlink-aliased checkout path is refused",
         ));
     }
-    let observed = crate::core::workspace::observe_checkout(checkout);
+    let observed = crate::core::workspace::observe_checkout_checked(checkout)
+        .map_err(|timeout| timeout.to_decapod_error("AUTHORING_CHECKOUT_UNVERIFIED"))?;
     let main = crate::core::workspace::get_main_repo_root(checkout)?;
     let expected_store = main.join(".decapod/data");
     let expected_git = fs::canonicalize(main.join(".git")).ok();
@@ -2078,7 +2089,9 @@ fn state_admit_external_authoring(
         }
     }
 
-    if crate::core::workspace::observe_checkout(checkout) != observed {
+    let reobserved = crate::core::workspace::observe_checkout_checked(checkout)
+        .map_err(|timeout| timeout.to_decapod_error("AUTHORING_CHECKOUT_UNVERIFIED"))?;
+    if reobserved != observed {
         return Err(denied("AUTHORING_CHECKOUT_CHANGED"));
     }
 
@@ -2122,7 +2135,8 @@ fn state_detach_external_authoring(
             "symlink-aliased checkout path is refused",
         ));
     }
-    let observed = crate::core::workspace::observe_checkout(checkout);
+    let observed = crate::core::workspace::observe_checkout_checked(checkout)
+        .map_err(|timeout| timeout.to_decapod_error("AUTHORING_CHECKOUT_UNVERIFIED"))?;
     if !observed.registered || observed.worktree_id.is_empty() {
         return Err(denied("AUTHORING_CHECKOUT_UNVERIFIED"));
     }
@@ -2170,7 +2184,8 @@ fn state_check_authoring(
             "symlink-aliased checkout path is refused",
         ));
     }
-    let observed = crate::core::workspace::observe_checkout(checkout);
+    let observed = crate::core::workspace::observe_checkout_checked(checkout)
+        .map_err(|timeout| timeout.to_decapod_error("AUTHORING_CHECKOUT_UNVERIFIED"))?;
     let main = crate::core::workspace::get_main_repo_root(checkout)?;
     let expected_store = main.join(".decapod/data");
     let expected_git = fs::canonicalize(main.join(".git")).ok();
@@ -2278,7 +2293,9 @@ fn state_check_authoring(
                 return Err(denied("AUTHORING_BINDING_STALE"));
             }
         }
-        if crate::core::workspace::observe_checkout(checkout) != observed {
+        let reobserved = crate::core::workspace::observe_checkout_checked(checkout)
+            .map_err(|timeout| timeout.to_decapod_error("AUTHORING_CHECKOUT_UNVERIFIED"))?;
+        if reobserved != observed {
             return Err(denied("AUTHORING_CHECKOUT_CHANGED"));
         }
         return Ok(());
@@ -2357,7 +2374,14 @@ fn state_check_authoring(
                 }
             }
         }
-        if crate::core::workspace::observe_checkout(checkout) != observed {
+        let reobserved = match crate::core::workspace::observe_checkout_checked(checkout) {
+            Ok(reobserved) => reobserved,
+            Err(timeout) => {
+                let _ = bind_lock_file.unlock();
+                return Err(timeout.to_decapod_error("AUTHORING_CHECKOUT_UNVERIFIED"));
+            }
+        };
+        if reobserved != observed {
             let _ = bind_lock_file.unlock();
             return Err(denied("AUTHORING_CHECKOUT_CHANGED"));
         }
