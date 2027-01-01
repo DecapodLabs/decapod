@@ -312,7 +312,28 @@ pub fn derive_obligation_ledger(
             .iter()
             .all(|i| i.status == DerivedObligationStatus::Satisfied);
 
-    let fp_material = serde_json::to_string(&items).unwrap_or_default();
+    // Fingerprint only material obligation identity, prerequisites, status, and evidence;
+    // presentation-only `next_admissible_action` hints MUST NOT alter progress fingerprints (#2589).
+    let fp_items: Vec<serde_json::Value> = items
+        .iter()
+        .map(|i| {
+            serde_json::json!({
+                "obligation_id": i.obligation_id,
+                "requirement_id": i.requirement_id,
+                "category": i.category,
+                "surface": i.surface,
+                "owner": i.owner,
+                "accepted_revision": i.accepted_revision,
+                "rule_id": i.rule_id,
+                "phase": i.phase,
+                "status": i.status,
+                "evidence_ref": i.evidence_ref,
+                "invalidations": i.invalidations,
+                "async_state": i.async_state,
+            })
+        })
+        .collect();
+    let fp_material = serde_json::to_string(&fp_items).unwrap_or_default();
     let state_fingerprint = sha256_str(&fp_material);
 
     let query_subject = match (selected_task_id, selected_pr_number) {
@@ -363,6 +384,48 @@ pub struct StagnationObservation {
     pub agent_proposal_prose: String,
     pub now_epoch: i64,
     pub provider_wait: Option<ProviderWaitState>,
+}
+
+impl StagnationObservation {
+    /// Construct a `StagnationObservation` from a real `DerivedObligationLedger`,
+    /// separating material obligation identities, satisfied set, and evidence digests
+    /// from presentation-only recovery hints (#2589).
+    pub fn from_derived_ledger(
+        task_id: impl Into<String>,
+        head_commit: impl Into<String>,
+        ledger: &DerivedObligationLedger,
+        agent_proposal_prose: impl Into<String>,
+        now_epoch: i64,
+        provider_wait: Option<ProviderWaitState>,
+    ) -> Self {
+        let mut satisfied_obligations = BTreeSet::new();
+        let mut unresolved_obligations = BTreeMap::new();
+        let mut evidence_digests = BTreeSet::new();
+        for item in &ledger.items {
+            if let Some(ref ev) = item.evidence_ref {
+                evidence_digests.insert(ev.clone());
+            }
+            if item.status == DerivedObligationStatus::Satisfied {
+                satisfied_obligations.insert(item.obligation_id.clone());
+            } else {
+                unresolved_obligations.insert(
+                    item.obligation_id.clone(),
+                    item.next_admissible_action.clone(),
+                );
+            }
+        }
+        Self {
+            task_id: task_id.into(),
+            head_commit: head_commit.into(),
+            ledger_fingerprint: ledger.state_fingerprint.clone(),
+            satisfied_obligations,
+            unresolved_obligations,
+            evidence_digests,
+            agent_proposal_prose: agent_proposal_prose.into(),
+            now_epoch,
+            provider_wait,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -421,14 +484,18 @@ impl StagnationTracker {
     }
 
     fn governed_fingerprint(obs: &StagnationObservation) -> String {
-        // Deliberately excludes `agent_proposal_prose` so paraphrased proposals
-        // or repeated equivalent queries CANNOT fabricate progress or reset budget.
+        // Deliberately excludes `agent_proposal_prose` AND presentation-only
+        // recovery hints in `unresolved_obligations` values so paraphrased proposals
+        // or reworded display hints CANNOT fabricate progress or reset budget (#1083, #2589).
+        // Material obligation identities (keys), prerequisites (`ledger_fingerprint`),
+        // satisfied obligations, head commit, and evidence digests remain bound.
+        let unresolved_obligation_ids: Vec<&String> = obs.unresolved_obligations.keys().collect();
         let payload = serde_json::json!({
             "task_id": obs.task_id,
             "head_commit": obs.head_commit,
             "ledger_fingerprint": obs.ledger_fingerprint,
             "satisfied": obs.satisfied_obligations,
-            "unresolved": obs.unresolved_obligations,
+            "unresolved_ids": unresolved_obligation_ids,
             "evidence_digests": obs.evidence_digests,
         });
         sha256_str(&payload.to_string())

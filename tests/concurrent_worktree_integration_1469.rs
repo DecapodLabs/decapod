@@ -340,6 +340,7 @@ impl ConsumerRepo {
             ci_attested: None,
             carrier: None,
             skip_validation: false,
+            advisory_ci_jobs: Vec::new(),
             commands,
         };
         let mut cfg: toml::Value =

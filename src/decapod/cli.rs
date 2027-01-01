@@ -627,6 +627,8 @@ pub(crate) struct InitWithCli {
     pub existing_carrier: Option<crate::core::proof_carrier::ProofCarrierConfig>,
     #[clap(skip)]
     pub existing_github_actions_preflights: bool,
+    #[clap(skip)]
+    pub existing_advisory_ci_jobs: Vec<String>,
     /// Preserve the configured shared-claim policy during reinitialization.
     #[clap(skip)]
     pub existing_allow_basic_shared_claims: bool,
@@ -1041,6 +1043,11 @@ pub struct WorkspaceConfigSection {
     /// Minimum available bytes on the local worktree/clone destination filesystem (hard floor).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub min_free_bytes: Option<u64>,
+    /// Additional free-space headroom margin (in bytes) required at `decapod validate` startup
+    /// preflight on top of the active committed/default disk reserve to account for temporary
+    /// dual-root/readiness checkouts (#2869). Never lowers `min_free_bytes` or the 32 GiB reserve.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub validate_headroom_bytes: Option<u64>,
     /// Soft free-space threshold that triggers bounded automatic GC before admission.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub soft_free_bytes: Option<u64>,
@@ -1068,6 +1075,7 @@ impl WorkspaceConfigSection {
     pub fn is_default(&self) -> bool {
         self.credentials.is_default()
             && self.min_free_bytes.is_none()
+            && self.validate_headroom_bytes.is_none()
             && self.soft_free_bytes.is_none()
             && self.repo_budget_bytes.is_none()
             && self.workstream_budget_bytes.is_none()
@@ -4203,6 +4211,42 @@ pub(crate) enum StateCommand {
         #[clap(long, default_value = "text", value_parser = ["text", "json"])]
         format: String,
     },
+    /// Inspect or forensically quarantine and recover the Plane 4 host-local `witnesses.db` store.
+    Witness(StateWitnessCli),
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct StateWitnessCli {
+    #[clap(subcommand)]
+    pub command: StateWitnessCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum StateWitnessCommand {
+    /// Non-destructively verify SQLite header magic, journal mode, and `PRAGMA quick_check` on Plane 4 `witnesses.db`.
+    Inspect {
+        /// Project repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Forensically quarantine a corrupt Plane 4 `witnesses.db` (+ sidecars and SHA-256 receipt) and reinitialize a clean rollback-journal store.
+    Recover {
+        /// Project repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Optional quarantine directory for preserved corrupt bytes and `quarantine-receipt.json` (defaults under `<repo>.decapod/.local/quarantine/`).
+        #[clap(long = "quarantine-dir")]
+        quarantine_dir: Option<PathBuf>,
+        /// Allow quarantine and reinitialization even when `witnesses.db` currently passes integrity checks.
+        #[clap(long)]
+        force: bool,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
 }
 
 #[derive(clap::Args, Debug)]
@@ -4956,6 +5000,85 @@ pub(crate) enum MarketplaceCommand {
     VerifyReceipt {
         /// Retained receipt identifier (`run-...` or `rcpt-...`).
         receipt_id: String,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Request an authoritative purchase offer for the current principal (Pro, paid plugin, or approved service quote).
+    Offer {
+        /// Item kind (`pro`, `paid_plugin`, or `service_quote`).
+        #[clap(long)]
+        kind: String,
+        /// Target item identifier (plan slug, plugin listing_id, or quote_id).
+        #[clap(long)]
+        item: String,
+        /// Purchase scope (e.g., `organization:<id>`, `repository:<slug>`, `account`, or `engagement:<id>`).
+        #[clap(long)]
+        scope: String,
+        /// Optional repository seat quantity (for Pro allocations).
+        #[clap(long)]
+        repo_seats: Option<u32>,
+        /// Optional plugin release version (for paid plugins).
+        #[clap(long)]
+        version: Option<String>,
+        /// Optional organization identifier.
+        #[clap(long)]
+        organization_id: Option<String>,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Initiate or idempotently resume a buyer-approved authenticated checkout handoff.
+    Checkout {
+        /// Item kind (`pro`, `paid_plugin`, or `service_quote`).
+        #[clap(long)]
+        kind: String,
+        /// Target item identifier (plan slug, plugin listing_id, or quote_id).
+        #[clap(long)]
+        item: String,
+        /// Purchase scope.
+        #[clap(long)]
+        scope: String,
+        /// Optional repository seat quantity (for Pro allocations).
+        #[clap(long)]
+        repo_seats: Option<u32>,
+        /// Optional plugin release version (for paid plugins).
+        #[clap(long)]
+        version: Option<String>,
+        /// Optional organization identifier.
+        #[clap(long)]
+        organization_id: Option<String>,
+        /// Explicit human-confirmed offer identifier (all `--confirm-*` flags required to initiate).
+        #[clap(long)]
+        confirm_offer_id: Option<String>,
+        /// Explicit human-confirmed SHA-256 offer digest.
+        #[clap(long)]
+        confirm_offer_digest: Option<String>,
+        /// Explicit human-confirmed amount in minor currency units.
+        #[clap(long)]
+        confirm_amount_minor: Option<u64>,
+        /// Explicit human-confirmed ISO currency code.
+        #[clap(long)]
+        confirm_currency: Option<String>,
+        /// Explicit human decline (leaves zero checkout and zero purchase).
+        #[clap(long)]
+        decline: bool,
+        /// Run in headless short-lived browser handoff mode.
+        #[clap(long)]
+        headless: bool,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Resume and verify a durable checkout operation in a fresh process via authenticated provider-backed state.
+    #[clap(name = "checkout-status")]
+    CheckoutStatus {
+        /// Opaque durable operation reference returned at checkout handoff.
+        #[clap(long)]
+        operation_ref: String,
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// List locally persisted opaque checkout operation references (zero URLs, tokens, or card data).
+    #[clap(name = "checkout-ops")]
+    CheckoutOps {
         #[clap(long, default_value = "json", value_parser = ["json", "text"])]
         format: String,
     },

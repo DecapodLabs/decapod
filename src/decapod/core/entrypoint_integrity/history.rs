@@ -1,7 +1,7 @@
 //! Commit-scoped source templates for Decapod's own immutable Git lineage.
 //! This is a bounded source reader, never a Rust evaluator or a hash supplied by
 //! the entrypoint being checked. Unrelated consumers retain binary templates.
-use crate::core::bounded_process::BoundedCommand;
+use crate::core::bounded_process::{BoundedCommand, Cancellation, ProcessLimits, Termination};
 use std::path::Path;
 use std::process::{Command, Output};
 use std::time::{Duration, Instant};
@@ -10,9 +10,67 @@ use syn::{Expr, Item, ItemFn, Lit, Stmt};
 const SOURCE_ROOT: &str = "82a4997c9cb21794e3c8b3952bfe27482f1eaaee";
 const ASSETS: &str = "src/decapod/core/assets.rs";
 const MAX_BLOB: usize = 1024 * 1024;
-const CONTROL_TIMEOUT: Duration = Duration::from_secs(15);
-const HISTORY_TIMEOUT: Duration = Duration::from_secs(120);
+const MAX_GIT_OUTPUT_BYTES: usize = 4 * 1024 * 1024;
+pub(crate) const GIT_CAT_FILE_TIMEOUT_ENV: &str = "DECAPOD_GIT_CAT_FILE_TIMEOUT_SECS";
+pub(crate) const ENTRYPOINT_TIMEOUT_UNDER_LOAD_MARKER: &str = "TIMEOUT_UNDER_LOAD";
+pub(crate) const MIN_GIT_CAT_FILE_TIMEOUT_SECS: u64 = 15;
+pub(crate) const DEFAULT_GIT_CAT_FILE_TIMEOUT_SECS: u64 = 60;
+pub(crate) const CONTAINER_OR_LOAD_GIT_CAT_FILE_TIMEOUT_SECS: u64 = 120;
+pub(crate) const MAX_GIT_CAT_FILE_TIMEOUT_SECS: u64 = 300;
+const MIN_HISTORY_TIMEOUT_SECS: u64 = 120;
+const MAX_HISTORY_TIMEOUT_SECS: u64 = 600;
 const DEVELOPMENT_VERSION_KEY: &str = "_allow_entrypoint_version_drift";
+
+fn is_container_or_elevated_load() -> bool {
+    let in_container = Path::new("/.dockerenv").exists()
+        || Path::new("/run/.containerenv").exists()
+        || std::env::var("container")
+            .ok()
+            .is_some_and(|value| !value.trim().is_empty());
+    in_container || crate::core::validation_runtime::local_preflight::host_under_ambient_load()
+}
+
+/// Parse and clamp the bounded `git cat-file` timeout for immutable entrypoint
+/// history checks (`INV-BOUNDED-VALIDATE`). Zero, invalid, or unbounded values
+/// never disable the bound or exceed `MAX_GIT_CAT_FILE_TIMEOUT_SECS`.
+pub(crate) fn resolve_git_cat_file_timeout_from_raw(
+    raw: Option<&str>,
+    container_or_load: bool,
+) -> Duration {
+    let default_secs = if container_or_load {
+        CONTAINER_OR_LOAD_GIT_CAT_FILE_TIMEOUT_SECS
+    } else {
+        DEFAULT_GIT_CAT_FILE_TIMEOUT_SECS
+    };
+    let secs = raw
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .and_then(|value| value.parse::<u64>().ok())
+        .filter(|&value| value > 0)
+        .map(|value| value.clamp(MIN_GIT_CAT_FILE_TIMEOUT_SECS, MAX_GIT_CAT_FILE_TIMEOUT_SECS))
+        .unwrap_or(default_secs);
+    Duration::from_secs(secs)
+}
+
+/// Resolve the active bounded `git cat-file` timeout from
+/// `DECAPOD_GIT_CAT_FILE_TIMEOUT_SECS`, container runtime detection (VirtioFS),
+/// and host load.
+pub(crate) fn resolve_git_cat_file_timeout() -> Duration {
+    let raw = std::env::var(GIT_CAT_FILE_TIMEOUT_ENV).ok();
+    resolve_git_cat_file_timeout_from_raw(raw.as_deref(), is_container_or_elevated_load())
+}
+
+pub(crate) fn format_git_timeout_under_load(
+    subcommand: &str,
+    timeout: Duration,
+    termination: Termination,
+    exit_code: Option<i32>,
+) -> String {
+    format!(
+        "{ENTRYPOINT_TIMEOUT_UNDER_LOAD_MARKER}: bounded Git {subcommand} failed ({termination:?}, {exit_code:?}) after {}s under I/O or container VirtioFS contention; entrypoint integrity remains fail-closed (not confirmed tampering/drift) — retry with `--wait-for-slot` or raise `{GIT_CAT_FILE_TIMEOUT_ENV}` (up to {MAX_GIT_CAT_FILE_TIMEOUT_SECS}s)",
+        timeout.as_secs()
+    )
+}
 
 fn development_scope(repo: &Path, run_git: &mut GitRunner<'_>) -> Result<bool, String> {
     use std::io::Read;
@@ -95,8 +153,14 @@ const DISPATCH: &str = r##"fn canonical_template(name: &str) -> Option<String> {
     }
 }"##;
 
-pub(crate) fn git(repo: &Path, args: &[&str]) -> Option<std::process::Output> {
-    let mut command = Command::new("git");
+fn git_bounded_with_program(
+    program: &Path,
+    repo: &Path,
+    args: &[&str],
+    timeout: Duration,
+) -> Result<std::process::Output, String> {
+    let effective_timeout = timeout.min(Duration::from_secs(MAX_GIT_CAT_FILE_TIMEOUT_SECS));
+    let mut command = Command::new(program);
     // Local immutable object reads must not inherit replacement, graft,
     // alternate-object, or repository-redirection environment from the caller.
     for (key, _) in std::env::vars_os() {
@@ -104,7 +168,7 @@ pub(crate) fn git(repo: &Path, args: &[&str]) -> Option<std::process::Output> {
             command.env_remove(key);
         }
     }
-    command
+    let capture = command
         .arg("--no-replace-objects")
         .arg("-C")
         .arg(repo)
@@ -112,8 +176,32 @@ pub(crate) fn git(repo: &Path, args: &[&str]) -> Option<std::process::Output> {
         .env("GIT_NO_REPLACE_OBJECTS", "1")
         .env("GIT_NO_LAZY_FETCH", "1")
         .env("GIT_TERMINAL_PROMPT", "0")
-        .bounded_output(CONTROL_TIMEOUT)
-        .ok()
+        .bounded_capture(
+            ProcessLimits {
+                timeout: effective_timeout,
+                max_output_bytes: MAX_GIT_OUTPUT_BYTES,
+            },
+            &Cancellation::default(),
+        )
+        .map_err(|error| format!("bounded immutable Git inspection failed: {error}"))?;
+    let subcmd = args.first().copied().unwrap_or("read");
+    match capture.termination {
+        Termination::Exited => Ok(capture.output),
+        Termination::TimedOut => Err(format_git_timeout_under_load(
+            subcmd,
+            effective_timeout,
+            capture.termination,
+            capture.output.status.code(),
+        )),
+        other => Err(format!(
+            "bounded Git {subcmd} failed ({other:?}, {:?})",
+            capture.output.status.code()
+        )),
+    }
+}
+
+pub(crate) fn git(repo: &Path, args: &[&str]) -> Option<std::process::Output> {
+    git_bounded_with_program(Path::new("git"), repo, args, resolve_git_cat_file_timeout()).ok()
 }
 type GitRunner<'a> = dyn FnMut(&[&str]) -> Result<Output, String> + 'a;
 
@@ -190,6 +278,17 @@ fn source_blob_with(
     blob_with(commit, path, run_git)
 }
 
+fn is_valid_semver_release(version: &str) -> bool {
+    let parts: Vec<_> = version.split('.').collect();
+    parts.len() == 3
+        && !parts.iter().any(|p| {
+            p.is_empty()
+                || p.len() > 1 && p.starts_with('0')
+                || !p.bytes().all(|b| b.is_ascii_digit())
+                || p.parse::<u64>().is_err()
+        })
+}
+
 fn version(manifest: &str) -> Result<String, String> {
     let value: toml::Value =
         toml::from_str(manifest).map_err(|_| "invalid historical Cargo.toml")?;
@@ -206,15 +305,7 @@ fn version(manifest: &str) -> Result<String, String> {
         .ok_or("missing historical package version")?;
     // The bounded reader supports Decapod's stable release versions. Future
     // source/version encodings need an explicit reviewed reader extension.
-    let parts: Vec<_> = version.split('.').collect();
-    if parts.len() != 3
-        || parts.iter().any(|p| {
-            p.is_empty()
-                || p.len() > 1 && p.starts_with('0')
-                || !p.bytes().all(|b| b.is_ascii_digit())
-                || p.parse::<u64>().is_err()
-        })
-    {
+    if !is_valid_semver_release(version) {
         return Err("unsupported historical package version".into());
     }
     Ok(version.into())
@@ -424,16 +515,37 @@ fn commit_path_violation_at(
     // Preserve the existing binary-body rule for ordinary consumer histories
     // and current HEAD. A source-history mismatch never gets this fallback.
     if historical.is_none() {
-        let prior = content
+        let managed = super::split_managed_and_user_authored(&content)
+            .map(|(managed, _)| managed)
+            .unwrap_or(&content);
+        let declared_release = managed
             .lines()
             .next()
             .and_then(|line| line.strip_prefix("<!-- decapod-release:"))
             .and_then(|v| v.strip_suffix("-->"))
             .map(str::trim)
-            .filter(|v| !v.is_empty())
-            .and_then(|release| super::render_entrypoint_for_release(surface, release));
-        if prior.is_some_and(|prior| normalize(&prior) == normalize(&content)) {
-            return Ok(None);
+            .filter(|v| !v.is_empty());
+        if let Some(release) = declared_release {
+            let current_for_release = super::render_entrypoint_for_release(surface, release);
+            if current_for_release.is_some_and(|prior| normalize(&prior) == normalize(managed)) {
+                return Ok(None);
+            }
+            // Earlier commits on a consumer branch spanning a published template
+            // transition (for example, 0.206.x -> 0.207.x) may carry an exact
+            // published prior canonical template with a valid release-bound SHA-256
+            // fingerprint (#2883). Candidate HEAD must still match the current template.
+            if commit != head
+                && is_valid_semver_release(release)
+                && super::assets::recognized_prior_templates(surface)
+                    .into_iter()
+                    .any(|prior_body| {
+                        let expected =
+                            super::render_entrypoint_with_body(surface, release, &prior_body);
+                        normalize(&expected) == normalize(managed)
+                    })
+            {
+                return Ok(None);
+            }
         }
     }
     Ok(Some(format!(
@@ -483,11 +595,16 @@ fn accepted_base_template_transition(
     let current = super::canonical_template(surface).ok_or("missing candidate template")?;
     let at_commit = payload(&source_blob_with(commit, ASSETS, run_git)?, surface)?;
     let release = version(&source_blob_with(commit, "Cargo.toml", run_git)?)?;
+    let reviewed_priors = super::assets::recognized_prior_templates(surface);
+    let matched_prior = reviewed_priors
+        .iter()
+        .map(String::as_str)
+        .find(|candidate| *candidate == prior);
     Ok(exact_intermediate_template(
         &prior,
         &current,
         &at_commit,
-        super::assets::previous_prompt_safety_template(surface).as_deref(),
+        matched_prior,
         surface,
         &release,
         observed,
@@ -505,12 +622,24 @@ pub(crate) fn validate_committed_history(
     accepted_base: &str,
     candidate_head: &str,
 ) -> Result<usize, String> {
+    let cmd_timeout = resolve_git_cat_file_timeout();
+    let history_timeout = Duration::from_secs(
+        cmd_timeout
+            .as_secs()
+            .saturating_mul(4)
+            .clamp(MIN_HISTORY_TIMEOUT_SECS, MAX_HISTORY_TIMEOUT_SECS),
+    );
     let started = Instant::now();
     validate_committed_history_with(repo, accepted_base, candidate_head, &mut |args| {
-        if started.elapsed() >= HISTORY_TIMEOUT {
-            return Err("immutable entrypoint history inspection exceeded its deadline".into());
+        let elapsed = started.elapsed();
+        if elapsed >= history_timeout {
+            return Err(format!(
+                "{ENTRYPOINT_TIMEOUT_UNDER_LOAD_MARKER}: immutable entrypoint history inspection exceeded its bounded {}s deadline",
+                history_timeout.as_secs()
+            ));
         }
-        git(repo, args).ok_or_else(|| "bounded immutable Git inspection failed".into())
+        let remaining = history_timeout.saturating_sub(elapsed);
+        git_bounded_with_program(Path::new("git"), repo, args, cmd_timeout.min(remaining))
     })
 }
 

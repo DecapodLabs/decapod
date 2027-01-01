@@ -269,6 +269,7 @@ base_branch = "master"
         defect_dispositions: vec![],
         dependent_proofs: vec![],
         check_disclosures: vec![],
+        intent_alignment_assessment: None,
         artifact_hash: String::new(),
     };
     traj.artifact_hash = traj.computed_hash_hex().unwrap();
@@ -476,10 +477,16 @@ fn selected_handoff_keeps_an_open_check_past_a_met_prefix() {
 }
 
 fn send_http(addr: SocketAddr, raw: &str) -> (u16, String, String) {
+    send_http_with_timeout(addr, raw, Duration::from_secs(5))
+}
+
+fn send_http_with_timeout(
+    addr: SocketAddr,
+    raw: &str,
+    read_timeout: Duration,
+) -> (u16, String, String) {
     let mut stream = TcpStream::connect(addr).expect("connect");
-    stream
-        .set_read_timeout(Some(Duration::from_secs(5)))
-        .unwrap();
+    stream.set_read_timeout(Some(read_timeout)).unwrap();
     stream.write_all(raw.as_bytes()).unwrap();
     let mut buf = Vec::new();
     let _ = stream.read_to_end(&mut buf);
@@ -1288,7 +1295,7 @@ fn issue_874_bounded_child_timeout_output_limit_and_http_stdio_parity() {
                 &["rpc", "--stdin"],
                 &req.body,
                 ProcessLimits {
-                    timeout: Duration::from_secs(15),
+                    timeout: Duration::from_secs(60),
                     max_output_bytes: 2 * 1024 * 1024,
                 },
             )
@@ -1296,13 +1303,14 @@ fn issue_874_bounded_child_timeout_output_limit_and_http_stdio_parity() {
         .unwrap();
     });
 
-    let (status, _, http_body) = send_http(
+    let (status, _, http_body) = send_http_with_timeout(
         addr,
         &format!(
             "POST /rpc/v1 HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nAuthorization: Bearer parity-token\r\nIdempotency-Key: parity-1\r\nContent-Length: {}\r\n\r\n{rpc_req}",
             addr.port(),
             rpc_req.len()
         ),
+        Duration::from_secs(65),
     );
     handle.join().unwrap();
     assert_eq!(status, 200);

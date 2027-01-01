@@ -2585,6 +2585,26 @@ fn github_source_ci_requires_an_independent_strict_policy() {
                 .contains("GITHUB_SOURCE_CI_POLICY_UNSUPPORTED")
         );
     }
+
+    // Candidate cannot self-authorize [proof].advisory_ci_jobs beyond accepted base (#2870).
+    let candidate_with_advisory = ProofConfiguration {
+        advisory_ci_jobs: vec!["Optional Check (macos-latest)".into()],
+        ..github.clone()
+    };
+    let advisory_err = candidate_with_advisory
+        .verify_source_ci_authority(&github)
+        .unwrap_err();
+    assert!(
+        advisory_err
+            .to_string()
+            .contains("ADVISORY_CI_JOBS_NOT_ACCEPTED"),
+        "{advisory_err}"
+    );
+    assert!(
+        candidate_with_advisory
+            .verify_source_ci_authority(&candidate_with_advisory)
+            .is_ok()
+    );
 }
 
 #[test]

@@ -29,6 +29,7 @@ impl SourceCollection {
 pub(super) fn source_run_plan(project: &CurrentProject) -> io::Result<automatic::SourceRunPlan> {
     let mut buildkite = BTreeSet::new();
     let mut github = BTreeSet::new();
+    let mut required_github_jobs: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for obligation in project.catalog.obligations() {
         if obligation.kind != evidence::CheckKind::SourceCi {
             continue;
@@ -38,7 +39,22 @@ pub(super) fn source_run_plan(project: &CurrentProject) -> io::Result<automatic:
                 buildkite.insert(obligation.key.workflow.clone());
             }
             evidence::Provider::GithubActions => {
-                github.insert(obligation.key.workflow.clone());
+                let wf = obligation.key.workflow.clone();
+                github.insert(wf.clone());
+                if let Some(check_id) = obligation
+                    .key
+                    .profile
+                    .strip_prefix(&format!("{}/", profile::REQUIRED_PROFILE))
+                    && let Ok(check) = source::find_check(check_id)
+                {
+                    let core_total = reviewed_shard_count(&project.catalog, &wf, "test-core");
+                    let cli_total = reviewed_shard_count(&project.catalog, &wf, "test-cli");
+                    if let Ok(display) =
+                        job_name_with_counts(&wf, check.job, check.matrix, core_total, cli_total)
+                    {
+                        required_github_jobs.entry(wf).or_default().insert(display);
+                    }
+                }
             }
             _ => return Err(invalid("unsupported provider in required source catalog")),
         }
@@ -47,6 +63,22 @@ pub(super) fn source_run_plan(project: &CurrentProject) -> io::Result<automatic:
         return Err(invalid(
             "exactly one complete source provider catalog is required",
         ));
+    }
+    let mut advisory_github_jobs: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    if !project.configuration.advisory_ci_jobs.is_empty() {
+        for wf in &github {
+            let required = required_github_jobs.get(wf);
+            let allowed: BTreeSet<String> = project
+                .configuration
+                .advisory_ci_jobs
+                .iter()
+                .map(|name| name.trim().to_string())
+                .filter(|name| !name.is_empty() && !required.is_some_and(|r| r.contains(name)))
+                .collect();
+            if !allowed.is_empty() {
+                advisory_github_jobs.insert(wf.clone(), allowed);
+            }
+        }
     }
     Ok(automatic::SourceRunPlan {
         github_workflows: github.into_iter().collect(),
@@ -59,6 +91,8 @@ pub(super) fn source_run_plan(project: &CurrentProject) -> io::Result<automatic:
             })
             .into_iter()
             .collect(),
+        required_github_jobs,
+        advisory_github_jobs,
     })
 }
 
@@ -107,7 +141,11 @@ pub(super) fn github_sources(
         {
             return Err(invalid("GitHub run/attempt changed after terminal barrier"));
         }
-        if inventory.status() != "completed" || inventory.conclusion() != Some("success") {
+        let advisory_conclusion_ok = inventory.status() == "completed"
+            && terminal.allows_advisory_workflow_conclusion(workflow);
+        if inventory.status() != "completed"
+            || (inventory.conclusion() != Some("success") && !advisory_conclusion_ok)
+        {
             for obligation in obligations.iter().filter(|o| o.key.workflow == workflow) {
                 collection.failure(
                     &obligation.key,
@@ -171,13 +209,14 @@ pub(super) fn github_sources(
             Ready {
                 obligations: Vec<&'a profile::Obligation>,
                 artifact_name: String,
+                job_attempt: u32,
             },
         }
         let mut plans = Vec::with_capacity(jobs.len());
-        let mut batch_names = Vec::new();
+        let mut batch_requests: Vec<(String, u32)> = Vec::new();
         let mut seen_batch = BTreeSet::new();
         for ((logical, matrix), job_obligations) in jobs {
-            let prep = (|| -> io::Result<String> {
+            let prep = (|| -> io::Result<(String, u32)> {
                 let name = job_name_with_counts(
                     workflow,
                     &logical,
@@ -200,6 +239,13 @@ pub(super) fn github_sources(
                     return Err(invalid(
                         "required actual source job did not complete successfully",
                     ));
+                }
+                let job_attempt = job.run_attempt();
+                if job_attempt == 0 || job_attempt > inventory.run_attempt() {
+                    return Err(invalid(format!(
+                        "required actual source job attempt {job_attempt} outside run attempts 1..={}",
+                        inventory.run_attempt()
+                    )));
                 }
                 let uploads: Vec<_> = job
                     .steps()
@@ -226,36 +272,45 @@ pub(super) fn github_sources(
                         ));
                     }
                 }
-                source::custody::artifact_name(
+                let artifact_name = source::custody::artifact_name(
                     &logical,
                     matrix.as_deref(),
-                    &inventory.run_attempt().to_string(),
-                )
+                    &job_attempt.to_string(),
+                )?;
+                Ok((artifact_name, job_attempt))
             })();
             match prep {
-                Ok(artifact_name) => {
+                Ok((artifact_name, job_attempt)) => {
                     if directory.is_none() && seen_batch.insert(artifact_name.clone()) {
-                        batch_names.push(artifact_name.clone());
+                        batch_requests.push((artifact_name.clone(), job_attempt));
                     }
                     plans.push(JobPlan::Ready {
                         obligations: job_obligations,
                         artifact_name,
+                        job_attempt,
                     });
                 }
                 Err(error) => plans.push(JobPlan::Missing(job_obligations, error)),
             }
         }
         let mut downloaded = BTreeMap::new();
-        if directory.is_none() && !batch_names.is_empty() {
-            let refs: Vec<&str> = batch_names.iter().map(String::as_str).collect();
-            let batch_results =
-                inventory.download_artifacts_batch(runner, &options.root, &refs, budget);
-            for (artifact_name, outcome) in batch_names.into_iter().zip(batch_results) {
+        if directory.is_none() && !batch_requests.is_empty() {
+            let refs: Vec<(&str, u32)> = batch_requests
+                .iter()
+                .map(|(name, attempt)| (name.as_str(), *attempt))
+                .collect();
+            let batch_results = inventory.download_artifacts_batch_for_attempts(
+                runner,
+                &options.root,
+                &refs,
+                budget,
+            );
+            for ((artifact_name, _), outcome) in batch_requests.into_iter().zip(batch_results) {
                 downloaded.insert(artifact_name, outcome);
             }
         }
         for plan in plans {
-            let (obligations, artifact_name) = match plan {
+            let (obligations, artifact_name, job_attempt) = match plan {
                 JobPlan::Missing(obligations, error) => {
                     for obligation in &obligations {
                         collection.failure(
@@ -269,7 +324,8 @@ pub(super) fn github_sources(
                 JobPlan::Ready {
                     obligations,
                     artifact_name,
-                } => (obligations, artifact_name),
+                    job_attempt,
+                } => (obligations, artifact_name, job_attempt),
             };
             let mut transport_failed = false;
             let imported = (|| -> io::Result<()> {
@@ -281,14 +337,11 @@ pub(super) fn github_sources(
                         .ok_or_else(|| {
                             invalid(format!("required uploaded archive absent: {artifact_name}"))
                         })?;
-                    let selection =
-                        inventory
-                            .artifact_selection(&artifact_name)?
-                            .ok_or_else(|| {
-                                invalid(format!(
-                                    "required uploaded archive absent: {artifact_name}"
-                                ))
-                            })?;
+                    let selection = inventory
+                        .artifact_selection_for_attempt(&artifact_name, job_attempt)?
+                        .ok_or_else(|| {
+                            invalid(format!("required uploaded archive absent: {artifact_name}"))
+                        })?;
                     debug_assert_eq!(selection.artifact_id, id);
                     // Explicit bootstrap transport supplies bytes only. IDs,
                     // digests and attempts are independently reauthenticated.
@@ -301,10 +354,11 @@ pub(super) fn github_sources(
                                 io::Error::new(
                                     error.kind(),
                                     format!(
-                                        "GitHub artifact {} for run {} attempt {} could not be verified: {error}",
+                                        "GitHub artifact {} for run {} attempt {} (job attempt {}) could not be verified: {error}",
                                         selection.artifact_id,
                                         selection.run_id,
-                                        selection.run_attempt
+                                        selection.run_attempt,
+                                        selection.effective_job_run_attempt()
                                     ),
                                 )
                             })?;
@@ -325,7 +379,7 @@ pub(super) fn github_sources(
                             io::Error::new(
                                 error.kind(),
                                 format!(
-                                    "GitHub artifact {artifact_name} for run {} attempt {} could not be verified: {error}",
+                                    "GitHub artifact {artifact_name} for run {} attempt {} (job attempt {job_attempt}) could not be verified: {error}",
                                     inventory.run_id(),
                                     inventory.run_attempt()
                                 ),
@@ -344,10 +398,12 @@ pub(super) fn github_sources(
                 {
                     return Err(invalid("duplicate selected source artifact"));
                 }
+                let run_id_str = inventory.run_id().to_string();
+                let job_attempt_str = job_attempt.to_string();
                 let context = ProducerContext {
                     provider: "github",
-                    run_id: &inventory.run_id().to_string(),
-                    run_attempt: &inventory.run_attempt().to_string(),
+                    run_id: &run_id_str,
+                    run_attempt: &job_attempt_str,
                     native_job: None,
                     step_key: "",
                     imported_recipe: None,

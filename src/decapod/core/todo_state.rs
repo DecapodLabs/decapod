@@ -43,6 +43,18 @@ fn format_epoch_z(secs: u64) -> String {
     format!("{secs}Z")
 }
 
+/// Canonical JSON `"backend"` label for `todo` responses routed through the
+/// unified Memoria frontier engine (`#2875`): `"darkmatter"` when backed by
+/// hosted Memoria Cloud (`sidecar.is_cloud_memoria()`), `"state"` for local
+/// Git-native Memoria sidecar.
+fn todo_backend_label(sidecar: &SidecarStateRepo) -> &'static str {
+    if sidecar.is_cloud_memoria() {
+        "darkmatter"
+    } else {
+        "state"
+    }
+}
+
 pub(super) fn frontier_task_to_todo_task(t: &FrontierTask, comments: Vec<TaskComment>) -> Task {
     let hash = if t.hash.trim().is_empty() {
         task_hash_from_id(&t.id)
@@ -523,7 +535,7 @@ pub(super) fn add_task_state(
         "ts": ts,
         "cmd": "todo.add",
         "status": "ok",
-        "backend": "state",
+        "backend": todo_backend_label(sidecar),
         "root": root.to_string_lossy(),
         "id": created.id,
         "hash": task_hash,
@@ -777,7 +789,7 @@ pub(super) fn claim_task_state(
             "ts": ts,
             "cmd": "todo.claim",
             "status": "not_found",
-            "backend": "state",
+            "backend": todo_backend_label(sidecar),
             "root": root.to_string_lossy(),
             "id": id,
             "result": {
@@ -808,7 +820,7 @@ pub(super) fn claim_task_state(
             "ts": ts,
             "cmd": "todo.claim",
             "status": "conflict",
-            "backend": "state",
+            "backend": todo_backend_label(sidecar),
             "root": root.to_string_lossy(),
             "id": id,
             "result": {
@@ -834,7 +846,7 @@ pub(super) fn claim_task_state(
                 "ts": ts,
                 "cmd": "todo.claim",
                 "status": "ok",
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "root": root.to_string_lossy(),
                 "id": id,
                 "result": {
@@ -864,7 +876,7 @@ pub(super) fn claim_task_state(
             "ts": ts,
             "cmd": "todo.claim",
             "status": "not_found",
-            "backend": "state",
+            "backend": todo_backend_label(sidecar),
             "root": root.to_string_lossy(),
             "id": id,
             "result": {
@@ -934,7 +946,7 @@ pub(super) fn claim_task_state(
                 "ts": ts,
                 "cmd": "todo.claim",
                 "status": "conflict",
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "root": root.to_string_lossy(),
                 "id": id,
                 "result": result
@@ -1038,7 +1050,7 @@ pub(super) fn heartbeat_claim_lease_state(
         "ts": now_ts,
         "cmd": "todo.heartbeat",
         "status": "ok",
-        "backend": "state",
+        "backend": todo_backend_label(sidecar),
         "id": id,
         "result": {
             "lease_expires_at": format_epoch_z(receipt.lease_expires_at),
@@ -1076,7 +1088,7 @@ pub(super) fn renew_claim_lease_state(
         "ts": ts,
         "cmd": "todo.renew",
         "status": "ok",
-        "backend": "state",
+        "backend": todo_backend_label(sidecar),
         "root": root.to_string_lossy(),
         "id": id,
         "result": {
@@ -1112,7 +1124,7 @@ pub(super) fn yield_claim_lease_state(
         "ts": ts,
         "cmd": "todo.yield",
         "status": "ok",
-        "backend": "state",
+        "backend": todo_backend_label(sidecar),
         "root": root.to_string_lossy(),
         "id": id,
         "result": {
@@ -1140,7 +1152,7 @@ pub(super) fn release_task_state(
                 "ts": ts,
                 "cmd": "todo.release",
                 "status": "ok",
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "root": root.to_string_lossy(),
                 "id": id,
                 "result": {
@@ -1154,7 +1166,7 @@ pub(super) fn release_task_state(
             "ts": ts,
             "cmd": "todo.release",
             "status": "not_found",
-            "backend": "state",
+            "backend": todo_backend_label(sidecar),
             "root": root.to_string_lossy(),
             "id": id,
             "result": {
@@ -1181,7 +1193,7 @@ pub(super) fn release_task_state(
                 "ts": ts,
                 "cmd": "todo.release",
                 "status": "conflict",
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "root": root.to_string_lossy(),
                 "id": id,
                 "result": result
@@ -1215,7 +1227,7 @@ pub(super) fn handoff_task_state(
         "ts": ts,
         "cmd": "todo.handoff",
         "status": "ok",
-        "backend": "state",
+        "backend": todo_backend_label(sidecar),
         "root": root.to_string_lossy(),
         "id": id,
         "result": {
@@ -1350,7 +1362,7 @@ pub(super) fn complete_task_state(
         "ts": ts,
         "cmd": "todo.done",
         "status": "ok",
-        "backend": "state",
+        "backend": todo_backend_label(sidecar),
         "root": root.to_string_lossy(),
         "id": task_id,
         "revision": receipt.final_revision,
@@ -1490,7 +1502,7 @@ pub(crate) fn complete_task_state_from_verified_proof(
             "ts": ts,
             "cmd": "todo.done",
             "status": "ok",
-            "backend": "state",
+            "backend": todo_backend_label(sidecar),
             "root": root.to_string_lossy(),
             "id": task_id,
             "revision": receipt.final_revision,
@@ -1553,7 +1565,7 @@ pub(crate) fn complete_task_state_from_verified_proof(
         "ts": ts,
         "cmd": "todo.done",
         "status": "ok",
-        "backend": "state",
+        "backend": todo_backend_label(sidecar),
         "root": root.to_string_lossy(),
         "id": task_id,
         "revision": repaired.final_revision,
@@ -1619,7 +1631,7 @@ pub(super) fn archive_task_state(
         "ts": ts,
         "cmd": "todo.archive",
         "status": "ok",
-        "backend": "state",
+        "backend": todo_backend_label(sidecar),
         "root": root.to_string_lossy(),
         "id": task_id,
         "revision": receipt.final_revision,
@@ -1681,7 +1693,7 @@ pub(super) fn edit_task_state(
         "ts": ts,
         "cmd": "todo.edit",
         "status": "ok",
-        "backend": "state",
+        "backend": todo_backend_label(sidecar),
         "root": root.to_string_lossy(),
         "id": updated.id,
         "revision": updated.revision,
@@ -1724,7 +1736,7 @@ pub(super) fn comment_task_state(
         "ts": ts,
         "cmd": "todo.comment",
         "status": "ok",
-        "backend": "state",
+        "backend": todo_backend_label(sidecar),
         "root": root.to_string_lossy(),
         "id": id,
         "revision": rev,
@@ -1782,7 +1794,7 @@ pub(super) fn fleet_health_state(
         "ts": ts,
         "cmd": "todo.fleet",
         "status": "ok",
-        "backend": "state",
+        "backend": todo_backend_label(sidecar),
         "root": root.to_string_lossy(),
         "fleet": projection,
     }))
@@ -2177,7 +2189,7 @@ pub(super) fn run_state_todo_command(
                 "ts": ts,
                 "cmd": "todo.list",
                 "status": "ok",
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "root": root.to_string_lossy(),
                 "items": items,
             }))
@@ -2188,7 +2200,7 @@ pub(super) fn run_state_todo_command(
                 "ts": ts,
                 "cmd": "todo.get",
                 "status": if t.is_some() { "ok" } else { "not_found" },
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "root": root.to_string_lossy(),
                 "item": t,
             }))
@@ -2200,7 +2212,7 @@ pub(super) fn run_state_todo_command(
                 "ts": ts,
                 "cmd": "todo.get",
                 "status": if t.is_some() { "ok" } else { "not_found" },
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "root": root.to_string_lossy(),
                 "item": t,
             }))
@@ -2234,7 +2246,7 @@ pub(super) fn run_state_todo_command(
                 "ts": ts,
                 "cmd": "todo.work-claim",
                 "status": if claim.is_some() { "ok" } else { "not_found" },
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "root": root.to_string_lossy(),
                 "item": claim,
             }))
@@ -2359,7 +2371,7 @@ pub(super) fn run_state_todo_command(
                 "ts": ts,
                 "cmd": "todo.heartbeat",
                 "status": "ok",
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "root": root.to_string_lossy(),
                 "agent_id": rec.agent_id,
                 "last_seen": rec.last_seen,
@@ -2398,7 +2410,7 @@ pub(super) fn run_state_todo_command(
                 "ts": ts,
                 "cmd": "todo.heartbeat",
                 "status": "ok",
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "root": root.to_string_lossy(),
                 "agent_id": agent_id,
                 "heartbeat": hb,
@@ -2425,7 +2437,7 @@ pub(super) fn run_state_todo_command(
                 "ts": ts,
                 "cmd": "todo.presence",
                 "status": "ok",
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "root": root.to_string_lossy(),
                 "agents": agents,
             }))
@@ -2443,7 +2455,7 @@ pub(super) fn run_state_todo_command(
                 "ts": ts,
                 "cmd": "todo.register-agent",
                 "status": "ok",
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "agent_id": agent_id,
                 "categories": categories,
             }))
@@ -2452,7 +2464,7 @@ pub(super) fn run_state_todo_command(
             "ts": ts,
             "cmd": "todo.ownerships",
             "status": "ok",
-            "backend": "state",
+            "backend": todo_backend_label(sidecar),
             "root": root.to_string_lossy(),
             "claims": [],
         })),
@@ -2475,7 +2487,7 @@ pub(super) fn run_state_todo_command(
                 "ts": ts,
                 "cmd": "todo.add-owner",
                 "status": "ok",
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "task_id": id,
                 "agent_id": agent,
                 "claim_type": claim_type,
@@ -2489,7 +2501,7 @@ pub(super) fn run_state_todo_command(
                 "ts": ts,
                 "cmd": "todo.remove-owner",
                 "status": "ok",
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "task_id": id,
                 "agent_id": agent,
             }))
@@ -2512,7 +2524,7 @@ pub(super) fn run_state_todo_command(
                 "ts": ts,
                 "cmd": "todo.list_owners",
                 "status": "ok",
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "root": root.to_string_lossy(),
                 "task_id": id,
                 "owners": owners,
@@ -2531,7 +2543,7 @@ pub(super) fn run_state_todo_command(
                 "ts": ts,
                 "cmd": "todo.register-expertise",
                 "status": "ok",
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "agent_id": agent_id,
                 "category": category,
                 "expertise_level": level,
@@ -2541,7 +2553,7 @@ pub(super) fn run_state_todo_command(
             "ts": ts,
             "cmd": "todo.expertise",
             "status": "ok",
-            "backend": "state",
+            "backend": todo_backend_label(sidecar),
             "root": root.to_string_lossy(),
             "expertise": [],
         })),
@@ -2549,7 +2561,7 @@ pub(super) fn run_state_todo_command(
             "ts": ts,
             "cmd": "todo.delegate",
             "status": "ok",
-            "backend": "state",
+            "backend": todo_backend_label(sidecar),
             "parent_task_id": parent,
             "child_task_id": child,
             "note": "Delegation recorded in state control plane",
@@ -2606,7 +2618,7 @@ pub(super) fn run_state_todo_command(
                 "ts": ts,
                 "cmd": "todo.worker-run",
                 "status": "ok",
-                "backend": "state",
+                "backend": todo_backend_label(sidecar),
                 "agent_id": agent_id,
                 "claimed_task_ids": claimed,
             }))

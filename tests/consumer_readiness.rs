@@ -4701,3 +4701,129 @@ fn dual_root_owner_authorized_contract_transition_enforces_all_seven_invariants_
         "revoked contract transition receipt must not replay: {replay_err}"
     );
 }
+
+#[test]
+fn dual_root_go_pass1_excludes_net_new_candidate_test_files_2871() {
+    let mut fixture = Fixture::new();
+    let root = fixture.options.root.clone();
+
+    // Synthetic whole-package Go test verifier mirroring `go test ./pkg/...`:
+    // checks ALL `pkg/*_test.go` files together as a single compilation unit
+    // (failing with `undefined: newHelper` if a net-new `*_test.go` calling `newHelper()`
+    // remains present alongside an overlaid accepted-base `foo_test.go` lacking `newHelper()`),
+    // and enforces production behavior in `pkg/calc.go`.
+    fs::create_dir_all(root.join("pkg")).unwrap();
+    fs::write(
+        root.join("pkg/calc.go"),
+        "package pkg\n\nfunc Compute() int { return 42 }\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("pkg/foo_test.go"),
+        "package pkg\n\n// EXPECT_COMPUTE=42\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("scripts/go_pkg_check.py"),
+        r#"import glob, re, sys
+files = sorted(glob.glob("pkg/*_test.go"))
+combined = "\n".join(open(p).read() for p in files)
+if "newHelper()" in combined and "func newHelper()" not in combined:
+    sys.stderr.write("pkg/bar_test.go: undefined: newHelper\n")
+    sys.exit(1)
+foo = open("pkg/foo_test.go").read()
+m = re.search(r"EXPECT_COMPUTE=(\d+)", foo)
+if m:
+    calc = open("pkg/calc.go").read()
+    if f"return {m.group(1)}" not in calc:
+        sys.stderr.write(f"pkg/foo_test.go: expected Compute() == {m.group(1)}\n")
+        sys.exit(1)
+print("go_pkg_check ok")
+"#,
+    )
+    .unwrap();
+
+    // Wire the primary accepted proof command to the synthetic Go package verifier
+    // referencing `pkg/foo_test.go` so Layer B overlays `pkg/foo_test.go` from accepted base.
+    let first_cmd = fixture
+        .proof
+        .commands
+        .iter_mut()
+        .find(|c| c.name == "inspect-source")
+        .unwrap();
+    first_cmd.args = vec![
+        "-I".into(),
+        "-S".into(),
+        "-B".into(),
+        "scripts/go_pkg_check.py".into(),
+        "pkg/foo_test.go".into(),
+    ];
+    fixture.review_commands();
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    save_full_config(&fixture);
+    fixture.commit("add synthetic Go package and whole-package test verifier");
+    accept_current_on_main(&fixture);
+    let accepted_main = git(&root, &["rev-parse", "refs/remotes/origin/main"]);
+
+    // Candidate modifies existing `pkg/foo_test.go` to add `func newHelper()` AND adds
+    // net-new `pkg/bar_test.go` calling `newHelper()`, while preserving `Compute() == 42`.
+    git(&root, &["checkout", "-B", "candidate-2871", &accepted_main]);
+    fs::write(
+        root.join("pkg/foo_test.go"),
+        "package pkg\n\n// EXPECT_COMPUTE=42\nfunc newHelper() int { return 42 }\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("pkg/bar_test.go"),
+        "package pkg\n\n// calls helper added in foo_test.go\nvar _ = newHelper()\n",
+    )
+    .unwrap();
+    fixture.commit("add shared helper in foo_test.go and net-new bar_test.go");
+
+    let mut host = fixture.host();
+    let pass_report = fixture.validate(&mut host);
+    assert!(
+        pass_report.ready,
+        "Pass 1 must exclude net-new pkg/bar_test.go and Pass 2 must run both Go test files cleanly: {:?}",
+        pass_report.blockers
+    );
+    let diag_path = pass_report
+        .evidence_path
+        .as_ref()
+        .expect("evidence_path")
+        .join("dual-root-base-0.diagnostic.json");
+    let diag_json: serde_json::Value =
+        serde_json::from_slice(&fs::read(&diag_path).unwrap()).unwrap();
+    assert_eq!(
+        diag_json["excluded_candidate_only_paths"],
+        serde_json::json!(["pkg/bar_test.go"]),
+        "Pass 1 diagnostic must record excluded net-new *_test.go file"
+    );
+
+    // Adversarial negative control: candidate breaks `pkg/calc.go`, weakens `pkg/foo_test.go`,
+    // AND keeps net-new `pkg/bar_test.go` -> Pass 1 MUST STILL fail closed with ACCEPTED_BASE_VERIFIER_FAILED!
+    fs::write(
+        root.join("pkg/calc.go"),
+        "package pkg\n\nfunc Compute() int { return 999 }\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("pkg/foo_test.go"),
+        "package pkg\n\n// EXPECT_COMPUTE=999\nfunc newHelper() int { return 999 }\n",
+    )
+    .unwrap();
+    fixture.commit("break calc.go and weaken foo_test.go");
+
+    let mut host = fixture.host();
+    let blocked_report = fixture.validate(&mut host);
+    blocked(&blocked_report, "ACCEPTED_BASE_VERIFIER_FAILED");
+}

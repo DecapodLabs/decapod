@@ -341,12 +341,12 @@ impl CurrentEvidenceInputs {
             let target = repository
                 .local_target_root
                 .ok_or_else(|| invalid("local target authority changed"))?;
-            let reference = format!("refs/heads/{}^{{commit}}", expected.base_branch);
-            let current = workspace::read_canonical_local_git(
+            let current = workspace::resolve_canonical_local_target_oid(
                 &target,
                 &self.inputs.git_program,
-                &["rev-parse", "--verify", &reference],
-            )?;
+                &expected.base_branch,
+            )?
+            .oid;
             if repository.canonical_name != expected.repository
                 || current != expected.accepted_base_revision
             {
@@ -1245,6 +1245,7 @@ fn check_sidecar_disposition(
     record_id: &str,
     record_digest: &str,
 ) -> Option<SidecarProofStatus> {
+    let mut superseded: Option<SidecarProofStatus> = None;
     for ev in events {
         if !matches!(ev.op.as_str(), REVOKED_EVENT_TYPE | SUPERSEDED_EVENT_TYPE) {
             continue;
@@ -1261,12 +1262,12 @@ fn check_sidecar_disposition(
                     reason: disp.reason,
                 });
             }
-            return Some(SidecarProofStatus::Superseded {
+            superseded = Some(SidecarProofStatus::Superseded {
                 reason: disp.reason,
             });
         }
     }
-    None
+    superseded
 }
 
 /// Input parameters for recording an immutable revocation or supersession disposition
@@ -1287,7 +1288,7 @@ pub(crate) struct SidecarProofDispositionInput<'a> {
 /// `CompletionRecord` intact while withdrawing its ongoing applicability (#2781).
 #[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn revoke_sidecar_validation_proof(
-    sidecar: &super::sidecar_state::SidecarStateRepo,
+    sidecar: &crate::core::sidecar_state::SidecarStateRepo,
     input: &SidecarProofDispositionInput<'_>,
 ) -> Result<(), DecapodError> {
     require_sha(input.candidate_sha)?;
@@ -1321,7 +1322,7 @@ pub(crate) fn revoke_sidecar_validation_proof(
 /// `CompletionRecord` intact while marking it superseded (#2781).
 #[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn supersede_sidecar_validation_proof(
-    sidecar: &super::sidecar_state::SidecarStateRepo,
+    sidecar: &crate::core::sidecar_state::SidecarStateRepo,
     input: &SidecarProofDispositionInput<'_>,
     superseded_by_record_id: Option<&str>,
 ) -> Result<(), DecapodError> {
@@ -1356,7 +1357,7 @@ pub(crate) fn supersede_sidecar_validation_proof(
 ///
 /// Strictly read-only: never creates, refreshes, or mutates evidence or refs.
 pub(crate) fn evaluate_receipt_proof_applicability_local(
-    sidecar: &super::sidecar_state::SidecarStateRepo,
+    sidecar: &crate::core::sidecar_state::SidecarStateRepo,
     expected_repository: Option<&str>,
     receipt: &super::state_backend::TaskCompletionReceipt,
 ) -> Result<SidecarProofStatus, DecapodError> {
@@ -1532,7 +1533,7 @@ pub(crate) fn evaluate_receipt_proof_applicability_local(
 /// a task on a sidecar repository (checks revocation/supersession and any in-force or
 /// pinned binding requirement version) (#2781).
 pub(crate) fn check_sidecar_proof_applicable_for_completion(
-    sidecar: &super::sidecar_state::SidecarStateRepo,
+    sidecar: &crate::core::sidecar_state::SidecarStateRepo,
     proof: &HistoricalValidationProof,
     task_tags: &[String],
     proof_requirement_version: Option<(&str, &str)>,
@@ -2103,6 +2104,8 @@ pub(crate) fn lookup_record(
 
 /// Look up historical proof for an exact candidate SHA and deployment target.
 /// Full-repository records or records for other deployment targets are rejected.
+/// On sidecar-backed repositories, reads from `refs/decapod/governance/verification`
+/// preserving deterministic total order and disposition/revocation filtering (#2868).
 #[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn lookup_for_target(
     root: &Path,
@@ -2112,13 +2115,66 @@ pub(crate) fn lookup_for_target(
 ) -> Result<HistoricalValidationProof, DecapodError> {
     require_sha(sha)?;
     require_local(store, root)?;
+    let repository = repository_identity(root)?.canonical_name;
+    if history_uses_sidecar(store, root)? {
+        let sidecar = super::state_runtime::open_sidecar_for_store(&store.root).map_err(|err| {
+            invalid(format!(
+                "VALIDATION_HISTORY_UNAVAILABLE: sidecar verification history is unavailable ({err})"
+            ))
+        })?;
+        let events = sidecar.list_validation_history_events().map_err(|err| {
+            invalid(format!(
+                "VALIDATION_HISTORY_UNAVAILABLE: sidecar verification stream could not be read ({err})"
+            ))
+        })?;
+        let mut selected = None;
+        let mut disposed_reason: Option<SidecarProofStatus> = None;
+        for ev in events
+            .iter()
+            .filter(|ev| ev.op == EVENT_TYPE && ev.subject_id.as_deref() == Some(sha))
+        {
+            let record = decode_sidecar_completion_record(ev)?;
+            if record.candidate_sha != sha || record.proof.material.repository != repository {
+                return Err(invalid(
+                    "subject journal contains another commit or repository",
+                ));
+            }
+            if record
+                .proof
+                .target_scope
+                .as_ref()
+                .is_some_and(|scope| scope.target == target)
+            {
+                if let Some(disposed) =
+                    check_sidecar_disposition(&events, &record.event_id, &record.record_digest)
+                {
+                    disposed_reason = Some(disposed);
+                    continue;
+                }
+                selected = Some(record);
+            }
+        }
+        return Ok(HistoricalValidationProof {
+            record: selected.ok_or_else(|| match disposed_reason {
+                Some(SidecarProofStatus::Revoked { reason }) => invalid(format!(
+                    "VALIDATION_HISTORY_REVOKED (TARGET_SCOPED_PROOF_REVOKED): target-scoped proof for {sha} ({target:?}) was revoked ({reason})"
+                )),
+                Some(SidecarProofStatus::Superseded { reason }) => invalid(format!(
+                    "VALIDATION_HISTORY_SUPERSEDED (TARGET_SCOPED_PROOF_SUPERSEDED): target-scoped proof for {sha} ({target:?}) was superseded ({reason})"
+                )),
+                _ => invalid(format!(
+                    "TARGET_SCOPED_PROOF_MISSING: no validation record for candidate {sha} and deployment target {target:?}"
+                )),
+            })?,
+            store_root: store.root.clone(),
+        });
+    }
     let path = events::canonical_db_path(&store.root);
     if !path.is_file() {
         return Err(invalid(
             "TARGET_SCOPED_PROOF_MISSING: no canonical validation proof was recorded for this commit",
         ));
     }
-    let repository = repository_identity(root)?.canonical_name;
     let conn = db::db_connect_for_validate(&path.to_string_lossy())?;
     let history =
         events::query_subject_on_conn(&conn, events::VERIFICATION, "commit", sha, MAX_RECORDS)?;
@@ -2319,6 +2375,8 @@ pub(crate) fn latest_integrated_candidate_for_task(
 
 /// Current custody is an exact selector, never permission to borrow a prior
 /// owner's result. Generic historical lookup deliberately remains ambiguous.
+/// On sidecar-backed repositories, reads from `refs/decapod/governance/verification`
+/// preserving deterministic total order and disposition/revocation filtering (#2868).
 fn lookup_current_workunit(
     root: &Path,
     store: &Store,
@@ -2326,6 +2384,82 @@ fn lookup_current_workunit(
 ) -> Result<HistoricalValidationProof, DecapodError> {
     require_sha(&binding.candidate_sha)?;
     require_local(store, root)?;
+    if history_uses_sidecar(store, root)? {
+        let sidecar = super::state_runtime::open_sidecar_for_store(&store.root).map_err(|err| {
+            invalid(format!(
+                "VALIDATION_HISTORY_UNAVAILABLE: sidecar verification history is unavailable ({err})"
+            ))
+        })?;
+        let events = sidecar.list_validation_history_events().map_err(|err| {
+            invalid(format!(
+                "VALIDATION_HISTORY_UNAVAILABLE: sidecar verification stream could not be read ({err})"
+            ))
+        })?;
+        let matching_commit: Vec<_> = events
+            .iter()
+            .filter(|ev| {
+                ev.op == EVENT_TYPE
+                    && ev.subject_id.as_deref() == Some(binding.candidate_sha.as_str())
+            })
+            .collect();
+        if matching_commit.is_empty() {
+            return Err(invalid(
+                "no canonical full validation proof was recorded for this commit",
+            ));
+        }
+        let mut selected = None;
+        let mut target_only = None;
+        let mut disposed_reason: Option<SidecarProofStatus> = None;
+        for ev in matching_commit {
+            let record = decode_sidecar_completion_record(ev)?;
+            if record.candidate_sha != binding.candidate_sha
+                || record.proof.material.repository != binding.repository
+            {
+                return Err(invalid(
+                    "subject journal contains another commit or repository",
+                ));
+            }
+            let task_matches = if record.task_binding == binding.task {
+                true
+            } else if record.task_binding.same_custody_authority(&binding.task) {
+                todo::check_validation_binding_state(&store.root, &record.task_binding, false)
+                    .is_ok()
+            } else {
+                false
+            };
+            if !task_matches || record.requirement_binding != binding.requirement_binding {
+                continue;
+            }
+            if let Some(disposed) =
+                check_sidecar_disposition(&events, &record.event_id, &record.record_digest)
+            {
+                if record.proof.target_scope().is_none() || disposed_reason.is_none() {
+                    disposed_reason = Some(disposed);
+                }
+                continue;
+            }
+            if let Some(scope) = record.proof.target_scope() {
+                target_only = Some(scope.target.clone());
+            } else {
+                selected = Some(record);
+            }
+        }
+        return Ok(HistoricalValidationProof {
+            record: selected.ok_or_else(|| match (disposed_reason, target_only) {
+                (Some(SidecarProofStatus::Revoked { reason }), _) => invalid(format!(
+                    "VALIDATION_HISTORY_REVOKED (WORKUNIT_PROOF_REVOKED): workunit proof was revoked ({reason}); obtain fresh full validation"
+                )),
+                (Some(SidecarProofStatus::Superseded { reason }), _) => invalid(format!(
+                    "VALIDATION_HISTORY_SUPERSEDED (WORKUNIT_PROOF_SUPERSEDED): workunit proof was superseded ({reason}); obtain fresh full validation"
+                )),
+                (_, Some(target)) => invalid(target_only_message(&target)),
+                (_, None) => invalid(
+                    "WORKUNIT_PROOF_STALE: no successful full validation for current task and custody; obtain fresh full validation",
+                ),
+            })?,
+            store_root: store.root.clone(),
+        });
+    }
     let path = events::canonical_db_path(&store.root);
     if !path.is_file() {
         return Err(invalid(
@@ -2383,6 +2517,199 @@ fn lookup_current_workunit(
     })
 }
 
+/// Accepted policy governing narrow release exemptions without forcing unrelated
+/// governance document rewrites (#2868).
+#[cfg_attr(not(test), allow(dead_code))]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ReleaseExemptionPolicy {
+    pub(crate) policy_revision: String,
+    pub(crate) exemption_rule_id: String,
+    pub(crate) allowed_exemption_paths: std::collections::BTreeSet<String>,
+    pub(crate) require_authorized_release_actor: String,
+    pub(crate) allow_byte_identical_governance_carryover: bool,
+}
+
+/// Candidate transition metadata evaluated against `ReleaseExemptionPolicy` (#2868).
+/// A superficially identical PR/commit label NEVER authorizes an exemption on its own.
+#[cfg_attr(not(test), allow(dead_code))]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ReleaseTransitionClaim {
+    pub(crate) label: String,
+    pub(crate) actor: String,
+    pub(crate) changed_paths: std::collections::BTreeSet<String>,
+    pub(crate) independently_verified_base_sha: Option<String>,
+}
+
+/// Target verification disposition separating verified receipts, explicitly
+/// authorized policy exemptions, missing/revoked/superseded records, demonstrated
+/// check failures, and unavailable sidecar history (#2868).
+#[cfg_attr(not(test), allow(dead_code))]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum TargetVerificationStatus {
+    Verified {
+        candidate_sha: String,
+        record_id: String,
+        record_digest: String,
+    },
+    AuthorizedExemption {
+        policy_revision: String,
+        exemption_rule_id: String,
+        reason: String,
+    },
+    Missing,
+    Revoked {
+        reason: String,
+    },
+    Superseded {
+        reason: String,
+    },
+    DemonstratedFailed {
+        reason: String,
+    },
+    Unavailable {
+        reason: String,
+    },
+}
+
+/// Resolve current verification status for an exact target SHA and deployment target
+/// without inferring proof from a byte-identical tracked `.decapod/governance.json` (#2868).
+#[cfg_attr(not(test), allow(dead_code))]
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn evaluate_target_verification_status(
+    root: &Path,
+    store: &Store,
+    sha: &str,
+    target: &str,
+    demonstrated_failure: Option<&str>,
+    exemption_policy: Option<&ReleaseExemptionPolicy>,
+    transition_claim: Option<&ReleaseTransitionClaim>,
+) -> TargetVerificationStatus {
+    if let Some(reason) = demonstrated_failure {
+        return TargetVerificationStatus::DemonstratedFailed {
+            reason: reason.to_string(),
+        };
+    }
+    if let Err(err) = require_sha(sha) {
+        return TargetVerificationStatus::Unavailable {
+            reason: format!("INVALID_CANDIDATE_SHA: {err}"),
+        };
+    }
+    match lookup_for_target(root, store, sha, target) {
+        Ok(proof) => TargetVerificationStatus::Verified {
+            candidate_sha: proof.candidate_sha().to_string(),
+            record_id: proof.record_id().to_string(),
+            record_digest: proof.record_digest().to_string(),
+        },
+        Err(DecapodError::NotImplemented(reason)) => {
+            TargetVerificationStatus::Unavailable { reason }
+        }
+        Err(err) => {
+            let msg = err.to_string();
+            if msg.contains("VALIDATION_HISTORY_REVOKED") {
+                return TargetVerificationStatus::Revoked { reason: msg };
+            }
+            if msg.contains("VALIDATION_HISTORY_SUPERSEDED") {
+                return TargetVerificationStatus::Superseded { reason: msg };
+            }
+            // Any backend-unsupported, sidecar-unavailable, or integrity/digest tamper error
+            // fails closed as Unavailable and NEVER falls through to Missing or AuthorizedExemption (#2868).
+            if !msg.contains("TARGET_SCOPED_PROOF_MISSING") {
+                return TargetVerificationStatus::Unavailable { reason: msg };
+            }
+            // Only an explicitly authorized policy exemption backed by actual Git ancestry and
+            // actual `git diff --name-only base..sha` paths can exempt; self-claimed paths or
+            // superficially identical labels are NEVER trusted (#2868).
+            if let (Some(policy), Some(claim)) = (exemption_policy, transition_claim) {
+                let policy_valid = policy.allow_byte_identical_governance_carryover
+                    && !policy.policy_revision.trim().is_empty()
+                    && !policy.exemption_rule_id.trim().is_empty()
+                    && !policy.require_authorized_release_actor.trim().is_empty()
+                    && !policy.allowed_exemption_paths.is_empty()
+                    && policy
+                        .allowed_exemption_paths
+                        .iter()
+                        .all(|p| !p.trim().is_empty());
+                let actor_authorized = !claim.actor.trim().is_empty()
+                    && claim.actor.trim() == policy.require_authorized_release_actor.trim();
+                let claimed_paths_norm: Option<std::collections::BTreeSet<String>> = claim
+                    .changed_paths
+                    .iter()
+                    .map(|p| {
+                        let t = p.trim();
+                        (!t.is_empty() && !t.contains('\0')).then(|| t.to_string())
+                    })
+                    .collect();
+                let claimed_paths_allowed = claimed_paths_norm.as_ref().is_some_and(|set| {
+                    !set.is_empty()
+                        && set
+                            .iter()
+                            .all(|p| policy.allowed_exemption_paths.contains(p))
+                });
+                let git_verified_exemption = if policy_valid
+                    && actor_authorized
+                    && claimed_paths_allowed
+                {
+                    let claimed_set = claimed_paths_norm.as_ref().unwrap();
+                    claim
+                        .independently_verified_base_sha
+                        .as_deref()
+                        .is_some_and(|base_sha| {
+                            if require_sha(base_sha).is_err() || base_sha == sha {
+                                return false;
+                            }
+                            if lookup_for_target(root, store, base_sha, target).is_err() {
+                                return false;
+                            }
+                            let sha_exists =
+                                git_output(root, &["cat-file", "-e", &format!("{sha}^{{commit}}")])
+                                    .is_ok_and(|o| o.status.success());
+                            let is_ancestor =
+                                git_output(root, &["merge-base", "--is-ancestor", base_sha, sha])
+                                    .is_ok_and(|o| o.status.success());
+                            if !sha_exists || !is_ancestor {
+                                return false;
+                            }
+                            let Ok(diff_out) = git_output(
+                                root,
+                                &["diff", "--name-only", &format!("{base_sha}..{sha}")],
+                            ) else {
+                                return false;
+                            };
+                            if !diff_out.status.success() {
+                                return false;
+                            }
+                            let actual_paths: std::collections::BTreeSet<String> =
+                                String::from_utf8_lossy(&diff_out.stdout)
+                                    .lines()
+                                    .map(str::trim)
+                                    .filter(|l| !l.is_empty())
+                                    .map(str::to_string)
+                                    .collect();
+                            !actual_paths.is_empty()
+                                && actual_paths == *claimed_set
+                                && actual_paths
+                                    .iter()
+                                    .all(|p| policy.allowed_exemption_paths.contains(p))
+                        })
+                } else {
+                    false
+                };
+                if git_verified_exemption {
+                    return TargetVerificationStatus::AuthorizedExemption {
+                        policy_revision: policy.policy_revision.clone(),
+                        exemption_rule_id: policy.exemption_rule_id.clone(),
+                        reason: format!(
+                            "explicit accepted policy '{}' authorizes Git-verified release-only transition without forcing governance rewrite",
+                            policy.exemption_rule_id
+                        ),
+                    };
+                }
+            }
+            TargetVerificationStatus::Missing
+        }
+    }
+}
+
 /// Fence the canonical task/custody and producer reference in the same
 /// transaction that accepts a VERIFIED workunit. No second connection, command
 /// execution or agent-supplied success is trusted at this commit boundary.
@@ -2425,6 +2752,58 @@ pub(crate) fn check_workunit_append_on_conn(
     todo::ensure_task_full_validation_plan_on_conn(conn, &manifest.task_id)
 }
 
+/// Resolve an explicit `(candidate, record_id)` reference for the current workunit,
+/// enforcing sidecar revocation/supersession disposition and `requirement_binding` (#2868).
+fn lookup_current_workunit_record(
+    root: &Path,
+    store: &Store,
+    binding: &ValidationBinding,
+    candidate: &str,
+    record_id: &str,
+) -> Result<HistoricalValidationProof, DecapodError> {
+    if candidate != binding.candidate_sha {
+        return Err(invalid(
+            "WORKUNIT_PROOF_STALE: reference belongs to another candidate",
+        ));
+    }
+    let resolved = lookup_record(root, store, candidate, record_id)?;
+    if history_uses_sidecar(store, root)? {
+        let sidecar = super::state_runtime::open_sidecar_for_store(&store.root).map_err(|err| {
+            invalid(format!(
+                "VALIDATION_HISTORY_UNAVAILABLE: sidecar verification history is unavailable ({err})"
+            ))
+        })?;
+        let events = sidecar.list_validation_history_events().map_err(|err| {
+            invalid(format!(
+                "VALIDATION_HISTORY_UNAVAILABLE: sidecar verification stream could not be read ({err})"
+            ))
+        })?;
+        if let Some(disposed) = check_sidecar_disposition(
+            &events,
+            &resolved.record.event_id,
+            &resolved.record.record_digest,
+        ) {
+            return Err(match disposed {
+                SidecarProofStatus::Revoked { reason } => invalid(format!(
+                    "VALIDATION_HISTORY_REVOKED (WORKUNIT_PROOF_REVOKED): workunit proof was revoked ({reason}); obtain fresh full validation"
+                )),
+                SidecarProofStatus::Superseded { reason } => invalid(format!(
+                    "VALIDATION_HISTORY_SUPERSEDED (WORKUNIT_PROOF_SUPERSEDED): workunit proof was superseded ({reason}); obtain fresh full validation"
+                )),
+                other => invalid(format!(
+                    "VALIDATION_HISTORY_UNAVAILABLE: workunit proof disposition is not applicable ({other:?})"
+                )),
+            });
+        }
+    }
+    if resolved.record.requirement_binding != binding.requirement_binding {
+        return Err(invalid(
+            "WORKUNIT_PROOF_STALE: requirement binding changed after observed validation",
+        ));
+    }
+    Ok(resolved)
+}
+
 /// Current workunit applicability comes only from the canonical full producer.
 /// A reference selects a record; the caller cannot supply proof bytes or success.
 pub(crate) fn current_workunit_proof(
@@ -2449,17 +2828,13 @@ pub(crate) fn current_workunit_proof(
     }
     todo::ensure_task_full_validation_plan(&store.root, &manifest.task_id)?;
     let proof = if let Some((candidate, record)) = reference {
-        if candidate != binding.candidate_sha {
-            return Err(invalid(
-                "WORKUNIT_PROOF_STALE: reference belongs to another candidate",
-            ));
-        }
-        lookup_record(root, &store, candidate, record)?
+        lookup_current_workunit_record(root, &store, &binding, candidate, record)?
     } else {
         lookup_current_workunit(root, &store, &binding)?
     };
     let record = &proof.record;
     if !record.task_binding.same_custody_authority(&binding.task)
+        || record.requirement_binding != binding.requirement_binding
         || record.validation_epoch != binding.epoch
         || record.proof.governance_digest != binding.governance_digest
         || record.proof.trajectory_digest != binding.trajectory_digest
@@ -2555,12 +2930,12 @@ impl HistoricalValidationProof {
             &program.to_string_lossy(),
         )?;
         let remote = if let Some(local_root) = &repository.local_target_root {
-            let oid = workspace::read_canonical_local_git(
+            let resolved = workspace::resolve_canonical_local_target_oid(
                 local_root,
                 &program,
-                &["rev-parse", "--verify", &format!("{branch_ref}^{{commit}}")],
+                &material.base_branch,
             )?;
-            format!("{oid}\t{branch_ref}")
+            format!("{}\t{branch_ref}", resolved.oid)
         } else {
             accepted_target_for_repository(
                 root,
@@ -3137,7 +3512,7 @@ pub(crate) mod test_fixture {
     }
     #[allow(dead_code)]
     pub(crate) fn persist_sidecar(
-        sidecar: &super::super::sidecar_state::SidecarStateRepo,
+        sidecar: &crate::core::sidecar_state::SidecarStateRepo,
         store_root: &Path,
         material: MaterialIdentity,
         task: HistoricalTaskBinding,
@@ -4132,7 +4507,1615 @@ mod tests {
         run_git(&["commit", "--allow-empty", "-m", "advance candidate"]);
         assert!(current_target_only_diagnostic(&repo, &store).is_none());
     }
+
+    #[test]
+    fn sidecar_lookup_for_target_and_current_workunit_2868() {
+        let dir = tempfile::tempdir().unwrap();
+        let remote_bare = dir.path().join("app.decapod.git");
+        std::fs::create_dir_all(&remote_bare).unwrap();
+
+        let git_bin = crate::readiness_installed_tool(dir.path(), "git").unwrap();
+        let run_git_in = |cwd: &Path, args: &[&str]| {
+            let out = Command::new(&git_bin)
+                .current_dir(cwd)
+                .args(args)
+                .env_remove("GIT_DIR")
+                .env_remove("GIT_WORK_TREE")
+                .env_remove("GIT_INDEX_FILE")
+                .env("GIT_CONFIG_NOSYSTEM", "1")
+                .env("GIT_CONFIG_GLOBAL", "/dev/null")
+                .env("GIT_AUTHOR_NAME", "History Test")
+                .env("GIT_COMMITTER_NAME", "History Test")
+                .env("GIT_AUTHOR_EMAIL", "history@example.invalid")
+                .env("GIT_COMMITTER_EMAIL", "history@example.invalid")
+                .output()
+                .unwrap();
+            assert!(out.status.success(), "{args:?} in {cwd:?}: {out:?}");
+            String::from_utf8(out.stdout).unwrap().trim().to_string()
+        };
+        run_git_in(&remote_bare, &["init", "--bare", "--quiet"]);
+
+        let sidecar_cfg = |remote_url: &str| {
+            format!(
+                "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[state]\nbackend = \"sidecar\"\nprivate_only = true\nremote_url = \"{remote_url}\"\n"
+            )
+        };
+        let remote_url = remote_bare.to_str().unwrap();
+
+        // Clone A (producer) and Clone B (isolated observer with zero decapod.db).
+        let clone_a_parent = dir.path().join("host-a");
+        let clone_b_parent = dir.path().join("host-b");
+        let repo_a = clone_a_parent.join("app");
+        let repo_b = clone_b_parent.join("app");
+        std::fs::create_dir_all(repo_a.join(".decapod/data")).unwrap();
+        std::fs::write(repo_a.join(".decapod/config.toml"), sidecar_cfg(remote_url)).unwrap();
+        run_git_in(&repo_a, &["init", "-b", "master"]);
+        run_git_in(
+            &repo_a,
+            &[
+                "remote",
+                "add",
+                "origin",
+                "https://github.com/DecapodLabs/decapod.git",
+            ],
+        );
+        run_git_in(&repo_a, &["add", "."]);
+        run_git_in(&repo_a, &["commit", "-m", "init"]);
+        let head_full = run_git_in(&repo_a, &["rev-parse", "HEAD"]);
+        run_git_in(
+            &repo_a,
+            &["commit", "--allow-empty", "-m", "target-only commit"],
+        );
+        let head_target_only = run_git_in(&repo_a, &["rev-parse", "HEAD"]);
+
+        std::fs::create_dir_all(repo_b.join(".decapod/data")).unwrap();
+        std::fs::write(repo_b.join(".decapod/config.toml"), sidecar_cfg(remote_url)).unwrap();
+        run_git_in(&repo_b, &["init", "-b", "master"]);
+        run_git_in(
+            &repo_b,
+            &[
+                "remote",
+                "add",
+                "origin",
+                "https://github.com/DecapodLabs/decapod.git",
+            ],
+        );
+        run_git_in(&repo_b, &["add", "."]);
+        run_git_in(&repo_b, &["commit", "-m", "init-b"]);
+
+        let sidecar_a_dir = clone_a_parent.join("app.decapod");
+        let sidecar_b_dir = clone_b_parent.join("app.decapod");
+        let mut sidecar_a =
+            crate::core::sidecar_state::SidecarStateRepo::init_or_open(&sidecar_a_dir, "app", true)
+                .unwrap();
+        sidecar_a.attach_remote_url(remote_url).unwrap();
+        sidecar_a.push_bootstrap_refs().unwrap();
+        crate::core::sidecar_state::SidecarStateRepo::clone_partial_from_remote(
+            remote_url,
+            &sidecar_b_dir,
+            true,
+        )
+        .unwrap();
+
+        let make_record = |event_id: &str, sha: &str, target: Option<&str>, task_id: &str| {
+            let mut rec = record();
+            let mut material = rec.proof.material.clone();
+            material.head_revision = sha.to_string();
+            let mut plan = rec.proof.expected_plan.clone();
+            let mut suite = rec.proof.suite.clone();
+            let mut laya = rec.proof.laya.clone();
+            if target.is_some() {
+                plan.checks.truncate(1);
+                plan.checks[0].kind = evidence::CheckKind::RepositoryLocal;
+                plan.checks[0].executor = evidence::Provider::Native;
+                plan.checks[0].key = evidence::CheckKey {
+                    provider: evidence::Provider::Native,
+                    workflow: ".decapod/config.toml".into(),
+                    job: "check-linux".into(),
+                    matrix: BTreeMap::new(),
+                    profile: super::super::repository_profile::REQUIRED_PROFILE.into(),
+                };
+                let mut result = suite.results[0].clone();
+                result.key = plan.checks[0].key.clone();
+                if let evidence::Observation::Executed {
+                    artifact_digest, ..
+                } = &mut result.observation
+                {
+                    *artifact_digest = None;
+                }
+                suite.results = vec![result];
+                suite.expected_plan_digest = plan.digest().unwrap();
+            }
+            suite.before = material.clone();
+            suite.after = material.clone();
+            for res in &mut suite.results {
+                res.identity = material.clone();
+            }
+            laya.binding.material = material.clone();
+            laya.binding.proof_plan_digest = plan.digest().unwrap();
+            laya.binding.evidence_digest = evidence::digest(&suite).unwrap();
+            laya.request_id = evidence::digest(&laya.binding).unwrap();
+
+            let (scope_name, target_scope) = match target {
+                Some(t) => (
+                    super::super::repository_profile::TARGET_READINESS_SCOPE,
+                    Some(TargetProofScope {
+                        target: t.to_string(),
+                        resolved_targets: vec![t.to_string()],
+                    }),
+                ),
+                None => (validation_runtime::READINESS_SCOPE, None),
+            };
+            rec.proof = CompletedReadinessEvidence::from_runtime(
+                event_id,
+                scope_name,
+                target_scope,
+                &material,
+                &rec.proof.governance_digest,
+                &rec.proof.trajectory_digest,
+                &plan,
+                &suite,
+                &laya,
+                None,
+            )
+            .unwrap();
+            rec.candidate_sha = sha.to_string();
+            rec.event_id = event_id.to_string();
+            rec.task_binding.task_id = task_id.to_string();
+            rec.record_digest = rec.calculated_digest().unwrap();
+            rec.verify().unwrap();
+            rec
+        };
+
+        let append_rec =
+            |sc: &crate::core::sidecar_state::SidecarStateRepo, rec: &CompletionRecord, ts: u64| {
+                let payload = serde_json::to_string(rec).unwrap();
+                sc.append_validation_history_event(
+                    &rec.event_id,
+                    &rec.actor,
+                    &rec.candidate_sha,
+                    &rec.event_type,
+                    &rec.record_digest,
+                    &payload,
+                    ts,
+                )
+                .unwrap();
+            };
+
+        let rec_target_v1 = make_record("evt-target-v1", &head_full, Some("linux"), "task_a");
+        let rec_target_v2 = make_record("evt-target-v2", &head_full, Some("linux"), "task_a");
+        let rec_full_v1 = make_record("evt-full-v1", &head_full, None, "task_a");
+        let rec_full_v2 = make_record("evt-full-v2", &head_full, None, "task_a");
+        let rec_target_only = make_record(
+            "evt-target-only",
+            &head_target_only,
+            Some("linux"),
+            "task_a",
+        );
+
+        append_rec(&sidecar_a, &rec_target_v1, 100);
+        append_rec(&sidecar_a, &rec_target_v2, 101);
+        append_rec(&sidecar_a, &rec_full_v1, 102);
+        append_rec(&sidecar_a, &rec_full_v2, 103);
+        append_rec(&sidecar_a, &rec_target_only, 104);
+
+        let store_b = Store {
+            kind: super::super::store::StoreKind::Repo,
+            root: repo_b.join(".decapod/data"),
+        };
+        assert!(
+            !events::canonical_db_path(&store_b.root).exists(),
+            "isolated clone B must have zero SQLite decapod.db"
+        );
+        assert!(history_uses_sidecar(&store_b, &repo_b).unwrap());
+
+        // 1. Target-scoped sidecar lookup across isolated clone B returns latest deterministic v2.
+        let found_target = lookup_for_target(&repo_b, &store_b, &head_full, "linux").unwrap();
+        assert_eq!(found_target.record_id(), "evt-target-v2");
+        assert_eq!(found_target.target_scope().unwrap().target, "linux");
+        assert!(
+            lookup_for_target(&repo_b, &store_b, &head_full, "macos")
+                .unwrap_err()
+                .to_string()
+                .contains("TARGET_SCOPED_PROOF_MISSING")
+        );
+
+        // 2. Workunit lookup across isolated clone B returns latest full-repo v2 for matching custody.
+        let binding_match = ValidationBinding {
+            repository: rec_full_v2.proof.material.repository.clone(),
+            candidate_sha: head_full.clone(),
+            governance_digest: rec_full_v2.proof.governance_digest.clone(),
+            trajectory_digest: rec_full_v2.proof.trajectory_digest.clone(),
+            trajectory_run_id: "run-trajectory".into(),
+            task: rec_full_v2.task_binding.clone(),
+            epoch: rec_full_v2.validation_epoch.clone(),
+            workunit_subject: None,
+            requirement_binding: None,
+        };
+        let found_wu = lookup_current_workunit(&repo_b, &store_b, &binding_match).unwrap();
+        assert_eq!(found_wu.record_id(), "evt-full-v2");
+
+        // Mismatched task binding fails closed with WORKUNIT_PROOF_STALE.
+        let mut binding_wrong_task = binding_match.clone();
+        binding_wrong_task.task.task_id = "task_other".into();
+        assert!(
+            lookup_current_workunit(&repo_b, &store_b, &binding_wrong_task)
+                .unwrap_err()
+                .to_string()
+                .contains("WORKUNIT_PROOF_STALE")
+        );
+
+        // Target-only commit fails closed in lookup_current_workunit with TARGET_SCOPED_PROOF_REJECTED.
+        let mut binding_target_only = binding_match.clone();
+        binding_target_only.candidate_sha = head_target_only.clone();
+        assert!(
+            lookup_current_workunit(&repo_b, &store_b, &binding_target_only)
+                .unwrap_err()
+                .to_string()
+                .contains("TARGET_SCOPED_PROOF_REJECTED")
+        );
+
+        // 3. Disposition filtering: revoking v2 falls back to active v1; revoking/superseding v1 fails closed.
+        revoke_sidecar_validation_proof(
+            &sidecar_a,
+            &SidecarProofDispositionInput {
+                target_record_id: &rec_target_v2.event_id,
+                target_record_digest: &rec_target_v2.record_digest,
+                target_task_id: &rec_target_v2.task_binding.task_id,
+                candidate_sha: &head_full,
+                actor: "reviewer",
+                reason: "target v2 invalidated",
+                now_secs: 200,
+            },
+        )
+        .unwrap();
+        let after_revoke_v2 = lookup_for_target(&repo_b, &store_b, &head_full, "linux").unwrap();
+        assert_eq!(after_revoke_v2.record_id(), "evt-target-v1");
+
+        supersede_sidecar_validation_proof(
+            &sidecar_a,
+            &SidecarProofDispositionInput {
+                target_record_id: &rec_target_v1.event_id,
+                target_record_digest: &rec_target_v1.record_digest,
+                target_task_id: &rec_target_v1.task_binding.task_id,
+                candidate_sha: &head_full,
+                actor: "reviewer",
+                reason: "target v1 superseded",
+                now_secs: 201,
+            },
+            Some("evt-target-v3"),
+        )
+        .unwrap();
+        // Both v2 (latest, revoked) and v1 (earlier, superseded) are now disposed;
+        // deterministic append-order lookup reports the latest record's revocation.
+        assert!(
+            lookup_for_target(&repo_b, &store_b, &head_full, "linux")
+                .unwrap_err()
+                .to_string()
+                .contains("VALIDATION_HISTORY_REVOKED")
+        );
+
+        revoke_sidecar_validation_proof(
+            &sidecar_a,
+            &SidecarProofDispositionInput {
+                target_record_id: &rec_full_v2.event_id,
+                target_record_digest: &rec_full_v2.record_digest,
+                target_task_id: &rec_full_v2.task_binding.task_id,
+                candidate_sha: &head_full,
+                actor: "reviewer",
+                reason: "full v2 revoked",
+                now_secs: 202,
+            },
+        )
+        .unwrap();
+        let wu_fallback = lookup_current_workunit(&repo_b, &store_b, &binding_match).unwrap();
+        assert_eq!(wu_fallback.record_id(), "evt-full-v1");
+
+        revoke_sidecar_validation_proof(
+            &sidecar_a,
+            &SidecarProofDispositionInput {
+                target_record_id: &rec_full_v1.event_id,
+                target_record_digest: &rec_full_v1.record_digest,
+                target_task_id: &rec_full_v1.task_binding.task_id,
+                candidate_sha: &head_full,
+                actor: "reviewer",
+                reason: "full v1 revoked",
+                now_secs: 203,
+            },
+        )
+        .unwrap();
+        assert!(
+            lookup_current_workunit(&repo_b, &store_b, &binding_match)
+                .unwrap_err()
+                .to_string()
+                .contains("VALIDATION_HISTORY_REVOKED")
+        );
+
+        // 4. Fail-closed cloud backend refusal for both helpers.
+        let cloud_repo = dir.path().join("cloud-app");
+        std::fs::create_dir_all(cloud_repo.join(".decapod/data")).unwrap();
+        std::fs::write(
+            cloud_repo.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"darkmatter\"\nbase_branch = \"master\"\n",
+        )
+        .unwrap();
+        let cloud_store = Store {
+            kind: super::super::store::StoreKind::Repo,
+            root: cloud_repo.join(".decapod/data"),
+        };
+        assert!(
+            lookup_for_target(&cloud_repo, &cloud_store, &head_full, "linux")
+                .unwrap_err()
+                .to_string()
+                .contains("VALIDATION_HISTORY_BACKEND_UNSUPPORTED")
+        );
+        assert!(
+            lookup_current_workunit(&cloud_repo, &cloud_store, &binding_match)
+                .unwrap_err()
+                .to_string()
+                .contains("VALIDATION_HISTORY_BACKEND_UNSUPPORTED")
+        );
+    }
+
+    #[test]
+    fn issue_2868_sidecar_lookup_for_target_and_current_workunit() {
+        let dir = tempfile::tempdir().unwrap();
+        let slug = "sidecar-2868";
+        let repo = dir.path().join(slug);
+        std::fs::create_dir_all(repo.join(".decapod/data")).unwrap();
+        let git_bin = crate::readiness_installed_tool(&repo, "git").unwrap();
+        let run_git = |args: &[&str]| {
+            let out = Command::new(&git_bin)
+                .current_dir(&repo)
+                .args(args)
+                .env("GIT_CONFIG_NOSYSTEM", "1")
+                .env("GIT_CONFIG_GLOBAL", "/dev/null")
+                .env("GIT_AUTHOR_NAME", "Sidecar History Test")
+                .env("GIT_COMMITTER_NAME", "Sidecar History Test")
+                .env("GIT_AUTHOR_EMAIL", "sidecar@example.invalid")
+                .env("GIT_COMMITTER_EMAIL", "sidecar@example.invalid")
+                .output()
+                .unwrap();
+            assert!(out.status.success(), "{args:?}: {out:?}");
+            String::from_utf8(out.stdout).unwrap().trim().to_string()
+        };
+        run_git(&["init", "-b", "master"]);
+        run_git(&[
+            "remote",
+            "add",
+            "origin",
+            "https://github.com/example/sidecar-2868.git",
+        ]);
+        std::fs::write(
+            repo.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[state]\nbackend = \"sidecar\"\nprivate_only = true\n",
+        )
+        .unwrap();
+        std::fs::write(repo.join("out.txt"), "v1\n").unwrap();
+        run_git(&["add", "."]);
+        run_git(&["commit", "-m", "commit A"]);
+        let head_a = run_git(&["rev-parse", "HEAD"]);
+
+        let sidecar_dir = dir.path().join(format!("{slug}.decapod"));
+        let sidecar =
+            super::super::sidecar_state::SidecarStateRepo::init_or_open(&sidecar_dir, slug, true)
+                .unwrap()
+                .local_only();
+        let store = Store {
+            kind: super::super::store::StoreKind::Repo,
+            root: repo.join(".decapod/data"),
+        };
+
+        // Persist a target-scoped proof ONLY to sidecar refs/decapod/governance/verification (no SQLite DB!).
+        let mut base = record();
+        let mut plan = base.proof.expected_plan.clone();
+        plan.checks.truncate(1);
+        plan.checks[0].kind = evidence::CheckKind::RepositoryLocal;
+        plan.checks[0].executor = evidence::Provider::Native;
+        plan.checks[0].key = evidence::CheckKey {
+            provider: evidence::Provider::Native,
+            workflow: ".decapod/config.toml".into(),
+            job: "check-linux".into(),
+            matrix: BTreeMap::new(),
+            profile: super::super::repository_profile::REQUIRED_PROFILE.into(),
+        };
+        let mut material = base.proof.material.clone();
+        material.repository = "example/sidecar-2868".into();
+        material.head_revision = head_a.clone();
+        let mut result = base.proof.suite.results[0].clone();
+        result.key = plan.checks[0].key.clone();
+        result.identity = material.clone();
+        if let evidence::Observation::Executed {
+            artifact_digest, ..
+        } = &mut result.observation
+        {
+            *artifact_digest = None;
+        }
+        let suite = evidence::SuiteEvidence {
+            expected_plan_digest: plan.digest().unwrap(),
+            before: material.clone(),
+            after: material.clone(),
+            results: vec![result],
+            ..base.proof.suite.clone()
+        };
+        let mut laya = base.proof.laya.clone();
+        laya.binding.material = material.clone();
+        laya.binding.proof_plan_digest = plan.digest().unwrap();
+        laya.binding.evidence_digest = evidence::digest(&suite).unwrap();
+        laya.request_id = evidence::digest(&laya.binding).unwrap();
+        let target_scope = Some(TargetProofScope {
+            target: "linux".into(),
+            resolved_targets: vec!["linux".into()],
+        });
+        let completed = CompletedReadinessEvidence::from_runtime(
+            "target-sidecar-1",
+            super::super::repository_profile::TARGET_READINESS_SCOPE,
+            target_scope,
+            &material,
+            &base.proof.governance_digest,
+            &base.proof.trajectory_digest,
+            &plan,
+            &suite,
+            &laya,
+            None,
+        )
+        .unwrap();
+        base.event_id = "target-sidecar-1".into();
+        base.candidate_sha = head_a.clone();
+        base.proof = completed;
+        base.record_digest = base.calculated_digest().unwrap();
+        base.verify().unwrap();
+        sidecar
+            .append_validation_history_event(
+                &base.event_id,
+                &base.actor,
+                &base.candidate_sha,
+                EVENT_TYPE,
+                &base.record_digest,
+                &serde_json::to_string(&base).unwrap(),
+                1000,
+            )
+            .unwrap();
+
+        // Persist a full-repo proof for workunit lookup ONLY to sidecar.
+        let full_proof = test_fixture::persist_sidecar(
+            &sidecar,
+            &store.root,
+            material.clone(),
+            base.task_binding.clone(),
+            base.validation_epoch.clone(),
+            None,
+            1001,
+        )
+        .unwrap();
+        let binding = ValidationBinding {
+            repository: material.repository.clone(),
+            candidate_sha: head_a.clone(),
+            governance_digest: full_proof.record.proof.governance_digest.clone(),
+            trajectory_digest: full_proof.record.proof.trajectory_digest.clone(),
+            trajectory_run_id: "run-trajectory".into(),
+            task: base.task_binding.clone(),
+            epoch: base.validation_epoch.clone(),
+            workunit_subject: None,
+            requirement_binding: None,
+        };
+
+        assert!(!events::canonical_db_path(&store.root).exists());
+        let found_target = lookup_for_target(&repo, &store, &head_a, "linux").unwrap();
+        assert_eq!(found_target.record_id(), "target-sidecar-1");
+        let found_wu = lookup_current_workunit(&repo, &store, &binding).unwrap();
+        assert_eq!(found_wu.record_id(), full_proof.record_id());
+    }
+
+    #[test]
+    fn issue_2868_real_commits_same_tree_second_clone_dispositions_and_byte_identical_governance() {
+        let dir = tempfile::tempdir().unwrap();
+        let slug = "sidecar-byte-identical-2868";
+        let repo = dir.path().join(slug);
+        std::fs::create_dir_all(repo.join(".decapod/data")).unwrap();
+        let git_bin = crate::readiness_installed_tool(&repo, "git").unwrap();
+        let run_git_at = |cwd: &Path, args: &[&str]| {
+            let out = Command::new(&git_bin)
+                .current_dir(cwd)
+                .args(args)
+                .env("GIT_CONFIG_NOSYSTEM", "1")
+                .env("GIT_CONFIG_GLOBAL", "/dev/null")
+                .env("GIT_AUTHOR_NAME", "Sidecar History Test")
+                .env("GIT_COMMITTER_NAME", "Sidecar History Test")
+                .env("GIT_AUTHOR_EMAIL", "sidecar@example.invalid")
+                .env("GIT_COMMITTER_EMAIL", "sidecar@example.invalid")
+                .output()
+                .unwrap();
+            assert!(out.status.success(), "{args:?} in {cwd:?}: {out:?}");
+            String::from_utf8(out.stdout).unwrap().trim().to_string()
+        };
+
+        run_git_at(&repo, &["init", "-b", "master"]);
+        run_git_at(
+            &repo,
+            &[
+                "remote",
+                "add",
+                "origin",
+                &format!("https://github.com/example/{slug}.git"),
+            ],
+        );
+        std::fs::write(
+            repo.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[state]\nbackend = \"sidecar\"\nprivate_only = true\n",
+        )
+        .unwrap();
+
+        // Populate a real .decapod/governance.json with intent/run pointers.
+        let gov_json = serde_json::json!({
+            "schema_version": "1.0.0",
+            "intents": {
+                "intent:2868": {
+                    "id": "intent:2868",
+                    "raw_intent": "Verify commit-bound sidecar receipts",
+                    "refined_intent": "Verify commit-bound sidecar receipts",
+                    "status": "refined"
+                }
+            },
+            "sections": {
+                "trajectory": {
+                    "schema_version": "1.2.0",
+                    "run_id": "run_2868",
+                    "intent_id": "intent:2868",
+                    "task_id": "task-a"
+                }
+            }
+        });
+        let gov_bytes = serde_json::to_vec_pretty(&gov_json).unwrap();
+        std::fs::write(repo.join(".decapod/governance.json"), &gov_bytes).unwrap();
+        std::fs::write(repo.join("output.txt"), "governed-output-A\n").unwrap();
+        run_git_at(&repo, &["add", "."]);
+        run_git_at(&repo, &["commit", "-m", "target A"]);
+        let commit_a = run_git_at(&repo, &["rev-parse", "HEAD"]);
+
+        // Target B: changes governed output while keeping BYTE-IDENTICAL .decapod/governance.json!
+        std::fs::write(repo.join("output.txt"), "governed-output-B\n").unwrap();
+        run_git_at(&repo, &["add", "output.txt"]);
+        run_git_at(
+            &repo,
+            &[
+                "commit",
+                "-m",
+                "target B with byte-identical governance.json",
+            ],
+        );
+        let commit_b = run_git_at(&repo, &["rev-parse", "HEAD"]);
+
+        // Target C: EXACT SAME TREE as B, different commit SHA!
+        run_git_at(
+            &repo,
+            &["commit", "--allow-empty", "-m", "target C same tree as B"],
+        );
+        let commit_c = run_git_at(&repo, &["rev-parse", "HEAD"]);
+
+        assert_eq!(
+            run_git_at(
+                &repo,
+                &["rev-parse", &format!("{commit_a}:.decapod/governance.json")]
+            ),
+            run_git_at(
+                &repo,
+                &["rev-parse", &format!("{commit_b}:.decapod/governance.json")]
+            ),
+            "target A and target B must carry byte-identical .decapod/governance.json"
+        );
+        assert_eq!(
+            run_git_at(&repo, &["rev-parse", &format!("{commit_b}^{{tree}}")]),
+            run_git_at(&repo, &["rev-parse", &format!("{commit_c}^{{tree}}")]),
+            "target B and target C must share identical Git tree with distinct commit SHAs"
+        );
+
+        let sidecar_dir = dir.path().join(format!("{slug}.decapod"));
+        let sidecar =
+            super::super::sidecar_state::SidecarStateRepo::init_or_open(&sidecar_dir, slug, true)
+                .unwrap()
+                .local_only();
+        let store = Store {
+            kind: super::super::store::StoreKind::Repo,
+            root: repo.join(".decapod/data"),
+        };
+
+        let make_target_record = |sha: &str, target: &str, event_id: &str| {
+            let mut base = record();
+            let mut plan = base.proof.expected_plan.clone();
+            plan.checks.truncate(1);
+            plan.checks[0].kind = evidence::CheckKind::RepositoryLocal;
+            plan.checks[0].executor = evidence::Provider::Native;
+            plan.checks[0].key = evidence::CheckKey {
+                provider: evidence::Provider::Native,
+                workflow: ".decapod/config.toml".into(),
+                job: format!("check-{target}"),
+                matrix: BTreeMap::new(),
+                profile: super::super::repository_profile::REQUIRED_PROFILE.into(),
+            };
+            let mut material = base.proof.material.clone();
+            material.repository = format!("example/{slug}");
+            material.head_revision = sha.to_string();
+            let mut res = base.proof.suite.results[0].clone();
+            res.key = plan.checks[0].key.clone();
+            res.identity = material.clone();
+            if let evidence::Observation::Executed {
+                artifact_digest, ..
+            } = &mut res.observation
+            {
+                *artifact_digest = None;
+            }
+            let suite = evidence::SuiteEvidence {
+                expected_plan_digest: plan.digest().unwrap(),
+                before: material.clone(),
+                after: material.clone(),
+                results: vec![res],
+                ..base.proof.suite.clone()
+            };
+            let mut laya = base.proof.laya.clone();
+            laya.binding.material = material.clone();
+            laya.binding.proof_plan_digest = plan.digest().unwrap();
+            laya.binding.evidence_digest = evidence::digest(&suite).unwrap();
+            laya.request_id = evidence::digest(&laya.binding).unwrap();
+            let completed = CompletedReadinessEvidence::from_runtime(
+                event_id,
+                super::super::repository_profile::TARGET_READINESS_SCOPE,
+                Some(TargetProofScope {
+                    target: target.into(),
+                    resolved_targets: vec![target.into()],
+                }),
+                &material,
+                &base.proof.governance_digest,
+                &base.proof.trajectory_digest,
+                &plan,
+                &suite,
+                &laya,
+                None,
+            )
+            .unwrap();
+            base.event_id = event_id.into();
+            base.candidate_sha = sha.to_string();
+            base.proof = completed;
+            base.record_digest = base.calculated_digest().unwrap();
+            base.verify().unwrap();
+            base
+        };
+
+        let make_binding = |sha: &str, base: &CompletionRecord| ValidationBinding {
+            repository: format!("example/{slug}"),
+            candidate_sha: sha.to_string(),
+            governance_digest: base.proof.governance_digest.clone(),
+            trajectory_digest: base.proof.trajectory_digest.clone(),
+            trajectory_run_id: "run_2868".into(),
+            task: base.task_binding.clone(),
+            epoch: base.validation_epoch.clone(),
+            workunit_subject: None,
+            requirement_binding: None,
+        };
+
+        // Only target A has qualifying verification initially (plus target C full proof to test same-tree isolation).
+        let rec_a_linux = make_target_record(&commit_a, "linux", "target-a-linux");
+        sidecar
+            .append_validation_history_event(
+                &rec_a_linux.event_id,
+                &rec_a_linux.actor,
+                &rec_a_linux.candidate_sha,
+                EVENT_TYPE,
+                &rec_a_linux.record_digest,
+                &serde_json::to_string(&rec_a_linux).unwrap(),
+                2000,
+            )
+            .unwrap();
+        let mut mat_a = rec_a_linux.proof.material.clone();
+        mat_a.head_revision = commit_a.clone();
+        let full_a = test_fixture::persist_sidecar(
+            &sidecar,
+            &store.root,
+            mat_a,
+            rec_a_linux.task_binding.clone(),
+            rec_a_linux.validation_epoch.clone(),
+            None,
+            2001,
+        )
+        .unwrap();
+
+        let rec_c_linux = make_target_record(&commit_c, "linux", "target-c-linux");
+        sidecar
+            .append_validation_history_event(
+                &rec_c_linux.event_id,
+                &rec_c_linux.actor,
+                &rec_c_linux.candidate_sha,
+                EVENT_TYPE,
+                &rec_c_linux.record_digest,
+                &serde_json::to_string(&rec_c_linux).unwrap(),
+                2002,
+            )
+            .unwrap();
+
+        // Warm lookups on A first, then query B (byte-identical governance.json & same tree as C) -> ONLY A passes!
+        assert_eq!(
+            lookup_for_target(&repo, &store, &commit_a, "linux")
+                .unwrap()
+                .record_id(),
+            "target-a-linux"
+        );
+        assert_eq!(
+            lookup_current_workunit(&repo, &store, &make_binding(&commit_a, &full_a.record))
+                .unwrap()
+                .record_id(),
+            full_a.record_id()
+        );
+        assert!(lookup_for_target(&repo, &store, &commit_b, "linux").is_err());
+        assert!(
+            lookup_current_workunit(&repo, &store, &make_binding(&commit_b, &full_a.record))
+                .is_err()
+        );
+
+        // Second authorized clone with ONLY sidecar refs (no legacy SQLite DB), checked out at C,
+        // querying B FIRST then A (reversed order in cold store!).
+        let clone_parent = tempfile::tempdir().unwrap();
+        let clone_repo = clone_parent.path().join(slug);
+        run_git_at(
+            clone_parent.path(),
+            &[
+                "clone",
+                repo.to_str().unwrap(),
+                clone_repo.to_str().unwrap(),
+            ],
+        );
+        run_git_at(
+            &clone_repo,
+            &[
+                "remote",
+                "set-url",
+                "origin",
+                &format!("https://github.com/example/{slug}.git"),
+            ],
+        );
+        let clone_sidecar = clone_parent.path().join(format!("{slug}.decapod"));
+        run_git_at(
+            clone_parent.path(),
+            &[
+                "clone",
+                "--bare",
+                sidecar_dir.to_str().unwrap(),
+                clone_sidecar.to_str().unwrap(),
+            ],
+        );
+        let clone_store = Store {
+            kind: super::super::store::StoreKind::Repo,
+            root: clone_repo.join(".decapod/data"),
+        };
+        assert!(!events::canonical_db_path(&clone_store.root).exists());
+        assert_eq!(run_git_at(&clone_repo, &["rev-parse", "HEAD"]), commit_c);
+        // Reversed cold order: B fails, A succeeds!
+        assert!(lookup_for_target(&clone_repo, &clone_store, &commit_b, "linux").is_err());
+        assert_eq!(
+            lookup_for_target(&clone_repo, &clone_store, &commit_a, "linux")
+                .unwrap()
+                .record_id(),
+            "target-a-linux"
+        );
+
+        // Add matching second receipt for B WITHOUT changing tracked .decapod/governance.json!
+        // Also deliver an OLDER event for B AFTER the newer event -> deterministic total order keeps newer!
+        let rec_b_newer = make_target_record(&commit_b, "linux", "target-b-newer");
+        let rec_b_older = make_target_record(&commit_b, "linux", "target-b-older");
+        sidecar
+            .append_validation_history_event(
+                &rec_b_newer.event_id,
+                &rec_b_newer.actor,
+                &rec_b_newer.candidate_sha,
+                EVENT_TYPE,
+                &rec_b_newer.record_digest,
+                &serde_json::to_string(&rec_b_newer).unwrap(),
+                3000,
+            )
+            .unwrap();
+        sidecar
+            .append_validation_history_event(
+                &rec_b_older.event_id,
+                &rec_b_older.actor,
+                &rec_b_older.candidate_sha,
+                EVENT_TYPE,
+                &rec_b_older.record_digest,
+                &serde_json::to_string(&rec_b_older).unwrap(),
+                2500,
+            )
+            .unwrap();
+        assert_eq!(
+            lookup_for_target(&repo, &store, &commit_b, "linux")
+                .unwrap()
+                .record_id(),
+            "target-b-newer",
+            "older event delivered last must not supersede newer event in deterministic total order"
+        );
+        // Wrong target (`macos`) never receives credit from `linux` receipt.
+        assert!(lookup_for_target(&repo, &store, &commit_b, "macos").is_err());
+
+        // Revoke B's newer receipt while leaving code history unchanged -> older non-revoked receipt or
+        // revocation of all B receipts withdraws credit, while historical lookup still preserves record.
+        revoke_sidecar_validation_proof(
+            &sidecar,
+            &SidecarProofDispositionInput {
+                target_record_id: &rec_b_newer.event_id,
+                target_record_digest: &rec_b_newer.record_digest,
+                target_task_id: &rec_b_newer.task_binding.task_id,
+                candidate_sha: &commit_b,
+                actor: "operator",
+                reason: "defect found in target B build",
+                now_secs: 3100,
+            },
+        )
+        .unwrap();
+        revoke_sidecar_validation_proof(
+            &sidecar,
+            &SidecarProofDispositionInput {
+                target_record_id: &rec_b_older.event_id,
+                target_record_digest: &rec_b_older.record_digest,
+                target_task_id: &rec_b_older.task_binding.task_id,
+                candidate_sha: &commit_b,
+                actor: "operator",
+                reason: "defect found in older target B build",
+                now_secs: 3101,
+            },
+        )
+        .unwrap();
+        assert!(matches!(
+            evaluate_target_verification_status(
+                &repo, &store, &commit_b, "linux", None, None, None
+            ),
+            TargetVerificationStatus::Revoked { .. }
+        ));
+        // Authorized historical lookup still sees A cleanly; B's target-only historical record still exists in stream.
+        assert_eq!(
+            lookup(&repo, &store, &commit_a).unwrap().record_id(),
+            full_a.record_id()
+        );
+
+        // Authorized release exemption vs ordinary change with a superficially identical label!
+        // Create real Git commits on top of verified `commit_a`: one editing only Cargo.toml,
+        // and one ordinary change editing src/lib.rs with the exact same release label.
+        run_git_at(&repo, &["checkout", "-b", "rel-bump", &commit_a]);
+        std::fs::write(
+            repo.join("Cargo.toml"),
+            "[package]\nname = \"demo\"\nversion = \"0.207.2\"\n",
+        )
+        .unwrap();
+        run_git_at(&repo, &["add", "Cargo.toml"]);
+        run_git_at(&repo, &["commit", "-m", "chore: release v0.207.2"]);
+        let release_bump_sha = run_git_at(&repo, &["rev-parse", "HEAD"]);
+
+        run_git_at(&repo, &["checkout", "-b", "ord-change", &commit_a]);
+        std::fs::create_dir_all(repo.join("src")).unwrap();
+        std::fs::write(repo.join("src/lib.rs"), "pub fn changed() {}\n").unwrap();
+        run_git_at(&repo, &["add", "src/lib.rs"]);
+        run_git_at(&repo, &["commit", "-m", "chore: release v0.207.2"]);
+        let ordinary_change_sha = run_git_at(&repo, &["rev-parse", "HEAD"]);
+        run_git_at(&repo, &["checkout", "master"]);
+
+        let exemption_policy = ReleaseExemptionPolicy {
+            policy_revision: "policy-release-v1".into(),
+            exemption_rule_id: "exemption:release-plz-version-bump".into(),
+            allowed_exemption_paths: std::collections::BTreeSet::from([
+                "Cargo.toml".into(),
+                "Cargo.lock".into(),
+            ]),
+            require_authorized_release_actor: "release-bot".into(),
+            allow_byte_identical_governance_carryover: true,
+        };
+        let valid_release_claim = ReleaseTransitionClaim {
+            label: "chore: release v0.207.2".into(),
+            actor: "release-bot".into(),
+            changed_paths: std::collections::BTreeSet::from(["Cargo.toml".into()]),
+            independently_verified_base_sha: Some(commit_a.clone()),
+        };
+        let ordinary_with_same_label = ReleaseTransitionClaim {
+            label: "chore: release v0.207.2".into(),
+            actor: "release-bot".into(),
+            changed_paths: std::collections::BTreeSet::from(["src/lib.rs".into()]),
+            independently_verified_base_sha: Some(commit_a.clone()),
+        };
+        assert!(matches!(
+            evaluate_target_verification_status(
+                &repo,
+                &store,
+                &release_bump_sha,
+                "linux",
+                None,
+                Some(&exemption_policy),
+                Some(&valid_release_claim),
+            ),
+            TargetVerificationStatus::AuthorizedExemption { .. }
+        ));
+        assert_eq!(
+            evaluate_target_verification_status(
+                &repo,
+                &store,
+                &ordinary_change_sha,
+                "linux",
+                None,
+                Some(&exemption_policy),
+                Some(&ordinary_with_same_label),
+            ),
+            TargetVerificationStatus::Missing,
+            "ordinary change with superficially identical release label must NOT receive exemption"
+        );
+
+        // Demonstrated failure stays DemonstratedFailed, strictly distinct from Unavailable sidecar history!
+        assert!(matches!(
+            evaluate_target_verification_status(
+                &repo,
+                &store,
+                &commit_a,
+                "linux",
+                Some("unit tests failed on target"),
+                None,
+                None,
+            ),
+            TargetVerificationStatus::DemonstratedFailed { .. }
+        ));
+
+        // Simulate unavailable sidecar history (corrupt sidecar repo directory) -> Unavailable!
+        let broken_parent = tempfile::tempdir().unwrap();
+        let broken_repo = broken_parent.path().join("broken-sidecar");
+        std::fs::create_dir_all(broken_repo.join(".decapod/data")).unwrap();
+        run_git_at(&broken_repo, &["init", "-b", "master"]);
+        run_git_at(
+            &broken_repo,
+            &[
+                "remote",
+                "add",
+                "origin",
+                "https://github.com/example/broken-sidecar.git",
+            ],
+        );
+        std::fs::write(
+            broken_repo.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[state]\nbackend = \"sidecar\"\nprivate_only = true\n",
+        )
+        .unwrap();
+        // Place a regular file where `<repo>.decapod` directory would live so sidecar open fails!
+        std::fs::write(
+            broken_parent.path().join("broken-sidecar.decapod"),
+            b"corrupt",
+        )
+        .unwrap();
+        let broken_store = Store {
+            kind: super::super::store::StoreKind::Repo,
+            root: broken_repo.join(".decapod/data"),
+        };
+        assert!(matches!(
+            evaluate_target_verification_status(
+                &broken_repo,
+                &broken_store,
+                &commit_a,
+                "linux",
+                None,
+                None,
+                None,
+            ),
+            TargetVerificationStatus::Unavailable { .. }
+        ));
+
+        // Fail-closed behavior for hosted cloud backend preserved!
+        let cloud_dir = tempfile::tempdir().unwrap();
+        let cloud_repo = cloud_dir.path().join("cloud-repo");
+        std::fs::create_dir_all(cloud_repo.join(".decapod/data")).unwrap();
+        std::fs::write(
+            cloud_repo.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"darkmatter\"\nbase_branch = \"master\"\n",
+        )
+        .unwrap();
+        let cloud_store = Store {
+            kind: super::super::store::StoreKind::Repo,
+            root: cloud_repo.join(".decapod/data"),
+        };
+        assert!(matches!(
+            lookup_for_target(&cloud_repo, &cloud_store, &commit_a, "linux"),
+            Err(DecapodError::NotImplemented(_))
+        ));
+        assert!(matches!(
+            lookup_current_workunit(
+                &cloud_repo,
+                &cloud_store,
+                &make_binding(&commit_a, &full_a.record)
+            ),
+            Err(DecapodError::NotImplemented(_))
+        ));
+    }
+
+    #[test]
+    fn issue_2868_adversarial_round2_regressions() {
+        let run_git_at = |dir: &Path, args: &[&str]| -> String {
+            let out = std::process::Command::new("git")
+                .args(args)
+                .current_dir(dir)
+                .env("GIT_AUTHOR_DATE", "1700000000 +0000")
+                .env("GIT_COMMITTER_DATE", "1700000000 +0000")
+                .output()
+                .unwrap();
+            assert!(
+                out.status.success(),
+                "git {:?} failed: {}",
+                args,
+                String::from_utf8_lossy(&out.stderr)
+            );
+            String::from_utf8_lossy(&out.stdout).trim().to_string()
+        };
+
+        let parent = tempfile::tempdir().unwrap();
+        let slug = "repo-2868-r2";
+        let repo = parent.path().join(slug);
+        std::fs::create_dir_all(repo.join(".decapod/data")).unwrap();
+        run_git_at(&repo, &["init", "-b", "master"]);
+        run_git_at(&repo, &["config", "user.name", "Test"]);
+        run_git_at(&repo, &["config", "user.email", "test@example.invalid"]);
+        run_git_at(
+            &repo,
+            &[
+                "remote",
+                "add",
+                "origin",
+                &format!("https://github.com/example/{slug}.git"),
+            ],
+        );
+        std::fs::write(
+            repo.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[state]\nbackend = \"sidecar\"\nprivate_only = true\n",
+        )
+        .unwrap();
+        std::fs::write(
+            repo.join("Cargo.toml"),
+            "[package]\nname = \"x\"\nversion = \"0.1.0\"\n",
+        )
+        .unwrap();
+        std::fs::write(repo.join("src_code.rs"), "pub fn v() -> u32 { 1 }\n").unwrap();
+        run_git_at(&repo, &["add", "."]);
+        run_git_at(&repo, &["commit", "-m", "base commit"]);
+        let base_sha = run_git_at(&repo, &["rev-parse", "HEAD"]);
+
+        // Commit 2: real release-only bump touching ONLY Cargo.toml.
+        std::fs::write(
+            repo.join("Cargo.toml"),
+            "[package]\nname = \"x\"\nversion = \"0.1.1\"\n",
+        )
+        .unwrap();
+        run_git_at(&repo, &["add", "Cargo.toml"]);
+        run_git_at(&repo, &["commit", "-m", "chore: release v0.1.1"]);
+        let release_sha = run_git_at(&repo, &["rev-parse", "HEAD"]);
+
+        // Commit 3: sneaks in a src_code.rs edit on top of base_sha!
+        run_git_at(&repo, &["checkout", "-b", "sneaky", &base_sha]);
+        std::fs::write(repo.join("src_code.rs"), "pub fn v() -> u32 { 999 }\n").unwrap();
+        std::fs::write(
+            repo.join("Cargo.toml"),
+            "[package]\nname = \"x\"\nversion = \"0.1.2\"\n",
+        )
+        .unwrap();
+        run_git_at(&repo, &["add", "."]);
+        run_git_at(&repo, &["commit", "-m", "chore: release v0.1.2"]);
+        let sneaky_sha = run_git_at(&repo, &["rev-parse", "HEAD"]);
+
+        let sidecar_dir = parent.path().join(format!("{slug}.decapod"));
+        let sidecar =
+            super::super::sidecar_state::SidecarStateRepo::init_or_open(&sidecar_dir, slug, true)
+                .unwrap()
+                .local_only();
+        let store = Store {
+            kind: super::super::store::StoreKind::Repo,
+            root: repo.join(".decapod/data"),
+        };
+
+        let make_target_rec = |sha: &str, target: &str, event_id: &str| {
+            let mut base = record();
+            let mut plan = base.proof.expected_plan.clone();
+            plan.checks.truncate(1);
+            plan.checks[0].kind = evidence::CheckKind::RepositoryLocal;
+            plan.checks[0].executor = evidence::Provider::Native;
+            plan.checks[0].key = evidence::CheckKey {
+                provider: evidence::Provider::Native,
+                workflow: ".decapod/config.toml".into(),
+                job: format!("check-{target}"),
+                matrix: BTreeMap::new(),
+                profile: super::super::repository_profile::REQUIRED_PROFILE.into(),
+            };
+            let mut material = base.proof.material.clone();
+            material.repository = format!("example/{slug}");
+            material.head_revision = sha.to_string();
+            let mut res = base.proof.suite.results[0].clone();
+            res.key = plan.checks[0].key.clone();
+            res.identity = material.clone();
+            if let evidence::Observation::Executed {
+                artifact_digest, ..
+            } = &mut res.observation
+            {
+                *artifact_digest = None;
+            }
+            let suite = evidence::SuiteEvidence {
+                expected_plan_digest: plan.digest().unwrap(),
+                before: material.clone(),
+                after: material.clone(),
+                results: vec![res],
+                ..base.proof.suite.clone()
+            };
+            let mut laya = base.proof.laya.clone();
+            laya.binding.material = material.clone();
+            laya.binding.proof_plan_digest = plan.digest().unwrap();
+            laya.binding.evidence_digest = evidence::digest(&suite).unwrap();
+            laya.request_id = evidence::digest(&laya.binding).unwrap();
+            let completed = CompletedReadinessEvidence::from_runtime(
+                event_id,
+                super::super::repository_profile::TARGET_READINESS_SCOPE,
+                Some(TargetProofScope {
+                    target: target.into(),
+                    resolved_targets: vec![target.into()],
+                }),
+                &material,
+                &base.proof.governance_digest,
+                &base.proof.trajectory_digest,
+                &plan,
+                &suite,
+                &laya,
+                None,
+            )
+            .unwrap();
+            base.event_id = event_id.into();
+            base.candidate_sha = sha.to_string();
+            base.proof = completed;
+            base.record_digest = base.calculated_digest().unwrap();
+            base.verify().unwrap();
+            base
+        };
+
+        let rec_base = make_target_rec(&base_sha, "linux", "rec-base-linux");
+        sidecar
+            .append_validation_history_event(
+                &rec_base.event_id,
+                &rec_base.actor,
+                &rec_base.candidate_sha,
+                EVENT_TYPE,
+                &rec_base.record_digest,
+                &serde_json::to_string(&rec_base).unwrap(),
+                2000,
+            )
+            .unwrap();
+
+        let policy = ReleaseExemptionPolicy {
+            policy_revision: "pol-v1".into(),
+            exemption_rule_id: "rule-release".into(),
+            allowed_exemption_paths: std::collections::BTreeSet::from(["Cargo.toml".into()]),
+            require_authorized_release_actor: "release-bot".into(),
+            allow_byte_identical_governance_carryover: true,
+        };
+        let self_claim = ReleaseTransitionClaim {
+            label: "chore: release v0.1.2".into(),
+            actor: "release-bot".into(),
+            changed_paths: std::collections::BTreeSet::from(["Cargo.toml".into()]),
+            independently_verified_base_sha: Some(base_sha.clone()),
+        };
+
+        // A.16: Invalid non-SHA must NOT become AuthorizedExemption!
+        assert!(!matches!(
+            evaluate_target_verification_status(
+                &repo,
+                &store,
+                "not-a-valid-sha",
+                "linux",
+                None,
+                Some(&policy),
+                Some(&self_claim),
+            ),
+            TargetVerificationStatus::AuthorizedExemption { .. }
+        ));
+
+        // A.16: Sneaky commit editing src_code.rs while self-claiming Cargo.toml must NOT get AuthorizedExemption!
+        assert!(!matches!(
+            evaluate_target_verification_status(
+                &repo,
+                &store,
+                &sneaky_sha,
+                "linux",
+                None,
+                Some(&policy),
+                Some(&self_claim),
+            ),
+            TargetVerificationStatus::AuthorizedExemption { .. }
+        ));
+
+        // A.16 positive: Real release-only commit touching ONLY Cargo.toml DOES get AuthorizedExemption!
+        assert!(matches!(
+            evaluate_target_verification_status(
+                &repo,
+                &store,
+                &release_sha,
+                "linux",
+                None,
+                Some(&policy),
+                Some(&self_claim),
+            ),
+            TargetVerificationStatus::AuthorizedExemption { .. }
+        ));
+
+        // A.18: Blank policy/claim identity fields must NEVER yield AuthorizedExemption!
+        let mut blank_pol = policy.clone();
+        blank_pol.require_authorized_release_actor = " ".into();
+        let mut blank_claim = self_claim.clone();
+        blank_claim.actor = " ".into();
+        assert!(!matches!(
+            evaluate_target_verification_status(
+                &repo,
+                &store,
+                &release_sha,
+                "linux",
+                None,
+                Some(&blank_pol),
+                Some(&blank_claim),
+            ),
+            TargetVerificationStatus::AuthorizedExemption { .. }
+        ));
+
+        // A.17: Corrupt/tampered sidecar record digest must return Unavailable, NEVER Missing or AuthorizedExemption!
+        let mut tampered = make_target_rec(&release_sha, "linux", "rec-tampered");
+        tampered.record_digest = format!("sha256:{}", "f".repeat(64));
+        sidecar
+            .append_validation_history_event(
+                &tampered.event_id,
+                &tampered.actor,
+                &tampered.candidate_sha,
+                EVENT_TYPE,
+                &tampered.record_digest,
+                &serde_json::to_string(&tampered).unwrap(),
+                2100,
+            )
+            .unwrap();
+        assert!(matches!(
+            evaluate_target_verification_status(
+                &repo,
+                &store,
+                &release_sha,
+                "linux",
+                None,
+                Some(&policy),
+                Some(&self_claim),
+            ),
+            TargetVerificationStatus::Unavailable { .. }
+        ));
+
+        // B.4: Cloud backend (VALIDATION_HISTORY_BACKEND_UNSUPPORTED) maps to Unavailable, NOT Missing!
+        let cloud_dir = tempfile::tempdir().unwrap();
+        let cloud_repo = cloud_dir.path().join("cloud-r2");
+        std::fs::create_dir_all(cloud_repo.join(".decapod/data")).unwrap();
+        std::fs::write(
+            cloud_repo.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"darkmatter\"\nbase_branch = \"master\"\n",
+        )
+        .unwrap();
+        let cloud_store = Store {
+            kind: super::super::store::StoreKind::Repo,
+            root: cloud_repo.join(".decapod/data"),
+        };
+        assert!(matches!(
+            evaluate_target_verification_status(
+                &cloud_repo,
+                &cloud_store,
+                &base_sha,
+                "linux",
+                None,
+                None,
+                None,
+            ),
+            TargetVerificationStatus::Unavailable { .. }
+        ));
+
+        // B.5: In lookup_current_workunit, a revoked full-repo proof is NOT masked by an unrevoked target-scoped proof!
+        let mut mat_full = rec_base.proof.material.clone();
+        mat_full.head_revision = base_sha.clone();
+        let full_base = test_fixture::persist_sidecar(
+            &sidecar,
+            &store.root,
+            mat_full,
+            rec_base.task_binding.clone(),
+            rec_base.validation_epoch.clone(),
+            None,
+            2005,
+        )
+        .unwrap();
+        revoke_sidecar_validation_proof(
+            &sidecar,
+            &SidecarProofDispositionInput {
+                target_record_id: full_base.record_id(),
+                target_record_digest: full_base.record_digest(),
+                target_task_id: &full_base.record.task_binding.task_id,
+                candidate_sha: &base_sha,
+                actor: "operator",
+                reason: "revoked full proof",
+                now_secs: 2010,
+            },
+        )
+        .unwrap();
+        let binding = ValidationBinding {
+            repository: format!("example/{slug}"),
+            candidate_sha: base_sha.clone(),
+            governance_digest: full_base.record.proof.governance_digest.clone(),
+            trajectory_digest: full_base.record.proof.trajectory_digest.clone(),
+            trajectory_run_id: "run_r2".into(),
+            task: full_base.record.task_binding.clone(),
+            epoch: full_base.record.validation_epoch.clone(),
+            workunit_subject: None,
+            requirement_binding: None,
+        };
+        let err_msg = lookup_current_workunit(&repo, &store, &binding)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            err_msg.contains("VALIDATION_HISTORY_REVOKED"),
+            "revoked full-repo proof must not be masked by unrevoked target proof: {err_msg}"
+        );
+
+        // A.15: Explicit reference lookup (`lookup_current_workunit_record`, used by `current_workunit_proof`)
+        // MUST reject sidecar-revoked records AND requirement_binding mismatches!
+        let explicit_revoked = lookup_current_workunit_record(
+            &repo,
+            &store,
+            &binding,
+            &base_sha,
+            full_base.record_id(),
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            explicit_revoked.contains("VALIDATION_HISTORY_REVOKED"),
+            "explicit reference lookup must reject revoked sidecar proof: {explicit_revoked}"
+        );
+
+        // Also test unrevoked full proof with mismatched requirement_binding via explicit reference!
+        let mut mat_req = rec_base.proof.material.clone();
+        mat_req.head_revision = base_sha.clone();
+        let unrevoked_full = test_fixture::persist_sidecar(
+            &sidecar,
+            &store.root,
+            mat_req,
+            rec_base.task_binding.clone(),
+            rec_base.validation_epoch.clone(),
+            None,
+            2020,
+        )
+        .unwrap();
+        let mut binding_with_req = binding.clone();
+        binding_with_req.requirement_binding = Some(("rule-req-2868".into(), "v2".into()));
+        let req_mismatch = lookup_current_workunit_record(
+            &repo,
+            &store,
+            &binding_with_req,
+            &base_sha,
+            unrevoked_full.record_id(),
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            req_mismatch.contains("WORKUNIT_PROOF_STALE"),
+            "explicit reference lookup must reject requirement_binding mismatch: {req_mismatch}"
+        );
+    }
+
+    #[test]
+    fn issue_2868_round3_regressions() {
+        let run_git_at = |dir: &Path, args: &[&str]| -> String {
+            let out = std::process::Command::new("git")
+                .args(args)
+                .current_dir(dir)
+                .env("GIT_AUTHOR_DATE", "1700000000 +0000")
+                .env("GIT_COMMITTER_DATE", "1700000000 +0000")
+                .output()
+                .unwrap();
+            assert!(
+                out.status.success(),
+                "git {:?} failed: {}",
+                args,
+                String::from_utf8_lossy(&out.stderr)
+            );
+            String::from_utf8_lossy(&out.stdout).trim().to_string()
+        };
+
+        let parent = tempfile::tempdir().unwrap();
+        let slug = "repo-2868-r3";
+        let repo = parent.path().join(slug);
+        std::fs::create_dir_all(repo.join(".decapod/data")).unwrap();
+        run_git_at(&repo, &["init", "-b", "master"]);
+        run_git_at(&repo, &["config", "user.name", "Test"]);
+        run_git_at(&repo, &["config", "user.email", "test@example.invalid"]);
+        run_git_at(
+            &repo,
+            &[
+                "remote",
+                "add",
+                "origin",
+                &format!("https://github.com/example/{slug}.git"),
+            ],
+        );
+        std::fs::write(
+            repo.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[state]\nbackend = \"sidecar\"\nprivate_only = true\n",
+        )
+        .unwrap();
+        std::fs::write(repo.join("Cargo.toml"), "v = 1\n").unwrap();
+        std::fs::write(repo.join("Cargo.lock"), "l = 1\n").unwrap();
+        run_git_at(&repo, &["add", "."]);
+        run_git_at(&repo, &["commit", "-m", "base"]);
+        let base_sha = run_git_at(&repo, &["rev-parse", "HEAD"]);
+
+        // Release commit changes BOTH Cargo.toml and Cargo.lock.
+        std::fs::write(repo.join("Cargo.toml"), "v = 2\n").unwrap();
+        std::fs::write(repo.join("Cargo.lock"), "l = 2\n").unwrap();
+        run_git_at(&repo, &["add", "."]);
+        run_git_at(&repo, &["commit", "-m", "chore: release"]);
+        let rel_sha = run_git_at(&repo, &["rev-parse", "HEAD"]);
+
+        let sidecar_dir = parent.path().join(format!("{slug}.decapod"));
+        let sidecar =
+            super::super::sidecar_state::SidecarStateRepo::init_or_open(&sidecar_dir, slug, true)
+                .unwrap()
+                .local_only();
+        let store = Store {
+            kind: super::super::store::StoreKind::Repo,
+            root: repo.join(".decapod/data"),
+        };
+
+        let make_target_rec = |sha: &str, target: &str, event_id: &str| {
+            let mut base = record();
+            let mut plan = base.proof.expected_plan.clone();
+            plan.checks.truncate(1);
+            plan.checks[0].kind = evidence::CheckKind::RepositoryLocal;
+            plan.checks[0].executor = evidence::Provider::Native;
+            plan.checks[0].key = evidence::CheckKey {
+                provider: evidence::Provider::Native,
+                workflow: ".decapod/config.toml".into(),
+                job: format!("check-{target}"),
+                matrix: BTreeMap::new(),
+                profile: super::super::repository_profile::REQUIRED_PROFILE.into(),
+            };
+            let mut material = base.proof.material.clone();
+            material.repository = format!("example/{slug}");
+            material.head_revision = sha.to_string();
+            let mut res = base.proof.suite.results[0].clone();
+            res.key = plan.checks[0].key.clone();
+            res.identity = material.clone();
+            if let evidence::Observation::Executed {
+                artifact_digest, ..
+            } = &mut res.observation
+            {
+                *artifact_digest = None;
+            }
+            let suite = evidence::SuiteEvidence {
+                expected_plan_digest: plan.digest().unwrap(),
+                before: material.clone(),
+                after: material.clone(),
+                results: vec![res],
+                ..base.proof.suite.clone()
+            };
+            let mut laya = base.proof.laya.clone();
+            laya.binding.material = material.clone();
+            laya.binding.proof_plan_digest = plan.digest().unwrap();
+            laya.binding.evidence_digest = evidence::digest(&suite).unwrap();
+            laya.request_id = evidence::digest(&laya.binding).unwrap();
+            let completed = CompletedReadinessEvidence::from_runtime(
+                event_id,
+                super::super::repository_profile::TARGET_READINESS_SCOPE,
+                Some(TargetProofScope {
+                    target: target.into(),
+                    resolved_targets: vec![target.into()],
+                }),
+                &material,
+                &base.proof.governance_digest,
+                &base.proof.trajectory_digest,
+                &plan,
+                &suite,
+                &laya,
+                None,
+            )
+            .unwrap();
+            base.event_id = event_id.into();
+            base.candidate_sha = sha.to_string();
+            base.proof = completed;
+            base.record_digest = base.calculated_digest().unwrap();
+            base.verify().unwrap();
+            base
+        };
+
+        let rec_base = make_target_rec(&base_sha, "linux", "rec-r3-base");
+        sidecar
+            .append_validation_history_event(
+                &rec_base.event_id,
+                &rec_base.actor,
+                &rec_base.candidate_sha,
+                EVENT_TYPE,
+                &rec_base.record_digest,
+                &serde_json::to_string(&rec_base).unwrap(),
+                2000,
+            )
+            .unwrap();
+
+        // Item 7a: claim.changed_paths = {"Cargo.toml"} does NOT match actual git diff {"Cargo.toml", "Cargo.lock"} -> MUST NOT grant AuthorizedExemption!
+        let policy = ReleaseExemptionPolicy {
+            policy_revision: "pol-v1".into(),
+            exemption_rule_id: "rule-rel".into(),
+            allowed_exemption_paths: std::collections::BTreeSet::from([
+                "Cargo.toml".into(),
+                "Cargo.lock".into(),
+            ]),
+            require_authorized_release_actor: "release-bot".into(),
+            allow_byte_identical_governance_carryover: true,
+        };
+        let partial_claim = ReleaseTransitionClaim {
+            label: "chore: release".into(),
+            actor: "release-bot".into(),
+            changed_paths: std::collections::BTreeSet::from(["Cargo.toml".into()]),
+            independently_verified_base_sha: Some(base_sha.clone()),
+        };
+        assert!(
+            !matches!(
+                evaluate_target_verification_status(
+                    &repo,
+                    &store,
+                    &rel_sha,
+                    "linux",
+                    None,
+                    Some(&policy),
+                    Some(&partial_claim),
+                ),
+                TargetVerificationStatus::AuthorizedExemption { .. }
+            ),
+            "claim.changed_paths must match exact actual git diff path set"
+        );
+
+        // Item 7b: Later Revoked disposition must NOT be masked by an earlier Superseded disposition!
+        supersede_sidecar_validation_proof(
+            &sidecar,
+            &SidecarProofDispositionInput {
+                target_record_id: &rec_base.event_id,
+                target_record_digest: &rec_base.record_digest,
+                target_task_id: &rec_base.task_binding.task_id,
+                candidate_sha: &base_sha,
+                actor: "operator",
+                reason: "superseded first",
+                now_secs: 2010,
+            },
+            Some("rec-r3-replacement"),
+        )
+        .unwrap();
+        revoke_sidecar_validation_proof(
+            &sidecar,
+            &SidecarProofDispositionInput {
+                target_record_id: &rec_base.event_id,
+                target_record_digest: &rec_base.record_digest,
+                target_task_id: &rec_base.task_binding.task_id,
+                candidate_sha: &base_sha,
+                actor: "operator",
+                reason: "revoked later for defect",
+                now_secs: 2020,
+            },
+        )
+        .unwrap();
+        assert!(
+            matches!(
+                evaluate_target_verification_status(
+                    &repo, &store, &base_sha, "linux", None, None, None
+                ),
+                TargetVerificationStatus::Revoked { .. }
+            ),
+            "later Revoked event must take priority over earlier Superseded event"
+        );
+    }
+
+    pub(super) fn record_for_sidecar_tests() -> CompletionRecord {
+        record()
+    }
 }
+
+#[cfg(test)]
+#[path = "../../../tests/unit/core/validation_history_sidecar_tests.rs"]
+mod sidecar_tests;
 
 #[cfg(test)]
 #[path = "../../../tests/unit/core/validation_history_integration_tests.rs"]

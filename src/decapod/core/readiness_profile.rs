@@ -76,6 +76,13 @@ pub(crate) const DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST: &str =
 // top-level subcommand parity before release upload.
 pub(crate) const RELEASE_CLI_PARITY_WORKFLOW_DIGEST: &str =
     "sha256:4a573ff0e848cd659d5a7136e7efb3d2f869a5eeaf9c7d49e987e9b2de1e85cc";
+// Reviewed successor `.github/workflows/release.yml` for issue #2879 (Step-1 controller admission):
+// built strictly atop `RELEASE_CLI_PARITY_WORKFLOW_DIGEST` (`tests/fixtures/release-draft-gated-2879.yml`);
+// verifies non-empty staged target archives + checksums + `dist-manifest.json`, uploads or creates
+// `--draft` first, verifies uploaded asset count > 0, and ONLY THEN publishes with `--draft=false`.
+// Step 2 will atomically activate this fixture alongside `.github/release.toml` `git_release_draft = true`.
+pub(crate) const DRAFT_GATED_RELEASE_WORKFLOW_DIGEST: &str =
+    "sha256:4fc3154ca0e1a49f21b4ccc9b2d63002ae5f0763903acb1ffeca8313d9d386da";
 const RELEASE_IMAGES_WORKFLOW_DIGEST: &str =
     "sha256:0b8d2cc7ace0c6e9edf8e65337eeab66b0335af517242c6e156c8762fbf06dd7";
 // Reviewed successor `.github/workflows/release-images.yml` for issue #2258:
@@ -230,6 +237,7 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
         ),
         (RELEASE_WORKFLOW_PATH, DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST),
         (RELEASE_WORKFLOW_PATH, RELEASE_CLI_PARITY_WORKFLOW_DIGEST),
+        (RELEASE_WORKFLOW_PATH, DRAFT_GATED_RELEASE_WORKFLOW_DIGEST),
     ]
 }
 
@@ -440,6 +448,7 @@ impl SourceInventory {
                     | GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3
                     | DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST
                     | RELEASE_CLI_PARITY_WORKFLOW_DIGEST
+                    | DRAFT_GATED_RELEASE_WORKFLOW_DIGEST
             )
         );
         let release_images = self

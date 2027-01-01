@@ -51,6 +51,7 @@ pub struct AuthorizedGithubWorkflowRerun {
     workflow_path: String,
     run_id: u64,
     failed_attempt: u32,
+    rerun_failed_jobs: bool,
     source_head: String,
     source_ref: String,
     accepted_base: String,
@@ -69,6 +70,55 @@ impl AuthorizedGithubWorkflowRerun {
         source_ref: String,
         accepted_base: String,
     ) -> Result<Self> {
+        Self::build(
+            root,
+            repository,
+            workflow_path,
+            run_id,
+            failed_attempt,
+            false,
+            source_head,
+            source_ref,
+            accepted_base,
+        )
+    }
+    /// Authorize a failed-jobs-only rerun (`POST .../rerun-failed-jobs`) for the
+    /// exact verified `(run_id, failed_attempt, source_head, source_ref, accepted_base)` (#2870).
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn new_failed_jobs(
+        root: PathBuf,
+        repository: Repository,
+        workflow_path: String,
+        run_id: u64,
+        failed_attempt: u32,
+        source_head: String,
+        source_ref: String,
+        accepted_base: String,
+    ) -> Result<Self> {
+        Self::build(
+            root,
+            repository,
+            workflow_path,
+            run_id,
+            failed_attempt,
+            true,
+            source_head,
+            source_ref,
+            accepted_base,
+        )
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn build(
+        root: PathBuf,
+        repository: Repository,
+        workflow_path: String,
+        run_id: u64,
+        failed_attempt: u32,
+        rerun_failed_jobs: bool,
+        source_head: String,
+        source_ref: String,
+        accepted_base: String,
+    ) -> Result<Self> {
         github_artifacts::workflow_name(&workflow_path)?;
         ensure(
             run_id > 0 && failed_attempt > 0,
@@ -78,7 +128,12 @@ impl AuthorizedGithubWorkflowRerun {
             oid(&source_head) && oid(&accepted_base) && branch(&source_ref),
             "invalid GitHub workflow rerun candidate/base binding",
         )?;
-        let path = format!("{}/actions/runs/{run_id}/rerun", repository.api());
+        let suffix = if rerun_failed_jobs {
+            "rerun-failed-jobs"
+        } else {
+            "rerun"
+        };
+        let path = format!("{}/actions/runs/{run_id}/{suffix}", repository.api());
         let url = format!("https://api.github.com/{path}");
         let scope = format!("github:{}", repository.full_name());
         Ok(Self {
@@ -87,12 +142,16 @@ impl AuthorizedGithubWorkflowRerun {
             workflow_path,
             run_id,
             failed_attempt,
+            rerun_failed_jobs,
             source_head,
             source_ref,
             accepted_base,
             url,
             scope,
         })
+    }
+    pub fn rerun_failed_jobs(&self) -> bool {
+        self.rerun_failed_jobs
     }
     pub fn method(&self) -> &'static str {
         "POST"
@@ -125,8 +184,13 @@ impl AuthorizedGithubWorkflowRerun {
         &self.accepted_base
     }
     pub(crate) fn api_path(&self) -> String {
+        let suffix = if self.rerun_failed_jobs {
+            "rerun-failed-jobs"
+        } else {
+            "rerun"
+        };
         format!(
-            "{}/actions/runs/{}/rerun",
+            "{}/actions/runs/{}/{suffix}",
             self.repository.api(),
             self.run_id
         )
@@ -635,5 +699,28 @@ mod tests {
             )
             .is_err()
         );
+
+        // Failed-jobs-only rerun (#2870) binds exact `/rerun-failed-jobs` endpoint and rejects tampering.
+        let failed_only = AuthorizedGithubWorkflowRerun::new_failed_jobs(
+            "/tmp".into(),
+            Repository::new("org", "repo").unwrap(),
+            ".github/workflows/ci.yml".into(),
+            42,
+            1,
+            "a".repeat(40),
+            "refs/heads/work".into(),
+            "b".repeat(40),
+        )
+        .unwrap();
+        let mut failed_cmd = failed_only.command();
+        assert!(failed_cmd.authorize_provider_read().is_err());
+        let verified_failed = failed_cmd.authorize_github_workflow_rerun().unwrap();
+        assert!(verified_failed.rerun_failed_jobs());
+        assert_eq!(
+            verified_failed.initial_url(),
+            "https://api.github.com/repos/org/repo/actions/runs/42/rerun-failed-jobs"
+        );
+        failed_cmd.args[7] = "repos/org/repo/actions/runs/42/rerun".into();
+        assert!(failed_cmd.authorize_github_workflow_rerun().is_err());
     }
 }

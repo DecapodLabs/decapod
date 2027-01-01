@@ -496,6 +496,40 @@ pub fn inspect(
         "No backups/artifacts or hosted PostgreSQL footprint are inferred from this local report"
     ]});
     if !path.exists() {
+        if crate::core::state_runtime::is_state_store_root(data_root) {
+            let witness_db = crate::core::state_runtime::witness_db_path_for_store(data_root);
+            let witness_report = crate::core::witness_store::inspect_witness_db(&witness_db);
+            if witness_report.status != crate::core::witness_store::WitnessDbHealthStatus::Missing {
+                report["backend"] = json!("sidecar");
+                report["database"] = json!(crate::core::witness_store::WITNESS_DB_NAME);
+                report["files_before"] = files(&witness_db);
+                report["files_after"] = files(&witness_db);
+                report["plane4_witness_store"] =
+                    serde_json::to_value(&witness_report).unwrap_or(Value::Null);
+                match witness_report.status {
+                    crate::core::witness_store::WitnessDbHealthStatus::Healthy => {
+                        report["status"] = json!("ok");
+                        report["coverage"] = json!("complete");
+                        report["physical"] = json!({
+                            "journal_mode": witness_report.journal_mode,
+                            "file_bytes": witness_report.file_bytes,
+                        });
+                    }
+                    crate::core::witness_store::WitnessDbHealthStatus::Corrupt => {
+                        report["status"] = json!("corrupt");
+                        report["coverage"] = json!("unavailable");
+                        report["limitation"] = json!("witness_database_corrupt");
+                    }
+                    crate::core::witness_store::WitnessDbHealthStatus::Unreadable => {
+                        report["status"] = json!("unavailable");
+                        report["coverage"] = json!("unavailable");
+                        report["limitation"] = json!("witness_database_unreadable");
+                    }
+                    crate::core::witness_store::WitnessDbHealthStatus::Missing => unreachable!(),
+                }
+                return Ok(report);
+            }
+        }
         report["limitation"] = json!("missing_database");
         return Ok(report);
     }
