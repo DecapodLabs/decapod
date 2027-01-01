@@ -134,6 +134,27 @@ if [ -n "$ARCHIVE" ]; then
     echo "RELEASE_CLI_PARITY_FAILED: archive does not exist: $ARCHIVE" >&2
     exit 1
   fi
+  # Verify the supplied archive directly. Never follow a path from a checksum record.
+  if [ -n "$CARGO_TOML" ] && [ -n "$TARGET_LABEL" ] && [ ! -s "$ARCHIVE.sha256" ]; then
+    echo "RELEASE_CLI_PARITY_FAILED: missing release checksum for $ARCHIVE" >&2
+    exit 1
+  fi
+  if [ -e "$ARCHIVE.sha256" ]; then
+    python3 - "$ARCHIVE" <<'PY'
+import hashlib
+import sys
+
+archive = sys.argv[1]
+with open(archive + ".sha256", "rb") as checksum:
+    fields = checksum.readline(4096).split()
+digest = hashlib.sha256()
+with open(archive, "rb") as source:
+    for block in iter(lambda: source.read(1024 * 1024), b""):
+        digest.update(block)
+if not fields or fields[0] != digest.hexdigest().encode():
+    sys.exit(f"RELEASE_CLI_PARITY_FAILED: checksum mismatch for {archive}")
+PY
+  fi
   case "$ARCHIVE" in
     *.tar.xz|*.txz|*.tar.gz|*.tgz|*.tar)
       tar -xf "$ARCHIVE" -C "$EXTRACT_DIR"

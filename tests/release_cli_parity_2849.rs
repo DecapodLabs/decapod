@@ -213,6 +213,38 @@ fn real_compiled_release_archive_passes_cli_surface_and_reference_parity() {
 
     // 1. Full `.tar.xz` parity: extracted release binary vs `--source-cli` + `--reference-binary`.
     let archive_xz = pack_tar_archive(&temp, "decapod-test-target.tar.xz", &bin, true);
+    let manifest = repo_root().join("Cargo.toml");
+    let missing = run_parity(&[
+        "--archive",
+        archive_xz.to_str().unwrap(),
+        "--cargo-toml",
+        manifest.to_str().unwrap(),
+        "--target",
+        "test-native-xz",
+    ]);
+    assert!(!missing.status.success());
+    assert!(String::from_utf8_lossy(&missing.stderr).contains("missing release checksum"));
+    let checksum = archive_xz.with_extension("xz.sha256");
+    fs::write(
+        &checksum,
+        format!("{} *decapod-test-target.tar.xz\n", "0".repeat(64)),
+    )
+    .unwrap();
+    let rejected = run_parity(&[
+        "--archive",
+        archive_xz.to_str().unwrap(),
+        "--expected-version",
+        expected_ver,
+    ]);
+    assert!(!rejected.status.success());
+    assert!(String::from_utf8_lossy(&rejected.stderr).contains("checksum mismatch"));
+    use sha2::{Digest, Sha256};
+    let digest = Sha256::digest(fs::read(&archive_xz).unwrap());
+    fs::write(
+        checksum,
+        format!("{digest:x} *decapod-test-target.tar.xz\n"),
+    )
+    .unwrap();
     let receipt_xz_path = temp.path().join("tar-xz.receipt.json");
     let out_xz = run_parity(&[
         "--archive",

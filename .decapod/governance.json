@@ -1436,6 +1436,11 @@
       "id": "cp-fold-2918",
       "summary": "chore(merge): fold peer PR #2918 (#2910 runner-owned parity probe output) preserving ancestry",
       "input_digest": "sha256:bcf076eb0bffbbf3b8472730f4824331198b7927e7143ec85a2d6a6dcf2d07e2"
+    },
+    {
+      "id": "cp-fold-2919",
+      "summary": "chore(merge): fold peer PR #2919 (#2879 draft-gated release) preserving ancestry",
+      "input_digest": "sha256:6dbb3f4276c0ae09ea69832335f381da2da2d44df76c70f2b9ddc531698f3a81"
     }
   ],
   "intents": {

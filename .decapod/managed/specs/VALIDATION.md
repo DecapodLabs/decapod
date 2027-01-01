@@ -37,6 +37,14 @@
     - `core::init_reconciliation::tests` (`23/23` passed), `tests/source_ci_profile_policy.rs` (`60/60` passed), `tests/release_workflow_policy.rs` (`23/23` passed), `tests/release_cpu_policy.rs` (`6/6` passed), `tests/release_cli_parity_2849.rs` (`3/3` passed against real compiled `decapod`), `tests/doc_alignment.rs` (`7/7` passed), and `tests/docs_manifest_parity.rs` (`1/1` passed).
     - `cargo fmt --all -- --check`, `bash assets/tools/source_ci/pre-build-validate.sh`, and `decapod govern artifacts verify-checkpoints --base-branch 9256cefe3c4a27f08e56477189fc271747a67ad8 --head-ref HEAD --target-base master --publication-material` all pass cleanly.
 
+## Native cloud history (#2872)
+
+Exercise two independently opened stores over the same disposable filesystem backend. Hydrate a fresh clone, verify its parent and both file versions with Git, and require absence of JSON commit manifests for the new lineage. Test legacy reads and appends, repeated archive removal, replacement priority, missing parents and stale observations after recreation. A local clone cannot attest a deployed transport.
+
+## Release checks (#2642, #2849, #2879)
+
+The live digest test preserves the Docker timeout and binds the draft workflow to its reviewed fixture and paired release-plz settings. The fixture comparison preserves the CLI parity jobs from the previous revision. Exercise missing and incorrect sidecars before testing the correct digest on a real archive. Run the host shell in an isolated directory with a simulated GitHub CLI. A missing target, an empty checksum, failed upload and short asset count must all stop before publication. Fresh and resumed drafts must publish only after their assets are submitted and counted.
+
 ## Plane 4 Rollback-Journal Witness Recovery (#2885) & `0.206.x` Entrypoint Upgrade Verification (#2883)
 
 - **RED -> GREEN Plane 4 `virtiofs` witness recovery suite (`#2885`, `tests/witness_virtiofs_recovery_2885.rs`, `tests/arch_2773_local_sidecar_qualification.rs`)**:
@@ -3593,7 +3601,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `69655d4b1f041b6dc06cbcf8840a331b62a3df9fc7a1bdd03ba7037056e17445`
+- Repository signal fingerprint: `1b30f017639d5d934724b78715bf9eb46a5b2e234294e2a72c8fd6bc9ba0f8f2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

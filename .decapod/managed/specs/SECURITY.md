@@ -19,9 +19,12 @@
 
 ## Path-Bound Workflow Digest Custody & Fail-Closed Release Asset Publication (#2642, #2849, #2879, #2910)
 
+## Release publication boundary (#2642, #2849, #2879)
+
 - **Least-privilege release parity container execution (`assets/tools/verify_release_cli_parity.sh`, `#2910`)**: `--docker-image` probes drop container root execution by passing `--user "$(id -u):$(id -g)" -e HOME=/tmp` against `umask 077` host-owned bind mounts (`/probe:ro`, `/run_probe.sh:ro`, `/out:rw`), preserving read-only binary/script isolation and unprivileged cleanup without weakening `RELEASE_CLI_PARITY_FAILED` enforcement or mutating `.github/workflows/release.yml`.
 - **No untrusted workflow widening (`src/decapod/core/readiness_profile.rs`)**: `DOCKER_TIMEOUT_WORKFLOW_DIGEST`, `RELEASE_CLI_PARITY_WORKFLOW_DIGEST`, and `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` are each bound strictly by exact SHA-256 and exact repository path (`.github/workflows/ci.yml` or `.github/workflows/release.yml`). Any 1-byte tamper, path replay onto another workflow, or omission of paired `.github/workflows/release-images.yml` fails closed with `ControllerContractUnsupported` or `MissingSource`, and PR readiness obligations/exclusions remain unchanged.
 - **No zero-asset public releases (`tests/fixtures/release-draft-gated-2879.yml`, `#2879`)**: `host` verifies all four platform `.tar.xz` archives, their `.sha256` checksums, and `dist-manifest.json` before invoking `gh`, uploads assets (or creates `--draft` with assets) before checking `gh release view --json assets --jq '.assets | length'`, and flips `--draft=false` only after verified non-zero asset presence — ensuring upload failures or missing artifacts leave the release in draft rather than publishing a public zero-asset release. `.github/release.toml` remains unchanged during Step 1 so live releases cannot deadlock in draft prior to Step-2 workflow activation.
+Controller admission remains bound to the reviewed workflow path and digest. The archive probe hashes the selected file directly and never opens a path supplied by a checksum record. The host requires nonempty staged inputs, a successful upload or draft creation, and an asset count at least as large as the staged set. A count alone cannot prove remote byte identity. The public readback must check each archive independently.
 
 ## Plane 4 Witness Storage Integrity, Forensic Custody (#2885) & Entrypoint Tamper Boundaries (#2883)
 
@@ -2305,7 +2308,7 @@ An absent parent cannot start a new history. A native revision takes precedence 
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `69655d4b1f041b6dc06cbcf8840a331b62a3df9fc7a1bdd03ba7037056e17445`
+- Repository signal fingerprint: `1b30f017639d5d934724b78715bf9eb46a5b2e234294e2a72c8fd6bc9ba0f8f2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

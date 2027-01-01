@@ -2,6 +2,9 @@
 # https://release-plz.ieni.dev/docs/config
 
 [workspace]
+# The release workflow publishes only after staging all four target archives.
+git_release_draft = true
+git_release_latest = false
 # Enable changelog generation
 changelog_update = true
 # Changelog path
