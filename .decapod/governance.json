@@ -1409,6 +1409,11 @@
       "id": "sync2903",
       "summary": "Reconcile native history with the accepted #2903 merge (#2872)",
       "input_digest": "sha256:9f430e252551b25648032f954f4049a34e8881820fdff33fdef2d963343078ea"
+    },
+    {
+      "id": "review2903",
+      "summary": "Bind cloud history and concurrent-open reviews to #2903 (#2872)",
+      "input_digest": "sha256:5643ed3ab16837f4b3e35c02d3f8c76ffe9d8bdaadc7632e3901853218670ba3"
     }
   ],
   "intents": {
@@ -1453,34 +1458,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "New histories use native staging with the locked core and keep index rows in the atomic publication. An initial open cannot append an empty frontier to an existing ref.",
-          "reviewed_code_fingerprint": "e7d485368b30c74f8ec5a0ae69b2c247d3ebb3d7e8baed2270c5ce3bcfb8e0c9",
-          "reviewed_diff_fingerprint": "7e34dbdf0bd25dcad24dc1499ece9f39b2af961ce693250ff491aac6727dd1ed",
-          "spec_material_hash": "b9f02a6566513a172449b10830f073b1c21ef62e1b6506011e018225bbc260b9"
+          "reason": "New histories use native staging with the locked core and keep index rows in the atomic publication. Existing manifest descendants retain the legacy format.",
+          "reviewed_code_fingerprint": "caf871bcc24ada10e1652fa406aaabc4b76e9ef1311cd9b2e249619e5be00a82",
+          "reviewed_diff_fingerprint": "1d8a58058474f0c4631308d7b0958f47d4a600390212ac92efdb03454e98d4aa",
+          "spec_material_hash": "6f8c259b0f76a41e556fb52f6fc1c7d4117c8a7f4d393cbd140192f32339155e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The create-only cloud initializer is crate-private and keeps the existing public ref APIs.",
-          "reviewed_code_fingerprint": "e7d485368b30c74f8ec5a0ae69b2c247d3ebb3d7e8baed2270c5ce3bcfb8e0c9",
-          "reviewed_diff_fingerprint": "7e34dbdf0bd25dcad24dc1499ece9f39b2af961ce693250ff491aac6727dd1ed",
-          "spec_material_hash": "9b879f5070f6036b8bab802bf84f997649caef485616414a09d61b2cd473dadc"
+          "reason": "The driver exposes observations and generation-bound publication alongside the compatible OID-only call.",
+          "reviewed_code_fingerprint": "caf871bcc24ada10e1652fa406aaabc4b76e9ef1311cd9b2e249619e5be00a82",
+          "reviewed_diff_fingerprint": "1d8a58058474f0c4631308d7b0958f47d4a600390212ac92efdb03454e98d4aa",
+          "spec_material_hash": "69f5911bafbff486c6ad2f76c4c2727492f8a05894929fe097bbdb0a6dc4827a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The existing manifest lineage stays writable without an automatic migration. Unattached objects do not imply a published ref.",
-          "reviewed_code_fingerprint": "e7d485368b30c74f8ec5a0ae69b2c247d3ebb3d7e8baed2270c5ce3bcfb8e0c9",
-          "reviewed_diff_fingerprint": "7e34dbdf0bd25dcad24dc1499ece9f39b2af961ce693250ff491aac6727dd1ed",
-          "spec_material_hash": "99f9da7e71b276353cb95ed60a431b0393221bbe06d944a93c3094dba57a6d0b"
+          "reviewed_code_fingerprint": "caf871bcc24ada10e1652fa406aaabc4b76e9ef1311cd9b2e249619e5be00a82",
+          "reviewed_diff_fingerprint": "1d8a58058474f0c4631308d7b0958f47d4a600390212ac92efdb03454e98d4aa",
+          "spec_material_hash": "fdec46ff67cbe3204bcfdc5e446201ef0e394535eb6b4e9a4676e28f95ac5515"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reject missing parent state and inconsistent original observations. Only a stable read of valid peer state satisfies open after a conflict. An uncertain write never earns a publication receipt.",
-          "reviewed_code_fingerprint": "e7d485368b30c74f8ec5a0ae69b2c247d3ebb3d7e8baed2270c5ce3bcfb8e0c9",
-          "reviewed_diff_fingerprint": "7e34dbdf0bd25dcad24dc1499ece9f39b2af961ce693250ff491aac6727dd1ed",
-          "spec_material_hash": "6151e8337bd1ca6f8d7000b3427249e6b631e1c1d1d72017b407966e833944ac"
+          "reason": "Reject missing parent state and inconsistent original observations. The atomic response must verify the requested updates before success.",
+          "reviewed_code_fingerprint": "caf871bcc24ada10e1652fa406aaabc4b76e9ef1311cd9b2e249619e5be00a82",
+          "reviewed_diff_fingerprint": "1d8a58058474f0c4631308d7b0958f47d4a600390212ac92efdb03454e98d4aa",
+          "spec_material_hash": "ebcce8ac8bbc76acf05345dfe7e32ec0ea9b8a6cb1fcd6218da9ba970d69673a"
         }
       ],
       "state": "APPROVED",
@@ -1491,7 +1496,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798714895Z"
+      "updated_at": "1798774493Z"
     },
     "trajectory": {
       "active_boundaries": [
