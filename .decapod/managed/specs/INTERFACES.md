@@ -193,6 +193,11 @@ redaction. A summary digest cannot identify a raw transcript.
 
 ## Local Pre-Push Preflight (#2848) & Release Archive CLI Surface Parity Interfaces (#2849)
 
+When `--docker-image` is set, the verifier passes the caller's numeric UID
+and GID to Docker and sets `HOME=/tmp` inside the container (#2910). The
+probe uses a writable work directory under that temporary home. Callers
+still supply the same archive, platform and expected CLI surface.
+
 - **Local pre-push preflight error codes & module surface (`#2848`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/lib.rs`, `docs/agent/error-recovery.md`)**:
   - Deterministic blocker codes: `LOCAL_PREFLIGHT_GOVERNANCE_FAILED` (missing/invalid `.decapod/governance.json` sections `claims`, `sections.plan`, `sections.trajectory`, or stale spec reviews / missing checkpoints) and `LOCAL_PREFLIGHT_FMT_FAILED` (`cargo fmt --all -- --check` failure on changed `.rs` sources).
   - Crate-internal functions: `local_preflight::verify_governance_document_bytes`, `local_preflight::verify_governance_document_file`, `local_preflight::verify_rustfmt_for_changed_paths`, `local_preflight::verify_remote_cli_fast_preflight`, and `local_preflight::check_remote_pre_push`.
@@ -4430,7 +4435,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7`
+- Repository signal fingerprint: `fca0cbb481dcdad3c8b8f9f50472b8558b785069d0f0f44611da0afc06ee66d9`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

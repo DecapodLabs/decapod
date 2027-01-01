@@ -214,6 +214,11 @@ download and replay establish availability separately.
 
 ## Local Pre-Push Structural/`rustfmt` Preflight (#2848) & Release Archive CLI Surface Parity Architecture (#2849)
 
+The host creates a private results directory and mounts it at `/out`. The
+Linux probe runs as the host caller so both sides can manage nested output
+without a privileged cleanup step (#2910). The reviewed source inventory
+covers this helper independently of the release workflow digest.
+
 - **Layered fail-fast local preflight (`#2848`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/core/workspace.rs`, `src/decapod/lib.rs`)**:
   - `local_preflight::verify_governance_document_bytes` validates `.decapod/governance.json` for valid JSON object structure and required `claims`, `sections.plan`, and `sections.trajectory` objects (matching `assets/tools/source_ci/pre-build-validate.sh`), failing fast with `LOCAL_PREFLIGHT_GOVERNANCE_FAILED` and concrete `decapod govern artifacts claim` / `plan` / `trajectory` recovery commands.
   - `local_preflight::verify_rustfmt_for_changed_paths` checks whether any changed path in `accepted_base..HEAD` ends with `.rs`, verifies `Cargo.toml` exists at the repository root and `cargo` is available on `PATH`, and executes bounded `cargo fmt --all -- --check` (`<= 30s`, clamped to remaining budget) via `BoundedCommand::bounded_capture`; gracefully skips when `rustfmt` component is absent on a non-Rust host, and fails closed with `LOCAL_PREFLIGHT_FMT_FAILED` + offending file preview + `cargo fmt --all` recovery on formatting drift.
@@ -3627,7 +3632,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7`
+- Repository signal fingerprint: `fca0cbb481dcdad3c8b8f9f50472b8558b785069d0f0f44611da0afc06ee66d9`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

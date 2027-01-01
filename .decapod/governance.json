@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e7420da118f0d04a95e67bedcb44767bdd99467d",
+    "accepted_commit": "39790af48eded691979758bf78f4e7a3849a7834",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -723,6 +723,11 @@
         "statement": "A classified version-only Decapod release preserves exactly its committed canonical source entrypoint versions under the existing verified source policy, while replacement headers, payloads, foreign origin and non-projection drift are refused.",
         "status": "open"
       },
+      "claim:stale-exhausted-2917": {
+        "falsifier": "A stale zero-round check recommends retrying or mutates the journal, an earlier stale check loses retry guidance, or execution becomes possible without fresh authority.",
+        "statement": "The execution check preserves REFLECTION_CONTEXT_CHANGED, explains the zero-round stop and leaves ordinary refreshes, authority and receipts unchanged.",
+        "status": "open"
+      },
       "claim:strict-protocol-rollout": {
         "falsifier": "The fallback accepts altered or new carrier content after only changing the review digest, supported R failure falls back to H, or an old released executable is claimed to acquire unimplemented bootstrap behavior.",
         "proof_refs": [
@@ -1386,366 +1391,212 @@
     }
   },
   "change": {
-    "id": "change_01MB84M96R200VE020JXVDB56K",
-    "base_commit": "e7420da118f0d04a95e67bedcb44767bdd99467d",
+    "id": "change_01MB9MC6YV7GR28K8238JE02PE",
+    "base_commit": "39790af48eded691979758bf78f4e7a3849a7834",
     "target_base": "origin/master"
   },
   "claims": {
-    "stale-exhausted-2917": {
-      "statement": "The execution check preserves REFLECTION_CONTEXT_CHANGED, explains the zero-round stop and leaves ordinary refreshes, authority and receipts unchanged.",
-      "falsifier": "A stale zero-round check recommends retrying or mutates the journal, an earlier stale check loses retry guidance, or execution becomes possible without fresh authority.",
-      "status": "open"
+    "linux-parity-cleanup-2910": {
+      "statement": "Release parity invokes Docker as the calling user and group with a writable home. A good archive exits zero and a missing command still fails. Neither leaves probe scratch on a standard Linux runner.",
+      "falsifier": "Probe output is root-owned for an ordinary caller, valid output fails cleanup, a missing command passes, or scratch survives either result.",
+      "status": "supported",
+      "proof_refs": [
+        "assets/tools/verify_release_cli_parity.sh",
+        "https://github.com/DecapodLabs/decapod/issues/2910#issuecomment-8276456815",
+        "tests/release_cli_parity_2849.rs"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "stale-context-2917",
-      "summary": "Explain the stale reflection stop at zero rounds and preserve refresh guidance while rounds remain.",
-      "input_digest": "sha256:92edd5ab21970890cfce8c6a982fe4867508f9ad724a22ae1a4d31fcdfaaefd0",
+      "id": "parity-cleanup-recovery-2910",
+      "summary": "Preserve Linux caller ownership, test nested cleanup on success and rejection and bind the reviewed helper to the accepted #2920 base.",
+      "input_digest": "sha256:8b8f49e8e0c283fac8db15ae7bc1726117a8950c464b05997c480f3c6e9c25cc",
       "proof_refs": [
-        "docs/agent/error-recovery.md",
-        "tests/unit/core/reflection_tests.rs"
+        "https://github.com/DecapodLabs/decapod/issues/2910#issuecomment-8276456815",
+        "tests/release_cli_parity_2849.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MB84M96R200VE020JXVDB56K": {
+    "intent:change_01MB9MC6YV7GR28K8238JE02PE": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "assets/tools/verify_release_cli_parity.sh",
+        "tests/release_cli_parity_2849.rs",
+        ".decapod/managed/specs",
+        ".decapod/config.toml"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB84M96R200VE020JXVDB56K",
+      "id": "intent:change_01MB9MC6YV7GR28K8238JE02PE",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix exhausted stale reflection guidance in check-execute (#2917)\n\nPreserve the lifetime cap and existing error semantics. Explain stale context when the next proposal can only record exhaustion, preserve normal refreshes, add unit tests and update error recovery.",
-      "refined_intent": "Fix exhausted stale reflection guidance in check-execute (#2917)\n\nPreserve the lifetime cap and existing error semantics. Explain stale context when the next proposal can only record exhaustion, preserve normal refreshes, add unit tests and update error recovery.",
+      "raw_intent": "fix(release): keep parity probe output caller-owned after the accepted #2920 update (#2910)\n\nFresh governed successor to #2918 after same-actor custody change #2596. Preserve 661ebed2 and all receipts. Carry the scoped release helper, regression and authored explanations onto 39790af48. Verify both exits, reviewed sources and exact proof. No changes to tags, releases, workflows or merge requirements.",
+      "refined_intent": "fix(release): keep parity probe output caller-owned after the accepted #2920 update (#2910)\n\nFresh governed successor to #2918 after same-actor custody change #2596. Preserve 661ebed2 and all receipts. Carry the scoped release helper, regression and authored explanations onto 39790af48. Verify both exits, reviewed sources and exact proof. No changes to tags, releases, workflows or merge requirements.",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "accepted_user_outcome": "document any issues you found (as issues) --> then knock them out.",
       "constraints": {
         "file_touch_budget": null,
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request_then_merge",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
-        "rationale": "Agents may merge the validated PR after all required checks and forge review rules pass.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "observe_required_checks_and_reviews",
-          "merge_pr_and_read_back_target"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": false,
-        "standing_delegation_source": "accepted_repo_pr_merge_delegation"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
-          "evidence_kind": "behavior_regression_test",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Explain stale reflection after the last round (#2917) | Clarify stale context after the final reflection in #2917. Keep receipts, rejection, human authority and the lifetime cap intact.",
-          "owner": "codex-round-recovery",
-          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
-        },
-        {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Explain stale reflection after the last round (#2917) | Clarify stale context after the final reflection in #2917. Keep receipts, rejection, human authority and the lifetime cap intact.",
-          "owner": "codex-round-recovery",
-          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
-        },
-        {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Explain stale reflection after the last round (#2917) | Clarify stale context after the final reflection in #2917. Keep receipts, rejection, human authority and the lifetime cap intact.",
-          "owner": "codex-round-recovery",
-          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
-        },
-        {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Explain stale reflection after the last round (#2917) | Clarify stale context after the final reflection in #2917. Keep receipts, rejection, human authority and the lifetime cap intact.",
-          "owner": "codex-round-recovery",
-          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
-        },
-        {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Explain stale reflection after the last round (#2917) | Clarify stale context after the final reflection in #2917. Keep receipts, rejection, human authority and the lifetime cap intact.",
-          "owner": "codex-round-recovery",
-          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Agents may merge the validated PR after all required checks and forge review rules pass.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "document any issues you found (as issues) --> then knock them out. | Explain stale reflection after the last round (#2917) | Clarify stale context after the final reflection in #2917. Keep receipts, rejection, human authority and the lifetime cap intact.",
-          "owner": "codex-round-recovery",
-          "policy_revision": "sha256:e8809a8c779fb8aa372a12b3781cb6af9809dd0629edef1e2b765d2a0480113d",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "e7420da118f0d04a95e67bedcb44767bdd99467d"
-        }
-      ],
       "human_questions": [],
-      "intent": "Clarify stale context after the final reflection in #2917. Keep receipts, rejection, human authority and the lifetime cap intact.",
-      "original_request": "document any issues you found (as issues) --> then knock them out.",
+      "intent": "Preserve the Linux runner identity for release CLI probes, keep a writable container home, and test cleanup after passing and rejected archives. Integrate the narrow fix from ffe8373da without its unrelated changes. Preserve stopped #2918 after the custody boundary and reverify on the accepted #2920 base. Preserve existing workflows, tags, receipts and validation gates.",
       "phases": [],
       "proof_hooks": [
-        "tests/unit/core/reflection_tests.rs",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The composed reflection continuation still uses the plan journal with three compact receipts and an optional stop. The diagnostic helper reads the receipt count and leaves serialization, context hashing and lock boundaries intact.",
-          "reviewed_code_fingerprint": "30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7",
-          "reviewed_diff_fingerprint": "3b2852104e5d9db2c0f6680bcefe143d39d0b248c103e4fe6606a09781947cdd",
-          "spec_material_hash": "6f8c259b0f76a41e556fb52f6fc1c7d4117c8a7f4d393cbd140192f32339155e"
+          "reason": "Documented host-created private output mounts and the independent review of the release helper.",
+          "reviewed_code_fingerprint": "fca0cbb481dcdad3c8b8f9f50472b8558b785069d0f0f44611da0afc06ee66d9",
+          "reviewed_diff_fingerprint": "c25085ee71fefd3e929628fc00ad3f08d89f7090c2470945cb3cf40337d597bc",
+          "spec_material_hash": "768ee624f922c7438aa2b449bc440e788e2ef25aba6d1ccbd73917a62e560f9c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The execution and replay errors now distinguish a stale final success from a retryable stale review. Documented both diagnostics and the subsequent terminal code in the reflection CLI contract.",
-          "reviewed_code_fingerprint": "30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7",
-          "reviewed_diff_fingerprint": "3b2852104e5d9db2c0f6680bcefe143d39d0b248c103e4fe6606a09781947cdd",
-          "spec_material_hash": "8c41b08e82be3100c0edf958ebf94b1af480d28229c3f4b963b0dfb7c24309df"
+          "reason": "Described the numeric UID and GID and writable HOME on containerized invocation and preserved the accepted stale context protocol from #2920.",
+          "reviewed_code_fingerprint": "fca0cbb481dcdad3c8b8f9f50472b8558b785069d0f0f44611da0afc06ee66d9",
+          "reviewed_diff_fingerprint": "c25085ee71fefd3e929628fc00ad3f08d89f7090c2470945cb3cf40337d597bc",
+          "spec_material_hash": "84f45a19cc1228c01756ff0cee3e5c72007920cd47e70472992effd5370e4acd"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The documented headless exit code 42 and existing follow-up task procedure remain in effect. The recovery guide distinguishes the earlier read-only failure from the submission that records exhaustion.",
-          "reviewed_code_fingerprint": "30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7",
-          "reviewed_diff_fingerprint": "3b2852104e5d9db2c0f6680bcefe143d39d0b248c103e4fe6606a09781947cdd",
-          "spec_material_hash": "b3885a8ff33d64e8833cbd3519310cda3f7540dd2dd050fd031a86a5137dcae2"
+          "reason": "Documented cleanup after both probe exits, receipt versus script status and the focused release_cli_parity_2849 regression.",
+          "reviewed_code_fingerprint": "fca0cbb481dcdad3c8b8f9f50472b8558b785069d0f0f44611da0afc06ee66d9",
+          "reviewed_diff_fingerprint": "c25085ee71fefd3e929628fc00ad3f08d89f7090c2470945cb3cf40337d597bc",
+          "spec_material_hash": "e0bf84d9d934fe950b6e26ecba7309ba29e17e80d2e470299ad50c6447a2dd64"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The custody and source checks precede the same failure paths. No authority is granted by stale reflection or the subsequent stop. Regression assertions retain independent human authority and prohibit self-authorization.",
-          "reviewed_code_fingerprint": "30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7",
-          "reviewed_diff_fingerprint": "3b2852104e5d9db2c0f6680bcefe143d39d0b248c103e4fe6606a09781947cdd",
-          "spec_material_hash": "ebcce8ac8bbc76acf05345dfe7e32ec0ea9b8a6cb1fcd6218da9ba970d69673a"
+          "reason": "Specified read-only input mounts and caller ownership on the writable output mount without privileged host cleanup.",
+          "reviewed_code_fingerprint": "fca0cbb481dcdad3c8b8f9f50472b8558b785069d0f0f44611da0afc06ee66d9",
+          "reviewed_diff_fingerprint": "c25085ee71fefd3e929628fc00ad3f08d89f7090c2470945cb3cf40337d597bc",
+          "spec_material_hash": "7934d4f30ce651115b54a5ae84a31741891568bd3684cd7631a0af621135601b"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Explain stale reflection after the last round (#2917)",
+      "title": "Release parity cleanup on Linux (#2910)",
       "todo_ids": [
-        "bugs_01mb84k69gszn3va"
+        "bugs_01mb9mb04gsxfrxq"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798791197Z"
+      "updated_at": "1798841120Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch",
-        "Preserve reflection admission, custody, terminal stops and authority checks."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9eb949cfdd015cbc0d3ff162e69de4f454f814f3d0c73dab3141a9ab7de10c89",
+      "artifact_hash": "sha256:049101d54064e4dc5457e2434daa34fb7031d954e5509422599ddbd5749dffd4",
       "checks": [
         {
-          "name": "check-execute",
+          "name": "inventory-review",
           "status": "passed"
         },
         {
-          "name": "decapod validate",
-          "status": "unavailable"
-        },
-        {
-          "name": "git-diff-check",
+          "name": "linux-cleanup",
           "status": "passed"
         },
         {
-          "name": "recovery-docs-and-review-fingerprints",
+          "name": "negative-control",
           "status": "passed"
         },
         {
-          "name": "rustfmt",
+          "name": "syntax",
+          "status": "passed"
+        },
+        {
+          "name": "targeted-tests",
           "status": "passed"
         }
       ],
-      "current_phase": "prepared for validation",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB84M96R200VE020JXVDB56K",
+            "intent_id": "intent:change_01MB9MC6YV7GR28K8238JE02PE",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB84M96R200VE020JXVDB56K",
+            "intent_id": "intent:change_01MB9MC6YV7GR28K8238JE02PE",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB84M9C4PDB5VZGR30WAEYBV",
+            "detail": "trajectory:branch_01MB9MC74AV849Z1BRSQNDYT8M",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB84M96R200VE020JXVDB56K",
+            "intent_id": "intent:change_01MB9MC6YV7GR28K8238JE02PE",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MB84M9C4PDB5VZGR30WAEYBV",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MB84M96R200VE020JXVDB56K",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB84M9C4PDB5VZGR30WAEYBV": {
+          "branch_01MB9MC74AV849Z1BRSQNDYT8M": {
             "evidence_only": true,
-            "id": "branch_01MB84M9C4PDB5VZGR30WAEYBV",
-            "intent_id": "intent:change_01MB84M96R200VE020JXVDB56K",
+            "id": "branch_01MB9MC74AV849Z1BRSQNDYT8M",
+            "intent_id": "intent:change_01MB9MC6YV7GR28K8238JE02PE",
             "steps": [
               {
                 "action": "trajectory.record",
+                "command": "decapod govern plan check-execute",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/mentor/reflection.rs",
-                  "src/decapod/core/headless.rs",
-                  "src/decapod/plan_governance.rs",
-                  "tests/unit/core/reflection_tests.rs",
+                  "AGENTS.md",
                   "docs/agent/error-recovery.md",
-                  "https://github.com/DecapodLabs/decapod/issues/2917"
+                  ".github/workflows/release.yml",
+                  ".decapod/config.toml",
+                  "assets/tools/verify_release_cli_parity.sh",
+                  "tests/release_cli_parity_2849.rs",
+                  ".decapod/config.toml",
+                  "assets/tools/verify_release_cli_parity.sh",
+                  "tests/release_cli_parity_2849.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Renewed operator direction to finish #2910 after #2920. The original #2918 branch remains at 661ebed2cda6c3ba7b72ce91a9f039d7fe7f29eb. After lease expiry and reclaim, Decapod refused stale reflection custody (#2596). Preserved those historical receipts. Initiated this isolated successor from 39790af48eded691979758bf78f4e7a3849a7834. Only authored changes crossed the task boundary.",
+                  "Reconstructed the Git identities of all 121 accepted and candidate profile inputs. Only the parity helper changed. Recorded the reviewed source digest without changing any command or workflow. The four canonical reviews and execution readiness passed. Full proof requires a fresh candidate validation.",
+                  "The original helper failed the new regression. Four tests passed on this base under Rust 1.96.1. Replayed the exact helper with the verified public v0.208.0 arm64 archive under Debian and a rootful Podman backend. Unprivileged exit 0 on success and 1 for an absent command both preserved caller ownership and left zero scratch. See #2910."
                 ],
                 "proof_refs": [
-                  "decapod validate"
+                  "syntax",
+                  "inventory-review",
+                  "linux-cleanup",
+                  "negative-control",
+                  "targeted-tests"
                 ],
                 "scope": [
-                  "root"
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs",
+                  "assets/tools/verify_release_cli_parity.sh",
+                  "tests/release_cli_parity_2849.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "prepared for validation",
-                "command": "rustfmt --edition 2024 --config skip_children=true --check src/decapod/core/mentor/reflection.rs tests/unit/core/reflection_tests.rs",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/mentor/reflection.rs",
-                  "tests/unit/core/reflection_tests.rs",
-                  "docs/agent/error-recovery.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "Reviewed both stale error call sites. The new test calls review_spec after final proceed, verifies the read-only failure and checks that a new proposal preserves receipts while recording exhaustion.",
-                  "Local review confirmed matching spec fingerprints, three documented error codes and unchanged policy and CI. The full library test belongs to the pending commit-bound Decapod validation."
-                ],
-                "proof_refs": [
-                  "rustfmt",
-                  "git-diff-check",
-                  "recovery-docs-and-review-fingerprints",
-                  "check-execute"
-                ],
-                "scope": [
-                  "Reflection execution diagnostic, tests and recovery guidance.",
-                  "root"
-                ],
-                "sequence": 5,
-                "tool": "Read DecapodLabs/decapod#2917, inspect both stale errors, record four spec reviews",
                 "validation_findings": []
               }
             ]
@@ -1753,46 +1604,51 @@
         }
       },
       "declared_commands": [
-        "decapod govern plan check-execute --todo-id bugs_01mb84k69gszn3va",
+        "bash -n assets/tools/verify_release_cli_parity.sh",
+        "cargo test --locked --test release_cli_parity_2849",
+        "decapod govern plan check-execute",
+        "decapod rpc --op agent.init",
         "decapod rpc --op specs.refresh",
-        "git diff --cached --check",
-        "rustfmt --edition 2024 --config skip_children=true --check src/decapod/core/mentor/reflection.rs tests/unit/core/reflection_tests.rs"
+        "rustfmt --edition 2024 --check tests/release_cli_parity_2849.rs"
       ],
       "destination": "pull request",
       "evidence": [
-        "Local review confirmed matching spec fingerprints, three documented error codes and unchanged policy and CI. The full library test belongs to the pending commit-bound Decapod validation.",
-        "Reviewed both stale error call sites. The new test calls review_spec after final proceed, verifies the read-only failure and checks that a new proposal preserves receipts while recording exhaustion.",
-        "https://github.com/DecapodLabs/decapod/issues/2917"
+        "Reconstructed the Git identities of all 121 accepted and candidate profile inputs. Only the parity helper changed. Recorded the reviewed source digest without changing any command or workflow. The four canonical reviews and execution readiness passed. Full proof requires a fresh candidate validation.",
+        "Renewed operator direction to finish #2910 after #2920. The original #2918 branch remains at 661ebed2cda6c3ba7b72ce91a9f039d7fe7f29eb. After lease expiry and reclaim, Decapod refused stale reflection custody (#2596). Preserved those historical receipts. Initiated this isolated successor from 39790af48eded691979758bf78f4e7a3849a7834. Only authored changes crossed the task boundary.",
+        "The original helper failed the new regression. Four tests passed on this base under Rust 1.96.1. Replayed the exact helper with the verified public v0.208.0 arm64 archive under Debian and a rootful Podman backend. Unprivileged exit 0 on success and 1 for an absent command both preserved caller ownership and left zero scratch. See #2910."
       ],
       "inspected_files": [
+        ".decapod/config.toml",
+        ".github/workflows/release.yml",
+        "AGENTS.md",
+        "assets/tools/verify_release_cli_parity.sh",
         "docs/agent/error-recovery.md",
-        "src/decapod/core/headless.rs",
-        "src/decapod/core/mentor/reflection.rs",
-        "src/decapod/plan_governance.rs",
-        "tests/unit/core/reflection_tests.rs"
+        "tests/release_cli_parity_2849.rs"
       ],
-      "intent_id": "intent:change_01MB84M96R200VE020JXVDB56K",
+      "intent_id": "intent:change_01MB9MC6YV7GR28K8238JE02PE",
       "modified_files": [
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "docs/agent/error-recovery.md",
-        "src/decapod/core/mentor/reflection.rs",
-        "tests/unit/core/reflection_tests.rs"
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "assets/tools/verify_release_cli_parity.sh",
+        "tests/release_cli_parity_2849.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "Run the accepted remote validation profile on the committed candidate."
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "Reflection execution diagnostic, tests and recovery guidance.",
-        "root"
+        ".decapod/config.toml",
+        ".decapod/managed/specs",
+        "assets/tools/verify_release_cli_parity.sh",
+        "tests/release_cli_parity_2849.rs"
       ],
-      "run_id": "branch_01MB84M9C4PDB5VZGR30WAEYBV",
+      "run_id": "branch_01MB9MC74AV849Z1BRSQNDYT8M",
       "schema_version": "1.2.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mb84k69gszn3va",
-      "tool_calls": [
-        "Read DecapodLabs/decapod#2917, inspect both stale errors, record four spec reviews"
-      ],
+      "task_id": "bugs_01mb9mb04gsxfrxq",
+      "tool_calls": [],
       "unresolved_assumptions": []
     }
   },
