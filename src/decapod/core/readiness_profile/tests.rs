@@ -2471,6 +2471,155 @@ fn docker_timeout_preserves_the_exact_split_workflow_and_required_checks() {
         catalogs(MUSL_TIMEOUT_WORKFLOW_DIGEST),
         catalogs(DOCKER_TIMEOUT_WORKFLOW_DIGEST)
     );
+    assert_eq!(
+        catalogs(DOCKER_TIMEOUT_WORKFLOW_DIGEST),
+        catalogs(PR_VERDICT_WORKFLOW_DIGEST)
+    );
+}
+
+#[test]
+fn staged_pr_verdict_2916_keeps_the_source_graph_and_rejects_incomplete_results() {
+    const PATH: &str = ".github/workflows/ci.yml";
+    let live = include_str!("../../../../.github/workflows/ci.yml");
+    let staged = include_str!("../../../../tests/fixtures/ci-pr-verdict-2916.yml");
+    let job = staged
+        .strip_prefix(live)
+        .unwrap()
+        .strip_prefix("  pr-verdict:\n")
+        .unwrap();
+    assert_eq!(bytes_digest(staged.as_bytes()), PR_VERDICT_WORKFLOW_DIGEST);
+    assert!(is_reviewed_workflow_digest(
+        PATH,
+        DOCKER_TIMEOUT_WORKFLOW_DIGEST,
+        Some(PR_VERDICT_WORKFLOW_DIGEST)
+    ));
+    assert!(!is_reviewed_workflow_digest(
+        RELEASE_WORKFLOW_PATH,
+        "prior",
+        Some(PR_VERDICT_WORKFLOW_DIGEST)
+    ));
+    let changed = staged.replace(
+        "always() && github.event_name",
+        "success() && github.event_name",
+    );
+    assert!(!is_reviewed_workflow_digest(
+        PATH,
+        DOCKER_TIMEOUT_WORKFLOW_DIGEST,
+        Some(&bytes_digest(changed.as_bytes()))
+    ));
+    assert!(job.contains("if: always() && github.event_name == 'pull_request'\n"));
+    assert!(job.contains(
+        "github.event_name == 'pull_request' && 'PR source verdict' || 'Non-PR (no verdict)'"
+    ));
+    assert!(!job.contains("uses:"));
+    assert!(!job.contains(": write"));
+    let inventory = |metadata| {
+        source::inventory_with_consumer_proof(&[], metadata, source::ConsumerProof::Separate)
+            .into_iter()
+            .filter(|j| j.workflow == "ci.yml" && (!metadata || j.applicable))
+            .map(|j| j.job)
+            .collect::<BTreeSet<_>>()
+    };
+    let needs = job
+        .split_once("    needs:\n")
+        .unwrap()
+        .1
+        .split_once("    steps:\n")
+        .unwrap()
+        .0
+        .lines()
+        .map(|line| line.strip_prefix("      - ").unwrap())
+        .collect::<BTreeSet<_>>();
+    assert_eq!(needs, inventory(false));
+
+    // Execute the exact staged decision logic offline. Only GitHub observations are synthetic.
+    let script = job
+        .split_once("        run: |\n")
+        .unwrap()
+        .1
+        .split_once("          if __name__")
+        .unwrap()
+        .0
+        .lines()
+        .map(|line| line.strip_prefix("          ").unwrap_or(line))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let cases = r#"
+import copy, sys
+jobs, metadata_jobs = map(json.loads, sys.argv[1:])
+pr = dict(number=2916, state="open", head=dict(sha="head"), base=dict(sha="base", ref="master"))
+outputs = dict(event="pull_request", trigger_event="pull_request", pr_like="true",
+               pre_pr="false", head="head", base="base", checkout_head="merge",
+               validation_head="merge", release_only="false")
+needs = {job: dict(result="success") for job in jobs}
+needs["release-metadata"]["outputs"] = outputs
+needs["detect-migration-script-changes"]["outputs"] = dict(changed="true")
+needs["integration-prepare"]["outputs"] = dict(count="2")
+runs = []
+api = {"pulls/2916": pr, "git/ref/heads/master": dict(object=dict(sha="base")),
+       "actions/runs?event=pull_request&head_sha=head&per_page=100": dict(total_count=3, workflow_runs=runs)}
+for i, (path, names) in enumerate([("constitution-sync", ["validate-constitution"]),
+                                    ("decapod-validate", ["validate"]),
+                                    ("docs_sync", ["build", "sync-docs"])], 1):
+    runs.append(dict(id=i, path=f".github/workflows/{path}.yml", event="pull_request",
+                     head_sha="head", pull_requests=[pr], run_attempt=2, updated_at="now",
+                     status="completed", conclusion="success"))
+    api[f"actions/runs/{i}/attempts/2/jobs"] = dict(total_count=len(names), jobs=[
+        dict(name=name, status="completed", conclusion="success", completed_at="now") for name in names])
+
+def reject(observations, reader=api.__getitem__):
+    try:
+        verify(pr, "merge", observations, reader)
+    except SystemExit as e:
+        assert e.code
+    else:
+        raise AssertionError("accepted incomplete PR evidence")
+
+verify(pr, "merge", needs, api.__getitem__)
+for job in jobs:
+    reject({k:v for k,v in needs.items() if k != job})
+    for state in ("failure", "cancelled", "skipped", "queued"):
+        reject({**needs, job: dict(needs[job], result=state)})
+for key in outputs:
+    bad = copy.deepcopy(needs)
+    bad["release-metadata"]["outputs"][key] = "push"
+    reject(bad)
+for state in ("queued", "in_progress"):
+    runs[0]["status"] = state
+    reject(needs)
+runs[0]["status"] = "completed"
+runs[0]["event"] = "push"
+reject(needs)
+runs[0]["event"] = "pull_request"
+api["actions/runs/3/attempts/2/jobs"]["jobs"][1]["conclusion"] = "skipped"
+reject(needs)
+api["actions/runs/3/attempts/2/jobs"]["jobs"][1]["conclusion"] = "success"
+reject(needs, {**api, "pulls/2916": dict(pr, head=dict(sha="moved"))}.__getitem__)
+reject(needs, {**api, "git/ref/heads/master": dict(object=dict(sha="moved"))}.__getitem__)
+needs["integration-prepare"]["outputs"]["count"] = "0"
+needs["detect-migration-script-changes"]["outputs"]["changed"] = "false"
+for job in ("test-integration", "migration-script-tests"):
+    needs[job]["result"] = "skipped"
+verify(pr, "merge", needs, api.__getitem__)
+outputs["release_only"] = "true"
+reject(needs)
+for job in set(jobs) - set(metadata_jobs):
+    needs[job] = dict(result="skipped")
+verify(pr, "merge", needs, api.__getitem__)
+for job in metadata_jobs:
+    reject({**needs, job: dict(needs[job], result="skipped")})
+"#;
+    let result = std::process::Command::new("python3")
+        .args(["-I", "-c", &format!("{script}\n{cases}")])
+        .arg(serde_json::to_string(&needs).unwrap())
+        .arg(serde_json::to_string(&inventory(true)).unwrap())
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
 }
 
 #[test]

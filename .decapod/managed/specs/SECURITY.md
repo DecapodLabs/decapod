@@ -277,9 +277,17 @@ supplying evidence. The trusted provider must bind that evidence to the
 expected base, candidate and tested tree in one guarded transition. A forge
 without these guarantees stays on serial admission (#2638).
 
-- **No premature source merge ahead of full Actions verdict (`src/decapod/core/source_merge_verdict.rs`)**:
-  - Rejects ordinary and manual source merges when any applicable GitHub Actions check (including `Tests (integration)`) is queued, unassigned, in-progress, missing, failed, cancelled, or skipped (`UnassignedOrQueuedRequiredJob`, `MissingRequiredActionsJob`, `FailedOrCancelledRequiredJob`, `SkippedRequiredSourceJob`), even if all `push` workflows and a narrow subset of branch rules passed.
-  - Rejects unrelated check providers (`provider_app_id != 15368`, `UnrelatedCheckProviderRejected`), stale head/base observations (`HeadOrBaseShaMismatch`), missing PR workflow completion timestamps (`IncompletePullRequestWorkflow`, `MissingWorkflowCompletionTimestamp`), and branch-rule gaps omitting full-gate source checks (`BranchRuleGapBeforeFullVerdict`).
+### Source merge evidence and enforcement (#2248, #2916)
+
+The shadow evaluator in `src/decapod/core/source_merge_verdict.rs` can reject
+evidence. The forge enforces the active repository rules on manual merges.
+The staged verdict reads Actions, contents and pull request data without
+checking out repository files or calling project scripts. Missing PR
+associations and incomplete run lists block the verdict. The job has no
+authority to approve or merge.
+
+- The evaluator rejects ordinary and manual source merge requests when any applicable GitHub Actions check (including `Tests (integration)`) is queued, unassigned, in-progress, missing, failed, cancelled, or skipped (`UnassignedOrQueuedRequiredJob`, `MissingRequiredActionsJob`, `FailedOrCancelledRequiredJob`, `SkippedRequiredSourceJob`), even if all `push` workflows and a narrow subset of branch rules passed.
+- It rejects unrelated check providers (`provider_app_id != 15368`, `UnrelatedCheckProviderRejected`), stale head/base observations (`HeadOrBaseShaMismatch`), missing PR workflow completion timestamps (`IncompletePullRequestWorkflow`, `MissingWorkflowCompletionTimestamp`), and branch-rule gaps omitting full-gate source checks (`BranchRuleGapBeforeFullVerdict`).
 
 ## Governed Local-to-Cloud Cutover State Convergence & Non-Fabrication Invariants (#2176)
 
@@ -2280,7 +2288,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150`
+- Repository signal fingerprint: `2427c95c4f035d5a34213f0eb378c63fd89824e1d5e9fca982afcef5724ef307`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
