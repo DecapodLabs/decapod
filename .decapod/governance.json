@@ -1441,6 +1441,11 @@
       "id": "cp-fold-2919",
       "summary": "chore(merge): fold peer PR #2919 (#2879 draft-gated release) preserving ancestry",
       "input_digest": "sha256:6dbb3f4276c0ae09ea69832335f381da2da2d44df76c70f2b9ddc531698f3a81"
+    },
+    {
+      "id": "cp-fold-2920",
+      "summary": "chore(merge): fold peer PR #2920 (#2917 stale reflection explanation) preserving ancestry",
+      "input_digest": "sha256:8faf23df91095dcf2cd8c6c2d2a071a84079ac3f8e1baf753072edf482dbd216"
     }
   ],
   "intents": {

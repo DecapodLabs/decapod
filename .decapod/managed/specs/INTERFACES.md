@@ -1153,6 +1153,8 @@ registry digest. Empty, repeated, or unknown names and stale cursors produce
   - `decapod --headless <command>` (global clap flag, equivalent to truthy `DECAPOD_HEADLESS`): disables interactive TTY prompts and browser launches, forces structured JSON diagnostics, and enables typed headless escalation exit code `42` (`HEADLESS_ESCALATION_EXIT_CODE`) on `human_decision` and `blocked` reflection dispositions.
 - **Reflection & Cold-Resume CLI (`src/decapod/cli.rs::PlanCommand::Reflect`, `src/decapod/lib.rs`)**:
   - `decapod govern plan reflect (--request <JSON> | --stdin | --status [--task-id <ID>]) [--format json|text]`: executes bounded reflection (`mentor::reflection::submit`) or read-only cold status inspection (`core::headless::inspect_persisted_escalation`).
+  - For stale context, `govern plan check-execute` and replay of a stale submission return `REFLECTION_CONTEXT_CHANGED` without changing the journal (#2917). Both text and headless diagnostics advise re-querying only while rounds remain. A successful final round remains valid until its context or custody changes.
+  - With `state=stale` and `resume_handle.remaining_rounds=0`, preserve work and receipts and seek independent human direction for a fresh governed task. Under unchanged custody a new valid submission can only record the separate terminal stop. Subsequent execution checks return `REFLECTION_BUDGET_EXHAUSTED`. An execution block on the last receipt itself still reports `REFLECTION_BLOCKED: <reason>`.
 - **Typed JSON Envelopes (`src/decapod/core/headless.rs`, `src/decapod/core/rpc.rs`)**:
   - `HeadlessEscalationEnvelope` (`schema = "decapod.headless-escalation.v1"`): `{ schema, disposition, state, reason, reason_code, decision_id, blocker_id, resume_handle, subject, required_authority, human_action_required, execution_blocked, terminal, completion_proven: false, contains_cli_admin_noise: false }`. Emitted at top-level JSON on stdout with exit code `42` for headless `govern plan reflect` and `infer orientation --reflection`, and as optional `result.headless_escalation` (omitted when non-headless) with exit code `42` for headless `rpc --op mentor.obligations`.
   - `HeadlessResumeStatus` (`schema = "decapod.headless-resume-status.v1"`): `{ schema, has_reflection, task_id, state, disposition, authority_arrived, resume_ready, execution_blocked, terminal, completion_proven: false, resume_handle, escalation, contains_cli_admin_noise: false }` returned with exit code `0` by `govern plan reflect --status`.
@@ -4453,7 +4455,7 @@ Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1b30f017639d5d934724b78715bf9eb46a5b2e234294e2a72c8fd6bc9ba0f8f2`
+- Repository signal fingerprint: `47c44f3dfcd592e10e6189a709114e28d0495682c3117888d1d4064683b61862`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
