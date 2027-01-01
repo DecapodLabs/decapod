@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "9256cefe3c4a27f08e56477189fc271747a67ad8",
+    "accepted_commit": "3fba1527bbc977b97ca4652f18c9306d8f2af53c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -347,6 +347,14 @@
           "/private/tmp/decapod-boundary-red-c30w2kjb/evidence"
         ],
         "statement": "Invalid config versions deny mutation while schema references remain accessible; unaccepted root RBAC proposals cannot self-authorize and accepted scoped grants remain usable and revocable.",
+        "status": "open"
+      },
+      "claim:consolidated-mega-pr-commit-preserving-2901": {
+        "falsifier": "Any merged branch SHA is not an ancestor of HEAD, any workflow digest/config pin drifts, any code/test/clippy/fmt/checkpoint gate fails, or any private reference leaks.",
+        "proof_refs": [
+          ".decapod/governance.json"
+        ],
+        "statement": "All open non-release DecapodLabs/decapod workstreams (#2900, #2642/#2849/#2879, #2885/#2883, #2898, #2897, #2894, #2892, #2886, #2895, #2868/#2843) merge via true commit-preserving --no-ff ancestry atop origin/master (41fe41061) while preserving every code, workflow-digest, Living Spec, and security invariant.",
         "status": "open"
       },
       "claim:constitution-admission-public-evidence": {
@@ -1378,73 +1386,60 @@
     }
   },
   "change": {
-    "id": "change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
-    "base_commit": "9256cefe3c4a27f08e56477189fc271747a67ad8",
+    "id": "change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+    "base_commit": "3fba1527bbc977b97ca4652f18c9306d8f2af53c",
     "target_base": "origin/master"
   },
   "claims": {
-    "history-2872": {
-      "statement": "A fresh cloud history can be read as Git across writers without a new synthetic commit manifest.",
-      "falsifier": "A missing parent silently becomes a root, a deleted path returns, an inherited file disappears, or the stored revision is not a Git commit.",
-      "status": "open"
+    "serial-2754": {
+      "statement": "Contributors can follow a serial landing procedure with current-base review and a release recovery path without changing repository rules.",
+      "falsifier": "The procedure permits stale proof, lacks a release recovery step or changes protected triggers or required checks.",
+      "status": "supported",
+      "proof_refs": [
+        ".decapod/managed/specs/OPERATIONS.md",
+        "CONTRIBUTING.md"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "history2872",
-      "summary": "Stage native Git cloud histories and check observed ref generations (#2872)",
-      "input_digest": "sha256:f6e2678b75ff4f7368cf77f5d4419203093731b029f1fcc9ada22a950310046b"
+      "id": "serial-admission-2754",
+      "summary": "Describe coordinated admission of concurrent PRs and version-only releases",
+      "input_digest": "sha256:52c77cb405ce4eacd56543037afea30a16ce5b101584422e3cd1bc2352c1dd1f",
+      "proof_refs": [
+        ".decapod/managed/specs/OPERATIONS.md",
+        "CONTRIBUTING.md"
+      ]
     },
     {
-      "id": "review2872",
-      "summary": "Bind cloud history review to the v0.208.0 project release (#2872)",
-      "input_digest": "sha256:f148acb190d6234b060da8cbf0677a285e8b0fc464ed4887821496c9b06429a0"
-    },
-    {
-      "id": "create2872",
-      "summary": "Create initial cloud refs once and preserve a competing opener’s progress (#2872)",
-      "input_digest": "sha256:6b9f15696bb548ce1a99a9f1a98aee43e4194c5f8ad91e917c03659c25680a19"
-    },
-    {
-      "id": "sync2903",
-      "summary": "Reconcile native history with the accepted #2903 merge (#2872)",
-      "input_digest": "sha256:9f430e252551b25648032f954f4049a34e8881820fdff33fdef2d963343078ea"
-    },
-    {
-      "id": "review2903",
-      "summary": "Bind cloud history and concurrent-open reviews to #2903 (#2872)",
-      "input_digest": "sha256:5643ed3ab16837f4b3e35c02d3f8c76ffe9d8bdaadc7632e3901853218670ba3"
-    },
-    {
-      "id": "sync2899",
-      "summary": "merge: reconcile origin/master (3fba1527bbc9) managed spec projections and governance journal",
-      "input_digest": "sha256:27e77c1de0d4a02aaa80c5c29037575d699b0e6f53ba513820202bfac052bd0d"
-    },
-    {
-      "id": "review2899",
-      "summary": "Bind native Git and concurrent open to the v0.209.0 release (#2872)",
-      "input_digest": "sha256:30e1a9aa08c528b4b147a029879318492899a192ef9571db5c5f481530d50347"
+      "id": "serial-admission-2754-2911",
+      "summary": "Reconcile concurrent admission guide with native cloud history from accepted #2911",
+      "input_digest": "sha256:e053e69fc2e6cd66eef21bb1b297452b0c6fc5578622b793b1a068a75ae42f69",
+      "proof_refs": [
+        ".decapod/managed/specs/OPERATIONS.md",
+        "CONTRIBUTING.md"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2": {
+    "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/memoria_cloud.rs"
+        "CONTRIBUTING.md"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
+      "id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Use native Memoria Git objects for new cloud history and preserve archive semantics (#2872)",
-      "refined_intent": "Use native Memoria Git objects for new cloud history and preserve archive semantics (#2872)",
+      "raw_intent": "Document serial PR landing and evaluate queue safety for Decapod #2754",
+      "refined_intent": "Document serial PR landing and evaluate queue safety for Decapod #2754",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1457,77 +1452,80 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Use the locked Memoria core for native Git staging, path reads and atomic publication of new cloud histories. Keep legacy data readable, preserve indexed record lookups and guard archive replacements and observed ref generations. Do not migrate existing histories implicitly.",
+      "intent": "Document the sequence for integrating simultaneous PRs in CONTRIBUTING.md and the operations spec. Compare GitHub queue, auto-merge, strict status and release classification behavior in #2754. Preserve workflow, settings, required checks, and release authority.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "Native object, ancestry, delete and generation tests plus disposable transport verification"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "New histories use native staging with the locked core and keep index rows in the atomic publication. Existing manifest descendants retain the legacy format.",
+          "reason": "Kept the accepted native history architecture. The procedure relies on current target freshness and does not add queue support.",
           "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
-          "reviewed_diff_fingerprint": "f657891b7827b66d9667a7b2b0e71b7af83f45ef0b8a9df88a9d9857af0ccaa7",
+          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
           "spec_material_hash": "6f8c259b0f76a41e556fb52f6fc1c7d4117c8a7f4d393cbd140192f32339155e"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The driver exposes observations and generation-bound publication alongside the compatible OID-only call.",
+          "reason": "Preserved accepted native history interfaces from #2911. The landing guide only documents existing commands and triggers.",
           "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
-          "reviewed_diff_fingerprint": "f657891b7827b66d9667a7b2b0e71b7af83f45ef0b8a9df88a9d9857af0ccaa7",
+          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
           "spec_material_hash": "69f5911bafbff486c6ad2f76c4c2727492f8a05894929fe097bbdb0a6dc4827a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The existing manifest lineage stays writable without an automatic migration. Unattached objects do not imply a published ref.",
+          "reason": "Retained accepted native history recovery guidance and the concurrent landing protocol. Compared both sections to their parent bytes.",
           "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
-          "reviewed_diff_fingerprint": "f657891b7827b66d9667a7b2b0e71b7af83f45ef0b8a9df88a9d9857af0ccaa7",
-          "spec_material_hash": "fdec46ff67cbe3204bcfdc5e446201ef0e394535eb6b4e9a4676e28f95ac5515"
+          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
+          "spec_material_hash": "b3885a8ff33d64e8833cbd3519310cda3f7540dd2dd050fd031a86a5137dcae2"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reject missing parent state and inconsistent original observations. The atomic response must verify the requested updates before success.",
+          "reason": "Native history protections from #2911 are unchanged. Both strict status contexts and independent approval still apply.",
           "reviewed_code_fingerprint": "f80b6926ec25cd45caf2fadb7f53c3e592142e924998b8231b620f87b34f0150",
-          "reviewed_diff_fingerprint": "f657891b7827b66d9667a7b2b0e71b7af83f45ef0b8a9df88a9d9857af0ccaa7",
+          "reviewed_diff_fingerprint": "8bad8560feaec3e54f6a23c33b58cb92f2cb90e37c163b6e7c641c7bf6286457",
           "spec_material_hash": "ebcce8ac8bbc76acf05345dfe7e32ec0ea9b8a6cb1fcd6218da9ba970d69673a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Use native Memoria Git objects for new cloud history and preserve archive semantics (#2872)",
+      "title": "Document serial PR landing and evaluate queue safety for Decapod #2754",
       "todo_ids": [
-        "feat_01mb5pk0t23j1pw3"
+        "docs_01mb7qfr7w5kf8cy"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798776504Z"
+      "updated_at": "1798779300Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ca3c9f4188036f8b68a8261fb61ff0dcd25c8a26950d00eac8863d8f6542f2b7",
+      "artifact_hash": "sha256:1f47ab659ff673e78e78eb3a1cd43ae72b8d5477cb40165122dd1bcef5b0018f",
       "checks": [
         {
-          "name": "cloud_startup",
-          "status": "failed"
-        },
-        {
-          "name": "formatting",
+          "name": "authored-sections",
           "status": "passed"
         },
         {
-          "name": "library",
+          "name": "current-rules",
           "status": "passed"
         },
         {
-          "name": "rustfmt",
+          "name": "docs-checks",
+          "status": "passed"
+        },
+        {
+          "name": "internal-links",
+          "status": "passed"
+        },
+        {
+          "name": "reviewed-workflows-unchanged",
           "status": "passed"
         }
       ],
@@ -1536,105 +1534,82 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
+            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
+            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB5PP16SWRYZC98V0NYN6KKR",
+            "detail": "trajectory:branch_01MB7QH2NWDNZYQSFAPV4C8PHA",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
+            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01MB5PP16SWRYZC98V0NYN6KKR",
+            "detail": "trajectory:branch_01MB7QH2NWDNZYQSFAPV4C8PHA",
             "event_id": "event:5",
-            "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
+            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
             "kind": "trajectory_step_recorded",
             "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MB5PP16SWRYZC98V0NYN6KKR",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB5PP16SWRYZC98V0NYN6KKR": {
+          "branch_01MB7QH2NWDNZYQSFAPV4C8PHA": {
             "evidence_only": true,
-            "id": "branch_01MB5PP16SWRYZC98V0NYN6KKR",
-            "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
+            "id": "branch_01MB7QH2NWDNZYQSFAPV4C8PHA",
+            "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "decapod validate",
+                "command": "git diff --check",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/sidecar_state.rs",
-                  "Cargo.lock",
-                  "src/decapod/core/memoria_cloud.rs",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
+                  ".github/workflows/ci.yml",
+                  ".github/actions/ci-context/action.yml",
+                  "docs/studies/batch-admission.md",
+                  "CONTRIBUTING.md",
                   ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "Added filesystem-backed compatibility, fresh clone and stale generation cases. Runtime evidence pending validation."
+                  "GitHub documentation requires merge_group for a queue. Both active strict rulesets require core and Supabase results. The accepted event verifier rejects a merge group. Release #2899 already selected fewer jobs. Evaluation and operating sequence recorded in #2754. The tagged v0.209.0 macOS arm64 artifact was verified against the Actions digest and included checksum."
                 ],
                 "proof_refs": [
-                  "rustfmt"
+                  "current-rules",
+                  "internal-links",
+                  "docs-checks",
+                  "reviewed-workflows-unchanged"
                 ],
                 "scope": [
-                  "src/decapod/core/memoria_cloud.rs"
+                  "CONTRIBUTING.md"
                 ],
                 "sequence": 4,
                 "validation_findings": []
               },
               {
                 "action": "trajectory.record",
+                "command": "decapod workspace reconcile --dry-run --base-branch master --json",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "tests/common/cloud_managed_scenarios.rs",
-                  "Job 163924523224 reports uncertain writes during simultaneous first open. Limit follow-up to the cloud initializer and create-only driver path."
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "CONTRIBUTING.md",
+                  "Accepted #2911 moved master to 170fc43 and made the prior source preflight stale. Explicitly preserved both sets of authored paragraphs across all eight specs. Every spec except the intended operations addition matches the new accepted target after refresh. No source or workflow changes against master."
                 ],
                 "proof_refs": [
-                  "cloud_startup",
-                  "library"
+                  "authored-sections",
+                  "docs-checks",
+                  "reviewed-workflows-unchanged"
                 ],
                 "scope": [
-                  "src/decapod/core/memoria_cloud.rs"
+                  "CONTRIBUTING.md"
                 ],
                 "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod validate",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "src/decapod/core/sidecar_state.rs",
-                  "src/decapod/core/memoria_cloud.rs",
-                  "Cloud initialization now compares against absence. Recheck a stable, schema-valid peer state on collision without replaying an uncertain write. Added a delayed opener regression using durable filesystem storage."
-                ],
-                "proof_refs": [
-                  "formatting"
-                ],
-                "scope": [
-                  "src/decapod/core/memoria_cloud.rs",
-                  "src/decapod/core/sidecar_state.rs"
-                ],
-                "sequence": 6,
                 "validation_findings": []
               }
             ]
@@ -1642,40 +1617,39 @@
         }
       },
       "declared_commands": [
-        "decapod validate"
+        "decapod govern artifacts reconcile-merge",
+        "decapod rpc --op specs.refresh --params '{}'",
+        "decapod workspace reconcile --dry-run --base-branch master --json",
+        "git diff --check",
+        "python3 -I -B tests/test_research_packages.py"
       ],
       "destination": "pull request",
       "evidence": [
-        "Added filesystem-backed compatibility, fresh clone and stale generation cases. Runtime evidence pending validation.",
-        "Cloud initialization now compares against absence. Recheck a stable, schema-valid peer state on collision without replaying an uncertain write. Added a delayed opener regression using durable filesystem storage.",
-        "Job 163924523224 reports uncertain writes during simultaneous first open. Limit follow-up to the cloud initializer and create-only driver path."
+        "Accepted #2911 moved master to 170fc43 and made the prior source preflight stale. Explicitly preserved both sets of authored paragraphs across all eight specs. Every spec except the intended operations addition matches the new accepted target after refresh. No source or workflow changes against master.",
+        "GitHub documentation requires merge_group for a queue. Both active strict rulesets require core and Supabase results. The accepted event verifier rejects a merge group. Release #2899 already selected fewer jobs. Evaluation and operating sequence recorded in #2754. The tagged v0.209.0 macOS arm64 artifact was verified against the Actions digest and included checksum."
       ],
       "inspected_files": [
-        "Cargo.lock",
-        "src/decapod/core/sidecar_state.rs",
-        "tests/common/cloud_managed_scenarios.rs"
-      ],
-      "intent_id": "intent:change_01MB5PP0TBDZ4DJBG8BB1ZERM2",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/memoria_cloud.rs",
-        "src/decapod/core/sidecar_state.rs"
+        ".github/actions/ci-context/action.yml",
+        ".github/workflows/ci.yml",
+        "CONTRIBUTING.md",
+        "docs/studies/batch-admission.md"
+      ],
+      "intent_id": "intent:change_01MB7QH2B1XF9R9WHZ96C4BWXE",
+      "modified_files": [
+        ".decapod/managed/specs/OPERATIONS.md",
+        "CONTRIBUTING.md"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "src/decapod/core/memoria_cloud.rs",
-        "src/decapod/core/sidecar_state.rs"
+        "CONTRIBUTING.md"
       ],
-      "run_id": "branch_01MB5PP16SWRYZC98V0NYN6KKR",
-      "schema_version": "1.1.0",
+      "run_id": "branch_01MB7QH2NWDNZYQSFAPV4C8PHA",
+      "schema_version": "1.2.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01mb5pk0t23j1pw3",
+      "task_id": "docs_01mb7qfr7w5kf8cy",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

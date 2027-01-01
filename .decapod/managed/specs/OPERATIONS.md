@@ -327,6 +327,16 @@ the reported recovery to start a fresh run. Publication still requires
 
 ## Recovering Managed Spec Projection Conflicts After an Accepted Merge (#2108)
 
+**Coordinating concurrent changes (#2754)**
+
+Choose a landing order before final validation and include version-only PRs.
+For each candidate, compare the remote target with its recorded base and
+check the usable task and session horizon. A changed target invalidates prior
+readiness even when no authored file overlaps. After a release, use the
+matching controller for `decapod govern project-check --refresh-specs`.
+Review and checkpoint the resulting material before full validation. Confirm
+the accepted tree before advancing to the next [contribution](../../../CONTRIBUTING.md#landing-concurrent-pull-requests).
+
 For the offline batch exercise, follow `docs/studies/batch-admission.md`.
 Stop issuing leases before draining. On acknowledgement loss, reconcile the
 durable record against the accepted ancestry and tree before retrying. Leave

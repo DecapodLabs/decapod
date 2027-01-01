@@ -76,6 +76,31 @@ existing checks cover the work.
 Release changes must pass the release checks before merge. The agent owns that
 verification and records its evidence with the PR.
 
+## Landing concurrent pull requests
+
+Develop in parallel, then coordinate one final validation and merge at a time.
+Include releases in that order. Even a version-only release can change the
+controller and generated files required for the next PR.
+
+1. Agree which change goes first. Keep the other branches intact. For the
+   selected change, the agent checks task ownership, session lifetime and the
+   latest accepted `master` before starting final validation.
+2. If the target moved, the agent [reconciles the claimed workspace](.decapod/managed/specs/OPERATIONS.md#recovering-managed-spec-projection-conflicts-after-an-accepted-merge-2108).
+   Preserve the authored work from both branches. Resolve overlapping prose or source changes
+   explicitly. After a release, refresh the generated files with the matching
+   released controller and inspect the diff.
+3. The agent reviews the updated specifications, records a checkpoint, commits
+   and validates the exact candidate against the current target. Open the PR
+   only after that validation passes. For an existing PR, keep its branch.
+4. Confirm independent approval and passing required checks on the current
+   revision. If either revision changes, repeat the affected work and validation.
+   Merge through the protected branch, verify the accepted tree, then take
+   the next change against that new base.
+
+The [queue evaluation](https://github.com/DecapodLabs/decapod/issues/2754)
+explains why serial admission remains in use. The [batch study](docs/studies/batch-admission.md)
+is an offline experiment.
+
 ## Before You Open a PR
 
 The agent prepares a reviewable change:
