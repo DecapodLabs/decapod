@@ -344,6 +344,16 @@ the reported recovery to start a fresh run. Publication still requires
 
 ## Recovering Managed Spec Projection Conflicts After an Accepted Merge (#2108)
 
+**Coordinating concurrent changes (#2754)**
+
+Choose a landing order before final validation and include version-only PRs.
+For each candidate, compare the remote target with its recorded base and
+check the usable task and session horizon. A changed target invalidates prior
+readiness even when no authored file overlaps. After a release, use the
+matching controller for `decapod govern project-check --refresh-specs`.
+Review and checkpoint the resulting material before full validation. Confirm
+the accepted tree before advancing to the next [contribution](../../../CONTRIBUTING.md#landing-concurrent-pull-requests).
+
 For the offline batch exercise, follow `docs/studies/batch-admission.md`.
 Stop issuing leases before draining. On acknowledgement loss, reconcile the
 durable record against the accepted ancestry and tree before retrying. Leave
@@ -1062,7 +1072,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `55a51c1bc788953d0699f7a9d34e5fd82e8b4c7b9e697ada6a1ba673ec63b239`
+- Repository signal fingerprint: `1b75e757a30ed06759e0042c2d6503d1b26fc0046006cd81fef420ce37aee94a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
