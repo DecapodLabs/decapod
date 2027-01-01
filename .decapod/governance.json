@@ -1417,6 +1417,14 @@
       "proof_refs": [
         "src/decapod/core/readiness_profile/tests.rs"
       ]
+    },
+    {
+      "id": "rereview-2879",
+      "summary": "Bind release contract review to corrected historical comparison and current source bytes.",
+      "input_digest": "sha256:ae4b4fc5ee6c03a7e666cec1bb64bb3704dc02b5ffc64b022adc220b876724f9",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1607,32 +1615,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The paired release-plz and host workflow stages now define draft publication ownership.",
-          "reviewed_code_fingerprint": "84273398a25bbab72b2d4d9d7c48e3e4da6a222f18156bb6c3b511f732db0b30",
-          "reviewed_diff_fingerprint": "24148e397bdcc01701c6593c3fd2f68689644e30377ee4802c572642dff3e238",
+          "reviewed_code_fingerprint": "1a2da85c601d0a7a1186641c4de7ddfd424a53f7aeab80f211db52b2c230f20d",
+          "reviewed_diff_fingerprint": "ec272a93f3079d54c2ad82ba0c3357052cc5da123aeb7a7beeea3c6d46f52361",
           "spec_material_hash": "f29f948ef4ba8fda22a94c7a5f1c7a8e0b658db7d58f33757c0666a0eec9c960"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The live contract binds the activated draft digest, sidecar and error conditions.",
-          "reviewed_code_fingerprint": "84273398a25bbab72b2d4d9d7c48e3e4da6a222f18156bb6c3b511f732db0b30",
-          "reviewed_diff_fingerprint": "24148e397bdcc01701c6593c3fd2f68689644e30377ee4802c572642dff3e238",
+          "reviewed_code_fingerprint": "1a2da85c601d0a7a1186641c4de7ddfd424a53f7aeab80f211db52b2c230f20d",
+          "reviewed_diff_fingerprint": "ec272a93f3079d54c2ad82ba0c3357052cc5da123aeb7a7beeea3c6d46f52361",
           "spec_material_hash": "66d3f3c23bab04da30a7b7ea1f394db3b073fbc59f9ada16d3b2a53a83757fcf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The runbook explains runner acquisition failure, draft recovery and anonymous archive checks.",
-          "reviewed_code_fingerprint": "84273398a25bbab72b2d4d9d7c48e3e4da6a222f18156bb6c3b511f732db0b30",
-          "reviewed_diff_fingerprint": "24148e397bdcc01701c6593c3fd2f68689644e30377ee4802c572642dff3e238",
+          "reviewed_code_fingerprint": "1a2da85c601d0a7a1186641c4de7ddfd424a53f7aeab80f211db52b2c230f20d",
+          "reviewed_diff_fingerprint": "ec272a93f3079d54c2ad82ba0c3357052cc5da123aeb7a7beeea3c6d46f52361",
           "spec_material_hash": "c5bc65d227095fa3908873fa416959dde3cdee1696081c07002be1b9513bfaaf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "A candidate archive is hashed directly. Remote asset counts have a documented verification limit.",
-          "reviewed_code_fingerprint": "84273398a25bbab72b2d4d9d7c48e3e4da6a222f18156bb6c3b511f732db0b30",
-          "reviewed_diff_fingerprint": "24148e397bdcc01701c6593c3fd2f68689644e30377ee4802c572642dff3e238",
+          "reviewed_code_fingerprint": "1a2da85c601d0a7a1186641c4de7ddfd424a53f7aeab80f211db52b2c230f20d",
+          "reviewed_diff_fingerprint": "ec272a93f3079d54c2ad82ba0c3357052cc5da123aeb7a7beeea3c6d46f52361",
           "spec_material_hash": "f7ab73521b7b12e46df5b7b382494e2370c2e23fe436d729dccdd416f4f83c2d"
         }
       ],
@@ -1644,7 +1652,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798790512Z"
+      "updated_at": "1798792459Z"
     },
     "trajectory": {
       "active_boundaries": [
