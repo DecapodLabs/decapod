@@ -3535,13 +3535,14 @@ pub(crate) struct ReadinessRepository {
     pub local_target_root: Option<PathBuf>,
 }
 
-/// Pure, bounded local object/ref reads. No transport, URL rewrite, shell,
-/// credentials, hooks, ambient Git redirects or replacement objects participate.
-pub(crate) fn read_canonical_local_git(
+/// Pure, bounded local object/ref reads returning the raw process output.
+/// No transport, URL rewrite, shell, credentials, hooks, ambient Git redirects
+/// or replacement objects participate.
+pub(crate) fn read_canonical_local_git_output(
     root: &Path,
     program: &Path,
     args: &[&str],
-) -> Result<String, DecapodError> {
+) -> Result<std::process::Output, DecapodError> {
     let output = Command::new(program)
         .current_dir(root)
         .env_clear()
@@ -3559,18 +3560,178 @@ pub(crate) fn read_canonical_local_git(
             },
             &crate::core::bounded_process::Cancellation::default(),
         )?;
-    if output.termination != crate::core::bounded_process::Termination::Exited
-        || !output.output.status.success()
-    {
+    if output.termination != crate::core::bounded_process::Termination::Exited {
+        return Err(DecapodError::ValidationError(
+            "LOCAL_TARGET_UNAVAILABLE: canonical local Git read did not finish".into(),
+        ));
+    }
+    Ok(output.output)
+}
+
+/// Pure, bounded local object/ref reads. No transport, URL rewrite, shell,
+/// credentials, hooks, ambient Git redirects or replacement objects participate.
+pub(crate) fn read_canonical_local_git(
+    root: &Path,
+    program: &Path,
+    args: &[&str],
+) -> Result<String, DecapodError> {
+    let output = read_canonical_local_git_output(root, program, args)?;
+    if !output.status.success() {
         return Err(DecapodError::ValidationError(
             "LOCAL_TARGET_UNAVAILABLE: canonical local Git read failed".into(),
         ));
     }
-    String::from_utf8(output.output.stdout)
+    String::from_utf8(output.stdout)
         .map(|text| text.trim().to_owned())
         .map_err(|_| {
             DecapodError::ValidationError("LOCAL_TARGET_INVALID: non-UTF8 Git output".into())
         })
+}
+
+fn is_valid_git_commit_oid(oid: &str) -> bool {
+    matches!(oid.len(), 40 | 64) && oid.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
+/// Result of resolving the authoritative accepted-target commit OID for a
+/// `canonical_local_target = true` repository strictly read-only (#2682).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct CanonicalLocalTargetResolution {
+    pub oid: String,
+    pub authoritative_ref: String,
+    pub local_oid: String,
+    pub remote_tracking_oid: Option<String>,
+    pub local_strictly_behind_origin: bool,
+}
+
+/// Resolve the accepted target OID for a `canonical_local_target = true`
+/// repository without ever mutating the root checkout or `refs/heads/<branch>`
+/// (`INV-ROOT-ISOLATION`, #2682):
+/// - If `refs/remotes/origin/<branch>` does not exist or equals `refs/heads/<branch>`,
+///   returns `refs/heads/<branch>`.
+/// - If `refs/heads/<branch>` is a strict ancestor of fetched `refs/remotes/origin/<branch>`,
+///   resolves read-only to `refs/remotes/origin/<branch>` so pre-merge readiness
+///   and post-merge `todo done --validated --commit` do not deadlock against an
+///   isolated root checkout.
+/// - If `refs/heads/<branch>` is ahead of or diverged from `refs/remotes/origin/<branch>`,
+///   fails closed with explicit `STALE_ACCEPTED_BASE: LOCAL_TARGET_DRIFT` diagnosis.
+pub(crate) fn resolve_canonical_local_target_oid(
+    root: &Path,
+    program: &Path,
+    branch: &str,
+) -> Result<CanonicalLocalTargetResolution, DecapodError> {
+    let local_ref = format!("refs/heads/{branch}");
+    if !crate::core::snapshot_provider::branch(&local_ref) {
+        return Err(DecapodError::ValidationError(
+            "LOCAL_TARGET_INVALID: invalid accepted target branch".into(),
+        ));
+    }
+    let local_oid = read_canonical_local_git(
+        root,
+        program,
+        &["rev-parse", "--verify", &format!("{local_ref}^{{commit}}")],
+    )?;
+    if !is_valid_git_commit_oid(&local_oid) {
+        return Err(DecapodError::ValidationError(
+            "LOCAL_TARGET_INVALID: expected exact commit identity".into(),
+        ));
+    }
+
+    let remote_ref = format!("refs/remotes/origin/{branch}");
+    let remote_rev = read_canonical_local_git_output(
+        root,
+        program,
+        &[
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            &format!("{remote_ref}^{{commit}}"),
+        ],
+    )?;
+    let remote_oid = if remote_rev.status.success() {
+        let oid = String::from_utf8(remote_rev.stdout)
+            .map(|text| text.trim().to_owned())
+            .map_err(|_| {
+                DecapodError::ValidationError("LOCAL_TARGET_INVALID: non-UTF8 Git output".into())
+            })?;
+        if !is_valid_git_commit_oid(&oid) {
+            return Err(DecapodError::ValidationError(
+                "LOCAL_TARGET_INVALID: expected exact remote-tracking commit identity".into(),
+            ));
+        }
+        Some(oid)
+    } else {
+        // Distinguish absent tracking ref (pure local repo) from a corrupt tracking ref.
+        let exists = read_canonical_local_git_output(
+            root,
+            program,
+            &["show-ref", "--verify", "--quiet", &remote_ref],
+        )?;
+        if exists.status.code() == Some(1) {
+            None
+        } else {
+            return Err(DecapodError::ValidationError(format!(
+                "LOCAL_TARGET_INVALID: fetched tracking ref {remote_ref} could not be resolved as a commit"
+            )));
+        }
+    };
+
+    let Some(origin_oid) = remote_oid else {
+        return Ok(CanonicalLocalTargetResolution {
+            oid: local_oid.clone(),
+            authoritative_ref: local_ref,
+            local_oid,
+            remote_tracking_oid: None,
+            local_strictly_behind_origin: false,
+        });
+    };
+
+    if origin_oid == local_oid {
+        return Ok(CanonicalLocalTargetResolution {
+            oid: local_oid.clone(),
+            authoritative_ref: local_ref,
+            local_oid,
+            remote_tracking_oid: Some(origin_oid),
+            local_strictly_behind_origin: false,
+        });
+    }
+
+    let local_behind = read_canonical_local_git_output(
+        root,
+        program,
+        &["merge-base", "--is-ancestor", &local_oid, &origin_oid],
+    )?;
+    match local_behind.status.code() {
+        Some(0) => Ok(CanonicalLocalTargetResolution {
+            oid: origin_oid.clone(),
+            authoritative_ref: remote_ref,
+            local_oid,
+            remote_tracking_oid: Some(origin_oid),
+            local_strictly_behind_origin: true,
+        }),
+        Some(1) => {
+            let local_ahead = read_canonical_local_git_output(
+                root,
+                program,
+                &["merge-base", "--is-ancestor", &origin_oid, &local_oid],
+            )?;
+            let drift_kind = match local_ahead.status.code() {
+                Some(0) => "local_ahead_of_origin",
+                Some(1) => "diverged",
+                _ => {
+                    return Err(DecapodError::ValidationError(
+                        "LOCAL_TARGET_UNAVAILABLE: unable to verify canonical local target ancestry"
+                            .into(),
+                    ));
+                }
+            };
+            Err(DecapodError::ValidationError(format!(
+                "STALE_ACCEPTED_BASE: LOCAL_TARGET_DRIFT ({drift_kind}): canonical local target {local_ref} ({local_oid}) differs from fetched {remote_ref} ({origin_oid}) and is not strictly behind origin; reconcile the local target branch outside agent worktrees or synchronize before validation/completion"
+            )))
+        }
+        _ => Err(DecapodError::ValidationError(
+            "LOCAL_TARGET_UNAVAILABLE: unable to verify canonical local target ancestry".into(),
+        )),
+    }
 }
 
 fn canonical_local_readiness_repository(
@@ -3617,10 +3778,12 @@ fn canonical_local_readiness_repository(
         return Err(denied());
     }
     let git = crate::readiness_installed_tool(repo_root, "git")?;
+    let resolved_target = resolve_canonical_local_target_oid(&root, &git, &branch)?;
+    let accepted_sha = resolved_target.oid;
     let bytes = read_canonical_local_git(
         &root,
         &git,
-        &["show", &format!("{reference}:.decapod/config.toml")],
+        &["show", &format!("{accepted_sha}:.decapod/config.toml")],
     )?;
     let accepted: crate::cli::DecapodProjectConfig =
         toml::from_str(&bytes).map_err(|_| denied())?;
@@ -3629,12 +3792,6 @@ fn canonical_local_readiness_repository(
     {
         return Err(denied());
     }
-    let accepted_sha = read_canonical_local_git(
-        &root,
-        &git,
-        &["rev-parse", "--verify", &format!("{reference}^{{commit}}")],
-    )
-    .map_err(|_| denied())?;
     let candidate_sha =
         read_canonical_local_git(repo_root, &git, &["rev-parse", "--verify", "HEAD^{commit}"])
             .map_err(|_| denied())?;
@@ -4649,7 +4806,31 @@ pub(crate) fn verify_fast_structural_readiness_prerequisites(
             )?;
         }
     }
-    // 3. Fast fail-closed local pre-push preflight for remote source-CI repos (#2848):
+    // 3. Fast (<50ms) disk-headroom preflight against the committed/default workspace
+    //    reserve (plus optional `workspace.validate_headroom_bytes`) before spawning
+    //    multi-minute local/dual-root suites or remote preflights (#2869).
+    if let Ok(resolved_base) = Command::new("git")
+        .args([
+            "-C",
+            dir,
+            "rev-parse",
+            "--verify",
+            &format!("{base_ref}^{{commit}}"),
+        ])
+        .bounded_output(CONTROL_TIMEOUT)
+        && resolved_base.status.success()
+    {
+        let base_commit = String::from_utf8_lossy(&resolved_base.stdout)
+            .trim()
+            .to_owned();
+        if !base_commit.is_empty() {
+            crate::core::workspace_capacity::require_validate_disk_headroom(
+                repo_root,
+                &base_commit,
+            )?;
+        }
+    }
+    // 4. Fast fail-closed local pre-push preflight for remote source-CI repos (#2848):
     //    verify required `.decapod/governance.json` structural sections (`claims`,
     //    `sections.plan`, `sections.trajectory`) and run `cargo fmt --all -- --check`
     //    when Rust files changed before queueing multi-platform remote CI workflows.

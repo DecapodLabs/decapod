@@ -41,10 +41,9 @@ use memoria_core::{
     DatagramPlane, Metadata, NodeKind, RecordId, Sensitivity,
     codec::sha256_hex,
     git_transport::{
-        GitBatchReader, PartialCloneOptions, RefCasOp, atomic_push_refs_cas,
-        atomic_update_refs_local, commit_files_to_writer_ref, fetch_targeted_refs, git_in_dir,
-        is_bare_git_repository, is_git_repository, partial_clone_blobless,
-        push_writer_ref_with_retry, resolve_ref_opt, writer_ref_name,
+        GitBatchReader, PartialCloneOptions, RefCasOp, atomic_update_refs_local,
+        commit_files_to_writer_ref, git_in_dir_with_env, is_bare_git_repository, is_git_repository,
+        resolve_ref_opt, writer_ref_name,
     },
     scale_store::{
         GlacierBitemporal, GlacierBitemporalStatus, GlacierV2Record, MAX_DATAGRAM_PAYLOAD_BYTES,
@@ -82,6 +81,159 @@ const MAX_FRONTIER_CAS_RETRIES: usize = 12;
 const MAX_POOLED_BATCH_READERS: usize = 6;
 static STAGING_COMMIT_SEQ: AtomicU64 = AtomicU64::new(1);
 static OPEN_POOLED_BATCH_READERS: AtomicUsize = AtomicUsize::new(0);
+
+/// Environment variables forced unconditionally on every sidecar Git subprocess so
+/// non-interactive CI/container runs never open `/dev/tty` or hang on credential
+/// prompts when accessing an unauthenticated or private remote (`#2874`).
+const NONINTERACTIVE_GIT_ENV: &[(&str, &str)] =
+    &[("GIT_TERMINAL_PROMPT", "0"), ("GCM_INTERACTIVE", "never")];
+
+/// Run a sidecar Git command scoped to `repo_root` with interactive credential
+/// prompts unconditionally disabled (`GIT_TERMINAL_PROMPT=0`, `GCM_INTERACTIVE=never`).
+fn git_in_dir(repo_root: &Path, args: &[&str], input: &[u8]) -> Result<Vec<u8>, String> {
+    git_in_dir_with_env(repo_root, args, input, NONINTERACTIVE_GIT_ENV)
+}
+
+fn validate_sidecar_git_ref_name(ref_name: &str) -> Result<(), String> {
+    if ref_name.is_empty()
+        || !ref_name.starts_with("refs/")
+        || ref_name.contains("..")
+        || ref_name.contains('\0')
+        || ref_name.chars().any(char::is_whitespace)
+    {
+        return Err(format!("invalid git ref name: {ref_name:?}"));
+    }
+    Ok(())
+}
+
+fn validate_sidecar_git_oid(oid: &str) -> Result<(), String> {
+    if oid.len() != 40 || !oid.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(format!("invalid git oid: {oid:?}"));
+    }
+    Ok(())
+}
+
+fn partial_clone_blobless(
+    remote_url: &str,
+    dest: &Path,
+    opts: &PartialCloneOptions,
+) -> Result<PathBuf, String> {
+    if let Some(parent) = dest.parent() {
+        fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
+    }
+    let mut args: Vec<&str> = vec!["clone", "--filter=blob:none"];
+    if opts.bare {
+        args.push("--bare");
+    } else if opts.no_checkout {
+        args.push("--no-checkout");
+    }
+    if let Some(ref br) = opts.single_branch {
+        args.push("--single-branch");
+        args.push("--branch");
+        args.push(br.as_str());
+    }
+    args.push(remote_url);
+    let dest_str = dest
+        .to_str()
+        .ok_or_else(|| "destination path contains non-UTF-8 characters".to_string())?;
+    args.push(dest_str);
+    let clone_parent = dest.parent().unwrap_or_else(|| Path::new("."));
+    git_in_dir(clone_parent, &args, &[]).map_err(|e| format!("partial clone failed: {e}"))?;
+    Ok(dest.to_path_buf())
+}
+
+fn fetch_targeted_refs(
+    repo_root: &Path,
+    remote: &str,
+    refspecs: &[&str],
+    filter_blobless: bool,
+) -> Result<(), String> {
+    if refspecs.is_empty() {
+        return Err("fetch_targeted_refs requires at least one refspec".into());
+    }
+    let mut args: Vec<&str> = vec!["fetch", "--no-tags"];
+    if filter_blobless {
+        args.push("--filter=blob:none");
+    }
+    args.push(remote);
+    args.extend_from_slice(refspecs);
+    git_in_dir(repo_root, &args, &[])?;
+    Ok(())
+}
+
+fn atomic_push_refs_cas(repo_root: &Path, remote: &str, ops: &[RefCasOp]) -> Result<(), String> {
+    if ops.is_empty() {
+        return Ok(());
+    }
+    let mut owned_args: Vec<String> = vec!["push".into(), "--atomic".into()];
+    let mut refspecs: Vec<String> = Vec::with_capacity(ops.len());
+    for op in ops {
+        match op {
+            RefCasOp::Update {
+                ref_name,
+                new_oid,
+                expected_old_oid,
+            } => {
+                validate_sidecar_git_ref_name(ref_name)?;
+                validate_sidecar_git_oid(new_oid)?;
+                match expected_old_oid {
+                    Some(old) => {
+                        validate_sidecar_git_oid(old)?;
+                        owned_args.push(format!("--force-with-lease={ref_name}:{old}"));
+                    }
+                    None => {
+                        owned_args.push(format!("--force-with-lease={ref_name}:"));
+                    }
+                }
+                refspecs.push(format!("{new_oid}:{ref_name}"));
+            }
+            RefCasOp::Delete {
+                ref_name,
+                expected_old_oid,
+            } => {
+                validate_sidecar_git_ref_name(ref_name)?;
+                validate_sidecar_git_oid(expected_old_oid)?;
+                owned_args.push(format!("--force-with-lease={ref_name}:{expected_old_oid}"));
+                refspecs.push(format!(":{ref_name}"));
+            }
+        }
+    }
+    owned_args.push(remote.to_owned());
+    owned_args.extend(refspecs);
+    let arg_refs: Vec<&str> = owned_args.iter().map(String::as_str).collect();
+    git_in_dir(repo_root, &arg_refs, &[])
+        .map_err(|e| format!("cas failed: remote atomic push rejected ({e})"))?;
+    Ok(())
+}
+
+fn push_writer_ref_with_retry(
+    repo_root: &Path,
+    remote: &str,
+    writer_ref: &str,
+    max_attempts: usize,
+) -> Result<usize, String> {
+    validate_sidecar_git_ref_name(writer_ref)?;
+    let attempts = max_attempts.max(1);
+    let refspec = format!("{writer_ref}:{writer_ref}");
+    let mut last_err = String::new();
+    for attempt in 1..=attempts {
+        match git_in_dir(repo_root, &["push", remote, &refspec], &[]) {
+            Ok(_) => return Ok(attempt),
+            Err(e) => {
+                last_err = e;
+                if attempt < attempts {
+                    let jitter_ms =
+                        ((std::process::id() as u64).wrapping_mul(31) + (attempt as u64) * 17) % 25;
+                    let delay_ms = (10u64 << (attempt - 1).min(4)) + jitter_ms;
+                    std::thread::sleep(std::time::Duration::from_millis(delay_ms));
+                }
+            }
+        }
+    }
+    Err(format!(
+        "push_writer_ref_with_retry failed after {attempts} attempts: {last_err}"
+    ))
+}
 
 /// Lifecycle status of a registered per-repository machine descriptor (`#2775`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1591,6 +1743,102 @@ impl SidecarStateRepo {
         self.list_validation_history_events_local()
     }
 
+    /// Append a governed-transition trace event to `refs/decapod/governance/traces`
+    /// with idempotent exact-duplicate delivery and fail-closed conflict detection (#2589).
+    #[allow(clippy::too_many_arguments)]
+    pub fn append_transition_trace_event(
+        &self,
+        event_id: &str,
+        actor: &str,
+        subject_head: &str,
+        op: &str,
+        trace_digest: &str,
+        payload_json: &str,
+        now_secs: u64,
+    ) -> Result<u64, DecapodError> {
+        if self.remote.is_some() {
+            self.sync_control_refs(true)?;
+        }
+        let existing = self.list_transition_trace_events_local()?;
+        for (idx, rec) in existing.iter().enumerate() {
+            if rec.event_id == event_id {
+                let prev_digest = rec.metadata.get("trace_digest").map(String::as_str);
+                if prev_digest == Some(trace_digest)
+                    && rec.op == op
+                    && rec.subject_id.as_deref() == Some(subject_head)
+                    && rec.payload_json == payload_json
+                {
+                    if self.remote.is_some() {
+                        self.push_governance_stream("traces")?;
+                    }
+                    let stored_seq = rec
+                        .metadata
+                        .get("seq")
+                        .and_then(|s| s.parse::<u64>().ok())
+                        .unwrap_or((idx + 1) as u64);
+                    return Ok(stored_seq);
+                }
+                return Err(DecapodError::ValidationError(format!(
+                    "EVENT_ID_CONFLICT: event '{event_id}' already exists in sidecar stream 'traces' with different contents"
+                )));
+            }
+        }
+        let next_seq = existing
+            .iter()
+            .filter_map(|r| r.metadata.get("seq").and_then(|s| s.parse::<u64>().ok()))
+            .max()
+            .unwrap_or(existing.len() as u64)
+            + 1;
+        let mut metadata = BTreeMap::new();
+        metadata.insert("trace_digest".to_string(), trace_digest.to_string());
+        metadata.insert("seq".to_string(), next_seq.to_string());
+        let audit = GovernanceAuditRecord {
+            stream: "traces".to_string(),
+            event_id: event_id.to_string(),
+            actor: actor.to_string(),
+            op: op.to_string(),
+            subject_id: Some(subject_head.to_string()),
+            recorded_at_secs: now_secs,
+            payload_json: payload_json.to_string(),
+            metadata,
+        };
+        let _ = self.append_control_record(&audit)?;
+        if self.remote.is_some() {
+            self.push_governance_stream("traces")?;
+        }
+        Ok(next_seq)
+    }
+
+    /// List governed-transition trace events from the local pinned commit of
+    /// `refs/decapod/governance/traces` without issuing a remote fetch (#2589).
+    ///
+    /// Orders deterministically by recorded `seq` first (matching SQLite insertion order
+    /// even within the same `recorded_at_secs` timestamp), falling back to `(recorded_at_secs, event_id)`.
+    pub fn list_transition_trace_events_local(
+        &self,
+    ) -> Result<Vec<GovernanceAuditRecord>, DecapodError> {
+        let commit_oid = self.resolve_governance_ref_oid("traces")?;
+        let mut out = self.list_control_records_at_oid(commit_oid.as_deref())?;
+        out.sort_by(|a, b| {
+            let seq_a = a.metadata.get("seq").and_then(|s| s.parse::<u64>().ok());
+            let seq_b = b.metadata.get("seq").and_then(|s| s.parse::<u64>().ok());
+            seq_a
+                .cmp(&seq_b)
+                .then_with(|| a.recorded_at_secs.cmp(&b.recorded_at_secs))
+                .then_with(|| a.event_id.cmp(&b.event_id))
+        });
+        Ok(out)
+    }
+
+    /// List governed-transition trace events from `refs/decapod/governance/traces`,
+    /// propagating any configured remote refresh failure fail-closed (#2589).
+    pub fn list_transition_trace_events(&self) -> Result<Vec<GovernanceAuditRecord>, DecapodError> {
+        if self.remote.is_some() {
+            self.fetch_control_refs()?;
+        }
+        self.list_transition_trace_events_local()
+    }
+
     /// Record a binding requirement version event (`Draft` | `Effective` | `Superseded` | `Revoked`)
     /// in `refs/decapod/governance/requirements` (`DatagramPlane::ControlPlane`) (#2479, #2781).
     pub fn record_requirement_version(
@@ -1786,6 +2034,66 @@ impl SidecarStateRepo {
             }
         }
         Ok((frontier, overlaid.tasks.into_values().collect()))
+    }
+
+    /// Strictly read-only, zero-network, zero-write exact task lookup from the local
+    /// `<repo>.decapod` sidecar frontier and lease refs (#2881).
+    ///
+    /// Returns `(frontier_oid, task_if_active, is_terminal_in_frontier)` without ever
+    /// fetching remote refs or mutating the sidecar repository.
+    pub fn get_task_readonly_offline(
+        &self,
+        task_id: &str,
+    ) -> Result<(Option<String>, Option<FrontierTask>, bool), DecapodError> {
+        for _ in 0..3 {
+            let (frontier_oid, frontier) = self.load_frontier_with_oid()?;
+            let is_terminal =
+                frontier.completed_ids.contains(task_id) || frontier.archived_ids.contains(task_id);
+            match self.task_from_frontier_checked(frontier_oid.as_deref(), &frontier, task_id) {
+                Ok(found) => return Ok((frontier_oid, found, is_terminal)),
+                Err(DecapodError::ValidationError(msg))
+                    if msg.starts_with("WORK_CLAIM_OBSERVATION_CHANGED:") =>
+                {
+                    continue;
+                }
+                Err(err) => return Err(err),
+            }
+        }
+        Err(DecapodError::ValidationError(
+            "WORK_CLAIM_OBSERVATION_CHANGED: sidecar frontier or lease changed repeatedly during read-only task observation"
+                .to_string(),
+        ))
+    }
+
+    /// Strictly read-only, zero-network, zero-write bounded active frontier listing (#2881).
+    ///
+    /// Returns `(frontier_oid, tasks_capped_to_limit, truncated)` sorted by `id ASC`.
+    pub fn list_active_readonly_offline(
+        &self,
+        limit: usize,
+    ) -> Result<(Option<String>, Vec<FrontierTask>, bool), DecapodError> {
+        let capped = limit.clamp(1, 1024);
+        let (frontier_oid, mut frontier) = self.load_frontier_with_oid()?;
+        let lease_refs = self.list_refs_with_oids(REF_LEASES_PREFIX)?;
+        for (_, oid) in lease_refs {
+            if let Some(bytes) = self.read_blob_pooled(&oid, "lease.json")?
+                && let Ok(lease) = serde_json::from_slice::<LeaseRefState>(&bytes)
+                && let Some(task) = frontier.tasks.get_mut(&lease.task_id)
+            {
+                task.assigned_to = Some(lease.agent_id);
+                task.lease_generation = lease.lease_generation;
+                task.lease_expires_at = Some(lease.lease_expires_at);
+                task.lease_authority = Some(lease.authority);
+                task.resource_locks = lease.resource_locks;
+                task.revision = task.revision.max(lease.revision);
+                if task.status == "open" {
+                    task.status = "in_progress".to_string();
+                }
+            }
+        }
+        let truncated = frontier.tasks.len() > capped;
+        let tasks: Vec<FrontierTask> = frontier.tasks.into_values().take(capped).collect();
+        Ok((frontier_oid, tasks, truncated))
     }
 
     /// List all live task lease refs (`refs/decapod/leases/*`).
@@ -2603,6 +2911,12 @@ impl SidecarStateRepo {
         if self.remote.is_some() {
             let _ = self.fetch_writer_refs();
         }
+        self.list_advisory_entries_local()
+    }
+
+    /// List all advisory knowledge entries from the local sidecar writer refs
+    /// (`refs/decapod/writers/*`) without issuing a remote fetch.
+    pub fn list_advisory_entries_local(&self) -> Result<Vec<AdvisoryKnowledgeHit>, DecapodError> {
         let writers = self.list_refs_with_oids(REF_WRITERS_PREFIX)?;
         if writers.is_empty() {
             return Ok(Vec::new());

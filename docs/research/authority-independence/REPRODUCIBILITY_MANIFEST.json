@@ -18,7 +18,10 @@
   "canonical_public_corpus": {
     "repository": "https://github.com/DecapodLabs/research",
     "study_path": "studies/DL-RES-002-authority-is-not-intelligence/",
-    "deposit_status": "pending_author_review_and_deposit"
+    "deposit_status": "deposited_pending_author_review",
+    "bundle_commit": "58cee336d65b66c55dccf2539a4fc6166d035efb",
+    "bundle_manifest_url": "https://raw.githubusercontent.com/DecapodLabs/research/58cee336d65b66c55dccf2539a4fc6166d035efb/studies/DL-RES-002-authority-is-not-intelligence/reproduction/omnigent-v0.199.0/manifest.json",
+    "bundle_manifest_sha256": "b3d7a2b14ea35da13157cf27db890c6863776e9ee1ab20240ebcdcfcb79f6532"
   },
   "upstream_openresearch_fork": {
     "repository": "https://github.com/alexhraber/OpenResearch",
@@ -115,7 +118,9 @@
       },
       "antigravity_cli": {
         "version": "1.6.3",
-        "binary_sha256": "04122726aecd3b9da4511a490d336ef3357a377195ed1a35c5c76f8e89c9e0e"
+        "binary_sha256": null,
+        "binary_status": "UNAVAILABLE_TRUNCATED",
+        "reason": "The v0.199 report recorded just 63 hex characters for agy 1.6.3. No independently bound complete digest was recovered. See #2862 and the pinned historical report."
       }
     },
     "memoria_versions_evaluated": [
@@ -163,8 +168,14 @@
     {
       "repository": "DecapodLabs/decapod",
       "path": "docs/conformance/observed-omnigent-host-qualification-v0.199.md",
-      "sha256": "a9601a6ca06fc9059942456a4272a00044708097c00b77e65a1b170459fb858b",
-      "status": "RECOVERED_VERIFIED"
+      "sha256": "aba7ec0f312fd2957d61eb6a7e64ef90e169c9a457101fb203fa38a325b2dda0",
+      "status": "CORRECTED_PUBLIC_REPORT"
+    },
+    {
+      "repository": "DecapodLabs/decapod",
+      "path": "docs/conformance/observed-omnigent-host-qualification-v0.199.json",
+      "sha256": "28a8b94e77e438b1db194db35edf972af2df951c9e3588ca3c23dbf5d61a616d",
+      "status": "RECOVERY_INVENTORY"
     },
     {
       "repository": "DecapodLabs/decapod",
@@ -188,25 +199,29 @@
       "repository": "DecapodLabs/memoria",
       "path": "docs/benchmarks/issue-212-omnigent-qualification.md",
       "sha256": "f5911637de19f822eb40445eac583ba22db3bfe04cbcd888f46ae3ad260047b5",
-      "status": "RECOVERED_VERIFIED"
+      "status": "RECOVERED_VERIFIED",
+      "commit": "b267cd0474a9f1a01d2ee767c5436cc1955d94b9"
     },
     {
       "repository": "DecapodLabs/memoria",
       "path": "docs/benchmarks/issue-138-168-172-qualification.md",
       "sha256": "0f56cea5c6e043c47b8996e3f030a9e6a18b1457ff5ad787aeb12591390ef8c6",
-      "status": "RECOVERED_VERIFIED"
+      "status": "RECOVERED_VERIFIED",
+      "commit": "b267cd0474a9f1a01d2ee767c5436cc1955d94b9"
     },
     {
       "repository": "DecapodLabs/memoria",
       "path": "docs/benchmarks/qualification-183-182-212-92-93-reconciliation.md",
       "sha256": "c1996220f2831d1914fa44c07f0273fe1386068bb10f98e5a82bce85012d4762",
-      "status": "RECOVERED_VERIFIED"
+      "status": "RECOVERED_VERIFIED",
+      "commit": "b267cd0474a9f1a01d2ee767c5436cc1955d94b9"
     },
     {
       "repository": "DecapodLabs/memoria",
       "path": "docs/benchmarks/issue-170-handoff-qualification.md",
       "sha256": "77483df8e80587d514797d8ee69ab51eb9405f9ec59e43eb5c4605297f122c38",
-      "status": "RECOVERED_VERIFIED"
+      "status": "RECOVERED_VERIFIED",
+      "commit": "b267cd0474a9f1a01d2ee767c5436cc1955d94b9"
     }
   ],
   "recovered_operator_retained_local_archive_receipts": [
@@ -267,12 +282,12 @@
     },
     {
       "logical_name": "runs/memoria/cross_harness_complete.json",
-      "sha256": "4ca16319499e8aa88c130d1628814489b1fc76cbbfdee68fdaf3cc13afd8cbe5",
+      "sha256": "4ca16319499e8aa88c130d16288b1489b1fc76cbbfdee68fdaf3cc13afd8cbe5",
       "status": "RECOVERED_OPERATOR_ARCHIVE"
     },
     {
       "logical_name": "runs/memoria/adversarial_matrix.json",
-      "sha256": "87300a538a660156b7cf8718c2bba60e28acaf5d4e19d5229fbc0c6c42dc868e1",
+      "sha256": "87300a538a660156b7cf8718c2bba60e28acaf5d4e19d5229fbc0c6c42dc68e1",
       "status": "RECOVERED_OPERATOR_ARCHIVE"
     },
     {
@@ -353,5 +368,11 @@
       "reason": "Follow-on comparative study; zero OpenComputer trials executed."
     }
   ],
-  "author_email": "ahr@decapodlabs.ai"
+  "author_email": "ahr@decapodlabs.ai",
+  "corrections_2862": {
+    "historical_commit": "9f338766162e8b32a304d840263ce012ae9c11c6",
+    "manifest_sha256": "7911ad2419d6fcefb2dad55e2852fd752abcc0243f0f36fd39b359c242513d75",
+    "report_sha256": "a9601a6ca06fc9059942456a4272a00044708097c00b77e65a1b170459fb858b",
+    "changes": "The earlier manifest recorded incorrect hashes for cross_harness_complete.json and adversarial_matrix.json. Both were remeasured on the operator files. A null binary digest preserves the unavailable agy identity. The public report and the transcript inventory have their own digests."
+  }
 }

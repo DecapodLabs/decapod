@@ -92,6 +92,7 @@ pub mod governance_document;
 pub mod governed_transition;
 pub mod group_broker;
 pub mod headless;
+pub(crate) mod historical_entrypoints;
 pub mod host_identity;
 pub mod houseboat;
 pub mod http_transport;

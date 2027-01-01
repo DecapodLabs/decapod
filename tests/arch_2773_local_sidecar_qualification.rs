@@ -327,11 +327,8 @@ fn fresh_local_sidecar_creates_zero_decapod_data_and_bounded_local_dir() {
     );
     for fname in &local_files {
         assert!(
-            matches!(
-                fname.as_str(),
-                "witnesses.db" | "witnesses.db-wal" | "witnesses.db-shm"
-            ),
-            "unexpected file in .local/: {fname}"
+            matches!(fname.as_str(), "witnesses.db" | "witnesses.db.lock"),
+            "unexpected file in .local/ (WAL/SHM forbidden over virtiofs #2885): {fname}"
         );
     }
 }

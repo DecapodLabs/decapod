@@ -10,7 +10,7 @@ authors:
 date-released: "2026-12-30"
 version: "0.2.0-pre-submission"
 repository-code: "https://github.com/DecapodLabs/research"
-url: "https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-002-authority-is-not-intelligence"
+url: "https://github.com/DecapodLabs/research/tree/58cee336d65b66c55dccf2539a4fc6166d035efb/studies/DL-RES-002-authority-is-not-intelligence"
 keywords:
   - architectural-independence
   - governance-invariance

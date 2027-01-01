@@ -80,6 +80,19 @@ pub struct ObservedJobFailureSummary {
     pub steps_count: usize,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct AdvisoryJobWarning {
+    pub workflow: String,
+    pub run_id: u64,
+    pub run_attempt: u32,
+    pub job_id: u64,
+    pub job_name: String,
+    pub status: String,
+    pub conclusion: String,
+    pub unacquired_runner: bool,
+    pub steps_count: usize,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GithubWorkflowFailureClassification {
     /// Every non-success, non-skipped job in the terminal attempt was cancelled
@@ -87,6 +100,13 @@ pub enum GithubWorkflowFailureClassification {
     /// `runner_name`, `0` executed steps, not `self-hosted`).
     UnacquiredHostedRunnerCapacity {
         jobs: Vec<UnacquiredRunnerJobEvidence>,
+    },
+    /// Every required job passed (`completed`/`success`) and every non-success
+    /// job is explicitly classified as advisory by accepted target policy
+    /// (never overlapping required catalog checks) (#2870).
+    AdvisoryOnlyFlake {
+        advisory_jobs: Vec<ObservedJobFailureSummary>,
+        unacquired_advisory_jobs: Vec<UnacquiredRunnerJobEvidence>,
     },
     /// At least one job failed genuinely, was cancelled after runner acquisition
     /// or step execution, or no unacquired hosted-runner cancellation was observed.
@@ -104,14 +124,35 @@ pub fn classify_github_workflow_failure(
     run_conclusion: Option<&str>,
     jobs: &[github::GithubObservedJob],
 ) -> GithubWorkflowFailureClassification {
-    let mut unacquired_jobs = Vec::new();
-    let mut non_capacity_jobs = Vec::new();
+    classify_github_workflow_failure_with_policy(
+        run_conclusion,
+        jobs,
+        &BTreeSet::new(),
+        &BTreeSet::new(),
+    )
+}
+
+/// Policy-aware classification separating required catalog obligations from
+/// accepted advisory CI jobs (#2870). A job listed in `required_job_names` can
+/// NEVER be treated as advisory even if also present in `advisory_job_names`.
+pub fn classify_github_workflow_failure_with_policy(
+    run_conclusion: Option<&str>,
+    jobs: &[github::GithubObservedJob],
+    required_job_names: &BTreeSet<String>,
+    advisory_job_names: &BTreeSet<String>,
+) -> GithubWorkflowFailureClassification {
+    let mut required_unacquired_jobs = Vec::new();
+    let mut required_non_capacity_jobs = Vec::new();
+    let mut advisory_unacquired_jobs = Vec::new();
+    let mut advisory_non_capacity_jobs = Vec::new();
     for job in jobs {
         if job.status() == "completed" && matches!(job.conclusion(), Some("success" | "skipped")) {
             continue;
         }
+        let is_advisory =
+            advisory_job_names.contains(job.name()) && !required_job_names.contains(job.name());
         if job.is_unacquired_hosted_runner_cancellation() {
-            unacquired_jobs.push(UnacquiredRunnerJobEvidence {
+            let evidence = UnacquiredRunnerJobEvidence {
                 job_id: job.id(),
                 job_name: job.name().to_string(),
                 labels: job.labels().to_vec(),
@@ -122,9 +163,14 @@ pub fn classify_github_workflow_failure(
                 started_at: job.started_at().map(str::to_string),
                 completed_at: job.completed_at().map(str::to_string),
                 queued_duration_secs: job.queued_duration_secs(),
-            });
+            };
+            if is_advisory {
+                advisory_unacquired_jobs.push(evidence);
+            } else {
+                required_unacquired_jobs.push(evidence);
+            }
         } else {
-            non_capacity_jobs.push(ObservedJobFailureSummary {
+            let summary = ObservedJobFailureSummary {
                 job_id: job.id(),
                 job_name: job.name().to_string(),
                 status: job.status().to_string(),
@@ -132,19 +178,60 @@ pub fn classify_github_workflow_failure(
                 runner_id: job.runner_id(),
                 runner_name: job.runner_name().map(str::to_string),
                 steps_count: job.steps().len(),
-            });
+            };
+            if is_advisory {
+                advisory_non_capacity_jobs.push(summary);
+            } else {
+                required_non_capacity_jobs.push(summary);
+            }
         }
     }
-    let eligible_run_conclusion = matches!(run_conclusion, Some("failure" | "cancelled"));
-    if eligible_run_conclusion && non_capacity_jobs.is_empty() && !unacquired_jobs.is_empty() {
-        GithubWorkflowFailureClassification::UnacquiredHostedRunnerCapacity {
-            jobs: unacquired_jobs,
-        }
-    } else {
-        GithubWorkflowFailureClassification::GenuineFailure {
+    let eligible_retry_conclusion = matches!(run_conclusion, Some("failure" | "cancelled"));
+    let eligible_advisory_conclusion =
+        matches!(run_conclusion, Some("failure" | "cancelled" | "timed_out"));
+
+    if !required_non_capacity_jobs.is_empty() {
+        let mut non_capacity_jobs = required_non_capacity_jobs;
+        non_capacity_jobs.extend(advisory_non_capacity_jobs);
+        let mut unacquired_jobs = required_unacquired_jobs;
+        unacquired_jobs.extend(advisory_unacquired_jobs);
+        return GithubWorkflowFailureClassification::GenuineFailure {
             non_capacity_jobs,
             unacquired_jobs,
+        };
+    }
+
+    if !required_unacquired_jobs.is_empty() {
+        if eligible_retry_conclusion {
+            return GithubWorkflowFailureClassification::UnacquiredHostedRunnerCapacity {
+                jobs: required_unacquired_jobs,
+            };
         }
+        let mut unacquired_jobs = required_unacquired_jobs;
+        unacquired_jobs.extend(advisory_unacquired_jobs);
+        return GithubWorkflowFailureClassification::GenuineFailure {
+            non_capacity_jobs: advisory_non_capacity_jobs,
+            unacquired_jobs,
+        };
+    }
+
+    let has_advisory_failure =
+        !advisory_non_capacity_jobs.is_empty() || !advisory_unacquired_jobs.is_empty();
+    let all_required_observed_ok = required_job_names.iter().all(|req| {
+        jobs.iter().any(|j| {
+            j.name() == req && j.status() == "completed" && j.conclusion() == Some("success")
+        })
+    });
+    if eligible_advisory_conclusion && has_advisory_failure && all_required_observed_ok {
+        return GithubWorkflowFailureClassification::AdvisoryOnlyFlake {
+            advisory_jobs: advisory_non_capacity_jobs,
+            unacquired_advisory_jobs: advisory_unacquired_jobs,
+        };
+    }
+
+    GithubWorkflowFailureClassification::GenuineFailure {
+        non_capacity_jobs: advisory_non_capacity_jobs,
+        unacquired_jobs: advisory_unacquired_jobs,
     }
 }
 
@@ -219,10 +306,14 @@ pub struct ImportedPipeline {
     pub pipeline_id: String,
     pub workflows: Vec<String>,
 }
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct SourceRunPlan {
     pub github_workflows: Vec<String>,
     pub buildkite_pipelines: Vec<ImportedPipeline>,
+    /// Required provider job display names per GitHub workflow (from the accepted catalog).
+    pub required_github_jobs: BTreeMap<String, BTreeSet<String>>,
+    /// Accepted-base advisory job display names per GitHub workflow (disjoint from required jobs).
+    pub advisory_github_jobs: BTreeMap<String, BTreeSet<String>>,
 }
 impl SourceRunPlan {
     fn validate(&self) -> Result<()> {
@@ -294,11 +385,20 @@ pub struct TerminalSourceRuns {
     source_binding: String,
     plan_binding: String,
     github: BTreeMap<String, GithubRunIdentity>,
+    github_advisory_warnings: BTreeMap<String, Vec<AdvisoryJobWarning>>,
     buildkite: BTreeMap<(String, String, String), ImportedBuildIdentity>,
 }
 impl TerminalSourceRuns {
     pub fn github(&self, workflow: &str) -> Option<&GithubRunIdentity> {
         self.github.get(workflow)
+    }
+    pub fn allows_advisory_workflow_conclusion(&self, workflow: &str) -> bool {
+        self.github_advisory_warnings
+            .get(workflow)
+            .is_some_and(|warnings| !warnings.is_empty())
+    }
+    pub fn advisory_warnings(&self) -> &BTreeMap<String, Vec<AdvisoryJobWarning>> {
+        &self.github_advisory_warnings
     }
     pub fn buildkite(
         &self,
@@ -331,7 +431,9 @@ impl TerminalSourceRuns {
             "source suite no longer terminal",
         )?;
         ensure(
-            state.github == self.github && state.buildkite == self.buildkite,
+            state.github == self.github
+                && state.github_advisory_warnings == self.github_advisory_warnings
+                && state.buildkite == self.buildkite,
             "source run/attempt/build changed after collection",
         )?;
         provider::verify_remote_binding(runner, snapshot, budget)
@@ -350,12 +452,21 @@ fn plan_binding(plan: &SourceRunPlan) -> String {
         .iter()
         .map(|p| (&p.organization, &p.pipeline, &p.pipeline_id, &p.workflows))
         .collect();
-    hash(&serde_json::to_vec(&(&plan.github_workflows, rows)).expect("string plan serializes"))
+    hash(
+        &serde_json::to_vec(&(
+            &plan.github_workflows,
+            rows,
+            &plan.required_github_jobs,
+            &plan.advisory_github_jobs,
+        ))
+        .expect("string plan serializes"),
+    )
 }
 #[derive(Default)]
 struct PollState {
     github: BTreeMap<String, GithubRunIdentity>,
     github_successful: BTreeSet<String>,
+    github_advisory_warnings: BTreeMap<String, Vec<AdvisoryJobWarning>>,
     github_retries_used: BTreeMap<String, u32>,
     github_awaiting_attempt: BTreeMap<String, u32>,
     buildkite: BTreeMap<(String, String, String), ImportedBuildIdentity>,
@@ -593,20 +704,88 @@ fn poll_inner(
         if run.status() == "completed" {
             if run.conclusion() != Some("success") {
                 let target = format_github_failure_target(snapshot, path, &run);
-                let Some((policy, retry_log)) = retry_context.as_mut() else {
+                let empty_set = BTreeSet::new();
+                let required_jobs = plan.required_github_jobs.get(path).unwrap_or(&empty_set);
+                let advisory_jobs_policy =
+                    plan.advisory_github_jobs.get(path).unwrap_or(&empty_set);
+                if retry_context.is_none() && advisory_jobs_policy.is_empty() {
                     return Err(io::Error::new(
                         io::ErrorKind::InvalidData,
                         format!("source GitHub workflow completed without success: {target}"),
                     ));
-                };
-                if !matches!(run.conclusion(), Some("failure" | "cancelled")) {
+                }
+                if !matches!(
+                    run.conclusion(),
+                    Some("failure" | "cancelled" | "timed_out")
+                ) {
                     return Err(io::Error::new(
                         io::ErrorKind::InvalidData,
                         format!("source GitHub workflow completed without success: {target}"),
                     ));
                 }
                 let jobs = run.read_jobs(runner, snapshot, budget)?;
-                match classify_github_workflow_failure(run.conclusion(), &jobs) {
+                match classify_github_workflow_failure_with_policy(
+                    run.conclusion(),
+                    &jobs,
+                    required_jobs,
+                    advisory_jobs_policy,
+                ) {
+                    GithubWorkflowFailureClassification::AdvisoryOnlyFlake {
+                        advisory_jobs,
+                        unacquired_advisory_jobs,
+                    } => {
+                        let mut warnings = Vec::new();
+                        for job in &advisory_jobs {
+                            warnings.push(AdvisoryJobWarning {
+                                workflow: path.clone(),
+                                run_id: run.run_id(),
+                                run_attempt: run.run_attempt(),
+                                job_id: job.job_id,
+                                job_name: job.job_name.clone(),
+                                status: job.status.clone(),
+                                conclusion: job.conclusion.clone(),
+                                unacquired_runner: false,
+                                steps_count: job.steps_count,
+                            });
+                        }
+                        for job in &unacquired_advisory_jobs {
+                            warnings.push(AdvisoryJobWarning {
+                                workflow: path.clone(),
+                                run_id: run.run_id(),
+                                run_attempt: run.run_attempt(),
+                                job_id: job.job_id,
+                                job_name: job.job_name.clone(),
+                                status: "completed".into(),
+                                conclusion: "cancelled".into(),
+                                unacquired_runner: true,
+                                steps_count: job.steps_count,
+                            });
+                        }
+                        if retry_context.is_some() {
+                            let summary: Vec<String> = warnings
+                                .iter()
+                                .map(|w| {
+                                    format!(
+                                        "{} (job_id={}, conclusion={}, unacquired_runner={}, steps={})",
+                                        w.job_name,
+                                        w.job_id,
+                                        w.conclusion,
+                                        w.unacquired_runner,
+                                        w.steps_count
+                                    )
+                                })
+                                .collect();
+                            eprintln!(
+                                "GitHub Actions validation: stage=advisory_job_warning workflow={path} run={} attempt={} advisory_jobs=[{}]",
+                                run.run_id(),
+                                run.run_attempt(),
+                                summary.join(", "),
+                            );
+                        }
+                        state
+                            .github_advisory_warnings
+                            .insert(path.clone(), warnings);
+                    }
                     GithubWorkflowFailureClassification::GenuineFailure {
                         non_capacity_jobs,
                         unacquired_jobs,
@@ -630,6 +809,14 @@ fn poll_inner(
                     GithubWorkflowFailureClassification::UnacquiredHostedRunnerCapacity {
                         jobs: unacquired_jobs,
                     } => {
+                        let Some((policy, retry_log)) = retry_context.as_mut() else {
+                            return Err(io::Error::new(
+                                io::ErrorKind::InvalidData,
+                                format!(
+                                    "source GitHub workflow completed without success: {target}"
+                                ),
+                            ));
+                        };
                         let retries_used =
                             state.github_retries_used.get(path).copied().unwrap_or(0);
                         let run_url = format!(
@@ -685,7 +872,7 @@ fn poll_inner(
                         if !backoff.is_zero() {
                             budget.wait(backoff)?;
                         }
-                        github::rerun_workflow(runner, snapshot, &run, budget)?;
+                        github::rerun_workflow_failed_jobs(runner, snapshot, &run, budget)?;
                         state.github_retries_used.insert(path.clone(), retry_number);
                         state
                             .github_awaiting_attempt
@@ -942,6 +1129,7 @@ pub fn wait_for_source_runs_with_retry_policy(
         source_binding: source_binding(snapshot)?,
         plan_binding: plan_binding(plan),
         github: state.github,
+        github_advisory_warnings: state.github_advisory_warnings,
         buildkite: state.buildkite,
     };
     result.recheck(runner, reader, snapshot, plan, budget)?;

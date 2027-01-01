@@ -3285,6 +3285,7 @@ fn init_with_from_config(
         existing_ci_attested: config.proof.ci_attested.clone(),
         existing_carrier: config.proof.carrier.clone(),
         existing_github_actions_preflights: config.proof.validation_github_actions_preflights,
+        existing_advisory_ci_jobs: config.proof.advisory_ci_jobs.clone(),
         existing_allow_basic_shared_claims: config.governance.allow_basic_shared_claims,
         existing_main_merge: config.governance.main_merge,
         existing_standing_pr_merge: config.governance.standing_pr_merge,
@@ -3411,6 +3412,7 @@ fn preserve_unspecified_init_options(
     init.existing_ci_attested = existing.existing_ci_attested;
     init.existing_carrier = existing.existing_carrier;
     init.existing_github_actions_preflights = existing.existing_github_actions_preflights;
+    init.existing_advisory_ci_jobs = existing.existing_advisory_ci_jobs;
     init.existing_allow_basic_shared_claims = existing.existing_allow_basic_shared_claims;
     init.existing_main_merge = existing.existing_main_merge;
     init.existing_standing_pr_merge = existing.existing_standing_pr_merge;
@@ -3528,6 +3530,7 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
             carrier: init.existing_carrier.clone(),
             validation_github_actions_preflights: init.existing_github_actions_preflights,
             skip_validation: false,
+            advisory_ci_jobs: init.existing_advisory_ci_jobs.clone(),
             commands: proof_commands,
         },
         custody: CustodyConfig {
@@ -4709,6 +4712,17 @@ pub fn run() -> Result<(), error::DecapodError> {
         Command::Auth(auth_cli) => {
             return run_auth_command(auth_cli);
         }
+        Command::Govern(GovernCli {
+            command:
+                GovernCommand::Policy(policy::PolicyCli {
+                    command: policy::PolicyCommand::MaintainerSigner { command },
+                }),
+        }) => {
+            let repo_root = std::env::current_dir()
+                .ok()
+                .and_then(|cwd| find_decapod_project_root(&cwd).ok());
+            return policy::run_maintainer_signer_cli(repo_root.as_deref(), command);
+        }
         Command::Config(config_cli) => {
             return run_config_command(config_cli);
         }
@@ -4844,6 +4858,11 @@ pub fn run() -> Result<(), error::DecapodError> {
         }) => {
             let root = find_decapod_project_root(&std::env::current_dir()?)?;
             return run_storage_inventory(&root, &scope, &format, &options);
+        }
+        Command::Data(DataCli {
+            command: DataCommand::Database(DatabaseCli { command: db_cmd }),
+        }) if should_dispatch_sidecar_witness_database_cli(&std::env::current_dir()?, &db_cmd) => {
+            return run_sidecar_witness_database_cli(&std::env::current_dir()?, db_cmd);
         }
         Command::Data(DataCli {
             command: DataCommand::Database(DatabaseCli { command: db_cmd }),
@@ -5293,6 +5312,7 @@ pub fn run() -> Result<(), error::DecapodError> {
                             existing_ci_attested: None,
                             existing_carrier: None,
                             existing_github_actions_preflights: false,
+                            existing_advisory_ci_jobs: Vec::new(),
                             existing_allow_basic_shared_claims: false,
                             existing_main_merge: false,
                             existing_standing_pr_merge: false,
@@ -6258,7 +6278,8 @@ fn is_workspace_file_operation(
                         command: policy::ContractTransitionSubcommand::Prepare { .. }
                             | policy::ContractTransitionSubcommand::Sign { .. }
                             | policy::ContractTransitionSubcommand::Status { .. },
-                    },
+                    }
+                    | policy::PolicyCommand::MaintainerSigner { .. },
             }),
         })
     ) || matches!(command, Command::Todo(todo_cli) if todo::is_readonly_claim_command(todo_cli))
@@ -11575,7 +11596,10 @@ fn emit_fast_fail_structural_gate(
     let err_msg = fast_err.to_string();
     let blocker_code = [
         core::validation_runtime::local_preflight::LOCAL_PREFLIGHT_GOVERNANCE_FAILED,
+        core::validation_runtime::local_preflight::LOCAL_PREFLIGHT_FMT_TIMEOUT_UNDER_LOAD,
         core::validation_runtime::local_preflight::LOCAL_PREFLIGHT_FMT_FAILED,
+        "WORKSPACE_DISK_SPACE_LOW",
+        "WORKSPACE_DISK_SPACE_UNAVAILABLE",
         "STALE_SPECS_MANIFEST",
         "STALE_SPEC_REVIEW",
         "SPEC_REVIEW_DISPOSITION_MISMATCH",
@@ -15043,6 +15067,7 @@ fn run_trajectory_command(
                     shortcut_risk_signals,
                     unresolved_assumptions,
                     completion_claim,
+                    intent_alignment_assessment: None,
                 },
             )?;
             println!("{}", serde_json::to_string_pretty(&artifact).unwrap());
@@ -16240,6 +16265,118 @@ fn is_governed_db_maintenance_rpc_op(op: &str) -> bool {
             | "data.database.wal_checkpoint"
             | "data.database.audit"
     )
+}
+
+fn should_dispatch_sidecar_witness_database_cli(
+    invocation_dir: &Path,
+    command: &DatabaseCommand,
+) -> bool {
+    let ungoverned_verify_or_recover = match command {
+        DatabaseCommand::Verify {
+            governed,
+            operation_id,
+            expected_policy_sha256,
+            delegated_grant_id,
+            actor,
+        }
+        | DatabaseCommand::Recover {
+            governed,
+            operation_id,
+            expected_policy_sha256,
+            delegated_grant_id,
+            actor,
+            ..
+        } => {
+            !(*governed
+                || operation_id.is_some()
+                || expected_policy_sha256.is_some()
+                || delegated_grant_id.is_some()
+                || actor.is_some())
+        }
+        _ => false,
+    };
+    if !ungoverned_verify_or_recover {
+        return false;
+    }
+    let Ok(root) = find_decapod_project_root(invocation_dir) else {
+        return false;
+    };
+    let gov_root = find_governance_root(&root);
+    core::state_runtime::is_state_project(&gov_root)
+        && !gov_root
+            .join(".decapod")
+            .join("data")
+            .join(core::schemas::LOCAL_DB_NAME)
+            .exists()
+}
+
+fn run_sidecar_witness_database_cli(
+    invocation_dir: &Path,
+    command: DatabaseCommand,
+) -> Result<(), error::DecapodError> {
+    use crate::core::witness_store::{
+        WITNESS_DB_NAME, WitnessDbHealthStatus, inspect_witness_db, recover_witness_db,
+    };
+
+    let root = find_decapod_project_root(invocation_dir)?;
+    let gov_root = find_governance_root(&root);
+    let data_root = gov_root.join(".decapod").join("data");
+    let witness_db = core::state_runtime::witness_db_path_for_store(&data_root);
+
+    match command {
+        DatabaseCommand::Verify { .. } => {
+            let report = inspect_witness_db(&witness_db);
+            let (status, diagnostic_status) = match report.status {
+                WitnessDbHealthStatus::Healthy => ("ok", "healthy"),
+                WitnessDbHealthStatus::Missing => ("ok", "missing"),
+                WitnessDbHealthStatus::Corrupt => ("corrupt", "corrupt"),
+                WitnessDbHealthStatus::Unreadable => ("unreadable", "unreadable"),
+            };
+            let payload = serde_json::json!({
+                "status": status,
+                "diagnostic_status": diagnostic_status,
+                "automatic_repair": false,
+                "backend": "sidecar",
+                "database": WITNESS_DB_NAME,
+                "reason_code": report.reason_code,
+                "plane4_witness_integrity": report,
+            });
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&payload)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+            );
+            if matches!(
+                report.status,
+                WitnessDbHealthStatus::Corrupt | WitnessDbHealthStatus::Unreadable
+            ) {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "PLANE4_WITNESS_DB_CORRUPT: {} [{}]",
+                    report.detail,
+                    report
+                        .reason_code
+                        .as_deref()
+                        .unwrap_or("WITNESS_DB_CORRUPT")
+                )));
+            }
+            Ok(())
+        }
+        DatabaseCommand::Recover {
+            preserve_original_at,
+            ..
+        } => {
+            let quarantine_dir =
+                resolve_direct_operator_path(invocation_dir, &preserve_original_at)?;
+            let report = recover_witness_db(&witness_db, Some(quarantine_dir.as_path()), false)?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&report)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+            );
+            Ok(())
+        }
+        _ => unreachable!("only verify and recover dispatch to sidecar witness handler"),
+    }
 }
 
 fn should_dispatch_governed_database_cli(invocation_dir: &Path, command: &DatabaseCommand) -> bool {
@@ -18482,6 +18619,156 @@ fn run_marketplace_command(cli: MarketplaceCli) -> Result<(), error::DecapodErro
             }
             Ok(())
         }
+        MarketplaceCommand::Offer {
+            kind,
+            item,
+            scope,
+            repo_seats,
+            version,
+            organization_id,
+            format,
+        } => {
+            let item_kind = core::marketplace::CheckoutItemKind::parse(&kind)
+                .map_err(error::DecapodError::ValidationError)?;
+            let req = core::marketplace::CheckoutOfferRequest {
+                item_kind,
+                item_id: item,
+                scope,
+                repository_seat_quantity: repo_seats,
+                version,
+                organization_id,
+            };
+            let offer = client
+                .request_checkout_offer(&req)
+                .map_err(error::DecapodError::ValidationError)?;
+            let prompt = offer.render_confirmation_prompt();
+            print_marketplace_output(&offer, &format, &prompt)
+        }
+        MarketplaceCommand::Checkout {
+            kind,
+            item,
+            scope,
+            repo_seats,
+            version,
+            organization_id,
+            confirm_offer_id,
+            confirm_offer_digest,
+            confirm_amount_minor,
+            confirm_currency,
+            decline,
+            headless,
+            format,
+        } => {
+            let item_kind = core::marketplace::CheckoutItemKind::parse(&kind)
+                .map_err(error::DecapodError::ValidationError)?;
+            let decision = if decline {
+                core::marketplace::HumanConfirmationDecision::Declined
+            } else if let (Some(offer_id), Some(offer_digest), Some(amount_minor), Some(currency)) = (
+                confirm_offer_id,
+                confirm_offer_digest,
+                confirm_amount_minor,
+                confirm_currency,
+            ) {
+                let session = client.load_session().ok_or_else(|| {
+                    error::DecapodError::ValidationError(
+                        "MARKET_AUTH_REQUIRED: run `decapod marketplace login` first".to_string(),
+                    )
+                })?;
+                core::marketplace::HumanConfirmationDecision::Confirmed {
+                    confirmed_offer_id: offer_id,
+                    confirmed_offer_digest: offer_digest,
+                    confirmed_principal_user_id: session.github_user_id,
+                    confirmed_amount_minor: amount_minor,
+                    confirmed_currency: currency,
+                }
+            } else {
+                core::marketplace::HumanConfirmationDecision::Silence
+            };
+            let req = core::marketplace::CheckoutOfferRequest {
+                item_kind,
+                item_id: item,
+                scope,
+                repository_seat_quantity: repo_seats,
+                version,
+                organization_id,
+            };
+            let outcome = match decision {
+                core::marketplace::HumanConfirmationDecision::Declined
+                | core::marketplace::HumanConfirmationDecision::Silence => {
+                    // Zero network checkout call on decline or silence.
+                    let reason = if matches!(
+                        decision,
+                        core::marketplace::HumanConfirmationDecision::Declined
+                    ) {
+                        "human_declined"
+                    } else {
+                        "human_silence_no_confirmation"
+                    };
+                    core::marketplace::CheckoutInitiationOutcome::NotInitiated {
+                        reason: reason.to_string(),
+                        checkout_created: false,
+                        purchase_created: false,
+                    }
+                }
+                confirmed => {
+                    let offer = client
+                        .request_checkout_offer(&req)
+                        .map_err(error::DecapodError::ValidationError)?;
+                    client
+                        .initiate_checkout(&offer, confirmed, headless)
+                        .map_err(error::DecapodError::ValidationError)?
+                }
+            };
+            let text = match &outcome {
+                core::marketplace::CheckoutInitiationOutcome::NotInitiated { reason, .. } => {
+                    format!(
+                        "Checkout not initiated ({reason}): checkout_created=false purchase_created=false"
+                    )
+                }
+                core::marketplace::CheckoutInitiationOutcome::QualificationRequired {
+                    message,
+                    ..
+                } => format!("Service remains in qualification: {message}"),
+                core::marketplace::CheckoutInitiationOutcome::HandoffReady {
+                    operation_ref,
+                    handoff_mode,
+                    human_handoff_url,
+                    handoff_expires_at,
+                    ..
+                } => format!(
+                    "Checkout handoff ready (op={operation_ref}, mode={handoff_mode}, expires_at={handoff_expires_at})\nComplete payment in browser: {human_handoff_url}\nThen resume with: decapod marketplace checkout-status --operation-ref {operation_ref}"
+                ),
+            };
+            print_marketplace_output(&outcome, &format, &text)
+        }
+        MarketplaceCommand::CheckoutStatus {
+            operation_ref,
+            format,
+        } => {
+            let report = client
+                .verify_checkout_operation(&operation_ref)
+                .map_err(error::DecapodError::ValidationError)?;
+            print_marketplace_output(
+                &report,
+                &format,
+                &format!(
+                    "Checkout status: op={} status={:?} provider_verified={} verified_complete={} ({})",
+                    report.operation_ref,
+                    report.status,
+                    report.provider_verified,
+                    report.verified_complete,
+                    report.message
+                ),
+            )
+        }
+        MarketplaceCommand::CheckoutOps { format } => {
+            let ops = client.list_checkout_operations();
+            print_marketplace_output(
+                &ops,
+                &format,
+                &format!("Persisted checkout operations: {} record(s)", ops.len()),
+            )
+        }
     }
 }
 
@@ -20399,6 +20686,8 @@ fn run_inquisition_command(cli: InquisitionCli) -> Result<(), error::DecapodErro
             task_id,
             session_id,
             environment,
+            continuation_cursor,
+            max_obligations_per_page,
             format,
         } => {
             let root = resolve_observe_root(dir)?;
@@ -20406,6 +20695,8 @@ fn run_inquisition_command(cli: InquisitionCli) -> Result<(), error::DecapodErro
                 task_id,
                 session_id,
                 environment,
+                continuation_cursor,
+                max_obligations_per_page,
             };
             let env = inq::dispatch_inquisition_rpc_op(
                 &root,
@@ -20600,7 +20891,6 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
         migrate_sqlite_to_sidecar, resolve_project_state_target, rollback_migration,
         verify_migration,
     };
-    use crate::core::witness_store::{HostWitnessStore, WitnessStore};
 
     let resolve_root = |dir: Option<PathBuf>| -> Result<PathBuf, error::DecapodError> {
         let base = match dir {
@@ -20649,6 +20939,8 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
             Ok(())
         }
         StateCommand::Status { dir, format } => {
+            use crate::core::witness_store::{WitnessDbHealthStatus, inspect_witness_db};
+
             let project_root = resolve_root(dir)?;
             let state_cfg = load_state_cfg(&project_root);
             let target = resolve_project_state_target(&project_root, &state_cfg)?;
@@ -20658,18 +20950,16 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
             let data_dir = project_root.join(".decapod").join("data");
             let sqlite_db = data_dir.join(core::schemas::LOCAL_DB_NAME);
             let sqlite_bytes = std::fs::metadata(&sqlite_db).map(|m| m.len()).ok();
-            let witness_count = if core::state_runtime::is_state_project(&project_root) {
-                let db_path = core::state_runtime::witness_db_path_for_store(&data_dir);
-                HostWitnessStore::open_isolated_if_exists(&db_path)
-                    .ok()
-                    .flatten()
-                    .and_then(|w| w.count().ok())
-                    .unwrap_or(0)
+            let witness_db_path = if core::state_runtime::is_state_project(&project_root) {
+                core::state_runtime::witness_db_path_for_store(&data_dir)
             } else {
-                HostWitnessStore::open_for_store(&data_dir)
-                    .ok()
-                    .and_then(|w| w.count().ok())
-                    .unwrap_or(0)
+                data_dir.join(core::witness_store::WITNESS_DB_NAME)
+            };
+            let witness_integrity = inspect_witness_db(&witness_db_path);
+            let witness_count: Option<usize> = match witness_integrity.status {
+                WitnessDbHealthStatus::Healthy => witness_integrity.witness_count.or(Some(0)),
+                WitnessDbHealthStatus::Missing => Some(0),
+                WitnessDbHealthStatus::Corrupt | WitnessDbHealthStatus::Unreadable => None,
             };
             let active_repo_backend = DecapodProjectConfig::load(&project_root)
                 .map(|c| c.repo.effective_backend().as_str().to_string())
@@ -20691,6 +20981,8 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
                 "legacy_sqlite_path": sqlite_db,
                 "legacy_sqlite_bytes": sqlite_bytes,
                 "plane4_witness_count": witness_count,
+                "plane4_witness_health": witness_integrity.status.as_str(),
+                "plane4_witness_integrity": witness_integrity,
                 "broker_read_telemetry": read_telemetry,
             });
             if format == "json" {
@@ -20711,12 +21003,49 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
                         st.remote_name.as_deref().unwrap_or("(local-only)")
                     );
                 }
-                println!(
-                    "- Sidecar initialized: {} | Legacy SQLite bytes: {:?} | Plane 4 witnesses: {}",
-                    sidecar_status.is_some(),
-                    sqlite_bytes,
-                    witness_count
-                );
+                match witness_integrity.status {
+                    WitnessDbHealthStatus::Corrupt | WitnessDbHealthStatus::Unreadable => {
+                        println!(
+                            "- Sidecar initialized: {} | Legacy SQLite bytes: {:?} | Plane 4 witnesses: CORRUPT [{}] ({})",
+                            sidecar_status.is_some(),
+                            sqlite_bytes,
+                            witness_integrity
+                                .reason_code
+                                .as_deref()
+                                .unwrap_or("WITNESS_DB_CORRUPT"),
+                            witness_integrity.detail
+                        );
+                        if let Some(ref cmd) = witness_integrity.recovery_command {
+                            println!("- Plane 4 recovery: {cmd}");
+                        }
+                    }
+                    _ => {
+                        println!(
+                            "- Sidecar initialized: {} | Legacy SQLite bytes: {:?} | Plane 4 witnesses: {} (health={})",
+                            sidecar_status.is_some(),
+                            sqlite_bytes,
+                            witness_count.unwrap_or(0),
+                            witness_integrity.status.as_str()
+                        );
+                    }
+                }
+            }
+            if matches!(
+                witness_integrity.status,
+                WitnessDbHealthStatus::Corrupt | WitnessDbHealthStatus::Unreadable
+            ) {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "PLANE4_WITNESS_DB_CORRUPT: {} [{}] — run `{}`",
+                    witness_integrity.detail,
+                    witness_integrity
+                        .reason_code
+                        .as_deref()
+                        .unwrap_or("WITNESS_DB_CORRUPT"),
+                    witness_integrity
+                        .recovery_command
+                        .as_deref()
+                        .unwrap_or("decapod state witness recover")
+                )));
             }
             Ok(())
         }
@@ -20959,6 +21288,105 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
                 }
             }
             Ok(())
+        }
+        StateCommand::Witness(witness_cli) => {
+            use crate::core::witness_store::{
+                WitnessDbHealthStatus, inspect_witness_db, recover_witness_db,
+            };
+
+            match witness_cli.command {
+                StateWitnessCommand::Inspect { dir, format } => {
+                    let project_root = resolve_root(dir)?;
+                    let gov_root = find_governance_root(&project_root);
+                    let data_dir = gov_root.join(".decapod").join("data");
+                    let db_path = core::state_runtime::witness_db_path_for_store(&data_dir);
+                    let report = inspect_witness_db(&db_path);
+                    if format == "json" {
+                        println!(
+                            "{}",
+                            serde_json::to_string_pretty(&report)
+                                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                        );
+                    } else {
+                        println!(
+                            "Plane 4 witness store ({}): status={} | journal_mode={} | witnesses={}",
+                            report.path,
+                            report.status.as_str(),
+                            report.journal_mode.as_deref().unwrap_or("unknown"),
+                            report
+                                .witness_count
+                                .map(|c| c.to_string())
+                                .unwrap_or_else(|| "unavailable".to_string())
+                        );
+                        if let Some(ref code) = report.reason_code {
+                            println!("  reason_code: {code}");
+                        }
+                        println!("  detail: {}", report.detail);
+                        if let Some(ref cmd) = report.recovery_command {
+                            println!("  recovery: {cmd}");
+                        }
+                    }
+                    if matches!(
+                        report.status,
+                        WitnessDbHealthStatus::Corrupt | WitnessDbHealthStatus::Unreadable
+                    ) {
+                        return Err(error::DecapodError::ValidationError(format!(
+                            "PLANE4_WITNESS_DB_CORRUPT: {} [{}]",
+                            report.detail,
+                            report
+                                .reason_code
+                                .as_deref()
+                                .unwrap_or("WITNESS_DB_CORRUPT")
+                        )));
+                    }
+                    Ok(())
+                }
+                StateWitnessCommand::Recover {
+                    dir,
+                    quarantine_dir,
+                    force,
+                    format,
+                } => {
+                    let project_root = resolve_root(dir)?;
+                    let gov_root = find_governance_root(&project_root);
+                    let data_dir = gov_root.join(".decapod").join("data");
+                    let db_path = core::state_runtime::witness_db_path_for_store(&data_dir);
+                    let resolved_quarantine = match quarantine_dir {
+                        Some(path) => Some(if path.is_absolute() {
+                            path
+                        } else {
+                            std::env::current_dir()?.join(path)
+                        }),
+                        None => None,
+                    };
+                    let report =
+                        recover_witness_db(&db_path, resolved_quarantine.as_deref(), force)?;
+                    if format == "json" {
+                        println!(
+                            "{}",
+                            serde_json::to_string_pretty(&report)
+                                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                        );
+                    } else {
+                        println!(
+                            "Recovered Plane 4 witness store at {} (journal_mode={}, post_health={})",
+                            report.witness_db_path,
+                            report.reinitialized_journal_mode,
+                            report.post_recovery_health.as_str()
+                        );
+                        if let Some(ref qpath) = report.quarantined_db_path {
+                            println!(
+                                "  quarantined_original: {qpath} (sha256={})",
+                                report.original_sha256.as_deref().unwrap_or("unknown")
+                            );
+                        }
+                        if let Some(ref rpath) = report.quarantine_receipt_path {
+                            println!("  quarantine_receipt: {rpath}");
+                        }
+                    }
+                    Ok(())
+                }
+            }
         }
     }
 }
@@ -30018,6 +30446,7 @@ fn initialize_project_library_inner(
         existing_ci_attested: None,
         existing_carrier: None,
         existing_github_actions_preflights: false,
+        existing_advisory_ci_jobs: Vec::new(),
         existing_allow_basic_shared_claims: false,
         existing_main_merge: false,
         existing_standing_pr_merge: false,
@@ -30048,6 +30477,7 @@ fn initialize_project_library_inner(
         init_with.existing_carrier = config.proof.carrier.clone();
         init_with.existing_github_actions_preflights =
             config.proof.validation_github_actions_preflights;
+        init_with.existing_advisory_ci_jobs = config.proof.advisory_ci_jobs.clone();
         init_with.existing_allow_basic_shared_claims = config.governance.allow_basic_shared_claims;
         init_with.existing_main_merge = config.governance.main_merge;
         init_with.existing_standing_pr_merge = config.governance.standing_pr_merge;

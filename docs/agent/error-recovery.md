@@ -312,6 +312,32 @@ This supported transition does not waive `TODO_PROJECTION_MISSING`.
 - **Reason:** Either a repository contract transition weakened an accepted obligation / has stale reviewed digests (`ACCEPTED_REPOSITORY_CONTRACT_CHANGED`), a modified verifier failed Pass 1 against the accepted-base verifier overlay (`ACCEPTED_BASE_VERIFIER_FAILED`), or an externally enforced access/policy boundary blocked an action.
 - **Protocol:** Decapod imposes ZERO mandatory human authorization ceremonies (no WebAuthn, Touch ID, passkeys, maintainer PR-review ceremonies, or privileged human CLI sessions) in the autonomous engineering lifecycle (#2294, #1949). For repository contract or dual-root verifier failures, autonomously reconcile `reviewed_sources_digest` / `reviewed_commands_digest`, restore any weakened accepted checks, executions, coverage, targets, or immutable boundaries, or repair candidate code failing the accepted-base verifier, checkpoint, and rerun `decapod validate`. Stop only for an externally enforced access/permission denial, protected-path boundary, or irreducible requirement conflict. Non-weakening `.decapod/config.toml` proof reconciliation (reordering or adding commands, refreshing `reviewed_sources_digest` / `reviewed_commands_digest`) is kernel-admissible through `decapod action write` without a scoped approval (#2594). A transition that cannot be proven monotonic, such as replacing an accepted verifier whose runner is missing, returns `POLICY_TRANSITION_DECISION_REQUIRED` with one `decapod.policy-transition-decision-request.v1` JSON object. Present that request to an independent maintainer, consume the signed decision with `decapod govern policy consume --receipt <file>`, and rerun `decapod validate` on the unchanged candidate. Never self-sign, and do not loop on an unchanged blocker.
 
+#### Choosing between a 2-step monotonic fixture-pin PR vs. a genuine `#2818` Layer B contract transition (`ACCEPTED_BASE_VERIFIER_FAILED`)
+- **2-step monotonic fixture-pin PR (ZERO `#2818` ceremony needed):** Use this path when hardening a fail-closed check trips Pass 1 (`ACCEPTED_BASE_VERIFIER_FAILED`) **only** because an existing accepted-base test fixture omitted a backwards-compatible field (for example, adding stricter schema/contract validation when older base test fixtures did not populate a new optional or backwards-compatible field, while the candidate preserves the accepted behavior):
+  1. **Step 1 (Fixture Pin PR):** Open and merge a small, purely monotonic PR that populates/pins the backwards-compatible field in the existing base test fixture(s). Both Pass 1 and Pass 2 pass cleanly with zero `#2818` contract-transition ceremony.
+  2. **Step 2 (Fail-Closed Enforcement PR):** Rebase onto the updated accepted base and land the fail-closed check. Pass 1 now evaluates against the pinned base fixture and passes cleanly.
+  - **Whole-package test compilation boundary (`#2871`):** For Go and analogous whole-package test compilers, if a candidate adds a net-new `*_test.go` file referencing helpers introduced in a modified `*_test.go`, Pass 1 (`accepted_base_verifier_overlay`) must evaluate only accepted-base test files against candidate production code (excluding net-new candidate-only `*_test.go` files per `#2871`) rather than treating a Pass 1 overlay compilation error as a Layer B contract break.
+- **Genuine `#2818` Layer B contract transition (independent maintainer approval required):** Use this path **only** when an intentional bug fix, behavioral change, or forward schema migration genuinely collides with exact-count or pre-fix assertions in the accepted-base verifier suite that cannot be made monotonic through a Step 1 fixture pin:
+  1. Never self-approve, forge a receipt, or weaken unrelated tests.
+  2. Obtain independent maintainer approval bound to the exact `transition_id`, `accepted_base_sha`, and retired verifier SHA-256.
+  3. Prefer `#2882`'s zero-CLI human approval channels rather than asking humans to run terminal `openssl` or CLI key-management commands:
+     - **Pre-PR GitHub Issue Maintainer Approval (`--github-issue <N>`):** Consume an authenticated maintainer/owner approval recorded on the tracked GitHub issue referencing the exact `transition_id`, `accepted_base_sha`, and retired verifier SHA-256 — unblocking `decapod validate` before PR creation without violating Rule 7.
+     - **1-Click Browser / Darkmatter Touch ID (WebAuthn) Approval (`#2882`):** Present the exact retired verifier diff and `transition_id` for 1-click passkey approval using enrolled `webauthn_keys`, preserving all `#2818` anti-self-approval invariants.
+
+### `LOCAL_PREFLIGHT_FMT_TIMEOUT_UNDER_LOAD` / `ENTRYPOINT_COMMIT_DISCIPLINE: TIMEOUT_UNDER_LOAD`
+- **Reason:** Local `cargo fmt --all -- --check` preflight or immutable Git `cat-file` inspection timed out under ambient host CPU contention or concurrent containerized VirtioFS I/O (`#2901`). This is distinct from confirmed formatting drift (`LOCAL_PREFLIGHT_FMT_FAILED`) or entrypoint tampering (`entrypoint ... is not its canonical Decapod template`), yet remains strictly fail-closed (`INV-BOUNDED-VALIDATE`): timeouts never pass or skip integrity checks.
+- **Protocol:**
+  1. Serialize concurrent validations with `decapod validate --wait-for-slot` (or export `DECAPOD_VALIDATE_MAX_LOCAL_SLOTS=1`).
+  2. If the host or container VirtioFS mount is heavily loaded, raise the bounded timeout via `DECAPOD_LOCAL_PREFLIGHT_FMT_TIMEOUT_SECS` (clamped to `[5, 300]` seconds) or `DECAPOD_GIT_CAT_FILE_TIMEOUT_SECS` (clamped to `[15, 300]` seconds; cannot be set to `0` or unlimited).
+  3. Re-run `decapod validate` without bypassing formatting or entrypoint commit-discipline checks.
+
+### `STALE_ACCEPTED_BASE: LOCAL_TARGET_DRIFT`
+- **Reason:** In a `canonical_local_target = true` repository (`#2682`), local `refs/heads/<target>` and fetched `refs/remotes/origin/<target>` differ and local `<target>` is **not** strictly behind `origin/<target>` (either `local_ahead_of_origin` or `diverged`). When local `<target>` is strictly behind `origin/<target>`, Decapod resolves `origin/<target>` read-only without mutating the root checkout (`INV-ROOT-ISOLATION`); when local is ahead or diverged, Decapod fails closed to prevent silent authority drift.
+- **Protocol:**
+  1. Do **not** mutate the root checkout from inside an agent worktree (`INV-ROOT-ISOLATION`).
+  2. Inspect the reported `refs/heads/<target>` and `refs/remotes/origin/<target>` OIDs and drift classification (`local_ahead_of_origin` vs `diverged`).
+  3. Reconcile the canonical local target branch with its remote outside agent worktrees (or rebase onto the reconciled accepted base), then re-run `decapod validate` or `decapod todo done --validated --commit`.
+
 ### `WorkspaceError("Dirty tree")`
 - **Reason:** Uncommitted changes exist in a directory where a worktree is being created.
 - **Protocol:** Commit or stash your changes before running `workspace ensure`.
@@ -622,6 +648,13 @@ The repository diff, code fingerprint, or spec body changed after the recorded s
 
 - **`PROOF_PROFILE_RECONCILIATION_REQUIRED`:** The candidate's source inventory changed relative to `proof.required_profile.reviewed_sources_digest` in `.decapod/config.toml`. Inspect the offending `changed_paths`, `declared_reviewed_sources_digest`, and `observed_sources_digest` printed by `decapod validate -v` (or `decapod rpc --op agent.init`), review the changed inventory files, update `reviewed_sources_digest`, checkpoint, commit, and revalidate.
 - **`STALE_COMMAND_CONTRACT`:** `proof.repository_contract.reviewed_commands_digest` does not match the declared `proof.commands` / `executions` / `source_coverage`. Review the command declarations, update `reviewed_commands_digest` to `observed_commands_digest`, checkpoint, commit, and revalidate.
+
+### `PLANE4_WITNESS_DB_CORRUPT` / `WITNESS_DB_PAGE0_ZEROED` / `WITNESS_DB_ALREADY_HEALTHY`
+
+Plane 4 host-local `witnesses.db` (`<repo>.decapod/.local/witnesses.db`) operates in rollback-journal mode (`PRAGMA journal_mode = DELETE; PRAGMA synchronous = FULL`) with advisory `flock` (`witnesses.db.lock`) and zero SQLite WAL `-shm` mmap files (`#2885`).
+
+- **`PLANE4_WITNESS_DB_CORRUPT` / `WITNESS_DB_PAGE0_ZEROED`:** `decapod system doctor check`, `decapod state status`, `decapod state witness inspect`, and `decapod data database {inspect,verify}` failed closed after detecting a zeroed page 0, invalid SQLite header, or failed `PRAGMA quick_check` without mutating disk. Run `decapod state witness recover --format json` (or `decapod data database recover --preserve-original-at <dir>`) to forensically quarantine the original corrupt bytes, any stale sidecars, and a SHA-256 `quarantine-receipt.json`, then reinitialize a clean `DELETE`-mode witness store. Never delete `.local/witnesses.db` manually (`INV-STORE-BOUNDARY`).
+- **`WITNESS_DB_ALREADY_HEALTHY`:** `decapod state witness recover` refused to replace a healthy witness database. Pass `--force` only when intentionally rotating a verified healthy host witness store.
 
 ### `LOCAL_PREFLIGHT_GOVERNANCE_FAILED` / `LOCAL_PREFLIGHT_FMT_FAILED`
 

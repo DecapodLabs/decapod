@@ -17,8 +17,8 @@ mod history;
 #[cfg(test)]
 pub(crate) use history::development_source_fixture;
 pub(crate) use history::{
-    ensure_ungrafted, git as history_git, validate_committed_history,
-    validate_committed_history_with,
+    ensure_ungrafted, format_git_timeout_under_load, git as history_git,
+    resolve_git_cat_file_timeout, validate_committed_history, validate_committed_history_with,
 };
 
 use crate::core::{assets, error};
@@ -277,6 +277,13 @@ fn fingerprint_for_payload(surface: &str, release: &str, payload: &str) -> Strin
     fingerprint(&fingerprint_input(surface, release, payload))
 }
 
+pub(crate) fn render_entrypoint_with_body(surface: &str, release: &str, payload: &str) -> String {
+    let expected = fingerprint_for_payload(surface, release, payload);
+    format!(
+        "<!-- decapod-release: {release} -->\n<!-- decapod-fingerprint: {expected} -->\n{payload}"
+    )
+}
+
 /// Render the canonical entrypoint for an explicit Decapod release.
 ///
 /// Commit-history validation uses this to recognize a release-bound rewrite
@@ -285,10 +292,7 @@ fn fingerprint_for_payload(surface: &str, release: &str, payload: &str) -> Strin
 /// the body or inventing a matching fingerprint does not become valid.
 pub fn render_entrypoint_for_release(surface: &str, release: &str) -> Option<String> {
     let payload = canonical_template(surface)?;
-    let expected = fingerprint_for_payload(surface, release, &payload);
-    Some(format!(
-        "<!-- decapod-release: {release} -->\n<!-- decapod-fingerprint: {expected} -->\n{payload}"
-    ))
+    Some(render_entrypoint_with_body(surface, release, &payload))
 }
 
 pub fn render_entrypoint(surface: &str) -> Option<String> {
@@ -359,10 +363,12 @@ pub fn refresh_entrypoint_metadata(project_root: &Path) -> Result<usize, error::
         let Some(Ok(declared_release)) = marker_value(first, RELEASE_MARKER) else {
             continue;
         };
-        // Accept only the current or exact previously accepted canonical
-        // safety body. A self-computed fingerprint cannot authorize other edits.
-        let previous_template = assets::previous_prompt_safety_template(surface);
-        let migrating_previous = previous_template.as_deref() == Some(payload);
+        // Accept only the current or an exact published prior canonical
+        // template body (#2883). A self-computed fingerprint cannot authorize
+        // arbitrary hand edits.
+        let migrating_previous = assets::recognized_prior_templates(surface)
+            .iter()
+            .any(|prior| prior == payload);
         if canonical_template(surface).as_deref() != Some(payload) && !migrating_previous {
             continue;
         }
@@ -438,16 +444,25 @@ pub fn classify_entrypoint_alignment(
         return Ok(EntrypointAlignment::MatchesEvaluatingRelease);
     }
     let mut lines = managed_existing.splitn(3, '\n');
-    let Some(_first) = lines.next() else {
+    let Some(first) = lines.next() else {
         return Ok(EntrypointAlignment::Divergent);
     };
-    let Some(_second) = lines.next() else {
+    let Some(second) = lines.next() else {
         return Ok(EntrypointAlignment::Divergent);
     };
     let Some(payload) = lines.next() else {
         return Ok(EntrypointAlignment::Divergent);
     };
     if canonical_template(surface).as_deref() == Some(payload) {
+        return Ok(EntrypointAlignment::StalePin);
+    }
+    if let Some(Ok(declared_release)) = marker_value(first, RELEASE_MARKER)
+        && let Some(Ok(declared_fingerprint)) = marker_value(second, FINGERPRINT_MARKER)
+        && assets::recognized_prior_templates(surface)
+            .iter()
+            .any(|prior| prior == payload)
+        && fingerprint_for_payload(surface, &declared_release, payload) == declared_fingerprint
+    {
         Ok(EntrypointAlignment::StalePin)
     } else {
         Ok(EntrypointAlignment::Divergent)

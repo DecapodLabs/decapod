@@ -832,3 +832,35 @@ fn imported_claim_rejects_swapped_producer_logical_job_build_retry_and_source() 
         );
     }
 }
+
+#[test]
+fn github_mixed_attempt_custody_binds_exact_job_attempt_and_head_sha_2870() {
+    // An attempt-1 job artifact is valid when expected.run_attempt == "1" and origin
+    // matches /runs/101/attempts/1/artifacts/..., even when the overall run is at attempt 2.
+    let e_attempt1 = expected();
+    let files_attempt1 = ArtifactFiles::fixture(ORIGIN, fixture_for(e_attempt1.clone()));
+    let prep = verify_preparation(&files_attempt1, &e_attempt1, policy).unwrap();
+    let exec = verify_execution(&files_attempt1, &prep).unwrap();
+    assert!(matches!(
+        exec.observation(),
+        readiness_evidence::Observation::Executed {
+            exit_code: Some(0),
+            ..
+        }
+    ));
+
+    // Presenting attempt-1 artifact bytes as attempt 2 MUST fail closed.
+    let mut e_attempt2 = e_attempt1.clone();
+    e_attempt2.run_attempt = "2".into();
+    assert!(verify_preparation(&files_attempt1, &e_attempt2, policy).is_err());
+
+    // Even if origin claims attempt 2, inner preparation.json attempt mismatch MUST fail closed.
+    let spoofed_origin = ORIGIN.replace("/attempts/1/", "/attempts/2/");
+    let spoofed_files = ArtifactFiles::fixture(&spoofed_origin, fixture_for(e_attempt1.clone()));
+    assert!(verify_preparation(&spoofed_files, &e_attempt2, policy).is_err());
+
+    // Cross-SHA artifact from another commit MUST fail closed even on the same attempt.
+    let mut e_other_sha = e_attempt1;
+    e_other_sha.head = "9".repeat(40);
+    assert!(verify_preparation(&files_attempt1, &e_other_sha, policy).is_err());
+}

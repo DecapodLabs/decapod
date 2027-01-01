@@ -6,7 +6,7 @@
 //! mismatched (`DecapodLabs/decapod#2447`).
 
 use crate::core::causal_graph::{
-    CausalGraphQuery, project_causal_graph_readonly, validate_commit_sha,
+    CausalGraph, CausalGraphQuery, project_causal_graph_readonly, validate_commit_sha,
 };
 use crate::core::error::DecapodError;
 use crate::core::evidence_query::SemanticEntityKind;
@@ -144,14 +144,61 @@ pub fn run_delivery_chain_inquisition(
             target_commit: validated_target_sha.clone(),
             max_nodes: DEFAULT_INQUISITION_MAX_NODES,
             max_edges: DEFAULT_INQUISITION_MAX_EDGES,
+            focus_task_id: query.task_id.clone(),
             ..Default::default()
         },
     )?;
 
-    let expected_sha = validated_target_sha
-        .clone()
-        .or_else(|| graph.revision_anchor.commit_sha.clone());
     let gov = load_raw_governance_json_readonly(repo_root);
+    let (result, blind_spots, abstentions) = evaluate_delivery_chain_on_graph(
+        repo_root,
+        &graph,
+        gov.as_ref(),
+        query,
+        validated_target_sha,
+    );
+
+    let bytes_read = serde_json::to_vec(&result).map(|v| v.len()).unwrap_or(0);
+    let telemetry = SnapshotBudgetTelemetry::build(
+        started,
+        graph.nodes.len(),
+        graph.edges.len(),
+        graph.nodes.len() + 8,
+        bytes_read,
+        DEFAULT_INQUISITION_MAX_NODES,
+        DEFAULT_INQUISITION_MAX_EDGES,
+        snapshot.sqlite_revision.query_only_enforced,
+    );
+
+    let receipt = finalize_inquisition_receipt(
+        InquisitionKind::DeliveryChain,
+        query,
+        &result,
+        &snapshot,
+        graph.revision_anchor,
+        result.links.len(),
+        Some(DeliveryLinkKind::ALL_ORDERED.len()),
+        graph.truncated_nodes || graph.truncated_edges || graph.source_truncated,
+        telemetry,
+        blind_spots,
+        abstentions,
+    )?;
+
+    Ok((receipt, result))
+}
+
+pub(crate) fn evaluate_delivery_chain_on_graph(
+    repo_root: &Path,
+    graph: &CausalGraph,
+    gov: Option<&JsonValue>,
+    query: &DeliveryChainInquisitionQuery,
+    validated_target_sha: Option<String>,
+) -> (
+    DeliveryChainInquisitionResult,
+    Vec<InquisitionBlindSpot>,
+    Vec<InquisitionAbstention>,
+) {
+    let expected_sha = validated_target_sha.or_else(|| graph.revision_anchor.commit_sha.clone());
 
     let mut links = Vec::with_capacity(8);
 
@@ -739,31 +786,5 @@ pub fn run_delivery_chain_inquisition(
         first_broken_link,
     };
 
-    let bytes_read = serde_json::to_vec(&result).map(|v| v.len()).unwrap_or(0);
-    let telemetry = SnapshotBudgetTelemetry::build(
-        started,
-        graph.nodes.len(),
-        graph.edges.len(),
-        graph.nodes.len() + 8,
-        bytes_read,
-        DEFAULT_INQUISITION_MAX_NODES,
-        DEFAULT_INQUISITION_MAX_EDGES,
-        snapshot.sqlite_revision.query_only_enforced,
-    );
-
-    let receipt = finalize_inquisition_receipt(
-        InquisitionKind::DeliveryChain,
-        query,
-        &result,
-        &snapshot,
-        graph.revision_anchor,
-        result.links.len(),
-        Some(DeliveryLinkKind::ALL_ORDERED.len()),
-        graph.truncated_nodes || graph.truncated_edges,
-        telemetry,
-        blind_spots,
-        abstentions,
-    )?;
-
-    Ok((receipt, result))
+    (result, blind_spots, abstentions)
 }

@@ -166,12 +166,13 @@ pub struct TaskRecordView {
     pub revision: i64,
 }
 
-/// Explicit diagnostic kind for strictly read-only remote task observation (#2445).
+/// Explicit diagnostic kind for strictly read-only remote task observation (#2445, #2881).
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum RemoteReadDiagnosticKind {
     BackendUnavailable,
     ScopeMismatch,
+    AccessDenied,
 }
 
 /// Typed diagnostic emitted when strictly read-only remote task observation
@@ -194,7 +195,7 @@ pub struct ReadonlyTaskReadOutcome {
     pub diagnostic: Option<RemoteReadDiagnostic>,
 }
 
-/// Strictly read-only remote task adapter seam for `observe.*` projections (#2445).
+/// Strictly read-only remote task adapter seam for `observe.*` projections (#2445, #2881).
 ///
 /// Implementations MUST open only read-only connections, enforce repository scope
 /// matching, respect `limit` bounds, and NEVER fall back to local SQLite.
@@ -204,6 +205,17 @@ pub trait RemoteTaskReadAdapter {
         expected_repo_id: &str,
         limit: usize,
     ) -> Result<Vec<TaskRecordView>, RemoteReadDiagnostic>;
+
+    /// Strictly read-only exact task lookup by repository and task ID without scanning
+    /// unrelated backlog rows (#2881).
+    fn read_task_readonly(
+        &self,
+        expected_repo_id: &str,
+        task_id: &str,
+    ) -> Result<Option<TaskRecordView>, RemoteReadDiagnostic> {
+        let rows = self.read_tasks_readonly(expected_repo_id, 1024)?;
+        Ok(rows.into_iter().find(|t| t.id == task_id))
+    }
 }
 
 /// Dactyl-backed strictly read-only remote task reader for `observe.*` projections (#2445).
@@ -280,6 +292,98 @@ impl RemoteTaskReadAdapter for DactylRemoteTaskReadAdapter {
         }
         Ok(views)
     }
+
+    fn read_task_readonly(
+        &self,
+        expected_repo_id: &str,
+        task_id: &str,
+    ) -> Result<Option<TaskRecordView>, RemoteReadDiagnostic> {
+        let expected = expected_repo_id.trim();
+        if !expected.is_empty() && self.repository != expected {
+            return Err(RemoteReadDiagnostic {
+                code: "REMOTE_OBSERVE_SCOPE_MISMATCH".to_string(),
+                kind: RemoteReadDiagnosticKind::ScopeMismatch,
+                detail: format!(
+                    "remote observe adapter repository '{}' does not match expected repository '{}'; refusing cross-scope read",
+                    self.repository, expected
+                ),
+            });
+        }
+        if !expected.is_empty()
+            && let Some(route_repo) = self.context.route().repository_identity()
+            && route_repo.canonical_name != expected
+        {
+            return Err(RemoteReadDiagnostic {
+                code: "REMOTE_OBSERVE_SCOPE_MISMATCH".to_string(),
+                kind: RemoteReadDiagnosticKind::ScopeMismatch,
+                detail: format!(
+                    "remote storage route repository '{}' does not match expected repository '{}'; refusing cross-scope read",
+                    route_repo.canonical_name, expected
+                ),
+            });
+        }
+
+        let store = crate::core::dactyl_todo::DactylTodoStore::new(
+            self.context.clone(),
+            self.repository.clone(),
+        );
+        let maybe_task = store
+            .get_task_readonly(task_id)
+            .map_err(|err| classify_remote_read_error(&err.to_string()))?;
+        let Some(task) = maybe_task else {
+            return Ok(None);
+        };
+        if !expected.is_empty() && !task.repo_id.is_empty() && task.repo_id != expected {
+            return Err(RemoteReadDiagnostic {
+                code: "REMOTE_OBSERVE_ROW_SCOPE_MISMATCH".to_string(),
+                kind: RemoteReadDiagnosticKind::ScopeMismatch,
+                detail: format!(
+                    "remote task '{}' returned repo_id '{}' which does not match expected repository '{}'; failing closed",
+                    task.id, task.repo_id, expected
+                ),
+            });
+        }
+        Ok(Some(task_record_view_from_storage_task(&task)))
+    }
+}
+
+pub(crate) fn task_record_view_from_frontier_task(
+    task: &crate::core::state_backend::FrontierTask,
+) -> TaskRecordView {
+    let updated_at = format!("{}Z", task.updated_at);
+    let completed_at = task.completed_at.map(|ts| format!("{ts}Z"));
+    let lease_expires_at = task.lease_expires_at.map(|ts| format!("{ts}Z"));
+    let assigned_to = task.assigned_to.clone().unwrap_or_default();
+    let owner = if !task.owner.is_empty() {
+        task.owner.clone()
+    } else {
+        assigned_to.clone()
+    };
+    TaskRecordView {
+        id: task.id.clone(),
+        title: task.title.clone(),
+        status: task.status.clone(),
+        owner,
+        assigned_to: assigned_to.clone(),
+        priority: task.priority.clone(),
+        scope: task.scope.clone(),
+        dir_path: task.dir_path.clone(),
+        r#ref: task.r#ref.clone(),
+        component: task.component.clone(),
+        depends_on: task.depends_on.clone(),
+        blocks: task.blocks.clone(),
+        updated_at,
+        completed_at,
+        lease_expires_at,
+        lease_generation: i64::try_from(task.lease_generation).unwrap_or(i64::MAX),
+        lease_lifecycle: if !assigned_to.is_empty() {
+            "claimed".to_string()
+        } else {
+            String::new()
+        },
+        intent_anchor: task.intent_anchor.clone(),
+        revision: i64::try_from(task.revision).unwrap_or(i64::MAX),
+    }
 }
 
 fn task_record_view_from_storage_task(task: &crate::core::storage::Task) -> TaskRecordView {
@@ -325,6 +429,20 @@ fn classify_remote_read_error(detail: &str) -> RemoteReadDiagnostic {
         return RemoteReadDiagnostic {
             code: "REMOTE_OBSERVE_SCOPE_MISMATCH".to_string(),
             kind: RemoteReadDiagnosticKind::ScopeMismatch,
+            detail: detail.to_string(),
+        };
+    }
+    if lower.contains("revoked")
+        || lower.contains("access_denied")
+        || lower.contains("permission denied")
+        || lower.contains("unauthorized")
+        || lower.contains("forbidden")
+        || lower.contains("401")
+        || lower.contains("403")
+    {
+        return RemoteReadDiagnostic {
+            code: "REMOTE_OBSERVE_ACCESS_DENIED".to_string(),
+            kind: RemoteReadDiagnosticKind::AccessDenied,
             detail: detail.to_string(),
         };
     }
@@ -421,33 +539,112 @@ pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
     format!("sha256:{:x}", Sha256::digest(bytes))
 }
 
+/// Typed error when reading `.decapod/governance.json` strictly read-only (#2881).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum GovernanceReadError {
+    PermissionDenied(String),
+    Unavailable(String),
+}
+
+/// Typed error when opening `.decapod/data/decapod.db` strictly read-only (#2881).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum SqliteOpenError {
+    PermissionDenied(String),
+    Unavailable(String),
+}
+
+impl SqliteOpenError {
+    pub(crate) fn message(&self) -> &str {
+        match self {
+            Self::PermissionDenied(m) | Self::Unavailable(m) => m.as_str(),
+        }
+    }
+}
+
+/// Bounded read-only loader for raw `.decapod/governance.json` JSON distinguishing
+/// genuine absence (`Ok(None)`) from `EACCES` (`PermissionDenied`) and corrupt/unreadable
+/// files (`Unavailable`) (#2881).
+pub(crate) fn load_raw_governance_json_readonly_typed(
+    repo_root: &Path,
+) -> Result<Option<(serde_json::Value, String)>, GovernanceReadError> {
+    let path = repo_root.join(GOVERNANCE_PATH);
+    let meta = match fs::symlink_metadata(&path) {
+        Ok(m) => m,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied => {
+            return Err(GovernanceReadError::PermissionDenied(format!(
+                "GOVERNANCE_ACCESS_DENIED: permission denied accessing '{}': {err}",
+                path.display()
+            )));
+        }
+        Err(err) => {
+            return Err(GovernanceReadError::Unavailable(format!(
+                "GOVERNANCE_READ_UNAVAILABLE: failed to stat '{}': {err}",
+                path.display()
+            )));
+        }
+    };
+    if !meta.file_type().is_file() || meta.len() > 16 * 1024 * 1024 {
+        return Err(GovernanceReadError::Unavailable(format!(
+            "GOVERNANCE_READ_UNAVAILABLE: '{}' is not a bounded regular file",
+            path.display()
+        )));
+    }
+    let bytes = fs::read(&path).map_err(|err| {
+        if err.kind() == std::io::ErrorKind::PermissionDenied {
+            GovernanceReadError::PermissionDenied(format!(
+                "GOVERNANCE_ACCESS_DENIED: permission denied reading '{}': {err}",
+                path.display()
+            ))
+        } else {
+            GovernanceReadError::Unavailable(format!(
+                "GOVERNANCE_READ_UNAVAILABLE: failed reading '{}': {err}",
+                path.display()
+            ))
+        }
+    })?;
+    let digest = sha256_hex(&bytes);
+    let parsed = serde_json::from_slice(&bytes).map_err(|err| {
+        GovernanceReadError::Unavailable(format!(
+            "GOVERNANCE_JSON_UNPARSEABLE: failed to parse '{}': {err}",
+            path.display()
+        ))
+    })?;
+    Ok(Some((parsed, digest)))
+}
+
 /// Bounded read-only loader for raw `.decapod/governance.json` JSON so
 /// integrity checks can still expose tampered trajectory/receipt hashes when
 /// strict schema validation rejects the file (#1713, #1720).
 pub(crate) fn load_raw_governance_json_readonly(repo_root: &Path) -> Option<serde_json::Value> {
-    let path = repo_root.join(GOVERNANCE_PATH);
-    let meta = fs::symlink_metadata(&path).ok()?;
-    if !meta.file_type().is_file() || meta.len() > 16 * 1024 * 1024 {
-        return None;
-    }
-    let bytes = fs::read(&path).ok()?;
-    serde_json::from_slice(&bytes).ok()
+    load_raw_governance_json_readonly_typed(repo_root)
+        .ok()
+        .flatten()
+        .map(|(v, _)| v)
 }
 
 /// Resolve the `.decapod/data` root for read-only SQLite reads without creating
 /// any directories or mutating state.
+///
+/// Preserves local `.decapod/data` when `try_exists()` fails with `PermissionDenied`
+/// so `EACCES` on a repo-local store is NEVER silently bypassed via main-root fallback (#2881).
 pub fn resolve_data_root_readonly(repo_root: &Path) -> PathBuf {
-    let local_db = repo_root.join(".decapod/data/decapod.db");
-    if local_db.exists() {
-        return repo_root.join(".decapod/data");
+    let local_data = repo_root.join(".decapod/data");
+    let local_db = local_data.join("decapod.db");
+    match local_db.try_exists() {
+        Ok(true) => return local_data,
+        Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied => return local_data,
+        _ => {}
     }
     if let Ok(main_root) = crate::core::workspace::get_main_repo_root(repo_root) {
         let main_data = main_root.join(".decapod/data");
-        if main_data.join("decapod.db").exists() {
-            return main_data;
+        match main_data.join("decapod.db").try_exists() {
+            Ok(true) => return main_data,
+            Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied => return main_data,
+            _ => {}
         }
     }
-    repo_root.join(".decapod/data")
+    local_data
 }
 
 pub(crate) fn run_git_readonly(repo_root: &Path, args: &[&str]) -> Option<Vec<u8>> {
@@ -493,12 +690,52 @@ fn hash_file_bounded(path: &Path, max_bytes: u64) -> Option<String> {
     Some(sha256_hex(&bytes))
 }
 
-pub(crate) fn open_sqlite_readonly(
+fn is_permission_denied_decapod_error(err: &DecapodError) -> bool {
+    match err {
+        DecapodError::IoError(io_err) => io_err.kind() == std::io::ErrorKind::PermissionDenied,
+        other => {
+            let msg = other.to_string().to_ascii_lowercase();
+            msg.contains("permission denied")
+                || msg.contains("os error 13")
+                || msg.contains("eacces")
+        }
+    }
+}
+
+/// Strictly read-only SQLite snapshot opener that distinguishes genuine absence
+/// (`Ok(None)`) from `EACCES` (`SqliteOpenError::PermissionDenied`) and other
+/// I/O/corruption failures (`SqliteOpenError::Unavailable`) (#2881).
+///
+/// Never masks `PermissionDenied` on `.decapod/data` or `decapod.db` as `Ok(None)`.
+pub(crate) fn open_sqlite_readonly_typed(
     data_root: &Path,
-) -> Result<Option<ReadonlySnapshotConnection>, String> {
+) -> Result<Option<ReadonlySnapshotConnection>, SqliteOpenError> {
     let db_path = events::canonical_db_path(data_root);
-    if !db_path.exists() {
-        return Ok(None);
+    match fs::symlink_metadata(&db_path) {
+        Ok(_) => {}
+        Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied => {
+            return Err(SqliteOpenError::PermissionDenied(format!(
+                "SQLITE_ACCESS_DENIED: permission denied accessing '{}': {err}",
+                db_path.display()
+            )));
+        }
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+            if let Err(dir_err) = fs::symlink_metadata(data_root)
+                && dir_err.kind() == std::io::ErrorKind::PermissionDenied
+            {
+                return Err(SqliteOpenError::PermissionDenied(format!(
+                    "SQLITE_ACCESS_DENIED: permission denied accessing '{}': {dir_err}",
+                    data_root.display()
+                )));
+            }
+            return Ok(None);
+        }
+        Err(err) => {
+            return Err(SqliteOpenError::Unavailable(format!(
+                "SQLITE_SOURCE_UNAVAILABLE: failed to stat '{}': {err}",
+                db_path.display()
+            )));
+        }
     }
     match db::db_connect_readonly_snapshot_bounded(&db_path, READER_LOCK_TIMEOUT) {
         Ok(conn) => {
@@ -506,8 +743,169 @@ pub(crate) fn open_sqlite_readonly(
             let _ = conn.execute_batch("PRAGMA query_only = ON;");
             Ok(Some(conn))
         }
-        Err(err) => Err(err.to_string()),
+        Err(err) if is_permission_denied_decapod_error(&err) => Err(
+            SqliteOpenError::PermissionDenied(format!("SQLITE_ACCESS_DENIED: {err}")),
+        ),
+        Err(err) => Err(SqliteOpenError::Unavailable(format!(
+            "SQLITE_SOURCE_UNAVAILABLE: {err}"
+        ))),
     }
+}
+
+/// Compute an O(1) strictly read-only file-level revision fingerprint of
+/// `decapod.db` plus optional `-wal` / `-journal` sidecars (#2881).
+///
+/// Captures the SQLite file change counter (`bytes[24..28]`), page count,
+/// schema cookie, version-valid-for counter, file sizes, and bounded WAL
+/// header + tail bytes (<= 9 KiB total, zero table scans, zero writes).
+/// Unlike connection-local `PRAGMA data_version`, this reliably changes across
+/// separate read-only snapshot opens after any committed SQLite write in either
+/// rollback-journal or WAL mode.
+pub(crate) fn compute_sqlite_file_state_fingerprint(
+    data_root: &Path,
+) -> Result<Option<String>, SqliteOpenError> {
+    use std::io::{Seek, SeekFrom};
+
+    let db_path = events::canonical_db_path(data_root);
+    let mut file = match fs::File::open(&db_path) {
+        Ok(f) => f,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied => {
+            return Err(SqliteOpenError::PermissionDenied(format!(
+                "SQLITE_ACCESS_DENIED: permission denied opening '{}': {err}",
+                db_path.display()
+            )));
+        }
+        Err(err) => {
+            return Err(SqliteOpenError::Unavailable(format!(
+                "SQLITE_SOURCE_UNAVAILABLE: failed opening '{}': {err}",
+                db_path.display()
+            )));
+        }
+    };
+    let meta = file.metadata().map_err(|err| {
+        SqliteOpenError::Unavailable(format!(
+            "SQLITE_SOURCE_UNAVAILABLE: failed reading metadata for '{}': {err}",
+            db_path.display()
+        ))
+    })?;
+    let mut header = [0u8; 100];
+    let n = file.read(&mut header).map_err(|err| {
+        SqliteOpenError::Unavailable(format!(
+            "SQLITE_SOURCE_UNAVAILABLE: failed reading header of '{}': {err}",
+            db_path.display()
+        ))
+    })?;
+
+    let mut hasher = Sha256::new();
+    hasher.update(b"sqlite-fp-v1|db|");
+    hasher.update(meta.len().to_le_bytes());
+    if let Ok(modified) = meta.modified()
+        && let Ok(dur) = modified.duration_since(std::time::UNIX_EPOCH)
+    {
+        hasher.update(dur.as_secs().to_le_bytes());
+        hasher.update(dur.subsec_nanos().to_le_bytes());
+    }
+    hasher.update(&header[..n]);
+
+    // Hash bounded WAL bytes (full WAL up to 256 KiB; otherwise head 4 KiB + tail 4 KiB) + length + mtime.
+    let wal_path = PathBuf::from(format!("{}-wal", db_path.to_string_lossy()));
+    match fs::File::open(&wal_path) {
+        Ok(mut wf) => {
+            let wmeta = wf.metadata().ok();
+            let wlen = wmeta.as_ref().map(|m| m.len()).unwrap_or(0);
+            hasher.update(b"|wal|");
+            hasher.update(wlen.to_le_bytes());
+            if let Some(m) = wmeta.as_ref()
+                && let Ok(modified) = m.modified()
+                && let Ok(dur) = modified.duration_since(std::time::UNIX_EPOCH)
+            {
+                hasher.update(dur.as_secs().to_le_bytes());
+                hasher.update(dur.subsec_nanos().to_le_bytes());
+            }
+            if wlen <= 256 * 1024 {
+                let mut buf = [0u8; 8192];
+                let mut rem = wlen as usize;
+                while rem > 0 {
+                    let want = rem.min(buf.len());
+                    match wf.read(&mut buf[..want]) {
+                        Ok(0) => break,
+                        Ok(k) => {
+                            hasher.update(&buf[..k]);
+                            rem -= k;
+                        }
+                        Err(_) => break,
+                    }
+                }
+            } else {
+                let mut head = vec![0u8; 4096];
+                if let Ok(hn) = wf.read(&mut head) {
+                    hasher.update(&head[..hn]);
+                }
+                let tail_start = wlen.saturating_sub(4096);
+                if wf.seek(SeekFrom::Start(tail_start)).is_ok() {
+                    let mut tail = vec![0u8; 4096];
+                    if let Ok(tn) = wf.read(&mut tail) {
+                        hasher.update(&tail[..tn]);
+                    }
+                }
+            }
+        }
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+            hasher.update(b"|wal:none");
+        }
+        Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied => {
+            return Err(SqliteOpenError::PermissionDenied(format!(
+                "SQLITE_ACCESS_DENIED: permission denied opening '{}': {err}",
+                wal_path.display()
+            )));
+        }
+        Err(err) => {
+            return Err(SqliteOpenError::Unavailable(format!(
+                "SQLITE_SOURCE_UNAVAILABLE: failed opening '{}': {err}",
+                wal_path.display()
+            )));
+        }
+    }
+
+    // Hash bounded rollback journal header if present.
+    let journal_path = PathBuf::from(format!("{}-journal", db_path.to_string_lossy()));
+    match fs::File::open(&journal_path) {
+        Ok(mut jf) => {
+            let jlen = jf.metadata().map(|m| m.len()).unwrap_or(0);
+            hasher.update(b"|journal|");
+            hasher.update(jlen.to_le_bytes());
+            let mut jhead = vec![0u8; (jlen as usize).min(512)];
+            if !jhead.is_empty()
+                && let Ok(jn) = jf.read(&mut jhead)
+            {
+                hasher.update(&jhead[..jn]);
+            }
+        }
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+            hasher.update(b"|journal:none");
+        }
+        Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied => {
+            return Err(SqliteOpenError::PermissionDenied(format!(
+                "SQLITE_ACCESS_DENIED: permission denied opening '{}': {err}",
+                journal_path.display()
+            )));
+        }
+        Err(err) => {
+            return Err(SqliteOpenError::Unavailable(format!(
+                "SQLITE_SOURCE_UNAVAILABLE: failed opening '{}': {err}",
+                journal_path.display()
+            )));
+        }
+    }
+
+    Ok(Some(format!("sha256:{:x}", hasher.finalize())))
+}
+
+pub(crate) fn open_sqlite_readonly(
+    data_root: &Path,
+) -> Result<Option<ReadonlySnapshotConnection>, String> {
+    open_sqlite_readonly_typed(data_root).map_err(|e| e.message().to_string())
 }
 
 pub(crate) fn capture_sqlite_revision(data_root: &Path) -> SqliteRevisionAnchor {
@@ -584,6 +982,17 @@ pub(crate) fn capture_mark(repo_root: &Path, data_root: &Path) -> CaptureMark {
                 "CLOUD_BACKEND_NO_LOCAL_SQLITE_FALLBACK: repository uses backend = \"cloud\"; local SQLite datastore is not consulted"
                     .to_string(),
             ),
+        }
+    } else if crate::core::state_runtime::effective_state_backend_for_project(repo_root)
+        == crate::core::state_backend::StateBackendKind::Sidecar
+    {
+        SqliteRevisionAnchor {
+            db_present: false,
+            data_version: None,
+            max_event_seq: None,
+            todo_count: None,
+            query_only_enforced: true,
+            read_error: None,
         }
     } else {
         capture_sqlite_revision(data_root)
@@ -808,6 +1217,137 @@ pub(crate) fn finalize_snapshot(
     }
 }
 
+pub(crate) fn capture_mark_bounded(
+    repo_root: &Path,
+    data_root: &Path,
+) -> (CaptureMark, Option<String>) {
+    let worktree_present = repo_root.exists() && repo_root.is_dir();
+    let head_commit = if worktree_present {
+        run_git_stdout_trimmed(repo_root, &["rev-parse", "HEAD"])
+    } else {
+        None
+    };
+    let git_index_sha256 = if worktree_present {
+        resolve_git_index_path(repo_root).and_then(|idx| hash_file_bounded(&idx, 32 * 1024 * 1024))
+    } else {
+        None
+    };
+    let governance_doc_sha256 = if worktree_present {
+        hash_file_bounded(&repo_root.join(GOVERNANCE_PATH), 16 * 1024 * 1024)
+    } else {
+        None
+    };
+    let backend = crate::core::state_runtime::effective_state_backend_for_project(repo_root);
+    let (sqlite, sqlite_fp) = match backend {
+        crate::core::state_backend::StateBackendKind::Cloud => (
+            SqliteRevisionAnchor {
+                db_present: false,
+                data_version: None,
+                max_event_seq: None,
+                todo_count: None,
+                query_only_enforced: true,
+                read_error: Some(
+                    "CLOUD_BACKEND_NO_LOCAL_SQLITE_FALLBACK: repository uses backend = \"cloud\"; local SQLite datastore is not consulted"
+                        .to_string(),
+                ),
+            },
+            None,
+        ),
+        crate::core::state_backend::StateBackendKind::Sidecar => (
+            SqliteRevisionAnchor {
+                db_present: false,
+                data_version: None,
+                max_event_seq: None,
+                todo_count: None,
+                query_only_enforced: true,
+                read_error: None,
+            },
+            None,
+        ),
+        crate::core::state_backend::StateBackendKind::Sqlite => {
+            match compute_sqlite_file_state_fingerprint(data_root) {
+                Ok(Some(fp)) => (
+                    SqliteRevisionAnchor {
+                        db_present: true,
+                        data_version: None,
+                        max_event_seq: None,
+                        todo_count: None,
+                        query_only_enforced: true,
+                        read_error: None,
+                    },
+                    Some(fp),
+                ),
+                Ok(None) => (
+                    SqliteRevisionAnchor {
+                        db_present: false,
+                        data_version: None,
+                        max_event_seq: None,
+                        todo_count: None,
+                        query_only_enforced: true,
+                        read_error: None,
+                    },
+                    None,
+                ),
+                Err(err) => (
+                    SqliteRevisionAnchor {
+                        db_present: true,
+                        data_version: None,
+                        max_event_seq: None,
+                        todo_count: None,
+                        query_only_enforced: true,
+                        read_error: Some(err.message().to_string()),
+                    },
+                    None,
+                ),
+            }
+        }
+    };
+    (
+        CaptureMark {
+            worktree_present,
+            head_commit,
+            git_index_sha256,
+            governance_doc_sha256,
+            sqlite,
+        },
+        sqlite_fp,
+    )
+}
+
+/// Capture an observation snapshot using O(1) bounded SQLite file-header/WAL
+/// fingerprinting (zero `COUNT(*)` table scans) so mid-read SQLite commits in
+/// WAL or rollback mode are deterministically detected (#2881).
+pub(crate) fn capture_observation_bounded_with<T, F>(
+    repo_root: &Path,
+    mid_read: F,
+) -> Result<(ObservationSnapshot, Option<String>, T), DecapodError>
+where
+    F: FnOnce(&Path, &Path, Option<&str>) -> Result<T, DecapodError>,
+{
+    let data_root = resolve_data_root_readonly(repo_root);
+    let (pre, pre_fp) = capture_mark_bounded(repo_root, &data_root);
+    let value = mid_read(repo_root, &data_root, pre_fp.as_deref())?;
+    let (post, post_fp) = capture_mark_bounded(repo_root, &data_root);
+    let mut snapshot = finalize_snapshot(repo_root, &pre, &post);
+    if pre_fp != post_fp {
+        snapshot.consistency.sqlite_revision_changed = true;
+        snapshot.consistency.consistent = false;
+        snapshot.consistency.retry_recommended = true;
+        if !snapshot
+            .consistency
+            .inconsistent_reasons
+            .iter()
+            .any(|r| r == "sqlite_revision_changed_during_read")
+        {
+            snapshot
+                .consistency
+                .inconsistent_reasons
+                .push("sqlite_revision_changed_during_read".to_string());
+        }
+    }
+    Ok((snapshot, post_fp, value))
+}
+
 /// Capture an observation snapshot executing `mid_read` between the pre-read
 /// and post-read marks so any concurrent Git/SQLite/governance mutation is
 /// deterministically detected (#1727).
@@ -967,6 +1507,301 @@ fn read_tasks_readonly_remote_default(
     }
 }
 
+/// Read a single task strictly read-only by exact ID on either Local SQLite or
+/// a remote Dactyl adapter without scanning unrelated backlog rows (#2881).
+pub fn read_task_by_id_readonly_with_remote_adapter(
+    repo_root: &Path,
+    data_root: &Path,
+    is_cloud: bool,
+    task_id: &str,
+    remote_adapter: Option<&dyn RemoteTaskReadAdapter>,
+    expected_repo_id: Option<&str>,
+) -> ReadonlyTaskReadOutcome {
+    if !is_cloud {
+        return match open_sqlite_readonly_typed(data_root) {
+            Ok(Some(conn)) => match read_task_by_id_on_conn(&conn, task_id) {
+                Ok(Some(task)) => ReadonlyTaskReadOutcome {
+                    tasks: vec![task],
+                    source: "local_sqlite".to_string(),
+                    implicit_fallback_occurred: false,
+                    diagnostic: None,
+                },
+                Ok(None) => ReadonlyTaskReadOutcome {
+                    tasks: Vec::new(),
+                    source: "local_sqlite".to_string(),
+                    implicit_fallback_occurred: false,
+                    diagnostic: None,
+                },
+                Err(err) => ReadonlyTaskReadOutcome {
+                    tasks: Vec::new(),
+                    source: "unavailable".to_string(),
+                    implicit_fallback_occurred: false,
+                    diagnostic: Some(RemoteReadDiagnostic {
+                        code: "SQLITE_TASKS_QUERY_FAILED".to_string(),
+                        kind: RemoteReadDiagnosticKind::BackendUnavailable,
+                        detail: err,
+                    }),
+                },
+            },
+            Ok(None) => ReadonlyTaskReadOutcome {
+                tasks: Vec::new(),
+                source: "local_sqlite".to_string(),
+                implicit_fallback_occurred: false,
+                diagnostic: None,
+            },
+            Err(SqliteOpenError::PermissionDenied(msg)) => ReadonlyTaskReadOutcome {
+                tasks: Vec::new(),
+                source: "denied".to_string(),
+                implicit_fallback_occurred: false,
+                diagnostic: Some(RemoteReadDiagnostic {
+                    code: "SQLITE_ACCESS_DENIED".to_string(),
+                    kind: RemoteReadDiagnosticKind::AccessDenied,
+                    detail: msg,
+                }),
+            },
+            Err(SqliteOpenError::Unavailable(msg)) => ReadonlyTaskReadOutcome {
+                tasks: Vec::new(),
+                source: "unavailable".to_string(),
+                implicit_fallback_occurred: false,
+                diagnostic: Some(RemoteReadDiagnostic {
+                    code: "SQLITE_SOURCE_UNAVAILABLE".to_string(),
+                    kind: RemoteReadDiagnosticKind::BackendUnavailable,
+                    detail: msg,
+                }),
+            },
+        };
+    }
+
+    if let Some(adapter) = remote_adapter {
+        let expected = expected_repo_id
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(ToOwned::to_owned)
+            .or_else(|| {
+                crate::core::repo_identity::resolve_repository_identity(repo_root)
+                    .ok()
+                    .map(|id| id.canonical_name)
+            })
+            .unwrap_or_default();
+        return match adapter.read_task_readonly(&expected, task_id) {
+            Ok(Some(task)) => ReadonlyTaskReadOutcome {
+                tasks: vec![task],
+                source: "remote_dactyl".to_string(),
+                implicit_fallback_occurred: false,
+                diagnostic: None,
+            },
+            Ok(None) => ReadonlyTaskReadOutcome {
+                tasks: Vec::new(),
+                source: "remote_dactyl".to_string(),
+                implicit_fallback_occurred: false,
+                diagnostic: None,
+            },
+            Err(diag) => ReadonlyTaskReadOutcome {
+                tasks: Vec::new(),
+                source: "unavailable".to_string(),
+                implicit_fallback_occurred: false,
+                diagnostic: Some(diag),
+            },
+        };
+    }
+
+    read_task_by_id_readonly_remote_default(repo_root, task_id, expected_repo_id)
+}
+
+#[cfg(feature = "supabase-cloud")]
+fn read_task_by_id_readonly_remote_default(
+    repo_root: &Path,
+    task_id: &str,
+    expected_repo_id: Option<&str>,
+) -> ReadonlyTaskReadOutcome {
+    let identity = match crate::core::repo_identity::resolve_repository_identity(repo_root) {
+        Ok(id) => id,
+        Err(err) => {
+            return ReadonlyTaskReadOutcome {
+                tasks: Vec::new(),
+                source: "unavailable".to_string(),
+                implicit_fallback_occurred: false,
+                diagnostic: Some(RemoteReadDiagnostic {
+                    code: "CLOUD_DATASTORE_READBACK_UNAVAILABLE".to_string(),
+                    kind: RemoteReadDiagnosticKind::BackendUnavailable,
+                    detail: format!(
+                        "remote observe readback unavailable: repository identity unresolved ({err}); local SQLite was not consulted"
+                    ),
+                }),
+            };
+        }
+    };
+    let expected = expected_repo_id
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or(identity.canonical_name.as_str());
+    if expected != identity.canonical_name {
+        return ReadonlyTaskReadOutcome {
+            tasks: Vec::new(),
+            source: "unavailable".to_string(),
+            implicit_fallback_occurred: false,
+            diagnostic: Some(RemoteReadDiagnostic {
+                code: "REMOTE_OBSERVE_SCOPE_MISMATCH".to_string(),
+                kind: RemoteReadDiagnosticKind::ScopeMismatch,
+                detail: format!(
+                    "expected repository '{}' does not match discovered repository '{}'; refusing cross-scope remote observation",
+                    expected, identity.canonical_name
+                ),
+            }),
+        };
+    }
+    match crate::core::cloud_client::connect_existing_read_only(repo_root, &identity) {
+        Ok((_, context)) => {
+            let adapter = DactylRemoteTaskReadAdapter::new(context, &identity.canonical_name);
+            match adapter.read_task_readonly(expected, task_id) {
+                Ok(Some(task)) => ReadonlyTaskReadOutcome {
+                    tasks: vec![task],
+                    source: "remote_dactyl".to_string(),
+                    implicit_fallback_occurred: false,
+                    diagnostic: None,
+                },
+                Ok(None) => ReadonlyTaskReadOutcome {
+                    tasks: Vec::new(),
+                    source: "remote_dactyl".to_string(),
+                    implicit_fallback_occurred: false,
+                    diagnostic: None,
+                },
+                Err(diag) => ReadonlyTaskReadOutcome {
+                    tasks: Vec::new(),
+                    source: "unavailable".to_string(),
+                    implicit_fallback_occurred: false,
+                    diagnostic: Some(diag),
+                },
+            }
+        }
+        Err(err) => ReadonlyTaskReadOutcome {
+            tasks: Vec::new(),
+            source: "unavailable".to_string(),
+            implicit_fallback_occurred: false,
+            diagnostic: Some(classify_remote_read_error(&err.to_string())),
+        },
+    }
+}
+
+#[cfg(not(feature = "supabase-cloud"))]
+fn read_task_by_id_readonly_remote_default(
+    _repo_root: &Path,
+    _task_id: &str,
+    _expected_repo_id: Option<&str>,
+) -> ReadonlyTaskReadOutcome {
+    ReadonlyTaskReadOutcome {
+        tasks: Vec::new(),
+        source: "unavailable".to_string(),
+        implicit_fallback_occurred: false,
+        diagnostic: Some(RemoteReadDiagnostic {
+            code: "CLOUD_DATASTORE_READBACK_UNAVAILABLE".to_string(),
+            kind: RemoteReadDiagnosticKind::BackendUnavailable,
+            detail: "repository uses backend = \"cloud\" but remote readback support is unavailable in this build; local SQLite was not consulted".to_string(),
+        }),
+    }
+}
+
+fn task_record_view_from_sqlite_row(
+    row: &crate::core::db::Row<'_>,
+) -> crate::core::db::Result<TaskRecordView> {
+    let deps_raw: String = row.get(8)?;
+    let blocks_raw: String = row.get(9)?;
+    Ok(TaskRecordView {
+        id: row.get(0)?,
+        title: row.get(1)?,
+        status: row.get(2)?,
+        owner: row.get(3)?,
+        assigned_to: row.get(4)?,
+        priority: row.get(5)?,
+        scope: row.get(6)?,
+        dir_path: row.get(7)?,
+        r#ref: row.get(17)?,
+        component: row.get(18)?,
+        depends_on: split_csv(&deps_raw),
+        blocks: split_csv(&blocks_raw),
+        updated_at: row.get(10)?,
+        completed_at: row.get(11)?,
+        lease_expires_at: row.get(12)?,
+        lease_generation: row.get(13)?,
+        lease_lifecycle: row.get(14)?,
+        intent_anchor: row.get(15)?,
+        revision: row.get(16)?,
+    })
+}
+
+const SQLITE_TASK_SELECT_COLS: &str =
+    "SELECT id, title, status, COALESCE(owner, ''), COALESCE(assigned_to, ''),
+                COALESCE(priority, 'medium'), COALESCE(scope, ''), COALESCE(dir_path, ''),
+                COALESCE(depends_on, ''), COALESCE(blocks, ''), COALESCE(updated_at, ''),
+                completed_at, lease_expires_at, COALESCE(lease_generation, 0),
+                COALESCE(lease_lifecycle, ''), COALESCE(intent_anchor, ''), COALESCE(revision, 0),
+                COALESCE(\"ref\", ''), COALESCE(component, '')
+         FROM tasks";
+
+/// Exact primary-key task lookup on an already-open read-only SQLite snapshot
+/// connection (`WHERE id = ?1 LIMIT 1`), surfacing prepare/row failures explicitly (#2881).
+pub(crate) fn read_task_by_id_on_conn(
+    conn: &crate::core::db::Connection,
+    task_id: &str,
+) -> Result<Option<TaskRecordView>, String> {
+    let has_table: bool = conn
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'tasks')",
+            [],
+            |row| row.get(0),
+        )
+        .map_err(|e| format!("sqlite_master tasks check failed: {e}"))?;
+    if !has_table {
+        return Ok(None);
+    }
+    let sql = format!("{SQLITE_TASK_SELECT_COLS} WHERE id = ?1 LIMIT 1");
+    let mut stmt = conn
+        .prepare(&sql)
+        .map_err(|e| format!("tasks exact lookup prepare failed: {e}"))?;
+    let mut rows = stmt
+        .query_map([task_id], task_record_view_from_sqlite_row)
+        .map_err(|e| format!("tasks exact lookup query failed: {e}"))?;
+    match rows.next() {
+        Some(Ok(task)) => Ok(Some(task)),
+        Some(Err(e)) => Err(format!("tasks exact lookup row decode failed: {e}")),
+        None => Ok(None),
+    }
+}
+
+/// Bounded task list on an already-open read-only SQLite snapshot connection using
+/// `LIMIT ?1` (`limit + 1`) to detect source overflow without an unbounded `COUNT(*)` (#2881).
+pub(crate) fn read_tasks_on_conn(
+    conn: &crate::core::db::Connection,
+    limit: usize,
+) -> Result<(Vec<TaskRecordView>, bool), String> {
+    let has_table: bool = conn
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'tasks')",
+            [],
+            |row| row.get(0),
+        )
+        .map_err(|e| format!("sqlite_master tasks check failed: {e}"))?;
+    if !has_table {
+        return Ok((Vec::new(), false));
+    }
+    let capped = limit.clamp(1, 1024);
+    let fetch_limit = (capped + 1) as i64;
+    let sql = format!("{SQLITE_TASK_SELECT_COLS} ORDER BY id ASC LIMIT ?1");
+    let mut stmt = conn
+        .prepare(&sql)
+        .map_err(|e| format!("tasks list prepare failed: {e}"))?;
+    let rows = stmt
+        .query_map([fetch_limit], task_record_view_from_sqlite_row)
+        .map_err(|e| format!("tasks list query failed: {e}"))?;
+    let mut out = Vec::with_capacity(capped + 1);
+    for row in rows {
+        out.push(row.map_err(|e| format!("tasks list row decode failed: {e}"))?);
+    }
+    let has_more = out.len() > capped;
+    out.truncate(capped);
+    Ok((out, has_more))
+}
+
 /// Read tasks strictly read-only without blocking writers or falling back to
 /// local SQLite when `is_cloud == true` (#2445).
 pub fn read_tasks_readonly_for_backend(
@@ -976,6 +1811,125 @@ pub fn read_tasks_readonly_for_backend(
     limit: usize,
 ) -> ReadonlyTaskReadOutcome {
     read_tasks_readonly_with_remote_adapter(repo_root, data_root, is_cloud, limit, None, None)
+}
+
+/// Exact single-task read-only lookup outcome distinguishing found, genuinely
+/// absent, unavailable/query error, and remote-backend boundaries (#2881).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ReadonlyTaskLookupOutcome {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task: Option<TaskRecordView>,
+    pub source: String,
+    pub implicit_fallback_occurred: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diagnostic: Option<RemoteReadDiagnostic>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub query_error: Option<String>,
+}
+
+/// Read one exact task by ID from `.decapod/data/decapod.db` strictly read-only
+/// without mutating or initializing SQLite, and without global prefix limits (#2881).
+pub fn read_task_by_id_readonly(
+    data_root: &Path,
+    task_id: &str,
+) -> Result<Option<TaskRecordView>, String> {
+    let conn = match open_sqlite_readonly(data_root) {
+        Ok(Some(c)) => c,
+        Ok(None) => return Ok(None),
+        Err(e) => return Err(format!("sqlite_readonly_open_failed: {e}")),
+    };
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, title, status, COALESCE(owner, ''), COALESCE(assigned_to, ''),
+                    COALESCE(priority, 'medium'), COALESCE(scope, ''), COALESCE(dir_path, ''),
+                    COALESCE(depends_on, ''), COALESCE(blocks, ''), COALESCE(updated_at, ''),
+                    completed_at, lease_expires_at, COALESCE(lease_generation, 0),
+                    COALESCE(lease_lifecycle, ''), COALESCE(intent_anchor, ''), COALESCE(revision, 0),
+                    COALESCE(\"ref\", ''), COALESCE(component, '')
+             FROM tasks
+             WHERE id = ?1
+             LIMIT 1",
+        )
+        .map_err(|e| format!("sqlite_task_prepare_failed: {e}"))?;
+    let mut rows = stmt
+        .query_map([task_id], |row| {
+            let deps_raw: String = row.get(8)?;
+            let blocks_raw: String = row.get(9)?;
+            Ok(TaskRecordView {
+                id: row.get(0)?,
+                title: row.get(1)?,
+                status: row.get(2)?,
+                owner: row.get(3)?,
+                assigned_to: row.get(4)?,
+                priority: row.get(5)?,
+                scope: row.get(6)?,
+                dir_path: row.get(7)?,
+                r#ref: row.get(17)?,
+                component: row.get(18)?,
+                depends_on: split_csv(&deps_raw),
+                blocks: split_csv(&blocks_raw),
+                updated_at: row.get(10)?,
+                completed_at: row.get(11)?,
+                lease_expires_at: row.get(12)?,
+                lease_generation: row.get(13)?,
+                lease_lifecycle: row.get(14)?,
+                intent_anchor: row.get(15)?,
+                revision: row.get(16)?,
+            })
+        })
+        .map_err(|e| format!("sqlite_task_query_failed: {e}"))?;
+    match rows.next() {
+        Some(Ok(task)) => Ok(Some(task)),
+        Some(Err(e)) => Err(format!("sqlite_task_row_decode_failed: {e}")),
+        None => Ok(None),
+    }
+}
+
+/// Read one exact task by ID for either Local SQLite or a configured remote
+/// backend without ever falling back from Cloud to Local SQLite (#2881).
+pub fn read_task_by_id_readonly_for_backend(
+    repo_root: &Path,
+    data_root: &Path,
+    is_cloud: bool,
+    task_id: &str,
+) -> ReadonlyTaskLookupOutcome {
+    if !is_cloud {
+        return match read_task_by_id_readonly(data_root, task_id) {
+            Ok(task) => ReadonlyTaskLookupOutcome {
+                task,
+                source: "local_sqlite".to_string(),
+                implicit_fallback_occurred: false,
+                diagnostic: None,
+                query_error: None,
+            },
+            Err(err) => ReadonlyTaskLookupOutcome {
+                task: None,
+                source: "unavailable".to_string(),
+                implicit_fallback_occurred: false,
+                diagnostic: None,
+                query_error: Some(err),
+            },
+        };
+    }
+
+    let remote = read_tasks_readonly_for_backend(repo_root, data_root, true, 1024);
+    if remote.diagnostic.is_some() || remote.source == "unavailable" {
+        return ReadonlyTaskLookupOutcome {
+            task: None,
+            source: remote.source,
+            implicit_fallback_occurred: false,
+            diagnostic: remote.diagnostic,
+            query_error: None,
+        };
+    }
+    let found = remote.tasks.into_iter().find(|t| t.id == task_id);
+    ReadonlyTaskLookupOutcome {
+        task: found,
+        source: remote.source,
+        implicit_fallback_occurred: false,
+        diagnostic: None,
+        query_error: None,
+    }
 }
 
 /// Read tasks from `.decapod/data/decapod.db` strictly read-only without

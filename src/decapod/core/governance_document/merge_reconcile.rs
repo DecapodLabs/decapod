@@ -1005,8 +1005,28 @@ fn merge_trajectory_section(
             let execution_checkpoints =
                 merge_execution_checkpoints(&o.execution_checkpoints, &t.execution_checkpoints)?;
 
+            let intent_alignment_assessment = merge_option_3way(
+                b_ref.and_then(|x| x.intent_alignment_assessment.as_ref()),
+                o.intent_alignment_assessment.as_ref(),
+                t.intent_alignment_assessment.as_ref(),
+                "trajectory.intent_alignment_assessment",
+            )?;
+            let trajectory_content_mutated = b_ref.is_none_or(|b| {
+                b.derived_intent != derived_intent
+                    || b.original_intent != original_intent
+                    || b.intent_alignment_assessment != intent_alignment_assessment
+            }) || o.derived_intent != t.derived_intent
+                || o.original_intent != t.original_intent
+                || o.intent_alignment_assessment != t.intent_alignment_assessment;
+
             let mut merged = TrajectoryArtifact {
-                schema_version: if o.schema_version == "1.1.0" || t.schema_version == "1.1.0" {
+                schema_version: if o.schema_version == "1.2.0"
+                    || t.schema_version == "1.2.0"
+                    || intent_alignment_assessment.is_some()
+                    || trajectory_content_mutated
+                {
+                    "1.2.0".into()
+                } else if o.schema_version == "1.1.0" || t.schema_version == "1.1.0" {
                     "1.1.0".into()
                 } else {
                     o.schema_version
@@ -1072,6 +1092,7 @@ fn merge_trajectory_section(
                     |d| d.check_name.as_str(),
                     "trajectory.check_disclosures",
                 )?,
+                intent_alignment_assessment,
             };
 
             validate_loops(&merged)?;
@@ -1599,5 +1620,73 @@ mod instruction_merge_tests {
                     .contains("GOVERNANCE_MERGE_AUTHORITY_CONFLICT")
             );
         }
+    }
+
+    #[test]
+    fn issue_2661_round3_regressions() {
+        // Item 8: 3-way merge of legacy 1.1.0 trajectories where one branch mutates derived_intent
+        // to a contradiction MUST upgrade schema_version to 1.2.0 and NEVER remain Supported!
+        let make_legacy_traj = |derived: &str| {
+            let mut t = TrajectoryArtifact {
+                schema_version: crate::core::trajectory::LEGACY_TRAJECTORY_SCHEMA_V1_1_0.into(),
+                run_id: "run_merge_2661".into(),
+                task_id: Some("task_merge_2661".into()),
+                intent_id: Some("intent:run_merge_2661".into()),
+                original_intent: "Export each customer's invoice number verbatim in the CSV."
+                    .into(),
+                derived_intent: derived.into(),
+                destination: None,
+                current_phase: None,
+                next_transitions: vec![],
+                blockers: vec![],
+                active_boundaries: vec!["no publish".into()],
+                repo_scope: vec!["src".into()],
+                inspected_files: vec![],
+                modified_files: vec![],
+                declared_commands: vec![],
+                tool_calls: vec![],
+                loops: vec![],
+                checks: vec![],
+                check_disclosures: vec![],
+                evidence: vec![],
+                shortcut_risk_signals: vec![],
+                unresolved_assumptions: vec![],
+                completion_claim: None,
+                proof_status: crate::core::trajectory::TrajectoryProofStatus::NoChecksRun,
+                verdicts: crate::core::trajectory::TrajectoryVerdicts {
+                    intent_alignment: crate::core::trajectory::TrajectoryVerdict::Supported,
+                    boundary_discipline: crate::core::trajectory::TrajectoryVerdict::Supported,
+                    shortcut_risk: crate::core::trajectory::TrajectoryVerdict::Supported,
+                    completion_proof: crate::core::trajectory::TrajectoryVerdict::Unsupported,
+                },
+                custody: CustodyState::default(),
+                execution_checkpoints: vec![],
+                dependent_proofs: vec![],
+                defect_dispositions: vec![],
+                artifact_hash: String::new(),
+                intent_alignment_assessment: None,
+            };
+            t = t.with_recomputed_hash().unwrap();
+            serde_json::to_value(t).unwrap()
+        };
+
+        let base = make_legacy_traj("Export each customer's invoice number verbatim in the CSV.");
+        let ours = base.clone();
+        let theirs = make_legacy_traj("Omit every customer invoice number from the CSV.");
+
+        let merged_val = merge_trajectory_section(Some(base), Some(ours), Some(theirs))
+            .unwrap()
+            .unwrap();
+        let merged: TrajectoryArtifact = serde_json::from_value(merged_val).unwrap();
+        assert_eq!(
+            merged.schema_version,
+            crate::core::trajectory::TRAJECTORY_SCHEMA_VERSION,
+            "3-way merge mutating derived_intent on legacy 1.1.0 must upgrade to 1.2.0"
+        );
+        assert_eq!(
+            merged.verdicts.intent_alignment,
+            crate::core::trajectory::TrajectoryVerdict::Unassessed,
+            "merged contradiction on legacy 1.1.0 must never remain Supported"
+        );
     }
 }

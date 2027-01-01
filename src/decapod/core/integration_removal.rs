@@ -568,12 +568,14 @@ fn is_valid_rendered_entrypoint(surface: &str, content: &str) -> bool {
         return true;
     }
 
-    if let Some(prev_body) = assets::previous_prompt_safety_template(surface) {
+    for prev_body in assets::recognized_prior_templates(surface) {
         let fp_input = format!(
             "decapod-entrypoint:{surface}\n<!-- decapod-release: {release} -->\n<!-- decapod-fingerprint: <fingerprint> -->\n{prev_body}"
         );
         let expected_fp = entrypoint_integrity::fingerprint(&fp_input);
-        return payload == prev_body && declared_fp == expected_fp;
+        if payload == prev_body && declared_fp == expected_fp {
+            return true;
+        }
     }
 
     false

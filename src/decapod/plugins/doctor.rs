@@ -336,25 +336,66 @@ fn check_migrations(
 }
 
 fn check_databases(data_root: &Path) -> Vec<CheckResult> {
+    use crate::core::witness_store::{WitnessDbHealthStatus, inspect_witness_db};
+
     if crate::core::state_runtime::is_state_store_root(data_root) {
         let witness_db = crate::core::state_runtime::witness_db_path_for_store(data_root);
-        let msg = if witness_db.is_file() {
-            format!(
-                "Local sidecar mode active (host witness store present at {})",
-                witness_db.display()
-            )
-        } else {
-            "Local sidecar mode active (no legacy decapod.db required)".to_string()
+        let integrity = inspect_witness_db(&witness_db);
+        let check = match integrity.status {
+            WitnessDbHealthStatus::Missing => CheckResult {
+                name: "DB: local-sidecar".to_string(),
+                status: CheckStatus::Pass,
+                message: "Local sidecar mode active (no legacy decapod.db required; Plane 4 witnesses.db not yet initialized)".to_string(),
+            },
+            WitnessDbHealthStatus::Healthy => {
+                let journal_mode = integrity.journal_mode.as_deref().unwrap_or("unknown");
+                if journal_mode.eq_ignore_ascii_case("wal") {
+                    CheckResult {
+                        name: "DB: local-sidecar".to_string(),
+                        status: CheckStatus::Warn,
+                        message: format!(
+                            "Plane 4 host witness store at {} uses legacy SQLite WAL mode (unsafe over virtiofs bind mounts); reopen or write to transition cleanly to DELETE mode",
+                            witness_db.display()
+                        ),
+                    }
+                } else {
+                    CheckResult {
+                        name: "DB: local-sidecar".to_string(),
+                        status: CheckStatus::Pass,
+                        message: format!(
+                            "Local sidecar mode active (Plane 4 host witness store healthy at {}, journal_mode={}, witnesses={})",
+                            witness_db.display(),
+                            journal_mode,
+                            integrity.witness_count.unwrap_or(0)
+                        ),
+                    }
+                }
+            }
+            WitnessDbHealthStatus::Corrupt | WitnessDbHealthStatus::Unreadable => {
+                let code = integrity
+                    .reason_code
+                    .as_deref()
+                    .unwrap_or("WITNESS_DB_CORRUPT");
+                let recover = integrity
+                    .recovery_command
+                    .as_deref()
+                    .unwrap_or("decapod state witness recover");
+                CheckResult {
+                    name: "DB: local-sidecar".to_string(),
+                    status: CheckStatus::Fail,
+                    message: format!(
+                        "CORRUPT Plane 4 host witness store at {} [{code}]: {} (run `{recover}`)",
+                        witness_db.display(),
+                        integrity.detail
+                    ),
+                }
+            }
         };
-        return vec![CheckResult {
-            name: "DB: local-sidecar".to_string(),
-            status: CheckStatus::Pass,
-            message: msg,
-        }];
+        return vec![check];
     }
     let expected_dbs = [("decapod.db", true)];
 
-    expected_dbs
+    let mut checks: Vec<CheckResult> = expected_dbs
         .iter()
         .map(|(db_name, is_required)| {
             let db_path = data_root.join(db_name);
@@ -386,7 +427,35 @@ fn check_databases(data_root: &Path) -> Vec<CheckResult> {
                 }
             }
         })
-        .collect()
+        .collect();
+
+    let legacy_witness_db = data_root.join(crate::core::witness_store::WITNESS_DB_NAME);
+    if legacy_witness_db.exists() {
+        let integrity = inspect_witness_db(&legacy_witness_db);
+        if matches!(
+            integrity.status,
+            WitnessDbHealthStatus::Corrupt | WitnessDbHealthStatus::Unreadable
+        ) {
+            let code = integrity
+                .reason_code
+                .as_deref()
+                .unwrap_or("WITNESS_DB_CORRUPT");
+            let recover = integrity
+                .recovery_command
+                .as_deref()
+                .unwrap_or("decapod state witness recover");
+            checks.push(CheckResult {
+                name: "DB: witnesses.db".to_string(),
+                status: CheckStatus::Fail,
+                message: format!(
+                    "CORRUPT Plane 4 host witness store at {} [{code}]: {} (run `{recover}`)",
+                    legacy_witness_db.display(),
+                    integrity.detail
+                ),
+            });
+        }
+    }
+    checks
 }
 
 fn check_version() -> CheckResult {

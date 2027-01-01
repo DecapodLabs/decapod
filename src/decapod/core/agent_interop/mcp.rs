@@ -289,7 +289,7 @@ pub fn mcp_tools() -> Vec<McpToolSchema> {
         },
         McpToolSchema {
             name: "decapod_inquisition_handoff".to_string(),
-            description: "Zero-write, zero-transcript PortableContextBundle v2 handoff composition carrying intent, commit anchor, claims, rejected alternatives, assumptions, delivery state, and LCM handles (read-only)."
+            description: "Zero-write, zero-transcript PortableContextBundle v2 handoff composition carrying intent, commit anchor, claims, rejected alternatives, assumptions, delivery state, bounded obligation pagination, explicit coverage, and LCM handles (read-only)."
                 .to_string(),
             read_only: true,
             requires_session: false,
@@ -300,7 +300,9 @@ pub fn mcp_tools() -> Vec<McpToolSchema> {
                 "properties": {
                     "task_id": { "type": "string" },
                     "session_id": { "type": "string" },
-                    "environment": { "type": "string" }
+                    "environment": { "type": "string" },
+                    "continuation_cursor": { "type": "string" },
+                    "max_obligations_per_page": { "type": "integer", "minimum": 1, "maximum": 128 }
                 }
             }),
         },

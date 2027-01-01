@@ -10,6 +10,11 @@
 use crate::cli::{MemoriaCli, MemoriaCommand};
 use crate::core::error::DecapodError;
 use crate::core::migration;
+use crate::core::sidecar_state::{REF_WRITERS_PREFIX, SidecarStateRepo};
+use crate::core::state_backend::{
+    AdvisoryKnowledgeInput, AdvisoryKnowledgeMetadata, KnowledgePlaneStore, StateBackendKind,
+};
+use crate::core::state_runtime;
 use crate::core::time;
 use crate::plugins::memoria_bridge::{
     self, AuthoritativeWriter, EpistemicClass, KnowledgeSemanticMeta, MemoriaCliAdapter,
@@ -327,6 +332,408 @@ fn resolve_start_dir(dir: Option<&Path>) -> Result<PathBuf, DecapodError> {
     }
 }
 
+/// Resolve the Decapod project root when `start` belongs to a repository whose active
+/// physical state backend is Memoria sidecar (`StateBackendKind::Sidecar`).
+fn resolve_sidecar_project_root(start: &Path) -> Option<PathBuf> {
+    let project_root = state_runtime::find_bounded_decapod_project_root(start)?;
+    if state_runtime::effective_state_backend_for_project(&project_root)
+        == StateBackendKind::Sidecar
+    {
+        Some(project_root)
+    } else {
+        None
+    }
+}
+
+fn now_unix_secs() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+fn sidecar_writer_id() -> String {
+    let actor = crate::current_agent_id();
+    let trimmed = actor.trim();
+    if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("unknown") {
+        "cli-memoria".to_string()
+    } else {
+        trimmed.to_string()
+    }
+}
+
+fn sanitize_writer_slug(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    for ch in raw.chars() {
+        if ch.is_ascii_alphanumeric() || ch == '-' || ch == '_' || ch == '.' {
+            out.push(ch.to_ascii_lowercase());
+        } else {
+            out.push('-');
+        }
+    }
+    let trimmed = out.trim_matches(['-', '.']);
+    if trimmed.is_empty() {
+        "cli-memoria".to_string()
+    } else {
+        trimmed.to_string()
+    }
+}
+
+fn is_pending_knowledge_status(status: &str) -> bool {
+    matches!(
+        status.trim().to_ascii_lowercase().as_str(),
+        "pending" | "proposed" | "draft"
+    )
+}
+
+fn tokenize_query_words(text: &str) -> Vec<String> {
+    text.split(|c: char| !c.is_ascii_alphanumeric() && c != '_' && c != '-')
+        .map(|w| w.trim().to_ascii_lowercase())
+        .filter(|w| !w.is_empty())
+        .collect()
+}
+
+fn classify_sidecar_knowledge_state(
+    has_remote: bool,
+    remote_error: Option<&str>,
+    total_entries: usize,
+    active_count: usize,
+    pending_count: usize,
+) -> (&'static str, &'static str, bool) {
+    if remote_error.is_some() {
+        if total_entries == 0 {
+            ("inaccessible", "inaccessible", false)
+        } else {
+            ("stale", "inaccessible", true)
+        }
+    } else {
+        let sync_state = if has_remote { "synced" } else { "local_only" };
+        let knowledge_state = if active_count == 0 && pending_count > 0 {
+            "pending"
+        } else if active_count == 0 {
+            "empty"
+        } else {
+            "populated"
+        };
+        (knowledge_state, sync_state, false)
+    }
+}
+
+fn sidecar_status_json(
+    project_root: &Path,
+    memoria_info: &EmbeddedMemoriaInfo,
+) -> Result<Value, DecapodError> {
+    let target = state_runtime::resolve_target_for_project(project_root)?;
+    let state_cfg = state_runtime::resolve_state_config_for_project(project_root);
+    let sidecar_present = memoria_core::git_transport::is_git_repository(&target.local_state_dir);
+    if !sidecar_present {
+        return Ok(json!({
+            "status": "ok",
+            "mode": "sidecar_memoria",
+            "physical_state_backend": "sidecar",
+            "authoritative_writer": "SidecarMemoria",
+            "stage": "SidecarAuthoritative",
+            "authority_plane": "advisory_memory",
+            "repo_root": project_root.display().to_string(),
+            "sidecar_path": target.local_state_dir.display().to_string(),
+            "sidecar_present": false,
+            "knowledge_state": "missing_sidecar",
+            "sync_state": "missing_sidecar",
+            "stale": false,
+            "remote_url": state_cfg.remote_url,
+            "remote_error": Value::Null,
+            "writer_refs": [],
+            "writer_ref_count": 0,
+            "entry_count": 0,
+            "active_entry_count": 0,
+            "pending_entry_count": 0,
+            "revoked_entry_count": 0,
+            "superseded_entry_count": 0,
+            "memoria_core_version": memoria_info.crate_version,
+            "standalone_cli_available": memoria_info.standalone_cli_available,
+        }));
+    }
+
+    let sidecar = SidecarStateRepo::open(&target.local_state_dir)?;
+    let has_remote = sidecar.remote_name().is_some();
+    let remote_error = if has_remote {
+        sidecar.fetch_writer_refs().err().map(|e| e.to_string())
+    } else {
+        None
+    };
+    let entries = sidecar.list_advisory_entries_local()?;
+    let writer_refs = KnowledgePlaneStore::list_writer_refs(&sidecar)?;
+    let status_report = sidecar.status()?;
+
+    let mut active_count = 0usize;
+    let mut pending_count = 0usize;
+    let mut revoked_count = 0usize;
+    let mut superseded_count = 0usize;
+    for entry in &entries {
+        match entry.status.trim().to_ascii_lowercase().as_str() {
+            "revoked" => revoked_count += 1,
+            "superseded" => superseded_count += 1,
+            s if is_pending_knowledge_status(s) => pending_count += 1,
+            _ => active_count += 1,
+        }
+    }
+
+    let (knowledge_state, sync_state, stale) = classify_sidecar_knowledge_state(
+        has_remote,
+        remote_error.as_deref(),
+        entries.len(),
+        active_count,
+        pending_count,
+    );
+
+    Ok(json!({
+        "status": "ok",
+        "mode": "sidecar_memoria",
+        "physical_state_backend": "sidecar",
+        "authoritative_writer": "SidecarMemoria",
+        "stage": "SidecarAuthoritative",
+        "authority_plane": "advisory_memory",
+        "repo_root": project_root.display().to_string(),
+        "sidecar_path": sidecar.repo_root().display().to_string(),
+        "sidecar_present": true,
+        "is_bare": status_report.is_bare,
+        "knowledge_state": knowledge_state,
+        "sync_state": sync_state,
+        "stale": stale,
+        "remote_name": status_report.remote_name,
+        "remote_url": status_report.remote_url.or(state_cfg.remote_url),
+        "remote_error": remote_error,
+        "writer_refs": writer_refs,
+        "writer_ref_count": writer_refs.len(),
+        "entry_count": entries.len(),
+        "active_entry_count": active_count,
+        "pending_entry_count": pending_count,
+        "revoked_entry_count": revoked_count,
+        "superseded_entry_count": superseded_count,
+        "memoria_core_version": memoria_info.crate_version,
+        "standalone_cli_available": memoria_info.standalone_cli_available,
+    }))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn sidecar_remember_json(
+    project_root: &Path,
+    content: &str,
+    title: Option<&str>,
+    scope: Option<&str>,
+    tags: &[String],
+    provenance: &str,
+    sensitivity: Sensitivity,
+) -> Result<Value, DecapodError> {
+    let sidecar = state_runtime::open_sidecar_for_project(project_root)?;
+    let writer_id = sidecar_writer_id();
+    let writer_slug = sanitize_writer_slug(&writer_id);
+    let resolved_scope = scope
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("repo")
+        .to_string();
+    let resolved_title = title
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(ToOwned::to_owned)
+        .unwrap_or_else(|| truncate_utf8_bytes(content, 72));
+    let seed = format!("{resolved_title}|{resolved_scope}|{content}");
+    let id = format!("mem_{}", &memoria_bridge::sha256_hex(seed.as_bytes())[..16]);
+    let restricted = matches!(sensitivity, Sensitivity::Restricted);
+
+    let input = AdvisoryKnowledgeInput {
+        writer_id: writer_id.clone(),
+        title: resolved_title.clone(),
+        body: content.to_string(),
+        source: provenance.to_string(),
+        tags: tags.to_vec(),
+        edges: Vec::new(),
+        event_time_secs: now_unix_secs(),
+    };
+    let meta = AdvisoryKnowledgeMetadata {
+        id: Some(id.clone()),
+        scope: resolved_scope.clone(),
+        merge_key: Some(id.clone()),
+        supersedes_id: None,
+        status: "active".to_string(),
+        ttl_policy: "persistent".to_string(),
+        expires_ts: None,
+        claim_id: None,
+    };
+
+    let (record_id, commit_oid) =
+        sidecar.capture_advisory_with_metadata(&input, &meta, sidecar.remote_name().is_some())?;
+    let source_ref = format!("{REF_WRITERS_PREFIX}/{writer_slug}");
+
+    Ok(json!({
+        "status": "ok",
+        "mode": "sidecar_memoria",
+        "physical_state_backend": "sidecar",
+        "authoritative_writer": "SidecarMemoria",
+        "stage": "SidecarAuthoritative",
+        "authority_plane": "advisory_memory",
+        "id": id,
+        "record_id": record_id,
+        "commit": commit_oid,
+        "writer_id": writer_id,
+        "source_ref": source_ref,
+        "title": resolved_title,
+        "scope": resolved_scope,
+        "restricted": restricted,
+        "sidecar_path": sidecar.repo_root().display().to_string(),
+        "memoria_core_version": embedded_memoria_core_version(),
+    }))
+}
+
+fn sidecar_recall_json(
+    project_root: &Path,
+    query: &str,
+    limit: usize,
+    ranked: bool,
+) -> Result<Value, DecapodError> {
+    let target = state_runtime::resolve_target_for_project(project_root)?;
+    let operation = if ranked { "recall" } else { "search" };
+    let sidecar_present = memoria_core::git_transport::is_git_repository(&target.local_state_dir);
+    if !sidecar_present {
+        return Ok(json!({
+            "status": "ok",
+            "mode": "sidecar_memoria",
+            "physical_state_backend": "sidecar",
+            "authoritative_writer": "SidecarMemoria",
+            "stage": "SidecarAuthoritative",
+            "authority_plane": "advisory_memory",
+            "operation": operation,
+            "sidecar_path": target.local_state_dir.display().to_string(),
+            "sidecar_present": false,
+            "query": query,
+            "knowledge_state": "missing_sidecar",
+            "sync_state": "missing_sidecar",
+            "stale": false,
+            "remote_error": Value::Null,
+            "pending_entry_count": 0,
+            "count": 0,
+            "results": [],
+            "memoria_core_version": embedded_memoria_core_version(),
+        }));
+    }
+
+    let sidecar = SidecarStateRepo::open(&target.local_state_dir)?;
+    let has_remote = sidecar.remote_name().is_some();
+    let remote_error = if has_remote {
+        sidecar.fetch_writer_refs().err().map(|e| e.to_string())
+    } else {
+        None
+    };
+    let entries = sidecar.list_advisory_entries_local()?;
+
+    let mut active_count = 0usize;
+    let mut pending_count = 0usize;
+    let q_lower = query.to_ascii_lowercase();
+    let q_terms: BTreeSet<String> = tokenize_query_words(query).into_iter().collect();
+
+    let mut scored = Vec::new();
+    for entry in entries {
+        let status_lower = entry.status.trim().to_ascii_lowercase();
+        if status_lower == "revoked" || status_lower == "superseded" {
+            continue;
+        }
+        if is_pending_knowledge_status(&status_lower) {
+            pending_count += 1;
+            continue;
+        }
+        active_count += 1;
+
+        let tags_joined = entry.tags.join(" ");
+        let searchable = format!(
+            "{} {} {} {} {}",
+            entry.title, entry.body, entry.source, entry.scope, tags_joined
+        );
+        let searchable_lower = searchable.to_ascii_lowercase();
+        let r_words: BTreeSet<String> = tokenize_query_words(&searchable).into_iter().collect();
+        let term_hits = q_terms.iter().filter(|t| r_words.contains(*t)).count() as i64;
+        let substr_hit = searchable_lower.contains(&q_lower);
+        if term_hits == 0 && !substr_hit {
+            continue;
+        }
+
+        let title_words: BTreeSet<String> =
+            tokenize_query_words(&entry.title).into_iter().collect();
+        let tag_words: BTreeSet<String> = tokenize_query_words(&tags_joined).into_iter().collect();
+        let title_bonus = q_terms.iter().filter(|t| title_words.contains(*t)).count() as i64 * 4;
+        let tag_bonus = q_terms.iter().filter(|t| tag_words.contains(*t)).count() as i64 * 2;
+        let exact_bonus = if substr_hit { 6 } else { 0 };
+        let score = if ranked {
+            term_hits * 10 + title_bonus + tag_bonus + exact_bonus
+        } else {
+            term_hits * 10 + exact_bonus
+        };
+        scored.push((score, entry));
+    }
+
+    scored.sort_by(|(sa, a), (sb, b)| {
+        sb.cmp(sa)
+            .then_with(|| b.recorded_at_secs.cmp(&a.recorded_at_secs))
+            .then_with(|| a.record_id.cmp(&b.record_id))
+    });
+    scored.truncate(limit);
+
+    let (knowledge_state, sync_state, stale) = classify_sidecar_knowledge_state(
+        has_remote,
+        remote_error.as_deref(),
+        active_count + pending_count,
+        active_count,
+        pending_count,
+    );
+
+    let items: Vec<Value> = scored
+        .into_iter()
+        .map(|(score, entry)| {
+            let id = entry
+                .entry_id
+                .clone()
+                .filter(|s| !s.trim().is_empty())
+                .unwrap_or_else(|| entry.record_id.clone());
+            json!({
+                "id": id,
+                "record_id": entry.record_id,
+                "title": entry.title,
+                "content": entry.body,
+                "provenance": entry.source,
+                "scope": entry.scope,
+                "tags": entry.tags,
+                "writer_id": entry.writer_id,
+                "source_ref": entry.source_ref,
+                "status": entry.status,
+                "authority_plane": "advisory_memory",
+                "recorded_at_secs": entry.recorded_at_secs,
+                "score": score,
+            })
+        })
+        .collect();
+
+    Ok(json!({
+        "status": "ok",
+        "mode": "sidecar_memoria",
+        "physical_state_backend": "sidecar",
+        "authoritative_writer": "SidecarMemoria",
+        "stage": "SidecarAuthoritative",
+        "authority_plane": "advisory_memory",
+        "operation": operation,
+        "sidecar_path": sidecar.repo_root().display().to_string(),
+        "sidecar_present": true,
+        "query": query,
+        "knowledge_state": knowledge_state,
+        "sync_state": sync_state,
+        "stale": stale,
+        "remote_error": remote_error,
+        "pending_entry_count": pending_count,
+        "count": items.len(),
+        "results": items,
+        "memoria_core_version": embedded_memoria_core_version(),
+    }))
+}
+
 fn git_in(dir: &Path, args: &[&str]) -> Result<String, DecapodError> {
     let out = Command::new("git")
         .arg("-C")
@@ -419,25 +826,42 @@ fn run_init(store: Option<&Path>, dir: Option<&Path>, format: &str) -> Result<()
         init_git_native_store(store_path)?
     } else {
         let start = resolve_start_dir(dir)?;
-        let repo_store = RepoMemoriaStore::init_idempotent(&start)?;
-        let mut state = repo_store.load_state()?;
-        let mut activated = false;
-        if state.authoritative_writer != AuthoritativeWriter::Memoria && state.generation == 0 {
-            state = activate_fresh_repo_memoria(&repo_store, false)?;
-            activated = true;
+        if let Some(project_root) = resolve_sidecar_project_root(&start) {
+            let sidecar = state_runtime::open_sidecar_for_project(&project_root)?;
+            let status_report = sidecar.status()?;
+            json!({
+                "status": "ok",
+                "mode": "sidecar_memoria",
+                "physical_state_backend": "sidecar",
+                "authoritative_writer": "SidecarMemoria",
+                "stage": "SidecarAuthoritative",
+                "authority_plane": "advisory_memory",
+                "repo_root": project_root.display().to_string(),
+                "sidecar_path": sidecar.repo_root().display().to_string(),
+                "is_bare": status_report.is_bare,
+                "memoria_core_version": embedded_memoria_core_version(),
+            })
+        } else {
+            let repo_store = RepoMemoriaStore::init_idempotent(&start)?;
+            let mut state = repo_store.load_state()?;
+            let mut activated = false;
+            if state.authoritative_writer != AuthoritativeWriter::Memoria && state.generation == 0 {
+                state = activate_fresh_repo_memoria(&repo_store, false)?;
+                activated = true;
+            }
+            json!({
+                "status": "ok",
+                "mode": "repo_memoria",
+                "repo_root": repo_store.repo_root.display().to_string(),
+                "memoria_dir": repo_store.dir.display().to_string(),
+                "repo_id": repo_store.repo_id,
+                "schema_version": state.schema_version,
+                "authoritative_writer": format!("{:?}", state.authoritative_writer),
+                "stage": format!("{:?}", state.stage),
+                "activated_fresh_store": activated,
+                "memoria_core_version": embedded_memoria_core_version(),
+            })
         }
-        json!({
-            "status": "ok",
-            "mode": "repo_memoria",
-            "repo_root": repo_store.repo_root.display().to_string(),
-            "memoria_dir": repo_store.dir.display().to_string(),
-            "repo_id": repo_store.repo_id,
-            "schema_version": state.schema_version,
-            "authoritative_writer": format!("{:?}", state.authoritative_writer),
-            "stage": format!("{:?}", state.stage),
-            "activated_fresh_store": activated,
-            "memoria_core_version": embedded_memoria_core_version(),
-        })
     };
 
     emit_output(&report, format, |v| {
@@ -473,32 +897,36 @@ fn run_status(
         })
     } else {
         let start = resolve_start_dir(dir)?;
-        let repo_store = RepoMemoriaStore::open_project(&start)?;
-        let state = repo_store.load_state()?;
-        let materialized = repo_store.materialize_state()?;
-        let revoked_count = materialized.revoked_ids.len();
-        let active_count = materialized
-            .entries
-            .keys()
-            .filter(|id| !materialized.revoked_ids.contains_key(*id))
-            .count();
-        json!({
-            "status": "ok",
-            "mode": "repo_memoria",
-            "repo_root": repo_store.repo_root.display().to_string(),
-            "memoria_dir": repo_store.dir.display().to_string(),
-            "repo_id": repo_store.repo_id,
-            "schema_version": state.schema_version,
-            "stage": format!("{:?}", state.stage),
-            "authoritative_writer": format!("{:?}", state.authoritative_writer),
-            "generation": state.generation,
-            "entry_count": materialized.entries.len(),
-            "active_entry_count": active_count,
-            "revoked_entry_count": revoked_count,
-            "event_count": materialized.events.len(),
-            "memoria_core_version": memoria_info.crate_version,
-            "standalone_cli_available": memoria_info.standalone_cli_available,
-        })
+        if let Some(project_root) = resolve_sidecar_project_root(&start) {
+            sidecar_status_json(&project_root, &memoria_info)?
+        } else {
+            let repo_store = RepoMemoriaStore::open_project(&start)?;
+            let state = repo_store.load_state()?;
+            let materialized = repo_store.materialize_state()?;
+            let revoked_count = materialized.revoked_ids.len();
+            let active_count = materialized
+                .entries
+                .keys()
+                .filter(|id| !materialized.revoked_ids.contains_key(*id))
+                .count();
+            json!({
+                "status": "ok",
+                "mode": "repo_memoria",
+                "repo_root": repo_store.repo_root.display().to_string(),
+                "memoria_dir": repo_store.dir.display().to_string(),
+                "repo_id": repo_store.repo_id,
+                "schema_version": state.schema_version,
+                "stage": format!("{:?}", state.stage),
+                "authoritative_writer": format!("{:?}", state.authoritative_writer),
+                "generation": state.generation,
+                "entry_count": materialized.entries.len(),
+                "active_entry_count": active_count,
+                "revoked_entry_count": revoked_count,
+                "event_count": materialized.events.len(),
+                "memoria_core_version": memoria_info.crate_version,
+                "standalone_cli_available": memoria_info.standalone_cli_available,
+            })
+        }
     };
 
     emit_output(&report, format, |v| {
@@ -509,6 +937,18 @@ fn run_status(
                 v["rev"].as_str().unwrap_or("HEAD"),
                 v["store"]["nodes"].as_u64().unwrap_or(0),
                 v["store"]["labels"].as_u64().unwrap_or(0),
+                v["memoria_core_version"].as_str().unwrap_or("unknown"),
+            )
+        } else if v["mode"] == "sidecar_memoria" {
+            format!(
+                "Sidecar Memoria: {} (state={}, sync={}, active={}, pending={}, revoked={}, writers={}, memoria-core={})",
+                v["sidecar_path"].as_str().unwrap_or(""),
+                v["knowledge_state"].as_str().unwrap_or("unknown"),
+                v["sync_state"].as_str().unwrap_or("unknown"),
+                v["active_entry_count"].as_u64().unwrap_or(0),
+                v["pending_entry_count"].as_u64().unwrap_or(0),
+                v["revoked_entry_count"].as_u64().unwrap_or(0),
+                v["writer_ref_count"].as_u64().unwrap_or(0),
                 v["memoria_core_version"].as_str().unwrap_or("unknown"),
             )
         } else {
@@ -804,68 +1244,80 @@ fn run_remember(
         )?
     } else {
         let start = resolve_start_dir(dir)?;
-        let repo_store = RepoMemoriaStore::open_project(&start)?;
-        let state = repo_store.load_state()?;
-        if state.authoritative_writer != AuthoritativeWriter::Memoria {
-            if state.generation == 0 && repo_store.materialize_state()?.entries.is_empty() {
-                activate_fresh_repo_memoria(&repo_store, false)?;
-            } else {
-                return Err(DecapodError::ValidationError(format!(
-                    "SINGLE_WRITER_VIOLATION: repository Memoria at '{}' is in stage {:?}; run `decapod memoria init` on a fresh store or complete migration first",
-                    repo_store.dir.display(),
-                    state.stage
-                )));
+        if let Some(project_root) = resolve_sidecar_project_root(&start) {
+            sidecar_remember_json(
+                &project_root,
+                trimmed_content,
+                title,
+                scope,
+                &parsed_tags,
+                provenance,
+                sensitivity,
+            )?
+        } else {
+            let repo_store = RepoMemoriaStore::open_project(&start)?;
+            let state = repo_store.load_state()?;
+            if state.authoritative_writer != AuthoritativeWriter::Memoria {
+                if state.generation == 0 && repo_store.materialize_state()?.entries.is_empty() {
+                    activate_fresh_repo_memoria(&repo_store, false)?;
+                } else {
+                    return Err(DecapodError::ValidationError(format!(
+                        "SINGLE_WRITER_VIOLATION: repository Memoria at '{}' is in stage {:?}; run `decapod memoria init` on a fresh store or complete migration first",
+                        repo_store.dir.display(),
+                        state.stage
+                    )));
+                }
             }
+            let resolved_scope = scope
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("repo")
+                .to_string();
+            let resolved_title = title
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(ToOwned::to_owned)
+                .unwrap_or_else(|| truncate_utf8_bytes(trimmed_content, 72));
+            let seed = format!("{resolved_title}|{resolved_scope}|{trimmed_content}");
+            let id = format!("mem_{}", &memoria_bridge::sha256_hex(seed.as_bytes())[..16]);
+            let now = time::now_epoch_z();
+            let restricted = matches!(sensitivity, Sensitivity::Restricted);
+            let record = MemoriaKnowledgeRecord {
+                id: id.clone(),
+                title: resolved_title.clone(),
+                content: trimmed_content.to_string(),
+                provenance: provenance.to_string(),
+                claim_id: None,
+                tags: parsed_tags.join(","),
+                created_at: now.clone(),
+                updated_at: Some(now),
+                dir_path: ".decapod/memoria".to_string(),
+                scope: resolved_scope.clone(),
+                status: "active".to_string(),
+                merge_key: id.clone(),
+                supersedes_id: None,
+                ttl_policy: "persistent".to_string(),
+                expires_ts: None,
+                post_cutover_write: true,
+                restricted,
+                semantic: Some(KnowledgeSemanticMeta {
+                    epistemic_class: EpistemicClass::Observation,
+                    ..KnowledgeSemanticMeta::default()
+                }),
+            };
+            let next_state = repo_store.write_entry_authoritative(record, None)?;
+            json!({
+                "status": "ok",
+                "mode": "repo_memoria",
+                "id": id,
+                "title": resolved_title,
+                "scope": resolved_scope,
+                "restricted": restricted,
+                "generation": next_state.generation,
+                "memoria_dir": repo_store.dir.display().to_string(),
+                "memoria_core_version": embedded_memoria_core_version(),
+            })
         }
-        let resolved_scope = scope
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .unwrap_or("repo")
-            .to_string();
-        let resolved_title = title
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(ToOwned::to_owned)
-            .unwrap_or_else(|| truncate_utf8_bytes(trimmed_content, 72));
-        let seed = format!("{resolved_title}|{resolved_scope}|{trimmed_content}");
-        let id = format!("mem_{}", &memoria_bridge::sha256_hex(seed.as_bytes())[..16]);
-        let now = time::now_epoch_z();
-        let restricted = matches!(sensitivity, Sensitivity::Restricted);
-        let record = MemoriaKnowledgeRecord {
-            id: id.clone(),
-            title: resolved_title.clone(),
-            content: trimmed_content.to_string(),
-            provenance: provenance.to_string(),
-            claim_id: None,
-            tags: parsed_tags.join(","),
-            created_at: now.clone(),
-            updated_at: Some(now),
-            dir_path: ".decapod/memoria".to_string(),
-            scope: resolved_scope.clone(),
-            status: "active".to_string(),
-            merge_key: id.clone(),
-            supersedes_id: None,
-            ttl_policy: "persistent".to_string(),
-            expires_ts: None,
-            post_cutover_write: true,
-            restricted,
-            semantic: Some(KnowledgeSemanticMeta {
-                epistemic_class: EpistemicClass::Observation,
-                ..KnowledgeSemanticMeta::default()
-            }),
-        };
-        let next_state = repo_store.write_entry_authoritative(record, None)?;
-        json!({
-            "status": "ok",
-            "mode": "repo_memoria",
-            "id": id,
-            "title": resolved_title,
-            "scope": resolved_scope,
-            "restricted": restricted,
-            "generation": next_state.generation,
-            "memoria_dir": repo_store.dir.display().to_string(),
-            "memoria_core_version": embedded_memoria_core_version(),
-        })
     };
 
     emit_output(&report, format, |v| {
@@ -874,6 +1326,15 @@ fn run_remember(
                 "Remembered node {} at {} (memoria-core {})",
                 v["node_id"],
                 v["commit"].as_str().unwrap_or(""),
+                v["memoria_core_version"].as_str().unwrap_or("unknown"),
+            )
+        } else if v["mode"] == "sidecar_memoria" {
+            format!(
+                "Remembered {} ({}) on {} in {} (memoria-core {})",
+                v["id"].as_str().unwrap_or(""),
+                v["title"].as_str().unwrap_or(""),
+                v["source_ref"].as_str().unwrap_or("refs/decapod/writers"),
+                v["sidecar_path"].as_str().unwrap_or(""),
                 v["memoria_core_version"].as_str().unwrap_or("unknown"),
             )
         } else {
@@ -958,33 +1419,37 @@ fn run_recall(
         })
     } else {
         let start = resolve_start_dir(dir)?;
-        let repo_store = RepoMemoriaStore::open_project(&start)?;
-        let mut matches = repo_store.search_entries(trimmed)?;
-        matches.truncate(effective_limit);
-        let items: Vec<Value> = matches
-            .iter()
-            .map(|entry| {
-                json!({
-                    "id": entry.id,
-                    "title": entry.title,
-                    "content": entry.content,
-                    "provenance": entry.provenance,
-                    "status": entry.status,
-                    "created_at": entry.created_at,
-                    "updated_at": entry.updated_at,
+        if let Some(project_root) = resolve_sidecar_project_root(&start) {
+            sidecar_recall_json(&project_root, trimmed, effective_limit, ranked)?
+        } else {
+            let repo_store = RepoMemoriaStore::open_project(&start)?;
+            let mut matches = repo_store.search_entries(trimmed)?;
+            matches.truncate(effective_limit);
+            let items: Vec<Value> = matches
+                .iter()
+                .map(|entry| {
+                    json!({
+                        "id": entry.id,
+                        "title": entry.title,
+                        "content": entry.content,
+                        "provenance": entry.provenance,
+                        "status": entry.status,
+                        "created_at": entry.created_at,
+                        "updated_at": entry.updated_at,
+                    })
                 })
+                .collect();
+            json!({
+                "status": "ok",
+                "mode": "repo_memoria",
+                "operation": if ranked { "recall" } else { "search" },
+                "memoria_dir": repo_store.dir.display().to_string(),
+                "query": trimmed,
+                "count": items.len(),
+                "results": items,
+                "memoria_core_version": embedded_memoria_core_version(),
             })
-            .collect();
-        json!({
-            "status": "ok",
-            "mode": "repo_memoria",
-            "operation": if ranked { "recall" } else { "search" },
-            "memoria_dir": repo_store.dir.display().to_string(),
-            "query": trimmed,
-            "count": items.len(),
-            "results": items,
-            "memoria_core_version": embedded_memoria_core_version(),
-        })
+        }
     };
 
     emit_output(&report, format, |v| {
@@ -1000,6 +1465,17 @@ fn run_recall(
                 v["operation"].as_str().unwrap_or("recall"),
                 count,
                 v["query"].as_str().unwrap_or(""),
+                v["memoria_core_version"].as_str().unwrap_or("unknown"),
+            )
+        } else if v["mode"] == "sidecar_memoria" {
+            let count = v["count"].as_u64().unwrap_or(0);
+            format!(
+                "Sidecar Memoria {} returned {} match(es) for {:?} (state={}, sync={}, memoria-core={})",
+                v["operation"].as_str().unwrap_or("recall"),
+                count,
+                v["query"].as_str().unwrap_or(""),
+                v["knowledge_state"].as_str().unwrap_or("unknown"),
+                v["sync_state"].as_str().unwrap_or("unknown"),
                 v["memoria_core_version"].as_str().unwrap_or("unknown"),
             )
         } else {

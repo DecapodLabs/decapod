@@ -1404,6 +1404,11 @@
       "id": "create2872",
       "summary": "Create initial cloud refs once and preserve a competing opener’s progress (#2872)",
       "input_digest": "sha256:6b9f15696bb548ce1a99a9f1a98aee43e4194c5f8ad91e917c03659c25680a19"
+    },
+    {
+      "id": "sync2903",
+      "summary": "Reconcile native history with the accepted #2903 merge (#2872)",
+      "input_digest": "sha256:9f430e252551b25648032f954f4049a34e8881820fdff33fdef2d963343078ea"
     }
   ],
   "intents": {

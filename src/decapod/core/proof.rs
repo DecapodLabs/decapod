@@ -71,6 +71,13 @@ pub struct ProjectProofConfig {
     /// self-authorized by a candidate branch beyond accepted base policy.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub skip_validation: bool,
+    /// Advisory GitHub Actions job names (exact provider display names) whose
+    /// failure or runner-acquisition cancellation is surfaced as a non-blocking
+    /// warning when every required obligation job in the accepted catalog passes
+    /// with verified custody. Authoritative only when identically accepted on the
+    /// target base commit; never downgrades any required catalog check (#2870).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub advisory_ci_jobs: Vec<String>,
     #[serde(default)]
     pub commands: Vec<ProofDef>,
 }

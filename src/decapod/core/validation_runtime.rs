@@ -74,6 +74,8 @@ pub struct ProofConfiguration {
     pub rust_workers: Option<rust_worker::Configuration>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub carrier: Option<super::proof_carrier::ProofCarrierConfig>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub advisory_ci_jobs: Vec<String>,
 }
 impl ProofConfiguration {
     pub(crate) fn uses_remote_preflight(&self) -> bool {
@@ -81,6 +83,11 @@ impl ProofConfiguration {
     }
 
     fn verify_source_ci_authority(&self, accepted: &Self) -> io::Result<()> {
+        if self.advisory_ci_jobs != accepted.advisory_ci_jobs {
+            return Err(invalid(
+                "ADVISORY_CI_JOBS_NOT_ACCEPTED: candidate cannot modify accepted [proof].advisory_ci_jobs policy",
+            ));
+        }
         if self.validation_github_actions_preflights
             != accepted.validation_github_actions_preflights
         {
@@ -623,6 +630,10 @@ pub struct DualRootBaseVerification {
     /// Remaining paths overlaid from `accepted_base_sha` in Pass 1
     /// (`original_base_verifier_paths \ retired_verifier_paths`).
     pub base_verifier_paths: BTreeSet<String>,
+    /// Net-new candidate-only whole-package test files (e.g., `*_test.go`) absent at
+    /// `accepted_base_sha` removed from the Pass 1 snapshot so accepted-base tests
+    /// compile cleanly against candidate production code (#2871).
+    pub exclude_candidate_only_paths: BTreeSet<String>,
     pub overlay_package_json_scripts: bool,
     /// Exact paths excluded from Pass 1 overlay by verified owner-authorized
     /// contract transitions (#2818).
@@ -1055,17 +1066,35 @@ fn git_output(
             "protocol.allow=never",
         ])
         .args(args);
+    let subcmd = args.first().copied().unwrap_or("read");
+    let cat_file_limit = crate::core::entrypoint_integrity::resolve_git_cat_file_timeout();
+    let command_limit = if subcmd == "cat-file" {
+        cat_file_limit
+    } else {
+        Duration::from_secs(30).max(cat_file_limit.min(Duration::from_secs(120)))
+    };
+    let effective_timeout = budget.remaining()?.min(command_limit);
     let capture = command.bounded_capture(
         ProcessLimits {
-            timeout: budget.remaining()?.min(Duration::from_secs(30)),
+            timeout: effective_timeout,
             max_output_bytes: budget.max_output_bytes,
         },
         budget.cancel,
     )?;
     if capture.termination != Termination::Exited {
+        if capture.termination == Termination::TimedOut {
+            return Err(invalid(
+                crate::core::entrypoint_integrity::format_git_timeout_under_load(
+                    subcmd,
+                    effective_timeout,
+                    capture.termination,
+                    capture.output.status.code(),
+                ),
+            ));
+        }
         return Err(invalid(format!(
             "bounded Git {} failed ({:?}, {:?})",
-            args.first().unwrap_or(&"read"),
+            subcmd,
             capture.termination,
             capture.output.status.code()
         )));
@@ -1484,12 +1513,22 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
                     .as_deref(),
                 )
                 .map_err(|err| invalid(format!("ACCEPTED_BASE_VERIFIER_FAILED: {err}")))?;
+            let exclude_candidate_only_paths =
+                super::repository_profile::collect_candidate_only_go_test_paths(
+                    &options.root,
+                    &base,
+                    &head,
+                    &transition_resolution.effective_base_verifier_paths,
+                    &intact_cmds,
+                    accepted.repository_contract.as_ref(),
+                );
             dual_root_verification = Some(DualRootBaseVerification {
                 accepted_base_sha: base.clone(),
                 accepted_commands: intact_cmds,
                 accepted_contract: accepted.repository_contract.clone(),
                 original_base_verifier_paths: transition_resolution.original_base_verifier_paths,
                 base_verifier_paths: transition_resolution.effective_base_verifier_paths,
+                exclude_candidate_only_paths,
                 overlay_package_json_scripts,
                 retired_verifier_paths: transition_resolution.retired_verifier_paths,
                 contract_transitions: transition_resolution.applied_transitions,
@@ -3046,6 +3085,7 @@ fn execute_dual_root_base_verifiers(
         &project.identity_inputs,
         &dual_root.accepted_base_sha,
         &dual_root.base_verifier_paths,
+        &dual_root.exclude_candidate_only_paths,
         dual_root.overlay_package_json_scripts,
         limits,
         budget.cancel,
@@ -3115,6 +3155,7 @@ fn execute_dual_root_base_verifiers(
             "check": key,
             "accepted_base_sha": dual_root.accepted_base_sha,
             "overlaid_paths": dual_root.base_verifier_paths,
+            "excluded_candidate_only_paths": dual_root.exclude_candidate_only_paths,
             "retired_verifier_paths": dual_root.retired_verifier_paths,
             "overlay_package_json_scripts": dual_root.overlay_package_json_scripts,
             "contract_transitions": dual_root.contract_transitions,
