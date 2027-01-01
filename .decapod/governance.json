@@ -1446,6 +1446,11 @@
       "id": "cp-fold-2920",
       "summary": "chore(merge): fold peer PR #2920 (#2917 stale reflection explanation) preserving ancestry",
       "input_digest": "sha256:8faf23df91095dcf2cd8c6c2d2a071a84079ac3f8e1baf753072edf482dbd216"
+    },
+    {
+      "id": "cp-merge-master-39790af48",
+      "summary": "Merge origin/master 39790af48 (peer PR #2920 already folded); no content change.",
+      "input_digest": "sha256:8faf23df91095dcf2cd8c6c2d2a071a84079ac3f8e1baf753072edf482dbd216"
     }
   ],
   "intents": {
