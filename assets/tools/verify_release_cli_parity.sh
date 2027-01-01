@@ -134,15 +134,26 @@ if [ -n "$ARCHIVE" ]; then
     echo "RELEASE_CLI_PARITY_FAILED: archive does not exist: $ARCHIVE" >&2
     exit 1
   fi
-  # cargo-dist supplies a SHA-256 sidecar. Bind it to the actual input,
-  # never to an arbitrary path printed in the checksum file.
+  # Verify the supplied archive directly. Never follow a path from a checksum record.
+  if [ -n "$CARGO_TOML" ] && [ -n "$TARGET_LABEL" ] && [ ! -s "$ARCHIVE.sha256" ]; then
+    echo "RELEASE_CLI_PARITY_FAILED: missing release checksum for $ARCHIVE" >&2
+    exit 1
+  fi
   if [ -e "$ARCHIVE.sha256" ]; then
-    expected="$(awk 'NR == 1 {print $1}' "$ARCHIVE.sha256")"
-    actual="$(shasum -a 256 < "$ARCHIVE" | awk '{print $1}')"
-    if [ "$expected" != "$actual" ]; then
-      echo "RELEASE_CLI_PARITY_FAILED: checksum mismatch for $ARCHIVE" >&2
-      exit 1
-    fi
+    python3 - "$ARCHIVE" <<'PY'
+import hashlib
+import sys
+
+archive = sys.argv[1]
+with open(archive + ".sha256", "rb") as checksum:
+    fields = checksum.readline(4096).split()
+digest = hashlib.sha256()
+with open(archive, "rb") as source:
+    for block in iter(lambda: source.read(1024 * 1024), b""):
+        digest.update(block)
+if not fields or fields[0] != digest.hexdigest().encode():
+    sys.exit(f"RELEASE_CLI_PARITY_FAILED: checksum mismatch for {archive}")
+PY
   fi
   case "$ARCHIVE" in
     *.tar.xz|*.txz|*.tar.gz|*.tgz|*.tar)

@@ -4,7 +4,7 @@ Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together
 
 ## Release digest contracts (#2642, #2849, #2879)
 
-The CI workflow retains DOCKER_TIMEOUT_WORKFLOW_DIGEST. The live release workflow uses DRAFT_GATED_RELEASE_WORKFLOW_DIGEST (sha256:4fc3154ca0e1a49f21b4ccc9b2d63002ae5f0763903acb1ffeca8313d9d386da) exclusively on the approved release path. The platform probe compares an adjacent SHA-256 file against its archive before extraction. Missing target assets stop staging with RELEASE_ARTIFACTS_INCOMPLETE. RELEASE_ARTIFACTS_EMPTY and RELEASE_ASSETS_NOT_VERIFIED stop empty publication and incomplete upload confirmation.
+The CI workflow retains DOCKER_TIMEOUT_WORKFLOW_DIGEST. The live release workflow uses DRAFT_GATED_RELEASE_WORKFLOW_DIGEST (sha256:4fc3154ca0e1a49f21b4ccc9b2d63002ae5f0763903acb1ffeca8313d9d386da) exclusively on the approved release path. The archive probe requires a nonempty adjacent SHA-256 file when both --cargo-toml and --target are supplied. It verifies every supplied sidecar with the existing Python runtime before extraction. Missing target assets stop staging with RELEASE_ARTIFACTS_INCOMPLETE. RELEASE_ARTIFACTS_EMPTY and RELEASE_ASSETS_NOT_VERIFIED stop empty publication and incomplete upload confirmation.
 
 ## Plane 4 Witness Integrity/Recovery CLI & `0.206.x` Entrypoint History Contracts (#2885, #2883)
 
@@ -4421,7 +4421,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1a2da85c601d0a7a1186641c4de7ddfd424a53f7aeab80f211db52b2c230f20d`
+- Repository signal fingerprint: `2b1a6a7a01d7366d5839aa3b4c8de806015fbcea5c4690ea03da153d8cd9ccc2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

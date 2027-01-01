@@ -128,6 +128,17 @@ fn real_compiled_release_archive_passes_cli_surface_and_reference_parity() {
 
     // 1. Full `.tar.xz` parity: extracted release binary vs `--source-cli` + `--reference-binary`.
     let archive_xz = pack_tar_archive(&temp, "decapod-test-target.tar.xz", &bin, true);
+    let manifest = repo_root().join("Cargo.toml");
+    let missing = run_parity(&[
+        "--archive",
+        archive_xz.to_str().unwrap(),
+        "--cargo-toml",
+        manifest.to_str().unwrap(),
+        "--target",
+        "test-native-xz",
+    ]);
+    assert!(!missing.status.success());
+    assert!(String::from_utf8_lossy(&missing.stderr).contains("missing release checksum"));
     let checksum = archive_xz.with_extension("xz.sha256");
     fs::write(
         &checksum,

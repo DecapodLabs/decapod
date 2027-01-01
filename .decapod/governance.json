@@ -1425,6 +1425,14 @@
       "proof_refs": [
         "src/decapod/core/readiness_profile/tests.rs"
       ]
+    },
+    {
+      "id": "portable-checksum-2879",
+      "summary": "Require release sidecars and use the existing Python dependency on minimal Linux hosts.",
+      "input_digest": "sha256:fa5ac22b1221419d62d7a630fe7790a195459f26caaa7e599944a0ffc36890b0",
+      "proof_refs": [
+        "tests/release_cli_parity_2849.rs"
+      ]
     }
   ],
   "intents": {
@@ -1615,32 +1623,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The paired release-plz and host workflow stages now define draft publication ownership.",
-          "reviewed_code_fingerprint": "1a2da85c601d0a7a1186641c4de7ddfd424a53f7aeab80f211db52b2c230f20d",
-          "reviewed_diff_fingerprint": "ec272a93f3079d54c2ad82ba0c3357052cc5da123aeb7a7beeea3c6d46f52361",
+          "reviewed_code_fingerprint": "2b1a6a7a01d7366d5839aa3b4c8de806015fbcea5c4690ea03da153d8cd9ccc2",
+          "reviewed_diff_fingerprint": "627a77be4c7dc3555e085ca89a8f6660f1a0866ecca0b0883d1da241b44173b1",
           "spec_material_hash": "f29f948ef4ba8fda22a94c7a5f1c7a8e0b658db7d58f33757c0666a0eec9c960"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The live contract binds the activated draft digest, sidecar and error conditions.",
-          "reviewed_code_fingerprint": "1a2da85c601d0a7a1186641c4de7ddfd424a53f7aeab80f211db52b2c230f20d",
-          "reviewed_diff_fingerprint": "ec272a93f3079d54c2ad82ba0c3357052cc5da123aeb7a7beeea3c6d46f52361",
-          "spec_material_hash": "66d3f3c23bab04da30a7b7ea1f394db3b073fbc59f9ada16d3b2a53a83757fcf"
+          "reviewed_code_fingerprint": "2b1a6a7a01d7366d5839aa3b4c8de806015fbcea5c4690ea03da153d8cd9ccc2",
+          "reviewed_diff_fingerprint": "627a77be4c7dc3555e085ca89a8f6660f1a0866ecca0b0883d1da241b44173b1",
+          "spec_material_hash": "9a704a42e807bac24c42b617b23c767207e6ef41938adcc9ce3f8a64288c531b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The runbook explains runner acquisition failure, draft recovery and anonymous archive checks.",
-          "reviewed_code_fingerprint": "1a2da85c601d0a7a1186641c4de7ddfd424a53f7aeab80f211db52b2c230f20d",
-          "reviewed_diff_fingerprint": "ec272a93f3079d54c2ad82ba0c3357052cc5da123aeb7a7beeea3c6d46f52361",
+          "reviewed_code_fingerprint": "2b1a6a7a01d7366d5839aa3b4c8de806015fbcea5c4690ea03da153d8cd9ccc2",
+          "reviewed_diff_fingerprint": "627a77be4c7dc3555e085ca89a8f6660f1a0866ecca0b0883d1da241b44173b1",
           "spec_material_hash": "c5bc65d227095fa3908873fa416959dde3cdee1696081c07002be1b9513bfaaf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "A candidate archive is hashed directly. Remote asset counts have a documented verification limit.",
-          "reviewed_code_fingerprint": "1a2da85c601d0a7a1186641c4de7ddfd424a53f7aeab80f211db52b2c230f20d",
-          "reviewed_diff_fingerprint": "ec272a93f3079d54c2ad82ba0c3357052cc5da123aeb7a7beeea3c6d46f52361",
+          "reviewed_code_fingerprint": "2b1a6a7a01d7366d5839aa3b4c8de806015fbcea5c4690ea03da153d8cd9ccc2",
+          "reviewed_diff_fingerprint": "627a77be4c7dc3555e085ca89a8f6660f1a0866ecca0b0883d1da241b44173b1",
           "spec_material_hash": "f7ab73521b7b12e46df5b7b382494e2370c2e23fe436d729dccdd416f4f83c2d"
         }
       ],
@@ -1652,14 +1660,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798792459Z"
+      "updated_at": "1798795680Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "No live tags, releases or repository policy settings changed"
       ],
-      "artifact_hash": "sha256:1957d4772409e27ef45ad9d20ec77420ba391a821b17fa9dd3d60282526b155e",
+      "artifact_hash": "sha256:b20529f1293373aed8687e37a15904e303bf80b2f2347a2b8253fb3061b877ef",
       "checks": [
         {
           "name": "historical_inputs",
@@ -1678,6 +1686,10 @@
           "status": "passed"
         },
         {
+          "name": "portable_parity",
+          "status": "passed"
+        },
+        {
           "name": "release_policies",
           "status": "passed"
         },
@@ -1686,7 +1698,7 @@
           "status": "failed"
         }
       ],
-      "current_phase": "Correct historical fixture inputs",
+      "current_phase": "Exercise joint Linux replay and portability",
       "custody": {
         "events": [
           {
@@ -1721,10 +1733,17 @@
             "intent_id": "intent:change_01MB83HCD4R66B3Q8HCTX57NFN",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MB83HCK7Z5GX0AY55FGRBW75",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MB83HCD4R66B3Q8HCTX57NFN",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB83HCK7Z5GX0AY55FGRBW75": {
@@ -1791,6 +1810,25 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "Exercise joint Linux replay and portability",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "assets/tools/verify_release_cli_parity.sh",
+                  "tests/release_cli_parity_2849.rs",
+                  ".decapod/config.toml",
+                  "The Fedora CoreOS check exposed an unavailable shasum binary. Use the already required Python runtime. Release flags require a sidecar. Missing and incorrect digests both rejected before extraction, then the valid 0.209.1 macOS archive passed 55 commands and 177 capabilities."
+                ],
+                "proof_refs": [
+                  "portable_parity"
+                ],
+                "scope": [
+                  "Release workflow, release-plz configuration, reviewed inventory, regression tests and release operations",
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1803,7 +1841,8 @@
       "destination": "pull request",
       "evidence": [
         "Preflight 53110415185 passed all 24 release policy tests. The historical preparation and dispatch comparisons incorrectly used the draft-era host. Independent reconstruction matched both historical fixtures after verifying the current and predecessor digests and all unchanged job boundaries.",
-        "Real 0.209.0 archive passed 55 command checks and 177 capabilities. Wrong digest rejected. The six host shell simulations passed on Bash 5 with stable settings and Bash 3 with prerelease settings. All 121 reviewed inventory paths reconciled."
+        "Real 0.209.0 archive passed 55 command checks and 177 capabilities. Wrong digest rejected. The six host shell simulations passed on Bash 5 with stable settings and Bash 3 with prerelease settings. All 121 reviewed inventory paths reconciled.",
+        "The Fedora CoreOS check exposed an unavailable shasum binary. Use the already required Python runtime. Release flags require a sidecar. Missing and incorrect digests both rejected before extraction, then the valid 0.209.1 macOS archive passed 55 commands and 177 capabilities."
       ],
       "inspected_files": [
         ".github/workflows/release.yml",
