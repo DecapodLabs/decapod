@@ -7,6 +7,68 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.209.0](https://github.com/DecapodLabs/decapod/compare/v0.208.0...v0.209.0) - 2027-01-01
+
+### Added
+
+- *(release,ci)* activate #2642 docker timeout and #2849 release CLI parity and admit #2879 draft-gated release controller
+- *(kernel)* harden intent alignment, stagnation, scope freeze, independence, and sidecar verification history (#2661, #2589, #2588, #2578, #2868)
+- *(marketplace)* extend agent-initiated authenticated checkout and durable recovery
+- *(policy)* add zero-CLI pre-PR --github-issue contract-transition approval ([#2882](https://github.com/DecapodLabs/decapod/pull/2882)) and 48-byte PKCS#8 v1 tolerance ([#2867](https://github.com/DecapodLabs/decapod/pull/2867))
+- *(governance)* scoped containment recovery ([#2880](https://github.com/DecapodLabs/decapod/pull/2880)) and exact selected-handoff pagination ([#2881](https://github.com/DecapodLabs/decapod/pull/2881))
+- *(sidecar)* wire verification target/workunit lookups ([#2868](https://github.com/DecapodLabs/decapod/pull/2868)) and align memoria CLI ([#2843](https://github.com/DecapodLabs/decapod/pull/2843))
+- *(kernel)* implement validation, custody, sidecar history, signer init, and docs hardening (#2866, #2867, #2868, #2869, #2870, #2871)
+
+### Fixed
+
+- load-aware preflight/git timeouts ([#2901](https://github.com/DecapodLabs/decapod/pull/2901)), canonical local target isolation ([#2682](https://github.com/DecapodLabs/decapod/pull/2682)), HTTP parity timeout ([#2642](https://github.com/DecapodLabs/decapod/pull/2642)), and error-recovery docs (#2882, #2871)
+- *(peer-collaboration)* verify all intent-required results are present before discharging shared obligations ([#2895](https://github.com/DecapodLabs/decapod/pull/2895))
+- *(merge)* restore assert closing delimiter in validation_history #2868 tests
+- *(kernel)* close Round-4 glob, state-freshness, delegation, and conflict-budget findings (#2588, #2578, #2589)
+- *(kernel)* close Round-3 adversarial verification findings and reconcile Living Specs (#2661, #2589, #2588, #2578, #2868)
+- *(kernel)* close Round-2 adversarial boundary bypasses and reconcile Living Specs (#2661, #2589, #2588, #2578, #2868)
+- *(tests)* satisfy clippy::cloned_ref_to_slice_refs in obligation_ledger_tests ([#2589](https://github.com/DecapodLabs/decapod/pull/2589))
+- *(marketplace)* box telemetry_summary in CheckoutInitiationOutcome for clippy
+- *(storage,entrypoints)* eliminate Plane 4 WAL corruption with forensic CLI recovery ([#2885](https://github.com/DecapodLabs/decapod/pull/2885)) and register 0.206.x entrypoint history ([#2883](https://github.com/DecapodLabs/decapod/pull/2883))
+- *(research)* bind Omnigent qualification to public evidence ([#2862](https://github.com/DecapodLabs/decapod/pull/2862))
+- *(handoff)* exact scoped task/obligation lookup, pagination, coverage, and intent binding ([#2881](https://github.com/DecapodLabs/decapod/pull/2881))
+- *(sidecar)* satisfy clippy::nonminimal_bool and preserve lookup() historical retention
+- *(cloud,todo)* emit darkmatter backend label for Memoria Cloud todo envelopes ([#2875](https://github.com/DecapodLabs/decapod/pull/2875))
+- *(sidecar,tests)* force non-interactive git prompts ([#2874](https://github.com/DecapodLabs/decapod/pull/2874)) and fix Bazel decapod binary resolution in policy tests
+
+### Other
+
+- *(governance)* reconcile 11-branch consolidation verifier, specs, and reviews
+- *(merge)* integrate #2901/#2682 load-aware preflight, canonical-local isolation, and error-recovery docs
+- *(merge)* integrate #2868/#2843 sidecar verification parity and memoria CLI routing
+- *(merge)* integrate PR #2897 agent-initiated authenticated checkout preserving ancestry
+- *(merge)* integrate PR #2898 Formal Factory Ring-0 contracts and #2868 hardening
+- *(merge)* integrate P0 #2885/#2883 witness recovery and 0.206.x entrypoint history
+- *(merge)* sync with origin/master ([#2896](https://github.com/DecapodLabs/decapod/pull/2896)) and reconcile governance
+- *(merge)* integrate origin/master (#2896 / #2881) into Formal Factory branch (#2661, #2589, #2588, #2578, #2868)
+- merge origin/master ([#2896](https://github.com/DecapodLabs/decapod/pull/2896)) and reconcile specs
+- Merge remote-tracking branch 'origin/master' into agent/agent-sidecar-2868-2843/bend_01mb4t8h76vv0bq4-sidecar-verify-memoria
+- sync origin/master (41fe41061) with #2885 and #2883
+- *(merge)* sync origin/master 41fe41061 (v0.208.0) and refresh v0.208.0 projections
+- *(marketplace)* allow clippy::disallowed_types on loopback mock server helper
+- *(merge)* sync with origin/master (v0.208.0), reconcile governance, and refresh projections
+- sync origin/master v0.208.0 (9256cefe3) for #2885 and #2883
+- Merge v0.208.0 and refresh Decapod release projections ([#2862](https://github.com/DecapodLabs/decapod/pull/2862))
+- Merge remote-tracking branch 'origin/master' into agent/decapod-checkout/secu_01mb5evhrh71axm2-agent-checkout
+- *(merge)* integrate origin/master (v0.208.0) into #2881 handoff branch
+- *(merge)* sync origin/master 70a3a0a78 (PR #2893) and refresh v0.207.1 specs
+- sync origin/master (70a3a0a78) with #2885 Plane 4 witness recovery and #2883 0.206.x entrypoint history
+- *(merge)* sync origin/master 9f3387661 (PR #2887) and refresh v0.207.1 specs
+- Merge accepted Marketplace workflows and preserve Omnigent qualification evidence ([#2862](https://github.com/DecapodLabs/decapod/pull/2862))
+- *(merge)* integrate origin/master ([#2893](https://github.com/DecapodLabs/decapod/pull/2893)) into #2881 handoff branch
+- *(continuity)* link fresh clones to the verified Omnigent evidence ([#2862](https://github.com/DecapodLabs/decapod/pull/2862))
+- *(handoff)* sync docs_cli.rs handoff contract generator with command-contracts.md ([#2881](https://github.com/DecapodLabs/decapod/pull/2881))
+- *(merge)* integrate origin/master ([#2887](https://github.com/DecapodLabs/decapod/pull/2887)) into #2881 handoff branch
+- Merge remote-tracking branch 'origin/master' into agent/agent-sidecar-2868-2843/bend_01mb4t8h76vv0bq4-sidecar-verify-memoria
+- *(merge)* sync origin/master 8c8bdf47b (v0.207.1) and refresh v0.207.1 projections
+- *(merge)* sync origin/master b36fc4c78 (PR #2876 memoria-core 0.6.0) and refresh v0.207.0 specs
+- *(governance)* merge origin/master (v0.207.0) and update Living Specs for #2866-#2871
+
 ## [0.208.0](https://github.com/DecapodLabs/decapod/compare/v0.207.1...v0.208.0) - 2026-12-31
 
 ### Fixed
