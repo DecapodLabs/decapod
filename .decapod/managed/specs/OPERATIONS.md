@@ -109,6 +109,13 @@
 
 ## Operating Fast Local Pre-Push Preflight (#2848) & Two-Step Release CLI Parity Activation (#2849)
 
+For a Linux release archive, check both the parity receipt and the script's
+exit status (#2910). The container writes probe results under `/out` as the
+runner's numeric UID and GID, with `HOME=/tmp`. This lets the runner remove
+the nested results on both success and rejection. A passing receipt followed
+by a cleanup error still blocks upload. Run
+`cargo test --locked --test release_cli_parity_2849` to exercise both paths.
+
 - **Recovering from local pre-push preflight failures (`#2848`)**:
   - **`LOCAL_PREFLIGHT_GOVERNANCE_FAILED`**: Record current-PR falsifiable claims (`decapod govern artifacts claim --id <id> --statement "..." --falsifier "..." --status open --proof-ref <path>`), ensure plan (`decapod govern plan approve`) and trajectory (`decapod govern trajectory init`) sections plus canonical `spec_reviews` and checkpoints are present in `.decapod/governance.json`, commit, and rerun `decapod validate`.
   - **`LOCAL_PREFLIGHT_FMT_FAILED`**: Run `cargo fmt --all`, checkpoint (`decapod govern artifacts checkpoint`), commit, and rerun `decapod validate`.
@@ -1072,7 +1079,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1b75e757a30ed06759e0042c2d6503d1b26fc0046006cd81fef420ce37aee94a`
+- Repository signal fingerprint: `69655d4b1f041b6dc06cbcf8840a331b62a3df9fc7a1bdd03ba7037056e17445`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

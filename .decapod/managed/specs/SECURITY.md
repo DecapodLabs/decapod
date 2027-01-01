@@ -101,6 +101,11 @@
 
 ## Fail-Fast Local Preflight Non-Authority (#2848) & Release CLI Parity / Workflow Digest Pinning Boundaries (#2849)
 
+The release probe keeps the extracted executable and probe script mounted
+read-only (#2910). Only the results directory accepts writes back to the
+runner. Preserve the runner's UID and GID on those writes so cleanup
+requires neither elevated host permissions nor a shared writable directory.
+
 - **Local preflight can never grant publication readiness (`#2848`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/core/validation_runtime/snapshot.rs`)**: `local_preflight::check_remote_pre_push` returns `io::Result<Option<Blocker>>` strictly as a pre-push fail-fast gate. Passing local governance and `rustfmt` checks never creates a `VerifiedCheck`, never constructs an `ExecutionSelection`, and never sets `ready = true` or `publication_ready = true`; remote source-CI execution and authenticated artifact custody remain the sole authority for PR publication readiness. Failing local preflight aborts before `transport::accepted_target` and `transport::publish` so zero remote refs are pushed.
 - **Fail-closed release CLI surface parity & exact workflow digest pinning (`#2849`, `assets/tools/verify_release_cli_parity.sh`, `src/decapod/core/readiness_profile.rs`)**: `verify_release_cli_parity.sh` extracts release archives into `umask 077` temporary directories with cleanup traps, probes binaries inside an isolated working directory without mutating repo state, and fails closed (`RELEASE_CLI_PARITY_FAILED`) on missing subcommands, version drift, malformed JSON, or capability omissions vs `--source-cli` / `--reference-binary`. `RELEASE_CLI_PARITY_WORKFLOW_DIGEST` is exact-SHA-256 and path-bound exclusively to `.github/workflows/release.yml` alongside `release-images.yml` without modifying `release-owner`, `release-publish`, or PR readiness obligations.
 
@@ -2300,7 +2305,7 @@ An absent parent cannot start a new history. A native revision takes precedence 
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1b75e757a30ed06759e0042c2d6503d1b26fc0046006cd81fef420ce37aee94a`
+- Repository signal fingerprint: `69655d4b1f041b6dc06cbcf8840a331b62a3df9fc7a1bdd03ba7037056e17445`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

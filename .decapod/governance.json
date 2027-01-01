@@ -1431,6 +1431,11 @@
       "id": "cp-2910-final-reviews",
       "summary": "Bind canonical spec reviews for the combined #2910/#2907/#2908/#2909 candidate on v0.209.1.",
       "input_digest": "sha256:acde74d0fb9124085030687f5a4307d8198dc766735e4f403da816e71480c3c4"
+    },
+    {
+      "id": "cp-fold-2918",
+      "summary": "chore(merge): fold peer PR #2918 (#2910 runner-owned parity probe output) preserving ancestry",
+      "input_digest": "sha256:bcf076eb0bffbbf3b8472730f4824331198b7927e7143ec85a2d6a6dcf2d07e2"
     }
   ],
   "intents": {
