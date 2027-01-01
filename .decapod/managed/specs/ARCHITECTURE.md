@@ -1,3 +1,13 @@
+## Container/VirtioFS-Aware Checkout Observation Timeout Architecture (#2908)
+
+- **Bounded timeout resolution & typed timeout propagation (`src/decapod/core/workspace.rs`)**:
+  - `resolve_observe_checkout_timeout_from_raw(raw, container_or_load)` resolves `15s` on native hosts and `45s` when `observe_checkout_container_or_load()` detects a container (`DECAPOD_CONTAINER`, `/.dockerenv`, `/run/.containerenv`, `container` env) or elevated host load (`local_preflight::host_under_ambient_load()`), clamping `DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS` strictly to `[15, 180]s` and falling back to the bounded default on `0`/invalid input.
+  - `listed_worktrees_with_git` and `git_capture_checkout_probe` execute bounded captures (`ProcessLimits` capped at `180s`, `8 MiB` max output) and classify `Termination::TimedOut` explicitly as `CheckoutObservationTimeout` (`is_worktree_list = true` for `worktree list --porcelain -z`) rather than silently swallowing timeouts into `registered = false`.
+  - `observe_checkout_checked(path) -> Result<CheckoutIdentity, CheckoutObservationTimeout>` surfaces typed timeouts to authoring custody while preserving `pub fn observe_checkout(path) -> CheckoutIdentity` (which fails closed to `CheckoutIdentity::unknown()` on timeout for backwards-compatible callers) and surfacing `decapod workspace prune-merged` in `get_workspace_status_for_actor`'s `resolve_hint`.
+- **Fail-closed authoring custody & TOCTOU recheck separation (`src/decapod/core/authoring.rs`)**:
+  - Routes all initial checkout verification and pre-commit TOCTOU re-observation call sites (`attach_external_authoring`, `detach_external_authoring`, `check_authoring`, `state_attach_external_authoring`, `state_detach_external_authoring`, `state_check_authoring`) through `workspace::observe_checkout_checked(checkout)`.
+  - Distinguishes transient VirtioFS `worktree list` timeouts (`AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD` + `decapod workspace prune-merged`) from genuine checkout mutation (`reobserved != observed` -> `AUTHORING_CHECKOUT_CHANGED`) and genuine unregistered/protected/main checkouts (`AUTHORING_CHECKOUT_UNVERIFIED` without `TIMEOUT_UNDER_LOAD`).
+
 ## Two-Step Workflow Governance Activation (#2642, #2849) & Draft-Gated Release Controller Admission (#2879)
 
 - **Live workflow activations & inventory reconciliation (`.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.decapod/config.toml`)**:
@@ -3623,7 +3633,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `939bab4b50cee7f8ed78610468f080cc02169375e4c93de95b9251a295530e96`
+- Repository signal fingerprint: `64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

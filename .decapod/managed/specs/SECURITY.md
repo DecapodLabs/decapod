@@ -1,3 +1,10 @@
+## Fail-Closed Bounded Checkout Observation Ceilings (#2908)
+
+- **Strict `INV-BOUNDED-VALIDATE` ceiling & zero timeout-as-pass (`src/decapod/core/workspace.rs`, `src/decapod/core/authoring.rs`)**:
+  - `DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS` clamps strictly to `[15, 180]` seconds and ignores `0`, negative, or non-numeric overrides (falling back to the bounded `15s` native or `45s` container/load default), preventing unbounded hangs.
+  - A timed-out `git worktree list --porcelain -z` or checkout probe ALWAYS fails closed (`Err(CheckoutObservationTimeout)` -> `AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD` in `authoring.rs`, `registered = false` in `observe_checkout()`) and never passes as a verified registered worktree.
+  - Genuine unregistered directories, symlink aliases, protected branches, main checkouts, and actual branch/worktree mutations between observations continue failing closed with exact `AUTHORING_CHECKOUT_UNVERIFIED` or `AUTHORING_CHECKOUT_CHANGED` errors without `TIMEOUT_UNDER_LOAD`.
+
 ## Path-Bound Workflow Digest Custody & Fail-Closed Release Asset Publication (#2642, #2849, #2879, #2910)
 
 - **Least-privilege release parity container execution (`assets/tools/verify_release_cli_parity.sh`, `#2910`)**: `--docker-image` probes drop container root execution by passing `--user "$(id -u):$(id -g)" -e HOME=/tmp` against `umask 077` host-owned bind mounts (`/probe:ro`, `/run_probe.sh:ro`, `/out:rw`), preserving read-only binary/script isolation and unprivileged cleanup without weakening `RELEASE_CLI_PARITY_FAILED` enforcement or mutating `.github/workflows/release.yml`.
@@ -2277,7 +2284,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `939bab4b50cee7f8ed78610468f080cc02169375e4c93de95b9251a295530e96`
+- Repository signal fingerprint: `64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

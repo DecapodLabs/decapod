@@ -1406,6 +1406,11 @@
       "id": "cp-fix-2910-release-parity-uid",
       "summary": "Fix #2910: pass --user uid:gid and -e HOME=/tmp to docker run in verify_release_cli_parity.sh with RED->GREEN test in tests/release_cli_parity_2849.rs and updated 0.209.0 Living Specs/projections.",
       "input_digest": "sha256:971bba3501956a100813d52263a16f58c536d333e166abf89b3f5dd7405d47e5"
+    },
+    {
+      "id": "cp-merge-2908-observe-checkout",
+      "summary": "Merge #2908 (357bc4131: container/VirtioFS load-aware observe_checkout timeout) via --no-ff preserving full commit ancestry alongside #2910.",
+      "input_digest": "sha256:6f5924687834811e4a18ddb44b8fe7c421ce73c4dd023cf3b22ffb7e5400f92b"
     }
   ],
   "intents": {
@@ -1448,36 +1453,36 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "P0 #2910 changes only docker run --user/HOME flags inside assets/tools/verify_release_cli_parity.sh; no architectural boundary changes.",
-          "reviewed_code_fingerprint": "939bab4b50cee7f8ed78610468f080cc02169375e4c93de95b9251a295530e96",
-          "reviewed_diff_fingerprint": "4fc6868eeac4502f8e97c987e8f76865746c3a0701bf5c295c25e19592417875",
-          "spec_material_hash": "c1997beeefb22b2b885a629c4a62492f2e4606305147241141b94e7f0763576e"
+          "reason": "Integrated #2908 container/VirtioFS load-aware observe_checkout() architecture alongside #2910.",
+          "reviewed_code_fingerprint": "64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40",
+          "reviewed_diff_fingerprint": "f5528afbdecc2d77b8d9ee34bd581529fe3016b8b1a6b3fa74b3a8d3dfeeeddd",
+          "spec_material_hash": "9fb327f415d168d70f36017cd54234cf8fef3a348aa34376d30506b9ac6f1b0e"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "P0 #2910 preserves all CLI flags and receipt schemas of assets/tools/verify_release_cli_parity.sh and keeps .github/workflows/release.yml byte-identical.",
-          "reviewed_code_fingerprint": "939bab4b50cee7f8ed78610468f080cc02169375e4c93de95b9251a295530e96",
-          "reviewed_diff_fingerprint": "4fc6868eeac4502f8e97c987e8f76865746c3a0701bf5c295c25e19592417875",
-          "spec_material_hash": "375d890944c9c4a798ea2a1bfa4e2642fbf4268a2dff552d61000f618213deb3"
+          "reason": "Integrated #2908 DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS and AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD interfaces alongside #2910.",
+          "reviewed_code_fingerprint": "64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40",
+          "reviewed_diff_fingerprint": "f5528afbdecc2d77b8d9ee34bd581529fe3016b8b1a6b3fa74b3a8d3dfeeeddd",
+          "spec_material_hash": "52f67c41c35b1165ae3b2cf427506879d91cdd2c60849efb823c1c6990f5669f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2910 --user uid:gid and -e HOME=/tmp container execution in verify_release_cli_parity.sh for Linux release runners.",
-          "reviewed_code_fingerprint": "939bab4b50cee7f8ed78610468f080cc02169375e4c93de95b9251a295530e96",
-          "reviewed_diff_fingerprint": "4fc6868eeac4502f8e97c987e8f76865746c3a0701bf5c295c25e19592417875",
-          "spec_material_hash": "974c74aeb99896b831aabc6d9b8ea1a5a55995c59184698505836e241a3ea8c7"
+          "reason": "Integrated #2908 and #2910 operational guidance including prune-merged hint and host uid:gid parity containers.",
+          "reviewed_code_fingerprint": "64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40",
+          "reviewed_diff_fingerprint": "f5528afbdecc2d77b8d9ee34bd581529fe3016b8b1a6b3fa74b3a8d3dfeeeddd",
+          "spec_material_hash": "f8147101f4dca2931caead3318c7f5aa55a5604bae0779316de87f1b6624b8f4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2910 least-privilege numeric UID/GID container execution preserving read-only /probe and /run_probe.sh mounts and RELEASE_CLI_PARITY_FAILED enforcement.",
-          "reviewed_code_fingerprint": "939bab4b50cee7f8ed78610468f080cc02169375e4c93de95b9251a295530e96",
-          "reviewed_diff_fingerprint": "4fc6868eeac4502f8e97c987e8f76865746c3a0701bf5c295c25e19592417875",
-          "spec_material_hash": "54934ed69bc0374162a5200315c5a3ae74868e891db6acc06057aab4e7bbacce"
+          "reason": "Integrated #2908 fail-closed checkout timeout boundaries and #2910 least-privilege release parity container execution.",
+          "reviewed_code_fingerprint": "64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40",
+          "reviewed_diff_fingerprint": "f5528afbdecc2d77b8d9ee34bd581529fe3016b8b1a6b3fa74b3a8d3dfeeeddd",
+          "spec_material_hash": "31ed009e98d5ed57c54a244c0bebafa5c2684c358509485318221bfa7aad7d45"
         }
       ],
       "state": "APPROVED",
@@ -1488,7 +1493,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798780063Z"
+      "updated_at": "1798780211Z"
     },
     "trajectory": {
       "active_boundaries": [

@@ -1,3 +1,12 @@
+## Container/VirtioFS-Aware `observe_checkout()` Timeout & Diagnostics Verification (#2908)
+
+- **RED -> GREEN reproduction (`tests/unit/core/workspace_tests.rs`, baseline `3fba1527bbc9`)**:
+  - **RED baseline** on unmodified `3fba1527bbc9`: `red_baseline_2908_worktree_list_timeout_must_report_timeout_under_load_and_prune_hint` timed out at `15.15s` with generic `I/O error: subprocess deadline exceeded; owned group terminated and child reaped` (lacking both `TIMEOUT_UNDER_LOAD` and `decapod workspace prune-merged`).
+  - **GREEN unit verification (`cargo test --locked --offline --lib -- --test-threads=2 core::workspace::tests:: core::authoring:: core::docs::tests::`)**:
+    - `core::workspace::tests::observe_checkout_timeout_clamping_and_container_default_2908`: proves `15s` native default, `45s` container/VirtioFS/load default, `[15, 180]s` clamping (`1`/`14` -> `15s`, `181`/`99999` -> `180s`, `75` -> `75s`), and `0`/empty/negative/non-numeric fallback to bounded defaults (`INV-BOUNDED-VALIDATE`).
+    - `core::workspace::tests::observe_checkout_worktree_list_timeout_emits_timeout_under_load_and_prune_hint_fail_closed_2908`: exercises a fake `git` binary stalling specifically on `worktree list` (`120ms` timeout) to prove fail-closed `AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD` + `decapod workspace prune-merged` + `DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS` (never `AUTHORING_CHECKOUT_CHANGED`, never passing as verified), paired with negative controls proving non-Git unregistered directories return `registered = false` without `TIMEOUT_UNDER_LOAD` and actual branch switches produce distinct `CheckoutIdentity` values for `AUTHORING_CHECKOUT_CHANGED`.
+    - Adjacent suites (`core::workspace::tests::*`, `core::authoring::*`, `core::docs::tests::*`, `tests/doc_alignment.rs`, `tests/docs_manifest_parity.rs`) plus `cargo fmt --all -- --check`, targeted `clippy`, `bash assets/tools/source_ci/pre-build-validate.sh`, and `verify-checkpoints --publication-material` confirm zero regressions.
+
 ## Workflow Rollout Activation (#2642, #2849, #2910) & Draft-Gated Release Controller Admission (#2879) Verification
 
 - **RED -> GREEN Docker UID/GID scratch-cleanup regression (`#2910`, `tests/release_cli_parity_2849.rs::docker_mode_runs_as_caller_uid_gid_and_cleans_up_scratch_2910`)**:
@@ -3562,7 +3571,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `939bab4b50cee7f8ed78610468f080cc02169375e4c93de95b9251a295530e96`
+- Repository signal fingerprint: `64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

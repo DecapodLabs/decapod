@@ -1,3 +1,10 @@
+## Operating Container/VirtioFS Checkout Observation Timeouts (#2908)
+
+- **Triaging `AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD` on containerized VirtioFS mounts**:
+  1. Reclaim stale clean merged worktrees so `git worktree list --porcelain -z` stays fast: run `decapod workspace prune-merged --dry-run` followed by `decapod workspace prune-merged`.
+  2. Serialize concurrent host validations with `decapod validate --wait-for-slot` (or `DECAPOD_VALIDATE_MAX_LOCAL_SLOTS=1`).
+  3. Inside containers, `observe_checkout()` automatically defaults to `45s` (vs `15s` native host); under sustained VirtioFS contention, operators may raise `DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS` up to `180` seconds (`[15, 180]s`, bounded by `INV-BOUNDED-VALIDATE`). Timeouts always remain fail-closed and never admit an unverified checkout.
+
 ## Two-Step Release Workflow Rollout Playbook (#2642, #2849, #2879, #2910)
 
 - **Activated live checks (`#2642`, `#2849`, `#2910`)**:
@@ -1038,7 +1045,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `939bab4b50cee7f8ed78610468f080cc02169375e4c93de95b9251a295530e96`
+- Repository signal fingerprint: `64b7c6c9caf879d86685f35679d9ee305d785f27d42ceeef27617bae7e313b40`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
