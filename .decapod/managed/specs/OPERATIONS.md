@@ -1084,7 +1084,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
+- Repository signal fingerprint: `8ef6480aa0045eeabbf09837d432cdcee2e49f5ae4216c1f8e8bf1439de7f2b1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1270,3 +1270,7 @@ after the allocation lease is released.
 - **Human-gated external publication workflow (`docs/research/authority-independence/AUTHOR_REVIEW_PACKAGE.md`):** Manuscripts staged under `docs/research/` remain in `DRAFT_PENDING_AUTHOR_REVIEW` until explicit human author sign-off completes formal/provenance audit review and selective-disclosure verification. Automated external submission to alphaXiv, `DecapodLabs/research`, `omnigent-ai/omnigent#19237`, or `openai/codex#65305` is prohibited.
 - **Deterministic local package check (`python3 docs/research/verify_research_packages.py`):** Operators and reviewers verify manifest JSON integrity, compiled PDF header/SHA-256 parity (`tectonic 0.17.0` build of `Authority_Is_Not_Intelligence.pdf`), committed conformance receipt digests, absence of superseded duplicate directories, and public-safety filters offline before committing or depositing research packages into `https://github.com/DecapodLabs/research`.
 - **OpenResearch telemetry & workspace hygiene:** When using `orx` alongside confidential research repositories, operators disable opt-out analytics and feedback via `orx telemetry off` and preserve `alexhraber/OpenResearch` as an untouched upstream fork separate from institutional research corpora.
+
+## Post-Merge Sidecar Historical Completion Recovery After Session Expiry (#2926)
+- **Supported recovery path (`decapod todo done --id <task> --validated --commit <candidate>`)**: After a validated candidate is merged on the sidecar backend and natural session-expiry cleanup (`session.expired`) has released the original exclusive lease without intervening claims, handoffs, explicit releases, or task contract edits, the original owner can complete the task as `VERIFIED` without re-claiming or downgrading to `CLAIMED`.
+- **Verification coverage (`src/decapod/core/todo_state.rs::qualification_2479_2781`)**: Four unit tests (`issue_2926_natural_session_expiry_preserves_verified_historical_completion`, `issue_2926_explicit_release_yield_handoff_and_legacy_missing_evidence_fail_closed`, `issue_2926_changed_contract_and_intervening_reclaim_fail_closed`, and `issue_2926_concurrent_claim_vs_post_expiry_completion_serializes_atomically`) exercise natural cleanup, explicit release/yield/handoff, legacy missing-continuity records, contract/dependency edits, same-actor and foreign re-claims, revoked proof, live-gate preservation, and deterministic CAS-boundary concurrent-claim serialization.

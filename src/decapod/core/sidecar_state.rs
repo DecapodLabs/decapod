@@ -30,11 +30,12 @@
 use crate::core::error::DecapodError;
 use crate::core::state_backend::{
     AdvisoryKnowledgeHit, AdvisoryKnowledgeInput, AdvisoryKnowledgeMetadata, AuditDatasetLog,
-    AuthorityPlane, CachedOfflineLease, FrontierTask, FrontierTodoStore, GovernanceAuditRecord,
-    KnowledgePlaneStore, LeaseAuthority, LeaseReceipt, MachineRegistrationRecord,
-    MirroredTaskFlowTaint, PolicyApprovalRecord, PolicyGrantStore, PolicyTransitionReceiptState,
-    PresenceRecord, RequirementVersionRecord, RequirementVersionStatus, ResolvedStateRepoTarget,
-    TaskCommentRecord, TaskCompletionReceipt, TaskDecisionBinding, verify_offline_ed25519_lease,
+    AuthorityPlane, CachedOfflineLease, ExpiredLeaseContinuity, FrontierTask, FrontierTodoStore,
+    GovernanceAuditRecord, KnowledgePlaneStore, LeaseAuthority, LeaseReceipt,
+    MachineRegistrationRecord, MirroredTaskFlowTaint, PolicyApprovalRecord, PolicyGrantStore,
+    PolicyTransitionReceiptState, PresenceRecord, RequirementVersionRecord,
+    RequirementVersionStatus, ResolvedStateRepoTarget, TaskCommentRecord, TaskCompletionReceipt,
+    TaskDecisionBinding, frontier_task_contract_digest, verify_offline_ed25519_lease,
 };
 use fs2::FileExt;
 use memoria_core::{
@@ -305,6 +306,12 @@ pub struct ActiveFrontierState {
     pub seeded_archive_count: u64,
     #[serde(default)]
     pub migrated_terminal_count: u64,
+    /// Atomic automatic session-expiry continuity records keyed by `task_id` (#2926).
+    /// Populated ONLY by `expire_lease` (`reason == "session.expired"`) and cleared
+    /// atomically by any subsequent claim, explicit release, handoff, edit, dependency
+    /// change, completion, or archival.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub expired_lease_continuity: BTreeMap<String, ExpiredLeaseContinuity>,
 }
 
 /// Optional commit-bound proof and requirement metadata attached to a sidecar
@@ -712,6 +719,7 @@ impl SidecarStateRepo {
                 actual_closed_task_count: 0,
                 seeded_archive_count: 0,
                 migrated_terminal_count: 0,
+                expired_lease_continuity: BTreeMap::new(),
             };
             let bytes = serde_json::to_vec(&frontier)
                 .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
@@ -799,6 +807,7 @@ impl SidecarStateRepo {
                 actual_closed_task_count: 0,
                 seeded_archive_count: 0,
                 migrated_terminal_count: 0,
+                expired_lease_continuity: BTreeMap::new(),
             };
             let bytes = serde_json::to_vec(&frontier)
                 .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
@@ -1378,6 +1387,7 @@ impl SidecarStateRepo {
                 actual_closed_task_count: 0,
                 seeded_archive_count: 0,
                 migrated_terminal_count: 0,
+                expired_lease_continuity: BTreeMap::new(),
             });
         };
         if let Some((cached_oid, cached_state)) = self
@@ -1400,6 +1410,7 @@ impl SidecarStateRepo {
                 actual_closed_task_count: 0,
                 seeded_archive_count: 0,
                 migrated_terminal_count: 0,
+                expired_lease_continuity: BTreeMap::new(),
             });
         };
         let state: ActiveFrontierState = serde_json::from_slice(&bytes).map_err(|e| {
@@ -3032,7 +3043,9 @@ impl SidecarStateRepo {
             }
             task.revision += 1;
             task.updated_at = now_secs;
-            Ok(task.clone())
+            let updated = task.clone();
+            frontier.expired_lease_continuity.remove(task_id);
+            Ok(updated)
         })
     }
 
@@ -3083,6 +3096,7 @@ impl SidecarStateRepo {
             }
 
             frontier.tasks.remove(task_id);
+            frontier.expired_lease_continuity.remove(task_id);
             frontier.completed_ids.remove(task_id);
             if frontier_references_task(&frontier, task_id) {
                 frontier.archived_ids.insert(task_id.to_string());
@@ -3421,6 +3435,16 @@ impl SidecarStateRepo {
                         "task '{task_id}' not found in active frontier"
                     )));
                 };
+                let lease_gen = task.lease_generation;
+                if frontier.expired_lease_continuity.contains_key(task_id) {
+                    let _ = self.mutate_frontier_cas(
+                        &format!("lease.release.clear-expiry {task_id} by {actor}"),
+                        |f| {
+                            f.expired_lease_continuity.remove(task_id);
+                            Ok(())
+                        },
+                    )?;
+                }
                 if sync_ok && self.remote.is_some() {
                     let prov_ref = format!(
                         "{REF_PROVISIONAL_LEASES_PREFIX}/{}",
@@ -3432,7 +3456,7 @@ impl SidecarStateRepo {
                         self.clear_provisional_lease_if_present(task_id);
                     }
                 }
-                Ok(task.lease_generation)
+                Ok(lease_gen)
             }
         }
     }
@@ -3504,6 +3528,7 @@ impl SidecarStateRepo {
 
             let frontier_oid = self.resolve_ref_fast(REF_FRONTIER_ACTIVE)?;
             let mut frontier = self.load_frontier_raw()?;
+            frontier.expired_lease_continuity.remove(task_id);
             if let Some(task) = frontier.tasks.get_mut(task_id) {
                 task.assigned_to = Some(to_agent.to_string());
                 task.lease_generation = cur.lease_generation;
@@ -3666,16 +3691,157 @@ impl SidecarStateRepo {
             &provenance,
             expected_revision,
             now_secs,
-            |_frontier, _receipts| Ok(()),
+            |_frontier, _receipts, _lease| Ok(()),
         )
+    }
+
+    /// Read the active per-task lease ref state (`refs/decapod/leases/<task>`) without
+    /// mutating frontier state.
+    pub(crate) fn read_task_lease_state(
+        &self,
+        task_id: &str,
+    ) -> Result<Option<LeaseRefState>, DecapodError> {
+        let lease_ref = task_lease_ref(task_id);
+        Ok(self.read_lease_ref(&lease_ref)?.map(|(_, state)| state))
+    }
+
+    /// Atomically expire an active lease during automatic `session.expired` cleanup,
+    /// persisting `ExpiredLeaseContinuity` in `refs/decapod/frontier/active` and deleting
+    /// the task + resource lock refs in ONE multi-ref CAS transaction (#2926).
+    ///
+    /// Rejects non-`session.expired` reasons so explicit releases/yields cannot mint
+    /// automatic-expiry continuity evidence.
+    pub(crate) fn expire_lease(
+        &self,
+        task_id: &str,
+        agent_id: &str,
+        expected_generation: u64,
+        reason: &str,
+        now_secs: u64,
+    ) -> Result<(), DecapodError> {
+        if reason != "session.expired" {
+            return Err(DecapodError::ValidationError(format!(
+                "LEASE_EXPIRY_REASON_INVALID: automatic expiry continuity requires reason='session.expired', got '{reason}'"
+            )));
+        }
+        for attempt in 0..MAX_FRONTIER_CAS_RETRIES {
+            let _ = self.sync_control_refs_for_write()?;
+            let lease_ref = task_lease_ref(task_id);
+            let Some((cur_oid, cur)) = self.read_lease_ref(&lease_ref)? else {
+                return Err(DecapodError::NotFound(format!(
+                    "no active lease found for task '{task_id}'"
+                )));
+            };
+            if cur.agent_id != agent_id || cur.lease_generation != expected_generation {
+                return Err(DecapodError::ValidationError(format!(
+                    "LEASE_FENCING_MISMATCH: expiry cleanup rejected for '{task_id}'"
+                )));
+            }
+
+            let (frontier_oid, mut frontier) = self.load_frontier_with_oid()?;
+            let mut ops = Vec::new();
+            let expired_evidence = if let Some(task) = frontier.tasks.get_mut(task_id) {
+                let prior_frontier_revision = task.revision;
+                let prior_contract_digest = frontier_task_contract_digest(task);
+                task.lease_generation = task.lease_generation.max(cur.lease_generation);
+                task.assigned_to = None;
+                task.lease_expires_at = None;
+                task.lease_authority = None;
+                task.resource_locks.clear();
+                let post_expiry_frontier_revision = task.revision.max(cur.revision) + 1;
+                task.revision = post_expiry_frontier_revision;
+                if task.status == "in_progress" {
+                    task.status = "open".to_string();
+                }
+                task.updated_at = now_secs;
+                if cur.authority != LeaseAuthority::LocalProvisionalOffline
+                    && cur.lease_generation > 0
+                    && !cur.agent_id.trim().is_empty()
+                {
+                    Some(ExpiredLeaseContinuity {
+                        reason: reason.to_string(),
+                        prior_assignee: cur.agent_id.clone(),
+                        prior_lease_generation: cur.lease_generation,
+                        prior_lease_revision: cur.revision,
+                        prior_frontier_revision,
+                        post_expiry_frontier_revision,
+                        prior_lease_expires_at: cur.lease_expires_at,
+                        prior_lease_authority: cur.authority,
+                        prior_contract_digest,
+                        expired_at: now_secs,
+                    })
+                } else {
+                    None
+                }
+            } else {
+                None
+            };
+            if frontier.tasks.contains_key(task_id) {
+                if let Some(ev) = expired_evidence {
+                    frontier
+                        .expired_lease_continuity
+                        .insert(task_id.to_string(), ev);
+                } else {
+                    frontier.expired_lease_continuity.remove(task_id);
+                }
+                let frontier_bytes = serde_json::to_vec(&frontier)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+                let new_frontier_oid = self.create_unattached_commit(
+                    frontier_oid.as_deref(),
+                    &[("frontier/active.json".to_string(), frontier_bytes)],
+                    &format!("lease.expire {task_id} gen={expected_generation} reason={reason}"),
+                )?;
+                ops.push(RefCasOp::Update {
+                    ref_name: REF_FRONTIER_ACTIVE.to_string(),
+                    new_oid: new_frontier_oid,
+                    expected_old_oid: frontier_oid,
+                });
+            }
+            ops.push(RefCasOp::Delete {
+                ref_name: lease_ref,
+                expected_old_oid: cur_oid,
+            });
+            for res_key in &cur.resource_locks {
+                let res_ref = resource_lock_ref(res_key);
+                if let Some((res_oid, rstate)) = self.read_resource_ref(&res_ref)?
+                    && rstate.task_id == task_id
+                    && rstate.agent_id == agent_id
+                {
+                    ops.push(RefCasOp::Delete {
+                        ref_name: res_ref,
+                        expected_old_oid: res_oid,
+                    });
+                }
+            }
+            match self.execute_multi_ref_cas(&ops) {
+                Ok(authority) => {
+                    if authority == LeaseAuthority::RemoteCasAuthoritative {
+                        self.clear_provisional_lease_if_present(task_id);
+                    }
+                    return Ok(());
+                }
+                Err(DecapodError::ValidationError(msg))
+                    if msg.starts_with("CAS_CONFLICT:")
+                        && attempt + 1 < MAX_FRONTIER_CAS_RETRIES =>
+                {
+                    let jitter_ms = ((std::process::id() as u64) * 13 + (attempt as u64) * 19) % 25;
+                    std::thread::sleep(std::time::Duration::from_millis(10 + jitter_ms));
+                    continue;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Err(DecapodError::ValidationError(
+            "CAS_CONFLICT: exceeded retries during atomic lease expiry".to_string(),
+        ))
     }
 
     /// Governed atomic task completion supporting both leased and permitted unleased paths.
     ///
     /// Executes `verify_prerequisites` inside the atomic CAS retry loop against the exact
-    /// frontier and governance state being committed so any concurrent change between
-    /// checking and publishing rejects stale or incomplete grounds without mutating the
-    /// task, its lease, other tasks, or existing receipts (#2781).
+    /// frontier, governance receipts, and active lease state being committed so any
+    /// concurrent change between checking and publishing rejects stale or incomplete grounds
+    /// without mutating the task, its lease, other tasks, or existing receipts (#2781, #2926).
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn complete_task_with_provenance<F>(
         &self,
@@ -3691,6 +3857,7 @@ impl SidecarStateRepo {
         F: Fn(
             &ActiveFrontierState,
             &BTreeMap<String, TaskCompletionReceipt>,
+            Option<&LeaseRefState>,
         ) -> Result<(), DecapodError>,
     {
         let effective_proof = if proof_digest.trim().is_empty() {
@@ -3777,9 +3944,14 @@ impl SidecarStateRepo {
                 task_id,
                 &task.depends_on,
             )?;
-            verify_prerequisites(&frontier, &receipts)?;
+            verify_prerequisites(
+                &frontier,
+                &receipts,
+                existing_lease.as_ref().map(|(_, l)| l),
+            )?;
 
             frontier.tasks.remove(task_id);
+            frontier.expired_lease_continuity.remove(task_id);
             frontier.archived_ids.remove(task_id);
             if frontier_references_task(&frontier, task_id) {
                 frontier.completed_ids.insert(task_id.to_string());
@@ -6717,12 +6889,13 @@ impl SidecarStateRepo {
             (false, false)
         };
 
-        let frontier = self.load_frontier_raw()?;
-        let Some(task) = frontier.tasks.get(task_id) else {
+        let (frontier_oid, mut frontier) = self.load_frontier_with_oid()?;
+        let Some(task) = frontier.tasks.get(task_id).cloned() else {
             return Err(DecapodError::NotFound(format!(
                 "task '{task_id}' not found in active frontier"
             )));
         };
+        let had_expiry_continuity = frontier.expired_lease_continuity.contains_key(task_id);
 
         // Check existing task lease ref (fail-closed if active and held by another agent).
         let lease_ref = task_lease_ref(task_id);
@@ -6891,8 +7064,32 @@ impl SidecarStateRepo {
             });
         }
 
-        let mut batch_specs: Vec<UnattachedCommitSpec<'_>> =
-            Vec::with_capacity(1 + res_specs.len());
+        // When clearing automatic session-expiry continuity evidence (#2926), update
+        // `REF_FRONTIER_ACTIVE` in the EXACT SAME multi-ref CAS transaction as the new
+        // lease ref so concurrent claims and post-expiry historical completions serialize
+        // atomically without racing or leaving orphaned leases.
+        let cleared_frontier_commit: Option<(Vec<(String, Vec<u8>)>, String)> =
+            if had_expiry_continuity {
+                frontier.expired_lease_continuity.remove(task_id);
+                if let Some(t) = frontier.tasks.get_mut(task_id) {
+                    t.lease_generation = t.lease_generation.max(next_generation);
+                    t.updated_at = now_secs;
+                }
+                let frontier_bytes = serde_json::to_vec(&frontier)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+                Some((
+                    vec![("frontier/active.json".to_string(), frontier_bytes)],
+                    format!(
+                        "lease.claim.clear-expiry {task_id} by {agent_id} gen={next_generation}"
+                    ),
+                ))
+            } else {
+                None
+            };
+
+        let mut batch_specs: Vec<UnattachedCommitSpec<'_>> = Vec::with_capacity(
+            1 + res_specs.len() + usize::from(cleared_frontier_commit.is_some()),
+        );
         batch_specs.push((
             expected_lease_oid.as_deref(),
             &lease_files,
@@ -6905,9 +7102,16 @@ impl SidecarStateRepo {
                 spec.message.as_str(),
             ));
         }
+        if let Some((ref frontier_files, ref frontier_msg)) = cleared_frontier_commit {
+            batch_specs.push((
+                frontier_oid.as_deref(),
+                frontier_files.as_slice(),
+                frontier_msg.as_str(),
+            ));
+        }
         let commit_oids = self.create_unattached_commits_batch(&batch_specs)?;
 
-        let mut ops = Vec::with_capacity(1 + res_specs.len());
+        let mut ops = Vec::with_capacity(batch_specs.len());
         ops.push(RefCasOp::Update {
             ref_name: lease_ref.clone(),
             new_oid: commit_oids[0].clone(),
@@ -6918,6 +7122,14 @@ impl SidecarStateRepo {
                 ref_name: spec.res_ref,
                 new_oid: commit_oids[idx + 1].clone(),
                 expected_old_oid: spec.expected_oid,
+            });
+        }
+        if cleared_frontier_commit.is_some() {
+            let frontier_new_oid = commit_oids[commit_oids.len() - 1].clone();
+            ops.push(RefCasOp::Update {
+                ref_name: REF_FRONTIER_ACTIVE.to_string(),
+                new_oid: frontier_new_oid,
+                expected_old_oid: frontier_oid,
             });
         }
 
@@ -7128,6 +7340,7 @@ impl FrontierTodoStore for SidecarStateRepo {
             {
                 t.depends_on.push(depends_on.to_string());
                 t.revision += 1;
+                frontier.expired_lease_continuity.remove(task_id);
             }
             if let Some(dep) = frontier.tasks.get_mut(depends_on)
                 && !dep.blocks.iter().any(|b| b == task_id)
@@ -7274,6 +7487,7 @@ impl FrontierTodoStore for SidecarStateRepo {
             let frontier_oid = self.resolve_ref_fast(REF_FRONTIER_ACTIVE)?;
             let mut frontier = self.load_frontier_raw()?;
             let mut ops = Vec::new();
+            frontier.expired_lease_continuity.remove(task_id);
             if let Some(task) = frontier.tasks.get_mut(task_id) {
                 task.lease_generation = task.lease_generation.max(cur.lease_generation);
                 task.assigned_to = None;
@@ -7454,6 +7668,7 @@ impl SidecarStateRepo {
             // Build updated hot frontier (removing completed task and keeping completed_ids
             // bounded to IDs actively referenced by remaining frontier tasks -> O(|active|) invariant!).
             frontier.tasks.remove(task_id);
+            frontier.expired_lease_continuity.remove(task_id);
             frontier.archived_ids.remove(task_id);
             if frontier_references_task(&frontier, task_id) {
                 frontier.completed_ids.insert(task_id.to_string());
