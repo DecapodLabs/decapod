@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.209.2](https://github.com/DecapodLabs/decapod/compare/v0.209.1...v0.209.2) - 2027-01-02
+
+### Added
+
+- *(validation,governance)* inline CI lease heartbeat ([#2907](https://github.com/DecapodLabs/decapod/pull/2907)), merge spec heading audit ([#2909](https://github.com/DecapodLabs/decapod/pull/2909)), and normalization polish ([#2898](https://github.com/DecapodLabs/decapod/pull/2898))
+
+### Fixed
+
+- *(release)* require checksum sidecars on platform builds without depending on shasum
+- *(release)* keep Linux parity probe output owned by the runner ([#2910](https://github.com/DecapodLabs/decapod/pull/2910))
+- *(release)* keep releases in draft through verified archive uploads ([#2879](https://github.com/DecapodLabs/decapod/pull/2879))
+- *(release)* run release parity container as host uid:gid to fix Linux EXIT cleanup ([#2910](https://github.com/DecapodLabs/decapod/pull/2910))
+- *(workspace)* make observe_checkout() git worktree list timeout container/VirtioFS-aware with TIMEOUT_UNDER_LOAD + prune-merged hint ([#2908](https://github.com/DecapodLabs/decapod/pull/2908))
+
+### Other
+
+- *(merge)* fold peer PR #2920 (#2917 stale reflection explanation) preserving ancestry
+- *(merge)* fold peer PR #2919 (#2879 draft-gated release) preserving ancestry
+- *(merge)* fold peer PR #2918 (#2910 runner-owned parity probe output) preserving ancestry
+- *(merge)* sync origin/master e7420da11 (v0.209.1) preserving #2910, #2908, #2907, #2909
+- *(merge)* integrate #2907, #2909 and #2898 polish preserving ancestry
+- *(governance)* bind release spec reviews to corrected fixture checks
+- *(release)* compare historical fixtures against the reviewed predecessor host
+- Explain stale reflection when no rounds remain ([#2917](https://github.com/DecapodLabs/decapod/pull/2917))
+- *(merge)* sync origin/master 170fc43f (PR #2911) preserving #2910 and #2908
+- *(merge)* integrate #2908 load-aware observe_checkout timeout preserving ancestry
+
 ## [0.209.1](https://github.com/DecapodLabs/decapod/compare/v0.209.0...v0.209.1) - 2027-01-01
 
 ### Other
