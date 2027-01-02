@@ -1452,6 +1452,14 @@
         "tests/unit/core/workspace_tests.rs",
         "tests/unit/plan_governance_tests.rs"
       ]
+    },
+    {
+      "id": "cp-2904-2915-2945-2946-2947-v2-fixture",
+      "summary": "Seed stale managed Dockerfile fixture from generated_dockerfile_for_repo in #2945 unit test and re-bind 4/4 canonical spec reviews.",
+      "input_digest": "sha256:42f1455487337a711b46e535d98e2d94920b77ae2ee19ad1f5ec0369620e1334",
+      "proof_refs": [
+        "tests/unit/core/project_specs_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1664,33 +1672,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2904 Plane 4 witness repair, #2915 Dual-Root Pass 1 accepted-base parity diagnostics, #2945 specs.refresh existing-Dockerfile pin refresh, #2946 committed-base remote-only disk reserve, and #2947 CLI guidance.",
-          "reviewed_code_fingerprint": "e1997a58e702f4db36476e637618565a4d7075e17319d218b0f81771efff866e",
-          "reviewed_diff_fingerprint": "b76b818a3da9b2dbc7903dc7c6209521ea865955dd911d9bebb3c7019dce1b46",
+          "reason": "Verified ARCHITECTURE.md unchanged after test-fixture fix in project_specs_tests.rs for #2945 (#2904, #2915, #2945, #2946, #2947).",
+          "reviewed_code_fingerprint": "711b25c104a8eb8aad0ae28b085cc1179606d215cacdc2265123d4b739c5248d",
+          "reviewed_diff_fingerprint": "94d097f9456524b316b17b907b80860fff4849538f6b076f49b1f1e1174463b5",
           "spec_material_hash": "c2a79b2283114d3c80e9e1be3e524e751452131cd9cb1c7fba15c57b6bd3bf70"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2904 StateCommand::RepairWitnesses CLI, #2915 BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE blocker, #2945 specs.refresh Dockerfile contract, #2946 remote-only validate disk reserve, and #2947 review-spec / verify-checkpoints CLI hints.",
-          "reviewed_code_fingerprint": "e1997a58e702f4db36476e637618565a4d7075e17319d218b0f81771efff866e",
-          "reviewed_diff_fingerprint": "b76b818a3da9b2dbc7903dc7c6209521ea865955dd911d9bebb3c7019dce1b46",
+          "reason": "Verified INTERFACES.md unchanged after test-fixture fix in project_specs_tests.rs for #2945 (#2904, #2915, #2945, #2946, #2947).",
+          "reviewed_code_fingerprint": "711b25c104a8eb8aad0ae28b085cc1179606d215cacdc2265123d4b739c5248d",
+          "reviewed_diff_fingerprint": "94d097f9456524b316b17b907b80860fff4849538f6b076f49b1f1e1174463b5",
           "spec_material_hash": "4539abf2c90e8b7cdab7b9bfb7fb2c203ca76a020171428c7afc07527adc0323"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented operator playbooks for #2904 witness repair, #2915 broken-base Dual-Root triage, #2945 post-upgrade specs.refresh, #2946 remote-only disk reserve, and #2947 canonical spec reviews and rev-parse checkpoint verification.",
-          "reviewed_code_fingerprint": "e1997a58e702f4db36476e637618565a4d7075e17319d218b0f81771efff866e",
-          "reviewed_diff_fingerprint": "b76b818a3da9b2dbc7903dc7c6209521ea865955dd911d9bebb3c7019dce1b46",
+          "reason": "Verified OPERATIONS.md unchanged after test-fixture fix in project_specs_tests.rs for #2945 (#2904, #2915, #2945, #2946, #2947).",
+          "reviewed_code_fingerprint": "711b25c104a8eb8aad0ae28b085cc1179606d215cacdc2265123d4b739c5248d",
+          "reviewed_diff_fingerprint": "94d097f9456524b316b17b907b80860fff4849538f6b076f49b1f1e1174463b5",
           "spec_material_hash": "1d85882978910542aa7ac17a7a8e1e45ec7e2dca861813ea2a98f2a81e3f5727"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md against #2904, #2915, #2945, #2946, and #2947: Plane 4 witness repair stays isolated from Plane 2/3 Git refs, Dual-Root Pass 1 stays strictly fail-closed, specs.refresh never creates unrequested Dockerfiles, remote-only disk scoping reads [proof] and [workspace] strictly from committed base_commit without weakening committed floors or local-proof reserves, and CLI diagnostics preserve all fail-closed checks.",
-          "reviewed_code_fingerprint": "e1997a58e702f4db36476e637618565a4d7075e17319d218b0f81771efff866e",
-          "reviewed_diff_fingerprint": "b76b818a3da9b2dbc7903dc7c6209521ea865955dd911d9bebb3c7019dce1b46",
+          "reason": "Verified SECURITY.md unchanged after test-fixture fix in project_specs_tests.rs: all fail-closed boundaries across #2904, #2915, #2945, #2946, and #2947 remain intact.",
+          "reviewed_code_fingerprint": "711b25c104a8eb8aad0ae28b085cc1179606d215cacdc2265123d4b739c5248d",
+          "reviewed_diff_fingerprint": "94d097f9456524b316b17b907b80860fff4849538f6b076f49b1f1e1174463b5",
           "spec_material_hash": "b3cf0cd4521d9b9b958d17ad790d0280d258337598956586b4c19bfcef31386c"
         }
       ],
@@ -1702,13 +1710,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798891374Z"
+      "updated_at": "1798893835Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e295597b1d6cfd3005d4abe671d436b61857d8cef75a88c906d43276f508281e",
+      "artifact_hash": "sha256:37f9df401dfdb501385b4a7283d91efd645506b8f55a721da5106713171d82fb",
       "checks": [
         {
           "name": "remote_only_disk_reserve_2946",
@@ -1744,10 +1752,17 @@
             "intent_id": "intent:change_01MBA8DRD47Q2YKP81ZSBZK8B8",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MBA8DRNQW62N7FP4YHWQNF0S",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MBA8DRD47Q2YKP81ZSBZK8B8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MBA8DRNQW62N7FP4YHWQNF0S": {
@@ -1797,6 +1812,23 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "cargo fmt --all -- --check",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "tests/unit/core/project_specs_tests.rs",
+                  "CI run 53294910485 passed 2585/2586 library tests and all other 39 jobs; fixed the single test fixture in specs_refresh_updates_existing_dockerfile_and_preserves_absence_2945 to seed via generated_dockerfile_for_repo(root) so the managed container-profile marker is present."
+                ],
+                "proof_refs": [
+                  "rustfmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1808,6 +1840,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "CI run 53294910485 passed 2585/2586 library tests and all other 39 jobs; fixed the single test fixture in specs_refresh_updates_existing_dockerfile_and_preserves_absence_2945 to seed via generated_dockerfile_for_repo(root) so the managed container-profile marker is present.",
         "cargo fmt passed; #2904 (6/6) and #2915 (3/3) verified locally and on 103/103 CI checks at 160dfff2c; #2946 and #2947 review-spec unit tests passed locally; full Linux CI test matrix owned by commit-bound decapod 0.209.2 validate."
       ],
       "inspected_files": [

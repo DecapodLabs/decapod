@@ -984,7 +984,8 @@ fn specs_refresh_updates_existing_dockerfile_and_preserves_absence_2945() {
         "[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[proof]\ncommands = []\nvalidation_github_actions_preflights = true\n",
     )
     .unwrap();
-    let stale_dockerfile = "ARG DECAPOD_IMAGE=ghcr.io/decapodlabs/decapod:v0.0.1-debian\nARG DECAPOD_VERSION=0.0.1\nFROM ${DECAPOD_IMAGE}\n";
+    let stale_dockerfile =
+        crate::plugins::container::generated_dockerfile_for_repo(root).replace(current, "0.0.1");
     let dockerfile_path = crate::plugins::container::managed_dockerfile_path(root);
     fs::write(&dockerfile_path, stale_dockerfile).unwrap();
     refresh_specs_from_codebase(root, &[]).expect("seed valid specs manifest");
