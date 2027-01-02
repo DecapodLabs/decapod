@@ -975,28 +975,26 @@ fn stale_spec_review_diagnostic_reports_base_ref_and_head_ref() {
 
 #[test]
 fn verify_publication_spec_reviews_aggregates_all_missing_specs_and_fast_fail_codes_2951() {
-    let dir = TempDir::new().unwrap();
+    let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     run_git_checked(root, &["init", "-b", "master"]);
     run_git_checked(root, &["config", "user.email", "test@example.com"]);
     run_git_checked(root, &["config", "user.name", "Test"]);
     fs::create_dir_all(root.join("src")).unwrap();
     fs::write(root.join("src/lib.rs"), "pub fn v() -> u32 { 1 }\n").unwrap();
-    refresh_specs_artifacts(root).unwrap();
+    fs::create_dir_all(root.join(LOCAL_PROJECT_SPECS_DIR)).unwrap();
+    for spec_path in crate::plan_governance::PUBLICATION_REVIEW_SPECS {
+        fs::write(
+            root.join(spec_path),
+            format!("# Spec {spec_path}\n\nInitial authored prose.\n"),
+        )
+        .unwrap();
+    }
     run_git_checked(root, &["add", "."]);
     run_git_checked(root, &["commit", "-m", "base"]);
-    let base = String::from_utf8(
-        std::process::Command::new("git")
-            .args(["rev-parse", "HEAD"])
-            .current_dir(root)
-            .output()
-            .unwrap()
-            .stdout,
-    )
-    .unwrap()
-    .trim()
-    .to_string();
+    let base = run_git_checked(root, &["rev-parse", "HEAD"]);
 
+    run_git_checked(root, &["checkout", "-b", "feature"]);
     fs::write(root.join("src/lib.rs"), "pub fn v() -> u32 { 2 }\n").unwrap();
     crate::plan_governance::init_plan(
         root,

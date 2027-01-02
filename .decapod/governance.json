@@ -1413,6 +1413,14 @@
         "tests/headless_forge_interop_2216.rs",
         "tests/unit/core/project_specs_tests.rs"
       ]
+    },
+    {
+      "id": "chk-fix-2949-2950-2951-test-helpers",
+      "summary": "Fix tempfile::tempdir and spec fixture helpers in project_specs_tests.rs (#2951) and rebind canonical spec reviews",
+      "input_digest": "sha256:8d8f66f0002649c3c7ab6b7411f508f2f9763e180ed222cf9603ee264db88b98",
+      "proof_refs": [
+        "tests/unit/core/project_specs_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1457,32 +1465,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented JSON session password delivery guard (#2949), org_overlay Layer 3 unmarked_inactive alignment (#2950), and multi-blocker fast-fail structural preflight (#2951).",
-          "reviewed_code_fingerprint": "7a48bb808b89b5eb9f117ee647f19ecc06e1adb3b3539147d2dc36bbd046aca8",
-          "reviewed_diff_fingerprint": "cd5780c2d20fc9c9c67dadfe9ce7a574b84c307e21e642d58ec7737edd0b54e9",
+          "reviewed_code_fingerprint": "0b0df8b736be873bcd9b7ace0f0ea8984d5d98c68eab8d02a870362fcdd2dc37",
+          "reviewed_diff_fingerprint": "a2476302da39add47f07074db22dbab458325da3dd786c67ad852caa8caf21ca",
           "spec_material_hash": "babe6a9eda6290cf24c62de88312c26948de9a112480bb83d231b25154fcf8f2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented SESSION_PASSWORD_DELIVERY_REQUIRED CLI/JSON contracts (#2949), AuthorityChainProvenance Layer 3 status values (#2950), and multi-blocker validate fast-fail output (#2951).",
-          "reviewed_code_fingerprint": "7a48bb808b89b5eb9f117ee647f19ecc06e1adb3b3539147d2dc36bbd046aca8",
-          "reviewed_diff_fingerprint": "cd5780c2d20fc9c9c67dadfe9ce7a574b84c307e21e642d58ec7737edd0b54e9",
+          "reviewed_code_fingerprint": "0b0df8b736be873bcd9b7ace0f0ea8984d5d98c68eab8d02a870362fcdd2dc37",
+          "reviewed_diff_fingerprint": "a2476302da39add47f07074db22dbab458325da3dd786c67ad852caa8caf21ca",
           "spec_material_hash": "2aa3c42cfdc6d9d0570fd5c12283b66b2aa098427903246f8d84bdf8282d9daf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Reviewed OPERATIONS.md: fixes #2949, #2950, and #2951 harden existing CLI/JSON validation diagnostics and session guards without changing deployment topologies, workflows, or operational runbooks.",
-          "reviewed_code_fingerprint": "7a48bb808b89b5eb9f117ee647f19ecc06e1adb3b3539147d2dc36bbd046aca8",
-          "reviewed_diff_fingerprint": "cd5780c2d20fc9c9c67dadfe9ce7a574b84c307e21e642d58ec7737edd0b54e9",
+          "reviewed_code_fingerprint": "0b0df8b736be873bcd9b7ace0f0ea8984d5d98c68eab8d02a870362fcdd2dc37",
+          "reviewed_diff_fingerprint": "a2476302da39add47f07074db22dbab458325da3dd786c67ad852caa8caf21ca",
           "spec_material_hash": "c90fef27d8292a1494d8d74c73890cfba98ff292a4b51502bb84eadb8501765b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented credential non-loss guard preserving #2216 plaintext redaction (#2949) and honest Layer 3 unmarked_inactive override reporting (#2950).",
-          "reviewed_code_fingerprint": "7a48bb808b89b5eb9f117ee647f19ecc06e1adb3b3539147d2dc36bbd046aca8",
-          "reviewed_diff_fingerprint": "cd5780c2d20fc9c9c67dadfe9ce7a574b84c307e21e642d58ec7737edd0b54e9",
+          "reviewed_code_fingerprint": "0b0df8b736be873bcd9b7ace0f0ea8984d5d98c68eab8d02a870362fcdd2dc37",
+          "reviewed_diff_fingerprint": "a2476302da39add47f07074db22dbab458325da3dd786c67ad852caa8caf21ca",
           "spec_material_hash": "64780b9bb27e1080bd08011357a99b81bd4ffd7756de9f186e7a6c5418f6f151"
         }
       ],
@@ -1494,7 +1502,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798862658Z"
+      "updated_at": "1798885847Z"
     },
     "trajectory": {
       "active_boundaries": [
