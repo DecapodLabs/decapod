@@ -1416,6 +1416,11 @@
       "id": "ckpt-2957-merge-471beda45",
       "summary": "Incorporated origin/master (471beda45 / PR #2961), reconciled governance.json, and refreshed managed spec projections.",
       "input_digest": "sha256:7ee929c44bfd472251908841af06227850f32f88501742c4477192747acf6f01"
+    },
+    {
+      "id": "ckpt-2957-bind-reviews-471beda45",
+      "summary": "Bound canonical spec reviews to committed 471beda45 merge for #2957.",
+      "input_digest": "sha256:463329721e2c6a79ea4ab642ad39611ba3afd6b87d395a4b70b2a22a22b911d6"
     }
   ],
   "intents": {
@@ -1459,34 +1464,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated .decapod/managed/specs/ARCHITECTURE.md for #2957 per-attempt verified work, scoped recovery, order invariance, and upstream coverage propagation",
-          "reviewed_code_fingerprint": "3d4e07418e2c8f6b5dbdf1fce219fd9d88bd8ca6dc5c8dd772de983a0919a276",
-          "reviewed_diff_fingerprint": "ba56dc1a62186be95f92fc61206f733cb26a1dbcfd387d6315327ba5c6e56749",
-          "spec_material_hash": "dad2e1f0574dd2fb1508c23842aaa404392abb05c3c52560ceec705a93200aef"
+          "reason": "Re-bound #2957 per-attempt verified work and recovery telemetry architecture spec to committed 471beda45 merge",
+          "reviewed_code_fingerprint": "b9d7dc1240f88bd22f3bd8470fd9ff721d2402e2d8cc42806d7d91f55cbe7ed6",
+          "reviewed_diff_fingerprint": "c2500c1961c0dc8c4de8f893eefe2c0e51cb032294d17b2dc2213a40b7110939",
+          "spec_material_hash": "c43e4659aa81f387c1f37ce106225b0d6453a5afc88d8c8907502bd7cfd36ef1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated .decapod/managed/specs/INTERFACES.md for #2957 per-attempt verified work, scoped recovery, order invariance, and upstream coverage propagation",
-          "reviewed_code_fingerprint": "3d4e07418e2c8f6b5dbdf1fce219fd9d88bd8ca6dc5c8dd772de983a0919a276",
-          "reviewed_diff_fingerprint": "ba56dc1a62186be95f92fc61206f733cb26a1dbcfd387d6315327ba5c6e56749",
-          "spec_material_hash": "cd950d04da8fd2e06e217bc7f6e0eb78121fe23a20e328cfd61c50be299ec6bd"
+          "reason": "Re-bound #2957 execution telemetry interfaces and coverage diagnostics spec to committed 471beda45 merge",
+          "reviewed_code_fingerprint": "b9d7dc1240f88bd22f3bd8470fd9ff721d2402e2d8cc42806d7d91f55cbe7ed6",
+          "reviewed_diff_fingerprint": "c2500c1961c0dc8c4de8f893eefe2c0e51cb032294d17b2dc2213a40b7110939",
+          "spec_material_hash": "8562e4948f67a485334def39a7e7f21d9f3664e137b6f607c05b8376be6a0f08"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, operational runtime topology, or SLA change; read-only telemetry projection semantics only (#2957)",
-          "reviewed_code_fingerprint": "3d4e07418e2c8f6b5dbdf1fce219fd9d88bd8ca6dc5c8dd772de983a0919a276",
-          "reviewed_diff_fingerprint": "ba56dc1a62186be95f92fc61206f733cb26a1dbcfd387d6315327ba5c6e56749",
-          "spec_material_hash": "c90fef27d8292a1494d8d74c73890cfba98ff292a4b51502bb84eadb8501765b"
+          "reason": "Preserved origin/master #2582/#2830/#2948 operations prose unchanged; #2957 adds read-only telemetry projections covered in ARCHITECTURE/INTERFACES/SECURITY/VALIDATION",
+          "reviewed_code_fingerprint": "b9d7dc1240f88bd22f3bd8470fd9ff721d2402e2d8cc42806d7d91f55cbe7ed6",
+          "reviewed_diff_fingerprint": "c2500c1961c0dc8c4de8f893eefe2c0e51cb032294d17b2dc2213a40b7110939",
+          "spec_material_hash": "d2d0acc4ca8a581fa2fdb02dd6b4dc0e77763c5aedddcbcea3826f756a43e1dd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated .decapod/managed/specs/SECURITY.md for #2957 per-attempt verified work, scoped recovery, order invariance, and upstream coverage propagation",
-          "reviewed_code_fingerprint": "3d4e07418e2c8f6b5dbdf1fce219fd9d88bd8ca6dc5c8dd772de983a0919a276",
-          "reviewed_diff_fingerprint": "ba56dc1a62186be95f92fc61206f733cb26a1dbcfd387d6315327ba5c6e56749",
-          "spec_material_hash": "e4495d9fc5ba99c4b2f763f958ad045bb067385c1680577aa26d3c8dd62d7b13"
+          "reason": "Re-bound #2957 non-authoritative telemetry attribution and anti-inflation security spec to committed 471beda45 merge",
+          "reviewed_code_fingerprint": "b9d7dc1240f88bd22f3bd8470fd9ff721d2402e2d8cc42806d7d91f55cbe7ed6",
+          "reviewed_diff_fingerprint": "c2500c1961c0dc8c4de8f893eefe2c0e51cb032294d17b2dc2213a40b7110939",
+          "spec_material_hash": "2181ea6e7e6e099aa469a249e625bf87894fc4e8fafd1721c15eaef96a07b651"
         }
       ],
       "state": "APPROVED",
@@ -1497,7 +1502,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798893783Z"
+      "updated_at": "1798900876Z"
     },
     "trajectory": {
       "active_boundaries": [
