@@ -3578,3 +3578,157 @@ fn issue_875_grok_build_trust_scoped_packaging_and_config_collision_matrix() {
         proj_cfg_before
     );
 }
+
+#[test]
+fn issue_2956_interop_conformance_inventory_before_reduction_and_usable_subset() {
+    use decapod::core::flight_recorder::reconcile::{
+        ConformanceCaseResult, ReaderConformanceOutput, reconcile_conformance_inventory,
+    };
+
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let fixture_path = manifest_dir.join("tests/fixtures/agent_interop_vectors.v1.json");
+    let doc: Value = if fixture_path.is_file() {
+        let raw = std::fs::read_to_string(&fixture_path).expect("read vectors fixture");
+        serde_json::from_str(&raw).expect("parse vectors fixture")
+    } else {
+        fallback_inline_vectors()
+    };
+    let vectors = doc["vectors"].as_array().expect("vectors array");
+    assert!(!vectors.is_empty());
+
+    // Pin required case IDs and expected readers independently of reader outputs.
+    let pinned_case_ids: Vec<String> = vectors
+        .iter()
+        .map(|v| v["id"].as_str().unwrap().to_string())
+        .collect();
+    let pinned_readers = vec![
+        "decapod_engine".to_string(),
+        "independent_rust_raw_json".to_string(),
+        "independent_python_stdlib".to_string(),
+    ];
+
+    let mut dec_results = Vec::new();
+    let mut rust_raw_results = Vec::new();
+    for vec in vectors {
+        let id = vec["id"].as_str().unwrap().to_string();
+        let env: GovernanceEnvelopeV1 = serde_json::from_value(vec["envelope"].clone()).unwrap();
+        let policy: LocalTrustPolicy = serde_json::from_value(vec["trust_policy"].clone()).unwrap();
+        let now_epoch = vec["now_epoch"].as_u64().unwrap();
+        let mut ledger = ReplayLedger::new();
+        for pair in vec["retired_runs"].as_array().unwrap() {
+            ledger.retire_run(pair[0].as_str().unwrap(), pair[1].as_str().unwrap());
+        }
+        for prior in vec["prior_ops"].as_array().unwrap() {
+            let k = prior["key"].as_array().unwrap();
+            ledger
+                .check_and_record(
+                    k[0].as_str().unwrap(),
+                    k[1].as_str().unwrap(),
+                    k[2].as_str().unwrap(),
+                    k[3].as_str().unwrap(),
+                    k[4].as_str().unwrap(),
+                    prior["digest"].as_str().unwrap(),
+                )
+                .unwrap();
+        }
+        let report = import_external_envelope(&env, &policy, &mut ledger, now_epoch);
+        dec_results.push(ConformanceCaseResult {
+            case_id: id.clone(),
+            verdict: serde_json::to_value(report.verdict)
+                .unwrap()
+                .as_str()
+                .unwrap()
+                .to_string(),
+            reason_class: serde_json::to_value(report.reason_class)
+                .unwrap()
+                .as_str()
+                .unwrap()
+                .to_string(),
+            imported_authority_granted: report.imported_authority_granted,
+        });
+        let (ind_v, ind_r, ind_a) = independent_raw_json_consumer(vec);
+        rust_raw_results.push(ConformanceCaseResult {
+            case_id: id,
+            verdict: ind_v,
+            reason_class: ind_r,
+            imported_authority_granted: ind_a,
+        });
+    }
+
+    // 1. Legitimate reordered success across all 3 pinned readers -> full_conformance_established=true!
+    let mut py_reordered = dec_results.clone();
+    py_reordered.reverse();
+    let mut all_ok = BTreeMap::new();
+    all_ok.insert(
+        "decapod_engine".to_string(),
+        ReaderConformanceOutput::Available(dec_results.clone()),
+    );
+    all_ok.insert(
+        "independent_rust_raw_json".to_string(),
+        ReaderConformanceOutput::Available(rust_raw_results.clone()),
+    );
+    all_ok.insert(
+        "independent_python_stdlib".to_string(),
+        ReaderConformanceOutput::Available(py_reordered.clone()),
+    );
+    let clean = reconcile_conformance_inventory(&pinned_case_ids, &pinned_readers, &all_ok);
+    assert!(clean.read_only && !clean.authoritative);
+    assert!(clean.full_conformance_established);
+    assert!(!clean.usable_subset_only);
+    assert!(clean.cross_reader_conflicts.is_empty());
+
+    // 2. Duplicate/conflicting case, missing case, and extra unexpected case are surfaced BEFORE
+    //    reduction (never hidden by a map!).
+    let mut mutated = py_reordered.clone();
+    let dropped_id = mutated.pop().unwrap().case_id;
+    let first_id = mutated[0].case_id.clone();
+    mutated.push(ConformanceCaseResult {
+        case_id: first_id.clone(),
+        verdict: "CONFLICTING_VERDICT".to_string(),
+        reason_class: "conflicting_reason".to_string(),
+        imported_authority_granted: false,
+    });
+    mutated.push(ConformanceCaseResult {
+        case_id: "extra-unpinned-case-999".to_string(),
+        verdict: "accept".to_string(),
+        reason_class: "valid".to_string(),
+        imported_authority_granted: false,
+    });
+    let mut with_anomalies = all_ok.clone();
+    with_anomalies.insert(
+        "independent_python_stdlib".to_string(),
+        ReaderConformanceOutput::Available(mutated),
+    );
+    let anom = reconcile_conformance_inventory(&pinned_case_ids, &pinned_readers, &with_anomalies);
+    assert!(!anom.full_conformance_established);
+    let py_sum = anom
+        .readers
+        .iter()
+        .find(|r| r.reader_id == "independent_python_stdlib")
+        .unwrap();
+    assert!(py_sum.repeated_case_ids.contains(&first_id));
+    assert!(py_sum.conflicting_case_ids.contains(&first_id));
+    assert!(py_sum.missing_case_ids.contains(&dropped_id));
+    assert!(
+        py_sum
+            .extra_case_ids
+            .contains(&"extra-unpinned-case-999".to_string())
+    );
+
+    // 3. Unreadable optional reader leaves a usable subset and withholds full conformance!
+    let mut subset_map = all_ok;
+    subset_map.insert(
+        "independent_python_stdlib".to_string(),
+        ReaderConformanceOutput::Unreadable {
+            reason: "python3 unavailable in offline fixture".to_string(),
+        },
+    );
+    let subset = reconcile_conformance_inventory(&pinned_case_ids, &pinned_readers, &subset_map);
+    assert!(!subset.full_conformance_established);
+    assert!(subset.usable_subset_only);
+    assert_eq!(
+        subset.unreadable_readers,
+        vec!["independent_python_stdlib".to_string()]
+    );
+    assert_eq!(subset.readable_readers.len(), 2);
+}

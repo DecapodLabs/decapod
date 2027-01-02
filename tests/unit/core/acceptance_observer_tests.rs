@@ -715,3 +715,92 @@ fn symlink_capture_is_not_followed() {
     std::os::unix::fs::symlink(outside.path(), dir.path().join("objective.json")).unwrap();
     assert!(export(&index).is_err());
 }
+
+#[test]
+fn issue_2956_historical_capture_agreement_vs_target_drift_delivered_out_of_order() {
+    let (c, d) = fixture();
+    let manifest = correlate(&c, &d).unwrap();
+    assert_eq!(manifest["observed_autonomous_admission"], true);
+    let head_h = "c".repeat(40);
+    let base_b = "b".repeat(40);
+    let base_b_prime = "d".repeat(40);
+
+    let query_b_prime = CurrentTargetQuery {
+        repository: "owner/fixture".to_string(),
+        destination_ref: "https://github.com/owner/fixture/pull/1".to_string(),
+        requested_head: head_h.clone(),
+        requested_target_base: base_b_prime.clone(),
+    };
+
+    // 1. No current target observation -> Unknown, while preserving historical (H, B) match.
+    let no_obs = evaluate_target_applicability(&manifest, &query_b_prime, &[]);
+    assert!(no_obs.read_only && !no_obs.authoritative && !no_obs.inferred_merge);
+    assert_eq!(
+        no_obs.current_applicability,
+        TargetApplicabilityState::Unknown
+    );
+    let hist = no_obs
+        .historical_match
+        .as_ref()
+        .expect("historical (H, B) kept");
+    assert_eq!(hist.head, head_h);
+    assert_eq!(hist.base, base_b);
+    assert!(hist.scoped_to_captured_snapshot);
+
+    // 2. Separate target observation for B' at t=200, with old (H, B) observation at t=100
+    //    delivered LAST -> retains historical (H, B) match yet reports current state Stale!
+    let obs_b_prime_drifted = TargetObservation {
+        observation_id: "obs-b-prime".to_string(),
+        repository: "owner/fixture".to_string(),
+        destination_ref: "https://github.com/owner/fixture/pull/1".to_string(),
+        observed_head: head_h.clone(),
+        observed_target_base: base_b_prime.clone(),
+        observed_at_epoch_s: 200,
+        fresh_receipt_matches_target: false,
+    };
+    let obs_old_h_b = TargetObservation {
+        observation_id: "obs-old-h-b".to_string(),
+        repository: "owner/fixture".to_string(),
+        destination_ref: "https://github.com/owner/fixture/pull/1".to_string(),
+        observed_head: head_h.clone(),
+        observed_target_base: base_b.clone(),
+        observed_at_epoch_s: 100,
+        fresh_receipt_matches_target: true,
+    };
+    // Deliver old (H, B) observation LAST!
+    let drifted = evaluate_target_applicability(
+        &manifest,
+        &query_b_prime,
+        &[obs_b_prime_drifted, obs_old_h_b.clone()],
+    );
+    assert_eq!(
+        drifted.current_applicability,
+        TargetApplicabilityState::Stale
+    );
+    assert_eq!(
+        drifted.latest_observed_target_base.as_deref(),
+        Some(base_b_prime.as_str())
+    );
+    assert_eq!(drifted.historical_match.as_ref().unwrap().base, base_b);
+    assert!(drifted.findings.contains(&"TARGET_DRIFT_STALE".to_string()));
+    assert!(!drifted.merge_authorized && !drifted.inferred_merge);
+
+    // 3. Fresh matching evidence for (H, B') at t=300 (even with old H/B delivered last) -> Applicable!
+    let obs_fresh_b_prime = TargetObservation {
+        observation_id: "obs-fresh-b-prime".to_string(),
+        repository: "owner/fixture".to_string(),
+        destination_ref: "https://github.com/owner/fixture/pull/1".to_string(),
+        observed_head: head_h,
+        observed_target_base: base_b_prime,
+        observed_at_epoch_s: 300,
+        fresh_receipt_matches_target: true,
+    };
+    let fresh =
+        evaluate_target_applicability(&manifest, &query_b_prime, &[obs_fresh_b_prime, obs_old_h_b]);
+    assert_eq!(
+        fresh.current_applicability,
+        TargetApplicabilityState::Applicable
+    );
+    assert_eq!(fresh.historical_match.as_ref().unwrap().base, base_b);
+    assert!(!fresh.merge_authorized && !fresh.inferred_merge);
+}

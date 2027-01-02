@@ -10,6 +10,14 @@
 - **Host validation slot release helper (`#2948`)**:
   - `src/decapod/core/validate_slot.rs`: exports `pub fn release_before_remote_wait(guard: Option<ValidateSlotGuard>) -> bool`, enforced structurally prior to `run_current_workbranch_readiness_with` in `src/decapod/validation_scope.rs` and verified end-to-end in `tests/local_preflight_2848.rs`.
 
+## Participant Reconciliation, Conformance Inventory & Target-Applicability Interfaces (#2956)
+
+- **Public read-only Rust API (`#2956`, `src/decapod/core/flight_recorder/reconcile.rs`, `src/decapod/core/flight_recorder/acceptance.rs`)**:
+  - Schemas & constants: `PARTICIPANT_RECONCILIATION_SCHEMA` (`decapod.participant-reconciliation.v1`), `CONFORMANCE_INVENTORY_SCHEMA` (`decapod.conformance-inventory.v1`), `DEFAULT_MAX_RECORDS_PER_SECTION` (`128`).
+  - Participant reconciliation types & functions: `ObservationStage`, `SourceAvailability`, `IndependenceClass`, `RecordOutcomeStatus`, `ExpectedParticipantRecord`, `ApprovedExclusion`, `AcceptedOperationBasis`, `ParticipantRecordObservation`, `ParticipantObservationSource`, `OperationReconciliationQuery`, `ExpectedCoverageStatus`, `CurrentApplicabilityVerdict`, `SourceScopeSummary`, `MissingExpectedRecord`, `ExtraObservedRecord`, `RepeatedObservationSummary`, `ContradictoryObservationRecord`, `StaleHistoricalRecord`, `ConfirmedFailureRecord`, `EarliestDivergence`, `SectionOmissions`, `ParticipantReconciliationReport`, `reconcile_operation_participants`, and `render_reconciliation_human`.
+  - Pre-reduction conformance inventory types & function: `ConformanceCaseResult`, `ReaderConformanceOutput`, `ReaderInventorySummary`, `ConformanceInventoryReport`, and `reconcile_conformance_inventory`.
+  - Acceptance target-applicability types & function (`flight_recorder::acceptance`): `TargetObservation`, `CurrentTargetQuery`, `TargetApplicabilityState`, `HistoricalTargetMatch`, `TargetApplicabilityReport`, and `evaluate_target_applicability`.
+
 ## Inline Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Interfaces (#2898)
 
 - **Inline remote-CI poll-loop lease heartbeat (`#2907`)**:
@@ -4481,8 +4489,8 @@ Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `7103f6c9528dda10325fc2dbc4e8849a74f035cf814c27297c79b98dec844f10`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

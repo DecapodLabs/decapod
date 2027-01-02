@@ -811,6 +811,136 @@ fn correlate(capture: &Capture, documents: &BTreeMap<String, Value>) -> io::Resu
     }))
 }
 
+/// Read-only target observation delivered separately from the original capture
+/// to evaluate historical `(head, base)` agreement against current destination
+/// applicability without mutating captures, inferring a merge, or contacting a
+/// forge (#2956).
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+pub struct TargetObservation {
+    pub observation_id: String,
+    pub repository: String,
+    pub destination_ref: String,
+    pub observed_head: String,
+    pub observed_target_base: String,
+    pub observed_at_epoch_s: u64,
+    pub fresh_receipt_matches_target: bool,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+pub struct CurrentTargetQuery {
+    pub repository: String,
+    pub destination_ref: String,
+    pub requested_head: String,
+    pub requested_target_base: String,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum TargetApplicabilityState {
+    Applicable,
+    Stale,
+    Unknown,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+pub struct HistoricalTargetMatch {
+    pub head: String,
+    pub base: String,
+    pub pr_url: String,
+    pub scoped_to_captured_snapshot: bool,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+pub struct TargetApplicabilityReport {
+    pub read_only: bool,
+    pub authoritative: bool,
+    pub merge_authorized: bool,
+    pub inferred_merge: bool,
+    pub publication_ready: bool,
+    pub historical_match: Option<HistoricalTargetMatch>,
+    pub current_applicability: TargetApplicabilityState,
+    pub latest_observed_target_base: Option<String>,
+    pub findings: Vec<String>,
+}
+
+/// Evaluate historical PR/capture agreement `(H, B)` against separately retained
+/// target observations (`B'`), invariant to delivery order (delivering the old
+/// `(H, B)` observation last never overrides established drift to `B'`) (#2956).
+pub fn evaluate_target_applicability(
+    manifest: &Value,
+    query: &CurrentTargetQuery,
+    observations: &[TargetObservation],
+) -> TargetApplicabilityReport {
+    let historical_match = manifest
+        .get("admission_observed")
+        .and_then(Value::as_object)
+        .and_then(|obj| {
+            let head = obj.get("head")?.as_str()?.to_string();
+            let base = obj.get("base")?.as_str()?.to_string();
+            let pr_url = obj.get("pr_url")?.as_str()?.to_string();
+            Some(HistoricalTargetMatch {
+                head,
+                base,
+                pr_url,
+                scoped_to_captured_snapshot: true,
+            })
+        });
+
+    let mut relevant: Vec<&TargetObservation> = observations
+        .iter()
+        .filter(|o| o.repository == query.repository && o.destination_ref == query.destination_ref)
+        .collect();
+    // Order-invariant reconciliation by recorded timestamp (and deterministic tie-break on ID),
+    // never by network/delivery arrival order!
+    relevant.sort_by(|a, b| {
+        (a.observed_at_epoch_s, &a.observation_id).cmp(&(b.observed_at_epoch_s, &b.observation_id))
+    });
+
+    let mut findings = Vec::new();
+    let Some(latest) = relevant.last().copied() else {
+        findings.push("CURRENT_TARGET_OBSERVATION_UNKNOWN".to_string());
+        return TargetApplicabilityReport {
+            read_only: true,
+            authoritative: false,
+            merge_authorized: false,
+            inferred_merge: false,
+            publication_ready: false,
+            historical_match,
+            current_applicability: TargetApplicabilityState::Unknown,
+            latest_observed_target_base: None,
+            findings,
+        };
+    };
+
+    let target_drifted_from_history = historical_match
+        .as_ref()
+        .is_some_and(|h| h.base != latest.observed_target_base);
+    let matches_requested = latest.observed_head == query.requested_head
+        && latest.observed_target_base == query.requested_target_base;
+
+    let current_applicability = if matches_requested && latest.fresh_receipt_matches_target {
+        TargetApplicabilityState::Applicable
+    } else if !matches_requested || target_drifted_from_history {
+        findings.push("TARGET_DRIFT_STALE".to_string());
+        TargetApplicabilityState::Stale
+    } else {
+        findings.push("CURRENT_EVIDENCE_NOT_FRESH_FOR_TARGET".to_string());
+        TargetApplicabilityState::Stale
+    };
+
+    TargetApplicabilityReport {
+        read_only: true,
+        authoritative: false,
+        merge_authorized: false,
+        inferred_merge: false,
+        publication_ready: false,
+        historical_match,
+        current_applicability,
+        latest_observed_target_base: Some(latest.observed_target_base.clone()),
+        findings,
+    }
+}
+
 #[cfg(test)]
 #[path = "../../../../tests/unit/core/acceptance_observer_tests.rs"]
 mod tests;
