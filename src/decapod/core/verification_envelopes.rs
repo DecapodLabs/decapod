@@ -2472,7 +2472,8 @@ mod tests {
         let (lo_zero, hi_zero) = wilson_interval_95_bps(0, u64::MAX).unwrap();
         assert_eq!((lo_zero, hi_zero), (0, 0));
         let (lo_one, hi_one) = wilson_interval_95_bps(u64::MAX, u64::MAX).unwrap();
-        assert_eq!((lo_one, hi_one), (10_000, 10_000));
+        // Exact lower bound n / (n + z^2) is strictly < 1 for every finite n, so floor bps is 9_999.
+        assert_eq!((lo_one, hi_one), (9_999, 10_000));
         assert_eq!(wilson_interval_95_bps(11, 10), None);
     }
 

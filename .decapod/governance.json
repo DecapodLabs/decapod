@@ -1408,6 +1408,11 @@
       "id": "chk-2955-exact-limits",
       "summary": "Exact u128 verification envelope bounds, overflow-free Wilson CI, count consistency checks, optional wasm_bytes operand custody, lossless u64 CLI/RPC tests, and living specs (#2955)",
       "input_digest": "sha256:46d63d89205e7240ddd2180ff2d9f475555a09190ad1919554e3d9a5b2d22195"
+    },
+    {
+      "id": "chk-2955-wilson-bound-fix",
+      "summary": "Align wilson_interval_95_bps(u64::MAX, u64::MAX) lower-bound test expectation with exact mathematical floor(10_000 * n / (n + z^2)) = 9_999 bps (#2955)",
+      "input_digest": "sha256:5bbee66cb63a12f669b11a41b9bf9a5b63bc736b72ff726d6d7a7d50bb0a921f"
     }
   ],
   "intents": {
@@ -1451,33 +1456,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented exact u128 rational bound evaluation, overflow-free wilson_interval_95_bps, pre-derivation count checks, partial mutant accounting, and optional wasm_bytes operand custody for #2955.",
-          "reviewed_code_fingerprint": "d52bd02da98aed95ee3742494fb614038ca05f3ba36e21455af5803f2df4702d",
-          "reviewed_diff_fingerprint": "4a2f0b47afd218d3a7e833cf30c0e29945cb45b3879209f24ef933b7d0bb2aec",
+          "reason": "Re-verified after exact Wilson 95% lower-bound test assertion fix (9,999 bps for k=n=u64::MAX) for #2955.",
+          "reviewed_code_fingerprint": "ddeff7bccda24e4ed306b7f699b9bf85e4e68dc23aed09d7c668a1175626b64a",
+          "reviewed_diff_fingerprint": "ac609fe89e8a32e785ed781dea9e5eeb6fa2d740ddeed87d813a06a3be01bc2b",
           "spec_material_hash": "84d2ca9941c212065c823f63a3e841a619cb3e0618712c4bcad718be63f4fa01"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented additive ExactBoundComparison, BoundKind, MeasurementDirection, ExactRelation, uncovered_mutants, Option<u64> PerfMetricDelta operands, new violation codes, and boundary decision compatibility for #2955.",
-          "reviewed_code_fingerprint": "d52bd02da98aed95ee3742494fb614038ca05f3ba36e21455af5803f2df4702d",
-          "reviewed_diff_fingerprint": "4a2f0b47afd218d3a7e833cf30c0e29945cb45b3879209f24ef933b7d0bb2aec",
+          "reason": "Re-verified after exact Wilson 95% lower-bound test assertion fix for #2955.",
+          "reviewed_code_fingerprint": "ddeff7bccda24e4ed306b7f699b9bf85e4e68dc23aed09d7c668a1175626b64a",
+          "reviewed_diff_fingerprint": "ac609fe89e8a32e785ed781dea9e5eeb6fa2d740ddeed87d813a06a3be01bc2b",
           "spec_material_hash": "b22ed04141006fd18c294f7b73a1d2a7e9566a97ea6d4a152292ad46559c4e6f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational runbooks and deployment topology unchanged; verify-envelope remains read-only and daemonless.",
-          "reviewed_code_fingerprint": "d52bd02da98aed95ee3742494fb614038ca05f3ba36e21455af5803f2df4702d",
-          "reviewed_diff_fingerprint": "4a2f0b47afd218d3a7e833cf30c0e29945cb45b3879209f24ef933b7d0bb2aec",
+          "reason": "Operational runbooks and deployment topology unchanged after #2955 unit test assertion fix.",
+          "reviewed_code_fingerprint": "ddeff7bccda24e4ed306b7f699b9bf85e4e68dc23aed09d7c668a1175626b64a",
+          "reviewed_diff_fingerprint": "ac609fe89e8a32e785ed781dea9e5eeb6fa2d740ddeed87d813a06a3be01bc2b",
           "spec_material_hash": "c90fef27d8292a1494d8d74c73890cfba98ff292a4b51502bb84eadb8501765b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed exact limits before rounding, impossible count rejection, out-of-domain threshold refusal, missing operand non-zero-coercion, and preserved grants_readiness=false boundaries for #2955.",
-          "reviewed_code_fingerprint": "d52bd02da98aed95ee3742494fb614038ca05f3ba36e21455af5803f2df4702d",
-          "reviewed_diff_fingerprint": "4a2f0b47afd218d3a7e833cf30c0e29945cb45b3879209f24ef933b7d0bb2aec",
+          "reason": "Re-verified after exact Wilson 95% lower-bound test assertion fix for #2955.",
+          "reviewed_code_fingerprint": "ddeff7bccda24e4ed306b7f699b9bf85e4e68dc23aed09d7c668a1175626b64a",
+          "reviewed_diff_fingerprint": "ac609fe89e8a32e785ed781dea9e5eeb6fa2d740ddeed87d813a06a3be01bc2b",
           "spec_material_hash": "d3689ae151c16f04168ae7df10b0790ba53770a227379f16e416e62d2cb13dd0"
         }
       ],
@@ -1489,17 +1494,21 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798889306Z"
+      "updated_at": "1798891081Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:59c7f0e0d1d30bd8cf61ffded96acf061a8e5cff5c2765df6cb6dcfc0894a0bc",
+      "artifact_hash": "sha256:b9af0eff531f6b406d5039605854b3cd84acc7732b5ff5cec663a1745497e64f",
       "checks": [
         {
           "name": "cargo_fmt",
           "status": "passed"
+        },
+        {
+          "name": "gha_ci_53291474202_2585_of_2586_lib_all_integration_clippy_fmt",
+          "status": "partial"
         }
       ],
       "current_phase": "intent",
@@ -1523,10 +1532,17 @@
             "intent_id": "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MBB0D772TTNY17V1VSDP5CC2",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MBB0D772TTNY17V1VSDP5CC2": {
@@ -1556,6 +1572,22 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "gh run view 53291474202 --repo DecapodLabs/decapod",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/verification_envelopes.rs"
+                ],
+                "proof_refs": [
+                  "gha_ci_53291474202_2585_of_2586_lib_all_integration_clippy_fmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1563,7 +1595,8 @@
       },
       "declared_commands": [
         "cargo check --locked --lib --test horizon_wave5_verification_data_identity_scorecard",
-        "cargo fmt --all -- --check"
+        "cargo fmt --all -- --check",
+        "gh run view 53291474202 --repo DecapodLabs/decapod"
       ],
       "destination": "pull request",
       "evidence": [],
