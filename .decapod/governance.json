@@ -1412,6 +1412,11 @@
       "id": "ckpt-2926-fix-custody-arg",
       "summary": "Fixed missing bind_checkpoint argument in issue_2926_natural_session_expiry_preserves_verified_historical_completion test.",
       "input_digest": "sha256:1c4860fc10bf6d6fb6fb2c9fba13d41f4ff5fddcea0d414462181e7fe9d44cd5"
+    },
+    {
+      "id": "ckpt-2926-fix-clippy",
+      "summary": "Fixed clippy::let_unit_value and clippy::type_complexity in sidecar_state.rs (#2926).",
+      "input_digest": "sha256:7e5d71c5b36489a008ba097559adfa6a6b00efb45c4958a518cd5aa28baa8bf0"
     }
   ],
   "intents": {
@@ -1455,33 +1460,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed fingerprint after passing bind_checkpoint=false to capture_execution_custody_state in #2926 unit test",
-          "reviewed_code_fingerprint": "d4867b6f5a4f6a054e3a3efb9400b5ecb8658bb81e19ceb267c9adcbe9100e83",
-          "reviewed_diff_fingerprint": "79136be3d06ada99c491678a2493532374697b631fda8664874537ec5c5a4bf1",
+          "reason": "Refreshed fingerprint after fixing clippy::let_unit_value and clippy::type_complexity in sidecar_state.rs (#2926)",
+          "reviewed_code_fingerprint": "2cfd0abb720c25ed6973c1ae733f0fa4575171b7e8ccca326102d6dc181a48ba",
+          "reviewed_diff_fingerprint": "d1801c39c590f99719dbb196e6c9e57575122c4ab1edf76faa09c16f53817af4",
           "spec_material_hash": "36305151b9d8db970e147fdaed9e460b72fe0317ce14e8cd69a34689bc814743"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed fingerprint after passing bind_checkpoint=false to capture_execution_custody_state in #2926 unit test",
-          "reviewed_code_fingerprint": "d4867b6f5a4f6a054e3a3efb9400b5ecb8658bb81e19ceb267c9adcbe9100e83",
-          "reviewed_diff_fingerprint": "79136be3d06ada99c491678a2493532374697b631fda8664874537ec5c5a4bf1",
+          "reason": "Refreshed fingerprint after fixing clippy::let_unit_value and clippy::type_complexity in sidecar_state.rs (#2926)",
+          "reviewed_code_fingerprint": "2cfd0abb720c25ed6973c1ae733f0fa4575171b7e8ccca326102d6dc181a48ba",
+          "reviewed_diff_fingerprint": "d1801c39c590f99719dbb196e6c9e57575122c4ab1edf76faa09c16f53817af4",
           "spec_material_hash": "199f01bdc7068006d74fe6d0bbcc98c9271f43d86829a78957f98ec29072f2fe"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Refreshed fingerprint after passing bind_checkpoint=false to capture_execution_custody_state in #2926 unit test",
-          "reviewed_code_fingerprint": "d4867b6f5a4f6a054e3a3efb9400b5ecb8658bb81e19ceb267c9adcbe9100e83",
-          "reviewed_diff_fingerprint": "79136be3d06ada99c491678a2493532374697b631fda8664874537ec5c5a4bf1",
+          "reason": "Refreshed fingerprint after fixing clippy::let_unit_value and clippy::type_complexity in sidecar_state.rs (#2926)",
+          "reviewed_code_fingerprint": "2cfd0abb720c25ed6973c1ae733f0fa4575171b7e8ccca326102d6dc181a48ba",
+          "reviewed_diff_fingerprint": "d1801c39c590f99719dbb196e6c9e57575122c4ab1edf76faa09c16f53817af4",
           "spec_material_hash": "185f99967a051e92e047e11778dcc5e1f3c56134093b6a81a6ef98cdec799a1c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed fingerprint after passing bind_checkpoint=false to capture_execution_custody_state in #2926 unit test",
-          "reviewed_code_fingerprint": "d4867b6f5a4f6a054e3a3efb9400b5ecb8658bb81e19ceb267c9adcbe9100e83",
-          "reviewed_diff_fingerprint": "79136be3d06ada99c491678a2493532374697b631fda8664874537ec5c5a4bf1",
+          "reason": "Refreshed fingerprint after fixing clippy::let_unit_value and clippy::type_complexity in sidecar_state.rs (#2926)",
+          "reviewed_code_fingerprint": "2cfd0abb720c25ed6973c1ae733f0fa4575171b7e8ccca326102d6dc181a48ba",
+          "reviewed_diff_fingerprint": "d1801c39c590f99719dbb196e6c9e57575122c4ab1edf76faa09c16f53817af4",
           "spec_material_hash": "ec179ed0dc9f3857ae8b9f70ffb7c8c7191798c47a09d683762c401d6d919c48"
         }
       ],
@@ -1493,13 +1498,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798898060Z"
+      "updated_at": "1798899707Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c1cca753f917d356e5dd186d05f12204118ae915e612b246da6b5cb63fa8a788",
+      "artifact_hash": "sha256:51435b94a3bbdb5a9ecf47bcb5bb86be52a51343628fa4244cc86817bd6aab60",
       "checks": [
         {
           "name": "rustfmt",
@@ -1534,10 +1539,17 @@
             "intent_id": "intent:change_01MBB81YCEDRBM9TTBGPY24M32",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MBB81YG8041ESK3THMZ9E07W",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MBB81YCEDRBM9TTBGPY24M32",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MBB81YG8041ESK3THMZ9E07W": {
@@ -1583,6 +1595,22 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "rustfmt --edition 2024 --check src/decapod/core/sidecar_state.rs",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/sidecar_state.rs"
+                ],
+                "proof_refs": [
+                  "rustfmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1590,6 +1618,7 @@
       },
       "declared_commands": [
         "rustfmt --edition 2024 --check",
+        "rustfmt --edition 2024 --check src/decapod/core/sidecar_state.rs",
         "rustfmt --edition 2024 --check src/decapod/core/todo_state.rs"
       ],
       "destination": "pull request",

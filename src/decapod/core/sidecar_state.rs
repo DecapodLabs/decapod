@@ -3437,7 +3437,7 @@ impl SidecarStateRepo {
                 };
                 let lease_gen = task.lease_generation;
                 if frontier.expired_lease_continuity.contains_key(task_id) {
-                    let _ = self.mutate_frontier_cas(
+                    self.mutate_frontier_cas(
                         &format!("lease.release.clear-expiry {task_id} by {actor}"),
                         |f| {
                             f.expired_lease_continuity.remove(task_id);
@@ -7068,24 +7068,21 @@ impl SidecarStateRepo {
         // `REF_FRONTIER_ACTIVE` in the EXACT SAME multi-ref CAS transaction as the new
         // lease ref so concurrent claims and post-expiry historical completions serialize
         // atomically without racing or leaving orphaned leases.
-        let cleared_frontier_commit: Option<(Vec<(String, Vec<u8>)>, String)> =
-            if had_expiry_continuity {
-                frontier.expired_lease_continuity.remove(task_id);
-                if let Some(t) = frontier.tasks.get_mut(task_id) {
-                    t.lease_generation = t.lease_generation.max(next_generation);
-                    t.updated_at = now_secs;
-                }
-                let frontier_bytes = serde_json::to_vec(&frontier)
-                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
-                Some((
-                    vec![("frontier/active.json".to_string(), frontier_bytes)],
-                    format!(
-                        "lease.claim.clear-expiry {task_id} by {agent_id} gen={next_generation}"
-                    ),
-                ))
-            } else {
-                None
-            };
+        let cleared_frontier_commit = if had_expiry_continuity {
+            frontier.expired_lease_continuity.remove(task_id);
+            if let Some(t) = frontier.tasks.get_mut(task_id) {
+                t.lease_generation = t.lease_generation.max(next_generation);
+                t.updated_at = now_secs;
+            }
+            let frontier_bytes = serde_json::to_vec(&frontier)
+                .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
+            Some((
+                vec![("frontier/active.json".to_string(), frontier_bytes)],
+                format!("lease.claim.clear-expiry {task_id} by {agent_id} gen={next_generation}"),
+            ))
+        } else {
+            None
+        };
 
         let mut batch_specs: Vec<UnattachedCommitSpec<'_>> = Vec::with_capacity(
             1 + res_specs.len() + usize::from(cleared_frontier_commit.is_some()),
