@@ -2897,7 +2897,9 @@ pub use checkpoint_history::{
 #[path = "governance_document/merge_reconcile.rs"]
 pub mod merge_reconcile;
 pub(crate) use merge_reconcile::preview_reconcile_merge;
-pub use merge_reconcile::reconcile_merge;
+pub use merge_reconcile::{
+    ReconcileMergeOptions, ReconcileMergeOutcome, reconcile_merge, reconcile_merge_with_options,
+};
 
 #[path = "governance_document/scope_reconciliation.rs"]
 mod scope_reconciliation;

@@ -1433,6 +1433,15 @@
         "tests/dual_root_broken_base_2915.rs",
         "tests/state_repair_witnesses_2904.rs"
       ]
+    },
+    {
+      "id": "cp-2904-2915-merge-cbd84f9e5",
+      "summary": "Merge origin/master cbd84f9e5 preserving #2904 sidecar witness repair and #2915 Dual-Root Pass 1 broken-base parity diagnostics with refreshed 0.209.1 specs and 4/4 canonical spec reviews.",
+      "input_digest": "sha256:bd2dd38fe0630d2297174d913956490d204a950e69c117df6776c83bd8f73f93",
+      "proof_refs": [
+        "tests/dual_root_broken_base_2915.rs",
+        "tests/state_repair_witnesses_2904.rs"
+      ]
     }
   ],
   "intents": {
@@ -1624,34 +1633,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Plane 4 sidecar repair_witness_db + Corrupt hint architecture (#2904) and Dual-Root Pass 1 accepted_base_divergent_paths + diagnose_accepted_base_parity architecture (#2915).",
-          "reviewed_code_fingerprint": "b59f896da5fd77f15554442375ad085fc5ee24de9fc5e86520312668799b189b",
-          "reviewed_diff_fingerprint": "085e4b31802ad940f9c328256c0cc528f35e5eed34a5d07f6415b9dc4be7e691",
-          "spec_material_hash": "eb774c8d601cc2996e37fa08b467cebce28f635331a2d2c68a3a3bdad53c3479"
+          "reason": "Reconciled ARCHITECTURE.md with origin/master cbd84f9e5 while preserving #2904 Plane 4 sidecar witness repair and #2915 Dual-Root Pass 1 accepted-base parity architecture.",
+          "reviewed_code_fingerprint": "6c90f1b28c3080f56e450531695de61b85ab2685b52a8cb611cd20310541a7ec",
+          "reviewed_diff_fingerprint": "468bdfc77dc3a01060a98ed005f32350adfb441bc8bb8673a99d167afb263a1b",
+          "spec_material_hash": "01d36c6f50f5071b0c9a5581e634fea92d930c5b8a21074b1984cf84f41b5bf2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented StateCommand::RepairWitnesses CLI contract (#2904) and AcceptedBaseParity / BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE blocker contract (#2915).",
-          "reviewed_code_fingerprint": "b59f896da5fd77f15554442375ad085fc5ee24de9fc5e86520312668799b189b",
-          "reviewed_diff_fingerprint": "085e4b31802ad940f9c328256c0cc528f35e5eed34a5d07f6415b9dc4be7e691",
-          "spec_material_hash": "2ea66bef35ead057fedb1d094aef7ab5c8b5398304fd151e30cc79f59e6c0e66"
+          "reason": "Reconciled INTERFACES.md with origin/master cbd84f9e5 while preserving #2904 StateCommand::RepairWitnesses CLI contract and #2915 BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE blocker contract.",
+          "reviewed_code_fingerprint": "6c90f1b28c3080f56e450531695de61b85ab2685b52a8cb611cd20310541a7ec",
+          "reviewed_diff_fingerprint": "468bdfc77dc3a01060a98ed005f32350adfb441bc8bb8673a99d167afb263a1b",
+          "spec_material_hash": "6328ed0ff92af490dcfa439f82a3c893b68d2057956dbddcade74230b2be1f33"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented operator playbooks for decapod state repair-witnesses (#2904) and BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE triage (#2915).",
-          "reviewed_code_fingerprint": "b59f896da5fd77f15554442375ad085fc5ee24de9fc5e86520312668799b189b",
-          "reviewed_diff_fingerprint": "085e4b31802ad940f9c328256c0cc528f35e5eed34a5d07f6415b9dc4be7e691",
-          "spec_material_hash": "bd4b11975b6f87ac8bb57fa68cc37eb435834ae8cc5ad5c56e9375978cdeb0d2"
+          "reason": "Reconciled OPERATIONS.md with origin/master cbd84f9e5 while preserving #2904 repair-witnesses and #2915 Dual-Root Pass 1 base-parity triage playbooks.",
+          "reviewed_code_fingerprint": "6c90f1b28c3080f56e450531695de61b85ab2685b52a8cb611cd20310541a7ec",
+          "reviewed_diff_fingerprint": "468bdfc77dc3a01060a98ed005f32350adfb441bc8bb8673a99d167afb263a1b",
+          "spec_material_hash": "068108fa058dbf022fc3f2de4c1fe8794c6f438a083991310ab3c717053fea9e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md against #2904 and #2915: sidecar witness repair isolates Plane 4 .local/witnesses.db while preserving Plane 2/3 Git refs and failing closed when uninitialized, and Dual-Root Pass 1 accepted-base parity diagnostics stay strictly fail-closed (publication_ready=false) without weakening Layer A/B non-self-certification invariants.",
-          "reviewed_code_fingerprint": "b59f896da5fd77f15554442375ad085fc5ee24de9fc5e86520312668799b189b",
-          "reviewed_diff_fingerprint": "085e4b31802ad940f9c328256c0cc528f35e5eed34a5d07f6415b9dc4be7e691",
-          "spec_material_hash": "ebcce8ac8bbc76acf05345dfe7e32ec0ea9b8a6cb1fcd6218da9ba970d69673a"
+          "reason": "Re-verified SECURITY.md against merged origin/master cbd84f9e5 plus #2904 and #2915: Plane 4 sidecar repair remains isolated from Plane 2/3 Git refs and Dual-Root Pass 1 remains strictly fail-closed.",
+          "reviewed_code_fingerprint": "6c90f1b28c3080f56e450531695de61b85ab2685b52a8cb611cd20310541a7ec",
+          "reviewed_diff_fingerprint": "468bdfc77dc3a01060a98ed005f32350adfb441bc8bb8673a99d167afb263a1b",
+          "spec_material_hash": "5ca6a9f83bfbe61a30e2973e7171912e97e4b8e9fe8b92ee9a3e6371c31dc86f"
         }
       ],
       "state": "APPROVED",
@@ -1662,7 +1671,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798846492Z"
+      "updated_at": "1798848284Z"
     },
     "trajectory": {
       "active_boundaries": [

@@ -1032,19 +1032,30 @@ pub(super) fn heartbeat_claim_lease_state(
     let lease_secs = lease_seconds
         .unwrap_or(DEFAULT_CLAIM_LEASE_SECS)
         .clamp(1, MAX_CLAIM_LEASE_SECS);
-    if let Some(exp_gen) = expected_generation {
+    let receipt = if let Some(exp_gen) = expected_generation {
+        if exp_gen <= 0 {
+            return Err(error::DecapodError::ValidationError(
+                "LEASE_HEARTBEAT_STALE: expected generation must be positive".into(),
+            ));
+        }
         let task = sidecar.get_task(id)?.ok_or_else(|| {
             error::DecapodError::ValidationError(
                 "LEASE_HEARTBEAT_STALE: task not found in active frontier".into(),
             )
         })?;
-        if task.lease_generation as i64 != exp_gen {
+        if !matches!(task.status.as_str(), "open" | "in_progress")
+            || task.assigned_to.as_deref() != Some(agent_id)
+            || task.lease_generation as i64 != exp_gen
+            || task.lease_authority == Some(LeaseAuthority::LocalProvisionalOffline)
+        {
             return Err(error::DecapodError::ValidationError(
-                "LEASE_HEARTBEAT_STALE: expected generation mismatch".into(),
+                "LEASE_HEARTBEAT_STALE: active authoritative holder/generation mismatch".into(),
             ));
         }
-    }
-    let receipt = sidecar.renew_lease(id, agent_id, lease_secs, true, now_secs)?;
+        sidecar.heartbeat_lease(id, agent_id, exp_gen as u64, lease_secs, now_secs)?
+    } else {
+        sidecar.renew_lease(id, agent_id, lease_secs, true, now_secs)?
+    };
     let _ = sidecar.record_presence(agent_id, "active", now_secs);
     Ok(serde_json::json!({
         "ts": now_ts,
@@ -1059,6 +1070,80 @@ pub(super) fn heartbeat_claim_lease_state(
             "lease_authority": receipt.authority,
         }
     }))
+}
+
+/// Inline validation poll-loop heartbeat renewal fenced strictly to the exact
+/// `(agent_id, task_id, expected_generation)` that entered validation (#2907).
+/// Fails closed with `TASK_LIFECYCLE_CUSTODY_CHANGED` on takeover, release,
+/// generation bump, provisional authority, or expiry.
+pub(super) fn heartbeat_validation_lease_state_at(
+    sidecar: &SidecarStateRepo,
+    task_id: &str,
+    agent_id: &str,
+    expected_generation: i64,
+    lease_seconds: Option<u64>,
+    now_ts: &str,
+) -> Result<crate::core::todo::ValidationLeaseHeartbeatReceipt, error::DecapodError> {
+    let custody_err = |detail: String| {
+        error::DecapodError::ValidationError(format!(
+            "TASK_LIFECYCLE_CUSTODY_CHANGED: inline validation lease heartbeat aborted for task '{task_id}' (expected holder='{agent_id}' gen={expected_generation}): {detail}"
+        ))
+    };
+    if authoring::is_missing_or_unknown_actor(agent_id) || expected_generation <= 0 {
+        return Err(custody_err(
+            "invalid actor or non-positive expected lease generation".into(),
+        ));
+    }
+    let now_secs = parse_epoch_z(now_ts)
+        .ok_or_else(|| custody_err("invalid authoritative clock timestamp".into()))?;
+    let lease_secs = lease_seconds
+        .unwrap_or(DEFAULT_CLAIM_LEASE_SECS)
+        .clamp(1, MAX_CLAIM_LEASE_SECS);
+    if sidecar.remote_name().is_some() {
+        sidecar
+            .fetch_control_refs()
+            .map_err(|err| custody_err(format!("control ref sync failed: {err}")))?;
+    }
+    let task = sidecar
+        .get_task(task_id)
+        .map_err(|err| custody_err(err.to_string()))?
+        .ok_or_else(|| {
+            custody_err("task is no longer present in active sidecar frontier".into())
+        })?;
+    if !matches!(task.status.as_str(), "open" | "in_progress")
+        || task.assigned_to.as_deref() != Some(agent_id)
+        || task.lease_generation as i64 != expected_generation
+        || task.lease_authority == Some(LeaseAuthority::LocalProvisionalOffline)
+        || task.lease_expires_at.is_none_or(|exp| exp <= now_secs)
+    {
+        return Err(custody_err(format!(
+            "active task custody changed (status='{}', holder={:?}, gen={}, authority={:?})",
+            task.status, task.assigned_to, task.lease_generation, task.lease_authority
+        )));
+    }
+    let receipt = sidecar
+        .heartbeat_lease(
+            task_id,
+            agent_id,
+            expected_generation as u64,
+            lease_secs,
+            now_secs,
+        )
+        .map_err(|err| custody_err(err.to_string()))?;
+    if receipt.agent_id != agent_id || receipt.lease_generation as i64 != expected_generation {
+        return Err(custody_err(format!(
+            "unexpected receipt custody (holder='{}', gen={})",
+            receipt.agent_id, receipt.lease_generation
+        )));
+    }
+    let _ = sidecar.record_presence(agent_id, "active", now_secs);
+    Ok(crate::core::todo::ValidationLeaseHeartbeatReceipt {
+        task_id: receipt.task_id,
+        agent_id: receipt.agent_id,
+        lease_generation: receipt.lease_generation as i64,
+        lease_expires_at: format_epoch_z(receipt.lease_expires_at),
+        extended: true,
+    })
 }
 
 pub(super) fn renew_claim_lease_state(
@@ -3888,5 +3973,87 @@ private_only = true
         )
         .unwrap();
         assert_eq!(done_b["status"], "ok");
+    }
+
+    #[test]
+    fn inline_validation_lease_heartbeat_sidecar_extends_same_holder_and_fails_closed_2907() {
+        let f = make_state_project("hb-2907");
+        let now = now_unix_secs();
+        f.sidecar.add_task(make_task("task_hb_2907", &[])).unwrap();
+        let initial_claim = f
+            .sidecar
+            .claim_task("task_hb_2907", "agent-a", 120, &[], now)
+            .unwrap();
+        let initial_gen = initial_claim.lease_generation as i64;
+        assert_eq!(initial_gen, 1);
+
+        // 1. Same-holder, same-generation inline heartbeat extends lease TTL
+        //    without incrementing lease_generation or altering ownership.
+        let mid_ts = format_epoch_z(now + 60);
+        let receipt = heartbeat_validation_lease_state_at(
+            &f.sidecar,
+            "task_hb_2907",
+            "agent-a",
+            initial_gen,
+            Some(1800),
+            &mid_ts,
+        )
+        .expect("same-holder sidecar inline heartbeat must succeed");
+        assert_eq!(receipt.agent_id, "agent-a");
+        assert_eq!(receipt.lease_generation, initial_gen);
+        let task_after = f.sidecar.get_task("task_hb_2907").unwrap().unwrap();
+        assert_eq!(task_after.assigned_to.as_deref(), Some("agent-a"));
+        assert_eq!(task_after.lease_generation as i64, initial_gen);
+        assert!(
+            task_after.lease_expires_at.unwrap_or(0) >= now + 60 + 1800,
+            "sidecar heartbeat must extend lease expiry past original deadline"
+        );
+
+        // 2. Explicit release aborts inline heartbeat fail-closed with TASK_LIFECYCLE_CUSTODY_CHANGED.
+        f.sidecar
+            .release_lease("task_hb_2907", "agent-a", initial_gen as u64, now + 70)
+            .unwrap();
+        let rel_err = heartbeat_validation_lease_state_at(
+            &f.sidecar,
+            "task_hb_2907",
+            "agent-a",
+            initial_gen,
+            Some(1800),
+            &format_epoch_z(now + 75),
+        )
+        .expect_err("released sidecar lease must fail closed")
+        .to_string();
+        assert!(
+            rel_err.contains("TASK_LIFECYCLE_CUSTODY_CHANGED"),
+            "expected TASK_LIFECYCLE_CUSTODY_CHANGED after release, got: {rel_err}"
+        );
+
+        // 3. Foreign takeover (agent-b claims gen 2) aborts agent-a's inline heartbeat
+        //    and leaves agent-b's active lease completely untouched.
+        let foreign_claim = f
+            .sidecar
+            .claim_task("task_hb_2907", "agent-b", 900, &[], now + 80)
+            .unwrap();
+        assert!(foreign_claim.lease_generation > initial_gen as u64);
+        let takeover_err = heartbeat_validation_lease_state_at(
+            &f.sidecar,
+            "task_hb_2907",
+            "agent-a",
+            initial_gen,
+            Some(1800),
+            &format_epoch_z(now + 85),
+        )
+        .expect_err("foreign sidecar takeover must fail closed")
+        .to_string();
+        assert!(
+            takeover_err.contains("TASK_LIFECYCLE_CUSTODY_CHANGED"),
+            "expected TASK_LIFECYCLE_CUSTODY_CHANGED on foreign takeover, got: {takeover_err}"
+        );
+        let task_foreign = f.sidecar.get_task("task_hb_2907").unwrap().unwrap();
+        assert_eq!(task_foreign.assigned_to.as_deref(), Some("agent-b"));
+        assert_eq!(
+            task_foreign.lease_generation,
+            foreign_claim.lease_generation
+        );
     }
 }

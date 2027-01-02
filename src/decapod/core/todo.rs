@@ -200,6 +200,105 @@ pub(crate) enum ValidationLeaseTtl {
     Renewed { lease_secs: u64 },
 }
 
+/// Receipt returned when an inline validation poll-loop heartbeat extends the
+/// active lease under exact `(agent_id, task_id, lease_generation)` fencing (#2907).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ValidationLeaseHeartbeatReceipt {
+    pub task_id: String,
+    pub agent_id: String,
+    pub lease_generation: i64,
+    pub lease_expires_at: String,
+    pub extended: bool,
+}
+
+/// Renew the active task lease heartbeat inline during remote CI polling strictly
+/// when the exact `(agent_id, task_id, expected_generation)` still holds the lease (#2907).
+/// Fails closed with `TASK_LIFECYCLE_CUSTODY_CHANGED` on foreign takeover, release,
+/// generation bump, or expiry.
+pub(crate) fn heartbeat_validation_lease_for_actor(
+    store_root: &Path,
+    task_id: &str,
+    agent_id: &str,
+    expected_generation: i64,
+    lease_seconds: Option<u64>,
+) -> Result<ValidationLeaseHeartbeatReceipt, error::DecapodError> {
+    heartbeat_validation_lease_for_actor_at(
+        store_root,
+        task_id,
+        agent_id,
+        expected_generation,
+        lease_seconds,
+        &now_iso(),
+    )
+}
+
+pub(crate) fn heartbeat_validation_lease_for_actor_at(
+    store_root: &Path,
+    task_id: &str,
+    agent_id: &str,
+    expected_generation: i64,
+    lease_seconds: Option<u64>,
+    now_ts: &str,
+) -> Result<ValidationLeaseHeartbeatReceipt, error::DecapodError> {
+    let custody_err = |detail: String| {
+        error::DecapodError::ValidationError(format!(
+            "TASK_LIFECYCLE_CUSTODY_CHANGED: inline validation lease heartbeat aborted for task '{task_id}' (expected holder='{agent_id}' gen={expected_generation}): {detail}"
+        ))
+    };
+    if authoring::is_missing_or_unknown_actor(agent_id) || expected_generation <= 0 {
+        return Err(custody_err(
+            "invalid actor or non-positive expected lease generation".into(),
+        ));
+    }
+    if let Some(sidecar) = todo_state::state_runtime(store_root)? {
+        return todo_state::heartbeat_validation_lease_state_at(
+            &sidecar,
+            task_id,
+            agent_id,
+            expected_generation,
+            lease_seconds,
+            now_ts,
+        );
+    }
+    let response = heartbeat_claim_lease_for_authenticated_actor_at(
+        store_root,
+        task_id,
+        agent_id,
+        lease_seconds,
+        Some(expected_generation),
+        now_ts,
+    )
+    .map_err(|err| custody_err(err.to_string()))?;
+    let result = response
+        .get("result")
+        .ok_or_else(|| custody_err("missing heartbeat result payload".into()))?;
+    let lease_generation = result
+        .get("lease_generation")
+        .and_then(|v| v.as_i64())
+        .ok_or_else(|| custody_err("missing heartbeat lease_generation".into()))?;
+    if lease_generation != expected_generation {
+        return Err(custody_err(format!(
+            "unexpected lease generation {lease_generation} (expected {expected_generation})"
+        )));
+    }
+    let lease_expires_at = result
+        .get("lease_expires_at")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| custody_err("missing heartbeat lease_expires_at".into()))?
+        .to_string();
+    let extended = result
+        .get("extended")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    Ok(ValidationLeaseHeartbeatReceipt {
+        task_id: task_id.to_string(),
+        agent_id: agent_id.to_string(),
+        lease_generation,
+        lease_expires_at,
+        extended,
+    })
+}
+
 /// Guard against mid-validation `VALIDATION_HISTORY_TASK_STALE` by checking the
 /// remaining exclusive lease TTL before expensive validation starts. Only the
 /// explicit `Renew` mode mutates custody.

@@ -12451,6 +12451,35 @@ fn run_current_workbranch_readiness_with(
                 prerequisite,
             )?
             .with_rust_worker_authorizer(authorize);
+            if !matches!(mode, SnapshotMode::PrepareForHost)
+                && let Some(binding) = history_binding.as_ref()
+            {
+                let (task_id, assignee, lease_generation) = binding.task_custody();
+                let hb_store_root = store_root.clone();
+                let hb_task_id = task_id.to_owned();
+                let hb_assignee = assignee.to_owned();
+                host = host.with_poll_lease_heartbeat(
+                    core::snapshot_provider::automatic::PollLeaseHeartbeat::new(
+                        core::snapshot_provider::automatic::PollLeaseHeartbeat::DEFAULT_INTERVAL,
+                        move || {
+                            core::todo::heartbeat_validation_lease_for_actor(
+                                &hb_store_root,
+                                &hb_task_id,
+                                &hb_assignee,
+                                lease_generation,
+                                None,
+                            )
+                            .map(|_| ())
+                            .map_err(|err| {
+                                std::io::Error::new(
+                                    std::io::ErrorKind::InvalidData,
+                                    err.to_string(),
+                                )
+                            })
+                        },
+                    ),
+                );
+            }
             if config.proof.validation_buildkite_preflights {
                 let read_store = store_root.clone();
                 let buildkite = core::snapshot_provider::public_buildkite::CurlPublicReader::new(
@@ -14579,11 +14608,23 @@ fn run_govern_command(
                         .map_err(|error| error::DecapodError::ValidationError(error.to_string()))?
                 );
             }
-            ArtifactsCommand::ReconcileMerge => {
-                let document = core::governance_document::reconcile_merge(workspace_root)?;
+            ArtifactsCommand::ReconcileMerge {
+                allow_dropped_spec_headings,
+            } => {
+                let outcome = core::governance_document::reconcile_merge_with_options(
+                    workspace_root,
+                    core::governance_document::ReconcileMergeOptions {
+                        allow_dropped_spec_headings,
+                    },
+                )?;
+                if let Some(audit) = outcome.spec_heading_audit.as_ref()
+                    && audit.has_regressions()
+                {
+                    eprintln!("WARNING: {}", audit.format_diagnostic());
+                }
                 println!(
                     "{}",
-                    serde_json::to_string_pretty(&document)
+                    serde_json::to_string_pretty(&outcome.document)
                         .map_err(|error| error::DecapodError::ValidationError(error.to_string()))?
                 );
             }

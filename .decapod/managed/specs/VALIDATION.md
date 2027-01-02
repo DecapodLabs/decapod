@@ -7,18 +7,52 @@
   - `base_failing_identically_is_classified_broken_on_accepted_base_and_stays_blocked`: verifies `AcceptedBaseParity::BrokenOnAcceptedBase` emits `BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE` while staying fail-closed (never waiving Pass 1).
   - `inconclusive_parity_never_upgrades_confidence`: verifies `AcceptedBaseParity::Inconclusive` never downgrades or misclassifies an unproven failure and remains `ACCEPTED_BASE_VERIFIER_FAILED`.
 
-## Native cloud history (#2872)
+## Inline Poll-Loop Lease Heartbeat (#2907), Merge Spec Heading Regression (#2909) & Normalization Polish (#2898) Verification
 
-Exercise two independently opened stores over the same disposable filesystem backend. Hydrate a fresh clone, verify its parent and both file versions with Git, and require absence of JSON commit manifests for the new lineage. Test legacy reads and appends, repeated archive removal, replacement priority, missing parents and stale observations after recreation. A local clone cannot attest a deployed transport.
+- **RED -> GREEN baseline reproduction on `3fba1527b`**:
+  - **RED baseline (`0/3` passed before production edits)**:
+    - `core::trajectory::execution::tests::normalize_governed_pattern_rejects_unsupported_posix_wildcards_2898` failed (`Some("src/export/file?.rs") != None`).
+    - `core::validation_history::tests::evaluate_target_verification_status_normalizes_leading_dot_slash_in_claim_changed_paths_2898` failed (`./Cargo.toml` and `././Cargo.lock` rejected against `git diff --name-only`).
+    - `core::governance_document::tests::reconcile_merge_detects_dropped_accepted_base_spec_headings_2909` failed (`reconcile_merge` returned `Ok(GovernanceDocument)` despite dropped `
 
-## Workflow Rollout Activation (#2642, #2849) & Draft-Gated Release Controller Admission (#2879) Verification
+## Custody & Durability Boundaries`).
+    - Baseline `#2907` negative control inside `inline_validation_lease_heartbeat_sqlite_extends_same_holder_and_fails_closed_2907` confirms unrenewed expiring lease fails with `TASK_LEASE_EXPIRED_OR_RELEASED`.
+  - **GREEN verification (`cargo test --locked --offline --lib`, `7/7` new tests + `79/79` neighboring regression tests passed)**:
+    - `#2907` (`4/4`): `poll_loop_renews_lease_heartbeat_inline_and_aborts_fail_closed_on_custody_change_2907` (same-thread `INV-DAEMONLESS` invocation, 300s bounded interval pacing, immediate fail-closed abort on `TASK_LIFECYCLE_CUSTODY_CHANGED`), `snapshot_host_inline_poll_heartbeat_renews_same_thread_and_surfaces_custody_changed_blocker_2907` (full `SnapshotHost` multi-poll progress wait + exact `TASK_LIFECYCLE_CUSTODY_CHANGED` blocker code), `inline_validation_lease_heartbeat_sqlite_extends_same_holder_and_fails_closed_2907` (SQLite TTL extension without rotating `lease_generation`/`revision`/holder, plus explicit release, foreign takeover, and generation-bump fail-closed controls), and `inline_validation_lease_heartbeat_sidecar_extends_same_holder_and_fails_closed_2907` (sidecar atomic CAS heartbeat + explicit release + foreign takeover fail-closed controls).
+    - `#2909` (`1/1`): `reconcile_merge_detects_dropped_accepted_base_spec_headings_2909` (added/edited sections and fenced-code headings pass cleanly; dropped accepted-base `
 
+## ` heading fails closed with `SPEC_HEADING_REGRESSION` naming exact file and heading; `allow_dropped_spec_headings: true` succeeds with structured `SpecHeadingAuditReport`; standalone commit-to-commit audit catches dropped headings and deleted spec files).
+    - `#2898` (`2/2`): `normalize_governed_pattern_rejects_unsupported_posix_wildcards_2898` and `evaluate_target_verification_status_normalizes_leading_dot_slash_in_claim_changed_paths_2898` (including `./` and `../Cargo.toml` negative controls).
+    - Neighboring regression suites (`79/79` passed): `core::governance_document::tests::reconcile_merge`, `core::workspace_reconcile::`, `core::validation_history::archive_tests::`, `core::validation_runtime::snapshot::automatic_tests::`, `core::snapshot_provider::automatic::tests::`, `core::trajectory::execution::tests::`, plus `cargo fmt --all -- --check`, zero clippy warnings across all modified files, `bash assets/tools/source_ci/pre-build-validate.sh`, and `verify-checkpoints --publication-material`.
+
+## Container/VirtioFS-Aware `observe_checkout()` Timeout & Diagnostics Verification (#2908)
+
+- **RED -> GREEN reproduction (`tests/unit/core/workspace_tests.rs`, baseline `3fba1527bbc9`)**:
+  - **RED baseline** on unmodified `3fba1527bbc9`: `red_baseline_2908_worktree_list_timeout_must_report_timeout_under_load_and_prune_hint` timed out at `15.15s` with generic `I/O error: subprocess deadline exceeded; owned group terminated and child reaped` (lacking both `TIMEOUT_UNDER_LOAD` and `decapod workspace prune-merged`).
+  - **GREEN unit verification (`cargo test --locked --offline --lib -- --test-threads=2 core::workspace::tests:: core::authoring:: core::docs::tests::`)**:
+    - `core::workspace::tests::observe_checkout_timeout_clamping_and_container_default_2908`: proves `15s` native default, `45s` container/VirtioFS/load default, `[15, 180]s` clamping (`1`/`14` -> `15s`, `181`/`99999` -> `180s`, `75` -> `75s`), and `0`/empty/negative/non-numeric fallback to bounded defaults (`INV-BOUNDED-VALIDATE`).
+    - `core::workspace::tests::observe_checkout_worktree_list_timeout_emits_timeout_under_load_and_prune_hint_fail_closed_2908`: exercises a fake `git` binary stalling specifically on `worktree list` (`120ms` timeout) to prove fail-closed `AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD` + `decapod workspace prune-merged` + `DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS` (never `AUTHORING_CHECKOUT_CHANGED`, never passing as verified), paired with negative controls proving non-Git unregistered directories return `registered = false` without `TIMEOUT_UNDER_LOAD` and actual branch switches produce distinct `CheckoutIdentity` values for `AUTHORING_CHECKOUT_CHANGED`.
+    - Adjacent suites (`core::workspace::tests::*`, `core::authoring::*`, `core::docs::tests::*`, `tests/doc_alignment.rs`, `tests/docs_manifest_parity.rs`) plus `cargo fmt --all -- --check`, targeted `clippy`, `bash assets/tools/source_ci/pre-build-validate.sh`, and `verify-checkpoints --publication-material` confirm zero regressions.
+
+## Workflow Rollout Activation (#2642, #2849, #2910) & Draft-Gated Release Controller Admission (#2879) Verification
+
+- **RED -> GREEN Docker UID/GID scratch-cleanup regression (`#2910`, `tests/release_cli_parity_2849.rs::docker_mode_runs_as_caller_uid_gid_and_cleans_up_scratch_2910`)**:
+  - **RED baseline** on `3fba1527b`: running `assets/tools/verify_release_cli_parity.sh --docker-image debian:bookworm-slim --docker-platform linux/arm64` via a mock `docker` binary that enforces `chmod 0500 $OUT_DIR/subcmds` whenever `--user <uid>:<gid>` is omitted reproduced the exact Linux `v0.209.0` Run `53085034897` `EXIT` trap failure (`rm: .../out/subcmds/...: Permission denied`, exit `101`).
+  - **GREEN verification**: after passing `--user "$(id -u):$(id -g)" -e HOME=/tmp` in `assets/tools/verify_release_cli_parity.sh`, all 4 tests in `tests/release_cli_parity_2849.rs` pass (positive Docker UID/GID + `-e HOME=/tmp` + zero leftover `$SCRATCH` directories + negative stripped-CLI fail-closed control with clean `$SCRATCH` removal), while `.github/workflows/release.yml` remains byte-identical.
 - **RED -> GREEN reproduction (`src/decapod/core/readiness_profile/tests.rs`)**:
   - **RED baseline** on `9256cefe3`: `live_workflows_match_activated_2642_and_2849_digests_and_admit_2879_draft_gated_fixture` failed on `.github/workflows/ci.yml` (`sha256:35d8a88d... != sha256:556fd659...`), `.github/workflows/release.yml` (`sha256:d3de67e9... != sha256:4a573ff0...`), and unadmitted `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST`.
   - **GREEN verification**:
     - `core::readiness_profile::tests` (`52/52` passed): verifies exact live SHA-256 activation of `#2642` and `#2849`, historical `release_pinned_preparation.yml` and `DOCS_DISPATCH_RELEASE_WORKFLOW_DIGEST` digest continuity without weakening assertions, exact `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` (`sha256:4fc3154c...`) path-bound + paired-`release-images.yml` admission, `.github/release.toml` Step-1 safety invariant, and real bash execution of extracted `host` scripts with a mock `gh` binary across all 5 positive and negative-control scenarios (missing target archive fail-closed, existing-draft upload-before-`--draft=false`, absent-release `--draft`-create-before-`--draft=false`, upload-failure draft retention, and zero-verified-asset `RELEASE_ASSETS_NOT_VERIFIED` fail-closed).
     - `core::init_reconciliation::tests` (`23/23` passed), `tests/source_ci_profile_policy.rs` (`60/60` passed), `tests/release_workflow_policy.rs` (`23/23` passed), `tests/release_cpu_policy.rs` (`6/6` passed), `tests/release_cli_parity_2849.rs` (`3/3` passed against real compiled `decapod`), `tests/doc_alignment.rs` (`7/7` passed), and `tests/docs_manifest_parity.rs` (`1/1` passed).
     - `cargo fmt --all -- --check`, `bash assets/tools/source_ci/pre-build-validate.sh`, and `decapod govern artifacts verify-checkpoints --base-branch 9256cefe3c4a27f08e56477189fc271747a67ad8 --head-ref HEAD --target-base master --publication-material` all pass cleanly.
+
+## Native cloud history (#2872)
+
+Exercise two independently opened stores over the same disposable filesystem backend. Hydrate a fresh clone, verify its parent and both file versions with Git, and require absence of JSON commit manifests for the new lineage. Test legacy reads and appends, repeated archive removal, replacement priority, missing parents and stale observations after recreation. A local clone cannot attest a deployed transport.
+
+## Release checks (#2642, #2849, #2879)
+
+The live digest test preserves the Docker timeout and binds the draft workflow to its reviewed fixture and paired release-plz settings. The fixture comparison preserves the CLI parity jobs from the previous revision. Exercise missing and incorrect sidecars before testing the correct digest on a real archive. Run the host shell in an isolated directory with a simulated GitHub CLI. A missing target, an empty checksum, failed upload and short asset count must all stop before publication. Fresh and resumed drafts must publish only after their assets are submitted and counted.
 
 ## Plane 4 Rollback-Journal Witness Recovery (#2885) & `0.206.x` Entrypoint Upgrade Verification (#2883)
 
@@ -3516,6 +3550,10 @@ The local Git regression covers a metadata-only release, the next ordinary candi
 - `tests/test_research_packages.py::PublicEvidence::test_source_regression_clock_requires_stdout_and_stderr_digests` verifies fail-closed rejection when either output stream digest is absent, when non-clock session metrics appear under `source_regression`, or when `elapsed_seconds` appears under `live` without a transcript.
 - Cross-branch verification (`tests/unit/core/research_claims_tests.rs`, `src/decapod/core/validation_history.rs`, `tests/witness_virtiofs_recovery_2885.rs`, `tests/entrypoint_0206_upgrade_2883.rs`, `tests/local_preflight_2848.rs`, `tests/scoped_containment_2880.rs`, `tests/peer_collaboration_2681.rs`, `tests/marketplace_agent_checkout.rs`, `tests/memoria_cli_integration.rs`, `tests/plugins/policy.rs`, `tests/observability_projections.rs`, `tests/entrypoint_validation_contracts.rs`, `tests/source_ci_profile_policy.rs`, `tests/trust_egress_gate.rs`, `tests/doc_alignment.rs`, and `tests/docs_manifest_parity.rs`) confirms all 11 consolidated branches pass together with zero clippy warnings and exact workflow/config custody digests.
 
+## Native cloud history (#2872)
+
+Exercise two independently opened stores over the same disposable filesystem backend. Hydrate a fresh clone, verify its parent and both file versions with Git, and require absence of JSON commit manifests for the new lineage. Test legacy reads and appends, repeated archive removal, replacement priority, missing parents and stale observations after recreation. A local clone cannot attest a deployed transport.
+
 <!-- decapod:capability-overlay:background-processing:start -->
 
 Generated capability obligations: `background-processing` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
@@ -3572,7 +3610,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b59f896da5fd77f15554442375ad085fc5ee24de9fc5e86520312668799b189b`
+- Repository signal fingerprint: `6c90f1b28c3080f56e450531695de61b85ab2685b52a8cb611cd20310541a7ec`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (409 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

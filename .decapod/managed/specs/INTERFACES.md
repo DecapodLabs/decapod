@@ -7,20 +7,36 @@
   - Exposes `AcceptedBaseParity::{BasePassed, BrokenOnAcceptedBase, Inconclusive}`, `DualRootPass1Failure`, `classify_dual_root_pass1_failure`, `format_dual_root_pass1_failure`, `diagnose_accepted_base_parity`, and `snapshot::accepted_base_divergent_paths`.
   - Emits `BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE` (still fail-closed, `publication_ready = false`) only when the exact same overlaid verifier fails on unmodified `accepted_base_sha`; `BasePassed` and `Inconclusive` preserve `ACCEPTED_BASE_VERIFIER_FAILED`.
 
-## Native cloud history (#2872)
+## Inline Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Interfaces (#2898)
 
-Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together. Pass that original observation to `execute_multi_ref_cas_at` for each existing ref. The older OID-only entry point retains its original comparison semantics. File reads and listings select the stored revision format, including historical manifests.
+- **Inline remote-CI poll-loop lease heartbeat (`#2907`)**:
+  - `src/decapod/core/snapshot_provider/automatic.rs`: `PollLeaseHeartbeat<'a>` (`PollLeaseHeartbeat::DEFAULT_INTERVAL`, `PollLeaseHeartbeat::new`, `PollLeaseHeartbeat::maybe_renew`) and `wait_for_source_runs_with_retry_policy_and_heartbeat`.
+  - `src/decapod/core/validation_runtime/snapshot.rs`: `SnapshotHost::with_poll_lease_heartbeat` and blocker code `"TASK_LIFECYCLE_CUSTODY_CHANGED"` surfaced in `SnapshotHost::select`.
+  - `src/decapod/core/todo.rs` & `src/decapod/core/todo_state.rs`: crate-internal `ValidationLeaseHeartbeatReceipt`, `todo::heartbeat_validation_lease_for_actor`, `todo::heartbeat_validation_lease_for_actor_at`, and `todo_state::heartbeat_validation_lease_state_at`.
+  - `src/decapod/core/validation_history.rs`: `ValidationBinding::task_custody(&self) -> (&str, &str, i64)`.
+- **Living Specs heading regression audit & `reconcile-merge` CLI (`#2909`)**:
+  - CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`): `decapod govern artifacts reconcile-merge [--allow-dropped-spec-headings]`. Without the flag, any dropped accepted-base `
 
-## Workflow Digest Contracts (#2642, #2849, #2879)
+## ` heading in `.decapod/managed/specs/*.md` fails closed with `SPEC_HEADING_REGRESSION`; with `--allow-dropped-spec-headings`, reconciliation succeeds while emitting a structured `WARNING: SPEC_HEADING_REGRESSION: ...` diagnostic to `stderr` and preserving JSON `GovernanceDocument` output on `stdout`.
+  - Public Rust API (`src/decapod/core/project_specs.rs`): `SPEC_HEADING_REGRESSION_CODE`, `SpecHeadingRegression`, `SpecHeadingAuditReport` (`has_regressions`, `format_diagnostic`), `extract_top_level_spec_headings`, `audit_spec_heading_regressions_against_working_tree`, and `audit_spec_heading_regressions_between_commits`.
+  - Public Rust API (`src/decapod/core/governance_document.rs` / `merge_reconcile.rs`): `ReconcileMergeOptions`, `ReconcileMergeOutcome`, `reconcile_merge`, and `reconcile_merge_with_options`.
+- **Formal Factory normalization contracts (`#2898`)**:
+  - `src/decapod/core/trajectory/execution.rs`: `normalize_governed_pattern` rejects `?`, `[`, and `]` identically to `normalize_governed_path`.
+  - `src/decapod/core/validation_history.rs`: `evaluate_target_verification_status` normalizes leading `./` segments in `ReleaseTransitionClaim.changed_paths` and `ReleaseExemptionPolicy.allowed_exemption_paths` via `normalize_exemption_rel_path`.
 
-- **Activated live workflow digests (`.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.decapod/config.toml`)**:
-  - `.github/workflows/ci.yml` = `readiness_profile::DOCKER_TIMEOUT_WORKFLOW_DIGEST` (`sha256:556fd659f9e3da7f18b83b82f2f38889545e72d937fcea28f647104be58548b1`).
-  - `.github/workflows/release.yml` = `readiness_profile::RELEASE_CLI_PARITY_WORKFLOW_DIGEST` (`sha256:4a573ff0e848cd659d5a7136e7efb3d2f869a5eeaf9c7d49e987e9b2de1e85cc`), byte-identical to `tests/fixtures/release-cli-parity-2849.yml`.
-  - `[proof.required_profile].reviewed_sources_digest` = `sha256:11be12fc7574cd3506f7db722078b51257a260fd96b885205963187d52db4d9d`.
-- **Admitted Step-1 draft-gated release workflow digest (`src/decapod/core/readiness_profile.rs`, `tests/fixtures/release-draft-gated-2879.yml`)**:
-  - `pub(crate) const DRAFT_GATED_RELEASE_WORKFLOW_DIGEST: &str = "sha256:4fc3154ca0e1a49f21b4ccc9b2d63002ae5f0763903acb1ffeca8313d9d386da";`
-  - Path-bound exclusively to `.github/workflows/release.yml` in `reviewed_next_hop_workflow_digests()` and paired strictly with `.github/workflows/release-images.yml` in `SourceInventory::validate_release_workflow_pair()`.
-  - Staged `host` error contracts in `tests/fixtures/release-draft-gated-2879.yml`: `RELEASE_ARTIFACTS_EMPTY`, `RELEASE_ARTIFACTS_INCOMPLETE`, and `RELEASE_ASSETS_NOT_VERIFIED`; `.github/release.toml` stays unchanged in Step 1 until Step 2 atomically enables `git_release_draft = true` and promotes the fixture.
+## Container/VirtioFS-Aware Checkout Observation Timeout Contracts (#2908)
+
+- **Environment variable & constants (`src/decapod/core/workspace.rs`)**:
+  - `OBSERVE_CHECKOUT_TIMEOUT_ENV` (`DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS`): optional positive integer seconds clamped strictly to `[15, 180]` (`MIN_OBSERVE_CHECKOUT_TIMEOUT_SECS = 15`, `DEFAULT_OBSERVE_CHECKOUT_TIMEOUT_SECS = 15`, `CONTAINER_OR_LOAD_OBSERVE_CHECKOUT_TIMEOUT_SECS = 45`, `MAX_OBSERVE_CHECKOUT_TIMEOUT_SECS = 180`; `0`/invalid falls back to bounded default).
+  - Public helpers & types: `OBSERVE_CHECKOUT_TIMEOUT_UNDER_LOAD_MARKER` (`"TIMEOUT_UNDER_LOAD"`), `resolve_observe_checkout_timeout_from_raw`, `resolve_observe_checkout_timeout`, and `CheckoutObservationTimeout::{to_decapod_error}`.
+  - Backwards-compatible `observe_checkout(path: &Path) -> CheckoutIdentity` retains its exact signature and fails closed (`registered = false`) on timeout; crate-internal `observe_checkout_checked(path: &Path) -> Result<CheckoutIdentity, CheckoutObservationTimeout>` drives `src/decapod/core/authoring.rs`.
+- **Fail-closed diagnostics & embedded docs (`src/decapod/core/workspace.rs`, `src/decapod/core/authoring.rs`, `docs/agent/error-recovery.md`)**:
+  - Timed-out `git worktree list --porcelain -z` emits `AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD` citing `decapod workspace prune-merged` and `DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS` (up to `180s`), never `AUTHORING_CHECKOUT_CHANGED`.
+  - Embedded `docs/agent/error-recovery.md` documents `AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD`, `decapod workspace prune-merged`, and `DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS`.
+
+## Release digest contracts (#2642, #2849, #2879)
+
+The CI workflow retains DOCKER_TIMEOUT_WORKFLOW_DIGEST. The live release workflow uses DRAFT_GATED_RELEASE_WORKFLOW_DIGEST (sha256:4fc3154ca0e1a49f21b4ccc9b2d63002ae5f0763903acb1ffeca8313d9d386da) exclusively on the approved release path. The archive probe requires a nonempty adjacent SHA-256 file when both --cargo-toml and --target are supplied. It verifies every supplied sidecar with the existing Python runtime before extraction. Missing target assets stop staging with RELEASE_ARTIFACTS_INCOMPLETE. RELEASE_ARTIFACTS_EMPTY and RELEASE_ASSETS_NOT_VERIFIED stop empty publication and incomplete upload confirmation.
 
 ## Plane 4 Witness Integrity/Recovery CLI & `0.206.x` Entrypoint History Contracts (#2885, #2883)
 
@@ -201,6 +217,11 @@ redaction. A summary digest cannot identify a raw transcript.
   - Explicitly resolves `qa.selective_test_plan` (`official.qa-suite@1.0.0`, default for `decapod qa selective-test`) vs `fleet.plan_selective_tests` (`official.fleet-ops@1.0.0`, selectable via `[plugins.provider_overrides]`), and eliminates all legacy `decapod.plugin.*` hints.
 
 ## Local Pre-Push Preflight (#2848) & Release Archive CLI Surface Parity Interfaces (#2849)
+
+When `--docker-image` is set, the verifier passes the caller's numeric UID
+and GID to Docker and sets `HOME=/tmp` inside the container (#2910). The
+probe uses a writable work directory under that temporary home. Callers
+still supply the same archive, platform and expected CLI surface.
 
 - **Local pre-push preflight error codes & module surface (`#2848`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/lib.rs`, `docs/agent/error-recovery.md`)**:
   - Deterministic blocker codes: `LOCAL_PREFLIGHT_GOVERNANCE_FAILED` (missing/invalid `.decapod/governance.json` sections `claims`, `sections.plan`, `sections.trajectory`, or stale spec reviews / missing checkpoints) and `LOCAL_PREFLIGHT_FMT_FAILED` (`cargo fmt --all -- --check` failure on changed `.rs` sources).
@@ -4427,6 +4448,10 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **Migration docs (`docs/agent/config-schema.md`, `#2866`)**: Documents `$TMPDIR/decapod-locks/state-migrate-<repo-hash>.lock` and `<parent>/<repo>.decapod/.local/witnesses.db` (`host_kv_meta`, namespace `state_migration`) as the live checkpoint/receipt storage.
 - **Darkmatter/Cloud `todo` JSON envelope contract (`src/decapod/core/todo_state.rs`, `docs/agent/config-schema.md`, `#2875`)**: `decapod todo` JSON responses emit `"backend": "darkmatter"` when `[repo].backend` resolves to hosted Memoria Cloud (`"darkmatter"` or CLI alias `"cloud"`, routing via `/functions/v1/decapod-onboarding/cloud-control` `memoria_write`/`memoria_read` and honoring loopback `DECAPOD_CLOUD_TEST_ORIGIN` under `DECAPOD_TEST_MODE=1`) and preserve `"backend": "state"` for local Git sidecar repositories.
 
+## Native cloud history (#2872)
+
+Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together. Pass that original observation to `execute_multi_ref_cas_at` for each existing ref. The older OID-only entry point retains its original comparison semantics. File reads and listings select the stored revision format, including historical manifests.
+
 <!-- decapod:codebase-contract:start -->
 
 ## Codebase Contract Snapshot
@@ -4439,7 +4464,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b59f896da5fd77f15554442375ad085fc5ee24de9fc5e86520312668799b189b`
+- Repository signal fingerprint: `6c90f1b28c3080f56e450531695de61b85ab2685b52a8cb611cd20310541a7ec`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (409 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -2822,6 +2822,236 @@ fn reconcile_merge_retains_active_journal_on_accepted_target_and_refuses_conflic
 }
 
 #[test]
+fn reconcile_merge_detects_dropped_accepted_base_spec_headings_2909() {
+    let root = repo();
+    let specs_dir = root.path().join(".decapod/managed/specs");
+    fs::create_dir_all(&specs_dir).unwrap();
+    fs::write(
+        specs_dir.join("ARCHITECTURE.md"),
+        concat!(
+            "# Architecture\n\n",
+            "## Core Kernel Topology\n\n",
+            "Established baseline prose.\n\n",
+            "```markdown\n",
+            "## Fenced Example Heading Should Not Trigger\n",
+            "```\n\n",
+            "## Custody & Durability Boundaries\n\n",
+            "Established custody prose.\n",
+        ),
+    )
+    .unwrap();
+    fs::write(
+        specs_dir.join("INTERFACES.md"),
+        "# Interfaces\n\n## Control-Plane RPC Surface\n\nRPC baseline.\n",
+    )
+    .unwrap();
+    git(root.path(), &["add", ".decapod/managed/specs"]).unwrap();
+    git(
+        root.path(),
+        &[
+            "-c",
+            "user.name=Governance Tests",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-q",
+            "-m",
+            "seed accepted base specs",
+        ],
+    )
+    .unwrap();
+    let base = git(root.path(), &["rev-parse", "HEAD"]).unwrap();
+
+    // Feature branch edits existing prose and adds a new `## ` section.
+    git(
+        root.path(),
+        &["checkout", "-q", "-b", "feature-specs", &base],
+    )
+    .unwrap();
+    begin_pr(root.path(), "feature-specs-pr", "master").unwrap();
+    fs::write(
+        specs_dir.join("ARCHITECTURE.md"),
+        concat!(
+            "# Architecture\n\n",
+            "## Core Kernel Topology\n\n",
+            "Updated baseline prose with extra clarity.\n\n",
+            "## Custody & Durability Boundaries\n\n",
+            "Established custody prose.\n\n",
+            "## Added Feature Section\n\n",
+            "New feature architecture.\n",
+        ),
+    )
+    .unwrap();
+    git(root.path(), &["add", ".decapod/managed/specs"]).unwrap();
+    commit_unit_checkpoint(root.path(), "ckpt-feature-specs");
+
+    // Accepted master advances with a new governance policy and an extra `## ` section.
+    git(root.path(), &["checkout", "-q", "master"]).unwrap();
+    begin_pr(root.path(), "accepted-specs-pr", "master").unwrap();
+    fs::write(
+        specs_dir.join("INTERFACES.md"),
+        concat!(
+            "# Interfaces\n\n",
+            "## Control-Plane RPC Surface\n\n",
+            "RPC baseline.\n\n",
+            "## Newly Accepted Interface Contract\n\n",
+            "Added on accepted master.\n",
+        ),
+    )
+    .unwrap();
+    git(root.path(), &["add", ".decapod/managed/specs"]).unwrap();
+    let master_sha = commit_unit_checkpoint(root.path(), "ckpt-master-specs");
+
+    // Merge accepted master into feature branch (--no-commit).
+    git(root.path(), &["checkout", "-q", "feature-specs"]).unwrap();
+    let _ = git(
+        root.path(),
+        &[
+            "-c",
+            "user.name=Governance Tests",
+            "-c",
+            "user.email=test@example.invalid",
+            "merge",
+            "--no-commit",
+            "-X",
+            "ours",
+            &master_sha,
+        ],
+    );
+
+    // 1. Adding/editing sections (preserving all accepted-base `## ` headings, ignoring fenced examples)
+    //    must pass cleanly with zero false positives.
+    fs::write(
+        specs_dir.join("INTERFACES.md"),
+        concat!(
+            "# Interfaces\n\n",
+            "## Control-Plane RPC Surface\n\n",
+            "RPC baseline updated.\n\n",
+            "## Newly Accepted Interface Contract\n\n",
+            "Preserved from accepted master.\n",
+        ),
+    )
+    .unwrap();
+    let ok_doc = reconcile_merge(root.path()).expect("preserved + added headings must pass");
+    assert_eq!(
+        ok_doc.change.as_ref().map(|c| c.id.as_str()),
+        Some("feature-specs-pr")
+    );
+
+    // 2. Dropping an accepted-base `## ` heading during conflict resolution must fail closed
+    //    with `SPEC_HEADING_REGRESSION` naming the exact spec file and dropped heading!
+    fs::write(
+        specs_dir.join("ARCHITECTURE.md"),
+        concat!(
+            "# Architecture\n\n",
+            "## Core Kernel Topology\n\n",
+            "Updated baseline prose.\n\n",
+            "## Added Feature Section\n\n",
+            "Only kept feature prose, accidentally dropped Custody & Durability Boundaries.\n",
+        ),
+    )
+    .unwrap();
+    let err = reconcile_merge(root.path())
+        .expect_err(
+            "dropping accepted-base ## heading must fail closed with SPEC_HEADING_REGRESSION",
+        )
+        .to_string();
+    assert!(
+        err.contains("SPEC_HEADING_REGRESSION"),
+        "expected SPEC_HEADING_REGRESSION, got: {err}"
+    );
+    assert!(
+        err.contains(".decapod/managed/specs/ARCHITECTURE.md"),
+        "expected exact spec file path, got: {err}"
+    );
+    assert!(
+        err.contains("## Custody & Durability Boundaries"),
+        "expected exact dropped heading, got: {err}"
+    );
+    assert!(
+        !err.contains("Fenced Example Heading"),
+        "fenced code block headings must never false-positive, got: {err}"
+    );
+
+    // 3. Explicit opt-in acknowledgment succeeds and still surfaces the structured
+    //    `SpecHeadingAuditReport` naming the exact file and dropped heading.
+    let ack_outcome = reconcile_merge_with_options(
+        root.path(),
+        ReconcileMergeOptions {
+            allow_dropped_spec_headings: true,
+        },
+    )
+    .expect("explicit --allow-dropped-spec-headings must allow intentional heading removal");
+    assert_eq!(
+        ack_outcome.document.change.as_ref().map(|c| c.id.as_str()),
+        Some("feature-specs-pr")
+    );
+    let audit = ack_outcome
+        .spec_heading_audit
+        .expect("reconcile_merge_with_options must populate spec_heading_audit");
+    assert!(audit.has_regressions());
+    assert_eq!(audit.regressions.len(), 1);
+    assert_eq!(
+        audit.regressions[0].file,
+        ".decapod/managed/specs/ARCHITECTURE.md"
+    );
+    assert_eq!(
+        audit.regressions[0].dropped_headings,
+        vec!["## Custody & Durability Boundaries".to_string()]
+    );
+
+    git(root.path(), &["reset", "--hard", "HEAD"]).unwrap();
+
+    // 4. Standalone commit-to-commit audit catches dropped headings AND deleted spec files,
+    //    and reports zero regressions when all accepted-base `## ` headings are retained.
+    let head_sha = git(root.path(), &["rev-parse", "HEAD"]).unwrap();
+    let clean_audit = crate::core::project_specs::audit_spec_heading_regressions_between_commits(
+        root.path(),
+        &base,
+        &head_sha,
+    )
+    .unwrap();
+    assert!(
+        !clean_audit.has_regressions(),
+        "adding/editing sections relative to base must have zero regressions: {clean_audit:?}"
+    );
+
+    fs::remove_file(specs_dir.join("INTERFACES.md")).unwrap();
+    git(root.path(), &["add", "-A", ".decapod/managed/specs"]).unwrap();
+    git(
+        root.path(),
+        &[
+            "-c",
+            "user.name=Governance Tests",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-q",
+            "-m",
+            "remove interfaces spec",
+        ],
+    )
+    .unwrap();
+    let deleted_head = git(root.path(), &["rev-parse", "HEAD"]).unwrap();
+    let deleted_audit = crate::core::project_specs::audit_spec_heading_regressions_between_commits(
+        root.path(),
+        &base,
+        &deleted_head,
+    )
+    .unwrap();
+    assert!(deleted_audit.has_regressions());
+    assert_eq!(deleted_audit.regressions.len(), 1);
+    assert_eq!(
+        deleted_audit.regressions[0].file,
+        ".decapod/managed/specs/INTERFACES.md"
+    );
+    assert_eq!(
+        deleted_audit.regressions[0].dropped_headings,
+        vec!["## Control-Plane RPC Surface".to_string()]
+    );
+}
+
+#[test]
 fn issue_2036_claim_accountability_revision_invalidation_and_challenge_correction_retest_loop() {
     let root = repo();
     begin_pr(root.path(), "pr-2036", "master").unwrap();

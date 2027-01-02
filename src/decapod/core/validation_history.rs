@@ -421,6 +421,16 @@ pub(crate) struct ValidationBinding {
 }
 
 impl ValidationBinding {
+    /// Exact `(task_id, assignee, lease_generation)` custody tuple captured
+    /// before validation started, used for inline poll-loop heartbeat renewal (#2907).
+    pub(crate) fn task_custody(&self) -> (&str, &str, i64) {
+        (
+            self.task.task_id.as_str(),
+            self.task.assignee.as_str(),
+            self.task.lease_generation,
+        )
+    }
+
     fn matches_custody_authority(&self, current: &Self, include_workunit: bool) -> bool {
         self.repository == current.repository
             && self.candidate_sha == current.candidate_sha
@@ -2571,6 +2581,14 @@ pub(crate) enum TargetVerificationStatus {
     },
 }
 
+fn normalize_exemption_rel_path(raw: &str) -> Option<String> {
+    let mut trimmed = raw.trim();
+    while let Some(rest) = trimmed.strip_prefix("./") {
+        trimmed = rest;
+    }
+    (!trimmed.is_empty() && !trimmed.contains('\0')).then(|| trimmed.to_string())
+}
+
 /// Resolve current verification status for an exact target SHA and deployment target
 /// without inferring proof from a byte-identical tracked `.decapod/governance.json` (#2868).
 #[cfg_attr(not(test), allow(dead_code))]
@@ -2620,35 +2638,37 @@ pub(crate) fn evaluate_target_verification_status(
             // actual `git diff --name-only base..sha` paths can exempt; self-claimed paths or
             // superficially identical labels are NEVER trusted (#2868).
             if let (Some(policy), Some(claim)) = (exemption_policy, transition_claim) {
+                let allowed_paths_norm: Option<std::collections::BTreeSet<String>> = policy
+                    .allowed_exemption_paths
+                    .iter()
+                    .map(|p| normalize_exemption_rel_path(p))
+                    .collect();
                 let policy_valid = policy.allow_byte_identical_governance_carryover
                     && !policy.policy_revision.trim().is_empty()
                     && !policy.exemption_rule_id.trim().is_empty()
                     && !policy.require_authorized_release_actor.trim().is_empty()
-                    && !policy.allowed_exemption_paths.is_empty()
-                    && policy
-                        .allowed_exemption_paths
-                        .iter()
-                        .all(|p| !p.trim().is_empty());
+                    && allowed_paths_norm
+                        .as_ref()
+                        .is_some_and(|set| !set.is_empty());
                 let actor_authorized = !claim.actor.trim().is_empty()
                     && claim.actor.trim() == policy.require_authorized_release_actor.trim();
                 let claimed_paths_norm: Option<std::collections::BTreeSet<String>> = claim
                     .changed_paths
                     .iter()
-                    .map(|p| {
-                        let t = p.trim();
-                        (!t.is_empty() && !t.contains('\0')).then(|| t.to_string())
-                    })
+                    .map(|p| normalize_exemption_rel_path(p))
                     .collect();
-                let claimed_paths_allowed = claimed_paths_norm.as_ref().is_some_and(|set| {
-                    !set.is_empty()
-                        && set
-                            .iter()
-                            .all(|p| policy.allowed_exemption_paths.contains(p))
-                });
+                let claimed_paths_allowed =
+                    match (allowed_paths_norm.as_ref(), claimed_paths_norm.as_ref()) {
+                        (Some(allowed), Some(claimed)) => {
+                            !claimed.is_empty() && claimed.iter().all(|p| allowed.contains(p))
+                        }
+                        _ => false,
+                    };
                 let git_verified_exemption = if policy_valid
                     && actor_authorized
                     && claimed_paths_allowed
                 {
+                    let allowed_set = allowed_paths_norm.as_ref().unwrap();
                     let claimed_set = claimed_paths_norm.as_ref().unwrap();
                     claim
                         .independently_verified_base_sha
@@ -2687,9 +2707,7 @@ pub(crate) fn evaluate_target_verification_status(
                                     .collect();
                             !actual_paths.is_empty()
                                 && actual_paths == *claimed_set
-                                && actual_paths
-                                    .iter()
-                                    .all(|p| policy.allowed_exemption_paths.contains(p))
+                                && actual_paths.iter().all(|p| allowed_set.contains(p))
                         })
                 } else {
                     false
@@ -6106,6 +6124,199 @@ mod tests {
             ),
             "later Revoked event must take priority over earlier Superseded event"
         );
+    }
+
+    #[test]
+    fn evaluate_target_verification_status_normalizes_leading_dot_slash_in_claim_changed_paths_2898()
+     {
+        let parent = tempfile::tempdir().unwrap();
+        let slug = "repo-2898-r4-dot-slash";
+        let repo = parent.path().join(slug);
+        std::fs::create_dir_all(repo.join(".decapod/data")).unwrap();
+        let run_git = |args: &[&str]| {
+            let out = std::process::Command::new("git")
+                .args(args)
+                .current_dir(&repo)
+                .output()
+                .unwrap();
+            assert!(
+                out.status.success(),
+                "git {:?} failed: {}",
+                args,
+                String::from_utf8_lossy(&out.stderr)
+            );
+            String::from_utf8_lossy(&out.stdout).trim().to_string()
+        };
+        run_git(&["init", "-b", "master"]);
+        run_git(&["config", "user.name", "Test"]);
+        run_git(&["config", "user.email", "test@example.invalid"]);
+        run_git(&[
+            "remote",
+            "add",
+            "origin",
+            &format!("https://github.com/example/{slug}.git"),
+        ]);
+        std::fs::write(
+            repo.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[state]\nbackend = \"sidecar\"\nprivate_only = true\n",
+        )
+        .unwrap();
+        std::fs::write(repo.join("Cargo.toml"), "version = \"0.1.0\"\n").unwrap();
+        std::fs::write(repo.join("Cargo.lock"), "lock = 1\n").unwrap();
+        run_git(&["add", "."]);
+        run_git(&["commit", "-m", "base"]);
+        let base_sha = run_git(&["rev-parse", "HEAD"]);
+
+        std::fs::write(repo.join("Cargo.toml"), "version = \"0.1.1\"\n").unwrap();
+        std::fs::write(repo.join("Cargo.lock"), "lock = 2\n").unwrap();
+        run_git(&["add", "."]);
+        run_git(&["commit", "-m", "chore: release"]);
+        let rel_sha = run_git(&["rev-parse", "HEAD"]);
+
+        let sidecar_dir = parent.path().join(format!("{slug}.decapod"));
+        let sidecar =
+            super::super::sidecar_state::SidecarStateRepo::init_or_open(&sidecar_dir, slug, true)
+                .unwrap()
+                .local_only();
+        let store = Store {
+            kind: super::super::store::StoreKind::Repo,
+            root: repo.join(".decapod/data"),
+        };
+
+        let mut rec_base = record();
+        let mut plan = rec_base.proof.expected_plan.clone();
+        plan.checks.truncate(1);
+        plan.checks[0].kind = evidence::CheckKind::RepositoryLocal;
+        plan.checks[0].executor = evidence::Provider::Native;
+        plan.checks[0].key = evidence::CheckKey {
+            provider: evidence::Provider::Native,
+            workflow: ".decapod/config.toml".into(),
+            job: "check-linux".into(),
+            matrix: BTreeMap::new(),
+            profile: super::super::repository_profile::REQUIRED_PROFILE.into(),
+        };
+        let mut material = rec_base.proof.material.clone();
+        material.repository = format!("example/{slug}");
+        material.head_revision = base_sha.clone();
+        let mut res = rec_base.proof.suite.results[0].clone();
+        res.key = plan.checks[0].key.clone();
+        res.identity = material.clone();
+        if let evidence::Observation::Executed {
+            artifact_digest, ..
+        } = &mut res.observation
+        {
+            *artifact_digest = None;
+        }
+        let suite = evidence::SuiteEvidence {
+            expected_plan_digest: plan.digest().unwrap(),
+            before: material.clone(),
+            after: material.clone(),
+            results: vec![res],
+            ..rec_base.proof.suite.clone()
+        };
+        let mut laya = rec_base.proof.laya.clone();
+        laya.binding.material = material.clone();
+        laya.binding.proof_plan_digest = plan.digest().unwrap();
+        laya.binding.evidence_digest = evidence::digest(&suite).unwrap();
+        laya.request_id = evidence::digest(&laya.binding).unwrap();
+        let completed = CompletedReadinessEvidence::from_runtime(
+            "rec-r4-base",
+            super::super::repository_profile::TARGET_READINESS_SCOPE,
+            Some(TargetProofScope {
+                target: "linux".into(),
+                resolved_targets: vec!["linux".into()],
+            }),
+            &material,
+            &rec_base.proof.governance_digest,
+            &rec_base.proof.trajectory_digest,
+            &plan,
+            &suite,
+            &laya,
+            None,
+        )
+        .unwrap();
+        rec_base.event_id = "rec-r4-base".into();
+        rec_base.candidate_sha = base_sha.clone();
+        rec_base.proof = completed;
+        rec_base.record_digest = rec_base.calculated_digest().unwrap();
+        rec_base.verify().unwrap();
+        sidecar
+            .append_validation_history_event(
+                &rec_base.event_id,
+                &rec_base.actor,
+                &rec_base.candidate_sha,
+                EVENT_TYPE,
+                &rec_base.record_digest,
+                &serde_json::to_string(&rec_base).unwrap(),
+                2000,
+            )
+            .unwrap();
+
+        let policy = ReleaseExemptionPolicy {
+            policy_revision: "pol-v1".into(),
+            exemption_rule_id: "rule-rel".into(),
+            allowed_exemption_paths: std::collections::BTreeSet::from([
+                "Cargo.toml".into(),
+                "Cargo.lock".into(),
+            ]),
+            require_authorized_release_actor: "release-bot".into(),
+            allow_byte_identical_governance_carryover: true,
+        };
+
+        // Leading `./` (and repeated `././`) in claim.changed_paths must normalize cleanly
+        // when comparing against `git diff --name-only` ("Cargo.toml", "Cargo.lock").
+        let dot_slash_claim = ReleaseTransitionClaim {
+            label: "chore: release".into(),
+            actor: "release-bot".into(),
+            changed_paths: std::collections::BTreeSet::from([
+                "./Cargo.toml".into(),
+                "././Cargo.lock".into(),
+            ]),
+            independently_verified_base_sha: Some(base_sha.clone()),
+        };
+        assert!(
+            matches!(
+                evaluate_target_verification_status(
+                    &repo,
+                    &store,
+                    &rel_sha,
+                    "linux",
+                    None,
+                    Some(&policy),
+                    Some(&dot_slash_claim),
+                ),
+                TargetVerificationStatus::AuthorizedExemption { .. }
+            ),
+            "leading './' in claim.changed_paths must normalize cleanly to match git diff --name-only"
+        );
+
+        // Adversarial negative control: bare `./` or parent traversal `../` must still fail closed.
+        for bad_path in ["./", "../Cargo.toml"] {
+            let bad_claim = ReleaseTransitionClaim {
+                label: "chore: release".into(),
+                actor: "release-bot".into(),
+                changed_paths: std::collections::BTreeSet::from([
+                    bad_path.into(),
+                    "Cargo.lock".into(),
+                ]),
+                independently_verified_base_sha: Some(base_sha.clone()),
+            };
+            assert!(
+                !matches!(
+                    evaluate_target_verification_status(
+                        &repo,
+                        &store,
+                        &rel_sha,
+                        "linux",
+                        None,
+                        Some(&policy),
+                        Some(&bad_claim),
+                    ),
+                    TargetVerificationStatus::AuthorizedExemption { .. }
+                ),
+                "malformed claim path '{bad_path}' must never grant AuthorizedExemption"
+            );
+        }
     }
 
     pub(super) fn record_for_sidecar_tests() -> CompletionRecord {

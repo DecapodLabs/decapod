@@ -3204,6 +3204,239 @@ pub fn mermaid_syntax_errors(body: &str) -> Vec<String> {
     }
     errors
 }
+
+pub const SPEC_HEADING_REGRESSION_CODE: &str = "SPEC_HEADING_REGRESSION";
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SpecHeadingRegression {
+    pub file: String,
+    pub dropped_headings: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SpecHeadingAuditReport {
+    pub base_commit: String,
+    pub target_label: String,
+    pub checked_files: usize,
+    pub regressions: Vec<SpecHeadingRegression>,
+}
+
+impl SpecHeadingAuditReport {
+    pub fn has_regressions(&self) -> bool {
+        !self.regressions.is_empty()
+    }
+
+    pub fn format_diagnostic(&self) -> String {
+        let short_base = if self.base_commit.len() > 12 {
+            &self.base_commit[..12]
+        } else {
+            &self.base_commit
+        };
+        let mut lines = vec![format!(
+            "{SPEC_HEADING_REGRESSION_CODE}: merge dropped accepted-base `## ` Living Specs heading(s) relative to {short_base} (target: {}):",
+            self.target_label
+        )];
+        for item in &self.regressions {
+            lines.push(format!(
+                "  - {}: {}",
+                item.file,
+                item.dropped_headings.join(", ")
+            ));
+        }
+        lines.push(
+            "Restore the dropped `## ` section(s) from the accepted base, or re-run `decapod govern artifacts reconcile-merge --allow-dropped-spec-headings` if heading removal is intentional."
+                .to_string(),
+        );
+        lines.join("\n")
+    }
+}
+
+/// Deterministically extract top-level ATX `## ` headings from a Living Spec
+/// markdown document, ignoring fenced code blocks (` ``` ` / `~~~`) (#2909).
+pub fn extract_top_level_spec_headings(markdown: &str) -> Vec<String> {
+    let mut headings = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    let mut active_fence: Option<(char, usize)> = None;
+
+    for raw_line in markdown.lines() {
+        let line = raw_line.trim_end();
+        let trimmed_start = line.trim_start();
+        if let Some((fence_char, fence_len)) = active_fence {
+            let run = trimmed_start
+                .chars()
+                .take_while(|&c| c == fence_char)
+                .count();
+            if run >= fence_len && trimmed_start[run..].trim().is_empty() {
+                active_fence = None;
+            }
+            continue;
+        }
+        if let Some(first) = trimmed_start.chars().next()
+            && (first == '`' || first == '~')
+        {
+            let run = trimmed_start.chars().take_while(|&c| c == first).count();
+            if run >= 3 && (first == '~' || !trimmed_start[run..].contains('`')) {
+                active_fence = Some((first, run));
+                continue;
+            }
+        }
+        if line.starts_with("## ") && seen.insert(line.to_string()) {
+            headings.push(line.to_string());
+        }
+    }
+    headings
+}
+
+fn spec_audit_git_stdout(repo_root: &Path, args: &[&str]) -> Result<String, error::DecapodError> {
+    let output = Command::new("git")
+        .arg("--no-optional-locks")
+        .args(args)
+        .current_dir(repo_root)
+        .output()
+        .map_err(|err| {
+            error::DecapodError::ValidationError(format!(
+                "SPEC_HEADING_AUDIT_GIT_FAILED: git {:?}: {err}",
+                args
+            ))
+        })?;
+    if !output.status.success() {
+        return Err(error::DecapodError::ValidationError(format!(
+            "SPEC_HEADING_AUDIT_GIT_FAILED: git {:?}: {}",
+            args,
+            String::from_utf8_lossy(&output.stderr).trim()
+        )));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+fn list_committed_spec_markdown_files(
+    repo_root: &Path,
+    rev: &str,
+) -> Result<Vec<String>, error::DecapodError> {
+    let raw = spec_audit_git_stdout(
+        repo_root,
+        &[
+            "ls-tree",
+            "-r",
+            "--name-only",
+            rev,
+            "--",
+            LOCAL_PROJECT_SPECS_DIR,
+        ],
+    )?;
+    let mut files: Vec<String> = raw
+        .lines()
+        .map(str::trim)
+        .filter(|path| path.ends_with(".md"))
+        .map(str::to_string)
+        .collect();
+    files.sort();
+    files.dedup();
+    Ok(files)
+}
+
+fn compute_dropped_headings(base_markdown: &str, target_markdown: Option<&str>) -> Vec<String> {
+    let base_headings = extract_top_level_spec_headings(base_markdown);
+    if base_headings.is_empty() {
+        return Vec::new();
+    }
+    let current_set: std::collections::BTreeSet<String> = target_markdown
+        .map(|md| extract_top_level_spec_headings(md).into_iter().collect())
+        .unwrap_or_default();
+    base_headings
+        .into_iter()
+        .filter(|heading| !current_set.contains(heading))
+        .collect()
+}
+
+/// Compare top-level `## ` headings in `.decapod/managed/specs/*.md` between an
+/// accepted base commit and the current working tree (#2909).
+pub fn audit_spec_heading_regressions_against_working_tree(
+    repo_root: &Path,
+    base_commit: &str,
+) -> Result<SpecHeadingAuditReport, error::DecapodError> {
+    let resolved_base = spec_audit_git_stdout(
+        repo_root,
+        &[
+            "rev-parse",
+            "--verify",
+            &format!("{base_commit}^{{commit}}"),
+        ],
+    )?
+    .trim()
+    .to_string();
+    let base_files = list_committed_spec_markdown_files(repo_root, &resolved_base)?;
+    let mut regressions = Vec::new();
+    for rel_path in &base_files {
+        let base_markdown =
+            spec_audit_git_stdout(repo_root, &["show", &format!("{resolved_base}:{rel_path}")])?;
+        let current_markdown = fs::read_to_string(repo_root.join(rel_path)).ok();
+        let dropped = compute_dropped_headings(&base_markdown, current_markdown.as_deref());
+        if !dropped.is_empty() {
+            regressions.push(SpecHeadingRegression {
+                file: rel_path.clone(),
+                dropped_headings: dropped,
+            });
+        }
+    }
+    Ok(SpecHeadingAuditReport {
+        base_commit: resolved_base,
+        target_label: "working_tree".to_string(),
+        checked_files: base_files.len(),
+        regressions,
+    })
+}
+
+/// Compare top-level `## ` headings in `.decapod/managed/specs/*.md` between an
+/// accepted base commit and a committed target revision (`HEAD` or SHA) (#2909).
+pub fn audit_spec_heading_regressions_between_commits(
+    repo_root: &Path,
+    base_commit: &str,
+    head_commit: &str,
+) -> Result<SpecHeadingAuditReport, error::DecapodError> {
+    let resolved_base = spec_audit_git_stdout(
+        repo_root,
+        &[
+            "rev-parse",
+            "--verify",
+            &format!("{base_commit}^{{commit}}"),
+        ],
+    )?
+    .trim()
+    .to_string();
+    let resolved_head = spec_audit_git_stdout(
+        repo_root,
+        &[
+            "rev-parse",
+            "--verify",
+            &format!("{head_commit}^{{commit}}"),
+        ],
+    )?
+    .trim()
+    .to_string();
+    let base_files = list_committed_spec_markdown_files(repo_root, &resolved_base)?;
+    let mut regressions = Vec::new();
+    for rel_path in &base_files {
+        let base_markdown =
+            spec_audit_git_stdout(repo_root, &["show", &format!("{resolved_base}:{rel_path}")])?;
+        let head_markdown =
+            spec_audit_git_stdout(repo_root, &["show", &format!("{resolved_head}:{rel_path}")])
+                .ok();
+        let dropped = compute_dropped_headings(&base_markdown, head_markdown.as_deref());
+        if !dropped.is_empty() {
+            regressions.push(SpecHeadingRegression {
+                file: rel_path.clone(),
+                dropped_headings: dropped,
+            });
+        }
+    }
+    Ok(SpecHeadingAuditReport {
+        base_commit: resolved_base,
+        target_label: resolved_head,
+        checked_files: base_files.len(),
+        regressions,
+    })
+}
 #[cfg(test)]
 #[path = "../../../tests/unit/core/project_specs_tests.rs"]
 mod tests;

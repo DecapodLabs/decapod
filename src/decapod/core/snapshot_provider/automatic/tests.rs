@@ -2234,3 +2234,136 @@ fn advisory_ci_job_flake_surfaces_warning_without_weakening_required_jobs_2870()
         "absent required job must fail closed even when only advisory job failed"
     );
 }
+
+#[test]
+fn poll_loop_renews_lease_heartbeat_inline_and_aborts_fail_closed_on_custody_change_2907() {
+    struct ProgressGh {
+        inner: Gh,
+        remaining_running_polls: usize,
+    }
+    impl Runner for ProgressGh {
+        fn execute(&mut self, spec: &CommandSpec, budget: &Budget<'_>) -> Result<Reply> {
+            let is_runs_poll = spec.arguments().iter().any(|arg| arg.contains("/runs?"));
+            if is_runs_poll {
+                if self.remaining_running_polls > 0 {
+                    self.remaining_running_polls -= 1;
+                    self.inner.running = true;
+                } else {
+                    self.inner.running = false;
+                }
+            }
+            self.inner.execute(spec, budget)
+        }
+    }
+
+    let c = Cancellation::default();
+    let b = Budget::new(Duration::from_secs(30), 1024 * 1024, &c).unwrap();
+    let mut plan = plan();
+    plan.buildkite_pipelines.clear();
+    plan.github_workflows = vec![".github/workflows/ci.yml".into()];
+
+    // 1. Positive path: multi-poll wait invokes PollLeaseHeartbeat inline on the
+    //    exact caller thread (INV-DAEMONLESS: zero background threads).
+    let caller_thread = std::thread::current().id();
+    let mut observed_threads = Vec::new();
+    let mut gh = ProgressGh {
+        inner: Gh::default(),
+        remaining_running_polls: 2,
+    };
+    let mut bk = Bk::default();
+    let mut retry_log = HostedRunnerRetryLog::default();
+    let mut hb = PollLeaseHeartbeat::new(Duration::ZERO, || {
+        observed_threads.push(std::thread::current().id());
+        Ok(())
+    });
+    let terminal = wait_for_source_runs_with_retry_policy_and_heartbeat(
+        &mut gh,
+        &mut bk,
+        &snapshot(),
+        &plan,
+        Duration::from_secs(1),
+        HostedRunnerRetryPolicy::default(),
+        &mut retry_log,
+        Some(&mut hb),
+        &b,
+    )
+    .expect("inline lease heartbeat during multi-poll wait must succeed");
+    drop(hb);
+    assert_eq!(
+        terminal
+            .github(".github/workflows/ci.yml")
+            .unwrap()
+            .run_id(),
+        101
+    );
+    assert_eq!(
+        observed_threads.len(),
+        2,
+        "heartbeat must fire once per non-terminal poll when interval=0"
+    );
+    assert!(
+        observed_threads.iter().all(|tid| *tid == caller_thread),
+        "INV-DAEMONLESS: every inline heartbeat must run on the caller's thread"
+    );
+
+    // 2. Bounded-interval pacing: fires on the first non-terminal poll, then
+    //    skips redundant calls within the 300s interval.
+    let mut paced_calls = 0usize;
+    let mut gh_paced = ProgressGh {
+        inner: Gh::default(),
+        remaining_running_polls: 3,
+    };
+    let mut hb_paced = PollLeaseHeartbeat::new(PollLeaseHeartbeat::DEFAULT_INTERVAL, || {
+        paced_calls += 1;
+        Ok(())
+    });
+    wait_for_source_runs_with_retry_policy_and_heartbeat(
+        &mut gh_paced,
+        &mut bk,
+        &snapshot(),
+        &plan,
+        Duration::from_secs(1),
+        HostedRunnerRetryPolicy::default(),
+        &mut HostedRunnerRetryLog::default(),
+        Some(&mut hb_paced),
+        &b,
+    )
+    .unwrap();
+    drop(hb_paced);
+    assert_eq!(
+        paced_calls, 1,
+        "bounded 300s interval must not spam lease renewals across rapid polls"
+    );
+
+    // 3. Adversarial fail-closed control: custody change aborts polling immediately.
+    let mut gh_abort = ProgressGh {
+        inner: Gh::default(),
+        remaining_running_polls: 5,
+    };
+    let mut hb_abort = PollLeaseHeartbeat::new(Duration::ZERO, || {
+        Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "TASK_LIFECYCLE_CUSTODY_CHANGED: foreign actor claimed task",
+        ))
+    });
+    let err = wait_for_source_runs_with_retry_policy_and_heartbeat(
+        &mut gh_abort,
+        &mut bk,
+        &snapshot(),
+        &plan,
+        Duration::from_secs(1),
+        HostedRunnerRetryPolicy::default(),
+        &mut HostedRunnerRetryLog::default(),
+        Some(&mut hb_abort),
+        &b,
+    )
+    .expect_err("custody change during poll-loop heartbeat must fail closed immediately");
+    assert!(
+        err.to_string().contains("TASK_LIFECYCLE_CUSTODY_CHANGED"),
+        "expected TASK_LIFECYCLE_CUSTODY_CHANGED, got: {err}"
+    );
+    assert_eq!(
+        gh_abort.remaining_running_polls, 4,
+        "poll loop must abort immediately on the first failed heartbeat without waiting for remaining polls"
+    );
+}
