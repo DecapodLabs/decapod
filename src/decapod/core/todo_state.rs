@@ -4274,9 +4274,10 @@ private_only = true
             live_err.contains("VALIDATION_HISTORY_TASK_STALE"),
             "live validation binding check must still fail closed after expiry: {live_err}"
         );
-        let exec_err = capture_execution_custody_state(&f.sidecar, "task_exp", "agent-owner")
-            .unwrap_err()
-            .to_string();
+        let exec_err =
+            capture_execution_custody_state(&f.sidecar, "task_exp", "agent-owner", false)
+                .unwrap_err()
+                .to_string();
         assert!(
             exec_err.contains("EXECUTION_CUSTODY_STALE"),
             "live execution custody gate must stay fail-closed after expiry: {exec_err}"

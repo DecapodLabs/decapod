@@ -1407,6 +1407,11 @@
       "id": "ckpt-2926-initial",
       "summary": "Implemented atomic sidecar session-expiry continuity, concurrent-claim CAS serialization, 4 regression tests, and living spec updates for #2926.",
       "input_digest": "sha256:811108e3a6fdd9a251d5ade9dc1ecb00ca71b6ea0de380368b2437902e1ddb41"
+    },
+    {
+      "id": "ckpt-2926-fix-custody-arg",
+      "summary": "Fixed missing bind_checkpoint argument in issue_2926_natural_session_expiry_preserves_verified_historical_completion test.",
+      "input_digest": "sha256:1c4860fc10bf6d6fb6fb2c9fba13d41f4ff5fddcea0d414462181e7fe9d44cd5"
     }
   ],
   "intents": {
@@ -1450,33 +1455,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented ActiveFrontierState::expired_lease_continuity, SidecarStateRepo::expire_lease, and atomic concurrent-claim serialization on REF_FRONTIER_ACTIVE (#2926)",
-          "reviewed_code_fingerprint": "8ef6480aa0045eeabbf09837d432cdcee2e49f5ae4216c1f8e8bf1439de7f2b1",
-          "reviewed_diff_fingerprint": "e4dbf376e47149d951bbed887bb9843194952a8b7c4df0b33508a16752adeaa0",
+          "reason": "Refreshed fingerprint after passing bind_checkpoint=false to capture_execution_custody_state in #2926 unit test",
+          "reviewed_code_fingerprint": "d4867b6f5a4f6a054e3a3efb9400b5ecb8658bb81e19ceb267c9adcbe9100e83",
+          "reviewed_diff_fingerprint": "79136be3d06ada99c491678a2493532374697b631fda8664874537ec5c5a4bf1",
           "spec_material_hash": "36305151b9d8db970e147fdaed9e460b72fe0317ce14e8cd69a34689bc814743"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented ExpiredLeaseContinuity, shared frontier_task_contract_digest helpers, expire_lease, read_task_lease_state, and fail-closed continuity diagnostics (#2926)",
-          "reviewed_code_fingerprint": "8ef6480aa0045eeabbf09837d432cdcee2e49f5ae4216c1f8e8bf1439de7f2b1",
-          "reviewed_diff_fingerprint": "e4dbf376e47149d951bbed887bb9843194952a8b7c4df0b33508a16752adeaa0",
+          "reason": "Refreshed fingerprint after passing bind_checkpoint=false to capture_execution_custody_state in #2926 unit test",
+          "reviewed_code_fingerprint": "d4867b6f5a4f6a054e3a3efb9400b5ecb8658bb81e19ceb267c9adcbe9100e83",
+          "reviewed_diff_fingerprint": "79136be3d06ada99c491678a2493532374697b631fda8664874537ec5c5a4bf1",
           "spec_material_hash": "199f01bdc7068006d74fe6d0bbcc98c9271f43d86829a78957f98ec29072f2fe"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented post-merge sidecar historical completion recovery after natural session expiry and 4-test regression coverage (#2926)",
-          "reviewed_code_fingerprint": "8ef6480aa0045eeabbf09837d432cdcee2e49f5ae4216c1f8e8bf1439de7f2b1",
-          "reviewed_diff_fingerprint": "e4dbf376e47149d951bbed887bb9843194952a8b7c4df0b33508a16752adeaa0",
+          "reason": "Refreshed fingerprint after passing bind_checkpoint=false to capture_execution_custody_state in #2926 unit test",
+          "reviewed_code_fingerprint": "d4867b6f5a4f6a054e3a3efb9400b5ecb8658bb81e19ceb267c9adcbe9100e83",
+          "reviewed_diff_fingerprint": "79136be3d06ada99c491678a2493532374697b631fda8664874537ec5c5a4bf1",
           "spec_material_hash": "185f99967a051e92e047e11778dcc5e1f3c56134093b6a81a6ef98cdec799a1c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented 12-point automatic session-expiry continuity invariants and strict preservation of live mutation and publication gates (#2926)",
-          "reviewed_code_fingerprint": "8ef6480aa0045eeabbf09837d432cdcee2e49f5ae4216c1f8e8bf1439de7f2b1",
-          "reviewed_diff_fingerprint": "e4dbf376e47149d951bbed887bb9843194952a8b7c4df0b33508a16752adeaa0",
+          "reason": "Refreshed fingerprint after passing bind_checkpoint=false to capture_execution_custody_state in #2926 unit test",
+          "reviewed_code_fingerprint": "d4867b6f5a4f6a054e3a3efb9400b5ecb8658bb81e19ceb267c9adcbe9100e83",
+          "reviewed_diff_fingerprint": "79136be3d06ada99c491678a2493532374697b631fda8664874537ec5c5a4bf1",
           "spec_material_hash": "ec179ed0dc9f3857ae8b9f70ffb7c8c7191798c47a09d683762c401d6d919c48"
         }
       ],
@@ -1488,13 +1493,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798895550Z"
+      "updated_at": "1798898060Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:bdf114c8375e397d3d6706c656ce1a08482b446f8c2b39a781764cdeda894aed",
+      "artifact_hash": "sha256:c1cca753f917d356e5dd186d05f12204118ae915e612b246da6b5cb63fa8a788",
       "checks": [
         {
           "name": "rustfmt",
@@ -1522,10 +1527,17 @@
             "intent_id": "intent:change_01MBB81YCEDRBM9TTBGPY24M32",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MBB81YG8041ESK3THMZ9E07W",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MBB81YCEDRBM9TTBGPY24M32",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MBB81YG8041ESK3THMZ9E07W": {
@@ -1555,13 +1567,30 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "rustfmt --edition 2024 --check src/decapod/core/todo_state.rs",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/todo_state.rs"
+                ],
+                "proof_refs": [
+                  "rustfmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
-        "rustfmt --edition 2024 --check"
+        "rustfmt --edition 2024 --check",
+        "rustfmt --edition 2024 --check src/decapod/core/todo_state.rs"
       ],
       "destination": "pull request",
       "evidence": [],
