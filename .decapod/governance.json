@@ -1421,6 +1421,11 @@
       "id": "chk-2952-merge-471beda45",
       "summary": "Incorporate origin/master (471beda45 / PR #2961) and refresh managed spec projections.",
       "input_digest": "sha256:4b1fadcaf01c8010255b7742eb31027fbd5f8425824bdd8128322e7fbf807188"
+    },
+    {
+      "id": "chk-2952-bind-reviews-471beda45",
+      "summary": "Bind canonical spec reviews to committed 471beda45 merge for #2952.",
+      "input_digest": "sha256:27d3e28b27e5ac1b134f0501b206660340a2cb180ec41f4f70154810e1ab4594"
     }
   ],
   "intents": {
@@ -1464,34 +1469,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified .decapod/managed/specs/ARCHITECTURE.md after fixing mapped_claim_ids field binding and removing unused mapping_kind field (#2952)",
-          "reviewed_code_fingerprint": "51f7f8a5debbc8132b49090e963095759d3f4e2e12b4c6ec0bef946f1acc2fcd",
-          "reviewed_diff_fingerprint": "e9555d2d06eb0ff1a90cd06b1386a3160e2e093d1de4e943e17febc04e032c6a",
-          "spec_material_hash": "faa4ebc790be35e32926c9f0013d11e57aea3ef404b519029249465bea96b935"
+          "reason": "Re-verified after incorporating origin/master (471beda45) for #2952.",
+          "reviewed_code_fingerprint": "61378d093a751ccc30aac784befb09a5aec932ca39b3bccf6dd8a680234cee92",
+          "reviewed_diff_fingerprint": "fc03d36612811eac453acf7cd9bb83c419fbc770ae4df3d2021bf19b350e6321",
+          "spec_material_hash": "32e188f6a86a558d74bf360dcdeb7ed90f191c95ce16d53ff6165433e9baed91"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified .decapod/managed/specs/INTERFACES.md after fixing mapped_claim_ids field binding and removing unused mapping_kind field (#2952)",
-          "reviewed_code_fingerprint": "51f7f8a5debbc8132b49090e963095759d3f4e2e12b4c6ec0bef946f1acc2fcd",
-          "reviewed_diff_fingerprint": "e9555d2d06eb0ff1a90cd06b1386a3160e2e093d1de4e943e17febc04e032c6a",
-          "spec_material_hash": "d6b86c16a75b938017aab2b4570699e897183011569273b285fef43d13916094"
+          "reason": "Re-verified after incorporating origin/master (471beda45) for #2952.",
+          "reviewed_code_fingerprint": "61378d093a751ccc30aac784befb09a5aec932ca39b3bccf6dd8a680234cee92",
+          "reviewed_diff_fingerprint": "fc03d36612811eac453acf7cd9bb83c419fbc770ae4df3d2021bf19b350e6321",
+          "spec_material_hash": "d24770b3c66aa2a6bf865ff3281c45eff3e156256d82fda9a48f06aca30bc901"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, operational runtime topology, or SLA change (#2952)",
-          "reviewed_code_fingerprint": "51f7f8a5debbc8132b49090e963095759d3f4e2e12b4c6ec0bef946f1acc2fcd",
-          "reviewed_diff_fingerprint": "e9555d2d06eb0ff1a90cd06b1386a3160e2e093d1de4e943e17febc04e032c6a",
-          "spec_material_hash": "c90fef27d8292a1494d8d74c73890cfba98ff292a4b51502bb84eadb8501765b"
+          "reason": "No deployment, operational runtime topology, or SLA change after incorporating origin/master (471beda45) for #2952.",
+          "reviewed_code_fingerprint": "61378d093a751ccc30aac784befb09a5aec932ca39b3bccf6dd8a680234cee92",
+          "reviewed_diff_fingerprint": "fc03d36612811eac453acf7cd9bb83c419fbc770ae4df3d2021bf19b350e6321",
+          "spec_material_hash": "d2d0acc4ca8a581fa2fdb02dd6b4dc0e77763c5aedddcbcea3826f756a43e1dd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified .decapod/managed/specs/SECURITY.md after fixing mapped_claim_ids field binding and removing unused mapping_kind field (#2952)",
-          "reviewed_code_fingerprint": "51f7f8a5debbc8132b49090e963095759d3f4e2e12b4c6ec0bef946f1acc2fcd",
-          "reviewed_diff_fingerprint": "e9555d2d06eb0ff1a90cd06b1386a3160e2e093d1de4e943e17febc04e032c6a",
-          "spec_material_hash": "a8f78f806f39dec7ae56c012910912932cbba9a8fc39e05da3f2c8caf7dda941"
+          "reason": "Re-verified after incorporating origin/master (471beda45) for #2952.",
+          "reviewed_code_fingerprint": "61378d093a751ccc30aac784befb09a5aec932ca39b3bccf6dd8a680234cee92",
+          "reviewed_diff_fingerprint": "fc03d36612811eac453acf7cd9bb83c419fbc770ae4df3d2021bf19b350e6321",
+          "spec_material_hash": "e35886acd19437b96e17d7b43d8ee07db4ce350caceb72e7ea5dbb56238f99b7"
         }
       ],
       "state": "APPROVED",
@@ -1502,7 +1507,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798893251Z"
+      "updated_at": "1798909113Z"
     },
     "trajectory": {
       "active_boundaries": [
