@@ -2923,3 +2923,103 @@ fn forge_agnostic_external_carrier_ed25519_proof_and_negative_controls_2272() {
         mutated_val.combined
     );
 }
+
+#[test]
+fn session_acquire_and_rotate_json_require_password_delivery_2949() {
+    let tmp = TempDir::new().expect("tmpdir");
+    let env = IsolatedEnv::new(tmp.path());
+    let repo = init_basic_repo(tmp.path(), &env);
+
+    // 1. `session acquire --format json` without password delivery must fail closed
+    //    without stranding an unusable session on disk.
+    let bad_acq = env.run(
+        &repo,
+        "worker-json-2949",
+        None,
+        None,
+        &["session", "acquire", "--format", "json"],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(
+        !bad_acq.success(),
+        "acquire --format json without password source must fail closed:\n{}",
+        bad_acq.combined
+    );
+    assert!(
+        bad_acq
+            .combined
+            .contains("SESSION_PASSWORD_DELIVERY_REQUIRED"),
+        "expected SESSION_PASSWORD_DELIVERY_REQUIRED, got:\n{}",
+        bad_acq.combined
+    );
+    let status_after = env.run(
+        &repo,
+        "worker-json-2949",
+        None,
+        None,
+        &["session", "status"],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(
+        status_after.combined.contains("No active session"),
+        "failed JSON acquire must not strand an active session:\n{}",
+        status_after.combined
+    );
+
+    // 2. Acquiring with DECAPOD_SESSION_PASSWORD succeeds cleanly with delivery="env".
+    let pw = "valid-session-pass-2949";
+    let ok_acq = env.run(
+        &repo,
+        "worker-json-2949",
+        Some(pw),
+        None,
+        &["session", "acquire", "--format", "json"],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(
+        ok_acq.success(),
+        "env JSON acquire failed:\n{}",
+        ok_acq.combined
+    );
+    let acq_json: Value = serde_json::from_str(ok_acq.stdout.trim()).expect("valid json");
+    assert_eq!(acq_json["status"], "acquired");
+    assert_eq!(acq_json["password_delivery"], "env");
+
+    // 3. `session renew --rotate --format json` without --password-stdin or --password-file
+    //    must fail closed and leave the existing session password working.
+    let bad_rot = env.run(
+        &repo,
+        "worker-json-2949",
+        Some(pw),
+        None,
+        &["session", "renew", "--rotate", "--format", "json"],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(
+        !bad_rot.success()
+            && bad_rot
+                .combined
+                .contains("SESSION_PASSWORD_DELIVERY_REQUIRED"),
+        "rotate --format json without password delivery must fail closed:\n{}",
+        bad_rot.combined
+    );
+    let still_ok = env.run(
+        &repo,
+        "worker-json-2949",
+        Some(pw),
+        None,
+        &[
+            "todo",
+            "add",
+            "Session password survived failed JSON rotate",
+            "--format",
+            "json",
+        ],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(
+        still_ok.success(),
+        "original password must still work after rejected JSON rotate:\n{}",
+        still_ok.combined
+    );
+}

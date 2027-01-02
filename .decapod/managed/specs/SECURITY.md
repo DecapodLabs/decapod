@@ -2323,7 +2323,7 @@ An absent parent cannot start a new history. A native revision takes precedence 
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045`
+- Repository signal fingerprint: `1cd61b489310b76ba77ca0d5ee6340c19c605c751b95b83e5602cf6fe1d73cd6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2585,3 +2585,7 @@ The snapshot checks the candidate and accepted target, the working tree, the sta
 ## Research Selective-Disclosure, Provenance Honesty & Open Boundary Preservation (#2856, #2857)
 - **Selective disclosure and zero secret/private-internal leakage (`docs/research/verify_research_packages.py`):** Every public research deliverable under `docs/research/openresearch-harness/` and `docs/research/authority-independence/` is screened fail-closed against private internal identifiers, absolute operator home paths, local session tokens/passwords, and PEM private keys; no production repositories, credentials, or private transcripts are referenced or exposed.
 - **Anti-overclaiming and explicit open-boundary custody (`docs/research/authority-independence/REPRODUCIBILITY_MANIFEST.json`, `docs/research/openresearch-harness/qualification.v1.json`):** Strictly separates non-controlled routine heterogeneous observations (Class I) from controlled qualifications (Classes II--IV), observed local `S1`--`S3` controls from incomplete `S4` hosted enforcement (`#2694` remains open pending a non-admin GitHub worker token and org-immutable verifier), single-UID OS-ACL isolation from multi-OS-UID kernel confidentiality (`memoria#212` open), synthetic `>240` B fixtures from permissioned real-world held-out corpora (`memoria#182` open), empirical measurements from theoretical frontier extrapolation (Section 8), and completed studies from planned follow-ons (`#2855` OpenComputer `planned_not_executed`). Missing telemetry (`codex exec` USD cost, `agy` usage counters) and early 2026-12-23 prototype anomalies remain explicitly preserved rather than omitted.
+
+## Credential Non-Loss on JSON Session Acquisition/Rotation & Unmarked Override Honesty (#2949, #2950)
+- **Zero plaintext leak and zero credential stranding (`#2949`, `src/decapod/lib.rs`):** Preserves the `#2216` invariant that JSON output never prints plaintext session passwords while preventing `session acquire --format json` and `session renew --rotate --format json` from writing a hashed ephemeral password that is never delivered to the caller (`SESSION_PASSWORD_DELIVERY_REQUIRED`).
+- **Explicit visibility of inactive repository overrides (`#2950`, `src/decapod/core/org_overlay.rs`):** Ensures authority-chain provenance never labels an unmarked `.decapod/OVERRIDE.md` file as `"active"`, surfacing `"unmarked_inactive"` and the missing boundary marker (`CHANGES ARE NOT PERMITTED ABOVE THIS LINE`) in Layer 3 diagnostics.

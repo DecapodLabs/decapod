@@ -2228,12 +2228,14 @@ pub fn verify_publication_spec_reviews(
 
     let mut reviews_by_path: BTreeMap<String, &crate::plan_governance::SpecReview> =
         BTreeMap::new();
+    let mut spec_errors: Vec<String> = Vec::new();
     for path in &required_specs {
-        let body = read_spec_body_at_ref_or_disk(repo_root, head_ref, path)?.ok_or_else(|| {
-            error::DecapodError::ValidationError(format!(
+        let Some(body) = read_spec_body_at_ref_or_disk(repo_root, head_ref, path)? else {
+            spec_errors.push(format!(
                 "SPEC_REVIEW_REQUIRED: missing {path}. Refresh and explicitly review the current contract."
-            ))
-        })?;
+            ));
+            continue;
+        };
         let hash = material_spec_body_hash(&body);
         let matching: Vec<_> = plan
             .spec_reviews
@@ -2241,29 +2243,33 @@ pub fn verify_publication_spec_reviews(
             .filter(|review| review.path == *path)
             .collect();
         if matching.len() != 1 {
-            return Err(error::DecapodError::ValidationError(format!(
+            spec_errors.push(format!(
                 "SPEC_REVIEW_REQUIRED: explicitly review {path} against current code; use `decapod govern plan review-spec --path {path} --disposition updated|unchanged-with-reason|requires-decision --reason <review findings>`, then validate. Review does not require unnecessary prose changes."
-            )));
+            ));
+            continue;
         }
         let review = matching[0];
         if review.disposition == crate::plan_governance::SpecReviewDisposition::Updated
             && !material_set.contains(path.as_str())
         {
-            return Err(error::DecapodError::ValidationError(format!(
+            spec_errors.push(format!(
                 "SPEC_REVIEW_DISPOSITION_MISMATCH: {path} has no material update. Record an honest unchanged-with-reason review instead."
-            )));
+            ));
+            continue;
         }
         if review.disposition == crate::plan_governance::SpecReviewDisposition::RequiresDecision {
-            return Err(error::DecapodError::ValidationError(format!(
+            spec_errors.push(format!(
                 "SPEC_REVIEW_DECISION_REQUIRED: {path} records unresolved human judgment. Ask the human before publication; record accepted judgment using `decapod govern plan resolve-spec-review --path <path> --decision-ref <human decision reference> --reason <accepted rationale>`. Do not infer approval."
-            )));
+            ));
+            continue;
         }
         if review.disposition == crate::plan_governance::SpecReviewDisposition::UnchangedWithReason
             && !is_substantive_spec_review_reason(&review.reason)
         {
-            return Err(error::DecapodError::ValidationError(format!(
+            spec_errors.push(format!(
                 "SPEC_REVIEW_REASON_INSUFFICIENT: {path} requires substantive unchanged-with-reason review findings."
-            )));
+            ));
+            continue;
         }
         let diff_stale = match review.reviewed_diff_fingerprint.as_deref() {
             Some(recorded) => recorded != current_diff_fp,
@@ -2274,7 +2280,7 @@ pub fn verify_publication_spec_reviews(
             || review.reason.trim().is_empty()
             || diff_stale
         {
-            return Err(error::DecapodError::ValidationError(format!(
+            spec_errors.push(format!(
                 "STALE_SPEC_REVIEW: {path} or code changed after review (base_ref={base_ref}; head_ref={}; observed_code_fingerprint={fingerprint}; reviewed_code_fingerprint={}; observed_spec_hash={hash}; reviewed_spec_hash={}; observed_diff_fingerprint={current_diff_fp}; reviewed_diff_fingerprint={}). Re-review current bytes through `decapod govern plan review-spec`, refresh projections, and validate.",
                 head_ref.unwrap_or("WORKTREE"),
                 review.reviewed_code_fingerprint,
@@ -2283,9 +2289,23 @@ pub fn verify_publication_spec_reviews(
                     .reviewed_diff_fingerprint
                     .as_deref()
                     .unwrap_or("none")
-            )));
+            ));
+            continue;
         }
         reviews_by_path.insert(path.clone(), review);
+    }
+    if !spec_errors.is_empty() {
+        let first = spec_errors.remove(0);
+        let msg = if spec_errors.is_empty() {
+            first
+        } else {
+            format!(
+                "{first}\nAdditional spec review findings ({} more):\n  - {}",
+                spec_errors.len(),
+                spec_errors.join("\n  - ")
+            )
+        };
+        return Err(error::DecapodError::ValidationError(msg));
     }
 
     let contradictions =

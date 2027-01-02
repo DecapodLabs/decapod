@@ -1138,6 +1138,38 @@ pub fn resolve_authority_chain_with_now(
     }
 
     let override_path = repo_root.join(".decapod").join("OVERRIDE.md");
+    let raw_override_content = if override_path.exists() {
+        fs::read_to_string(&override_path).ok()
+    } else {
+        None
+    };
+    let override_unmarked_inactive = raw_override_content
+        .as_deref()
+        .is_some_and(assets::is_unmarked_override_content);
+    let (override_status, override_note) = if !override_path.exists() {
+        (
+            "absent".to_string(),
+            "0 active directive override(s)".to_string(),
+        )
+    } else if override_unmarked_inactive {
+        (
+            "unmarked_inactive".to_string(),
+            format!(
+                "0 active directive override(s); .decapod/OVERRIDE.md contains non-empty authored text without the required '{}' boundary marker so its directives are inactive (#2832)",
+                assets::OVERRIDE_BOUNDARY_MARKER
+            ),
+        )
+    } else if project_by_id.is_empty() {
+        (
+            "inactive".to_string(),
+            "0 active directive override(s)".to_string(),
+        )
+    } else {
+        (
+            "active".to_string(),
+            format!("{} active directive override(s)", project_by_id.len()),
+        )
+    };
     let layers = vec![
         AuthorityLayerSummary {
             rank: 1,
@@ -1169,16 +1201,12 @@ pub fn resolve_authority_chain_with_now(
             authoritative: true,
             present: override_path.exists() && !project_by_id.is_empty(),
             source: ".decapod/OVERRIDE.md".to_string(),
-            status: Some(if override_path.exists() {
-                "active".to_string()
-            } else {
-                "absent".to_string()
-            }),
+            status: Some(override_status),
             digest: project_by_id
                 .values()
                 .next()
                 .map(|(ev, _)| ev.source_hash.clone()),
-            note: Some(format!("{} active directive override(s)", project_by_id.len())),
+            note: Some(override_note),
         },
         AuthorityLayerSummary {
             rank: 4,
@@ -1576,5 +1604,84 @@ mod tests {
         );
         let err = resolve_authority_chain_with_now(repo, 1_900_000_000).unwrap_err();
         assert!(err.to_string().contains("ORG_OVERLAY_STALE"));
+    }
+
+    #[test]
+    fn org_overlay_layer3_reports_unmarked_inactive_and_active_accurately_2950() {
+        let tmp = tempdir().unwrap();
+        let repo = tmp.path();
+        fs::create_dir_all(repo.join(".decapod")).unwrap();
+
+        // 1. Absent OVERRIDE.md -> status=absent, present=false
+        let absent = resolve_authority_chain_with_now(repo, 1_750_000_000).unwrap();
+        let l3_absent = absent
+            .chain
+            .layers
+            .iter()
+            .find(|l| l.layer == LAYER_REPOSITORY_PROJECT_OVERRIDE)
+            .unwrap();
+        assert!(!l3_absent.present);
+        assert_eq!(l3_absent.status.as_deref(), Some("absent"));
+
+        // 2. Unmarked non-empty OVERRIDE.md -> status=unmarked_inactive (never "active")
+        fs::write(
+            repo.join(".decapod/OVERRIDE.md"),
+            "### architecture/AUTH\nAuthored text without boundary marker.\n",
+        )
+        .unwrap();
+        let unmarked = resolve_authority_chain_with_now(repo, 1_750_000_000).unwrap();
+        let l3_unmarked = unmarked
+            .chain
+            .layers
+            .iter()
+            .find(|l| l.layer == LAYER_REPOSITORY_PROJECT_OVERRIDE)
+            .unwrap();
+        assert!(!l3_unmarked.present);
+        assert_eq!(l3_unmarked.status.as_deref(), Some("unmarked_inactive"));
+        assert!(
+            l3_unmarked
+                .note
+                .as_deref()
+                .unwrap_or("")
+                .contains(assets::OVERRIDE_BOUNDARY_MARKER),
+            "expected boundary marker diagnostic in Layer 3 note, got: {:?}",
+            l3_unmarked.note
+        );
+
+        // 3. Marked OVERRIDE.md with 0 active directive bodies -> status=inactive
+        fs::write(
+            repo.join(".decapod/OVERRIDE.md"),
+            "<!-- CHANGES ARE NOT PERMITTED ABOVE THIS LINE -->\n",
+        )
+        .unwrap();
+        let inactive = resolve_authority_chain_with_now(repo, 1_750_000_000).unwrap();
+        let l3_inactive = inactive
+            .chain
+            .layers
+            .iter()
+            .find(|l| l.layer == LAYER_REPOSITORY_PROJECT_OVERRIDE)
+            .unwrap();
+        assert!(!l3_inactive.present);
+        assert_eq!(l3_inactive.status.as_deref(), Some("inactive"));
+
+        // 4. Marked OVERRIDE.md with an active directive body -> status=active, present=true
+        write_override(
+            repo,
+            "architecture/AUTH",
+            "Project requires hardware-backed MFA for production auth.",
+        );
+        let active = resolve_authority_chain_with_now(repo, 1_750_000_000).unwrap();
+        let l3_active = active
+            .chain
+            .layers
+            .iter()
+            .find(|l| l.layer == LAYER_REPOSITORY_PROJECT_OVERRIDE)
+            .unwrap();
+        assert!(l3_active.present);
+        assert_eq!(l3_active.status.as_deref(), Some("active"));
+        assert_eq!(
+            l3_active.note.as_deref(),
+            Some("1 active directive override(s)")
+        );
     }
 }

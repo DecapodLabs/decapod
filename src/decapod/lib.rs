@@ -9071,6 +9071,11 @@ fn run_session_command(session_cli: SessionCli) -> Result<(), error::DecapodErro
                     session_token_matches_backend(&existing.token, session_backend)
                         && existing.expires_at_epoch_secs > now_epoch_secs()
                 });
+            if format == "json" && existing_active.is_none() {
+                return Err(error::DecapodError::SessionError(
+                    "SESSION_PASSWORD_DELIVERY_REQUIRED: `decapod session acquire --format json` never emits plaintext passwords (#2216). Supply `--password-stdin`, `--password-file <path>`, or `DECAPOD_SESSION_PASSWORD` so the session password is not discarded.".into(),
+                ));
+            }
             let newly_acquired = if existing_active.is_some() {
                 ::std::option::Option::Some(::std::option::Option::None)
             } else {
@@ -9152,7 +9157,7 @@ fn run_session_command(session_cli: SessionCli) -> Result<(), error::DecapodErro
                                 "token": existing.token,
                                 "issued_at": existing.issued_at_epoch_secs,
                                 "expires_at": existing.expires_at_epoch_secs,
-                                "password_delivery": "stdout",
+                                "password_delivery": "none",
                             }))
                             .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
                         );
@@ -9193,6 +9198,11 @@ fn run_session_command(session_cli: SessionCli) -> Result<(), error::DecapodErro
                 };
 
             let emit_stdout_rotated = rotate && password_file.is_none() && !password_stdin;
+            if format == "json" && emit_stdout_rotated {
+                return Err(error::DecapodError::SessionError(
+                    "SESSION_PASSWORD_DELIVERY_REQUIRED: `decapod session renew --rotate --format json` never emits plaintext passwords (#2216). Supply `--password-stdin` or `--password-file <path>` so the rotated password is not discarded.".into(),
+                ));
+            }
             let stdout_rotated = if emit_stdout_rotated {
                 let temp_p = crate::generate_ephemeral_password()?;
                 ::std::option::Option::Some(temp_p)
@@ -11530,17 +11540,18 @@ fn run_validate_command_remote(
     invocation.validate()?;
     reject_remote_arguments_in_partial_scope(scope, &invocation)?;
     // Fast fail-closed local structural & rustfmt preflight before triggering
-    // remote source-CI workflows (#2759, #2848). Strictly fail-fast; remote
+    // remote source-CI workflows (#2759, #2848, #2951). Strictly fail-fast; remote
     // source-CI remains the sole publication-readiness authority.
-    if scope.requires_publication_proof()
-        && let Err(fast_err) = core::workspace::verify_fast_structural_readiness_prerequisites(
+    if scope.requires_publication_proof() {
+        let fast_errs = core::workspace::collect_fast_structural_readiness_errors(
             workspace_root,
             !cli.refresh_specs,
-        )
-    {
-        emit_fast_fail_structural_gate(&cli.format, scope, workspace_root, &fast_err)?;
-        drop(validate_slot_guard);
-        std::process::exit(1);
+        );
+        if !fast_errs.is_empty() {
+            emit_fast_fail_structural_gate(&cli.format, scope, workspace_root, &fast_errs)?;
+            drop(validate_slot_guard);
+            std::process::exit(1);
+        }
     }
     // Release the host-local compute slot before entering remote provider
     // transport & terminal polling (#2948) so long cloud CI waits never starve
@@ -11593,29 +11604,48 @@ fn run_validate_command_remote(
     mark_validation_completed(workspace_root)
 }
 
-fn emit_fast_fail_structural_gate(
-    format: &str,
-    scope: ValidationScope,
-    workspace_root: &Path,
-    fast_err: &error::DecapodError,
-) -> Result<(), error::DecapodError> {
-    let err_msg = fast_err.to_string();
-    let blocker_code = [
+pub(crate) fn classify_fast_fail_blocker_code(err_msg: &str) -> &'static str {
+    [
         core::validation_runtime::local_preflight::LOCAL_PREFLIGHT_GOVERNANCE_FAILED,
         core::validation_runtime::local_preflight::LOCAL_PREFLIGHT_FMT_TIMEOUT_UNDER_LOAD,
         core::validation_runtime::local_preflight::LOCAL_PREFLIGHT_FMT_FAILED,
         "WORKSPACE_DISK_SPACE_LOW",
         "WORKSPACE_DISK_SPACE_UNAVAILABLE",
+        "GOVERNANCE_CHECKPOINT_MISSING",
+        "NEEDS_PLAN_APPROVAL",
         "STALE_SPECS_MANIFEST",
         "STALE_SPEC_REVIEW",
         "SPEC_REVIEW_DISPOSITION_MISMATCH",
+        "SPEC_REVIEW_DECISION_REQUIRED",
+        "SPEC_REVIEW_REASON_INSUFFICIENT",
         "SPEC_REVIEW_REQUIRED",
         "SPEC_MATERIALITY_CONTRADICTION",
     ]
     .into_iter()
     .find(|code| err_msg.contains(code))
-    .unwrap_or("READINESS_BLOCKED");
-    let blocker_line = format!("publication_readiness: {blocker_code}: {err_msg}");
+    .unwrap_or("READINESS_BLOCKED")
+}
+
+fn emit_fast_fail_structural_gate(
+    format: &str,
+    scope: ValidationScope,
+    workspace_root: &Path,
+    fast_errs: &[error::DecapodError],
+) -> Result<(), error::DecapodError> {
+    let mut err_msgs = Vec::with_capacity(fast_errs.len());
+    let mut failures = Vec::with_capacity(fast_errs.len());
+    let mut blockers = Vec::with_capacity(fast_errs.len());
+    for fast_err in fast_errs {
+        let err_msg = fast_err.to_string();
+        let blocker_code = classify_fast_fail_blocker_code(&err_msg);
+        failures.push(format!("publication_readiness: {blocker_code}: {err_msg}"));
+        blockers.push(serde_json::json!({
+            "code": blocker_code,
+            "detail": err_msg,
+        }));
+        err_msgs.push(err_msg);
+    }
+    let combined_err = err_msgs.join("\n");
     if format == "json" {
         let resolved_repo = core::workspace::resolve_readiness_repository(workspace_root).ok();
         let delivery_tier = resolved_repo
@@ -11636,15 +11666,12 @@ fn emit_fast_fail_structural_gate(
                 "git_published": false,
                 "forge_admitted": false,
                 "fast_fail_structural_gate": true,
-                "error": err_msg,
-                "failures": [blocker_line],
+                "error": combined_err,
+                "failures": failures,
                 "readiness": {
                     "ready": false,
                     "publication_ready": false,
-                    "blockers": [{
-                        "code": blocker_code,
-                        "detail": err_msg,
-                    }],
+                    "blockers": blockers,
                 },
                 "report": serde_json::Value::Null,
             }))
@@ -11652,9 +11679,11 @@ fn emit_fast_fail_structural_gate(
         );
     } else {
         eprintln!("validation failed fast (structural pre-check before proof suite):");
-        eprintln!("  issues {blocker_line}");
+        for blocker_line in &failures {
+            eprintln!("  issues {blocker_line}");
+        }
         eprintln!(
-            "  next: fix the reported structural/spec-review issue, commit, and rerun `decapod validate`."
+            "  next: fix the reported structural/spec-review issue(s), commit, and rerun `decapod validate`."
         );
     }
     Ok(())
@@ -11728,15 +11757,21 @@ fn run_validate_command_local(
 
         // Fast (<50ms) deterministic structural checks (`STALE_SPEC_REVIEW`,
         // `SPEC_REVIEW_DISPOSITION_MISMATCH`, checkpoint coverage, manifest freshness)
-        // run BEFORE spawning multi-minute validation/proof suites (#2759, #2848).
-        if scope.requires_publication_proof()
-            && let Err(fast_err) = workspace::verify_fast_structural_readiness_prerequisites(
+        // run BEFORE spawning multi-minute validation/proof suites (#2759, #2848, #2951).
+        if scope.requires_publication_proof() {
+            let fast_errs = workspace::collect_fast_structural_readiness_errors(
                 workspace_root,
                 !validate_cli.refresh_specs,
-            )
-        {
-            emit_fast_fail_structural_gate(&validate_cli.format, scope, workspace_root, &fast_err)?;
-            std::process::exit(1);
+            );
+            if !fast_errs.is_empty() {
+                emit_fast_fail_structural_gate(
+                    &validate_cli.format,
+                    scope,
+                    workspace_root,
+                    &fast_errs,
+                )?;
+                std::process::exit(1);
+            }
         }
     }
 
