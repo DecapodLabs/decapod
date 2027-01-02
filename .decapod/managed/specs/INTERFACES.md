@@ -10,6 +10,16 @@
 - **Host validation slot release helper (`#2948`)**:
   - `src/decapod/core/validate_slot.rs`: exports `pub fn release_before_remote_wait(guard: Option<ValidateSlotGuard>) -> bool`, enforced structurally prior to `run_current_workbranch_readiness_with` in `src/decapod/validation_scope.rs` and verified end-to-end in `tests/local_preflight_2848.rs`.
 
+## Exact-Identity Requirement & Check Observation Interfaces (#2952)
+
+- **Additive wire-compatible `decapod.observe.v1` projection contracts (`#2952`, `src/decapod/core/observability_projections/validation_plan.rs`, `src/decapod/core/observability_projections.rs`, `src/decapod/core/observability_projections/server.rs`)**:
+  - Re-exported types: `HistoricalRevisionObservation` (`criterion_version`, `proof_ref`, `status`) and `RetainedCheckObservation` (`source`, `status`, `supports_obligations`, `does_not_establish`, `out_of_scope_properties`, `evidence_producer`, `artifact_ref`).
+  - Additive `ValidationPlanQuery` fields (all `#[serde(default)]` for backwards compatibility): `required_min_assertion_count: Option<usize>`, `explicit_requirement_mappings: BTreeMap<String, Vec<String>>`, and `justified_check_exclusions: BTreeMap<String, String>`.
+  - Additive `RequirementCoverageEntry` fields: `mapping_status: Option<String>` (`mapped | unmapped | ambiguous_alias`), `mapped_claim_ids: Vec<String>`, `covering_checks: Vec<String>`, `evidence_status: Option<String>` (`satisfied | failed | stale | unobserved | not_proven | met_without_current_proof | ambiguous_alias`), `applicable_proof_refs: Vec<String>`, and `historical_observations: Vec<HistoricalRevisionObservation>`.
+  - Additive `PlannedCheckProjection` fields: `retained_observations: Vec<RetainedCheckObservation>`, `contradictory_disclosures: bool`, and `exclusion_reason: Option<String>`.
+  - Loopback HTTP parity (`GET /observe/v1/validation-plan`): parses optional comma-separated `accepted_requirements` query parameter alongside existing CLI (`decapod observe validation-plan --require <ID>`), RPC (`observe.validation_plan`), and library (`project_validation_plan`) entry points; all surfaces preserve `read_only: true`, `authoritative: false`, and zero source mutations.
+  - Typed blockers & diagnostics: `UNCOVERED_ACCEPTED_REQUIREMENT:<ID>`, `AMBIGUOUS_REQUIREMENT_ALIAS:<ID>`, `OBLIGATION_MET_WITHOUT_CURRENT_PROOF:<ID>`, `UNOBSERVED_DECLARED_CHECK:<CHECK>`, `CONTRADICTORY_CHECK_DISCLOSURE:<CHECK>`, `UNKNOWN_ASSERTION_COUNT`, and `INSUFFICIENT_ASSERTION_COUNT`.
+
 ## Inline Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Interfaces (#2898)
 
 - **Inline remote-CI poll-loop lease heartbeat (`#2907`)**:
@@ -4481,7 +4491,7 @@ Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045`
+- Repository signal fingerprint: `61378d093a751ccc30aac784befb09a5aec932ca39b3bccf6dd8a680234cee92`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

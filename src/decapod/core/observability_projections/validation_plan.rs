@@ -8,9 +8,12 @@ use crate::core::error::DecapodError;
 use crate::core::governance_document::{self, GOVERNANCE_PATH};
 use crate::core::observability_projections::qualification::{
     BoundedCoverage, EndpointSemantics, EvidenceDispositions, ExactReceiptBinding,
-    QualificationEvalInput, TypedRelationshipEdge, apply_remote_task_read_outcome,
+    QualificationEvalInput, RequirementMatchOutcome, TypedRelationshipEdge,
+    apply_remote_task_read_outcome, canonical_exact_requirement_id,
     evaluate_validation_plan_qualification, load_qualification_db_state_readonly,
-    resolve_and_validate_backend_profile, validate_requested_schema_version,
+    obligation_has_current_proof, resolve_and_validate_backend_profile,
+    resolve_requirement_mapping, strip_legacy_requirement_prefix,
+    validate_requested_schema_version,
 };
 use crate::core::observability_projections::snapshot::{
     OBSERVE_SCHEMA_VERSION, ObservationSnapshot, capture_observation_with,
@@ -20,6 +23,8 @@ use crate::core::observability_projections::snapshot::{
 use crate::core::observability_projections::specs::{
     extract_intent_lineage, inspect_validation_receipt_value,
 };
+use crate::core::trajectory::{TrajectoryArtifact, TrajectoryCheckStatus};
+use crate::core::validate::ValidationReceipt;
 use crate::core::validation_rules::{
     EvaluationPhase, RuleAuthority, RuleId, RuleRemediation, RuleSeverity, RuleVerdict,
 };
@@ -66,6 +71,18 @@ pub struct ValidationPlanQuery {
     /// `ZERO_ASSERTION_SUITE` so empty tests never imply readiness!).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub observed_assertion_count: Option<usize>,
+    /// Optional minimum required assertion count. An unknown (`None`)
+    /// `observed_assertion_count` supplies no evidence for this requirement (#2952).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub required_min_assertion_count: Option<usize>,
+    /// Optional explicit requirement-to-claim mappings (`requirement_id -> [claim_id...]`)
+    /// resolved strictly against existing recorded claims (#2952).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub explicit_requirement_mappings: BTreeMap<String, Vec<String>>,
+    /// Optional explicit justified check exclusions (`check_id -> non-empty reason`)
+    /// distinguishing justified exclusions from failed, unobserved, and stale checks (#2952).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub justified_check_exclusions: BTreeMap<String, String>,
     /// Optional explicit per-check coverage, non-coverage, and environmental
     /// assumption disclosures merged with persisted trajectory disclosures (#2036).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -190,6 +207,33 @@ pub struct ApplicableRuleProjection {
     pub remediation: RuleRemediation,
 }
 
+/// Prior-revision proof observation retained under its original criterion revision (#2952).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct HistoricalRevisionObservation {
+    pub criterion_version: u32,
+    pub proof_ref: String,
+    pub status: String,
+}
+
+/// Distinct check observation retained without allowing later attempts or caller
+/// descriptions to silently overwrite persisted trajectory observations (#2952).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct RetainedCheckObservation {
+    pub source: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub supports_obligations: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub does_not_establish: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub out_of_scope_properties: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_producer: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artifact_ref: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct RequirementCoverageEntry {
     pub requirement_id: String,
@@ -205,6 +249,25 @@ pub struct RequirementCoverageEntry {
     pub missing_mapping: bool,
     pub missing_acceptance_criteria: bool,
     pub zero_assertion_warning: bool,
+    /// Explicit mapping status separating "was this requirement mapped?" from check
+    /// coverage and current evidence satisfaction (`mapped | unmapped | ambiguous_alias`) (#2952).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mapping_status: Option<String>,
+    /// Claim IDs explicitly mapped to this requirement (supports 1-to-many) (#2952).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mapped_claim_ids: Vec<String>,
+    /// Checks whose exact coverage declarations cover this requirement (#2952).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub covering_checks: Vec<String>,
+    /// Explicit evidence satisfaction status (`satisfied | failed | stale | unobserved | not_proven | met_without_current_proof | ambiguous_alias`) (#2952).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_status: Option<String>,
+    /// Proof references remaining applicable to the current criterion revision (#2952).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub applicable_proof_refs: Vec<String>,
+    /// Prior-revision proof observations retained under their original criterion revision (#2952).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub historical_observations: Vec<HistoricalRevisionObservation>,
     /// Human-sourced accepted outcome kept distinct from agent interpretation (#2036).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub accepted_user_outcome: Option<String>,
@@ -262,6 +325,15 @@ pub struct PlannedCheckProjection {
     /// Exact command reference where available (#2036).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub command_ref: Option<String>,
+    /// Distinct retained observations across persisted attempts and caller disclosures (#2952).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub retained_observations: Vec<RetainedCheckObservation>,
+    /// True when persisted and/or caller disclosures contradict each other for this check (#2952).
+    #[serde(default)]
+    pub contradictory_disclosures: bool,
+    /// Non-empty justification when this check is explicitly excluded (`status == "excluded"`) (#2952).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exclusion_reason: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -669,7 +741,7 @@ pub fn project_validation_plan_with_detectors(
         ),
     });
 
-    // 2. Requirement coverage, predeclared criteria, and challenge accountability (#1730 / #1768 / #2036)
+    // 2. Assertion-count honesty, check disclosures, and verified suite inventory (#1730 / #2036 / #2952)
     let mut requirement_coverage = Vec::new();
     let mut mandatory_uncovered_obligations: BTreeSet<String> = BTreeSet::new();
     let mut open_claim_challenges: Vec<String> = Vec::new();
@@ -678,6 +750,720 @@ pub fn project_validation_plan_with_detectors(
     if zero_assertions {
         blockers.push("ZERO_ASSERTION_SUITE".to_string());
     }
+    let unknown_assertion_count = query
+        .required_min_assertion_count
+        .is_some_and(|min| min > 0)
+        && query.observed_assertion_count.is_none();
+    if unknown_assertion_count {
+        blockers.push("UNKNOWN_ASSERTION_COUNT".to_string());
+    }
+    let insufficient_assertion_count = query
+        .required_min_assertion_count
+        .zip(query.observed_assertion_count)
+        .is_some_and(|(min, obs)| obs < min);
+    if insufficient_assertion_count {
+        blockers.push("INSUFFICIENT_ASSERTION_COUNT".to_string());
+    }
+    let assertion_count_unsatisfied =
+        zero_assertions || unknown_assertion_count || insufficient_assertion_count;
+
+    // Parse trajectory artifact & verified validation receipt once so check coverage and
+    // requirement coverage share the exact same observed inventory.
+    let traj_opt: Option<TrajectoryArtifact> = doc
+        .as_ref()
+        .and_then(|d| d.sections.get("trajectory"))
+        .and_then(|v| serde_json::from_value::<TrajectoryArtifact>(v.clone()).ok());
+    let parsed_receipt_opt: Option<ValidationReceipt> = raw_val_section
+        .and_then(|v| serde_json::from_value::<ValidationReceipt>(v.clone()).ok())
+        .filter(|_| receipt.integrity_valid);
+    let receipt_gate_names: BTreeSet<String> = parsed_receipt_opt
+        .as_ref()
+        .and_then(|r| r.gate_timings.as_ref())
+        .map(|timings| {
+            timings
+                .iter()
+                .map(|t| t.name.trim().to_string())
+                .filter(|n| !n.is_empty())
+                .collect()
+        })
+        .unwrap_or_default();
+    let receipt_failures: Vec<String> = parsed_receipt_opt
+        .as_ref()
+        .and_then(|r| r.failures.as_ref())
+        .cloned()
+        .unwrap_or_default();
+
+    // Collect persisted trajectory check attempts & disclosures without ever overwriting them
+    // with repeated attempts or caller-supplied disclosures (#2952).
+    let mut persisted_check_statuses: BTreeMap<String, Vec<TrajectoryCheckStatus>> =
+        BTreeMap::new();
+    let mut persisted_disclosures: BTreeMap<String, BTreeSet<RetainedCheckObservation>> =
+        BTreeMap::new();
+    let mut persisted_env_assumptions: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    if let Some(ref traj) = traj_opt {
+        for chk in &traj.checks {
+            let name = chk.name.trim().to_string();
+            if name.is_empty() {
+                continue;
+            }
+            persisted_check_statuses
+                .entry(name.clone())
+                .or_default()
+                .push(chk.status.clone());
+            let status_str = match chk.status {
+                TrajectoryCheckStatus::Passed => "passed",
+                TrajectoryCheckStatus::Failed => "failed",
+                TrajectoryCheckStatus::Partial => "partial",
+                TrajectoryCheckStatus::Unavailable => "unavailable",
+            };
+            persisted_disclosures
+                .entry(name)
+                .or_default()
+                .insert(RetainedCheckObservation {
+                    source: "persisted_trajectory_check".to_string(),
+                    status: Some(status_str.to_string()),
+                    supports_obligations: Vec::new(),
+                    does_not_establish: Vec::new(),
+                    out_of_scope_properties: Vec::new(),
+                    evidence_producer: None,
+                    artifact_ref: None,
+                });
+        }
+        for disc in &traj.check_disclosures {
+            let check_id = disc.check_name.trim().to_string();
+            if check_id.is_empty() {
+                continue;
+            }
+            let mut supports: Vec<String> = disc
+                .supports
+                .iter()
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect();
+            supports.sort();
+            supports.dedup();
+            let mut does_not: Vec<String> = disc
+                .does_not_establish
+                .iter()
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect();
+            does_not.sort();
+            does_not.dedup();
+            let mut oos: Vec<String> = disc
+                .out_of_scope
+                .iter()
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect();
+            oos.sort();
+            oos.dedup();
+            for env in &disc.environmental_assumptions {
+                if !env.trim().is_empty() {
+                    persisted_env_assumptions
+                        .entry(check_id.clone())
+                        .or_default()
+                        .insert(env.trim().to_string());
+                }
+            }
+            persisted_disclosures
+                .entry(check_id)
+                .or_default()
+                .insert(RetainedCheckObservation {
+                    source: "persisted_trajectory".to_string(),
+                    status: None,
+                    supports_obligations: supports,
+                    does_not_establish: does_not,
+                    out_of_scope_properties: oos,
+                    evidence_producer: disc.evidence_producer.clone(),
+                    artifact_ref: None,
+                });
+        }
+    }
+
+    let mut caller_disclosures: BTreeMap<String, BTreeSet<RetainedCheckObservation>> =
+        BTreeMap::new();
+    let mut caller_env_assumptions: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut caller_command_refs: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for disc in &query.executed_check_disclosures {
+        let check_id = disc.check_id.trim().to_string();
+        if check_id.is_empty() {
+            continue;
+        }
+        let mut supports: Vec<String> = disc
+            .supports_obligations
+            .iter()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect();
+        supports.sort();
+        supports.dedup();
+        let mut does_not: Vec<String> = disc
+            .does_not_establish
+            .iter()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect();
+        does_not.sort();
+        does_not.dedup();
+        let mut oos: Vec<String> = disc
+            .out_of_scope_properties
+            .iter()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect();
+        oos.sort();
+        oos.dedup();
+        for env in &disc.unverified_environmental_assumptions {
+            if !env.trim().is_empty() {
+                caller_env_assumptions
+                    .entry(check_id.clone())
+                    .or_default()
+                    .insert(env.trim().to_string());
+            }
+        }
+        if let Some(cmd) = disc
+            .command_ref
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            caller_command_refs
+                .entry(check_id.clone())
+                .or_default()
+                .insert(cmd.to_string());
+        }
+        caller_disclosures
+            .entry(check_id)
+            .or_default()
+            .insert(RetainedCheckObservation {
+                source: "caller_query".to_string(),
+                status: None,
+                supports_obligations: supports,
+                does_not_establish: does_not,
+                out_of_scope_properties: oos,
+                evidence_producer: disc.evidence_producer.clone(),
+                artifact_ref: disc.artifact_ref.clone(),
+            });
+    }
+
+    // Build check-to-requirement exact coverage index (`canonical_req_id -> check_ids`)
+    // and check failure index before projecting requirements (#2952).
+    let mut explicitly_out_of_scope_properties: BTreeSet<String> = BTreeSet::new();
+    let mut environmental_assumptions_unverified: BTreeSet<String> = BTreeSet::new();
+    environmental_assumptions_unverified.insert("unstated_human_semantic_preferences".to_string());
+    let mut coverage_limitations: BTreeSet<String> = BTreeSet::new();
+
+    let raw_hooks = plan_opt
+        .as_ref()
+        .map(|p| p.proof_hooks.clone())
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| vec!["decapod validate".to_string()]);
+    let hooks: Vec<String> = raw_hooks
+        .into_iter()
+        .map(|h| h.trim().to_string())
+        .filter(|h| !h.is_empty())
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
+
+    let mut local_checks = Vec::new();
+    let mut covering_checks_by_req_key: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut failed_checks_by_req_key: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+
+    for hook in &hooks {
+        let mut retained: BTreeSet<RetainedCheckObservation> = BTreeSet::new();
+        let persisted_obs = persisted_disclosures.get(hook);
+        let caller_obs = caller_disclosures.get(hook);
+        if let Some(p) = persisted_obs {
+            retained.extend(p.iter().cloned());
+        }
+        if let Some(c) = caller_obs {
+            retained.extend(c.iter().cloned());
+        }
+
+        // Separate persisted trajectory disclosures from caller-supplied descriptions.
+        let persisted_disc_only: Vec<&RetainedCheckObservation> = persisted_obs
+            .map(|s| {
+                s.iter()
+                    .filter(|o| o.source == "persisted_trajectory")
+                    .collect()
+            })
+            .unwrap_or_default();
+        let caller_disc_only: Vec<&RetainedCheckObservation> =
+            caller_obs.map(|s| s.iter().collect()).unwrap_or_default();
+
+        // Detect contradictory disclosures or conflicting attempt statuses without overwriting.
+        let all_supported_keys: BTreeSet<String> = retained
+            .iter()
+            .flat_map(|o| o.supports_obligations.iter())
+            .filter_map(|s| canonical_exact_requirement_id(s))
+            .collect();
+        let all_does_not_keys: BTreeSet<String> = retained
+            .iter()
+            .flat_map(|o| o.does_not_establish.iter())
+            .filter_map(|s| canonical_exact_requirement_id(s))
+            .collect();
+        let mut contradictory = !all_supported_keys.is_disjoint(&all_does_not_keys);
+
+        if persisted_disc_only.len() > 1 || caller_disc_only.len() > 1 {
+            let distinct_supports: BTreeSet<&Vec<String>> = persisted_disc_only
+                .iter()
+                .chain(caller_disc_only.iter())
+                .map(|o| &o.supports_obligations)
+                .collect();
+            let distinct_producers: BTreeSet<&Option<String>> = persisted_disc_only
+                .iter()
+                .chain(caller_disc_only.iter())
+                .filter(|o| o.evidence_producer.is_some())
+                .map(|o| &o.evidence_producer)
+                .collect();
+            if distinct_supports.len() > 1 || distinct_producers.len() > 1 {
+                contradictory = true;
+            }
+        }
+        if !persisted_disc_only.is_empty() && !caller_disc_only.is_empty() {
+            let persisted_supports: BTreeSet<&str> = persisted_disc_only
+                .iter()
+                .flat_map(|o| o.supports_obligations.iter().map(String::as_str))
+                .collect();
+            let caller_supports: BTreeSet<&str> = caller_disc_only
+                .iter()
+                .flat_map(|o| o.supports_obligations.iter().map(String::as_str))
+                .collect();
+            let persisted_producers: BTreeSet<&str> = persisted_disc_only
+                .iter()
+                .filter_map(|o| o.evidence_producer.as_deref())
+                .collect();
+            let caller_producers: BTreeSet<&str> = caller_disc_only
+                .iter()
+                .filter_map(|o| o.evidence_producer.as_deref())
+                .collect();
+            if persisted_supports != caller_supports
+                || (!persisted_producers.is_empty()
+                    && !caller_producers.is_empty()
+                    && persisted_producers != caller_producers)
+            {
+                contradictory = true;
+            }
+        }
+
+        let attempt_statuses = persisted_check_statuses.get(hook);
+        let has_attempt_fail = attempt_statuses.is_some_and(|s| {
+            s.iter()
+                .any(|st| matches!(st, TrajectoryCheckStatus::Failed))
+        });
+        let has_attempt_pass = attempt_statuses.is_some_and(|s| {
+            s.iter()
+                .any(|st| matches!(st, TrajectoryCheckStatus::Passed))
+        });
+        let has_attempt_partial = attempt_statuses.is_some_and(|s| {
+            s.iter()
+                .any(|st| matches!(st, TrajectoryCheckStatus::Partial))
+        });
+        let has_attempt_unavailable = attempt_statuses.is_some_and(|s| {
+            s.iter()
+                .any(|st| matches!(st, TrajectoryCheckStatus::Unavailable))
+        });
+        if has_attempt_fail && has_attempt_pass {
+            contradictory = true;
+        }
+        if contradictory {
+            blockers.push(format!("CONTRADICTORY_CHECK_DISCLOSURE:{hook}"));
+        }
+
+        let exclusion_reason = query
+            .justified_check_exclusions
+            .get(hook)
+            .map(|r| r.trim().to_string())
+            .filter(|r| !r.is_empty());
+
+        // A complete validated suite covers a declared hook only when its verified gate inventory
+        // establishes that hook, or the hook IS `decapod validate`, or a legacy single-hook
+        // fixture without per-check records or gate_timings is being evaluated (#2952).
+        let receipt_mentions_hook_failure = receipt_failures
+            .iter()
+            .any(|f| f.trim().eq_ignore_ascii_case(hook) || f.starts_with(&format!("{hook}:")));
+        let suite_inventory_covers_hook = receipt_gate_names.contains(hook)
+            || hook.eq_ignore_ascii_case("decapod validate")
+            || (hooks.len() == 1
+                && persisted_check_statuses.is_empty()
+                && receipt_gate_names.is_empty()
+                && receipt.present);
+
+        let (status, exact_match_for_hook) = if has_attempt_fail || receipt_mentions_hook_failure {
+            ("failed", false)
+        } else if exclusion_reason.is_some() {
+            ("excluded", false)
+        } else if attempt_statuses.is_some() {
+            if has_attempt_unavailable {
+                ("unavailable", false)
+            } else if has_attempt_partial {
+                ("partial", false)
+            } else if assertion_count_unsatisfied {
+                ("not_proven", false)
+            } else if working_tree_dirty || receipt.stale_vs_head || receipt.forged_or_tampered {
+                ("stale", false)
+            } else if receipt_verdict == RuleVerdict::Fail && suite_inventory_covers_hook {
+                ("failed", false)
+            } else {
+                ("passed", true)
+            }
+        } else if suite_inventory_covers_hook {
+            if assertion_count_unsatisfied {
+                ("not_proven", false)
+            } else {
+                match receipt_verdict {
+                    RuleVerdict::Pass => ("passed", true),
+                    RuleVerdict::Fail => ("failed", false),
+                    RuleVerdict::Stale => ("stale", false),
+                    RuleVerdict::Unverifiable => ("unobserved", false),
+                }
+            }
+        } else {
+            // Multiple declared checks with no bound result or verified suite inventory for this
+            // hook remain explicitly unobserved rather than inheriting another check's pass.
+            blockers.push(format!("UNOBSERVED_DECLARED_CHECK:{hook}"));
+            mandatory_uncovered_obligations.insert(format!("declared_check:{hook}"));
+            ("unobserved", false)
+        };
+
+        // Persisted trajectory disclosures take precedence over caller descriptions; when no
+        // persisted disclosure exists, project caller disclosures without granting execution pass.
+        let effective_supports: Vec<String> = if !persisted_disc_only.is_empty() {
+            persisted_disc_only
+                .iter()
+                .flat_map(|o| o.supports_obligations.iter().cloned())
+                .collect::<BTreeSet<_>>()
+                .into_iter()
+                .collect()
+        } else {
+            caller_disc_only
+                .iter()
+                .flat_map(|o| o.supports_obligations.iter().cloned())
+                .collect::<BTreeSet<_>>()
+                .into_iter()
+                .collect()
+        };
+        let supports_obligations = if effective_supports.is_empty() {
+            vec![format!("declared_hook:{hook}")]
+        } else {
+            effective_supports
+        };
+
+        for obl in &supports_obligations {
+            if let Some(key) = canonical_exact_requirement_id(obl) {
+                covering_checks_by_req_key
+                    .entry(key.clone())
+                    .or_default()
+                    .insert(hook.clone());
+                if status == "failed" {
+                    failed_checks_by_req_key
+                        .entry(key)
+                        .or_default()
+                        .insert(hook.clone());
+                }
+            }
+            if let Some(legacy) = strip_legacy_requirement_prefix(obl) {
+                covering_checks_by_req_key
+                    .entry(legacy.clone())
+                    .or_default()
+                    .insert(hook.clone());
+                if status == "failed" {
+                    failed_checks_by_req_key
+                        .entry(legacy)
+                        .or_default()
+                        .insert(hook.clone());
+                }
+            }
+        }
+
+        let mut does_not_establish: BTreeSet<String> = retained
+            .iter()
+            .flat_map(|o| o.does_not_establish.iter().cloned())
+            .collect();
+        does_not_establish.insert("unstated_human_semantic_intent".to_string());
+
+        let mut unverified_env: BTreeSet<String> = BTreeSet::new();
+        if let Some(envs) = persisted_env_assumptions.get(hook) {
+            unverified_env.extend(envs.iter().cloned());
+        }
+        if let Some(envs) = caller_env_assumptions.get(hook) {
+            unverified_env.extend(envs.iter().cloned());
+        }
+        unverified_env.insert("unobserved_runtime_environment_assumptions".to_string());
+
+        let out_of_scope: Vec<String> = retained
+            .iter()
+            .flat_map(|o| o.out_of_scope_properties.iter().cloned())
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect();
+        for prop in &out_of_scope {
+            explicitly_out_of_scope_properties.insert(prop.clone());
+        }
+        for env in &unverified_env {
+            environmental_assumptions_unverified.insert(env.clone());
+        }
+        for lim in &does_not_establish {
+            coverage_limitations.insert(format!("{hook} does not establish {lim}"));
+        }
+
+        let evidence_producer = persisted_disc_only
+            .iter()
+            .filter_map(|o| o.evidence_producer.clone())
+            .next()
+            .or_else(|| {
+                caller_disc_only
+                    .iter()
+                    .filter_map(|o| o.evidence_producer.clone())
+                    .next()
+            });
+        let receipt_ref = caller_disc_only
+            .iter()
+            .filter_map(|o| o.artifact_ref.clone())
+            .next()
+            .or_else(|| {
+                if suite_inventory_covers_hook {
+                    receipt.receipt_hash.clone()
+                } else {
+                    None
+                }
+            });
+        let command_ref = caller_command_refs
+            .get(hook)
+            .and_then(|s| s.iter().next().cloned())
+            .or_else(|| Some(hook.clone()));
+
+        local_checks.push(PlannedCheckProjection {
+            check_id: hook.clone(),
+            category: "local_proof_hook".to_string(),
+            scope: "single_worktree".to_string(),
+            status: status.to_string(),
+            exact_candidate_match: exact_match_for_hook,
+            freshness: if status == "unobserved" {
+                EvidenceFreshness::Missing
+            } else {
+                receipt_freshness
+            },
+            receipt_ref,
+            supports_obligations,
+            does_not_establish: does_not_establish.into_iter().collect(),
+            unverified_environmental_assumptions: unverified_env.into_iter().collect(),
+            out_of_scope_properties: out_of_scope,
+            evidence_producer,
+            command_ref,
+            retained_observations: retained.into_iter().collect(),
+            contradictory_disclosures: contradictory,
+            exclusion_reason,
+        });
+    }
+
+    // Surface extra checks observed in persisted trajectory or caller disclosures that are
+    // not listed in `plan.proof_hooks`, keeping order deterministic and never replacing
+    // persisted trajectory observations with caller-supplied descriptions (#2952).
+    let extra_check_ids: BTreeSet<String> = persisted_disclosures
+        .keys()
+        .chain(caller_disclosures.keys())
+        .filter(|cid| !hooks.contains(*cid))
+        .cloned()
+        .collect();
+    for check_id in extra_check_ids {
+        let mut retained: BTreeSet<RetainedCheckObservation> = BTreeSet::new();
+        let persisted_obs = persisted_disclosures.get(&check_id);
+        let caller_obs = caller_disclosures.get(&check_id);
+        if let Some(p) = persisted_obs {
+            retained.extend(p.iter().cloned());
+        }
+        if let Some(c) = caller_obs {
+            retained.extend(c.iter().cloned());
+        }
+        let persisted_disc_only: Vec<&RetainedCheckObservation> = persisted_obs
+            .map(|s| {
+                s.iter()
+                    .filter(|o| o.source == "persisted_trajectory")
+                    .collect()
+            })
+            .unwrap_or_default();
+        let caller_disc_only: Vec<&RetainedCheckObservation> =
+            caller_obs.map(|s| s.iter().collect()).unwrap_or_default();
+
+        let all_supported_keys: BTreeSet<String> = retained
+            .iter()
+            .flat_map(|o| o.supports_obligations.iter())
+            .filter_map(|s| canonical_exact_requirement_id(s))
+            .collect();
+        let all_does_not_keys: BTreeSet<String> = retained
+            .iter()
+            .flat_map(|o| o.does_not_establish.iter())
+            .filter_map(|s| canonical_exact_requirement_id(s))
+            .collect();
+        let attempt_statuses = persisted_check_statuses.get(&check_id);
+        let has_fail = attempt_statuses.is_some_and(|s| {
+            s.iter()
+                .any(|st| matches!(st, TrajectoryCheckStatus::Failed))
+        });
+        let has_pass = attempt_statuses.is_some_and(|s| {
+            s.iter()
+                .any(|st| matches!(st, TrajectoryCheckStatus::Passed))
+        });
+        let contradictory = !all_supported_keys.is_disjoint(&all_does_not_keys)
+            || (has_fail && has_pass)
+            || (!persisted_disc_only.is_empty()
+                && !caller_disc_only.is_empty()
+                && persisted_disc_only
+                    .iter()
+                    .flat_map(|o| o.supports_obligations.iter())
+                    .collect::<BTreeSet<_>>()
+                    != caller_disc_only
+                        .iter()
+                        .flat_map(|o| o.supports_obligations.iter())
+                        .collect::<BTreeSet<_>>());
+        if contradictory {
+            blockers.push(format!("CONTRADICTORY_CHECK_DISCLOSURE:{check_id}"));
+        }
+
+        let status = if has_fail {
+            "failed"
+        } else if assertion_count_unsatisfied {
+            "not_proven"
+        } else if has_pass {
+            if working_tree_dirty || receipt.stale_vs_head || receipt.forged_or_tampered {
+                "stale"
+            } else {
+                "passed"
+            }
+        } else {
+            "observed"
+        };
+
+        let supports_obligations: Vec<String> = if !persisted_disc_only.is_empty() {
+            persisted_disc_only
+                .iter()
+                .flat_map(|o| o.supports_obligations.iter().cloned())
+                .collect::<BTreeSet<_>>()
+                .into_iter()
+                .collect()
+        } else {
+            caller_disc_only
+                .iter()
+                .flat_map(|o| o.supports_obligations.iter().cloned())
+                .collect::<BTreeSet<_>>()
+                .into_iter()
+                .collect()
+        };
+        for obl in &supports_obligations {
+            if let Some(key) = canonical_exact_requirement_id(obl) {
+                covering_checks_by_req_key
+                    .entry(key.clone())
+                    .or_default()
+                    .insert(check_id.clone());
+                if status == "failed" {
+                    failed_checks_by_req_key
+                        .entry(key)
+                        .or_default()
+                        .insert(check_id.clone());
+                }
+            }
+            if let Some(legacy) = strip_legacy_requirement_prefix(obl) {
+                covering_checks_by_req_key
+                    .entry(legacy.clone())
+                    .or_default()
+                    .insert(check_id.clone());
+                if status == "failed" {
+                    failed_checks_by_req_key
+                        .entry(legacy)
+                        .or_default()
+                        .insert(check_id.clone());
+                }
+            }
+        }
+
+        let does_not: Vec<String> = retained
+            .iter()
+            .flat_map(|o| o.does_not_establish.iter().cloned())
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect();
+        let oos: Vec<String> = retained
+            .iter()
+            .flat_map(|o| o.out_of_scope_properties.iter().cloned())
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect();
+        let mut envs: BTreeSet<String> = BTreeSet::new();
+        if let Some(e) = persisted_env_assumptions.get(&check_id) {
+            envs.extend(e.iter().cloned());
+        }
+        if let Some(e) = caller_env_assumptions.get(&check_id) {
+            envs.extend(e.iter().cloned());
+        }
+        for prop in &oos {
+            explicitly_out_of_scope_properties.insert(prop.clone());
+        }
+        for env in &envs {
+            environmental_assumptions_unverified.insert(env.clone());
+        }
+        for lim in &does_not {
+            coverage_limitations.insert(format!("{check_id} does not establish {lim}"));
+        }
+        local_checks.push(PlannedCheckProjection {
+            check_id: check_id.clone(),
+            category: "declared_executed_check".to_string(),
+            scope: "declared_check_scope".to_string(),
+            status: status.to_string(),
+            exact_candidate_match: status == "passed" && receipt_verdict == RuleVerdict::Pass,
+            freshness: receipt_freshness,
+            receipt_ref: caller_disc_only
+                .iter()
+                .filter_map(|o| o.artifact_ref.clone())
+                .next(),
+            supports_obligations,
+            does_not_establish: does_not,
+            unverified_environmental_assumptions: envs.into_iter().collect(),
+            out_of_scope_properties: oos,
+            evidence_producer: persisted_disc_only
+                .iter()
+                .filter_map(|o| o.evidence_producer.clone())
+                .next()
+                .or_else(|| {
+                    caller_disc_only
+                        .iter()
+                        .filter_map(|o| o.evidence_producer.clone())
+                        .next()
+                }),
+            command_ref: caller_command_refs
+                .get(&check_id)
+                .and_then(|s| s.iter().next().cloned()),
+            retained_observations: retained.into_iter().collect(),
+            contradictory_disclosures: contradictory,
+            exclusion_reason: None,
+        });
+    }
+
+    // 3. Requirement coverage, predeclared criteria, and challenge accountability (#1730 / #1768 / #2036 / #2952)
+    // Never infer delegated_owner from list order when multiple distinct todo_ids exist.
+    let unambiguous_delegated_owner: Option<String> = query
+        .expected_task_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(ToOwned::to_owned)
+        .or_else(|| {
+            plan_opt.as_ref().and_then(|p| {
+                let unique: BTreeSet<String> = p
+                    .todo_ids
+                    .iter()
+                    .map(|t| t.trim().to_string())
+                    .filter(|t| !t.is_empty())
+                    .collect();
+                if unique.len() == 1 {
+                    unique.into_iter().next()
+                } else {
+                    None
+                }
+            })
+        });
 
     if let Some(ref plan) = plan_opt {
         for criterion in &plan.acceptance_criteria {
@@ -704,20 +1490,33 @@ pub fn project_validation_plan_with_detectors(
         }
     }
 
-    let mut mapped_ids: BTreeSet<String> = BTreeSet::new();
+    let mut claim_rows_by_id: BTreeMap<String, RequirementCoverageEntry> = BTreeMap::new();
     if let Some(ref doc) = doc {
         for (claim_id, claim) in &doc.claims {
-            mapped_ids.insert(claim_id.clone());
             let missing_criteria = claim.falsifier.trim().is_empty();
             if missing_criteria {
                 blockers.push(format!("MISSING_ACCEPTANCE_CRITERIA:{claim_id}"));
             }
+            let mut historical_observations: Vec<HistoricalRevisionObservation> = Vec::new();
             for rev in &claim.criteria_revisions {
                 assumption_changes.push(format!(
                     "claim:{claim_id}@v{} ({}): {}",
                     rev.version, rev.authority, rev.impact
                 ));
+                let prior_version = rev.version.saturating_sub(1).max(1);
+                for old_ref in &rev.invalidated_proof_refs {
+                    if !old_ref.trim().is_empty() {
+                        historical_observations.push(HistoricalRevisionObservation {
+                            criterion_version: prior_version,
+                            proof_ref: old_ref.clone(),
+                            status: "historical_prior_revision".to_string(),
+                        });
+                    }
+                }
             }
+            historical_observations.sort();
+            historical_observations.dedup();
+
             let open_challenges = claim.open_challenge_ids();
             for ch_id in &open_challenges {
                 let tag = format!("OPEN_CLAIM_CHALLENGE:{claim_id}:{ch_id}");
@@ -725,24 +1524,45 @@ pub fn project_validation_plan_with_detectors(
                 blockers.push(tag);
             }
             let invalidated_refs = claim.all_invalidated_proof_refs();
+            let applicable_proof_refs: Vec<String> = claim
+                .proof_refs
+                .iter()
+                .filter(|r| !r.trim().is_empty() && !invalidated_refs.contains(*r))
+                .cloned()
+                .collect::<BTreeSet<_>>()
+                .into_iter()
+                .collect();
             let has_stale_invalidated_proof = claim
                 .proof_refs
                 .iter()
                 .any(|r| invalidated_refs.contains(r));
-            let has_proof = !claim.proof_refs.is_empty() && !has_stale_invalidated_proof;
+            let has_applicable_proof = !applicable_proof_refs.is_empty();
             let criterion_revised_without_fresh_proof =
-                !claim.criteria_revisions.is_empty() && !has_proof;
+                !claim.criteria_revisions.is_empty() && !has_applicable_proof;
             if criterion_revised_without_fresh_proof || has_stale_invalidated_proof {
                 blockers.push(format!("CRITERION_REVISED_PROOF_STALE:{claim_id}"));
             }
 
+            let claim_key = canonical_exact_requirement_id(claim_id).unwrap_or_default();
+            let covering_checks: Vec<String> = covering_checks_by_req_key
+                .get(&claim_key)
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .collect();
+            let covering_check_failed = failed_checks_by_req_key
+                .get(&claim_key)
+                .is_some_and(|s| !s.is_empty());
+
             let status = if !open_challenges.is_empty() {
                 "challenged_blocked"
+            } else if covering_check_failed || receipt_verdict == RuleVerdict::Fail {
+                "failed"
             } else if criterion_revised_without_fresh_proof || has_stale_invalidated_proof {
                 "stale"
-            } else if zero_assertions || missing_criteria {
+            } else if assertion_count_unsatisfied || missing_criteria {
                 "not_proven"
-            } else if !has_proof {
+            } else if !has_applicable_proof {
                 "uncovered"
             } else if receipt_verdict == RuleVerdict::Pass
                 && matches!(
@@ -755,6 +1575,13 @@ pub fn project_validation_plan_with_detectors(
                 "stale"
             } else {
                 "not_proven"
+            };
+            let evidence_status = match status {
+                "proven" => "satisfied",
+                "failed" => "failed",
+                "stale" => "stale",
+                "uncovered" => "unobserved",
+                _ => "not_proven",
             };
             if status != "proven" {
                 blockers.push(format!("REQUIREMENT_NOT_PROVEN:{claim_id}"));
@@ -774,20 +1601,23 @@ pub fn project_validation_plan_with_detectors(
                 .iter()
                 .map(|c| c.correction_id.clone())
                 .collect();
-            requirement_coverage.push(RequirementCoverageEntry {
+            let entry = RequirementCoverageEntry {
                 requirement_id: claim_id.clone(),
                 source_revision: lineage.instruction_revision.clone(),
                 derived_claim: Some(claim.statement.clone()),
-                delegated_owner: plan_opt.as_ref().and_then(|p| p.todo_ids.first().cloned()),
-                required_checks: plan_opt
-                    .as_ref()
-                    .map(|p| p.proof_hooks.clone())
-                    .unwrap_or_default(),
+                delegated_owner: unambiguous_delegated_owner.clone(),
+                required_checks: hooks.clone(),
                 proof_refs: claim.proof_refs.clone(),
                 status: status.to_string(),
                 missing_mapping: false,
                 missing_acceptance_criteria: missing_criteria,
                 zero_assertion_warning: zero_assertions,
+                mapping_status: Some("mapped".to_string()),
+                mapped_claim_ids: vec![claim_id.clone()],
+                covering_checks,
+                evidence_status: Some(evidence_status.to_string()),
+                applicable_proof_refs,
+                historical_observations,
                 accepted_user_outcome: claim.accepted_user_outcome.clone().or_else(|| {
                     plan_opt.as_ref().and_then(|p| {
                         p.accepted_user_outcome
@@ -807,185 +1637,374 @@ pub fn project_validation_plan_with_detectors(
                 criterion_version: claim.criterion_version,
                 open_challenge_ids: open_challenges,
                 correction_ids,
-            });
+            };
+            claim_rows_by_id.insert(claim_id.clone(), entry.clone());
+            requirement_coverage.push(entry);
         }
     }
 
-    // Explicitly surface accepted requirements dropped during decomposition (e.g. R3)!
-    for req_id in &query.accepted_requirements {
-        let covered = mapped_ids
-            .iter()
-            .any(|cid| cid.eq_ignore_ascii_case(req_id) || cid.contains(req_id.as_str()));
-        if !covered {
-            blockers.push(format!("UNCOVERED_ACCEPTED_REQUIREMENT:{req_id}"));
-            mandatory_uncovered_obligations.insert(req_id.clone());
-            requirement_coverage.push(RequirementCoverageEntry {
-                requirement_id: req_id.clone(),
-                source_revision: lineage.instruction_revision.clone(),
-                derived_claim: None,
-                delegated_owner: None,
-                required_checks: Vec::new(),
-                proof_refs: Vec::new(),
-                status: "uncovered".to_string(),
-                missing_mapping: true,
-                missing_acceptance_criteria: true,
-                zero_assertion_warning: zero_assertions,
-                accepted_user_outcome: plan_opt.as_ref().and_then(|p| {
-                    p.accepted_user_outcome
-                        .clone()
-                        .or_else(|| p.original_request.clone())
-                }),
-                derived_duties: Vec::new(),
-                candidate_interpretation: None,
-                acceptance_criteria: Vec::new(),
-                admissible_falsifiers: Vec::new(),
-                evidence_producer: None,
-                criterion_version: None,
-                open_challenge_ids: Vec::new(),
-                correction_ids: Vec::new(),
-            });
+    // Explicitly resolve every accepted requirement by exact identity & explicit mappings —
+    // NEVER by substring matching (e.g., `R10` or `archive-R1` cannot cover `R1`) (#2952).
+    // Include accepted plan criteria in the union so a caller query cannot narrow the accepted set.
+    let mut canonical_accepted_reqs: BTreeSet<String> = query
+        .accepted_requirements
+        .iter()
+        .map(|r| r.trim().to_string())
+        .filter(|r| !r.is_empty())
+        .collect();
+    if let Some(ref plan) = plan_opt {
+        for criterion in &plan.acceptance_criteria {
+            let cid = criterion.criterion_id.trim();
+            if !cid.is_empty() {
+                canonical_accepted_reqs.insert(cid.to_string());
+            }
         }
     }
+    for req_id in &canonical_accepted_reqs {
+        match resolve_requirement_mapping(
+            req_id,
+            doc.as_ref(),
+            plan_opt.as_ref(),
+            &db_state.obligations,
+            &query.explicit_requirement_mappings,
+        ) {
+            RequirementMatchOutcome::Unmapped => {
+                blockers.push(format!("UNCOVERED_ACCEPTED_REQUIREMENT:{req_id}"));
+                mandatory_uncovered_obligations.insert(req_id.clone());
+                requirement_coverage.push(RequirementCoverageEntry {
+                    requirement_id: req_id.clone(),
+                    source_revision: lineage.instruction_revision.clone(),
+                    derived_claim: None,
+                    delegated_owner: None,
+                    required_checks: Vec::new(),
+                    proof_refs: Vec::new(),
+                    status: "uncovered".to_string(),
+                    missing_mapping: true,
+                    missing_acceptance_criteria: true,
+                    zero_assertion_warning: zero_assertions,
+                    mapping_status: Some("unmapped".to_string()),
+                    mapped_claim_ids: Vec::new(),
+                    covering_checks: Vec::new(),
+                    evidence_status: Some("unobserved".to_string()),
+                    applicable_proof_refs: Vec::new(),
+                    historical_observations: Vec::new(),
+                    accepted_user_outcome: plan_opt.as_ref().and_then(|p| {
+                        p.accepted_user_outcome
+                            .clone()
+                            .or_else(|| p.original_request.clone())
+                    }),
+                    derived_duties: Vec::new(),
+                    candidate_interpretation: None,
+                    acceptance_criteria: Vec::new(),
+                    admissible_falsifiers: Vec::new(),
+                    evidence_producer: None,
+                    criterion_version: None,
+                    open_challenge_ids: Vec::new(),
+                    correction_ids: Vec::new(),
+                });
+            }
+            RequirementMatchOutcome::AmbiguousAlias { candidates, .. } => {
+                blockers.push(format!("AMBIGUOUS_REQUIREMENT_ALIAS:{req_id}"));
+                mandatory_uncovered_obligations.insert(req_id.clone());
+                requirement_coverage.push(RequirementCoverageEntry {
+                    requirement_id: req_id.clone(),
+                    source_revision: lineage.instruction_revision.clone(),
+                    derived_claim: None,
+                    delegated_owner: None,
+                    required_checks: Vec::new(),
+                    proof_refs: Vec::new(),
+                    status: "ambiguous_alias".to_string(),
+                    missing_mapping: true,
+                    missing_acceptance_criteria: true,
+                    zero_assertion_warning: zero_assertions,
+                    mapping_status: Some("ambiguous_alias".to_string()),
+                    mapped_claim_ids: candidates,
+                    covering_checks: Vec::new(),
+                    evidence_status: Some("ambiguous_alias".to_string()),
+                    applicable_proof_refs: Vec::new(),
+                    historical_observations: Vec::new(),
+                    accepted_user_outcome: plan_opt.as_ref().and_then(|p| {
+                        p.accepted_user_outcome
+                            .clone()
+                            .or_else(|| p.original_request.clone())
+                    }),
+                    derived_duties: Vec::new(),
+                    candidate_interpretation: None,
+                    acceptance_criteria: Vec::new(),
+                    admissible_falsifiers: Vec::new(),
+                    evidence_producer: None,
+                    criterion_version: None,
+                    open_challenge_ids: Vec::new(),
+                    correction_ids: Vec::new(),
+                });
+            }
+            RequirementMatchOutcome::Mapped {
+                matched_claim_ids,
+                matched_obligation_ids,
+                matched_plan_criteria,
+            } => {
+                let exact_existing_idx = requirement_coverage
+                    .iter()
+                    .position(|r| r.requirement_id == *req_id);
+                let req_key = canonical_exact_requirement_id(req_id).unwrap_or_default();
+                let mut agg_checks: BTreeSet<String> = covering_checks_by_req_key
+                    .get(&req_key)
+                    .cloned()
+                    .unwrap_or_default();
+                let mut agg_failed = failed_checks_by_req_key
+                    .get(&req_key)
+                    .is_some_and(|s| !s.is_empty());
+                let mut agg_proof_refs: BTreeSet<String> = BTreeSet::new();
+                let mut agg_applicable_refs: BTreeSet<String> = BTreeSet::new();
+                let mut agg_historical: BTreeSet<HistoricalRevisionObservation> = BTreeSet::new();
+                let mut agg_open_challenges: BTreeSet<String> = BTreeSet::new();
+                let mut agg_corrections: BTreeSet<String> = BTreeSet::new();
+                let mut any_claim_failed = false;
+                let mut any_claim_stale = false;
+                let mut any_claim_challenged = false;
+                let mut any_claim_unproven = false;
+                let mut all_claims_proven = !matched_claim_ids.is_empty();
+
+                for cid in &matched_claim_ids {
+                    if let Some(row) = claim_rows_by_id.get(cid) {
+                        agg_checks.extend(row.covering_checks.iter().cloned());
+                        agg_proof_refs.extend(row.proof_refs.iter().cloned());
+                        agg_applicable_refs.extend(row.applicable_proof_refs.iter().cloned());
+                        agg_historical.extend(row.historical_observations.iter().cloned());
+                        agg_open_challenges.extend(row.open_challenge_ids.iter().cloned());
+                        agg_corrections.extend(row.correction_ids.iter().cloned());
+                        match row.status.as_str() {
+                            "proven" => {}
+                            "failed" => {
+                                any_claim_failed = true;
+                                all_claims_proven = false;
+                            }
+                            "stale" => {
+                                any_claim_stale = true;
+                                all_claims_proven = false;
+                            }
+                            "challenged_blocked" => {
+                                any_claim_challenged = true;
+                                all_claims_proven = false;
+                            }
+                            _ => {
+                                any_claim_unproven = true;
+                                all_claims_proven = false;
+                            }
+                        }
+                    }
+                    if let Some(ck) = canonical_exact_requirement_id(cid)
+                        && failed_checks_by_req_key
+                            .get(&ck)
+                            .is_some_and(|s| !s.is_empty())
+                    {
+                        agg_failed = true;
+                    }
+                }
+
+                // Include plan criterion proof/revision history when matched via plan criterion.
+                let mut any_plan_crit_stale = false;
+                let mut any_plan_crit_unproven = false;
+                let mut all_plan_crit_proven = !matched_plan_criteria.is_empty();
+                if let Some(ref plan) = plan_opt {
+                    for crit_id in &matched_plan_criteria {
+                        if let Some(crit) = plan
+                            .acceptance_criteria
+                            .iter()
+                            .find(|c| c.criterion_id == *crit_id)
+                        {
+                            for rev in &crit.revision_history {
+                                let prior_v = rev.version.saturating_sub(1).max(1);
+                                for old_ref in &rev.invalidated_proof_refs {
+                                    agg_historical.insert(HistoricalRevisionObservation {
+                                        criterion_version: prior_v,
+                                        proof_ref: old_ref.clone(),
+                                        status: "historical_prior_revision".to_string(),
+                                    });
+                                }
+                            }
+                            if crit.proven_version == Some(crit.version)
+                                && !crit.current_proof_refs.is_empty()
+                            {
+                                agg_proof_refs.extend(crit.current_proof_refs.iter().cloned());
+                                agg_applicable_refs.extend(crit.current_proof_refs.iter().cloned());
+                            } else {
+                                all_plan_crit_proven = false;
+                                if !crit.revision_history.is_empty() {
+                                    any_plan_crit_stale = true;
+                                } else {
+                                    any_plan_crit_unproven = true;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Check canonical obligation proof status (met without current proof stays unproven).
+                let mut met_without_proof = false;
+                let mut obl_proven = false;
+                for oid in &matched_obligation_ids {
+                    if let Some(obl) = db_state.obligations.iter().find(|o| o.id == *oid) {
+                        if obl.status.eq_ignore_ascii_case("met") {
+                            if obligation_has_current_proof(
+                                obl,
+                                doc.as_ref(),
+                                snapshot.worktree.head_commit.as_deref(),
+                            ) {
+                                obl_proven = true;
+                                agg_proof_refs.extend(obl.required_proofs.iter().cloned());
+                                agg_applicable_refs.extend(obl.required_proofs.iter().cloned());
+                            } else {
+                                met_without_proof = true;
+                            }
+                        } else {
+                            any_claim_unproven = true;
+                        }
+                    }
+                }
+
+                if let Some(idx) = exact_existing_idx {
+                    let row = &mut requirement_coverage[idx];
+                    row.mapped_claim_ids = if matched_claim_ids.is_empty() {
+                        row.mapped_claim_ids.clone()
+                    } else {
+                        matched_claim_ids
+                    };
+                    row.covering_checks = agg_checks.into_iter().collect();
+                    row.applicable_proof_refs = agg_applicable_refs.into_iter().collect();
+                    row.historical_observations = agg_historical.into_iter().collect();
+                    if (row.mapped_claim_ids.len() > 1 && !all_claims_proven)
+                        || any_plan_crit_stale
+                        || any_plan_crit_unproven
+                        || agg_failed
+                    {
+                        row.status = if any_claim_challenged {
+                            "challenged_blocked".to_string()
+                        } else if any_claim_failed || agg_failed {
+                            "failed".to_string()
+                        } else if any_claim_stale || any_plan_crit_stale {
+                            "stale".to_string()
+                        } else {
+                            "not_proven".to_string()
+                        };
+                        row.evidence_status = Some(if row.status == "challenged_blocked" {
+                            "not_proven".to_string()
+                        } else {
+                            row.status.clone()
+                        });
+                        blockers.push(format!("REQUIREMENT_NOT_PROVEN:{req_id}"));
+                        mandatory_uncovered_obligations.insert(req_id.clone());
+                    }
+                } else {
+                    let (status, evidence_status) = if any_claim_challenged {
+                        ("challenged_blocked", "not_proven")
+                    } else if any_claim_failed || agg_failed || receipt_verdict == RuleVerdict::Fail
+                    {
+                        ("failed", "failed")
+                    } else if any_claim_stale || any_plan_crit_stale {
+                        ("stale", "stale")
+                    } else if met_without_proof
+                        && matched_claim_ids.is_empty()
+                        && matched_plan_criteria.is_empty()
+                    {
+                        ("not_proven", "met_without_current_proof")
+                    } else if assertion_count_unsatisfied {
+                        ("not_proven", "not_proven")
+                    } else if (all_claims_proven && !any_plan_crit_unproven)
+                        || (matched_claim_ids.is_empty() && all_plan_crit_proven)
+                        || (matched_claim_ids.is_empty()
+                            && matched_plan_criteria.is_empty()
+                            && obl_proven
+                            && receipt_verdict == RuleVerdict::Pass)
+                    {
+                        ("proven", "satisfied")
+                    } else if any_claim_unproven || any_plan_crit_unproven {
+                        ("not_proven", "not_proven")
+                    } else if receipt_verdict == RuleVerdict::Stale {
+                        ("stale", "stale")
+                    } else {
+                        ("not_proven", "not_proven")
+                    };
+                    if status != "proven" {
+                        blockers.push(format!("REQUIREMENT_NOT_PROVEN:{req_id}"));
+                        mandatory_uncovered_obligations.insert(req_id.clone());
+                    }
+                    let primary_claim = matched_claim_ids
+                        .first()
+                        .and_then(|cid| claim_rows_by_id.get(cid));
+                    requirement_coverage.push(RequirementCoverageEntry {
+                        requirement_id: req_id.clone(),
+                        source_revision: lineage.instruction_revision.clone(),
+                        derived_claim: primary_claim.and_then(|r| r.derived_claim.clone()),
+                        delegated_owner: unambiguous_delegated_owner.clone(),
+                        required_checks: hooks.clone(),
+                        proof_refs: agg_proof_refs.into_iter().collect(),
+                        status: status.to_string(),
+                        missing_mapping: false,
+                        missing_acceptance_criteria: primary_claim
+                            .map(|r| r.missing_acceptance_criteria)
+                            .unwrap_or(false),
+                        zero_assertion_warning: zero_assertions,
+                        mapping_status: Some("mapped".to_string()),
+                        mapped_claim_ids: matched_claim_ids,
+                        covering_checks: agg_checks.into_iter().collect(),
+                        evidence_status: Some(evidence_status.to_string()),
+                        applicable_proof_refs: agg_applicable_refs.into_iter().collect(),
+                        historical_observations: agg_historical.into_iter().collect(),
+                        accepted_user_outcome: primary_claim
+                            .and_then(|r| r.accepted_user_outcome.clone())
+                            .or_else(|| {
+                                plan_opt.as_ref().and_then(|p| {
+                                    p.accepted_user_outcome
+                                        .clone()
+                                        .or_else(|| p.original_request.clone())
+                                })
+                            }),
+                        derived_duties: primary_claim
+                            .map(|r| r.derived_duties.clone())
+                            .unwrap_or_default(),
+                        candidate_interpretation: primary_claim
+                            .and_then(|r| r.candidate_interpretation.clone()),
+                        acceptance_criteria: primary_claim
+                            .map(|r| r.acceptance_criteria.clone())
+                            .unwrap_or_default(),
+                        admissible_falsifiers: primary_claim
+                            .map(|r| r.admissible_falsifiers.clone())
+                            .unwrap_or_default(),
+                        evidence_producer: primary_claim.and_then(|r| r.evidence_producer.clone()),
+                        criterion_version: primary_claim.and_then(|r| r.criterion_version),
+                        open_challenge_ids: agg_open_challenges.into_iter().collect(),
+                        correction_ids: agg_corrections.into_iter().collect(),
+                    });
+                }
+            }
+        }
+    }
+
+    // Backfill uncovered mandatory obligations into local checks' `does_not_establish`
+    // and keep both collections canonically ordered (invariant to input reordering).
+    for chk in &mut local_checks {
+        if chk.category == "local_proof_hook" {
+            let mut does_not: BTreeSet<String> = chk.does_not_establish.iter().cloned().collect();
+            for uncovered in &mandatory_uncovered_obligations {
+                let supported_exact = chk.supports_obligations.iter().any(|s| {
+                    canonical_exact_requirement_id(s) == canonical_exact_requirement_id(uncovered)
+                });
+                if !supported_exact {
+                    does_not.insert(format!("uncovered_obligation:{uncovered}"));
+                }
+            }
+            for lim in &does_not {
+                coverage_limitations.insert(format!("{} does not establish {lim}", chk.check_id));
+            }
+            chk.does_not_establish = does_not.into_iter().collect();
+        }
+    }
+    requirement_coverage.sort_by(|a, b| a.requirement_id.cmp(&b.requirement_id));
+    local_checks.sort_by(|a, b| a.check_id.cmp(&b.check_id));
 
     if requirement_coverage.is_empty() {
         blockers.push("MISSING_ACCEPTANCE_CRITERIA:no_claims_recorded".to_string());
-    }
-
-    // 3. Local checks vs Joint/Integration checks + non-coverage disclosures (#1730 / #2036)
-    let mut disclosure_by_check: BTreeMap<String, ExecutedCheckCoverageDisclosure> =
-        BTreeMap::new();
-    if let Some(ref doc) = doc
-        && let Some(traj_val) = doc.sections.get("trajectory")
-        && let Ok(traj) =
-            serde_json::from_value::<crate::core::trajectory::TrajectoryArtifact>(traj_val.clone())
-    {
-        for disc in traj.check_disclosures {
-            disclosure_by_check.insert(
-                disc.check_name.clone(),
-                ExecutedCheckCoverageDisclosure {
-                    check_id: disc.check_name,
-                    supports_obligations: disc.supports,
-                    does_not_establish: disc.does_not_establish,
-                    unverified_environmental_assumptions: disc.environmental_assumptions,
-                    out_of_scope_properties: disc.out_of_scope,
-                    evidence_producer: disc.evidence_producer,
-                    command_ref: None,
-                    artifact_ref: None,
-                },
-            );
-        }
-    }
-    for disc in &query.executed_check_disclosures {
-        disclosure_by_check.insert(disc.check_id.clone(), disc.clone());
-    }
-
-    let mut explicitly_out_of_scope_properties: BTreeSet<String> = BTreeSet::new();
-    let mut environmental_assumptions_unverified: BTreeSet<String> = BTreeSet::new();
-    environmental_assumptions_unverified.insert("unstated_human_semantic_preferences".to_string());
-    let mut coverage_limitations: BTreeSet<String> = BTreeSet::new();
-
-    let mut local_checks = Vec::new();
-    let hooks = plan_opt
-        .as_ref()
-        .map(|p| p.proof_hooks.clone())
-        .unwrap_or_else(|| vec!["decapod validate".to_string()]);
-    for hook in hooks {
-        let status = if zero_assertions {
-            "not_proven"
-        } else {
-            match receipt_verdict {
-                RuleVerdict::Pass => "passed",
-                RuleVerdict::Fail => "failed",
-                RuleVerdict::Stale => "stale",
-                RuleVerdict::Unverifiable => "unrun",
-            }
-        };
-        let disc = disclosure_by_check.get(&hook);
-        let supports_obligations = disc
-            .map(|d| d.supports_obligations.clone())
-            .filter(|v| !v.is_empty())
-            .unwrap_or_else(|| vec![format!("declared_hook:{hook}")]);
-        let mut does_not_establish: BTreeSet<String> = disc
-            .map(|d| d.does_not_establish.iter().cloned().collect())
-            .unwrap_or_default();
-        does_not_establish.insert("unstated_human_semantic_intent".to_string());
-        for uncovered in &mandatory_uncovered_obligations {
-            if !supports_obligations.contains(uncovered) {
-                does_not_establish.insert(format!("uncovered_obligation:{uncovered}"));
-            }
-        }
-        let mut unverified_env: BTreeSet<String> = disc
-            .map(|d| {
-                d.unverified_environmental_assumptions
-                    .iter()
-                    .cloned()
-                    .collect()
-            })
-            .unwrap_or_default();
-        unverified_env.insert("unobserved_runtime_environment_assumptions".to_string());
-        let out_of_scope: Vec<String> = disc
-            .map(|d| d.out_of_scope_properties.clone())
-            .unwrap_or_default();
-        for prop in &out_of_scope {
-            explicitly_out_of_scope_properties.insert(prop.clone());
-        }
-        for env in &unverified_env {
-            environmental_assumptions_unverified.insert(env.clone());
-        }
-        for lim in &does_not_establish {
-            coverage_limitations.insert(format!("{hook} does not establish {lim}"));
-        }
-        local_checks.push(PlannedCheckProjection {
-            check_id: hook.clone(),
-            category: "local_proof_hook".to_string(),
-            scope: "single_worktree".to_string(),
-            status: status.to_string(),
-            exact_candidate_match: receipt_verdict == RuleVerdict::Pass,
-            freshness: receipt_freshness,
-            receipt_ref: disc
-                .and_then(|d| d.artifact_ref.clone())
-                .or_else(|| receipt.receipt_hash.clone()),
-            supports_obligations,
-            does_not_establish: does_not_establish.into_iter().collect(),
-            unverified_environmental_assumptions: unverified_env.into_iter().collect(),
-            out_of_scope_properties: out_of_scope,
-            evidence_producer: disc.and_then(|d| d.evidence_producer.clone()),
-            command_ref: disc.and_then(|d| d.command_ref.clone()).or(Some(hook)),
-        });
-    }
-    // Also surface any extra executed check disclosures not already listed in plan proof_hooks.
-    for (check_id, disc) in &disclosure_by_check {
-        if local_checks.iter().any(|c| &c.check_id == check_id) {
-            continue;
-        }
-        for prop in &disc.out_of_scope_properties {
-            explicitly_out_of_scope_properties.insert(prop.clone());
-        }
-        for env in &disc.unverified_environmental_assumptions {
-            environmental_assumptions_unverified.insert(env.clone());
-        }
-        for lim in &disc.does_not_establish {
-            coverage_limitations.insert(format!("{check_id} does not establish {lim}"));
-        }
-        local_checks.push(PlannedCheckProjection {
-            check_id: check_id.clone(),
-            category: "declared_executed_check".to_string(),
-            scope: "declared_check_scope".to_string(),
-            status: if zero_assertions {
-                "not_proven".to_string()
-            } else {
-                "observed".to_string()
-            },
-            exact_candidate_match: receipt_verdict == RuleVerdict::Pass,
-            freshness: receipt_freshness,
-            receipt_ref: disc.artifact_ref.clone(),
-            supports_obligations: disc.supports_obligations.clone(),
-            does_not_establish: disc.does_not_establish.clone(),
-            unverified_environmental_assumptions: disc.unverified_environmental_assumptions.clone(),
-            out_of_scope_properties: disc.out_of_scope_properties.clone(),
-            evidence_producer: disc.evidence_producer.clone(),
-            command_ref: disc.command_ref.clone(),
-        });
     }
 
     let mut joint_integration_checks = Vec::new();
@@ -1025,7 +2044,12 @@ pub fn project_validation_plan_with_detectors(
         }
         joint_integration_checks.push(JointCheckProjection {
             check_id: jc.check_id.clone(),
-            participating_tasks: jc.participating_tasks.clone(),
+            participating_tasks: {
+                let mut tasks = jc.participating_tasks.clone();
+                tasks.sort();
+                tasks.dedup();
+                tasks
+            },
             combined_head: snapshot.worktree.head_commit.clone(),
             combined_base: snapshot.baseline.pinned_commit.clone(),
             producer: jc
@@ -1037,6 +2061,7 @@ pub fn project_validation_plan_with_detectors(
             clean_merge_does_not_prove: true,
         });
     }
+    joint_integration_checks.sort_by(|a, b| a.check_id.cmp(&b.check_id));
 
     // 4. Global constraint relation consistency (#1730 / #1770)
     let relation_consistency = evaluate_constraint_relations(&query.constraint_relations);
@@ -1215,6 +2240,7 @@ pub fn project_validation_plan_with_detectors(
         db_state: &db_state,
         working_tree_dirty,
         accepted_requirements: &query.accepted_requirements,
+        explicit_requirement_mappings: &query.explicit_requirement_mappings,
         expected_repo_id: query.expected_repo_id.as_deref(),
         expected_task_id: query.expected_task_id.as_deref(),
         expected_policy_revision: query.expected_policy_revision.as_deref(),
@@ -1239,6 +2265,7 @@ pub fn project_validation_plan_with_detectors(
         b.contains("FORGED")
             || b.contains("FAILED")
             || b.contains("CONTRADICTION")
+            || b.contains("CONTRADICTORY")
             || b.contains("CHALLENGE")
             || b.contains("WRONG_")
             || b.contains("UNVERIFIED_SUCCESS_STRING")
@@ -1255,6 +2282,10 @@ pub fn project_validation_plan_with_detectors(
         OverallReadinessVerdict::Stale
     } else if blockers.iter().any(|b| {
         b.contains("UNCOVERED")
+            || b.contains("UNOBSERVED")
+            || b.contains("UNKNOWN_ASSERTION")
+            || b.contains("INSUFFICIENT_ASSERTION")
+            || b.contains("AMBIGUOUS_REQUIREMENT")
             || b.contains("NOT_PROVEN")
             || b.contains("UNPROVEN")
             || b.contains("ZERO_ASSERTION")
@@ -1262,6 +2293,7 @@ pub fn project_validation_plan_with_detectors(
             || b.contains("UNRUN")
             || b.contains("AUTHORIZATION_WITHOUT_EXECUTION")
             || b.contains("OBLIGATION_UNMET")
+            || b.contains("OBLIGATION_MET_WITHOUT_CURRENT_PROOF")
     }) {
         OverallReadinessVerdict::NotProven
     } else {

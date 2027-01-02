@@ -4,6 +4,14 @@
 - **Fail-closed workstream consolidation custody (`#2830`, `src/decapod/core/governance_document.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**: Default `reconcile-merge` always rejects distinct unaccepted workstreams (`GOVERNANCE_MERGE_AUTHORITY_CONFLICT`). Explicit `--consolidate-workstreams` refuses empty reasons (`GOVERNANCE_CONSOLIDATION_REASON_REQUIRED`), mismatched `HEAD`/`MERGE_HEAD` identities (`GOVERNANCE_CONSOLIDATION_IDENTITY_MISMATCH`), conflicting `target_base`, conflicting claim edits, dropped Living Specs headings (`SPEC_HEADING_REGRESSION`), or any parent lacking an unbroken `inspect_checkpoint_history` chain (`GOVERNANCE_CONSOLIDATION_UNPROVEN_WORKSTREAM`), always clears `sections["validation"]` so proof must be re-established on the merged tree, and preserves `ours.checkpoints` verbatim while recording an immutable `WorkstreamConsolidation` audit trail.
 - **Scoped OS `flock` slot release (`#2948`, `src/decapod/core/validate_slot.rs`, `src/decapod/lib.rs`, `src/decapod/validation_scope.rs`)**: Releasing the host-local compute slot via `release_before_remote_wait` occurs strictly after local preflight succeeds and strictly before remote provider polling, never weakens local validation serialization in `run_validate_command_local`, clears lockfile metadata before `std::process::exit(1)` on fast-fail gates, and preserves `INV-DAEMONLESS` (pure OS kernel `flock`, zero background daemons).
 
+## Exact-Identity Requirement Matching & Non-Authoritative Observation Boundaries (#2952)
+
+- **Zero substring spoofing, zero unverified met-obligation discharge, and zero caller override (`#2952`, `src/decapod/core/observability_projections/qualification.rs`, `src/decapod/core/observability_projections/validation_plan.rs`)**:
+  - Prefix/substring IDs (`R10`, `archive-R1`), display prose mentioning a requirement ID, and ambiguous normalization aliases (`R10` vs `r10`) can never satisfy an accepted requirement on either `validation_plan` or `qualification` (`CurrentApplicability::ObligationMismatch`, `UNCOVERED_ACCEPTED_REQUIREMENT`, `AMBIGUOUS_REQUIREMENT_ALIAS`).
+  - Canonical `obligations` rows marked `met` without applicable current proof references (`required_proofs` empty, referencing unproven/invalidated/challenged claims, or carrying a stale `state_commit_root`) fail closed with `OBLIGATION_MET_WITHOUT_CURRENT_PROOF` and `CurrentApplicability::ObligationMismatch`.
+  - Caller-supplied queries cannot narrow accepted plan criteria, cannot create proof or upgrade a failed check via mapping restoration, and cannot overwrite persisted trajectory check attempts or disclosures (`CONTRADICTORY_CHECK_DISCLOSURE`); unknown assertion counts (`observed_assertion_count == None` under `required_min_assertion_count > 0`) supply zero count evidence (`UNKNOWN_ASSERTION_COUNT`), unbound declared checks stay `"unobserved"` rather than inheriting another check's pass, and list order never infers the responsible task.
+  - All observation surfaces (library, CLI, RPC, HTTP) remain strictly read-only (`read_only = true`, `authoritative = false`), produce zero repository or SQLite mutations, confer zero admission authority or readiness credit, and preserve exact requirement discharge checks on the consuming completion path (`obligation_ledger::build_completion_report_4d_with_convergence`).
+
 ## Inline Heartbeat Custody Fencing (#2907), Merge Spec Regression Prevention (#2909) & Normalization Fail-Closed Boundaries (#2898)
 
 - **Strict same-holder, same-generation lease fencing & `INV-DAEMONLESS` (`#2907`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`)**:
@@ -2323,7 +2331,7 @@ An absent parent cannot start a new history. A native revision takes precedence 
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045`
+- Repository signal fingerprint: `61378d093a751ccc30aac784befb09a5aec932ca39b3bccf6dd8a680234cee92`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

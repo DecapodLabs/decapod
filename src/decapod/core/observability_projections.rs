@@ -103,9 +103,10 @@ pub use validation_plan::{
     ApplicableRuleProjection, CandidateIdentity, ConstraintConsistencyReport,
     ConstraintContradiction, ConstraintRelation, ConstraintRelationKind,
     DetectorCoverageProjection, EvidenceFreshness, ExecutedCheckCoverageDisclosure,
-    JointCheckProjection, JointCheckSpec, OverallReadinessVerdict, PlannedCheckProjection,
-    RequirementCoverageEntry, ValidationPlanProjection, ValidationPlanQuery,
-    evaluate_constraint_relations, project_validation_plan, project_validation_plan_with_detectors,
+    HistoricalRevisionObservation, JointCheckProjection, JointCheckSpec, OverallReadinessVerdict,
+    PlannedCheckProjection, RequirementCoverageEntry, RetainedCheckObservation,
+    ValidationPlanProjection, ValidationPlanQuery, evaluate_constraint_relations,
+    project_validation_plan, project_validation_plan_with_detectors,
 };
 pub use workspace::{
     ClaimedEffectRecord, FleetObservabilitySummary, StatusAuthorityClass, WorkspaceEvolutionRecord,

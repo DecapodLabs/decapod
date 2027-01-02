@@ -766,6 +766,357 @@ pub(crate) struct AuthoringBindingRow {
 pub(crate) struct ObligationRow {
     pub id: String,
     pub status: String,
+    pub required_proofs: Vec<String>,
+    pub state_commit_root: Option<String>,
+}
+
+/// Canonical exact requirement identity (trimmed ASCII lowercase).
+/// Never matches arbitrary substrings or prose descriptions (#2952).
+pub(crate) fn canonical_exact_requirement_id(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        None
+    } else {
+        Some(trimmed.to_ascii_lowercase())
+    }
+}
+
+/// Declared legacy prefix normalization (`req:<ID>` or `requirement:<ID>`).
+/// Only strips a single explicit schema prefix; never strips unrelated prefixes
+/// such as `archive-` (#2952).
+pub(crate) fn strip_legacy_requirement_prefix(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    let lower = trimmed.to_ascii_lowercase();
+    for prefix in ["requirement:", "req:"] {
+        if let Some(rest) = lower.strip_prefix(prefix) {
+            let rest = rest.trim();
+            if !rest.is_empty() {
+                return Some(rest.to_string());
+            }
+        }
+    }
+    None
+}
+
+/// Extract an explicit structured requirement reference from a duty/link token
+/// (`requirement:<ID>`, `req:<ID>`, or `covers:<ID>`). Free-form display text
+/// is never interpreted as a requirement mapping (#2952).
+pub(crate) fn extract_explicit_requirement_ref(token: &str) -> Option<String> {
+    let trimmed = token.trim();
+    let lower = trimmed.to_ascii_lowercase();
+    for prefix in ["requirement:", "req:", "covers:"] {
+        if let Some(rest) = lower.strip_prefix(prefix) {
+            let rest = rest.trim();
+            if !rest.is_empty() && !rest.chars().any(char::is_whitespace) {
+                return Some(rest.to_string());
+            }
+        }
+    }
+    None
+}
+
+/// Result of resolving an accepted requirement ID against claims, plan criteria,
+/// canonical obligations, and explicit relationships using exact identity (#2952).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum RequirementMatchOutcome {
+    Mapped {
+        matched_claim_ids: Vec<String>,
+        matched_obligation_ids: Vec<String>,
+        matched_plan_criteria: Vec<String>,
+    },
+    AmbiguousAlias {
+        candidates: Vec<String>,
+        detail: String,
+    },
+    Unmapped,
+}
+
+/// Shared exact-identity requirement matcher used identically by both
+/// `validation_plan` and `qualification` projections (#2952).
+pub(crate) fn resolve_requirement_mapping(
+    req_id: &str,
+    doc: Option<&GovernanceDocument>,
+    plan: Option<&GovernedPlan>,
+    obligations: &[ObligationRow],
+    explicit_mappings: &BTreeMap<String, Vec<String>>,
+) -> RequirementMatchOutcome {
+    let Some(req_exact) = canonical_exact_requirement_id(req_id) else {
+        return RequirementMatchOutcome::Unmapped;
+    };
+    let req_stripped_legacy = strip_legacy_requirement_prefix(req_id);
+    let req_canonical_base = req_stripped_legacy.as_deref().unwrap_or(req_exact.as_str());
+
+    let mut matched_claims: BTreeSet<String> = BTreeSet::new();
+    let mut matched_obligations: BTreeSet<String> = BTreeSet::new();
+    let mut matched_criteria: BTreeSet<String> = BTreeSet::new();
+
+    if let Some(doc) = doc {
+        // 1. Exact claim key match (trimmed, case-insensitive). Duplicate distinct keys
+        //    normalizing to the same exact ID remain an unresolved ambiguous alias.
+        let mut exact_claim_hits: Vec<String> = doc
+            .claims
+            .keys()
+            .filter(|cid| {
+                canonical_exact_requirement_id(cid).as_deref() == Some(req_exact.as_str())
+            })
+            .cloned()
+            .collect();
+        exact_claim_hits.sort();
+        if exact_claim_hits.len() > 1 {
+            return RequirementMatchOutcome::AmbiguousAlias {
+                candidates: exact_claim_hits.clone(),
+                detail: format!(
+                    "requirement '{}' matches multiple distinct claim keys by normalization: {}",
+                    req_id,
+                    exact_claim_hits.join(", ")
+                ),
+            };
+        }
+        if let Some(cid) = exact_claim_hits.into_iter().next() {
+            matched_claims.insert(cid);
+        } else {
+            // 2. Unambiguous declared legacy prefix form (`req:<ID>` / `requirement:<ID>`).
+            let mut legacy_claim_hits: Vec<String> = doc
+                .claims
+                .keys()
+                .filter(|cid| {
+                    let cid_exact = canonical_exact_requirement_id(cid);
+                    let cid_legacy = strip_legacy_requirement_prefix(cid);
+                    (cid_legacy.as_deref() == Some(req_exact.as_str()))
+                        || (req_stripped_legacy.is_some()
+                            && cid_exact.as_deref() == req_stripped_legacy.as_deref())
+                        || (req_stripped_legacy.is_some()
+                            && cid_legacy.is_some()
+                            && cid_legacy.as_deref() == req_stripped_legacy.as_deref())
+                })
+                .cloned()
+                .collect();
+            legacy_claim_hits.sort();
+            if legacy_claim_hits.len() > 1 {
+                return RequirementMatchOutcome::AmbiguousAlias {
+                    candidates: legacy_claim_hits.clone(),
+                    detail: format!(
+                        "requirement '{}' matches multiple legacy claim aliases: {}",
+                        req_id,
+                        legacy_claim_hits.join(", ")
+                    ),
+                };
+            }
+            if let Some(cid) = legacy_claim_hits.into_iter().next() {
+                matched_claims.insert(cid);
+            }
+        }
+
+        // 3. Explicit structured requirement mappings recorded on claims (`derived_duties`).
+        for (cid, claim) in &doc.claims {
+            let explicitly_covers = claim.derived_duties.iter().any(|duty| {
+                extract_explicit_requirement_ref(duty)
+                    .is_some_and(|target| target == req_exact || target == req_canonical_base)
+            });
+            if explicitly_covers {
+                matched_claims.insert(cid.clone());
+            }
+        }
+
+        // 4. Caller-supplied explicit mapping keys pointing to existing claims in `doc.claims`.
+        //    Conflicting alias keys normalizing to the same requirement stay unresolved.
+        let matching_map_keys: Vec<(&String, &Vec<String>)> = explicit_mappings
+            .iter()
+            .filter(|(k, _)| {
+                canonical_exact_requirement_id(k).as_deref() == Some(req_exact.as_str())
+                    || strip_legacy_requirement_prefix(k).as_deref() == Some(req_canonical_base)
+            })
+            .collect();
+        if matching_map_keys.len() > 1 {
+            let distinct_target_sets: BTreeSet<Vec<String>> = matching_map_keys
+                .iter()
+                .map(|(_, targets)| {
+                    let mut v: Vec<String> = targets
+                        .iter()
+                        .filter_map(|t| canonical_exact_requirement_id(t))
+                        .collect();
+                    v.sort();
+                    v.dedup();
+                    v
+                })
+                .collect();
+            if distinct_target_sets.len() > 1 {
+                let mut candidates: Vec<String> = matching_map_keys
+                    .iter()
+                    .map(|(k, _)| (*k).clone())
+                    .collect();
+                candidates.sort();
+                return RequirementMatchOutcome::AmbiguousAlias {
+                    candidates: candidates.clone(),
+                    detail: format!(
+                        "requirement '{}' has conflicting explicit mapping aliases: {}",
+                        req_id,
+                        candidates.join(", ")
+                    ),
+                };
+            }
+        }
+        for (_, targets) in matching_map_keys {
+            for target in targets {
+                let Some(target_exact) = canonical_exact_requirement_id(target) else {
+                    continue;
+                };
+                let mut target_hits: Vec<String> = doc
+                    .claims
+                    .keys()
+                    .filter(|cid| {
+                        canonical_exact_requirement_id(cid).as_deref()
+                            == Some(target_exact.as_str())
+                    })
+                    .cloned()
+                    .collect();
+                target_hits.sort();
+                if target_hits.len() > 1 {
+                    return RequirementMatchOutcome::AmbiguousAlias {
+                        candidates: target_hits.clone(),
+                        detail: format!(
+                            "explicit mapping target '{}' for requirement '{}' is ambiguous: {}",
+                            target,
+                            req_id,
+                            target_hits.join(", ")
+                        ),
+                    };
+                }
+                if let Some(cid) = target_hits.into_iter().next() {
+                    matched_claims.insert(cid);
+                }
+            }
+        }
+    }
+
+    // 5. Accepted plan criteria matched by exact criterion_id or explicit linked_duty_ids.
+    if let Some(plan) = plan {
+        for criterion in &plan.acceptance_criteria {
+            let exact_crit = canonical_exact_requirement_id(&criterion.criterion_id).as_deref()
+                == Some(req_exact.as_str())
+                || strip_legacy_requirement_prefix(&criterion.criterion_id).as_deref()
+                    == Some(req_canonical_base);
+            let linked = criterion.linked_duty_ids.iter().any(|duty| {
+                canonical_exact_requirement_id(duty).as_deref() == Some(req_exact.as_str())
+                    || extract_explicit_requirement_ref(duty)
+                        .is_some_and(|target| target == req_exact || target == req_canonical_base)
+            });
+            if exact_crit || linked {
+                matched_criteria.insert(criterion.criterion_id.clone());
+            }
+        }
+    }
+
+    // 6. Canonical obligations matched by exact ID (or legacy prefix), pulling in
+    //    explicitly referenced claim IDs from `required_proofs`.
+    let mut obl_hits: Vec<&ObligationRow> = obligations
+        .iter()
+        .filter(|o| {
+            canonical_exact_requirement_id(&o.id).as_deref() == Some(req_exact.as_str())
+                || strip_legacy_requirement_prefix(&o.id).as_deref() == Some(req_canonical_base)
+        })
+        .collect();
+    obl_hits.sort_by(|a, b| a.id.cmp(&b.id));
+    if obl_hits.len() > 1 {
+        let candidates: Vec<String> = obl_hits.iter().map(|o| o.id.clone()).collect();
+        return RequirementMatchOutcome::AmbiguousAlias {
+            candidates: candidates.clone(),
+            detail: format!(
+                "requirement '{}' matches multiple canonical obligations by alias: {}",
+                req_id,
+                candidates.join(", ")
+            ),
+        };
+    }
+    for obl in obl_hits {
+        matched_obligations.insert(obl.id.clone());
+        if let Some(doc) = doc {
+            for pref in &obl.required_proofs {
+                if let Some(pref_exact) = canonical_exact_requirement_id(pref) {
+                    for cid in doc.claims.keys() {
+                        if canonical_exact_requirement_id(cid).as_deref()
+                            == Some(pref_exact.as_str())
+                        {
+                            matched_claims.insert(cid.clone());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if matched_claims.is_empty() && matched_obligations.is_empty() && matched_criteria.is_empty() {
+        RequirementMatchOutcome::Unmapped
+    } else {
+        RequirementMatchOutcome::Mapped {
+            matched_claim_ids: matched_claims.into_iter().collect(),
+            matched_obligation_ids: matched_obligations.into_iter().collect(),
+            matched_plan_criteria: matched_criteria.into_iter().collect(),
+        }
+    }
+}
+
+/// Check whether a canonical `met` obligation carries an applicable current
+/// proof reference (either referencing proven claim(s) with non-invalidated
+/// current proof refs, or citing explicit proof artifact references bound to
+/// the current commit) (#2952).
+pub(crate) fn obligation_has_current_proof(
+    obl: &ObligationRow,
+    doc: Option<&GovernanceDocument>,
+    head_commit: Option<&str>,
+) -> bool {
+    if let Some(commit) = obl
+        .state_commit_root
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        && head_commit != Some(commit)
+    {
+        return false;
+    }
+
+    let non_empty_refs: Vec<&str> = obl
+        .required_proofs
+        .iter()
+        .map(String::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .collect();
+    if non_empty_refs.is_empty() {
+        return false;
+    }
+
+    for pref in non_empty_refs {
+        if let Some(doc) = doc
+            && let Some((_, claim)) = doc.claims.iter().find(|(cid, _)| {
+                canonical_exact_requirement_id(cid) == canonical_exact_requirement_id(pref)
+            })
+        {
+            let invalidated = claim.all_invalidated_proof_refs();
+            let has_applicable_proof = claim
+                .proof_refs
+                .iter()
+                .any(|r| !r.trim().is_empty() && !invalidated.contains(r));
+            let supported = matches!(
+                claim.status.to_ascii_lowercase().as_str(),
+                "supported" | "verified" | "proven"
+            );
+            if !supported || !has_applicable_proof || claim.has_open_challenges() {
+                return false;
+            }
+            continue;
+        }
+        let looks_like_direct_proof_ref = pref.contains("::")
+            || pref.contains("://")
+            || pref.starts_with("sha256:")
+            || pref.starts_with("git:")
+            || pref.contains('/');
+        if !looks_like_direct_proof_ref {
+            return false;
+        }
+    }
+
+    true
 }
 
 #[derive(Debug, Clone)]
@@ -865,8 +1216,28 @@ pub(crate) fn load_qualification_db_state_readonly(
         state.authoring_bindings = rows.filter_map(Result::ok).collect();
     }
 
-    // 2. Obligations
+    // 2. Obligations (prefer full proof-bearing columns; fall back cleanly for legacy fixtures)
     if let Ok(mut stmt) = conn.prepare(
+        "SELECT id, status, required_proofs, state_commit_root
+         FROM obligations
+         ORDER BY id ASC
+         LIMIT 256",
+    ) && let Ok(rows) = stmt.query_map([], |row| {
+        let raw_proofs: Option<String> = row.get(2)?;
+        let required_proofs = raw_proofs
+            .as_deref()
+            .and_then(|raw| serde_json::from_str::<Vec<String>>(raw).ok())
+            .unwrap_or_default();
+        let state_commit_root: Option<String> = row.get(3)?;
+        Ok(ObligationRow {
+            id: row.get(0)?,
+            status: row.get(1)?,
+            required_proofs,
+            state_commit_root,
+        })
+    }) {
+        state.obligations = rows.filter_map(Result::ok).collect();
+    } else if let Ok(mut stmt) = conn.prepare(
         "SELECT id, status
          FROM obligations
          ORDER BY id ASC
@@ -875,6 +1246,8 @@ pub(crate) fn load_qualification_db_state_readonly(
         Ok(ObligationRow {
             id: row.get(0)?,
             status: row.get(1)?,
+            required_proofs: Vec::new(),
+            state_commit_root: None,
         })
     }) {
         state.obligations = rows.filter_map(Result::ok).collect();
@@ -1047,8 +1420,25 @@ fn inspect_receipt_binding_from_raw(inputs: ReceiptBindingInputs<'_>) -> ExactRe
         .and_then(|d| d.sections.get("trajectory"))
         .and_then(|t| t.get("task_id"))
         .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
         .map(ToOwned::to_owned)
-        .or_else(|| plan.and_then(|p| p.todo_ids.first().cloned()));
+        .or_else(|| {
+            plan.and_then(|p| {
+                let unique: BTreeSet<&str> = p
+                    .todo_ids
+                    .iter()
+                    .map(String::as_str)
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .collect();
+                if unique.len() == 1 {
+                    unique.into_iter().next().map(ToOwned::to_owned)
+                } else {
+                    None
+                }
+            })
+        });
     let intent_id = doc
         .and_then(|d| d.sections.get("trajectory"))
         .and_then(|t| t.get("intent_id"))
@@ -1630,6 +2020,7 @@ pub(crate) struct QualificationEvalInput<'a> {
     pub db_state: &'a LocalQualificationDbState,
     pub working_tree_dirty: bool,
     pub accepted_requirements: &'a [String],
+    pub explicit_requirement_mappings: &'a BTreeMap<String, Vec<String>>,
     pub expected_repo_id: Option<&'a str>,
     pub expected_task_id: Option<&'a str>,
     pub expected_policy_revision: Option<&'a str>,
@@ -1696,15 +2087,36 @@ pub(crate) fn evaluate_validation_plan_qualification(
         PublicationDisposition::NotPublished
     };
 
-    // Determine active task & custody from SQLite (Local) or governance.json
+    // Determine active task & custody from SQLite (Local) or governance.json.
+    // Never infer the responsible task from list order when multiple distinct tasks exist (#2952).
     let active_task = input
         .expected_task_id
         .and_then(|want| db.tasks.iter().find(|t| t.id == want))
         .or_else(|| {
-            plan.and_then(|p| p.todo_ids.first())
-                .and_then(|tid| db.tasks.iter().find(|t| t.id == *tid))
+            plan.and_then(|p| {
+                let unique: BTreeSet<&str> = p
+                    .todo_ids
+                    .iter()
+                    .map(String::as_str)
+                    .filter(|s| !s.trim().is_empty())
+                    .collect();
+                if unique.len() == 1 {
+                    unique
+                        .into_iter()
+                        .next()
+                        .and_then(|tid| db.tasks.iter().find(|t| t.id == tid))
+                } else {
+                    None
+                }
+            })
         })
-        .or_else(|| db.tasks.first());
+        .or_else(|| {
+            if db.tasks.len() == 1 {
+                db.tasks.first()
+            } else {
+                None
+            }
+        });
 
     let custody_holder = active_task
         .map(|t| {
@@ -1873,7 +2285,8 @@ pub(crate) fn evaluate_validation_plan_qualification(
         }
     }
 
-    // 5. Obligation mismatch (canonical obligations table open/failed or uncovered)
+    // 5. Obligation mismatch (canonical obligations table open/failed, met without current proof,
+    //    or accepted requirement unmapped/ambiguous via exact identity matching) (#2952).
     let mut obligation_mismatch = false;
     for obl in &db.obligations {
         if !obl.status.eq_ignore_ascii_case("met") {
@@ -1888,25 +2301,91 @@ pub(crate) fn evaluate_validation_plan_qualification(
                     obl.id, obl.status
                 ),
             });
+        } else if !obligation_has_current_proof(obl, doc, snapshot.worktree.head_commit.as_deref())
+        {
+            obligation_mismatch = true;
+            extra_blockers.push(format!("OBLIGATION_MET_WITHOUT_CURRENT_PROOF:{}", obl.id));
+            missing_fields.push(TypedObservationDiagnostic {
+                code: "OBLIGATION_MET_WITHOUT_CURRENT_PROOF".to_string(),
+                category: DiagnosticCategory::Missing,
+                subject_ref: Some(obl.id.clone()),
+                detail: format!(
+                    "canonical obligation '{}' is marked 'met' without an applicable current proof reference",
+                    obl.id
+                ),
+            });
         }
     }
-    if !input.accepted_requirements.is_empty() {
-        let mapped_claims: BTreeSet<String> = doc
-            .map(|d| d.claims.keys().cloned().collect())
-            .unwrap_or_default();
-        let met_obligations: BTreeSet<String> = db
-            .obligations
-            .iter()
-            .filter(|o| o.status.eq_ignore_ascii_case("met"))
-            .map(|o| o.id.clone())
-            .collect();
-        for req in input.accepted_requirements {
-            let covered = mapped_claims
-                .iter()
-                .any(|c| c.eq_ignore_ascii_case(req) || c.contains(req.as_str()))
-                || met_obligations.contains(req);
-            if !covered {
+
+    // Never allow a caller query to narrow accepted plan criteria; evaluate the union in
+    // canonical sorted order so input permutations cannot alter findings.
+    let mut scoped_requirements: BTreeSet<String> = input
+        .accepted_requirements
+        .iter()
+        .map(|r| r.trim().to_string())
+        .filter(|r| !r.is_empty())
+        .collect();
+    if let Some(plan) = plan {
+        for crit in &plan.acceptance_criteria {
+            if !crit.criterion_id.trim().is_empty() {
+                scoped_requirements.insert(crit.criterion_id.trim().to_string());
+            }
+        }
+    }
+
+    for req in &scoped_requirements {
+        match resolve_requirement_mapping(
+            req,
+            doc,
+            plan,
+            &db.obligations,
+            input.explicit_requirement_mappings,
+        ) {
+            RequirementMatchOutcome::Unmapped => {
                 obligation_mismatch = true;
+                missing_fields.push(TypedObservationDiagnostic {
+                    code: "UNCOVERED_ACCEPTED_REQUIREMENT".to_string(),
+                    category: DiagnosticCategory::Missing,
+                    subject_ref: Some(req.clone()),
+                    detail: format!(
+                        "accepted requirement '{}' has no exact claim, explicit mapping, plan criterion, or canonical obligation",
+                        req
+                    ),
+                });
+            }
+            RequirementMatchOutcome::AmbiguousAlias { detail, .. } => {
+                obligation_mismatch = true;
+                extra_blockers.push(format!("AMBIGUOUS_REQUIREMENT_ALIAS:{req}"));
+                missing_fields.push(TypedObservationDiagnostic {
+                    code: "AMBIGUOUS_REQUIREMENT_ALIAS".to_string(),
+                    category: DiagnosticCategory::Missing,
+                    subject_ref: Some(req.clone()),
+                    detail,
+                });
+            }
+            RequirementMatchOutcome::Mapped {
+                matched_claim_ids,
+                matched_obligation_ids,
+                matched_plan_criteria,
+            } => {
+                // If matched solely via a canonical obligation that is unmet or lacks current proof,
+                // keep obligation_mismatch set so mapping never fabricates proof.
+                if matched_claim_ids.is_empty() && matched_plan_criteria.is_empty() {
+                    let any_proven_obl = matched_obligation_ids.iter().any(|oid| {
+                        db.obligations.iter().any(|o| {
+                            &o.id == oid
+                                && o.status.eq_ignore_ascii_case("met")
+                                && obligation_has_current_proof(
+                                    o,
+                                    doc,
+                                    snapshot.worktree.head_commit.as_deref(),
+                                )
+                        })
+                    });
+                    if !any_proven_obl {
+                        obligation_mismatch = true;
+                    }
+                }
             }
         }
     }

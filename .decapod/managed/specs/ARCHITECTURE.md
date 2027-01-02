@@ -9,6 +9,16 @@
 - **Phase-scoped host validation slot ownership (`#2948`, `src/decapod/core/validate_slot.rs`, `src/decapod/lib.rs`, `src/decapod/validation_scope.rs`)**:
   - `run_validate_command` transfers ownership of `Option<ValidateSlotGuard>` through `scope.dispatch` so `run_validate_command_local` retains the `flock` guard for the entire local proof run while `run_validate_command_remote` retains it across `verify_fast_structural_readiness_prerequisites` (including local `cargo fmt` preflight) and invokes `validate_slot::release_before_remote_wait` (and explicitly drops on fast-fail prior to `std::process::exit(1)`) strictly before calling `run_current_workbranch_readiness_with`.
 
+## Exact-Identity Requirement Matching & Retained Check-Observation Architecture (#2952)
+
+- **Single shared exact-identity requirement matcher (`#2952`, `src/decapod/core/observability_projections/qualification.rs`, `src/decapod/core/observability_projections/validation_plan.rs`, `src/decapod/core/observability_projections/server.rs`, `src/decapod/core/observability_projections.rs`)**:
+  - Replaces substring matching (`contains`) across both `validation_plan::project_validation_plan_with_detectors` and `qualification::evaluate_validation_plan_qualification` with one shared resolver (`qualification::resolve_requirement_mapping`) returning `RequirementMatchOutcome::{Mapped, AmbiguousAlias, Unmapped}`.
+  - Matches strictly by normalized exact identity (`canonical_exact_requirement_id`), unambiguous declared legacy prefix forms (`strip_legacy_requirement_prefix` for `req:` / `requirement:` only; never `archive-` or free-form prose), explicit structured duty refs (`extract_explicit_requirement_ref` for `requirement:` / `req:` / `covers:` on `claim.derived_duties`), caller-supplied `explicit_requirement_mappings` targeting existing recorded claims, accepted `plan.acceptance_criteria`, and canonical `obligations` rows, keeping conflicting normalization aliases unresolved (`AMBIGUOUS_REQUIREMENT_ALIAS`).
+  - Evaluates the union of `query.accepted_requirements` and `plan.acceptance_criteria` on both projections so a caller query may ask about additional IDs without narrowing the accepted set, creating proof, or declaring requirements satisfied; rejects `met` obligations lacking current non-invalidated proof references or bound to a stale `state_commit_root` (`obligation_has_current_proof`, `OBLIGATION_MET_WITHOUT_CURRENT_PROOF`), while keeping legacy two-column `(id, status)` SQLite tables readable.
+- **Per-check verified inventory, retained observations, and order invariance (`#2952`, `src/decapod/core/observability_projections/validation_plan.rs`, `src/decapod/core/observability_projections/qualification.rs`)**:
+  - Separates requirement mapping (`mapping_status`, `mapped_claim_ids`), check coverage (`covering_checks`), current evidence satisfaction (`evidence_status`, `applicable_proof_refs`), and prior-revision retention (`historical_observations: Vec<HistoricalRevisionObservation>`).
+  - Replaces silent disclosure overwrites with `BTreeSet<RetainedCheckObservation>` retaining persisted trajectory checks/disclosures alongside caller disclosures (collapsing only exact repeats, preserving persisted precedence, and surfacing `CONTRADICTORY_CHECK_DISCLOSURE`), binds individual declared hooks only to recorded `trajectory.checks` attempts, verified `ValidationReceipt.gate_timings` inventory (or `decapod validate` / legacy single-hook receipt), or `justified_check_exclusions` (`"excluded"`), marks unbound hooks among multiple declared checks `"unobserved"` (`UNOBSERVED_DECLARED_CHECK`), enforces `UNKNOWN_ASSERTION_COUNT` when `required_min_assertion_count > 0` and `observed_assertion_count` is `None`, eliminates list-order task inference for `delegated_owner` and `applicable_receipt.task_id` / `active_task`, and canonically sorts all projected rows and blockers for input-order invariance.
+
 ## Inline Remote-CI Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Polish (#2898)
 
 - **Synchronous inline poll-loop lease heartbeat (`#2907`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/validation_history.rs`, `src/decapod/lib.rs`)**:
@@ -3664,7 +3674,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 <!-- decapod:codebase-attestation:start -->
 ## Codebase Attestation
 
-- Repository signal fingerprint: `efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045`
+- Repository signal fingerprint: `61378d093a751ccc30aac784befb09a5aec932ca39b3bccf6dd8a680234cee92`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

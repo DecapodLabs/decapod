@@ -6376,3 +6376,1157 @@ backend = "sidecar"
                 && d.category == DiagnosticCategory::Denied)
     );
 }
+
+fn init_clean_tree_verified_fixture_2952(claim_key: &str) -> (TempDir, PathBuf, String) {
+    let (tmp, root, base_sha) = init_fixture_repo();
+
+    // Keep `.decapod/governance.json` and `.decapod/data/` untracked and excluded so a valid
+    // signed receipt can bind to the exact clean HEAD commit without `DirtyWorktree` or
+    // `StaleCandidateMoved` taking precedence over `ObligationMismatch` (#2952).
+    git(&root, &["rm", "--cached", GOVERNANCE_PATH]);
+    git(&root, &["commit", "-m", "clean baseline for 2952 receipt"]);
+    let exclude_path = root.join(".git/info/exclude");
+    let mut exclude = fs::read_to_string(&exclude_path).unwrap_or_default();
+    exclude.push_str("\n.decapod/governance.json\n.decapod/data/\n");
+    fs::write(&exclude_path, exclude).unwrap();
+
+    let head_sha = git(&root, &["rev-parse", "HEAD"]);
+    let db_path = root.join(".decapod/data/decapod.db");
+    let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+    conn.execute_batch(schemas::GOVERNANCE_DB_SCHEMA_OBLIGATIONS)
+        .unwrap();
+    drop(conn);
+
+    let mut doc = decapod::core::governance_document::load(&root)
+        .unwrap()
+        .unwrap();
+    doc.change = Some(ChangeIdentity {
+        id: "chg_2952".to_string(),
+        base_commit: base_sha,
+        target_base: "master".to_string(),
+    });
+    doc.claims.clear();
+    doc.claims.insert(
+        claim_key.to_string(),
+        ActiveClaim {
+            statement: "Expose specs projection".to_string(),
+            falsifier: "Missing specs in output".to_string(),
+            status: "supported".to_string(),
+            proof_refs: vec!["src/lib.rs::alpha".to_string()],
+            ..Default::default()
+        },
+    );
+    if let Some(plan) = doc.sections.get_mut("plan") {
+        plan["proof_hooks"] = json!(["decapod validate"]);
+    }
+    let receipt = make_signed_receipt(&head_sha, "epoch-2952-v1", "default", "ok", 5, 0);
+    doc.sections.insert(
+        "validation".to_string(),
+        serde_json::to_value(&receipt).unwrap(),
+    );
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+
+    (tmp, root, head_sha)
+}
+
+#[test]
+fn issue_2952_smallest_regression_moved_r1_to_r10_and_exact_identity_matching() {
+    let (_tmp, root, _base) = init_fixture_repo();
+
+    // Before the move: exact R1 claim mapping must exist.
+    let before = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec!["R1".to_string()],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let r1_before = before
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R1")
+        .expect("R1 row present before move");
+    assert!(!r1_before.missing_mapping);
+    assert_eq!(r1_before.mapping_status.as_deref(), Some("mapped"));
+    assert_eq!(r1_before.mapped_claim_ids, vec!["R1".to_string()]);
+    assert!(
+        !before
+            .blockers
+            .iter()
+            .any(|b| b == "UNCOVERED_ACCEPTED_REQUIREMENT:R1")
+    );
+
+    // Move only the R1 claim byte-for-byte to R10; also add `archive-R1` and display text
+    // mentioning `R1` to prove substrings, prefixes, and prose cannot cover R1.
+    let mut doc = decapod::core::governance_document::load(&root)
+        .unwrap()
+        .unwrap();
+    let original_r1 = doc.claims.remove("R1").expect("fixture R1 claim");
+    doc.claims.insert("R10".to_string(), original_r1.clone());
+    doc.claims.insert(
+        "archive-R1".to_string(),
+        ActiveClaim {
+            statement: "Archived copy of R1".to_string(),
+            falsifier: "Archived falsifier for R1".to_string(),
+            status: "supported".to_string(),
+            proof_refs: vec!["src/lib.rs::alpha".to_string()],
+            ..Default::default()
+        },
+    );
+    doc.claims.insert(
+        "R9".to_string(),
+        ActiveClaim {
+            statement: "Display prose claiming this covers R1".to_string(),
+            falsifier: "Verify R1 text".to_string(),
+            status: "supported".to_string(),
+            proof_refs: vec!["src/lib.rs::alpha".to_string()],
+            ..Default::default()
+        },
+    );
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+
+    // After move: querying R1 must expose missing_mapping=true, status="uncovered",
+    // and UNCOVERED_ACCEPTED_REQUIREMENT:R1, while R10 remains independently addressable.
+    let after = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec!["R1".to_string()],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let r1_after = after
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R1")
+        .expect("R1 missing row present");
+    assert!(r1_after.missing_mapping);
+    assert_eq!(r1_after.status, "uncovered");
+    assert_eq!(r1_after.mapping_status.as_deref(), Some("unmapped"));
+    assert_eq!(r1_after.evidence_status.as_deref(), Some("unobserved"));
+    assert!(
+        after
+            .blockers
+            .iter()
+            .any(|b| b == "UNCOVERED_ACCEPTED_REQUIREMENT:R1")
+    );
+    let r10_row = after
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R10")
+        .expect("R10 row remains independently addressable");
+    assert!(!r10_row.missing_mapping);
+
+    // Positive control: querying R10 directly resolves cleanly with no uncovered gap.
+    let r10_query = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec!["R10".to_string()],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let r10_ctrl = r10_query
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R10")
+        .unwrap();
+    assert!(!r10_ctrl.missing_mapping);
+    assert!(
+        !r10_query
+            .blockers
+            .iter()
+            .any(|b| b == "UNCOVERED_ACCEPTED_REQUIREMENT:R10")
+    );
+
+    // Restore original R1 claim -> gap disappears.
+    doc.claims.remove("R10");
+    doc.claims.remove("archive-R1");
+    doc.claims.remove("R9");
+    doc.claims.insert("R1".to_string(), original_r1);
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+    let restored = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec!["R1".to_string()],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let r1_restored = restored
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R1")
+        .unwrap();
+    assert!(!r1_restored.missing_mapping);
+    assert!(
+        !restored
+            .blockers
+            .iter()
+            .any(|b| b == "UNCOVERED_ACCEPTED_REQUIREMENT:R1")
+    );
+}
+
+#[test]
+fn issue_2952_clean_tree_qualification_obligation_mismatch_explicit_mapping_and_aliases() {
+    let (_tmp, root, head_sha) = init_clean_tree_verified_fixture_2952("R10");
+
+    // 1. Exact ID R10 on clean tree with current receipt -> Applicable & Ready.
+    let exact = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec!["R10".to_string()],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        exact.applicable_receipt.current_applicability,
+        CurrentApplicability::Applicable
+    );
+    assert_eq!(exact.overall_readiness, OverallReadinessVerdict::Ready);
+
+    // 2. Change ONLY requested requirement from R10 to its prefix R1 -> ObligationMismatch!
+    let prefix = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec!["R1".to_string()],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        prefix.applicable_receipt.current_applicability,
+        CurrentApplicability::ObligationMismatch
+    );
+    let r1_miss = prefix
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R1")
+        .unwrap();
+    assert!(r1_miss.missing_mapping);
+    assert_eq!(r1_miss.status, "uncovered");
+    assert!(
+        prefix
+            .blockers
+            .iter()
+            .any(|b| b == "UNCOVERED_ACCEPTED_REQUIREMENT:R1")
+    );
+
+    // 3. Valid explicit relationship (`explicit_requirement_mappings` and `derived_duties`)
+    //    clears ObligationMismatch on clean passing receipt.
+    let mut explicit_map = BTreeMap::new();
+    explicit_map.insert("R1".to_string(), vec!["R10".to_string()]);
+    let mapped_via_query = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec!["R1".to_string()],
+            explicit_requirement_mappings: explicit_map,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        mapped_via_query.applicable_receipt.current_applicability,
+        CurrentApplicability::Applicable
+    );
+    let r1_mapped = mapped_via_query
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R1")
+        .unwrap();
+    assert!(!r1_mapped.missing_mapping);
+    assert_eq!(r1_mapped.mapping_status.as_deref(), Some("mapped"));
+    assert_eq!(r1_mapped.mapped_claim_ids, vec!["R10".to_string()]);
+    assert_eq!(r1_mapped.status, "proven");
+    assert_eq!(r1_mapped.evidence_status.as_deref(), Some("satisfied"));
+
+    // Declared legacy ID form `req:R10` maps unambiguously to `R10`.
+    let legacy = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec!["req:R10".to_string()],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        legacy.applicable_receipt.current_applicability,
+        CurrentApplicability::Applicable
+    );
+    let req_r10 = legacy
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "req:R10")
+        .unwrap();
+    assert!(!req_r10.missing_mapping);
+    assert_eq!(req_r10.mapped_claim_ids, vec!["R10".to_string()]);
+
+    // 4. Explicit relationship in claim.derived_duties clears mapping gap, yet with a failed
+    //    receipt restoring a mapping NEVER upgrades a failed check to a pass!
+    let mut doc = decapod::core::governance_document::load(&root)
+        .unwrap()
+        .unwrap();
+    doc.claims
+        .get_mut("R10")
+        .unwrap()
+        .derived_duties
+        .push("requirement:R1".to_string());
+    let failed_receipt = make_signed_receipt(&head_sha, "epoch-2952-v1", "default", "failed", 4, 1);
+    doc.sections.insert(
+        "validation".to_string(),
+        serde_json::to_value(&failed_receipt).unwrap(),
+    );
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+
+    let failed_mapped = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec!["R1".to_string()],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let r1_failed = failed_mapped
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R1")
+        .unwrap();
+    assert!(!r1_failed.missing_mapping);
+    assert_eq!(r1_failed.mapping_status.as_deref(), Some("mapped"));
+    assert_eq!(r1_failed.status, "failed");
+    assert_eq!(r1_failed.evidence_status.as_deref(), Some("failed"));
+    assert_eq!(
+        failed_mapped.applicable_receipt.current_applicability,
+        CurrentApplicability::Failed
+    );
+    assert_eq!(
+        failed_mapped.overall_readiness,
+        OverallReadinessVerdict::Blocked
+    );
+
+    // 5. Ambiguous aliases (`R10` and `r10`) MUST remain unresolved on both projections.
+    let ok_receipt = make_signed_receipt(&head_sha, "epoch-2952-v1", "default", "ok", 5, 0);
+    doc.sections.insert(
+        "validation".to_string(),
+        serde_json::to_value(&ok_receipt).unwrap(),
+    );
+    doc.claims.insert(
+        "r10".to_string(),
+        ActiveClaim {
+            statement: "Conflicting lowercase alias".to_string(),
+            falsifier: "Alias conflict".to_string(),
+            status: "supported".to_string(),
+            proof_refs: vec!["src/lib.rs::alpha".to_string()],
+            ..Default::default()
+        },
+    );
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+    let ambig = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec!["R10".to_string()],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        ambig.applicable_receipt.current_applicability,
+        CurrentApplicability::ObligationMismatch
+    );
+    assert!(
+        ambig
+            .blockers
+            .iter()
+            .any(|b| b == "AMBIGUOUS_REQUIREMENT_ALIAS:R10")
+    );
+    assert!(ambig.requirement_coverage.iter().any(|r| {
+        r.requirement_id == "R10"
+            && r.mapping_status.as_deref() == Some("ambiguous_alias")
+            && r.missing_mapping
+    }));
+}
+
+#[test]
+fn issue_2952_one_to_many_shared_check_met_obligation_without_proof_and_revised_criterion() {
+    let (_tmp, root, _head_sha) = init_clean_tree_verified_fixture_2952("R1");
+    let mut doc = decapod::core::governance_document::load(&root)
+        .unwrap()
+        .unwrap();
+
+    // 1. One-to-many requirement R_MULTI mapped to C_A (proven) and C_B (open).
+    doc.claims.insert(
+        "C_A".to_string(),
+        ActiveClaim {
+            statement: "Part A of R_MULTI".to_string(),
+            falsifier: "Part A fails".to_string(),
+            status: "supported".to_string(),
+            proof_refs: vec!["src/lib.rs::alpha".to_string()],
+            derived_duties: vec!["requirement:R_MULTI".to_string()],
+            ..Default::default()
+        },
+    );
+    doc.claims.insert(
+        "C_B".to_string(),
+        ActiveClaim {
+            statement: "Part B of R_MULTI".to_string(),
+            falsifier: "Part B fails".to_string(),
+            status: "open".to_string(),
+            proof_refs: vec![],
+            derived_duties: vec!["requirement:R_MULTI".to_string()],
+            ..Default::default()
+        },
+    );
+    // 2. Claim R_REV at criterion v1 with proof ref `src/lib.rs::alpha` -> revise to v2.
+    doc.claims.insert(
+        "R_REV".to_string(),
+        ActiveClaim {
+            statement: "Revised criterion claim".to_string(),
+            falsifier: "Revision boundary fails".to_string(),
+            status: "supported".to_string(),
+            proof_refs: vec!["src/lib.rs::alpha".to_string()],
+            criterion_version: Some(1),
+            acceptance_criteria: vec!["v1 criterion".to_string()],
+            ..Default::default()
+        },
+    );
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+
+    decapod::core::governance_document::revise_claim_criteria(
+        &root,
+        "R_REV",
+        vec!["v2 strengthened criterion".to_string()],
+        "human_accepted",
+        "Strengthened invariant for v2",
+    )
+    .unwrap();
+
+    // 3. Met obligation in SQLite with NO current proof references -> MUST NOT satisfy!
+    let db_path = root.join(".decapod/data/decapod.db");
+    let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+    conn.execute(
+        "INSERT INTO obligations (id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+         VALUES ('OBL_GHOST', 'intent:1', 'high', '[]', 'met', '2026-12-10T00:00:00Z', '2026-12-10T00:00:00Z')",
+        [],
+    )
+    .unwrap();
+
+    // 4. One check covering several requirements (`R1` and `R_MULTI`).
+    let proj = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec![
+                "R1".to_string(),
+                "R_MULTI".to_string(),
+                "R_REV".to_string(),
+                "OBL_GHOST".to_string(),
+            ],
+            executed_check_disclosures: vec![obs::ExecutedCheckCoverageDisclosure {
+                check_id: "decapod validate".to_string(),
+                supports_obligations: vec!["R1".to_string(), "R_MULTI".to_string()],
+                ..Default::default()
+            }],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+
+    // One-to-many partially proven stays not_proven.
+    let multi = proj
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R_MULTI")
+        .unwrap();
+    assert!(!multi.missing_mapping);
+    assert_eq!(
+        multi.mapped_claim_ids,
+        vec!["C_A".to_string(), "C_B".to_string()]
+    );
+    assert_eq!(multi.status, "not_proven");
+    assert_eq!(multi.evidence_status.as_deref(), Some("not_proven"));
+    assert!(
+        multi
+            .covering_checks
+            .contains(&"decapod validate".to_string())
+    );
+    let r1 = proj
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R1")
+        .unwrap();
+    assert!(r1.covering_checks.contains(&"decapod validate".to_string()));
+
+    // Met obligation without current proof is rejected on BOTH projections.
+    assert!(
+        proj.blockers
+            .iter()
+            .any(|b| b == "OBLIGATION_MET_WITHOUT_CURRENT_PROOF:OBL_GHOST")
+    );
+    assert_eq!(
+        proj.applicable_receipt.current_applicability,
+        CurrentApplicability::ObligationMismatch
+    );
+    let ghost = proj
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "OBL_GHOST")
+        .unwrap();
+    assert_eq!(ghost.status, "not_proven");
+    assert_eq!(
+        ghost.evidence_status.as_deref(),
+        Some("met_without_current_proof")
+    );
+
+    // Revised criterion keeps old observation under v1 and reports empty applicable_proof_refs.
+    let rev_stale = proj
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R_REV")
+        .unwrap();
+    assert_eq!(rev_stale.status, "stale");
+    assert_eq!(rev_stale.criterion_version, Some(2));
+    assert!(rev_stale.applicable_proof_refs.is_empty());
+    assert_eq!(
+        rev_stale.historical_observations,
+        vec![obs::HistoricalRevisionObservation {
+            criterion_version: 1,
+            proof_ref: "src/lib.rs::alpha".to_string(),
+            status: "historical_prior_revision".to_string(),
+        }]
+    );
+
+    // Now prove C_B, attach fresh v2 proof to R_REV (without losing v1 historical observation),
+    // and remove unproven ghost obligation -> R_MULTI and R_REV both become proven while
+    // retaining historical v1 observation under criterion_version 1!
+    conn.execute("DELETE FROM obligations WHERE id = 'OBL_GHOST'", [])
+        .unwrap();
+    let mut doc2 = decapod::core::governance_document::load(&root)
+        .unwrap()
+        .unwrap();
+    let cb = doc2.claims.get_mut("C_B").unwrap();
+    cb.status = "supported".to_string();
+    cb.proof_refs = vec!["src/lib.rs::alpha".to_string()];
+    let rrev = doc2.claims.get_mut("R_REV").unwrap();
+    rrev.proof_refs = vec!["src/lib.rs::alpha_v2".to_string()];
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc2).unwrap(),
+    )
+    .unwrap();
+
+    let proj2 = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec!["R_MULTI".to_string(), "R_REV".to_string()],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let multi2 = proj2
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R_MULTI")
+        .unwrap();
+    assert_eq!(multi2.status, "proven");
+    assert_eq!(multi2.evidence_status.as_deref(), Some("satisfied"));
+
+    let rev_fresh = proj2
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R_REV")
+        .unwrap();
+    assert_eq!(rev_fresh.status, "proven");
+    assert_eq!(rev_fresh.evidence_status.as_deref(), Some("satisfied"));
+    assert_eq!(
+        rev_fresh.applicable_proof_refs,
+        vec!["src/lib.rs::alpha_v2".to_string()]
+    );
+    assert_eq!(
+        rev_fresh.historical_observations,
+        vec![obs::HistoricalRevisionObservation {
+            criterion_version: 1,
+            proof_ref: "src/lib.rs::alpha".to_string(),
+            status: "historical_prior_revision".to_string(),
+        }]
+    );
+}
+
+#[test]
+fn issue_2952_declared_checks_inventory_exclusions_and_unknown_assertion_count() {
+    use decapod::core::trajectory::{TrajectoryCheck, TrajectoryCheckStatus};
+    use decapod::core::validate::ValidationGateTiming;
+
+    let (_tmp, root, head_sha) = init_clean_tree_verified_fixture_2952("R1");
+    let mut doc = decapod::core::governance_document::load(&root)
+        .unwrap()
+        .unwrap();
+
+    // 1. Two declared checks with ONLY ONE applicable check result (no gate_timings inventory):
+    //    `check_alpha` is passed, `check_beta` MUST stay unobserved!
+    doc.sections.get_mut("plan").unwrap()["proof_hooks"] = json!(["check_alpha", "check_beta"]);
+    let mut traj: TrajectoryArtifact =
+        serde_json::from_value(doc.sections.get("trajectory").unwrap().clone()).unwrap();
+    traj.checks = vec![TrajectoryCheck {
+        name: "check_alpha".to_string(),
+        status: TrajectoryCheckStatus::Passed,
+    }];
+    traj.artifact_hash = traj.computed_hash_hex().unwrap();
+    doc.sections.insert(
+        "trajectory".to_string(),
+        serde_json::to_value(&traj).unwrap(),
+    );
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+
+    let one_of_two = obs::project_validation_plan(&root, &ValidationPlanQuery::default()).unwrap();
+    let alpha = one_of_two
+        .local_checks
+        .iter()
+        .find(|c| c.check_id == "check_alpha")
+        .unwrap();
+    let beta = one_of_two
+        .local_checks
+        .iter()
+        .find(|c| c.check_id == "check_beta")
+        .unwrap();
+    assert_eq!(alpha.status, "passed");
+    assert!(alpha.exact_candidate_match);
+    assert_eq!(beta.status, "unobserved");
+    assert!(!beta.exact_candidate_match);
+    assert!(
+        one_of_two
+            .blockers
+            .iter()
+            .any(|b| b == "UNOBSERVED_DECLARED_CHECK:check_beta")
+    );
+
+    // 2. Justified exclusion separates `"excluded"` from `"failed"`, `"unobserved"`, `"stale"`.
+    doc.sections.get_mut("plan").unwrap()["proof_hooks"] =
+        json!(["check_fail", "check_unobs", "check_excl", "check_alpha"]);
+    traj.checks = vec![
+        TrajectoryCheck {
+            name: "check_alpha".to_string(),
+            status: TrajectoryCheckStatus::Passed,
+        },
+        TrajectoryCheck {
+            name: "check_fail".to_string(),
+            status: TrajectoryCheckStatus::Failed,
+        },
+    ];
+    traj.artifact_hash = traj.computed_hash_hex().unwrap();
+    doc.sections.insert(
+        "trajectory".to_string(),
+        serde_json::to_value(&traj).unwrap(),
+    );
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+
+    let mut exclusions = BTreeMap::new();
+    exclusions.insert(
+        "check_excl".to_string(),
+        "linux_only_platform_check".to_string(),
+    );
+    let separated = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            justified_check_exclusions: exclusions,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let status_of = |id: &str| {
+        separated
+            .local_checks
+            .iter()
+            .find(|c| c.check_id == id)
+            .unwrap()
+            .status
+            .clone()
+    };
+    assert_eq!(status_of("check_alpha"), "passed");
+    assert_eq!(status_of("check_fail"), "failed");
+    assert_eq!(status_of("check_unobs"), "unobserved");
+    assert_eq!(status_of("check_excl"), "excluded");
+    assert_eq!(
+        separated
+            .local_checks
+            .iter()
+            .find(|c| c.check_id == "check_excl")
+            .unwrap()
+            .exclusion_reason
+            .as_deref(),
+        Some("linux_only_platform_check")
+    );
+    assert!(
+        !separated
+            .blockers
+            .iter()
+            .any(|b| b == "UNOBSERVED_DECLARED_CHECK:check_excl")
+    );
+
+    // 3. Complete validated suite whose verified `gate_timings` inventory establishes both checks
+    //    covers both cleanly; unknown assertion count supplies no evidence for a count requirement.
+    doc.sections.get_mut("plan").unwrap()["proof_hooks"] = json!(["check_alpha", "check_beta"]);
+    traj.checks.clear();
+    traj.artifact_hash = traj.computed_hash_hex().unwrap();
+    doc.sections.insert(
+        "trajectory".to_string(),
+        serde_json::to_value(&traj).unwrap(),
+    );
+    let mut suite_receipt = make_signed_receipt(&head_sha, "epoch-2952-v1", "default", "ok", 2, 0);
+    suite_receipt.gate_timings = Some(vec![
+        ValidationGateTiming {
+            name: "check_alpha".to_string(),
+            elapsed_ms: 11,
+        },
+        ValidationGateTiming {
+            name: "check_beta".to_string(),
+            elapsed_ms: 17,
+        },
+    ]);
+    suite_receipt = suite_receipt.with_recomputed_hash().unwrap();
+    doc.sections.insert(
+        "validation".to_string(),
+        serde_json::to_value(&suite_receipt).unwrap(),
+    );
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+
+    let covered_by_suite =
+        obs::project_validation_plan(&root, &ValidationPlanQuery::default()).unwrap();
+    assert!(
+        covered_by_suite
+            .local_checks
+            .iter()
+            .all(|c| c.status == "passed" && c.exact_candidate_match)
+    );
+    assert_eq!(
+        covered_by_suite.overall_readiness,
+        OverallReadinessVerdict::Ready
+    );
+
+    // Unknown assertion count (`None`) fails a positive `required_min_assertion_count`.
+    let unknown_cnt = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            required_min_assertion_count: Some(5),
+            observed_assertion_count: None,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(
+        unknown_cnt
+            .blockers
+            .iter()
+            .any(|b| b == "UNKNOWN_ASSERTION_COUNT")
+    );
+    assert_ne!(
+        unknown_cnt.overall_readiness,
+        OverallReadinessVerdict::Ready
+    );
+    assert!(
+        unknown_cnt
+            .local_checks
+            .iter()
+            .all(|c| c.status == "not_proven")
+    );
+}
+
+#[test]
+fn issue_2952_contradictory_disclosures_reordering_invariance_and_no_list_order_task_inference() {
+    use decapod::core::trajectory::{
+        TrajectoryCheck, TrajectoryCheckDisclosure, TrajectoryCheckStatus,
+    };
+
+    let (_tmp, root, _head_sha) = init_clean_tree_verified_fixture_2952("R1");
+    let mut doc = decapod::core::governance_document::load(&root)
+        .unwrap()
+        .unwrap();
+
+    // Multiple tasks in plan.todo_ids with no explicit trajectory.task_id: list order MUST NOT
+    // infer delegated_owner or applicable_receipt.task_id!
+    doc.sections.get_mut("plan").unwrap()["todo_ids"] = json!(["task_01", "task_02"]);
+    doc.sections.get_mut("plan").unwrap()["proof_hooks"] = json!(["check_a", "check_b"]);
+    let mut traj: TrajectoryArtifact =
+        serde_json::from_value(doc.sections.get("trajectory").unwrap().clone()).unwrap();
+    traj.task_id = None;
+    traj.checks = vec![
+        TrajectoryCheck {
+            name: "check_a".to_string(),
+            status: TrajectoryCheckStatus::Failed,
+        },
+        TrajectoryCheck {
+            name: "check_a".to_string(),
+            status: TrajectoryCheckStatus::Passed,
+        },
+    ];
+    traj.check_disclosures = vec![TrajectoryCheckDisclosure {
+        check_name: "check_a".to_string(),
+        supports: vec!["R1".to_string()],
+        does_not_establish: vec!["R_OTHER".to_string()],
+        environmental_assumptions: vec!["offline_env".to_string()],
+        out_of_scope: vec![],
+        evidence_producer: Some("persisted-ci-runner".to_string()),
+    }];
+    traj.artifact_hash = traj.computed_hash_hex().unwrap();
+    doc.sections.insert(
+        "trajectory".to_string(),
+        serde_json::to_value(&traj).unwrap(),
+    );
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+
+    let caller_disc_a = obs::ExecutedCheckCoverageDisclosure {
+        check_id: "check_a".to_string(),
+        supports_obligations: vec!["R_CALLER_OVERRIDE".to_string()],
+        does_not_establish: vec!["R1".to_string()],
+        evidence_producer: Some("caller-supplied".to_string()),
+        ..Default::default()
+    };
+    let caller_disc_b = obs::ExecutedCheckCoverageDisclosure {
+        check_id: "check_b".to_string(),
+        supports_obligations: vec!["R1".to_string()],
+        evidence_producer: Some("caller-b".to_string()),
+        ..Default::default()
+    };
+
+    let order_a = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec![
+                "R1".to_string(),
+                "R_MISS_A".to_string(),
+                "R_MISS_B".to_string(),
+            ],
+            // Include an exact repeat of caller_disc_a to verify exact repeats collapse!
+            executed_check_disclosures: vec![
+                caller_disc_a.clone(),
+                caller_disc_a.clone(),
+                caller_disc_b.clone(),
+            ],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+
+    let chk_a = order_a
+        .local_checks
+        .iter()
+        .find(|c| c.check_id == "check_a")
+        .unwrap();
+    // Persisted trajectory disclosure is NEVER replaced by caller description;
+    // failed attempt is NEVER erased by later passed attempt; exact repeats collapse!
+    assert_eq!(chk_a.status, "failed");
+    assert!(chk_a.contradictory_disclosures);
+    assert_eq!(chk_a.supports_obligations, vec!["R1".to_string()]);
+    assert_eq!(
+        chk_a.evidence_producer.as_deref(),
+        Some("persisted-ci-runner")
+    );
+    assert!(
+        order_a
+            .blockers
+            .iter()
+            .any(|b| b == "CONTRADICTORY_CHECK_DISCLOSURE:check_a")
+    );
+    // Exact duplicate caller_disc_a collapsed to one retained caller_query entry.
+    assert_eq!(
+        chk_a
+            .retained_observations
+            .iter()
+            .filter(|o| o.source == "caller_query")
+            .count(),
+        1
+    );
+    assert!(
+        chk_a
+            .retained_observations
+            .iter()
+            .any(|o| o.source == "persisted_trajectory")
+    );
+    assert!(
+        chk_a
+            .retained_observations
+            .iter()
+            .any(|o| o.source == "persisted_trajectory_check"
+                && o.status.as_deref() == Some("failed"))
+    );
+    assert!(
+        chk_a
+            .retained_observations
+            .iter()
+            .any(|o| o.source == "persisted_trajectory_check"
+                && o.status.as_deref() == Some("passed"))
+    );
+    // No task inference from list order when multiple todo_ids exist!
+    assert_eq!(order_a.applicable_receipt.task_id, None);
+    assert!(
+        order_a
+            .requirement_coverage
+            .iter()
+            .all(|r| r.delegated_owner.is_none())
+    );
+
+    // Reverse every input list (`todo_ids`, `proof_hooks`, `traj.checks`, `accepted_requirements`,
+    // `executed_check_disclosures`) and verify findings remain completely invariant!
+    doc.sections.get_mut("plan").unwrap()["todo_ids"] = json!(["task_02", "task_01"]);
+    doc.sections.get_mut("plan").unwrap()["proof_hooks"] = json!(["check_b", "check_a"]);
+    traj.checks.reverse();
+    traj.artifact_hash = traj.computed_hash_hex().unwrap();
+    doc.sections.insert(
+        "trajectory".to_string(),
+        serde_json::to_value(&traj).unwrap(),
+    );
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+
+    let order_b = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec![
+                "R_MISS_B".to_string(),
+                "R_MISS_A".to_string(),
+                "R1".to_string(),
+            ],
+            executed_check_disclosures: vec![caller_disc_b, caller_disc_a],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+
+    assert_eq!(order_a.overall_readiness, order_b.overall_readiness);
+    assert_eq!(order_a.blockers, order_b.blockers);
+    assert_eq!(order_a.requirement_coverage, order_b.requirement_coverage);
+    assert_eq!(order_a.local_checks, order_b.local_checks);
+    assert_eq!(
+        order_a.applicable_receipt.task_id,
+        order_b.applicable_receipt.task_id
+    );
+    assert_eq!(
+        order_a.applicable_receipt.current_applicability,
+        order_b.applicable_receipt.current_applicability
+    );
+}
+
+#[test]
+fn issue_2952_cross_surface_parity_legacy_db_nonmutating_and_2858_completion_path() {
+    use decapod::core::obligation_ledger::{
+        CheckCoverageDisclosure, ClaimConvergenceReportInput, CompletionReportInput,
+        DimensionStatus, build_completion_report_4d_with_convergence,
+    };
+
+    let (_tmp, root, head_sha) = init_clean_tree_verified_fixture_2952("R10");
+
+    // Replace obligations table with a legacy two-column `(id, status)` schema to confirm
+    // legacy records remain readable without inventing proof references.
+    let db_path = root.join(".decapod/data/decapod.db");
+    let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+    conn.execute_batch(
+        "DROP TABLE IF EXISTS obligations;
+         CREATE TABLE obligations (id TEXT PRIMARY KEY, status TEXT NOT NULL);",
+    )
+    .unwrap();
+    drop(conn);
+
+    let gov_before = fs::read(root.join(GOVERNANCE_PATH)).unwrap();
+    let db_before = fs::read(&db_path).unwrap();
+    let src_before = fs::read(root.join("src/lib.rs")).unwrap();
+
+    // 1. Library surface
+    let lib_proj = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec!["R1".to_string()],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(lib_proj.read_only);
+    assert!(!lib_proj.authoritative);
+    assert!(serde_json::to_vec(&lib_proj).unwrap().len() < 512 * 1024);
+    assert_eq!(
+        lib_proj.applicable_receipt.current_applicability,
+        CurrentApplicability::ObligationMismatch
+    );
+
+    // 2. RPC surface (`observe.validation_plan`)
+    let (rpc_val, _) = obs::dispatch_observe_rpc_op(
+        &root,
+        "observe.validation_plan",
+        &json!({ "accepted_requirements": ["R1"] }),
+    )
+    .unwrap();
+    let rpc_proj: obs::ValidationPlanProjection = serde_json::from_value(rpc_val).unwrap();
+    assert!(!rpc_proj.authoritative);
+    assert_eq!(rpc_proj.overall_readiness, lib_proj.overall_readiness);
+    assert_eq!(rpc_proj.blockers, lib_proj.blockers);
+    assert_eq!(rpc_proj.requirement_coverage, lib_proj.requirement_coverage);
+    assert_eq!(
+        rpc_proj.applicable_receipt.current_applicability,
+        CurrentApplicability::ObligationMismatch
+    );
+
+    // 3. CLI surface (`decapod observe validation-plan --require R1 --format json`)
+    let bin = PathBuf::from(env!("CARGO_BIN_EXE_decapod"));
+    let cli_out = Command::new(&bin)
+        .current_dir(&root)
+        .args([
+            "observe",
+            "validation-plan",
+            "--require",
+            "R1",
+            "--format",
+            "json",
+        ])
+        .output()
+        .expect("run decapod observe validation-plan");
+    assert!(
+        cli_out.status.success(),
+        "cli failed: {}",
+        String::from_utf8_lossy(&cli_out.stderr)
+    );
+    let cli_proj: obs::ValidationPlanProjection = serde_json::from_slice(&cli_out.stdout).unwrap();
+    assert!(!cli_proj.authoritative);
+    assert_eq!(cli_proj.overall_readiness, lib_proj.overall_readiness);
+    assert_eq!(cli_proj.blockers, lib_proj.blockers);
+    assert_eq!(cli_proj.requirement_coverage, lib_proj.requirement_coverage);
+
+    // 4. Loopback HTTP surface (`GET /observe/v1/validation-plan?accepted_requirements=R1`)
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let mut opts = ObserveServeOptions::loopback_default("tok-2952");
+    opts.max_requests = Some(1);
+    let root_srv = root.clone();
+    let handle = thread::spawn(move || {
+        obs::serve_observe_on_listener(&root_srv, listener, opts).unwrap();
+    });
+    let (status, _, body) = send_http(
+        addr,
+        &format!(
+            "GET /observe/v1/validation-plan?accepted_requirements=R1 HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nAuthorization: Bearer tok-2952\r\n\r\n",
+            addr.port()
+        ),
+    );
+    handle.join().unwrap();
+    assert_eq!(status, 200);
+    let http_proj: obs::ValidationPlanProjection = serde_json::from_str(&body).unwrap();
+    assert!(!http_proj.authoritative);
+    assert_eq!(http_proj.overall_readiness, lib_proj.overall_readiness);
+    assert_eq!(http_proj.blockers, lib_proj.blockers);
+    assert_eq!(
+        http_proj.requirement_coverage,
+        lib_proj.requirement_coverage
+    );
+
+    // Zero source or governance mutations across all 4 read surfaces!
+    assert_eq!(fs::read(root.join(GOVERNANCE_PATH)).unwrap(), gov_before);
+    assert_eq!(fs::read(&db_path).unwrap(), db_before);
+    assert_eq!(fs::read(root.join("src/lib.rs")).unwrap(), src_before);
+
+    // 5. Consuming completion path (#2858): exact R10 support cannot discharge mandatory R1,
+    //    and non-authoritative projection reports confer zero readiness credit.
+    let base_completion = CompletionReportInput {
+        candidate_head: head_sha,
+        built_binary_source_digest: "sha256:src-exact".to_string(),
+        current_source_digest: "sha256:src-exact".to_string(),
+        executed_assertion_count: 5,
+        path_filter_skipped_required_checks: false,
+        behavioral_tests_passed: true,
+        anchor_verifications: Vec::new(),
+        unauthorized_path_transitions: Vec::new(),
+        observer_missing_events: Vec::new(),
+        pr_admission_gate_passed: true,
+    };
+    let uncovered_completion = build_completion_report_4d_with_convergence(
+        &base_completion,
+        &ClaimConvergenceReportInput {
+            check_coverage_disclosures: vec![CheckCoverageDisclosure {
+                check_id: "decapod validate".to_string(),
+                supports_obligations: vec!["R10".to_string()],
+                does_not_establish: vec!["R1".to_string()],
+                unverified_environmental_assumptions: Vec::new(),
+                out_of_scope_properties: Vec::new(),
+                evidence_producer: Some("decapod_validate".to_string()),
+                command_ref: Some("decapod validate".to_string()),
+                artifact_ref: None,
+            }],
+            mandatory_obligations: vec!["R1".to_string()],
+            ..Default::default()
+        },
+    );
+    assert!(!uncovered_completion.overall_admissible);
+    assert_eq!(
+        uncovered_completion.mandatory_uncovered_obligations,
+        vec!["R1".to_string()]
+    );
+    assert_ne!(
+        uncovered_completion.outcome_proof.status,
+        DimensionStatus::Passed
+    );
+
+    // Positive control: once R1 itself has verified execution disclosure, completion succeeds.
+    let covered_completion = build_completion_report_4d_with_convergence(
+        &base_completion,
+        &ClaimConvergenceReportInput {
+            check_coverage_disclosures: vec![CheckCoverageDisclosure {
+                check_id: "decapod validate".to_string(),
+                supports_obligations: vec!["R1".to_string()],
+                does_not_establish: Vec::new(),
+                unverified_environmental_assumptions: Vec::new(),
+                out_of_scope_properties: Vec::new(),
+                evidence_producer: Some("decapod_validate".to_string()),
+                command_ref: Some("decapod validate".to_string()),
+                artifact_ref: None,
+            }],
+            mandatory_obligations: vec!["R1".to_string()],
+            ..Default::default()
+        },
+    );
+    assert!(covered_completion.overall_admissible);
+    assert!(
+        covered_completion
+            .mandatory_uncovered_obligations
+            .is_empty()
+    );
+}
