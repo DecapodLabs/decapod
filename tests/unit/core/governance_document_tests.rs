@@ -2979,6 +2979,7 @@ fn reconcile_merge_detects_dropped_accepted_base_spec_headings_2909() {
         root.path(),
         ReconcileMergeOptions {
             allow_dropped_spec_headings: true,
+            ..Default::default()
         },
     )
     .expect("explicit --allow-dropped-spec-headings must allow intentional heading removal");

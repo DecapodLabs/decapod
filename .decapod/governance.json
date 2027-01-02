@@ -1416,6 +1416,11 @@
       "id": "chk-2952-fix-field-binding",
       "summary": "Fix mapped_claim_ids field binding in validation_plan.rs and drop unused mapping_kind field in qualification.rs (#2952)",
       "input_digest": "sha256:98fad77ee6ab98112070a6a4b18e0d85a6419d61e0ff35298bc54a3e0e18a735"
+    },
+    {
+      "id": "chk-2952-merge-471beda45",
+      "summary": "Incorporate origin/master (471beda45 / PR #2961) and refresh managed spec projections.",
+      "input_digest": "sha256:4b1fadcaf01c8010255b7742eb31027fbd5f8425824bdd8128322e7fbf807188"
     }
   ],
   "intents": {
