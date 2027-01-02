@@ -1265,7 +1265,7 @@ pub fn project_validation_plan_with_detectors(
     let extra_check_ids: BTreeSet<String> = persisted_disclosures
         .keys()
         .chain(caller_disclosures.keys())
-        .filter(|cid| !hooks.iter().any(|h| h == *cid))
+        .filter(|cid| !hooks.contains(*cid))
         .cloned()
         .collect();
     for check_id in extra_check_ids {
@@ -1742,7 +1742,6 @@ pub fn project_validation_plan_with_detectors(
                 matched_claim_ids,
                 matched_obligation_ids,
                 matched_plan_criteria,
-                ..
             } => {
                 let exact_existing_idx = requirement_coverage
                     .iter()
@@ -1947,7 +1946,7 @@ pub fn project_validation_plan_with_detectors(
                             .unwrap_or(false),
                         zero_assertion_warning: zero_assertions,
                         mapping_status: Some("mapped".to_string()),
-                        mapped_claim_ids,
+                        mapped_claim_ids: matched_claim_ids,
                         covering_checks: agg_checks.into_iter().collect(),
                         evidence_status: Some(evidence_status.to_string()),
                         applicable_proof_refs: agg_applicable_refs.into_iter().collect(),

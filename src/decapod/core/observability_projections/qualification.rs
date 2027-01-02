@@ -823,7 +823,6 @@ pub(crate) enum RequirementMatchOutcome {
         matched_claim_ids: Vec<String>,
         matched_obligation_ids: Vec<String>,
         matched_plan_criteria: Vec<String>,
-        mapping_kind: &'static str,
     },
     AmbiguousAlias {
         candidates: Vec<String>,
@@ -850,7 +849,6 @@ pub(crate) fn resolve_requirement_mapping(
     let mut matched_claims: BTreeSet<String> = BTreeSet::new();
     let mut matched_obligations: BTreeSet<String> = BTreeSet::new();
     let mut matched_criteria: BTreeSet<String> = BTreeSet::new();
-    let mut mapping_kind: Option<&'static str> = None;
 
     if let Some(doc) = doc {
         // 1. Exact claim key match (trimmed, case-insensitive). Duplicate distinct keys
@@ -876,7 +874,6 @@ pub(crate) fn resolve_requirement_mapping(
         }
         if let Some(cid) = exact_claim_hits.into_iter().next() {
             matched_claims.insert(cid);
-            mapping_kind = Some("exact_claim_id");
         } else {
             // 2. Unambiguous declared legacy prefix form (`req:<ID>` / `requirement:<ID>`).
             let mut legacy_claim_hits: Vec<String> = doc
@@ -907,7 +904,6 @@ pub(crate) fn resolve_requirement_mapping(
             }
             if let Some(cid) = legacy_claim_hits.into_iter().next() {
                 matched_claims.insert(cid);
-                mapping_kind = Some("legacy_alias");
             }
         }
 
@@ -919,7 +915,6 @@ pub(crate) fn resolve_requirement_mapping(
             });
             if explicitly_covers {
                 matched_claims.insert(cid.clone());
-                mapping_kind.get_or_insert("explicit_mapping");
             }
         }
 
@@ -989,7 +984,6 @@ pub(crate) fn resolve_requirement_mapping(
                 }
                 if let Some(cid) = target_hits.into_iter().next() {
                     matched_claims.insert(cid);
-                    mapping_kind.get_or_insert("explicit_mapping");
                 }
             }
         }
@@ -1009,7 +1003,6 @@ pub(crate) fn resolve_requirement_mapping(
             });
             if exact_crit || linked {
                 matched_criteria.insert(criterion.criterion_id.clone());
-                mapping_kind.get_or_insert("plan_criterion");
             }
         }
     }
@@ -1037,7 +1030,6 @@ pub(crate) fn resolve_requirement_mapping(
     }
     for obl in obl_hits {
         matched_obligations.insert(obl.id.clone());
-        mapping_kind.get_or_insert("canonical_obligation");
         if let Some(doc) = doc {
             for pref in &obl.required_proofs {
                 if let Some(pref_exact) = canonical_exact_requirement_id(pref) {
@@ -1060,7 +1052,6 @@ pub(crate) fn resolve_requirement_mapping(
             matched_claim_ids: matched_claims.into_iter().collect(),
             matched_obligation_ids: matched_obligations.into_iter().collect(),
             matched_plan_criteria: matched_criteria.into_iter().collect(),
-            mapping_kind: mapping_kind.unwrap_or("explicit_mapping"),
         }
     }
 }
@@ -2376,7 +2367,6 @@ pub(crate) fn evaluate_validation_plan_qualification(
                 matched_claim_ids,
                 matched_obligation_ids,
                 matched_plan_criteria,
-                ..
             } => {
                 // If matched solely via a canonical obligation that is unmet or lacks current proof,
                 // keep obligation_mismatch set so mapping never fabricates proof.

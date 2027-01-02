@@ -1411,6 +1411,11 @@
       "id": "chk-2952-exact-identity-match",
       "summary": "Implement shared exact-identity requirement matching, retained check observations, per-check inventory, order invariance, multi-surface parity, living specs, and regression tests for #2952",
       "input_digest": "sha256:5013859919d74cbc56b7d62c8c3045a856f17e32607ab347c396549e2a8f828b"
+    },
+    {
+      "id": "chk-2952-fix-field-binding",
+      "summary": "Fix mapped_claim_ids field binding in validation_plan.rs and drop unused mapping_kind field in qualification.rs (#2952)",
+      "input_digest": "sha256:98fad77ee6ab98112070a6a4b18e0d85a6419d61e0ff35298bc54a3e0e18a735"
     }
   ],
   "intents": {
@@ -1454,33 +1459,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated .decapod/managed/specs/ARCHITECTURE.md for #2952 exact-identity requirement matching, retained check observations, and multi-surface parity",
-          "reviewed_code_fingerprint": "67f6bd051204197ce29a59a509cc6eadfe6ae2911ac2aace94c478b47d463273",
-          "reviewed_diff_fingerprint": "79f6f8d177659c5ac69d74b085e30bcf45c8a998f9297b0effa1e4c9da8264d8",
+          "reason": "Re-verified .decapod/managed/specs/ARCHITECTURE.md after fixing mapped_claim_ids field binding and removing unused mapping_kind field (#2952)",
+          "reviewed_code_fingerprint": "51f7f8a5debbc8132b49090e963095759d3f4e2e12b4c6ec0bef946f1acc2fcd",
+          "reviewed_diff_fingerprint": "e9555d2d06eb0ff1a90cd06b1386a3160e2e093d1de4e943e17febc04e032c6a",
           "spec_material_hash": "faa4ebc790be35e32926c9f0013d11e57aea3ef404b519029249465bea96b935"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated .decapod/managed/specs/INTERFACES.md for #2952 exact-identity requirement matching, retained check observations, and multi-surface parity",
-          "reviewed_code_fingerprint": "67f6bd051204197ce29a59a509cc6eadfe6ae2911ac2aace94c478b47d463273",
-          "reviewed_diff_fingerprint": "79f6f8d177659c5ac69d74b085e30bcf45c8a998f9297b0effa1e4c9da8264d8",
+          "reason": "Re-verified .decapod/managed/specs/INTERFACES.md after fixing mapped_claim_ids field binding and removing unused mapping_kind field (#2952)",
+          "reviewed_code_fingerprint": "51f7f8a5debbc8132b49090e963095759d3f4e2e12b4c6ec0bef946f1acc2fcd",
+          "reviewed_diff_fingerprint": "e9555d2d06eb0ff1a90cd06b1386a3160e2e093d1de4e943e17febc04e032c6a",
           "spec_material_hash": "d6b86c16a75b938017aab2b4570699e897183011569273b285fef43d13916094"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, operational runtime topology, or SLA change; read-only observation projection semantics only (#2952)",
-          "reviewed_code_fingerprint": "67f6bd051204197ce29a59a509cc6eadfe6ae2911ac2aace94c478b47d463273",
-          "reviewed_diff_fingerprint": "79f6f8d177659c5ac69d74b085e30bcf45c8a998f9297b0effa1e4c9da8264d8",
+          "reason": "No deployment, operational runtime topology, or SLA change (#2952)",
+          "reviewed_code_fingerprint": "51f7f8a5debbc8132b49090e963095759d3f4e2e12b4c6ec0bef946f1acc2fcd",
+          "reviewed_diff_fingerprint": "e9555d2d06eb0ff1a90cd06b1386a3160e2e093d1de4e943e17febc04e032c6a",
           "spec_material_hash": "c90fef27d8292a1494d8d74c73890cfba98ff292a4b51502bb84eadb8501765b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated .decapod/managed/specs/SECURITY.md for #2952 exact-identity requirement matching, retained check observations, and multi-surface parity",
-          "reviewed_code_fingerprint": "67f6bd051204197ce29a59a509cc6eadfe6ae2911ac2aace94c478b47d463273",
-          "reviewed_diff_fingerprint": "79f6f8d177659c5ac69d74b085e30bcf45c8a998f9297b0effa1e4c9da8264d8",
+          "reason": "Re-verified .decapod/managed/specs/SECURITY.md after fixing mapped_claim_ids field binding and removing unused mapping_kind field (#2952)",
+          "reviewed_code_fingerprint": "51f7f8a5debbc8132b49090e963095759d3f4e2e12b4c6ec0bef946f1acc2fcd",
+          "reviewed_diff_fingerprint": "e9555d2d06eb0ff1a90cd06b1386a3160e2e093d1de4e943e17febc04e032c6a",
           "spec_material_hash": "a8f78f806f39dec7ae56c012910912932cbba9a8fc39e05da3f2c8caf7dda941"
         }
       ],
@@ -1492,13 +1497,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798892560Z"
+      "updated_at": "1798893251Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f583b2482e240aa68e552328bc8d4df6155cb5f7d13ff3eaad2765b4d2fb9e81",
+      "artifact_hash": "sha256:a752713918235502732dc5a8b57e4323187710057f54132a356d29cdc232cdfa",
       "checks": [
         {
           "name": "rustfmt",
@@ -1526,10 +1531,17 @@
             "intent_id": "intent:change_01MBB4RW4WSV93WVNC5MR194VG",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MBB4RW8Z09J2KM895RSQEMGV",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MBB4RW4WSV93WVNC5MR194VG",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MBB4RW8Z09J2KM895RSQEMGV": {
@@ -1564,6 +1576,23 @@
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "rustfmt --edition 2024 --check",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/observability_projections/qualification.rs",
+                  "src/decapod/core/observability_projections/validation_plan.rs"
+                ],
+                "proof_refs": [
+                  "rustfmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]

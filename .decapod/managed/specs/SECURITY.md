@@ -2325,7 +2325,7 @@ An absent parent cannot start a new history. A native revision takes precedence 
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `67f6bd051204197ce29a59a509cc6eadfe6ae2911ac2aace94c478b47d463273`
+- Repository signal fingerprint: `51f7f8a5debbc8132b49090e963095759d3f4e2e12b4c6ec0bef946f1acc2fcd`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
