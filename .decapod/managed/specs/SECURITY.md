@@ -4,6 +4,13 @@
 - **Fail-closed workstream consolidation custody (`#2830`, `src/decapod/core/governance_document.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**: Default `reconcile-merge` always rejects distinct unaccepted workstreams (`GOVERNANCE_MERGE_AUTHORITY_CONFLICT`). Explicit `--consolidate-workstreams` refuses empty reasons (`GOVERNANCE_CONSOLIDATION_REASON_REQUIRED`), mismatched `HEAD`/`MERGE_HEAD` identities (`GOVERNANCE_CONSOLIDATION_IDENTITY_MISMATCH`), conflicting `target_base`, conflicting claim edits, dropped Living Specs headings (`SPEC_HEADING_REGRESSION`), or any parent lacking an unbroken `inspect_checkpoint_history` chain (`GOVERNANCE_CONSOLIDATION_UNPROVEN_WORKSTREAM`), always clears `sections["validation"]` so proof must be re-established on the merged tree, and preserves `ours.checkpoints` verbatim while recording an immutable `WorkstreamConsolidation` audit trail.
 - **Scoped OS `flock` slot release (`#2948`, `src/decapod/core/validate_slot.rs`, `src/decapod/lib.rs`, `src/decapod/validation_scope.rs`)**: Releasing the host-local compute slot via `release_before_remote_wait` occurs strictly after local preflight succeeds and strictly before remote provider polling, never weakens local validation serialization in `run_validate_command_local`, clears lockfile metadata before `std::process::exit(1)` on fast-fail gates, and preserves `INV-DAEMONLESS` (pure OS kernel `flock`, zero background daemons).
 
+## Verification Envelope Exact-Limit & Measurement Integrity Boundaries (#2955)
+
+- **No silent rounding forgiveness, count clamping, or zero coercion (`src/decapod/core/verification_envelopes.rs`)**:
+  - Presentation rounding (integer floor basis points) never governs acceptance: any exact regression or failure rate strictly exceeding an inclusive maximum (`lhs > rhs` in `u128` cross-multiplication), including positive increases below `1 bp` against a `0 bp` budget, fails closed (`PERF_REGRESSION_EXCEEDED` / `FLAKINESS_BUDGET_EXCEEDED`).
+  - Source counts are checked in overflow-free `u128` prior to rate derivation or `Unobserved` early returns: impossible run totals (`first_attempt_passes + retry_passes + failures != total_runs`, including `total_runs == 0` with nonzero counts or `base_flake_or_fail_runs > base_total_runs`), impossible mutant/fuzz totals (`killed + survived + timed_out > mutants_generated`, `fuzz_crashes > fuzz_executions`), and impossible AI eval counts (`passed_count > total_count`) fail closed with `None` rates instead of clamping to `10_000 bps` or passing.
+  - Out-of-domain basis-point thresholds (`> 10_000`) fail closed (`THRESHOLD_OUT_OF_DOMAIN`) even on improvements or zero-sample inputs; missing optional/budgeted metric operands (`wasm_bytes`) fail closed (`MISSING_METRIC_OPERAND`) with `None` rather than coercing to measured zero; `grants_readiness: false`, hardware pin enforcement, and non-authoritative `LlmAsJudge`/`ProbabilisticMetric` restrictions remain invariant.
+
 ## Inline Heartbeat Custody Fencing (#2907), Merge Spec Regression Prevention (#2909) & Normalization Fail-Closed Boundaries (#2898)
 
 - **Strict same-holder, same-generation lease fencing & `INV-DAEMONLESS` (`#2907`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`)**:
@@ -2323,7 +2330,7 @@ An absent parent cannot start a new history. A native revision takes precedence 
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045`
+- Repository signal fingerprint: `f96cf364c1d4bdd6a9143e3e1c6dbf4070525041f4a3aba2394377bcb75a9aec`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

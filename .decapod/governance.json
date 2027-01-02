@@ -1387,55 +1387,46 @@
     }
   },
   "change": {
-    "id": "change_01MBA8CWJEJ58YXJD20FY8ZZW7",
+    "id": "change_01MBB0D6XZJ1BQ417KD6X4KNTW",
     "base_commit": "4dedf4ad4592203c1ba257984e499dd1d12a969c",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:audited-workstream-consolidation-2830": {
-      "statement": "decapod govern artifacts reconcile-merge keeps default cross-workstream merges fail-closed and supports explicit audited --consolidate-workstreams verifying both parents' checkpoint histories, recording WorkstreamConsolidation, clearing validation receipts, and passing verify-checkpoints (#2830)",
-      "falsifier": "Default reconcile-merge accepts distinct unaccepted workstreams, or --consolidate-workstreams admits blank reason, mismatched IDs, or unproven parent branches",
+    "claim-2955-exact-limits": {
+      "statement": "Verification envelope performance, flakiness, mutation/fuzz, and AI eval bounds compare exact integer ratios in u128 before display rounding, reject impossible counts and out-of-domain thresholds, distinguish absent optional metrics from missing operands, and preserve lossless u64 JSON serialization and historical schema readability.",
+      "falsifier": "Fails if 20,201 vs 20,000 passes a 100 bp max, +1 over 20,000 passes a 0 bp max, passed_count > total_count clamps to a passing rate, missing wasm_bytes operand coerces to zero, or distinct u64 integers collide across CLI/RPC JSON round-trip.",
       "status": "supported",
       "proof_refs": [
-        "tests/merged_governance_journal_1780.rs::cli_reconcile_merge_never_promotes_failed_or_missing_proof_and_refuses_conflicts",
-        "tests/merged_governance_journal_1780.rs::reconcile_merge_consolidate_workstreams_audited_opt_in_2830"
-      ]
-    },
-    "claim:release-slot-before-remote-wait-2948": {
-      "statement": "run_validate_command_remote releases ValidateSlotGuard via release_before_remote_wait after local preflight and strictly before remote provider polling so concurrent local --wait-for-slot runs are never starved while local validation retains slot serialization (#2948)",
-      "falsifier": "Remote validation retains slot 0 across run_current_workbranch_readiness_with or blocks a second max_local_slots=1 validator after local preflight",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/validate_slot.rs::tests::release_before_remote_wait_unlocks_slot_immediately_for_second_validator_2948",
-        "src/decapod/validation_scope.rs::tests::cli_rpc_and_publish_wiring_leave_local_suite_outside_true_path",
-        "tests/local_preflight_2848.rs::remote_validate_releases_local_slot_before_remote_provider_wait_2948"
-      ]
-    },
-    "claim:remote-tag-drift-2582": {
-      "statement": "verify_remote_tags fails closed with REMOTE_TAGS_UNFETCHED and git fetch origin --tags guidance when only remote-only tags differ, while distinguishing local unpublished and mismatched tags and deduplicating repeated text blockers via format_blockers_text (#2582)",
-      "falsifier": "Unfetched remote tags silently pass or lack fetch hint, local unpublished tags suggest fetching, or 39 repeated REQUIRED_PROOF_NOT_AUTHENTICATED blockers print 39 identical text lines",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/snapshot_provider/snapshot/tests.rs::verify_remote_tags_distinguishes_local_unpublished_and_mismatched_tags_2582",
-        "src/decapod/core/snapshot_provider/snapshot/tests.rs::verify_remote_tags_reports_unfetched_remote_tags_with_fetch_hint_2582",
-        "tests/local_preflight_2848.rs::format_blockers_text_deduplicates_repeated_unauthenticated_proofs_2582"
+        "src/decapod/core/verification_envelopes.rs::tests::exact_perf_limits_reject_fractional_overflow_and_sub_bp_on_zero_budget_2955",
+        "tests/horizon_wave5_verification_data_identity_scorecard.rs::issue_2955_cli_and_rpc_preserve_exact_u64_integers_without_float_loss",
+        "tests/horizon_wave5_verification_data_identity_scorecard.rs::issue_2955_exact_perf_flakiness_mutation_eval_limits_and_count_consistency"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-fix-2582-2830-2948",
-      "summary": "Fix #2582 unfetched remote tag diagnostics and blocker dedup, #2830 audited reconcile-merge workstream consolidation, and #2948 local validate slot release before remote CI polling",
-      "input_digest": "sha256:c37031caa7669986eecc11fd20a42f2cd5404b129adf8f687c5fc9865efd7bef",
-      "proof_refs": [
-        "src/decapod/core/snapshot_provider/snapshot/tests.rs::verify_remote_tags_reports_unfetched_remote_tags_with_fetch_hint_2582",
-        "tests/local_preflight_2848.rs::remote_validate_releases_local_slot_before_remote_provider_wait_2948",
-        "tests/merged_governance_journal_1780.rs::reconcile_merge_consolidate_workstreams_audited_opt_in_2830"
-      ]
+      "id": "chk-2955-exact-limits",
+      "summary": "Exact u128 verification envelope bounds, overflow-free Wilson CI, count consistency checks, optional wasm_bytes operand custody, lossless u64 CLI/RPC tests, and living specs (#2955)",
+      "input_digest": "sha256:46d63d89205e7240ddd2180ff2d9f475555a09190ad1919554e3d9a5b2d22195"
+    },
+    {
+      "id": "chk-2955-wilson-bound-fix",
+      "summary": "Align wilson_interval_95_bps(u64::MAX, u64::MAX) lower-bound test expectation with exact mathematical floor(10_000 * n / (n + z^2)) = 9_999 bps (#2955)",
+      "input_digest": "sha256:5bbee66cb63a12f669b11a41b9bf9a5b63bc736b72ff726d6d7a7d50bb0a921f"
+    },
+    {
+      "id": "chk-2955-merge-471beda45",
+      "summary": "Incorporate origin/master (471beda45 / PR #2961) and refresh managed spec projections.",
+      "input_digest": "sha256:40d6cd48e8b07913002e8ddf35d8d93c895c836fdd9d722170d0b4741a19a1be"
+    },
+    {
+      "id": "chk-2955-bind-reviews-471beda45",
+      "summary": "Bind canonical spec reviews to committed 471beda45 merge for #2955.",
+      "input_digest": "sha256:494ad9520bd145752055742a79c0068ac8d9f2aab1484f1a84d0333b70502d19"
     }
   ],
   "intents": {
-    "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7": {
+    "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1445,14 +1436,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
+      "id": "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix #2582 unfetched remote tags & blocker dedup, #2830 audited reconcile-merge workstream consolidation, and #2948 release local validate slot before remote CI polling",
-      "refined_intent": "Fix #2582 unfetched remote tags & blocker dedup, #2830 audited reconcile-merge workstream consolidation, and #2948 release local validate slot before remote CI polling",
+      "raw_intent": "Apply exact limits before rounding and reject inconsistent measurement counts (#2955)",
+      "refined_intent": "Apply exact limits before rounding and reject inconsistent measurement counts (#2955)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1465,7 +1456,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix #2582 unfetched remote tags & blocker dedup, #2830 audited reconcile-merge workstream consolidation, and #2948 release local validate slot before remote CI polling",
+      "intent": "Enforce exact integer bound comparisons before presentation rounding in performance, flakiness, mutation/fuzz, and AI eval gates; reject inconsistent/impossible measurement counts and out-of-domain thresholds; distinguish absent optional metrics from missing required operands; preserve historical schema readability and non-readiness invariants.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1475,83 +1466,59 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2582 remote tag drift & blocker deduplication, #2830 audited reconcile-merge workstream consolidation, and #2948 local slot release before remote CI polling against base 4dedf4ad4592203c1ba257984e499dd1d12a969c.",
-          "reviewed_code_fingerprint": "efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045",
-          "reviewed_diff_fingerprint": "a3d7646007bb3ce1fda5f6faae0180e231937d402601e3263d60660c3678dc6b",
-          "spec_material_hash": "6f764c9f0fe7d799989025fdf3215429654cfc229c96594487e6b1b259def5b5"
+          "reason": "Re-verified after incorporating origin/master (471beda45) for #2955.",
+          "reviewed_code_fingerprint": "f96cf364c1d4bdd6a9143e3e1c6dbf4070525041f4a3aba2394377bcb75a9aec",
+          "reviewed_diff_fingerprint": "151b7be05ddec29c630ff14636dc4bb00b8a7ac8b98ecb3ca9723a16dd545cdb",
+          "spec_material_hash": "1061d90cd237fa847642370aa579003138f3e8cbb1ffd47b12b5dead963d0e8a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2582 remote tag drift & blocker deduplication, #2830 audited reconcile-merge workstream consolidation, and #2948 local slot release before remote CI polling against base 4dedf4ad4592203c1ba257984e499dd1d12a969c.",
-          "reviewed_code_fingerprint": "efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045",
-          "reviewed_diff_fingerprint": "a3d7646007bb3ce1fda5f6faae0180e231937d402601e3263d60660c3678dc6b",
-          "spec_material_hash": "c99e84f959f5b55ca7ba6b169c85733f7cd3d1855cf8e9e4d1e83d257b102a8a"
+          "reason": "Re-verified after incorporating origin/master (471beda45) for #2955.",
+          "reviewed_code_fingerprint": "f96cf364c1d4bdd6a9143e3e1c6dbf4070525041f4a3aba2394377bcb75a9aec",
+          "reviewed_diff_fingerprint": "151b7be05ddec29c630ff14636dc4bb00b8a7ac8b98ecb3ca9723a16dd545cdb",
+          "spec_material_hash": "b930c0746632cb2e55bf3f090e49a214001705cf0763f6ba7abd310b33a4193c"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2582 remote tag drift & blocker deduplication, #2830 audited reconcile-merge workstream consolidation, and #2948 local slot release before remote CI polling against base 4dedf4ad4592203c1ba257984e499dd1d12a969c.",
-          "reviewed_code_fingerprint": "efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045",
-          "reviewed_diff_fingerprint": "a3d7646007bb3ce1fda5f6faae0180e231937d402601e3263d60660c3678dc6b",
+          "reason": "Operational runbooks and deployment topology unchanged after incorporating origin/master (471beda45) for #2955.",
+          "reviewed_code_fingerprint": "f96cf364c1d4bdd6a9143e3e1c6dbf4070525041f4a3aba2394377bcb75a9aec",
+          "reviewed_diff_fingerprint": "151b7be05ddec29c630ff14636dc4bb00b8a7ac8b98ecb3ca9723a16dd545cdb",
           "spec_material_hash": "d2d0acc4ca8a581fa2fdb02dd6b4dc0e77763c5aedddcbcea3826f756a43e1dd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2582 remote tag drift & blocker deduplication, #2830 audited reconcile-merge workstream consolidation, and #2948 local slot release before remote CI polling against base 4dedf4ad4592203c1ba257984e499dd1d12a969c.",
-          "reviewed_code_fingerprint": "efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045",
-          "reviewed_diff_fingerprint": "a3d7646007bb3ce1fda5f6faae0180e231937d402601e3263d60660c3678dc6b",
-          "spec_material_hash": "69e445b009f83b627a47eb04699427ffcfa49d2f108b9048e4ea18e33c3fb1e3"
+          "reason": "Re-verified after incorporating origin/master (471beda45) for #2955.",
+          "reviewed_code_fingerprint": "f96cf364c1d4bdd6a9143e3e1c6dbf4070525041f4a3aba2394377bcb75a9aec",
+          "reviewed_diff_fingerprint": "151b7be05ddec29c630ff14636dc4bb00b8a7ac8b98ecb3ca9723a16dd545cdb",
+          "spec_material_hash": "77c099c40266b6f85a32a61e65a8f193fabd303a8213d76f41b5b115c9382175"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix #2582 unfetched remote tags & blocker dedup, #2830 audited reconcile-merge workstream consolidation, and #2948 release local validate slot before remote CI polling",
+      "title": "Exact verification envelope limits and measurement count consistency (#2955)",
       "todo_ids": [
-        "bugs_01mba89k2w8730t8"
+        "code_01mbb01377mgz7je"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798893061Z"
+      "updated_at": "1798905496Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c40c44ee7a4ad545a50011a76989a0af57b83f69f4a955ed4a187b868f323358",
+      "artifact_hash": "sha256:b9af0eff531f6b406d5039605854b3cd84acc7732b5ff5cec663a1745497e64f",
       "checks": [
         {
-          "name": "clippy_all_targets",
+          "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "doc_alignment",
-          "status": "passed"
-        },
-        {
-          "name": "docs_manifest_parity",
-          "status": "passed"
-        },
-        {
-          "name": "governance_document_tests",
-          "status": "passed"
-        },
-        {
-          "name": "local_preflight_2848",
-          "status": "passed"
-        },
-        {
-          "name": "merged_governance_journal_1780",
-          "status": "passed"
-        },
-        {
-          "name": "snapshot_provider_tests",
-          "status": "passed"
-        },
-        {
-          "name": "validate_slot_tests",
-          "status": "passed"
+          "name": "gha_ci_53291474202_2585_of_2586_lib_all_integration_clippy_fmt",
+          "status": "partial"
         }
       ],
       "current_phase": "intent",
@@ -1559,92 +1526,102 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
+            "intent_id": "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
+            "intent_id": "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MBA8CWV8CA59DBHSVZXM8ST0",
+            "detail": "trajectory:branch_01MBB0D772TTNY17V1VSDP5CC2",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
+            "intent_id": "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MBB0D772TTNY17V1VSDP5CC2",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MBA8CWV8CA59DBHSVZXM8ST0": {
+          "branch_01MBB0D772TTNY17V1VSDP5CC2": {
             "evidence_only": true,
-            "id": "branch_01MBA8CWV8CA59DBHSVZXM8ST0",
-            "intent_id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
+            "id": "branch_01MBB0D772TTNY17V1VSDP5CC2",
+            "intent_id": "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW",
             "steps": [
               {
                 "action": "trajectory.record",
+                "command": "cargo fmt --all -- --check",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/snapshot_provider/snapshot.rs",
-                  "src/decapod/core/snapshot_provider/snapshot/tests.rs",
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/core/governance_document.rs",
-                  "src/decapod/core/governance_document/merge_reconcile.rs",
-                  "src/decapod/core/validate_slot.rs",
-                  "src/decapod/cli.rs",
-                  "src/decapod/lib.rs",
-                  "src/decapod/validation_scope.rs",
-                  "tests/merged_governance_journal_1780.rs",
-                  "tests/local_preflight_2848.rs",
-                  "tests/unit/core/governance_document_tests.rs",
-                  "docs/agent/command-contracts.md",
-                  "docs/agent/config-schema.md"
+                  "src/decapod/core/verification_envelopes.rs",
+                  "tests/horizon_wave5_verification_data_identity_scorecard.rs",
+                  "src/decapod/core/verification_envelopes.rs",
+                  "tests/horizon_wave5_verification_data_identity_scorecard.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md"
                 ],
                 "proof_refs": [
-                  "validate_slot_tests",
-                  "snapshot_provider_tests",
-                  "governance_document_tests",
-                  "merged_governance_journal_1780",
-                  "local_preflight_2848",
-                  "docs_manifest_parity",
-                  "doc_alignment",
-                  "clippy_all_targets"
+                  "cargo_fmt"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "gh run view 53291474202 --repo DecapodLabs/decapod",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/verification_envelopes.rs"
+                ],
+                "proof_refs": [
+                  "gha_ci_53291474202_2585_of_2586_lib_all_integration_clippy_fmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo check --locked --lib --test horizon_wave5_verification_data_identity_scorecard",
+        "cargo fmt --all -- --check",
+        "gh run view 53291474202 --repo DecapodLabs/decapod"
+      ],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
+      "inspected_files": [
+        "src/decapod/core/verification_envelopes.rs",
+        "tests/horizon_wave5_verification_data_identity_scorecard.rs"
+      ],
+      "intent_id": "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW",
       "modified_files": [
-        "docs/agent/command-contracts.md",
-        "docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/governance_document.rs",
-        "src/decapod/core/governance_document/merge_reconcile.rs",
-        "src/decapod/core/snapshot_provider/snapshot.rs",
-        "src/decapod/core/snapshot_provider/snapshot/tests.rs",
-        "src/decapod/core/validate_slot.rs",
-        "src/decapod/core/validation_runtime.rs",
-        "src/decapod/lib.rs",
-        "src/decapod/validation_scope.rs",
-        "tests/local_preflight_2848.rs",
-        "tests/merged_governance_journal_1780.rs",
-        "tests/unit/core/governance_document_tests.rs"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/verification_envelopes.rs",
+        "tests/horizon_wave5_verification_data_identity_scorecard.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1652,10 +1629,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MBA8CWV8CA59DBHSVZXM8ST0",
+      "run_id": "branch_01MBB0D772TTNY17V1VSDP5CC2",
       "schema_version": "1.2.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mba89k2w8730t8",
+      "task_id": "code_01mbb01377mgz7je",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
