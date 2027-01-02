@@ -235,6 +235,26 @@ pub struct ObligationResolution {
     pub proof_refs: Vec<String>,
 }
 
+/// Audited record of an explicitly authorized multi-workstream consolidation (#2830).
+///
+/// Created only via `decapod govern artifacts reconcile-merge --consolidate-workstreams`
+/// after verifying that both parent commits carry unbroken checkpoint histories and
+/// matching `target_base` authority.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WorkstreamConsolidation {
+    pub primary_change_id: String,
+    pub absorbed_change_id: String,
+    pub primary_head_commit: String,
+    pub absorbed_head_commit: String,
+    pub absorbed_base_commit: String,
+    pub target_base: String,
+    pub reason: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub absorbed_checkpoint_ids: Vec<String>,
+    pub recorded_at: String,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GovernanceDocument {
@@ -249,6 +269,8 @@ pub struct GovernanceDocument {
     pub resolutions: BTreeMap<String, ObligationResolution>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub checkpoints: Vec<Checkpoint>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub consolidations: Vec<WorkstreamConsolidation>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub intents: BTreeMap<String, Value>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -274,6 +296,7 @@ impl Default for GovernanceDocument {
             claims: BTreeMap::new(),
             resolutions: BTreeMap::new(),
             checkpoints: Vec::new(),
+            consolidations: Vec::new(),
             intents: BTreeMap::new(),
             epochs: BTreeMap::new(),
             sections: BTreeMap::new(),
@@ -1054,6 +1077,24 @@ fn validate_document(document: &GovernanceDocument) -> Result<(), DecapodError> 
             return Err(invalid("Invalid or duplicate governance checkpoint"));
         }
     }
+    for consolidation in &document.consolidations {
+        if consolidation.primary_change_id.trim().is_empty()
+            || consolidation.absorbed_change_id.trim().is_empty()
+            || consolidation.primary_change_id == consolidation.absorbed_change_id
+            || consolidation.primary_head_commit.trim().is_empty()
+            || consolidation.absorbed_head_commit.trim().is_empty()
+            || consolidation.absorbed_base_commit.trim().is_empty()
+            || consolidation.target_base.trim().is_empty()
+            || consolidation.reason.trim().is_empty()
+            || consolidation.recorded_at.trim().is_empty()
+            || consolidation
+                .absorbed_checkpoint_ids
+                .iter()
+                .any(|id| id.trim().is_empty())
+        {
+            return Err(invalid("Invalid workstream consolidation audit record"));
+        }
+    }
     if let Some(change) = &document.change {
         if change.id.trim().is_empty()
             || change.base_commit.is_empty()
@@ -1061,9 +1102,12 @@ fn validate_document(document: &GovernanceDocument) -> Result<(), DecapodError> 
         {
             return Err(invalid("Invalid PR identity"));
         }
-    } else if !document.checkpoints.is_empty() || !document.claims.is_empty() {
+    } else if !document.checkpoints.is_empty()
+        || !document.claims.is_empty()
+        || !document.consolidations.is_empty()
+    {
         return Err(invalid(
-            "Active claims and checkpoints require an explicit PR identity",
+            "Active claims, checkpoints, and consolidations require an explicit PR identity",
         ));
     }
     Ok(())
@@ -2898,7 +2942,8 @@ pub use checkpoint_history::{
 pub mod merge_reconcile;
 pub(crate) use merge_reconcile::preview_reconcile_merge;
 pub use merge_reconcile::{
-    ReconcileMergeOptions, ReconcileMergeOutcome, reconcile_merge, reconcile_merge_with_options,
+    ConsolidateWorkstreamsRequest, ReconcileMergeOptions, ReconcileMergeOutcome, reconcile_merge,
+    reconcile_merge_with_options,
 };
 
 #[path = "governance_document/scope_reconciliation.rs"]

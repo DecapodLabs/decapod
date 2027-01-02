@@ -1,3 +1,17 @@
+## Operating Remote Tag Sync (#2582), Multi-Workstream Consolidation (#2830) & Shared-Host Validation Slots (#2948)
+
+- **Recovering from `REMOTE_TAGS_UNFETCHED` during `decapod validate` (`#2582`)**:
+  - When a newly published release tag on `origin` has not been fetched locally, `decapod validate` fails closed with `SNAPSHOT_UPLOAD_INCOMPLETE: REMOTE_TAGS_UNFETCHED: ...` naming the missing tag(s) and prints deduplicated `REQUIRED_PROOF_NOT_AUTHENTICATED (xN checks; ...)` text summaries. Run `git fetch origin --tags` and rerun `decapod validate`. If `local unpublished tag(s)` or `mismatched object IDs` are reported instead, remove or reconcile the unauthorized local tag before retrying.
+- **Consolidating two independently proven workstreams into one PR (`#2830`)**:
+  1. Ensure both parent branches have complete, passing `verify-checkpoints` histories against accepted `origin/<target_base>`.
+  2. On the primary workstream branch, run `git merge --no-commit --no-ff <absorbed-branch>` and resolve any source/spec conflicts while preserving all accepted-base `
+
+## ` Living Specs headings.
+  3. Run `decapod govern artifacts reconcile-merge --consolidate-workstreams --primary <primary-change-id> --absorbed <absorbed-change-id> --reason "<maintainer justification>"` to merge claims/policy/obligations and record the `WorkstreamConsolidation` audit entry under primary custody.
+  4. Record a fresh checkpoint (`decapod govern artifacts checkpoint`), stage `.decapod/governance.json`, commit the merge, verify with `decapod govern artifacts verify-checkpoints --base-branch <accepted-base-sha> --head-ref HEAD --target-base <target>`, and run `decapod validate`.
+- **Running remote-CI `decapod validate` alongside local validations (`#2948`)**:
+  - On remote-CI repositories (`validation_github_actions_preflights = true` or `validation_buildkite_preflights = true`), `decapod validate --wait-for-slot` acquires a host-local compute slot only for fast local preflight (`cargo fmt` / structural gates) and releases it immediately before entering GitHub Actions / Buildkite polling, preventing 15–60 minute cross-repo slot starvation and eliminating false ambient-load contention notices on unrelated local repositories.
+
 ## Operating Long Remote-CI Validations (#2907) & Merge Living Specs Audits (#2909)
 
 - **Long-running GitHub Actions / Buildkite validation waits (`#2907`)**:
@@ -1084,7 +1098,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0b0df8b736be873bcd9b7ace0f0ea8984d5d98c68eab8d02a870362fcdd2dc37`
+- Repository signal fingerprint: `1cd61b489310b76ba77ca0d5ee6340c19c605c751b95b83e5602cf6fe1d73cd6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

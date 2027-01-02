@@ -11500,21 +11500,21 @@ fn run_validate_command(
         max_local_slots,
         std::time::Duration::from_secs(slot_timeout_secs),
     );
-    let _validate_slot_guard = core::validate_slot::enter_validation_slot(&slot_config)?;
+    let validate_slot_guard = core::validate_slot::enter_validation_slot(&slot_config)?;
     let proof = &candidate_cfg.proof;
     scope.dispatch(
         proof.uses_remote_preflight(),
-        validate_cli,
-        |cli| {
+        (validate_cli, validate_slot_guard),
+        |(cli, _local_slot_guard)| {
             run_validate_command_local(cli, governance_root, workspace_root, project_store, scope)
         },
-        |cli| {
+        |(cli, slot_guard)| {
             let provider = if proof.validation_github_actions_preflights {
                 "GitHub Actions"
             } else {
                 "Buildkite"
             };
-            run_validate_command_remote(cli, workspace_root, scope, provider)
+            run_validate_command_remote(cli, workspace_root, scope, provider, slot_guard)
         },
     )
 }
@@ -11525,6 +11525,7 @@ fn run_validate_command_remote(
     workspace_root: &Path,
     scope: ValidationScope,
     provider: &str,
+    validate_slot_guard: Option<core::validate_slot::ValidateSlotGuard>,
 ) -> Result<(), error::DecapodError> {
     let invocation = ReadinessInvocation {
         snapshot_prepare: cli.snapshot_prepare,
@@ -11548,9 +11549,14 @@ fn run_validate_command_remote(
         );
         if !fast_errs.is_empty() {
             emit_fast_fail_structural_gate(&cli.format, scope, workspace_root, &fast_errs)?;
+            drop(validate_slot_guard);
             std::process::exit(1);
         }
     }
+    // Release the host-local compute slot before entering remote provider
+    // transport & terminal polling (#2948) so long cloud CI waits never starve
+    // unrelated local validations or emit false ambient-load contention.
+    core::validate_slot::release_before_remote_wait(validate_slot_guard);
     let readiness = run_current_workbranch_readiness_with(workspace_root, &invocation);
     let tmp_cleanup_guidance = readiness
         .ready
@@ -11582,8 +11588,8 @@ fn run_validate_command_remote(
                 println!("{cleanup}");
             }
         } else {
-            for blocker in &readiness.blockers {
-                eprintln!("{}: {}", blocker.code, blocker.detail);
+            for line in core::validation_runtime::format_blockers_text(&readiness.blockers) {
+                eprintln!("{line}");
             }
             eprintln!("{}", readiness.agent_guidance.instruction);
             eprintln!("{}", readiness.agent_guidance.human_input_when);
@@ -14645,11 +14651,25 @@ fn run_govern_command(
             }
             ArtifactsCommand::ReconcileMerge {
                 allow_dropped_spec_headings,
+                consolidate_workstreams,
+                primary,
+                absorbed,
+                reason,
             } => {
+                let consolidate_workstreams = if consolidate_workstreams {
+                    Some(core::governance_document::ConsolidateWorkstreamsRequest {
+                        primary_change_id: primary.unwrap_or_default(),
+                        absorbed_change_id: absorbed.unwrap_or_default(),
+                        reason: reason.unwrap_or_default(),
+                    })
+                } else {
+                    None
+                };
                 let outcome = core::governance_document::reconcile_merge_with_options(
                     workspace_root,
                     core::governance_document::ReconcileMergeOptions {
                         allow_dropped_spec_headings,
+                        consolidate_workstreams,
                     },
                 )?;
                 if let Some(audit) = outcome.spec_heading_audit.as_ref()

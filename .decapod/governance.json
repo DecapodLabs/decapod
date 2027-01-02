@@ -1421,6 +1421,14 @@
       "proof_refs": [
         "tests/unit/core/project_specs_tests.rs"
       ]
+    },
+    {
+      "id": "chk-merge-master-471beda45",
+      "summary": "Merge origin/master (471beda45, PR #2961) into #2959, preserving validate_slot release and all living spec headings",
+      "input_digest": "sha256:2a7c7e402ec858a70a321eab90a9a77059354264fc2e6a6339edc01c826bdea0",
+      "proof_refs": [
+        "src/decapod/lib.rs"
+      ]
     }
   ],
   "intents": {
@@ -1464,34 +1472,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented JSON session password delivery guard (#2949), org_overlay Layer 3 unmarked_inactive alignment (#2950), and multi-blocker fast-fail structural preflight (#2951).",
-          "reviewed_code_fingerprint": "0b0df8b736be873bcd9b7ace0f0ea8984d5d98c68eab8d02a870362fcdd2dc37",
-          "reviewed_diff_fingerprint": "a2476302da39add47f07074db22dbab458325da3dd786c67ad852caa8caf21ca",
-          "spec_material_hash": "babe6a9eda6290cf24c62de88312c26948de9a112480bb83d231b25154fcf8f2"
+          "reason": "Documented JSON session password delivery guard (#2949), org_overlay Layer 3 unmarked_inactive alignment (#2950), and multi-blocker fast-fail structural preflight (#2951) after merging origin/master 471beda45.",
+          "reviewed_code_fingerprint": "1cd61b489310b76ba77ca0d5ee6340c19c605c751b95b83e5602cf6fe1d73cd6",
+          "reviewed_diff_fingerprint": "a0482a141e3e22c3ae0188991f6d11b4582d04ce973836ce49b914516c52d775",
+          "spec_material_hash": "6223ee3289970c91b2f217dc21d9441e8035e1773b309b1ec33a1ac203ad83ce"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented SESSION_PASSWORD_DELIVERY_REQUIRED CLI/JSON contracts (#2949), AuthorityChainProvenance Layer 3 status values (#2950), and multi-blocker validate fast-fail output (#2951).",
-          "reviewed_code_fingerprint": "0b0df8b736be873bcd9b7ace0f0ea8984d5d98c68eab8d02a870362fcdd2dc37",
-          "reviewed_diff_fingerprint": "a2476302da39add47f07074db22dbab458325da3dd786c67ad852caa8caf21ca",
-          "spec_material_hash": "2aa3c42cfdc6d9d0570fd5c12283b66b2aa098427903246f8d84bdf8282d9daf"
+          "reason": "Documented SESSION_PASSWORD_DELIVERY_REQUIRED CLI/JSON contracts (#2949), AuthorityChainProvenance Layer 3 status values (#2950), and multi-blocker validate fast-fail output (#2951) after merging origin/master 471beda45.",
+          "reviewed_code_fingerprint": "1cd61b489310b76ba77ca0d5ee6340c19c605c751b95b83e5602cf6fe1d73cd6",
+          "reviewed_diff_fingerprint": "a0482a141e3e22c3ae0188991f6d11b4582d04ce973836ce49b914516c52d775",
+          "spec_material_hash": "ba519e9d974dd436857bb47a2414299186982022e635e84658dbf8359c63d43d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md: fixes #2949, #2950, and #2951 harden existing CLI/JSON validation diagnostics and session guards without changing deployment topologies, workflows, or operational runbooks.",
-          "reviewed_code_fingerprint": "0b0df8b736be873bcd9b7ace0f0ea8984d5d98c68eab8d02a870362fcdd2dc37",
-          "reviewed_diff_fingerprint": "a2476302da39add47f07074db22dbab458325da3dd786c67ad852caa8caf21ca",
-          "spec_material_hash": "c90fef27d8292a1494d8d74c73890cfba98ff292a4b51502bb84eadb8501765b"
+          "reason": "Reviewed OPERATIONS.md after merging origin/master 471beda45: preserved all #2961 operational sections verbatim; fixes #2949/#2950/#2951 add no new deployment topologies or operational runbooks.",
+          "reviewed_code_fingerprint": "1cd61b489310b76ba77ca0d5ee6340c19c605c751b95b83e5602cf6fe1d73cd6",
+          "reviewed_diff_fingerprint": "a0482a141e3e22c3ae0188991f6d11b4582d04ce973836ce49b914516c52d775",
+          "spec_material_hash": "d2d0acc4ca8a581fa2fdb02dd6b4dc0e77763c5aedddcbcea3826f756a43e1dd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented credential non-loss guard preserving #2216 plaintext redaction (#2949) and honest Layer 3 unmarked_inactive override reporting (#2950).",
-          "reviewed_code_fingerprint": "0b0df8b736be873bcd9b7ace0f0ea8984d5d98c68eab8d02a870362fcdd2dc37",
-          "reviewed_diff_fingerprint": "a2476302da39add47f07074db22dbab458325da3dd786c67ad852caa8caf21ca",
-          "spec_material_hash": "64780b9bb27e1080bd08011357a99b81bd4ffd7756de9f186e7a6c5418f6f151"
+          "reason": "Documented credential non-loss guard preserving #2216 plaintext redaction (#2949) and honest Layer 3 unmarked_inactive override reporting (#2950) after merging origin/master 471beda45.",
+          "reviewed_code_fingerprint": "1cd61b489310b76ba77ca0d5ee6340c19c605c751b95b83e5602cf6fe1d73cd6",
+          "reviewed_diff_fingerprint": "a0482a141e3e22c3ae0188991f6d11b4582d04ce973836ce49b914516c52d775",
+          "spec_material_hash": "05154b896fb8705a76f56426707d62b4d844ae42d25424a4653bfe7942222ff7"
         }
       ],
       "state": "APPROVED",
@@ -1502,7 +1510,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798885847Z"
+      "updated_at": "1798919766Z"
     },
     "trajectory": {
       "active_boundaries": [
