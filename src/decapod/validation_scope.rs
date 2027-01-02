@@ -289,5 +289,25 @@ mod tests {
             .unwrap()
             .0;
         assert!(command.contains("resolve_accepted_skip_validation(workspace_root)?"));
+
+        // #2948: remote validation must drop the host-local compute slot guard
+        // after local preflight and strictly before entering remote polling.
+        let remote_cli = source
+            .split_once("fn run_validate_command_remote(")
+            .unwrap()
+            .1
+            .split_once("fn emit_fast_fail_structural_gate(")
+            .unwrap()
+            .0;
+        let release_pos = remote_cli
+            .find("core::validate_slot::release_before_remote_wait(")
+            .expect("run_validate_command_remote must release local slot before remote wait");
+        let readiness_pos = remote_cli
+            .find("run_current_workbranch_readiness_with(")
+            .expect("run_validate_command_remote must invoke readiness");
+        assert!(
+            release_pos < readiness_pos,
+            "local validation slot must be released before entering remote CI polling"
+        );
     }
 }

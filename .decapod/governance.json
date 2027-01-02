@@ -1411,6 +1411,11 @@
       "id": "chk-2957-per-attempt-telemetry",
       "summary": "Implement canonical per-attempt verified work and scoped recovery accounting, conflict dispute handling, exact bucket sums, upstream coverage propagation, living specs, and regression tests for #2957",
       "input_digest": "sha256:1388368cce651ce06938c442303d215043d82339e64361558c798301393af1bb"
+    },
+    {
+      "id": "ckpt-2957-merge-471beda45",
+      "summary": "Incorporated origin/master (471beda45 / PR #2961), reconciled governance.json, and refreshed managed spec projections.",
+      "input_digest": "sha256:7ee929c44bfd472251908841af06227850f32f88501742c4477192747acf6f01"
     }
   ],
   "intents": {

@@ -105,6 +105,24 @@ impl Drop for ValidateSlotGuard {
     }
 }
 
+/// Explicitly release a host-local compute validation slot guard before entering
+/// a remote provider (GitHub Actions / Buildkite) polling wait (#2948).
+///
+/// Returns `true` when an active guard was released and `false` when no slot
+/// guard was held. Dropping the guard immediately clears lock metadata, releases
+/// the OS kernel `flock`, and decrements the in-process guard counter so
+/// unrelated local validations are neither starved under `--wait-for-slot` nor
+/// misled by false ambient-load signals while this process idles on HTTPS polls.
+pub fn release_before_remote_wait(guard: Option<ValidateSlotGuard>) -> bool {
+    match guard {
+        Some(active) => {
+            drop(active);
+            true
+        }
+        None => false,
+    }
+}
+
 /// Resolve the per-user lockfile directory (`DECAPOD_VALIDATE_SLOT_DIR` or
 /// `$TMPDIR/decapod-validate-slots`).
 pub fn default_slot_dir() -> PathBuf {
@@ -548,5 +566,44 @@ mod tests {
             timeout_err.contains("VALIDATE_SLOT_TIMEOUT"),
             "{timeout_err}"
         );
+    }
+
+    #[test]
+    fn release_before_remote_wait_unlocks_slot_immediately_for_second_validator_2948() {
+        let temp = tempfile::tempdir().unwrap();
+        let slot_dir = temp.path().join("slots");
+
+        // Local preflight phase acquires slot 0 under max_local_slots=1.
+        let remote_preflight_cfg = test_config(&slot_dir, 1, "agent/remote-ci-branch");
+        let guard = enter_validation_slot(&remote_preflight_cfg)
+            .unwrap()
+            .expect("slot 0 acquired for local preflight");
+        assert!(current_process_holds_slot());
+        assert_eq!(list_active_slots(&slot_dir).len(), 1);
+
+        // Before release, a second local validation cannot acquire slot 0.
+        let mut blocked_cfg = test_config(&slot_dir, 1, "agent/second-local-repo");
+        blocked_cfg.timeout = Duration::from_millis(60);
+        let err = acquire_slot_blocking(&blocked_cfg).unwrap_err().to_string();
+        assert!(err.contains("VALIDATE_SLOT_TIMEOUT"), "{err}");
+
+        // Transitioning into remote CI polling drops the local compute slot.
+        assert!(release_before_remote_wait(Some(guard)));
+        assert!(!release_before_remote_wait(None));
+        assert!(list_active_slots(&slot_dir).is_empty());
+
+        // Second local validation now acquires slot 0 immediately.
+        let started = Instant::now();
+        let second_cfg = test_config(&slot_dir, 1, "agent/second-local-repo");
+        let second_guard = acquire_slot_blocking(&second_cfg)
+            .expect("second local validation must acquire slot 0 once remote polling starts");
+        assert!(
+            started.elapsed() < Duration::from_millis(250),
+            "expected immediate acquisition, took {:?}",
+            started.elapsed()
+        );
+        assert_eq!(second_guard.metadata.slot_index, 0);
+        drop(second_guard);
+        assert!(list_active_slots(&slot_dir).is_empty());
     }
 }

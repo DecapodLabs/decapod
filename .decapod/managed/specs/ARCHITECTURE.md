@@ -1,3 +1,14 @@
+## Remote Tag Drift Classification (#2582), Audited Workstream Consolidation (#2830) & Local Compute Slot Release (#2948)
+
+- **Fail-closed remote tag drift classification & text blocker deduplication (`#2582`, `src/decapod/core/snapshot_provider/snapshot.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/lib.rs`)**:
+  - `snapshot::describe_remote_tag_drift(local, remote)` partitions divergences into `remote_only`, `local_only`, and `mismatched` tag sets (bounded to 5 sampled ref names per category). `verify_remote_tags` rejects every non-empty drift with `io::ErrorKind::InvalidData`, returning `REMOTE_TAGS_UNFETCHED` + `git fetch origin --tags` strictly when `local_only` and `mismatched` are both empty.
+  - `validation_runtime::format_blockers_text(blockers)` groups identical `(code, detail)` tuples in first-seen order for CLI text rendering in `lib.rs::run_validate_command_remote`, summarizing repeated entries as `<code> (x<N> checks; e.g. <sample>): <detail>` while leaving JSON readiness output unaltered.
+- **Typed multi-workstream consolidation audit trail (`#2830`, `src/decapod/core/governance_document.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**:
+  - Adds `WorkstreamConsolidation` (`#[serde(deny_unknown_fields)]`) and optional `GovernanceDocument.consolidations` (`#[serde(default, skip_serializing_if = "Vec::is_empty")]`), validated in `validate_document` and preserved across `reconcile_same_workstream`.
+  - Extends `ReconcileMergeOptions` with `consolidate_workstreams: Option<ConsolidateWorkstreamsRequest>` and routes explicitly authorized distinct-workstream merges through `reconcile_workstream_consolidation`, which enforces non-empty reason, exact `HEAD`/`MERGE_HEAD` `change.id` match, matching `target_base`, and `inspect_checkpoint_history(...).history_proven == true` on both parents before preserving `ours.change` and `ours.checkpoints`, 3-way-merging `baseline.policy`, `resolutions`, and `claims`, clearing `sections["validation"]`, appending the `WorkstreamConsolidation` record, and executing `#2909`'s working-tree spec heading audit.
+- **Phase-scoped host validation slot ownership (`#2948`, `src/decapod/core/validate_slot.rs`, `src/decapod/lib.rs`, `src/decapod/validation_scope.rs`)**:
+  - `run_validate_command` transfers ownership of `Option<ValidateSlotGuard>` through `scope.dispatch` so `run_validate_command_local` retains the `flock` guard for the entire local proof run while `run_validate_command_remote` retains it across `verify_fast_structural_readiness_prerequisites` (including local `cargo fmt` preflight) and invokes `validate_slot::release_before_remote_wait` (and explicitly drops on fast-fail prior to `std::process::exit(1)`) strictly before calling `run_current_workbranch_readiness_with`.
+
 ## Per-Attempt Verified Work & Scoped Recovery Telemetry Architecture (#2957)
 
 - **Canonical attempt reconciliation across timeline, governance, witnessed-path, and SQLite verification readers (`#2957`, `src/decapod/core/observability_projections/telemetry.rs`, `src/decapod/core/observability_projections/server.rs`)**:
@@ -3663,7 +3674,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 <!-- decapod:codebase-attestation:start -->
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3d4e07418e2c8f6b5dbdf1fce219fd9d88bd8ca6dc5c8dd772de983a0919a276`
+- Repository signal fingerprint: `b9d7dc1240f88bd22f3bd8470fd9ff721d2402e2d8cc42806d7d91f55cbe7ed6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
