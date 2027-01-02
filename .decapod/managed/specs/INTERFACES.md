@@ -1,3 +1,13 @@
+## Verification Envelope Exact-Bound & Count Consistency Contracts (#2955)
+
+- **Additive exact-comparison surface (`src/decapod/core/verification_envelopes.rs`)**:
+  - Exports `BoundKind` (`maximum | minimum`), `MeasurementDirection` (`improvement | unchanged | regression | observed_rate | unavailable`), `ExactRelation` (`less_than | equal | greater_than | improvement_below_baseline | equal_to_baseline | zero_baseline_regression | zero_denominator | missing_operand | inconsistent_counts | out_of_domain_threshold | no_observations`), and `ExactBoundComparison`.
+  - Extends `FlakinessEvaluation`, `MutationFuzzEvaluation`, `PerfMetricDelta`, and `AiEvalGateVerdict` additively with `#[serde(default, skip_serializing_if = "Option::is_none")] pub comparison: Option<ExactBoundComparison>`, extends `MutationFuzzEvaluation` with `pub uncovered_mutants: Option<u64>`, and widens `PerfMetricDelta::{base, candidate}` to `Option<u64>` (wire-identical integers when present; `null` rather than `0` when an operand is missing; historical v1 JSON payloads without additive fields deserialize cleanly).
+  - Emits typed violation codes `THRESHOLD_OUT_OF_DOMAIN`, `MISSING_METRIC_OPERAND`, `INCONSISTENT_FUZZ_COUNTS`, and `INCONSISTENT_EVAL_COUNTS` alongside existing `PERF_REGRESSION_EXCEEDED`, `FLAKINESS_BUDGET_EXCEEDED`, `INCONSISTENT_RUN_COUNTS`, `INCONSISTENT_MUTANT_COUNTS`, and `MUTATION_KILL_RATE_BELOW_FLOOR`.
+- **Consumer compatibility & boundary decision note (`decapod verify-envelope`, RPC `verify.envelope.evaluate`)**:
+  - Boundary decisions where fractional basis points exceed an inclusive maximum (e.g., `20,201` vs `20,000` at `100 bp` max = `100.5 bp`, or `+1` over `20,000` at `0 bp` max = `0.5 bp`) now fail deterministically rather than passing via integer floor truncation; minimum-bound decisions (`mutants_killed`, AI eval `passed_count`) remain exact; `grants_readiness: false` and non-authoritative `LlmAsJudge`/`ProbabilisticMetric` boundaries remain unchanged.
+  - Lossless exact `u64` JSON round-trips through `decapod verify-envelope {evaluate, ai-lineage}` and `verify.envelope.evaluate` preserve distinct integers up to `u64::MAX` while explicitly rejecting floating-point values and integers above `u64::MAX`.
+
 ## Inline Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Interfaces (#2898)
 
 - **Inline remote-CI poll-loop lease heartbeat (`#2907`)**:
@@ -4469,7 +4479,7 @@ Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
+- Repository signal fingerprint: `d52bd02da98aed95ee3742494fb614038ca05f3ba36e21455af5803f2df4702d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

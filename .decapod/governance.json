@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ed6a9afe5f7706183ac3a35bbe20609fe4a2934b",
+    "accepted_commit": "4dedf4ad4592203c1ba257984e499dd1d12a969c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1375,6 +1375,7 @@
       "trajectory:e8f66e34f627d476": "Direct Git transport unavailable in this container; exact remote source check pending",
       "trajectory:e99e15278c8de6ad": "User explicitly authorizes functional acceptance replacingresearchqualification, not fabricatedsuccess/accuracy. Fixedcasebytes97b4667e frozen before firstmodelrun, nofitting/threshold/model/calibration/tolerancechange. Actualcontractchecksrun beforeobservationconstruction; three meaningful positives, negative/uncertain/manipulated/declared-proof and failed/stale controls. Sharedproduction code andstrictfinalreducer rederiveoutcomes; oldstudiesfailures preserved. Issue1445andbroader1052/1069/1070/1398/1024updated; closeonlyfullyresolved1445. Sourceconfigreview0e9afdd8 unchanged8runargs; no newprereq/task/branch. Preserve originaltask/branch andfullfinalvalidationgates.",
       "trajectory:eb8e7d89645f7cab": "Historical source tests and benchmarks do not prove the new accepted-target integration.",
+      "trajectory:ebe62d2850b25cf0": "Controller release, live .github/workflows/ci.yml activation, and policy-owner branch-protection enforcement remain separately governed follow-up steps after this staging PR lands.",
       "trajectory:ec49216a39e5bf93": "The config decision is cooperative; its author and agent labels are not authenticated.",
       "trajectory:ecfec9650d4ed288": "Independent standalone validation exposed four stale generated release-bound entrypoints; supported init refresh changed headers only, required graph preserved.",
       "trajectory:f000bb05667cb46e": "No actual four-target release artifact build is scheduled by ordinary source preflight;1049 latency improvement remains unmeasured",
@@ -1386,57 +1387,48 @@
     }
   },
   "change": {
-    "id": "change_01MB9XXF4ACMEAM3HAEZRFBJS8",
-    "base_commit": "ed6a9afe5f7706183ac3a35bbe20609fe4a2934b",
+    "id": "change_01MBB0D6XZJ1BQ417KD6X4KNTW",
+    "base_commit": "4dedf4ad4592203c1ba257984e499dd1d12a969c",
     "target_base": "origin/master"
   },
   "claims": {
-    "stage-pr-verdict-2916": {
-      "statement": "The staged PR-only verdict fixture in tests/fixtures/ci-pr-verdict-2916.yml appends one PR source verdict job atop the unchanged #2642 CI workflow graph, is admitted strictly at .github/workflows/ci.yml via readiness_profile::PR_VERDICT_WORKFLOW_DIGEST, rejects incomplete, non-PR, stale-head, or stale-base evidence, and makes zero live workflow or branch-protection changes.",
-      "falsifier": "PR_VERDICT_WORKFLOW_DIGEST disagrees with tests/fixtures/ci-pr-verdict-2916.yml, alters any existing ci.yml job or active workflow/rulesets, or admits missing, failed, cancelled, queued, skipped-required, push-substituted, or stale head/base observations.",
+    "claim-2955-exact-limits": {
+      "statement": "Verification envelope performance, flakiness, mutation/fuzz, and AI eval bounds compare exact integer ratios in u128 before display rounding, reject impossible counts and out-of-domain thresholds, distinguish absent optional metrics from missing operands, and preserve lossless u64 JSON serialization and historical schema readability.",
+      "falsifier": "Fails if 20,201 vs 20,000 passes a 100 bp max, +1 over 20,000 passes a 0 bp max, passed_count > total_count clamps to a passing rate, missing wasm_bytes operand coerces to zero, or distinct u64 integers collide across CLI/RPC JSON round-trip.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/ci-pr-verdict-2916.yml"
+        "src/decapod/core/verification_envelopes.rs::tests::exact_perf_limits_reject_fractional_overflow_and_sub_bp_on_zero_budget_2955",
+        "tests/horizon_wave5_verification_data_identity_scorecard.rs::issue_2955_cli_and_rpc_preserve_exact_u64_integers_without_float_loss",
+        "tests/horizon_wave5_verification_data_identity_scorecard.rs::issue_2955_exact_perf_flakiness_mutation_eval_limits_and_count_consistency"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "stage-pr-verdict-2916-ed6a9afe5",
-      "summary": "Stage PR-only verdict fixture (47adbf57...), PR_VERDICT_WORKFLOW_DIGEST, regression tests, v0.209.2 managed projections, and living specs atop post-#2939/v0.209.2 master (ed6a9afe5) with full Git history; live workflows and rulesets untouched.",
-      "input_digest": "sha256:704ff1c6fd920a8c6cc14e9088f67ae175e7b5162aeec302655a0df32354ceb8",
-      "proof_refs": [
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/ci-pr-verdict-2916.yml"
-      ]
+      "id": "chk-2955-exact-limits",
+      "summary": "Exact u128 verification envelope bounds, overflow-free Wilson CI, count consistency checks, optional wasm_bytes operand custody, lossless u64 CLI/RPC tests, and living specs (#2955)",
+      "input_digest": "sha256:46d63d89205e7240ddd2180ff2d9f475555a09190ad1919554e3d9a5b2d22195"
     }
   ],
   "intents": {
-    "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8": {
+    "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/ci-pr-verdict-2916.yml",
-        ".decapod/managed/specs",
-        ".decapod/config.toml"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+      "id": "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)\n\nReconcile staged PR-only source verdict fixture, controller digest, regression tests, and living specs from draft PR #2933 (943c13f6c) onto current accepted master (ed6a9afe5) with full Git history under fresh custody. Preserve #2933 branch as historical evidence. Keep controller release, live workflow activation, and policy-owner enforcement separately governed.",
-      "refined_intent": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)\n\nReconcile staged PR-only source verdict fixture, controller digest, regression tests, and living specs from draft PR #2933 (943c13f6c) onto current accepted master (ed6a9afe5) with full Git history under fresh custody. Preserve #2933 branch as historical evidence. Keep controller release, live workflow activation, and policy-owner enforcement separately governed.",
+      "raw_intent": "Apply exact limits before rounding and reject inconsistent measurement counts (#2955)",
+      "refined_intent": "Apply exact limits before rounding and reject inconsistent measurement counts (#2955)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1449,7 +1441,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)\n\nReconcile staged PR-only source verdict fixture, controller digest, regression tests, and living specs from draft PR #2933 (943c13f6c) onto current accepted master (ed6a9afe5) with full Git history under fresh custody. Preserve #2933 branch as historical evidence. Keep controller release, live workflow activation, and policy-owner enforcement separately governed.",
+      "intent": "Enforce exact integer bound comparisons before presentation rounding in performance, flakiness, mutation/fuzz, and AI eval gates; reject inconsistent/impossible measurement counts and out-of-domain thresholds; distinguish absent optional metrics from missing required operands; preserve historical schema readability and non-readiness invariants.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1457,56 +1449,56 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Staged PR verdict adds only a next-hop digest constant, offline test, and fixture without changing runtime architecture or live workflows; post-#2939 architecture prose preserved intact.",
-          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
-          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
-          "spec_material_hash": "dd8bc7ffcd1a1ed9e94dcce340553f0ffd108c87eefb6b782c1b6acf14b5ef6e"
+          "reason": "Documented exact u128 rational bound evaluation, overflow-free wilson_interval_95_bps, pre-derivation count checks, partial mutant accounting, and optional wasm_bytes operand custody for #2955.",
+          "reviewed_code_fingerprint": "d52bd02da98aed95ee3742494fb614038ca05f3ba36e21455af5803f2df4702d",
+          "reviewed_diff_fingerprint": "4a2f0b47afd218d3a7e833cf30c0e29945cb45b3879209f24ef933b7d0bb2aec",
+          "spec_material_hash": "84d2ca9941c212065c823f63a3e841a619cb3e0618712c4bcad718be63f4fa01"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Added staged PR source verdict contract and readiness_profile::PR_VERDICT_WORKFLOW_DIGEST interface documentation for #2916 while preserving all #2939/#2879/#2910 interface contracts.",
-          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
-          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
-          "spec_material_hash": "c25d360ffb23866ff9e83f41148ceba37a79298a426a5611017477377916d878"
+          "reason": "Documented additive ExactBoundComparison, BoundKind, MeasurementDirection, ExactRelation, uncovered_mutants, Option<u64> PerfMetricDelta operands, new violation codes, and boundary decision compatibility for #2955.",
+          "reviewed_code_fingerprint": "d52bd02da98aed95ee3742494fb614038ca05f3ba36e21455af5803f2df4702d",
+          "reviewed_diff_fingerprint": "4a2f0b47afd218d3a7e833cf30c0e29945cb45b3879209f24ef933b7d0bb2aec",
+          "spec_material_hash": "b22ed04141006fd18c294f7b73a1d2a7e9566a97ea6d4a152292ad46559c4e6f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Controller release, live workflow activation, and policy-owner branch-protection enforcement remain separately governed after this staging PR; post-#2939 release/recovery operations prose preserved intact.",
-          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
-          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
+          "reason": "Operational runbooks and deployment topology unchanged; verify-envelope remains read-only and daemonless.",
+          "reviewed_code_fingerprint": "d52bd02da98aed95ee3742494fb614038ca05f3ba36e21455af5803f2df4702d",
+          "reviewed_diff_fingerprint": "4a2f0b47afd218d3a7e833cf30c0e29945cb45b3879209f24ef933b7d0bb2aec",
           "spec_material_hash": "c90fef27d8292a1494d8d74c73890cfba98ff292a4b51502bb84eadb8501765b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2916 staged PR verdict read-only evidence boundaries and forge enforcement separation alongside #2248 and #2939 security boundaries.",
-          "reviewed_code_fingerprint": "fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80",
-          "reviewed_diff_fingerprint": "f98da70bce1102d68aabae63f4f41473355f4bef225a53aa4f12dea930c48f6f",
-          "spec_material_hash": "b3cf0cd4521d9b9b958d17ad790d0280d258337598956586b4c19bfcef31386c"
+          "reason": "Documented fail-closed exact limits before rounding, impossible count rejection, out-of-domain threshold refusal, missing operand non-zero-coercion, and preserved grants_readiness=false boundaries for #2955.",
+          "reviewed_code_fingerprint": "d52bd02da98aed95ee3742494fb614038ca05f3ba36e21455af5803f2df4702d",
+          "reviewed_diff_fingerprint": "4a2f0b47afd218d3a7e833cf30c0e29945cb45b3879209f24ef933b7d0bb2aec",
+          "spec_material_hash": "d3689ae151c16f04168ae7df10b0790ba53770a227379f16e416e62d2cb13dd0"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "ci: stage PR-only verdict and regression tests onto post-#2939/v0.209.2 master (#2916)",
+      "title": "Exact verification envelope limits and measurement count consistency (#2955)",
       "todo_ids": [
-        "cicd_01mb9xt9329y8ngw"
+        "code_01mbb01377mgz7je"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798853734Z"
+      "updated_at": "1798889306Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4e7caa0950fa03efbbe5849872b97e429f385c0d330c5ab059256e098d09d48e",
+      "artifact_hash": "sha256:59c7f0e0d1d30bd8cf61ffded96acf061a8e5cff5c2765df6cb6dcfc0894a0bc",
       "checks": [
         {
-          "name": "fmt",
+          "name": "cargo_fmt",
           "status": "passed"
         }
       ],
@@ -1515,20 +1507,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+            "intent_id": "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+            "intent_id": "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB9XXFB7JKFQBG1TSETPVY0R",
+            "detail": "trajectory:branch_01MBB0D772TTNY17V1VSDP5CC2",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+            "intent_id": "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1537,88 +1529,69 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB9XXFB7JKFQBG1TSETPVY0R": {
+          "branch_01MBB0D772TTNY17V1VSDP5CC2": {
             "evidence_only": true,
-            "id": "branch_01MB9XXFB7JKFQBG1TSETPVY0R",
-            "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+            "id": "branch_01MBB0D772TTNY17V1VSDP5CC2",
+            "intent_id": "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "rustfmt --edition 2024 --check src/decapod/core/readiness_profile.rs src/decapod/core/readiness_profile/tests.rs",
+                "command": "cargo fmt --all -- --check",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".github/workflows/ci.yml",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "tests/fixtures/ci-pr-verdict-2916.yml",
+                  "src/decapod/core/verification_envelopes.rs",
+                  "tests/horizon_wave5_verification_data_identity_scorecard.rs",
+                  "src/decapod/core/verification_envelopes.rs",
+                  "tests/horizon_wave5_verification_data_identity_scorecard.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  ".decapod/managed/Dockerfile.decapod",
-                  "Replayed authored #2916 staged PR-only verdict changes from draft PR #2933 (943c13f6c, disconnected local sidecar secu_01mb9kbq514wrqh7 on filtered clone, preserved intact as historical evidence) onto full-history origin/master ed6a9afe5 (post-#2939 and v0.209.2) under fresh remote-CAS custody cicd_01mb9xt9329y8ngw, refreshed with released Decapod 0.209.2."
+                  ".decapod/managed/specs/VALIDATION.md"
                 ],
                 "proof_refs": [
-                  "fmt"
+                  "cargo_fmt"
                 ],
                 "scope": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/readiness_profile/tests.rs",
-                  "tests/fixtures/ci-pr-verdict-2916.yml"
+                  "root"
                 ],
                 "sequence": 4,
-                "validation_findings": [
-                  "Controller release, live .github/workflows/ci.yml activation, and policy-owner branch-protection enforcement remain separately governed follow-up steps after this staging PR lands."
-                ]
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
-        "decapod govern project-check --refresh-specs",
-        "rustfmt --edition 2024 --check src/decapod/core/readiness_profile.rs src/decapod/core/readiness_profile/tests.rs"
+        "cargo check --locked --lib --test horizon_wave5_verification_data_identity_scorecard",
+        "cargo fmt --all -- --check"
       ],
       "destination": "pull request",
-      "evidence": [
-        "Replayed authored #2916 staged PR-only verdict changes from draft PR #2933 (943c13f6c, disconnected local sidecar secu_01mb9kbq514wrqh7 on filtered clone, preserved intact as historical evidence) onto full-history origin/master ed6a9afe5 (post-#2939 and v0.209.2) under fresh remote-CAS custody cicd_01mb9xt9329y8ngw, refreshed with released Decapod 0.209.2."
-      ],
+      "evidence": [],
       "inspected_files": [
-        ".github/workflows/ci.yml",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs"
+        "src/decapod/core/verification_envelopes.rs",
+        "tests/horizon_wave5_verification_data_identity_scorecard.rs"
       ],
-      "intent_id": "intent:change_01MB9XXF4ACMEAM3HAEZRFBJS8",
+      "intent_id": "intent:change_01MBB0D6XZJ1BQ417KD6X4KNTW",
       "modified_files": [
-        ".decapod/managed/Dockerfile.decapod",
+        ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/ci-pr-verdict-2916.yml"
+        "src/decapod/core/verification_envelopes.rs",
+        "tests/horizon_wave5_verification_data_identity_scorecard.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "tests/fixtures/ci-pr-verdict-2916.yml"
+        "root"
       ],
-      "run_id": "branch_01MB9XXFB7JKFQBG1TSETPVY0R",
+      "run_id": "branch_01MBB0D772TTNY17V1VSDP5CC2",
       "schema_version": "1.2.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01mb9xt9329y8ngw",
+      "task_id": "code_01mbb01377mgz7je",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Controller release, live .github/workflows/ci.yml activation, and policy-owner branch-protection enforcement remain separately governed follow-up steps after this staging PR lands."
-      ]
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {

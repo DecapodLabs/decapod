@@ -29,10 +29,11 @@ use decapod::core::scorecard::{
     ScorecardRuleSpec,
 };
 use decapod::core::verification_envelopes::{
-    self, AiArtifactKind, AiArtifactNode, AiEvalGateInput, AiLineageManifest, ChaosDrFreshness,
-    ChaosDrReceipt, EvaluatorKind, FlakeClassification, FlakinessReceipt, HardwarePin,
-    MutationFuzzReceipt, PerfBudget, PerfMetrics, PerfReceipt, StaleReason, TestRunOutcome,
-    VerificationEnvelopeInput,
+    self, AiArtifactKind, AiArtifactNode, AiEvalGateInput, AiLineageManifest, AiLineageVerdict,
+    BoundKind, ChaosDrFreshness, ChaosDrReceipt, EvaluatorKind, ExactRelation, FlakeClassification,
+    FlakinessReceipt, HardwarePin, MeasurementDirection, MutationFuzzReceipt, PerfBudget,
+    PerfMetrics, PerfReceipt, StaleReason, TestRunOutcome, VerificationEnvelopeInput,
+    VerificationEnvelopeVerdict,
 };
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
@@ -360,6 +361,714 @@ fn issue_2452_negative_controls_anti_masking_wilson_regression_and_ai_lineage() 
         KnowledgeStatus::InferredHypothesized
     );
     assert!(!valid_ai.eval_gate_verdicts[1].can_grant_verified);
+}
+
+#[test]
+fn issue_2955_exact_perf_flakiness_mutation_eval_limits_and_count_consistency() {
+    // 1. Performance fixture (#2452 L174-L214 pattern): 20,199 and 20,200 pass 100 bp max vs 20,000;
+    //    20,201 (100.5 bp) MUST fail; 20,001 (0.5 bp) MUST fail under 0 bp budget.
+    let make_perf = |base_p50: u64,
+                     cand_p50: u64,
+                     budget_p50: u32,
+                     base_wasm: Option<u64>,
+                     cand_wasm: Option<u64>,
+                     wasm_budget: Option<u32>| PerfReceipt {
+        schema_version: verification_envelopes::VERIFY_ENVELOPE_PERF_SCHEMA.to_string(),
+        base_commit_sha: COMMIT_B.to_string(),
+        candidate_commit_sha: COMMIT_A.to_string(),
+        base_hardware: sample_hw(),
+        candidate_hardware: sample_hw(),
+        sample_count: 40,
+        base_metrics: PerfMetrics {
+            p50_latency_us: base_p50,
+            p95_latency_us: 2_000,
+            p99_latency_us: 4_000,
+            rss_kib: 100_000,
+            binary_bytes: 20_000_000,
+            wasm_bytes: base_wasm,
+            query_count: 10,
+        },
+        candidate_metrics: PerfMetrics {
+            p50_latency_us: cand_p50,
+            p95_latency_us: 2_000,
+            p99_latency_us: 4_000,
+            rss_kib: 100_000,
+            binary_bytes: 20_000_000,
+            wasm_bytes: cand_wasm,
+            query_count: 10,
+        },
+        budget: PerfBudget {
+            max_p50_regression_bps: budget_p50,
+            max_p95_regression_bps: 500,
+            max_p99_regression_bps: 500,
+            max_rss_regression_bps: 500,
+            max_binary_regression_bps: 500,
+            max_wasm_regression_bps: wasm_budget,
+            max_query_regression_bps: 0,
+        },
+    };
+
+    for (cand, expect_pass, expect_rel, expect_display, expect_trunc) in [
+        (20_199u64, true, ExactRelation::LessThan, Some(99u32), true),
+        (20_200u64, true, ExactRelation::Equal, Some(100u32), false),
+        (
+            20_201u64,
+            false,
+            ExactRelation::GreaterThan,
+            Some(100u32),
+            true,
+        ),
+    ] {
+        let eval =
+            verification_envelopes::evaluate_perf(&make_perf(20_000, cand, 100, None, None, None));
+        assert_eq!(
+            eval.status,
+            if expect_pass {
+                ChaosDrFreshness::Verified
+            } else {
+                ChaosDrFreshness::Failing
+            },
+            "cand={cand}"
+        );
+        let delta = eval
+            .deltas
+            .iter()
+            .find(|d| d.metric == "p50_latency_us")
+            .unwrap();
+        assert_eq!(delta.within_budget, expect_pass);
+        assert_eq!(delta.base, Some(20_000));
+        assert_eq!(delta.candidate, Some(cand));
+        assert_eq!(delta.regression_bps, expect_display);
+        let cmp = delta.comparison.as_ref().unwrap();
+        assert_eq!(cmp.unit, "us");
+        assert_eq!(cmp.bound_kind, BoundKind::Maximum);
+        assert_eq!(cmp.direction, MeasurementDirection::Regression);
+        assert_eq!(cmp.relation, expect_rel);
+        assert_eq!(cmp.display_bps_truncated, expect_trunc);
+        assert_eq!(cmp.passed, expect_pass);
+    }
+
+    // Sub-1-bp positive increase on zero budget fails explicitly.
+    let sub_bp =
+        verification_envelopes::evaluate_perf(&make_perf(20_000, 20_001, 0, None, None, None));
+    assert_eq!(sub_bp.status, ChaosDrFreshness::Failing);
+    assert_eq!(sub_bp.deltas[0].regression_bps, Some(0));
+    assert!(!sub_bp.deltas[0].within_budget);
+    assert_eq!(
+        sub_bp.deltas[0].comparison.as_ref().unwrap().relation,
+        ExactRelation::GreaterThan
+    );
+
+    // Improvement, unchanged, zero baseline (0->0 vs 0->1), out-of-domain budget, and u64::MAX.
+    let improved =
+        verification_envelopes::evaluate_perf(&make_perf(20_000, 19_500, 0, None, None, None));
+    assert_eq!(improved.status, ChaosDrFreshness::Verified);
+    assert_eq!(
+        improved.deltas[0].comparison.as_ref().unwrap().direction,
+        MeasurementDirection::Improvement
+    );
+    assert_eq!(
+        improved.deltas[0].comparison.as_ref().unwrap().relation,
+        ExactRelation::ImprovementBelowBaseline
+    );
+
+    let zero_eq = verification_envelopes::evaluate_perf(&make_perf(0, 0, 0, None, None, None));
+    assert_eq!(zero_eq.status, ChaosDrFreshness::Verified);
+    assert_eq!(
+        zero_eq.deltas[0].comparison.as_ref().unwrap().relation,
+        ExactRelation::EqualToBaseline
+    );
+
+    let zero_reg = verification_envelopes::evaluate_perf(&make_perf(0, 1, 100, None, None, None));
+    assert_eq!(zero_reg.status, ChaosDrFreshness::Failing);
+    assert_eq!(zero_reg.deltas[0].regression_bps, None);
+    assert_eq!(
+        zero_reg.deltas[0].comparison.as_ref().unwrap().relation,
+        ExactRelation::ZeroBaselineRegression
+    );
+
+    let out_of_domain_perf =
+        verification_envelopes::evaluate_perf(&make_perf(20_000, 19_000, 10_001, None, None, None));
+    assert_eq!(out_of_domain_perf.status, ChaosDrFreshness::Failing);
+    assert_eq!(
+        out_of_domain_perf.deltas[0]
+            .comparison
+            .as_ref()
+            .unwrap()
+            .relation,
+        ExactRelation::OutOfDomainThreshold
+    );
+    assert!(
+        out_of_domain_perf
+            .violations
+            .iter()
+            .any(|v| v.code == "THRESHOLD_OUT_OF_DOMAIN")
+    );
+
+    let u64_max_fail_zero = verification_envelopes::evaluate_perf(&make_perf(
+        u64::MAX - 1,
+        u64::MAX,
+        0,
+        None,
+        None,
+        None,
+    ));
+    assert_eq!(u64_max_fail_zero.status, ChaosDrFreshness::Failing);
+    assert_eq!(
+        u64_max_fail_zero.deltas[0]
+            .comparison
+            .as_ref()
+            .unwrap()
+            .relation,
+        ExactRelation::GreaterThan
+    );
+
+    let u64_max_pass_one = verification_envelopes::evaluate_perf(&make_perf(
+        u64::MAX - 1,
+        u64::MAX,
+        1,
+        None,
+        None,
+        None,
+    ));
+    assert_eq!(u64_max_pass_one.status, ChaosDrFreshness::Verified);
+    assert_eq!(
+        u64_max_pass_one.deltas[0]
+            .comparison
+            .as_ref()
+            .unwrap()
+            .relation,
+        ExactRelation::LessThan
+    );
+
+    let u64_max_sat =
+        verification_envelopes::evaluate_perf(&make_perf(1, u64::MAX, 10_000, None, None, None));
+    assert_eq!(u64_max_sat.status, ChaosDrFreshness::Failing);
+    assert!(
+        u64_max_sat.deltas[0]
+            .comparison
+            .as_ref()
+            .unwrap()
+            .display_bps_saturated
+    );
+
+    // 2. Optional metric (`wasm_bytes`) vs missing operand vs explicit metric budget.
+    let wasm_absent_ok =
+        verification_envelopes::evaluate_perf(&make_perf(20_000, 20_000, 100, None, None, None));
+    assert_eq!(wasm_absent_ok.status, ChaosDrFreshness::Verified);
+    assert!(
+        !wasm_absent_ok
+            .deltas
+            .iter()
+            .any(|d| d.metric == "wasm_bytes")
+    );
+
+    let wasm_missing_cand = verification_envelopes::evaluate_perf(&make_perf(
+        20_000,
+        20_000,
+        100,
+        Some(500_000),
+        None,
+        None,
+    ));
+    assert_eq!(wasm_missing_cand.status, ChaosDrFreshness::Failing);
+    let wd = wasm_missing_cand
+        .deltas
+        .iter()
+        .find(|d| d.metric == "wasm_bytes")
+        .unwrap();
+    assert_eq!(wd.base, Some(500_000));
+    assert_eq!(wd.candidate, None);
+    assert!(!wd.within_budget);
+    assert_eq!(
+        wd.comparison.as_ref().unwrap().relation,
+        ExactRelation::MissingOperand
+    );
+    assert!(
+        wasm_missing_cand
+            .violations
+            .iter()
+            .any(|v| v.code == "MISSING_METRIC_OPERAND")
+    );
+
+    let wasm_explicit_budget_both_missing = verification_envelopes::evaluate_perf(&make_perf(
+        20_000,
+        20_000,
+        100,
+        None,
+        None,
+        Some(100),
+    ));
+    assert_eq!(
+        wasm_explicit_budget_both_missing.status,
+        ChaosDrFreshness::Failing
+    );
+    let wd_exp = wasm_explicit_budget_both_missing
+        .deltas
+        .iter()
+        .find(|d| d.metric == "wasm_bytes")
+        .unwrap();
+    assert_eq!(wd_exp.base, None);
+    assert_eq!(wd_exp.candidate, None);
+    assert_eq!(wd_exp.budget_bps, 100);
+    assert!(!wd_exp.within_budget);
+    assert_eq!(
+        wd_exp.comparison.as_ref().unwrap().relation,
+        ExactRelation::MissingOperand
+    );
+
+    // 3. Minimum threshold (mutation kill rate & AI eval gates) + impossible counts never clamp to pass.
+    let mut_below = verification_envelopes::evaluate_mutation_fuzz(&MutationFuzzReceipt {
+        schema_version: verification_envelopes::VERIFY_ENVELOPE_MUTATION_FUZZ_SCHEMA.to_string(),
+        commit_sha: COMMIT_A.to_string(),
+        mutants_generated: 20_000,
+        mutants_killed: 16_999,
+        mutants_survived: 3_001,
+        mutants_timed_out: 0,
+        min_kill_rate_bps: 8_500,
+        fuzz_executions: 100_000,
+        fuzz_corpus_size: 100,
+        fuzz_crashes: 0,
+        min_fuzz_executions: 100_000,
+        corpus_digest: Some(DIGEST_1.to_string()),
+    });
+    assert_eq!(mut_below.status, ChaosDrFreshness::Failing);
+    assert_eq!(
+        mut_below.comparison.as_ref().unwrap().relation,
+        ExactRelation::LessThan
+    );
+
+    let mut_exact = verification_envelopes::evaluate_mutation_fuzz(&MutationFuzzReceipt {
+        schema_version: verification_envelopes::VERIFY_ENVELOPE_MUTATION_FUZZ_SCHEMA.to_string(),
+        commit_sha: COMMIT_A.to_string(),
+        mutants_generated: 20_000,
+        mutants_killed: 17_000,
+        mutants_survived: 2_500,
+        mutants_timed_out: 100,
+        min_kill_rate_bps: 8_500,
+        fuzz_executions: 100_000,
+        fuzz_corpus_size: 100,
+        fuzz_crashes: 0,
+        min_fuzz_executions: 100_000,
+        corpus_digest: Some(DIGEST_1.to_string()),
+    });
+    assert_eq!(mut_exact.status, ChaosDrFreshness::Verified);
+    assert_eq!(mut_exact.uncovered_mutants, Some(400));
+    assert_eq!(
+        mut_exact.comparison.as_ref().unwrap().relation,
+        ExactRelation::Equal
+    );
+
+    // AI eval gate: passed_count > total_count (101 > 100) MUST NOT clamp to 10_000 bps and pass.
+    let bad_ai = verification_envelopes::evaluate_ai_lineage(&AiLineageManifest {
+        schema_version: verification_envelopes::AI_LINEAGE_SCHEMA.to_string(),
+        candidate_commit_sha: COMMIT_A.to_string(),
+        silent_model_routing: false,
+        auto_promotion_enabled: false,
+        artifacts: vec![AiArtifactNode {
+            artifact_id: "model-v1".to_string(),
+            kind: AiArtifactKind::ModelArtifact,
+            version_tag: "v1.0.0".to_string(),
+            commit_sha: COMMIT_A.to_string(),
+            content_digest: DIGEST_1.to_string(),
+            indexed_corpus_digest: None,
+            current_corpus_digest: None,
+            indexed_embedding_model_digest: None,
+            current_embedding_model_digest: None,
+        }],
+        eval_gates: vec![
+            AiEvalGateInput {
+                gate_id: "det-impossible".to_string(),
+                evaluator_kind: EvaluatorKind::DeterministicCheck,
+                passed_count: 101,
+                total_count: 100,
+                threshold_bps: 9_500,
+                claimed_authoritative: true,
+            },
+            AiEvalGateInput {
+                gate_id: "judge-non-auth".to_string(),
+                evaluator_kind: EvaluatorKind::LlmAsJudge,
+                passed_count: 100,
+                total_count: 100,
+                threshold_bps: 10_001,
+                claimed_authoritative: false,
+            },
+        ],
+    });
+    assert_eq!(bad_ai.status, ChaosDrFreshness::Failing);
+    assert!(!bad_ai.can_satisfy_verified_eval_gate);
+    assert!(!bad_ai.grants_readiness);
+    assert_eq!(bad_ai.eval_gate_verdicts[0].pass_rate_bps, None);
+    assert!(!bad_ai.eval_gate_verdicts[0].threshold_met);
+    assert!(!bad_ai.eval_gate_verdicts[0].can_grant_verified);
+    assert_eq!(
+        bad_ai.eval_gate_verdicts[0]
+            .comparison
+            .as_ref()
+            .unwrap()
+            .relation,
+        ExactRelation::InconsistentCounts
+    );
+    assert_eq!(
+        bad_ai.eval_gate_verdicts[1].knowledge_status,
+        KnowledgeStatus::InferredHypothesized
+    );
+    assert!(!bad_ai.eval_gate_verdicts[1].authoritative);
+    assert!(!bad_ai.eval_gate_verdicts[1].threshold_met);
+    assert!(
+        bad_ai
+            .violations
+            .iter()
+            .any(|v| v.code == "INCONSISTENT_EVAL_COUNTS")
+    );
+    assert!(
+        bad_ai
+            .violations
+            .iter()
+            .any(|v| v.code == "THRESHOLD_OUT_OF_DOMAIN")
+    );
+
+    // 4. Historical JSON schema without additive `comparison` / `uncovered_mutants` fields remains readable.
+    let legacy_verdict_json = json!({
+        "schema_version": "decapod.verification-envelope.v1",
+        "candidate_commit_sha": COMMIT_A,
+        "overall_status": "verified",
+        "flakiness_status": "verified",
+        "mutation_fuzz_status": "verified",
+        "perf_status": "verified",
+        "chaos_dr_status": "not_applicable",
+        "flakiness_results": [{
+            "schema_version": "verify_envelope.flakiness.v1",
+            "test_id": "legacy::test",
+            "status": "verified",
+            "outcome": "clean_pass",
+            "classification": "within_budget",
+            "observed_flake_rate_bps": 0,
+            "wilson_lower_bps": 0,
+            "wilson_upper_bps": 713,
+            "anti_masking_triggered": false,
+            "violations": []
+        }],
+        "mutation_fuzz_result": {
+            "schema_version": "verify_envelope.mutation_fuzz.v1",
+            "status": "verified",
+            "kill_rate_bps": 9200,
+            "violations": []
+        },
+        "perf_result": {
+            "schema_version": "verify_envelope.perf.v1",
+            "status": "verified",
+            "hardware_pin_matched": true,
+            "deltas": [{
+                "metric": "p50_latency_us",
+                "base": 20000,
+                "candidate": 20100,
+                "regression_bps": 50,
+                "budget_bps": 100,
+                "within_budget": true
+            }],
+            "violations": []
+        },
+        "chaos_dr_results": [],
+        "violations": [],
+        "grants_readiness": false,
+        "evidence_digest": DIGEST_1
+    });
+    let parsed_legacy: VerificationEnvelopeVerdict =
+        serde_json::from_value(legacy_verdict_json).expect("historical envelope verdict readable");
+    assert_eq!(
+        parsed_legacy.perf_result.as_ref().unwrap().deltas[0].base,
+        Some(20_000)
+    );
+    assert_eq!(
+        parsed_legacy.perf_result.as_ref().unwrap().deltas[0].comparison,
+        None
+    );
+    assert_eq!(
+        parsed_legacy
+            .mutation_fuzz_result
+            .as_ref()
+            .unwrap()
+            .uncovered_mutants,
+        None
+    );
+}
+
+#[test]
+fn issue_2955_cli_and_rpc_preserve_exact_u64_integers_without_float_loss() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+
+    // Values strictly beyond IEEE-754 f64 53-bit precision (2^53 = 9_007_199_254_740_992)
+    // and at u64::MAX boundary must remain exact and distinguishable across JSON CLI & RPC.
+    let base_large: u64 = 9_007_199_254_740_992;
+    let cand_large: u64 = 9_007_199_254_740_993;
+    let payload = VerificationEnvelopeInput {
+        schema_version: verification_envelopes::VERIFICATION_ENVELOPE_SCHEMA.to_string(),
+        candidate_commit_sha: COMMIT_A.to_string(),
+        flakiness: vec![FlakinessReceipt {
+            schema_version: verification_envelopes::VERIFY_ENVELOPE_FLAKINESS_SCHEMA.to_string(),
+            test_id: "core::large_exact".to_string(),
+            commit_sha: COMMIT_A.to_string(),
+            total_runs: u64::MAX,
+            first_attempt_passes: u64::MAX - 1,
+            retry_passes: 1,
+            failures: 0,
+            max_flake_rate_bps: 0,
+            base_total_runs: 0,
+            base_flake_or_fail_runs: 0,
+            claimed_clean_pass: false,
+        }],
+        mutation_fuzz: None,
+        perf: Some(PerfReceipt {
+            schema_version: verification_envelopes::VERIFY_ENVELOPE_PERF_SCHEMA.to_string(),
+            base_commit_sha: COMMIT_B.to_string(),
+            candidate_commit_sha: COMMIT_A.to_string(),
+            base_hardware: sample_hw(),
+            candidate_hardware: sample_hw(),
+            sample_count: 10,
+            base_metrics: PerfMetrics {
+                p50_latency_us: base_large,
+                p95_latency_us: u64::MAX - 1,
+                p99_latency_us: 20_000,
+                rss_kib: 100_000,
+                binary_bytes: 20_000_000,
+                wasm_bytes: None,
+                query_count: 10,
+            },
+            candidate_metrics: PerfMetrics {
+                p50_latency_us: cand_large,
+                p95_latency_us: u64::MAX,
+                p99_latency_us: 20_201,
+                rss_kib: 100_000,
+                binary_bytes: 20_000_000,
+                wasm_bytes: None,
+                query_count: 10,
+            },
+            budget: PerfBudget {
+                max_p50_regression_bps: 0,
+                max_p95_regression_bps: 1,
+                max_p99_regression_bps: 100,
+                max_rss_regression_bps: 100,
+                max_binary_regression_bps: 100,
+                max_wasm_regression_bps: None,
+                max_query_regression_bps: 0,
+            },
+        }),
+        chaos_dr: vec![],
+    };
+
+    let input_path = root.join("envelope_2955.json");
+    fs::write(&input_path, serde_json::to_string_pretty(&payload).unwrap()).unwrap();
+    let before = snapshot_tree(root);
+
+    // 1. CLI round-trip (`decapod verify-envelope evaluate --input ... --format json`)
+    let cli_out = decapod_cmd(root)
+        .args([
+            "verify-envelope",
+            "evaluate",
+            "--input",
+            input_path.to_str().unwrap(),
+            "--format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        cli_out.status.success(),
+        "verify-envelope CLI failed: {}",
+        String::from_utf8_lossy(&cli_out.stderr)
+    );
+    let cli_verdict: VerificationEnvelopeVerdict =
+        serde_json::from_slice(&cli_out.stdout).expect("parse CLI verdict");
+    assert_eq!(cli_verdict.overall_status, ChaosDrFreshness::Failing);
+    assert!(!cli_verdict.grants_readiness);
+
+    let perf_res = cli_verdict.perf_result.as_ref().unwrap();
+    let p50 = perf_res
+        .deltas
+        .iter()
+        .find(|d| d.metric == "p50_latency_us")
+        .unwrap();
+    assert_eq!(p50.base, Some(base_large));
+    assert_eq!(p50.candidate, Some(cand_large));
+    assert!(!p50.within_budget);
+    assert_eq!(
+        p50.comparison.as_ref().unwrap().relation,
+        ExactRelation::GreaterThan
+    );
+
+    let p95 = perf_res
+        .deltas
+        .iter()
+        .find(|d| d.metric == "p95_latency_us")
+        .unwrap();
+    assert_eq!(p95.base, Some(u64::MAX - 1));
+    assert_eq!(p95.candidate, Some(u64::MAX));
+    assert!(p95.within_budget);
+    assert_eq!(
+        p95.comparison.as_ref().unwrap().relation,
+        ExactRelation::LessThan
+    );
+
+    let p99 = perf_res
+        .deltas
+        .iter()
+        .find(|d| d.metric == "p99_latency_us")
+        .unwrap();
+    assert!(!p99.within_budget);
+    assert_eq!(p99.regression_bps, Some(100));
+    assert_eq!(
+        p99.comparison.as_ref().unwrap().relation,
+        ExactRelation::GreaterThan
+    );
+
+    assert_eq!(
+        cli_verdict.flakiness_results[0].status,
+        ChaosDrFreshness::Failing
+    );
+    assert_eq!(
+        cli_verdict.flakiness_results[0]
+            .comparison
+            .as_ref()
+            .unwrap()
+            .denominator,
+        Some(u64::MAX)
+    );
+
+    // 2. RPC round-trip (`verify.envelope.evaluate`) must produce identical exact verdict.
+    let rpc_params = json!({
+        "mode": "envelope",
+        "payload": payload
+    })
+    .to_string();
+    let rpc_out = decapod_cmd(root)
+        .args([
+            "rpc",
+            "--op",
+            "verify.envelope.evaluate",
+            "--params",
+            &rpc_params,
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        rpc_out.status.success(),
+        "verify.envelope.evaluate RPC failed: {}",
+        String::from_utf8_lossy(&rpc_out.stderr)
+    );
+    let rpc_json: Value = serde_json::from_slice(&rpc_out.stdout).unwrap();
+    assert_eq!(rpc_json["success"], true);
+    let rpc_verdict: VerificationEnvelopeVerdict =
+        serde_json::from_value(rpc_json["result"].clone()).unwrap();
+    assert_eq!(rpc_verdict, cli_verdict);
+
+    // 3. AI lineage CLI round-trip rejecting passed_count > total_count cleanly.
+    let ai_manifest = AiLineageManifest {
+        schema_version: verification_envelopes::AI_LINEAGE_SCHEMA.to_string(),
+        candidate_commit_sha: COMMIT_A.to_string(),
+        silent_model_routing: false,
+        auto_promotion_enabled: false,
+        artifacts: vec![AiArtifactNode {
+            artifact_id: "m1".to_string(),
+            kind: AiArtifactKind::ModelArtifact,
+            version_tag: "v1.0.0".to_string(),
+            commit_sha: COMMIT_A.to_string(),
+            content_digest: DIGEST_1.to_string(),
+            indexed_corpus_digest: None,
+            current_corpus_digest: None,
+            indexed_embedding_model_digest: None,
+            current_embedding_model_digest: None,
+        }],
+        eval_gates: vec![AiEvalGateInput {
+            gate_id: "det-impossible-cli".to_string(),
+            evaluator_kind: EvaluatorKind::DeterministicCheck,
+            passed_count: u64::MAX,
+            total_count: u64::MAX - 1,
+            threshold_bps: 9_000,
+            claimed_authoritative: true,
+        }],
+    };
+    let ai_path = root.join("ai_lineage_2955.json");
+    fs::write(
+        &ai_path,
+        serde_json::to_string_pretty(&ai_manifest).unwrap(),
+    )
+    .unwrap();
+    let ai_out = decapod_cmd(root)
+        .args([
+            "verify-envelope",
+            "ai-lineage",
+            "--input",
+            ai_path.to_str().unwrap(),
+            "--format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    assert!(ai_out.status.success());
+    let ai_verdict: AiLineageVerdict = serde_json::from_slice(&ai_out.stdout).unwrap();
+    assert_eq!(ai_verdict.status, ChaosDrFreshness::Failing);
+    assert_eq!(ai_verdict.eval_gate_verdicts[0].passed_count, u64::MAX);
+    assert_eq!(ai_verdict.eval_gate_verdicts[0].total_count, u64::MAX - 1);
+    assert_eq!(ai_verdict.eval_gate_verdicts[0].pass_rate_bps, None);
+    assert!(!ai_verdict.eval_gate_verdicts[0].threshold_met);
+    assert!(!ai_verdict.grants_readiness);
+
+    // 4. Fractional floats and integers above u64::MAX are rejected explicitly by CLI deserialization.
+    let overflow_json = serde_json::to_string(&payload)
+        .unwrap()
+        .replace(&cand_large.to_string(), "18446744073709551616");
+    let overflow_path = root.join("overflow_2955.json");
+    fs::write(&overflow_path, overflow_json).unwrap();
+    let overflow_out = decapod_cmd(root)
+        .args([
+            "verify-envelope",
+            "evaluate",
+            "--input",
+            overflow_path.to_str().unwrap(),
+            "--format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        !overflow_out.status.success(),
+        "integers > u64::MAX must be rejected explicitly"
+    );
+    let overflow_err = String::from_utf8_lossy(&overflow_out.stderr);
+    assert!(
+        overflow_err.contains("VERIFICATION_ENVELOPE_JSON_INVALID"),
+        "expected VERIFICATION_ENVELOPE_JSON_INVALID, got: {overflow_err}"
+    );
+
+    let float_json = serde_json::to_string(&payload)
+        .unwrap()
+        .replace("20201", "20200.5");
+    let float_path = root.join("float_2955.json");
+    fs::write(&float_path, float_json).unwrap();
+    let float_out = decapod_cmd(root)
+        .args([
+            "verify-envelope",
+            "evaluate",
+            "--input",
+            float_path.to_str().unwrap(),
+            "--format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        !float_out.status.success(),
+        "floating-point values for exact integer fields must be rejected explicitly"
+    );
+
+    // Zero repo mutation (excluding the temporary test inputs we wrote before snapshots).
+    let mut after = snapshot_tree(root);
+    after.remove("ai_lineage_2955.json");
+    after.remove("overflow_2955.json");
+    after.remove("float_2955.json");
+    assert_eq!(before, after);
 }
 
 // ============================================================================

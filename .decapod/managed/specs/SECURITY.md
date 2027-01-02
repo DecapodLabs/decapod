@@ -1,3 +1,10 @@
+## Verification Envelope Exact-Limit & Measurement Integrity Boundaries (#2955)
+
+- **No silent rounding forgiveness, count clamping, or zero coercion (`src/decapod/core/verification_envelopes.rs`)**:
+  - Presentation rounding (integer floor basis points) never governs acceptance: any exact regression or failure rate strictly exceeding an inclusive maximum (`lhs > rhs` in `u128` cross-multiplication), including positive increases below `1 bp` against a `0 bp` budget, fails closed (`PERF_REGRESSION_EXCEEDED` / `FLAKINESS_BUDGET_EXCEEDED`).
+  - Source counts are checked in overflow-free `u128` prior to rate derivation or `Unobserved` early returns: impossible run totals (`first_attempt_passes + retry_passes + failures != total_runs`, including `total_runs == 0` with nonzero counts or `base_flake_or_fail_runs > base_total_runs`), impossible mutant/fuzz totals (`killed + survived + timed_out > mutants_generated`, `fuzz_crashes > fuzz_executions`), and impossible AI eval counts (`passed_count > total_count`) fail closed with `None` rates instead of clamping to `10_000 bps` or passing.
+  - Out-of-domain basis-point thresholds (`> 10_000`) fail closed (`THRESHOLD_OUT_OF_DOMAIN`) even on improvements or zero-sample inputs; missing optional/budgeted metric operands (`wasm_bytes`) fail closed (`MISSING_METRIC_OPERAND`) with `None` rather than coercing to measured zero; `grants_readiness: false`, hardware pin enforcement, and non-authoritative `LlmAsJudge`/`ProbabilisticMetric` restrictions remain invariant.
+
 ## Inline Heartbeat Custody Fencing (#2907), Merge Spec Regression Prevention (#2909) & Normalization Fail-Closed Boundaries (#2898)
 
 - **Strict same-holder, same-generation lease fencing & `INV-DAEMONLESS` (`#2907`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`)**:
@@ -2317,7 +2324,7 @@ An absent parent cannot start a new history. A native revision takes precedence 
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
+- Repository signal fingerprint: `d52bd02da98aed95ee3742494fb614038ca05f3ba36e21455af5803f2df4702d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

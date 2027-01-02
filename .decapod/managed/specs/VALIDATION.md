@@ -1,3 +1,13 @@
+## Verification Envelope Exact-Limit & Count Consistency Verification (#2955)
+
+- **Focused unit & integration test coverage (`src/decapod/core/verification_envelopes.rs`, `tests/horizon_wave5_verification_data_identity_scorecard.rs`)**:
+  - `core::verification_envelopes::tests::exact_perf_limits_reject_fractional_overflow_and_sub_bp_on_zero_budget_2955`: exercises `20,199` (`99.5 bp`, pass), `20,200` (`100.0 bp`, pass), and `20,201` (`100.5 bp`, fail with `PERF_REGRESSION_EXCEEDED` despite `display_bps = 100`) against `20,000` at `100 bp` max, plus `20,001` (`0.5 bp`) failing a `0 bp` budget with retained `ExactBoundComparison` operands, units, direction, and relation.
+  - `core::verification_envelopes::tests::exact_flakiness_limits_and_inconsistent_run_totals_2955` & `wilson_interval_exact_integer_bounds_remain_overflow_free_at_u64_max`: verifies `199`/`200`/`201` of `20,000` runs against `100 bp` max, `1/20,000` against `0 bp`, retry-history preservation (`FlakyPassOnRetry`), impossible run counts (`total_runs == 0` with nonzero passes, `u64` sum overflow, `base_flake_or_fail_runs > base_total_runs`), and overflow-free 95% Wilson bounds at `u64::MAX`.
+  - `core::verification_envelopes::tests::mutation_partial_accounting_and_inconsistent_counts_2955`: confirms partial mutant accounting (`killed + survived + timed_out <= mutants_generated`) passes while reporting exact `uncovered_mutants`, and rejects impossible totals (`mutants_generated == 0` with `mutants_killed > 0`) before rate derivation.
+  - `tests/horizon_wave5_verification_data_identity_scorecard.rs::issue_2955_exact_perf_flakiness_mutation_eval_limits_and_count_consistency`: covers the `#2452` performance fixture (`L174-L214`), improvements, zero baseline (`0->0` vs `0->1`), out-of-domain thresholds (`10_001`), `u64::MAX` boundaries, optional vs missing `wasm_bytes` operands and explicit `max_wasm_regression_bps`, minimum-bound mutation/AI eval gates (`passed_count > total_count` never clamped to pass), non-authoritative `LlmAsJudge` preservation, and historical v1 JSON verdict deserialization.
+  - `tests/horizon_wave5_verification_data_identity_scorecard.rs::issue_2955_cli_and_rpc_preserve_exact_u64_integers_without_float_loss`: exercises `decapod verify-envelope {evaluate, ai-lineage}` and `verify.envelope.evaluate` RPC round-trips on distinct integers beyond IEEE-754 `f64` 53-bit precision (`2^53` and `u64::MAX - 1` vs `u64::MAX`), explicit rejection of `u64::MAX + 1` and fractional JSON numbers, `grants_readiness: false`, and zero repository mutation.
+  - Full verification and `#2452` regression suite run under Decapod's configured remote GitHub Actions preflight (`decapod validate`).
+
 ## Inline Poll-Loop Lease Heartbeat (#2907), Merge Spec Heading Regression (#2909) & Normalization Polish (#2898) Verification
 
 - **RED -> GREEN baseline reproduction on `3fba1527b`**:
@@ -3610,7 +3620,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
+- Repository signal fingerprint: `d52bd02da98aed95ee3742494fb614038ca05f3ba36e21455af5803f2df4702d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

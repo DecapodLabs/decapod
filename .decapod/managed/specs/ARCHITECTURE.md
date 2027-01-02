@@ -1,3 +1,14 @@
+## Exact Verification Envelope Bounds & Measurement Count Consistency Architecture (#2955)
+
+- **Shared exact-integer rational bound evaluator (`src/decapod/core/verification_envelopes.rs`)**:
+  - Replaces floor-truncated integer basis-point comparisons with exact `u128` cross-multiplication (`evaluate_exact_rate_bound` and `check_perf_metric`) comparing `numerator * 10_000` against `threshold_bps * denominator` prior to any presentation rounding, while keeping display floor basis points (`display_bps`), truncation (`display_bps_truncated`), and `u32::MAX` display saturation (`display_bps_saturated`) strictly informational.
+  - Preserves exact operands, units (`us`, `kib`, `bytes`, `queries`, `runs`, `mutants`, `cases`), bound direction (`BoundKind::{Maximum, Minimum}`), measurement direction (`MeasurementDirection`), and decisive relation (`ExactRelation`) inside additive `ExactBoundComparison` metadata across `PerfMetricDelta`, `FlakinessEvaluation`, `MutationFuzzEvaluation`, and `AiEvalGateVerdict` while keeping `u64`/`u32` JSON serialization lossless and avoiding raw `u128` JSON range failures.
+  - Eliminates `u128` intermediate overflow in `wilson_interval_95_bps` up to `u64::MAX` by splitting `(k * (n - k)) / n` and `(k * (n - k)) % n` prior to scaling by `WILSON_Z2_SCALED * BPS_SCALE`.
+- **Pre-derivation count consistency, partial accounting, and optional metric operand custody (`src/decapod/core/verification_envelopes.rs`)**:
+  - Validates exact `u128` sums and domain bounds (`0..=10_000` bps) before deriving rates or taking `Unobserved` early returns across `evaluate_flakiness` (`INCONSISTENT_RUN_COUNTS`), `evaluate_mutation_fuzz` (`INCONSISTENT_MUTANT_COUNTS`, `INCONSISTENT_FUZZ_COUNTS`), `evaluate_perf` (`THRESHOLD_OUT_OF_DOMAIN`, `MISSING_METRIC_OPERAND`), and `evaluate_ai_lineage` (removing `.min(gate.total_count)` clamping in favor of `INCONSISTENT_EVAL_COUNTS`).
+  - Preserves permitted partial mutant accounting (`killed + survived + timed_out <= mutants_generated`) and exposes the exact uncovered remainder via `MutationFuzzEvaluation::uncovered_mutants`.
+  - Routes optional `wasm_bytes` through `check_optional_perf_metric` to distinguish genuinely absent optional metrics (`(None, None)` with `max_wasm_regression_bps: None`) from missing required operands or explicit-budget absences without coercing missing operands to measured zero.
+
 ## Inline Remote-CI Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Polish (#2898)
 
 - **Synchronous inline poll-loop lease heartbeat (`#2907`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/validation_history.rs`, `src/decapod/lib.rs`)**:
@@ -3653,7 +3664,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 <!-- decapod:codebase-attestation:start -->
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
+- Repository signal fingerprint: `d52bd02da98aed95ee3742494fb614038ca05f3ba36e21455af5803f2df4702d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
