@@ -7,10 +7,12 @@
 
 use super::*;
 use crate::core::sidecar_state::{
-    ActiveFrontierState, ClaimDecision, SidecarStateRepo, TaskCompletionProvenance,
+    ActiveFrontierState, ClaimDecision, LeaseRefState, SidecarStateRepo, TaskCompletionProvenance,
 };
 use crate::core::state_backend::{
-    FrontierTask, FrontierTodoStore, LeaseAuthority, TaskCompletionReceipt, TaskRequirementSelector,
+    ExpiredLeaseContinuity, FrontierTask, FrontierTodoStore, LeaseAuthority, TaskCompletionReceipt,
+    TaskRequirementSelector, frontier_task_contract_digest,
+    frontier_task_contract_digest_at_revision,
 };
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
@@ -183,25 +185,129 @@ fn expected_repository_for_store_root(root: &Path) -> Option<String> {
 }
 
 fn task_contract_digest(task: &FrontierTask) -> String {
-    let mut deps = task.depends_on.clone();
-    deps.sort();
-    deps.dedup();
-    let mut tags = task.tags.clone();
-    tags.sort();
-    tags.dedup();
-    let contract_payload = serde_json::json!({
-        "id": task.id,
-        "title": task.title,
-        "description": task.description,
-        "scope": task.scope,
-        "depends_on": deps,
-        "tags": tags,
-        "revision": task.revision,
-    });
-    format!(
-        "sha256:{:x}",
-        Sha256::digest(contract_payload.to_string().as_bytes())
-    )
+    frontier_task_contract_digest(task)
+}
+
+/// Strictly verify sidecar task continuity for historical proof consumption (#2926).
+///
+/// Permits historical completion only when either:
+/// 1. The original exclusive lease ref is still held by the same owner at the same
+///    monotonic `lease_generation` (non-provisional) with an unchanged task contract, OR
+/// 2. The lease ref was removed by automatic `session.expired` cleanup that atomically
+///    persisted `ExpiredLeaseContinuity` bound to the exact prior owner, generation,
+///    revisions, non-provisional authority, and pre-expiry contract digest, with zero
+///    intervening claims, releases, handoffs, or contract/revision edits.
+///
+/// Existing records without continuity evidence and all explicit releases, yields,
+/// handoffs, contract changes, and intervening claims fail closed with a precise
+/// diagnostic and actionable recovery that preserves historical proof.
+fn verify_sidecar_historical_task_continuity(
+    raw_task: &FrontierTask,
+    continuity: Option<&ExpiredLeaseContinuity>,
+    active_lease: Option<&LeaseRefState>,
+    binding: &HistoricalTaskBinding,
+) -> Result<(), error::DecapodError> {
+    if !matches!(raw_task.status.as_str(), "open" | "in_progress") {
+        return Err(error::DecapodError::ValidationError(
+            "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task status is no longer open or in_progress; historical proof remains preserved—inspect task state rather than marking a weaker completion verified"
+                .into(),
+        ));
+    }
+
+    if let Some(lease) = active_lease {
+        if lease.authority == LeaseAuthority::LocalProvisionalOffline {
+            return Err(error::DecapodError::ValidationError(
+                "VALIDATION_HISTORY_TASK_STALE: PROVISIONAL_LEASE_UNRECONCILED: task holds only an offline provisional lease; reconcile custody against canonical authority before consuming historical proof"
+                    .into(),
+            ));
+        }
+        if task_contract_digest(raw_task) != binding.contract_digest {
+            return Err(error::DecapodError::ValidationError(
+                "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task contract, dependencies, tags or revision changed after validation; historical proof remains preserved—obtain fresh validation for the updated task rather than marking a weaker completion verified"
+                    .into(),
+            ));
+        }
+        if lease.lease_generation as i64 != binding.lease_generation
+            || lease.agent_id != binding.assignee
+        {
+            return Err(error::DecapodError::ValidationError(
+                "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task lease generation or holder changed after validation (intervening claim or handoff); historical proof remains preserved—obtain fresh validation under current custody"
+                    .into(),
+            ));
+        }
+        return Ok(());
+    }
+
+    // Defensive compatibility for synthetic fixtures that never acquired a lease (generation 0).
+    if binding.lease_generation == 0 && raw_task.lease_generation == 0 {
+        if task_contract_digest(raw_task) != binding.contract_digest {
+            return Err(error::DecapodError::ValidationError(
+                "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task contract, dependencies, tags or revision changed after validation; historical proof remains preserved—obtain fresh validation for the updated task"
+                    .into(),
+            ));
+        }
+        return Ok(());
+    }
+
+    let Some(ev) = continuity else {
+        if raw_task.lease_generation as i64 != binding.lease_generation {
+            return Err(error::DecapodError::ValidationError(
+                "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task lease generation changed after validation (intervening claim or handoff); historical proof remains preserved—obtain fresh validation under current custody"
+                    .into(),
+            ));
+        }
+        return Err(error::DecapodError::ValidationError(
+            "VALIDATION_HISTORY_TASK_STALE: TASK_EXPIRY_CONTINUITY_MISSING: task lease was explicitly released or predates atomic automatic session-expiry continuity evidence; historical proof remains preserved—obtain fresh validation under a new claim rather than downgrading to an unverified completion"
+                .into(),
+        ));
+    };
+
+    if ev.reason != "session.expired" {
+        return Err(error::DecapodError::ValidationError(
+            "VALIDATION_HISTORY_TASK_STALE: TASK_EXPIRY_CONTINUITY_INVALID: continuity evidence was not recorded by automatic session-expiry cleanup; historical proof remains preserved—obtain fresh validation under current custody"
+                .into(),
+        ));
+    }
+    if ev.prior_lease_authority == LeaseAuthority::LocalProvisionalOffline {
+        return Err(error::DecapodError::ValidationError(
+            "VALIDATION_HISTORY_TASK_STALE: PROVISIONAL_LEASE_UNRECONCILED: expired lease originated from an offline provisional claim and cannot establish verified continuity; historical proof remains preserved—obtain fresh authoritative validation"
+                .into(),
+        ));
+    }
+    if ev.prior_assignee.trim().is_empty()
+        || ev.prior_assignee != binding.assignee
+        || ev.prior_lease_generation == 0
+        || ev.prior_lease_generation as i64 != binding.lease_generation
+        || raw_task.lease_generation != ev.prior_lease_generation
+        || raw_task.assigned_to.is_some()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task lease generation or holder does not match automatic session-expiry continuity evidence; historical proof remains preserved—obtain fresh validation under current custody"
+                .into(),
+        ));
+    }
+    let expected_post_rev = ev
+        .prior_frontier_revision
+        .max(ev.prior_lease_revision)
+        .saturating_add(1);
+    if ev.post_expiry_frontier_revision != expected_post_rev
+        || raw_task.revision != ev.post_expiry_frontier_revision
+    {
+        return Err(error::DecapodError::ValidationError(
+            "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task revision advanced after automatic session-expiry cleanup; historical proof remains preserved—obtain fresh validation for the updated task"
+                .into(),
+        ));
+    }
+    if ev.prior_contract_digest != binding.contract_digest
+        || frontier_task_contract_digest_at_revision(raw_task, ev.prior_frontier_revision)
+            != binding.contract_digest
+    {
+        return Err(error::DecapodError::ValidationError(
+            "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task contract, dependencies, or tags changed relative to validation capture; historical proof remains preserved—obtain fresh validation for the updated task rather than marking a weaker completion verified"
+                .into(),
+        ));
+    }
+    Ok(())
 }
 
 fn receipt_verification_projection(
@@ -1413,7 +1519,7 @@ pub(super) fn complete_task_state(
         &provenance,
         expected_revision.map(|v| v as u64),
         now_secs,
-        |frontier, receipts| {
+        |frontier, receipts, _active_lease| {
             let readiness = dependency_readiness_from_snapshot(
                 &local_check,
                 expected_repo.as_deref(),
@@ -1504,25 +1610,13 @@ pub(crate) fn complete_task_state_from_verified_proof(
 
     if let Some(active) = frontier_snap.tasks.get(task_id) {
         let current_binding = proof.task_binding();
-        if task_contract_digest(active) != current_binding.contract_digest {
-            return Err(error::DecapodError::ValidationError(
-                "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task contract, dependencies, tags or revision changed after validation"
-                    .into(),
-            ));
-        }
-        let active_with_lease = sidecar.get_task(task_id)?.ok_or_else(|| {
-            error::DecapodError::NotFound(format!("task '{task_id}' not found in active frontier"))
-        })?;
-        if active_with_lease.lease_generation > 0
-            && (active_with_lease.lease_generation as i64 != current_binding.lease_generation
-                || active_with_lease.assigned_to.as_deref()
-                    != Some(current_binding.assignee.as_str()))
-        {
-            return Err(error::DecapodError::ValidationError(
-                "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task lease generation or holder changed after validation"
-                    .into(),
-            ));
-        }
+        let active_lease = local_check.read_task_lease_state(task_id)?;
+        verify_sidecar_historical_task_continuity(
+            active,
+            frontier_snap.expired_lease_continuity.get(task_id),
+            active_lease.as_ref(),
+            current_binding,
+        )?;
         let bound_req =
             crate::core::validation_history::check_sidecar_proof_applicable_for_completion(
                 &local_check,
@@ -1546,19 +1640,19 @@ pub(crate) fn complete_task_state_from_verified_proof(
             &provenance,
             expected_revision.map(|v| v as u64),
             now_secs,
-            |frontier, receipts| {
+            |frontier, receipts, commit_lease| {
                 let current_task = frontier.tasks.get(task_id).ok_or_else(|| {
                     error::DecapodError::ValidationError(
                         "VALIDATION_HISTORY_TASK_STALE: task disappeared before completion commit"
                             .into(),
                     )
                 })?;
-                if task_contract_digest(current_task) != current_binding.contract_digest {
-                    return Err(error::DecapodError::ValidationError(
-                        "VALIDATION_HISTORY_TASK_STALE: task contract changed between check and commit"
-                            .into(),
-                    ));
-                }
+                verify_sidecar_historical_task_continuity(
+                    current_task,
+                    frontier.expired_lease_continuity.get(task_id),
+                    commit_lease,
+                    current_binding,
+                )?;
                 let readiness = dependency_readiness_from_snapshot(
                     &local_check,
                     expected_repository,
@@ -2015,21 +2109,22 @@ pub(super) fn check_validation_binding_state(
     let local = sidecar.clone().local_only();
     let (frontier_oid, frontier) = local.load_frontier_with_oid()?;
     if let Some(raw_task) = frontier.tasks.get(&binding.task_id) {
-        let task = local
-            .task_from_frontier_checked(frontier_oid.as_deref(), &frontier, &binding.task_id)?
-            .ok_or_else(|| {
-                error::DecapodError::ValidationError(
-                    "VALIDATION_HISTORY_TASK_STALE: task disappeared from active frontier".into(),
-                )
-            })?;
-        if task_contract_digest(raw_task) != binding.contract_digest {
-            return Err(error::DecapodError::ValidationError(
-                "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task contract changed after validation capture"
-                    .into(),
-            ));
-        }
-        let now_secs = now_unix_secs();
         if !allow_lifecycle_progress {
+            let task = local
+                .task_from_frontier_checked(frontier_oid.as_deref(), &frontier, &binding.task_id)?
+                .ok_or_else(|| {
+                    error::DecapodError::ValidationError(
+                        "VALIDATION_HISTORY_TASK_STALE: task disappeared from active frontier"
+                            .into(),
+                    )
+                })?;
+            if task_contract_digest(raw_task) != binding.contract_digest {
+                return Err(error::DecapodError::ValidationError(
+                    "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: task contract changed after validation capture"
+                        .into(),
+                ));
+            }
+            let now_secs = now_unix_secs();
             if task.assigned_to.as_deref() != Some(binding.assignee.as_str())
                 || task.lease_generation as i64 != binding.lease_generation
                 || task.lease_expires_at.is_none_or(|exp| exp <= now_secs)
@@ -2041,15 +2136,15 @@ pub(super) fn check_validation_binding_state(
                         .into(),
                 ));
             }
-        } else if task.lease_generation > 0
-            && (task.lease_generation as i64 != binding.lease_generation
-                || task.assigned_to.as_deref() != Some(binding.assignee.as_str()))
-        {
-            return Err(error::DecapodError::ValidationError(
-                "VALIDATION_HISTORY_TASK_STALE: TASK_LIFECYCLE_CUSTODY_CHANGED: lease custody changed"
-                    .into(),
-            ));
+            return Ok(());
         }
+        let active_lease = local.read_task_lease_state(&binding.task_id)?;
+        verify_sidecar_historical_task_continuity(
+            raw_task,
+            frontier.expired_lease_continuity.get(&binding.task_id),
+            active_lease.as_ref(),
+            binding,
+        )?;
         return Ok(());
     }
     if allow_lifecycle_progress {
@@ -2172,6 +2267,7 @@ pub(super) fn cleanup_session_assignments_state(
     sidecar: &SidecarStateRepo,
     root: &Path,
     stale_agents: &[String],
+    reason: &str,
 ) -> Result<usize, error::DecapodError> {
     if stale_agents.is_empty() {
         return Ok(0);
@@ -2180,18 +2276,27 @@ pub(super) fn cleanup_session_assignments_state(
     let leases = sidecar.list_active_leases()?;
     let mut released = 0usize;
     for lease in leases {
-        if stale_agents.iter().any(|a| a == &lease.agent_id)
-            && sidecar
-                .release_lease(
+        if stale_agents.iter().any(|a| a == &lease.agent_id) {
+            let outcome = if reason == "session.expired" {
+                sidecar.expire_lease(
+                    &lease.task_id,
+                    &lease.agent_id,
+                    lease.lease_generation,
+                    reason,
+                    now_secs,
+                )
+            } else {
+                sidecar.release_lease(
                     &lease.task_id,
                     &lease.agent_id,
                     lease.lease_generation,
                     now_secs,
                 )
-                .is_ok()
-        {
-            let _ = authoring::retire_state_task_bindings(root, &lease.task_id);
-            released += 1;
+            };
+            if outcome.is_ok() {
+                let _ = authoring::retire_state_task_bindings(root, &lease.task_id);
+                released += 1;
+            }
         }
     }
     Ok(released)
@@ -4054,6 +4159,897 @@ private_only = true
         assert_eq!(
             task_foreign.lease_generation,
             foreign_claim.lease_generation
+        );
+    }
+
+    fn binding_for_active_task(sidecar: &SidecarStateRepo, task_id: &str) -> HistoricalTaskBinding {
+        let (_, frontier) = sidecar.load_frontier_with_oid().unwrap();
+        let raw_task = frontier.tasks.get(task_id).expect("raw frontier task");
+        let overlaid = sidecar.get_task(task_id).unwrap().expect("overlaid task");
+        let contract_digest = task_contract_digest(raw_task);
+        let checkpoint_payload = serde_json::json!({
+            "contract_digest": contract_digest,
+            "lease_generation": overlaid.lease_generation,
+            "lease_expires_at": overlaid.lease_expires_at,
+        });
+        let checkpoint_digest = format!(
+            "sha256:{:x}",
+            Sha256::digest(checkpoint_payload.to_string().as_bytes())
+        );
+        HistoricalTaskBinding {
+            task_id: overlaid.id,
+            revision: overlaid.revision as i64,
+            status: overlaid.status,
+            contract_digest,
+            checkpoint_digest,
+            assignee: overlaid.assigned_to.unwrap_or_default(),
+            lease_generation: overlaid.lease_generation as i64,
+        }
+    }
+
+    #[test]
+    fn issue_2926_natural_session_expiry_preserves_verified_historical_completion() {
+        let f = make_state_project("expiry-2926-natural");
+        let now = now_unix_secs();
+        f.sidecar.add_task(make_task("task_exp", &[])).unwrap();
+        f.sidecar.add_task(make_task("task_other", &[])).unwrap();
+        f.sidecar.add_task(make_task("task_revoked", &[])).unwrap();
+
+        let claim = f
+            .sidecar
+            .claim_task("task_exp", "agent-owner", 600, &[], now)
+            .unwrap();
+        assert_eq!(claim.lease_generation, 1);
+        assert_eq!(claim.revision, 2);
+
+        let binding = binding_for_active_task(&f.sidecar, "task_exp");
+        let epoch =
+            crate::core::validation_epoch::active_validation_epoch_bounded(&f.repo).unwrap();
+        let proof = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            binding.clone(),
+            epoch.clone(),
+            None,
+            now + 1,
+        )
+        .unwrap();
+
+        // Also prepare a revoked proof on task_revoked to verify revocation still rejects after expiry.
+        f.sidecar
+            .claim_task("task_revoked", "agent-owner", 600, &[], now)
+            .unwrap();
+        let revoked_binding = binding_for_active_task(&f.sidecar, "task_revoked");
+        let revoked_proof = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            revoked_binding,
+            epoch,
+            None,
+            now + 1,
+        )
+        .unwrap();
+
+        // Automatic session.expired cleanup removes active leases and atomically records continuity.
+        let released = cleanup_session_assignments_state(
+            &f.sidecar,
+            &f.store.root,
+            &["agent-owner".to_string()],
+            "session.expired",
+        )
+        .unwrap();
+        assert_eq!(released, 2);
+
+        let after_exp = f.sidecar.get_task("task_exp").unwrap().unwrap();
+        assert_eq!(after_exp.status, "open");
+        assert_eq!(after_exp.assigned_to, None);
+        assert_eq!(after_exp.revision, 3);
+        assert_eq!(after_exp.lease_generation, 1);
+        assert!(
+            f.sidecar
+                .read_task_lease_state("task_exp")
+                .unwrap()
+                .is_none()
+        );
+
+        let (_, frontier_after) = f.sidecar.load_frontier_with_oid().unwrap();
+        let ev = frontier_after
+            .expired_lease_continuity
+            .get("task_exp")
+            .expect("automatic session.expired cleanup must persist continuity evidence");
+        assert_eq!(ev.reason, "session.expired");
+        assert_eq!(ev.prior_assignee, "agent-owner");
+        assert_eq!(ev.prior_lease_generation, 1);
+        assert_eq!(ev.prior_frontier_revision, 1);
+        assert_eq!(ev.post_expiry_frontier_revision, 3);
+        assert_eq!(ev.prior_contract_digest, binding.contract_digest);
+
+        // Live custody / mutation gates MUST remain strictly unchanged.
+        let live_err = check_validation_binding_state(&f.sidecar, &binding, false)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            live_err.contains("VALIDATION_HISTORY_TASK_STALE"),
+            "live validation binding check must still fail closed after expiry: {live_err}"
+        );
+        let exec_err =
+            capture_execution_custody_state(&f.sidecar, "task_exp", "agent-owner", false)
+                .unwrap_err()
+                .to_string();
+        assert!(
+            exec_err.contains("EXECUTION_CUSTODY_STALE"),
+            "live execution custody gate must stay fail-closed after expiry: {exec_err}"
+        );
+
+        // Historical lifecycle check and candidate discovery succeed for natural expiry continuity.
+        check_validation_binding_state(&f.sidecar, &binding, true)
+            .expect("historical binding check must recognize verified session.expired continuity");
+        assert_eq!(
+            validation_history::latest_candidate_for_task(&f.store, "task_exp").as_deref(),
+            Some(f.candidate_sha.as_str())
+        );
+
+        // Wrong owner and unrelated task remain strictly rejected.
+        let owner_err = complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-other",
+            "task_exp",
+            &proof,
+            None,
+            now + 5,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(owner_err.contains("VALIDATION_HISTORY_OWNER_MISMATCH"));
+        let task_err = complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-owner",
+            "task_other",
+            &proof,
+            None,
+            now + 5,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(task_err.contains("VALIDATION_HISTORY_TASK_MISMATCH"));
+
+        // Revoked proof remains strictly rejected even with valid automatic-expiry continuity.
+        validation_history::revoke_sidecar_validation_proof(
+            &f.sidecar,
+            &validation_history::SidecarProofDispositionInput {
+                target_record_id: revoked_proof.record_id(),
+                target_record_digest: revoked_proof.record_digest(),
+                target_task_id: "task_revoked",
+                candidate_sha: revoked_proof.candidate_sha(),
+                actor: "agent-owner",
+                reason: "revoked after expiry",
+                now_secs: now + 6,
+            },
+        )
+        .unwrap();
+        let revoked_err = complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-owner",
+            "task_revoked",
+            &revoked_proof,
+            None,
+            now + 7,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            revoked_err.contains("REVOKED") || revoked_err.contains("revoked"),
+            "revoked proof must remain rejected after expiry: {revoked_err}"
+        );
+        assert!(f.sidecar.get_task("task_revoked").unwrap().is_some());
+
+        // Original owner completes task_exp with verified proof WITHOUT re-claim.
+        let done = complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-owner",
+            "task_exp",
+            &proof,
+            Some(3),
+            now + 8,
+        )
+        .expect("original owner must complete verified historical task after natural session.expired cleanup");
+        assert_eq!(done["status"], "ok");
+        assert_eq!(done["verification_status"], "VERIFIED");
+        assert_eq!(done["completion"], "historical_validation");
+        assert_eq!(done["lease_generation"], 1);
+        assert_eq!(done["revision"], 4);
+        assert!(f.sidecar.get_task("task_exp").unwrap().is_none());
+
+        let (_, frontier_done) = f.sidecar.load_frontier_with_oid().unwrap();
+        assert!(
+            !frontier_done
+                .expired_lease_continuity
+                .contains_key("task_exp")
+        );
+        let receipt = f.sidecar.get_completed_task("task_exp").unwrap().unwrap();
+        assert_eq!(receipt.verification_status.as_deref(), Some("VERIFIED"));
+        assert_eq!(
+            receipt.validated_commit_sha.as_deref(),
+            Some(f.candidate_sha.as_str())
+        );
+        assert_eq!(receipt.completed_by, "agent-owner");
+        assert_eq!(receipt.lease_generation, 1);
+    }
+
+    #[test]
+    fn issue_2926_explicit_release_yield_handoff_and_legacy_missing_evidence_fail_closed() {
+        let f = make_state_project("expiry-2926-fail-closed");
+        let now = now_unix_secs();
+        let epoch =
+            crate::core::validation_epoch::active_validation_epoch_bounded(&f.repo).unwrap();
+
+        // Direct guard: expire_lease rejects non-session.expired reasons.
+        f.sidecar
+            .add_task(make_task("task_bad_reason", &[]))
+            .unwrap();
+        f.sidecar
+            .claim_task("task_bad_reason", "agent-a", 600, &[], now)
+            .unwrap();
+        let bad_reason = f
+            .sidecar
+            .expire_lease("task_bad_reason", "agent-a", 1, "session.release", now + 1)
+            .unwrap_err()
+            .to_string();
+        assert!(bad_reason.contains("LEASE_EXPIRY_REASON_INVALID"));
+
+        // 1. Explicit session.release cleanup must NOT create continuity evidence.
+        f.sidecar.add_task(make_task("task_sess_rel", &[])).unwrap();
+        f.sidecar
+            .claim_task("task_sess_rel", "agent-a", 600, &[], now)
+            .unwrap();
+        let b_sess_rel = binding_for_active_task(&f.sidecar, "task_sess_rel");
+        let p_sess_rel = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            b_sess_rel.clone(),
+            epoch.clone(),
+            None,
+            now + 1,
+        )
+        .unwrap();
+        cleanup_session_assignments_state(
+            &f.sidecar,
+            &f.store.root,
+            &["agent-a".to_string()],
+            "session.release",
+        )
+        .unwrap();
+        let err_sess_rel = complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-a",
+            "task_sess_rel",
+            &p_sess_rel,
+            None,
+            now + 2,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            err_sess_rel.contains("TASK_EXPIRY_CONTINUITY_MISSING"),
+            "explicit session.release must fail closed: {err_sess_rel}"
+        );
+        assert!(check_validation_binding_state(&f.sidecar, &b_sess_rel, true).is_err());
+        assert!(f.sidecar.get_task("task_sess_rel").unwrap().is_some());
+
+        // 2. Explicit todo release fails closed and preserves proof.
+        f.sidecar.add_task(make_task("task_release", &[])).unwrap();
+        f.sidecar
+            .claim_task("task_release", "agent-b", 600, &[], now)
+            .unwrap();
+        let b_rel = binding_for_active_task(&f.sidecar, "task_release");
+        let p_rel = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            b_rel,
+            epoch.clone(),
+            None,
+            now + 1,
+        )
+        .unwrap();
+        f.sidecar
+            .release_task_by_actor("task_release", "agent-b", now + 2)
+            .unwrap();
+        let err_rel = complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-b",
+            "task_release",
+            &p_rel,
+            None,
+            now + 3,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            err_rel.contains("TASK_EXPIRY_CONTINUITY_MISSING"),
+            "got: {err_rel}"
+        );
+
+        // 3. Explicit yield fails closed.
+        f.sidecar.add_task(make_task("task_yield", &[])).unwrap();
+        f.sidecar
+            .claim_task("task_yield", "agent-c", 600, &[], now)
+            .unwrap();
+        let b_yield = binding_for_active_task(&f.sidecar, "task_yield");
+        let p_yield = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            b_yield,
+            epoch.clone(),
+            None,
+            now + 1,
+        )
+        .unwrap();
+        f.sidecar
+            .yield_lease("task_yield", "agent-c", "done for today", now + 2)
+            .unwrap();
+        let err_yield = complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-c",
+            "task_yield",
+            &p_yield,
+            None,
+            now + 3,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            err_yield.contains("TASK_EXPIRY_CONTINUITY_MISSING"),
+            "got: {err_yield}"
+        );
+
+        // 4. Explicit release AFTER automatic expiry destroys expiry continuity.
+        f.sidecar
+            .add_task(make_task("task_exp_then_rel", &[]))
+            .unwrap();
+        f.sidecar
+            .claim_task("task_exp_then_rel", "agent-d", 600, &[], now)
+            .unwrap();
+        let b_exp_rel = binding_for_active_task(&f.sidecar, "task_exp_then_rel");
+        let p_exp_rel = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            b_exp_rel,
+            epoch.clone(),
+            None,
+            now + 1,
+        )
+        .unwrap();
+        f.sidecar
+            .expire_lease(
+                "task_exp_then_rel",
+                "agent-d",
+                1,
+                "session.expired",
+                now + 2,
+            )
+            .unwrap();
+        f.sidecar
+            .release_task_by_actor("task_exp_then_rel", "agent-d", now + 3)
+            .unwrap();
+        let err_exp_rel = complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-d",
+            "task_exp_then_rel",
+            &p_exp_rel,
+            None,
+            now + 4,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            err_exp_rel.contains("TASK_EXPIRY_CONTINUITY_MISSING"),
+            "explicit release after expiry must clear continuity: {err_exp_rel}"
+        );
+
+        // 5. Handoff to another agent fails closed.
+        f.sidecar.add_task(make_task("task_handoff", &[])).unwrap();
+        f.sidecar
+            .claim_task("task_handoff", "agent-e", 600, &[], now)
+            .unwrap();
+        let b_ho = binding_for_active_task(&f.sidecar, "task_handoff");
+        let p_ho = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            b_ho,
+            epoch,
+            None,
+            now + 1,
+        )
+        .unwrap();
+        f.sidecar
+            .handoff_task(
+                "task_handoff",
+                Some("agent-e"),
+                "agent-e",
+                "agent-f",
+                "handoff",
+                600,
+                now + 2,
+            )
+            .unwrap();
+        let err_ho = complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-e",
+            "task_handoff",
+            &p_ho,
+            None,
+            now + 3,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            err_ho.contains("TASK_LIFECYCLE_CUSTODY_CHANGED"),
+            "handoff must fail closed: {err_ho}"
+        );
+        // Proof remains preserved in sidecar verification archive (selectable by exact record_id).
+        let preserved = validation_history::lookup_record(
+            &f.repo,
+            &f.store,
+            &f.candidate_sha,
+            p_ho.record_id(),
+        )
+        .unwrap();
+        assert_eq!(preserved.candidate_sha(), f.candidate_sha);
+        assert_eq!(preserved.record_digest(), p_ho.record_digest());
+
+        // 6. Legacy frontier record without expired_lease_continuity (pre-#2926 schema)
+        //    must continue failing closed without revision-subtraction or blank-holder waivers.
+        let legacy_frontier: ActiveFrontierState = serde_json::from_value(serde_json::json!({
+            "schema_version": "decapod.sidecar.v1",
+            "tasks": {
+                "task_legacy": {
+                    "id": "task_legacy",
+                    "title": "Task task_legacy",
+                    "status": "open",
+                    "tags": [],
+                    "depends_on": [],
+                    "blocks": [],
+                    "assigned_to": null,
+                    "lease_generation": 1,
+                    "lease_expires_at": null,
+                    "lease_authority": null,
+                    "resource_locks": [],
+                    "revision": 3,
+                    "intent_anchor": "intent:todo:task_legacy",
+                    "created_at": 100,
+                    "updated_at": 150
+                }
+            },
+            "completed_ids": [],
+            "archived_task_count": 0
+        }))
+        .unwrap();
+        assert!(legacy_frontier.expired_lease_continuity.is_empty());
+        let legacy_task = legacy_frontier.tasks.get("task_legacy").unwrap();
+        let legacy_binding = HistoricalTaskBinding {
+            task_id: "task_legacy".to_string(),
+            revision: 2,
+            status: "open".to_string(),
+            contract_digest: frontier_task_contract_digest_at_revision(legacy_task, 1),
+            checkpoint_digest: "sha256:legacy".to_string(),
+            assignee: "agent-legacy".to_string(),
+            lease_generation: 1,
+        };
+        let legacy_err = verify_sidecar_historical_task_continuity(
+            legacy_task,
+            legacy_frontier.expired_lease_continuity.get("task_legacy"),
+            None,
+            &legacy_binding,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            legacy_err.contains("TASK_EXPIRY_CONTINUITY_MISSING"),
+            "legacy frontier record without expiry continuity evidence must fail closed: {legacy_err}"
+        );
+    }
+
+    #[test]
+    fn issue_2926_changed_contract_and_intervening_reclaim_fail_closed() {
+        let f = make_state_project("expiry-2926-contract-claim");
+        let now = now_unix_secs();
+        let epoch =
+            crate::core::validation_epoch::active_validation_epoch_bounded(&f.repo).unwrap();
+
+        // 1. Contract edit after automatic expiry clears continuity and fails closed.
+        f.sidecar.add_task(make_task("task_edited", &[])).unwrap();
+        f.sidecar
+            .claim_task("task_edited", "agent-a", 600, &[], now)
+            .unwrap();
+        let b_edited = binding_for_active_task(&f.sidecar, "task_edited");
+        let p_edited = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            b_edited,
+            epoch.clone(),
+            None,
+            now + 1,
+        )
+        .unwrap();
+        f.sidecar
+            .expire_lease("task_edited", "agent-a", 1, "session.expired", now + 2)
+            .unwrap();
+        f.sidecar
+            .edit_task(
+                "task_edited",
+                Some("Changed scope"),
+                None,
+                None,
+                None,
+                None,
+                now + 3,
+            )
+            .unwrap();
+        let err_edited = complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-a",
+            "task_edited",
+            &p_edited,
+            None,
+            now + 4,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            err_edited.contains("VALIDATION_HISTORY_TASK_STALE"),
+            "edit after expiry must fail closed: {err_edited}"
+        );
+
+        // 2. Dependency added after automatic expiry clears continuity and fails closed.
+        f.sidecar
+            .add_task(make_task("task_dep_target", &[]))
+            .unwrap();
+        f.sidecar
+            .add_task(make_task("task_dep_added", &[]))
+            .unwrap();
+        f.sidecar
+            .claim_task("task_dep_added", "agent-a", 600, &[], now)
+            .unwrap();
+        let b_dep = binding_for_active_task(&f.sidecar, "task_dep_added");
+        let p_dep = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            b_dep,
+            epoch.clone(),
+            None,
+            now + 1,
+        )
+        .unwrap();
+        f.sidecar
+            .expire_lease("task_dep_added", "agent-a", 1, "session.expired", now + 2)
+            .unwrap();
+        f.sidecar
+            .add_dependency("task_dep_added", "task_dep_target")
+            .unwrap();
+        let err_dep = complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-a",
+            "task_dep_added",
+            &p_dep,
+            None,
+            now + 4,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            err_dep.contains("VALIDATION_HISTORY_TASK_STALE"),
+            "dependency added after expiry must fail closed: {err_dep}"
+        );
+
+        // 3. Intervening re-claim by SAME actor after expiry advances generation, clears
+        //    continuity atomically, and fails closed.
+        f.sidecar
+            .add_task(make_task("task_reclaim_same", &[]))
+            .unwrap();
+        f.sidecar
+            .claim_task("task_reclaim_same", "agent-a", 600, &[], now)
+            .unwrap();
+        let b_same = binding_for_active_task(&f.sidecar, "task_reclaim_same");
+        let p_same = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            b_same,
+            epoch.clone(),
+            None,
+            now + 1,
+        )
+        .unwrap();
+        f.sidecar
+            .expire_lease(
+                "task_reclaim_same",
+                "agent-a",
+                1,
+                "session.expired",
+                now + 2,
+            )
+            .unwrap();
+        let reclaim = f
+            .sidecar
+            .claim_task("task_reclaim_same", "agent-a", 600, &[], now + 3)
+            .unwrap();
+        assert_eq!(reclaim.lease_generation, 2);
+        let (_, frontier_same) = f.sidecar.load_frontier_with_oid().unwrap();
+        assert!(
+            !frontier_same
+                .expired_lease_continuity
+                .contains_key("task_reclaim_same"),
+            "intervening claim must atomically clear expired_lease_continuity"
+        );
+        let err_same = complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-a",
+            "task_reclaim_same",
+            &p_same,
+            None,
+            now + 4,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            err_same.contains("TASK_LIFECYCLE_CUSTODY_CHANGED"),
+            "same-actor reclaim after expiry must fail closed: {err_same}"
+        );
+
+        // 4. Intervening claim by DIFFERENT actor after expiry fails closed and preserves new owner.
+        f.sidecar
+            .add_task(make_task("task_reclaim_other", &[]))
+            .unwrap();
+        f.sidecar
+            .claim_task("task_reclaim_other", "agent-a", 600, &[], now)
+            .unwrap();
+        let b_other = binding_for_active_task(&f.sidecar, "task_reclaim_other");
+        let p_other = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            b_other,
+            epoch,
+            None,
+            now + 1,
+        )
+        .unwrap();
+        f.sidecar
+            .expire_lease(
+                "task_reclaim_other",
+                "agent-a",
+                1,
+                "session.expired",
+                now + 2,
+            )
+            .unwrap();
+        f.sidecar
+            .claim_task("task_reclaim_other", "agent-other", 600, &[], now + 3)
+            .unwrap();
+        let err_other = complete_task_state_from_verified_proof(
+            &f.sidecar,
+            &f.store.root,
+            Some(&f.repo_name),
+            "agent-a",
+            "task_reclaim_other",
+            &p_other,
+            None,
+            now + 4,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            err_other.contains("TASK_LIFECYCLE_CUSTODY_CHANGED"),
+            "foreign claim after expiry must fail closed: {err_other}"
+        );
+        let held = f.sidecar.get_task("task_reclaim_other").unwrap().unwrap();
+        assert_eq!(held.assigned_to.as_deref(), Some("agent-other"));
+        assert_eq!(held.lease_generation, 2);
+    }
+
+    #[test]
+    fn issue_2926_concurrent_claim_vs_post_expiry_completion_serializes_atomically() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        let f = make_state_project("expiry-2926-race");
+        let now = now_unix_secs();
+        f.sidecar.add_task(make_task("task_race", &[])).unwrap();
+        f.sidecar
+            .claim_task("task_race", "agent-owner", 600, &[], now)
+            .unwrap();
+        let binding = binding_for_active_task(&f.sidecar, "task_race");
+        let epoch =
+            crate::core::validation_epoch::active_validation_epoch_bounded(&f.repo).unwrap();
+        let proof = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            binding.clone(),
+            epoch,
+            None,
+            now + 1,
+        )
+        .unwrap();
+        f.sidecar
+            .expire_lease("task_race", "agent-owner", 1, "session.expired", now + 2)
+            .unwrap();
+
+        let provenance = TaskCompletionProvenance {
+            verification_status: Some("VERIFIED".to_string()),
+            validated_commit_sha: Some(proof.candidate_sha().to_string()),
+            validation_record_id: Some(proof.record_id().to_string()),
+            validation_record_digest: Some(proof.record_digest().to_string()),
+            repository_identity: Some(proof.repository().to_string()),
+            requirement_rule_id: None,
+            requirement_version_id: None,
+        };
+        let competitor = SidecarStateRepo::open(f.sidecar.repo_root())
+            .unwrap()
+            .local_only();
+        let attempts = AtomicUsize::new(0);
+
+        // Deterministically inject a concurrent claim by agent-b AFTER attempt 0 reads
+        // (frontier_oid, existing_lease=None) and BEFORE attempt 0 executes multi-ref CAS.
+        let race_err = f
+            .sidecar
+            .complete_task_with_provenance(
+                "task_race",
+                "agent-owner",
+                proof.record_digest(),
+                &provenance,
+                None,
+                now + 5,
+                |frontier, _receipts, commit_lease| {
+                    let cur_task = frontier.tasks.get("task_race").unwrap();
+                    verify_sidecar_historical_task_continuity(
+                        cur_task,
+                        frontier.expired_lease_continuity.get("task_race"),
+                        commit_lease,
+                        &binding,
+                    )?;
+                    if attempts.fetch_add(1, Ordering::SeqCst) == 0 {
+                        let claimed = competitor
+                            .claim_task("task_race", "agent-b", 600, &[], now + 4)
+                            .expect("concurrent claim should commit first");
+                        assert_eq!(claimed.lease_generation, 2);
+                    }
+                    Ok(())
+                },
+            )
+            .expect_err("completion racing with concurrent claim MUST hit CAS_CONFLICT and fail closed on retry")
+            .to_string();
+
+        assert_eq!(
+            attempts.load(Ordering::SeqCst),
+            1,
+            "attempt 0 succeeded pre-check, hit CAS_CONFLICT on REF_FRONTIER_ACTIVE, and attempt 1 failed closed before incrementing attempts"
+        );
+        assert!(
+            race_err.contains("LEASE_FENCING_MISMATCH")
+                || race_err.contains("TASK_LIFECYCLE_CUSTODY_CHANGED"),
+            "concurrent foreign takeover must fail closed with LEASE_FENCING_MISMATCH or TASK_LIFECYCLE_CUSTODY_CHANGED, got: {race_err}"
+        );
+        // Competitor's lease remains intact and task was NOT archived as completed.
+        let live = f.sidecar.get_task("task_race").unwrap().unwrap();
+        assert_eq!(live.assigned_to.as_deref(), Some("agent-b"));
+        assert_eq!(live.lease_generation, 2);
+        assert!(f.sidecar.get_completed_task("task_race").unwrap().is_none());
+
+        // Same-owner concurrent re-claim (gen 2) racing with post-expiry completion MUST
+        // ALSO hit CAS_CONFLICT on REF_FRONTIER_ACTIVE and fail closed with
+        // TASK_LIFECYCLE_CUSTODY_CHANGED in verify_sidecar_historical_task_continuity!
+        f.sidecar
+            .add_task(make_task("task_race_same", &[]))
+            .unwrap();
+        f.sidecar
+            .claim_task("task_race_same", "agent-owner", 600, &[], now)
+            .unwrap();
+        let binding_same = binding_for_active_task(&f.sidecar, "task_race_same");
+        let epoch_same =
+            crate::core::validation_epoch::active_validation_epoch_bounded(&f.repo).unwrap();
+        let proof_same = validation_history::test_fixture::persist_sidecar(
+            &f.sidecar,
+            &f.store.root,
+            material_for(&f, None),
+            binding_same.clone(),
+            epoch_same,
+            None,
+            now + 1,
+        )
+        .unwrap();
+        f.sidecar
+            .expire_lease(
+                "task_race_same",
+                "agent-owner",
+                1,
+                "session.expired",
+                now + 2,
+            )
+            .unwrap();
+        let prov_same = TaskCompletionProvenance {
+            verification_status: Some("VERIFIED".to_string()),
+            validated_commit_sha: Some(proof_same.candidate_sha().to_string()),
+            validation_record_id: Some(proof_same.record_id().to_string()),
+            validation_record_digest: Some(proof_same.record_digest().to_string()),
+            repository_identity: Some(proof_same.repository().to_string()),
+            requirement_rule_id: None,
+            requirement_version_id: None,
+        };
+        let same_attempts = AtomicUsize::new(0);
+        let same_race_err = f
+            .sidecar
+            .complete_task_with_provenance(
+                "task_race_same",
+                "agent-owner",
+                proof_same.record_digest(),
+                &prov_same,
+                None,
+                now + 5,
+                |frontier, _receipts, commit_lease| {
+                    let cur_task = frontier.tasks.get("task_race_same").unwrap();
+                    verify_sidecar_historical_task_continuity(
+                        cur_task,
+                        frontier.expired_lease_continuity.get("task_race_same"),
+                        commit_lease,
+                        &binding_same,
+                    )?;
+                    if same_attempts.fetch_add(1, Ordering::SeqCst) == 0 {
+                        let reclaimed = competitor
+                            .claim_task("task_race_same", "agent-owner", 600, &[], now + 4)
+                            .expect("concurrent same-owner reclaim should commit first");
+                        assert_eq!(reclaimed.lease_generation, 2);
+                    }
+                    Ok(())
+                },
+            )
+            .expect_err("completion racing with same-owner reclaim MUST hit CAS_CONFLICT and fail closed on retry")
+            .to_string();
+        assert_eq!(same_attempts.load(Ordering::SeqCst), 1);
+        assert!(
+            same_race_err.contains("TASK_LIFECYCLE_CUSTODY_CHANGED"),
+            "concurrent same-owner reclaim must fail closed with TASK_LIFECYCLE_CUSTODY_CHANGED, got: {same_race_err}"
+        );
+        let live_same = f.sidecar.get_task("task_race_same").unwrap().unwrap();
+        assert_eq!(live_same.assigned_to.as_deref(), Some("agent-owner"));
+        assert_eq!(live_same.lease_generation, 2);
+        assert!(
+            f.sidecar
+                .get_completed_task("task_race_same")
+                .unwrap()
+                .is_none()
         );
     }
 }

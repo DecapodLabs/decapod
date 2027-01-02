@@ -508,6 +508,65 @@ pub struct TaskDecisionBinding {
     pub result_summary: Option<String>,
 }
 
+/// Atomic continuity evidence persisted in `ActiveFrontierState` ONLY when
+/// automatic `session.expired` cleanup removes an authoritative exclusive lease (#2926).
+///
+/// Explicit release, yield, handoff, task edits, dependency mutations, and subsequent
+/// claims never populate this record and clear any prior entry in the same CAS
+/// transaction so post-expiry historical completion preserves strict custody invariants.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ExpiredLeaseContinuity {
+    /// Cause of automatic cleanup (strictly `"session.expired"`).
+    pub reason: String,
+    /// Exclusive lease holder at the moment automatic session-expiry cleanup ran.
+    pub prior_assignee: String,
+    /// Monotonic lease generation held prior to automatic cleanup.
+    pub prior_lease_generation: u64,
+    /// Lease ref revision prior to automatic cleanup.
+    pub prior_lease_revision: u64,
+    /// Frontier task revision BEFORE automatic cleanup incremented `task.revision`.
+    pub prior_frontier_revision: u64,
+    /// Frontier task revision AFTER automatic cleanup committed.
+    pub post_expiry_frontier_revision: u64,
+    /// Original deadline (`lease_expires_at`) of the expired lease.
+    pub prior_lease_expires_at: u64,
+    /// Authority of the expired lease (must not be `LocalProvisionalOffline`).
+    pub prior_lease_authority: LeaseAuthority,
+    /// Exact canonical task contract digest captured at `prior_frontier_revision`.
+    pub prior_contract_digest: String,
+    /// Unix epoch timestamp when automatic expiry cleanup committed.
+    pub expired_at: u64,
+}
+
+/// Compute the canonical task contract digest for `task` at an explicit frontier revision.
+pub fn frontier_task_contract_digest_at_revision(task: &FrontierTask, revision: u64) -> String {
+    use sha2::{Digest, Sha256};
+    let mut deps = task.depends_on.clone();
+    deps.sort();
+    deps.dedup();
+    let mut tags = task.tags.clone();
+    tags.sort();
+    tags.dedup();
+    let contract_payload = serde_json::json!({
+        "id": task.id,
+        "title": task.title,
+        "description": task.description,
+        "scope": task.scope,
+        "depends_on": deps,
+        "tags": tags,
+        "revision": revision,
+    });
+    format!(
+        "sha256:{:x}",
+        Sha256::digest(contract_payload.to_string().as_bytes())
+    )
+}
+
+/// Compute the canonical task contract digest for `task` at its current frontier revision.
+pub fn frontier_task_contract_digest(task: &FrontierTask) -> String {
+    frontier_task_contract_digest_at_revision(task, task.revision)
+}
+
 fn default_priority() -> String {
     "medium".to_string()
 }

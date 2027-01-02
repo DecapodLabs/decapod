@@ -2771,7 +2771,7 @@ fn cleanup_session_assignments(
         return Ok(0);
     }
     if let Some(sidecar) = todo_state::state_runtime(root)? {
-        return todo_state::cleanup_session_assignments_state(&sidecar, root, stale_agents);
+        return todo_state::cleanup_session_assignments_state(&sidecar, root, stale_agents, reason);
     }
 
     let broker = DbBroker::new(root);
