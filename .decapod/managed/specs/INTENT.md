@@ -1,10 +1,25 @@
+## Inline Remote-CI Lease Heartbeat (#2907), Merge Spec Heading Regression Detection (#2909) & Formal Factory Normalization Polish (#2898)
+
+Hardens long-running remote validation custody, merge-time Living Specs integrity, and Ring-0 path/pattern normalization without adding background daemons or weakening fail-closed boundaries:
+
+- **Inline poll-loop task lease heartbeat renewal during remote CI waits (`#2907`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/lib.rs`)**: Prevents an active agent's default 1-hour exclusive task lease from expiring mid-wait during 60–80 minute GitHub Actions or Buildkite remote preflights while keeping `decapod validate` strictly daemonless (`INV-DAEMONLESS`, zero background threads or timers). Renews the active task's heartbeat inline inside the synchronous remote CI polling loop at a bounded interval strictly when the exact `(agent_id, task_id, lease_generation)` that entered validation still holds the lease, and aborts fail-closed immediately with `TASK_LIFECYCLE_CUSTODY_CHANGED` if another actor took over, superseded, or explicitly released custody.
+- **Deterministic `SPEC_HEADING_REGRESSION` detection during `reconcile-merge` (`#2909`, `src/decapod/core/project_specs.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Compares top-level `
+
+## ` headings in `.decapod/managed/specs/*.md` between the accepted base commit and current working tree (or target commit) during `decapod govern artifacts reconcile-merge` and Living Specs audits, failing closed with `SPEC_HEADING_REGRESSION` naming the exact spec file(s) and dropped heading(s) unless explicitly acknowledged via `--allow-dropped-spec-headings` while avoiding false positives on added/edited sections or headings inside fenced code blocks.
+- **Round-4 Formal Factory normalization symmetry (`#2898`, `src/decapod/core/trajectory/execution.rs`, `src/decapod/core/validation_history.rs`)**: Rejects unsupported POSIX wildcard characters (`?`, `[`, `]`) in `normalize_governed_pattern` for symmetry with `normalize_governed_path`, and normalizes leading `./` segments in `ReleaseTransitionClaim.changed_paths` (and policy exemption paths) when comparing against `git diff --name-only`.
+
+## Container/VirtioFS-Aware Bounded `observe_checkout()` Timeouts & Actionable Load Diagnostics (#2908)
+
+Prevents clean containerized workspaces mounted over VirtioFS (with 50+ registered worktrees and concurrent containers) from falsely failing `decapod workspace attach` or `decapod validate` with generic `AUTHORING_CHECKOUT_UNVERIFIED` or `AUTHORING_CHECKOUT_CHANGED` when `git worktree list --porcelain -z` slightly exceeds 15 seconds, while preserving strict fail-closed checkout verification (`INV-BOUNDED-VALIDATE`):
+
+- **Container/VirtioFS-aware bounded timeout policy (`#2908`, `src/decapod/core/workspace.rs`)**: Raises the `observe_checkout()` and `listed_worktrees()` bounded Git probe default from `15s` to `45s` inside containers (`DECAPOD_CONTAINER=1`, `/.dockerenv`, `/run/.containerenv`, `container` env) or under elevated ambient host load, while keeping `15s` on native hosts and allowing bounded override via `DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS` strictly clamped to `[15, 180]s` (treating `0`, negative, or non-numeric values as the bounded default so timeouts can never be disabled).
+- **Distinct `TIMEOUT_UNDER_LOAD` + `decapod workspace prune-merged` recovery & strict fail-closed custody (`#2908`, `src/decapod/core/workspace.rs`, `src/decapod/core/authoring.rs`, `docs/agent/error-recovery.md`)**: Introduces typed `observe_checkout_checked()` / `CheckoutObservationTimeout` across authoring admission and TOCTOU re-verification so slow `git worktree list` timeouts fail closed with `AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD` plus an actionable `decapod workspace prune-merged` hint (never passing as verified and never falsely reporting `AUTHORING_CHECKOUT_CHANGED`), while genuine unregistered directories and real branch/checkout mutations continue failing closed with exact drift diagnostics.
+
 ## Workflow Rollout Activation (#2642, #2849) & Draft-Gated GitHub Release Controller Admission (#2879)
 
-Activates two previously admitted CI/release workflow transitions on `master` and prepares controller admission for draft-gated GitHub Release publication so releases can never publish publicly with zero platform artifacts:
+## Release completeness (#2642, #2849, #2879)
 
-- **Step-2 live activation of Docker workspace lifecycle timeout (`#2642`, `.github/workflows/ci.yml`)**: Activates `workspace-lifecycle-docker` `timeout-minutes: 25` (exact `DOCKER_TIMEOUT_WORKFLOW_DIGEST`, `sha256:556fd659f9e3da7f18b83b82f2f38889545e72d937fcea28f647104be58548b1`) to prevent cold-cache 15-minute outer timeouts while keeping all PR readiness obligations, custody uploads, and exclusions unchanged.
-- **Step-2 live activation of release archive CLI subcommand-surface parity (`#2849`, `.github/workflows/release.yml`)**: Promotes `tests/fixtures/release-cli-parity-2849.yml` byte-for-byte into `.github/workflows/release.yml` (exact `RELEASE_CLI_PARITY_WORKFLOW_DIGEST`, `sha256:4a573ff0e848cd659d5a7136e7efb3d2f869a5eeaf9c7d49e987e9b2de1e85cc`) so every target archive runs `assets/tools/verify_release_cli_parity.sh` before artifact upload.
-- **Step-1 controller admission for draft-gated release asset publication (`#2879`, `src/decapod/core/readiness_profile.rs`, `tests/fixtures/release-draft-gated-2879.yml`)**: Stages a reviewed `.github/workflows/release.yml` successor (`DRAFT_GATED_RELEASE_WORKFLOW_DIGEST`) built strictly atop `tests/fixtures/release-cli-parity-2849.yml` that verifies all four target `.tar.xz`/`.sha256` archives and `dist-manifest.json`, uploads or creates the GitHub Release as `--draft` first, verifies uploaded assets via `gh release view --json assets`, and flips `--draft=false` only after verified asset presence. Deliberately keeps `.github/release.toml` unchanged in Step 1 so releases cannot get stuck in draft before Step 2 atomically flips `git_release_draft = true` alongside activating the workflow.
+Keep the Docker recovery deadline at 25 minutes and retain the archive CLI parity probe on every release platform. A release tag can exist while platform builds are pending. The corresponding GitHub release stays in draft until the host job has staged all required archives and checksum files, uploaded assets and verified the returned count.
 
 ## Plane 4 Rollback-Journal Witness Integrity & `0.206.x to 0.207.x` Entrypoint Upgrade Continuity (#2885, #2883)
 
@@ -2340,7 +2355,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7`
+- Repository signal fingerprint: `47c44f3dfcd592e10e6189a709114e28d0495682c3117888d1d4064683b61862`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -931,13 +931,96 @@ fn release_workflow_can_resume_existing_github_release() {
         "release workflow should update release metadata when rerun after release creation"
     );
     assert!(
-        workflow.contains("gh release upload \"$release_tag\" artifacts/* --clobber"),
+        workflow.contains("gh release upload \"$release_tag\" \"${assets[@]}\" --clobber"),
         "release workflow should replace assets when rerun against an existing release"
     );
     assert!(
-        workflow.contains("gh release create \"$release_tag\" --target \"$RELEASE_COMMIT\""),
+        workflow
+            .contains("gh release create \"$release_tag\" --draft --target \"$RELEASE_COMMIT\""),
         "release workflow should still create the GitHub release on the first publish"
     );
+}
+
+#[cfg(unix)]
+#[test]
+fn draft_release_waits_for_all_platforms_and_confirmed_uploads() {
+    let host = release_job(include_str!("../.github/workflows/release.yml"), "host");
+    let step = |name: &str| {
+        host.split_once(name)
+            .unwrap()
+            .1
+            .split_once("run: |\n")
+            .unwrap()
+            .1
+            .lines()
+            .map_while(|line| {
+                line.strip_prefix("          ")
+                    .or_else(|| line.is_empty().then_some(""))
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+            .replace("${{ needs.plan.outputs.tag }}", "v1.2.3")
+    };
+    let stage = step("- name: Stage GitHub Release assets");
+    let publish = step("- name: Create GitHub Release");
+    for (case, expected) in [
+        ("missing", ""),
+        ("empty", ""),
+        ("upload-failed", "upload\n"),
+        ("short-count", "upload\n"),
+        ("new", "create\nedit\n"),
+        ("resume", "upload\nedit\n"),
+    ] {
+        let root = tempdir().unwrap();
+        let stub = r#"
+set -eu
+mkdir -p target/distrib
+echo '{}' > dist-manifest.json
+for target in aarch64-apple-darwin aarch64-unknown-linux-gnu x86_64-apple-darwin x86_64-unknown-linux-gnu; do
+    file="target/distrib/decapod-$target.tar.xz"
+    echo archive > "$file"
+    echo checksum > "$file.sha256"
+done
+case "$CASE" in
+    missing) rm "$file";;
+    empty) : > "$file.sha256";;
+esac
+gh() {
+    case "$2" in
+        view)
+            if [ "$#" = 3 ]; then [ "$CASE" != new ]; return; fi
+            if [ "$CASE" = short-count ]; then echo 8; else echo 9; fi;;
+        create) echo create >> calls; [ "$4" = --draft ];;
+        upload) echo upload >> calls; [ "$CASE" != upload-failed ];;
+        edit) echo edit >> calls; [ "$4" = --draft=false ];;
+        *) exit 98;;
+    esac
+}
+"#;
+        let output = Command::new("bash")
+            .args(["-c", &format!("{stub}\n{stage}\n{publish}")])
+            .current_dir(root.path())
+            .env_clear()
+            .env("PATH", "/usr/bin:/bin")
+            .env("RUNNER_TEMP", root.path())
+            .env("CASE", case)
+            .env("RELEASE_COMMIT", "fixture")
+            .env("PRERELEASE_FLAG", "--prerelease")
+            .env("ANNOUNCEMENT_TITLE", "Example")
+            .env("ANNOUNCEMENT_BODY", "Example")
+            .output()
+            .unwrap();
+        assert_eq!(
+            output.status.success(),
+            expected.contains("edit"),
+            "{case}: {output:?}"
+        );
+        assert_eq!(
+            fs::read_to_string(root.path().join("calls")).unwrap_or_default(),
+            expected,
+            "{case}"
+        );
+    }
 }
 
 #[test]

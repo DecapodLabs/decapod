@@ -1433,3 +1433,55 @@ fn issue_2588_round4_regressions() {
         "DOS-1: consecutive ** matching took {elapsed:?}, expected O(n*m) < 250ms"
     );
 }
+
+#[test]
+fn normalize_governed_pattern_rejects_unsupported_posix_wildcards_2898() {
+    // Supported concrete paths and `*`/`**` globs stay accepted.
+    assert_eq!(
+        normalize_governed_pattern("src/export/*.rs"),
+        Some("src/export/*.rs".to_string())
+    );
+    assert_eq!(
+        normalize_governed_pattern("src/**/*.rs"),
+        Some("src/**/*.rs".to_string())
+    );
+
+    // Unsupported POSIX wildcard characters (`?`, `[`, `]`) must be rejected
+    // for symmetry with `normalize_governed_path` rather than treated as literals.
+    assert_eq!(
+        normalize_governed_pattern("src/export/file?.rs"),
+        None,
+        "normalize_governed_pattern must reject '?'"
+    );
+    assert_eq!(
+        normalize_governed_pattern("src/export/[ab].rs"),
+        None,
+        "normalize_governed_pattern must reject '[' and ']'"
+    );
+    assert_eq!(
+        normalize_governed_pattern("src/export/a].rs"),
+        None,
+        "normalize_governed_pattern must reject unmatched ']'"
+    );
+
+    // Public scope evaluation must also fail closed when a constraint uses `?`/`[`/`]`.
+    let bad_scope = AcceptedWorkScope {
+        scope_revision: "scope-v1".into(),
+        intent_owner: "owner-alice".into(),
+        request_summary: "Reject unsupported POSIX wildcards".into(),
+        constraints: vec![AcceptedConstraint {
+            constraint_id: "c-posix".into(),
+            allowed_actions: BTreeSet::from(["export.csv".into()]),
+            allowed_paths: BTreeSet::from(["src/export/a?.rs".into()]),
+            forbidden_paths: BTreeSet::new(),
+        }],
+    };
+    assert!(
+        !bad_scope
+            .covers_all_constraints("export.csv", &BTreeSet::from(["src/export/a1.rs".into()]))
+    );
+    assert!(
+        !bad_scope
+            .covers_all_constraints("export.csv", &BTreeSet::from(["src/export/a?.rs".into()]))
+    );
+}

@@ -5,7 +5,9 @@
 //! - protected-branch safeguards
 //! - optional containerized execution for reproducible builds
 
-use crate::core::bounded_process::{BUILD_TIMEOUT, BoundedCommand, CONTROL_TIMEOUT};
+use crate::core::bounded_process::{
+    BUILD_TIMEOUT, BoundedCommand, CONTROL_TIMEOUT, Cancellation, ProcessLimits, Termination,
+};
 use crate::core::container_runtime;
 use crate::core::db;
 use crate::core::db_maintenance::{self, CapabilityDecision, DbMaintenanceCapability};
@@ -386,6 +388,10 @@ pub fn get_workspace_status_for_actor(
                     let resolve_hint = if msg.contains("AUTHORING_READ_CONTENTION") {
                         "Retry workspace status when the Local datastore becomes available."
                             .to_string()
+                    } else if msg.contains(OBSERVE_CHECKOUT_TIMEOUT_UNDER_LOAD_MARKER) {
+                        format!(
+                            "Checkout observation timed out under VirtioFS or ambient host load (not confirmed checkout drift). Reclaim stale merged worktrees with `decapod workspace prune-merged` or raise `{OBSERVE_CHECKOUT_TIMEOUT_ENV}` (up to {MAX_OBSERVE_CHECKOUT_TIMEOUT_SECS}s) and retry."
+                        )
                     } else if msg.contains("AUTHORING_PROFILE_UNSUPPORTED") {
                         "Cloud task profiles do not infer host checkout bindings; switch to a local task custody profile or run read-only cloud inspection.".to_string()
                     } else if msg.contains("AUTHORING_ACTOR_REQUIRED") {
@@ -1797,8 +1803,104 @@ fn verify_workspace_parent(main_repo: &Path) -> Result<(), DecapodError> {
     Ok(())
 }
 
-fn listed_worktrees(main_repo: &Path) -> Result<String, DecapodError> {
-    let output = Command::new("git")
+/// Environment override for bounded checkout observation Git timeouts (#2908).
+pub const OBSERVE_CHECKOUT_TIMEOUT_ENV: &str = "DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS";
+
+/// Diagnostic marker distinguishing VirtioFS/load timeout from checkout mutation (#2908).
+pub const OBSERVE_CHECKOUT_TIMEOUT_UNDER_LOAD_MARKER: &str = "TIMEOUT_UNDER_LOAD";
+
+/// Minimum bounded timeout (seconds) for checkout observation probes (`INV-BOUNDED-VALIDATE`).
+pub const MIN_OBSERVE_CHECKOUT_TIMEOUT_SECS: u64 = 15;
+
+/// Default bounded timeout (seconds) for native host checkout observation probes.
+pub const DEFAULT_OBSERVE_CHECKOUT_TIMEOUT_SECS: u64 = 15;
+
+/// Default bounded timeout (seconds) for containerized/VirtioFS or loaded host probes (#2908).
+pub const CONTAINER_OR_LOAD_OBSERVE_CHECKOUT_TIMEOUT_SECS: u64 = 45;
+
+/// Maximum bounded ceiling (seconds) for checkout observation probes (`INV-BOUNDED-VALIDATE`).
+pub const MAX_OBSERVE_CHECKOUT_TIMEOUT_SECS: u64 = 180;
+
+const MAX_CHECKOUT_OBSERVE_OUTPUT_BYTES: usize = 8 * 1024 * 1024;
+
+fn observe_checkout_container_or_load() -> bool {
+    let in_container = env_bool("DECAPOD_CONTAINER", false)
+        || Path::new("/.dockerenv").exists()
+        || Path::new("/run/.containerenv").exists()
+        || env::var("container")
+            .ok()
+            .is_some_and(|value| !value.trim().is_empty());
+    in_container || crate::core::validation_runtime::local_preflight::host_under_ambient_load()
+}
+
+/// Parse and clamp the bounded checkout observation Git timeout (`INV-BOUNDED-VALIDATE`, #2908).
+/// Zero, invalid, or oversized values never disable or exceed `MAX_OBSERVE_CHECKOUT_TIMEOUT_SECS`.
+pub fn resolve_observe_checkout_timeout_from_raw(
+    raw: Option<&str>,
+    container_or_load: bool,
+) -> std::time::Duration {
+    let default_secs = if container_or_load {
+        CONTAINER_OR_LOAD_OBSERVE_CHECKOUT_TIMEOUT_SECS
+    } else {
+        DEFAULT_OBSERVE_CHECKOUT_TIMEOUT_SECS
+    };
+    let secs = raw
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .and_then(|value| value.parse::<u64>().ok())
+        .filter(|&value| value > 0)
+        .map(|value| {
+            value.clamp(
+                MIN_OBSERVE_CHECKOUT_TIMEOUT_SECS,
+                MAX_OBSERVE_CHECKOUT_TIMEOUT_SECS,
+            )
+        })
+        .unwrap_or(default_secs);
+    std::time::Duration::from_secs(secs)
+}
+
+/// Resolve the active bounded timeout for `observe_checkout()` and `git worktree list` (#2908).
+pub fn resolve_observe_checkout_timeout() -> std::time::Duration {
+    let raw = env::var(OBSERVE_CHECKOUT_TIMEOUT_ENV).ok();
+    resolve_observe_checkout_timeout_from_raw(raw.as_deref(), observe_checkout_container_or_load())
+}
+
+/// Typed timeout-under-load error from bounded checkout observation (`observe_checkout_checked`).
+/// Strictly fail-closed: timeouts never pass as verified checkouts (#2908).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CheckoutObservationTimeout {
+    pub subcommand: String,
+    pub timeout: std::time::Duration,
+    pub is_worktree_list: bool,
+}
+
+impl CheckoutObservationTimeout {
+    pub fn to_decapod_error(&self, base_code: &str) -> DecapodError {
+        if self.is_worktree_list {
+            DecapodError::ValidationError(format!(
+                "{base_code}: {OBSERVE_CHECKOUT_TIMEOUT_UNDER_LOAD_MARKER}: bounded `git {}` timed out after {}s under VirtioFS or ambient host load (not confirmed checkout drift or unregistered worktree). Checkout verification remains fail-closed; reclaim stale merged worktrees with `decapod workspace prune-merged` or raise `{OBSERVE_CHECKOUT_TIMEOUT_ENV}` (up to {MAX_OBSERVE_CHECKOUT_TIMEOUT_SECS}s) and retry.",
+                self.subcommand,
+                self.timeout.as_secs()
+            ))
+        } else {
+            DecapodError::ValidationError(format!(
+                "{base_code}: {OBSERVE_CHECKOUT_TIMEOUT_UNDER_LOAD_MARKER}: bounded `git {}` timed out after {}s during checkout verification under VirtioFS or ambient host load (not confirmed checkout drift). Checkout verification remains fail-closed; retry with `--wait-for-slot` or raise `{OBSERVE_CHECKOUT_TIMEOUT_ENV}` (up to {MAX_OBSERVE_CHECKOUT_TIMEOUT_SECS}s).",
+                self.subcommand,
+                self.timeout.as_secs()
+            ))
+        }
+    }
+}
+
+fn listed_worktrees_with_git(
+    git_program: &Path,
+    main_repo: &Path,
+    timeout: std::time::Duration,
+) -> Result<String, DecapodError> {
+    let effective_timeout = timeout.min(std::time::Duration::from_secs(
+        MAX_OBSERVE_CHECKOUT_TIMEOUT_SECS,
+    ));
+    let capture = Command::new(git_program)
         .args([
             "-C",
             main_repo
@@ -1809,17 +1911,42 @@ fn listed_worktrees(main_repo: &Path) -> Result<String, DecapodError> {
             "--porcelain",
             "-z",
         ])
-        .bounded_output(CONTROL_TIMEOUT)
+        .bounded_capture(
+            ProcessLimits {
+                timeout: effective_timeout,
+                max_output_bytes: MAX_CHECKOUT_OBSERVE_OUTPUT_BYTES,
+            },
+            &Cancellation::default(),
+        )
         .map_err(DecapodError::IoError)?;
-    if !output.status.success() {
-        return Err(DecapodError::ValidationError(format!(
+    match capture.termination {
+        Termination::TimedOut => Err(CheckoutObservationTimeout {
+            subcommand: "worktree list --porcelain -z".to_string(),
+            timeout: effective_timeout,
+            is_worktree_list: true,
+        }
+        .to_decapod_error("AUTHORING_CHECKOUT_UNVERIFIED")),
+        Termination::Exited if capture.output.status.success() => {
+            String::from_utf8(capture.output.stdout).map_err(|_| {
+                DecapodError::ValidationError("Non-UTF8 Git worktree inventory".into())
+            })
+        }
+        Termination::Exited => Err(DecapodError::ValidationError(format!(
             "Failed to list git worktrees: {}",
-            String::from_utf8_lossy(&output.stderr)
-        )));
+            String::from_utf8_lossy(&capture.output.stderr)
+        ))),
+        other => Err(DecapodError::ValidationError(format!(
+            "Failed to list git worktrees ({other:?})"
+        ))),
     }
+}
 
-    String::from_utf8(output.stdout)
-        .map_err(|_| DecapodError::ValidationError("Non-UTF8 Git worktree inventory".into()))
+fn listed_worktrees(main_repo: &Path) -> Result<String, DecapodError> {
+    listed_worktrees_with_git(
+        Path::new("git"),
+        main_repo,
+        resolve_observe_checkout_timeout(),
+    )
 }
 
 fn registered_worktree_paths(main_repo: &Path) -> Result<HashSet<String>, DecapodError> {
@@ -2076,17 +2203,72 @@ pub struct CheckoutIdentity {
     pub registered: bool,
 }
 
-fn git_output(path: &Path, args: &[&str]) -> Option<String> {
-    let output = Command::new("git")
+impl CheckoutIdentity {
+    fn unknown() -> Self {
+        Self {
+            repository_id: String::new(),
+            worktree_id: String::new(),
+            branch: String::new(),
+            registered: false,
+        }
+    }
+}
+
+fn git_capture_checkout_probe(
+    git_program: &Path,
+    path: &Path,
+    args: &[&str],
+    timeout: std::time::Duration,
+    is_worktree_list: bool,
+) -> Result<Option<String>, CheckoutObservationTimeout> {
+    let effective_timeout = timeout.min(std::time::Duration::from_secs(
+        MAX_OBSERVE_CHECKOUT_TIMEOUT_SECS,
+    ));
+    let capture = match Command::new(git_program)
         .arg("-C")
         .arg(path)
         .args(args)
-        .bounded_output(CONTROL_TIMEOUT)
-        .ok()?;
-    if !output.status.success() {
-        return None;
+        .bounded_capture(
+            ProcessLimits {
+                timeout: effective_timeout,
+                max_output_bytes: MAX_CHECKOUT_OBSERVE_OUTPUT_BYTES,
+            },
+            &Cancellation::default(),
+        ) {
+        Ok(capture) => capture,
+        Err(_) => return Ok(None),
+    };
+    match capture.termination {
+        Termination::TimedOut => Err(CheckoutObservationTimeout {
+            subcommand: args.join(" "),
+            timeout: effective_timeout,
+            is_worktree_list,
+        }),
+        Termination::Exited if capture.output.status.success() => {
+            if is_worktree_list {
+                Ok(String::from_utf8(capture.output.stdout).ok())
+            } else {
+                Ok(Some(
+                    String::from_utf8_lossy(&capture.output.stdout)
+                        .trim()
+                        .to_string(),
+                ))
+            }
+        }
+        _ => Ok(None),
     }
-    Some(String::from_utf8_lossy(&output.stdout).trim().to_string())
+}
+
+fn git_output(path: &Path, args: &[&str]) -> Option<String> {
+    git_capture_checkout_probe(
+        Path::new("git"),
+        path,
+        args,
+        resolve_observe_checkout_timeout(),
+        false,
+    )
+    .ok()
+    .flatten()
 }
 
 fn canonical_dir(path: &Path) -> Option<PathBuf> {
@@ -2122,10 +2304,49 @@ fn worktree_paths(listed: &str) -> impl Iterator<Item = &Path> {
         .filter_map(|field| field.strip_prefix("worktree ").map(Path::new))
 }
 
-fn registered_worktree(repo: &Path, canonical: &Path) -> bool {
-    listed_worktrees(repo).is_ok_and(|listed| {
-        worktree_paths(&listed).any(|path| path.canonicalize().is_ok_and(|p| p == canonical))
-    })
+fn registered_worktree_with_git(
+    git_program: &Path,
+    repo: &Path,
+    canonical: &Path,
+    timeout: std::time::Duration,
+) -> Result<bool, CheckoutObservationTimeout> {
+    let Some(listed) = git_capture_checkout_probe(
+        git_program,
+        repo,
+        &["worktree", "list", "--porcelain", "-z"],
+        timeout,
+        true,
+    )?
+    else {
+        return Ok(false);
+    };
+    Ok(worktree_paths(&listed).any(|path| path.canonicalize().is_ok_and(|p| p == canonical)))
+}
+
+fn checkout_id_with_git(
+    git_program: &Path,
+    canonical: &Path,
+    device: u64,
+    inode: u64,
+    timeout: std::time::Duration,
+) -> Result<Option<String>, CheckoutObservationTimeout> {
+    let Some(git_dir) = git_capture_checkout_probe(
+        git_program,
+        canonical,
+        &["rev-parse", "--absolute-git-dir"],
+        timeout,
+        false,
+    )?
+    else {
+        return Ok(None);
+    };
+    let Some(created) = std::fs::metadata(canonical)
+        .ok()
+        .map(|meta| meta.created().ok())
+    else {
+        return Ok(None);
+    };
+    Ok(Some(format!("{device}:{inode}:{created:?}:{git_dir}")))
 }
 
 fn checkout_id(canonical: &Path, device: u64, inode: u64) -> Option<String> {
@@ -2157,43 +2378,69 @@ pub(crate) fn is_registered_worktree_id(main_repo: &Path, target_worktree_id: &s
     })
 }
 
-/// Observe a checkout. Aliases resolve to the same physical identity;
-/// missing paths and unregistered checkouts are not verified.
-pub fn observe_checkout(path: &Path) -> CheckoutIdentity {
-    let unknown = CheckoutIdentity {
-        repository_id: String::new(),
-        worktree_id: String::new(),
-        branch: String::new(),
-        registered: false,
-    };
+fn observe_checkout_with_git(
+    git_program: &Path,
+    path: &Path,
+    timeout: std::time::Duration,
+) -> Result<CheckoutIdentity, CheckoutObservationTimeout> {
     let Some(canonical) = canonical_dir(path) else {
-        return unknown;
+        return Ok(CheckoutIdentity::unknown());
     };
     let Some((device, inode)) = directory_identity(&canonical) else {
-        return unknown;
+        return Ok(CheckoutIdentity::unknown());
     };
-    let Some(common) = git_output(&canonical, &["rev-parse", "--git-common-dir"]) else {
-        return unknown;
+    let Some(common) = git_capture_checkout_probe(
+        git_program,
+        &canonical,
+        &["rev-parse", "--git-common-dir"],
+        timeout,
+        false,
+    )?
+    else {
+        return Ok(CheckoutIdentity::unknown());
     };
-    let Some(worktree_id) = checkout_id(&canonical, device, inode) else {
-        return unknown;
+    let Some(worktree_id) = checkout_id_with_git(git_program, &canonical, device, inode, timeout)?
+    else {
+        return Ok(CheckoutIdentity::unknown());
     };
     let common_path = if Path::new(&common).is_absolute() {
         PathBuf::from(&common)
     } else {
         canonical.join(&common)
     };
-    let Some(repository) = std::fs::canonicalize(&common_path).ok() else {
-        return unknown;
+    let Ok(repository) = std::fs::canonicalize(&common_path) else {
+        return Ok(CheckoutIdentity::unknown());
     };
-    let registered = registered_worktree(&canonical, &canonical);
-    let branch = git_output(&canonical, &["branch", "--show-current"]).unwrap_or_default();
-    CheckoutIdentity {
+    let registered = registered_worktree_with_git(git_program, &canonical, &canonical, timeout)?;
+    let branch = git_capture_checkout_probe(
+        git_program,
+        &canonical,
+        &["branch", "--show-current"],
+        timeout,
+        false,
+    )?
+    .unwrap_or_default();
+    Ok(CheckoutIdentity {
         repository_id: repository.display().to_string(),
         worktree_id,
         branch,
         registered,
-    }
+    })
+}
+
+/// Observe a checkout while surfacing bounded Git timeouts distinctly as
+/// `CheckoutObservationTimeout` (`TIMEOUT_UNDER_LOAD`) instead of silently
+/// misclassifying them as unregistered checkouts or checkout drift (#2908).
+pub(crate) fn observe_checkout_checked(
+    path: &Path,
+) -> Result<CheckoutIdentity, CheckoutObservationTimeout> {
+    observe_checkout_with_git(Path::new("git"), path, resolve_observe_checkout_timeout())
+}
+
+/// Observe a checkout. Aliases resolve to the same physical identity;
+/// missing paths, unregistered checkouts, and timed-out probes fail closed.
+pub fn observe_checkout(path: &Path) -> CheckoutIdentity {
+    observe_checkout_checked(path).unwrap_or_else(|_| CheckoutIdentity::unknown())
 }
 
 // Avoid two Git subprocesses per backend check in standalone projects.

@@ -1,17 +1,36 @@
-## Native cloud history (#2872)
+## Inline Remote-CI Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Polish (#2898)
 
-New cloud histories use Git commits, trees and blobs through the locked Memoria core. The storage backend holds unattached objects before an atomic ref update. Only the raw segments required for direct indexed reads accompany their lookup rows. Existing JSON manifest histories follow their original parent chain. No background conversion or local checkout is required. Manifest and active frontier initialization can only create absent refs. On a conflicting create or an uncertain protocol reply, opening a repository may use a stable, independently re-read peer state with matching schema and repository identity. It cannot credit that write to the opener or overwrite the peer’s work.
+- **Synchronous inline poll-loop lease heartbeat (`#2907`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/validation_history.rs`, `src/decapod/lib.rs`)**:
+  - Introduces `automatic::PollLeaseHeartbeat<'a>` (`DEFAULT_INTERVAL = 300s`) and `wait_for_source_runs_with_retry_policy_and_heartbeat`, invoked synchronously on the caller's thread after each non-terminal `poll_inner` cycle (strictly `INV-DAEMONLESS`, zero background threads or daemons, zero mutation if remote CI is already terminal on poll 1).
+  - Wires `SnapshotHost::with_poll_lease_heartbeat` in `lib.rs` using `ValidationBinding::task_custody()` (`(task_id, assignee, lease_generation)`) into `todo::heartbeat_validation_lease_for_actor`, which dispatches to SQLite `heartbeat_claim_lease_for_authenticated_actor_at` (generation-fenced `todo.heartbeat` preserving `lease_generation` and `revision`) or sidecar `todo_state::heartbeat_validation_lease_state_at` (syncing control refs and executing atomic same-holder, same-generation `FrontierTodoStore::heartbeat_lease` CAS).
+  - Any foreign takeover, explicit release, generation bump, provisional offline authority, or expiry maps fail-closed to `TASK_LIFECYCLE_CUSTODY_CHANGED`, aborting polling immediately and surfacing `Blocker { code: "TASK_LIFECYCLE_CUSTODY_CHANGED", .. }` in `SnapshotHost::select`.
+- **Deterministic Living Specs `
 
-## Two-Step Workflow Governance Activation (#2642, #2849) & Draft-Gated Release Controller Admission (#2879)
+## ` heading regression audit (`#2909`, `src/decapod/core/project_specs.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`, `src/decapod/core/governance_document.rs`)**:
+  - `project_specs::extract_top_level_spec_headings` parses top-level ATX `
 
-- **Live workflow activations & inventory reconciliation (`.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.decapod/config.toml`)**:
-  - `.github/workflows/ci.yml` advances from `MUSL_TIMEOUT_WORKFLOW_DIGEST` (`sha256:35d8a88d...`) to `DOCKER_TIMEOUT_WORKFLOW_DIGEST` (`sha256:556fd659f9e3da7f18b83b82f2f38889545e72d937fcea28f647104be58548b1`), changing only `workspace-lifecycle-docker` `timeout-minutes: 15 -> 25`.
-  - `.github/workflows/release.yml` advances from `GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V3` (`sha256:d3de67e9...`) to `RELEASE_CLI_PARITY_WORKFLOW_DIGEST` (`sha256:4a573ff0e848cd659d5a7136e7efb3d2f869a5eeaf9c7d49e987e9b2de1e85cc`), byte-identical to `tests/fixtures/release-cli-parity-2849.yml`.
-  - `.decapod/config.toml` reconciles `proof.required_profile.reviewed_sources_digest` to `sha256:11be12fc7574cd3506f7db722078b51257a260fd96b885205963187d52db4d9d`.
-- **Step-1 controller admission for `#2879` (`src/decapod/core/readiness_profile.rs`, `tests/fixtures/release-draft-gated-2879.yml`)**:
-  - Adds `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` (`sha256:4fc3154ca0e1a49f21b4ccc9b2d63002ae5f0763903acb1ffeca8313d9d386da`) to `reviewed_next_hop_workflow_digests()` bound exclusively to `RELEASE_WORKFLOW_PATH` (`.github/workflows/release.yml`) and admitted inside `SourceInventory::validate_release_workflow_pair()` strictly when paired with `RELEASE_IMAGES_WORKFLOW_PATH` (`release-images.yml`).
-  - `tests/fixtures/release-draft-gated-2879.yml` preserves triggers, `release-owner`, `release-publish`, `plan`, `build-local-artifacts` (including `#2159` glibc floor and `#2849` CLI parity), `build-global-artifacts`, and `announce` byte-for-byte from `tests/fixtures/release-cli-parity-2849.yml`, modifying only `host` (`Stage GitHub Release assets` and `Create GitHub Release`) to enforce staged target archive completeness, upload/draft-create before asset-count verification, and `--draft=false` publication strictly after verified upload.
-  - `.github/release.toml` remains untouched in Step 1; Step 2 will atomically set `git_release_draft = true` in `.github/release.toml` and copy `tests/fixtures/release-draft-gated-2879.yml` into `.github/workflows/release.yml` once a controller carrying `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` is active.
+## ` headings while tracking CommonMark 
+
+```` ``` ```` / `~~~` fenced code blocks so code examples never trigger false positives.
+  - `audit_spec_heading_regressions_against_working_tree` and `audit_spec_heading_regressions_between_commits` enumerate `.decapod/managed/specs/*.md` at the resolved accepted base commit and detect dropped headings (including deleted spec files), emitting `SpecHeadingAuditReport` (`SPEC_HEADING_REGRESSION`).
+  - `merge_reconcile::reconcile_merge_with_options` resolves the accepted base commit (preferring `MERGE_HEAD` when accepted on `target_base`, then `origin/<target_base>` / `refs/heads/<target_base>` / `change.base_commit` / `merge-base`), runs the working-tree audit before saving `.decapod/governance.json`, fails closed by default on dropped headings, and permits intentional removal only when `ReconcileMergeOptions { allow_dropped_spec_headings: true }` is explicitly supplied.
+- **Ring-0 pattern & exemption path normalization (`#2898`, `src/decapod/core/trajectory/execution.rs`, `src/decapod/core/validation_history.rs`)**:
+  - `normalize_governed_pattern` rejects `?`, `[`, and `]` for symmetry with `normalize_governed_path` while retaining `*` / `**` / root `"."` glob support.
+  - `normalize_exemption_rel_path` strips leading `./` segments consistently across `ReleaseTransitionClaim.changed_paths` and `ReleaseExemptionPolicy.allowed_exemption_paths` before exact set comparison against `git diff --name-only base..sha`, while still rejecting bare `./`, NUL bytes, and parent traversal.
+
+## Container/VirtioFS-Aware Checkout Observation Timeout Architecture (#2908)
+
+- **Bounded timeout resolution & typed timeout propagation (`src/decapod/core/workspace.rs`)**:
+  - `resolve_observe_checkout_timeout_from_raw(raw, container_or_load)` resolves `15s` on native hosts and `45s` when `observe_checkout_container_or_load()` detects a container (`DECAPOD_CONTAINER`, `/.dockerenv`, `/run/.containerenv`, `container` env) or elevated host load (`local_preflight::host_under_ambient_load()`), clamping `DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS` strictly to `[15, 180]s` and falling back to the bounded default on `0`/invalid input.
+  - `listed_worktrees_with_git` and `git_capture_checkout_probe` execute bounded captures (`ProcessLimits` capped at `180s`, `8 MiB` max output) and classify `Termination::TimedOut` explicitly as `CheckoutObservationTimeout` (`is_worktree_list = true` for `worktree list --porcelain -z`) rather than silently swallowing timeouts into `registered = false`.
+  - `observe_checkout_checked(path) -> Result<CheckoutIdentity, CheckoutObservationTimeout>` surfaces typed timeouts to authoring custody while preserving `pub fn observe_checkout(path) -> CheckoutIdentity` (which fails closed to `CheckoutIdentity::unknown()` on timeout for backwards-compatible callers) and surfacing `decapod workspace prune-merged` in `get_workspace_status_for_actor`'s `resolve_hint`.
+- **Fail-closed authoring custody & TOCTOU recheck separation (`src/decapod/core/authoring.rs`)**:
+  - Routes all initial checkout verification and pre-commit TOCTOU re-observation call sites (`attach_external_authoring`, `detach_external_authoring`, `check_authoring`, `state_attach_external_authoring`, `state_detach_external_authoring`, `state_check_authoring`) through `workspace::observe_checkout_checked(checkout)`.
+  - Distinguishes transient VirtioFS `worktree list` timeouts (`AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD` + `decapod workspace prune-merged`) from genuine checkout mutation (`reobserved != observed` -> `AUTHORING_CHECKOUT_CHANGED`) and genuine unregistered/protected/main checkouts (`AUTHORING_CHECKOUT_UNVERIFIED` without `TIMEOUT_UNDER_LOAD`).
+
+## Release workflow activation (#2642, #2849, #2879)
+
+The CI controller retains its Docker timeout contract. The release controller admits the earlier CLI parity workflow and its reviewed draft successor. The live workflow matches the successor byte for byte. Its host job changes publication order while preserving the earlier owner, plan, local and global builds and announcement jobs. Release-plz creates a draft without requesting latest status. Only the host publishes the assembled release.
 
 ## Plane 4 Rollback-Journal Witness Storage (#2885) & Published `0.206.x` Entrypoint History Architecture (#2883)
 
@@ -213,6 +232,11 @@ download and replay establish availability separately.
   - Replaces legacy `decapod.plugin.*` hints with `CANONICAL_REPLACEMENT_ROUTES` (19 audited entries covering all 18 baseline optional modules + `heartbeat`, 16 CLI prefixes, 12 RPC prefixes, and `ambient_learning`/`knowledge_outcome`), and wires `lib.rs` extracted CLI & RPC interceptors through `MarketplaceClient::run_plugin` honoring `.decapod/config.toml` `[plugins.provider_overrides]` with zero prefix-coincidence routing.
 
 ## Local Pre-Push Structural/`rustfmt` Preflight (#2848) & Release Archive CLI Surface Parity Architecture (#2849)
+
+The host creates a private results directory and mounts it at `/out`. The
+Linux probe runs as the host caller so both sides can manage nested output
+without a privileged cleanup step (#2910). The reviewed source inventory
+covers this helper independently of the release workflow digest.
 
 - **Layered fail-fast local preflight (`#2848`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/core/workspace.rs`, `src/decapod/lib.rs`)**:
   - `local_preflight::verify_governance_document_bytes` validates `.decapod/governance.json` for valid JSON object structure and required `claims`, `sections.plan`, and `sections.trajectory` objects (matching `assets/tools/source_ci/pre-build-validate.sh`), failing fast with `LOCAL_PREFLIGHT_GOVERNANCE_FAILED` and concrete `decapod govern artifacts claim` / `plan` / `trajectory` recovery commands.
@@ -3592,6 +3616,10 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **Non-interactive sidecar Git subprocess wrappers (`src/decapod/core/sidecar_state.rs`)**: Local wrappers around `memoria_core::git_transport::git_in_dir_with_env` enforce `NONINTERACTIVE_GIT_ENV` (`GIT_TERMINAL_PROMPT=0`, `GCM_INTERACTIVE=never`) on every `git_in_dir`, `partial_clone_blobless`, `fetch_targeted_refs`, `atomic_push_refs_cas`, and `push_writer_ref_with_retry` invocation without mutating process-global environment variables (`#2874`).
 - **Shared `todo_state` Memoria Cloud vs local sidecar backend labeling (`src/decapod/core/todo_state.rs`, `src/decapod/core/docs_cli.rs`)**: Because `#2725` unified `[repo].backend = "darkmatter"` (CLI alias `--backend cloud`) onto `SidecarStateRepo::open_cloud_memoria` -> `MemoriaCloudDriver` -> `/functions/v1/decapod-onboarding/cloud-control` (`memoria_write` / `memoria_read`), `run_todo_cli_in_workspace` dispatches both local Git sidecar and Memoria Cloud through `todo_state::run_state_todo_command`. Helper `todo_state::todo_backend_label(sidecar)` derives `"darkmatter"` when `sidecar.is_cloud_memoria()` is true and `"state"` otherwise across all 36 JSON response envelopes, eliminating the hardcoded `"backend": "state"` misrepresentation while keeping loopback `DECAPOD_CLOUD_TEST_ORIGIN` routing (`DECAPOD_TEST_MODE=1`) and zero local Git/SQLite fallback intact (`#2875`).
 
+## Native cloud history (#2872)
+
+New cloud histories use Git commits, trees and blobs through the locked Memoria core. The storage backend holds unattached objects before an atomic ref update. Only the raw segments required for direct indexed reads accompany their lookup rows. Existing JSON manifest histories follow their original parent chain. No background conversion or local checkout is required. Manifest and active frontier initialization can only create absent refs. On a conflicting create or an uncertain protocol reply, opening a repository may use a stable, independently re-read peer state with matching schema and repository identity. It cannot credit that write to the opener or overwrite the peer’s work.
+
 <!-- decapod:capability-overlay:persistent-state:start -->
 
 Generated capability obligations: `persistent-state` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
@@ -3615,7 +3643,6 @@ Generated capability obligations: `persistent-state` is declared for this projec
 <!-- decapod:capability-overlay:persistent-state:end -->
 
 <!-- decapod:codebase-contract:start -->
-
 ## Codebase Contract Snapshot
 
 - Core modules (250): `action_admission`, `admission_receipt`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `branch_readiness_proof`, (+234 more)
@@ -3624,10 +3651,9 @@ Generated capability obligations: `persistent-state` is declared for this projec
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
-
 ## Codebase Attestation
 
-- Repository signal fingerprint: `30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7`
+- Repository signal fingerprint: `47c44f3dfcd592e10e6189a709114e28d0495682c3117888d1d4064683b61862`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

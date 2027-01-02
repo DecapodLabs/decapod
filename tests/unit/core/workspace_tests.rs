@@ -1738,3 +1738,188 @@ fn canonical_local_target_resolves_strictly_behind_origin_readonly_and_rejects_d
     assert!(ahead_err.contains(&local_ahead), "{ahead_err}");
     assert!(ahead_err.contains(&origin_b), "{ahead_err}");
 }
+
+#[test]
+fn observe_checkout_timeout_clamping_and_container_default_2908() {
+    // Native host default = 15s; container / VirtioFS / elevated load default = 45s.
+    assert_eq!(
+        resolve_observe_checkout_timeout_from_raw(None, false),
+        std::time::Duration::from_secs(DEFAULT_OBSERVE_CHECKOUT_TIMEOUT_SECS)
+    );
+    assert_eq!(
+        resolve_observe_checkout_timeout_from_raw(None, true),
+        std::time::Duration::from_secs(CONTAINER_OR_LOAD_OBSERVE_CHECKOUT_TIMEOUT_SECS)
+    );
+    assert_eq!(DEFAULT_OBSERVE_CHECKOUT_TIMEOUT_SECS, 15);
+    assert_eq!(CONTAINER_OR_LOAD_OBSERVE_CHECKOUT_TIMEOUT_SECS, 45);
+
+    // Zero, empty, negative, or non-numeric values NEVER disable the bound (INV-BOUNDED-VALIDATE).
+    for invalid in ["", "0", "-5", "unlimited", "nan"] {
+        assert_eq!(
+            resolve_observe_checkout_timeout_from_raw(Some(invalid), false),
+            std::time::Duration::from_secs(DEFAULT_OBSERVE_CHECKOUT_TIMEOUT_SECS),
+            "invalid raw '{invalid}' must fall back to native bounded default"
+        );
+        assert_eq!(
+            resolve_observe_checkout_timeout_from_raw(Some(invalid), true),
+            std::time::Duration::from_secs(CONTAINER_OR_LOAD_OBSERVE_CHECKOUT_TIMEOUT_SECS),
+            "invalid raw '{invalid}' must fall back to container bounded default"
+        );
+    }
+
+    // Values below minimum clamp strictly up to 15s.
+    assert_eq!(
+        resolve_observe_checkout_timeout_from_raw(Some("1"), false),
+        std::time::Duration::from_secs(MIN_OBSERVE_CHECKOUT_TIMEOUT_SECS)
+    );
+    assert_eq!(
+        resolve_observe_checkout_timeout_from_raw(Some("14"), true),
+        std::time::Duration::from_secs(MIN_OBSERVE_CHECKOUT_TIMEOUT_SECS)
+    );
+
+    // Values above ceiling clamp strictly down to 180s.
+    assert_eq!(
+        resolve_observe_checkout_timeout_from_raw(Some("181"), false),
+        std::time::Duration::from_secs(MAX_OBSERVE_CHECKOUT_TIMEOUT_SECS)
+    );
+    assert_eq!(
+        resolve_observe_checkout_timeout_from_raw(Some("99999"), true),
+        std::time::Duration::from_secs(MAX_OBSERVE_CHECKOUT_TIMEOUT_SECS)
+    );
+
+    // In-range explicit value is honored verbatim.
+    assert_eq!(
+        resolve_observe_checkout_timeout_from_raw(Some("75"), false),
+        std::time::Duration::from_secs(75)
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn observe_checkout_worktree_list_timeout_emits_timeout_under_load_and_prune_hint_fail_closed_2908()
+{
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = tempdir().unwrap();
+    let main = dir.path().join("main");
+    std::fs::create_dir_all(&main).unwrap();
+    git(&main, &["init", "-q", "-b", "main"]);
+    git(
+        &main,
+        &[
+            "-c",
+            "user.email=test-2908@example.invalid",
+            "-c",
+            "user.name=Observe Checkout 2908",
+            "commit",
+            "--allow-empty",
+            "-qm",
+            "root",
+        ],
+    );
+    let linked = dir.path().join("linked-wt");
+    git(
+        &main,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "-b",
+            "feat/wt-a",
+            linked.to_str().unwrap(),
+        ],
+    );
+
+    // Fake git binary that stalls specifically on `worktree list` to simulate VirtioFS contention.
+    let slow_git = dir.path().join("slow-worktree-git.sh");
+    std::fs::write(
+        &slow_git,
+        "#!/bin/sh\nfor arg in \"$@\"; do\n  if [ \"$arg\" = \"worktree\" ]; then\n    sleep 2\n    exit 0\n  fi\ndone\nexec /usr/bin/git \"$@\"\n",
+    )
+    .unwrap();
+    std::fs::set_permissions(&slow_git, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+    // 1. Direct `listed_worktrees_with_git` timeout fails closed with TIMEOUT_UNDER_LOAD + prune-merged hint.
+    let list_err =
+        listed_worktrees_with_git(&slow_git, &main, std::time::Duration::from_millis(120))
+            .unwrap_err()
+            .to_string();
+    assert!(
+        list_err.contains(OBSERVE_CHECKOUT_TIMEOUT_UNDER_LOAD_MARKER),
+        "expected TIMEOUT_UNDER_LOAD: {list_err}"
+    );
+    assert!(
+        list_err.contains("decapod workspace prune-merged"),
+        "expected actionable prune-merged hint: {list_err}"
+    );
+    assert!(
+        list_err.contains(OBSERVE_CHECKOUT_TIMEOUT_ENV),
+        "expected timeout env var in diagnostic: {list_err}"
+    );
+
+    // 2. `observe_checkout_with_git` timeout NEVER passes as a verified checkout;
+    //    it fails closed with distinct TIMEOUT_UNDER_LOAD + prune-merged hint.
+    let timeout =
+        observe_checkout_with_git(&slow_git, &linked, std::time::Duration::from_millis(120))
+            .expect_err(
+                "timed-out worktree list MUST fail closed, never pass as verified checkout",
+            );
+    assert!(timeout.is_worktree_list);
+    let err_msg = timeout
+        .to_decapod_error("AUTHORING_CHECKOUT_UNVERIFIED")
+        .to_string();
+    assert!(
+        err_msg.contains("AUTHORING_CHECKOUT_UNVERIFIED"),
+        "{err_msg}"
+    );
+    assert!(
+        err_msg.contains(OBSERVE_CHECKOUT_TIMEOUT_UNDER_LOAD_MARKER),
+        "{err_msg}"
+    );
+    assert!(
+        err_msg.contains("decapod workspace prune-merged"),
+        "{err_msg}"
+    );
+    assert!(
+        !err_msg.contains("AUTHORING_CHECKOUT_CHANGED"),
+        "timeout must not be misreported as AUTHORING_CHECKOUT_CHANGED: {err_msg}"
+    );
+
+    // 3. Negative control: genuine non-Git / unregistered directory returns registered=false
+    //    (Ok, NOT TIMEOUT_UNDER_LOAD).
+    let non_git = dir.path().join("not-a-repo");
+    std::fs::create_dir_all(&non_git).unwrap();
+    let unregistered = observe_checkout_with_git(
+        Path::new("git"),
+        &non_git,
+        std::time::Duration::from_secs(15),
+    )
+    .expect("non-git directory should not fail as TIMEOUT_UNDER_LOAD");
+    assert!(!unregistered.registered);
+
+    // 4. Negative control: actual checkout drift (switching branch on the worktree)
+    //    still produces a distinct CheckoutIdentity != observed (triggering AUTHORING_CHECKOUT_CHANGED
+    //    with zero TIMEOUT_UNDER_LOAD).
+    let before = observe_checkout_with_git(
+        Path::new("git"),
+        &linked,
+        std::time::Duration::from_secs(15),
+    )
+    .expect("healthy checkout observation must succeed");
+    assert!(before.registered);
+    assert_eq!(before.branch, "feat/wt-a");
+
+    git(&linked, &["checkout", "-q", "-b", "feat/wt-b"]);
+    let after = observe_checkout_with_git(
+        Path::new("git"),
+        &linked,
+        std::time::Duration::from_secs(15),
+    )
+    .expect("healthy re-observation after branch drift must succeed");
+    assert!(after.registered);
+    assert_eq!(after.branch, "feat/wt-b");
+    assert_ne!(
+        before, after,
+        "actual branch mutation must produce a distinct CheckoutIdentity for AUTHORING_CHECKOUT_CHANGED"
+    );
+}

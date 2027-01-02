@@ -80,7 +80,7 @@ pub(crate) const RELEASE_CLI_PARITY_WORKFLOW_DIGEST: &str =
 // built strictly atop `RELEASE_CLI_PARITY_WORKFLOW_DIGEST` (`tests/fixtures/release-draft-gated-2879.yml`);
 // verifies non-empty staged target archives + checksums + `dist-manifest.json`, uploads or creates
 // `--draft` first, verifies uploaded asset count > 0, and ONLY THEN publishes with `--draft=false`.
-// Step 2 will atomically activate this fixture alongside `.github/release.toml` `git_release_draft = true`.
+// Activated together with draft releases in .github/release.toml.
 pub(crate) const DRAFT_GATED_RELEASE_WORKFLOW_DIGEST: &str =
     "sha256:4fc3154ca0e1a49f21b4ccc9b2d63002ae5f0763903acb1ffeca8313d9d386da";
 const RELEASE_IMAGES_WORKFLOW_DIGEST: &str =

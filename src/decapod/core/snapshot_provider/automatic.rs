@@ -1058,6 +1058,43 @@ fn verify_pending_accepted_target(
     )
 }
 
+/// Bounded inline poll-loop heartbeat callback invoked synchronously while
+/// waiting on remote source runs (`INV-DAEMONLESS`: zero background threads or
+/// daemons) (#2907).
+pub struct PollLeaseHeartbeat<'a> {
+    interval: Duration,
+    last_renewed: Option<Instant>,
+    renew: Box<dyn FnMut() -> io::Result<()> + 'a>,
+}
+
+impl<'a> PollLeaseHeartbeat<'a> {
+    /// Renew at most once every 5 minutes during active remote CI waits.
+    pub const DEFAULT_INTERVAL: Duration = Duration::from_secs(300);
+
+    pub fn new<F>(interval: Duration, renew: F) -> Self
+    where
+        F: FnMut() -> io::Result<()> + 'a,
+    {
+        Self {
+            interval,
+            last_renewed: None,
+            renew: Box::new(renew),
+        }
+    }
+
+    pub fn maybe_renew(&mut self) -> io::Result<()> {
+        let due = self
+            .last_renewed
+            .is_none_or(|prev| prev.elapsed() >= self.interval);
+        if !due {
+            return Ok(());
+        }
+        (self.renew)()?;
+        self.last_renewed = Some(Instant::now());
+        Ok(())
+    }
+}
+
 /// Wait for the complete planned source suite to reach terminal success.
 /// One deadline covers all workflows, calls, bounded capacity retries, and sleeps.
 /// Authorization errors and genuine job failures are returned immediately without
@@ -1095,6 +1132,31 @@ pub fn wait_for_source_runs_with_retry_policy(
     retry_log: &mut HostedRunnerRetryLog,
     budget: &Budget<'_>,
 ) -> Result<TerminalSourceRuns> {
+    wait_for_source_runs_with_retry_policy_and_heartbeat(
+        runner,
+        reader,
+        snapshot,
+        plan,
+        interval,
+        retry_policy,
+        retry_log,
+        None,
+        budget,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn wait_for_source_runs_with_retry_policy_and_heartbeat(
+    runner: &mut impl Runner,
+    reader: &mut impl buildkite::PublicReader,
+    snapshot: &snapshot::PreparedSnapshot,
+    plan: &SourceRunPlan,
+    interval: Duration,
+    retry_policy: HostedRunnerRetryPolicy,
+    retry_log: &mut HostedRunnerRetryLog,
+    mut lease_heartbeat: Option<&mut PollLeaseHeartbeat<'_>>,
+    budget: &Budget<'_>,
+) -> Result<TerminalSourceRuns> {
     plan.validate()?;
     retry_policy.validate()?;
     ensure(
@@ -1120,6 +1182,11 @@ pub fn wait_for_source_runs_with_retry_policy(
             budget,
         )? {
             break;
+        }
+        // Inline, daemonless task lease heartbeat renewal while remote CI runs
+        // are still in progress (#2907; INV-DAEMONLESS: zero background threads).
+        if let Some(heartbeat) = lease_heartbeat.as_deref_mut() {
+            heartbeat.maybe_renew()?;
         }
         // Pace only a poll that actually used the anonymous GitHub reader.
         // Direct Buildkite envelope polling keeps its existing interval.

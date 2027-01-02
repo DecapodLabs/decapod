@@ -1,15 +1,37 @@
-## Native cloud history (#2872)
+## Operating Long Remote-CI Validations (#2907) & Merge Living Specs Audits (#2909)
 
-An existing manifest chain continues in its original format. Use an explicit migration with independent ancestry verification before moving such a chain to Git. A failed compare-and-swap may leave unreachable staged objects. Recheck the authoritative ref before interpreting a staged identifier as a published revision.
+- **Long-running GitHub Actions / Buildkite validation waits (`#2907`)**:
+  - During `decapod validate` remote preflights (60–80+ minutes), the synchronous poll loop automatically renews the active task's own heartbeat lease every 5 minutes without spawning background processes (`INV-DAEMONLESS`) and without rotating `lease_generation` or invalidating `ValidationBinding`.
+  - If validation aborts mid-poll with `TASK_LIFECYCLE_CUSTODY_CHANGED`, another actor legitimately took over, superseded, or released the task lease; inspect `decapod todo status` / `decapod todo list` before reclaiming or re-validating rather than forcing renewal.
+- **Resolving `SPEC_HEADING_REGRESSION` during `decapod govern artifacts reconcile-merge` (`#2909`)**:
+  - When multi-branch `git merge --no-ff` conflict resolution accidentally removes one or more accepted-base `
 
-## Two-Step Release Workflow Rollout Playbook (#2642, #2849, #2879)
+## ` headings in `.decapod/managed/specs/*.md`, `decapod govern artifacts reconcile-merge` fails closed before writing `.decapod/governance.json` and lists each affected spec file and dropped heading.
+  - Restore the missing `
 
-- **Activated live checks (`#2642`, `#2849`)**:
+## ` section(s) from the accepted base commit (`git show <base>:.decapod/managed/specs/<FILE>.md`) and re-run `decapod govern artifacts reconcile-merge`. Only pass `--allow-dropped-spec-headings` when a top-level section removal is explicitly intentional; the CLI emits a structured warning to `stderr` while outputting the reconciled JSON document to `stdout`.
+
+## Operating Container/VirtioFS Checkout Observation Timeouts (#2908)
+
+- **Triaging `AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD` on containerized VirtioFS mounts**:
+  1. Reclaim stale clean merged worktrees so `git worktree list --porcelain -z` stays fast: run `decapod workspace prune-merged --dry-run` followed by `decapod workspace prune-merged`.
+  2. Serialize concurrent host validations with `decapod validate --wait-for-slot` (or `DECAPOD_VALIDATE_MAX_LOCAL_SLOTS=1`).
+  3. Inside containers, `observe_checkout()` automatically defaults to `45s` (vs `15s` native host); under sustained VirtioFS contention, operators may raise `DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS` up to `180` seconds (`[15, 180]s`, bounded by `INV-BOUNDED-VALIDATE`). Timeouts always remain fail-closed and never admit an unverified checkout.
+
+## Two-Step Release Workflow Rollout Playbook (#2642, #2849, #2879, #2910)
+
+## Release publication and recovery (#2642, #2849, #2879)
+
+- **Activated live checks (`#2642`, `#2849`, `#2910`)**:
   - `Workspace lifecycle (actual Docker)` in `.github/workflows/ci.yml` now runs with `timeout-minutes: 25`.
   - Every `build-local-artifacts` target in `.github/workflows/release.yml` now runs `assets/tools/verify_release_cli_parity.sh` before uploading artifacts.
+  - When `--docker-image` is supplied (`x86_64-unknown-linux-gnu` / `aarch64-unknown-linux-gnu` release probes), `assets/tools/verify_release_cli_parity.sh` runs `docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp` so container-written probe artifacts under `/out` remain owned by the host runner UID/GID and `trap 'rm -rf -- "$SCRATCH"' EXIT` removes `$SCRATCH` cleanly on unprivileged Linux runners without modifying `.github/workflows/release.yml`.
 - **Step-1 -> Step-2 rollout boundary for `#2879` (draft-gated GitHub Releases)**:
   - **Step 1 (this change):** Controller admits `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` (`tests/fixtures/release-draft-gated-2879.yml`), while `.github/release.toml` remains unchanged (no `git_release_draft = true` yet) so intermediate `release-plz` releases are never stranded in draft before `.github/workflows/release.yml` can un-draft them.
   - **Step 2 (atomic follow-up after controller release):** In ONE commit, set `git_release_draft = true` in `.github/release.toml`, copy `tests/fixtures/release-draft-gated-2879.yml` byte-for-byte into `.github/workflows/release.yml`, and refresh `[proof.required_profile].reviewed_sources_digest` in `.decapod/config.toml`.
+Keep the 25-minute Docker lifecycle limit and each platform's CLI parity gate. Change the release workflow, release-plz draft settings and reviewed source digest together. Drafts must not request latest status. A release needs a nonempty distribution manifest plus an archive and checksum file for each combination of Apple Darwin or GNU Linux with aarch64 or x86_64.
+
+When a runner never starts, check the failed job for an empty step list, confirm the tag commit and rerun failed jobs on that same release run with gh run rerun RUN_ID --failed. If a probe fails, inspect its diagnostic before retrying. Leave the draft unpublished during recovery. An existing draft resumes through the upload path. Verify all four public downloads against their checksum files after publication. Do not move existing tags.
 
 ## Operating Plane 4 Witness Storage Recovery (#2885) & `0.206.x -
 
@@ -91,6 +113,13 @@ An existing manifest chain continues in its original format. Use an explicit mig
 - **Verification suite**: Run `cargo test --test host_marketplace_live_execution_2765_2768_2816`, `cargo test --test wave2a_marketplace_plugin_machines`, and `cargo test --test slim_kernel_constitution_provider` to verify `#2765`, `#2768`, `#2816`, emergency security holds across two device profiles, mid-run refund isolation, published CLI parity, and clean-machine `official.handoff@1.0.0` end-to-end execution and second-device restore.
 
 ## Operating Fast Local Pre-Push Preflight (#2848) & Two-Step Release CLI Parity Activation (#2849)
+
+For a Linux release archive, check both the parity receipt and the script's
+exit status (#2910). The container writes probe results under `/out` as the
+runner's numeric UID and GID, with `HOME=/tmp`. This lets the runner remove
+the nested results on both success and rejection. A passing receipt followed
+by a cleanup error still blocks upload. Run
+`cargo test --locked --test release_cli_parity_2849` to exercise both paths.
 
 - **Recovering from local pre-push preflight failures (`#2848`)**:
   - **`LOCAL_PREFLIGHT_GOVERNANCE_FAILED`**: Record current-PR falsifiable claims (`decapod govern artifacts claim --id <id> --statement "..." --falsifier "..." --status open --proof-ref <path>`), ensure plan (`decapod govern plan approve`) and trajectory (`decapod govern trajectory init`) sections plus canonical `spec_reviews` and checkpoints are present in `.decapod/governance.json`, commit, and rerun `decapod validate`.
@@ -999,6 +1028,10 @@ Do not install or run the compaction candidate against the machine coordination 
 - **Sidecar migration witness inspection (`#2866`)**: Active cutover checkpoints and receipts reside in `<parent>/<repo>.decapod/.local/witnesses.db` (`host_kv_meta`, namespace `state_migration`) under exclusive lock `$TMPDIR/decapod-locks/state-migrate-<repo-hash>.lock` (not `.decapod/data/migration_checkpoint.json`).
 - **Headless CI/container sidecar operation (`#2874`)**: Non-interactive containers (including `nektos/act` and headless Linux CI runners) no longer require external `GIT_TERMINAL_PROMPT=0` environment workarounds to avoid `/dev/tty` hangs on unauthenticated sidecar remotes; `sidecar_state.rs` enforces non-interactive Git subprocesses unconditionally.
 
+## Native cloud history (#2872)
+
+An existing manifest chain continues in its original format. Use an explicit migration with independent ancestry verification before moving such a chain to Git. A failed compare-and-swap may leave unreachable staged objects. Recheck the authoritative ref before interpreting a staged identifier as a published revision.
+
 <!-- decapod:capability-overlay:background-processing:start -->
 
 Generated capability obligations: `background-processing` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
@@ -1051,7 +1084,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7`
+- Repository signal fingerprint: `47c44f3dfcd592e10e6189a709114e28d0495682c3117888d1d4064683b61862`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

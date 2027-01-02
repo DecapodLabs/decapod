@@ -1,11 +1,30 @@
-## Native cloud history (#2872)
+## Inline Heartbeat Custody Fencing (#2907), Merge Spec Regression Prevention (#2909) & Normalization Fail-Closed Boundaries (#2898)
 
-An absent parent cannot start a new history. A native revision takes precedence over any legacy manifest with the same identifier. A failed native read propagates its error. Generation-bound writes reject stale observations after a ref is deleted and recreated. Only verified update receipts allow a successful publication result.
+- **Strict same-holder, same-generation lease fencing & `INV-DAEMONLESS` (`#2907`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`)**:
+  - Inline poll-loop renewal never spawns background threads or daemons (`INV-DAEMONLESS`), never acquires an unheld lease, never rotates `lease_generation`, and never renews `LocalProvisionalOffline` leases.
+  - Both SQLite (`heartbeat_claim_lease_for_authenticated_actor_at` with `Some(expected_generation)`) and sidecar (`FrontierTodoStore::heartbeat_lease` multi-ref CAS after `fetch_control_refs()`) fail closed with `TASK_LIFECYCLE_CUSTODY_CHANGED` on any holder change, generation bump, explicit release, or expiry, preserving foreign actors' active leases untouched.
+- **Fail-closed Living Specs section retention during merge reconciliation (`#2909`, `src/decapod/core/project_specs.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**:
+  - `reconcile_merge` refuses to write `.decapod/governance.json` if any accepted-base `
 
-## Path-Bound Workflow Digest Custody & Fail-Closed Release Asset Publication (#2642, #2849, #2879)
+## ` heading in `.decapod/managed/specs/*.md` was silently dropped in the working tree, preventing accidental erasure of institutional architecture/security specifications during 3-way conflict resolution unless explicitly opted in via `--allow-dropped-spec-headings`.
+- **Fail-closed POSIX wildcard & exemption path normalization (`#2898`, `src/decapod/core/trajectory/execution.rs`, `src/decapod/core/validation_history.rs`)**:
+  - `normalize_governed_pattern` rejects `?`, `[`, and `]` so unsupported POSIX character classes or single-char wildcards never degrade silently into literal string matching; `normalize_exemption_rel_path` strips benign leading `./` prefixes while continuing to reject bare `./`, NUL bytes, and `../` parent traversal before Git-diff exemption verification.
 
+## Fail-Closed Bounded Checkout Observation Ceilings (#2908)
+
+- **Strict `INV-BOUNDED-VALIDATE` ceiling & zero timeout-as-pass (`src/decapod/core/workspace.rs`, `src/decapod/core/authoring.rs`)**:
+  - `DECAPOD_OBSERVE_CHECKOUT_TIMEOUT_SECS` clamps strictly to `[15, 180]` seconds and ignores `0`, negative, or non-numeric overrides (falling back to the bounded `15s` native or `45s` container/load default), preventing unbounded hangs.
+  - A timed-out `git worktree list --porcelain -z` or checkout probe ALWAYS fails closed (`Err(CheckoutObservationTimeout)` -> `AUTHORING_CHECKOUT_UNVERIFIED: TIMEOUT_UNDER_LOAD` in `authoring.rs`, `registered = false` in `observe_checkout()`) and never passes as a verified registered worktree.
+  - Genuine unregistered directories, symlink aliases, protected branches, main checkouts, and actual branch/worktree mutations between observations continue failing closed with exact `AUTHORING_CHECKOUT_UNVERIFIED` or `AUTHORING_CHECKOUT_CHANGED` errors without `TIMEOUT_UNDER_LOAD`.
+
+## Path-Bound Workflow Digest Custody & Fail-Closed Release Asset Publication (#2642, #2849, #2879, #2910)
+
+## Release publication boundary (#2642, #2849, #2879)
+
+- **Least-privilege release parity container execution (`assets/tools/verify_release_cli_parity.sh`, `#2910`)**: `--docker-image` probes drop container root execution by passing `--user "$(id -u):$(id -g)" -e HOME=/tmp` against `umask 077` host-owned bind mounts (`/probe:ro`, `/run_probe.sh:ro`, `/out:rw`), preserving read-only binary/script isolation and unprivileged cleanup without weakening `RELEASE_CLI_PARITY_FAILED` enforcement or mutating `.github/workflows/release.yml`.
 - **No untrusted workflow widening (`src/decapod/core/readiness_profile.rs`)**: `DOCKER_TIMEOUT_WORKFLOW_DIGEST`, `RELEASE_CLI_PARITY_WORKFLOW_DIGEST`, and `DRAFT_GATED_RELEASE_WORKFLOW_DIGEST` are each bound strictly by exact SHA-256 and exact repository path (`.github/workflows/ci.yml` or `.github/workflows/release.yml`). Any 1-byte tamper, path replay onto another workflow, or omission of paired `.github/workflows/release-images.yml` fails closed with `ControllerContractUnsupported` or `MissingSource`, and PR readiness obligations/exclusions remain unchanged.
 - **No zero-asset public releases (`tests/fixtures/release-draft-gated-2879.yml`, `#2879`)**: `host` verifies all four platform `.tar.xz` archives, their `.sha256` checksums, and `dist-manifest.json` before invoking `gh`, uploads assets (or creates `--draft` with assets) before checking `gh release view --json assets --jq '.assets | length'`, and flips `--draft=false` only after verified non-zero asset presence — ensuring upload failures or missing artifacts leave the release in draft rather than publishing a public zero-asset release. `.github/release.toml` remains unchanged during Step 1 so live releases cannot deadlock in draft prior to Step-2 workflow activation.
+Controller admission remains bound to the reviewed workflow path and digest. The archive probe hashes the selected file directly and never opens a path supplied by a checksum record. The host requires nonempty staged inputs, a successful upload or draft creation, and an asset count at least as large as the staged set. A count alone cannot prove remote byte identity. The public readback must check each archive independently.
 
 ## Plane 4 Witness Storage Integrity, Forensic Custody (#2885) & Entrypoint Tamper Boundaries (#2883)
 
@@ -84,6 +103,11 @@ An absent parent cannot start a new history. A native revision takes precedence 
 - **Inert `SKILL.md` boundary & zero-authority offline verification (`src/decapod/core/plugin_sdk.rs`, `src/decapod/core/marketplace.rs`)**: `SKILL.md` preview and read-only RPC evaluation never execute markdown content, never touch network/accounts, reject local file links/scripts/undeclared resources/digest drift, and never emit `admitted_installed_release`. `verify_receipt_offline_in_store` operates strictly read-only with zero execution, zero network calls, and zero store mutation even after uninstall, logout, revocation/hold, and issuer shutdown.
 
 ## Fail-Fast Local Preflight Non-Authority (#2848) & Release CLI Parity / Workflow Digest Pinning Boundaries (#2849)
+
+The release probe keeps the extracted executable and probe script mounted
+read-only (#2910). Only the results directory accepts writes back to the
+runner. Preserve the runner's UID and GID on those writes so cleanup
+requires neither elevated host permissions nor a shared writable directory.
 
 - **Local preflight can never grant publication readiness (`#2848`, `src/decapod/core/validation_runtime/local_preflight.rs`, `src/decapod/core/validation_runtime/snapshot.rs`)**: `local_preflight::check_remote_pre_push` returns `io::Result<Option<Blocker>>` strictly as a pre-push fail-fast gate. Passing local governance and `rustfmt` checks never creates a `VerifiedCheck`, never constructs an `ExecutionSelection`, and never sets `ready = true` or `publication_ready = true`; remote source-CI execution and authenticated artifact custody remain the sole authority for PR publication readiness. Failing local preflight aborts before `transport::accepted_target` and `transport::publish` so zero remote refs are pushed.
 - **Fail-closed release CLI surface parity & exact workflow digest pinning (`#2849`, `assets/tools/verify_release_cli_parity.sh`, `src/decapod/core/readiness_profile.rs`)**: `verify_release_cli_parity.sh` extracts release archives into `umask 077` temporary directories with cleanup traps, probes binaries inside an isolated working directory without mutating repo state, and fails closed (`RELEASE_CLI_PARITY_FAILED`) on missing subcommands, version drift, malformed JSON, or capability omissions vs `--source-cli` / `--reference-binary`. `RELEASE_CLI_PARITY_WORKFLOW_DIGEST` is exact-SHA-256 and path-bound exclusively to `.github/workflows/release.yml` alongside `release-images.yml` without modifying `release-owner`, `release-publish`, or PR readiness obligations.
@@ -2269,6 +2293,10 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **Truthful Darkmatter/Cloud backend attribution without local fallback (`#2875`)**: `todo_state::todo_backend_label` reports `"darkmatter"` strictly from verified `SidecarStateRepo::is_cloud_memoria()`, preserving fail-closed `DECAPOD_CLOUD_TEST_ORIGIN` loopback gating (`DECAPOD_TEST_MODE=1`) with zero silent local Git sidecar or SQLite fallback.
 - **Pre-PR GitHub Issue approval boundary & PKCS#8 v1 validation (`#2882`, `#2867`)**: `verify_github_issue_comment_payload` rejects PRs masquerading as issues (`GITHUB_ISSUE_APPROVAL_IS_PR`), closed issues, cross-repository URLs, bots (`user.type != "User"`), agent-handle logins (`is_disallowed_agent_principal_handle`), self-approval matching `requesting_agent`, unprivileged commenters (`permission` outside `ADMIN`/`MAINTAIN`/`WRITE`), missing/wrong `transition_id`, comments lacking explicit `approve`/`approved` intent or containing negation/revocation, later revocations by the same maintainer, expired timestamps, and network/API errors; `load_ed25519_pkcs8_keypair` restricts `from_pkcs8_maybe_unchecked` strictly to 48-byte PKCS#8 v1 DER followed by enrolled public-key verification so corrupted PKCS#8 v2 files still fail closed.
 
+## Native cloud history (#2872)
+
+An absent parent cannot start a new history. A native revision takes precedence over any legacy manifest with the same identifier. A failed native read propagates its error. Generation-bound writes reject stale observations after a ref is deleted and recreated. Only verified update receipts allow a successful publication result.
+
 <!-- decapod:codebase-contract:start -->
 
 ## Codebase Contract Snapshot
@@ -2280,7 +2308,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `30eabe59f2c4277c5da1e433bb3cc0ed856a1ff3fc82ad0e1195f48a13639eb7`
+- Repository signal fingerprint: `47c44f3dfcd592e10e6189a709114e28d0495682c3117888d1d4064683b61862`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

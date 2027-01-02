@@ -2662,7 +2662,11 @@ pub(crate) enum ArtifactsCommand {
     },
     /// Reconcile a Git-merged `.decapod/governance.json` journal from immutable commit
     /// ancestry without turning failed or missing proof into a passing result
-    ReconcileMerge,
+    ReconcileMerge {
+        /// Explicitly acknowledge intentional removal of accepted-base `## ` Living Specs headings
+        #[clap(long)]
+        allow_dropped_spec_headings: bool,
+    },
     /// Read the governance document without modifying repository state
     Status,
     /// Verify checkpoint coverage of every authored commit in a PR
