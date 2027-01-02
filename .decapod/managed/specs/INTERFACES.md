@@ -13,6 +13,18 @@
 - **`WORKSPACE_DISK_SPACE_LOW` startup preflight (`#2946`, `src/decapod/core/proof.rs`, `src/decapod/core/workspace_capacity.rs`)**: `ProjectProofConfig::uses_remote_only_validation` identifies committed remote-only preflight repos; when `workspace.min_free_bytes` is omitted, `require_validate_disk_headroom` enforces `default_remote_validate_reserve` (`<= 4 GiB`, floor label `"default remote-preflight host reserve"`) while preserving committed `min_free_bytes` and the 32 GiB `default_host_reserve` for all local-proof repos.
 - **`decapod govern plan review-spec` & `decapod govern artifacts verify-checkpoints` (`#2947`, `src/decapod/cli.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/workspace.rs`)**: `--help` and rejection errors enumerate `.decapod/managed/specs/{INTERFACES,ARCHITECTURE,SECURITY,OPERATIONS}.md`; `PUBLICATION_MATERIAL_BINDING_REQUIRED` retains its exact code/prefix while appending `--base-branch $(git rev-parse ...) --head-ref $(git rev-parse ...) --target-base ... --publication-material`.
 
+## Remote Tag Drift & Blocker Output (#2582), Reconcile-Merge Consolidation CLI (#2830) & Slot Release Interfaces (#2948)
+
+- **Remote tag drift diagnostics & text blocker formatter (`#2582`)**:
+  - `src/decapod/core/snapshot_provider/snapshot.rs`: `describe_remote_tag_drift` emits `REMOTE_TAGS_UNFETCHED` with sampled unfetched `refs/tags/*` names and `git fetch origin --tags` guidance when only remote-only tags differ, and explicitly labels `local unpublished tag(s)` and `mismatched object IDs` otherwise.
+  - `src/decapod/core/validation_runtime.rs`: exports `pub fn format_blockers_text(blockers: &[Blocker]) -> Vec<String>`, invoked by `run_validate_command_remote` in text mode while `--format json` continues emitting the complete per-obligation `readiness.blockers` array.
+- **Audited workstream consolidation CLI & schema contracts (`#2830`)**:
+  - CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `docs/agent/command-contracts.md`): `decapod govern artifacts reconcile-merge [--allow-dropped-spec-headings] [--consolidate-workstreams --primary <CHANGE_ID> --absorbed <CHANGE_ID> --reason <REASON>]`. Clap enforces `--primary`, `--absorbed`, and `--reason` whenever `--consolidate-workstreams` is passed.
+  - Public Rust API (`src/decapod/core/governance_document.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`): exports `WorkstreamConsolidation`, `GovernanceDocument.consolidations` (omitted from JSON when empty for backwards compatibility), `ConsolidateWorkstreamsRequest`, and `ReconcileMergeOptions.consolidate_workstreams`.
+  - Fail-closed diagnostic codes: `GOVERNANCE_MERGE_AUTHORITY_CONFLICT` (default refusal with exact opt-in hint), `GOVERNANCE_CONSOLIDATION_REASON_REQUIRED`, `GOVERNANCE_CONSOLIDATION_IDENTITY_MISMATCH`, and `GOVERNANCE_CONSOLIDATION_UNPROVEN_WORKSTREAM`.
+- **Host validation slot release helper (`#2948`)**:
+  - `src/decapod/core/validate_slot.rs`: exports `pub fn release_before_remote_wait(guard: Option<ValidateSlotGuard>) -> bool`, enforced structurally prior to `run_current_workbranch_readiness_with` in `src/decapod/validation_scope.rs` and verified end-to-end in `tests/local_preflight_2848.rs`.
+
 ## Inline Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Interfaces (#2898)
 
 - **Inline remote-CI poll-loop lease heartbeat (`#2907`)**:
@@ -4484,7 +4496,7 @@ Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `711b25c104a8eb8aad0ae28b085cc1179606d215cacdc2265123d4b739c5248d`
+- Repository signal fingerprint: `bc97c9212ee81dfae5fc0bde8bf9a8647cef82d1b1bb2384c9a96115936f71c3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (409 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

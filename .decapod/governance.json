@@ -1460,6 +1460,19 @@
       "proof_refs": [
         "tests/unit/core/project_specs_tests.rs"
       ]
+    },
+    {
+      "id": "cp-2963-merge-471beda45",
+      "summary": "Merge origin/master 471beda45 (#2961) preserving #2904, #2915, #2945, #2946, and #2947 with refreshed 0.209.2 projections and 4/4 canonical spec reviews.",
+      "input_digest": "sha256:09a15f8efcebc1ca2add578190e14b9d70e36b90cb69679e479742bb29df84dd",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/dual_root_broken_base_2915.rs",
+        "tests/state_repair_witnesses_2904.rs",
+        "tests/unit/core/project_specs_tests.rs",
+        "tests/unit/core/workspace_tests.rs",
+        "tests/unit/plan_governance_tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1672,34 +1685,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md unchanged after test-fixture fix in project_specs_tests.rs for #2945 (#2904, #2915, #2945, #2946, #2947).",
-          "reviewed_code_fingerprint": "711b25c104a8eb8aad0ae28b085cc1179606d215cacdc2265123d4b739c5248d",
-          "reviewed_diff_fingerprint": "94d097f9456524b316b17b907b80860fff4849538f6b076f49b1f1e1174463b5",
-          "spec_material_hash": "c2a79b2283114d3c80e9e1be3e524e751452131cd9cb1c7fba15c57b6bd3bf70"
+          "reason": "Reconciled ARCHITECTURE.md with origin/master 471beda45 (#2961) preserving #2904, #2915, #2945, #2946, and #2947.",
+          "reviewed_code_fingerprint": "bc97c9212ee81dfae5fc0bde8bf9a8647cef82d1b1bb2384c9a96115936f71c3",
+          "reviewed_diff_fingerprint": "882f64e9aad70f3a1721a8df1b198a9e19e5f0cc72116f245ceaac69513211b0",
+          "spec_material_hash": "030b6b615ecbca6376f6a879a76e6efe5684666bc3d7a9365f1c4963b53d12e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md unchanged after test-fixture fix in project_specs_tests.rs for #2945 (#2904, #2915, #2945, #2946, #2947).",
-          "reviewed_code_fingerprint": "711b25c104a8eb8aad0ae28b085cc1179606d215cacdc2265123d4b739c5248d",
-          "reviewed_diff_fingerprint": "94d097f9456524b316b17b907b80860fff4849538f6b076f49b1f1e1174463b5",
-          "spec_material_hash": "4539abf2c90e8b7cdab7b9bfb7fb2c203ca76a020171428c7afc07527adc0323"
+          "reason": "Reconciled INTERFACES.md with origin/master 471beda45 (#2961) preserving #2904, #2915, #2945, #2946, and #2947.",
+          "reviewed_code_fingerprint": "bc97c9212ee81dfae5fc0bde8bf9a8647cef82d1b1bb2384c9a96115936f71c3",
+          "reviewed_diff_fingerprint": "882f64e9aad70f3a1721a8df1b198a9e19e5f0cc72116f245ceaac69513211b0",
+          "spec_material_hash": "1352ab9a314cb445e2e99afad4a4d529d5c89f8063356da6f1fd05c5c7456037"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified OPERATIONS.md unchanged after test-fixture fix in project_specs_tests.rs for #2945 (#2904, #2915, #2945, #2946, #2947).",
-          "reviewed_code_fingerprint": "711b25c104a8eb8aad0ae28b085cc1179606d215cacdc2265123d4b739c5248d",
-          "reviewed_diff_fingerprint": "94d097f9456524b316b17b907b80860fff4849538f6b076f49b1f1e1174463b5",
-          "spec_material_hash": "1d85882978910542aa7ac17a7a8e1e45ec7e2dca861813ea2a98f2a81e3f5727"
+          "reason": "Reconciled OPERATIONS.md with origin/master 471beda45 (#2961) preserving #2904, #2915, #2945, #2946, and #2947.",
+          "reviewed_code_fingerprint": "bc97c9212ee81dfae5fc0bde8bf9a8647cef82d1b1bb2384c9a96115936f71c3",
+          "reviewed_diff_fingerprint": "882f64e9aad70f3a1721a8df1b198a9e19e5f0cc72116f245ceaac69513211b0",
+          "spec_material_hash": "896bce08b9bf630b5f09f8dde8220b856d781f57b7c6d3ebd9c638edfb32c552"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md unchanged after test-fixture fix in project_specs_tests.rs: all fail-closed boundaries across #2904, #2915, #2945, #2946, and #2947 remain intact.",
-          "reviewed_code_fingerprint": "711b25c104a8eb8aad0ae28b085cc1179606d215cacdc2265123d4b739c5248d",
-          "reviewed_diff_fingerprint": "94d097f9456524b316b17b907b80860fff4849538f6b076f49b1f1e1174463b5",
-          "spec_material_hash": "b3cf0cd4521d9b9b958d17ad790d0280d258337598956586b4c19bfcef31386c"
+          "reason": "Re-verified SECURITY.md against origin/master 471beda45 plus #2904, #2915, #2945, #2946, and #2947: all fail-closed boundaries remain intact.",
+          "reviewed_code_fingerprint": "bc97c9212ee81dfae5fc0bde8bf9a8647cef82d1b1bb2384c9a96115936f71c3",
+          "reviewed_diff_fingerprint": "882f64e9aad70f3a1721a8df1b198a9e19e5f0cc72116f245ceaac69513211b0",
+          "spec_material_hash": "69e445b009f83b627a47eb04699427ffcfa49d2f108b9048e4ea18e33c3fb1e3"
         }
       ],
       "state": "APPROVED",
@@ -1710,7 +1723,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798893835Z"
+      "updated_at": "1798919765Z"
     },
     "trajectory": {
       "active_boundaries": [

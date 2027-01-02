@@ -187,6 +187,78 @@ impl Blocker {
         self
     }
 }
+
+/// Format readiness blockers for human-readable CLI text output (#2582).
+///
+/// Deduplicates repeated identical `(code, detail)` entries (for example 39
+/// per-obligation `REQUIRED_PROOF_NOT_AUTHENTICATED` blockers) into a single
+/// summarized line with a count and sample check identifiers while preserving
+/// first-seen order and leaving `--format json` untouched for machine consumers.
+pub fn format_blockers_text(blockers: &[Blocker]) -> Vec<String> {
+    const MAX_SAMPLE_CHECKS: usize = 3;
+    struct Group<'a> {
+        code: &'a str,
+        detail: &'a str,
+        count: usize,
+        checks: Vec<String>,
+    }
+
+    let mut groups: Vec<Group<'_>> = Vec::new();
+    for blocker in blockers {
+        let check_label = blocker.check.as_ref().map(|check| {
+            if check.workflow.is_empty() {
+                check.job.clone()
+            } else {
+                format!("{}/{}", check.workflow, check.job)
+            }
+        });
+        if let Some(existing) = groups
+            .iter_mut()
+            .find(|group| group.code == blocker.code && group.detail == blocker.detail)
+        {
+            existing.count += 1;
+            if let Some(label) = check_label {
+                existing.checks.push(label);
+            }
+        } else {
+            let mut checks = Vec::new();
+            if let Some(label) = check_label {
+                checks.push(label);
+            }
+            groups.push(Group {
+                code: &blocker.code,
+                detail: &blocker.detail,
+                count: 1,
+                checks,
+            });
+        }
+    }
+
+    groups
+        .into_iter()
+        .map(|group| {
+            if group.count <= 1 {
+                format!("{}: {}", group.code, group.detail)
+            } else if group.checks.is_empty() {
+                format!("{} (x{}): {}", group.code, group.count, group.detail)
+            } else {
+                let sample = if group.checks.len() <= MAX_SAMPLE_CHECKS {
+                    group.checks.join(", ")
+                } else {
+                    format!(
+                        "{}, +{} more",
+                        group.checks[..MAX_SAMPLE_CHECKS].join(", "),
+                        group.checks.len() - MAX_SAMPLE_CHECKS,
+                    )
+                };
+                format!(
+                    "{} (x{} checks; e.g. {}): {}",
+                    group.code, group.count, sample, group.detail
+                )
+            }
+        })
+        .collect()
+}
 /// Coarse failure boundaries emitted alongside opaque readiness errors.
 /// These identify the failed prerequisite without exposing its diagnostic text.
 #[derive(Clone, Copy)]

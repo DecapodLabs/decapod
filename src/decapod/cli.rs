@@ -2666,6 +2666,18 @@ pub(crate) enum ArtifactsCommand {
         /// Explicitly acknowledge intentional removal of accepted-base `## ` Living Specs headings
         #[clap(long)]
         allow_dropped_spec_headings: bool,
+        /// Explicitly authorize consolidating two independently checkpoint-proven unaccepted workstreams (#2830)
+        #[clap(long, requires_all = ["primary", "absorbed", "reason"])]
+        consolidate_workstreams: bool,
+        /// Expected primary (HEAD) workstream change.id when consolidating workstreams
+        #[clap(long, requires = "consolidate_workstreams")]
+        primary: Option<String>,
+        /// Expected absorbed (MERGE_HEAD) workstream change.id when consolidating workstreams
+        #[clap(long, requires = "consolidate_workstreams")]
+        absorbed: Option<String>,
+        /// Substantive operator/maintainer reason recorded in `.decapod/governance.json`
+        #[clap(long, requires = "consolidate_workstreams")]
+        reason: Option<String>,
     },
     /// Read the governance document without modifying repository state
     Status,
