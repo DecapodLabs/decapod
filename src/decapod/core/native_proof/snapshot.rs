@@ -946,6 +946,48 @@ fn write_overlay_regular_file(path: &Path, bytes: &[u8], executable: bool) -> io
     Ok(())
 }
 
+/// List every tracked path whose staged snapshot content differs from
+/// `accepted_base_sha` (additions, modifications and deletions, renames split).
+/// Overlaying exactly these paths from the accepted base onto a frozen candidate
+/// snapshot reconstructs the unmodified accepted-base tree, which the dual-root
+/// broken-base parity diagnostic uses (#2915). Read-only against the snapshot.
+pub fn accepted_base_divergent_paths(
+    snapshot: &OwnedExecutionSnapshot,
+    inputs: &IdentityInputs,
+    accepted_base_sha: &str,
+    limits: SnapshotLimits,
+    cancel: &Cancellation,
+) -> io::Result<BTreeSet<String>> {
+    let mut budget = Budget::new(
+        Instant::now()
+            .checked_add(limits.timeout)
+            .ok_or_else(|| invalid("dual-root parity deadline overflow"))?,
+        cancel,
+        limits.max_io_bytes,
+        inputs.git_program.clone(),
+        limits.git_output_limit,
+    );
+    budget.remaining()?;
+    let raw = budget.git(
+        snapshot.root(),
+        &[
+            "diff-index",
+            "--cached",
+            "--no-renames",
+            "--name-only",
+            "-z",
+            accepted_base_sha,
+        ],
+    )?;
+    let mut paths = BTreeSet::new();
+    for record in raw.split(|b| *b == 0).filter(|r| !r.is_empty()) {
+        let path =
+            std::str::from_utf8(record).map_err(|_| invalid("dual-root parity non-UTF-8 path"))?;
+        paths.insert(path.to_string());
+    }
+    Ok(paths)
+}
+
 /// Overlay exact `accepted_base_sha` blob bytes & modes for `base_verifier_paths`
 /// (and accepted-base `package.json` `scripts` when `overlay_package_json_scripts`
 /// is true), removing any verified net-new candidate-only whole-package test files

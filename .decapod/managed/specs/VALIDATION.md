@@ -1,3 +1,18 @@
+## Dual-Root Pass 1 Base-Parity Diagnostics (#2915) & Sidecar Witness Repair (#2904) Verification
+
+- **Plane 4 sidecar witness repair suite (`#2904`, `tests/state_repair_witnesses_2904.rs`)**:
+  - Verifies healthy/absent zero-mutation no-ops, `--dry-run` non-mutating inspection with planned timestamped quarantine path, atomic quarantine-and-reinit preserving forensic bytes (and `-wal`/`-shm`/`-journal` sidecars) with clean `DELETE`-mode post-repair health, uninitialized-sidecar fail-closed rejection (`STATE_SIDECAR_NOT_INITIALIZED`), and actionable `Corrupt` open-error hints pointing to `decapod state repair-witnesses`.
+- **Dual-Root Pass 1 parity classifier suite (`#2915`, `tests/dual_root_broken_base_2915.rs`)**:
+  - `candidate_breaking_a_passing_base_verifier_stays_accepted_base_verifier_failed`: verifies `AcceptedBaseParity::BasePassed` preserves `ACCEPTED_BASE_VERIFIER_FAILED` with candidate-regression remediation.
+  - `base_failing_identically_is_classified_broken_on_accepted_base_and_stays_blocked`: verifies `AcceptedBaseParity::BrokenOnAcceptedBase` emits `BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE` while staying fail-closed (never waiving Pass 1).
+  - `inconclusive_parity_never_upgrades_confidence`: verifies `AcceptedBaseParity::Inconclusive` never downgrades or misclassifies an unproven failure and remains `ACCEPTED_BASE_VERIFIER_FAILED`.
+
+## Release Projection Fast Refresh (#2945), Remote-Only Disk Reserve (#2946) & CLI Guidance (#2947) Verification
+
+- **`#2945` (`tests/unit/core/project_specs_tests.rs::specs_refresh_updates_existing_dockerfile_and_preserves_absence_2945`)**: Verifies stale `.manifest.json` + `.decapod/managed/Dockerfile.decapod` fail `check_review_projections` with `RELEASE_PROJECTION_DRIFT` referencing `decapod rpc --op specs.refresh`, `refresh_specs_and_existing_managed_dockerfile` aligns both to `CARGO_PKG_VERSION` so `check_review_projections` passes immediately, and a repo without `Dockerfile.decapod` does not have one spuriously created.
+- **`#2946` (`src/decapod/core/workspace_capacity.rs::tests::remote_only_validate_disk_reserve_scopes_default_floor_and_enforces_committed_base_2946`)**: Verifies `default_remote_validate_reserve` bounds (`[512 MiB, 4 GiB]`), remote-only pass at 20 GiB and fail-closed at 3 GiB, explicit committed `min_free_bytes` precedence, preserved 32 GiB local-proof default reserve, and negative control proving working-tree candidate edits to `.decapod/config.toml` cannot downgrade a committed local-proof base.
+- **`#2947` (`tests/unit/plan_governance_tests.rs::review_spec_rejection_and_cli_help_list_canonical_spec_paths_2947`, `tests/unit/core/workspace_tests.rs::verify_provider_publication_material_includes_rev_parse_hint_2947`)**: Verifies `review_spec` error text and `review-spec --help` enumerate all 4 canonical spec paths, and `verify_provider_publication_material` preserves the `PUBLICATION_MATERIAL_BINDING_REQUIRED` prefix while emitting the exact `$(git rev-parse ...)` remediation hint.
+
 ## Inline Poll-Loop Lease Heartbeat (#2907), Merge Spec Heading Regression (#2909) & Normalization Polish (#2898) Verification
 
 - **RED -> GREEN baseline reproduction on `3fba1527b`**:
@@ -3603,15 +3618,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (12): `.github/workflows/cascade-upgrade.yml`, `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/emit-release-cascade.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (277): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/archived_task_exact_lookup_2811.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+261 more)
+- Integration test targets (279): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/admission_receipt_verification.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/arch_2773_local_sidecar_qualification.rs`, `tests/archived_task_exact_lookup_2811.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/branch_readiness_proof_1052.rs`, `tests/build_layout_policy.rs`, `tests/buildkite_native_parity_779.rs`, (+263 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `e1997a58e702f4db36476e637618565a4d7075e17319d218b0f81771efff866e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (409 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

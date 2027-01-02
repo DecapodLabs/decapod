@@ -965,3 +965,76 @@ fn stale_spec_review_diagnostic_reports_base_ref_and_head_ref() {
         "expected head_ref=HEAD in diagnostic, got: {err_head}"
     );
 }
+
+#[test]
+fn specs_refresh_updates_existing_dockerfile_and_preserves_absence_2945() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let current = env!("CARGO_PKG_VERSION");
+
+    // 1. Minimal repo with remote CI and stale manifest + stale existing Dockerfile.decapod.
+    fs::create_dir_all(root.join(".decapod/managed/specs")).unwrap();
+    fs::write(
+        root.join("Cargo.toml"),
+        format!("[package]\nname = \"decapod\"\nversion = \"{current}\"\n"),
+    )
+    .unwrap();
+    fs::write(
+        root.join(".decapod/config.toml"),
+        "[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[proof]\ncommands = []\nvalidation_github_actions_preflights = true\n",
+    )
+    .unwrap();
+    let stale_dockerfile = "ARG DECAPOD_IMAGE=ghcr.io/decapodlabs/decapod:v0.0.1-debian\nARG DECAPOD_VERSION=0.0.1\nFROM ${DECAPOD_IMAGE}\n";
+    let dockerfile_path = crate::plugins::container::managed_dockerfile_path(root);
+    fs::write(&dockerfile_path, stale_dockerfile).unwrap();
+    refresh_specs_from_codebase(root, &[]).expect("seed valid specs manifest");
+    let manifest_path = root.join(LOCAL_PROJECT_SPECS_MANIFEST);
+    let seeded_manifest = fs::read_to_string(&manifest_path).unwrap();
+    let stale_manifest = seeded_manifest.replace(
+        &format!("\"decapod_release\": \"{current}\""),
+        "\"decapod_release\": \"0.0.1\"",
+    );
+    assert_ne!(
+        seeded_manifest, stale_manifest,
+        "seeded manifest must contain current decapod_release"
+    );
+    fs::write(&manifest_path, stale_manifest).unwrap();
+
+    // Before refresh, check_review_projections fails closed with RELEASE_PROJECTION_DRIFT
+    // and recommends fast `decapod rpc --op specs.refresh`.
+    let drift = check_review_projections(root)
+        .expect_err("stale manifest and Dockerfile must fail check_review_projections")
+        .to_string();
+    assert!(drift.contains("RELEASE_PROJECTION_DRIFT"), "{drift}");
+    assert!(
+        drift.contains("decapod rpc --op specs.refresh"),
+        "remediation hint must point to fast specs.refresh: {drift}"
+    );
+    assert!(
+        drift.contains(crate::plugins::container::MANAGED_DOCKERFILE_REL_PATH),
+        "{drift}"
+    );
+
+    // Refresh refreshes BOTH .manifest.json and existing Dockerfile.decapod cleanly.
+    let manifest = refresh_specs_and_existing_managed_dockerfile(root, &[])
+        .expect("specs.refresh helper must succeed");
+    assert_eq!(manifest.decapod_release, current);
+    let updated_dockerfile = fs::read_to_string(&dockerfile_path).unwrap();
+    crate::plugins::container::managed_dockerfile_matches_release(&updated_dockerfile, current)
+        .expect(
+            "existing managed Dockerfile must match running Decapod release after specs.refresh",
+        );
+    check_review_projections(root)
+        .expect("check_review_projections must pass immediately after specs.refresh");
+
+    // 2. Negative control: when Dockerfile.decapod is absent, specs.refresh must NOT create it.
+    let dir_no_df = tempfile::tempdir().unwrap();
+    let root_no_df = dir_no_df.path();
+    fs::create_dir_all(root_no_df.join(".decapod/managed/specs")).unwrap();
+    refresh_specs_and_existing_managed_dockerfile(root_no_df, &[])
+        .expect("specs.refresh without Dockerfile must succeed");
+    assert!(
+        !crate::plugins::container::managed_dockerfile_path(root_no_df).exists(),
+        "specs.refresh must never spuriously create Dockerfile.decapod when absent"
+    );
+}

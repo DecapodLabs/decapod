@@ -1,3 +1,18 @@
+## Sidecar Witness Repair CLI (#2904) & Dual-Root Base-Parity Blocker Contract (#2915)
+
+- **`decapod state repair-witnesses [--dir <DIR>] [--dry-run] [--format text|json]` (`#2904`, `src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/witness_store.rs`)**:
+  - Exposes `StateCommand::RepairWitnesses` returning structured `WitnessRepairReport` (`status`: `"healthy" | "absent" | "corrupt_dry_run" | "repaired"`, exact `witness_db_path`, `size_bytes`, `sha256`, `planned_quarantine_path` / `quarantine_path`, and quarantined sidecar paths). Fails closed with `STATE_SIDECAR_NOT_INITIALIZED` when `<parent>/<repo>.decapod` is absent.
+  - Preserves `DecapodError::StorageError` (`StorageFailureKind::Corrupt`) on `HostWitnessStore` open/init errors while appending an actionable remediation hint pointing to `decapod state repair-witnesses --dry-run` and `decapod state repair-witnesses`.
+- **Dual-Root Pass 1 `BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE` blocker (`#2915`, `src/decapod/core/validation_runtime.rs`, `src/decapod/core/native_proof/snapshot.rs`)**:
+  - Exposes `AcceptedBaseParity::{BasePassed, BrokenOnAcceptedBase, Inconclusive}`, `DualRootPass1Failure`, `classify_dual_root_pass1_failure`, `format_dual_root_pass1_failure`, `diagnose_accepted_base_parity`, and `snapshot::accepted_base_divergent_paths`.
+  - Emits `BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE` (still fail-closed, `publication_ready = false`) only when the exact same overlaid verifier fails on unmodified `accepted_base_sha`; `BasePassed` and `Inconclusive` preserve `ACCEPTED_BASE_VERIFIER_FAILED`.
+
+## Fast `specs.refresh` Dockerfile Pin (#2945), Remote-Only Disk Reserve (#2946) & CLI Guidance Contracts (#2947)
+
+- **`decapod rpc --op specs.refresh` (`#2945`, `src/decapod/lib.rs`, `src/decapod/core/project_specs.rs`)**: Preserves the existing `SpecsRefreshResult` JSON wire schema while also refreshing an existing `.decapod/managed/Dockerfile.decapod` via `refresh_specs_and_existing_managed_dockerfile` (no-op if absent). `RELEASE_PROJECTION_DRIFT` error text now directs callers to `decapod rpc --op specs.refresh` (or `decapod govern project-check --refresh-specs`).
+- **`WORKSPACE_DISK_SPACE_LOW` startup preflight (`#2946`, `src/decapod/core/proof.rs`, `src/decapod/core/workspace_capacity.rs`)**: `ProjectProofConfig::uses_remote_only_validation` identifies committed remote-only preflight repos; when `workspace.min_free_bytes` is omitted, `require_validate_disk_headroom` enforces `default_remote_validate_reserve` (`<= 4 GiB`, floor label `"default remote-preflight host reserve"`) while preserving committed `min_free_bytes` and the 32 GiB `default_host_reserve` for all local-proof repos.
+- **`decapod govern plan review-spec` & `decapod govern artifacts verify-checkpoints` (`#2947`, `src/decapod/cli.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/workspace.rs`)**: `--help` and rejection errors enumerate `.decapod/managed/specs/{INTERFACES,ARCHITECTURE,SECURITY,OPERATIONS}.md`; `PUBLICATION_MATERIAL_BINDING_REQUIRED` retains its exact code/prefix while appending `--base-branch $(git rev-parse ...) --head-ref $(git rev-parse ...) --target-base ... --publication-material`.
+
 ## Inline Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Interfaces (#2898)
 
 - **Inline remote-CI poll-loop lease heartbeat (`#2907`)**:
@@ -4469,8 +4484,8 @@ Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `e1997a58e702f4db36476e637618565a4d7075e17319d218b0f81771efff866e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (409 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

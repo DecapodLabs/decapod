@@ -5145,9 +5145,20 @@ pub(crate) fn verify_provider_publication_material(
             && value.bytes().any(|byte| byte != b'0')
     };
     if !oid(base) || !oid(head) || base.len() != head.len() || target.is_empty() {
-        return Err(DecapodError::ValidationError(
-            "PUBLICATION_MATERIAL_BINDING_REQUIRED: use immutable base/head commit IDs and the declared target branch".into(),
-        ));
+        let base_hint = if base.trim().is_empty() {
+            "origin/main"
+        } else {
+            base
+        };
+        let head_hint = if head.trim().is_empty() { "HEAD" } else { head };
+        let target_hint = if target.trim().is_empty() {
+            "main"
+        } else {
+            target
+        };
+        return Err(DecapodError::ValidationError(format!(
+            "PUBLICATION_MATERIAL_BINDING_REQUIRED: use immutable base/head commit IDs and the declared target branch (for example: `--base-branch $(git rev-parse {base_hint}) --head-ref $(git rev-parse {head_hint}) --target-base {target_hint} --publication-material`)"
+        )));
     }
     let verify_base = || -> Result<(), DecapodError> {
         let reference = base_ref_for_branch(repo_root, target).ok_or_else(|| {

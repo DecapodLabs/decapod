@@ -21429,6 +21429,69 @@ fn run_state_command(cli: StateCli) -> Result<(), error::DecapodError> {
                 }
             }
         }
+        StateCommand::RepairWitnesses {
+            dir,
+            dry_run,
+            format,
+        } => {
+            use crate::core::witness_store::{WITNESS_DB_NAME, repair_witness_db};
+
+            let project_root = resolve_root(dir)?;
+            let state_cfg = load_state_cfg(&project_root);
+            let target = resolve_project_state_target(&project_root, &state_cfg)?;
+            if !target.local_state_dir.exists() {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "STATE_SIDECAR_NOT_INITIALIZED: active sidecar state repository at '{}' does not exist; run `decapod state init` first",
+                    target.local_state_dir.display()
+                )));
+            }
+            SidecarStateRepo::open(&target.local_state_dir).map_err(|err| {
+                error::DecapodError::ValidationError(format!(
+                    "STATE_SIDECAR_NOT_INITIALIZED: active sidecar state repository at '{}' is not initialized ({err}); run `decapod state init` first",
+                    target.local_state_dir.display()
+                ))
+            })?;
+            let db_path = target.local_state_dir.join(".local").join(WITNESS_DB_NAME);
+            let report = repair_witness_db(&db_path, dry_run)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Plane 4 witness repair ({}): status={}",
+                    report.path, report.status
+                );
+                if let Some(bytes) = report.size_bytes {
+                    println!("  size_bytes: {bytes}");
+                }
+                if let Some(ref code) = report.reason_code {
+                    println!("  reason_code: {code}");
+                }
+                println!("  detail: {}", report.detail);
+                if let Some(ref planned) = report.planned_quarantine_path {
+                    println!("  planned_quarantine_path: {planned}");
+                }
+                if let Some(ref qpath) = report.quarantine_path {
+                    println!(
+                        "  quarantine_path: {qpath} (sha256={})",
+                        report.original_sha256.as_deref().unwrap_or("unknown")
+                    );
+                }
+                if let Some(ref post) = report.post_repair_status {
+                    println!(
+                        "  post_repair_status: {post} (journal_mode={})",
+                        report
+                            .reinitialized_journal_mode
+                            .as_deref()
+                            .unwrap_or("unknown")
+                    );
+                }
+            }
+            Ok(())
+        }
     }
 }
 
@@ -25647,7 +25710,7 @@ mod rpc_handlers {
             .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
 
         let config = crate::cli::DecapodProjectConfig::load(ctx.project_root).unwrap_or_default();
-        let manifest = crate::core::project_specs::refresh_specs_from_codebase(
+        let manifest = crate::core::project_specs::refresh_specs_and_existing_managed_dockerfile(
             ctx.project_root,
             &config.repo.capabilities,
         )?;
