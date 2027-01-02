@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.210.0](https://github.com/DecapodLabs/decapod/compare/v0.209.2...v0.210.0) - 2027-01-02
+
+### Fixed
+
+- *(validate,governance)* classify unfetched tags ([#2582](https://github.com/DecapodLabs/decapod/pull/2582)), add audited workstream consolidation ([#2830](https://github.com/DecapodLabs/decapod/pull/2830)), release local slot before remote CI wait ([#2948](https://github.com/DecapodLabs/decapod/pull/2948))
+
+### Other
+
+- stage PR-only verdict fixture, digest, and regression tests ([#2916](https://github.com/DecapodLabs/decapod/pull/2916))
+
 ## [0.209.2](https://github.com/DecapodLabs/decapod/compare/v0.209.1...v0.209.2) - 2027-01-02
 
 ### Added
