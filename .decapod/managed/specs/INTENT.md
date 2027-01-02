@@ -1,3 +1,11 @@
+## Remote Tag Drift Diagnostics (#2582), Audited Workstream Consolidation (#2830) & Remote-Wait Slot Release (#2948)
+
+Removes three concrete operational friction points observed during governed multi-workstream delivery and shared-host validation while preserving every fail-closed custody, tag-integrity, and `INV-DAEMONLESS` invariant:
+
+- **Actionable unfetched remote tag diagnostics & deduplicated text blocker summaries (`#2582`, `src/decapod/core/snapshot_provider/snapshot.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/lib.rs`)**: Keeps `verify_remote_tags` strictly fail-closed on any local-vs-remote tag divergence, classifies `remote_only`, `local_only`, and `mismatched` tag differences via `describe_remote_tag_drift`, and emits `REMOTE_TAGS_UNFETCHED` naming the unfetched tag(s) plus `git fetch origin --tags` whenever only unfetched remote tags differ. Deduplicates repeated identical `(code, detail)` blockers in text output (`format_blockers_text`) into a single count + sample-check summary while preserving complete per-obligation `blockers` objects in `--format json`.
+- **Explicit audited multi-workstream consolidation in `reconcile-merge` (`#2830`, `src/decapod/core/governance_document.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Keeps default `decapod govern artifacts reconcile-merge` strictly fail-closed (`GOVERNANCE_MERGE_AUTHORITY_CONFLICT`) on distinct unaccepted workstreams while adding `--consolidate-workstreams --primary <change-id> --absorbed <change-id> --reason <reason>`, verifying non-empty rationale, exact `HEAD`/`MERGE_HEAD` identity match, matching `target_base`, and proven checkpoint chains on both parents via `inspect_checkpoint_history`, recording a typed `WorkstreamConsolidation` audit record in `.decapod/governance.json`, carrying forward non-conflicting claims/policy/obligations, invalidating stale `validation` receipts, and enforcing `#2909`'s Living Specs heading regression audit.
+- **Release host-local compute slot before remote CI polling waits (`#2948`, `src/decapod/core/validate_slot.rs`, `src/decapod/lib.rs`, `src/decapod/validation_scope.rs`)**: Keeps `ValidateSlotGuard` held across all local builds/tests in `run_validate_command_local` and across local structural/`cargo fmt` preflight in `run_validate_command_remote`, then explicitly releases it via `validate_slot::release_before_remote_wait` strictly before `run_current_workbranch_readiness_with` so long remote GitHub Actions or Buildkite HTTPS polling waits never starve concurrent local `--wait-for-slot` validations or trigger false `host_under_ambient_load()` signals.
+
 ## Inline Remote-CI Lease Heartbeat (#2907), Merge Spec Heading Regression Detection (#2909) & Formal Factory Normalization Polish (#2898)
 
 Hardens long-running remote validation custody, merge-time Living Specs integrity, and Ring-0 path/pattern normalization without adding background daemons or weakening fail-closed boundaries:
@@ -2355,7 +2363,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2cfd0abb720c25ed6973c1ae733f0fa4575171b7e8ccca326102d6dc181a48ba`
+- Repository signal fingerprint: `117da9cdfdf3fe4cedce87a9dbdc9d3414b4a07ef59d1468fef6f3ae91b092e3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

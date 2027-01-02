@@ -1417,6 +1417,11 @@
       "id": "ckpt-2926-fix-clippy",
       "summary": "Fixed clippy::let_unit_value and clippy::type_complexity in sidecar_state.rs (#2926).",
       "input_digest": "sha256:7e5d71c5b36489a008ba097559adfa6a6b00efb45c4958a518cd5aa28baa8bf0"
+    },
+    {
+      "id": "ckpt-2926-merge-471beda45",
+      "summary": "Incorporated origin/master (471beda45 / PR #2961), reconciled governance.json, and refreshed managed spec projections.",
+      "input_digest": "sha256:f4fd897ff64e7cf0ae7837ecfa0d9ed83b9c92e387a5a719d4858a052fd23439"
     }
   ],
   "intents": {
