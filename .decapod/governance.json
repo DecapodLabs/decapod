@@ -1414,6 +1414,11 @@
       "id": "chk-2956-merge-471beda45",
       "summary": "Incorporate origin/master (471beda45 / PR #2961) and refresh managed spec projections.",
       "input_digest": "sha256:7ad615e6a1532847239b55bd7bbfe14f6c400f6dc9e7f7b027576222f116de3d"
+    },
+    {
+      "id": "chk-2956-bind-reviews-471beda45",
+      "summary": "Bind canonical spec reviews to committed 471beda45 merge for #2956.",
+      "input_digest": "sha256:04bfc851ad60bcdee626ecde64ccce473b84e8e7da390fbcf5275e81f80ea3e2"
     }
   ],
   "intents": {
@@ -1457,34 +1462,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated .decapod/managed/specs/ARCHITECTURE.md for #2956 read-only participant reconciliation, pre-reduction conformance inventory, and historical target applicability separation",
-          "reviewed_code_fingerprint": "7b270c95e0f46dd3d6dc9f762f9f2f22e39f0f2167c14cb0714fad207cb5cf56",
-          "reviewed_diff_fingerprint": "9371b0dcbe0b83a248cebac723a14fa98eeef2493e4538ba9ae43a99dfc77347",
-          "spec_material_hash": "fe1f7c6788ce7c3d22a7e6f0d8abf7e724aa23d77fd4d8518e54035096857918"
+          "reason": "Re-verified after incorporating origin/master (471beda45) for #2956.",
+          "reviewed_code_fingerprint": "7103f6c9528dda10325fc2dbc4e8849a74f035cf814c27297c79b98dec844f10",
+          "reviewed_diff_fingerprint": "e6c5dfe4be157c947256c1101a794f24a9e7c7dad5153a40107256e3a4cc3f2a",
+          "spec_material_hash": "c020ffd23fe6a63b7b3119dc7ee276dd0e196db4b1dfd7ba077277c9fac41a6b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated .decapod/managed/specs/INTERFACES.md for #2956 read-only participant reconciliation, pre-reduction conformance inventory, and historical target applicability separation",
-          "reviewed_code_fingerprint": "7b270c95e0f46dd3d6dc9f762f9f2f22e39f0f2167c14cb0714fad207cb5cf56",
-          "reviewed_diff_fingerprint": "9371b0dcbe0b83a248cebac723a14fa98eeef2493e4538ba9ae43a99dfc77347",
-          "spec_material_hash": "37cd639158c0a5d3616cd0bca2009d372f65be0d5210c23b794a3f37248c076b"
+          "reason": "Re-verified after incorporating origin/master (471beda45) for #2956.",
+          "reviewed_code_fingerprint": "7103f6c9528dda10325fc2dbc4e8849a74f035cf814c27297c79b98dec844f10",
+          "reviewed_diff_fingerprint": "e6c5dfe4be157c947256c1101a794f24a9e7c7dad5153a40107256e3a4cc3f2a",
+          "spec_material_hash": "1ca26deb4ac340f19493b46d6a0f80d12a74c6f6bdc65db5fa793846a50484be"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, operational runtime topology, or SLA change; offline read-only evidence reconciliation only (#2956)",
-          "reviewed_code_fingerprint": "7b270c95e0f46dd3d6dc9f762f9f2f22e39f0f2167c14cb0714fad207cb5cf56",
-          "reviewed_diff_fingerprint": "9371b0dcbe0b83a248cebac723a14fa98eeef2493e4538ba9ae43a99dfc77347",
-          "spec_material_hash": "c90fef27d8292a1494d8d74c73890cfba98ff292a4b51502bb84eadb8501765b"
+          "reason": "No deployment, operational runtime topology, or SLA change; offline read-only evidence reconciliation only after incorporating origin/master (471beda45) for #2956.",
+          "reviewed_code_fingerprint": "7103f6c9528dda10325fc2dbc4e8849a74f035cf814c27297c79b98dec844f10",
+          "reviewed_diff_fingerprint": "e6c5dfe4be157c947256c1101a794f24a9e7c7dad5153a40107256e3a4cc3f2a",
+          "spec_material_hash": "d2d0acc4ca8a581fa2fdb02dd6b4dc0e77763c5aedddcbcea3826f756a43e1dd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated .decapod/managed/specs/SECURITY.md for #2956 read-only participant reconciliation, pre-reduction conformance inventory, and historical target applicability separation",
-          "reviewed_code_fingerprint": "7b270c95e0f46dd3d6dc9f762f9f2f22e39f0f2167c14cb0714fad207cb5cf56",
-          "reviewed_diff_fingerprint": "9371b0dcbe0b83a248cebac723a14fa98eeef2493e4538ba9ae43a99dfc77347",
-          "spec_material_hash": "0122239028c25f78b386f7518da2c9bd9f5c3817b57d44b71babbabd4a27c396"
+          "reason": "Re-verified after incorporating origin/master (471beda45) for #2956.",
+          "reviewed_code_fingerprint": "7103f6c9528dda10325fc2dbc4e8849a74f035cf814c27297c79b98dec844f10",
+          "reviewed_diff_fingerprint": "e6c5dfe4be157c947256c1101a794f24a9e7c7dad5153a40107256e3a4cc3f2a",
+          "spec_material_hash": "25947cc3c92e9ed9ba9a26fd21b37bb5031dc6abcecf43f3bea60a134243f5c7"
         }
       ],
       "state": "APPROVED",
@@ -1495,7 +1500,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798894215Z"
+      "updated_at": "1798911596Z"
     },
     "trajectory": {
       "active_boundaries": [
