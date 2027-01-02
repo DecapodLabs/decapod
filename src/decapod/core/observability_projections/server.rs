@@ -310,7 +310,18 @@ pub fn dispatch_observe_http_request(
                 })
             }
             "/observe/v1/validation-plan" => {
+                let accepted_requirements: Vec<String> = params
+                    .get("accepted_requirements")
+                    .map(|raw| {
+                        raw.split(',')
+                            .map(str::trim)
+                            .filter(|s| !s.is_empty())
+                            .map(ToOwned::to_owned)
+                            .collect()
+                    })
+                    .unwrap_or_default();
                 let q = ValidationPlanQuery {
+                    accepted_requirements,
                     expected_schema_version: requested_schema_version,
                     backend_profile,
                     expected_repo_id: params.get("expected_repo_id").cloned(),

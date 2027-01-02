@@ -1,3 +1,11 @@
+## Exact-Identity Requirement Matching & Non-Authoritative Observation Boundaries (#2952)
+
+- **Zero substring spoofing, zero unverified met-obligation discharge, and zero caller override (`#2952`, `src/decapod/core/observability_projections/qualification.rs`, `src/decapod/core/observability_projections/validation_plan.rs`)**:
+  - Prefix/substring IDs (`R10`, `archive-R1`), display prose mentioning a requirement ID, and ambiguous normalization aliases (`R10` vs `r10`) can never satisfy an accepted requirement on either `validation_plan` or `qualification` (`CurrentApplicability::ObligationMismatch`, `UNCOVERED_ACCEPTED_REQUIREMENT`, `AMBIGUOUS_REQUIREMENT_ALIAS`).
+  - Canonical `obligations` rows marked `met` without applicable current proof references (`required_proofs` empty, referencing unproven/invalidated/challenged claims, or carrying a stale `state_commit_root`) fail closed with `OBLIGATION_MET_WITHOUT_CURRENT_PROOF` and `CurrentApplicability::ObligationMismatch`.
+  - Caller-supplied queries cannot narrow accepted plan criteria, cannot create proof or upgrade a failed check via mapping restoration, and cannot overwrite persisted trajectory check attempts or disclosures (`CONTRADICTORY_CHECK_DISCLOSURE`); unknown assertion counts (`observed_assertion_count == None` under `required_min_assertion_count > 0`) supply zero count evidence (`UNKNOWN_ASSERTION_COUNT`), unbound declared checks stay `"unobserved"` rather than inheriting another check's pass, and list order never infers the responsible task.
+  - All observation surfaces (library, CLI, RPC, HTTP) remain strictly read-only (`read_only = true`, `authoritative = false`), produce zero repository or SQLite mutations, confer zero admission authority or readiness credit, and preserve exact requirement discharge checks on the consuming completion path (`obligation_ledger::build_completion_report_4d_with_convergence`).
+
 ## Inline Heartbeat Custody Fencing (#2907), Merge Spec Regression Prevention (#2909) & Normalization Fail-Closed Boundaries (#2898)
 
 - **Strict same-holder, same-generation lease fencing & `INV-DAEMONLESS` (`#2907`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`)**:
@@ -2317,7 +2325,7 @@ An absent parent cannot start a new history. A native revision takes precedence 
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
+- Repository signal fingerprint: `67f6bd051204197ce29a59a509cc6eadfe6ae2911ac2aace94c478b47d463273`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

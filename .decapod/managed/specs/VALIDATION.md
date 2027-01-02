@@ -1,3 +1,14 @@
+## Exact-Identity Requirement & Reported-Check Observation Verification (#2952)
+
+- **Native integration regression suite (`#2952`, `tests/observability_projections.rs`)**:
+  - `issue_2952_smallest_regression_moved_r1_to_r10_and_exact_identity_matching`: verifies `R1` maps before move; after moving `R1` byte-for-byte to `R10` alongside `archive-R1` and display text mentioning `R1`, asserts `missing_mapping == true`, `status == "uncovered"`, `mapping_status == Some("unmapped")`, `UNCOVERED_ACCEPTED_REQUIREMENT:R1`, independent addressability and positive control for `R10`, and gap clearance upon restoring `R1`.
+  - `issue_2952_clean_tree_qualification_obligation_mismatch_explicit_mapping_and_aliases`: exercises a clean-tree, HEAD-bound valid-receipt fixture with no met obligations; proves `R10` reaches `CurrentApplicability::Applicable`, switching only to prefix `R1` yields `CurrentApplicability::ObligationMismatch`, explicit mappings (`explicit_requirement_mappings`, `derived_duties`) and declared legacy forms (`req:R10`) resolve cleanly, restoring a mapping with a failed receipt never upgrades `status == "failed"` / `CurrentApplicability::Failed` to a pass, and ambiguous aliases (`R10` + `r10`) stay unresolved (`AMBIGUOUS_REQUIREMENT_ALIAS`).
+  - `issue_2952_one_to_many_shared_check_met_obligation_without_proof_and_revised_criterion`: proves 1-to-many requirement mapping (`R_MULTI -> [C_A, C_B]`), one check covering multiple requirements (`covering_checks`), rejection of `met` obligations lacking current proof (`OBLIGATION_MET_WITHOUT_CURRENT_PROOF`), and revised criteria (`v1 -> v2`) retaining v1 observations in `historical_observations` while exposing only fresh v2 refs in `applicable_proof_refs`.
+  - `issue_2952_declared_checks_inventory_exclusions_and_unknown_assertion_count`: proves two declared checks with one result leave the unbound check `"unobserved"` (`UNOBSERVED_DECLARED_CHECK`), separates `"passed"`, `"failed"`, `"unobserved"`, and justified `"excluded"` (`exclusion_reason`), proves complete validated suites with verified `gate_timings` cover both declared hooks, and enforces `UNKNOWN_ASSERTION_COUNT` when `required_min_assertion_count > 0` with `observed_assertion_count == None`.
+  - `issue_2952_contradictory_disclosures_reordering_invariance_and_no_list_order_task_inference`: proves persisted trajectory attempts and disclosures are never replaced by caller descriptions or later attempts, exact repeats collapse while contradictions emit `CONTRADICTORY_CHECK_DISCLOSURE`, reversing all input lists yields identical projections, and multi-task `todo_ids` never infer `delegated_owner` or `applicable_receipt.task_id`.
+  - `issue_2952_cross_surface_parity_legacy_db_nonmutating_and_2858_completion_path`: compares library `project_validation_plan`, RPC `observe.validation_plan`, CLI `decapod observe validation-plan --require R1`, and loopback HTTP `GET /observe/v1/validation-plan?accepted_requirements=R1` on the same snapshot with a legacy two-column `obligations (id, status)` SQLite table, verifying byte-identical non-mutation, bounded payloads, `authoritative == false`, and `#2858` completion-path rejection via `build_completion_report_4d_with_convergence` when only `R10` is supported for mandatory `R1`.
+- **Verification scope & boundary notes**: Remote GitHub Actions validation via `decapod validate` exercises full Rust library unit tests, `observability_projections` and `#1730/#2036/#2239` integration suites, `readiness_evidence` independent plan checks, `clippy`, `rustfmt`, living-spec integrity, and governance checkpoints. Live hosted cloud datastore readback remains outside offline local fixture tests (covered by local/cloud boundary parity fixtures).
+
 ## Inline Poll-Loop Lease Heartbeat (#2907), Merge Spec Heading Regression (#2909) & Normalization Polish (#2898) Verification
 
 - **RED -> GREEN baseline reproduction on `3fba1527b`**:
@@ -3610,7 +3621,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
+- Repository signal fingerprint: `67f6bd051204197ce29a59a509cc6eadfe6ae2911ac2aace94c478b47d463273`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
