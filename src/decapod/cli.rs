@@ -2686,8 +2686,10 @@ pub(crate) enum ArtifactsCommand {
         /// Emit a complete read-only history assessment, including recovery guidance.
         #[clap(long, default_value = "text", value_parser = ["text", "json"])]
         format: String,
+        /// Base ref or immutable commit SHA (pass `$(git rev-parse <base>)` with `--publication-material`).
         #[clap(long = "base-branch")]
         base_branch: String,
+        /// Head ref or immutable commit SHA (pass `$(git rev-parse HEAD)` with `--publication-material`).
         #[clap(long = "head-ref", default_value = "HEAD")]
         head_ref: String,
         /// Bind the declared PR target name when base-branch is an immutable SHA.
@@ -2752,8 +2754,9 @@ pub(crate) enum PlanCommand {
         #[clap(long)]
         reason: String,
     },
-    /// Record current-content-bound review of a publication spec
+    /// Record current-content-bound review of a canonical living spec
     ReviewSpec {
+        /// Canonical living-spec path: `.decapod/managed/specs/ARCHITECTURE.md`, `.decapod/managed/specs/INTERFACES.md`, `.decapod/managed/specs/OPERATIONS.md`, or `.decapod/managed/specs/SECURITY.md`.
         #[clap(long)]
         path: String,
         #[clap(long, value_enum)]
@@ -4229,6 +4232,19 @@ pub(crate) enum StateCommand {
     },
     /// Inspect or forensically quarantine and recover the Plane 4 host-local `witnesses.db` store.
     Witness(StateWitnessCli),
+    /// Inspect Plane 4 sidecar `.local/witnesses.db` and atomically quarantine-and-reinitialize if corrupted.
+    #[clap(name = "repair-witnesses")]
+    RepairWitnesses {
+        /// Project repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Report detected corruption and exact planned quarantine path without mutating disk.
+        #[clap(long = "dry-run")]
+        dry_run: bool,
+        /// Output format: text or json.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
 }
 
 #[derive(clap::Args, Debug)]

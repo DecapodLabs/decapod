@@ -30,6 +30,13 @@ fn default_host_reserve(total_bytes: u64) -> u64 {
     (total_bytes / 20).clamp(GIB / 2, 32 * GIB)
 }
 
+/// Bounded default host reserve for remote-only source-CI `decapod validate`
+/// invocations where zero local proof commands, repository-contract suites, or
+/// Rust worker volumes execute on the workstation (#2946).
+fn default_remote_validate_reserve(total_bytes: u64) -> u64 {
+    (total_bytes / 100).clamp(GIB / 2, 4 * GIB)
+}
+
 /// A point-in-time observation of the locally resolved base. Admission rechecks
 /// the exact selected commit and the destination filesystem after any fetch.
 #[derive(Serialize)]
@@ -228,12 +235,12 @@ pub struct AdmissionDecision {
     pub policy: WorkspaceConfigSection,
 }
 
-/// Load `[workspace]` policy strictly from the exact committed base commit
+/// Load `.decapod/config.toml` strictly from the exact committed base commit
 /// (preserving PR #2161's committed-base authority boundary).
-pub fn load_committed_workspace_policy(
+fn load_committed_project_config(
     repo: &Path,
     base_commit: &str,
-) -> Result<WorkspaceConfigSection, DecapodError> {
+) -> Result<Option<DecapodProjectConfig>, DecapodError> {
     let unavailable = || {
         DecapodError::ValidationError(
             "WORKSPACE_DISK_POLICY_UNAVAILABLE: could not read the committed worktree disk floor"
@@ -251,7 +258,7 @@ pub fn load_committed_workspace_policy(
             .filter(|output| output.status.success())
             .ok_or_else(unavailable)?;
             if entry.stdout.is_empty() {
-                return Ok(WorkspaceConfigSection::default());
+                return Ok(None);
             }
             return Err(unavailable());
         }
@@ -259,24 +266,46 @@ pub fn load_committed_workspace_policy(
     let config: DecapodProjectConfig =
         toml::from_str(std::str::from_utf8(&config_bytes).map_err(|_| unavailable())?)
             .map_err(|_| unavailable())?;
-    Ok(config.workspace)
+    Ok(Some(config))
+}
+
+/// Load `[workspace]` policy strictly from the exact committed base commit
+/// (preserving PR #2161's committed-base authority boundary).
+pub fn load_committed_workspace_policy(
+    repo: &Path,
+    base_commit: &str,
+) -> Result<WorkspaceConfigSection, DecapodError> {
+    Ok(load_committed_project_config(repo, base_commit)?
+        .map(|config| config.workspace)
+        .unwrap_or_default())
 }
 
 pub(crate) fn effective_disk_floor(
     policy: &WorkspaceConfigSection,
     path: &Path,
 ) -> std::io::Result<u64> {
+    effective_validate_disk_floor(policy, path, false)
+}
+
+fn effective_validate_disk_floor(
+    policy: &WorkspaceConfigSection,
+    path: &Path,
+    remote_only_validation: bool,
+) -> std::io::Result<u64> {
     if let Some(required) = policy.min_free_bytes {
         return Ok(required);
     }
-    fs2::total_space(path)
-        .map(default_host_reserve)
-        .map_err(|error| {
-            std::io::Error::other(format!(
-                "WORKSPACE_DISK_SPACE_UNAVAILABLE: could not measure total bytes at {}: {error}",
-                path.display()
-            ))
-        })
+    let reserve = if remote_only_validation {
+        default_remote_validate_reserve
+    } else {
+        default_host_reserve
+    };
+    fs2::total_space(path).map(reserve).map_err(|error| {
+        std::io::Error::other(format!(
+            "WORKSPACE_DISK_SPACE_UNAVAILABLE: could not measure total bytes at {}: {error}",
+            path.display()
+        ))
+    })
 }
 
 /// Preserved PR #2161 disk-headroom guard for committed-base `workspace.min_free_bytes`.
@@ -289,9 +318,28 @@ pub fn require_worktree_disk_headroom(
     check_min_free_floor(repo, &policy, workspace_parent, None)
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 fn evaluate_validate_disk_headroom(
     main_repo: &Path,
     policy: &WorkspaceConfigSection,
+    base_floor: u64,
+    headroom_margin: u64,
+    available: u64,
+) -> Result<(), DecapodError> {
+    evaluate_validate_disk_headroom_with_mode(
+        main_repo,
+        policy,
+        false,
+        base_floor,
+        headroom_margin,
+        available,
+    )
+}
+
+fn evaluate_validate_disk_headroom_with_mode(
+    main_repo: &Path,
+    policy: &WorkspaceConfigSection,
+    remote_only_validation: bool,
     base_floor: u64,
     headroom_margin: u64,
     available: u64,
@@ -305,6 +353,8 @@ fn evaluate_validate_disk_headroom(
     }
     let floor_label = if policy.min_free_bytes.is_some() {
         "committed workspace.min_free_bytes"
+    } else if remote_only_validation {
+        "default remote-preflight host reserve"
     } else {
         "default host reserve"
     };
@@ -327,9 +377,10 @@ fn evaluate_validate_disk_headroom(
 }
 
 /// Fast (<50ms) startup disk-headroom preflight invoked at the start of `decapod validate`
-/// before spawning multi-minute proof suites (#2869). Reads `[workspace]` policy strictly from
-/// `base_commit` so candidate edits can never lower or weaken the 32 GiB default or committed
-/// reserve, optionally adding `workspace.validate_headroom_bytes`, and surfaces `#2845`
+/// before spawning multi-minute proof suites (#2869). Reads `[workspace]` and `[proof]`
+/// policy strictly from `base_commit` so candidate edits can never lower or weaken the
+/// committed reserve or misclassify a local-proof repo as remote-only (#2946), optionally
+/// adding `workspace.validate_headroom_bytes`, and surfaces `#2845`
 /// `decapod workspace prune-merged` reclaim hints on denial.
 pub(crate) fn require_validate_disk_headroom(
     repo_root: &Path,
@@ -337,10 +388,17 @@ pub(crate) fn require_validate_disk_headroom(
 ) -> Result<(), DecapodError> {
     let main_repo = crate::core::workspace::get_main_repo_root(repo_root)
         .unwrap_or_else(|_| repo_root.to_path_buf());
-    let policy = load_committed_workspace_policy(&main_repo, base_commit)?;
+    let committed_config = load_committed_project_config(&main_repo, base_commit)?;
+    let policy = committed_config
+        .as_ref()
+        .map(|config| config.workspace.clone())
+        .unwrap_or_default();
     if policy.min_free_bytes == Some(0) {
         return Ok(());
     }
+    let remote_only_validation = committed_config
+        .as_ref()
+        .is_some_and(|config| config.proof.uses_remote_only_validation());
     let parent = main_repo.join(".decapod/workspaces");
     if parent.is_symlink() || main_repo.join(".decapod").is_symlink() {
         return Err(DecapodError::ValidationError(
@@ -351,7 +409,7 @@ pub(crate) fn require_validate_disk_headroom(
         .ancestors()
         .find(|p| p.is_dir())
         .unwrap_or(main_repo.as_path());
-    let base_floor = effective_disk_floor(&policy, check_path)
+    let base_floor = effective_validate_disk_floor(&policy, check_path, remote_only_validation)
         .map_err(|e| DecapodError::ValidationError(e.to_string()))?;
     if base_floor == 0 {
         return Ok(());
@@ -362,7 +420,14 @@ pub(crate) fn require_validate_disk_headroom(
             "WORKSPACE_DISK_SPACE_UNAVAILABLE: could not measure available bytes on the worktree filesystem: {error}"
         ))
     })?;
-    evaluate_validate_disk_headroom(&main_repo, &policy, base_floor, headroom_margin, available)
+    evaluate_validate_disk_headroom_with_mode(
+        &main_repo,
+        &policy,
+        remote_only_validation,
+        base_floor,
+        headroom_margin,
+        available,
+    )
 }
 
 fn check_min_free_floor(
@@ -1372,5 +1437,170 @@ min_free_bytes = 0
             ..Default::default()
         };
         assert!(evaluate_validate_disk_headroom(&repo, &zero_policy, 0, 2 * GIB, 0).is_ok());
+    }
+
+    #[test]
+    fn remote_only_validate_disk_reserve_scopes_default_floor_and_enforces_committed_base_2946() {
+        use std::fs;
+        let run_git = |dir: &Path, args: &[&str]| {
+            let status = Command::new("git")
+                .current_dir(dir)
+                .args(args)
+                .status()
+                .expect("git invocation");
+            assert!(status.success(), "git {args:?} failed");
+        };
+
+        // 1. Bounded remote-preflight default reserve curve: 1% clamped to [512 MiB, 4 GiB].
+        assert_eq!(default_remote_validate_reserve(4 * GIB), GIB / 2);
+        assert_eq!(default_remote_validate_reserve(200 * GIB), 2 * GIB);
+        assert_eq!(default_remote_validate_reserve(1024 * GIB), 4 * GIB);
+        // Preserved local-proof default reserve curve stays untouched at 32 GiB max.
+        assert_eq!(default_host_reserve(1024 * GIB), 32 * GIB);
+
+        let dir = tempfile::tempdir().unwrap();
+        let repo = dir.path().join("repo-2946");
+        fs::create_dir_all(repo.join(".decapod")).unwrap();
+        run_git(&repo, &["init", "--quiet", "-b", "master"]);
+        run_git(&repo, &["config", "user.email", "test@example.com"]);
+        run_git(&repo, &["config", "user.name", "Test User"]);
+
+        // 2. Remote-only committed base: 20 GiB free passes 4 GiB reserve; 3 GiB still fails closed.
+        let default_policy = WorkspaceConfigSection::default();
+        let remote_floor = default_remote_validate_reserve(1024 * GIB);
+        assert_eq!(remote_floor, 4 * GIB);
+        assert!(
+            evaluate_validate_disk_headroom_with_mode(
+                &repo,
+                &default_policy,
+                true,
+                remote_floor,
+                0,
+                20 * GIB,
+            )
+            .is_ok()
+        );
+        let remote_low = evaluate_validate_disk_headroom_with_mode(
+            &repo,
+            &default_policy,
+            true,
+            remote_floor,
+            0,
+            3 * GIB,
+        )
+        .expect_err("3 GiB must still fail remote-preflight 4 GiB reserve")
+        .to_string();
+        assert!(
+            remote_low.contains("WORKSPACE_DISK_SPACE_LOW"),
+            "{remote_low}"
+        );
+        assert!(
+            remote_low.contains("default remote-preflight host reserve"),
+            "{remote_low}"
+        );
+
+        // 3. Explicit committed min_free_bytes overrides remote-only default unconditionally.
+        let explicit_policy = WorkspaceConfigSection {
+            min_free_bytes: Some(25 * GIB),
+            ..Default::default()
+        };
+        let explicit_err = evaluate_validate_disk_headroom_with_mode(
+            &repo,
+            &explicit_policy,
+            true,
+            25 * GIB,
+            0,
+            20 * GIB,
+        )
+        .expect_err("explicit committed min_free_bytes must stay enforced on remote-only repos")
+        .to_string();
+        assert!(
+            explicit_err.contains("committed workspace.min_free_bytes"),
+            "{explicit_err}"
+        );
+
+        // 4. Local-proof committed base still requires full 32 GiB default reserve at 20 GiB free.
+        let local_floor = default_host_reserve(1024 * GIB);
+        let local_err = evaluate_validate_disk_headroom_with_mode(
+            &repo,
+            &default_policy,
+            false,
+            local_floor,
+            0,
+            20 * GIB,
+        )
+        .expect_err("local-proof repo must still enforce 32 GiB default host reserve")
+        .to_string();
+        assert!(local_err.contains("default host reserve"), "{local_err}");
+        assert!(!local_err.contains("remote-preflight"), "{local_err}");
+
+        // 5. Committed-base authority boundary: candidate edits cannot reclassify a local-proof
+        //    base commit as remote-only.
+        fs::write(
+            repo.join(".decapod/config.toml"),
+            r#"[repo]
+backend = "local"
+base_branch = "master"
+
+[proof]
+validation_github_actions_preflights = true
+[[proof.commands]]
+name = "local-unit"
+command = "true"
+"#,
+        )
+        .unwrap();
+        run_git(&repo, &["add", ".decapod/config.toml"]);
+        run_git(&repo, &["commit", "--quiet", "-m", "base local proof"]);
+        let local_base = String::from_utf8(
+            Command::new("git")
+                .current_dir(&repo)
+                .args(["rev-parse", "HEAD"])
+                .output()
+                .unwrap()
+                .stdout,
+        )
+        .unwrap()
+        .trim()
+        .to_owned();
+
+        // Candidate removes local commands in working tree; committed base still stays non-remote-only.
+        fs::write(
+            repo.join(".decapod/config.toml"),
+            "[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[proof]\ncommands = []\nvalidation_github_actions_preflights = true\n",
+        )
+        .unwrap();
+        let loaded_local = load_committed_project_config(&repo, &local_base)
+            .unwrap()
+            .expect("committed config present");
+        assert!(
+            !loaded_local.proof.uses_remote_only_validation(),
+            "candidate working-tree edit must not reclassify committed local-proof base"
+        );
+
+        // Once committed on the accepted base, remote-only proof is recognized cleanly.
+        run_git(&repo, &["add", ".decapod/config.toml"]);
+        run_git(
+            &repo,
+            &["commit", "--quiet", "-m", "base remote-only proof"],
+        );
+        let remote_base = String::from_utf8(
+            Command::new("git")
+                .current_dir(&repo)
+                .args(["rev-parse", "HEAD"])
+                .output()
+                .unwrap()
+                .stdout,
+        )
+        .unwrap()
+        .trim()
+        .to_owned();
+        let loaded_remote = load_committed_project_config(&repo, &remote_base)
+            .unwrap()
+            .expect("committed remote config present");
+        assert!(
+            loaded_remote.proof.uses_remote_only_validation(),
+            "committed remote-only proof config must classify as remote-only"
+        );
     }
 }

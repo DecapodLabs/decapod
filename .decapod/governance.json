@@ -1387,55 +1387,96 @@
     }
   },
   "change": {
-    "id": "change_01MBA8CWJEJ58YXJD20FY8ZZW7",
+    "id": "change_01MBA8DRD47Q2YKP81ZSBZK8B8",
     "base_commit": "4dedf4ad4592203c1ba257984e499dd1d12a969c",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:audited-workstream-consolidation-2830": {
-      "statement": "decapod govern artifacts reconcile-merge keeps default cross-workstream merges fail-closed and supports explicit audited --consolidate-workstreams verifying both parents' checkpoint histories, recording WorkstreamConsolidation, clearing validation receipts, and passing verify-checkpoints (#2830)",
-      "falsifier": "Default reconcile-merge accepts distinct unaccepted workstreams, or --consolidate-workstreams admits blank reason, mismatched IDs, or unproven parent branches",
-      "status": "supported",
+    "claim:cli-review-and-checkpoint-hints-2947": {
+      "statement": "review-spec --help and rejection errors enumerate all 4 canonical spec paths (.decapod/managed/specs/{INTERFACES,ARCHITECTURE,SECURITY,OPERATIONS}.md), and PUBLICATION_MATERIAL_BINDING_REQUIRED appends a copy-pasteable 4dedf4ad4592203c1ba257984e499dd1d12a969c\n4dedf4ad4592203c1ba257984e499dd1d12a969c\n^4dedf4ad4592203c1ba257984e499dd1d12a969c command hint while preserving its exact error prefix.",
+      "falsifier": "Any canonical path is omitted from review-spec --help or error output, or PUBLICATION_MATERIAL_BINDING_REQUIRED omits its prefix or rev-parse hint.",
+      "status": "open",
       "proof_refs": [
-        "tests/merged_governance_journal_1780.rs::cli_reconcile_merge_never_promotes_failed_or_missing_proof_and_refuses_conflicts",
-        "tests/merged_governance_journal_1780.rs::reconcile_merge_consolidate_workstreams_audited_opt_in_2830"
+        "decapod validate",
+        "tests/unit/core/workspace_tests.rs",
+        "tests/unit/plan_governance_tests.rs"
       ]
     },
-    "claim:release-slot-before-remote-wait-2948": {
-      "statement": "run_validate_command_remote releases ValidateSlotGuard via release_before_remote_wait after local preflight and strictly before remote provider polling so concurrent local --wait-for-slot runs are never starved while local validation retains slot serialization (#2948)",
-      "falsifier": "Remote validation retains slot 0 across run_current_workbranch_readiness_with or blocks a second max_local_slots=1 validator after local preflight",
-      "status": "supported",
+    "claim:dual-root-broken-base-2915": {
+      "statement": "When Dual-Root Pass 1 fails on an overlaid verifier, Decapod executes a bounded accepted-base parity diagnostic and emits BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE while remaining fail-closed (publication_ready=false) only when the exact same verifier fails on unmodified accepted_base_sha; passing-base and inconclusive cases stay ACCEPTED_BASE_VERIFIER_FAILED.",
+      "falsifier": "A broken accepted base waives Pass 1 readiness, a candidate breaking a passing base verifier is misclassified as BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE, or an inconclusive parity check upgrades confidence.",
+      "status": "open",
       "proof_refs": [
-        "src/decapod/core/validate_slot.rs::tests::release_before_remote_wait_unlocks_slot_immediately_for_second_validator_2948",
-        "src/decapod/validation_scope.rs::tests::cli_rpc_and_publish_wiring_leave_local_suite_outside_true_path",
-        "tests/local_preflight_2848.rs::remote_validate_releases_local_slot_before_remote_provider_wait_2948"
+        "decapod validate",
+        "tests/dual_root_broken_base_2915.rs"
       ]
     },
-    "claim:remote-tag-drift-2582": {
-      "statement": "verify_remote_tags fails closed with REMOTE_TAGS_UNFETCHED and git fetch origin --tags guidance when only remote-only tags differ, while distinguishing local unpublished and mismatched tags and deduplicating repeated text blockers via format_blockers_text (#2582)",
-      "falsifier": "Unfetched remote tags silently pass or lack fetch hint, local unpublished tags suggest fetching, or 39 repeated REQUIRED_PROOF_NOT_AUTHENTICATED blockers print 39 identical text lines",
-      "status": "supported",
+    "claim:remote-only-disk-reserve-2946": {
+      "statement": "require_validate_disk_headroom reads [workspace] and [proof] strictly from base_commit, preserves explicit committed min_free_bytes and the 32 GiB local-proof default reserve, and scopes the default host reserve to <=4 GiB only when committed base validation is strictly remote-only.",
+      "falsifier": "Candidate edits weaken a committed local-proof base reserve, explicit committed min_free_bytes is bypassed, a local-proof repo uses <32 GiB default reserve, or a remote-only repo with <4 GiB free passes.",
+      "status": "open",
       "proof_refs": [
-        "src/decapod/core/snapshot_provider/snapshot/tests.rs::verify_remote_tags_distinguishes_local_unpublished_and_mismatched_tags_2582",
-        "src/decapod/core/snapshot_provider/snapshot/tests.rs::verify_remote_tags_reports_unfetched_remote_tags_with_fetch_hint_2582",
-        "tests/local_preflight_2848.rs::format_blockers_text_deduplicates_repeated_unauthenticated_proofs_2582"
+        "decapod validate",
+        "src/decapod/core/workspace_capacity.rs"
+      ]
+    },
+    "claim:sidecar-witness-repair-2904": {
+      "statement": "decapod state repair-witnesses inspects sibling sidecar .local/witnesses.db read-only on healthy/absent/dry-run paths, fails closed when sidecar is uninitialized, atomically quarantines corrupt bytes plus WAL/SHM/journal sidecars before reinitializing a clean DELETE-mode store without touching Plane 2/3 refs, and Corrupt open errors include an actionable recovery hint.",
+      "falsifier": "Any healthy/absent/dry-run call mutates disk, an uninitialized sidecar succeeds, corrupt bytes are lost instead of quarantined, Plane 2/3 refs are altered, post-repair health fails, or Corrupt open errors omit the repair-witnesses hint.",
+      "status": "open",
+      "proof_refs": [
+        "decapod validate",
+        "tests/state_repair_witnesses_2904.rs"
+      ]
+    },
+    "claim:specs-refresh-dockerfile-2945": {
+      "statement": "decapod rpc --op specs.refresh refreshes an existing .decapod/managed/Dockerfile.decapod release pin alongside .decapod/managed/.manifest.json without creating a Dockerfile when absent, and RELEASE_PROJECTION_DRIFT points callers to decapod rpc --op specs.refresh.",
+      "falsifier": "specs.refresh leaves an existing Dockerfile.decapod stale, spuriously creates a Dockerfile.decapod when absent, or omits specs.refresh from RELEASE_PROJECTION_DRIFT.",
+      "status": "open",
+      "proof_refs": [
+        "decapod validate",
+        "tests/unit/core/project_specs_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-fix-2582-2830-2948",
-      "summary": "Fix #2582 unfetched remote tag diagnostics and blocker dedup, #2830 audited reconcile-merge workstream consolidation, and #2948 local validate slot release before remote CI polling",
-      "input_digest": "sha256:c37031caa7669986eecc11fd20a42f2cd5404b129adf8f687c5fc9865efd7bef",
+      "id": "cp-2904-2915-2945-2946-2947-v1",
+      "summary": "Implement #2904 witness repair CLI, #2915 Dual-Root broken-base parity, #2945 specs.refresh Dockerfile pin, #2946 remote-only validate disk reserve, and #2947 CLI hints with regression tests, living specs, and 4/4 canonical spec reviews.",
+      "input_digest": "sha256:4188bc1b70ab4896cf763ff4d4f1203034d411e29f84e2e360a6a7a1fb664a8d",
       "proof_refs": [
-        "src/decapod/core/snapshot_provider/snapshot/tests.rs::verify_remote_tags_reports_unfetched_remote_tags_with_fetch_hint_2582",
-        "tests/local_preflight_2848.rs::remote_validate_releases_local_slot_before_remote_provider_wait_2948",
-        "tests/merged_governance_journal_1780.rs::reconcile_merge_consolidate_workstreams_audited_opt_in_2830"
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/dual_root_broken_base_2915.rs",
+        "tests/state_repair_witnesses_2904.rs",
+        "tests/unit/core/project_specs_tests.rs",
+        "tests/unit/core/workspace_tests.rs",
+        "tests/unit/plan_governance_tests.rs"
+      ]
+    },
+    {
+      "id": "cp-2904-2915-2945-2946-2947-v2-fixture",
+      "summary": "Seed stale managed Dockerfile fixture from generated_dockerfile_for_repo in #2945 unit test and re-bind 4/4 canonical spec reviews.",
+      "input_digest": "sha256:42f1455487337a711b46e535d98e2d94920b77ae2ee19ad1f5ec0369620e1334",
+      "proof_refs": [
+        "tests/unit/core/project_specs_tests.rs"
+      ]
+    },
+    {
+      "id": "cp-2963-merge-471beda45",
+      "summary": "Merge origin/master 471beda45 (#2961) preserving #2904, #2915, #2945, #2946, and #2947 with refreshed 0.209.2 projections and 4/4 canonical spec reviews.",
+      "input_digest": "sha256:09a15f8efcebc1ca2add578190e14b9d70e36b90cb69679e479742bb29df84dd",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/dual_root_broken_base_2915.rs",
+        "tests/state_repair_witnesses_2904.rs",
+        "tests/unit/core/project_specs_tests.rs",
+        "tests/unit/core/workspace_tests.rs",
+        "tests/unit/plan_governance_tests.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7": {
+    "intent:change_01MBA8DRD47Q2YKP81ZSBZK8B8": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1445,112 +1486,261 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
+      "id": "intent:change_01MBA8DRD47Q2YKP81ZSBZK8B8",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix #2582 unfetched remote tags & blocker dedup, #2830 audited reconcile-merge workstream consolidation, and #2948 release local validate slot before remote CI polling",
-      "refined_intent": "Fix #2582 unfetched remote tags & blocker dedup, #2830 audited reconcile-merge workstream consolidation, and #2948 release local validate slot before remote CI polling",
+      "raw_intent": "Implement DecapodLabs/decapod#2945, #2946, #2947: specs.refresh Dockerfile pin, remote-only validate disk reserve, and CLI hints",
+      "refined_intent": "Implement DecapodLabs/decapod#2945, #2946, #2947: specs.refresh Dockerfile pin, remote-only validate disk reserve, and CLI hints",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
+      "accepted_user_outcome": "Deliver sanctioned Plane 4 sidecar witness repair CLI + Corrupt hints (#2904), fail-closed Dual-Root Pass 1 BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE parity diagnostics (#2915), fast existing-Dockerfile refresh in specs.refresh (#2945), committed-base remote-only validation disk reserve scoping (#2946), and canonical review-spec / PUBLICATION_MATERIAL_BINDING_REQUIRED CLI hints (#2947).",
       "constraints": {
         "file_touch_budget": null,
         "forbidden_paths": []
       },
       "deferred_questions": [],
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request_then_merge",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
+        "rationale": "Agents may merge the validated PR after all required checks and forge review rules pass.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "observe_required_checks_and_reviews",
+          "merge_pr_and_read_back_target"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": false,
+        "standing_delegation_source": "accepted_repo_pr_merge_delegation"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
+        {
+          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
+          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:ux_problem_acceptance",
+          "evidence_kind": "interactive_observation",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver sanctioned Plane 4 sidecar witness repair CLI + Corrupt hints (#2904), fail-closed Dual-Root Pass 1 BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE parity diagnostics (#2915), fast existing-Dockerfile refresh in specs.refresh (#2945), committed-base remote-only validation disk reserve scoping (#2946), and canonical review-spec / PUBLICATION_MATERIAL_BINDING_REQUIRED CLI hints (#2947). | Witness repair (#2904), Dual-Root base-parity (#2915), specs.refresh Dockerfile pin (#2945), remote-only disk reserve (#2946), and CLI hints (#2947)",
+          "owner": "antigravity-dec-2945",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4dedf4ad4592203c1ba257984e499dd1d12a969c"
+        },
+        {
+          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
+          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ux:spatial_discoverability_context",
+          "evidence_kind": "interactive_observation",
+          "function": "design_ux",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver sanctioned Plane 4 sidecar witness repair CLI + Corrupt hints (#2904), fail-closed Dual-Root Pass 1 BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE parity diagnostics (#2915), fast existing-Dockerfile refresh in specs.refresh (#2945), committed-base remote-only validation disk reserve scoping (#2946), and canonical review-spec / PUBLICATION_MATERIAL_BINDING_REQUIRED CLI hints (#2947). | Witness repair (#2904), Dual-Root base-parity (#2915), specs.refresh Dockerfile pin (#2945), remote-only disk reserve (#2946), and CLI hints (#2947)",
+          "owner": "antigravity-dec-2945",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4dedf4ad4592203c1ba257984e499dd1d12a969c"
+        },
+        {
+          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
+          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:ux_implementation_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver sanctioned Plane 4 sidecar witness repair CLI + Corrupt hints (#2904), fail-closed Dual-Root Pass 1 BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE parity diagnostics (#2915), fast existing-Dockerfile refresh in specs.refresh (#2945), committed-base remote-only validation disk reserve scoping (#2946), and canonical review-spec / PUBLICATION_MATERIAL_BINDING_REQUIRED CLI hints (#2947). | Witness repair (#2904), Dual-Root base-parity (#2915), specs.refresh Dockerfile pin (#2945), remote-only disk reserve (#2946), and CLI hints (#2947)",
+          "owner": "antigravity-dec-2945",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4dedf4ad4592203c1ba257984e499dd1d12a969c"
+        },
+        {
+          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
+          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_negative_control_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver sanctioned Plane 4 sidecar witness repair CLI + Corrupt hints (#2904), fail-closed Dual-Root Pass 1 BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE parity diagnostics (#2915), fast existing-Dockerfile refresh in specs.refresh (#2945), committed-base remote-only validation disk reserve scoping (#2946), and canonical review-spec / PUBLICATION_MATERIAL_BINDING_REQUIRED CLI hints (#2947). | Witness repair (#2904), Dual-Root base-parity (#2915), specs.refresh Dockerfile pin (#2945), remote-only disk reserve (#2946), and CLI hints (#2947)",
+          "owner": "antigravity-dec-2945",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4dedf4ad4592203c1ba257984e499dd1d12a969c"
+        },
+        {
+          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
+          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_ux_guidance",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver sanctioned Plane 4 sidecar witness repair CLI + Corrupt hints (#2904), fail-closed Dual-Root Pass 1 BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE parity diagnostics (#2915), fast existing-Dockerfile refresh in specs.refresh (#2945), committed-base remote-only validation disk reserve scoping (#2946), and canonical review-spec / PUBLICATION_MATERIAL_BINDING_REQUIRED CLI hints (#2947). | Witness repair (#2904), Dual-Root base-parity (#2915), specs.refresh Dockerfile pin (#2945), remote-only disk reserve (#2946), and CLI hints (#2947)",
+          "owner": "antigravity-dec-2945",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4dedf4ad4592203c1ba257984e499dd1d12a969c"
+        },
+        {
+          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
+          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ops:ux_runtime_reliability",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver sanctioned Plane 4 sidecar witness repair CLI + Corrupt hints (#2904), fail-closed Dual-Root Pass 1 BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE parity diagnostics (#2915), fast existing-Dockerfile refresh in specs.refresh (#2945), committed-base remote-only validation disk reserve scoping (#2946), and canonical review-spec / PUBLICATION_MATERIAL_BINDING_REQUIRED CLI hints (#2947). | Witness repair (#2904), Dual-Root base-parity (#2915), specs.refresh Dockerfile pin (#2945), remote-only disk reserve (#2946), and CLI hints (#2947)",
+          "owner": "antigravity-dec-2945",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4dedf4ad4592203c1ba257984e499dd1d12a969c"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Agents may merge the validated PR after all required checks and forge review rules pass.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Deliver sanctioned Plane 4 sidecar witness repair CLI + Corrupt hints (#2904), fail-closed Dual-Root Pass 1 BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE parity diagnostics (#2915), fast existing-Dockerfile refresh in specs.refresh (#2945), committed-base remote-only validation disk reserve scoping (#2946), and canonical review-spec / PUBLICATION_MATERIAL_BINDING_REQUIRED CLI hints (#2947). | Witness repair (#2904), Dual-Root base-parity (#2915), specs.refresh Dockerfile pin (#2945), remote-only disk reserve (#2946), and CLI hints (#2947)",
+          "owner": "antigravity-dec-2945",
+          "policy_revision": "sha256:1ddcbe174f5192c3d601da63f984d79a2994c830de39474a1e8378ed52737d20",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4dedf4ad4592203c1ba257984e499dd1d12a969c"
+        }
+      ],
       "human_questions": [],
-      "intent": "Fix #2582 unfetched remote tags & blocker dedup, #2830 audited reconcile-merge workstream consolidation, and #2948 release local validate slot before remote CI polling",
+      "intent": "Deliver sanctioned Plane 4 sidecar witness repair CLI + Corrupt hints (#2904), fail-closed Dual-Root Pass 1 BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE parity diagnostics (#2915), fast existing-Dockerfile refresh in specs.refresh (#2945), committed-base remote-only validation disk reserve scoping (#2946), and canonical review-spec / PUBLICATION_MATERIAL_BINDING_REQUIRED CLI hints (#2947).",
+      "original_request": "Deliver sanctioned Plane 4 sidecar witness repair CLI + Corrupt hints (#2904), fail-closed Dual-Root Pass 1 BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE parity diagnostics (#2915), fast existing-Dockerfile refresh in specs.refresh (#2945), committed-base remote-only validation disk reserve scoping (#2946), and canonical review-spec / PUBLICATION_MATERIAL_BINDING_REQUIRED CLI hints (#2947).",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "cargo test --locked --test state_repair_witnesses_2904",
+        "cargo test --locked --test dual_root_broken_base_2915",
+        "cargo test --locked --lib -- 2945 2946 2947",
+        "cargo fmt --all -- --check",
+        "decapod validate --format json"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2582 remote tag drift & blocker deduplication, #2830 audited reconcile-merge workstream consolidation, and #2948 local slot release before remote CI polling against base 4dedf4ad4592203c1ba257984e499dd1d12a969c.",
-          "reviewed_code_fingerprint": "efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045",
-          "reviewed_diff_fingerprint": "a3d7646007bb3ce1fda5f6faae0180e231937d402601e3263d60660c3678dc6b",
-          "spec_material_hash": "6f764c9f0fe7d799989025fdf3215429654cfc229c96594487e6b1b259def5b5"
+          "reason": "Reconciled ARCHITECTURE.md with origin/master 471beda45 (#2961) preserving #2904, #2915, #2945, #2946, and #2947.",
+          "reviewed_code_fingerprint": "bc97c9212ee81dfae5fc0bde8bf9a8647cef82d1b1bb2384c9a96115936f71c3",
+          "reviewed_diff_fingerprint": "882f64e9aad70f3a1721a8df1b198a9e19e5f0cc72116f245ceaac69513211b0",
+          "spec_material_hash": "030b6b615ecbca6376f6a879a76e6efe5684666bc3d7a9365f1c4963b53d12e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2582 remote tag drift & blocker deduplication, #2830 audited reconcile-merge workstream consolidation, and #2948 local slot release before remote CI polling against base 4dedf4ad4592203c1ba257984e499dd1d12a969c.",
-          "reviewed_code_fingerprint": "efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045",
-          "reviewed_diff_fingerprint": "a3d7646007bb3ce1fda5f6faae0180e231937d402601e3263d60660c3678dc6b",
-          "spec_material_hash": "c99e84f959f5b55ca7ba6b169c85733f7cd3d1855cf8e9e4d1e83d257b102a8a"
+          "reason": "Reconciled INTERFACES.md with origin/master 471beda45 (#2961) preserving #2904, #2915, #2945, #2946, and #2947.",
+          "reviewed_code_fingerprint": "bc97c9212ee81dfae5fc0bde8bf9a8647cef82d1b1bb2384c9a96115936f71c3",
+          "reviewed_diff_fingerprint": "882f64e9aad70f3a1721a8df1b198a9e19e5f0cc72116f245ceaac69513211b0",
+          "spec_material_hash": "1352ab9a314cb445e2e99afad4a4d529d5c89f8063356da6f1fd05c5c7456037"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2582 remote tag drift & blocker deduplication, #2830 audited reconcile-merge workstream consolidation, and #2948 local slot release before remote CI polling against base 4dedf4ad4592203c1ba257984e499dd1d12a969c.",
-          "reviewed_code_fingerprint": "efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045",
-          "reviewed_diff_fingerprint": "a3d7646007bb3ce1fda5f6faae0180e231937d402601e3263d60660c3678dc6b",
-          "spec_material_hash": "d2d0acc4ca8a581fa2fdb02dd6b4dc0e77763c5aedddcbcea3826f756a43e1dd"
+          "reason": "Reconciled OPERATIONS.md with origin/master 471beda45 (#2961) preserving #2904, #2915, #2945, #2946, and #2947.",
+          "reviewed_code_fingerprint": "bc97c9212ee81dfae5fc0bde8bf9a8647cef82d1b1bb2384c9a96115936f71c3",
+          "reviewed_diff_fingerprint": "882f64e9aad70f3a1721a8df1b198a9e19e5f0cc72116f245ceaac69513211b0",
+          "spec_material_hash": "896bce08b9bf630b5f09f8dde8220b856d781f57b7c6d3ebd9c638edfb32c552"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2582 remote tag drift & blocker deduplication, #2830 audited reconcile-merge workstream consolidation, and #2948 local slot release before remote CI polling against base 4dedf4ad4592203c1ba257984e499dd1d12a969c.",
-          "reviewed_code_fingerprint": "efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045",
-          "reviewed_diff_fingerprint": "a3d7646007bb3ce1fda5f6faae0180e231937d402601e3263d60660c3678dc6b",
+          "reason": "Re-verified SECURITY.md against origin/master 471beda45 plus #2904, #2915, #2945, #2946, and #2947: all fail-closed boundaries remain intact.",
+          "reviewed_code_fingerprint": "bc97c9212ee81dfae5fc0bde8bf9a8647cef82d1b1bb2384c9a96115936f71c3",
+          "reviewed_diff_fingerprint": "882f64e9aad70f3a1721a8df1b198a9e19e5f0cc72116f245ceaac69513211b0",
           "spec_material_hash": "69e445b009f83b627a47eb04699427ffcfa49d2f108b9048e4ea18e33c3fb1e3"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix #2582 unfetched remote tags & blocker dedup, #2830 audited reconcile-merge workstream consolidation, and #2948 release local validate slot before remote CI polling",
+      "title": "Witness repair (#2904), Dual-Root base-parity (#2915), specs.refresh Dockerfile pin (#2945), remote-only disk reserve (#2946), and CLI hints (#2947)",
       "todo_ids": [
-        "bugs_01mba89k2w8730t8"
+        "feat_01mba89kkajyrwsv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798893061Z"
+      "updated_at": "1798919765Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c40c44ee7a4ad545a50011a76989a0af57b83f69f4a955ed4a187b868f323358",
+      "artifact_hash": "sha256:37f9df401dfdb501385b4a7283d91efd645506b8f55a721da5106713171d82fb",
       "checks": [
         {
-          "name": "clippy_all_targets",
+          "name": "remote_only_disk_reserve_2946",
           "status": "passed"
         },
         {
-          "name": "doc_alignment",
+          "name": "review_spec_help_2947",
           "status": "passed"
         },
         {
-          "name": "docs_manifest_parity",
-          "status": "passed"
-        },
-        {
-          "name": "governance_document_tests",
-          "status": "passed"
-        },
-        {
-          "name": "local_preflight_2848",
-          "status": "passed"
-        },
-        {
-          "name": "merged_governance_journal_1780",
-          "status": "passed"
-        },
-        {
-          "name": "snapshot_provider_tests",
-          "status": "passed"
-        },
-        {
-          "name": "validate_slot_tests",
+          "name": "rustfmt",
           "status": "passed"
         }
       ],
@@ -1559,92 +1749,142 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
+            "intent_id": "intent:change_01MBA8DRD47Q2YKP81ZSBZK8B8",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
+            "intent_id": "intent:change_01MBA8DRD47Q2YKP81ZSBZK8B8",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MBA8CWV8CA59DBHSVZXM8ST0",
+            "detail": "trajectory:branch_01MBA8DRNQW62N7FP4YHWQNF0S",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
+            "intent_id": "intent:change_01MBA8DRD47Q2YKP81ZSBZK8B8",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MBA8DRNQW62N7FP4YHWQNF0S",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MBA8DRD47Q2YKP81ZSBZK8B8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MBA8CWV8CA59DBHSVZXM8ST0": {
+          "branch_01MBA8DRNQW62N7FP4YHWQNF0S": {
             "evidence_only": true,
-            "id": "branch_01MBA8CWV8CA59DBHSVZXM8ST0",
-            "intent_id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
+            "id": "branch_01MBA8DRNQW62N7FP4YHWQNF0S",
+            "intent_id": "intent:change_01MBA8DRD47Q2YKP81ZSBZK8B8",
             "steps": [
               {
                 "action": "trajectory.record",
+                "command": "cargo fmt --all -- --check",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/snapshot_provider/snapshot.rs",
-                  "src/decapod/core/snapshot_provider/snapshot/tests.rs",
+                  "src/decapod/core/witness_store.rs",
                   "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/core/governance_document.rs",
-                  "src/decapod/core/governance_document/merge_reconcile.rs",
-                  "src/decapod/core/validate_slot.rs",
+                  "src/decapod/core/project_specs.rs",
+                  "src/decapod/core/workspace_capacity.rs",
+                  "src/decapod/plan_governance.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/witness_store.rs",
                   "src/decapod/cli.rs",
                   "src/decapod/lib.rs",
-                  "src/decapod/validation_scope.rs",
-                  "tests/merged_governance_journal_1780.rs",
-                  "tests/local_preflight_2848.rs",
-                  "tests/unit/core/governance_document_tests.rs",
-                  "docs/agent/command-contracts.md",
-                  "docs/agent/config-schema.md"
+                  "src/decapod/core/native_proof/snapshot.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/project_specs.rs",
+                  "src/decapod/core/proof.rs",
+                  "src/decapod/core/workspace_capacity.rs",
+                  "src/decapod/plan_governance.rs",
+                  "src/decapod/core/workspace.rs",
+                  "tests/state_repair_witnesses_2904.rs",
+                  "tests/dual_root_broken_base_2915.rs",
+                  "tests/unit/core/project_specs_tests.rs",
+                  "tests/unit/plan_governance_tests.rs",
+                  "tests/unit/core/workspace_tests.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "cargo fmt passed; #2904 (6/6) and #2915 (3/3) verified locally and on 103/103 CI checks at 160dfff2c; #2946 and #2947 review-spec unit tests passed locally; full Linux CI test matrix owned by commit-bound decapod 0.209.2 validate."
                 ],
                 "proof_refs": [
-                  "validate_slot_tests",
-                  "snapshot_provider_tests",
-                  "governance_document_tests",
-                  "merged_governance_journal_1780",
-                  "local_preflight_2848",
-                  "docs_manifest_parity",
-                  "doc_alignment",
-                  "clippy_all_targets"
+                  "rustfmt",
+                  "remote_only_disk_reserve_2946",
+                  "review_spec_help_2947"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "cargo fmt --all -- --check",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "tests/unit/core/project_specs_tests.rs",
+                  "CI run 53294910485 passed 2585/2586 library tests and all other 39 jobs; fixed the single test fixture in specs_refresh_updates_existing_dockerfile_and_preserves_absence_2945 to seed via generated_dockerfile_for_repo(root) so the managed container-profile marker is present."
+                ],
+                "proof_refs": [
+                  "rustfmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo fmt --all -- --check",
+        "decapod rpc --op specs.refresh"
+      ],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MBA8CWJEJ58YXJD20FY8ZZW7",
-      "modified_files": [
-        "docs/agent/command-contracts.md",
-        "docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/governance_document.rs",
-        "src/decapod/core/governance_document/merge_reconcile.rs",
-        "src/decapod/core/snapshot_provider/snapshot.rs",
-        "src/decapod/core/snapshot_provider/snapshot/tests.rs",
-        "src/decapod/core/validate_slot.rs",
+      "evidence": [
+        "CI run 53294910485 passed 2585/2586 library tests and all other 39 jobs; fixed the single test fixture in specs_refresh_updates_existing_dockerfile_and_preserves_absence_2945 to seed via generated_dockerfile_for_repo(root) so the managed container-profile marker is present.",
+        "cargo fmt passed; #2904 (6/6) and #2915 (3/3) verified locally and on 103/103 CI checks at 160dfff2c; #2946 and #2947 review-spec unit tests passed locally; full Linux CI test matrix owned by commit-bound decapod 0.209.2 validate."
+      ],
+      "inspected_files": [
+        "src/decapod/core/project_specs.rs",
         "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/witness_store.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/plan_governance.rs"
+      ],
+      "intent_id": "intent:change_01MBA8DRD47Q2YKP81ZSBZK8B8",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/native_proof/snapshot.rs",
+        "src/decapod/core/project_specs.rs",
+        "src/decapod/core/proof.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/witness_store.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_capacity.rs",
         "src/decapod/lib.rs",
-        "src/decapod/validation_scope.rs",
-        "tests/local_preflight_2848.rs",
-        "tests/merged_governance_journal_1780.rs",
-        "tests/unit/core/governance_document_tests.rs"
+        "src/decapod/plan_governance.rs",
+        "tests/dual_root_broken_base_2915.rs",
+        "tests/state_repair_witnesses_2904.rs",
+        "tests/unit/core/project_specs_tests.rs",
+        "tests/unit/core/workspace_tests.rs",
+        "tests/unit/plan_governance_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1652,10 +1892,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MBA8CWV8CA59DBHSVZXM8ST0",
+      "run_id": "branch_01MBA8DRNQW62N7FP4YHWQNF0S",
       "schema_version": "1.2.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mba89k2w8730t8",
+      "task_id": "feat_01mba89kkajyrwsv",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

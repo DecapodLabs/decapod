@@ -1,3 +1,25 @@
+## Operating Dual-Root Pass 1 Base-Parity Diagnostics (#2915)
+
+- **Distinguishing broken accepted bases from candidate regressions (`#2915`)**:
+  1. When `decapod validate` fails during Dual-Root Pass 1, inspect the reported blocker code:
+     - `ACCEPTED_BASE_VERIFIER_FAILED`: the accepted base verifier passed on `accepted_base_sha` (or parity was inconclusive), so treat the failure as a candidate regression or unapproved verifier-contract break.
+     - `BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE`: the exact same verifier also fails on unmodified `accepted_base_sha` (for example, a wall-clock-expired test fixture on the base branch). Readiness remains fail-closed (`publication_ready = false`); land the fix on the accepted base branch first (or use an owner-authorized contract transition) and merge the repaired base into the work branch before re-running `decapod validate`.
+  2. Verify classifier behavior with `cargo test --locked --test dual_root_broken_base_2915`.
+
+## Operating Plane 4 Sidecar Witness Repair (#2904)
+
+- **Sanctioned dry-run and quarantine-reinit workflow (`#2904`)**:
+  1. When a workspace or RPC command fails with a Plane 4 `witnesses.db` `Corrupt` open error, follow the surfaced hint and run `decapod state repair-witnesses --dry-run --format json` to inspect `.local/witnesses.db` read-only and preview `planned_quarantine_path` (`.local/witnesses.db.corrupt.<utc-ts>`) without touching disk.
+  2. Run `decapod state repair-witnesses --format json` to atomically move the corrupt `witnesses.db` (and any `-wal`/`-shm`/`-journal` sidecars) to `.local/witnesses.db.corrupt.<utc-ts>` preserving forensic bytes and reinitialize a clean `DELETE`-mode Plane 4 schema while leaving Plane 2/3 Git-native sidecar refs and legacy `.decapod/data/` untouched.
+  3. On healthy or absent witness stores, `decapod state repair-witnesses` exits cleanly as a zero-mutation no-op (`status: "healthy"` or `"absent"`).
+  4. Verify with `cargo test --locked --test state_repair_witnesses_2904` and `decapod state status --format json`.
+
+## Fast Post-Upgrade Projection Refresh (#2945), Remote-Only Disk Headroom (#2946) & CLI Triage (#2947)
+
+- **Resolving `RELEASE_PROJECTION_DRIFT` after a Decapod upgrade (`#2945`)**: Run `decapod rpc --op specs.refresh` with the target Decapod release to refresh both `.decapod/managed/.manifest.json` and an existing `.decapod/managed/Dockerfile.decapod` in one fast call before recording canonical `review-spec` entries and checkpointing.
+- **Remote-only CI validation on space-constrained workstations (`#2946`)**: Repositories whose committed base configures strictly remote GitHub Actions or Buildkite preflights (no local `[proof].commands`, `repository_contract`, or `rust_workers`) and omits `[workspace].min_free_bytes` use a bounded 4 GiB remote-preflight default reserve during `decapod validate`, while local-proof repositories and explicit committed `min_free_bytes` floors keep their full reserves.
+- **Canonical spec reviews & publication-material checkpoint verification (`#2947`)**: Run `decapod govern plan review-spec --help` for the 4 accepted canonical spec paths, and pass immutable commit SHAs (`$(git rev-parse <base>)` / `$(git rev-parse HEAD)`) when invoking `decapod govern artifacts verify-checkpoints --publication-material`.
+
 ## Operating Remote Tag Sync (#2582), Multi-Workstream Consolidation (#2830) & Shared-Host Validation Slots (#2948)
 
 - **Recovering from `REMOTE_TAGS_UNFETCHED` during `decapod validate` (`#2582`)**:
@@ -1098,8 +1120,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `bc97c9212ee81dfae5fc0bde8bf9a8647cef82d1b1bb2384c9a96115936f71c3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (409 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

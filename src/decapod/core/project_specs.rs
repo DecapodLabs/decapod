@@ -1777,7 +1777,7 @@ pub(crate) fn check_review_projections(root: &Path) -> Result<(), error::Decapod
     }
     if !stale.is_empty() {
         return Err(error::DecapodError::ValidationError(format!(
-            "RELEASE_PROJECTION_DRIFT: {} must match Decapod {release}. Run `decapod govern project-check --refresh-specs` with that release, review the refreshed diff, then checkpoint and commit. No review was recorded.",
+            "RELEASE_PROJECTION_DRIFT: {} must match Decapod {release}. Run `decapod rpc --op specs.refresh` (or `decapod govern project-check --refresh-specs`) with that release, review the refreshed diff, then checkpoint and commit. No review was recorded.",
             stale.join(", ")
         )));
     }
@@ -2950,6 +2950,21 @@ fn is_generated_attestation_line(line: &str) -> bool {
 /// the bounded codebase-derived contract snapshot (#1122), codebase attestation
 /// block, capability overlays, and manifest hashes. Scaffold rendering belongs
 /// exclusively to fresh `decapod init`.
+/// Refresh managed living-spec projections AND (when already present) the
+/// release-bound `.decapod/managed/Dockerfile.decapod` pin (#2945) so
+/// `decapod rpc --op specs.refresh` resolves `RELEASE_PROJECTION_DRIFT`
+/// in a single fast call without creating a Dockerfile where none exists.
+pub(crate) fn refresh_specs_and_existing_managed_dockerfile(
+    project_root: &Path,
+    declared_capabilities: &[String],
+) -> Result<ProjectSpecsManifest, error::DecapodError> {
+    let manifest = refresh_specs_from_codebase(project_root, declared_capabilities)?;
+    if crate::plugins::container::managed_dockerfile_path(project_root).is_file() {
+        crate::plugins::container::refresh_managed_dockerfile_release(project_root)?;
+    }
+    Ok(manifest)
+}
+
 pub fn refresh_specs_from_codebase(
     project_root: &Path,
     declared_capabilities: &[String],

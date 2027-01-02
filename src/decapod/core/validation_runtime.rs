@@ -598,7 +598,9 @@ impl ValidationReport {
                 {
                     self.agent_guidance = ValidationGuidance::for_repository_contract_repair();
                 }
-                if error_text.contains("ACCEPTED_BASE_VERIFIER_FAILED") {
+                if error_text.contains("BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE") {
+                    "BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE".to_string()
+                } else if error_text.contains("ACCEPTED_BASE_VERIFIER_FAILED") {
                     "ACCEPTED_BASE_VERIFIER_FAILED".to_string()
                 } else {
                     "READINESS_BLOCKED".to_string()
@@ -3254,18 +3256,211 @@ fn execute_dual_root_base_verifiers(
                     dual_root.rejected_contract_transitions
                 )
             };
-            return Err(invalid(format!(
-                "ACCEPTED_BASE_VERIFIER_FAILED: accepted base verifier '{}' failed against candidate tree (exit={:?}, termination={:?}, overlaid_paths={:?}, overlay_package_json_scripts={}{})",
-                accepted_cmd.name,
+            // #2915: bounded, fail-closed parity diagnostic. Re-run the same
+            // accepted verifier against the reconstructed, unmodified accepted
+            // base tree. This only classifies the failure; it never waives it.
+            let parity = diagnose_accepted_base_parity(
+                project,
+                identity,
+                evidence_directory,
+                budget,
+                dual_root,
+                &invocation,
+                number,
+            );
+            let classification = classify_dual_root_pass1_failure(parity);
+            return Err(invalid(format_dual_root_pass1_failure(
+                classification,
+                &accepted_cmd.name,
+                &dual_root.accepted_base_sha,
                 diag.capture.output.status.code(),
-                diag.capture.termination,
-                dual_root.base_verifier_paths,
+                &format!("{:?}", diag.capture.termination),
+                &dual_root.base_verifier_paths,
                 dual_root.overlay_package_json_scripts,
-                rejected_note,
+                &rejected_note,
             )));
         }
     }
     Ok(())
+}
+
+/// Outcome of re-running a failed Pass 1 accepted verifier against the
+/// unmodified accepted base tree (#2915).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AcceptedBaseParity {
+    /// The unmodified accepted base passed the same verifier.
+    BasePassed,
+    /// The unmodified accepted base failed the same verifier.
+    BaseFailed,
+    /// The parity run could not be completed (budget, unsupported tree objects,
+    /// snapshot error). Never upgrades confidence.
+    Inconclusive,
+}
+
+/// Typed classification of a dual-root Pass 1 failure (#2915). Every variant
+/// remains a publication blocker; classification only improves the diagnosis.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DualRootPass1Failure {
+    /// The accepted base passes but the candidate fails the accepted verifier:
+    /// a genuine candidate regression or verifier weakening.
+    CandidateRegression,
+    /// The accepted base itself fails the same verifier, so no candidate can
+    /// pass Pass 1 until the accepted base is repaired by legitimate authority.
+    BrokenOnAcceptedBase,
+    /// Parity could not be established; treated as a candidate failure.
+    ParityInconclusive,
+}
+
+impl DualRootPass1Failure {
+    pub fn code(self) -> &'static str {
+        match self {
+            DualRootPass1Failure::CandidateRegression
+            | DualRootPass1Failure::ParityInconclusive => "ACCEPTED_BASE_VERIFIER_FAILED",
+            DualRootPass1Failure::BrokenOnAcceptedBase => "BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE",
+        }
+    }
+}
+
+pub fn classify_dual_root_pass1_failure(parity: AcceptedBaseParity) -> DualRootPass1Failure {
+    match parity {
+        AcceptedBaseParity::BasePassed => DualRootPass1Failure::CandidateRegression,
+        AcceptedBaseParity::BaseFailed => DualRootPass1Failure::BrokenOnAcceptedBase,
+        AcceptedBaseParity::Inconclusive => DualRootPass1Failure::ParityInconclusive,
+    }
+}
+
+/// Format the fail-closed Pass 1 error. The message always keeps the
+/// `ACCEPTED_BASE_VERIFIER_FAILED` prefix so existing repair guidance and
+/// blocker routing stay intact; a broken base adds the typed subcode.
+#[allow(clippy::too_many_arguments)]
+pub fn format_dual_root_pass1_failure(
+    classification: DualRootPass1Failure,
+    command: &str,
+    accepted_base_sha: &str,
+    exit_code: Option<i32>,
+    termination: &str,
+    overlaid_paths: &BTreeSet<String>,
+    overlay_package_json_scripts: bool,
+    rejected_note: &str,
+) -> String {
+    match classification {
+        DualRootPass1Failure::BrokenOnAcceptedBase => format!(
+            "ACCEPTED_BASE_VERIFIER_FAILED: BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE: accepted base verifier '{command}' fails identically on the unmodified accepted base {accepted_base_sha} (candidate exit={exit_code:?}, termination={termination}, overlaid_paths={overlaid_paths:?}, overlay_package_json_scripts={overlay_package_json_scripts}{rejected_note}). The gate remains closed: repair the accepted base through its legitimate owner or authority, then re-merge it into this candidate and rerun `decapod validate`."
+        ),
+        DualRootPass1Failure::CandidateRegression | DualRootPass1Failure::ParityInconclusive => {
+            let parity = if classification == DualRootPass1Failure::CandidateRegression {
+                "passed"
+            } else {
+                "inconclusive"
+            };
+            format!(
+                "ACCEPTED_BASE_VERIFIER_FAILED: accepted base verifier '{command}' failed against candidate tree (exit={exit_code:?}, termination={termination}, overlaid_paths={overlaid_paths:?}, overlay_package_json_scripts={overlay_package_json_scripts}{rejected_note}, accepted_base_parity={parity})"
+            )
+        }
+    }
+}
+
+/// Re-run one accepted verifier against a fresh snapshot whose every divergent
+/// path is overlaid from the accepted base, reconstructing the unmodified base
+/// tree. Any error yields `Inconclusive`; this never mutates source state.
+fn diagnose_accepted_base_parity(
+    project: &CurrentProject,
+    identity: &evidence::MaterialIdentity,
+    evidence_directory: &Path,
+    budget: &RuntimeBudget<'_>,
+    dual_root: &DualRootBaseVerification,
+    invocation: &Invocation,
+    number: usize,
+) -> AcceptedBaseParity {
+    let run = || -> io::Result<bool> {
+        let limits = native_proof::snapshot::SnapshotLimits {
+            timeout: budget.remaining()?,
+            max_snapshot_bytes: 4 * 1024 * 1024 * 1024,
+            max_files: 200_000,
+            max_io_bytes: 32 * 1024 * 1024 * 1024,
+            git_output_limit: budget.max_output_bytes,
+        };
+        let snapshot = native_proof::snapshot::prepare_snapshot(
+            &project.identity_inputs,
+            &native_proof::snapshot::SnapshotReview::frozen(identity, BTreeSet::new()),
+            limits,
+            evidence_directory,
+            budget.cancel,
+        )?;
+        let divergent = native_proof::snapshot::accepted_base_divergent_paths(
+            &snapshot,
+            &project.identity_inputs,
+            &dual_root.accepted_base_sha,
+            limits,
+            budget.cancel,
+        )?;
+        native_proof::snapshot::overlay_accepted_base_verifiers(
+            &snapshot,
+            &project.identity_inputs,
+            &dual_root.accepted_base_sha,
+            &divergent,
+            &BTreeSet::new(),
+            false,
+            limits,
+            budget.cancel,
+        )?;
+        let scratch = private_tempdir(evidence_directory, "dual-root-parity-scratch-")?;
+        if invocation.capabilities
+            == native_proof::ReviewedCapabilities::RepositoryDeclaredLocalCheck
+        {
+            fs::create_dir(scratch.path().join("home"))?;
+        }
+        let diag = native_proof::capture_diagnostic(
+            invocation,
+            &project.identity_inputs,
+            &snapshot,
+            &scratch,
+            SuiteLimits {
+                timeout: budget.remaining()?,
+                max_checks: 1024,
+                max_hashed_bytes: 32 * 1024 * 1024 * 1024,
+                max_output_bytes: budget.max_output_bytes,
+                git_output_limit: budget.max_output_bytes,
+            },
+            budget.cancel,
+        )?;
+        write_new(
+            &evidence_directory.join(format!(
+                "dual-root-base-{number}.accepted-base-parity.stdout"
+            )),
+            &diag.capture.output.stdout,
+        )?;
+        write_new(
+            &evidence_directory.join(format!(
+                "dual-root-base-{number}.accepted-base-parity.stderr"
+            )),
+            &diag.capture.output.stderr,
+        )?;
+        if diag.capture.termination != Termination::Exited {
+            // A timeout or cancellation on the base is not proof that it is broken.
+            return Err(invalid("accepted-base parity run did not exit normally"));
+        }
+        Ok(!(diag.capture.output.status.success() && diag.error.is_none()))
+    };
+    let parity = match run() {
+        Ok(true) => AcceptedBaseParity::BaseFailed,
+        Ok(false) => AcceptedBaseParity::BasePassed,
+        Err(_) => AcceptedBaseParity::Inconclusive,
+    };
+    let record = serde_json::json!({
+        "schema_version": "1.0.0",
+        "pass": "accepted_base_parity",
+        "accepted_base_sha": dual_root.accepted_base_sha,
+        "parity": format!("{parity:?}"),
+        "classification": classify_dual_root_pass1_failure(parity).code(),
+    });
+    if let Ok(bytes) = serde_json::to_vec_pretty(&record) {
+        let _ = write_new(
+            &evidence_directory.join(format!("dual-root-base-{number}.accepted-base-parity.json")),
+            &bytes,
+        );
+    }
+    parity
 }
 
 /// Concrete execution for a complete reviewed native selection. Missing adapters

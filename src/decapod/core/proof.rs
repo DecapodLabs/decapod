@@ -86,6 +86,16 @@ impl ProjectProofConfig {
     pub(crate) fn uses_remote_preflight(&self) -> bool {
         self.validation_buildkite_preflights || self.validation_github_actions_preflights
     }
+
+    /// True when validation runs strictly through a remote source-CI provider
+    /// with zero local proof commands, repository-contract executions, or local
+    /// Rust worker volumes (#2946).
+    pub(crate) fn uses_remote_only_validation(&self) -> bool {
+        self.uses_remote_preflight()
+            && self.commands.is_empty()
+            && self.repository_contract.is_none()
+            && self.rust_workers.is_none()
+    }
 }
 
 /// Resolved proof commands bound to an explicit repository-local authority.

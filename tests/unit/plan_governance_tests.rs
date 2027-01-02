@@ -2226,3 +2226,46 @@ fn unverified_pr_policy_does_not_grant_merge_or_request_human_review() {
         );
     }
 }
+
+#[test]
+fn review_spec_rejection_and_cli_help_list_canonical_spec_paths_2947() {
+    use clap::CommandFactory;
+
+    let dir = scope_repo();
+    let err = review_spec(
+        dir.path(),
+        ".decapod/managed/specs/INTENT.md",
+        SpecReviewDisposition::UnchangedWithReason,
+        "Narrow bugfix preserves project-wide intent.",
+    )
+    .expect_err("non-canonical spec path must still be rejected")
+    .to_string();
+    assert!(
+        err.contains(
+            "Review requires a canonical INTERFACES, ARCHITECTURE, SECURITY, or OPERATIONS spec path and a non-empty substantive reason."
+        ),
+        "{err}"
+    );
+    for expected in REVIEWABLE_LIVING_SPECS {
+        assert!(
+            err.contains(expected),
+            "error must list exact accepted path {expected}: {err}"
+        );
+    }
+
+    let mut cmd = crate::cli::Cli::command();
+    let govern = cmd
+        .find_subcommand_mut("govern")
+        .expect("govern subcommand");
+    let plan = govern.find_subcommand_mut("plan").expect("plan subcommand");
+    let review = plan
+        .find_subcommand_mut("review-spec")
+        .expect("review-spec subcommand");
+    let help = review.render_long_help().to_string();
+    for expected in REVIEWABLE_LIVING_SPECS {
+        assert!(
+            help.contains(expected),
+            "review-spec --help must document canonical path {expected}:\n{help}"
+        );
+    }
+}

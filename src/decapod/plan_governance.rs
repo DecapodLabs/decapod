@@ -300,7 +300,10 @@ pub fn review_spec(
 ) -> Result<GovernedPlan, error::DecapodError> {
     crate::core::governance_document::with_lock(project_root, || {
         if !REVIEWABLE_LIVING_SPECS.contains(&path) || reason.trim().is_empty() {
-            return Err(error::DecapodError::ValidationError("Review requires a canonical INTERFACES, ARCHITECTURE, SECURITY, or OPERATIONS spec path and a non-empty substantive reason.".into()));
+            return Err(error::DecapodError::ValidationError(format!(
+                "Review requires a canonical INTERFACES, ARCHITECTURE, SECURITY, or OPERATIONS spec path and a non-empty substantive reason. Accepted --path values: {}.",
+                REVIEWABLE_LIVING_SPECS.join(", ")
+            )));
         }
         if disposition == SpecReviewDisposition::UnchangedWithReason
             && !crate::core::project_specs::is_substantive_spec_review_reason(reason)

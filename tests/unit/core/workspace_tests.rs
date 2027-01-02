@@ -1923,3 +1923,29 @@ fn observe_checkout_worktree_list_timeout_emits_timeout_under_load_and_prune_hin
         "actual branch mutation must produce a distinct CheckoutIdentity for AUTHORING_CHECKOUT_CHANGED"
     );
 }
+
+#[test]
+fn verify_provider_publication_material_includes_rev_parse_hint_2947() {
+    let dir = tempdir().unwrap();
+    let err = verify_provider_publication_material(dir.path(), "origin/master", "HEAD", "master")
+        .expect_err("symbolic refs must still fail PUBLICATION_MATERIAL_BINDING_REQUIRED")
+        .to_string();
+    assert!(
+        err.contains(
+            "PUBLICATION_MATERIAL_BINDING_REQUIRED: use immutable base/head commit IDs and the declared target branch"
+        ),
+        "{err}"
+    );
+    assert!(
+        err.contains("--base-branch $(git rev-parse origin/master)"),
+        "expected rev-parse base hint: {err}"
+    );
+    assert!(
+        err.contains("--head-ref $(git rev-parse HEAD)"),
+        "expected rev-parse head hint: {err}"
+    );
+    assert!(
+        err.contains("--target-base master --publication-material"),
+        "expected target-base hint: {err}"
+    );
+}

@@ -1,3 +1,30 @@
+## Dual-Root Pass 1 Accepted-Base Parity Diagnostics (#2915)
+
+- **Fail-closed parity attribution (`#2915`, `src/decapod/core/native_proof/snapshot.rs`, `src/decapod/core/validation_runtime.rs`)**:
+  - Adds `native_proof::snapshot::accepted_base_divergent_paths` to compute exact relative paths where the frozen Pass 1 overlaid snapshot differs from the pure `accepted_base_sha` tree.
+  - Adds `validation_runtime::{AcceptedBaseParity, DualRootPass1Failure, classify_dual_root_pass1_failure, format_dual_root_pass1_failure, diagnose_accepted_base_parity}` wired into `execute_dual_root_base_verifiers` and readiness blocker-code extraction.
+  - When Dual-Root Pass 1 fails on an overlaid verifier, Decapod runs a bounded parity diagnostic on the unmodified `accepted_base_sha` checkout (`diagnose_accepted_base_parity`). If the exact same verifier fails on `accepted_base_sha` (`AcceptedBaseParity::BrokenOnAcceptedBase`), readiness remains **strictly blocked** (`publication_ready = false`, fail-closed) while emitting the distinct `BASE_VERIFIER_BROKEN_ON_ACCEPTED_BASE` blocker code and actionable guidance (`fix accepted_base_sha first` or obtain an owner-authorized contract transition) instead of misattributing a broken base to a candidate regression. If the base passes (`AcceptedBaseParity::BasePassed`) or parity cannot be proven (`AcceptedBaseParity::Inconclusive`), the failure remains `ACCEPTED_BASE_VERIFIER_FAILED`.
+
+## Plane 4 Sidecar Witness Repair & Actionable Corruption Diagnostics (#2904)
+
+- **Atomic sidecar Plane 4 quarantine-and-reinitialize (`#2904`, `src/decapod/core/witness_store.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**:
+  - Adds `witness_store::repair_witness_db(witness_db_path, dry_run) -> Result<WitnessRepairReport, DecapodError>` and `StateCommand::RepairWitnesses` (`decapod state repair-witnesses [--dir <DIR>] [--dry-run] [--format text|json]`).
+  - Resolves the active sibling sidecar target via `resolve_project_state_target` and fails closed (`STATE_SIDECAR_NOT_INITIALIZED`) if `<parent>/<repo>.decapod` is not initialized, isolating repair strictly to `<repo>.decapod/.local/witnesses.db` without touching Plane 2/3 Git-native sidecar objects/refs or legacy `.decapod/data/`.
+  - On healthy or absent stores, runs read-only `inspect_witness_db` with zero disk mutations (`status: "healthy"` or `"absent"`). On corruption with `--dry-run`, reports `status: "corrupt_dry_run"` with exact path, byte size, SHA-256 digest, and planned timestamped sibling quarantine path (`.local/witnesses.db.corrupt.<utc-ts>`) without modifying disk. On apply, acquires the exclusive advisory witness flock, re-checks integrity, atomically renames the corrupt `witnesses.db` (plus any `-wal`/`-shm`/`-journal` sidecars) to `.local/witnesses.db.corrupt.<utc-ts>` preserving forensic bytes, reinitializes a clean rollback-journal (`DELETE`, `synchronous=FULL`) Plane 4 schema via `initialize_witness_db_locked`, and verifies post-repair health (`status: "repaired"`).
+- **Actionable `Corrupt` open error hints (`#2904`, `src/decapod/core/witness_store.rs`)**:
+  - `HostWitnessStore::map_witness_storage_error` enriches `AdapterErrorKind::Corrupt` failures during `connect_write`, `connect_read`, and `ensure_initialized` while preserving `DecapodError::StorageError` and `StorageFailureKind::Corrupt`, appending an actionable recovery hint pointing to `decapod state repair-witnesses --dry-run` and `decapod state repair-witnesses`.
+
+## Release Projection Fast Refresh (#2945), Remote-Only Disk Reserve Scoping (#2946) & Review/Checkpoint CLI Guidance (#2947)
+
+- **Atomic existing-Dockerfile release pin refresh in `specs.refresh` (`#2945`, `src/decapod/core/project_specs.rs`, `src/decapod/lib.rs`)**:
+  - Adds `project_specs::refresh_specs_and_existing_managed_dockerfile` called by `handle_specs_refresh` so `decapod rpc --op specs.refresh` updates both `.decapod/managed/.manifest.json` and an existing `.decapod/managed/Dockerfile.decapod` via `plugins::container::refresh_managed_dockerfile_release` in a single fast call without spuriously creating a Dockerfile where none exists.
+  - Updates `check_review_projections`'s `RELEASE_PROJECTION_DRIFT` remediation guidance to point directly to `decapod rpc --op specs.refresh` (alongside `decapod govern project-check --refresh-specs`).
+- **Committed-base remote-only validation disk reserve (`#2946`, `src/decapod/core/proof.rs`, `src/decapod/core/workspace_capacity.rs`)**:
+  - Adds `ProjectProofConfig::uses_remote_only_validation`, `load_committed_project_config`, and `default_remote_validate_reserve` (`(total_bytes / 100).clamp(512 MiB, 4 GiB)`).
+  - `require_validate_disk_headroom` reads `[workspace]` and `[proof]` strictly from `base_commit` so candidate edits cannot weaken host policy: explicit committed `min_free_bytes` always wins, local-proof repos and worktree creation preserve the 32 GiB `default_host_reserve`, and only committed remote-only source-CI repos (remote preflight enabled, empty `commands`, `repository_contract: None`, `rust_workers: None`) with omitted `min_free_bytes` use the bounded 4 GiB remote-preflight default reserve.
+- **Canonical `review-spec` path help & `PUBLICATION_MATERIAL_BINDING_REQUIRED` rev-parse hint (`#2947`, `src/decapod/cli.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/workspace.rs`)**:
+  - Documents the 4 canonical living-spec paths (`ARCHITECTURE.md`, `INTERFACES.md`, `OPERATIONS.md`, `SECURITY.md`) on `PlanCommand::ReviewSpec.path` and in `plan_governance::review_spec`'s validation error, and appends a copy-pasteable `$(git rev-parse ...)` remediation hint to `verify_provider_publication_material`'s `PUBLICATION_MATERIAL_BINDING_REQUIRED` error.
+
 ## Remote Tag Drift Classification (#2582), Audited Workstream Consolidation (#2830) & Local Compute Slot Release (#2948)
 
 - **Fail-closed remote tag drift classification & text blocker deduplication (`#2582`, `src/decapod/core/snapshot_provider/snapshot.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/lib.rs`)**:
@@ -3664,8 +3691,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 <!-- decapod:codebase-attestation:start -->
 ## Codebase Attestation
 
-- Repository signal fingerprint: `efbacb6b833c0411be42c07448861b5fd5f8beb97013e5d08f093852a2744045`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `bc97c9212ee81dfae5fc0bde8bf9a8647cef82d1b1bb2384c9a96115936f71c3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (409 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
