@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 
 pub mod acceptance;
 pub mod outcomes;
+pub mod reconcile;
 
 #[derive(Parser, Debug)]
 #[clap(

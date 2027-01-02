@@ -1,3 +1,13 @@
+## Read-Only Participant Reconciliation, Inventory-Before-Reduction & Target-Applicability Architecture (#2956)
+
+- **Offline per-operation participant reconciliation (`#2956`, `src/decapod/core/flight_recorder/reconcile.rs`, `src/decapod/core/flight_recorder.rs`)**:
+  - Adds a pure, strictly read-only reconciliation layer (`reconcile_operation_participants`) over one approved operation, one attempt, and one destination without adding a new journal, collector, authority, or provider dependency.
+  - Derives expected records from an optional `AcceptedOperationBasis` (reporting `ExpectedCoverageStatus::UnknownBasis` when absent while preserving independently established failures and observations), inventories all accessible participant records BEFORE per-identity reduction so missing (distinguishing absent-from-complete vs uninspected-due-to-unavailable sources), extra/unexpected destination effects, repeated observations (deduplicating identical `observation_digest` copies across separate readers as one underlying source), contradictory outcomes, and stale historical revisions remain distinct, and names `earliest_observable_divergence` only when `observed_order` is established.
+  - Separates current destination state (including `predates_attempt`), non-inferred attribution (`attribution_inferred = false`), historical agreement, and present applicability (`CurrentApplicabilityVerdict`), enforces bounded section caps with `SectionOmissions` and `next_permitted_lookups`, and redacts `SourceAvailability::Restricted` sources completely from IDs and totals.
+- **Inventory-before-reduction conformance & historical target agreement separation (`#2956`, `src/decapod/core/flight_recorder/reconcile.rs`, `src/decapod/core/flight_recorder/acceptance.rs`)**:
+  - `reconcile_conformance_inventory` pins required case IDs and expected readers independently of outputs, surfaces repeated/conflicting/missing/extra/unreadable results prior to map reduction, preserves legitimate reordered successes, and labels unreadable optional readers as `usable_subset_only = true` while withholding `full_conformance_established`.
+  - `acceptance::evaluate_target_applicability` preserves correlated `(H, B)` capture agreement in `historical_match` separately from order-invariant current target observations (`B'`), returning `TargetApplicabilityState::{Unknown, Stale, Applicable}` without inferring merges, contacting a forge, or weakening strict `Capture`/`correlate`/`export` validation.
+
 ## Inline Remote-CI Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Polish (#2898)
 
 - **Synchronous inline poll-loop lease heartbeat (`#2907`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/validation_history.rs`, `src/decapod/lib.rs`)**:
@@ -3653,8 +3663,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 <!-- decapod:codebase-attestation:start -->
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `7b270c95e0f46dd3d6dc9f762f9f2f22e39f0f2167c14cb0714fad207cb5cf56`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

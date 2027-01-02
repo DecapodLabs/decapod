@@ -1,3 +1,10 @@
+## Participant Reconciliation Non-Authority, Independence & Restricted-Evidence Boundaries (#2956)
+
+- **Zero authority elevation, zero cross-participant inference, and zero restricted-evidence leakage (`#2956`, `src/decapod/core/flight_recorder/reconcile.rs`, `src/decapod/core/flight_recorder/acceptance.rs`)**:
+  - Every reconciliation, conformance-inventory, and target-applicability report marks `read_only = true`, `authoritative = false`, `grants_readiness = false`, `publication_ready = false`, and `merge_authorized = false`, mutates zero source records or verdicts, and never infers cause or responsibility (`attribution_inferred = false`).
+  - Identical `observation_digest` copies across multiple readers count as ONE underlying source rather than establishing independent custody; confirmed failures and unexpected destination effects remain visible even when other sources or the accepted basis are unavailable; restricted sources (`SourceAvailability::Restricted`) omit all record IDs, source names, and counts (`accessible_record_count = None`) to prevent restricted-evidence disclosure through IDs or totals.
+  - Strict acceptance capture validation (`acceptance::correlate` / `acceptance::export`) remains untouched; delivering an old `(H, B)` target observation after a drifted `B'` target observation never overrides `TargetApplicabilityState::Stale` or infers a merge (`inferred_merge = false`).
+
 ## Inline Heartbeat Custody Fencing (#2907), Merge Spec Regression Prevention (#2909) & Normalization Fail-Closed Boundaries (#2898)
 
 - **Strict same-holder, same-generation lease fencing & `INV-DAEMONLESS` (`#2907`, `src/decapod/core/todo.rs`, `src/decapod/core/todo_state.rs`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/validation_runtime/snapshot.rs`)**:
@@ -2317,8 +2324,8 @@ An absent parent cannot start a new history. A native revision takes precedence 
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `7b270c95e0f46dd3d6dc9f762f9f2f22e39f0f2167c14cb0714fad207cb5cf56`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

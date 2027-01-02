@@ -1,3 +1,11 @@
+## Participant Reconciliation, Conformance Inventory & Target-Applicability Interfaces (#2956)
+
+- **Public read-only Rust API (`#2956`, `src/decapod/core/flight_recorder/reconcile.rs`, `src/decapod/core/flight_recorder/acceptance.rs`)**:
+  - Schemas & constants: `PARTICIPANT_RECONCILIATION_SCHEMA` (`decapod.participant-reconciliation.v1`), `CONFORMANCE_INVENTORY_SCHEMA` (`decapod.conformance-inventory.v1`), `DEFAULT_MAX_RECORDS_PER_SECTION` (`128`).
+  - Participant reconciliation types & functions: `ObservationStage`, `SourceAvailability`, `IndependenceClass`, `RecordOutcomeStatus`, `ExpectedParticipantRecord`, `ApprovedExclusion`, `AcceptedOperationBasis`, `ParticipantRecordObservation`, `ParticipantObservationSource`, `OperationReconciliationQuery`, `ExpectedCoverageStatus`, `CurrentApplicabilityVerdict`, `SourceScopeSummary`, `MissingExpectedRecord`, `ExtraObservedRecord`, `RepeatedObservationSummary`, `ContradictoryObservationRecord`, `StaleHistoricalRecord`, `ConfirmedFailureRecord`, `EarliestDivergence`, `SectionOmissions`, `ParticipantReconciliationReport`, `reconcile_operation_participants`, and `render_reconciliation_human`.
+  - Pre-reduction conformance inventory types & function: `ConformanceCaseResult`, `ReaderConformanceOutput`, `ReaderInventorySummary`, `ConformanceInventoryReport`, and `reconcile_conformance_inventory`.
+  - Acceptance target-applicability types & function (`flight_recorder::acceptance`): `TargetObservation`, `CurrentTargetQuery`, `TargetApplicabilityState`, `HistoricalTargetMatch`, `TargetApplicabilityReport`, and `evaluate_target_applicability`.
+
 ## Inline Poll-Loop Heartbeat (#2907), Merge Spec Heading Audit (#2909) & Normalization Interfaces (#2898)
 
 - **Inline remote-CI poll-loop lease heartbeat (`#2907`)**:
@@ -4469,8 +4477,8 @@ Use `MemoriaCloudDriver::observe_ref` to retain a target and generation together
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `7b270c95e0f46dd3d6dc9f762f9f2f22e39f0f2167c14cb0714fad207cb5cf56`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

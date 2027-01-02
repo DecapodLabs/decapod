@@ -1,3 +1,12 @@
+## Participant Reconciliation, Conformance Inventory & Target-Applicability Verification (#2956)
+
+- **Unit & conformance regression suites (`#2956`, `src/decapod/core/flight_recorder/reconcile.rs`, `tests/unit/core/acceptance_observer_tests.rs`, `tests/agent_interop_conformance.rs`)**:
+  - `flight_recorder::reconcile::tests::issue_2956_complete_match_exclusion_duplicate_dedup_and_reordering_determinism`: verifies complete match, approved exclusion application, deduplication of two separate readers sharing one `observation_digest` as 1 underlying source, unreadable optional source handling, bit-identical determinism under source reordering and optional `render_reconciliation_human` formatting, and non-authority invariants.
+  - `flight_recorder::reconcile::tests::issue_2956_omitted_check_unexpected_dest_effect_failure_with_unavailable_and_restricted_redaction`: verifies omitted required check from a complete destination source, destination change without a decision in scope (`predates_attempt`), confirmed failure preservation across unavailable/restricted sources and `UnknownBasis`, stale prior-attempt retention, earliest observable divergence ordering, and zero restricted ID/count leakage in serialized output.
+  - `tests/unit/core/acceptance_observer_tests.rs::issue_2956_historical_capture_agreement_vs_target_drift_delivered_out_of_order`: replays a permitted `(H, B)` capture against separate `B'` target observations with the old `(H, B)` observation delivered last, verifying preserved `historical_match`, `TargetApplicabilityState::Unknown` (no current observation), `TargetApplicabilityState::Stale` (`TARGET_DRIFT_STALE`), and `TargetApplicabilityState::Applicable` on fresh matching `(H, B')` evidence while preserving strict capture rejection tests unchanged.
+  - `tests/agent_interop_conformance.rs::issue_2956_interop_conformance_inventory_before_reduction_and_usable_subset`: pins `#2587` required case IDs and readers independently of results; proves legitimate reordered success establishes full conformance, repeated/conflicting/missing/extra cases are detected before map reduction, and an unreadable optional reader yields `usable_subset_only = true` with `full_conformance_established = false`.
+- **Verification scope & boundary notes**: Remote GitHub Actions validation via `decapod validate` exercises full Rust library unit tests (including `acceptance_observer_tests` and `reconcile::tests`), `tests/agent_interop_conformance.rs`, `clippy`, `rustfmt`, living-spec integrity, and governance checkpoints. Live forge readback and guarded publication remain outside this offline read-only boundary (`#2638`).
+
 ## Inline Poll-Loop Lease Heartbeat (#2907), Merge Spec Heading Regression (#2909) & Normalization Polish (#2898) Verification
 
 - **RED -> GREEN baseline reproduction on `3fba1527b`**:
@@ -3610,8 +3619,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc2ab75f05691b6e5a04b34d80c7fb27ce0f2f0c34455d7866e6f1ce4741ad80`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (389 files), `tests/` (407 files)
+- Repository signal fingerprint: `7b270c95e0f46dd3d6dc9f762f9f2f22e39f0f2167c14cb0714fad207cb5cf56`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (14 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (44 files), `bindings/` (9 files), `docs/` (4 files), `examples/` (1 files), `packages/` (4 files), `src/` (390 files), `tests/` (407 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
